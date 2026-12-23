@@ -126,6 +126,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -715,7 +716,9 @@ class Driver(FaultKeeper):
             # order takes a sail's name (`door_order`)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            given, guess = sail_keys.door_order(self.world, text, actor)
+            given, guess = text, None
+            if not (active and glass_from_below(self.world, seat.station.name, text)):
+                given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None:
                 # in the game's own words, actor and data, then the snapshot, as its refusal
                 told = sail_keys.refused(self.world, text, guess, actor)

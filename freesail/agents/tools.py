@@ -1147,6 +1147,16 @@ def glass_order(world: World, station: str, text: str) -> bool:
     return not captains and _puts_a_glass(order, vocab.verbs.get(order.verb))
 
 
+def glass_from_below(world: World, station: str, text: str) -> bool:
+    """Whether an order puts a glass on a sail from where none is to be seen, which is answered by
+    the place (`judge`) and so before any name in it is looked at: refused by the name first, a
+    master in the gunroom was told by "the glass on the Medusa" that she was in sight, and all the
+    strangers with her, and by a name that is no ship's, neither (the play reader, 23 December)."""
+    if not glass_order(world, station, text) or _holder(world, station).agent.has_deck:
+        return False
+    return bool(_no_glass_here(world, station, ""))
+
+
 def _no_glass_here(world: World, station: str, who: str) -> str:
     """Why a station has no glass on a sail from where it stands, "" where it has one: what is
     to be had of a sail is had where `the strangers` are."""
@@ -2301,7 +2311,11 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     from freesail.api import sail_keys
 
     director = getattr(authority, "value", "") == "director"
-    if name == "submit_order" and not director:
+    if (
+        name == "submit_order"
+        and not director
+        and not glass_from_below(world, station, str(args.get("text", "")))
+    ):
         text = str(args.get("text", ""))
         given, guess = sail_keys.door_order(world, text, f"the {station}")
         if guess is not None:
