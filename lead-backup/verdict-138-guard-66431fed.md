@@ -266,3 +266,66 @@ Python 3.11.18, Linux, slow tests in, two workers, none of my own runs overlappi
 ## Not checked
 
 Your eight files and the cloud's run; Windows; a real browser; a model visiting aboard a lost ship that leaves afterwards (the same road by reading); the loader's words and the rest of `left_out.py`, which are the other reader's. No command-line agent program was started.
+
+# The fourth commit on top, d24a1b6f
+
+FAIL (M2 is met; one new MUST comes of telling ships by name; one older MUST found beside it)
+
+Read and run on the lead's stage 459af941.
+
+## M2: met (OBSERVED)
+
+My own case, through the game's door: a model at the watch aboard a brig that founders, let go in a whole second.
+
+| Model when she went | Then | Asked for our watch |
+|---|---|---|
+| aboard still | leaves for good | refused, and told why |
+| stood down aboard her | leaves for good | refused, and told why |
+| aboard still | leaves by its own word | the question first |
+| stood down aboard her | leaves by its own word | the question first |
+
+The two for good hold also by the checkpoint and by both replays, in this build's form and another's. Our officer visiting aboard the lost brig, who then leaves for good, is barred by the checkpoint and by both roads.
+
+**My may (the key): met.** The case I made before now stays barred. **The builder's gap, `final` tested on the key alone, does not matter:** giving back was the place it could bite, and my probe runs it.
+
+## MUST
+
+**M3. A game played on after such a load loses a ship at the next replay.** OBSERVED, new with this commit.
+
+Two brigs were made, X and Y; the replay had only Y, under X's number. That first load is right: Y is given nothing of X's. The game was played on. One model left Y's watch for good and a second was seated there. Saved, and loaded again by replay, in this build's own form:
+
+- Y's station is empty. The model holding it is gone from the game, and what was done aboard Y is left out.
+- The player is told "the X was not there in the replay", of a game that never had her.
+- The model that left Y is still barred, but its leaving is said to be at "the officer of the watch of the X's station". So a leaving is tied to the wrong ship.
+
+Both roads do it. The number is still X's in the save (`left_out` is read before the ships there are), so `_is_her` refuses Y. With names not asked in the later load, the same save loaded with Y's station held, her leaving under her own name, and nothing said. Before this commit that later load was right by the count of the record (INFERRED). A checkpoint beside the save hides it (INFERRED).
+
+Least mend: past the place in the record up to which a ship was left out, a ship of that number is this game's own, and her name is not asked. A test should play on aboard Y, save and load.
+
+**M4. A model that left for good at the consent question is asked again, once another ship is followed.** OBSERVED; the trunk's code, not this commit's.
+
+The leaving is a line in the log of the ship followed then, and `_final_at_consent` reads only the log of the ship followed now. The player is in the launch, or follows the X, and the model answers with a final `opt_out`. It is told that it is not asked again in this game. When the launch is hoisted in, or our own ship is followed again, the bar is gone: in play, by the checkpoint and by both replays.
+
+By the door: refused (409) while the launch is followed. After she is hoisted in, the plain request is stopped only by the consent record (403), and the owner's ask-again opens the question (200). The project's own test wants 409 there. No model was seated unasked. Least mend: keep such a leaving on the game, by the list this package has now. Whether it belongs in this package is the lead's to say.
+
+## SHOULD
+
+**S4. A "no" can be lost by the acts' road.** OBSERVED on a made case. A model that left by its own word is asked again after its ship is gone, and says no. The answer is kept on the game. Where the replay still has the ship, her station has the leaving without the answer; the kept one is dropped as already there, and the question is due once more. This needs a replay that parted from the play. It bars nobody wrongly and seats nobody unasked. Least mend: as the kept one is dropped, carry its answer to the station's. With the launch hoisted in as played, the "no" holds by every road.
+
+## Your other questions
+
+- **Can a load let a model that left for good be seated?** Not by this commit's changes, in any road I tried: the bar goes by the model's name, whichever ship it is said of. A ship refused for her name leaves her leavings on the game all the same.
+- **Attached to the wrong model?** No: nothing here changes whose a leaving is (reading). **To the wrong ship?** Yes, M3, in what is said. Two ships of one name cannot be told apart, and one could have the other's station; the bar holds all the same (reading).
+- **The guard:** unchanged. Nothing here touches the tick or `_put_back` but the key, which makes giving back safer (reading).
+
+## What I ran
+
+Python 3.11.18, Linux, slow tests in, at most two workers.
+- `tests/test_ship_not_there.py`: 36 passed.
+- 11 probes, then three more to pin M3 and M4, one of them run again with the owner's ask-again added.
+
+The brig was sunk by her own water's rule from my hand, which no save records; so by the acts' road she was still afloat in the replay, and the leavings were read from her station there.
+
+## Not checked
+
+The followed ship's orders, bindings and seat, which are the other reader's; Windows; a real browser; your local run and the cloud's. The owner's saves were not opened, and no agent program was started.
