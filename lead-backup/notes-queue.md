@@ -3100,3 +3100,14 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 == 16:01 UTC 23 Dec ==
 - a30e on 2a98904c: PASS WITH FINDINGS, no must, no should, three mays (may 1 older game's station already left: fallback makes a new leaving; two-line mend in the verdict; may 2 saver off/back held by no test; may 3 journal strike line 296 older). 2a98904c HAS TWO READERS NO MUST. Recorded under 302 (rec1601, to push). a30e RESUMED 16:00 on the delta b2abc2e4 at $S/wt138z -> verdict-138-guard-b2abc2e4.md. Mays go to 138 with the delta's verdict.
 - Runs 15:57: trunk check 51373543775 six jobs queued; 314 = 4 success, 10 running; aabbd977's check 3 running.
+
+== 16:11 UTC 23 Dec ==
+- Trunk 1ec83192 (docs; nudge 476 sent in it). NEXT NUDGE 477. NEXT FREE FAULT 314.
+- NEW FAULTS: 311 (tests/test_harbour.py seat-door test races its own thread; reproduced by me with a 0.3 s late stop; asked of 148 as own commit, mended test: two readers), 312 (captain in outer road for the tide counts as in port, never goes up; chart's account), 313 (merchant brig anchors late for want of hands; ask 134 whether prize's mend reaches a merchant in full detail: NOT YET ASKED).
+- aabbd977's push check 51352495034 RED by 311 only (shard 2: 1 failed 3949 passed 22 skipped; shard 0 cancelled unread). Chart told 16:10: push the should's commit now, name the tip when its check ends (green, or red by 311 alone and say so).
+- St Malo: chart's answers recorded under 184; other ports' form TAKEN; no hash yet; moved seed 7->1 to be passed by readers.
+- 148: tip b740c0ee STAGED $S/wt148u (trunk 8fca6047 + b740c0ee; head f1a53eea, tree b7cab5e6; claude/trial 429ad4af; no run). Readers: ac31 LOCAL resumed 16:07 on keys commit -> $S/verdict-148-keys-b740c0ee.md (copies under $S/rd7/); door's reader V17 after V16 (fired 16:10). Whole run when neither has a must (shared core by conftest). 311 asked of 148.
+- OFFICER: aefd's SIXTH MUST (signals/standing orders go round the kept list via told_covers) recorded under 296 and in nudge 476. aefd still reading.
+- a30e's three mays on 2a98904c: to 138 WITH the delta's verdict (not yet sent).
+- Local readers running: aefd (officer), a30e (138 delta), ac31 (148 keys) = THREE: no heavy local run of mine.
+- Runs 16:03: trunk check 51373543775 six queued; 314 4 success 10 running; 313's two pace jobs running.
