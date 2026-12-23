@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 12:11 UTC (From the saves' builder's trial: a save made inside a second loses a line of each other model answering in it, by the replay's road too, so your save at the second's end is the cure on both stacks; it does not build fault 236; the door's words after a leaving are changed by neither of you. Nudge 456 stands.) Nudge number: 457.
+Latest note: 2026-12-23, 12:16 UTC (CARRIED FAULT 300, in the play copy: a model that leaves or stands down aboard a ship other than the one followed is not in the save written at its leaving as another build reads it; before any update of the play copy the owner makes a fresh save by hand and opens that one; the mend is the saves' builder's. Nudges 456 and 457 stand.) Nudge number: 458.
