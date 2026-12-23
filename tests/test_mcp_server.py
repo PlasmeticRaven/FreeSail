@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -3773,6 +3774,20 @@ def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypat
     assert late in nxt and "submit_order" not in calls_run(g3)
     assert "== The result of your call to submit_order, cut off after 0 seconds ==" in nxt
     assert "it was run" not in nxt  # (the order was not: its own words say so)
+    # and the same where the cut call was not run because a turn had opened: its result
+    # opens with the turn and says so on its second line (the reader's fifteenth)
+    turned = (
+        "Your turn is open: sample at Morning watch, 1 bell (04:30) (a question from the "
+        "captain).\nYour call to submit_order was not run: this turn opened after your last "
+        "result, and it comes first. Read it, then call again.\n\n== Sample at 04:30 =="
+    )
+    handed = M._lost_first("readings", [("submit_order", turned, True, 0.0)])
+    assert "== The result of your call to submit_order, cut off after 0 seconds ==" in handed
+    assert turned in handed and "it was run" not in handed
+    # a call that was run and then cut is still said to have been
+    ran = "Your turn is open: sample at 04:30 (the glass).\n\n== Sample at 04:30 =="
+    handed = M._lost_first("readings", [("say", ran, True, 0.0)])
+    assert "== The result of your call to say, cut off after 0 seconds; it was run ==" in handed
     b.call("submit_order", {"text": "steer north"}, sent_at=b.given())
     assert "submit_order" in calls_run(g3)  # sent after all of it was read, it is run
     # a part on its way: a call that arrives before the part's answer is sent
@@ -4041,6 +4056,184 @@ def test_a_call_that_fails_is_no_longer_counted_as_on_its_way(tmp_path, monkeypa
     first, again, order = session(b, script)
     assert len(failed) == 1 and "== The brief" in failed[0] and "== The brief" not in first
     assert "not run" not in order and "submit_order" in given_to_the_game(g), (again[:200], order)
+
+
+@pytest.mark.parametrize(
+    "name, args",
+    [
+        ("opt_out", {"reason": "enough"}),
+        ("state", {"note": OPT_OUT_TOKEN}),
+        ("stand_down", {"reason": "enough"}),
+    ],
+)
+def test_through_the_server_a_way_out_beside_a_part_waits_for_no_slow_game(
+    tmp_path, monkeypatch, name, args
+):
+    """The reader's fifteenth reading, its first must: the order of arrival brought back
+    a fault that had been mended. By the road a real call takes, a call takes its number
+    before its part is asked for, and a way out sent beside it waited at the gate for
+    that number while the game was slow to say what was urgent. Through the server: the
+    call for a part is held at the game for as long as the test likes, with the gate's
+    own limit made longer than the test's, so that nothing passes by the valve; the way
+    out is answered while the part's call is still held. A call for a part gives its
+    number up before the game is asked anything, and a way out does not wait at the
+    gate at all."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    monkeypatch.setattr(M, "GATE_WAIT_S", BARRIER_S)
+    g, b = slow_bridge(tmp_path / "game")
+    got: dict[str, Any] = {}
+
+    async def script(c):
+        first = text(await c.call_tool("state", {}))
+        while part_of(first) and part_of(first)[0] < part_of(first)[1]:
+            first = text(await c.call_tool("state", {}))
+        page = text(await c.call_tool("library", {"topic": "tools", "section": "all"}))
+        assert part_of(page)[1] >= 4
+        b.game.slow_at = "turns"
+
+        async def part() -> None:
+            got["part"] = text(await c.call_tool("readings", {}))
+
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(part)
+            assert await anyio.to_thread.run_sync(b.game.held.wait, 30)
+            with anyio.move_on_after(BESIDE_S):
+                got["out"] = text(await c.call_tool(name, args))
+            got["part came first"] = "part" in got
+            b.game.go.set()
+
+    session(b, script, parts=True)
+    assert "out" in got, "the way out waited for the slow game's answer to the part"
+    assert not got["part came first"]  # the part's call was still held at the game
+    assert part_of_or_none(got["out"]) is None and "not run" not in got["out"]
+    assert "part" in got
+
+
+class OwnLock:
+    """A lock of the test's own for the bridge, of the two kinds the reader made (on
+    Python 3.11 a plain lock, let go with others waiting, is taken by a later comer):
+    let go, it is free for a moment before it wakes anyone, and the test's `on_free` is
+    called in that moment, once; and of those waiting it wakes the newest first."""
+
+    def __init__(self) -> None:
+        self._cond = threading.Condition()
+        self._free = True
+        self._waiters: list[object] = []
+        self.on_free: Callable[[], None] | None = None
+
+    def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
+        with self._cond:
+            if self._free:
+                self._free = False
+                return True
+            if not blocking:
+                return False
+            me = object()
+            self._waiters.append(me)
+            self._cond.wait_for(lambda: self._free and self._waiters[-1] is me)
+            self._waiters.remove(me)
+            self._free = False
+            return True
+
+    def release(self) -> None:
+        with self._cond:
+            self._free = True
+            hook, self.on_free = self.on_free, None
+        if hook is not None:
+            hook()  # the lock is free, and nobody waiting has been woken
+        with self._cond:
+            self._cond.notify_all()
+
+
+def test_calls_in_line_are_given_the_bridge_in_their_order_whatever_the_lock_does(
+    tmp_path, monkeypatch
+):
+    """The reader's fifteenth reading, its second must: the two plants nobody caught are
+    faults a model could meet on the game's own Python, and want their test. With a lock
+    of the test's own, by force. A stand_by holds the bridge; two orders wait for it in
+    the order they arrived. When the bridge is let go, a third order arrives in the
+    moment it is free and before anyone is woken, and the lock then wakes its newest
+    waiter first. The orders are given to the game in the order they arrived: the later
+    comer does not take the free bridge past those waiting, and of those waiting the
+    first in line has it, whichever the lock would have woken."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.lock = OwnLock()
+    b.call("state", {})
+    held = Held(b)
+    got: dict[str, str] = {}
+    threads: list[threading.Thread] = []
+    had_its_try: dict[int, threading.Event] = {}
+    passed = b.passed
+
+    def passed_and_say_so(ticket):
+        passed(ticket)
+        if ticket in had_its_try:
+            had_its_try[ticket].set()
+
+    monkeypatch.setattr(b, "passed", passed_and_say_so)
+
+    def send(words: str) -> None:
+        """An order sent, and its try at the bridge had before this returns."""
+        ticket = b.arrive()
+        had_its_try[ticket] = threading.Event()
+        t = threading.Thread(
+            target=lambda: got.update(
+                {words: b.call("submit_order", {"text": words}, ticket=ticket)}
+            ),
+            daemon=True,
+        )
+        threads.append(t)
+        t.start()
+        assert had_its_try[ticket].wait(BARRIER_S), words
+
+    send("steer north")
+    send("steer west")
+    b.lock.on_free = lambda: send("steer east")  # the later comer, as the bridge is let go
+    held.let_go()
+    for t in threads:
+        t.join(BARRIER_S)
+        assert not t.is_alive()
+    orders = [
+        c["args"]["text"]
+        for e in g.harness.transcript
+        for c in e.get("reply", {}).get("calls", [])
+        if c["name"] == "submit_order"
+    ]
+    assert orders == ["steer north", "steer west", "steer east"], (orders, got)
+
+
+def test_a_read_beside_a_held_call_that_fails_leaves_the_line(tmp_path, monkeypatch):
+    """The reader's fifteenth reading: a read sent beside a held call, failing with an
+    error that is not the game's own kind, left its number at the head of the line, and
+    no later order was ever answered. The failure is the read's own; the held call ends
+    as it would have, and the order sent after it is run."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = held_bridge(g, monkeypatch)
+    b.call("state", {})
+    held = Held(b)
+    reply, failed = b.game.reply, []
+
+    def fail_once(*a, **k):
+        if not failed:
+            failed.append(1)
+            raise RuntimeError("the test's own failure, of no kind the game's client knows")
+        return reply(*a, **k)
+
+    monkeypatch.setattr(b.game, "reply", fail_once)
+    with pytest.raises(RuntimeError):
+        b.call("readings", {})
+    assert failed and b._in_line == []
+    held.let_go()
+    order = threading.Thread(
+        target=lambda: b.call("submit_order", {"text": "steer north"}), daemon=True
+    )
+    order.start()
+    order.join(BESIDE_S)
+    assert not order.is_alive(), "the order after the failed read was never answered"
+    assert "submit_order" in given_to_the_game(g)
 
 
 def test_a_number_never_given_up_does_not_hold_later_calls_for_ever(tmp_path, monkeypatch):
