@@ -146,12 +146,20 @@ old digest.
 | `merchant-schooner-plymouth` | 140, be49e4393f5fe2a8 | 140, 30dfe19a7698d936 | nine lines: five of the wind's shifts by 2 to 18 seconds, one gust's mean by a knot, a far schooner lost sight of sooner | the coast's lie again, read by the planner and by the sea breeze both |
 | `lugger-roscoff` | 116, c5e271870ca97dc8 | 116, 9138f199a7b2e502 | two lines as she lies at anchor: the nearest land bears NW of her and not N; and figures no line prints, one of the world's ships 6 m off her old track from 19,800 s | two: the false bank gone from the road (put back, every word is the old one), and the coast's lie read by the sea breeze (put back with it, the digest is) |
 
-*One of the world's ships is lost in the new day.* The brig in `smack-falmouth` comes to grief on both charts: before, she took
-the ground up the Carrick road (50.2010 N 5.0339 W) and lay there to the day's end; now she stops by the Black Rock (50.1434 N
-5.0320 W) and goes down at 42,615 s. The depths along her track are the same on both. In `merchant-schooner-plymouth` another of
-the world's ships lies aground at one place on both (50.3187 N 4.1219 W). The planner's first leg out of Falmouth crosses the
-Black Rock on either chart (in `dispatches-falmouth` the ship's own answer says so of her line). Her loss is the planner's by
-this session's reading, and not proved; it is carried with fault 287, a captain who shapes a course over a rock and stands on.
+*One of the world's ships is newly lost in this day, by the planner and not by the ground.* She is the Danish merchant brig in
+`smack-falmouth`, tin from Falmouth to Roscoff. Sailed again for 24 hours three ways, her own log kept and her place each five seconds:
+
+| the chart | what becomes of her |
+|---|---|
+| before this step (cfbb125d) | aground at 6,739 s on mud up the Carrick road (50.2010 N 5.0339 W), and there to the end of 24 hours; not lost |
+| this step | "on the Black Rock" at 14,224 s, at three knots and a half on a falling tide, stove and making water; settling at 30,370 s; "lost where she lies" at 42,615 s (50.1434 N 5.0320 W) |
+| the old chart, every cell of it, with the planner alone given this step's reading of the coast's lie | as on this step, her track the same to the last figure and the same four seconds; the player's day has this step's digest at 12 hours and at 24 |
+
+So the ground is older than this step: of 40,401 depths read within a kilometre each way of the rock none differs, and its record is the same. What this step
+moves is the first mark of the plan, by a tenth of a mile (50 06.3 N 5 01.9 W, for 50 06.2 N 5 01.8 W); from there her tacks fall otherwise. On
+both charts her master's own words, from the first course he shapes, are "the line crosses the Black Rock", and he stands on: carried fault 287.
+Before, she took the mud before she came to it. (A danger is struck within a cable of its mark, `Chart`'s rule for every one, so she lies
+193 m from it.) In `merchant-schooner-plymouth` another of the world's ships lies aground at one place on both charts (50.3187 N 4.1219 W).
 
 **The planner's passages:** the 88 between eight ports and the two edges of the chart, laid on both. The same 32 are refused on
 both. In 21 a turning mark is laid elsewhere, for the coast's lie at its headland is read a little differently: off the Isles of
