@@ -164,7 +164,8 @@ Before, she took the mud before she came to it. (A danger is struck within a cab
 **The planner's passages:** the 88 between eight ports and the two edges of the chart, laid on both. The same 32 are refused on
 both. In 21 a turning mark is laid elsewhere, for the coast's lie at its headland is read a little differently: off the Isles of
 Scilly by 1,142 m (four passages), off the Isle of Bas by 835 m (twelve), three others by 71 to 111 m, and Brest's to Morlaix
-turns once fewer (refused on both). Each of the five moved marks is in 35 m of water or more, and over two miles from the shore.
+turns once fewer (refused on both). The marks moved are in 35 m of water or more; all but one lie over two miles from the shore, and
+that one, on Brest's to Morlaix, 1.35 miles, where it was 1.42. (The chart's reader counts 22: two of them by less than a metre.)
 
 ## What was planted, and what found it
 
@@ -215,6 +216,18 @@ nothing left for these to judge.
 
 And one is added, by the reader's leave: `test_a_harbours_mark_stands_at_its_height_from_afar`, Drake's Island, the Star Castle and the castle
 of Brest as the page is given them from three kilometres. On the chart before this step all three fail it.
+
+## What the chart's reader found beside it (its sixth verdict: no must)
+
+- **The Black Rock's mark at Falmouth stands 365 m south of the rock,** in 9 m of water; older than this step. To be mended with Mylor Point's
+  mark, the next of this harbour.
+- **Roscoff's road ends in a wall on the north:** 3.6 m of water and then ground that dries 2 m, within two or three cells. A lugger let go
+  near Bellin's second sounding (48.7378 N 4.0145 W) swung to the edge and lay aground 4.8 hours at a spring's low water. The port's own
+  berth is clear of it.
+- **One passage passes the Isle of Bas nearer,** at 1.5 miles for 2.1: from the south-west edge to Morlaix. Its water is good.
+- **Older, and as before:** in ten coarse cells a river is cut where the fine grid has no such depth (the Cattewater, the Laira, off Sutton
+  Pool, the Dart and one by St Mawes), seen from afar alone; and a 74 at Carrick Road's anchorage swings toward the St Mawes bank and lay
+  aground 2.9 hours at a spring's low water.
 
 ## On the trunk again
 
