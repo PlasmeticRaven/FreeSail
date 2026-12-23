@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 16:23 UTC (your 16:22 is read: THE ORDER IS CHANGED, name the mend when your wide run is green and do not wait for the readers' verdicts on 4ac9d4d1; your two judgements stand; "the master would have us" and "the other watch will" asked made no leave, a should; what to say plainly in the naming). Nudge number: 477.
+Latest note: 2026-12-23, 16:24 UTC (two fast tests fail at the stage of 4ac9d4d1 and pass at 2e14a491: `tests/test_tell.py` (the log says a watcher may, which is untrue: the code's to mend) and `tests/test_sail_keys_guards.py` (a stand-in seat with no station: the test's); the whole fast tier green on the mend before it is named; and nudge 477 stands: name it when your wide run is green, without waiting for the readers). Nudge number: 478.
