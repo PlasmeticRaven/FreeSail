@@ -50018,6 +50018,46 @@ for the two together that did not move for one of them. The digest, and the line
   shortened by a half, or by nine tenths, of what the reef takes passed the old test on all four
   ships and three hands, and fails the new one on all.
 
+### The sea drawn aboard any ship followed (carried fault 260, 2026-12-23)
+
+The World keeps a sea and a motion for its first hull alone. Aboard any other ship the snapshot had
+no `seaway`, so the new view drew flat water and a ship that neither rolled nor rose. She is now
+served the first hull's sea, with a motion of her own particulars as built. Both are kept beside the
+World (`freesail/api/viewer_sea.py`, `_lent`) and set on nothing in it.
+
+Off Cartagena (`pose1-cartagena.yaml`) at its tick 600, in one sea of 1.07 m: the frigate, heading
+090, and the Two Brothers, a merchant brig, heading 169:
+
+| Served | The frigate | Aboard the brig, the trunk | Aboard the brig, now |
+|---|---|---|---|
+| Waves drawn | 10 | 0 | 10 |
+| Heavier roll, degrees | 4.2 | none | 3.1 |
+| Heave, m | 0.47 | none | 0.66 |
+| Roll's period, s | 8.2 | none | 7.1 |
+
+**As built, and not as she floats:** the brig with eight tenths of the water that would founder her
+in her has a period of 30.9 s by her particulars as she floats, and 7.1 by her file.
+
+**When the first ship is lost** her sea stops with her last minute. After two minutes without its
+tick a copy is carried on, minute by minute from where it stopped, under the followed ship's
+ten-minute mean wind. In the forty minutes after, the wind sea served went from 1.07 to 1.14 m, with
+no step where the copy took over. A game loaded later has no record of the wind in between, so the
+copy is carried over the whole gap by the mean wind as it is then.
+
+**When the view goes to another ship** the waves about her are laid from those about the last, by
+how far apart the two lie. Over 100 m square about the new ship the water is the same to 0.7 mm
+before the change and after it. Two things would have made it jump: every hull has a seed of her
+own, by which the waves are drawn, and a sea begun anew starts at no particular phase.
+
+**What it costs:** the sea served aboard the brig takes 0.18 ms a snapshot, and aboard the frigate
+0.13 ms (medians of 200). Forty minutes of a stopped sea were made up in 0.4 ms.
+
+**Tests:** `tests/test_seaway_aboard.py`, and a fourth case of
+`test_no_wave_jumps_between_snapshots`. Planted, each failing: the trunk's file; her own seed's
+waves; not laid from the last ship's; laid the wrong way; her motion as she floats; her motion begun
+from level; the sea not carried on; the first hull's own sea carried on in place of a copy; the sea
+set on her hull; the motion set in her ship's state; the first ship's motion lent.
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
