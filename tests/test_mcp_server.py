@@ -290,6 +290,11 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
             continue
         if name == "stand_by":
             continue  # its words are longer than this bridge sends in one piece: below
+        if name == "read_log":
+            # one sentence more at this bridge, on a long read (its own test, below)
+            assert listed[name].description.startswith(t.description)
+            assert listed[name].input_schema == tools.parameters_schema(name)
+            continue
         assert listed[name].description == t.description
         assert listed[name].input_schema == tools.parameters_schema(name)
     assert listed["say"].description == M.SAY_DESCRIPTION
@@ -2871,9 +2876,9 @@ def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
     while part_of(served[-1]) and part_of(served[-1])[0] < part_of(served[-1])[1]:
         served.append(b.serve("state", {}))
     asked: dict[str, list[dict[str, Any]]] = {
-        # every topic by its contents and read whole (the catalogue whole is the longest
-        # thing the game serves, near two hundred thousand characters), and the primer's
-        # chapters one by one
+        # every topic by its contents and read whole (the catalogue and the grammar whole,
+        # the longest things the game holds, are answered at this bridge with their
+        # contents: the test after this one), and the primer's chapters one by one
         "library": [{"topic": t} for t in tools.LIBRARY_TOPICS]
         + [{"topic": t, "section": "all"} for t in tools.LIBRARY_TOPICS]
         + [{"topic": "primer", "section": str(n)} for n in range(1, 6)],
@@ -2891,8 +2896,7 @@ def test_no_result_of_any_tool_is_longer_than_a_program_may_cut(tmp_path):
                 sizes.append(len(out))
             assert max(sizes) <= RESULT_CUT_AT, (name, args, sizes)
             longest[name] = max(longest.get(name, 0), sum(sizes))
-    # they were asked, and the longest of them came whole in many parts
-    assert longest["readings"] > 10_000 and longest["library"] > 150_000, longest
+    assert longest["readings"] > 10_000 and longest["library"] > 15_000, longest  # asked
 
     async def script(c):
         return (await c.list_tools()).tools
@@ -3055,13 +3059,17 @@ def test_the_owners_window_is_told_what_the_model_is_when_the_clock_is_stopped(
     assert told.endswith(": yes. The station follows.")
 
 
-def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tmp_path):
-    """A model reading a long page in parts while it stands by (the library's catalogue
-    whole, many parts) is a model that has not yet had its next sample. The glass turns
+def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(
+    tmp_path, monkeypatch
+):
+    """A model reading a long page in parts while it stands by (the library's page of the
+    tools, at a length lowered for the test so that it is many parts) is a model that has
+    not yet had its next sample. The glass turns
     between two parts: the turn opens in the game with no call waiting. The calls that
     bring the parts are not run and do not take the turn; the first call after the last
     part is given the turn, first, and is not run. Nothing is lost and nothing is said
     twice."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
     b = g.bridge(wait=0.3, slice_s=0.1)
@@ -3069,7 +3077,7 @@ def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tm
     while part_of(first) and part_of(first)[0] < part_of(first)[1]:
         first = b.serve("state", {})
     assert "Still waiting" in b.serve("stand_by", {"until": "a glass"})
-    page = [b.serve("library", {"topic": "catalogue", "section": "all"})]
+    page = [b.serve("library", {"topic": "tools", "section": "all"})]
     assert part_of(page[0]) is not None and part_of(page[0])[1] >= 4
     assert g.harness.agent.standing_by  # a read does not end the stand-by
     page.append(b.serve("state", {}))
@@ -3080,7 +3088,7 @@ def test_a_wake_that_comes_between_the_parts_of_a_result_is_not_slept_through(tm
         assert "Your turn is open" not in page[-1]
     assert g.harness.open_sample is not None  # the turn is still there, unanswered
     whole = put_together(page)
-    assert whole.count("the catalogue of evolutions") >= 1 and len(whole) > 150_000
+    assert whole.startswith("the tools") and len(whole) > 15_000
     woke = b.serve("readings", {}).split("\n")
     assert woke[0].startswith("Your turn is open: sample at ") and woke[0].endswith("(a glass).")
     assert woke[1].startswith("Your call to readings was not run: this turn opened after")
@@ -3319,3 +3327,56 @@ def test_an_urgent_line_between_parts_is_said_on_the_next_part_once(tmp_path, mo
         assert "Breakers on the larboard bow!" in left
     after = b.serve("readings", {})  # nothing of the page is left to come: this is run
     assert part_of(after) is None or part_of(after)[2] == "readings", after[:120]
+
+
+def test_the_two_long_pages_read_whole_are_answered_with_their_contents(tmp_path):
+    """The lead's ruling of 23 December 2026: the catalogue and the grammar read whole
+    are nine results and five at this bridge, true to the rule and a poor thing to read.
+    Asked for with `section: all`, each is refused in words that say how long it would
+    have been, and answered with its contents, as if no section had been asked, so that
+    the next call can name one. A section of either, and every other page read whole, is
+    served as before. And `read_log`'s own words say that a long read comes in parts and
+    how to ask for less."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+    first = b.serve("state", {})
+    while part_of(first)[0] < part_of(first)[1]:
+        first = b.serve("state", {})
+    for page, asked, results in (
+        ("catalogue", {"topic": "catalogue", "section": "all"}, 9),
+        ("grammar", {"topic": " The  Grammar ", "section": "ALL"}, 5),
+    ):
+        out = b.serve("library", asked)
+        assert part_of(out) is None and len(out) <= RESULT_CUT_AT
+        refusal, _, contents = out.partition("\n\n")
+        assert refusal.startswith(f"The {page} is not given whole at this door: it is about ")
+        assert f"characters, which would be {results} results to read." in refusal
+        assert refusal.endswith(
+            f"Its contents follow, as if you had asked for the {page} with no section: ask "
+            "for the section you want by a word of its heading or its number."
+        )
+        # the contents are the page's own, as a call with no section gives them (but for
+        # the book's number and hour in its first line)
+        plain = b.serve("library", {"topic": page})
+        assert contents.split("\n")[1:] == plain.split("\n")[1:]
+        assert contents.startswith(f"the {page}, opened ")
+    # a section of either is served as before, with no refusal
+    one = b.serve("library", {"topic": "catalogue", "section": "boxhaul"})
+    assert one.startswith("the catalogue, ") and "not given whole" not in one
+    # and every other page read whole is served as before
+    tools_page = b.serve("library", {"topic": "tools", "section": "all"})
+    assert tools_page.startswith("the tools, opened ") and len(tools_page) > 15_000
+
+    async def script(c):
+        return (await c.list_tools()).tools
+
+    listed = {t.name: t for t in session(b, script)}
+    said = listed["read_log"].description
+    assert said.startswith(TOOLS["read_log"].description)
+    assert said.endswith(
+        " At this door a long read comes in parts (the newest 200 lines of a busy log in "
+        "two, a thousand in ten): for less, ask for fewer with count, or begin later with "
+        "since_tick."
+    )
+    assert len(said.encode()) <= CUT_AT_BYTES
