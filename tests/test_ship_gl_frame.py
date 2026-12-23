@@ -37,6 +37,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
 
+from own_page import PAGE_OPEN_MS  # noqa: E402
 from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import chromium, decode, held_game, open_page  # noqa: E402
 
@@ -668,7 +669,7 @@ def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
     she shows a stern lantern, the hull's light and the press, and the table it read."""
     pg = open_page(gl_browser, gl_game, "?view=webgl" + query)
     try:
-        pg.wait_for_function(SETTINGS_READ, timeout=30_000)
+        pg.wait_for_function(SETTINGS_READ, timeout=PAGE_OPEN_MS)
         pg.evaluate(WATCH)
         opts = pg.evaluate(MESH_OPTS)
         last = pg.evaluate(LAST)

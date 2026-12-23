@@ -7,12 +7,16 @@ hysteresis; the pace with the cap full; a checkpoint with a crewed ship."""
 
 from __future__ import annotations
 
+import random
 import time
+from datetime import datetime
 
 import pytest
 
 from freesail import units
+from freesail.api.session import make_world
 from freesail.core import replay as replay_mod
+from freesail.core.world import Scenario
 from freesail.world import crews as K
 from freesail.world.geo import bearing_and_distance
 from tests.test_brains import put, world_at
@@ -948,6 +952,132 @@ def test_a_ship_woken_keeps_her_streams_and_her_sail_follows_the_plans_word():
     assert K._sail_state_of(crew) == "under reefed topsails"  # before her captain's judgement
     w.run(61)
     assert crew.shape == "full"
+
+
+def _near_again(w, b) -> None:
+    """Brought three miles from the ship and woken by the switch at its next minute."""
+    b.position = w.position.advanced(0.0, 3.0 * units.NAUTICAL_MILE)
+    w.run(61)
+    assert b.crew.shape == "full"
+
+
+def test_fault_282_a_ship_woken_again_believes_herself_where_she_is():
+    """Carried fault 282: her account is set to the truth at every waking, and stays there.
+    Her log-board from before she slept was left in hand, and in her first second awake the
+    whole of her sleep was run on at her last logged speed: after an hour asleep she woke
+    6.0 miles out the second time and 6.3 the third, where her first waking was exact. Now
+    she wakes within a quarter of a mile, and ten minutes on is within half a mile."""
+    w = hove_to_world()
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    w.run(61)
+    crew = b.crew
+
+    def out() -> float:
+        return nm_between(crew.navigation.account_now(), crew.position)
+
+    assert out() < 0.05  # her first waking, as it was
+    for _ in range(2):
+        w.run(600)
+        _asleep(w, b)
+        assert crew.navigation._n > 0  # a board in hand
+        w.run(3600)
+        assert crew.shape == "far"
+        _near_again(w, b)
+        assert out() < 0.25
+        w.run(600)
+        assert out() < 0.5
+
+
+def test_fault_282_a_waking_draws_one_figure_from_her_own_reckoning_and_from_no_other_ships():
+    """Carried fault 282: laying her board down draws the steering's error, one figure, from
+    the waking ship's own "reckoning" stream. No stream of the player's ship is drawn from,
+    nor of another crewed ship beside her, nor any other of her own."""
+    w = hove_to_world()
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    put(w, "brig-sloop", "britain", "49 31 N 5 27 W", "bound for Falmouth", "bound for Falmouth")
+    w.run(661)
+    crew = b.crew
+    assert len(w.hulls) == 3 and crew.shape == "full"
+    K.demote(w, b)
+    b.position = w.position.advanced(0.0, 9.0 * units.NAUTICAL_MILE)  # beyond the range
+    w.run(1200)
+    assert crew.shape == "far"
+
+    def drawn() -> dict[tuple[str, str], object]:
+        streams = {}
+        for hid, hull in w.hulls.items():
+            for name in hull.rng.stream_names():
+                streams[hid, name] = hull.rng.stream(name).getstate()
+        return streams
+
+    before = drawn()
+    assert len({hid for hid, _ in before}) == 3
+    expected = random.Random()
+    expected.setstate(before[b.id, "reckoning"])
+    expected.gauss(0.0, 1.0)
+    K.promote(w, b)
+    after = drawn()
+    assert {key for key in after if after[key] != before.get(key)} == {(b.id, "reckoning")}
+    assert after[b.id, "reckoning"] == expected.getstate()
+    # and her sleep of twenty minutes is not run on (it was, two miles, in the next second)
+    w.run(1)
+    assert nm_between(crew.navigation.account_now(), crew.position) < 0.25
+
+
+def test_fault_282_a_ship_who_sleeps_at_her_noon_wakes_where_she_is():
+    """Carried fault 282, the board empty at her sleep: her noon is worked on the first
+    second of a minute, and the ships are put to sleep on that same second. Nothing is on
+    her board then for the waking to lay down, and the time asleep was owed all the same:
+    two hours asleep, she was 13.0 miles out a minute after she woke, with her board laid
+    down first and no more. Her next board is begun at her waking, and with it all that is
+    worked from its beginning: the board in hand on the slate, its hours, and the tide the
+    master allows for them."""
+    w = make_world(
+        7,
+        "data/ships/frigate-36.yaml",
+        Scenario(
+            start_time=datetime(1805, 6, 12, 12, 29),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="channel-west",
+            nation="britain",
+        ),
+    )
+    w.submit("set plain sail")
+    w.submit("heave to")
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    w.run(61)
+    crew, nav = b.crew, b.crew.navigation
+    while not [e for e in crew.log if e.kind == "reckoning.noon"]:
+        w.run(1)
+        assert w.clock.tick < 1200
+    assert w.clock.ship_time.second == 0 and nav._n == 0  # her board worked this second
+    K.demote(w, b)
+    b.position = w.position.advanced(0.0, 9.0 * units.NAUTICAL_MILE)  # beyond the range
+    w.run(7200)
+    assert crew.shape == "far" and nav._n == 0
+    _near_again(w, b)
+    woke = [e for e in crew.log if e.kind == "crew.promoted"][-1].tick
+    w.run(60)
+    assert nm_between(nav.account_now(), crew.position) < 0.25
+    w.run(1140)  # past a quarter of an hour, when the tide of it is summed
+    assert nm_between(nav.account_now(), crew.position) < 0.5
+    first = next(x for x in [*nav.reckoning.slate, nav._in_hand()] if x["kind"] == "board")
+    assert first["from"] == woke
+    boards = [x for x in [*nav.reckoning.slate, nav._in_hand()] if x["kind"] == "board"]
+    awake_h = (w.clock.tick - woke) / 3600.0
+    assert sum(x["hours"] + x["hove_to_h"] for x in boards) <= awake_h + 0.01
+    for i in (0, 1):  # no stream of the book's is over four knots here
+        assert abs(sum(x["tide"][i] for x in boards)) <= 4.0 * awake_h
 
 
 # -- step 7: the cap's order with a stationed hull; a hull at anchor awake ------------------
