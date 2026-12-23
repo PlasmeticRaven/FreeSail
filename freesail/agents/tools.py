@@ -1011,7 +1011,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     if commands:
         # the command devolved on the station (decision 63): the captain's authority whole
         return text, "", COMMAND
-    if reports.told_covers(ship, getattr(agent, "told", ()), text, order, vocab):
+    if reports.told_covers(ship, reports.captains_words(agent), text, order, vocab):
         # an order the captain told the station to carry out is his word for it (decision
         # 63): never refused for what he was told to do
         return text, "", TOLD
@@ -1105,6 +1105,23 @@ def own_order(world: World, text: str) -> bool:
     return spec is not None and spec.object in ("free", "needs")
 
 
+def off_watch_order(world: World, station: str, text: str) -> bool:
+    """Whether an order is one a station gives with the deck or without: its own reckoning,
+    the deck's conversation, its own moves and the books, a person's own needs and free
+    lines, and what the captain told it to do. The one list of them, for a model at the
+    station (`call`) and for the player at it (`agents.seat.PlayerSeat.submit`): kept in two
+    places, the player's was without the moves, the needs and the told, and an officer with
+    no deck could neither go below nor eat, drink, sleep or ask how he was (the owner, 23
+    December)."""
+    return (
+        own_reckoning_order(world, text)
+        or conversation_order(world, text)
+        or reach_order(world, text)
+        or own_order(world, text)
+        or told_order(world, station, text)
+    )
+
+
 def told_order(world: World, station: str, text: str) -> bool:
     """Whether an order is one the captain told the station to carry out (decision 63;
     package 65, step 3): his word for that thing, given with the deck or without, and the
@@ -1117,7 +1134,7 @@ def told_order(world: World, station: str, text: str) -> bool:
         if seat is None or seat.station.name != station:
             return False
         harness = seat
-    told = getattr(harness.agent, "told", None) or ()
+    told = reports.captains_words(harness.agent)
     if not told:
         return False
     try:
@@ -2080,14 +2097,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     # without); and a station with no deck at all (the master's, the lookout's, a
     # passenger's) is judged by its domain alone
     needs_deck = tool.needs_deck and not (
-        name == "submit_order"
-        and (
-            own_reckoning_order(world, str(args.get("text", "")))
-            or conversation_order(world, str(args.get("text", "")))
-            or reach_order(world, str(args.get("text", "")))
-            or own_order(world, str(args.get("text", "")))
-            or told_order(world, station, str(args.get("text", "")))
-        )
+        name == "submit_order" and off_watch_order(world, station, str(args.get("text", "")))
     )
     if (
         needs_deck

@@ -1225,6 +1225,15 @@ class Station:
     # never from a wardroom file; "" where the world keeps no people or binds nobody
     outline: str = ""
 
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """A station read from a checkpoint is known for one as a station made is: the list of
+        their actors is the process's and in no save, so that in a game taken up by a server just
+        started the officer's own needs were refused as a standing order's (the owner, 23
+        December), a model's lines were rolled up at speed, and his orders were journaled for the
+        captain's as well as for his own acts."""
+        self.__dict__.update(state)
+        self.__post_init__()
+
     def __post_init__(self) -> None:
         # the station's lines are kept as they are at any speed (package 29b)
         STATION_ACTORS.add(station_actor(self.name))
@@ -2749,6 +2758,9 @@ class AgentState:
     deck_tick: int | None = None
     deck_stamp: str = ""
     told: list[str] = field(default_factory=list)
+    # the captain's own words among them, for the orders they give leave for (`world.reports.
+    # captains_words`); None in a checkpoint from before they were kept apart
+    bidden: list[str] | None = field(default_factory=list)
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""

@@ -5021,6 +5021,8 @@ class Harness:
         # the captain's word kept (decision 63; package 65, step 3): an order he tells the
         # station to carry out is his word for that thing (`reports.told_covers`)
         a.told.append(words)
+        if getattr(a, "bidden", None) is not None:
+            a.bidden.append(words)
         if by:
             return f"By {by}: {officer} to the {self.station.name}: {words}"
         return f"The captain to the {self.station.name}: {words}"
