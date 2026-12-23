@@ -79,6 +79,7 @@ from typing import Any
 
 from freesail import units
 from freesail.agents.seat import seat_player
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -184,7 +185,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+    return replay_mod.save_name(world)
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -204,15 +205,18 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        p = replay_mod.save_to_file(w, agent_save_path(w))
-        if out is not None:
-            # the digest, so a replay of the file can be checked against it (`replay`)
-            print(
-                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
-                file=out,
-                flush=True,
-            )
-        return str(p)
+        path = agent_save_path(w)
+
+        def told(whole: World) -> None:
+            if out is not None:
+                # the digest, so a replay of the file can be checked against it (`replay`)
+                print(
+                    f"Saved to {path} ({reason}); the log's digest is {whole.log.digest()[:16]}.",
+                    file=out,
+                    flush=True,
+                )
+
+        return str(replay_mod.save_to_file(w, path, then=told))
 
     existing = world.agents.get("watcher")
     if existing is not None:
@@ -911,7 +915,9 @@ class Console(FaultKeeper):
             seat = getattr(self.world, "player_seat", None)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            line, guess = sail_keys.door_order(self.world, line, actor)
+            guess = None
+            if not (active and glass_from_below(self.world, seat.station.name, line)):
+                line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None:
                 self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True

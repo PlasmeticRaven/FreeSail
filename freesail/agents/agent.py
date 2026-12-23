@@ -445,8 +445,9 @@ OFFICER_DOMAIN_WORDS = (
     "belay the captain's standing orders, unless the captain's word allows it: either a "
     "named thing ('you may tack ship'), or his general authority to work the ship ('you "
     f"may work the ship'), which keeps back {GENERAL_KEPT_BACK_WORDS}. What he has allowed "
-    "stands until he takes it back or the officer leaves the station, and has force only "
-    "while the officer has the deck. To avoid an immediate danger the officer may, on his "
+    "stands until he takes it back or the officer leaves the station: a named thing with the "
+    "deck or without, his general authority only while the officer has the deck. "
+    "To avoid an immediate danger the officer may, on his "
     "own word and giving his reason (submit_order with danger='...'), alter her course by "
     "any helm order ('helm a-lee', 'hard a-weather', 'bear away two points', 'steer "
     "NW'), heave to or let go an anchor; the log says that he did and why."
@@ -1017,7 +1018,7 @@ class Authority(Enum):
                 "ship hears it, and a refusal is written in the log. You are seated "
                 "without the deck: the captain gives it ('you have the deck') and takes it "
                 "back ('I have the deck') as often as he likes, and neither ends your "
-                "part; you give orders only while you have it."
+                "part; without it you give the ship only what he has told you to, or allowed."
             )
         return (
             f"The {station} may submit orders in the order language at the level of "
@@ -1225,6 +1226,15 @@ class Station:
     # never from a wardroom file; "" where the world keeps no people or binds nobody
     outline: str = ""
 
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """A station read from a checkpoint is known for one as a station made is: the list of
+        their actors is the process's and in no save, so that in a game taken up by a server just
+        started the officer's own needs were refused as a standing order's (the owner, 23
+        December), a model's lines were rolled up at speed, and his orders were journaled for the
+        captain's as well as for his own acts."""
+        self.__dict__.update(state)
+        self.__post_init__()
+
     def __post_init__(self) -> None:
         # the station's lines are kept as they are at any speed (package 29b)
         STATION_ACTORS.add(station_actor(self.name))
@@ -1354,7 +1364,9 @@ OFFICER_BRIEF = (
     "You are the officer of the watch, in the place of {person}. You have what the "
     "captain has, the log and the readings, and no more. Without the deck you are off "
     "watch: you read, speak, answer the captain and keep your journal as the watcher "
-    "does. With it you keep the ship as the captain's night orders say: his standing "
+    "does, and from the deck or aloft you may put a glass on a sail ('the glass on the "
+    "brig', 'make her out'). With it you keep the ship as the captain's night orders say: "
+    "his standing "
     "orders stand, the book holds them, and your own orders are given with submit_order "
     "in the order language, as he would type them; the log says each as yours ('By the "
     "officer of the watch: taking in the royals'). What is yours to order, what wants the "
@@ -2749,6 +2761,14 @@ class AgentState:
     deck_tick: int | None = None
     deck_stamp: str = ""
     told: list[str] = field(default_factory=list)
+    # the captain's own words among them, for the orders they give leave for (`world.reports.
+    # captains_words`); None in a checkpoint from before they were kept apart
+    bidden: list[str] | None = field(default_factory=list)
+    # what stands for the station by those words (`world.leave`): the leaves, which of his words
+    # held orders and are not taken back, and how many are read; None before the first is
+    leaves: list[Any] | None = None
+    ordered: list[int] = field(default_factory=list)
+    heard_upto: int = 0
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""

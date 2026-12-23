@@ -50148,3 +50148,24 @@ words not to part them.
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
+
+**What the captain told an officer is leave for what he told and no more (carried faults 296 and 298, 23 December; `world/leave.py`): no pinned day moved.** The captain's words were searched for the order's at every asking: "do not set the royals" held "set the royals", "she'll steer easier" held "steer E", and "the weather bowlines" held "eat". They are read once now, as he speaks, for the game's own orders; what they give leave for or end is kept with the station (`AgentState.leaves`) and said in the log there and then ("The officer of the watch may set the royals, by the captain's word."; "The captain's word to set the royals is taken back."), and what the officer may do is asked of that. The module's head has its four rules. Nothing lapses by time.
+
+**Read more widely than the rules' words:** a course by its name ends another course, and yards braced another way end the bracing before, though neither is a pair of the vocabulary's `undoes`.
+
+Counted over the kept playtests of this repository, each game with her own ship, by the words told an officer before each of his orders (41 saves, 892 such words, 2,199 orders):
+
+| | orders |
+|---|---|
+| covered before | 337 |
+| covered before and after | 213 |
+| covered before and not after | 124 |
+| covered after and not before | 162 |
+
+Of the 124, 53 are a person's own needs and moves (`eat`, `go below`), which want no leave; 41 are `sound the well`, out of "all is quiet and well"; 4 are `steer E`, out of "she'll steer easier"; and 10 name another course ("steer E by N ½ N", of `steer E by N`). The other 16 were read one by one: another order or two in one, a route by another point, words that name no part of the ship ("the reefs"), a course the captain had since changed, and four of sails he named with no verb ("Make more sail if you please, Mr Pearce, topmast staysails and topgallants"), for which an officer who reads the words would hold himself bidden and the game does not. The 162 are orders in other words of the same meaning ("steer west by south for now", of `steer W by S`), parts of what was told (`set the main gaff topsail`, of "set the gaff topsail") and lists.
+
+**Every order against itself.** The 1,980 phrases of the vocabulary's orders of the ship, told and forbidden in their own words: 1,976 read, none wrong (`tests/test_knowledge.py`, a quarter in the fast tier). A sweep of 6,508 orders the grammar reads, one for each verb, object and modifiers, 13 ways told and 11 taken back: taken back and still leave, none; told and refused, seven, `steer` with no course said (two) and `belay` with a list after it (five).
+
+**What it costs.** A word of the captain's takes some 13 ms to read, once, and 277 at the worst (a long one, with 42 leaves standing); an asking takes 56 with as many. A long game from before is worked through once, 5 s for 133 words. Over the longest kept game's 133 words told, an order never told took 1.96 s to refuse at 40697cec, at every asking.
+
+**The first ship's own case of carried fault 294:** on 80755670 her officer's leaving wrote a checkpoint that could not be read with no consort in the game, his harness holding a hull too; da224d45 mended that as well.
