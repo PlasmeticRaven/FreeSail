@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:45 UTC (65eb5d3f and 2548043a are MERGED, trunk 7733e3d0; d866d3ab, 8ae65fbc and the tip 91668d57 are staged and with both readers, 8ae65fbc being the shared core; the code reader's whole verdict on the four is in, with a new should on 3cb5e8e6 ruled mended before the merge, carried fault 298: another station's word counts as the captain's for a player officer.) Nudge number: 455.
+Latest note: 2026-12-23, 11:56 UTC (Your answers on 8ae65fbc read; the full disk ruled: the path off the seat's list, and the line only where it cannot enter the digest or the journal; fault 296: YOUR shape ruled in, a commit of its own after 298's, with a table test each way and the counts; no lapse by time; new commits named in order when your wide run is read.) Nudge number: 456.
