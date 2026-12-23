@@ -42,6 +42,7 @@ PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures
 
 import numpy as np  # noqa: E402
 from messages_api import MODEL, MessagesServer, fake_store  # noqa: E402
+from own_page import close_served  # noqa: E402
 
 from freesail.agents import api, consent  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
@@ -138,8 +139,7 @@ class LiveGame:
         self.driver.go()  # the clock runs, so a station is sampled between its turns
 
     def close(self) -> None:
-        self.server.should_exit = True
-        self.thread.join(timeout=10)
+        close_served(self.server, self.thread)
 
     @property
     def harness(self) -> Any:
@@ -153,6 +153,59 @@ class LiveGame:
                     return
             time.sleep(0.05)
         raise AssertionError("the door did not get there in time")
+
+
+def test_a_served_game_is_stopped_only_once_its_pages_are_gone(tmp_path, monkeypatch):
+    """A page closed and the game's server stopped the next moment, as every test of a page ends
+    (`own_page.close_served`; nudge 427): nothing is raised in the server's thread, and the thread
+    ends. The page goes as a browser's does, its close sent and the line left for the server to
+    put down, and the server is a third of a second about it, as on a loaded machine: asked to
+    stop between the two, uvicorn raises InvalidState there."""
+    from websockets.sync.client import connect
+
+    from freesail.ui.guard import MARK_QUERY
+
+    raised: list[Any] = []
+    monkeypatch.setattr(threading, "excepthook", lambda args: raised.append(args.exc_value))
+    game = LiveGame(tmp_path)
+    try:
+        game.driver.hold()
+
+        class Slow:
+            """The socket's line, put down a third of a second after it is asked."""
+
+            def __init__(self, line: Any, loop: Any):
+                self.line, self.loop = line, loop
+
+            def __getattr__(self, name: str) -> Any:
+                return getattr(self.line, name)
+
+            def close(self) -> None:
+                self.loop.call_later(0.3, self.line.close)
+
+        served_by = game.server.config.ws_protocol_class
+        made = served_by.connection_made
+
+        def connection_made(self: Any, line: Any) -> None:
+            made(self, Slow(line, self.loop))
+
+        monkeypatch.setattr(served_by, "connection_made", connection_made)
+        address = game.url.replace("http", "ws", 1)
+        mark = game.app.state.guard.token
+        where = f"{address}/ws?{MARK_QUERY}={mark}"
+        with connect(where, origin=game.url, max_size=None) as page:
+            assert json.loads(page.recv(timeout=30))["type"] == "hello"
+            with page.protocol_mutex:
+                page.protocol.send_close(1001)
+                page.socket.sendall(b"".join(page.protocol.data_to_send()))
+            end = time.monotonic() + 10
+            while page.protocol.close_rcvd is None:  # answered, and the line not yet down
+                assert time.monotonic() < end, "the page's close was not answered"
+                time.sleep(0.01)
+            game.close()
+    finally:
+        game.close()
+    assert raised == [] and not game.thread.is_alive()
 
 
 @pytest.fixture(scope="module")
