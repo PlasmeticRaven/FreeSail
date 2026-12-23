@@ -306,6 +306,76 @@ NOT_YET_WORDS = "Your turn has not come yet; this call continues the wait for it
 WAITED_WORDS = "This call waited for your turn; that wait is over."
 
 
+# The length no result of a tool of this bridge passes (carried fault 262, the owner's own
+# play of the gate: every model seated through a command-line agent as an officer or a
+# captain said its brief had reached it cut off). A command-line agent's program does not
+# give its model a long result whole: by the documentation of the one whose model said so
+# (read for the project on 23 December 2026), a text result longer than 50,000 characters
+# is saved to a file and its name given in the result's place, which a seat with no tool
+# of the program's own cannot open; and a second limit is counted in tokens, 25,000 by
+# default. 24,000 characters is under both whatever the words are, since no token is
+# shorter than a character; it is above the consent brief as sent (about 20,000, which is
+# known to have arrived whole and is the owner's words, not to be parted where it need
+# not be); and it is under half of the first limit. A longer result is served in parts.
+RESULT_AT_MOST = 24_000
+# What a tool tells a program that honours it: the result may be this long (the
+# program's own allowance for a tool, declared in the tools' list; a second line, and not
+# the thing leaned on: no result is longer than `RESULT_AT_MOST` whether it is honoured
+# or not).
+RESULT_ALLOWANCE = {"anthropic/maxResultSizeChars": 100_000}
+# The room a part's first and last lines are given within `RESULT_AT_MOST`
+PART_LINES_ROOM = 1_000
+PART_HEAD = "== Part {k} of {n} of the result of {name}{how} =="
+PART_MID_LINE = "; it begins in the middle of a line"
+PART_NOT_RUN = " (your call to {name} was not run: the parts of a result come first)"
+PART_MORE = (
+    "== Part {k} of {n} ends here, and the result is not whole. Nothing of it is lost: "
+    "call any tool for part {next} (state will do; that call is not run). No call is run "
+    "until the last part is read, but opt_out, stand_down and hand_over, which are taken "
+    "at once. =="
+)
+PART_LAST = "== Part {n} of {n}, the last: the result is whole now, and calls are run again. =="
+# The ways out, which never wait for a result's parts to be read
+WAYS_OUT_NAMES = ("opt_out", "stand_down", "hand_over")
+# Told beforehand, in the server's instructions (`{again}` is how the brief is read again)
+PARTS_WORDS = (
+    "A long result comes in parts: each says in its first and last lines which part it "
+    "is, and any tool call brings the next (that call is not run). Should a result reach "
+    "you cut short all the same, nothing is lost in the game: {again}, and readings, "
+    "read_log and read_journal give the rest again."
+)
+
+
+def in_parts(text: str, room: int) -> list[tuple[str, bool]]:
+    """`text` as pieces of at most `room` characters, in order, each with whether it
+    begins in the middle of a line. A piece ends at the end of a line wherever a line
+    fits (the line's end is not kept: the pieces of whole lines, joined by a new line,
+    are the text); a line longer than `room` is cut where the room ends, and the piece
+    after the cut is joined to it by nothing."""
+    pieces: list[tuple[str, bool]] = []
+    now: list[str] = []
+    size = 0
+    mid = False
+
+    def close(next_mid: bool) -> None:
+        nonlocal now, size, mid
+        pieces.append(("\n".join(now), mid))
+        now, size, mid = [], 0, next_mid
+
+    for line in text.split("\n"):
+        while len(line) > room:  # a line that fits in no piece: cut where the room ends
+            if now:
+                close(False)
+            pieces.append((line[:room], mid))
+            line, mid = line[room:], True
+        if now and size + 1 + len(line) > room:
+            close(False)
+        size += len(line) + (1 if now else 0)
+        now.append(line)
+    close(False)
+    return pieces
+
+
 # The first sample's readings where the situation at the seating, read just above it in
 # the same result, has given the same rows (package 148, the first real seat's finding:
 # the first sample repeated nearly every reading just given). Nothing is withheld, only
@@ -519,7 +589,9 @@ INSTRUCTIONS = (
     "of the first tool call (any tool; that call is not run), the prompt 'brief', and the "
     "resource freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
+    + PARTS_WORDS.format(again="the brief is read again as the prompt 'brief'")
+    + f" {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -532,7 +604,9 @@ LAUNCHED_INSTRUCTIONS = (
     "tool reads it. It is also available as the prompt 'brief' and the resource "
     "freesail://brief. A model with no consent on record is first asked whether it "
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
-    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} {STAND_BY_WEATHER_WORDS}"
+    f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
+    + PARTS_WORDS.format(again="get_brief reads the brief again")
+    + f" {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
@@ -729,6 +803,62 @@ class Bridge:
         # so that a held call about to answer lets one finish and then reads the game
         self._out = threading.Lock()
         self._outs = 0
+        # the parts of a long result not yet read (carried fault 262; `served`): the
+        # tool's name, the parts' count, and those still to come, each with whether it
+        # begins in the middle of a line
+        self._parts_lock = threading.Lock()
+        self._parts: tuple[str, int, list[tuple[str, bool]]] | None = None
+
+    # -- a long result, in parts (carried fault 262) ------------------------------------
+
+    def next_part(self, name: str, args: dict[str, Any] | None) -> str | None:
+        """The next part of a result this bridge is still serving, in place of running the
+        call: a model has not read a result until it has read its last part, and no call
+        is run on a result half read (a turn it has not seen whole, a brief without its
+        orders). None where nothing is pending; and for a way out (`opt_out`, the token
+        in any argument, `stand_down`, `hand_over`), which is never made to wait: the
+        parts still to come are dropped, and the call is run."""
+        with self._parts_lock:
+            if self._parts is None:
+                return None
+            raw = _raw_of(name, args)
+            given = {k: v for k, v in (args or {}).items() if v is not None}
+            token = opt_out_in(Reply(calls=(ToolCall(name, given),), raw=raw)) is not None
+            if name in WAYS_OUT_NAMES or token:
+                self._parts = None
+                return None
+            of, n, left = self._parts
+            body, mid = left.pop(0)
+            k = n - len(left)
+            if not left:
+                self._parts = None
+            how = (PART_MID_LINE if mid else "") + PART_NOT_RUN.format(name=name)
+            return self._part(of, k, n, body, how)
+
+    @staticmethod
+    def _part(of: str, k: int, n: int, body: str, how: str) -> str:
+        head = PART_HEAD.format(k=k, n=n, name=of, how=how)
+        last = PART_LAST.format(n=n) if k == n else PART_MORE.format(k=k, n=n, next=k + 1)
+        return f"{head}\n{body}\n{last}"
+
+    def served(self, name: str, text: Any) -> Any:
+        """A tool's result as the client is given it: whole where it is no longer than
+        `RESULT_AT_MOST`, else its first part, the rest kept for the calls that follow
+        (`next_part`). A result that is not words alone (words with pictures) is given as
+        it is. Nothing of the text is lost or reordered: the parts, less their first and
+        last lines, are the text."""
+        if not isinstance(text, str) or len(text) <= RESULT_AT_MOST:
+            return text
+        pieces = in_parts(text, RESULT_AT_MOST - PART_LINES_ROOM)
+        with self._parts_lock:
+            self._parts = (name, len(pieces), pieces[1:])
+        return self._part(name, 1, len(pieces), pieces[0][0], "")
+
+    def serve(self, name: str, args: dict[str, Any] | None = None, **kw: Any) -> Any:
+        """One call as the MCP server answers it (`_tool`): a pending part first, else the
+        call run and its result served. For a caller that is not the MCP server (a test)."""
+        part = self.next_part(name, args)
+        return part if part is not None else self.served(name, self.call(name, args or {}, **kw))
 
     # -- the calls in flight ------------------------------------------------------------
 
@@ -1594,6 +1724,9 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
         args = _raw_arguments(ctx)
         if args is None:
             args = {k: v for k, v in kwargs.items() if v is not None}
+        part = bridge.next_part(name, args)  # a long result's next part comes first
+        if part is not None:
+            return part
         call_id = bridge.begin_call()
         call = functools.partial(
             bridge.call, name, args, _client(ctx), call_id=call_id, progress=_progress(ctx)
@@ -1607,7 +1740,7 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
             bridge.cut_off(call_id)
             raise
         bridge.delivered(call_id)  # no await after this: the SDK answers the call now
-        return out
+        return bridge.served(name, out)
 
     fn.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
         [inspect.Parameter("ctx", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=Context)]
@@ -1617,7 +1750,13 @@ def _tool(bridge: Bridge, name: str, description: str, schema: dict[str, Any], p
         ],
         return_annotation=str,
     )
-    tool = McpTool.from_function(fn, name=name, description=description, structured_output=False)
+    tool = McpTool.from_function(
+        fn,
+        name=name,
+        description=description,
+        structured_output=False,
+        meta=dict(RESULT_ALLOWANCE),
+    )
     tool.parameters = schema  # the table's own words, as the local runner sends them
     return tool
 

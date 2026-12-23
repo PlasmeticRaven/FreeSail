@@ -65,6 +65,29 @@ VIEW_PARTS = (
 # The hull's two lights (nudge 205): the pilot's flat light by default, until the owner chooses.
 HULL_LIGHTS = ("flat", "smooth")
 
+# The reasoning effort a command-line agent's session is started with where the owner has
+# chosen none (the owner's note of 19 December 2026: medium, and not whatever the program
+# does when told nothing), and the word that asks for exactly that: nothing said of effort,
+# the program's own. An effort is one plain word of the program's own (`codex_effort`).
+DEFAULT_CODEX_EFFORT = "medium"
+CODEX_EFFORT_UNSET = "unset"
+_EFFORT_WORD = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+
+
+def codex_effort(value: Any, *, default: str = DEFAULT_CODEX_EFFORT) -> str:
+    """An effort as the door carries it: text, its ends stripped, in small letters; empty
+    is `default`; anything but one plain word is refused in words."""
+    if not isinstance(value, str):
+        raise SettingsError("The Codex effort must be text.")
+    word = value.strip().lower() or default
+    if word and not _EFFORT_WORD.fullmatch(word):
+        raise SettingsError(
+            "The Codex effort is one plain word, as the program knows it (medium, high); "
+            f"'{CODEX_EFFORT_UNSET}' leaves it to the program."
+        )
+    return word
+
+
 DEFAULTS: dict[str, Any] = {
     "server": {"host": "127.0.0.1", "port": 8000, "open_browser": True},
     "game": {
@@ -95,7 +118,7 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
-        "codex": {"model": "", "executable": ""},
+        "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
         # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
         # name as its program knows it, and the program's full path where it is not found
         "claude": {"model": "", "executable": ""},
@@ -446,6 +469,9 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Claude Code door's {name} must be text.")
         out["doors"]["claude"][name] = value.strip()
+    out["doors"]["codex"]["effort"] = codex_effort(
+        out["doors"]["codex"].get("effort", DEFAULT_CODEX_EFFORT)
+    )
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
