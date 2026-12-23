@@ -26,6 +26,7 @@ passed.
 - 7-1097: the Dart in its own bed, at Collins's soundings, with Kingswear's hill where the river
   ran and both castles on their rocks (b); a brig and a frigate swing clear at the anchorage at the
   lowest tide (7-1098), and sail in and out at low water (7-1099).
+- 7-1100: Mylor Point on its own shore, and White's two leading lines into Falmouth by it.
 - 7-1101: the two rocks before Dartmouth lie by Imray's bearings and distances; 7-1102: the open
   Channel's stream does not run through the river, and runs as it did outside the Range.
 """
@@ -1234,3 +1235,25 @@ def test_truth_7_1101b_kingswear_castle_is_in_one_with_the_blackstone_from_the_h
     rock, keep = (bearing_and_distance(home, x)[0] for x in (black, castle))
     assert keep - rock == pytest.approx(0.0, abs=3.0)
     assert (keep + 21.5) % 360.0 == pytest.approx(33.75, abs=3.0)
+
+
+# -- 7-1100: Mylor Point on its own shore ----------------------------------------------------------
+
+
+def test_truth_7_1100_mylor_point_is_on_the_western_shore_and_whites_lines_lead_by_it(cw):
+    """Mylor Point stood on the eastern shore of Carrick Road, 1.9 km from its place, and the two
+    leading lines into Falmouth are laid by it (carried fault 288). White 1835, p. 26: by the
+    eastern channel it bears north a quarter east, by the western north by east a half east; by the
+    compass of his day, some 25 degrees west, 338 and 352 true. Each from its channel's middle."""
+    from freesail.world.geo import bearing_and_distance
+
+    point, road = cw.features["mylor-point"], cw.features["carrick-road"]
+    assert point.lon_deg < road.lon_deg - 0.005
+    height = cw.land_height_at(point.position)
+    assert height is not None and height > 0.0
+    for line, true in (("falmouth-eastern-channel", 338.0), ("falmouth-western-channel", 352.0)):
+        lead = cw.features[line]
+        assert lead.bearing_deg == true and lead.marks[0] == "mylor-point"
+        bears = bearing_and_distance(lead.position, point.position)[0]
+        assert abs((bears - true + 180.0) % 360.0 - 180.0) <= 3.0, (line, round(bears, 1))
+        assert cw.depth_at(lead.position) > 5.0

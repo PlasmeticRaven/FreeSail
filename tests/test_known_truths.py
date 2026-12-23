@@ -3099,7 +3099,10 @@ GATE_5B_DIGEST = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: the chart's day line for line, the colours added; 76a5c595792e1a8f on the chart's step,
     # 462777cb2aaf14fe on step 9
-    "7b442c5d05a008e5"
+    # package 147, Mylor Point on its own shore (carried fault 288): one line, the lookout's of the
+    # point, N by W and four leagues, at 51300 for 51720; the other 756 and her end the same: was
+    # 7b442c5d05a008e5
+    "1e60a7479b7b0a4f"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -4649,7 +4652,12 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # package 147, Mylor Point on its own shore (carried fault 288): from her anchorage in Carrick
+    # Road the point bears NW by N, eight cables, for N by E, a mile, so her fixes are by it and
+    # Pendennis Point where they were by it and the town, and the account is kept at 10800 and
+    # 16200 where it moved a cable; 39 lines out and 39 in of 3,157, fifteen of them other words,
+    # none after 86400, and her end the same to the bit: was df9e0d2e3f011897
+    "d8b73ece9e1d3b3a"
 )
 
 
@@ -5101,8 +5109,9 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
-    # by the mark east of Bertheaume's fort (110340 before)
-    (110460, "in port"),
+    # by the mark east of Bertheaume's fort (110340 before); package 147, Mylor Point on its own
+    # shore: 110640, as on Windows
+    (110640, "in port"),
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
@@ -5143,13 +5152,16 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
 # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
+# package 147, Mylor Point on its own shore: 110603 (110430 before), Windows' own figure
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 110603]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
 # package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
+# package 147, Mylor Point on its own shore: 111525 (111355 before), Windows' own figure
+GATE_6A_INTENT_BROUGHT_UP_TICK = 111525
 # the boat for the prices (111780 at 68, 105360 at 43b)
 # package 147, step 4: 111420 (111300 before)
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
+# package 147, Mylor Point on its own shore: 111600 (111420 before), Windows' own figure
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111600
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -5171,7 +5183,8 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
-GATE_6A_INTENT_LINES = 2104
+# package 147, Mylor Point on its own shore: 2,125 (2,104 before), as Windows'
+GATE_6A_INTENT_LINES = 2125
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5229,7 +5242,13 @@ GATE_6A_INTENT_DIGEST = (
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
     # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
-    "22afe7363d153f4c"
+    # package 147, Mylor Point on its own shore (carried fault 288): her first fixes as
+    # GATE_5C_MERCHANT_DIGEST's, and one by three other marks as she clears the harbour, so that
+    # her account and her first courses part by a little and she comes to the road of Bertheaume
+    # three minutes later: 433 lines out and 454 in, 2,104 lines and now 2,125; her states, her
+    # tin, her pilots and her noons at the same ticks to there. It is the branch that Windows has
+    # had since step 4 (the ticks below as its own pins have them): was 22afe7363d153f4c
+    "b4f14722bae895b8"
 )
 
 
@@ -5338,8 +5357,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS,
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
-        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
-        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
+        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
+        # Mylor Point on its own shore: 110280 on Linux too
+        "the pilot waits": ([e.tick for e in waits], [110280], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5538,7 +5558,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # package 147, Mylor Point on its own shore (carried fault 288): the same 39 lines as
+    # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
+    "60dcc243de63ffef"
 )
 
 

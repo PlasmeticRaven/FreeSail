@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-23'
 tool: tools/build_charts.py
-build_hash: 5dd7fc5e30898beb
+build_hash: 76ea6596ed46ec23
 levels:
   '0':
     cell_sec: 150.0
@@ -19670,11 +19670,12 @@ sources:
     attribution: '© Historic England 2026. Contains Ordnance Survey data © Crown copyright and database
       right 2026. The National Heritage List for England, used under the Open Government Licence v3.0,
       https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the places of the castles
-      of Dartmouth and Kingswear.'
+      of Dartmouth and Kingswear, and of Killiganoon House.'
     datum: 'none: places alone (the National Grid)'
     home: https://historicengland.org.uk/listing/the-list/
     used_for:
     - the places of two marks (data/charts/features/channel-mid.yaml)
+    - a leading line's bearing (data/charts/features/channel-west.yaml)
     fetched: []
     status: read by hand into the features (read 2026-12-23, the terms with them)
   os_trig_archive:
@@ -19762,14 +19763,15 @@ attribution: 'The chart''s data are not for navigation. GEBCO Compilation Group 
   Whewell (1833) and the works named in data/tides, out of copyright by their age. © Historic England
   2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The National Heritage
   List for England, used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
-  the places of the castles of Dartmouth and Kingswear. Contains OS data © Crown copyright and database
-  right 2026 (the triangulation archive), used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
-  the heights of twenty-three pillars and stations, to check the land''s heights against. Institut national
-  de l''information géographique et forestière (IGN), Fiches signalétiques des points géodésiques et des
-  repères de nivellement, last updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte:
-  the heights of eight sites, to check the land''s heights against. Institut national de l''information
-  géographique et forestière (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr,
-  Licence Ouverte 2.0: the height of the Île de Batz, to check the land''s heights against.'
+  the places of the castles of Dartmouth and Kingswear, and of Killiganoon House. Contains OS data © Crown
+  copyright and database right 2026 (the triangulation archive), used under the Open Government Licence
+  v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the heights of twenty-three
+  pillars and stations, to check the land''s heights against. Institut national de l''information géographique
+  et forestière (IGN), Fiches signalétiques des points géodésiques et des repères de nivellement, last
+  updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte: the heights of eight sites,
+  to check the land''s heights against. Institut national de l''information géographique et forestière
+  (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr, Licence Ouverte 2.0: the
+  height of the Île de Batz, to check the land''s heights against.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

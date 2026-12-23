@@ -354,11 +354,14 @@ SOURCES: dict[str, dict[str, Any]] = {
             "database right 2026. The National Heritage List for England, used under the Open "
             "Government Licence v3.0, "
             "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the "
-            "places of the castles of Dartmouth and Kingswear."
+            "places of the castles of Dartmouth and Kingswear, and of Killiganoon House."
         ),
         "datum": "none: places alone (the National Grid)",
         "home": "https://historicengland.org.uk/listing/the-list/",
-        "used_for": ["the places of two marks (data/charts/features/channel-mid.yaml)"],
+        "used_for": [
+            "the places of two marks (data/charts/features/channel-mid.yaml)",
+            "a leading line's bearing (data/charts/features/channel-west.yaml)",
+        ],
         "held": "read by hand into the features (read 2026-12-23, the terms with them)",
     },
     # package 147 (the second reading of step 4): the surveyed heights the land's heights are

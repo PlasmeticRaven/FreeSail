@@ -347,22 +347,24 @@ features:
   - id: falmouth-eastern-channel
     kind: transit
     name: Killiganoon house on with Mylor Point
-    modern: the eastern channel's leading line, N by E
-    lat_deg: 50.1500
-    lon_deg: -5.0260
+    modern: the eastern channel's leading line, N 1/4 E by the compass of 1835
+    lat_deg: 50.1424
+    lon_deg: -5.0250
     marks: [mylor-point, st-anthony-head]
-    bearing_deg: 11
+    bearing_deg: 338
+    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The second mark is not White's: the house is not among the chart's marks (carried fault 290)"
     source: "White 1835, 'Coast of England', p. 26: Killiganoon House on with Milor Point bearing N 1/4 E carries a ship in mid-channel through Carrick Road"
     says: "The leading mark for the eastern channel: Killiganoon house on with Mylor Point, bearing north a quarter east, carries a ship in mid-channel through Carrick Road."
 
   - id: falmouth-western-channel
     kind: transit
     name: Feock house on with Mylor Point
-    modern: the western channel's leading line, N by E half E
+    modern: the western channel's leading line, N by E half E by the compass of 1835
     lat_deg: 50.1440
     lon_deg: -5.0380
     marks: [mylor-point, pendennis-point]
-    bearing_deg: 17
+    bearing_deg: 352
+    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. The second mark is not White's: Feock House is not found (carried fault 290)"
     source: "White 1835, 'Coast of England', p. 26: frigates not drawing more than 18 feet may pass between the Black Rock and Pendennis Point; Feock House on with Milor Point, N by E half E, carries a ship over Falmouth Bank in 5 fathoms at half-tide"
     says: "Frigates drawing not more than eighteen feet may pass between the Black Rock and Pendennis Point, Feock house on with Mylor Point; at half-tide there is water for ships of the line."
 
@@ -464,9 +466,10 @@ features:
     kind: headland
     name: Mylor Point
     modern: Penarrow Point (Mylor)
-    lat_deg: 50.18606
-    lon_deg: -5.02659
+    lat_deg: 50.1742
+    lon_deg: -5.04545
     height_m: 15
+    fix: "Penarrow Point by the land model, where its ground first stands over the tide; Collins 1693, chart 18, draws 'Miler' with its church and point on this shore, and a gazetteer of today (SW 827 349, good to some 50 m) has it 60 m off. It stood at 50.18606 N 5.02659 W, on the eastern shore, 1.9 km off (carried fault 288)"
     source: "White 1835, 'Coast of England', p. 26 ('Milor Point'); Imray 1874, p. 89 ('Milor or Penarrow point')"
     says: "Mylor or Penarrow Point, on the western shore of the Road, from which an extensive bank runs a long way up the river."
 
