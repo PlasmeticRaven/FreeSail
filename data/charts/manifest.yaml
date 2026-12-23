@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-23'
 tool: tools/build_charts.py
-build_hash: 27cae244f993dbb1
+build_hash: b9e250a3a10d2b97
 levels:
   '0':
     cell_sec: 150.0
@@ -19145,11 +19145,6 @@ sources:
       sha256: a3c93eb8075796a2952319932b3fab3926143a6e0f1bb1e629cda5de4a9fc261
       bytes: 7287592
       file: gebco_2025_s31.40_n36.07_w-10.82_e-5.72_ascii.zip
-    - url: https://download.gebco.net/api/queue/download/GEBCO_18_Dec_2026_9e1180b52902
-      retrieved: '2026-12-18'
-      sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
-      bytes: 2702066
-      file: gebco_2025_s48.05_n51.40_w-3.80_e-0.60_ascii.zip
     - url: https://download.gebco.net/api/queue/download/GEBCO_18_Dec_2026_ed6459163eef
       retrieved: '2026-12-18'
       sha256: 007a12aa3020ed390141ce2fe3e68939e30475765dfe9dd9c6c992a1c61b31cb
@@ -19171,6 +19166,12 @@ sources:
       sha256: 9b2cc75bc098fe7cae5f0c52cb3bf2c039b5ad4557d9f9458d8a52892d8fd652
       bytes: 4874675
       file: gebco_2025_s47.65_n51.35_w-7.40_e-2.40_ascii.zip
+    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 48.05, ''north'':
+        51.4, ''west'': -3.8, ''east'': -0.6})'
+      retrieved: '2026-12-18'
+      sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
+      bytes: 2702066
+      file: gebco_2025_s48.05_n51.40_w-3.80_e-0.60_ascii.zip
     - url: https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/ice_surface_elevation/geotiff/gebco_2025_geotiff.zip
       retrieved: '2026-11-14'
       sha256: 55d6c08b99a859cdf97dff07a2d41a2be5e52fec518606156450abf056a8e8eb
@@ -19361,16 +19362,6 @@ sources:
       sha256: f5b4fa506e96e1d8aa7cd25f9bf14fa5580ec3d6c5ff58e9cdaae402710738a0
       bytes: 80852256
       file: emodnet_dtm2024_elevation_max_31.50_35.97_-10.72_-5.82.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
-      retrieved: '2026-12-18'
-      sha256: a66ed778e9408347119c58507bcb978bebb535f8c3e47daf32a7f55d656e338d
-      bytes: 34912544
-      file: emodnet_dtm2024_elevation_48.15_51.30_-3.70_-0.70.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
-      retrieved: '2026-12-18'
-      sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
-      bytes: 34912184
-      file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
     - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(45.6):(48.3)%5D%5B(-5.15):(-0.7)%5D
       retrieved: '2026-12-18'
       sha256: d23642b1f77beb49bd1247b1f74df0384704b4eab669ba9af41ffac523c136aa
@@ -19411,6 +19402,16 @@ sources:
       sha256: 81530f2b04a2b82f3f7258ed3ad1bd6196224c1e4064c9bdadd1dd2097fe3c62
       bytes: 62031992
       file: emodnet_dtm2024_elevation_max_47.75_51.25_-7.30_-2.50.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
+      retrieved: '2026-12-18'
+      sha256: a66ed778e9408347119c58507bcb978bebb535f8c3e47daf32a7f55d656e338d
+      bytes: 34912544
+      file: emodnet_dtm2024_elevation_48.15_51.30_-3.70_-0.70.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
+      retrieved: '2026-12-18'
+      sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
+      bytes: 34912184
+      file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
     status: fetched
   shom_homonim:
     name: SHOM MNT bathymétrique de façade Atlantique (projet HOMONIM), 100 m
@@ -19557,7 +19558,7 @@ sources:
       sha256: 29c5876ddf2b21b1d161d9a78851c32cbb7ae74830fa9c804fe06aaabc44cc99
       bytes: 1028512
       file: Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
-    status: fetched
+    status: fetched in an earlier build
   ticon:
     name: 'TICON: TIdal CONstants based on GESLA sea-level records'
     licence: CC-BY-4.0

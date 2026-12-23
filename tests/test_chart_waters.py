@@ -23,6 +23,7 @@ passed.
 - 7-1087: every islet, headland and castle that its source has above the tide has ground there, but
   for three on the known list; and the Eddystone puts no ship out of her way, neither one bound
   east from Plymouth (7-1087b) nor one bound there from the west (7-1087c).
+- 7-1101: the two rocks before Dartmouth lie by Imray's bearings and distances.
 """
 
 from __future__ import annotations
@@ -1015,3 +1016,29 @@ def test_truth_7_1096b_a_mark_stands_on_its_own_hill(cw, mark):
     f = cw.features[mark]
     height = cw.land_height_at(f.position)
     assert height is not None and f.height_m / 2 <= height <= f.height_m * 1.2, height
+
+
+# -- 7-1101: the rocks before Dartmouth ------------------------------------------------------------
+
+CM = "channel-mid"
+
+
+@pytest.fixture(scope="module")
+def cm():
+    return load_chart(CM)
+
+
+def test_truth_7_1101_the_blackstone_and_the_homestone_lie_by_imrays_marks(cm):
+    """Imray 1874, pp. 71 and 72: the Blackstone about a cable from its own point; the Homestone
+    four cables S.W. by S. from it, and a quarter of a mile from Combe point. By the compass of his
+    day, some 21 1/2 degrees west. The Blackstone stood in the middle of the approach, and a brig
+    sailing in for the harbour struck."""
+    from freesail.world.geo import bearing_and_distance
+
+    black, home = (cm.features[i].position for i in ("the-blackstone-dartmouth", "the-homestone"))
+    point, combe = Position(50.3353, -3.5637), Position(50.3275, -3.5701)
+    assert bearing_and_distance(point, black)[1] == pytest.approx(185.0, abs=40.0)
+    bears, off = bearing_and_distance(home, black)
+    assert off == pytest.approx(4 * 185.2, abs=60.0)
+    assert (bears + 21.5) % 360.0 == pytest.approx(33.75, abs=3.0)
+    assert bearing_and_distance(home, combe)[1] == pytest.approx(463.0, abs=80.0)

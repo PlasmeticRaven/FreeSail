@@ -101,23 +101,23 @@ features:
     kind: rock
     name: the Blackstone
     modern: Blackstone Rocks (Dartmouth)
-    lat_deg: 50.3343
-    lon_deg: -3.5560
+    lat_deg: 50.3341
+    lon_deg: -3.5620
     height_m: 3
-    fix: "White's words alone: a black rugged rock always above water, the south-western of the range off the entrance; placed from the modern chart's rocks off Blackstone Point and checked against the grid; the grid (EMODnet's 1/16 minute, resampled at the harbour patch's level) does not resolve the rock; left where the first placing put it"
-    source: "White 1835, 'Coast of England', pp. 39 to 40: the Blackstone, a very remarkable black rugged rock, always above the water; give it a berth of half a cable"
+    fix: "Imray 1874, p. 72: 'about a cable S. by E. 3/4 E. from Blackstone point', from the point as the land model has it, with 21 1/2 degrees of westerly variation; Collins 1693, chart 15, draws it close under the point. It stood at 50.3343 N 3.5560 W, in the middle of the approach, 430 m east (package 147, with carried fault 266)"
+    source: "Imray 1874, 'Dartmouth', p. 72; White 1835, 'Coast of England', pp. 39 to 40: the Blackstone, a very remarkable black rugged rock, always above the water; give it a berth of half a cable"
     says: "The Blackstone, a black rugged rock always above water off the harbour's mouth; give it half a cable and steer for the entrance."
 
   - id: the-homestone
     kind: rock
     name: the Homestone
     modern: Homestone Rocks
-    lat_deg: 50.33293
-    lon_deg: -3.56062
+    lat_deg: 50.3275
+    lon_deg: -3.5642
     height_m: 0
     dries_m: -0.9  # 'on some occasions as little as 3 feet water upon it'
-    fix: "White: 220 fathoms south of the Blackstone; moved 390 m to the grid's shoal head of 6.7 m, the patch of rocks off the entrance (the grid smooths a head of three feet)"
-    source: "White 1835, 'Coast of England', p. 39: the Homestone, 220 fathoms south (S S W 1/2 W) from the Blackstone, has on some occasions as little as 3 feet water; p. 40: the Castle open east of the Blackstone carries you east of it"
+    fix: "Imray 1874, p. 71: 4 cables S.W. by S. from the Blackstone and a quarter of a mile from Combe point, with Kingswear castle in one with the Blackstone N.E. by N.: the three agree within a degree and some 50 m. (White's 220 fathoms from the Blackstone is half of that; Collins 1693 has it 660 m by his own mile.) It stood at 50.33293 N 3.56062 W, on the grid's shoal head, 660 m north-east (package 147, with carried fault 266)"
+    source: "Imray 1874, 'Dartmouth', p. 71; White 1835, 'Coast of England', p. 39: the Homestone, 220 fathoms south (S S W 1/2 W) from the Blackstone, has on some occasions as little as 3 feet water; p. 40: the Castle open east of the Blackstone carries you east of it"
     says: "The Homestone, two hundred and twenty fathoms south of the Blackstone, with sometimes no more than three feet on it; keep the Castle open to the eastward of the Blackstone."
 
   - id: froward-point
