@@ -134,7 +134,7 @@ _LEADS = re.compile(
 )
 # ...and what says it of another: "she'll steer easier", "the helmsman will bear off"
 _ANOTHERS = re.compile(
-    r"\b(?!(?:you|we|i|hands|watch|people|men|officer)\b)"
+    r"\b(?!(?:you|we|i|hands|watch|people|men|officer|divisions?|battery|guns|marines)\b)"
     r"(?<!\bmr )\w+ (?:ll|will|may|can|must|should|shall)$"
 )
 _YOU_MAY = re.compile(r"\b(?:you|we) (?:may|can|will|shall|must|should|are to|ll) ")
@@ -563,6 +563,8 @@ def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: s
     if _gear(ship, told_text):
         return False
     said, asked = f"{told_text} {rest} ", f"{_norm(text)} "
+    if order.object and told.object:  # "a course to", of "a course for"
+        said, asked = f"{told.object} {rest} ", f"{order.object} "
     if not said.startswith(asked):
         return False
     keys = [thing_named(ship, o.verb, o.verb_phrase, o.object or "") for o in (order, told)]
