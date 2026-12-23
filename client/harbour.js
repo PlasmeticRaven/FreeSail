@@ -765,7 +765,6 @@
       door: "codex",
       station: $("t-codex-station").value.trim(),
       ship: $("t-codex-ship").value.trim(),
-      effort: $("t-codex-effort").value.trim(),
     }).then(paneFor).catch(function (e) {
       show($("t-codex-error"), e.message);
     }).finally(function () {
@@ -787,7 +786,6 @@
       door: "claude",
       station: $("t-claude-station").value.trim(),
       ship: $("t-claude-ship").value.trim(),
-      effort: $("t-claude-effort").value.trim(),
     }).then(paneFor).catch(function (e) {
       show($("t-claude-error"), e.message);
     }).finally(function () {

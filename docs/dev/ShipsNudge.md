@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 12:32 UTC (your six above 91668d57 are staged and with their readers; the refused officer's sentence left as it is until the play's reader has said; 038f1f4d merges when the trunk's check has ended; nudge 460 stands.) Nudge number: 461.
+Latest note: 2026-12-23, 13:52 UTC (the play reader's three musts on e097d99e beside the code reader's one: ONE mending commit under four rules and a backstop, the line of what leave stands true each time; the answer's sentence goes in it; S4 a commit of its own). Nudge number: 468.

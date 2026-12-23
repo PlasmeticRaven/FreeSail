@@ -54,6 +54,7 @@ import contextlib
 import dataclasses
 import functools
 import importlib
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -83,6 +84,9 @@ HARNESS_FIELDS: tuple[str, ...] = (
     "stand_by_ends_turn",
     "_deck_was",
     "_stand_down_requested",
+    "_left_note",
+    "_handed_on",
+    "_writes_in",
     "_start_after_orders",
     "_start_after_inputs",
 )
@@ -157,7 +161,23 @@ def act_target_of(world: Any, entry: dict[str, Any]) -> Any:
     return target_of(world, entry)
 
 
+def known(world: Any, station: str) -> None:
+    """A station of the game by its acts (carried fault 148): its actor among the stations
+    its World knows (`World.is_station`), as its act is journaled in play and as a replay
+    gives it, so that what the station orders is its own and never a player's input, whether
+    or not a harness holds that station in the replay when its order comes."""
+    if not station:
+        return
+    from freesail.core.events import station_actor
+    from freesail.core.world import station_titles
+    from freesail.world.hulls import world_of
+
+    station_titles(world_of(world)).add(station_actor(station))
+
+
 def _entry(world: Any, station: str, kind: str, payload: Any) -> None:
+    if kind != "note":  # a note names its journal's station, which may be nobody's now
+        known(world, station)
     entry = {
         "tick": world.clock.tick,
         "after_inputs": len(world.inputs),
@@ -222,23 +242,234 @@ def order(world: Any, text: str, actor: str, said: str | None, routine: bool) ->
     frames = _frames(world)
     assert frames is not None
     _sync(world)  # the stations' state as it stands when the order is given
-    _entry(
-        world,
-        frames[-1].station,
-        "order",
-        {"order": text, "actor": actor, "said": said, "routine": bool(routine)},
-    )
+    payload: dict[str, Any] = {
+        "order": text,
+        "actor": actor,
+        "said": said,
+        "routine": bool(routine),
+    }
+    _entry(world, frames[-1].station, "order", payload)
     frames.append(_Frame(frames[-1].station, False))
     try:
-        return world.submit(text, actor=actor, said=said, routine=routine)
+        e = world.submit(text, actor=actor, said=said, routine=routine)
     finally:
         frames.pop()
+    # whether play refused it (carried fault 148): a replay that refuses an order play
+    # carried out has parted from the play there, and says so
+    payload["refused"] = getattr(e, "kind", "") == REFUSED
+    return e
 
 
-def note(world: Any, station: str, entry: Any) -> None:
-    """An entry in a station's journal, journaled when a station is acting."""
-    if capturing(world):
-        _entry(world, station, "note", {"kind": entry.kind, "text": entry.text, "by": entry.by})
+# An order's event where it is refused (`World.submit`).
+REFUSED = "order.rejected"
+
+
+def _held_station(world: Any, station: str) -> bool:
+    """Whether a harness holds `station` aboard the act's own ship now (`world`, hers): in
+    play the harness that acted was in her `agents` under that name (`frame`). Asked of her
+    alone, since every ship has a captain and an officer of the watch. A harness aboard her
+    whose own station at home has the name is its holder too, come or gone in that act."""
+    agents = getattr(world, "agents", None) or {}
+    if station in agents:
+        return True
+    return any(
+        (home := getattr(h, "_home", None)) is not None and home[1].name == station
+        for h in agents.values()
+    )
+
+
+def visitor_parts(station: str) -> tuple[str, str, str] | None:
+    """A visitor's station's name in its parts (`movement.visitor_name`): his station at
+    home, his ship and his host, as the name has them; None for any other station."""
+    if ", of the " not in station or ", aboard the " not in station:
+        return None
+    home_station, _, rest = station.partition(", of the ")
+    of, _, aboard = rest.rpartition(", aboard the ")
+    return home_station, of, aboard
+
+
+def _proper(world: Any, lowered: str) -> str:
+    """A ship's name as the game writes it, from a visitor's key's lower-case words."""
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    for hull in (game.__dict__.get("hulls") or {}).values():
+        name = str(getattr(getattr(hull, "ship", None), "name", "") or "")
+        if name.lower() == lowered or str(getattr(hull, "id", "")) == lowered:
+            return name or lowered
+    return lowered.title()
+
+
+def hull_id_named(world: Any, lowered: str) -> str | None:
+    """The id of the one ship of that name as an act has it ("" the game's first); None
+    where no hull of the game answers to it, or two do."""
+    from freesail.world.hulls import world_of
+
+    found = [
+        hull
+        for hid, hull in (world_of(world).__dict__.get("hulls") or {}).items()
+        if " ".join(str(getattr(getattr(hull, "ship", None), "name", "") or "").lower().split())
+        == lowered
+        or str(hid).lower() == lowered
+    ]
+    return _act_id(found[0]) if len(found) == 1 else None
+
+
+def _act_id(hull: Any) -> str:
+    from freesail.world.ships import PLAYER_ID
+
+    hid = str(getattr(hull, "id", "") or "")
+    return "" if hid == PLAYER_ID else hid
+
+
+def hull_by_act_id(world: Any, hid: str) -> Any:
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    if not hid:
+        return game.__dict__.get("_own") or game
+    return (game.__dict__.get("hulls") or {}).get(hid)
+
+
+def _not_held(world: Any, entry: dict[str, Any], station: str) -> bool:
+    """An act of a station no harness holds aboard the act's own ship in the replay (carried
+    fault 148): the replay has parted from the play by then, since in play one held it there.
+    Said once a station of a ship. True where the act is not to be given:
+
+    - a visitor's, who in the replay never came aboard: not carried out as if he had (his
+      orders were journaled as a player's, and the next load gave them twice). Where a
+      station of his own ship was refused an order that names his host, the parting is
+      dated there and that order said (on the owner's v3.1-1 the Lynx's boat, beyond a
+      boat's pull under this build's rule);
+    - a ship's own station's is given all the same: the station is hers whoever sits at it,
+      and what it ordered is what she did. Its person was elsewhere in the replay (on the
+      same save, gone aboard a prize that in play foundered first)."""
+    from freesail.agents.harness import harnesses_of, note_parting
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    told = game.__dict__.setdefault("_not_held_told", set())
+    tick = int(entry.get("tick") or 0)
+    ship = str(entry.get("ship") or "")
+    parts = visitor_parts(station)
+    first = (ship, station) not in told
+    told.add((ship, station))
+    if parts is None:
+        if first:
+            own_id = str(getattr(getattr(world, "own", None), "id", "") or "")
+            away = next(
+                (
+                    hull
+                    for hull, h in harnesses_of(game)
+                    if (home := getattr(h, "_home", None)) is not None
+                    and home[1].name == station
+                    and str(home[0]) == own_id
+                ),
+                None,
+            )
+            where = (
+                f"was aboard the {_ship_word(away)}" if away is not None else "was held by nobody"
+            )
+            note_parting(
+                world,
+                tick,
+                f"it {where} in the replay when it acted at its own station in play; what it "
+                "did there is given all the same",
+                station,
+                ship,
+                sure=True,
+            )
+        return False
+    if first:
+        home_station, of, aboard = parts
+        home_id = hull_id_named(world, of)
+        host = _proper(world, aboard)
+        why = (
+            f"it was never aboard the {host} in the replay, and what it did there as a "
+            "visitor is not replayed"
+        )
+        refused = [
+            r
+            for r in game.__dict__.get("_refused_acts") or []
+            if r["ship"] == home_id
+            and r["tick"] <= tick
+            and re.search(rf"\b{re.escape(aboard)}\b", str(r["order"]).lower())
+        ]
+        # those that name him, where one does: the order that was to bring him
+        him = _named_as(world, home_id, home_station)
+        refused = [
+            r
+            for r in refused
+            if any(re.search(rf"\b{re.escape(w)}\b(?!')", str(r["order"]).lower()) for w in him)
+        ] or refused
+        if refused:
+            r = refused[0]  # the first: a later one may have been refused in play too
+            whose = "its order" if r["station"] == home_station else f"the {r['station']}'s order"
+            why = (
+                f"it was never aboard the {host} in the replay, where {whose} "
+                f"'{r['order']}' was refused ({str(r['words']).rstrip('.')}); what it did "
+                f"there as a visitor, from tick {tick}, is not replayed"
+            )
+            tick = r["tick"]
+        note_parting(world, tick, why, home_station, home_id or "", sure=True)
+    return True
+
+
+def _named_as(world: Any, ship: str | None, station: str) -> list[str]:
+    """How an order aboard his own ship names the person of a station: the captain, a name."""
+    hull = hull_by_act_id(world, ship) if ship is not None else None
+    stations = getattr(hull, "stations", None)
+    try:
+        holder = stations.holder(station) if stations is not None else None
+    except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
+        holder = None
+    name = str(getattr(holder, "name", "") or "").lower()
+    return [f"the {station}"] + ([name] if name else [])
+
+
+def _ship_word(hull: Any) -> str:
+    return str(getattr(getattr(hull, "ship", None), "name", "") or getattr(hull, "id", "") or "")
+
+
+def _given_order(world: Any, entry: dict[str, Any], station: str, e: Any) -> None:
+    """What a replay's order from an act came to (carried fault 148): a refusal kept for the
+    words of a parting it leads to, and said as a parting itself where play carried it out."""
+    from freesail.agents.harness import note_parting
+    from freesail.world.hulls import world_of
+
+    d = entry["order"]
+    if getattr(e, "kind", "") != REFUSED or d.get("refused"):
+        return  # carried out, or refused in play too: no parting comes of it
+    tick = int(entry.get("tick") or 0)
+    ship = str(entry.get("ship") or "")
+    words = str(getattr(e, "text", "") or "")
+    words = words.split("): ", 1)[1] if words.startswith("Order not carried out (") else words
+    world_of(world).__dict__.setdefault("_refused_acts", []).append(
+        {"tick": tick, "station": station, "ship": ship, "order": d["order"], "words": words}
+    )
+    if d.get("refused") is False:
+        note_parting(
+            world,
+            tick,
+            f"its order '{d['order']}', carried out in play, was refused in the replay: {words}",
+            station,
+            ship,
+            sure=True,
+        )
+
+
+def note(world: Any, journal: Any, entry: Any) -> None:
+    """An entry in a station's journal, journaled when a station is acting: the journal by
+    the station it was begun at, and whose it is (`core.note_books`)."""
+    if not capturing(world):
+        return
+    from freesail.core.note_books import journal_key
+
+    payload = {"kind": entry.kind, "text": entry.text, "by": entry.by}
+    key = journal_key(world, journal)
+    if key is not None:
+        payload["whose" if len(key) == 1 else "of"] = key[0]
+    _entry(world, journal.station, "note", payload)
 
 
 # ---------------------------------------------------------------------------
@@ -254,6 +485,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
             return None
+        if self._start_at is not None and fn.__name__ != "start":
+            # made at a replay's beginning and not yet seated: its first act is its seating
+            # (`start`). What it did before was put down as that, and a game loaded and saved
+            # again said it was seated when the station was another's (the lead's reader's third
+            # must)
+            return fn(self, *args, **kwargs)
         world = self.world
         frames = _frames(world)
         if frames is None or self.conversation or world.agents.get(self.station.name) is not self:
@@ -418,17 +655,41 @@ def _asleep(h: Any) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]], Any]) -> None:
+def give(
+    world: Any,
+    entry: dict[str, Any],
+    build: Callable[[Any, dict[str, Any]], Any],
+    old: Any = None,
+    at: int = 0,
+) -> None:
     """One act again, as the replay reaches it. `build(world, seated)` makes a station from
-    its `seated` entry on the world the act names (`harness.driven_station`)."""
+    its `seated` entry on the world the act names (`harness.driven_station`); `old`, an
+    older save's notes, and `at`, the act's place among its acts (`core.note_books`)."""
+    from freesail.core.left_out import manned_anew, passed_over
+
     station = str(entry.get("station") or "")
+    if "seated" in entry:
+        manned_anew(world, str(entry.get("ship") or ""))
+    if passed_over(world, str(entry.get("ship") or ""), int(entry.get("tick") or 0), act=at):
+        return
     world = act_target_of(world, entry)  # the hull the act is hers (package 84, step 8)
+    if "note" not in entry:  # a note names its journal's station, which may be nobody's now
+        known(world, station)
     if "seated" in entry:
         h = world.agents.get(station)
         if h is None:
             h = build(world, entry["seated"])
+        else:
+            # in play another harness: the first was gone from the station by then
+            from freesail.world.hulls import world_of
+
+            over = world_of(world).__dict__.setdefault("_seated_over", set())
+            over.add((str(entry.get("ship") or ""), station))
         apply_state(h, entry["seated"]["state"])
         return
+    if any(k in entry for k in ("order", "line", "state")) and not _held_station(world, station):
+        if _not_held(world, entry, station):
+            return
     if "line" in entry:
         d = entry["line"]
         world.record(
@@ -442,35 +703,35 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         return
     if "order" in entry:
         d = entry["order"]
-        world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        e = world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        _given_order(world, entry, station, e)
         return
     if "note" in entry:
-        from freesail.agents.journal import journal_of
-
         d = entry["note"]
-        agents = getattr(world, "agents", None) or {}
-        journal = None
-        if station not in agents:
-            # a visitor's note (package 82: his harness at another station of the hull he
-            # visits, his journal his own, by the name of his first station; package 138,
-            # its second pass): written in his journal, as in play, and not in the journal
-            # of whoever holds a station of that name aboard her
-            journal = next(
-                (
-                    h.journal
-                    for h in agents.values()
-                    if getattr(getattr(h, "journal", None), "station", None) == station
-                ),
-                None,
-            )
+        from freesail.core.note_books import journal_of_note
+        from freesail.world.hulls import world_of
+
+        journal = journal_of_note(world, entry, old, at)
         if journal is None:
-            journal = journal_of(world, station)
+            game = world_of(world).__dict__
+            game["_notes_left"] = int(game.get("_notes_left") or 0) + 1  # the loader says so
+            return
         journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
         return
     if "state" in entry:
         h = world.agents.get(station)
         if h is not None:
+            was = getattr(h, "_writes_in", None)
             apply_state(h, entry["state"])
+            key = getattr(h, "_writes_in", None)
+            if key is not None and key != was:
+                # it took up another person's journal, being seated again (`Harness.
+                # _take_up_the_holders_journal`), and keeps it when it is stood down
+                from freesail.core.note_books import journal_by_key
+
+                # begun here where nothing has been written in it yet, as its note would begin
+                # it: the key is not told twice (the lead's reader's eighth must)
+                h.journal = world.agent_journals[station] = journal_by_key(world, (key,), station)
         return
     if "seat_state" in entry:
         seat = getattr(world, "player_seat", None)
