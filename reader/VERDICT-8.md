@@ -287,3 +287,72 @@ No graphics card, the player's page open, fourteen in sight, a cap of 12, ten ti
 - The harbour's sentence is now true of both pictures.
 - **Run clean:** `test_painter` (10), and the pace test.
 - **Not checked:** the whole suite, Windows, a real card, a real small machine (mine was held to one core), the merge fcd250ba, and a real model's seat.
+
+---
+
+# 5b99833d and 2548043a, the ten seconds and the stopped painter: PASS WITH FINDINGS. No must, no should, three mays.
+
+Read together against 62770663. Both of the lead's musts are met. OBSERVED unless I say otherwise.
+
+## (a) The pictures come, and what the player pays
+
+As before: no card, the player's page drawing, fourteen in sight (my own mixed twelve and two more), a cap of 12, ten times.
+
+| Held to | Pictured | Came | A picture took | The page showed nothing new for | A button was answered in |
+|---|---|---|---|---|---|
+| 1 core | 12 | **9 of 9** (0 of 9 before) | 5.7 to 6.5 s, the first 9.3 | about 7 to 8 s | 5.1 to 5.9 s, the first 8.7 |
+| 1 core | 4 | 9 of 9 | 3.4 to 4.5 s, the first 6.7 | about 3 to 8 s | 3.0 to 4.0 s, the first 6.2 |
+| 2 cores | 12 | 2 of the 2 I read | 2.9 and 4.3 s | 3 to 4.6 s | 2.4 and 3.8 s |
+| 4 cores | 12 | 9 of 9 | 2.1 to 2.3 s, the first 3.3 | 2.2 to 3.8 s | 1.6 to 1.8 s, the first 2.7 |
+| 4 cores | 4 | 4 of 4 | 1.2 to 1.3 s, the first 1.8 | 1.3 to 2.2 s | 0.6 to 0.8 s, the first 1.2 |
+
+- With no picture asked for, new snapshots came about 2 s apart at that speed, so the first 2 s of each stillness is the page's usual.
+- **The page does not freeze.** Her frames went on: the longest was under a second on one core, and 0.4 s on four. What stands still is the game: no new snapshot, and a button waits until the picture is done.
+- **Ten seconds is enough there.** The first, slowest drawing took 6.6 s in the page and the rest 5.1 to 5.7.
+- **Is it worse for the player than no picture?** No, as I judge it. Five seconds were being spent on each late picture already, for nothing. The longer wait costs about a second more and gives the picture. The six seconds are the price of twelve ships on one core; on four it is two.
+- The tool in two halves would take that cost off the player altogether. It is worth booking; nothing here needs it first.
+
+## (b) The minute: PASS
+
+A page held 78 s by one picture, in real time:
+
+| When asked | What was said |
+|---|---|
+| the picture itself, at 10 s | "The picture was not drawn in 10 seconds (ask again in a little while)" |
+| 15, 40 and 58 s | "The painter is still held by a picture asked before, which came late (ask again in a little while)" |
+| 61, 65 and 72 s | "The painter's browser has stopped answering, and no picture is drawn until the game's server is started again" |
+| 80 and 81 s | the picture |
+
+The server's window had the last words once. All of it is true, but that "until the game's server is started again" is not when the page answers after all: a rare case, and a glad one.
+
+## (c) The pace test: PASS
+
+- **The frame:** I took each ship out in turn. Ten of the twelve change the picture, by 7 to 16,245 points; two change nothing that can be told, hidden behind nearer ones (INFERRED). That is a real twelve, where before it was one at best.
+- **Its time here:** 2.5, 2.6 and 2.8 s, against its limit of five; 2.3 s in the page. It passed.
+- **Under workers it is skipped, and says why:** "a pace test, measured with no workers beside it".
+
+## (d) What the longer wait breaks: nothing found
+
+- **The clock's guard is not tripped, and the clock does not stop.** I held the World's lock for 9.8 s as a door's call does, and for 9.6 s inside the clock's own tick. Both times the clock ran on after, at the same speed, with one clock thread and no fault. The guard answers to what raises and not to time (by reading). The ticks of those seconds are not made up: the game waits and does not hurry after.
+- **Carried fault 249's second clock thread** needs the clock stopped and started within a long tick. Only the server's closing stops it (by reading), and it starts nothing after.
+- **The doors' own limits:** a door waits 150 s for the game. No picture comes near.
+- **MAY: the bridge's margin is used up.** A held call comes back at 50 s, since some clients cut a call at 60. If another station's picture holds the World at that moment, the call comes back up to ten seconds later, at the cut. The bridge is built to lose nothing by a cut, but the model must call again. INFERRED, from `_wait` in `mcp_server.py`; it takes a very slow picture at the wrong moment.
+
+## Two small mays
+
+- The pace test's words give "2.60 s against 2.05 alone, by the view's reader" for the time under workers. The 2.05 is mine. The 2.60 is not in any verdict of mine.
+- The notes call the minute "ten times the longest a picture was seen to take on one core". The longest was 6.1 s then and 6.6 s now: "about ten times" is true.
+
+## What I planted, ran and did not
+
+| Planted | Result |
+|---|---|
+| the new view waits five as before | caught |
+| the painter asked after the reading | caught |
+| "stopped" never said | caught |
+| "stopped" said on the window each time | caught |
+| once stopped, stopped for good | caught |
+
+- **Run clean:** `test_painter` (11), and the pace test.
+- **Not checked:** the whole suite, Windows, a real card, a real small machine (mine was held to one core), a real model's seat, and the bridge's cut call by trying it.
+- **The builder's corrected figure** (1.95 to 1.98 s in the page for a heavy twelve on the owner's machine) is near mine with no card, 1.9 to 2.3 s. So the card seems to save the painter little there. INFERRED; it may be that the painter's browser does not use it.
