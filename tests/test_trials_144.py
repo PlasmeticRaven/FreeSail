@@ -2378,7 +2378,13 @@ PINS: dict[tuple[str, str], Any] = {
         _limit,
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is not None,
         lambda r: _m(r, "weighed before half past four")["n"] == 0,
-        _grounded(1),  # on the ebb going out, the course across the Lugo rock as told (11 h 37 m)
+        # Package 147, step 2b-ii: 0; 1 before (going out on the ebb, set stern first up the road
+        # on to the mud's edge at 50.1894 N 5.0282 W, 11 h 37 m, where the chart has the same mud
+        # now). The shore north of St Mawes castle is land again, a foreshore three metres under
+        # at that tide before: coming in, the lookout hails it at 0 h 39 m, two cables, and wakes
+        # him; his glass runs from there, he lets go two minutes sooner, 280 m to the south and in
+        # 16 fathoms for seven and a half, and from that berth she drifts out clear
+        _grounded(0),
     ),
     ("casualty-leak", "fake"): _pins(
         lambda r: _m(r, "foundered")["n"] == 0,
@@ -2414,8 +2420,21 @@ PINS: dict[tuple[str, str], Any] = {
         lambda r: _m(r, "spars and sails lost")["n"] == 4,  # sail shortened at 30 knots
         lambda r: _m(r, "aground")["n"] == 0,
     ),
-    ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 10),
-    ("lee-shore", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 2),
+    # package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): 9 by
+    # Porthleven on the land as raised, the first three ticks sooner; 10 before
+    ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 9),
+    ("lee-shore", "fake"): _pins(
+        # the drill trims and reefs and never alters her course: she runs from Ushant across the
+        # Channel and strikes at the foot of Plymouth Hoe (42013, 11 h 40 m), before and now.
+        # Package 147, step 4 (the same raise, 3.2 m there): half a fathom under her bow for two,
+        # so she stays, bilges and is lost (18 h 23 m); before, she came off, touched again and
+        # ran to her limit (`_limit`, aground 2). The rules-based captain's day is the same, line
+        # for line: he keeps the sea, and the shore he is tried on is as it was
+        lambda r: r["ended_by"].startswith("the event ship.foundered"),
+        # a tick after more than an hour, to two minutes; which end ended it stays exact (above)
+        _tick(lambda r: r["ended_tick"], 66202),
+        lambda r: _m(r, "aground")["n"] == 1,
+    ),
     ("long-passage", "fake"): _pins(
         # a figure, baseline 134.4 miles to go after eight days (band 131.712 to 137.088): a long
         # run's last digits are the machine's; not finished and never aground stay exact

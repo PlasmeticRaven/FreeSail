@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -572,6 +573,35 @@ def test_every_new_sail_loads_bends_sets_and_takes_in(path):
             work(runner, ship, wind, "shift_sail", sid, **{"for": sail.in_place_of})
             assert ship.sails[sail.in_place_of].state is SailState.FURLED
             assert sail.state is SailState.UNBENT
+
+
+# Her storm trysail is in her rig and not in her sail room: carried, for her own file's mend.
+NO_SPARE = {("merchant-brig", "storm_trysail")}
+
+
+@pytest.mark.parametrize("path", sorted(Path("data/ships").glob("*.yaml")), ids=lambda p: p.stem)
+def test_the_shift_a_refusal_advises_is_taken_in_its_own_words(path):
+    """A sail that is bent in another's place is refused by `bend` with the order that does it,
+    "or shift the mainsail for the taille-vent"; said in those words, she takes it. The lugger
+    refused hers until carried fault 227's hash: an order's hyphens are read as spaces, and the
+    sail was sought by its name with one."""
+    from freesail.api.session import make_ship
+
+    sails = make_ship(str(path)).sails.values()
+    for sail in [s for s in sails if s.in_place_of and s.state is SailState.UNBENT]:
+        ship = make_ship(str(path))  # afresh: two may go in one sail's place
+        with pytest.raises(OrderError) as refusal:
+            orders.handle(ship, f"bend the {runner_name(ship, sail.id)}")
+        advised = re.search(r", or (shift the .+ for the .+)\.", str(refusal.value))
+        assert advised, str(refusal.value)
+        # the advice is of the sail she asked for, and not of another she could shift
+        assert advised[1].endswith(f" for the {runner_name(ship, sail.id)}"), advised[1]
+        if (path.stem, sail.id) in NO_SPARE:
+            with pytest.raises(OrderError, match="no spare sail left in the sail room"):
+                orders.handle(ship, advised[1])
+            continue
+        kind, log, _data = orders.handle(ship, advised[1])
+        assert kind and log, advised[1]
 
 
 def test_the_ringtail_and_water_sail_draw_running():
