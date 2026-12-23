@@ -1266,9 +1266,12 @@ def dressing_tick(world: Any) -> None:
     if not (down or night):
         return
     locker.dressed, locker.dressed_since = False, 0
+    # her colours hauled down by the sun (package 135, step 3: `signals.colours_by_the_hour`)
+    # bring the dressing down at sunset, with them, as the night does where they stay up
+    sunset = (night and not down) or S.down_by_the_hour(locker.colours)
     text = (
         "Sunset: the dressing hauled down with the colours, and the flags stowed."
-        if night and not down
+        if sunset
         else "The dressing hauled down: a ship is not dressed with her colours down."
     )
     world.record("routine", "colours.undressed", text, data={"by": "the watch"})

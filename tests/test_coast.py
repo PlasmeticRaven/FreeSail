@@ -177,40 +177,53 @@ def test_truth_7_990_no_drawn_line_crosses_open_water_or_meets_another_in_any_re
             same = [f for f in lines if f["properties"]["level"] == level]
             assert coast.meetings(same) == [], (region, level)
         seam += len(coast.meetings(lines))
-    assert seam <= SEAM_MEETINGS_MOST
+    assert abs(seam - SEAM_MEETINGS) <= _band(SEAM_MEETINGS), seam
 
 
-# Where the level-2 and level-3 traces of one shore cross at a harbour patch's edge, over
-# the whole chart, as built (package 147, step 3): a band about the count
-SEAM_MEETINGS_MOST = 100
+# Where the level-2 and level-3 traces of one shore cross or touch at a harbour patch's edge,
+# over the whole chart, as built: 94 (the reader's count of 2026-12-18, and the final
+# `meetings()`'s; step 3's report said 88, counted before its touch rule was final), within
+# the band of the lines' counts
+SEAM_MEETINGS = 94
+
+
+def _band(want: int) -> int:
+    """A count's band as built: a twentieth of it, one at the least."""
+    return max(1, want // 20)
 
 
 # The datum's lines by region AND by level, as built (package 147, step 3, mended at the
-# lead's list of 2026-12-18, must 2): (lines, of which rings) at level 2 and at level 3, each
-# within a tenth of the count, two at the least. Counted by level, so that a level's lines
-# lost whole (biscay-south's 64 at level 3 among its 495) are caught where the region's sum
-# would hide them; the counts before this step are in the report, old beside new.
+# lead's list of 2026-12-18, must 2; re-recorded as built on 2b-i's tree, the reader's
+# finding iii of 06:32, where twelve pins stood one to five from their counts): (lines, of
+# which rings) at level 2 and at level 3, each within a twentieth of the count, one at the
+# least (a tenth and two let catalan-coast's four level-2 lines pass at two). Counted by
+# level, so that a level's lines lost whole (biscay-south's 64 at level 3 among its 495) are
+# caught where the region's sum would hide them; the counts before this step are in the
+# report, old beside new.
 LINES = {
-    "channel-west": {2: (1385, 1350), 3: (555, 531)},
-    "channel-mid": {2: (565, 552), 3: (253, 240)},
-    "biscay-north": {2: (652, 628), 3: (166, 145)},
+    # package 147, step 4: GEBCO's fill raised to the datum joins the islets that stood in its
+    # unraised water to the land (old: {2: (1385, 1346), 3: (559, 534)}); step 2b-ii cuts the
+    # rivers through its lakes (old: {2: (957, 924), 3: (431, 412)})
+    "channel-west": {2: (956, 923), 3: (416, 395)},
+    "channel-mid": {2: (565, 551), 3: (253, 237)},
+    "biscay-north": {2: (652, 623), 3: (166, 145)},
     "biscay-south": {2: (431, 410), 3: (64, 43)},
-    "portugal": {2: (765, 747), 3: (447, 429)},
+    "portugal": {2: (765, 747), 3: (447, 427)},
     "madeira": {2: (112, 108), 3: (18, 13)},
     "canaries": {2: (513, 503), 3: (104, 94)},
     "salvages": {2: (34, 34), 3: (0, 0)},
     "azores": {2: (437, 432), 3: (37, 31)},
     "strait": {2: (103, 95), 3: (20, 14)},
-    "channel-east": {2: (377, 362), 3: (235, 219)},
+    "channel-east": {2: (377, 361), 3: (235, 215)},
     "mediterranean-west": {2: (494, 486), 3: (106, 101)},
     "balearics": {2: (600, 587), 3: (112, 104)},
-    "gulf-of-lion": {2: (355, 343), 3: (75, 64)},
-    "ligurian-sea": {2: (858, 838), 3: (195, 181)},
+    "gulf-of-lion": {2: (355, 343), 3: (75, 63)},
+    "ligurian-sea": {2: (858, 837), 3: (195, 181)},
     "tyrrhenian": {2: (513, 495), 3: (146, 140)},
-    "catalan-coast": {2: (4, 1), 3: (29, 25)},
+    "catalan-coast": {2: (4, 1), 3: (29, 24)},
     "sardinian-sea": {2: (230, 220), 3: (273, 262)},
     "tunis-coast": {2: (304, 290), 3: (237, 222)},
-    "sicily": {2: (668, 636), 3: (421, 390)},
+    "sicily": {2: (668, 636), 3: (421, 389)},
     "morocco-larache": {2: (120, 116), 3: (98, 96)},
     "morocco-sallee": {2: (382, 374), 3: (189, 182)},
     "morocco-mogador": {2: (234, 232), 3: (123, 121)},
@@ -222,9 +235,9 @@ def test_truth_7_991_each_regions_lines_and_rings_stand_within_their_band_level_
     manifest,
 ):
     """The datum's lines, and those that close on themselves, region by region and level by
-    level, within a tenth of the count as built: a rebuild that loses a level's lines or its
-    islands, or draws a ring round every cell, is caught; the count is a band, not the lines'
-    bytes."""
+    level, within a twentieth of the count as built (one at the least): a rebuild that loses
+    a level's lines or its islands, or draws a ring round every cell, is caught; the count is
+    a band, not the lines' bytes."""
     assert set(LINES) == set(manifest["regions"])
     for region in manifest["regions"]:
         lines = _lines(region)
@@ -234,7 +247,7 @@ def test_truth_7_991_each_regions_lines_and_rings_stand_within_their_band_level_
             ]
             rings = sum(1 for c in same if len(c) > 2 and c[0] == c[-1])
             for got, want in ((len(same), want_lines), (rings, want_rings)):
-                assert abs(got - want) <= max(2, want // 10), (region, level, got, want)
+                assert abs(got - want) <= _band(want), (region, level, got, want)
         assert {f["properties"]["level"] for f in lines} <= {2, 3}, region
 
 
@@ -252,3 +265,173 @@ def test_truth_7_993_every_coast_file_on_disk_is_a_listed_regions_line_and_no_ot
         assert path.exists() and path.parent == CHARTS / "coast", region
         listed.add(path)
     assert set((CHARTS / "coast").iterdir()) == listed
+
+
+# Each harbour patch's level-3 lines and rings as built on 2b-i's tree (the reader's finding i
+# of 2026-12-18, 06:32: the Goulet's 47 lines and 45 rings removed, every truth passed): a
+# line is the patch's whose box, widened by 0.08 degrees, holds its centre, the nearest box's
+# where two do
+PATCH_LINES = {
+    "azores/angra": (2, 1),
+    "azores/horta-pico": (29, 26),
+    "azores/ponta-delgada": (6, 4),
+    "balearics/algiers": (59, 57),
+    "balearics/ivica": (13, 11),
+    "balearics/palma": (39, 36),
+    "balearics/port-mahon": (1, 0),
+    "biscay-north/aix-basque-roads": (36, 30),
+    "biscay-north/belle-ile-palais": (3, 2),
+    "biscay-north/la-rochelle": (11, 10),
+    "biscay-north/loire-paimboeuf": (26, 24),
+    "biscay-north/lorient-port-louis": (38, 34),
+    "biscay-north/quiberon": (52, 45),
+    "biscay-south/bayona": (7, 5),
+    "biscay-south/corunna": (7, 3),
+    "biscay-south/ferrol": (10, 5),
+    "biscay-south/gijon": (5, 4),
+    "biscay-south/royan-verdon": (15, 11),
+    "biscay-south/santander": (11, 10),
+    "biscay-south/vigo": (9, 5),
+    "canaries/arrecife": (2, 1),
+    "canaries/cabras": (2, 1),
+    "canaries/las-palmas": (17, 16),
+    "canaries/orotava": (34, 31),
+    "canaries/san-sebastian-de-la-gomera": (1, 0),
+    "canaries/santa-cruz-de-la-palma": (2, 0),
+    "canaries/santa-cruz-de-tenerife": (46, 45),
+    "catalan-coast/alfaques": (12, 10),
+    "catalan-coast/barcelona": (5, 4),
+    "catalan-coast/tarragona": (12, 10),
+    "channel-east/boulogne": (5, 4),
+    "channel-east/calais": (9, 6),
+    "channel-east/dover": (2, 2),
+    "channel-east/downs": (25, 22),
+    "channel-east/dunkirk": (27, 25),
+    "channel-east/le-havre": (58, 55),
+    "channel-east/poole": (40, 38),
+    "channel-east/spithead": (69, 63),
+    "channel-mid/alderney": (12, 12),
+    "channel-mid/dartmouth-torbay": (13, 12),
+    "channel-mid/guernsey": (116, 112),
+    "channel-mid/jersey": (24, 21),
+    "channel-mid/portland-weymouth": (12, 10),
+    "channel-mid/st-malo": (76, 70),
+    "channel-west/brest-iroise": (86, 81),  # step 4, the fill raised: (128, 122) before
+    # step 2b-ii, the lakes of the Fal, the Penryn and the Helford joined by their rivers:
+    # (67, 63) before, and (72, 68) before step 4
+    "channel-west/falmouth-helford": (54, 50),
+    "channel-west/plymouth-cawsand": (118, 115),  # step 2b-ii; (121, 117), (137, 134) before
+    "channel-west/roscoff": (38, 33),  # step 2b-ii; (37, 32), (77, 66) before
+    "channel-west/scilly": (120, 120),  # step 2b-ii; (120, 119), (145, 144) before
+    "gulf-of-lion/hyeres": (33, 28),
+    "gulf-of-lion/marseille": (28, 26),
+    "gulf-of-lion/toulon": (12, 8),
+    "gulf-of-lion/villefranche": (2, 1),
+    "ligurian-sea/agincourt-sound": (47, 43),
+    "ligurian-sea/ajaccio": (11, 9),
+    "ligurian-sea/genoa": (25, 23),
+    "ligurian-sea/leghorn": (78, 74),
+    "ligurian-sea/porto-ferrajo": (30, 29),
+    "ligurian-sea/san-fiorenzo": (4, 3),
+    "madeira/funchal": (4, 3),
+    "madeira/porto-santo": (14, 10),
+    "mediterranean-west/almeria": (1, 0),
+    "mediterranean-west/cartagena": (25, 24),
+    "mediterranean-west/malaga": (1, 0),
+    "mediterranean-west/oran": (79, 77),
+    "morocco-larache/larache": (47, 46),
+    "morocco-larache/mamora": (51, 50),
+    "morocco-mogador/agadir": (70, 69),
+    "morocco-mogador/mogador": (53, 52),
+    "morocco-sallee/dar-el-beida": (44, 43),
+    "morocco-sallee/fedala": (57, 55),
+    "morocco-sallee/mazagan": (28, 26),
+    "morocco-sallee/safi": (36, 35),
+    "morocco-sallee/sallee-rabat": (24, 23),
+    "portugal/cadiz-bay": (306, 302),
+    "portugal/faro": (32, 27),
+    "portugal/lagos": (2, 0),
+    "portugal/lisbon-tagus": (73, 67),
+    "portugal/oporto-douro": (6, 5),
+    "portugal/setubal": (28, 26),
+    "sardinian-sea/bona": (54, 51),
+    "sardinian-sea/bougie": (63, 61),
+    "sardinian-sea/collo": (40, 39),
+    "sardinian-sea/djidjelli": (69, 66),
+    "sardinian-sea/stora": (47, 45),
+    "sicily/augusta": (62, 59),
+    "sicily/catania": (6, 5),
+    "sicily/faro": (59, 57),
+    "sicily/girgenti": (2, 1),
+    "sicily/gozo-mgarr": (5, 2),
+    "sicily/lampedusa": (3, 2),
+    "sicily/licata": (7, 6),
+    "sicily/lipari": (3, 2),
+    "sicily/marsala": (65, 65),
+    "sicily/marsaxlokk": (1, 0),
+    "sicily/milazzo": (10, 9),
+    "sicily/palermo": (34, 32),
+    "sicily/pantellaria": (8, 7),
+    "sicily/passaro": (27, 23),
+    "sicily/sciacca": (4, 2),
+    "sicily/st-pauls-bay": (2, 0),
+    "sicily/syracuse": (20, 19),
+    "sicily/terranova": (8, 7),
+    "sicily/trapani": (92, 88),
+    "sicily/valletta": (3, 3),
+    "strait/ceuta": (5, 3),
+    "strait/gibraltar-algeciras": (11, 10),
+    "strait/tangier": (3, 1),
+    "strait/tarifa": (1, 0),
+    "tunis-coast/bizerta": (48, 45),
+    "tunis-coast/la-calle": (6, 3),
+    "tunis-coast/la-goletta": (82, 76),
+    "tunis-coast/porto-farina": (87, 85),
+    "tunis-coast/tabarka": (14, 13),
+    "tyrrhenian/alghero": (13, 11),
+    "tyrrhenian/cagliari": (51, 50),
+    "tyrrhenian/civita-vecchia": (30, 29),
+    "tyrrhenian/gaeta": (11, 10),
+    "tyrrhenian/naples": (23, 22),
+    "tyrrhenian/ponza": (18, 18),
+}
+
+
+def test_truth_7_1003_each_harbour_patchs_lines_and_rings_stand_within_their_band(manifest):
+    """Every harbour patch of every region by name: its level-3 lines and those that close on
+    themselves within a twentieth of the count as built (one at the least), and none without
+    a line. A patch's lines lost whole, or its islands, are caught where its region's count
+    by level would hide them."""
+    got: dict[str, list[int]] = {}
+    named = set()
+    for region, spec in manifest["regions"].items():
+        boxes = spec.get("harbours") or {}
+        named |= {f"{region}/{hid}" for hid in boxes}
+        for f in _lines(region):
+            if f["properties"]["level"] != 3:
+                continue
+            c = f["geometry"]["coordinates"]
+            lon = sum(p[0] for p in c) / len(c)
+            lat = sum(p[1] for p in c) / len(c)
+            near = None
+            for hid, b in boxes.items():
+                m = 0.08
+                if (
+                    b["south"] - m <= lat <= b["north"] + m
+                    and b["west"] - m <= lon <= b["east"] + m
+                ):
+                    d = (lat - (b["south"] + b["north"]) / 2) ** 2 + (
+                        lon - (b["west"] + b["east"]) / 2
+                    ) ** 2
+                    if near is None or d < near[0]:
+                        near = (d, hid)
+            assert near is not None, (region, lat, lon)
+            n = got.setdefault(f"{region}/{near[1]}", [0, 0])
+            n[0] += 1
+            n[1] += len(c) > 2 and c[0] == c[-1]
+    assert named == set(PATCH_LINES) == set(got)
+    for patch, (want_lines, want_rings) in PATCH_LINES.items():
+        lines, rings = got[patch]
+        assert lines >= 1, patch
+        assert abs(lines - want_lines) <= _band(want_lines), (patch, lines, want_lines)
+        assert abs(rings - want_rings) <= _band(want_rings), (patch, rings, want_rings)
