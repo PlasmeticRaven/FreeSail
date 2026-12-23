@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:35 UTC (the boats and the wrong captains are carried fault 303: build the mend now on a branch of its own, the failing test first; two things to try for the owner on a made scene). Nudge number: 466.
+Latest note: 2026-12-23, 13:49 UTC (ONE MUST on the tip f6335e53: an order whose own words hold an "and", as "full and by", is refused though told word for word, or kept though taken back; one mending commit asked; the play copy's next version wants it first). Nudge number: 467.
