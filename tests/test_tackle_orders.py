@@ -418,6 +418,22 @@ def test_an_anchor_that_creeps_a_second_now_and_then_is_not_said_to_drag():
     assert not anchor.dragging
 
 
+@pytest.mark.parametrize("typed", [0, 1, 2])
+def test_each_thing_a_dragging_ship_is_told_is_an_order_typed_as_it_is_said(typed):
+    """Carried fault 197: told "veer more cable; let go the small bower, or back her with the
+    stream", the third typed so was refused, "There is no such part as the her with in this
+    ship."; `back the anchor` alone was understood."""
+    w = at_anchor(FRIGATE)
+    tackle = ground_tackle(w.ship)
+    told = re.split(r"; |, or ", _dragging_advice(tackle, tackle.get("best_bower")))
+    assert len(told) == 3
+    given = w.submit(told[typed])
+    assert given.kind == "order.accepted", given.text
+    begun = {"veer_cable", "let_go_anchor", "back_anchor"}
+    in_hand = [i.evo.id for i in w.ship.extra["evolutions"].instances if i.evo.id in begun]
+    assert in_hand == [["veer_cable"], ["let_go_anchor"], ["back_anchor"]][typed]
+
+
 def test_the_advice_names_only_what_is_left_to_do():
     """Not "veer more cable" at the bitter end, nor an anchor that is down already."""
     w = at_anchor(FRIGATE)

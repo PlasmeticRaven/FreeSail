@@ -1,0 +1,410 @@
+"""Package 135, step 9 (docs/design/Plan-Package135-Steps.md, "Step 9: the model's picture at the
+pilot's standard"): the ship's view a model is shown, drawn by the server's painter with the WebGL
+view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `glPicture`).
+
+- **Only where the server is told** (`--picture webgl`; `create_app(picture=...)`): today's
+  picture stays the default until the owner's word on the default view, and the fallback where
+  the painter's browser gives no WebGL2 (the lead's ruling 1).
+- **The same state gives the same picture,** byte for byte, on a fresh painter (the pilot's
+  measures of (f), as a test).
+- **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
+  on it; the lead's ruling 3); by night it is measured and said, the floor there the lead's.
+- **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started.
+- **Its frame, by the lead's ruling 9:** a ship between the eye and her drawn where she is, and
+  the caption saying one lies between; a night signal of hers still alive taken into the frame
+  whole; the caption in a band of its own above the view.
+
+Skipped cleanly where Playwright or its browser is missing; where the browser gives no WebGL2
+the picture is today's, which the last test asserts.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import statistics
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+pytest.importorskip("playwright")
+PIL_Image = pytest.importorskip("PIL.Image")
+
+from test_pictures import must_be_a_picture  # noqa: E402
+
+from freesail import units  # noqa: E402
+from freesail.agents.pictures import SHIP, Seat  # noqa: E402
+from freesail.api.session import make_world  # noqa: E402
+from freesail.core.world import Scenario  # noqa: E402
+from freesail.ui.painter import Painter  # noqa: E402
+from freesail.world.geo import destination  # noqa: E402
+from freesail.world.signals import Hoist, player_locker  # noqa: E402
+from tests.test_brains import put  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+OFF_CARTAGENA = (37.530, -0.985)  # three miles south of the harbour's mouth, the pilot's pose
+BETWEEN = "another ship lies between the eye and her"
+BUDGET_MS = 1500.0  # V-g28's budget for the picture, in the page
+CRUISE = "patrolling off Cartagena within 5 miles"
+# her heel turns a star's height by its cosine and her rail's offset: the frame's top and the
+# highest star are compared to within this (judgement: a few centimetres at the heel served)
+FRAME_TOL_M = 0.25
+
+
+def _world(hour: int, minute: int = 0, heading: float = 90.0):
+    """The frigate three miles south of Cartagena on a June day, heading east, the coast on her
+    larboard hand (the pilot's pose)."""
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=8.0,
+        gustiness=0.0,
+        variability=0.0,
+        region="mediterranean-west",
+        position={"lat_deg": OFF_CARTAGENA[0], "lon_deg": OFF_CARTAGENA[1]},
+        start_time=datetime(1805, 6, 14, hour, minute),
+        ship_heading_deg=heading,
+    )
+    return make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), sc)
+
+
+def _seat(w) -> Seat:
+    return Seat(None, str(getattr(w.own, "id", "own")), "captain")
+
+
+def _paint(painter: Painter, w, facing: str = "leeward") -> tuple[Any, dict[str, Any]]:
+    pic = painter.paint_for(w, _seat(w), SHIP, facing, units.time_stamp(w.clock.ship_time))
+    assert not isinstance(pic, str), (pic, getattr(painter.canvas, "last_error", ""))
+    return pic, painter.record(pic.id) or {}
+
+
+def _drawn_or_skip(record: dict[str, Any]) -> dict[str, Any]:
+    gl = record.get("gl") or {}
+    if gl.get("why") == "no WebGL2":
+        pytest.skip("the painter's browser gives no WebGL2: today's picture is drawn")
+    assert gl.get("drawn"), record
+    return gl
+
+
+@pytest.fixture(scope="module")
+def painter():
+    p = Painter(gl=True, wait_s=60.0)
+    yield p
+    p.close()
+
+
+def _pixels(data: bytes) -> np.ndarray:
+    img = PIL_Image.open(io.BytesIO(data))
+    return np.asarray(img.convert("RGB"), dtype=np.float64)
+
+
+# ---------------------------------------------------------------------------
+# The switch, and what the painter is handed
+# ---------------------------------------------------------------------------
+
+
+class _Kept:
+    """A stand-in canvas that keeps each request and draws a pixel."""
+
+    PNG = (
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+h"
+        "HgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+    )
+
+    def __init__(self) -> None:
+        self.asked: list[dict[str, Any]] = []
+
+    def wants_chart(self, key: str) -> bool:
+        return False
+
+    def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any]:
+        self.asked.append(json.loads(json.dumps(request)))
+        return {"png": self.PNG, "width": 1, "height": 1, "record": {}}
+
+    def close(self) -> None:
+        pass
+
+
+def test_the_model_is_shown_the_new_picture_only_where_the_server_is_told():
+    """Today's picture is the default (`create_app`'s `picture`, the server's `--picture`), as the
+    page's new view is a tester's key until the owner's word (nudge 206); told "webgl", the
+    painter asks its page for the new picture and hands it what it draws besides her, read with
+    her snapshot under the game's lock: each ship in sight's drawing by her key and the coast as
+    `/api/coast` serves it."""
+    from freesail.ui.server import PICTURES, Driver, create_app
+
+    assert PICTURES[0] == "plain"
+    w = _world(12)
+    off = destination(w.position, 200.0, 4 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    plain, webgl = _Kept(), _Kept()
+    assert create_app(Driver(w), canvas=plain).state.painter.gl is False
+    painter = create_app(Driver(w), canvas=webgl, picture="webgl").state.painter
+    assert painter.gl is True
+    Painter(plain).paint_for(w, _seat(w), SHIP, "90", "now")
+    painter.paint_for(w, _seat(w), SHIP, "90", "now")
+    (a,), (b,) = plain.asked, webgl.asked
+    assert "gl" not in a and "graphs" not in a and "coast" not in a
+    assert b["gl"] is True
+    keys = [s["key"] for s in b["snapshot"]["ships"]]
+    assert keys and sorted(b["graphs"]) == sorted(keys)
+    from freesail.api import viewer_coast
+
+    assert b["coast"] == json.loads(json.dumps(viewer_coast.coast_view(w)))
+
+
+def test_a_fault_in_the_coasts_reading_leaves_the_picture_and_never_raises(monkeypatch):
+    """The lead's nudge 294: "No ask of a page's may be able to end the clock." A seat the driver
+    keeps samples within the clock's tick, and its picture reads the coast there: whatever fault
+    that reading meets, the picture is drawn without her coast, nothing is raised, and the picture's
+    record keeps the fault for the owner."""
+    from freesail.api import viewer_coast
+    from freesail.ui.server import Driver, create_app
+
+    def broken(*_asked, **_kw):
+        raise ValueError("list.remove(x): x not in list")
+
+    w = _world(12)
+    kept = _Kept()
+    painter = create_app(Driver(w), canvas=kept, picture="webgl").state.painter
+    monkeypatch.setattr(viewer_coast, "coast_from", broken)
+    pic = painter.paint_for(w, _seat(w), SHIP, "90", "now")
+    (asked,) = kept.asked
+    assert asked["gl"] is True and asked["coast"] is None
+    assert not isinstance(pic, str), pic
+    fault = painter.record(pic.id)["coast_fault"]
+    assert fault == "the coast could not be read: ValueError: list.remove(x): x not in list"
+
+
+@pytest.mark.parametrize(
+    "module, reading, gl",
+    [
+        ("freesail.api.queries", "snapshot", False),
+        ("freesail.api.viewer_ships", "graph_of", True),
+        ("freesail.api.viewer_coast", "what_is_asked", True),
+    ],
+)
+def test_no_reading_of_a_picture_ends_the_clock(module, reading, gl, monkeypatch, capsys):
+    """Step 9's reader: the coast's reading was guarded and the others were not. A seat the driver
+    keeps asks the ship's view within the clock's tick, and each thing the picture reads there
+    raises a fault: the seat is told in words that there is no picture, the clock goes on, and the
+    fault is kept for the owner and said once."""
+    import importlib
+    import threading
+    import time
+
+    from freesail.agents import tools
+    from freesail.ui.server import PICTURES, Driver, create_app
+
+    w = _world(12)
+    off = destination(w.position, 200.0, 4 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    d = Driver(w)
+    painter = create_app(d, canvas=_Kept(), picture=PICTURES[1] if gl else PICTURES[0])
+    painter = painter.state.painter
+    assert painter.gl is gl
+
+    whole = getattr(importlib.import_module(module), reading)
+    asking = threading.Event()  # the picture's own reading, and not the page's snapshots
+
+    def broken(*asked, **kw):
+        if asking.is_set():
+            raise RuntimeError("dictionary changed size during iteration")
+        return whole(*asked, **kw)
+
+    monkeypatch.setattr(importlib.import_module(module), reading, broken)
+    told: list[str] = []
+    died: list[str] = []
+    after = threading.Event()
+    tick = w.tick
+
+    def sampled():
+        tick()
+        if len(told) < 2:
+            asking.set()
+            told.append(str(tools.call(w, "captain", "ship_view", {"facing": "90"})))
+            asking.clear()
+        else:
+            after.set()
+
+    monkeypatch.setattr(w, "tick", sampled)
+    monkeypatch.setattr(threading, "excepthook", lambda a: died.append(repr(a.exc_value)))
+    d.running = True
+    d.start()
+    try:
+        assert after.wait(60.0), (told, died)
+        time.sleep(0.05)
+        assert not died and d._thread.is_alive()
+    finally:
+        d.stop()
+    assert len(told) == 2 and all("by a fault in the game" in t for t in told), told
+    assert painter.last_fault == "RuntimeError: dictionary changed size during iteration"
+    assert capsys.readouterr().err.count("A picture could not be made") == 1
+
+
+# ---------------------------------------------------------------------------
+# The same state, the same picture; the floors; the budget
+# ---------------------------------------------------------------------------
+
+
+def test_the_same_state_gives_the_same_picture_on_a_fresh_painter(painter):
+    """The pilot's measures of (f), as a test: the same state of the game drawn by a painter
+    already used and by a fresh one, its own browser started anew, gives the same bytes (the
+    cloth made anew and settled from rest, the smoke placed by each round's own numbers, all at
+    the snapshot's tick)."""
+    w = _world(12)
+    w.run(120)
+    first, rec = _paint(painter, w, "135")
+    _drawn_or_skip(rec)
+    again, _ = _paint(painter, w, "135")
+    fresh = Painter(gl=True, wait_s=60.0)
+    try:
+        other, rec2 = _paint(fresh, w, "135")
+    finally:
+        fresh.close()
+    assert first.data == again.data == other.data
+    assert rec2["gl"]["drawn"] and rec2["caption"] == rec["caption"]
+
+
+@pytest.mark.parametrize("hour, minute, light", [(12, 0, "day"), (19, 50, "twilight")])
+def test_by_day_and_at_dusk_the_picture_passes_the_pictures_floors(painter, hour, minute, light):
+    """The pictures' own floors (`test_pictures.must_be_a_picture`: not blank, and dark strokes
+    on it), the lead's ruling 3, by day and at dusk."""
+    w = _world(hour, minute)
+    w.run(60)
+    assert w.daylight == light, w.daylight
+    pic, rec = _paint(painter, w)
+    _drawn_or_skip(rec)
+    got = must_be_a_picture(pic.data, pic.width, pic.height, f"the new picture by {light}")
+    assert got["std"] > 0 and got["dark"] > 0
+
+
+def test_the_picture_is_drawn_within_its_budget(painter):
+    """V-g28's budget: the picture drawn in the page in 1.5 s at most (the median of three, on a
+    painter already started; its browser's start and the coast's first reading are not the
+    picture's)."""
+    w = _world(12)
+    w.run(60)
+    _paint(painter, w)  # started, the coast's blocks read
+    times = []
+    for facing in ("90", "135", "270"):
+        _pic, rec = _paint(painter, w, facing)
+        times.append(_drawn_or_skip(rec)["total_ms"])
+    assert statistics.median(times) <= BUDGET_MS, times
+
+
+# ---------------------------------------------------------------------------
+# The frame (the lead's ruling 9)
+# ---------------------------------------------------------------------------
+
+
+def test_a_ship_between_the_eye_and_her_is_drawn_and_the_caption_says_so(painter):
+    """A brig a cable and a half on her starboard beam lies between the scene's eye, 400 m off
+    that beam, and her: she is drawn where she is, and the caption says another ship lies
+    between. From her larboard beam the brig is beyond her, and the caption does not say it."""
+    w = _world(12)
+    off = destination(w.position, 180.0, 1.5 * units.CABLE)
+    brig = put(
+        w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE
+    )
+    w.run(61)  # raised by her lookout at the minute's turn
+    # and set a cable and a half on her starboard beam, as each has sailed since
+    brig.position = destination(w.position, math.degrees(w.ship.heading) + 90.0, 1.5 * units.CABLE)
+    _pic, rec = _paint(painter, w, "90")
+    gl = _drawn_or_skip(rec)
+    assert gl["ships"] >= 1 and gl["between"] is True, gl
+    assert rec["caption"].endswith(BETWEEN), rec["caption"]
+    _pic, rec = _paint(painter, w, "270")
+    assert rec["gl"]["ships"] >= 1 and rec["gl"]["between"] is False, rec["gl"]
+    assert BETWEEN not in rec["caption"]
+
+
+def test_a_night_signal_of_hers_alive_is_taken_into_the_frame_whole(painter):
+    """A rocket of hers let go: while any of its stars burns, its whole show (the rise, the
+    burst, every star's fall) is in the frame, the view's top above the highest of them; once
+    its last star is out the frame is her own again."""
+    w = _world(22)
+    w.run(60)
+    tick = w.clock.tick
+    player_locker(w).flying.append(
+        Hoist(
+            book="night",
+            meaning="to tack",
+            by="the ship",
+            since=tick,
+            breaks_out=tick + 1,
+            shown="a rocket",
+        )
+    )
+    w.run(3)
+    _pic, rec = _paint(painter, w)
+    lit = _drawn_or_skip(rec)
+    assert lit["framed"] > 0 and lit["framed_top"] > 0, lit
+    # the view's top (its bounds' least y is the highest point, up being -y) above every star
+    assert -lit["bounds"]["minY"] >= lit["framed_top"] - FRAME_TOL_M, lit
+    w.run(30)
+    _pic, rec = _paint(painter, w)
+    out = rec["gl"]
+    assert out["framed"] == 0, out
+    assert -out["bounds"]["minY"] < lit["framed_top"] - 2.0, (out["bounds"], lit["framed_top"])
+
+
+def test_the_caption_has_a_band_of_its_own_above_the_view(painter):
+    """The caption in a band of its own at the top of the picture, as the live view's (step 1):
+    the band the page's paper, the words dark on it, and the view below it."""
+    w = _world(12)
+    w.run(60)
+    pic, rec = _paint(painter, w, "90")
+    gl = _drawn_or_skip(rec)
+    px = _pixels(pic.data)
+    assert gl["band_px"] >= 20, gl  # a line of the caption's size, the page's 13 px and more
+    band = px[: gl["band_px"]]
+    paper = np.array([0xF4, 0xF1, 0xEA], dtype=np.float64)
+    near_paper = (np.abs(band - paper).max(axis=2) < 3).mean()
+    assert near_paper > 0.8, near_paper
+    assert (band.mean(axis=2) < 150).any(), "no words in the band"
+    # the view begins under the band: its sky there, not the band's paper
+    sky_row = px[gl["band_px"] + 1]
+    assert (np.abs(sky_row - paper).max(axis=1) >= 3).mean() > 0.9, sky_row[:3]
+    assert rec["caption"].startswith("Amazon  ·  viewed from the starboard beam  ·  heel ")
+    below = px[gl["band_px"] + 2 :]
+    assert float(below.mean(axis=2).std()) > 4.0
+
+
+# ---------------------------------------------------------------------------
+# Today's picture where the browser gives no WebGL2 (the lead's ruling 1)
+# ---------------------------------------------------------------------------
+
+
+def test_where_the_browser_gives_no_webgl_todays_picture_is_drawn(tmp_path):
+    """The painter's page, its WebGL taken away, draws today's picture for a request that asks
+    the new one, and says why in its record (not to the model)."""
+    from playwright.sync_api import sync_playwright
+
+    from freesail.ui.painter import CLIENT_DIR, PAGE, PAINT_JS, Chromium
+
+    w = _world(12)
+    w.run(60)
+    kept = _Kept()
+    Painter(kept, gl=True).paint_for(w, _seat(w), SHIP, "90", "now")
+    (request,) = kept.asked
+    with sync_playwright() as pw:
+        browser, which = Chromium()._launch(pw)  # the painter's own browser, as it starts it
+        if browser is None:
+            pytest.skip(f"no browser could be started (tried {which})")
+        try:
+            page = browser.new_page()
+            page.goto((CLIENT_DIR / PAGE).as_uri())
+            page.wait_for_function("window.FreeSailPainter && window.FreeSailPainter.ready")
+            page.evaluate("window.ShipGL.render = function () { return null; }")
+            got = page.evaluate(PAINT_JS, [json.dumps(request), 30000])
+        finally:
+            browser.close()
+    assert got["record"]["gl"] == {"drawn": False, "why": "no WebGL2"}, got["record"]
+    assert got["record"]["caption"].startswith("Amazon")
+    assert got["png"].startswith("data:image/png;base64,")

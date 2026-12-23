@@ -115,6 +115,23 @@ TWILIGHT_FACTOR = 0.5
 # than half lit, `sights.moonlit`) the land is seen at a league (judgement: a coast under
 # a full moon shows at three miles where a dark one shows at one).
 MOONLIT_LAND_NM = 3.0
+
+
+def land_seen_nm(limit_nm: float, daylight: str, moonlit: bool = False) -> float:
+    """How far land is seen in this light, given how far it would be by day (its horizon and the
+    weather): as given by day; at twilight the more of the night's distance and a share of the
+    day's (`TWILIGHT_FACTOR`); at night a mile, or a league under a moon (`NIGHT_LAND_NM`,
+    `MOONLIT_LAND_NM`; package 33b). The lookout's one rule for land by night, which the ship's
+    view reads for the coast it draws (the lead's nudge 291, must 2): the same function, not a
+    copy of its figures."""
+    night_land = MOONLIT_LAND_NM if moonlit else NIGHT_LAND_NM
+    if daylight == "twilight":
+        return min(limit_nm, max(night_land, limit_nm * TWILIGHT_FACTOR))
+    if daylight == "night":
+        return min(limit_nm, night_land)
+    return limit_nm
+
+
 # The index search for what is in sight reaches the horizon of an object this high (the
 # Channel's tallest mark is 241 m); a feature taller than it (the Peak of Pico, 2,351 m,
 # seen thirty leagues off by the directions; package 39e) is looked for wherever the
@@ -2276,7 +2293,6 @@ class Chart:
         features of the world beside the chart's (a point of interest, package 45c)."""
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
         eye_nm = horizon_nm(height_of_eye_m)
-        night_land = MOONLIT_LAND_NM if moonlit else NIGHT_LAND_NM
         # the farthest anything could be seen bounds the index search
         reach_nm = min(vis_nm, eye_nm + horizon_nm(0.0, SEARCH_HEIGHT_M))
         if daylight != "day":
@@ -2309,10 +2325,8 @@ class Chart:
                 limit = min(luminous, horizon_nm(height_of_eye_m, f.height))
             elif seen_as == "danger":
                 limit = min(limit, DANGER_SEEN_NM)
-            elif daylight == "twilight":
-                limit = min(limit, max(night_land, limit * TWILIGHT_FACTOR))
-            elif daylight == "night":
-                limit = min(limit, night_land)
+            else:
+                limit = land_seen_nm(limit, daylight, moonlit)
             if nm <= limit:
                 out.append(Sighting(f, bearing, distance, seen_as))
         out.sort(key=lambda s: s.distance_m)

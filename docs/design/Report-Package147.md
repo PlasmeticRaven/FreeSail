@@ -5301,13 +5301,14 @@ same, and the 25 waters are in their bands.
 
 **Three pinned logs move, by words alone.** Brest's pilot says all his words into the log as he comes aboard, so the play
 reader's S3 moves one line of each. Each day was sailed with the old words and the new and every line compared: his line
-parts (`port.pilot_words`), and every other line, tick and count is the same, and the merchant's end with them.
+parts (`port.pilot_words`), and every other line, tick and count is the same, and the merchant's end with them. Sailed on
+the trunk as cut (a945f8c2) and on this hash merged with it.
 
 | pin | tick, of lines | old → new |
 |---|---|---|
-| gate 5c's merchant passage | 96540, of 3,155 | 97224d7b8acd470c → 8fa9ba5534f763b9 |
-| gate 6a's intent | 108480, of 2,102 | 944a928976c75462 → 94952e892fe6c361 |
-| truth 78 | 96540, of 3,167 | 927502dd72912c64 → 0185d22726bde859 |
+| gate 5c's merchant passage | 96540, of 3,157 | 0c86f0aabf9ab6f5 → 3238f4ed0f59a9d2 |
+| gate 6a's intent | 108480, of 2,104 | bcfb79de47bfac94 → df452077bf7d1012 |
+| truth 78 | 96540, of 3,169 | 0254322926022acf → 5ab38507d792a633 |
 
 
 *Run on it, on Linux:* the chart's files, `test_ports`, `test_places`, `test_captains`, `test_reckoning`, `test_orders`,
