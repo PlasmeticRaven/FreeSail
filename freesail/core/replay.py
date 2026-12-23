@@ -97,6 +97,7 @@ def save_to_file(
     checkpoint: bool = True,
     then: Callable[[World], None] | None = None,
     failed: Callable[[OSError], None] | None = None,
+    folder: bool = False,
 ) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
@@ -108,12 +109,13 @@ def save_to_file(
     with the followed hull current, as the drivers' own save is, for the log's digest is hers.
 
     Asked in the middle of a second, by a model that leaves by its own reply, it is written when
-    the second is whole (`World.when_whole`): a consort's part of it is played within the
-    followed ship's, and a checkpoint taken there would be of half a second. `then` is called
-    with the World once it is written, for the words of it. A disk that will not take it is raised
-    to the caller, who is still there to hear it, where it is written at once; at the second's
-    end it is `failed` that is told, and nothing of it is in the game: a log that knew of a disk
-    would not be the log its own replay writes."""
+    the second is whole (`World.when_whole`): a consort's part of it is played within the followed
+    ship's, and a checkpoint taken there would be of half a second. `folder`: the place it goes to
+    is made for it where there is none, which the disk may refuse as well. `then` is called with
+    the World once it is written, for the words of it. A disk that will not take it is raised to
+    the caller, who is still there to hear it, where it is written at once; at the second's end it
+    is `failed` that is told, and nothing of it is in the game: a log that knew of a disk would
+    not be the log its own replay writes."""
     from freesail.world.hulls import world_of
 
     world = world_of(world)
@@ -126,6 +128,8 @@ def save_to_file(
         followed = (d.get("hulls") or {}).get(d.get("followed")) or d.get("_own")
         with world.as_hull(followed) if followed is not None else contextlib.nullcontext():
             try:
+                if folder:
+                    path.parent.mkdir(parents=True, exist_ok=True)
                 _write_save(world, path, checkpoint)
             except OSError as e:
                 if heard or failed is None:
