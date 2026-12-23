@@ -2107,7 +2107,7 @@ def test_a_seated_officer_without_the_deck_sees_to_himself():
     for line in ("set the royals", "tack ship", "drop the anchor"):
         e = d.submit(line)
         assert e.kind == "agent.refused" and "has not the deck" in e.text, (line, e.kind, e.text)
-    # the one list, whoever holds the station, each of its five kinds
+    # the one list, whoever holds the station, each of its kinds (the glass has its own test)
     his = s.station.name
     for line in ("how am I", "sleep", "go below", "draft a book", "say good morning"):
         assert tools.off_watch_order(w, his, line), line
@@ -2145,6 +2145,66 @@ def test_another_stations_word_is_no_leave_to_work_the_ship(who):
     # a checkpoint from before they were kept apart has the one list, and it is read
     s.agent.bidden = None
     assert tools.off_watch_order(w, his, "tack ship")
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_an_officer_off_watch_puts_a_glass_on_a_sail_from_where_she_is_to_be_seen(who):
+    """Carried fault 295 (the owner's squadron game of 23 December: "the glass on harpy" refused
+    for want of the deck): looking is no order to the ship. Off watch on deck he is shown what the
+    officer with the deck is shown, word for word; from the gunroom nothing, and where to go."""
+    from tests.test_brains import put
+
+    asked = ("the glass on the sail", "make her out")
+
+    def scene(deck: bool):  # type: ignore[no-untyped-def]
+        w = world_at()
+        put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+        s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+        w.run(130)  # the masthead has her in sight
+        if deck:
+            w.submit("you have the deck")
+        assert s.agent.deck is deck
+
+        def give(text: str) -> str:
+            if who == "the player":
+                return s.submit(text).text
+            return str(tools.call(w, s.station.name, "submit_order", {"text": text}))
+
+        return w, s, give
+
+    _w, _s, with_it = scene(True)
+    w, s, without = scene(False)
+    shown = [with_it(x) for x in asked]
+    assert all("glass aloft makes out" in x for x in shown), shown
+    assert [without(x) for x in asked] == shown
+    assert not tools.off_watch_order(w, s.station.name, "give chase")
+    without("go to the gunroom")
+    w.run(120)
+    for x in asked:
+        said = without(x)
+        assert "is to be had on deck or aloft" in said and "in the gunroom" in said, said
+        assert "makes out" not in said and "deck: the captain gives" not in said, said
+    without("come on deck")
+    w.run(120)
+    assert "glass aloft makes out" in without(asked[0])
+
+
+def test_a_captain_below_sends_a_glass_aloft_by_his_order_as_he_did():
+    """The place is asked of whoever has not the deck: the captain at his table orders a glass
+    aloft (`make her out`), which an officer below with no charge of her cannot."""
+    from tests.test_brains import put
+
+    w = world_at()
+    put(w, "brig", "britain", "49 50 N 5 9 W", "bound for Brest", name="Hope")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True))
+    h.start()
+    w.run(130)
+    tools.call(w, h.station.name, "submit_order", {"text": "go to the cabin"})
+    w.run(120)
+    assert h.agent.deck and h.senses().words() == "in the cabin"
+    said = tools.call(w, h.station.name, "submit_order", {"text": "make her out"})
+    assert "glass aloft makes out" in str(said), said
 
 
 # What the captain has told the officer, an order, and whether his words are leave for it. The

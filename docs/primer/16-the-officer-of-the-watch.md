@@ -41,6 +41,8 @@ stand down the officer
 
 What the officer says is notable in the log (the asterisk), with the deck or without, so that his warning reaches a captain who has the con.
 
+Looking wants no deck either: an officer without it may put a glass on a sail (`the glass on the brig`, `make her out`) from the deck or aloft. From below he is told where a sight of her is to be had.
+
 A second `you have the deck` while he has it is refused (*has the deck already*), `I have the deck` with the deck already the captain's likewise, and `resume the officer` is for a station paused. Nobody at the station, and the sentences say so: *There is no officer of the watch at the station; a model's door seats one first, and then the captain gives the deck.* A name that is not his is refused with his (*Mr Nobody is not the officer of the watch; Mr Pearce is at the station*). `hand over the deck` is the officer's own order (below), and the captain is told to say `I have the deck`. `stand down the officer` is another thing than taking the deck: it releases the station, with a save (below, the three ways of stopping).
 
 ## What the officer may order, and may not

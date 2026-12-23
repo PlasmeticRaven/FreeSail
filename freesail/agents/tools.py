@@ -1005,6 +1005,10 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         # what is ashore
         return text, "", DOMAIN
     why = domain.why_not(order.verb, spec.object, spec.level)
+    if _puts_a_glass(order, spec) and why is None and not harness.agent.has_deck:
+        # looking, for whoever has not the deck: from where he stands. One who has it sends a
+        # glass aloft by his order, wherever he is
+        return text, "" if domain.is_captains else _no_glass_here(world, station, who), DOMAIN
     if why is None:
         return text, "", DOMAIN
     agent = harness.agent
@@ -1106,20 +1110,54 @@ def own_order(world: World, text: str) -> bool:
 
 
 def off_watch_order(world: World, station: str, text: str) -> bool:
-    """Whether an order is one a station gives with the deck or without: its own reckoning,
-    the deck's conversation, its own moves and the books, a person's own needs and free
-    lines, and what the captain told it to do. The one list of them, for a model at the
-    station (`call`) and for the player at it (`agents.seat.PlayerSeat.submit`): kept in two
-    places, the player's was without the moves, the needs and the told, and an officer with
-    no deck could neither go below nor eat, drink, sleep or ask how he was (the owner, 23
-    December)."""
+    """Whether an order is one a station gives with the deck or without: its own
+    reckoning, the deck's conversation, its own moves and the books, a person's own needs
+    and free lines, a glass put on a sail, and what the captain told it to do. The one
+    list of them, for a model at the station (`call`) and for the player at it
+    (`agents.seat.PlayerSeat.submit`): kept in two places, the player's was without the
+    moves, the needs and the told, and an officer with no deck could neither go below nor
+    eat, drink, sleep or ask how he was (the owner, 23 December)."""
     return (
         own_reckoning_order(world, text)
         or conversation_order(world, text)
         or reach_order(world, text)
         or own_order(world, text)
+        or glass_order(world, station, text)
         or told_order(world, station, text)
     )
+
+
+def _puts_a_glass(order: Any, spec: Any) -> bool:
+    return getattr(spec, "object", "") == "glass" or order.verb == "make her out"
+
+
+def glass_order(world: World, station: str, text: str) -> bool:
+    """Whether an order puts a glass on a sail (`the glass on ...`, `make her out`), which is
+    looking and no order to the ship: an officer with no charge of her may use one as he may
+    take a bearing (carried fault 295). By his place, as a reading is (`_no_glass_here`). Not
+    the captain's station, whose order takes back the deck lent to his book, as it did."""
+    try:
+        from freesail.orders import grammar as imperative
+
+        vocab = load_vocabulary()
+        order = imperative.parse(world.ship, text, vocab)
+        captains = _holder(world, station).domain.is_captains
+    except Exception:  # noqa: BLE001  (words the grammar refuses, a point ship, no domain)
+        return False
+    return not captains and _puts_a_glass(order, vocab.verbs.get(order.verb))
+
+
+def _no_glass_here(world: World, station: str, who: str) -> str:
+    """Why a station has no glass on a sail from where it stands, "" where it has one: what is
+    to be had of a sail is had where `the strangers` are."""
+    from freesail.world import knowledge
+
+    senses = _senses_of(world, station)
+    rows = R.REGISTRY.by_words("the strangers")
+    if senses is None or any(knowledge.reading_here(r, senses) for r in rows):
+        return ""
+    where = knowledge.where_words(rows[0])
+    return f"A sight of a sail is {where}, and {who[:1].lower()}{who[1:]} is {senses.words()}."
 
 
 def told_order(world: World, station: str, text: str) -> bool:
