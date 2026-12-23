@@ -61,3 +61,39 @@ The page draws every snapshot in turn and skips none, and nothing bounds the que
 - So there is no limit: once a drawing takes longer than the snapshots' spacing, she falls further behind for as long as the clock runs. The Hold button shows late by as much.
 - **It is not the catch the sun's test gave up.** That was a sun behind the page's own snapshots. Here the sun agrees with the page's snapshot, and the whole page is late. Neither the old test nor the new one sees it.
 - It is older than this commit, so no must. But I would book it as a fault of the game on a slow machine, not as a nicety: a player there gives orders on a ship that was elsewhere. Drawing only the newest snapshot of those waiting would cure the drawing; the chart's track and the log still need each one.
+
+---
+
+# The commit on top, bf528fc7: PASS, PASS and PASS. No must and no should.
+
+Read at bf528fc7, one commit on 1027d147. No code of the game is touched. I did not run the whole suite. Run 51231927141 had not run when I looked, so nothing here rests on it.
+
+## A. `open_page`: PASS
+
+It is my `polling=100` on both waits, and `PAGE_HAS` says whether she is drawn. Each planted by me, the wait cut to 6 to 12 s (OBSERVED):
+
+| Planted | Result |
+|---|---|
+| no animation frames, as I did it before | **opens**, 2.6 s |
+| the builder's harder form (no frames, the message handled late), and the old waits put back | the new test fails: `'drawn': True, 'frames': False` |
+| the view never shown | fails: "was not drawn", `'drawn': False, 'frames': True` |
+| the drawing throws | fails: the same, and the error |
+| the first message never comes | fails: no snapshot, 0 messages |
+| the game's lock held | fails: 0 messages, `/api/harbour/view` not answered, and the game gives another asker no answer in 10 s |
+
+- So the roads I could not tell apart before now each read differently, but for a view never shown by some fault that raises no error: that says only "not drawn".
+- No other wait in the file is shortened and no assertion is dropped: 84 lines with an assert before, 90 after. The two new tests pass.
+- **MAY:** the waits in `test_clock_fault.py` (1039), `test_harbour.py` (2268), `test_page_keys.py` (118) and `test_ship_gl_frame.py` (672) still look by animation frames. The same `polling=100` would close the same road there.
+
+## B. The budget, run as the steps run it: PASS
+
+- With the step's own line and `FREESAIL_SHARD` empty: 1 passed, 12 left out, and the skips' check is content.
+- With 0.9 s planted in `client/painter.js` it fails, at 1,725, 1,777 and 1,811 ms, and pytest ends with 1. OBSERVED.
+- `tests/test_picture_gl.py`, with its limit and its median, is the same file as at 1027d147.
+- Run here on Linux with the browser of this machine. I have not tried the browser the steps install, nor Windows.
+
+## C. The `--deselect` by name: PASS, and it does not go quiet
+
+- **The guard is there already.** I renamed the test: `test_the_pictures_budget_is_never_timed_beside_a_shards_workers` fails, since it looks for that name under its mark in the file. It is a fast test, so the push check itself would say it. OBSERVED.
+- The line works beside workers, where conftest adds a group's name to each test's: with `-n 2 --dist loadgroup --slow` and the `--deselect`, the other 12 ran and the budget did not. OBSERVED.
+- I see no better least guard. A second mark, or `-m "not pace"` there, would also take out the ticks' own pace tests, which is another choice.
