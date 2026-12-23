@@ -3674,8 +3674,8 @@ def test_a_call_sent_before_a_brief_or_a_turn_was_given_is_not_run(tmp_path):
     late = b.call("submit_order", {"text": "steer north"}, sent_at=mark)
     assert late == (
         "Your call to submit_order was not run: it was sent before you could have read "
-        "what another call of yours has been given since (the brief, a turn, or a part of "
-        "a long result). Read that first, then call again."
+        "what another call of yours has been given since (the brief, a turn, an urgent "
+        "line or a question, or a part of a long result). Read that first, then call again."
     )
     assert b.call("journal", {"note": "a read aside"}, sent_at=mark).startswith("Noted")
     assert "submit_order" not in calls_run(g)
@@ -3937,6 +3937,75 @@ def test_calls_that_wait_for_the_bridge_are_given_it_in_the_order_they_arrived(
         if c["name"] == "submit_order"
     ]
     assert orders == ["steer north", "steer south", "steer east"], (orders, got)
+
+
+@pytest.mark.parametrize(
+    "kind, line, counts",
+    [
+        ("urgent", "Breakers on the larboard bow!", True),
+        ("notable", "A sail to leeward, hull down.", False),
+    ],
+)
+def test_a_fold_with_an_urgent_line_is_a_giving_and_an_ordinary_fold_is_not(
+    tmp_path, kind, line, counts
+):
+    """The lead's ruling on the reader's twelfth reading. A line comes while the model's
+    turn is open and is folded into the next result, here a read. Where the line is
+    urgent, an order sent in the same batch after that read is not run, and its result
+    says why; where it is an ordinary line, the order is given to the game as ever."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.2, slice_s=0.1)
+    b.call("state", {})
+    with g.driver.lock:
+        g.world.record(kind, f"test.{kind}", line)
+    g.driver.tick(1)
+    mark = b.given()
+    read = b.call("readings", {}, sent_at=mark)
+    assert line in read  # the fold came with the read
+    order = b.call("submit_order", {"text": "steer north"}, sent_at=mark)
+    if counts:
+        assert order == (
+            "Your call to submit_order was not run: it was sent before you could have read "
+            "what another call of yours has been given since (the brief, a turn, an urgent "
+            "line or a question, or a part of a long result). Read that first, then call "
+            "again."
+        )
+        assert "submit_order" not in given_to_the_game(g)
+    else:
+        assert "not run" not in order and "submit_order" in given_to_the_game(g)
+
+
+def test_a_fold_with_a_question_to_the_station_is_a_giving(tmp_path):
+    """The same for the captain's question, asked while the model's turn is open."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.2, slice_s=0.1)
+    b.call("state", {})
+    g.http.post("/api/order", json={"text": "ask the watcher whether the jib draws"})
+    g.driver.tick(1)
+    mark = b.given()
+    read = b.call("readings", {}, sent_at=mark)
+    assert "whether the jib draws" in read
+    said = b.call("say", {"text": "All quiet."}, sent_at=mark)
+    assert said.startswith("Your call to say was not run: it was sent before you could")
+    assert "All quiet." not in g.notes()
+
+
+def test_the_bridge_tells_a_model_beforehand_what_becomes_of_a_call_sent_too_soon():
+    """A model does not read the manual: one sentence of what the bridge does with a call
+    sent before its neighbours' results could be read, and of the one case the bridge
+    cannot see, is in the server's own instructions, at both kinds of bridge, and the
+    instructions are still within what a program may cut."""
+    for words in (M.INSTRUCTIONS, M.LAUNCHED_INSTRUCTIONS):
+        assert (
+            "Send a call that acts (an order, say, stand_by, answer) only when you have "
+            "read the result of every call before it. Sent in one batch with a call that "
+            "brings you the brief, a turn, an urgent line, a question or a part, it may be "
+            "refused as sent too soon; sent with the calls that bring a result's last "
+            "parts, it may be run before you have read them."
+        ) in words
+        assert len(words.encode()) <= CUT_AT_BYTES
 
 
 def test_a_call_that_fails_is_no_longer_counted_as_on_its_way(tmp_path, monkeypatch):

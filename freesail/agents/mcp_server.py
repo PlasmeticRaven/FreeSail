@@ -424,10 +424,19 @@ GATE_WAIT_S = 5.0
 NOT_RUN_WORDS = "Your call to {name} was not run"  # how every such result opens
 SENT_BEFORE_WORDS = (
     "Your call to {name} was not run: it was sent before you could have read what "
-    "another call of yours has been given since (the brief, a turn, or a part of a long "
-    "result). Read that first, then call again."
+    "another call of yours has been given since (the brief, a turn, an urgent line or a "
+    "question, or a part of a long result). Read that first, then call again."
 )
 # Told beforehand, in the server's instructions (`{again}` is how the brief is read again)
+# Told beforehand too: what the bridge does with a call sent before its neighbours'
+# results could be read, and the one case it cannot see (the door's reader's third road)
+BATCH_WORDS = (
+    "Send a call that acts (an order, say, stand_by, answer) only when you have read the "
+    "result of every call before it. Sent in one batch with a call that brings you the "
+    "brief, a turn, an urgent line, a question or a part, it may be refused as sent too "
+    "soon; sent with the calls that bring a result's last parts, it may be run before you "
+    "have read them."
+)
 PARTS_WORDS = (
     "A long result comes in parts: each says in its first and last lines which part it "
     "is, and any tool call brings the next (that call is not run). Should a result reach "
@@ -681,7 +690,7 @@ INSTRUCTIONS = (
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
     f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
     + PARTS_WORDS.format(again="the brief is read again as the prompt 'brief'")
-    + f" {STAND_BY_WEATHER_WORDS}"
+    + f" {BATCH_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # The same words for a bridge the harbour started for a seat through a command-line agent
@@ -696,7 +705,7 @@ LAUNCHED_INSTRUCTIONS = (
     f"consents to take part. The token {OPT_OUT_TOKEN} in any argument of any tool call, "
     f"or the opt_out tool, leaves at once. {OWN_LINES_WORDS} "
     + PARTS_WORDS.format(again="get_brief reads the brief again")
-    + f" {STAND_BY_WEATHER_WORDS}"
+    + f" {BATCH_WORDS} {STAND_BY_WEATHER_WORDS}"
 )
 
 # What the owner may put in the chat to start a watch (the `keep_watch` prompt, which
@@ -809,6 +818,13 @@ def _with_pictures(bridge: Bridge, run: Callable[[], str]) -> Any:
             )
         )
     return out
+
+
+def _fold_to_read(t: Turn) -> bool:
+    """Whether a fold holds what a model must read before it acts: an urgent line of
+    the log, or a question put to the station."""
+    urgent = any(e.get("severity") == "urgent" for e in t.content.get("log") or [])
+    return urgent or bool(t.content.get("question"))
 
 
 def _is_sample(t: Turn) -> bool:
@@ -986,7 +1002,13 @@ class Bridge:
         brief read, and the turns shown."""
         turns = [t for t in self.seen[: self._shown] if _is_sample(t)]
         shown = sum(1 for t in turns if not t.content.get("folded"))
-        return (self.phase, self.briefed, shown)
+        # a fold (what the game added to the open turn, brought by whatever result came
+        # next) is counted where it holds an urgent line or a question to the station,
+        # and not otherwise: almost any result can carry an ordinary one (the lead's
+        # ruling of 23 December 2026 on the reader's twelfth reading, which saw an order
+        # run beside the read that brought "Breakers on the larboard bow!")
+        folds = sum(1 for t in turns if t.content.get("folded") and _fold_to_read(t))
+        return (self.phase, self.briefed, shown, folds)
 
     def _gave_words(self, name: str, before: tuple[Any, ...]) -> bool:
         """Whether the call just made gave the model words it must read before it acts:
