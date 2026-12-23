@@ -2835,8 +2835,10 @@ class Dealings:
         except OrderError:
             # the order refused (package 45c): the boat stays at the booms, and nobody is
             # left sitting in her
+            back = self._of_the_boat()
             self.boat = was
-            self._people_back(people or [])
+            for p in back:
+                self._aboard_again(p)
             raise
 
     def _send_boat_coarse(
@@ -3059,14 +3061,10 @@ class Dealings:
             return own
         registry = getattr(self.world, "registry", None)
         everyone = registry.persons() if registry is not None else ()
-        return next((p for p in everyone if p.id == pid and _home_of(p) == of), own)
-
-    def _people_back(self, people: list[str]) -> None:
-        for pid in people:
-            p = self.world.people.find(pid)
-            if p is not None:
-                p.aboard = True
-                p.where = "deck"
+        him = next((p for p in everyone if p.id == pid and _home_of(p) == of), None)
+        # none of that ship: her own man of the post only where he is in no ship himself, and so may
+        # be the one a list told wrong is of; never one taken off her deck for him
+        return him or (own if own is not None and own.hull is None else None)
 
     def _boat_kept(self) -> None:
         """The boat's state kept with her work (package 45c; the owner's note 3 of gate
