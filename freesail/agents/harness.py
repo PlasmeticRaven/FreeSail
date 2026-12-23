@@ -4986,8 +4986,6 @@ class Harness:
         ("By standing order 'sea': the captain to the watcher: ..."), and the words ride
         the sample as the captain's own would. `speaker` (package 41) is another station
         or the player at his seat: the words ride the sample under his name and place."""
-        from freesail.world import reports
-
         a = self.agent
         words = " ".join(str(words).split())
         if not words:
@@ -5016,14 +5014,12 @@ class Harness:
                 )
             said = f"{_cap(speaker['words'])}, {speaker['place']}, to you: {words}"
             self.add_word(said, f"a word from {speaker['words']}")
-            reports.keep_captains_word(a, words, speaker)
             return (
                 f"{_cap(speaker['words'])}, {speaker['place']}, to the {self.station.name}: {words}"
             )
         self.add_word(words, f"a word from {officer}" + (f" (by {by})" if by else ""))
         # the captain's word kept (decision 63; package 65, step 3): an order he tells the
         # station to carry out is his word for that thing (`reports.told_covers`)
-        reports.keep_captains_word(a, words)
         a.told.append(words)
         if by:
             return f"By {by}: {officer} to the {self.station.name}: {words}"

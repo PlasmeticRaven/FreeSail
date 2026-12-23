@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:09 UTC (517eaab5 does not merge without 9e305a60; the branch merges whole at its tip after one stage; "till I" only after "wait" agreed; name 9e305a60, d205129f and e097d99e when your wide run is read; 4185f080 taken as named, two readers.) Nudge number: 464.
+Latest note: 2026-12-23, 13:30 UTC (the tip f6335e53 is taken as named, staged and with both readers; a captain's plain yes does not count, the answer's result says so to the captain, a commit of its own after the merge; fault 301 is 189's). Nudge number: 465.

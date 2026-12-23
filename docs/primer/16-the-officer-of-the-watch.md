@@ -41,8 +41,6 @@ stand down the officer
 
 What the officer says is notable in the log (the asterisk), with the deck or without, so that his warning reaches a captain who has the con.
 
-Looking wants no deck either: an officer without it may put a glass on a sail (`the glass on the brig`, `make her out`) from the deck or aloft. From below he is told where a sight of her is to be had.
-
 A second `you have the deck` while he has it is refused (*has the deck already*), `I have the deck` with the deck already the captain's likewise, and `resume the officer` is for a station paused. Nobody at the station, and the sentences say so: *There is no officer of the watch at the station; a model's door seats one first, and then the captain gives the deck.* A name that is not his is refused with his (*Mr Nobody is not the officer of the watch; Mr Pearce is at the station*). `hand over the deck` is the officer's own order (below), and the captain is told to say `I have the deck`. `stand down the officer` is another thing than taking the deck: it releases the station, with a save (below, the three ways of stopping).
 
 ## What the officer may order, and may not
@@ -59,11 +57,9 @@ An order outside it is refused in words that say why, and the refusal is in the 
 
 ```
   Middle watch (01:40)  The officer of the watch may not tack ship without the captain: a
-  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. The captain allows
-  it with 'you may tack ship'; ask him with 'ask the captain ...'. 'tack ship' not carried out.
+  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. 'tack ship' not
+  carried out.
 ```
-
-Without the deck he gives the ship what the captain has told him to give, and no more: `tell the officer to set the royals` is leave to set them. "Do not", "never" and "I forbid you" are not; nor is "call me before you tack ship", nor what the captain says he will do himself. `tell the officer belay that` ends the word before it, and a later word of the same thing ends the earlier: told to steer north, he may no longer steer west.
 
 A world order, a misspelt sail, a sentence the grammar will not take: the officer meets the same refusal the captain would, in the same words, since his orders go through the same grammar.
 
