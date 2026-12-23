@@ -488,6 +488,8 @@ def build_world(
     # and not once the game is played on from it
     world.__dict__["_replaying"] = True
     left_out.begin(world, data)
+    if data.get("crewed_settings"):  # set before the first input, in no input (carried fault 264)
+        world.crewed_settings = dict(data["crewed_settings"])
     # where each station fell asleep where he stood in play, by the save's journals (package
     # 138, its second pass): a station driven by its acts has no turn open to keep him awake,
     # and falls asleep only where the play's did (`Harness.fall_asleep`)
@@ -932,6 +934,16 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
             # hers by name in play, another being followed; followed here, she is named still,
             # or the next load would take it for the other's
             world.inputs[n]["ship"] = str(entry["ship"])
+        return
+    if "ship_opened" in entry:
+        # made a hull if she is there (`crews.ship_opened`), and kept as every input is
+        left_out.passed_over(world, str(entry["ship_opened"]), int(entry["tick"]), given=at)
+        world.inputs.append(dict(entry))
+        return
+    if "crewed_settings" in entry:
+        from freesail.world.crews import give_crewed
+
+        give_crewed(world, entry)
         return
     if "world_order" in entry:
         world.world_order(

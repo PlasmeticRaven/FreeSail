@@ -553,10 +553,10 @@ class Desk:
             parent = world = self.world()
             vessel_id = ""
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(parent, ship)
+                    vessel, world = ship_opened(parent, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -591,10 +591,10 @@ class Desk:
         with self.lock:
             world = self.world()
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    _vessel, world = station_world(world, ship)
+                    _vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
             station, _make = station_factory(world, station)
@@ -671,10 +671,10 @@ class Desk:
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
                 # promoted or in the far shape, found by her id or her name
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(world, ship)
+                    vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)

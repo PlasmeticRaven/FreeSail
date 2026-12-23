@@ -3092,6 +3092,7 @@ class World:
 
     def _save(self) -> dict[str, Any]:
         from freesail.api.sail_keys import salt_of
+        from freesail.world.crews import crewed_at_the_start
 
         return {
             "format": SAVE_FORMAT,
@@ -3148,6 +3149,9 @@ class World:
             # journals, her book and her bindings, as the World's own are above; her log is
             # rebuilt by the replay as the World's is, and the checkpoint keeps it
             "hulls": self._hull_blocks(),
+            # the crewed budget its driver set before that was an input of the game (a game taken
+            # up from an older checkpoint, carried fault 264): what it began with
+            **({"crewed_settings": began} if (began := crewed_at_the_start(self)) else {}),
             # what a load went on without, and the leavings no station of the game has
             # (`core.left_out`; package 138, carried fault 252)
             **({"left_out": [dict(b) for b in self.left_out]} if self.left_out else {}),

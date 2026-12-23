@@ -1448,11 +1448,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
     if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import crewed_settings_of
+        from freesail.world.crews import set_crewed
 
-        world.crewed_settings = crewed_settings_of(
-            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
-        )
+        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))
