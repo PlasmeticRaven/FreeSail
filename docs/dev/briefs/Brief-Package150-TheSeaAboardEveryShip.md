@@ -90,6 +90,14 @@ Report to the lead by `create_trigger` (persistent_session_id `session_01DTAvj6m
 
 Each report is one message. **The lead gates the hash you have reported, never one you have merely pushed.** Your own estimates of time are not deadlines. Correct in your next message anything you told the lead that proved untrue. The lead manages this session and may rule a named change in by message.
 
+**Added by the lead on 23 December, 06:53 UTC: the boats' form, the owner's choice.** The owner, word for word, about 06:50 UTC: "Agreed, B is reasonable, but we should account for losses in heavy seas: a crew should still be given the opportunity to move into the boat, or be moved into it with the stationed people preferred and by seniority to capacity when the ship goes down, and, if possible, we should consider whether multiple boats can be created from a ship to represent each actual boat it has."
+
+So the boats' commit of this package is **form B, built, with the switch on once it is gated**: no boat is manned or sent in a sea above her weather, and the refusal says why in the game's own words; a boat already away when the sea gets up is warned in the ship's log and her own, urgently, and has a stated number of minutes to come alongside before she is lost; one that stays out past the warning is lost as the rule has it. Three things beside it:
+
+- **Leave the way out open.** B's refusal must be written so that a later order to leave a ship that is going down can man a boat in any sea: one named place where the refusal is decided, with its reason, and a test that the place is the only one. Do not build the leaving of a ship.
+- **Not in this package:** leaving a ship that goes down (the stationed people first, then by seniority, to each boat's number), and a boat on the sea for each boat a ship really carries. Both are a boats' package of their own, to be put before the owner. Report what you meet in the code that bears on them (how many of a ship's boats may be hulls at once; which boats have no file; what happens to a ship's people today when she founders), as findings and not as work.
+- **The number of minutes and the words of the warning** are yours to propose in your report with what you tried; the lead rules them in or carries them to the owner.
+
 ## The rules that hold whatever else (not for bargaining)
 
 - No model identifier (no model's or maker's name or version) in any file you write or change. The one exception is your own commit attribution lines. Do not set a commit's author by hand.
