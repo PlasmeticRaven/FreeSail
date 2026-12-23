@@ -1017,7 +1017,7 @@ class Authority(Enum):
                 "ship hears it, and a refusal is written in the log. You are seated "
                 "without the deck: the captain gives it ('you have the deck') and takes it "
                 "back ('I have the deck') as often as he likes, and neither ends your "
-                "part; you give orders only while you have it."
+                "part; without it you give the ship only what he has told you to."
             )
         return (
             f"The {station} may submit orders in the order language at the level of "
@@ -1363,7 +1363,9 @@ OFFICER_BRIEF = (
     "You are the officer of the watch, in the place of {person}. You have what the "
     "captain has, the log and the readings, and no more. Without the deck you are off "
     "watch: you read, speak, answer the captain and keep your journal as the watcher "
-    "does. With it you keep the ship as the captain's night orders say: his standing "
+    "does, and from the deck or aloft you may put a glass on a sail ('the glass on the "
+    "brig', 'make her out'). With it you keep the ship as the captain's night orders say: "
+    "his standing "
     "orders stand, the book holds them, and your own orders are given with submit_order "
     "in the order language, as he would type them; the log says each as yours ('By the "
     "officer of the watch: taking in the royals'). What is yours to order, what wants the "

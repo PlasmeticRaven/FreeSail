@@ -220,7 +220,8 @@ def test_you_have_the_deck_gives_it_and_i_have_the_deck_takes_it_and_no_more():
     refused = lines(world, "agent.refused")
     assert refused == [
         "The officer of the watch has not the deck: the captain gives it with 'you have the "
-        "deck', and until then no order is given. 'set the royals' not carried out."
+        "deck'. Until then the officer of the watch gives the ship only what the captain has told "
+        "him to; ask for either with 'ask the captain ...'. 'set the royals' not carried out."
     ]
     assert h.agent.words() == "stationed; the deck the captain's"
     # the reading before the deck
@@ -480,6 +481,7 @@ def test_an_order_outside_the_domain_is_refused_in_words_and_logged(text: str, w
     world.run(60)
     h, fake, _ = seated(world, [order(text), ""])
     expected = f"The officer of the watch may not {text} without the captain: {why}."
+    expected += f" The captain allows it with 'you may {text}'; ask him with 'ask the captain ...'."
     if text in ("heave to", "steer south-west", "bear away one point"):
         # what the officer's own word opens to avoid a danger says so (package 37g)
         expected += (
@@ -624,7 +626,8 @@ def test_the_officers_standing_order_carries_the_stations_rank_never_the_texts()
     assert got[2] == (
         "In standing order 'about', 'tack ship' is refused: The officer of the watch may not "
         "tack ship without the captain: a manoeuvre (tacking, wearing, heaving to, filling "
-        "away) is the captain's."
+        "away) is the captain's. The captain allows it with 'you may tack ship'; ask him with "
+        "'ask the captain ...'."
     )
     assert world.standing.book.get("about") is None
     assert got[3] == (
@@ -945,7 +948,8 @@ def test_hand_over_gives_the_deck_back_with_the_note_and_the_officer_stays():
     world.submit("I have the deck")
     assert tools_call(world, "hand_over", note="x") == (
         "The officer of the watch has not the deck: the captain gives it with 'you have the "
-        "deck', and until then no order is given."
+        "deck'. Until then the officer of the watch gives the ship only what the captain has told "
+        "him to; ask for either with 'ask the captain ...'."
     )
     # a watcher cannot hand over what it has not
     h2 = Harness(
@@ -2724,6 +2728,7 @@ def test_bearings_and_fixes_are_the_officers_own_and_a_sight_is_the_masters():
     assert len(bearings) == 1 and bearings[0].actor == h.actor
     assert (
         got[2] == f"The officer of the watch may not observe the sun without the captain: {master}."
+        " The captain allows it with 'you may observe the sun'; ask him with 'ask the captain ...'."
     )
     assert got[3].startswith("The officer of the watch may not shape a course for Falmouth")
     assert h.agent.grants == ()
@@ -3807,7 +3812,8 @@ def test_the_way_out_of_danger_is_the_officers_own_word_for_the_helm_a_heave_to_
     assert got[0] == (
         "The officer of the watch may not steer SE without the captain: the course is the "
         "captain's, never to be changed without his directions unless to avoid an immediate "
-        "danger. To avoid an immediate danger, give the order with submit_order(text, "
+        "danger. The captain allows it with 'you may steer SE'; ask him with 'ask the captain "
+        "...'. To avoid an immediate danger, give the order with submit_order(text, "
         "danger='the danger, in your words')."
     )
     assert got[1].endswith(
@@ -3816,7 +3822,8 @@ def test_the_way_out_of_danger_is_the_officers_own_word_for_the_helm_a_heave_to_
     )
     assert got[2] == (
         "The officer of the watch may not tack ship without the captain: a manoeuvre (tacking, "
-        "wearing, heaving to, filling away) is the captain's. The officer's own word to avoid a "
+        "wearing, heaving to, filling away) is the captain's. The captain allows it with 'you may "
+        "tack ship'; ask him with 'ask the captain ...'. The officer's own word to avoid a "
         "danger opens the helm, heaving to and letting go an anchor, and nothing else."
     )
     danger = [e for e in world.log if e.kind == "agent.danger"]
@@ -3876,7 +3883,8 @@ def test_the_way_out_of_danger_is_the_officers_own_word_for_the_helm_a_heave_to_
     assert refused == (
         "In standing order 'x', 'heave to' is refused: The officer of the watch may not heave "
         "to without the captain: a manoeuvre (tacking, wearing, heaving to, filling away) is "
-        "the captain's."
+        "the captain's. The captain allows it with 'you may heave to'; ask him with 'ask the "
+        "captain ...'."
     )  # the rule's refusal does not offer the word, where the plain order's does
     assert tools_mod.judge(world2, OFFICER, "heave to")[1].endswith(tools_mod.DANGER_ROUTE)
     # and it wants the deck: off watch every order is refused
@@ -4089,6 +4097,8 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
     # the station briefs point at the lessons, one sentence each (spec M6 §6)
     assert "Primer 18 is the lessons" in OFFICER_BRIEF
     assert "'work my reckoning' gives you the master's slate" in OFFICER_BRIEF
+    # and what he may do without the deck (carried faults 295 and 296)
+    assert "from the deck or aloft you may put a glass on a sail" in OFFICER_BRIEF
     assert "Primer 18 is the lessons" in CAPTAIN_BRIEF and "the officer's reckoning" in (
         CAPTAIN_BRIEF
     )
