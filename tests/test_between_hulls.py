@@ -483,6 +483,45 @@ def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
     assert after == _whole_game(w)
 
 
+def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_one(
+    tmp_path, monkeypatch
+):
+    """The clock stopped by a fault in the second a model leaves in, after it (`core.fault`: that
+    second is out of the record): what is written is the game to its last whole second, with no
+    checkpoint of half a one beside it, and it opens."""
+    import threading
+
+    from freesail.agents.remote import Desk
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path)
+    desk.mark(w)
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    h = _seat(hull, leaves)
+    hers, on_tick = _seat(w.own, lambda last, turns: Reply()), Harness.on_tick
+
+    def breaks(self):  # type: ignore[no-untyped-def]
+        on_tick(self)
+        if self is hers and h.agent.released:
+            raise RuntimeError("planted")
+
+    monkeypatch.setattr(Harness, "on_tick", breaks)
+    with pytest.raises(RuntimeError, match="planted"):
+        w.run(300)
+    assert w.fault is not None and w.clock.tick == asked[-1] - 1
+    (left,) = tmp_path.iterdir()
+    assert left.suffix == ".json"
+    monkeypatch.setattr(Harness, "on_tick", on_tick)
+    again, report = replay.load_report(left, ship_factory)
+    assert report.how == "replay" and again.clock.tick == w.clock.tick
+    assert again.log.digest() == w.log.digest()
+
+
 def _whole_game(w):
     """Every ship's place, heading and log, and the time."""
     ships = {}
