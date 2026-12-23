@@ -500,14 +500,15 @@ STUB_PAINTER_JS = """
 """
 
 
-def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused_at_once(
+def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_itself_alone(
     tmp_path,
 ):
     """The lead's nudge 258, item 3, in the pre-installed Chromium: a paint that never resolves
     is cut off by the page's own bound inside the tool's wait, in words that hand over nothing
-    of the browser's own, and the browser draws the next; a page that never returns (its
-    thread held) is refused after the tool's wait, and every picture after it refused at once
-    in the same words, never waiting its full time again. Its page reaches nothing outside its
+    of the browser's own, and the browser draws the next; a page that does not return in time
+    (its thread held) is refused after the tool's wait, a picture asked while it is still held is
+    refused at once, never waiting its full time, and once it is let go the next is drawn: a late
+    picture costs that picture alone (nudge 444). Its page reaches nothing outside its
     own files (the hardening). Skipped where Playwright or a browser for it is missing."""
     import shutil
     import time
@@ -530,7 +531,7 @@ def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused
         # Each time below is a claim with a margin far past the machine's speed (carried fault
         # 139, the lead's nudge 268; measured and planted in docs/dev/TuningNotes.md).
         # never resolved: cut off by the page's bound (2.4 s of the tool's 3 s), inside the
-        # tool's wait (the page's failure, not the wedged words), the browser free for the next
+        # tool's wait (the page's failure, not the late words), the browser free for the next
         t0 = time.monotonic()
         hung = canvas.draw({"view": "hang"}, 3.0)
         assert hung == "The painter could not draw it: its page failed to draw this picture"
@@ -539,16 +540,22 @@ def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused
         # reaching outside its files: refused, by its content policy or by its browser
         reach = canvas.draw({"view": "reach"}, 5.0)
         assert isinstance(reach, dict) and reach["record"]["fetched"] == ["refused", "refused"]
-        # wedged: refused after the tool's whole wait (1 s), and not after the page's three
-        # seconds (the wedged words, not the page's late picture), then at once: nothing more is
-        # handed to the page, and the refusal comes in a quarter of a second
+        # late: refused after the tool's whole wait (1 s), and not after the page's three seconds
+        # (the late words, not the page's late picture), then at once while the page is held:
+        # nothing more is handed to it, and the refusal comes in a quarter of a second
         t0 = time.monotonic()
-        wedged = canvas.draw({"view": "loop"}, 1.0)
-        assert wedged == painter_mod.WEDGED_WORDS.format(wait=1.0), wedged
+        late = canvas.draw({"view": "loop"}, 1.0)
+        assert late == painter_mod.LATE_WORDS.format(wait=1.0), late
         assert 0.9 < time.monotonic() - t0 < 3.0
         t0 = time.monotonic()
-        assert canvas.draw({"view": "ok"}, 5.0) == wedged
+        assert canvas.draw({"view": "ok"}, 5.0) == painter_mod.BUSY_WORDS
         assert canvas._jobs.empty() and time.monotonic() - t0 < 0.25
+        # let go: the next is drawn, its own and not the late one's, and so is the one after
+        assert canvas._late is not None
+        canvas._late.exception(timeout=30.0)
+        for _ in range(2):
+            after = canvas.draw({"view": "ok"}, 5.0)
+            assert isinstance(after, dict) and after["record"] == {"view": "ok"}, after
     finally:
         canvas.close()
 

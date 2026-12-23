@@ -47496,6 +47496,13 @@ plugin, so that it failed as on the cloud. On the trunk the bridge's test then f
 check's words: "No station is offered in this session: The station of the watcher is held by
 made-up-model-7, through the API door". With the mend it passed, and the teardown raised nothing.
 
+**Since the lead's nudge 444 (23 December) a late picture costs that picture alone.** The page held
+past the tool's wait is no longer taken for dead until the server is started again: a picture asked
+while it is held is refused at once (`BUSY_WORDS`), and the next after it is let go is drawn. The
+three times below stand as they are; where they say "the wedged words", the test now has the late
+words for the first and the busy words for the second, and two pictures more after the page's three
+seconds.
+
 **The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
 time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with
 a margin far past that:
