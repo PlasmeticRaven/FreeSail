@@ -18,7 +18,12 @@ shared by every hull is the carpenter's (old: the gunner's).
 
 from __future__ import annotations
 
+import pytest
+
+from freesail.api.session import ship_factory
+from freesail.core import replay
 from freesail.world import crews as K
+from freesail.world import movement as M
 from tests.test_between_hulls import _run_until
 from tests.test_crews import hove_to_world
 
@@ -88,3 +93,113 @@ def test_a_person_of_another_ship_named_in_the_order_is_refused_in_words():
     # a name nobody of the game answers to is refused as before
     e = w.submit("send the boat to the Lynx with the captain and Mr Nobody")
     assert e.kind == "order.rejected" and "Nobody aboard answers to 'mr nobody'" in e.text
+
+
+OFFICER = "the officer of the watch"  # who sends for his captain
+
+
+def two_captains_visiting():
+    """The frigate hove to, two more frigates with their own companies close by her, and both
+    captains aboard the frigate, as the owner's squadron had its captains aboard the flagship."""
+    w = hove_to_world()
+    w.record_driver("routine", "driver.book", "The book of standing orders begins empty.")
+    for name, lon in (("Lynx", "5 29.4 W"), ("Swift", "5 29.6 W")):
+        for words in (
+            f'ship: a frigate "{name}" of Britain at 49 30 N {lon}, bound for Falmouth',
+            f'ship "{name}": intent bound for Falmouth',
+            f'ship "{name}": order heave to for a watch',
+        ):
+            e = w.world_order(words)
+            assert e.data.get("result") == "done", e.text
+    w.run(61)
+    hulls = [w.vessels.find(n).crew for n in ("Lynx", "Swift")]
+    assert all(h is not None and h.shape == "full" for h in hulls)
+    visitors = [h.people.captain for h in hulls]
+    for p in visitors:
+        M.put_aboard(w, p, w.own, "quarterdeck")
+    return w, hulls, visitors
+
+
+def _where(w):
+    """Every captain's ship: the frigate's own, and the two visitors'."""
+    hulls = [w.own, *(w.vessels.find(n).crew for n in ("Lynx", "Swift"))]
+    return [(h.ship.name, str(h.people.captain.hull)) for h in hulls]
+
+
+@pytest.mark.parametrize("saved", ["", "loaded from its checkpoint", "replayed"])
+def test_a_boat_sent_for_a_visiting_captain_brings_him_and_not_her_own(saved, tmp_path):
+    """The owner's squadron game, 23 December: a boat sent to the flagship "for Captain
+    Campbell" brought away the flagship's own captain, whose id is "captain" too, and another
+    out at the same time put him aboard a third ship. Each ship's boat brings her own captain
+    home, both out at once, and the frigate's captain never leaves her deck."""
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    mine = w.people.captain
+    assert mine.id == hers.id == his.id
+    three = w.ship.name
+    for hull, who in ((lynx, hers), (swift, his)):
+        e = hull.submit(f"send the boat to the {three} for {who.name}", actor=OFFICER)
+        assert hull.dealings.boat.away and who.name in e.text, e.text
+    if saved:
+        w.run(120)
+        path = replay.save_to_file(w, tmp_path / "away.json", checkpoint=saved != "replayed")
+        w, report = replay.load_report(path, ship_factory)
+        assert report.how == ("replay" if saved == "replayed" else "checkpoint"), report.checkpoint
+        lynx, swift = (w.vessels.find(n).crew for n in ("Lynx", "Swift"))
+    _run_until(w, lambda: not lynx.dealings.boat.away and not swift.dealings.boat.away, 1.5)
+    assert _where(w) == [(h.ship.name, str(h.id)) for h in (w.own, lynx, swift)]
+
+
+def test_two_boats_out_at_once_set_down_each_her_own_man():
+    """The frigate's launch takes one visitor home while the other's boat comes for him: the
+    launch set down whichever "captain" was in a boat, of her own company first."""
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    e = lynx.submit(f"send the boat to the {w.ship.name} for {hers.name}", actor=OFFICER)
+    assert lynx.dealings.boat.away, e.text
+    M.come_aboard(w, his)  # the frigate's own boat, for the Swift
+    assert w.dealings.boat.away and his.where == "boat"
+    seen = set()
+
+    def done() -> bool:
+        seen.update((p.name, str(p.hull)) for p in (hers, his, w.people.captain))
+        return not w.dealings.boat.away and not lynx.dealings.boat.away
+
+    _run_until(w, done, 1.5)
+    assert _where(w) == [(h.ship.name, str(h.id)) for h in (w.own, lynx, swift)]
+    assert (his.name, str(lynx.id)) not in seen and (hers.name, str(swift.id)) not in seen
+
+
+def test_two_captains_in_one_boat_are_each_his_own_ships():
+    """One boat sent for both visitors brings both, told apart though their ids are one, and the
+    host's own stays; her lists hold the ids as a build from before reads them, with each man's
+    ship beside. One whose ship the boat was not told (an older save) is read as he was."""
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    e = lynx.submit(
+        f"send the boat to the {w.ship.name} for {hers.name} and {his.name}", actor=OFFICER
+    )
+    boat = lynx.dealings.boat
+    assert boat.away and boat.fetching == ("captain", "captain"), e.text
+    assert boat.each("fetching") == [("captain", str(lynx.id)), ("captain", str(swift.id))]
+    _run_until(w, lambda: bool(boat.people), 1.5)
+    assert boat.each("people") == [("captain", str(lynx.id)), ("captain", str(swift.id))]
+    _run_until(w, lambda: not lynx.dealings.boat.away, 1.5)
+    assert str(hers.hull) == str(his.hull) == str(lynx.id)
+    assert str(w.people.captain.hull) == str(w.own.id)
+    boat.people, boat.people_of = ["captain", "master"], ()
+    assert boat.each("people") == [("captain", None), ("master", None)]
+
+
+def test_a_boat_lost_gives_up_the_men_who_were_in_her_and_no_other_boats():
+    """Of two boats out at once with a captain in each, one is lost: her man is picked up, a
+    third ship's visitor though he is, and the other boat's man is not taken out of his."""
+    from freesail.world import boats
+
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    lynx.submit(f"send the boat to the {w.ship.name} for {his.name}", actor=OFFICER)
+    _run_until(w, lambda: bool(lynx.dealings.boat.people), 1.5)
+    M.come_aboard(w, hers)  # the frigate's own boat, for the Lynx
+    assert his.where == hers.where == "boat" and w.dealings.boat.away
+    boats.lose_boat(w, lynx, "swamped")
+    assert str(his.hull) in (str(lynx.id), str(w.own.id))
+    assert hers.hull is None and w.dealings.boat.people == ["captain"]
+    _run_until(w, lambda: not w.dealings.boat.away, 1.5)
+    assert str(hers.hull) == str(lynx.id)
