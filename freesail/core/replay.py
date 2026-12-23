@@ -65,6 +65,7 @@ from typing import Any
 
 from freesail.agents.harness import Playback, note_parting
 from freesail.core import acts as acts_mod
+from freesail.core.fault import fault_of
 from freesail.core.note_books import OldNotes
 from freesail.core.world import (
     SAVE_FORMAT,
@@ -183,6 +184,8 @@ def _clear_old_parts(folder: Path) -> None:
 # What every door says after "Saved to ..." where the save stands alone, by why.
 NO_ROOM = "There was no room for its checkpoint, so it will be slower to load."
 NOT_MADE = "Its checkpoint could not be written, so it will be slower to load."
+# (what else is true of it, that it is of the last whole second, the door says: `fault.saved_words`)
+STOPPED = "A stopped game has no checkpoint, so it will be slower to load."
 HALF_A_SECOND = (
     "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
 )
@@ -253,6 +256,8 @@ def _saved(
     elif checkpoint:
         try:
             taken = _checkpoint_file(world, saved)
+        except PartWay:  # stopped by a fault: the save is of its last whole second
+            said = STOPPED
         except Exception:  # noqa: BLE001  (whatever goes wrong, the save is written)
             said = NOT_MADE
     if not over:
@@ -317,9 +322,13 @@ def _why_alone(e: OSError) -> str:
 
 
 def _replays(held: bytes) -> bool:
+    return replays_unasked(json.loads(held))
+
+
+def replays_unasked(data: dict[str, Any]) -> bool:
     """Whether this build would replay a save unasked, as its loader judges it."""
     try:
-        check_replay(json.loads(held))
+        check_replay(data)
     except ReplayRefused:
         return False
     return True
@@ -470,6 +479,8 @@ def build_world(
     scenario = Scenario.from_dict(data["scenario"])
     ship = ship_factory(data["ship_ref"], scenario) if ship_factory else None
     world = World(seed=data["seed"], scenario=scenario, ship=ship)
+    if data.get("sail_salt"):  # the door's salt (nudge 253); one without is given one later
+        world.__dict__["sail_salt"] = str(data["sail_salt"])
     if placing is not None:
         world.__dict__["_placing"] = placing
     # a replay is running: a recorded entry given late is noted as a parting (package 138),
@@ -714,7 +725,10 @@ def replay(
                 give_placed()
             if world.clock.tick >= stop:
                 break
-            world.tick()
+            try:
+                world.tick()
+            except Exception as e:
+                raise ReplayStopped(world) from e
             if on_tick is not None and on_tick(world):
                 break
 
@@ -1119,8 +1133,16 @@ class _Unpickler(pickle.Unpickler):
         raise CheckpointRefused(module, name)
 
 
+class PartWay(ValueError):
+    """A checkpoint asked of a world whose last tick was not finished (`core.fault`)."""
+
+
 def checkpoint_bytes(world: World) -> bytes:
-    """The world's state as a checkpoint, in memory (the tests time it)."""
+    """The world's state as a checkpoint, in memory (the tests time it). Refused (`PartWay`)
+    of a world left part-way through a tick: what a checkpoint keeps is a whole second's
+    state, and a game taken up from half of one is another game than its save's."""
+    if fault_of(world) is not None:
+        raise PartWay("the world was left part-way through a tick, and has no whole state to keep")
     buf = io.BytesIO()
     _Pickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(world)
     return buf.getvalue()
@@ -1377,6 +1399,16 @@ NOT_ASKED = "this door replays a save from its journal and reads no checkpoint"
 # why a load to a tick reads no checkpoint (`LoadReport.checkpoint`); said after "since" in
 # the loader's words by `_why_words`
 UNTIL_WHY = "not read: the game is replayed to tick {tick}, short of its end"
+
+
+class ReplayStopped(ValueError):
+    """A replay whose tick could not be finished: a fault in the game (`core.fault`), which has
+    stopped the clock of the World it was making (`world`). A door says so in words that name
+    the second and the way round it (`fault.load_stopped`), and keeps the game it has in hand."""
+
+    def __init__(self, world: World):
+        super().__init__(f"The replay was stopped at tick {world.clock.tick} by a fault.")
+        self.world = world
 
 
 class ReplayRefused(ValueError):

@@ -204,3 +204,50 @@ def dressed(world: Any, ship: Any) -> list[dict[str, Any]]:
         F.world_role(world),
         year,
     )
+
+
+def _locker(ship: Any) -> Any:
+    """Her locker where she keeps one, never made (`signals.locker_of` makes one)."""
+    extra = getattr(ship, "extra", None)
+    return extra.get("signals") if isinstance(extra, dict) else None
+
+
+def lights(ship: Any) -> str:
+    """Her lights as her locker holds them (package 135, step 3; the lead's ruling 4, in place
+    of the pilot's route): the order's words, `stern lantern`, `top lights` or `a lantern at her
+    nets`; `none` where none are hoisted or she keeps no locker."""
+    return str(getattr(_locker(ship), "lights", "none") or "none")
+
+
+# the books whose signals are shown by lights, fires, rockets or guns (`Hoist.shown`)
+NIGHT_BOOKS = ("night", "fog", "private", "reply")
+
+
+def night_signals(ship: Any) -> list[dict[str, Any]]:
+    """Her night signals made and not hauled down (`Locker.flying`), for the snapshot
+    (package 135, step 3; the pilot's route's, moved here): each with the words of what is
+    shown or fired, its book and meaning (her own), the tick it was made and the tick it
+    breaks out; a private signal or its reply only when shown by lights or fire (by day it is
+    flags, served as `hoists`); one bent on and never run up is left out. Step 4 draws them."""
+    from freesail.world.signals import NOT_YET
+
+    out: list[dict[str, Any]] = []
+    for h in getattr(_locker(ship), "flying", None) or ():
+        if h.book not in NIGHT_BOOKS or not h.shown or h.down is not None:
+            continue
+        if h.breaks_out >= NOT_YET:
+            continue
+        low = h.shown.lower()
+        if h.book in ("private", "reply") and "light" not in low and "false fire" not in low:
+            continue
+        out.append(
+            {
+                "key": h.key,
+                "book": h.book,
+                "shown": h.shown,
+                "meaning": h.meaning,
+                "since": h.since,
+                "breaks_out": h.breaks_out,
+            }
+        )
+    return out

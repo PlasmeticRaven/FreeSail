@@ -99,19 +99,22 @@ ticks the world `compression` times per real second, and every use of the
 world from a request goes through the same lock. Websocket clients are fed
 through per-connection asyncio queues; the clock thread hands messages to
 the event loop with `call_soon_threadsafe`, so the simulation never waits
-on a socket.
+on a socket. Nothing that raises in a round of that thread ends it (carried fault
+205; `core.fault`, `console.FaultKeeper`): the clock is held, the fault written beside
+the saves, and its words sent as a line and kept in the snapshot's `driver.fault`
+({words, stopped}), which the page keeps above itself while it holds.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import dataclasses
 import math
 import signal
 import sys
 import threading
-import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -123,7 +126,8 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
-from freesail.api import queries
+from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
+from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -151,6 +155,7 @@ from freesail.ui.console import (
     SPEED_WORDS,
     UNTIL_FLAG,
     UNTIL_HELP,
+    FaultKeeper,
     Pace,
     aboard_ship,
     book_words,
@@ -197,6 +202,22 @@ def snapshot_interval(compression: float) -> int:
     return 1
 
 
+# The drivers' `follow` (the owner's word of 2026-12-18, the lead's nudge 287): not a line of
+# normal play outside the director's station. A world with no ship of the player's (`ship:
+# none`, package 82) keeps it, the observer's only way aboard a ship; a trial's or a test's run
+# gives it back with the drivers' switch `--follow` (`Driver(follow=True)`,
+# `Console(follow=True)`). Refused in the game's words, naming no ship.
+FOLLOW_REFUSED = (
+    "'follow' is not a line of play: the readings, the log and the prompt stay with your "
+    "own person (the director's station follows a ship; a trial's run gives it with --follow)."
+)
+
+
+def follow_allowed(world: Any, switched_on: bool) -> bool:
+    """Whether the drivers' `follow` is taken: the switch given, or a world observed."""
+    return bool(switched_on) or bool(getattr(world, "observed", False))
+
+
 def ship_drawing(world: Any) -> dict[str, Any] | None:
     """The drawing of the hull the drivers follow (package 109; the owner's play of
     2026-11-12, note 6: the page drew his first ship's rig with the state of the one he was
@@ -232,7 +253,11 @@ def save_path(line: str) -> str | None:
     return " ".join(words[1:]).strip().strip("\"'")
 
 
-class Driver:
+def _refuse_follow(_words: str) -> Event:
+    raise ValueError(FOLLOW_REFUSED)
+
+
+class Driver(FaultKeeper):
     """Hold, go, compression and tick, around one world, with a lock.
 
     The clock thread and every request share `lock`. Listeners receive
@@ -247,8 +272,11 @@ class Driver:
         lockstep: bool = False,
         ease_on_station: bool = False,
         free_running: bool = False,
+        follow: bool = False,
     ):
         self.world = world
+        # `--follow`: the drivers' `follow` given back for a trial or a test (nudge 287)
+        self.follow_on = bool(follow)
         self.compression = clamp_compression(compression)
         self.world.compression = self.compression
         self.lockstep = lockstep
@@ -274,8 +302,9 @@ class Driver:
         self.places = Places()
         self._listeners: list[Listener] = []
         self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
         self._ticks_since_snapshot = 0
+        # the last snapshot served, for a world a fault has left not to be read (`core.fault`)
+        self._last_snapshot: dict[str, Any] | None = None
         self._replace_hooks: list[Callable[[World, World], None]] = []  # `replace_world`
         # called by the clock every period, running or not (package 67: the harbour starts
         # and stops the director's seats' doors)
@@ -315,8 +344,22 @@ class Driver:
                 self._listeners.remove(fn)
 
     def _emit(self, message: dict[str, Any]) -> None:
+        message = self.served(message)
         for fn in list(self._listeners):
             fn(message)
+
+    def served(self, message: dict[str, Any]) -> dict[str, Any]:
+        """A message as a page is served it (carried fault 127; the lead's nudge 253): each
+        vessel named by her key to the hull the World follows, a log line's at its own tick
+        (`api.sail_keys`); the game's own log and the director keep her id."""
+        kind = message.get("type")
+        if kind == "event":
+            e = message["event"]
+            return {**message, "event": sail_keys.served(self.world, e, e.get("tick"))}
+        if kind == "rollup":
+            r = message["rollup"]
+            return {**message, "rollup": sail_keys.served(self.world, r, r.get("tick"))}
+        return message
 
     def _on_event(self, e: Event) -> None:
         if (
@@ -389,6 +432,8 @@ class Driver:
         if self.lockstep:  # the clock waits for a door that has the floor
             out["lockstep"] = True
             out["waiting_for"] = self.held_for()
+        if self.fault is not None:  # the clock held by a fault in the game (`core.fault`)
+            out["fault"] = {"words": self.fault_words, "stopped": self._stopped()}
         # the pace (package 41): the rule, the rate now and the samples open
         out["pace"] = self.pace.state(self.compression)
         # the hull the drivers follow (package 84, step 10; 82's §11)
@@ -401,8 +446,11 @@ class Driver:
         return out
 
     def follow(self, words: str) -> None:
-        """`follow <ship>`: the drivers' centre to her hull (package 84, step 10)."""
+        """`follow <ship>`: the drivers' centre to her hull (package 84, step 10); out of
+        normal play (`follow_allowed`), refused as a ValueError in the game's words."""
         with self.lock:
+            if not follow_allowed(self.world, self.follow_on):
+                raise ValueError(FOLLOW_REFUSED)
             self.world.follow(words)
             self._follow_log()
             self.emit_snapshot()
@@ -434,11 +482,30 @@ class Driver:
 
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
-            snap = queries.snapshot(self.world)
-            if self.desk is not None:
-                snap["agents"] = self.desk.stations()
-            snap["driver"] = self.state()
-            return snap
+            try:
+                snap = queries.snapshot(self.world)
+                if self.desk is not None:
+                    snap["agents"] = self.desk.stations()
+                snap["driver"] = self.state()
+                # each vessel by her key (fault 127)
+                self._last_snapshot = sail_keys.served(self.world, snap)
+            except Exception:
+                if not self._stopped() or self._last_snapshot is None:
+                    raise
+                # a world left part-way through a tick may not be read as she stands: the last
+                # the pages were sent, with the clock's own state as it is now
+                self._last_snapshot = {**self._last_snapshot, "driver": self.state()}
+            return self._last_snapshot
+
+    def ship_drawn(self) -> dict[str, Any] | None:
+        """The followed hull's drawing (`ship_drawing`), or none of a world a fault left
+        part-way through a tick that cannot be read for one: the page opens all the same."""
+        try:
+            return ship_drawing(self.world)
+        except Exception:
+            if not self._stopped():
+                raise
+            return None
 
     def emit_snapshot(self) -> None:
         self._ticks_since_snapshot = 0
@@ -459,6 +526,11 @@ class Driver:
 
     def go(self) -> None:
         with self.lock:
+            if self._stopped():
+                self._say_fault()  # a tick was left part-way: the clock goes on no more
+                return
+            self._let_go_of_fault()
+            self._clock_again()
             self.running = True
             self.emit_snapshot()
 
@@ -561,7 +633,9 @@ class Driver:
         """The last `n` lines of the store as the client shows them now: rolled up at the
         driver's compression, the hour still open left for the live view to close."""
         return [
-            x.to_dict() if isinstance(x, Rollup) else event_dict(x)
+            self.served({"type": "rollup", "rollup": x.to_dict()})["rollup"]
+            if isinstance(x, Rollup)
+            else self.served({"type": "event", "event": event_dict(x)})["event"]
             for x in rolled(
                 [
                     knowledge.as_the_owner_sees(e)
@@ -576,11 +650,16 @@ class Driver:
         """Advance n ticks now, then hold."""
         with self.lock:
             self.running = False
+            if self._stopped():
+                self._say_fault()
+                return
             self._run_ticks(max(0, int(n)))
             self.emit_snapshot()
 
     def submit(self, text: str) -> Event:
         with self.lock:
+            if self._stopped() and str(text).lower().split()[:1] not in (["save"], ["state"]):
+                return self._say_fault()  # no order to a world left part-way through a tick
             asked = self._console_query(text)
             if asked is not None:
                 # the console's own queries (package 45c, the owner's interview of
@@ -628,12 +707,25 @@ class Driver:
                     self.emit_snapshot()
                 return e
             seat = getattr(self.world, "player_seat", None)
+            # at the door (carried fault 127): a sail's key taken into her name or the lookout's
+            # words; her id, or a name the deck has not had, refused to the asker alone where the
+            # order takes a sail's name (`door_order`)
+            active = seat is not None and not seat.agent.released
+            actor = seat.order_actor if active else "captain"
+            given, guess = sail_keys.door_order(self.world, text, actor)
+            if guess is not None:
+                # in the game's own words, actor and data, then the snapshot, as its refusal
+                told = sail_keys.refused(self.world, text, guess, actor)
+                self._emit({"type": "event", "event": event_dict(told)})
+                if not self._ease_for_station():
+                    self.emit_snapshot()
+                return told
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(text)
+                e = seat.route(given)
             else:
-                e = self.world.submit(text)
+                e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package
@@ -665,6 +757,8 @@ class Driver:
         head = words[0].lower()
         if head == "follow" and len(words) > 1:
             move, arg = self.world.follow, " ".join(words[1:])
+            if not follow_allowed(self.world, self.follow_on):
+                move = _refuse_follow
         elif (
             head == "look"
             and len(words) > 2
@@ -799,7 +893,7 @@ class Driver:
             "notable",
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
-            f"{self.world.log.digest()[:16]}.",
+            f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
             # what the page adds to the line for the player: the line itself is in the ship's
             # log, and wakes the stations aboard
             data={"path": str(p), "tick": self.world.clock.tick}
@@ -857,6 +951,8 @@ class Driver:
         """`read the standing orders from BOOK`: a book by its name or by a path in the
         server's folders (package 115, part A: `Places.book`); a path out of them is refused
         before it is opened, so nothing of it is read or given back."""
+        if self._stopped():
+            return self._say_fault()
         try:
             if not path:
                 raise OSError(2, "Say which book", path)
@@ -891,7 +987,11 @@ class Driver:
         for _ in range(n):
             if self.held_for() is not None:
                 break  # lockstep: the World waits for the door that has the floor
-            self.world.tick()
+            try:
+                self.world.tick()
+            except Exception as e:  # noqa: BLE001  (kept, written and said)
+                self._held_by(e)
+                break
             self._follow_log()
             self._ticks_since_snapshot += 1
             if self._alarm is not None:
@@ -923,24 +1023,45 @@ class Driver:
         self._tend()  # the director's seats' doors (package 67), off the World's lock
         return owed
 
-    def _clock_thread(self) -> None:
-        period = 0.1
-        owed = 0.0
-        while not self._stop.is_set():
-            owed = self._tick_owed(owed, period)
-            time.sleep(period)
+    # -- the clock held by a fault (`core.fault`; `console.FaultKeeper`) ----------------
+
+    def _fault_folder(self) -> Path:
+        return self.places.saves
+
+    def _fault_place(self, path: Path) -> str:
+        return shown_place(path)
+
+    def _say_fault(self) -> Event:
+        """The fault's words to the pages: a line of the driver's to each log pane, never the
+        game's log, and the state that keeps them above the page while the fault holds."""
+        first = self._held_now()  # said already, as it was met
+        told = Event(
+            tick=self.world.clock.tick,
+            ship_time=self.world.clock.ship_time,
+            severity=Severity.URGENT,
+            kind=fault_mod.HELD_KIND,
+            text=self.fault_words,
+            actor="driver",
+            data={},
+        )
+        if not first:
+            self._emit({"type": "event", "event": event_dict(told)})
+            self.emit_snapshot()
+        return told
+
+    def _say_on_window(self, text: str) -> None:
+        say_to_terminal(text)
 
     def start(self) -> None:
         if self._thread is None:
             self._stop.clear()
-            self._thread = threading.Thread(target=self._clock_thread, daemon=True)
-            self._thread.start()
+            self._start_clock()
 
     def stop(self) -> None:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
-            self._thread = None
+            self._thread, self._thread_ended = None, False
 
     # -- a new game in place (package 59: the harbour) ---------------------------------
 
@@ -969,6 +1090,9 @@ class Driver:
             director_mod.unlisten(old, self._on_channel)
             director_mod.listen(world, self._on_channel)
             self.world = world
+            self._let_go_of_fault()  # the old game's, with the old game
+            self._clock_again()  # held too, the seats' doors are seen to in the clock's thread
+            self._last_snapshot = None
             desk = getattr(self, "desk", None)
             if desk is not None:
                 desk.mark(world)  # its default saver (package 117)
@@ -1057,7 +1181,9 @@ def agent_routes(lock: Any, world: Callable[[], World], **desk_options: Any) -> 
     @router.get("/api/agents")
     def api_agents() -> JSONResponse:
         with lock:
-            return JSONResponse({"stations": desk.stations()})
+            # each vessel by her key, the rows of another hull's stations too (nudge 287, (a))
+            rows = sail_keys.served(desk.world(), desk.stations())
+            return JSONResponse({"stations": rows})
 
     @router.post("/api/agents/{station}")
     def api_station(station: str, body: dict[str, Any]) -> JSONResponse:
@@ -1411,6 +1537,17 @@ def mark_routes(driver: Driver) -> APIRouter:
     return router
 
 
+# The ship's view a model is shown (package 135, step 9): today's picture, or the WebGL view's at
+# the pilot's standard, drawn by the server's painter; today's until the owner's word on the
+# default view (nudge 206), as the page's WebGL view is a tester's key until then.
+PICTURE_WEBGL = "webgl"
+PICTURES = ("plain", PICTURE_WEBGL)
+PICTURE_HELP = (
+    "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
+    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9)"
+)
+
+
 def create_app(
     driver: Driver,
     client_dir: Path = CLIENT_DIR,
@@ -1422,6 +1559,7 @@ def create_app(
     harbour: Any = None,
     hosts: tuple[str, ...] = (),
     canvas: Any = None,
+    picture: str = "plain",
 ) -> FastAPI:
     """The game's app around a driver. `harbour` is the launcher's (`ui.harbour.Harbour`,
     package 59), made here with the game already started when none is given, so that the
@@ -1430,7 +1568,9 @@ def create_app(
     whose mark is `app.state.guard.token`, at its own address (`hosts`, the `--host` given,
     beside localhost and the machine's own names), and the agents' doors by their key.
     `canvas` is the painter's (`freesail.ui.painter`): its own headless browser when none
-    is given, a test's stand-in otherwise."""
+    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown:
+    "plain", today's (the default, until the owner's word on the default view), or "webgl",
+    the WebGL view's at the pilot's standard (package 135, step 9)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -1466,7 +1606,7 @@ def create_app(
     from freesail.agents import pictures
     from freesail.ui.painter import Painter
 
-    painter = Painter(canvas)
+    painter = Painter(canvas, gl=picture == PICTURE_WEBGL)
     pictures.set_painter(driver.world, painter)
     app.state.painter = painter
 
@@ -1493,6 +1633,9 @@ def create_app(
     driver.places = Places(saves_dir or SAVES_DIR, harbour.scenarios_place)
     harbour.places = driver.places
     app.state.harbour = harbour
+    # the address the game was started to answer at, fixed for the life of the server:
+    # the harbour reads it where a door is only for a game served to this machine alone
+    harbour.served_hosts = tuple(h for h in hosts if h)
     app.include_router(harbour_routes(harbour))
 
     @app.get("/", response_model=None)
@@ -1513,6 +1656,27 @@ def create_app(
             if drawing is None:
                 raise HTTPException(status_code=404, detail="This world has no ship file.")
             return JSONResponse(drawing)
+
+    @app.get("/api/sail/{key}")
+    def api_sail(key: str) -> JSONResponse:
+        """A ship in sight's drawing by the key the snapshot serves her under (package 135,
+        step 6), only while she is in sight: her parts and their sizes in her own frame."""
+        with driver.lock:
+            drawing = viewer_ships.graph_of(driver.world, key)
+            if drawing is None:
+                raise HTTPException(status_code=404, detail="No such sail in sight.")
+            return JSONResponse(drawing)
+
+    @app.get("/api/coast")
+    def api_coast() -> JSONResponse:
+        """The coast in sight from her (package 135, step 7): heights on grids in metres north and
+        east of her, an unnamed surface as far as it is in sight, read from the chart's layers
+        (`viewer_coast`); her place taken under the lock, the reading made outside it."""
+        with driver.lock:
+            asked = viewer_coast.what_is_asked(driver.world)
+        if asked is None:
+            raise HTTPException(status_code=404, detail="This world has no coast to draw.")
+        return JSONResponse(viewer_coast.coast_from(*asked))
 
     @app.get("/api/state")
     def api_state() -> JSONResponse:
@@ -1543,7 +1707,10 @@ def create_app(
                 if (not for_the_record(e) or knowledge.owners_world_order(e)) and driver.hears(e)
             ]
             events = events[-max(1, min(limit, 5000)) :]
-            return JSONResponse([event_dict(e) for e in events])
+            # each vessel by her key (carried fault 127)
+            return JSONResponse(
+                [driver.served({"type": "event", "event": event_dict(e)})["event"] for e in events]
+            )
 
     @app.get("/api/director/log")
     def api_director_log() -> JSONResponse:
@@ -1578,7 +1745,8 @@ def create_app(
         text = str(body.get("text") or "").strip()
         if not text:
             raise HTTPException(status_code=400, detail="An order needs some words.")
-        return JSONResponse(event_dict(driver.submit(text)))
+        answer = {"type": "event", "event": event_dict(driver.submit(text))}
+        return JSONResponse(driver.served(answer)["event"])  # as on the socket: by her key
 
     @app.post("/api/driver")
     def api_driver(body: dict[str, Any]) -> JSONResponse:
@@ -1600,6 +1768,8 @@ def create_app(
             elif action == "ease_on_station":  # the instruments' option (package 33d)
                 driver.set_ease_on_station(switched_on(value))
             elif action == "follow":  # the drivers follow a hull (package 84, step 10)
+                if not follow_allowed(driver.world, driver.follow_on):
+                    raise HTTPException(status_code=403, detail=FOLLOW_REFUSED)
                 try:
                     driver.follow(str(value or ""))
                 except ValueError as e:
@@ -1613,13 +1783,22 @@ def create_app(
                 raise HTTPException(
                     status_code=400,
                     detail=(
-                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME, "
-                        "follow SHIP, look_at WHERE or ease_on_station on|off to the driver."
+                        "Say hold, go, speed N, tick N, standing_orders BOOK, save NAME or "
+                        "ease_on_station on|off to the driver"
+                        + (
+                            "; follow SHIP or look_at WHERE."
+                            if follow_allowed(driver.world, driver.follow_on)
+                            else "."
+                        )
                     ),
                 )
         except (TypeError, ValueError):
             raise HTTPException(status_code=400, detail=f"'{value}' is not a number.") from None
-        return JSONResponse(driver.state())
+        with driver.lock:
+            # each vessel by her key, as the snapshot's (the lead's nudge 300: a sample open on
+            # another hull named her by her id here alone)
+            state = sail_keys.served(driver.world, driver.state())
+        return JSONResponse(state)
 
     @app.websocket("/ws")
     async def ws(websocket: WebSocket) -> None:
@@ -1633,7 +1812,7 @@ def create_app(
         with driver.lock:
             hello = {
                 "type": "hello",
-                "ship": ship_drawing(driver.world),
+                "ship": driver.ship_drawn(),
                 "snapshot": driver.snapshot(),
                 "log": driver.shown_log(500),
                 # the player's pencil on the chart (package 37n), for the chart alone
@@ -1782,6 +1961,11 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
         help="ease the clock to 1x whenever a station is sampled or speaks (package 33d)",
     )
     ap.add_argument(
+        "--follow",
+        action="store_true",
+        help="give the drivers' `follow <ship>` back, for a trial or a test (out of play)",
+    )
+    ap.add_argument(
         "--consent-records",
         help="where the consent records are read and written (default docs/agents/consent)",
     )
@@ -1805,6 +1989,7 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
         ),
     )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
+    ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
     ap.add_argument(
         "--business",
         choices=("on", "off"),
@@ -1869,6 +2054,11 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     return world
 
 
+# What the server exits with when a terminate (or a hang-up, taken as one) ends it
+# outside the runner's own handling: the status a shell gives a process a terminate ended.
+TERMINATED_STATUS = 128 + 15
+
+
 def run_server(app: FastAPI, host: str, port: int) -> None:
     """The server run until it is asked to end, and the harbour's doors stopped on the way
     out whatever ended it (package 148). The orderly shutdown stops them (the lifespan
@@ -1876,13 +2066,28 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
     command-line agent is in a process group of its own, which the terminal's signal does
     not reach: so the harbour is closed here as well. The terminal's hang-up, where the
     platform has one, is taken as the ask to end, so that a terminal closed stops the
-    doors too, and the closing itself is not cut short by a further signal
-    (`_close_unbroken`). A server killed outright stops nothing: nothing can."""
+    doors too (but not where the hang-up is ignored already, as under nohup), and the
+    closing itself is not cut short by a further signal (`_close_unbroken`). A terminate
+    that finds the runner's own handler gone (the runner puts back what it found before
+    its cancelled lifespan closes the doors) leaves by an exit, status 143, under which
+    the closing here still runs. A server killed outright closes nothing itself: on
+    Windows the platform then ends each command-line agent's session with its job (the
+    job's limit, `harbour._Job`); elsewhere such a session is left running."""
     import uvicorn
 
-    hang_up = getattr(signal, "SIGHUP", None)
-    if hang_up is not None and threading.current_thread() is threading.main_thread():
-        signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
+    if threading.current_thread() is threading.main_thread():
+        if signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
+            # the runner puts back whatever handler it found before its cancelled
+            # lifespan closes the doors (after a second Ctrl-C): were that the
+            # platform's own, a terminate or a hang-up then would end the process in
+            # the middle of the closing. So it finds this one, which leaves by an
+            # exit that the closing below still runs under (the status a terminate
+            # gives a shell, 128 + 15)
+            signal.signal(signal.SIGTERM, lambda *_: sys.exit(TERMINATED_STATUS))
+        hang_up = getattr(signal, "SIGHUP", None)
+        if hang_up is not None and signal.getsignal(hang_up) is not signal.SIG_IGN:
+            # not where the hang-up is ignored already (a server started under nohup)
+            signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
     try:
         uvicorn.run(app, host=host, port=port, log_level="warning")
     finally:
@@ -1911,7 +2116,10 @@ def _close_unbroken(harbour: Any) -> None:
                 continue
     try:
         if any(door.running for door in getattr(harbour, "doors", {}).values()):
-            print("FreeSail: stopping the doors still open; a moment.", flush=True)
+            # a console that is gone (a dead pipe, a terminal closed) must not stop the
+            # closing for want of somewhere to say so
+            with contextlib.suppress(OSError, ValueError):
+                print("FreeSail: stopping the doors still open; a moment.", flush=True)
         harbour.close()
     finally:
         for number, before in held.items():
@@ -1930,6 +2138,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         ease_on_station=args.ease_on_station,
         free_running=args.free_running,
+        follow=args.follow,
     )
     app = create_app(
         driver,
@@ -1938,6 +2147,7 @@ def main(argv: list[str] | None = None) -> int:
         saves_dir=args.saves,
         say=say_to_terminal,
         hosts=(args.host,),
+        picture=args.picture,
     )
     app.state.harbour.game_url = f"http://localhost:{args.port}"  # the doors' address
     print(f"FreeSail server. Seed {world.seed}. Open http://{args.host}:{args.port}/")

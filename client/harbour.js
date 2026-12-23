@@ -21,7 +21,11 @@
     }
     return fetch(path, opts).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.detail || r.statusText);
+        if (!r.ok) {
+          var refused = new Error(j.detail || r.statusText);
+          refused.status = r.status;
+          throw refused;
+        }
         return j;
       });
     });
@@ -97,11 +101,11 @@
   // world with a position and no chart region has none), and nothing of the chart itself is
   // fetched for a sentence (nudge 241, A1 and B2). With no chart in play the sources are
   // named all the same, in the catalogue's words (`cat.chart_sources`, the same
-  // `attribution`): the scenario maker draws its coasts from them whether a game is in play
-  // or not (carried fault 179).
-  var MAKER = "The scenario maker draws its coasts from these sources:";
-  var NO_GAME = "No game is in play. " + MAKER;
-  var NO_CHART = "This game has no chart, so it shows no chart's data. " + MAKER;
+  // `attribution`): the charts go with the game, and the scenario maker draws its coasts from
+  // them, whether a game is in play or not (carried fault 179).
+  var CHARTS = "The game's charts are built from these sources:";
+  var NO_GAME = "No game is in play. " + CHARTS;
+  var NO_CHART = "This game has no chart, so it shows no chart's data. " + CHARTS;
   var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
   function creditWords(g) {
     var none = "The chart names no sources.";
@@ -595,13 +599,14 @@
     var asked = at.filter(function (x) { return x.phase === "consent"; })[0];
     if (asked) return "asked, not yet answered (" + (asked.holder || "a model") + ")";
     var door = s.doors.filter(function (d) { return d.state === "running" && d.station === station && String(d.ship || "") === ship; })[0];
-    if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP"}[door.door]) + ")";
+    if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP", claude: "Claude Code through MCP"}[door.door]) + ")";
     if (station === "captain" && !ship && s.game.seat.indexOf("captain's prompt") >= 0) return "you, at the prompt";
     return "the game's own";
   }
   // a row whose door was asked for and is not yet in the state: no second door for it
   var pendingRows = {};
   var codexStarting = false;
+  var claudeStarting = false;
   function fillStations(s) {
     var g = s.game, plan = (g.chosen && g.chosen.plan) || {};
     var models = settingsModels();
@@ -610,13 +615,19 @@
       ? "Choose Codex (MCP) at an open station and start its door. The harbour starts a separate ChatGPT-signed-in session for " + codexModel + ". Consent questions appear in its session pane."
       : "Enter a Codex model ID in Settings to start a ChatGPT-signed-in MCP session at an open station.";
     $("btn-door-codex").disabled = codexStarting || !g.started || !codexModel;
+    var claudeModel = getPath(settings, "doors.claude.model") || "";
+    $("t-claude-status").textContent = claudeModel
+      ? "Choose Claude Code (MCP) at an open station and start its door. The harbour starts your own Claude Code program, on your own subscription sign-in, for " + claudeModel + ". Its pane says what the program reports of the session; consent questions appear there."
+      : "Enter the model's exact name in Settings to start a session of your own Claude Code program at an open station.";
+    if (s.own_play_warning) $("t-claude-status").textContent += " " + s.own_play_warning;
+    $("btn-door-claude").disabled = claudeStarting || !g.started || !claudeModel;
     Object.keys(pendingRows).forEach(function (id) {
       // the door asked for is in the state now (running, ended or stopped): no longer pending
       var parts = id.split("|");
       if (s.doors.some(function (d) { return d.id === pendingRows[id]; })) delete pendingRows[id];
       else if (pendingRows[id] === true && s.doors.some(function (d) { return d.station === parts[0] && String(d.ship || "") === parts[1] && d.state === "running"; })) delete pendingRows[id];
     });
-    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
+    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, claudeModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
     if (key === tableKey) return;
     tableKey = key;
     var body = $("t-stations").querySelector("tbody");
@@ -655,6 +666,7 @@
       option(door, "api", "the API door");
       option(door, "local", "the local runner");
       option(door, "codex", "Codex (MCP)");
+      option(door, "claude", "Claude Code (MCP)");
       td.appendChild(door);
       tr.appendChild(td);
       td = document.createElement("td");
@@ -670,6 +682,8 @@
         model.disabled = door.value !== "api";
         if (door.value === "codex") {
           option(model, "", codexModel || "set a Codex model in Settings");
+        } else if (door.value === "claude") {
+          option(model, "", claudeModel || "set the model's name in Settings");
         } else {
           option(model, "", models.length ? "the door's own (" + models[0] + ")" : "none named in the settings");
           models.forEach(function (m) { option(model, m); });
@@ -699,6 +713,10 @@
     if (!door) { show($("t-error"), "Choose the door for the " + tr.getAttribute("data-station") + "'s station."); return Promise.resolve(); }
     if (door === "codex" && !getPath(settings, "doors.codex.model")) {
       show($("t-error"), "Enter the exact Codex model ID in the harbour's settings.");
+      return Promise.resolve();
+    }
+    if (door === "claude" && !getPath(settings, "doors.claude.model")) {
+      show($("t-error"), "Enter the model's exact name for Claude Code in the harbour's settings.");
       return Promise.resolve();
     }
     var id = tr.getAttribute("data-row");
@@ -758,6 +776,27 @@
     tab("settings");
     $("st-codex").querySelector("input").focus();
   });
+  $("t-claude-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if ($("btn-door-claude").disabled) return;
+    claudeStarting = true;
+    $("btn-door-claude").disabled = true;
+    show($("t-claude-error"), "");
+    api("POST", "/api/harbour/doors", {
+      door: "claude",
+      station: $("t-claude-station").value.trim(),
+      ship: $("t-claude-ship").value.trim(),
+    }).then(paneFor).catch(function (e) {
+      show($("t-claude-error"), e.message);
+    }).finally(function () {
+      claudeStarting = false;
+      if (harbour.state) fillStations(harbour.state);
+    });
+  });
+  $("btn-claude-settings").addEventListener("click", function () {
+    tab("settings");
+    $("st-claude").querySelector("input").focus();
+  });
 
   function paneFor(d) {
     var pane = $("pane-" + d.id);
@@ -776,7 +815,7 @@
       pane.querySelector(".door-say").addEventListener("keydown", function (ev) {
         if (ev.key !== "Enter") return;
         var input = ev.target, words = input.value;
-        if (d.door === "codex" && !words.trim()) return;
+        if ((d.door === "codex" || d.door === "claude") && !words.trim()) return;
         api("POST", "/api/harbour/doors/" + d.id + "/say", { text: words }).then(function (r) {
           if (input.value === words) input.value = "";
           paneFor(r);
@@ -793,7 +832,7 @@
     pane.querySelector(".door-stop").disabled = d.state !== "running";
     show(pane.querySelector(".door-question"), d.consent_question || "");
     pane.querySelector(".door-say").parentElement.hidden =
-      d.door === "codex" && !d.consent_question;
+      (d.door === "codex" || d.door === "claude") && !d.consent_question;
   }
 
   function readPane(id) {
@@ -1923,6 +1962,7 @@
     clear(cr);
     (r.credential || []).forEach(function (w) { li(cr, w); });
     if (r.error) show($("st-refusal"), "The settings file could not be read: " + r.error);
+    else if (r.passed_over) show($("st-refusal"), r.passed_over);
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var v = getPath(settings, el.getAttribute("data-set"));
       if (el.type === "checkbox") el.checked = !!v;
@@ -1971,8 +2011,9 @@
   }
 
   function loadSettings() { return api("GET", "/api/harbour/settings").then(fillSettings); }
-  $("settings").addEventListener("submit", function (ev) {
-    ev.preventDefault();
+  /** The form's settings kept. Over a file that was refused (409) they are kept only when the
+   *  player says so, having been told what would be lost (carried fault 234). */
+  function keepSettings(replace) {
     var s = deep(settings) || {};
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var k = el.getAttribute("data-set"), v;
@@ -1990,11 +2031,20 @@
       return parts[1] ? { name: parts[0], dialect: parts[1] } : parts[0];
     }).filter(Boolean));
     show($("st-refusal"), "");
-    api("POST", "/api/harbour/settings", { settings: s }).then(function (r) {
-      show($("st-words"), "Kept in " + r.path + ".");
+    $("btn-settings-sure").hidden = true;
+    api("POST", "/api/harbour/settings", { settings: s, replace: !!replace }).then(function (r) {
+      show($("st-words"), ["Kept in " + r.path + "."].concat(r.said || []).join("\n"));
       return loadSettings().then(loadCatalogue);
-    }).catch(function (e) { show($("st-refusal"), e.message); });
+    }).catch(function (e) {
+      show($("st-refusal"), e.message);
+      $("btn-settings-sure").hidden = e.status !== 409;
+    });
+  }
+  $("settings").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    keepSettings(false);
   });
+  $("btn-settings-sure").addEventListener("click", function () { keepSettings(true); });
   $("btn-shortcut-show").addEventListener("click", function () {
     api("POST", "/api/harbour/shortcut", {}).then(function (r) {
       show($("st-words"), "The shortcut would be " + r.path + ":\n\n" + r.text);

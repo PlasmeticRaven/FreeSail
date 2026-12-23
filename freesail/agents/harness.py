@@ -255,6 +255,7 @@ __all__ = [
     "full_stop",
     "holder_of",
     "open_samples",
+    "station_said",
     "restore",
     "seating",
 ]
@@ -3674,8 +3675,9 @@ class Harness:
         if piece is not None:
             reason, how, final = leaving_of(reply, piece)
         else:
-            reason = " ".join(str(out.args.get("reason", "")).split())
-            how, final = "the opt_out tool", tools.truthy(out.args.get("final", False))
+            given = tools.opt_out_args(out.args)
+            reason = " ".join(str(given["reason"]).split())
+            how, final = "the opt_out tool", tools.truthy(given.get("final", False))
         return self.door_act("left_after", reason, how, final=final)
 
     def _left_after_release(self, reason: str, how: str, final: bool) -> str:
@@ -5327,6 +5329,15 @@ class Harness:
             )
         )
 
+    def tell_stopped(self, words: str) -> None:
+        """The clock stopped by a fault (`core.fault`), said to the station: a turn of the
+        game's own in its conversation, and its door's open wait ended to bring it. It opens
+        no turn of the station's and is in no transcript, since no replay stops there."""
+        self.turns.append(Turn(DATA, {"stopped": words, "reason": "the clock is stopped"}))
+        signal = getattr(self.model, "signal", None)
+        if signal is not None:
+            signal()
+
     def snapshot(self) -> dict[str, Any]:
         """For `queries.snapshot`: the station, its state, when it was last sampled, and
         the question a pause puts to the human."""
@@ -5609,7 +5620,7 @@ def leaving_of(reply: Reply, found_in: str) -> tuple[str, str, bool]:
     final = out is not None and tools.truthy(out.args.get("final", False))
     reason = _reason_after_token(reply, found_in)
     if out is not None and not reason:
-        reason = " ".join(str(out.args.get("reason", "")).split())
+        reason = " ".join(str(tools.opt_out_args(out.args)["reason"]).split())
     return reason, ("the opt_out tool" if out is not None else "the token"), final
 
 
@@ -5681,17 +5692,71 @@ def _every_station(world: Any) -> list[tuple[str, Any]]:
     return [(name, h) for name, h, _ in all_agents(world_of(world))]
 
 
+# The game's line for a final leaving made at the consent question, before any station was
+# taken (the owner's ruling of 22 December 2026: "a final opt-out given at the consent
+# question can stop a model being asked again that game"). No station's harness holds
+# such a leaving, so the game's log does, as a driver's line: it is in the save, and a
+# replay writes it again.
+CONSENT_FINAL_KIND = "agent.consent_final"
+
+
+def record_final_at_consent(world: Any, station: str, identity: str, how: str, reason: str) -> None:
+    """The log's line for an identity that left for good at the consent question for a
+    station of this game (`opt_out` with `final`, in the conversation). `barred` reads
+    it, so the identity is not asked again in this game, at any station or door."""
+    from freesail.world.hulls import world_of
+
+    game = world_of(world)
+    gave = f", giving this reason: {full_stop(reason)}" if reason else ", giving no reason."
+    game.record_driver(
+        "notable",
+        CONSENT_FINAL_KIND,
+        f"{identity}, asked for its consent to take the {station}'s station, left the "
+        f"conversation by {how}{gave} This was final: {identity} is not asked again in "
+        "this game, at any station; the station stays open to another model.",
+        data={
+            "identity": identity,
+            "station": station,
+            "how": how,
+            "reason": reason,
+            "final": True,
+            "stamp": game.clock.stamp(),
+        },
+    )
+
+
+def _final_at_consent(world: Any, identity: str) -> tuple[str, Leaving] | None:
+    from freesail.world.hulls import world_of
+
+    for e in world_of(world).log:
+        d = e.data or {}
+        if e.kind == CONSENT_FINAL_KIND and d.get("final") and d.get("identity") == identity:
+            left = Leaving(
+                identity,
+                OPTED_OUT,
+                int(e.tick),
+                str(d.get("stamp") or ""),
+                reason=str(d.get("reason") or ""),
+                final=True,
+                by=str(d.get("how") or ""),
+            )
+            return str(d.get("station") or ""), left
+    return None
+
+
 def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     """The station and the leaving by which an identity left this game for good
     (`opt_out` with `final`), or None. It bars the identity from the game, at any
     station; the station itself stays open to another (the owner's ruling). Every hull
     of the game is walked (package 117: it walked the one hull asked of, so an identity
-    that left one ship for good was seated on another)."""
+    that left one ship for good was seated on another). A final leaving made at the
+    consent question, before any station was taken, bars as one made at a station does
+    (`record_final_at_consent`)."""
     for name, h in _every_station(world):
         for left in _leavings(h):
             if left.final and left.identity == identity:
                 return name, left
-    return None
+    return _final_at_consent(world, identity)
 
 
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
@@ -5719,6 +5784,19 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     Whether the station is held now is the caller's to see (a station that is held is
     taken by nobody else); so is the consent record."""
     bar = barred(world, identity)
+    if bar is not None and _final_at_consent(world, identity) == bar:
+        at, left = bar
+        when = f" at {left.stamp}" if left.stamp else ""
+        why = f", giving this reason: {full_stop(left.reason)}" if left.reason else "."
+        return Seating(
+            False,
+            f"{identity or 'That model'} left for good at the consent question for the "
+            f"{at}'s station{when}{why} It is not asked again in this game, at any "
+            "station, and nothing has been sent to it. You may seat another model here, or "
+            "seat this one in another game.",
+            left=left,
+            left_at=at,
+        )
     if bar is not None:
         at, left = bar
         when = f" at {left.stamp}" if left.stamp else ""
@@ -5985,21 +6063,40 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     a replay runs at the driver's set compression. A station on another ship (package
     43) counts as one of the ship's, under the pace rule like any."""
     out: list[dict[str, Any]] = []
-    for name, h, _w in all_agents(world):
+    followed = getattr(world, "own", None)
+    for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
         sample = h.open_sample
         if sample is None:
             continue
-        out.append(
-            {
-                "station": name,
-                "since_tick": sample.tick,
-                "since": sample.stamp,
-                "reason": sample.reason,
-            }
-        )
+        row: dict[str, Any] = {
+            "station": name,
+            "since_tick": sample.tick,
+            "since": sample.stamp,
+            "reason": sample.reason,
+        }
+        vessel = getattr(hull, "vessel", None) if hull is not world else None
+        if hull is not followed and getattr(vessel, "id", None):
+            # another hull's station, named with her: her id beside it, so that a page or
+            # a station is served the row by her key as the stations table's (nudge 287, (a))
+            row["vessel"] = str(vessel.id)
+        out.append(row)
     return out
+
+
+def station_said(world: Any, row: dict[str, Any]) -> str:
+    """An open sample's station (`open_samples`) in a line of words, where no key can stand for
+    her ship: another ship's by her name only where the deck has had it, else 'the lookout of
+    another ship' (carried fault 127; the lead's nudge 300)."""
+    from freesail.api import sail_keys
+
+    name, vid = str(row["station"]), row.get("vessel")
+    vessel = world.vessels.get(vid) if vid and hasattr(world.vessels, "get") else None
+    if vessel is None or sail_keys.name_known(world, vessel):
+        return name
+    # 'lookout of Renard'; and a visitor's, 'mate, of the Raven, aboard the Renard'
+    return name.removesuffix(f" of {vessel.name}").split(", of the ")[0] + " of another ship"
 
 
 def _stamp(e: Event) -> str:
@@ -6044,6 +6141,8 @@ def conversation_text(content: dict[str, Any]) -> str | None:
         return None
     if "situation" in content:  # the situation at the seating: the game's words, as data
         return str(content["situation"])
+    if "stopped" in content:  # the clock stopped by a fault: the game's words too
+        return str(content["stopped"])
     parts = [str(n) for n in content.get("notices") or []]
     if content.get("question"):
         parts.append(str(content["question"]))

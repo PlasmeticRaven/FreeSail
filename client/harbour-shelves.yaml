@@ -49,42 +49,10 @@ shelves:
 
   - id: passages
     title: Passages
-    says: A ship, a sea and a port to make; from the Channel outward.
+    says: A ship, a sea and a station to keep, off the mouth of the Channel.
     scenarios:
-      - file: channel-east
-        says: The frigate from Torbay to Guernsey through the Race of Alderney.
-      - file: spithead
-        says: The frigate from the Downs down Channel to Spithead.
       - file: naval-cruise
         says: The frigate Amazon from Plymouth to her station off Ushant, with a chronometer in the captain's charge.
-      - file: falmouth-to-corunna
-        says: An American schooner from Falmouth round Ushant and across the Bay for Corunna, by your own courses.
-      - file: biscay-north
-        says: An American cutter from L'Orient down the coast and into the Bay of Quiberon.
-      - file: biscay-south
-        says: An American cutter from Vigo round Cape Finisterre to Corunna.
-      - file: portugal
-        says: An American schooner from Oporto down the coast and up the Tagus to Lisbon.
-      - file: strait
-        says: The frigate from off Cape Trafalgar through the Strait to Gibraltar.
-      - file: madeira
-        says: An American schooner from Funchal to Porto Santo and back.
-      - file: azores
-        says: The frigate six hundred miles from Funchal to Terceira, by the log and the noon sight.
-      - file: canaries
-        says: The frigate sent from Funchal to look into the road of Santa Cruz of Tenerife.
-      - file: morocco
-        says: A British merchant brig from Gibraltar down the coast of Morocco for Mogador.
-      - file: mahon
-        says: The frigate from Gibraltar along the coast of Spain to Port Mahon.
-      - file: tarragona
-        says: The frigate from Port Mahon to the road of Tarragona, in May 1809.
-      - file: agincourt-sound
-        says: The frigate from the Maddalena to look into Toulon and back.
-      - file: bona
-        says: The frigate from Port Mahon across to the Barbary shore at Bona.
-      - file: the-faro
-        says: The frigate from Valletta through the Faro of Messina to Palermo, in April 1808.
 
   - id: trade
     title: Trade
@@ -140,6 +108,81 @@ shelves:
         says: You have struck; a prisoner aboard the French frigate bound for Brest.
       - file: the-channel-observed
         says: No ship of your own; the western Channel watched from the director's station.
+
+  # The regions' own proving scenarios (the owner's word, 22 December 2026), and
+  # falmouth-to-corunna, the passage made to prove the regions joined: that the owner's word
+  # covers it is the lead's ruling (nudge 319), the owner's to overturn. Each file says at
+  # its head that it is a demonstration, and here each line says so too; that she may not
+  # arrive is said of those no test sails to their end. They stand on a shelf of their own
+  # because the scenario maker's list shows the shelves and the names and no line.
+  - id: demonstrations
+    title: Demonstrations
+    says: Passages made to show the regions, not finished scenarios.
+    scenarios:
+      - file: channel-east
+        says: >-
+          The frigate from Torbay to Guernsey through the Race of Alderney.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: spithead
+        says: >-
+          The frigate from the Downs down Channel to Spithead.
+          Made to show the region, not a finished scenario.
+      - file: falmouth-to-corunna
+        says: >-
+          An American schooner from Falmouth round Ushant and across the Bay for Corunna, by your own courses.
+          Made to show a passage across the regions, not a finished scenario: left to her own orders, she may not arrive.
+      - file: biscay-north
+        says: >-
+          An American cutter from L'Orient down the coast and into the Bay of Quiberon.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: biscay-south
+        says: >-
+          An American cutter from Vigo round Cape Finisterre to Corunna.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: portugal
+        says: >-
+          An American schooner from Oporto down the coast and up the Tagus to Lisbon.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: strait
+        says: >-
+          The frigate from off Cape Trafalgar through the Strait to Gibraltar.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: madeira
+        says: >-
+          An American schooner from Funchal to Porto Santo and back.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: azores
+        says: >-
+          The frigate six hundred miles from Funchal to Terceira, by the log and the noon sight.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: canaries
+        says: >-
+          The frigate sent from Funchal to look into the road of Santa Cruz of Tenerife.
+          Made to show the region, not a finished scenario.
+      - file: morocco
+        says: >-
+          A British merchant brig from Gibraltar down the coast of Morocco for Mogador.
+          Made to show the region, not a finished scenario.
+      - file: mahon
+        says: >-
+          The frigate from Gibraltar along the coast of Spain to Port Mahon.
+          Made to show the region, not a finished scenario.
+      - file: tarragona
+        says: >-
+          The frigate from Port Mahon to the road of Tarragona, in May 1809.
+          Made to show the region, not a finished scenario.
+      - file: agincourt-sound
+        says: >-
+          The frigate from the Maddalena to look into Toulon and back.
+          Made to show the region, not a finished scenario: left to her own orders, she may not arrive.
+      - file: bona
+        says: >-
+          The frigate from Port Mahon across to the Barbary shore at Bona.
+          Made to show the region, not a finished scenario.
+      - file: the-faro
+        says: >-
+          The frigate from Valletta through the Faro of Messina to Palermo, in April 1808.
+          Made to show the region, not a finished scenario.
 
   - id: tests
     title: Kept for tests and gates

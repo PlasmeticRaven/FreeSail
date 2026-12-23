@@ -1,5 +1,10 @@
+# A DEMONSTRATION OF THE REGION, not a finished scenario. Made to prove the region; to be
+# made again from a plain intent when the planner's new design is built (the owner's word,
+# 22 December 2026). By her own orders at seed 7 she anchors at the mouth of Port Mahon:
+# held by truth 7-294 (tests/test_known_truths.py).
+#
 # FreeSail: the Mediterranean west, Gibraltar bay to Port Mahon (package 79c). A free passage
-# of the block's water, not a gate's and not pinned: the frigate from Gibraltar road out
+# of the block's water, not a gate's: the frigate from Gibraltar road out
 # past Europa Point and east along the coast of Granada to the offing of Cape de Gata, to
 # the south of the Hormigas off Cape Palos, south of Formentera and by the channel between
 # the Pityuses and Majorca to the south of Cabrera, and so round the Isla del Aire to the
@@ -19,7 +24,7 @@
 # backing south-westerly and southerly as she runs east, then the Balearics' northerly once
 # she is at anchor at the mouth), so that the passage is the same on every machine; the sea
 # and the motion are kept. Its figures at seed 7 are in docs/dev/TuningNotes.md (package
-# 79c), measured once: not a gate's, not pinned.
+# 79c), measured once and not pinned, but for what truth 7-294 holds.
 
 name: The Mediterranean west, Gibraltar bay to Port Mahon
 seed: 7

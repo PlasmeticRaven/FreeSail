@@ -206,12 +206,12 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "lay her aboard":
         from freesail.orders import navigation
 
-        ship.extra["laying_aboard"] = int(world.clock.tick)
         # the chase in hand is kept, else the nearest stranger: the mark engaged is she in
         # an action (the lookout's name for her is no mark of his to find by)
         which = order.object or None
         chase = replace(order, verb="give chase", verb_phrase="give chase", object=which)
         kind, text, more = navigation.execute(ship, chase)
+        ship.extra["laying_aboard"] = int(world.clock.tick)  # and by no order refused
         text = (
             "To lay her aboard: "
             + text

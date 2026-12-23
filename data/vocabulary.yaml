@@ -765,7 +765,9 @@ verbs:
   back the anchor:
     synonyms: [back the best bower, back the bower, back her anchor, back the anchor with the stream,
                back the best bower with the stream, back the anchor with the stream anchor,
-               back the small bower]
+               back the small bower,
+               # as a dragging ship is told it, word for word (carried fault 197)
+               back her with the stream, back her with the stream anchor]
     object: anchor
     level: 1
   the ground tackle:
@@ -1161,6 +1163,17 @@ verbs:
   # the head sails and the spanker they replace taken in (orders/storm.py)
   set the storm staysails:
     synonyms: [set storm staysails, get the storm staysails on her, set the storm stay sails]
+    object: none
+    level: 1
+  # package 90, the lead's nudge 180 (X5): a ship's own sweeps, known to the grammar and refused in
+  # words until step A7 works them (orders/sweeps.py): that they are kept lashed inboard, or that
+  # she carries none
+  out sweeps:
+    synonyms: [out the sweeps, man the sweeps, get out the sweeps, run out the sweeps, sweep her]
+    object: none
+    level: 1
+  in sweeps:
+    synonyms: [in the sweeps, lay in the sweeps, get in the sweeps, take in the sweeps]
     object: none
     level: 1
   # The standing dialect (milestone 4, spec M4 §3): level 2 of the control ladder.

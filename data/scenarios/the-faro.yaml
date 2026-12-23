@@ -1,5 +1,10 @@
+# A DEMONSTRATION OF THE REGION, not a finished scenario. Made to prove the region; to be
+# made again from a plain intent when the planner's new design is built (the owner's word,
+# 22 December 2026). By her own orders at seed 7 she anchors in the road of Palermo: held by
+# truth 7-539 (tests/test_known_truths.py).
+#
 # FreeSail: Sicily and Malta, Valletta through the Faro to Palermo (package 105, step 3). A
-# free passage of the block's water, not a gate's and not pinned: the frigate weighs from off
+# free passage of the block's water, not a gate's: the frigate weighs from off
 # the mouth of the Grand Harbour, crosses the channel of Malta north-north-eastward to the
 # offing of Cape Passaro, runs up the east coast of Sicily outside Syracuse, Augusta and
 # Catania, enters the Faro of Messina from the south, passes Messina and the Faro point with
@@ -26,8 +31,9 @@
 # backing south by the second day, a fair wind for the whole run and off the land on the
 # north coast;
 # Smyth 1854, pp. 250 to 253, the winds of the Sicilian seas; JUDGEMENT), so that the passage
-# is the same on every machine; the sea and the motion are kept. Its figures at seed 7 are in
-# docs/dev/TuningNotes.md (package 105), measured once: not a gate's, not pinned.
+# is the same on every machine; the sea and the motion are kept. Its figures at seed 7 are
+# in docs/dev/TuningNotes.md (package 105), measured once and not pinned, but for what truth
+# 7-539 holds.
 
 name: Sicily and Malta, Valletta through the Faro to Palermo
 seed: 7
