@@ -2130,7 +2130,7 @@ def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp
     path = replay.save_to_file(w, tmp_path / "officer.json")
     events.STATION_ACTORS.clear()  # as a process just started has them
     again, report = replay.load_report(path)
-    assert report.how == "checkpoint", report.why
+    assert report.how == "checkpoint", report.checkpoint
     seat = again.player_seat
     assert seat.station.name == s.station.name and seat.agent.deck is deck
     d = Driver(again)
