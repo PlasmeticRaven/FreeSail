@@ -1,4 +1,6 @@
-3cb5e8e6 PASS WITH FINDINGS; 6e134344 PASS WITH FINDINGS (one MUST); 80755670 PASS WITH FINDINGS: each does what it says, but two more things of the tripwire's kind still spoil a save's checkpoint, and an officer without the deck may now give a ship's order the captain has just forbidden.
+3cb5e8e6 PASS WITH FINDINGS; 6e134344 PASS WITH FINDINGS (one MUST); 80755670 PASS WITH FINDINGS; da224d45 PASS WITH FINDINGS: each does what it says, but two more things of the tripwire's kind still spoil a save's checkpoint, and an officer without the deck may now give a ship's order the captain has just forbidden; and a model that leaves a consort in the middle of a second still leaves a checkpoint that cannot be read.
+
+(da224d45, the fourth commit, was added to this reading later: its part is "The fourth commit", near the end.)
 
 Read and played at 80755670, beside 964960c8 (the trunk), 3cb5e8e6 and 6e134344. My reading is the play; the code's side is the other reader's. Python 3.11.18, Linux. The models were scripted stand-ins; no real model and no command-line agent program was started. "Observed" is played by me; "by reading" is not.
 
@@ -41,7 +43,7 @@ Read and played at 80755670, beside 964960c8 (the trunk), 3cb5e8e6 and 6e134344.
 - With the deck it was so on 964960c8.
 - Least mend: the boat's orders to whoever went into her, or `come aboard` to bring them back.
 
-**S4 (the fourth fault). See point (d).** The saver should be handed the World: `world_of(world)` at the head of `save_to_file`.
+**S4 (the fourth fault, point (d)).** Mended by da224d45; its own findings are S5 and S6, in its part below.
 
 ## MAY
 
@@ -100,16 +102,64 @@ The player the officer, with a captain and a lookout for models; and again with 
 - **It opened,** by replay, on this build and on 964960c8, with the first ship's log as it was. It says besides that the *Medusa*'s own log parts at its last tick, by a note of the officer's.
 - **Can a file already written be opened?** Yes, by two roads. (1) By its replay, as above; where the stations' acts are not whole, `--replay-anyway` (by reading). (2) By its checkpoint: with the two steps that fail (`_adopt_old_people` and `_adopt_old_ports`, for old games only) passed by, the World was whole inside it, at the same tick and digest, and ran on. A loader that did so, and took the World from the hull, would open every such file.
 
+## The fourth commit, da224d45: PASS WITH FINDINGS
+
+"A save written at a model's leaving is the game's, whichever ship it left". Played beside 80755670. No MUST.
+
+**In plain words**
+- It mends more than it says. On 80755670 *every* save made at a leaving had a bad checkpoint in my games, the first ship's and a one-ship game's too: "AttributeError: world". They now open.
+- When a model's session ends, or it stands down or opts out by its door, all is well: one file, the fullest, and the game sails on from it exactly.
+- When the leaving comes *inside a consort's own turn of the second*, the file still bears her name and its checkpoint still cannot be read. It opens by replay.
+
+**S5 (SHOULD). A leaving inside another ship's turn still writes a bad checkpoint.** OBSERVED, with stand-ins.
+- `squadron`, seed 7, a stand-in officer of the *Medusa* whose model calls `stand_down` at 181 s in the tick: the file is `freesail-seed212078501-tick181.json`, by her seed and not the game's. "the checkpoint beside it could not be read (the log it holds has not the digest it was written with)".
+- The same when the station is stood down as a death does it, in her tick; when an order given in her stands it down; and for the first ship's officer while the *Medusa* is followed.
+- **The cause:** the World's names (`seed`, `log`) read the ship whose turn it is. `world_of` gives the World, but not the ship she reads. The name and the header's digest are the consort's; the loader compares the followed ship's.
+- **When it happens in play** (by reading): a holder killed or invalided, a person taken in a prize, a model run in the game's own process. The desk's doors act between seconds, and are not touched.
+- **A caution on the mend.** I tried the simple one in a script of mine, the followed ship made current for the writing. The checkpoint then opened, but the game did not sail on alike: the other ships had not had their turn of that second. The replay it falls to today did sail on alike for the model that stood itself down. So the least mend is to write the save when the second is finished.
+
+**S6 (SHOULD, a small one). The ending of a game may name one save many times.** By reading. The harbour lists each seat's save (`ui/harbour.py`, `written`): with seven models stood down in one second it would say "saved as X, X, X, X, X, X, X". Least mend: each name once.
+
+**A5 (MAY). The file is not always named by the game's seed.** OBSERVED. While the *Medusa* is followed it is hers, 212078501. It opens all the same.
+
+**(a) The roads of leaving,** each opened in a process just started and sailed on half an hour beside the game itself:
+
+| | File | Opens from its checkpoint | Stations, logs and places after |
+|---|---|---|---|
+| a consort's, its session ended | one | yes | the same |
+| a consort's, `stand_down` through the door | one | yes | the same |
+| a consort's, `opt_out` through the door | one | yes | the same |
+| the first ship's, its session ended | one | yes (**no** on 80755670) | the same |
+| the first ship's, the captain's word | one | yes (**no** on 80755670) | the same, over ten minutes |
+| a one-ship game's | one | yes (**no** on 80755670) | the same, over ten minutes |
+| a consort's, the director's hours spent | one | yes | the consorts' logs the same; the first ship's parts, for the seat is struck off after the save (a seat of my own making) |
+| a consort's, in her own turn | one, by her seed | **no**: S5 | the same, by the replay |
+
+- The leaving itself is not among the stations' acts in the save, which is written before it is noted; it is in the checkpoint. A later save, replayed by either road, was the same game.
+
+**(b) Several in one second.** Two (*Medusa*, *Nimble*) and four (with the first ship and the *Sparrow*), aboard different ships, one after another through the desk:
+- **One file,** the last over the others, growing each time (92,975 bytes, 95,278, 98,311, 99,734).
+- **It is the fullest.** Every leaving is in it, all four stations stood down; it opens from its checkpoint and sails on exactly. **Nothing of the earlier ones is missing.**
+- On 80755670 there were four files. Each lacked the leavings after it, and none had a checkpoint that could be read.
+- **What each seat is told:** "The station is released ... The game is saved; nothing more is asked of you here." No name is given. Each seat's own list holds the one path, and it is true.
+- I did not try two doors at the same instant on two threads. `release` and `reply` hold the desk's lock (by reading).
+
+**(c) The player following the *Medusa*:** two and four leaving. One file, named by her seed (A5); it opens from its checkpoint, she is still followed, and it sails on exactly.
+
+**(d) The broken file of 80755670,** made again by the desk itself: `freesail-seed212078501-tick121.json`. "Replayed from its journal: the checkpoint beside it could not be read (AttributeError: own)". The first ship's says "AttributeError: world". All of mine opened by replay on the build that wrote them.
+
 ## Tests
 
 - On the tip, `test_officer.py`, `test_knowledge.py`, and those of `test_known_truths.py` that name a checkpoint or 606 to 608, with `--slow`: 200 passed, none failed.
+- On da224d45, `test_between_hulls.py`, `test_door_follows.py` and `test_consent_promises.py`, without the slow ones: 20 passed. Its new test fails on 80755670, as it should.
 - The four new cases on 964960c8: all four fail, as they should; the tripwire's by A3's AttributeError.
 
 ## Not checked
 
 - The owner's own save, and the refusal it met.
 - The code's side; Windows; the whole run.
-- The real desk and its door over HTTP: I used the server's own loading and driver in a new process, and a copy of the desk's saver.
+- The desk's doors over HTTP: for the fourth commit I used the desk itself, called directly; for the first three, a copy of its saver.
+- A real death in action, a person taken in a prize, and the harbour's ending of a game with models seated: stand-ins, or by reading.
 - Tripwires in a consort's station.
 - Saves made part-way through a tick.
 - Trapped in the launch: whether another captain's order brings the officer home.
