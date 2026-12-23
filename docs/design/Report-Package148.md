@@ -1154,3 +1154,17 @@ One small commit on 62410851. Not the shared core. It changes what a tool does a
 
 **What ran** (Python 3.11, a tree of its own). `ruff check .` and `ruff format --check .` clean. The fast tier over the twenty-five files: 1,056 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 93 cases and, of the known truths, 18; none failed. **What did not run:** the whole suite here; the cloud's check; anything on a real program or a real model.
 
+## 46. The fixtures' commit: the suite is never run under a settings file the machine names (THE TESTS' SHARED FILE)
+
+One commit on 820e5dc2, that one thing. **It changes `tests/conftest.py`, the tests' shared file, which every test of every package runs under:** it wants the two readers and the cloud's whole run the lead named for it.
+
+**Why.** Section 27 closed two roads by which a test could find a real program on the machine it runs on, in the doors' own code, and named a third it could not close there: a machine whose own environment sets `FREESAIL_SETTINGS` to a real profile. A harbour a test leaves at its default would read that profile, the programs it names among them, and the code cannot tell the machine's variable from a test's. Only the shared fixtures can.
+
+**What it does.** One line in `pytest_configure`, with its reason above it: the variable is taken out of the environment before any test is collected. That hook runs in the one process and in each worker, so no test, and nothing a test starts, inherits the machine's variable. A test that wants a settings file names it itself, as every test that does already did (they pass the variable to what they start, or set it with the fixture that puts it back). Nothing else in the file is touched: three lines of a constant and its comment, seven of comment and the line.
+
+**Tests** (`tests/test_settings.py`). `test_no_test_runs_under_a_settings_file_the_machine_names`: the variable is not set and the settings' path is the default's name. `test_the_suite_takes_the_machines_settings_variable_out_before_any_test`, with no workers and with two: it starts the suite, in a process of its own on a machine whose environment names a profile, to run the test above; asks that exactly one test ran and passed (by the run's own report, so that a run that collected nothing does not pass); and asks that nothing was made beside the profile named. **Changed copy:** the line taken out; all three fail.
+
+**The gate, run under a machine's variable on purpose.** I ran my whole gate for this commit with `FREESAIL_SETTINGS` set in the shell that started it, to a path under a scratch folder that did not exist, and looked afterwards: no folder had been made at that path, before the run's tests or after them. The suite was collected whole under it as well (a collection only): 14,037 tests collected, the same path still not made.
+
+**What ran** (Python 3.11, a tree of its own, the variable set as said). `ruff check .` and `ruff format --check .` clean. The fast tier over the twenty-five files: 1,059 cases, none failed, the trunk's one expected failure. The slow tier over the same reach: 93 cases and, of the known truths, 18; none failed. **What did not run:** the whole suite here, which is the run that matters for a change to the shared file and is the cloud's; anything on a real program or a real model.
+

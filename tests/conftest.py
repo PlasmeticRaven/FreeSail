@@ -1568,7 +1568,18 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+# The variable by which a machine names its own settings file (`freesail.settings`).
+MACHINES_SETTINGS = "FREESAIL_SETTINGS"
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    # The suite is never run under a settings file the machine's own environment names
+    # (package 148): a harbour a test leaves at its default would read that profile, the
+    # programs it names among them, and the code cannot tell the machine's variable from
+    # a test's. It is taken out here, in this process and in each worker (which runs
+    # this too), before any test is collected, so that no test and nothing a test starts
+    # inherits it; a test that wants a settings file names it itself.
+    os.environ.pop(MACHINES_SETTINGS, None)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

@@ -10,7 +10,10 @@ The model names here are placeholders; the credential store is the tests' own.
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path, PureWindowsPath
 
 import pytest
@@ -573,3 +576,38 @@ def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as
     # a path that merely holds a percent sign or a dollar is written as ever
     plain = tmp_path / "100% mine $" / "settings.yaml"
     assert S.save_settings(data, plain) == plain
+
+
+def test_no_test_runs_under_a_settings_file_the_machine_names():
+    """Under the suite the machine's own variable for its settings file is not set: the
+    shared fixtures take it out before any test is collected (the next test runs this
+    one on a machine that sets it)."""
+    assert "FREESAIL_SETTINGS" not in os.environ
+    assert S.settings_path().name == "settings.yaml"
+
+
+@pytest.mark.parametrize("workers", ["0", "2"])
+def test_the_suite_takes_the_machines_settings_variable_out_before_any_test(tmp_path, workers):
+    """A machine whose own environment names a real profile (package 148: the one road
+    round the guard that only the shared fixtures can close). The suite, started there,
+    runs the test above with the variable gone, in the one process and in workers, and
+    nothing is read from or written beside the profile it named."""
+    profile = tmp_path / "a real profile" / "settings.yaml"
+    env = {**os.environ, "FREESAIL_SETTINGS": str(profile)}
+    inner = f"{Path(__file__).name}::test_no_test_runs_under_a_settings_file_the_machine_names"
+    report = tmp_path / "ran.xml"
+    ran = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", workers]
+        + [f"--junitxml={report}", inner],
+        cwd=Path(__file__).parent,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert ran.returncode == 0, ran.stdout[-2000:] + ran.stderr[-2000:]
+    # the one test was run, and passed (a run that collected nothing would also end well)
+    said = report.read_text(encoding="utf-8")
+    assert re.search(r'tests="1"', said) and re.search(r'failures="0"', said), said[:400]
+    assert 'errors="0"' in said and 'skipped="0"' in said
+    assert not profile.parent.exists()
