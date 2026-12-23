@@ -51,7 +51,7 @@ from freesail.agents.agent import (
     make_bound,
     station_name,
 )
-from freesail.agents.harness import Harness
+from freesail.agents.harness import Harness, _with_leave
 from freesail.agents.journal import Journal, journal_of
 from freesail.core.events import Event, Severity
 from freesail.orders.errors import OrderError
@@ -293,6 +293,7 @@ class PlayerSeat:
     allow = Harness.allow
     disallow = Harness.disallow
     allow_general = Harness.allow_general
+    told_no = Harness.told_no
     disallow_general = Harness.disallow_general
     grants = Harness.grants
     granted_words = Harness.granted_words
@@ -323,16 +324,16 @@ class PlayerSeat:
             )
         if speaker is not None:
             who = f"{speaker['words'][:1].upper()}{speaker['words'][1:]}"
-            reports.keep_captains_word(a, words, speaker)
+            change = reports.keep_captains_word(self.world.ship, a, words, speaker)
             a.told.append(f"{who}, {speaker['place']}: {words}")
             self.note(f"Told by {speaker['words']}: {words}", kind="agent.told")
-            return f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
-        reports.keep_captains_word(a, words)
+            line = f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+            return _with_leave(line, change, self.station.name)
+        change = reports.keep_captains_word(self.world.ship, a, words)
         a.told.append(words)
         self.note(f"Told by {by or officer}: {words}", kind="agent.told")
-        if by:
-            return f"By {by}: {officer} to the {self.station.name}: {words}"
-        return f"The captain to the {self.station.name}: {words}"
+        head = f"By {by}: {officer}" if by else "The captain"
+        return _with_leave(f"{head} to the {self.station.name}: {words}", change, self.station.name)
 
     def put_question(
         self,
@@ -531,15 +532,9 @@ class PlayerSeat:
             # (package 98, the lead's addition (a)); a
             # station with no deck at all
             # (the master's, the lookout's, a passenger's) is judged by its domain alone
-            waits = "an order waits for 'you have the deck'"
-            waits += (
-                ", which is yours to say: nobody else is at the captain's station"
-                if tools.nobody_is_captain(self.world, self)
-                else ", or for the captain's word to give it; ask him with 'ask the captain ...'"
-            )
             why = (
-                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}); "
-                f"{waits}. {text!r} not carried out."
+                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}): "
+                f"{tools.no_deck_words(self.world, self, text)}. {text!r} not carried out."
             )
             return self._refused(text, why)
         text, why, _how = tools.judge(self.world, st.name, text, danger)

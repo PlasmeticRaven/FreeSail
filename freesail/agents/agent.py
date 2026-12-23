@@ -445,8 +445,9 @@ OFFICER_DOMAIN_WORDS = (
     "belay the captain's standing orders, unless the captain's word allows it: either a "
     "named thing ('you may tack ship'), or his general authority to work the ship ('you "
     f"may work the ship'), which keeps back {GENERAL_KEPT_BACK_WORDS}. What he has allowed "
-    "stands until he takes it back or the officer leaves the station, and has force only "
-    "while the officer has the deck. To avoid an immediate danger the officer may, on his "
+    "stands until he takes it back or the officer leaves the station: a named thing with the "
+    "deck or without, his general authority only while the officer has the deck. "
+    "To avoid an immediate danger the officer may, on his "
     "own word and giving his reason (submit_order with danger='...'), alter her course by "
     "any helm order ('helm a-lee', 'hard a-weather', 'bear away two points', 'steer "
     "NW'), heave to or let go an anchor; the log says that he did and why."
@@ -1017,7 +1018,7 @@ class Authority(Enum):
                 "ship hears it, and a refusal is written in the log. You are seated "
                 "without the deck: the captain gives it ('you have the deck') and takes it "
                 "back ('I have the deck') as often as he likes, and neither ends your "
-                "part; without it you give the ship only what he has told you to."
+                "part; without it you give the ship only what he has told you to, or allowed."
             )
         return (
             f"The {station} may submit orders in the order language at the level of "
@@ -2763,6 +2764,11 @@ class AgentState:
     # the captain's own words among them, for the orders they give leave for (`world.reports.
     # captains_words`); None in a checkpoint from before they were kept apart
     bidden: list[str] | None = field(default_factory=list)
+    # what stands for the station by those words (`world.leave`): the leaves, which of his words
+    # held orders and are not taken back, and how many are read; None before the first is
+    leaves: list[Any] | None = None
+    ordered: list[int] = field(default_factory=list)
+    heard_upto: int = 0
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""

@@ -655,7 +655,10 @@ def test_the_wakes_reason_names_the_speaker_and_the_kind():
     assert asked[0]["question"].endswith("to shorten sail")
     answered = [s for s in samples(off) if s.get("word")]
     assert answered and answered[0]["reason"] == f"an answer from {cap.who_words}"
-    assert answered[0]["word"].endswith("Shorten sail, Mr Pearce.")
+    # his answer is his word, and what it gives leave for is said with it (the lead's nudge 468)
+    assert answered[0]["word"].endswith(
+        "Shorten sail, Mr Pearce. The officer of the watch may shorten sail, by the captain's word."
+    )
     # the prompt's own word is the captain's, as it always was
     w.submit("tell the officer of the watch keep her so")
     w.run(2)
@@ -2437,6 +2440,129 @@ TOLD_IN_TURN = (
     ),
     (("why not set the royals",), "set the royals", True),
     (("don't call me, just tack ship",), "tack ship", True),
+    # an order of her gear by two names is one, and leave for each
+    (("brace the fore and main yards sharp up",), "brace the fore and main yards sharp up", True),
+    (("set the topgallants and royals",), "set the royals", True),
+    (("do not set the topgallants and royals",), "set the royals", False),
+    (("steer full and by, and tack ship at noon",), "tack ship", True),
+    (("keep her full and by", "steer west"), "full and by", False),
+    # the readers' of the afternoon (nudges 467 to 469): a word that goes with the first ends
+    # nothing, an hour is the officer's to judge, and no order is parted inside its own words
+    (("set the royals", "trim the royals when they draw"), "set the royals", True),
+    (("set the royals", "trim the royals when they draw"), "trim the royals", True),
+    (("set the royals", "sheet home the royals"), "set the royals", True),
+    (("set the main topsail", "trim the main topsail"), "set the main topsail", True),
+    (("set the topsails", "reef the topsails"), "set the topsails", True),
+    (("set the royals", "furl the royals at sunset"), "set the royals", True),
+    (("set the royals", "furl the royals at sunset"), "furl the royals", True),
+    (("set the royals", "furl the royals"), "set the royals", False),
+    (
+        ("shape a course for Falmouth", "come up a point for now"),
+        "shape a course for Falmouth",
+        True,
+    ),
+    (("Tack ship, but not before eight bells",), "tack ship", True),
+    (("set the royals, but not till noon",), "set the royals", True),
+    (("tack ship at eight bells, not before",), "tack ship", True),
+    (("tack ship, but not till I come up",), "tack ship", False),
+    (("Yes, tack ship.",), "tack ship", True),
+    (("you may tack ship",), "tack ship", True),
+    (("you may tack ship", "you may not tack ship"), "tack ship", False),
+    (("Yes",), "tack ship", False),
+    (("yes tack ship",), "tack ship", True),
+    (("No, do not tack ship",), "tack ship", False),
+    (("set the topgallants and royals", "take in the royals"), "set the topgallants", True),
+    (("set the topgallants and royals", "take in the royals"), "set the royals", False),
+    (("set the royals",), "set the main royal", True),
+    (("set the royals", "do not set the main royal"), "set the main royal", False),
+    (("set the royals", "do not set the main royal"), "set the fore royal", True),
+    (("full and by",), "full and by", True),
+    (("full and by",), "steer full and by", True),
+    (("trim for close hauled and keep her full and by",), "keep her full and by", True),
+    (("up anchor and make sail",), "weigh", False),
+    (("up anchor and make sail",), "up anchor and make sail", True),
+    (
+        ("send down the topgallant and royal yards",),
+        "send down the topgallant and royal yards",
+        True,
+    ),
+    (
+        ("set up the shrouds and backstays", "do not set up the shrouds and backstays"),
+        "set up the shrouds and backstays",
+        False,
+    ),
+    (("fill and stand on", "I forbid you to fill and stand on"), "fill and stand on", False),
+    (("steer 280.5",), "steer 280.5", True),
+    (("steer 280.5",), "steer 280", False),
+    (("bear away 1.5 points",), "bear away 1.5 points", True),
+    (("veer 20.5 fathoms",), "veer 20.5 fathoms", True),
+    (("shape a course for 48 20.1 N 4 36.9 W",), "shape a course for 48 20.1 N 4 36.9 W", True),
+    (("take a bearing of St. Anthony Head",), "take a bearing of St. Anthony Head", True),
+    (("reef the topsails, one reef",), "reef the topsails, one reef", True),
+    (("marines, fire at will",), "marines, fire at will", True),
+    (
+        ("set the studdingsails, both sides", "do not set the studdingsails, both sides"),
+        "set the studdingsails, both sides",
+        False,
+    ),
+    (("set the studdingsails, both sides",), "set the studdingsails, both sides", True),
+    (("heave the log and tack ship",), "tack ship", True),
+    (("heave the log and tack ship",), "heave the log", True),
+    (("take a bearing of the Lizard and tell me",), "take a bearing of the Lizard", True),
+    (("shift the foresail, the mainsail and the jib",), "set the jib", False),
+    (("the weather bowlines want hauling",), "eat", False),
+    (
+        ("Come up a quarter point only, to E by N ¾ N... simply: steer E by N ½ N",),
+        "steer E by N",
+        False,
+    ),
+    (("tell me when you tack ship",), "tack ship", True),
+    (("she is a sound ship",), "sound the well", False),
+    (("if she closes our course ahead, luff",), "luff", True),
+    (("I shall take in the royals; set the topgallants",), "take in the royals", False),
+    (("tack ship", "I shall tack ship myself"), "tack ship", False),
+    (("tack ship", "tack ship when I give the word"), "tack ship", False),
+    # a word that forbids its own clause forbids no other; and other ways of taking back
+    (("cease firing and tack ship",), "tack ship", True),
+    (("cease firing then steer north",), "steer north", True),
+    (("leave off the chase and steer north",), "steer north", True),
+    (("tack ship", "belay my last"), "tack ship", False),
+    (("tack ship", "belay the last order"), "tack ship", False),
+    (("clew up the foresail, the mainsail and the topgallants",), "clew up the topgallants", True),
+    (("clew up the foresail, the mainsail and the topgallants",), "clew up the mainsail", True),
+    (("take a bearing of the Lizard every glass",), "take a bearing of the Lizard", True),
+    (('make sure you try giving it a "trim the sails", and see',), "trim the sails", True),
+    (("once tacked and steady you may run in the guns",), "run in the guns", True),
+    (("I'd trim the sails once more, now the wind is settled",), "trim the sails", True),
+    (("tack ship", "on no account tack ship"), "tack ship", False),
+    (("under no circumstances set the royals",), "set the royals", False),
+    (("aim at the masts and rigging",), "aim at the masts and rigging", True),
+    (("aim at the masts and rigging",), "aim at the masts", True),
+    (("just before sunset, take an amplitude for the compass",), "take an amplitude", True),
+    (("steer two points to starboard",), "steer two points to starboard", True),
+    # what is said of another is no order, and ends none; a course by several positions is one
+    (("steer SSW", "ease the main sheet a touch. She'll steer easier"), "steer SSW", True),
+    (("keep her full and by", "the helmsman will bear off as he does"), "full and by", True),
+    (("the helmsman will tack ship when he is told",), "tack ship", False),
+    (
+        ("shape a course for 48 17 N 4 48 W via 48 36 N 4 52 W then 48 23 N 4 49 W",),
+        "shape a course for 48 17 N 4 48 W via 48 36 N 4 52 W then 48 23 N 4 49 W",
+        True,
+    ),
+    (("reef the topsails, one reef",), "reef the topsails", True),
+    (("reef the topsails, two reefs",), "reef the topsails", False),
+    # another place, anchor or person is another thing, told or forbidden
+    (("shape a course for Falmouth",), "shape a course for Plymouth", False),
+    (
+        ("shape a course for Falmouth", "do not shape a course for Plymouth"),
+        "shape a course for Falmouth",
+        True,
+    ),
+    (("let go the best bower",), "let go the small bower", False),
+    (("let go the best bower", "do not let go the small bower"), "let go the best bower", True),
+    (("let go the best bower",), "let go the anchor", True),
+    (("send for the carpenter",), "send for the boatswain", False),
+    (("steer west", "do not steer north"), "steer west", True),
     # what forbids goes on where it did
     (("do not tack ship, wear ship, or heave to without me",), "wear ship", False),
     (("do not tack ship, wear ship, or heave to without me",), "heave to", False),
@@ -2468,7 +2594,7 @@ def test_what_the_captain_told_is_leave_for_what_he_told_and_no_more(scenes, her
     them in the kept games: what forbids, waits on him, keeps to himself or names another course
     is no leave; "belay that" ends the word before it; and his newest word of a thing stands."""
     from freesail.orders import grammar
-    from freesail.world.reports import told_covers
+    from freesail.world.leave import told_covers
 
     ship, vocab = her
     wrong = [
@@ -2479,11 +2605,208 @@ def test_what_the_captain_told_is_leave_for_what_he_told_and_no_more(scenes, her
     assert not wrong, wrong
 
 
+# What follows a phrase of the grammar that is no whole order by itself ("fill away and steer")
+AFTER_IT = (
+    *("", " west", " the topsails", " the main topsail", " the mainsail", " two points"),
+    *(" the best bower", " two fathoms", " the carpenter", " Falmouth", " the main yard"),
+)
+
+
+@pytest.mark.parametrize(
+    "fourth", [0, *(pytest.param(n, marks=pytest.mark.slow) for n in (1, 2, 3))]
+)
+def test_every_order_of_the_vocabulary_is_leave_for_itself_and_forbidden_is_none(fourth):
+    """The readers, 23 December (nudges 467 and 469): the captain's words were parted at every
+    "and", comma and full stop, so that "full and by" or "steer 280.5" told word for word was no
+    leave, and forbidden after it was given was leave still. Every phrase of the vocabulary's
+    orders of the ship, taken from the vocabulary itself, told and asked in its own words."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.ship.stub import OrderError
+    from freesail.world import leave
+
+    ship, vocab = make_world(7, "data/ships/frigate-36.yaml").ship, load_vocabulary()
+    phrases = sorted(
+        p
+        for p, verb in vocab.phrase_to_verb.items()
+        if vocab.verbs[verb].object not in leave.NOT_THE_SHIPS and verb != "belay that"
+    )
+    assert len(phrases) > 1900 and "full and by" in phrases
+    unread, wrong = [], []
+    for phrase in phrases[fourth::4]:
+        for rest in AFTER_IT:
+            try:
+                text, order = phrase + rest, grammar.parse(ship, phrase + rest, vocab)
+            except OrderError:
+                continue
+            said = {"heading", "points"} & set(order.modifiers)
+            if vocab.verbs[order.verb].object != "heading" or said:
+                break  # "steer" alone says no course, and is nothing to have leave for
+        else:
+            unread.append(phrase)
+            continue
+        for told, want in (
+            ((text,), True),
+            ((f"Mr Pearce, {text}, if you please.",), True),
+            ((f"do not {text}",), False),
+            ((text, f"do not {text}"), False),
+        ):
+            if leave.told_covers(ship, told, text, order, vocab) is not want:
+                wrong.append((told, text))
+    assert not wrong, (len(wrong), wrong[:12])
+    assert len(unread) <= 3, unread  # of a thing this ship has not
+
+
+ASKED = "ask the captain may I tack ship?"
+
+
+def _asks_and_is_answered(who: str, deck: bool):  # type: ignore[no-untyped-def]
+    """An officer under a model captain, who has asked him to tack: (the world, the captain, the
+    officer, what gives the officer's order)."""
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([reply("")], loop=True))
+    h.start()
+    s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+
+    def give(text: str) -> str:
+        if who == "the player":
+            return s.submit(text).text
+        return str(tools.call(w, s.station.name, "submit_order", {"text": text}))
+
+    if deck:
+        tools.call(w, h.station.name, "submit_order", {"text": "you have the deck"})
+    assert s.agent.has_deck is deck
+    give(ASKED)
+    assert h.agent.question
+    return w, h, s, give
+
+
+@pytest.mark.parametrize("deck", [False, True])
+@pytest.mark.parametrize("who", ["the player", "a model"])
+@pytest.mark.parametrize(
+    ("answer", "leave"),
+    [("Yes, tack ship.", True), ("You may tack ship.", True), ("Yes", False), ("No", False)],
+)
+def test_the_captains_answer_is_his_word_and_a_bare_yes_is_said_to_be_none(
+    answer, leave, who, deck
+):
+    """The play reader, 23 December: the refusal sends an officer to ask, a model captain answers
+    "Yes, tack ship", both believe leave was given, and the officer is refused. His answer is his
+    word like any other, and the log says what it gave; a yes alone names no order, and he and
+    the officer are told so, with the words that give it."""
+    w, h, s, give = _asks_and_is_answered(who, deck)
+    his = s.station.name
+    result = str(tools.call(w, h.station.name, "answer", {"text": answer}))
+    line = f"The {his} may tack ship, by the captain's word."
+    logged = [e.text for e in w.log if e.kind == "agent.deck"]
+    heard = s.agent.told[-1] if who == "the player" else s.agent.word
+    assert (not tools.judge(w, his, "tack ship")[1]) is leave
+    assert tools.told_order(w, his, "tack ship") is leave
+    assert (line in logged) is leave and (line in result) is leave and (line in heard) is leave
+    if answer == "Yes":
+        for said in (result, heard):
+            assert "That is no leave to tack ship: 'you may tack ship' or" in said, said
+    elif not leave:
+        assert result == "Heard." and "no leave" not in heard
+
+
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_you_may_is_leave_with_the_deck_or_without_till_it_is_taken_back(who):
+    """The play reader, 23 December: off watch the officer read "You may tack ship", the log said he
+    might, and he was refused. A named leave is the captain's word like one told, and each way of
+    taking his word back ends either; his general authority is still the deck's."""
+    w = world_at()
+    s = seat_player(w, "officer", door="browser") if who == "the player" else _officer_seated(w)
+    his = s.station.name
+    assert not s.agent.has_deck
+
+    def may(text: str) -> bool:
+        return tools.off_watch_order(w, his, text) and not tools.judge(w, his, text)[1]
+
+    for given in ("you may tack ship", f"tell the {his} to tack ship"):
+        for taken in ("you may not tack ship", f"tell the {his} never tack ship", "belay"):
+            taken = f"tell the {his} belay that" if taken == "belay" else taken
+            assert not may("tack ship"), (given, taken)
+            assert "may tack ship" in w.submit(given).text
+            assert may("tack ship") and not may("wear ship"), given
+            assert "tack ship" in w.submit(taken).text, taken
+            assert not may("tack ship") and not s.grants(), (given, taken)
+    # and what stands is in the officer's reading, for a model to see what it holds
+    w.submit(f"tell the {his} to set the topsails")
+    w.submit("you may tack ship")
+    said = w.submit(f"the {his}").text
+    assert "by the captain's word may set the topsails" in said and "may also tack ship" in said
+    assert "may set the topsails; tack ship" not in said, said
+    w.submit(f"tell the {his} belay that")
+    # his own with the deck, and so his to be allowed without it
+    assert w.submit("you may set the royals").kind == "agent.deck" and may("set the royals")
+    w.submit("you may work the ship")
+    assert not may("wear ship")
+    w.submit("you have the deck")
+    assert not tools.judge(w, his, "wear ship")[1]
+
+
+def test_a_consorts_officer_is_not_sent_to_ask_a_captain_who_answers_nobody():
+    """The play reader, 23 December: aboard a consort whose captain is the game's own the refusal
+    said "ask him", and the question was said on the quarterdeck to nobody. The refusal says that he
+    answers none, and so does the asking."""
+    from tests.test_between_hulls import _brig_alongside
+
+    _w, _b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(hull, officer(policy, world=hull), Fake([reply("")], loop=True))
+    h.start()
+    his = h.station.name
+
+    def give(text: str) -> str:
+        return str(tools.call(hull, his, "submit_order", {"text": text}))
+
+    assert "answers no question" in give("set the royals")
+    assert "answers no question" in give(ASKED)
+    assert not [e for e in hull.log if e.kind == "agent.told" and "asks the captain" in e.text]
+
+
+def test_the_line_that_tells_what_leave_stands_is_true_of_every_scene(her):
+    """The lead's nudge 468: each word of the captain's that gives a leave or ends one is answered
+    in the log by what it did, and what the officer may then do is what the lines have said, with
+    the deck or without; so a sentence read otherwise than he meant is seen by him at once."""
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    his, a = s.station.name, s.agent
+    may, back = f"The {his} may ", "The captain's word to "
+
+    def said(line: str, believed: list[str]) -> list[str]:
+        for part in line.split(". "):
+            part = part.rstrip(".")
+            if part.startswith(may):
+                given = part[len(may) :].removesuffix(", by the captain's word")
+                believed = [x for x in believed if x not in given.split("; ")] + given.split("; ")
+            elif part.startswith(back) and part.endswith(" is taken back"):
+                gone = part[len(back) :].removesuffix(" is taken back").split("; ")
+                believed = [x for x in believed if x not in gone]
+        return believed
+
+    wrong = []
+    singles = [((told,), asked, leave) for told, asked, leave in TOLD_AND_ASKED]
+    for told, asked, leave in (*singles, *TOLD_IN_TURN):
+        a.bidden, a.leaves, a.ordered, a.heard_upto, a.told = [], None, [], 0, []
+        believed: list[str] = []
+        for words in told:
+            believed = said(s.put_word(words), believed)
+        if [x[1] for x in a.leaves or ()] != believed:
+            wrong.append((told, "stands", [x[1] for x in a.leaves or ()], "said", believed))
+        if tools.told_order(w, his, asked) is not leave:
+            wrong.append((told, asked, leave))
+    assert not wrong, (len(wrong), wrong[:6])
+
+
 def test_an_order_never_told_is_judged_without_reading_every_word_by_the_grammar(her, monkeypatch):
     """A long game's officer has hundreds of clauses told him, and the grammar takes thousandths
     of a second to refuse each: it is asked only of those that begin with an order's words."""
     from freesail.orders import grammar
-    from freesail.world.reports import told_covers
+    from freesail.world.leave import told_covers
 
     ship, vocab = her
     order = grammar.parse(ship, "let go the best bower", vocab)
@@ -2492,7 +2815,7 @@ def test_an_order_never_told_is_judged_without_reading_every_word_by_the_grammar
     monkeypatch.setattr(grammar, "parse", lambda s, x, v: (asked.append(x), real(s, x, v))[1])
     told = ["Very good, Mr Pearce, I am happy with that; the night is fine.", "steer west"] * 50
     assert not told_covers(ship, told, "let go the best bower", order, vocab)
-    assert set(asked) == {"steer west"}
+    assert set(asked) - {"let go the best bower"} == {"steer west"}
 
 
 @pytest.mark.parametrize("who", ["the player", "a model"])
