@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 02:02 UTC (the view's reader passed 1027d147: one should for the commit on top, polling on the page's two waits and what the page had; carried fault 256 measured, worse than booked, moved up ahead of the lugs; the game's own stop tried clean on Linux.) Nudge number: 431.
+Latest note: 2026-12-23, 02:45 UTC (the owner's save of the gate's first play is with me and parts on Linux: please replay it on the owner's machine when the owner is not playing and send four things word for word; the owner's notes are carried faults 255 and 257 to 260; the heights' order is ruled.) Nudge number: 432.
