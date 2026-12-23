@@ -3111,3 +3111,6 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - a30e's three mays on 2a98904c: to 138 WITH the delta's verdict (not yet sent).
 - Local readers running: aefd (officer), a30e (138 delta), ac31 (148 keys) = THREE: no heavy local run of mine.
 - Runs 16:03: trunk check 51373543775 six queued; 314 4 success 10 running; 313's two pace jobs running.
+- 16:14: 134 answered on 313 (prize's mend reaches the prize alone; on claude/pkg-134-prize c2181301 unnamed); recorded; trunk 2c1d3aed.
+- 16:19: 311 MENDED by 148 as ac5d20f5 (on b740c0ee). NEW STAGE $S/wt148v = trunk 2c1d3aed + ac5d20f5: head 60fa60a0, tree 7c8e9e58, claude/trial 9ba2a13a, no run. My run of the one test: 1 passed 16.9 s. TWO READERS: door's reader (V17, told to take this stage) + ac31 AFTER its keys verdict (NOT YET TOLD: send when it hands back). 148's whole run goes on wt148v (four commits) when no must.
+- 16:21: door's reader told (16:20) V17's stage = claude/trial 9ba2a13a incl. ac5d20f5; 148 told (16:21) staged, no gate wanted. Trunk 31e0eb52.
