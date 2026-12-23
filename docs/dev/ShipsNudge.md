@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:31 UTC (A CAUTION for the must on da224d45: making the followed ship current while the save is written gives a checkpoint that opens and is quietly another game, the save being taken mid-second; the mend is the save written when the second is finished, tested by sailing on alike; the name the game's whichever ship is followed. Nudges 452 and 453 stand.) Nudge number: 454.
+Latest note: 2026-12-23, 15:56 UTC (five musts now on the officer's tip 4ac9d4d1: the two new ones are that a named leave is kept twice, in `grants` and `leaves`, and the two part, so the log says a word is taken back and the officer still may; and a named leave outlives the station at a reseat; what I ask of the mend: one list, the clearing, and a test built first from what f6335e53 took; wait for both readers' whole verdicts before naming). Nudge number: 475.
