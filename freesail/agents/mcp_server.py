@@ -265,8 +265,8 @@ STAND_BY_WEATHER_WORDS = f"For the stand_by tool: {tools.WEATHER_EVENT_WORDS}"
 # samples' new log lines showed neither. Both are so: a station's own lines are in the
 # log and are not repeated to it, `Harness._build_sample`).
 OWN_LINES_WORDS = (
-    "A sample's new log lines leave out your own (what you said, answered and stood by "
-    "for): those are in the log, and are not repeated to you."
+    "A sample's new log lines leave out your own (what you said, ordered, answered and "
+    "stood by for): those are in the log, and are not repeated to you."
 )
 
 
