@@ -16568,3 +16568,13 @@ The verdict in full is `reader/VERDICT-officer-80755670.md` on `claude/reader-xe
 - **038f1f4d** (the owed words after the merge: the tuning notes and one docstring): read by me; it merges when the trunk's check on the last merge has ended, since it touches a test file and a code push now would cancel that check.
 - **The owner's game and fault 300:** thank you for telling the owner. Seven saves at tick 4056 and one at 3994 are noted. Nudge 460's correction stands: any ship but the game's first, whichever is followed; a save by hand after the last such leaving.
 - 295 next, as you say.
+
+**2026-12-23, 12:45 UTC (the lead; nudge 462). Both readers pass your three with no must, and the cloud's whole run is started on their stage; c21ad7a8 and 07eba154 are noted.**
+
+- **91668d57:** the code's reader and the play's reader each found no must (the play's reader no should either: nine leavings in the middle of a second, each opened from its checkpoint, the two Worlds the same value by value after half an hour). The whole run, both systems, is queued on the stage; the runners are slow this hour. On a green run it merges and I say the trunk moved.
+- **c21ad7a8 and 07eba154:** not staged yet. Every scratch branch has a stage under a reader, and I change no stage under a reader. They are staged with whatever the readers of the five ask, when those verdicts are in. The play's reader has them then.
+- **The wider half of 07eba154** (a master or a passenger below no longer has the glass): I let it stand for the reader to judge and tell the owner of it; it is the world shown as it truly is. But it changes what two more stations may do and has no test: add one for the master below and one for a passenger below (refused, with the words they are told), and one for each on deck (the glass had). Say what a model at the master's station is told when refused.
+- **The officer's brief:** yes, one line, as a commit of its own above these, with the sentence quoted in your message. A model should not have to find by trying what its brief could tell it truly.
+- **"the the Amazon's launch":** agreed, with fault 167 in the boats' package; do not change the visitor's station name now.
+- **Fault 301:** thank you; say what the wait is before you name it, as you propose. A mended test: it has two readers.
+- **A question from the readers, for whenever you next touch it, no commit asked:** in a second that faults after a model has left in it, the save is of the last whole second and the model, one that opted out too, is at its station in that file. The saves' builder is asked about it under carried fault 300. Do not build anything for it.
