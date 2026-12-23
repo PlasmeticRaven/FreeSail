@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 12:45 UTC (both readers pass 91668d57 with no must, the whole run queued on its stage; c21ad7a8 and 07eba154 noted and staged after the five's verdicts; tests asked for the master and the passenger below; one line for the officer's brief as its own commit; the doubled name goes with fault 167.) Nudge number: 462.
+Latest note: 2026-12-23, 12:48 UTC (the play's reader on the five: four pass, 40697cec has one must; one commit asked above your tip: a word taken back, the words that forbid, a clause that waits on the captain, the newest word of a thing, plain orders leave again; the refusal names the way and says nothing untrue; the reading is not chased past this. Nudge 462 stands.) Nudge number: 463.
