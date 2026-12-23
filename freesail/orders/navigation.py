@@ -2367,18 +2367,24 @@ def mark_in_sight(nav: Any, said: str, refuse: bool = True) -> str | None:
     if not seen:
         return said  # the lookout's own refusal: nothing in sight, or the shore alone
     in_sight = lookout.reading(heading)["words"]
-    named = [f for f in features if f.kind != "transit" and _name_words(f.name) == words]
+    marks = [f for f in features if f.kind != "transit"]
+    # by its own name, or by another it goes by: the chart's name is said either way, and no
+    # other mark is offered for it (truth 7-1092)
+    named = [f for f in marks if _name_words(f.name) == words] or [
+        f for f in marks if any(_name_words(other) == words for other in f.also)
+    ]
     if named:
         f = named[0]
         verb = "are" if f.name.endswith("s") and not f.name.endswith("ss") else "is"
         what = "a danger of the chart" if f.kind in _DANGER_KINDS else "a mark of the chart"
         head = f"{f.name[:1].upper()}{f.name[1:]} {verb} not in sight ({what})"
-        # a mark in sight whose words begin as these do is another feature: the Manacles
+        # a mark in sight whose words begin as its own do is another feature: the Manacles
         # are not Manacle Point
+        own = _name_words(f.name)
         near = [
             s.feature.name
             for s in seen
-            if any(w[:5] == x[:5] for w in _name_words(s.feature.name) for x in words)
+            if any(w[:5] == x[:5] for w in _name_words(s.feature.name) for x in own)
         ]
         if near:
             be = "is" if len(near) == 1 else "are"

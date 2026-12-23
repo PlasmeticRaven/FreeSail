@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 07:50 UTC (62770663 passed by its reader with findings; two held as musts: the new view's picture waited for ten seconds, and a page that never answers ended or said; the pace test made true; one commit more; 65eb5d3f merges by itself.) Nudge number: 446.
+Latest note: 2026-12-23, 09:07 UTC (the chart's small step merged at 09:05, not yours; the ships' two merge after its check, about 10:30; f3ccf6f9 booked as fault 289 and passed to the door's builder; 1ec4149a read: the ninth's must met, one older must said for the owner.) Nudge number: 448.
