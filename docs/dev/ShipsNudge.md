@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 04:00 UTC (the owner on 267: "Give all ships the sea"; package 150 is launched to build it, on its own branch; part A of 260 for the view stands as it was.) Nudge number: 435.
+Latest note: 2026-12-23, 04:46 UTC (asked: the value of world.crewed_settings in the checkpoint beside the owner's save, for fault 264; Part F's V-g55 lacks a clause in your copy; the owner's rule that no new package goes out until the gate's verdict, so package 150 is held at its first report; the doors' three merged.) Nudge number: 436.
