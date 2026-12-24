@@ -29,7 +29,7 @@ datum_above_sure: FROM MEMORY   # how sure the height above is (package 147, ste
 control_points:
   - {name: "Pendennis Point", lat_deg: 50.1425, lon_deg: -5.0440, note: "rock head, unmoved"}
   - {name: "St Anthony's Head", lat_deg: 50.1415, lon_deg: -5.0157, note: "rock head, unmoved"}
-  - {name: "the Black Rock", lat_deg: 50.1402, lon_deg: -5.0302, note: "drying rock, unmoved"}
+  - {name: "the Black Rock", lat_deg: 50.1454, lon_deg: -5.0332, note: "drying rock, unmoved; it was listed 616 m to the south-east, and nothing was fitted by it"}
   - {name: "St Mawes castle", lat_deg: 50.1560, lon_deg: -5.0240, note: "castle, unmoved"}
   - {name: "Trefusis Point", lat_deg: 50.1660, lon_deg: -5.0450, note: "point, unmoved"}
   - {name: "Rosemullion Head", lat_deg: 50.1080, lon_deg: -5.0780, note: "rock head, unmoved"}

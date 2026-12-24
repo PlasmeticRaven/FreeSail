@@ -336,12 +336,15 @@ features:
     kind: drying
     name: the Black Rock
     modern: Black Rock (Falmouth)
-    lat_deg: 50.14205
-    lon_deg: -5.03364
+    lat_deg: 50.14536
+    lon_deg: -5.03324
     height_m: 2
     dries_m: 3  # showing at half-tide: judgement, the mean level above the datum
-    extent_m: 100
-    source: "White 1835, 'Coast of England', p. 26; Imray 1874, p. 89: nearly in the middle of the entrance, appears at half-tide; a perch with a ball on it (later)"
+    extent_m: 40
+    extent_by: source  # was 100, by nobody's word: the rock's half length and ten metres
+    extent_words: "the rock some 60 m long"
+    fix: "the beacon on the rock, as the six-inch Ordnance sheet draws it (second edition, out of copyright by its age; read by eye in the National Library of Scotland's scan, 2026-12-23): the rock some 60 m long, north-west and south-east. The chart's own shoal is there, 3.2 m of water 110 m to the north, and the harbour authority's figure for the beacon, as a reader had it, lies 7 m off. It stood at 50.14205 N 5.03364 W, 369 m to the south, in 9 m of water (the chart's reader's sixth verdict)"
+    source: "White 1835, 'Coast of England', p. 26; Imray 1874, p. 89: nearly in the middle of the entrance, appears at half-tide; a perch with a ball on it (later); the six-inch Ordnance sheet, second edition: the rock some 60 m long"
     says: "The Black Rock, nearly in the middle of the entrance and almost opposite Pendennis castle, showing at half-tide; the eastern channel is the better."
 
   - id: falmouth-eastern-channel

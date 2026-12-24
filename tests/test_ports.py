@@ -1693,10 +1693,11 @@ def test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise(
 
 def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes():
     """Package 134 (carried fault 96): standing in, the pilot's warning is his "let go": a
-    book that comes to an anchor at it lets go before the Rock (in nine fathoms at 743 s,
-    warned at 420 s seven cables off) and never takes the ground, where without it she
-    strikes at 841 s. This is the line's bare form; the merchant passage's own line carries
-    three guards more (the distance to her road, her head and her way), and is truth 7-838."""
+    book that comes to an anchor at it lets go before the Rock (in eight fathoms at 743 s,
+    warned at 420 s seven cables off; in nine before the Rock's mark stood on the rock, 7-1104)
+    and never takes the ground, where without it she strikes at 841 s. This is the line's bare
+    form; the merchant passage's own line carries three guards more (the distance to her road,
+    her head and her way), and is truth 7-838."""
     w = _the_rock_by_her_book(
         'standing order "let go at his warning": at the pilot\'s warning then come to an anchor'
     )
@@ -1706,7 +1707,7 @@ def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_str
     )
     anchored = events(w, "ship.anchored")
     assert [e.tick for e in anchored] == [743]
-    assert anchored[0].text.startswith("The best bower let go in nine fathoms;")
+    assert anchored[0].text.startswith("The best bower let go in eight fathoms;")
     assert not events(w, "ship.aground")
 
 

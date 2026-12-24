@@ -3102,7 +3102,10 @@ GATE_5B_DIGEST = (
     # package 147, Mylor Point on its own shore (carried fault 288): one line, the lookout's of the
     # point, N by W and four leagues, at 51300 for 51720; the other 756 and her end the same: was
     # 7b442c5d05a008e5
-    "1e60a7479b7b0a4f"
+    # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m north of where it stood:
+    # three lines, the course shaped by it, and the rock made out and closing two minutes later; the
+    # other 754 and her end the same: was 1e60a7479b7b0a4f
+    "583c6d84645ab647"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -4657,7 +4660,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # Pendennis Point where they were by it and the town, and the account is kept at 10800 and
     # 16200 where it moved a cable; 39 lines out and 39 in of 3,157, fifteen of them other words,
     # none after 86400, and her end the same to the bit: was df9e0d2e3f011897
-    "d8b73ece9e1d3b3a"
+    # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m nearer her road: seven
+    # lines, the rock made out from the Road at nine cables for a mile, two fixes that name it
+    # before Pendennis Point, and the lookout's and the pilot's warnings of it on her way out;
+    # her end the same to the bit: was d8b73ece9e1d3b3a
+    "d287e4f45ca535cd"
 )
 
 
@@ -5248,7 +5255,10 @@ GATE_6A_INTENT_DIGEST = (
     # three minutes later: 433 lines out and 454 in, 2,104 lines and now 2,125; her states, her
     # tin, her pilots and her noons at the same ticks to there. It is the branch that Windows has
     # had since step 4 (the ticks below as its own pins have them): was 22afe7363d153f4c
-    "b4f14722bae895b8"
+    # package 147, the Black Rock's mark on the rock itself (7-1104): five lines, the rock made out
+    # from the Road and warned of on her way out, as GATE_5C_MERCHANT_DIGEST's; every other line,
+    # her ticks and her end the same: was b4f14722bae895b8
+    "6fbc7d5b2376ab93"
 )
 
 
@@ -5560,7 +5570,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
     # package 147, Mylor Point on its own shore (carried fault 288): the same 39 lines as
     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
-    "60dcc243de63ffef"
+    # package 147, the Black Rock's mark on the rock itself (7-1104): the same seven lines as
+    # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 60dcc243de63ffef
+    "6d058d9a61ec18c4"
 )
 
 

@@ -1257,3 +1257,30 @@ def test_truth_7_1100_mylor_point_is_on_the_western_shore_and_whites_lines_lead_
         bears = bearing_and_distance(lead.position, point.position)[0]
         assert abs((bears - true + 180.0) % 360.0 - 180.0) <= 3.0, (line, round(bears, 1))
         assert cw.depth_at(lead.position) > 5.0
+
+
+def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
+    """The mark at Falmouth stood 369 m south of the rock, in 9 m of water, and a ship strikes by
+    the mark: a brig ran over the rock's own place and was stove a cable and a half beyond it (the
+    chart's reader's sixth verdict). It stands where the six-inch Ordnance sheet has the beacon, on
+    the shoalest water of the entrance; and both of White's leading lines pass it clear. The same
+    sheet draws it some 60 m long, and its size on file is that and no wider (it was 100 m each way,
+    by nobody's word)."""
+    from freesail.world.geo import bearing_and_distance
+
+    rock = cw.features["black-rock-falmouth"]
+    assert cw.depth_at(rock.position) < 5.0
+    assert 30.0 <= rock.extent_m <= 50.0  # half its length, and a ship's breadth of doubt
+    entrance = [
+        Position(50.1400 + 0.0001 * i, -5.0400 + 0.00015 * j)
+        for i in range(101)
+        for j in range(101)
+    ]
+    shoalest = min(entrance, key=cw.depth_at)
+    assert cw.depth_at(shoalest) < 3.5
+    assert bearing_and_distance(rock.position, shoalest)[1] < 150.0
+    for line in ("falmouth-eastern-channel", "falmouth-western-channel"):
+        lead = cw.features[line]
+        to_rock, off = bearing_and_distance(lead.position, rock.position)
+        clear = abs(off * math.sin(math.radians(to_rock - lead.bearing_deg)))
+        assert clear > 1.5 * 185.2, (line, round(clear))
