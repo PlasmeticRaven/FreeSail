@@ -3276,3 +3276,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 134's V22 trigger fired 22:28.
 - TO TELL OWNER: the measure narrowed (after this round: must only where a class not honoured or bounded grant refused).
 - NEXT NUDGE 502. NEXT FAULT 344. Check-in 22:41.
+
+== 22:36 UTC 24 Dec ==
+- 134's 22:30: FAULT 341 built 5d083577 (not named; 315+341 named together not before 02:00). Stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt134f e7bdc9a9 tree 3ffaa8ef (7afeecb5 + 5d083577). READER: local af7a (22:31; verdict -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-341-5d083577.md; probes /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/rd9). wt134e is now stale (can remove).
+- FALMOUTH MARK RULING (replaces 21:38/22:02): mark + 134's part (i) (file says how near mark must be passed, 0.2 mile) together; (ii) waits for boards. Sent 134 (22:35) and chart (22:36: do NOT build the mark into Mylor Point's step yet). 134 tells me the field name/unit -> I pass to chart.
+- 316, 317: ruled yes, own commits after the rock's-reach report. Recorded 27a7bdf7.
+- LOCAL READERS: a30e (318), ac31 (138), af7a (341) = THREE.
+- Runs 22:36 below.
