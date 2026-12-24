@@ -3225,3 +3225,7 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Runs 21:34: 315 = 7 green 7 running; 316 = 2 green 8 running 4 queued. No failure.
 - Waiting: aefd + door's reader V19 whole verdicts on 7289cea8 (then put aefd's on trial-6, nudge ships for one more round); 303 fifth commit 7f7bfa4a to be named; 318 mend f8be637e to be named; St Malo ffb07a4a; play reader on walk b2f1aa4b.
 - Check-in: trig_01LGLtKnrt7TkEoNVTYuoXpP 22:04.
+
+== 21:38 UTC 24 Dec ==
+- CHART's ANSWER on 330 (its 21:27) recorded (8d124f8f) + MY RULINGS sent 21:38 (trig_014j6qrP chart; trig_01C4FZLH 134): Falmouth's track by White's eastern channel YES (own commit in Mylor Point's step; 287's seeds old beside new); Dartmouth named as it stands (330 stays open); chart sails days in scratch copy and sends figures -> I pass to 134; Plymouth/Knap track proposal asked; the rule (danger_under) is 134's first report.
+- TO TELL OWNER: Falmouth track ran over the Black Rock (cause of 287 by reading); Blackstone was 430 m out of place.
