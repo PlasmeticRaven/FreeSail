@@ -3165,3 +3165,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 148's tests-only 8bacdca5: door's reader V18 (fired 20:23) + ac31 local (resumed 20:24; stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt148x head d66a9f73 -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-148-tests-8bacdca5.md). Merges by kind after the stack.
 - LOCAL RUNNING: two triage readers + ac31 = THREE.
 - MERGE ORDER NOW: 148 stack (315) -> chart step 0 (316, stacked on 148) -> 282 (V9 out) -> 138 (join) -> officer -> 303.
+
+== 20:31 UTC 24 Dec ==
+- V9 (chart's reader, ebd99939): 282's cure NO MUST (both readers now). Its should = A CRASH: FAULT 315 (prizes._give_intent, a prize with no brain; dispatches-falmouth seed 9 tick 54,840; both builds). 134 asked 20:28: mend above 27222192 with a test; then I stage cure + mend on trunk+148+step0 and ONE whole run. Faults 316, 317 (older mays) carried. NEXT FREE FAULT 318.
+- 148's SECOND tests-only commit 3fedde01 (6 s -> 60 s in one test; machine's limit): both readers told (door's reader 20:28; ac31 20:28). Branch tip 3fedde01.
+- 314: ships session's list recorded; NUDGE 484 (trunk 75288c70): BUILD one place + played writer stays below + noon sight leaves him + surgeon's line; (a) master nobody plays as now. SLEEP (c) PUT TO THE OWNER (question open): wake in berth and come up by own word (called = carried up) vs waking as it is. NEXT NUDGE 485.
+- chart: still to tell: af7a's may (tests/test_chart_build.py line 14 cites "carried fault 287" wrongly).
