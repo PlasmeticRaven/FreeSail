@@ -102,3 +102,9 @@ document did not say so among the things known before the start; it named "the t
 among things to try. That was the lead's omission. The tartane's design names no sweeps. So Package
 90 does owe the xebec her sweeps, and A7 is the next thing to be put to the owner after the gate.
 
+## The owner's ruling on note 14 (carried fault 314), 24 December, about 20:22 UTC
+
+Asked whether the captain should stay below after writing aboard a small vessel or be brought up, word for word:
+
+    We can standardize to the captain staying below until coming back up themselves when going below for the writing, and the same for any person taken below or to their work: they return to the deck by their own volition, if an order carries them elsewhere to be performed.
+
