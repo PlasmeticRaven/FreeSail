@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 
 from freesail.agents import Fake, Harness, SamplingPolicy, call, reply, tools
-from freesail.agents.agent import PLACE_KNOWLEDGE_WORDS, captain, lookout, officer
+from freesail.agents.agent import PLACE_KNOWLEDGE_WORDS, Grant, captain, lookout, officer
 from freesail.agents.model import DATA, OPERATOR
 from freesail.agents.seat import seat_player
 from freesail.api import readings as R
@@ -27,6 +27,7 @@ from freesail.api.session import make_world
 from freesail.core.events import Event, Severity
 from freesail.core.world import Scenario
 from freesail.world import knowledge as K
+from freesail.world import reports
 
 FRIGATE = "data/ships/frigate-36.yaml"
 OFF_THE_LIZARD = {"lat_deg": 49.80, "lon_deg": -5.20}
@@ -2859,6 +2860,68 @@ def test_you_may_is_leave_with_the_deck_or_without_till_it_is_taken_back(who):
     assert not tools.judge(w, his, "wear ship")[1]
 
 
+# The captain's words in turn, and what stands after them; "-" is the officer stood down and another
+# seated; and what a build that kept the two apart had as allowed by name
+SAID_BEFORE = (
+    (("you may tack ship", "tell the {o} do not tack ship"), [], ["tack ship"]),
+    (("tell the {o} to tack ship", "you may not tack ship"), [], []),
+    (
+        ("tell the {o} to set the royals", "you may tack ship", "tell the {o} belay that"),
+        ["set the royals"],
+        ["tack ship"],
+    ),
+    (
+        ("you may tack ship", "tell the {o} to set the royals", "tell the {o} belay that"),
+        ["tack ship"],
+        ["tack ship"],
+    ),
+    (("you may tack ship", "you may not tack ship", "you may tack ship"), *[["tack ship"]] * 2),
+    (("you may tack ship", "-", "tell the {o} to heave to"), ["heave to"], []),
+)
+
+
+@pytest.mark.parametrize(("said", "stands", "named"), SAID_BEFORE)
+def test_a_checkpoint_of_before_hears_the_captain_again_in_his_order(said, stands, named):
+    """The door's reader, 23 December (nudge 479): a checkpoint from before the leave was kept as he
+    spoke has what he told in one list and what he allowed in another, and an order he had taken
+    back stood again. The World's inputs have his words in their turn; and a grant with no word of
+    his to be found (the reader's fourth plant) is kept, unless a word takes something back."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    for words in said:
+        if words == "-":
+            w.submit(f"stand down the {his}")
+            w.run(5)
+            s.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
+        else:
+            w.submit(words.format(o=his))
+            w.run(1)
+    a = s.agent
+    assert a.leaves_said() == stands
+    before = tuple(Grant(verb) for verb in named)
+    a.__dict__["grants"], a.leaves, a.bidden, a.ordered, a.heard_upto = before, None, None, [], 0
+    assert [x[1] for x in reports.leaves_of(w.ship, a)] == stands
+    a.leaves, a.bidden, a.told, a.__dict__["grants"] = None, None, [], (Grant("wear ship"),)
+    assert [g.verb for g in s.grants()] == ["wear ship"]
+    a.leaves, a.bidden, a.told = None, None, ["belay that"]
+    a.__dict__["grants"] = (Grant("wear ship"),)
+    assert s.grants() == ()
+
+
+def test_the_old_list_is_not_laid_over_what_a_replay_has_heard():
+    """...and by the replay his orders give the leave again, and the journaled list of the build
+    before is not laid over it."""
+    from freesail.core import acts
+
+    w = world_at()
+    s = _officer_seated(w)
+    for words in ("you may tack ship", f"tell the {s.station.name} do not tack ship"):
+        w.submit(words)
+    acts._set(s, {"agent.grants": [Grant("tack ship")], "agent.allowances": {"wear ship": ""}})
+    assert s.grants() == () and not tools.told_order(w, s.station.name, "tack ship")
+
+
 # What the captain allows by name, an order under it, and the words that take it back
 BY_NAME = (
     ("shape a course for Falmouth", "shape a course for Falmouth", "tell the {o} belay that"),
@@ -3100,6 +3163,8 @@ def test_a_later_word_ends_or_leaves_standing_what_it_did(part):
 # What is no order, and is said of one. (A suggestion, "perhaps" or "we might", is a captain's way
 # of asking.)
 NO_ORDER = (
+    "the other watch will {}",
+    "the master would have us {}",
     "I doubt we shall {}",
     "I doubt we shall {} today",
     "I doubt that we will {}",

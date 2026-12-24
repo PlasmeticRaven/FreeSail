@@ -953,23 +953,16 @@ def captains_words(agent: Any) -> list[str]:
 
 
 def leaves_of(ship: Any, agent: Any) -> list[Any]:
-    """What stands for a station by the captain's word (`world.leave`), kept as he speaks. Worked
-    out from his words where it was not: a checkpoint from before, whose named grants, and the
-    allowances before them, are his word as well."""
-    from freesail.orders.stations import read_grant
+    """What stands for a station by the captain's word (`world.leave`), kept as he speaks; a
+    checkpoint from before it was kept so has his words heard again (`_heard_again`)."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
-    words = captains_words(agent)
-    if not hasattr(ship, "parts"):
+    if not hasattr(ship, "parts") or not _gives_orders(agent):
         return _kept(agent)
-    vocab = load_vocabulary()
     if getattr(agent, "leaves", None) is None:
-        old = [read_grant(ship, v, w) for v, w in (agent.allowances or {}).items()]
-        named = [*old, *(agent.__dict__.pop("grants", None) or ())]
-        agent.leaves, agent.ordered, agent.heard_upto, agent.allowances = [], [], 0, {}
-        for n, grant in enumerate(named, start=-len(named)):
-            _by_name(ship, vocab, agent, n, grant, f"{grant.verb} {grant.words}")
+        _heard_again(ship, agent)
+    words, vocab = captains_words(agent), load_vocabulary()
     with leave.remembering():
         for n in range(agent.heard_upto, len(words)):
             stands, agent.ordered, _ = leave.hear(
@@ -978,6 +971,77 @@ def leaves_of(ship: Any, agent: Any) -> list[Any]:
             _keep(agent, stands)
             agent.heard_upto = n + 1
     return _kept(agent)
+
+
+def _heard_again(ship: Any, agent: Any) -> None:
+    """The leave of a station whose checkpoint is from before it was kept as he spoke: what he was
+    told in one list and what he was allowed by name in another, with nothing to say which came
+    last. The World's inputs have the captain's own orders in their turn, those refused among them
+    ("you may not tack ship" was, of a thing told and not named), and he is heard again by them, as
+    a replay hears him, from when the station was last taken. What they have not (a model captain's
+    words) comes before, and a grant of those falls to any word that takes one back: where it cannot
+    be known, the less."""
+    from freesail.orders.errors import OrderError
+    from freesail.orders.prompt import world_of
+    from freesail.orders.stations import CONVERSATION_VERBS, allowed_words, read_grant, recognises
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    told = captains_words(agent)
+    left = list(told)
+    named = [read_grant(ship, v, w) for v, w in (agent.allowances or {}).items()]
+    named += agent.__dict__.pop("grants", None) or ()
+    agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
+    agent.allowances = {}
+    if not left and not named:
+        return
+    since = max((x.tick for x in getattr(agent, "leavings", None) or ()), default=-1)
+    turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
+    dated = set()
+    for said_to_her in getattr(world_of(ship), "inputs", None) or ():
+        text, tick = str(said_to_her.get("order") or ""), int(said_to_her.get("tick") or 0)
+        if not text or said_to_her.get("actor") not in (None, "captain"):
+            continue
+        by_name = allowed_words(text)
+        if by_name is not None:
+            gives, rest = by_name
+            try:
+                grant = read_grant(ship, None, rest)
+            except OrderError:
+                continue
+            if tick > since and (grant in named or not gives):
+                turns.append(("may" if gives else "may not", grant, rest))
+                dated.add(grant)
+        elif recognises(text, ship) in CONVERSATION_VERBS:
+            said = " ".join(str(text).split())
+            at = next((i for i, w in enumerate(left) if said.endswith(" ".join(w.split()))), None)
+            if at is not None:
+                turns += [("told", None, w) for w in left[: at + 1] if tick > since]
+                left = left[at + 1 :]
+    if since < 0:
+        turns += [("told", None, w) for w in left]
+    vocab, undated = load_vocabulary(), [g for g in named if g not in dated]
+    with leave.remembering():
+        if undated and any(None in leave.orders_in(ship, vocab, w) for w in told):
+            undated = []
+        turns = [("may", g, f"{g.verb} {g.words}".strip()) for g in undated] + turns
+        for kind, grant, words in turns:
+            if kind == "told":
+                keep_captains_word(ship, agent, words)
+            elif kind == "may":
+                allow_by_name(ship, agent, grant, words)
+            else:
+                gone = [
+                    g
+                    for g in agent.grants
+                    if g.verb == grant.verb and (not grant.key or g.key == grant.key)
+                ]
+                disallow_by_name(ship, agent, grant, words, gone)
+
+
+def _gives_orders(agent: Any) -> bool:
+    station = getattr(agent, "station", None)
+    return station is None or bool(getattr(station, "has_authority", True))
 
 
 def _kept(agent: Any) -> list[Any]:
@@ -1002,7 +1066,8 @@ def keep_captains_word(
 
     if speaker is not None and speaker.get("station") != "captain":
         return leave.Change((), ())
-    if not hasattr(ship, "parts"):  # a point ship, whose grammar knows no order to be read
+    if not hasattr(ship, "parts") or not _gives_orders(agent):
+        # a point ship, whose grammar knows no order to be read; or a watcher, who gives none
         agent.bidden = [*captains_words(agent), words]
         return leave.Change((), ())
     before = leaves_of(ship, agent)
@@ -1018,7 +1083,7 @@ def keep_captains_word(
 def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> None:
     """`you may <said>`: his word like any other, with the grant beside the order it gives. An
     earlier grant of the same thing gives place, and of the order whole where this is of it so."""
-    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
 
     keep_captains_word(ship, agent, f"you may {said}")
     n = len(agent.bidden) - 1
@@ -1034,20 +1099,6 @@ def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> None:
         )
     ]
     _keep(agent, [x for x in _kept(agent) if x not in gives_place])
-    vocab = load_vocabulary() if hasattr(ship, "parts") else None
-    _by_name(ship, vocab, agent, n, grant, said, read=False)
-
-
-def _by_name(
-    ship: Any, vocab: Any, agent: Any, n: int, grant: Any, said: str, read: bool = True
-) -> None:
-    from freesail.world import leave
-
-    if read and vocab is not None:
-        stands, agent.ordered, _ = leave.hear(
-            ship, vocab, _kept(agent), agent.ordered, n, f"you may {said}"
-        )
-        _keep(agent, stands)
     stands = _kept(agent)
     mine = [k for k, x in enumerate(stands) if x.n == n]
     if mine:

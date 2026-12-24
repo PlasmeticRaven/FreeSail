@@ -165,7 +165,8 @@ _A_QUESTION = re.compile(
 )
 _TOLD_OF = re.compile(
     r"\b(?:doubt|wonder|whether|why(?! not)|who|hardly|nobody|no (?:one|man|order|hands?)"
-    r"|told (?:me|us)|the (?:day|night|last time|first time) (?:we|i|you|she)"
+    r"|told (?:me|us)|would have (?:me|us)|the other watch"
+    r"|the (?:day|night|last time|first time) (?:we|i|you|she)"
     r"|(?:if|had) (?:we|i|you|she|they|he)(?! (?:please|like|will|can|could|would))"
     r"|(?:too \w+|how|how long|when|failed|took .*|(?:was|were) \w+|order|signal|to me"
     r"|an? (?:poor|bad|ill) \w+|in no \w+) to)\b"

@@ -1448,6 +1448,13 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
     return None
 
 
+def allowed_words(text: str) -> tuple[bool, str] | None:
+    """(whether he allows it, his words for the order) of `you may ...` and `you may not ...`,
+    said to a station; None of any other sentence."""
+    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    return None if m is None else (not m.group("not"), m.group("rest").strip(" ."))
+
+
 def read_grant(
     ship: Any, verb: str | None, rest: str, said: bool = False, station: str = OFFICER
 ) -> Grant:

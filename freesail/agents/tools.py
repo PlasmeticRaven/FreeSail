@@ -1264,6 +1264,7 @@ def no_deck_words(world: World, harness: Any, text: str = "") -> str:
     """How an order of the ship's is given without the deck: the deck itself, or the captain's
     word for the one thing."""
     from freesail.agents.agent import OFFICER
+    from freesail.orders.stations import captain_answers
 
     station = harness.station.name
     word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
@@ -1275,7 +1276,10 @@ def no_deck_words(world: World, harness: Any, text: str = "") -> str:
             f"the captain gives it with 'you have the deck'{one}, {both} to say: nobody else is "
             "at the captain's station"
         )
-    return f"the captain gives it with 'you have the deck'{one}{how_to_ask(world)}"
+    if not captain_answers(world):
+        return "her captain here goes by his own orders, and answers no question"
+    general = "his general authority, which you have, waits for the deck: " * harness.agent.general
+    return f"{general}the captain gives it with 'you have the deck'{one}{how_to_ask(world)}"
 
 
 def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> bool | str | None:
