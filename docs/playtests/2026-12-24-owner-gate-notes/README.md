@@ -153,3 +153,9 @@ Asked whether a captain should be able to send a held officer by boat without th
 
 The lead answered that it is no great trouble and is how the people-and-boats draft already stands; taken as the owner's answer on that point.
 
+## The owner's leave to launch the people-and-boats builder (24 December, about 21:09 UTC)
+
+Word for word:
+
+    Yes, you may start the builder session for the people-and-boats package, and I would start it on Fable as it is wide-reaching enough.
+
