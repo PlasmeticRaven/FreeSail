@@ -668,7 +668,13 @@ def _give(world: World, entry: dict[str, Any]) -> None:
     (package 36: at its tick with its source, truth 72), or a driver's line to the log."""
     if "order" in entry:
         # another hull's order to her (package 84, step 8: the hull on each input)
-        acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
+        target = acts_mod.target_of(world, entry)
+        needs = getattr(target, "needs", None)
+        if entry.get("slept") and needs is not None:
+            needs.__dict__["as_slept"] = list(entry["slept"])  # `needs.NeedsKeeper.turn_in`
+        target.submit(str(entry["order"]), actor=str(entry["actor"]))
+        if needs is not None:
+            needs.__dict__.pop("as_slept", None)
         return
     if "world_order" in entry:
         world.world_order(

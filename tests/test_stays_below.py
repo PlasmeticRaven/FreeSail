@@ -12,6 +12,7 @@ he did; and that a save made with the two places apart opens with one, his room.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 
 import pytest
@@ -232,3 +233,148 @@ def test_waking_replays_by_both_roads(called):
         again = copy.stations.holder(h.station.name)
         assert again.where == him.where == ("quarterdeck" if called else "gunroom"), road
         assert copy.log.digest() == w.log.digest(), road
+
+
+# ---------------------------------------------------------------------------
+# The player asleep (the play's reader on 1aa389dc; the lead's nudge 508)
+# ---------------------------------------------------------------------------
+
+
+def _player_asleep(ship: str = "topsail-schooner", hour: int = 23, before=lambda w: None):
+    """A player listening at the prompt, as the page does, turned in below: (the world, him, what he
+    is told)."""
+    w = at_sea(ship, hour)
+    before(w)
+    told: list[str] = []
+    w.needs.listeners.append(lambda e: told.append(e.text))
+    me = w.people.captain
+    w.needs.take_in_hand(me)
+    w.needs.take_in_hand(me).awake_h = 9.0
+    e = w.submit("sleep")
+    assert e.kind == "needs.answer" and me.where == "cabin" and me.needs.asleep == "below", e.text
+    return w, me, told
+
+
+def test_an_urgent_line_wakes_the_player_and_carries_him_up():
+    """A player is woken by whatever wakes a model: he was told that an urgent line would wake him,
+    and it did not; and the order he gave in the danger was refused from his cabin."""
+    for line in (
+        ("urgent", "land.close", "Breakers right ahead!", {}),
+        ("notable", "agent.told", "The officer ...", {"station": "captain", "to_player": True}),
+    ):
+        w, me, told = _player_asleep()
+        w.record("notable", "sail.sighted", "Sail ho!")
+        assert me.needs.asleep  # the deck's own business
+        w.record(line[0], line[1], line[2], data=line[3])
+        assert not me.needs.asleep and me.where == "quarterdeck", line
+        assert told[-1] == "You wake, on the quarterdeck."
+        assert w.submit("put her about").kind != "order.rejected"
+
+
+def _an_officer_has_the_deck(w) -> None:
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import officer
+
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    Harness(w, officer(policy, world=w), Fake([reply("")], loop=True)).start()
+    w.submit("you have the deck")
+
+
+@pytest.mark.parametrize(
+    "call", ["call the captain: the land is close", "tell the captain the land is close"]
+)
+def test_an_officers_call_wakes_the_player_and_carries_him_up(call):
+    from freesail.agents import tools
+
+    w, me, _told = _player_asleep("frigate-36", before=_an_officer_has_the_deck)
+    said = str(tools.call(w, "officer of the watch", "submit_order", {"text": call}))
+    assert not me.needs.asleep and me.where == "quarterdeck", said
+
+
+def test_the_order_that_wakes_him_is_obeyed_and_he_is_below_still():
+    """The lead's ruling: an order of the deck given by voice as he wakes is carried out, as it was;
+    and he comes up by his own word, the owner's. The next from his cabin is refused."""
+    w, me, told = _player_asleep()
+    assert w.submit("set the jib").kind != "order.rejected"
+    assert me.where == "cabin" and not me.needs.asleep
+    assert told[-1] == "You wake, in the cabin. Say 'come on deck' when you will come up."
+    e = w.submit("take in the jib")
+    assert e.kind == "order.rejected" and "go on deck" in e.text
+    assert w.submit("come on deck").kind == "captain.on_deck" and me.where == "quarterdeck"
+
+
+def test_a_nights_sleep_is_the_same_by_every_road(tmp_path):
+    """Asleep at eleven at night, woken by an order, and one refused from the cabin: the replay had
+    him refused as rested, awake on the quarterdeck, and the jib set."""
+    w, me, _told = _player_asleep()
+    w.run(900)
+    w.submit("heave the log")
+    assert w.submit("set the jib").kind == "order.rejected" and me.where == "cabin"
+    w.run(120)
+    path = tmp_path / "night.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    data = json.loads(path.read_text(encoding="utf-8"))
+    games = [copy]
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        games.append(replay.replay(data, ship_factory, road=road))
+    for g in games:
+        assert g.people.captain.where == "cabin" and not g.people.captain.needs.asleep
+        assert g.log.digest() == w.log.digest()
+        assert g.ship.sails["jib"].state == w.ship.sails["jib"].state
+
+
+def test_a_game_saved_asleep_is_asleep_by_the_replay_and_wakes_rested_as_it_would():
+    w, me, _told = _player_asleep()
+    w.run(600)
+    copy = replay.replay(json.loads(json.dumps(w.save())), ship_factory)
+    assert copy.people.captain.needs.asleep == "below" and copy.people.captain.where == "cabin"
+    for g in (w, copy):
+        g.run(3 * 3600)
+    assert copy.people.captain.needs.asleep == me.needs.asleep == ""
+    assert copy.people.captain.where == me.where == "cabin"
+
+
+def test_one_who_wrote_or_slept_is_told_where_he_is():
+    w = at_sea("topsail-schooner")
+    w.submit('write a letter to the port admiral: "All well."')
+    w.run(400)
+    (line,) = [e.text for e in w.log if e.kind == "person.free"]
+    assert line.endswith("is done with the writing, in the cabin.")
+    told: list[str] = []
+    w.needs.listeners.append(lambda e: told.append(e.text))
+    w.needs.take_in_hand(w.people.captain).awake_h = 3.0
+    w.submit("sleep")  # turned in from the cabin itself
+    w.run(1800)
+    assert told[-1].startswith("You wake, rested, in the cabin. Say 'come on deck'")
+
+
+def test_a_captain_nobody_plays_any_more_comes_on_deck_by_himself():
+    """A model that went below and stood down left her captain in his cabin for good; the game's own
+    captains come up by themselves, at the change of the watch. The player's own stays."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import captain as captain_station
+    from freesail.world import movement as M
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(hull, captain_station(policy, 3600, world=hull), Fake([reply("")], loop=True))
+    h.start()
+    him = hull.stations.holder("captain")
+    him.where = "cabin"
+    h.stand_down("enough", by="its own word")
+    w.run(60)
+    assert him.where == "cabin"  # not at once: another may take his station
+    h.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
+    w.run(4 * 3600 + 60)
+    assert him.where == "cabin"  # somebody's, who comes up by his own word
+    h.stand_down("enough", by="its own word")
+    w.run(4 * 3600 + 60)
+    assert him.where == "quarterdeck"
+    assert any(e.kind == "person.came" and him.name in e.text for e in hull.log)
+    mine = w.people.captain
+    mine.where = "cabin"
+    M.comes_up_by_himself(w.own, mine)
+    assert mine.pending is None

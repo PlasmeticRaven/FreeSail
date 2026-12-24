@@ -1021,6 +1021,7 @@ class Harness:
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
         self._start_at = None
+        self._comes_up_by_his_own_word()
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
         self._start_seq = placed(world)["seq"]
@@ -4344,6 +4345,7 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
         a.no_return = False
@@ -4592,6 +4594,11 @@ class Harness:
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
             person = None
         return person, keeper
+
+    def _comes_up_by_his_own_word(self) -> None:
+        from freesail.world.movement import stays_below
+
+        stays_below(self._person_and_needs()[0])
 
     def _needs_showing(self) -> str | None:
         """What the sample carries as `needs`: the station's person's needs at a step that
@@ -5173,6 +5180,10 @@ class Harness:
         a.grants, a.allowances = (), {}
         a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
+        if self._is_captains:
+            from freesail.world.movement import comes_up_by_himself
+
+            comes_up_by_himself(self.world, self._person_and_needs()[0])
         if left_by:
             # how this identity left, kept by identity (package 37g, items 13 and 14)
             a.leavings = (

@@ -1755,7 +1755,8 @@ class People:
                         (
                             Severity.ROUTINE,
                             "person.free",
-                            f"{p.name} is done with the {was}.",
+                            f"{p.name} is done with the {was}"
+                            f"{', ' + place_words(p.where) if was == WRITING else ''}.",
                             p.to_dict(),
                         )
                     )

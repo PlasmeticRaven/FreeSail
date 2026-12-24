@@ -4195,7 +4195,11 @@ class Navigation:
         stays = wrote or self._players_own(world)
         line = self.master.tick(world.clock.tick, stays=stays)
         if wrote:
-            line = f"{self.master.name} is done with the {WRITING}."
+            from freesail.world.places import place_words
+
+            person = self._person()
+            where = f", {place_words(person.where)}" if person is not None else ""
+            line = f"{self.master.name} is done with the {WRITING}{where}."
             world.record(Severity.ROUTINE, "person.free", line, data=self.master.to_dict())
         elif line:
             self._person_on_deck()
