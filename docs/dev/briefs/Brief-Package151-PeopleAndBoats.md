@@ -54,6 +54,8 @@ By reading, its account, not tried by the lead. Each is placed in a step; your f
 
 9. **Orders from a person who is not in the ship, done by the ship (steps 1 and 2).** From the play reader's verdict on carried fault 303's fifth commit (24 December; tried in play): "heave the log" and "make her out" from the quay are still done by the ship visited; the waterman is paid from the visited ship's purse, and does not look for the player's own ship when the other has gone; "where am i" in one ship's launch says "in the other's boat"; "say good day" from the quay is said by "the captain, on the quarterdeck". And `short allowance` from the quay is taken as the ship's (the ships session, by typed orders). These were not chased commit by commit: with the one record, every order asks whose it is and where he stands, and the answer says so.
 
+10. **What carried fault 318's readers left for this package (step 1).** From the journals' reader's twenty-third verdict (tried): where a visitor's own station is held by another in the meantime, the old voice stays in the host's list, a dead seat if asked for by name, and while held it keeps his station refused to all; the player's own seat let go abroad leaves the old voice and the old let-go seat in the other ship; a man who comes off from the shore does not pass through `put_aboard`, so his let-go station stays listed in the old host until it is taken again. Not tried by anyone: a man killed, taken, or his ship lost, while his station is let go abroad; a director's order for such a station.
+
 Step 6 is the ships session's to place; the boat astern (carried fault 253) comes before it.
 
 ## The squadron's game is the test
