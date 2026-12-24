@@ -213,3 +213,11 @@ Word for word:
     While we're noting things for the view, an expansion that I think fits and is a good example for further ideas: the position of a person defines the view they get when using the deck view. This would allow moving around to be connected to what a person sees in the view, as well as allowing someone to climb to the tops and get a real view from up high, unobstructed, or from the masthead, or the varying decks, and, eventually, when interiors may be rendered, the interior views. For now, we could build for the external positions as they are all fairly realizable now. This may require some additions of deck names for specificity on a vessel, like the poop deck, or forecastle, but worth doing I think. This should extend to both the player view on deck and model pictures when requested.
 
 Taken by the lead as the owner's word to build it for the external positions, as an expansion of the deck-view pilot, placed after the pilots are named and merged. Put to the ships session in nudge 510.
+
+## The owner's question on how the sessions work (24 December, about 23:45 UTC)
+
+To the lead, word for word:
+
+    Hey, I've sent a message to the ship session for them to take a look at their current session allocation now that package 90 is wrapping up, and to consider any operational changes they or their working sessions may want for the continuing work. If you or any subordinate session has any requests for the same, you may relay them to me, and ask any of your working sessions the same, if they are longer term ones especially, like the chart session.
+
+Passed to the chart session, to package 134's and package 138's builders and to the standing readers; their answers go to the owner word for word, with the lead's own.
