@@ -273,26 +273,11 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
-def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
-    """A station's game saved in the desk's folder: the file, and what whoever runs the game is
-    told, with the digest, so that a replay of the file can be checked against it (the
-    console's `replay` prints the same sixteen characters)."""
-    from freesail.core import replay as replay_mod
-    from freesail.world.hulls import at_rest, seed_of
-
-    with at_rest(world) as game:  # the game's file and log, and not one ship's
-        path = folder / f"freesail-seed{seed_of(game)}-tick{game.clock.tick}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        p, alone = replay_mod.save_and_say(game, path)
-        digest = game.log.digest()[:16]
-    said = f"FreeSail: saved to {p} ({reason}); the log's digest is {digest}. {alone}".strip()
-    return str(p), said
-
-
 # What a model is told when it has left the consent conversation, and when it left it for
 # good: that its word was kept as final.
 # The last words of the gate's sentence for a yes on record (`consent.gate`)
 STATION_FOLLOWS_WORDS = " The station follows."
+NO_STATION_NOW = "No station is taken in this game now."
 LEFT_TOLD = "You have left the conversation; it is recorded, and no station is offered."
 LEFT_FOR_GOOD_TOLD = (
     "You have left the conversation for good; it is recorded as final, no station is "
@@ -553,10 +538,10 @@ class Desk:
             parent = world = self.world()
             vessel_id = ""
             if ship:
-                from freesail.world.crews import ship_opened
+                from freesail.world.crews import station_world
 
                 try:
-                    vessel, world = ship_opened(parent, ship)
+                    vessel, world = station_world(parent, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -584,6 +569,14 @@ class Desk:
                 self._harbour_mcp_waiting.add(key)
             return key
 
+    def harbour_mcp_station(self, launch: str) -> str:
+        """The station a launch is bound to, by the name the ship binds it under: what
+        the name the player gave resolved to when the launch was reserved (a person's
+        name, a number). "" for a launch the desk does not hold."""
+        with self.lock:
+            entry = self._harbour_mcp.get(launch)
+            return str(entry[1]) if entry is not None else ""
+
     def check_seating(self, station: str, ship: str, model: str) -> None:
         """The game's one rule of seating (`harness.seating`) asked for a session about
         to be started for a station: refused in words where the model left this game for
@@ -591,10 +584,10 @@ class Desk:
         with self.lock:
             world = self.world()
             if ship:
-                from freesail.world.crews import ship_opened
+                from freesail.world.crews import station_world
 
                 try:
-                    _vessel, world = ship_opened(world, ship)
+                    _vessel, world = station_world(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
             station, _make = station_factory(world, station)
@@ -630,9 +623,25 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
-        written, said = _saved_in(self.saves_dir, world, reason)
-        self.say(said)
-        return written
+        return self._save_the_game(world, reason)
+
+    def _save_the_game(self, world: Any, reason: str) -> str:
+        """The game saved under its own name, whichever ship the station that asks is of, and the
+        owner told once it is written; its path."""
+        from freesail.core import replay as replay_mod
+
+        path = self.saves_dir / replay_mod.save_name(world)
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        def told(whole: Any) -> None:
+            # the digest, so the owner can check a replay of the file against it (the
+            # console's `replay` prints the same sixteen characters)
+            self.say(
+                f"FreeSail: saved to {path} ({reason}); the log's digest is "
+                f"{whole.log.digest()[:16]}."
+            )
+
+        return str(replay_mod.save_to_file(world, path, then=told))
 
     # -- stationing ------------------------------------------------------------------
 
@@ -671,10 +680,10 @@ class Desk:
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
                 # promoted or in the far shape, found by her id or her name
-                from freesail.world.crews import ship_opened
+                from freesail.world.crews import station_world
 
                 try:
-                    vessel, world = ship_opened(world, ship)
+                    vessel, world = station_world(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -1090,9 +1099,8 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            written, said = _saved_in(self.saves_dir, world, reason)
+            written = self._save_the_game(world, reason)
             seat.saves.append(written)
-            self.say(said)
             return written
 
         return save
@@ -1242,7 +1250,16 @@ class Desk:
         left = conv.harness.agent
         final = rec.verdict == consent.LEFT and bool(left.no_return) and seat.world is not None
         ok, words = consent.gate(rec, seat.model_name, final=final)
-        self.say(f"FreeSail: the consent answer is recorded in {rec.path}. {words}")
+        # the owner's window is told what is so, as the model is (the door's reader, on
+        # 5e3f52d2: with the clock stopped by a fault the window still said "The station
+        # follows", where no station is taken)
+        held = self.stopped_words() if ok else ""
+        said = (
+            f"{words.removesuffix(STATION_FOLLOWS_WORDS).rstrip()} {NO_STATION_NOW}"
+            if held
+            else words
+        )
+        self.say(f"FreeSail: the consent answer is recorded in {rec.path}. {said}")
         seat.archive = list(conv.turns)
         told = conv.told
         if rec.verdict == consent.LEFT:
@@ -1281,6 +1298,12 @@ class Desk:
                 ok, words = False, rule.why
                 self.say(f"FreeSail: {rule.why}")
                 seat.words = words
+                # the reason is given to the model too, in the answer's own result (the
+                # door's reader, on 5e3f52d2: the bridge's last sentence pointed to "the
+                # reason given above" and none was above it)
+                seat.archive.append(
+                    Turn(DATA, {"reason": "no station is taken", "notices": [rule.why]})
+                )
         if ok and not (stopped := self.stopped_words()):
             self._take_station(seat, rec)
             self._file(seat)
@@ -1290,7 +1313,7 @@ class Desk:
                 # stands on record, and there is no station to go on to in this game
                 # (said without the gate's "The station follows", which is not so here)
                 said = words.removesuffix(STATION_FOLLOWS_WORDS).rstrip()
-                seat.words = f"{said} No station is taken in this game now. {stopped}"
+                seat.words = f"{said} {NO_STATION_NOW} {stopped}"
                 seat.archive.append(
                     Turn(DATA, {"reason": "the clock is stopped", "notices": [seat.words]})
                 )

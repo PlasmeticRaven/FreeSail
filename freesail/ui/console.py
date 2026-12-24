@@ -184,9 +184,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    from freesail.world.hulls import seed_of
-
-    return f"freesail-seed{seed_of(world)}-tick{world.clock.tick}.json"
+    return replay_mod.save_name(world)
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -206,16 +204,18 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        from freesail.world.hulls import at_rest
+        path = agent_save_path(w)
 
-        with at_rest(w) as game:  # the game's file and log, and not one ship's
-            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
-            digest = game.log.digest()[:16]
-        if out is not None:
-            # the digest, so a replay of the file can be checked against it (`replay`)
-            said = f"Saved to {p} ({reason}); the log's digest is {digest}. {alone}"
-            print(said.strip(), file=out, flush=True)
-        return str(p)
+        def told(whole: World) -> None:
+            if out is not None:
+                # the digest, so a replay of the file can be checked against it (`replay`)
+                print(
+                    f"Saved to {path} ({reason}); the log's digest is {whole.log.digest()[:16]}.",
+                    file=out,
+                    flush=True,
+                )
+
+        return str(replay_mod.save_to_file(w, path, then=told))
 
     existing = world.agents.get("watcher")
     if existing is not None:
@@ -888,14 +888,9 @@ class Console(FaultKeeper):
             if not args:
                 self._print("Say 'save somewhere.json'.")
             else:
-                try:
-                    p, alone = replay_mod.save_and_say(self.world, args[0])
-                except OSError as e:  # said, as the page says it, and the game goes on
-                    self._print(f"Could not write {args[0]}: {e.strerror or e}.")
-                else:
-                    kept = fault_mod.saved_words(self.world)  # a stopped game's last whole second
-                    said = f"Saved to {p} at tick {self.world.clock.tick}.{kept} {alone}"
-                    self._print(said.strip())
+                p = replay_mod.save_to_file(self.world, args[0])
+                kept = fault_mod.saved_words(self.world)  # a stopped game's last whole second
+                self._print(f"Saved to {p} at tick {self.world.clock.tick}.{kept}")
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]
@@ -1225,14 +1220,6 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             raise SystemExit("\n".join(said)) from None
         except ValueError as e:
             raise SystemExit(str(e)) from None
-        except OSError as e:
-            looked = Path(args.load).resolve()
-            if not looked.exists():
-                raise SystemExit(
-                    f"No such save was found: {looked}. Say the save's file by its whole name, "
-                    "its folder and its .json with it."
-                ) from None
-            raise SystemExit(f"The save {looked} could not be read: {e.strerror or e}.") from None
         if report.how == "replay":
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
@@ -1448,9 +1435,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
     if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import set_crewed
+        from freesail.world.crews import crewed_settings_of
 
-        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
+        world.crewed_settings = crewed_settings_of(
+            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
+        )
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))

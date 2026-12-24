@@ -2166,7 +2166,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     that has routine lines has exactly one roll-up, closed at the hour, whose count is its
     routine lines; and nothing is dropped. Measured: 29 roll-ups for 29 hours, the day's
     routine lines summed in them (the counts in docs/dev/TuningNotes.md, M4c)."""
-    from freesail.core.events import KEPT_ACTORS, Event, Rollup, kept, rollup
+    from freesail.core.events import KEPT_ACTORS, STATION_ACTORS, Event, Rollup, kept, rollup
 
     world, _, _ = gate_day
     log = world.log.all()
@@ -2175,8 +2175,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     rolls = [x for x in shown if isinstance(x, Rollup)]
     assert lines == [e for e in log if kept(e)]
     assert all(
-        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or world.is_station(e.actor)
-        for e in lines
+        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS | STATION_ACTORS for e in lines
     )
     hours = sorted({e.ship_time.replace(minute=0, second=0) for e in log if not kept(e)})
     assert [r.start for r in rolls] == hours
@@ -4646,7 +4645,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    "3238f4ed0f59a9d2"
+    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
+    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+    # same: was 3238f4ed0f59a9d2
+    "df9e0d2e3f011897"
 )
 
 
@@ -5224,7 +5227,9 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    "df452077bf7d1012"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+    "22afe7363d153f4c"
 )
 
 
@@ -5531,7 +5536,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    "5ab38507d792a633"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+    "9ab5c2beb3aca2a3"
 )
 
 
@@ -22733,6 +22740,9 @@ def _census_cases():
     # carried fault 142: a boarding, the fight on deck
     cases += [pytest.param("boarding", None, 0, (), id="a-boarding")]
     cases += [pytest.param("orders", None, 0, (), id="the-everyday-orders")]
+    # the play reader, 23 December 2026: a book drafted, and the upper yards coming down
+    cases += [pytest.param("book", None, 0, (), id="a-book-drafted")]
+    cases += [pytest.param("spars", None, 0, (), id="the-topgallant-yards-coming-down")]
     cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
     return cases
 
@@ -22768,6 +22778,8 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
         names = C.kin(set(ADMITTED))  # every class of the game kin to one the list admits
     elif kind == "wardroom":
         names = C.census_of_wardroom()
+    elif kind in ("book", "spars"):
+        names = C.run_job((kind,))[1]
     elif kind == "fixture":
         names = C.names_of_file(path)
     else:

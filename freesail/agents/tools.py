@@ -587,6 +587,28 @@ class Page(str):
         return page
 
 
+def _asked(words: Any) -> str:
+    """A call's `section` or `find` as the library reads it: one space between words,
+    no marks round the whole."""
+    return " ".join(str(words or "").split()).strip("'\"")
+
+
+def topic_key(topic: Any) -> str:
+    """A call's `topic` as the library reads it (no topic is the contents)."""
+    return " ".join(str(topic or "contents").lower().split()).strip("'\"")
+
+
+def is_search(find: Any) -> bool:
+    """Whether a call with this `find` is a search (its section is then not read)."""
+    return bool(_asked(find))
+
+
+def whole_asked(section: Any, find: Any = "") -> bool:
+    """Whether a call with this `section` and `find` is for a topic's whole: one of
+    `ALL_WORDS`, and no search."""
+    return not is_search(find) and _asked(section).lower() in ALL_WORDS
+
+
 def library(
     world: World, station: str, topic: str = "contents", section: str = "", find: str = ""
 ) -> Page:
@@ -610,9 +632,7 @@ def library_by(
     under `knowledge: all`."""
     from freesail.world import knowledge as K
 
-    key = " ".join(str(topic or "contents").lower().split()).strip("'\"")
-    section = " ".join(str(section or "").split()).strip("'\"")
-    find = " ".join(str(find or "").split()).strip("'\"")
+    key, section, find = topic_key(topic), _asked(section), _asked(find)
     everything = senses is None or senses.everything
     if key in ("", "contents", "index", "the library", "library"):
         if find:
@@ -1105,6 +1125,23 @@ def own_order(world: World, text: str) -> bool:
     return spec is not None and spec.object in ("free", "needs")
 
 
+def off_watch_order(world: World, station: str, text: str) -> bool:
+    """Whether an order is one a station gives with the deck or without: its own reckoning,
+    the deck's conversation, its own moves and the books, a person's own needs and free
+    lines, and what the captain told it to do. The one list of them, for a model at the
+    station (`call`) and for the player at it (`agents.seat.PlayerSeat.submit`): kept in two
+    places, the player's was without the moves, the needs and the told, and an officer with
+    no deck could neither go below nor eat, drink, sleep or ask how he was (the owner, 23
+    December)."""
+    return (
+        own_reckoning_order(world, text)
+        or conversation_order(world, text)
+        or reach_order(world, text)
+        or own_order(world, text)
+        or told_order(world, station, text)
+    )
+
+
 def told_order(world: World, station: str, text: str) -> bool:
     """Whether an order is one the captain told the station to carry out (decision 63;
     package 65, step 3): his word for that thing, given with the deck or without, and the
@@ -1396,14 +1433,12 @@ def read_journal(
     wrote there."""
     from freesail.agents.journal import journal_seen
 
-    # what the harness writes in, whoever has the station now (carried fault 231); else the
-    # person's (package 45c)
-    harness = world.agents.get(station)
-    book = harness.journal if harness is not None else journal_seen(world, station)
+    book = journal_seen(world, station)  # the person's (package 45c)
     if book is None or not len(book):
         return f"The {station}'s journal is empty."
     limit = READ_JOURNAL_DEFAULT if count is None else max(0, int(count))
     found, left_out = book.select(limit, since_tick, str(kind or ""))
+    harness = world.agents.get(station)
     me = harness.model_name if harness is not None else ""
     entries = []
     for e in found:
@@ -2082,14 +2117,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     # without); and a station with no deck at all (the master's, the lookout's, a
     # passenger's) is judged by its domain alone
     needs_deck = tool.needs_deck and not (
-        name == "submit_order"
-        and (
-            own_reckoning_order(world, str(args.get("text", "")))
-            or conversation_order(world, str(args.get("text", "")))
-            or reach_order(world, str(args.get("text", "")))
-            or own_order(world, str(args.get("text", "")))
-            or told_order(world, station, str(args.get("text", "")))
-        )
+        name == "submit_order" and off_watch_order(world, station, str(args.get("text", "")))
     )
     if (
         needs_deck
@@ -2293,6 +2321,10 @@ class Topic:
 
 HEADING = re.compile(r"^(#{1,3}) +(.+?)\s*$")
 ALL_WORDS = ("all", "whole", "the whole", "everything", "the whole chapter")
+# The names the catalogue and the grammar are asked for by (`_topic`; the bridge of the
+# outside agent's door reads the same two lists, to know a call for either)
+CATALOGUE_NAMES = ("catalogue", "evolutions", "the catalogue", "the evolutions")
+GRAMMAR_NAMES = ("grammar", "orders", "the grammar", "the order language")
 
 
 def _plain(words: str) -> str:
@@ -2985,9 +3017,9 @@ def _topic(world: World, key: str) -> Topic | str:
             return _primer_topic()
         n = _chapter_of(which)
         return _chapter_topic(n) if n is not None else _no_chapter(which)
-    if key in ("catalogue", "evolutions", "the catalogue", "the evolutions"):
+    if key in CATALOGUE_NAMES:
         return _catalogue_topic()
-    if key in ("grammar", "orders", "the grammar", "the order language"):
+    if key in GRAMMAR_NAMES:
         return _grammar_topic()
     if key in ("the ship", "ship", "names", "parts"):
         return _ship_topic(world)

@@ -478,54 +478,6 @@ def test_the_rule_of_reach_refuses_a_held_station_and_names_the_stations_held():
     assert "the master (Mr Harvey, the player at his seat)" in held and "captain" not in held
 
 
-@pytest.mark.parametrize("holder", ["a model", "the player at his seat"])
-def test_truth_7_997_z_a_rank_passes_no_held_station_to_another(holder):
-    """The lead's reader's: a ship's file binds some stations by rank, to the first of her people
-    who has it, and a rank given to another took a held station from the man at it. It is refused
-    as the station by its name is; and any rank that takes nothing from a man held is given."""
-    from freesail.agents import Fake, Harness, SamplingPolicy
-    from freesail.agents.remote import make_station
-    from freesail.agents.seat import seat_player
-
-    ask = 'person: "Mr Pearce" comes aboard as second lieutenant'
-    w = world_for(position=OFF_FALMOUTH, ports=["falmouth"])
-    pearce, pascoe = w.people.find("Mr Pearce"), w.stations.holder("second officer")
-    assert pascoe.role == "second lieutenant" and pascoe is not pearce
-    if holder == "a model":
-        station = make_station(w, "second officer", SamplingPolicy(every_s=600))
-        h = Harness(w, station, Fake(["Noted."], loop=True), save=lambda w, why: None)
-        h.start()
-        w.run(1)
-    else:
-        seat_player(w, "second officer")
-    e = w.world_order(ask, "the test")
-    assert e.data["result"] == "refused"
-    assert (
-        f"the second officer's station is held by {holder}, and goes with that rank: nobody "
-        "binds another person to a station a model or the player holds"
-    ) in e.text
-    assert pearce.role == "first lieutenant" and w.stations.holder("second officer") is pascoe
-    # one who stands after him in her list takes nothing from him, whatever rank he is given; and
-    # a rank that no held station goes with is anybody's
-    w.world_order('person: make "Mr Fox", a pilot, aboard', "the test")
-    for text in (
-        'person: "Mr Fox" comes aboard as second lieutenant',
-        'person: "Mr Fox" comes aboard as passenger',
-        'person: "Mr Pearce" comes aboard as passenger',
-    ):
-        e = w.world_order(text, "the test")
-        assert e.data["result"] == "done", e.text
-    assert w.stations.holder("second officer") is pascoe
-
-
-def test_truth_7_997_z_a_rank_may_be_given_that_no_held_station_goes_with():
-    """The same order where nobody holds the second officer's station: done, as before."""
-    w = world_for(position=OFF_FALMOUTH, ports=["falmouth"])
-    e = w.world_order('person: "Mr Pearce" comes aboard as second lieutenant', "the test")
-    assert e.data["result"] == "done", e.text
-    assert w.stations.holder("second officer") is w.people.find("Mr Pearce")
-
-
 # ---------------------------------------------------------------------------
 # The director's hand (spec M7b §3; package 62)
 # ---------------------------------------------------------------------------

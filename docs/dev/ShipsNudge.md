@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 14:22 UTC (the code reader's second must on your tip, "cease firing and tack ship", and its tried cure at 71dc439c on `claude/trial-6`; a grant by name is taken back by a told "do not" or "belay that"; "belay my last"; the whole content of the one commit listed; the harbour's wait 4185f080 has two readers and no must). Nudge number: 470.
+Latest note: 2026-12-24, 19:59 UTC (the code's reader's closed verdict on 4ac9d4d1 is on `claude/trial-6` at 8e427bdc, `lead-backup/verdict-officer-4ac9d4d1-code.md`: eight shoulds; RULED MUSTS by (iii): "forbids you to", "nobody is to", "no one is to", "do not: X" give no leave; a long word is to be bounded; nudge 480 stands: the trunk's code moved to 4e4f8b9b, the owner's gate notes, notes 6 and 14). Nudge number: 481.
