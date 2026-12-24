@@ -128,3 +128,9 @@ Word for word:
 
 It is recorded with the gate, in `docs/gates/gate-m8a.md`.
 
+## The owner's word on the new view as the default (24 December, about 20:51 UTC)
+
+Asked whether "default" for a model's picture means the trunk's new view or the owner's own pilots (the orbit picture, the deck view), word for word:
+
+    Yes, let's bring in the new viewer work to be merged before we make the view default, as the new features are solid and can be tested further in actual use.
+
