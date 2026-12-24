@@ -3269,3 +3269,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - MEMORY: kernel killed a process ~22:23; three local readers told (max 2 workers, rerun anything killed). My key check took 82 s.
 - Background b2c75uy4z waits for run 315 to complete.
 - NEXT NUDGE 501. NEXT FAULT 344.
+
+== 22:30 UTC 24 Dec ==
+- aefd WHOLE VERDICT on officer 7289cea8 IN (3 musts N1,N2,N3); on trial-6 c4f9b187 (two .md). NUDGE 501 pushed (6faf2172): RULING closed classes of words (negators / take-back verbs / held-for-word), N2 bounded, S3 not chased, LAST round on sentences; name with reader's two lists + 41-save count. aefd FINISHED (local readers now: a30e on 318, ac31 on 138).
+- OWED in next nudge (502): caution that "without delay"/"no time to lose" AFTER the order must stay leave: a class word strikes only what it bears on; the 41-save count rules.
+- 134's V22 trigger fired 22:28.
+- TO TELL OWNER: the measure narrowed (after this round: must only where a class not honoured or bounded grant refused).
+- NEXT NUDGE 502. NEXT FAULT 344. Check-in 22:41.
