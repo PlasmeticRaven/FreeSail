@@ -303,6 +303,54 @@ def test_a_station_let_go_at_home_goes_abroad_with_its_man():
     assert hull.agents["captain"] is h and not h.visiting
 
 
+def _our_officer_let_go(w):
+    from freesail.agents.agent import officer as officer_station
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = officer_station(policy, world=w)
+    h = Harness(w, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.start()
+    man = w.stations.holder(h.station.name)
+    h.stand_down("to rest", by="its own word")
+    return h, man
+
+
+def _she_can_be_given_the_deck(w, h) -> None:
+    again = _seated_anew(w.own, "officer of the watch")
+    assert again is h and not h.visiting and w.own.agents["officer of the watch"] is h
+    assert w.submit("you have the deck").kind != "order.rejected" and h.agent.has_deck
+
+
+@pytest.mark.parametrize("before", [True, False], ids=["let go, then sent", "sent, then let go"])
+def test_the_watch_is_manned_in_her_when_her_officer_has_gone_into_a_prize(before):
+    """The code reader on efd4f2fb, and the lead's ruling: a station is its ship's post. Let go at
+    home, it left her with the man who had held it, who was another ship's now, and whoever took the
+    Amazon's watch was put in the prize as a passenger."""
+    w, b, hull = _brig_alongside()
+    if before:
+        h, man = _our_officer_let_go(w)
+    else:
+        man = w.stations.holder("officer of the watch")
+    w.registry.rehome(man, b.id)  # as a prize master is made hers (`prizes._put_master`)
+    M.put_aboard(w, man, hull, "quarterdeck")
+    if not before:
+        h, _ = _our_officer_let_go(w)
+    assert h.world is w.own or h.world is w
+    _she_can_be_given_the_deck(w, h)
+    assert not [n for n in hull.agents if "officer of the watch" in n]
+
+
+def test_a_post_another_man_is_bound_to_is_his_and_not_the_visitors():
+    w, b, hull = _brig_alongside()
+    h, man = _our_officer_let_go(w)
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert h.visiting and h.world is hull  # on a visit, and the post is his still
+    other = next(p for p in w.people.people if p is not man and p is not w.people.captain)
+    w.stations.bind("officer of the watch", other)
+    _she_can_be_given_the_deck(w, h)
+    assert w.stations.holder("officer of the watch") is other
+
+
 def test_the_owners_hand_fetches_home_one_of_ours_from_another_ship():
     """The journals' reader's third may: "comes aboard the Amazon" said that he was aboard already,
     he being in another ship. It is the way round that was given for a station let go abroad."""

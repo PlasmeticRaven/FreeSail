@@ -1179,31 +1179,44 @@ VISITOR_BRIEF = (
 
 
 def station_with_its_person(harness: Any) -> bool:
-    """A visitor's station let go abroad, by a stand-down or a client gone, put in the ship its
-    person is in (carried fault 318): his own station again in his own ship, and a visitor's in
-    another he has gone on to. Held, it goes with him; let go, it stayed where it was, and whoever
-    was seated at it next had a visitor's voice with nobody at it, and every order was refused.
-    Asked as he comes aboard (`put_aboard`), and at a reseating for a save that has such a station
-    already. False, and nothing moved, where he is there already or in no ship, or his own station
-    is held by another."""
+    """A station let go, by a stand-down or a client gone, put where it is to be taken again
+    (carried fault 318). A STATION IS ITS SHIP'S POST (the lead's ruling of 24 December 2026, nudge
+    511): it goes with its man while he is on a visit and holds the post still, a visitor's in the
+    ship he is in and his own again at home; where he has left her company for another's (a prize
+    master, a man turned over) or another is bound to it, it is in his ship, for whoever holds it.
+    Held, it goes with him; let go, it stayed where it was, and whoever was seated at it next had a
+    visitor's voice with nobody at it, and every order was refused. Asked as he comes aboard
+    (`put_aboard`), and at a reseating for a save that has such a station already. False, and
+    nothing moved, where it is there already, he is in no ship, or a station of the name is held."""
     was = harness.world
-    # let go in his own ship before he left her, it has no other home
-    home = getattr(harness, "_home", None) or (str(getattr(was, "id", "") or ""), harness.station)
-    home_id, own = home
+    here = str(getattr(was, "id", "") or "")
+    home_id, own = getattr(harness, "_home", None) or (here, harness.station)
     registry = getattr(was, "registry", None)
     named = str(getattr(harness.station, "person", "") or "")
     everyone = registry.persons() if registry is not None else ()
-    person = next((p for p in everyone if p.name == named and p.aboard), None)
-    hull = hull_of(was, str(getattr(person, "hull", "") or ""))
-    if hull is None or str(hull.id) == str(getattr(was, "id", "")):
+    person = next((p for p in everyone if p.name == named), None)
+    post = hull_of(was, str(home_id))
+    if person is None or post is None:
+        return False
+    stations = getattr(post, "stations", None)
+    his = str(getattr(person, "home", "") or "") == str(home_id) and (
+        stations is not None and stations.holder(own.name) is person
+    )
+    if his and not person.aboard:
+        return False
+    hull = hull_of(was, str(person.hull or "")) if his else post
+    if hull is None or str(hull.id) == here:
         return False
     was_name = str(harness.station.name)
-    at_home = str(hull.id) == str(home_id)
+    at_home = hull is post
     station = own if at_home else visiting_station(hull, person, harness.policy, own)
     if station.name in (getattr(hull, "agents", None) or {}):
         return False
-    harness.move_to(hull, station, None if at_home else home)
-    why = f"{person.name} is in the {hull_name(hull)}{' again' if at_home else ''}"
+    harness.move_to(hull, station, None if at_home else (home_id, own))
+    if not his:
+        why = f"the {own.name} is the {hull_name(post)}'s"
+    else:
+        why = f"{person.name} is in the {hull_name(hull)}{' again' if at_home else ''}"
     _unbind_visit(was, person, why, was_name)
     return True
 
