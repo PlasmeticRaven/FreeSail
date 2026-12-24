@@ -1286,6 +1286,66 @@ def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
         assert clear > 1.5 * 185.2, (line, round(clear))
 
 
+def test_truth_7_1110_the_pilots_course_out_of_falmouth_is_whites_line_turned_about(cw):
+    """The course out of Carrick Road was S by E, and the ebb, the tide a ship leaves on, set her
+    over the Black Rock. It is White's leading line for the eastern channel turned about (1835,
+    p. 26: "Killiganoon House on with Milor Point bearing N. 1/4 E. ... will carry a ship in the
+    mid-channel"), and his word on the bank to the east of it is in the pilot's mouth."""
+    from freesail.world.geo import destination, off_the_line_m
+    from freesail.world.ports import load_port, port_files
+
+    port = load_port(port_files()["falmouth"], cw)
+    line = cw.features["falmouth-eastern-channel"]
+    out, road = port.pilot.course_out_deg, port.anchorage.position
+    assert out == (line.bearing_deg + 180.0) % 360.0
+    rock = cw.features["black-rock-falmouth"].position
+    assert off_the_line_m(road, destination(road, out, 3500.0), rock) > 3.0 * 185.2
+    assert off_the_line_m(road, destination(road, 169.0, 3500.0), rock) < 2.0 * 185.2
+    said = port.pilot.words["channel"]
+    assert "Go out with the ebb" in said and "St Mawes Bank than eight or nine fathoms" in said
+
+
+@pytest.mark.parametrize("ship", ["frigate-36", "seventy-four"])
+def test_truth_7_1110b_a_ship_goes_out_of_carrick_road_on_the_ebb_by_the_pilots_course(ship):
+    """At half ebb of a spring, the wind west: she clears St Mawes Bank and the rock both."""
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ports import load_port, port_files
+
+    port = load_port(port_files()["falmouth"], load_chart("channel-west"))
+    road = port.anchorage.position
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / f"{ship}.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 28, 8, 30),
+            wind_from_deg=270.0,
+            wind_speed_kn=11.0,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=port.pilot.course_out_deg,
+            ship_speed_kn=2.0,
+            position={"lat_deg": road.lat_deg, "lon_deg": road.lon_deg},
+            chart="channel-west",
+            ports=["falmouth"],
+            nation="britain",
+        ),
+    )
+    before = world.tide_height_m
+    assert world.submit("set plain sail").kind != "order.rejected"
+    assert world.submit("steer south-south-east").kind != "order.rejected"
+    for _ in range(60):
+        world.run(30)
+        assert not world.ground.aground, world.position
+        if bearing_and_distance(road, world.position)[1] > 3600.0:
+            break
+    assert bearing_and_distance(road, world.position)[1] > 3600.0
+    assert 2.0 < world.tide_height_m < before < 4.0
+
+
 def test_truth_7_1103_the_two_lines_have_their_own_houses_and_no_lookout_raises_them(cw):
     """Each of White's two lines had a headland for its second mark, so the map drew it out of the
     channel and a captain could "take" it with the wrong two in one (carried fault 290). Each has

@@ -522,7 +522,7 @@ def test_the_pilot_comes_off_in_his_cutter_hails_boards_and_is_a_person_aboard()
     assert said.startswith(f"{pilot.name} of Falmouth aboard; ")
     assert "high water" in said.lower()
     assert (
-        w.readings["pilot"]["cast"] == "starboard" and w.readings["pilot"]["course_out_deg"] == 169
+        w.readings["pilot"]["cast"] == "starboard" and w.readings["pilot"]["course_out_deg"] == 158
     )
     assert w.readings["port"]["pilot"]["name"] == pilot.name
     # his words are the port file's, by the question
@@ -578,11 +578,9 @@ def test_the_pilot_leaves_outward_bound_in_the_cutter_and_takes_his_fee_from_the
     assert e.kind == "order.accepted"
     under_way = run_until(w, "ship.under_way", 90)
     assert under_way.data["tack"] == "starboard"  # the port's cast
-    # the pilot's course out is S by E; with the wind at SW it lies too near the wind to
-    # be laid, and she is kept full and by, the log saying why
-    assert under_way.text.endswith(
-        "full and by (S by E (169°) lying too near the wind to be laid)."
-    )
+    # the pilot's course out is S S E (S by E before truth 7-1110); with the wind at SW it lies
+    # too near the wind to be laid, and she is kept full and by, the log saying why
+    assert under_way.text.endswith("full and by (SSE (158°) lying too near the wind to be laid).")
     assert under_way.data["course_deg"] is None and not under_way.data["pilot_course"]
     left = run_until(w, "port.pilot_left", 150)
     hail = [e for e in events(w, "port.pilot_hail") if "come off for the pilot" in e.text]

@@ -112,6 +112,51 @@ struck at that size, here 40 m; tried in a scratch copy, on this chart):
   same with either size.)
 - *The prize goes ashore somewhere at every seed but one,* on every chart: she follows the frigate in without looking for ground. That is carried fault 221, and no rock's.
 
+## The pilot's course out, by White's line (truth 7-1110)
+
+The course the port's file gives a ship who weighs from Carrick Road was 169, S by E, with no source. White's leading line for the eastern
+channel is Killiganoon House on with Mylor Point, "N. 1/4 E." by the compass (1835, p. 26); turned about, and to true by 25 degrees of
+westerly variation, it is **158, S S E.** The ports' own rule steers by it whoever has no order of his own: a rules captain, and a pilot
+asked how to go out.
+
+**Sailed by helm orders** from the Road's mark at a spring, the wind west and N N W, 11 knots; a schooner, a frigate, a 74 and a three-decker:
+
+| tide | ashore on 158 | ashore on 169 |
+|---|---|---|
+| half ebb | 1 of 8: the schooner in the west wind, 176 m from the Black Rock | **8 of 8,** on the rock's cable, 136 to 213 m from it |
+| slack, high water | the 74 and the three-decker in the west wind, on St Mawes Bank | the schooner in the west wind |
+| slack, low water | the same two | none |
+| half flood | 7 of 7, on the bank | 4 of 7 |
+
+- **It is right for the tide a ship leaves on.** The ebb sets across the entrance toward the rock.
+- **It leaves two cases worse,** and the port's file says so in its notes: a ship of the line at slack water in a west wind, who makes leeway on to the bank's
+  steep edge; and any ship who goes out on the flood. A rules captain weighs on the ebb and by day alone; a player may not.
+- **The condition is in the pilot's mouth:** "Go out with the ebb; and in a ship of the line come no nearer St Mawes Bank than eight or nine fathoms, for its edge is
+  steep" (White: "nor St. Mawes Bank within 9 or 8 fathoms"). He says it when he comes aboard, and when he is asked for the channel. *He does not say it when a ship
+  weighs on the flood, nor when he is asked how to go out:* then he gives the tack, the course, the hour of high water and when the flood serves *to come in*. That is the
+  engine's, and reported to the lead.
+- **The cause of both cases is the Road's mark,** on the channel's eastern wall (carried fault 305, below). From the channel's middle the same course takes a frigate, a 74 and a
+  three-decker clear at both slacks with 3 m or more under them.
+
+**The days.** Of the twelve shipped days, twelve hours each, none is worse, and none sails otherwise: `prize-home` has one line changed, the pilot's words (713e14649e387dc0 to
+eb89a708d45263b0). Of the pinned days three have that one line, and one day parts:
+
+| day | digest | |
+|---|---|---|
+| gate 5b's passage | 583c6d84645ab647 → 13b6633a5a0c88cf | the pilot's words |
+| the merchant's passage | d287e4f45ca535cd → b87019c784fc7797 | the pilot's words; she steers out by her own orders |
+| the same, the fake captain's | 6d058d9a61ec18c4 → d4336422b3cbeaae | the pilot's words |
+| the schooner on an intent alone | 6fbc7d5b2376ab93 → 3e5c12e44879c71d | she stands out S S E, clears the outer road a minute later (19,980 s for 19,920), and her courses part by a little. She has the pilot of Brest at 110,400 for 108,480, and lets go in the same road, Bertheaume's, at 111,873 for 110,603, in twelve fathoms and a half for ten and a half, where he waits for the flood as before. 2,180 lines for 2,125 |
+
+**On Windows** the schooner's own hours move with it, and cannot be read here: the test names every one of them at once when it is run there.
+
+**The tests:** 7-1110, the course is White's line turned about, and his word on the bank is in the pilot's mouth; 7-1110b, a frigate and a 74 go out by it at half ebb and touch nothing.
+
+| planted, each in a throwaway copy | found by |
+|---|---|
+| the course S by E again | 7-1110; and the two tests of the pilot's cutter in `tests/test_ports.py`, by the course he gives |
+| the pilot silent on the bank | 7-1110 |
+
 ## Carrick Road's anchorage: the place, and not her swing (carried fault 305)
 
 The chart's reader rode a 74 at the anchorage over a spring's low water, and she lay aground 2.9 hours. The lead asked which it is, by a run.

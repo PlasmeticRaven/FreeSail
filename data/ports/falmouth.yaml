@@ -80,9 +80,18 @@ pilot:
   skill: 0.9                     # a branch pilot's knowledge of his own harbour: judgement
   fee_pounds: 5                  # the pilotage into Falmouth for a frigate: from memory of the Trinity House rates; unverified
   cast: starboard                # the tack to cast on when getting under way from the Road: the head paying off to the eastward, the wind westerly (judgement)
-  course_out_deg: 169            # the pilot's course out of the Road by the eastern channel, S by E, to the outer road
+  course_out_deg: 158            # the pilot's course out of the Road by the eastern channel, S S E: White's leading line,
+                                 # "N. 1/4 E." by the compass (1835, p. 26), turned about and to true by 25 degrees of
+                                 # westerly variation. Old: 169, S by E, on which the ebb, the tide a ship leaves on, set
+                                 # every ship tried over the Black Rock.
+                                 # IT IS A COURSE FOR THE EBB (package 147, sailed from the Road's mark at a spring): at
+                                 # half ebb a schooner, a frigate, a 74 and a three-decker clear St Mawes Bank and the
+                                 # rock. TWO CASES IT LEAVES WORSE than S by E: a ship of the line at slack water with the
+                                 # wind west, who makes leeway on to the bank's edge; and any ship on the flood, which
+                                 # sets her on it. The cause is the Road's mark, on the channel's eastern wall (carried
+                                 # fault 305), and it is to go to the channel's middle
   words:
-    channel: "Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms."
+    channel: "Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms. Go out with the ebb; and in a ship of the line come no nearer St Mawes Bank than eight or nine fathoms, for its edge is steep."
     marks: "Killiganoon house on with Mylor Point, north a quarter east, carries you in mid-channel through Carrick Road; St Keverne church open east of Pendennis Point leads into St Just Pool. Moored in the Road, keep the hawse open to the southward, for southerly winds throw in much sea."
     anchorage: "Carrick Road, between St Mawes and Falmouth banks, seven to seventeen fathoms, the usual anchorage for ships of war; a small vessel may lie off the town in three fathoms, the packets' quay under Pendennis."
     tide: "The flood runs in from low water to high and the ebb sets out south-south-west a mile from the entrance, then south-west; a ship takes the Road on the flood and leaves on the ebb."
@@ -150,7 +159,7 @@ closed_to: []                    # nations the port is closed to without war (a 
 # The port's tracks (spec M6 §4; package 40), for the rules-based captain's planner: the
 # marks a ship takes leaving and entering, each a feature of the chart by its id or a
 # position pricked on it, in the directions' words. `to_sea`: from the Road by the eastern
-# channel to the outer road (the pilot's course out, S by E), then a point off the
+# channel to the outer road (the pilot's course out, S S E), then a point off the
 # Manacles' meridian and a point six miles south-east of the Lizard, the merchant
 # passage's own marks (data/scenarios/merchant-passage.orders: "from the outer road a
 # course a little east of south to a point off the Manacles' meridian ... then

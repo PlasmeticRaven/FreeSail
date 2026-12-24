@@ -3105,7 +3105,9 @@ GATE_5B_DIGEST = (
     # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m north of where it stood:
     # three lines, the course shaped by it, and the rock made out and closing two minutes later; the
     # other 754 and her end the same: was 1e60a7479b7b0a4f
-    "583c6d84645ab647"
+    # package 147, the pilot of Falmouth's words (7-1110): one line, his directions as he comes
+    # aboard, with White's on the ebb and St Mawes Bank at their end: was 583c6d84645ab647
+    "13b6633a5a0c88cf"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -4664,7 +4666,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # lines, the rock made out from the Road at nine cables for a mile, two fixes that name it
     # before Pendennis Point, and the lookout's and the pilot's warnings of it on her way out;
     # her end the same to the bit: was d8b73ece9e1d3b3a
-    "d287e4f45ca535cd"
+    # package 147, the pilot of Falmouth's words (7-1110): one line, as GATE_5B_DIGEST's; this
+    # passage steers out by its own orders, and no other line moves: was d287e4f45ca535cd
+    "b87019c784fc7797"
 )
 
 
@@ -5111,17 +5115,21 @@ GATE_6A_INTENT_AWEIGH_TICK = 17037
 GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by name
     (300, "in port"),
     (17040, "on passage"),
-    (23340, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
-    (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
+    # package 147, the pilot's course out of Falmouth (7-1110): 23400 and 28140, of 23340 and 28020
+    (23400, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
+    (28140, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
     # by the mark east of Bertheaume's fort (110340 before); package 147, Mylor Point on its own
-    # shore: 110640, as on Windows
-    (110640, "in port"),
+    # shore: 110640, as on Windows; the pilot's course out of Falmouth (7-1110): 111900. She
+    # stands out S S E and not S by E, clears the outer road a minute later, and every course after
+    # it parts by a little; she has Le Floch half an hour later, and lets go in the same road, in
+    # twelve fathoms and a half for ten and a half, where he brings her up to wait, as before
+    (111900, "in port"),
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
-GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 110400]  # 108480 before 7-1110; 101820 at 68
 # Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
 # (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
 # day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
@@ -5135,7 +5143,16 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
 # for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
 # which has not the step, and all six of the new on package 135's step 9, which has.
-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
+# The pilot's course out of Falmouth (package 147, 7-1110) moves every one of them after she weighs.
+# WINDOWS' FIGURES BELOW ARE STILL THOSE OF BEFORE IT, to be read from a run there: this test names
+# all that part at once.
+GATE_6A_INTENT_STATES_WINDOWS = [
+    (300, "in port"),
+    (17040, "on passage"),
+    (23340, "beating"),
+    (28020, "on passage"),
+    (110640, "in port"),
+]
 GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
 # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
@@ -5153,22 +5170,25 @@ GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136
 # package 68: Le Floch put off at the anchor in the Bay ([19920] at 43b to 56, Le Floch
 # aboard; [19920, 121020] at 45c)
 # package 58b: Le Floch aboard at the end, waiting to take her in ([19920, 114900] at 68)
-GATE_6A_INTENT_PILOT_LEFT_TICKS = [19920]
+GATE_6A_INTENT_PILOT_LEFT_TICKS = [19980]  # 19920 before 7-1110
 GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # Carrick Road; the Bay of Brest (Bertheaume 104295 at 43b to 56; the Bay 111370 at 45c)
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
 # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
 # package 147, Mylor Point on its own shore: 110603 (110430 before), Windows' own figure
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110603]
+# package 147, the pilot's course out of Falmouth (7-1110): 111873
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 111873]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
 # package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
 # package 147, Mylor Point on its own shore: 111525 (111355 before), Windows' own figure
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111525
+# package 147, the pilot's course out of Falmouth (7-1110): 112856
+GATE_6A_INTENT_BROUGHT_UP_TICK = 112856
 # the boat for the prices (111780 at 68, 105360 at 43b)
 # package 147, step 4: 111420 (111300 before)
 # package 147, Mylor Point on its own shore: 111600 (111420 before), Windows' own figure
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111600
+# package 147, the pilot's course out of Falmouth (7-1110): 112920
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 112920
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -5191,7 +5211,8 @@ GATE_6A_INTENT_SOLD_TICK = None
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
 # package 147, Mylor Point on its own shore: 2,125 (2,104 before), as Windows'
-GATE_6A_INTENT_LINES = 2125
+# package 147, the pilot's course out of Falmouth (7-1110): 2,180 (2,125 before)
+GATE_6A_INTENT_LINES = 2180
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5258,7 +5279,10 @@ GATE_6A_INTENT_DIGEST = (
     # package 147, the Black Rock's mark on the rock itself (7-1104): five lines, the rock made out
     # from the Road and warned of on her way out, as GATE_5C_MERCHANT_DIGEST's; every other line,
     # her ticks and her end the same: was b4f14722bae895b8
-    "6fbc7d5b2376ab93"
+    # package 147, the pilot's course out of Falmouth (7-1110): she stands out S S E for S by E, and
+    # her day parts from there: 1,718 lines out and 1,773 in, her ticks as above, in the same road
+    # of Bertheaume at the end: was 6fbc7d5b2376ab93
+    "3e5c12e44879c71d"
 )
 
 
@@ -5368,8 +5392,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
         # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
-        # Mylor Point on its own shore: 110280 on Linux too
-        "the pilot waits": ([e.tick for e in waits], [110280], [110280]),
+        # Mylor Point on its own shore: 110280 on Linux too; the pilot's course out of Falmouth
+        # (7-1110): his cutter waits for her to shorten sail, 110280, and he for the flood, 111540
+        "the pilot waits": ([e.tick for e in waits], [110280, 111540], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5409,8 +5434,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 68: in the Bay again, let go in thirteen and a half (the figure as the
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
-    assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
-    assert "wait for the flood to slacken" in waits[0].text
+    # package 147, the pilot's course out of Falmouth (7-1110): in twelve and a half, the same road
+    assert "in twelve fathoms and a half" in [e for e in log if e.kind == "ship.anchored"][1].text
+    assert "wait for the flood to slacken" in waits[-1].text
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -5572,7 +5598,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
     # package 147, the Black Rock's mark on the rock itself (7-1104): the same seven lines as
     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 60dcc243de63ffef
-    "6d058d9a61ec18c4"
+    # package 147, the pilot of Falmouth's words (7-1110): one line, as GATE_5B_DIGEST's: was
+    # 6d058d9a61ec18c4
+    "d4336422b3cbeaae"
 )
 
 
