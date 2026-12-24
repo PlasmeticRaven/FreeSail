@@ -5408,3 +5408,14 @@ her at 4.7, and sees "a sail" and no more.
 tender finds her. Tried: the lugger put at the place above, and at the north, the east, the south and the west of her beat, on this
 chart and on Dartmouth's. The whole walk passes all ten times; she is made out by rig at 3.8 to 4.0 miles and passed at 1.4 to 2.5, still beating to
 and fro.
+
+**A line added after its first reading: she is not fought.** The walk was said to protect that, and nothing in it asked. The view's reader had the
+tender fire seven rounds at the lugger as she passed, none hitting, and the walk went through. It asks now that neither ship has a far round
+on her and that neither has struck. The same planted again here (seven rounds, from 1.6 to 2 miles): the walk fails at the new line, and with
+that line out it passes.
+
+*What keeps the peace in it:* the lugger has no captain, and the tender's leaves the ship to the seated script, which orders no fight. By the game's
+rules she would not be fought either: she shows no colours, and is passed beyond the mile at which a cruiser engages. The reader notes that a rules
+captain would rather have closed her to make her out; that is a different walk, and nothing is built for it. By the reader's own trial, the
+lugger's beat slid against the tender's day by up to four hours each way, the old staging loses her in 26 of 161, the first at three minutes, and
+this one in none.
