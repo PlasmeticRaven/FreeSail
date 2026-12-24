@@ -3332,3 +3332,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - LOCAL READERS: a30e (318 delta), ac31 (329), af7a (341) = THREE.
 - TO TELL OWNER: a dead seat still HELD in an older save is not healed by loading: stand down and seat again. 
 - NEXT NUDGE 510. NEXT FAULT 347.
+
+== 23:26 UTC 24 Dec ==
+- OWNER's SECOND WORD on rocks (23:22; verbatim README + 330): avoided a hidden rock by (1) knowing it + rough dimensions/shape, (2) a marker stick at its centre, (3) seeing it under water close in certain light. PLACED: (a) shape in the danger's words, (b) period marks on rocks into chart data + count, both -> chart (trig_016HoAGh TO FIRE 23:30); (c) lookout seeing a sunken rock by the water's colour: NOT BUILT, ASK OWNER yes/no.
+- Chart 23:14 Falmouth course 158: RULED in (last commit of Mylor Point's step, can be left off; pilot's words; days judge; Road's mark to channel's middle after the reach). NEW FAULT 347 (port file's tide words read by no code). Rounding of captain's course to a whole point -> tell 134 (OWED, with 347).
+- View reader V13b on f611e0a6: PASS no must; V13's must stands; mend the SHOWING with it -> 138 (trig_01Nju98P TO FIRE 23:30).
+- Owner's-word triggers fired 23:24 (chart, 134). Recorded 9c4f2e57.
+- Check-in re-armed: trig_016DmvKnehfp4Gz8m7LdDd8K fires 00:05.
+- NEXT NUDGE 510. NEXT FAULT 348.
