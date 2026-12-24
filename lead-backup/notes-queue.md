@@ -3187,3 +3187,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 20:39: V12 (view reader, 3e82f141) on the walk's 5398beb7: no must, one may (ask for rounds and hits, not damage empty): TO TELL CHART with its next message. Trunk c617a21d.
 - 20:41: V18 part 2 (door's reader, 052ba576): 3fedde01 PASS no must, one may (a line holding the six seconds between a few and ten; nothing tests the six seconds themselves). TO RECORD under 311 with ac31's verdict on both; then 8bacdca5 + 3fedde01 merge by kind after the stack.
 - 20:42: CHECK-IN fired and RE-ARMED ONE (fires ~21:22).
+- 20:45: ac31 on 8bacdca5 + 3fedde01: no must, two mays; recorded with V18 part 2 (trunk d24fd79c). BOTH tests-only commits: two readers, no must: MERGE BY KIND after 148's stack (tip 3fedde01; merge by hash after ac5d20f5). ac31 corrected its earlier part (c). Local readers running now: the two triage readers only.
