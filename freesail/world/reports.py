@@ -973,17 +973,50 @@ def leaves_of(ship: Any, agent: Any) -> list[Any]:
     return _kept(agent)
 
 
-def _heard_again(ship: Any, agent: Any) -> None:
+def _plain(words: str) -> str:
+    return " ".join(str(words).lower().split()).strip(" .!")
+
+
+def heard_at_load(world: Any) -> list[str]:
+    """For the door that loads a checkpoint: every station whose leave is from before it was kept as
+    he spoke has his words heard again there and then, and what lapses by it is said, to the player
+    and to the station."""
+    out = []
+    for hull in (getattr(world, "hulls", None) or {}).values():
+        ship = getattr(hull, "ship", None)
+        held = [*(hull.__dict__.get("agents") or {}).values()]
+        if getattr(world, "player_seat", None) is not None and world.player_seat.world is hull:
+            held.append(world.player_seat)
+        for h in held:
+            a = h.agent
+            if not hasattr(ship, "parts") or not _gives_orders(a) or a.leaves is not None:
+                continue
+            lapsed = _heard_again(ship, a)
+            if lapsed:
+                said = (
+                    f"Leave the captain had given the {h.station.name} has lapsed: "
+                    f"{'; '.join(lapsed)}. The save is an older build's, and does not show whether "
+                    "he took it back since. It is to be asked for again."
+                )
+                out.append(said)
+                a.notices.append(said)
+    return out
+
+
+def _heard_again(ship: Any, agent: Any) -> list[str]:
     """The leave of a station whose checkpoint is from before it was kept as he spoke: what he was
     told in one list and what he was allowed by name in another, with nothing to say which came
     last. The World's inputs have the captain's own orders in their turn, those refused among them
     ("you may not tack ship" was, of a thing told and not named), and he is heard again by them, as
-    a replay hears him, from when the station was last taken. What they have not (a model captain's
-    words) comes before, and a grant of those falls to any word that takes one back: where it cannot
-    be known, the less."""
+    a replay hears him, from when the station was last taken.
+
+    A model captain's words are in neither list, and only the log shows that there were any: what
+    was given before the last of them may have been taken back by it. That lapses, and so does a
+    grant which cannot be dated (the lead's ruling of 24 December 2026: a leave taken back never
+    stands again after a load). Returns the orders whose leave has lapsed."""
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
-    from freesail.orders.stations import CONVERSATION_VERBS, allowed_words, read_grant, recognises
+    from freesail.orders.stations import read_grant, said_to
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
@@ -994,37 +1027,62 @@ def _heard_again(ship: Any, agent: Any) -> None:
     agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
     agent.allowances = {}
     if not left and not named:
-        return
+        return []
     since = max((x.tick for x in getattr(agent, "leavings", None) or ()), default=-1)
     turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
     dated = set()
-    for said_to_her in getattr(world_of(ship), "inputs", None) or ():
-        text, tick = str(said_to_her.get("order") or ""), int(said_to_her.get("tick") or 0)
-        if not text or said_to_her.get("actor") not in (None, "captain"):
+    world, mine = world_of(ship), str(getattr(getattr(agent, "station", None), "name", "") or "")
+    refused = {
+        (e.tick, (e.data or {}).get("order"))
+        for e in (world.log if world is not None else ())
+        if e.kind == "order.rejected"
+    }
+    unkept = max(
+        (
+            e.tick
+            for e in (world.log if world is not None else ())
+            if e.kind == "agent.told"
+            and (e.data or {}).get("speaker") == "captain"
+            and (e.data or {}).get("station") == mine
+        ),
+        default=-1,
+    )
+    # from the last word back: the same sentence said to another station, or before anyone sat at
+    # this one, is not his (the door's reader, 24 December). What is between two words found was
+    # said between them
+    for said in reversed(getattr(world, "inputs", None) or ()):
+        text, tick = str(said.get("order") or ""), int(said.get("tick") or 0)
+        if tick <= max(since, unkept):
+            break
+        if not text or said.get("actor") not in (None, "captain"):
             continue
-        by_name = allowed_words(text)
-        if by_name is not None:
-            gives, rest = by_name
-            try:
-                grant = read_grant(ship, None, rest)
-            except OrderError:
-                continue
-            if tick > since and (grant in named or not gives):
-                turns.append(("may" if gives else "may not", grant, rest))
-                dated.add(grant)
-        elif recognises(text, ship) in CONVERSATION_VERBS:
-            said = " ".join(str(text).split())
-            at = next((i for i, w in enumerate(left) if said.endswith(" ".join(w.split()))), None)
-            if at is not None:
-                turns += [("told", None, w) for w in left[: at + 1] if tick > since]
-                left = left[at + 1 :]
-    if since < 0:
-        turns += [("told", None, w) for w in left]
-    vocab, undated = load_vocabulary(), [g for g in named if g not in dated]
+        to = said_to(ship, text)
+        if to is None or to[0] != mine:
+            continue
+        _station, kind, words = to
+        if kind == "tell":
+            at = next(
+                (i for i in reversed(range(len(left))) if _plain(left[i]) == _plain(words)), -1
+            )
+            if at >= 0 and (tick, text) not in refused:
+                turns += [("told", None, w) for w in reversed(left[at:])]
+                left = left[:at]
+            continue
+        try:
+            grant = read_grant(ship, None, words)
+        except OrderError:
+            continue
+        if grant in named or kind == "may not":
+            turns.append((kind, grant, words))
+            dated.add(grant)
+    if since < 0 and unkept < 0:
+        turns += [("told", None, w) for w in reversed(left)]
+        left = []
+    turns.reverse()
+    vocab, lapsed = load_vocabulary(), [g.said() for g in named if g not in dated]
     with leave.remembering():
-        if undated and any(None in leave.orders_in(ship, vocab, w) for w in told):
-            undated = []
-        turns = [("may", g, f"{g.verb} {g.words}".strip()) for g in undated] + turns
+        if unkept >= 0:
+            lapsed += [x.text for x in leave.leaves(ship, vocab, left) if x.text not in lapsed]
         for kind, grant, words in turns:
             if kind == "told":
                 keep_captains_word(ship, agent, words)
@@ -1033,6 +1091,7 @@ def _heard_again(ship: Any, agent: Any) -> None:
             else:
                 gone = [g for g in agent.grants if grant.key and g.key == grant.key]
                 disallow_by_name(ship, agent, grant, words, gone)
+    return lapsed
 
 
 def _gives_orders(agent: Any) -> bool:
@@ -1078,10 +1137,17 @@ def keep_captains_word(
 
 def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> Any:
     """`you may <said>`: his word like any other, with the grant beside the order it gives. An
-    earlier grant of the same thing gives place. Returns what else the word changed."""
+    earlier grant of the same thing gives place. Returns what else the word changed; None where it
+    is no leave ("when I give the word"), and ends what stood of it."""
+    from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
-    change = keep_captains_word(ship, agent, f"you may {said}")
+    word = f"you may {said}"
+    change = keep_captains_word(ship, agent, word)
+    if hasattr(ship, "parts"):
+        heard = leave.orders_in(ship, load_vocabulary(), word)
+        if not any(h is not None and h.gives for h in heard) and leave.barred(word):
+            return None
     n = len(agent.bidden) - 1
     text = " ".join(str(said).lower().split())
 

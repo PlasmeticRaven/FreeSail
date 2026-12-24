@@ -1292,24 +1292,26 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
     by any grant of it (`let go the anchor` under `you may let go the best bower`: the
     ship's own anchor)."""
     from freesail.orders import stations
-    from freesail.world import leave
+    from freesail.world import leave, reports
 
     domain = harness.domain
-    grants = list(harness.grants())
-    mine = [g for g in grants if g.verb == order.verb]
+    # the entries themselves, and not their grants alone: what a leave has lost since is in them
+    # (the code reader, 24 December: a part taken back was still leave by this road)
+    given = [x for x in reports.leaves_of(world.ship, harness.agent) if x.grant is not None]
+    mine = [x for x in given if x.grant.verb == order.verb]
     if domain.is_course(order.verb, spec.object):
         mine += [
-            g
-            for g in grants
-            if g.verb != order.verb
-            and g.verb in vocab.verbs
-            and domain.is_course(g.verb, vocab.verbs[g.verb].object)
+            x
+            for x in given
+            if x.grant.verb != order.verb
+            and x.grant.verb in vocab.verbs
+            and domain.is_course(x.grant.verb, vocab.verbs[x.grant.verb].object)
         ]
     if not mine:
         return None
-    if any(not g.key and leave.names_no_other(world.ship, vocab, g, order) for g in mine):
+    if any(not x.grant.key and leave.names_no_other(world.ship, vocab, x, order) for x in mine):
         return True
-    mine = [g for g in mine if g.key]
+    mine = [x.grant for x in mine if x.grant.key]
     if not mine:
         return None
     named = stations.thing_named(world.ship, order.verb, order.verb_phrase, order.object or "")

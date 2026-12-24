@@ -3964,7 +3964,8 @@ class Harness:
         course for Brest`). `grant` is the grant as `orders.stations` read it: the order,
         the thing his words name where the order's reader knows it (checked: a course
         shaped for Brest is for Brest), and his other words, kept as said and judged by
-        the officer. Several grants of one order stand together. It stands through the
+        the officer. Several grants of one order stand together, but that what undoes an
+        earlier ends it (a course for another place; `world.leave`). It stands through the
         deck going to and fro, has force with the deck and without (the lead's nudge 468: one
         rule for leave), and ends when the captain takes it back or the officer is stood down
         or leaves (package 37g, item 17)."""
@@ -3982,6 +3983,12 @@ class Harness:
         )
         said = g.said()
         self.add_word(f"You may {said}.", f"a word from {by}")
+        if change is None:
+            self.note(f"To wait for the word of {by}: {said}.", kind="agent.deck")
+            return (
+                f"That is no leave yet: the {st.name} is to wait for {by}'s word. "
+                f"'You may {g.verb}' gives it when the time comes."
+            )
         self.note(f"Allowed by {by}: {said}.", kind="agent.deck")
         domain = self.domain
         what = ""
@@ -5892,10 +5899,9 @@ def _answer_as_leave(world: Any, held: Any, question: str, text: str) -> str:
         return words
     if not hasattr(ship, "parts") or _SAYS_NO.match(text):
         return ""
-    asked = [h for h in leave.orders_in(ship, load_vocabulary(), question) if h is not None]
-    if not asked or leave.orders_in(ship, load_vocabulary(), text):
+    order = leave.named_in(ship, load_vocabulary(), question)
+    if not order or leave.orders_in(ship, load_vocabulary(), text):
         return ""
-    order = asked[0].text
     how = f"'you may {order}' or " if name == OFFICER else ""
     return f"That is no leave to {order}: {how}'tell the {name} to {order}' gives it."
 

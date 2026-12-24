@@ -2570,7 +2570,8 @@ TOLD_IN_TURN = (
     (("if she closes our course ahead, luff",), "luff", True),
     (("I shall take in the royals; set the topgallants",), "take in the royals", False),
     (("tack ship", "I shall tack ship myself"), "tack ship", False),
-    (("tack ship", "tack ship when I give the word"), "tack ship", False),
+    # held for his word, it gives none and ends none (nudge 501)
+    (("tack ship", "tack ship when I give the word"), "tack ship", True),
     # a word that forbids its own clause forbids no other; and other ways of taking back
     (("cease firing and tack ship",), "tack ship", True),
     (("cease firing then steer north",), "steer north", True),
@@ -2650,6 +2651,30 @@ TOLD_IN_TURN = (
         "shape a course for Falmouth",
         False,
     ),
+    # plain orders, plainly given (nudge 491)
+    (("have them set the royals",), "set the royals", True),
+    (("have her steer north",), "steer north", True),
+    (("have them open fire",), "open fire", True),
+    (("the officer is to set the royals",), "set the royals", True),
+    (("the order is to tack ship",), "tack ship", True),
+    (("I allow you to set the royals",), "set the royals", True),
+    (("all hands set the royals",), "set the royals", True),
+    (("the master is to set the royals",), "set the royals", True),
+    # the owner's own words to an officer left with the deck, who judges the case
+    (
+        (
+            "If such a situation occurs as requires you to unmoor, you may, but only in the worst "
+            "case while I am ashore.",
+        ),
+        "unmoor",
+        True,
+    ),
+    # an "only" that is not of his word is the order's own, as captains have said it
+    (("come up a quarter point only",), "come up a quarter point", True),
+    (("tack ship without delay",), "tack ship", True),
+    (("set the royals, there is no time to lose",), "set the royals", True),
+    (("tack ship? No.",), "tack ship", False),
+    (("tack ship", "tack ship? No."), "tack ship", False),
     # what he keeps to himself he keeps through the "and", till he says "you"
     (("I shall tack ship and set the royals",), "set the royals", False),
     (("I shall tack ship and you will set the royals",), "set the royals", True),
@@ -2880,6 +2905,33 @@ SAID_BEFORE = (
     ),
     (("you may tack ship", "you may not tack ship", "you may tack ship"), *[["tack ship"]] * 2),
     (("you may tack ship", "-", "tell the {o} to heave to"), ["heave to"], []),
+    # the same sentence said to another station first, or to one nobody held, is not his (nudge 492)
+    (
+        (
+            "tell the master A word on the deck for you, sir.",
+            "you may tack ship",
+            "tell the {o} do not tack ship",
+            "tell the {o} A word on the deck for you, sir.",
+        ),
+        [],
+        ["tack ship"],
+    ),
+    (
+        (
+            "tell the lookout belay that",
+            "you may tack ship",
+            "tell the {o} to set the royals",
+            "tell the {o} belay that",
+        ),
+        ["tack ship"],
+        ["tack ship"],
+    ),
+    (
+        ("tell the master do not tack ship", "you may tack ship", "tell the {o} do not tack ship"),
+        [],
+        ["tack ship"],
+    ),
+    (("you may tack ship", "master, you may not tack ship"), ["tack ship"], ["tack ship"]),
 )
 
 
@@ -2888,7 +2940,8 @@ def test_a_checkpoint_of_before_hears_the_captain_again_in_his_order(said, stand
     """The door's reader, 23 December (nudge 479): a checkpoint from before the leave was kept as he
     spoke has what he told in one list and what he allowed in another, and an order he had taken
     back stood again. The World's inputs have his words in their turn; and a grant with no word of
-    his to be found (the reader's fourth plant) is kept, unless a word takes something back."""
+    his to be found lapses, whatever else he said (nudge 499: a leave taken back never stands again
+    after a load)."""
     w = world_at()
     s = _officer_seated(w)
     his = s.station.name
@@ -2905,11 +2958,10 @@ def test_a_checkpoint_of_before_hears_the_captain_again_in_his_order(said, stand
     before = tuple(Grant(verb) for verb in named)
     a.__dict__["grants"], a.leaves, a.bidden, a.ordered, a.heard_upto = before, None, None, [], 0
     assert [x[1] for x in reports.leaves_of(w.ship, a)] == stands
-    a.leaves, a.bidden, a.told, a.__dict__["grants"] = None, None, [], (Grant("wear ship"),)
-    assert [g.verb for g in s.grants()] == ["wear ship"]
-    a.leaves, a.bidden, a.told = None, None, ["belay that"]
-    a.__dict__["grants"] = (Grant("wear ship"),)
-    assert s.grants() == ()
+    for told in ([], ["belay that"]):
+        a.leaves, a.bidden, a.told = None, None, list(told)
+        a.__dict__["grants"] = (Grant("wear ship"),)
+        assert s.grants() == ()
 
 
 def test_the_old_list_is_not_laid_over_what_a_replay_has_heard():
@@ -2963,6 +3015,118 @@ def test_what_is_allowed_by_name_is_ended_by_any_word_that_takes_it_back(allowed
     assert "taken back" in e.text, e.text
     assert not tools.told_order(w, his, asked), e.text
     assert s.grants() == () and asked.lower() not in s.agent.leaves_said(), s.agent.leaves
+
+
+@pytest.mark.parametrize(
+    "gave",
+    ["you may set the royals", "tell the {o} to set the royals", "you may set the royals now"],
+)
+def test_a_part_taken_out_of_a_leave_is_no_leave_however_it_was_given(gave):
+    """The code reader, 24 December (nudge 491): the log said that the captain's word held no longer
+    for the main royal, and the officer allowed by name to set the royals set it all the same."""
+    for back in (
+        "you may not set the main royal",
+        "tell the {o} do not set the main royal",
+        "tell the {o} to take in the main royal",
+        "tell the {o} to furl the main royal",
+    ):
+        w = world_at()
+        s = _officer_seated(w)
+        his = s.station.name
+        w.submit(gave.format(o=his))
+        e = w.submit(back.format(o=his))
+        assert "holds no longer for the main royal" in e.text, e.text
+        assert not tools.told_order(w, his, "set the main royal"), back
+        assert tools.told_order(w, his, "set the fore royal"), back
+
+
+def test_leave_by_name_waits_for_his_word_and_is_forbidden_as_plainly():
+    """The code reader's played cases of 24 December: "you may tack ship when I give the word" was
+    leave at once, and "you may no longer tack ship" was refused as no order and the leave stood."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    for words in ("when I give the word", "only on my order", "as soon as I say so"):
+        e = w.submit(f"you may tack ship {words}")
+        assert e.kind == "agent.deck" and "That is no leave yet" in e.text, e.text
+        assert not tools.told_order(w, his, "tack ship"), words
+    for taken in ("you may no longer", "you may never", "you may not"):
+        w.submit("you may tack ship")
+        assert tools.told_order(w, his, "tack ship")
+        assert "the captain's word is taken back" in w.submit(f"{taken} tack ship").text
+        assert not tools.told_order(w, his, "tack ship"), taken
+
+
+@pytest.mark.parametrize(
+    "asks", ["whether to tack ship", "whether I may tack ship", "if I may tack ship"]
+)
+def test_a_bare_yes_is_said_to_be_no_leave_however_the_officer_asked(asks, monkeypatch):
+    """The door's reader's should of 24 December: the line had gone from "ask the captain whether",
+    the one form that the kept playtests hold."""
+    monkeypatch.setitem(globals(), "ASKED", f"ask the captain {asks}")
+    w, h, s, _give = _asks_and_is_answered("a model", False)
+    result = str(tools.call(w, h.station.name, "answer", {"text": "Yes"}))
+    assert "That is no leave to tack ship: 'you may tack ship' or" in result, result
+    assert not tools.told_order(w, s.station.name, "tack ship")
+
+
+def _of_an_older_build(w, agent, told=(), named=()):
+    """The station's words as a build from before this kept them."""
+    agent.leaves, agent.bidden, agent.ordered, agent.heard_upto = None, None, [], 0
+    agent.told = list(told)
+    agent.__dict__["grants"] = tuple(Grant(v) for v in named)
+
+
+def test_an_older_save_with_a_model_captain_keeps_no_leave_it_cannot_show(tmp_path):
+    """The door's reader's second must on 7289cea8, and the lead's ruling (nudge 499): the older
+    builds kept a model captain's words in neither list, so a leave taken back stood again after a
+    load. What was given before the last of them lapses, named or told; the load says so, to the
+    player and to the station; and what the player said after it stands."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit(f"tell the {his} to set the royals")
+    w.run(5)
+    w.record(
+        Severity.NOTABLE,
+        "agent.told",
+        f"The captain (Mr Pope), on the quarterdeck, to the {his}: do not tack ship",
+        data={"station": his, "words": "do not tack ship", "speaker": "captain"},
+    )
+    w.run(5)
+    w.submit(f"tell the {his} to heave to")
+    _of_an_older_build(w, s.agent, ["set the royals", "heave to"], ["tack ship"])
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    line = f"Leave the captain had given the {his} has lapsed: tack ship; set the royals."
+    assert any(x.startswith(line) for x in report.words), report.words
+    again = copy.agents[his].agent
+    assert again.leaves_said() == ["heave to"]
+    assert any(x.startswith(line) for x in again.notices)
+    # said once: a save of this build has nothing to hear again
+    replay.save_to_file(copy, tmp_path / "again.json")
+    _, second = replay.load_report(tmp_path / "again.json", ship_factory)
+    assert not [x for x in second.words if "lapsed" in x]
+
+
+def test_an_older_saves_words_from_before_the_station_was_last_taken_are_not_his():
+    """The door's reader's plant that no test held: what the last officer was told is no leave of
+    the one who has the station now, by the checkpoint of a build that kept them in one list."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit(f"tell the {his} to set the royals")
+    w.submit(f"stand down the {his}")
+    w.run(5)
+    s.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
+    w.submit(f"tell the {his} to heave to")
+    _of_an_older_build(w, s.agent, ["set the royals", "heave to"])
+    assert [x[1] for x in reports.leaves_of(w.ship, s.agent)] == ["heave to"]
 
 
 def test_the_lines_of_leave_by_name_say_what_was_ended_and_what_was_not():
@@ -3236,7 +3400,6 @@ NO_ORDER = (
     "who told you to {}?",
     "it is too soon to {}",
     "it is too late to {}",
-    "we are in no state to {}",
     "if we {} we shall lose a spar",
     "had we {} we should have lost a spar",
     "the French will {} before noon",
@@ -3263,7 +3426,6 @@ NO_ORDER = (
     "a signal to {}",
     "the enemy had to {}",
     "you were right to {}",
-    "no order to {} was given",
     "I will tell you when to {}",
     "leave it to me to {}",
     "the frigate to windward is to {}",
@@ -3294,12 +3456,175 @@ FORBIDDEN = (
     "no one is to {}",
     "no hands are to {}",
     "do not: {}",
+    "I shall {} myself",
+    "never: {}",
+    "we are in no state to {}",
+    "no order to {} was given",
+)
+
+
+# The code reader's own lists on 7289cea8 (24 December): what it held to be plain orders, but the
+# asides and the conditions with no comma that the lead's nudge 501 left out
+PLAINLY = (
+    "You have my order to {}",
+    "I give you an order to {}",
+    "I give the order to {}",
+    "I am giving the order to {}",
+    "here is your order to {}",
+    "this is an order to {}",
+    "it is an order to {}",
+    "take this as an order to {}",
+    "consider it an order to {}",
+    "this is the signal to {}",
+    "the signal is to {}",
+    "the order is to {}",
+    "the officer is to {}",
+    "the officer of the watch is to {}",
+    "the lieutenant is to {}",
+    "the mate is to {}",
+    "the master is to {}",
+    "the bosun is to {}",
+    "the officer has my leave to {}",
+    "the officer has leave to {}",
+    "the mate has my order to {}",
+    "he is to {}",
+    "they are to {}",
+    "the captain orders you to {}",
+    "the captain wants you to {}",
+    "the captain wishes you to {}",
+    "the captain desires you to {}",
+    "the captain says to {}",
+    "the captain's order is to {}",
+    "the plan is to {}",
+    "why don't you {}",
+    "have them {}",
+    "have him {}",
+    "have her {}",
+    "let him {}",
+    "my orders are {}",
+    "your orders are {}",
+    "all hands {}",
+    "I allow you to {}",
+    "have the other watch {}",
+    "let the other watch {}",
+    "the thing is to {}",
+    "the best thing is to {}",
+    "lay aloft to {}",
+)
+# ...what forbids an order or takes it back, by the closed classes of words
+BARRED = (
+    "you shouldn't {}",
+    "we shouldn't {}",
+    "you cannot {}",
+    "we cannot {}",
+    "let no one {}",
+    "let nobody {}",
+    "let no man {}",
+    "none of you {}",
+    "none of you is to {}",
+    "none is to {}",
+    "no officer may {}",
+    "no officer is to {}",
+    "no watch is to {}",
+    "you aren't to {}",
+    "you may no longer {}",
+    "you are no longer to {}",
+    "you must no longer {}",
+    "no longer {}",
+    "you have no leave to {}",
+    "you've no leave to {}",
+    "you no longer have leave to {}",
+    "you have my leave no longer to {}",
+    "I revoke your leave to {}",
+    "I withdraw your leave to {}",
+    "I take back my leave to {}",
+    "I refuse you leave to {}",
+    "you are refused leave to {}",
+    "I'd rather you didn't {}",
+    "I'd rather we didn't {}",
+    "you mayn't {}",
+    "you ain't to {}",
+    "I no longer want you to {}",
+    "in no event {}",
+    "at no time {}",
+    "no one shall {}",
+    "nobody shall {}",
+    "I take back my order to {}",
+    "I take back the order to {}",
+    "I withdraw my order to {}",
+    "I cancel my order to {}",
+    "I countermand my order to {}",
+    "cancel the order to {}",
+    "cancel my order to {}",
+    "my order to {} is cancelled",
+    "my order to {} is withdrawn",
+    "the order to {} is cancelled",
+    "the order to {} no longer stands",
+    "the order to {} no longer holds",
+    "disregard my order to {}",
+    "ignore my order to {}",
+    "forget my order to {}",
+    "forget the order to {}",
+    "I've changed my mind about the order to {}",
+    "{}? No",
+    "{}? Never",
+    "{}, no",
+    "{} not",
+    "{} no more",
+    "{} no longer",
+    "I wouldn't {}",
+    "refuse to {}",
+    "no reason to {} now",
+    "no cause to {}",
+    "there is no reason to {} now",
+    "you didn't hear me say {}",
+    "it isn't safe to {}",
+    "it is no longer safe to {}",
+    "let no one / nobody / no man {}",
+)
+# ...and what holds it for the captain's word: it gives none, and ends none
+HELD = (
+    "only the captain is to {}",
+    "it is for me to {}",
+    "only the captain may {}",
+    "leave it to me to {}",
+    "wait for my order to {}",
+    "wait for my word to {}",
+    "{} once I say so",
+    "{} if I say so",
+    "{} only if I say so",
+    "{} as soon as I say so",
+    "{} the moment I say",
+    "{} at my call",
+    "{} only with my leave",
+    "{} by my leave only",
+    "{} only when told",
     "{} only on my order",
     "{} when I tell you",
     "{}, but only at my signal",
-    "I shall {} myself",
-    "never: {}",
 )
+
+
+@pytest.mark.parametrize("asked", ["set the royals", "tack ship", "heave to", "steer west"])
+def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked):
+    """The lead's ruling of 24 December (nudge 501): the reading of how captains speak stays wide,
+    and leave is barred by the few words English has for it, and by no list of phrases: the
+    negators, the verbs that take back, and what waits for the captain's word."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+    order = grammar.parse(ship, asked, vocab)
+
+    def may(*told: str) -> bool:
+        return leave.told_covers(ship, [t.format(asked) for t in told], asked, order, vocab)
+
+    assert not [w for w in PLAINLY if not may(w)]
+    assert not [w for w in (*BARRED, *HELD) if may(w)]
+    assert not [w for w in BARRED if may("{}", w)]
+    assert not [w for w in HELD if not may("{}", w)]
 
 
 @pytest.mark.parametrize("asked", ["set the royals", "tack ship", "steer west", "heave to"])

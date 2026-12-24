@@ -35,7 +35,8 @@ was matched by its order word alone and kept one to a word). `read_grant` reads 
 captain's words: the order, the thing they name where the order's own reader knows it (a
 place for a course shaped, an anchor by its name, a person sent for), which is checked
 when the officer gives the order, and his other words, kept as said for the officer to
-judge. Several grants of one order stand together. A grant that resolves by its first
+judge. Several grants of one order stand together, but that a course for one place ends one for
+another (`world.leave`). A grant that resolves by its first
 word to an order the officer may give already is refused, with the longer orders that
 begin with the same word named (`you may set the reckoning` granted the sail verb `set`),
 and so are two orders joined in one sentence (`you may tack or wear`).
@@ -141,7 +142,9 @@ _TAKE_DECK = re.compile(r"^(?:i have the deck|i'll take the deck|the captain has
 # `you may ...` to the officer, or to a station named before the comma (package 41:
 # 'master, you may heave to'; 'Mr Ellis, you may heave the lead'), as the deck's giving
 # names him
-_ALLOW = re.compile(r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>not )?(?P<rest>.+)$")
+_ALLOW = re.compile(
+    r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>(?:not|never|no longer|no more) )?(?P<rest>.+)$"
+)
 _HAND_OVER = re.compile(r"^hand over the deck\s*$")
 # the deck's conversation (package 41): `say <words>` (not `say to the <station>`, which
 # is `tell`), and the lookout's `hail <words>` (`hail the deck <words>`)
@@ -1307,6 +1310,9 @@ def _deck(
         if not any(g.verb == grant.verb for g in agent.grants()):
             # leave he gave by telling him, and not by name, is ended by the same words
             change = reports.keep_captains_word(ship, held, f"you may not {rest}")
+            if not (change.ended or change.less) and not grant.words:
+                # "you may not set": whatever he had told him to set
+                change = reports.disallow_by_name(ship, held, grant, rest) or change
             if change.ended or change.less:
                 return "agent.deck", agent.told_no(rest, change), data
         return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
@@ -1448,11 +1454,22 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
     return None
 
 
-def allowed_words(text: str) -> tuple[bool, str] | None:
-    """(whether he allows it, his words for the order) of `you may ...` and `you may not ...`,
-    said to a station; None of any other sentence."""
+def said_to(ship: Any, text: str) -> tuple[str, str, str] | None:
+    """(the station, "may" | "may not" | "tell", his words) of a sentence of the captain's to a
+    station, as the deck reads whom it is to; None of any other."""
     m = _ALLOW.match(normalise(text).replace(" , ", ", "))
-    return None if m is None else (not m.group("not"), m.group("rest").strip(" ."))
+    if m is not None:
+        who = " ".join((m.group("who") or "").split())
+        station = _station_in(who, ship) if who else OFFICER
+        rest = m.group("rest").strip(" .")
+        return None if station is None else (station, "may not" if m.group("not") else "may", rest)
+    if recognises(text, ship) != "tell":
+        return None
+    try:
+        station, words = _split_ask(text, ship, "tell")
+    except OrderError:
+        return None
+    return station, "tell", " ".join(str(words).split())
 
 
 def read_grant(
