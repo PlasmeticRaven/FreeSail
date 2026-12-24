@@ -3261,3 +3261,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - MERGE ORDER (tree-equality): on 315 green: ac5d20f5 ALONE (3fedde01 tests-only WAITS: it is not in 316's stage). On 316 green + trunk check done: 9a53d5db, then 3fedde01, then the walk 4208cff2, one push.
 - Run 315 at 22:20: 13 green, 1 running (windows slow shard 1).
 - NEXT NUDGE 500. NEXT FAULT 343.
+
+== 22:25 UTC 24 Dec ==
+- PLAY READER on 303 fifth a2ecafd4: TWO MUSTS (M1 home by own ship's boat leaves prompt with ship that left: _aboard_again w/o put_aboard; M2 = NEW FAULT 343 visitor/quay standing order taken). SIXTH COMMIT asked (NUDGE 500, 8db70b5e); 4 shoulds -> point 9 of 151's brief. Chart's reader V11 still to come. NO WHOLE RUN on 303.
+- 318 does not wait for 303: if a30e + journals' V23 clean -> stage 318 ALONE on 7afeecb5 (new worktree) + whole run.
+- JOURNALS' V22 on bb4a20b8: PASS no must (0ac3c549). Sent to 134 (trig_01KLyyPA TO FIRE 22:28). Mays under 240, 221.
+- MEMORY: kernel killed a process ~22:23; three local readers told (max 2 workers, rerun anything killed). My key check took 82 s.
+- Background b2c75uy4z waits for run 315 to complete.
+- NEXT NUDGE 501. NEXT FAULT 344.
