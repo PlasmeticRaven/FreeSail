@@ -511,7 +511,13 @@ def test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_
     server = M.build_server(bridge)
     out: dict[str, Any] = {}
 
-    async def script(c: Any) -> None:
+    async def script(client: Any) -> None:
+        # (the first result, the brief with the situation and the first sample, is
+        # longer than one result may be and comes in parts: read to its last part, as a
+        # model reads it, before the pictures are asked for; carried fault 262)
+        from test_mcp_server import Whole
+
+        c = Whole(client)
         await c.call_tool("readings", {})
         out["chart"] = await c.call_tool("chart", {})
         out["ship"] = await c.call_tool("ship_view", {"facing": "90"})
