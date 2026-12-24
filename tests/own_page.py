@@ -35,6 +35,13 @@ ON_THE_MACHINE = ("127.0.0.1", 50000)
 # run 301 one page had not drawn her in Playwright's own 30 s, those before and after it in 5.
 # A page that opens is waited for no longer than it takes; one that never does fails still.
 PAGE_OPEN_MS = 120_000
+# The game's page with its game in it. It says "connected" as its line to the server opens; what
+# it shows of the game, the ship's name first, comes in the server's first message after that
+# (`client/app.js`, "hello"), and a test that reads the page must wait for both (carried fault 301)
+GAME_IN_THE_PAGE = (
+    "document.getElementById('status').textContent === 'connected'"
+    " && !!(window.FreeSailApp && window.FreeSailApp.state.snapshot)"
+)
 # How long a game's server waits, before it is asked to stop, for the pages just closed to be
 # gone from it (`close_served`); a page left open is not waited for past this
 PAGES_GONE_S = 10.0
