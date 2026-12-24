@@ -13321,7 +13321,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
     # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
     # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
-    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on: her
+    # marks lie at a mile, and she runs past them, to 1.25 miles in this wind and 1.44 in a
+    # south-wester (the play's reader), so she is asked for within 1.5 (1.1 before)
     lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
     assert lugger.brain is None
     for ship in (raven, lugger):
@@ -13329,7 +13331,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
         assert not ship.struck and not ship.prize, (ship.name, ship.prize)
     beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
     assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
-    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
+    mile = units.NAUTICAL_MILE
+    assert all(bearing_and_distance(leg[1], beat)[1] < 1.1 * mile for leg in lugger.plan)
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.5 * mile
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
