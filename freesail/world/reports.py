@@ -66,6 +66,8 @@ __all__ = [
     "officer_words",
     "send_for_the_captain",
     "tick",
+    "allow_by_name",
+    "disallow_by_name",
     "keep_captains_word",
     "leaves_of",
 ]
@@ -952,25 +954,40 @@ def captains_words(agent: Any) -> list[str]:
 
 def leaves_of(ship: Any, agent: Any) -> list[Any]:
     """What stands for a station by the captain's word (`world.leave`), kept as he speaks. Worked
-    out from his words where it was not: a checkpoint from before, whose named leaves
-    (`AgentState.grants`) are his word as well."""
+    out from his words where it was not: a checkpoint from before, whose named grants, and the
+    allowances before them, are his word as well."""
+    from freesail.orders.stations import read_grant
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
     words = captains_words(agent)
-    if getattr(agent, "leaves", None) is None or getattr(agent, "heard_upto", 0) > len(words):
-        named = [f"you may {g.verb} {g.words}" for g in getattr(agent, "grants", None) or ()]
-        stands, ordered = [], []
-        for n, said in enumerate(named, start=-len(named)):
-            stands, ordered, _ = leave.hear(ship, load_vocabulary(), stands, ordered, n, said)
-        agent.leaves, agent.ordered, agent.heard_upto = stands, ordered, 0
+    if not hasattr(ship, "parts"):
+        return _kept(agent)
+    vocab = load_vocabulary()
+    if getattr(agent, "leaves", None) is None:
+        old = [read_grant(ship, v, w) for v, w in (agent.allowances or {}).items()]
+        named = [*old, *(agent.__dict__.pop("grants", None) or ())]
+        agent.leaves, agent.ordered, agent.heard_upto, agent.allowances = [], [], 0, {}
+        for n, grant in enumerate(named, start=-len(named)):
+            _by_name(ship, vocab, agent, n, grant, f"{grant.verb} {grant.words}")
     with leave.remembering():
         for n in range(agent.heard_upto, len(words)):
-            agent.leaves, agent.ordered, _ = leave.hear(
-                ship, load_vocabulary(), agent.leaves, agent.ordered, n, words[n]
+            stands, agent.ordered, _ = leave.hear(
+                ship, vocab, _kept(agent), agent.ordered, n, words[n]
             )
+            _keep(agent, stands)
             agent.heard_upto = n + 1
-    return agent.leaves
+    return _kept(agent)
+
+
+def _kept(agent: Any) -> list[Any]:
+    from freesail.world import leave
+
+    return [leave.Leave(*x) for x in getattr(agent, "leaves", None) or ()]
+
+
+def _keep(agent: Any, stands: Any) -> None:
+    agent.leaves = [tuple(x) for x in stands]
 
 
 def keep_captains_word(
@@ -979,7 +996,7 @@ def keep_captains_word(
     """The captain's word to a station kept as his: the player's or the rules captain's, who
     speak as the captain himself (`speaker` None), or a model's at the captain's station. Any
     other station's is not, and is left where it is kept to be read. Returns what it changed
-    (`leave.Change`); a named leave that it ends is ended with it."""
+    (`leave.Change`)."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
@@ -988,14 +1005,78 @@ def keep_captains_word(
     if not hasattr(ship, "parts"):  # a point ship, whose grammar knows no order to be read
         agent.bidden = [*captains_words(agent), words]
         return leave.Change((), ())
-    vocab = load_vocabulary()
     before = leaves_of(ship, agent)
     n = len(captains_words(agent))
-    agent.leaves, agent.ordered, change = leave.hear(ship, vocab, before, agent.ordered, n, words)
+    stands, agent.ordered, change = leave.hear(
+        ship, load_vocabulary(), before, agent.ordered, n, words
+    )
+    _keep(agent, stands)
     agent.bidden, agent.heard_upto = [*captains_words(agent), words], n + 1
-    grants = getattr(agent, "grants", None) or ()
-    if change.ended and grants:
-        agent.grants = tuple(
-            g for g in grants if not leave.is_of(ship, vocab, f"{g.verb} {g.words}", change.ended)
-        )
     return change
+
+
+def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> None:
+    """`you may <said>`: his word like any other, with the grant beside the order it gives. An
+    earlier grant of the same thing gives place, and of the order whole where this is of it so."""
+    from freesail.orders.vocabulary import load_vocabulary
+
+    keep_captains_word(ship, agent, f"you may {said}")
+    n = len(agent.bidden) - 1
+    same = (grant.verb, grant.key, grant.thing)
+    gives_place = [
+        x
+        for x in _kept(agent)
+        if x.grant is not None
+        and x.n != n
+        and (
+            (x.grant.verb, x.grant.key, x.grant.thing) == same
+            or (not grant.key and x.grant.verb == grant.verb and not x.grant.key)
+        )
+    ]
+    _keep(agent, [x for x in _kept(agent) if x not in gives_place])
+    vocab = load_vocabulary() if hasattr(ship, "parts") else None
+    _by_name(ship, vocab, agent, n, grant, said, read=False)
+
+
+def _by_name(
+    ship: Any, vocab: Any, agent: Any, n: int, grant: Any, said: str, read: bool = True
+) -> None:
+    from freesail.world import leave
+
+    if read and vocab is not None:
+        stands, agent.ordered, _ = leave.hear(
+            ship, vocab, _kept(agent), agent.ordered, n, f"you may {said}"
+        )
+        _keep(agent, stands)
+    stands = _kept(agent)
+    mine = [k for k, x in enumerate(stands) if x.n == n]
+    if mine:
+        stands[mine[0]] = stands[mine[0]]._replace(grant=grant)
+        _keep(agent, stands)
+        return
+    # an order the reading makes nothing of by itself ("you may steer", and no course said)
+    text = " ".join(str(said).lower().split())
+    _keep(agent, [*stands, leave.Leave(n, text, (), "", grant)])
+    if n not in agent.ordered:
+        agent.ordered = [*agent.ordered, n]
+
+
+def disallow_by_name(
+    ship: Any, agent: Any, grant: Any, said: str, gone: Any = ()
+) -> tuple[str, ...]:
+    """`you may not <said>`: every leave for it ended, whichever word of his gave it: the grants
+    `gone`, with all else that their words gave; the order whole, where he names no thing of it;
+    else what is of the same thing. The words of the told ones ended."""
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    before = leaves_of(ship, agent)
+    words = {x.n for x in before if x.grant is not None and x.grant in gone}
+    told = [x.text for x in before if x.grant is None and x.n not in words]
+    left = [x for x in before if x.n not in words]
+    if hasattr(ship, "parts"):
+        left = leave.without(ship, load_vocabulary(), left, grant.verb, said)
+    _keep(agent, left)
+    keep_captains_word(ship, agent, f"you may not {said}")
+    now = {x.text for x in _kept(agent)}
+    return tuple(t for t in told if t not in now)

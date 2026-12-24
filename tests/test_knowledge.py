@@ -2834,6 +2834,65 @@ def test_you_may_is_leave_with_the_deck_or_without_till_it_is_taken_back(who):
     assert not tools.judge(w, his, "wear ship")[1]
 
 
+# What the captain allows by name, an order under it, and the words that take it back
+BY_NAME = (
+    ("shape a course for Falmouth", "shape a course for Falmouth", "tell the {o} belay that"),
+    (
+        "shape a course for Falmouth",
+        "shape a course for Falmouth",
+        "tell the {o} do not shape a course for Falmouth",
+    ),
+    ("shape a course for Falmouth", "shape a course for Falmouth", "you may not shape a course"),
+    ("send for the carpenter", "send for the carpenter", "tell the {o} belay that"),
+    ("tack ship when the wind serves", "tack ship", "tell the {o} belay that"),
+    ("heave to if she closes", "heave to", "tell the {o} please belay that"),
+    ("heave to if she closes", "heave to", "tell the {o} do not heave to"),
+    ("set the royals if it moderates", "set the royals", "tell the {o} belay my last"),
+    ("set the royals", "set the royals", "you may not set"),
+    ("set the royals", "set the royals", "tell the {o} take in the royals at once"),
+    ("steer", "steer west", "tell the {o} belay that"),
+    ("steer west", "steer west", "you may not steer"),
+    ("let go the best bower", "let go the best bower", "you may not let go the best bower"),
+)
+
+
+@pytest.mark.parametrize(("allowed", "asked", "back"), BY_NAME)
+def test_what_is_allowed_by_name_is_ended_by_any_word_that_takes_it_back(allowed, asked, back):
+    """The code reader, 23 December (nudge 475, M4): the leaves by name were kept in a list of their
+    own beside what stands, and the two parted: the log said that the captain's word was taken back
+    and the officer still might, or the grant was gone and the leave was not. There is one list. Off
+    watch and with the deck, what he may do is what the log has said."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    e = w.submit(f"you may {allowed}")
+    assert e.kind == "agent.deck" and f"The {his} may " in e.text, e.text
+    assert tools.told_order(w, his, asked) and len(s.grants()) == 1
+    e = w.submit(back.format(o=his))
+    assert "taken back" in e.text, e.text
+    assert not tools.told_order(w, his, asked), e.text
+    assert s.grants() == () and asked.lower() not in s.agent.leaves_said(), s.agent.leaves
+
+
+def test_a_thing_allowed_by_name_is_that_thing_and_no_other():
+    """`you may set the royals` off watch is no leave to set the courses: a grant whose thing the
+    game checks by no name was leave for its order whole."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit("you may set the royals")
+    w.submit("you may take in the topgallants")
+    for asked, may in (
+        ("set the royals", True),
+        ("set the main royal", True),
+        ("set the courses", False),
+        ("take in the topgallants", True),
+        ("take in the royals", False),
+    ):
+        assert tools.told_order(w, his, asked) is may, asked
+    assert [g.verb for g in s.grants()] == ["set", "take in"]
+
+
 @pytest.mark.parametrize("who", ["the player", "a model"])
 def test_the_leave_of_one_officer_is_not_the_next_ones(who):
     """The lead's question, 23 December (nudge 473): leave stands "until he takes it back or the
@@ -2982,7 +3041,7 @@ def test_an_order_never_told_is_judged_without_reading_every_word_by_the_grammar
     monkeypatch.setattr(grammar, "parse", lambda s, x, v: (asked.append(x), real(s, x, v))[1])
     told = ["Very good, Mr Pearce, I am happy with that; the night is fine.", "steer west"] * 50
     assert not told_covers(ship, told, "let go the best bower", order, vocab)
-    assert set(asked) - {"let go the best bower"} == {"steer west"}
+    assert {x.removesuffix(" xyzzy") for x in asked} - {"let go the best bower"} == {"steer west"}
 
 
 @pytest.mark.parametrize("who", ["the player", "a model"])

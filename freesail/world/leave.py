@@ -515,10 +515,18 @@ def _course(vocab: Any, order: Any) -> bool:
     )
 
 
-# A leave as it is kept: which of the captain's words gave it, the order's own words, the parts
-# taken out of it since, and what he said after it. Plain tuples, so that a checkpoint names no
-# class for them
-Leave = tuple[int, str, tuple[str, ...], str]
+class Leave(NamedTuple):
+    """One leave that stands: which of the captain's words gave it, the order's own words, the parts
+    taken out of it since, what he said after it, and the grant where he gave it by name ("you may
+    ..."; `agents.agent.Grant`). There is this one list and no other of what a station may do by the
+    captain's word: its named grants are read out of it. Kept as plain tuples (`AgentState.leaves`),
+    so that a checkpoint names no class for it."""
+
+    n: int
+    text: str
+    less: tuple[str, ...] = ()
+    rest: str = ""
+    grant: Any = None
 
 
 @_remembered
@@ -527,23 +535,24 @@ def hear(
 ) -> tuple[list[Leave], list[int], Change]:
     """The captain's `n`th word heard: the leaves that stand after it, which of his words held
     orders and are not taken back, and what it changed."""
-    was = {text: less for _, text, less, _ in stands}
+    was = {x.text: x.less for x in stands}
     held = False
     for heard in orders_in(ship, vocab, words):
         if heard is None:
             if held:
                 stands, held = (
-                    [x for x in stands if x[0] != n],
+                    [x for x in stands if x.n != n],
                     False,
                 )  # "tack ship; no, belay that"
             elif ordered:
                 back, ordered = ordered[-1], ordered[:-1]
-                stands = [x for x in stands if x[0] != back]
+                stands = [x for x in stands if x.n != back]
             continue
         held = True
         later = _read(ship, vocab, heard.text)
         kept: list[Leave] = []
-        for i, text, less, rest in stands:
+        for x in stands:
+            i, text, less = x.n, x.text, x.less
             told = _read(ship, vocab, text)
             if told is None:
                 continue
@@ -557,14 +566,15 @@ def hear(
             out = frozenset(less) | gone
             if gone and (not _parts(ship, text) or _parts(ship, text) <= out):
                 continue
-            kept.append((i, text, tuple(sorted(out)), rest))
+            kept.append(x._replace(less=tuple(sorted(out))))
         stands = kept
         if heard.gives:
-            stands = [x for x in stands if x[1] != heard.text] + [(n, heard.text, (), heard.rest)]
+            stands = [x for x in stands if x.text != heard.text]
+            stands.append(Leave(n, heard.text, (), heard.rest))
     if held:
         ordered = [*ordered, n]
-    now = {text: less for _, text, less, _ in stands}
-    given = tuple(t for i, t, _, _ in stands if i == n)
+    now = {x.text: x.less for x in stands}
+    given = tuple(x.text for x in stands if x.n == n)
     ended = tuple(t for t in was if t not in now)
     less = tuple(
         (t, _names(ship, frozenset(now[t]) - frozenset(was[t])))
@@ -589,6 +599,32 @@ def leaves(ship: Any, vocab: Any, told: Any) -> list[Leave]:
     for n, words in enumerate(told or ()):
         stands, ordered, _ = hear(ship, vocab, stands, ordered, n, words)
     return stands
+
+
+def names_no_other(ship: Any, vocab: Any, grant: Any, order: Any) -> bool:
+    """Whether a grant whose thing the game does not check by a name is of an order's gear, or of
+    none: "you may set the royals" is no leave to set the courses."""
+    told = _read(ship, vocab, f"{grant.verb} {grant.words}")
+    if told is None or told.verb != order.verb:
+        return True
+    asked, given = _gear(ship, order.text), _gear(ship, told.text)
+    return not asked or not given or asked <= given
+
+
+def without(ship: Any, vocab: Any, stands: list[Leave], verb: str, said: str) -> list[Leave]:
+    """What is left when he takes back an order by its name alone ("you may not set"), whatever
+    thing it was of; all of it, where he names a thing (`hear` ends that)."""
+    order = _read(ship, vocab, said)
+    if order is not None and (order.object or order.modifiers):
+        return stands
+    if _norm(said) != verb and vocab.phrase_to_verb.get(_norm(said)) != verb:
+        return stands  # "you may not let go the best bower": a thing by the verb's own words
+    told = {x.text: _read(ship, vocab, x.text) for x in stands}
+    return [
+        x
+        for x in stands
+        if (x.grant.verb if x.grant is not None else getattr(told[x.text], "verb", None)) != verb
+    ]
 
 
 def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
@@ -625,7 +661,7 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
     if order is None:
         return False
     asked, told_of = _gear(ship, text), frozenset()
-    for _, told_text, less, rest in stands or ():
+    for _, told_text, less, rest, _ in stands or ():
         told = _read(ship, vocab, told_text)
         if told is None or not _same(order, told):
             continue

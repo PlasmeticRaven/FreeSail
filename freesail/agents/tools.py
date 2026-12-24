@@ -1184,7 +1184,7 @@ def told_order(world: World, station: str, text: str) -> bool:
             return False
         harness = seat
     told, ship = reports.captains_words(harness.agent), world.ship
-    named = getattr(harness.agent, "grants", None) or getattr(harness.agent, "allowances", None)
+    named = harness.agent.grants or getattr(harness.agent, "allowances", None)
     if not told and not named:
         return False
     try:
@@ -1283,6 +1283,7 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
     by any grant of it (`let go the anchor` under `you may let go the best bower`: the
     ship's own anchor)."""
     from freesail.orders import stations
+    from freesail.world import leave
 
     domain = harness.domain
     grants = list(harness.grants())
@@ -1297,8 +1298,11 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
         ]
     if not mine:
         return None
-    if any(not g.key for g in mine):
+    if any(not g.key and leave.names_no_other(world.ship, vocab, g, order) for g in mine):
         return True
+    mine = [g for g in mine if g.key]
+    if not mine:
+        return None
     named = stations.thing_named(world.ship, order.verb, order.verb_phrase, order.object or "")
     if named is None or any(g.key == named[0] for g in mine):
         return True

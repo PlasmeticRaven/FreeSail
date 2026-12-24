@@ -1309,16 +1309,12 @@ def _deck(
             change = reports.keep_captains_word(ship, held, f"you may not {rest}")
             if change.ended:
                 return "agent.deck", agent.told_no(rest, change), data
-        said = agent.disallow(grant.verb, grant=grant)
-        reports.keep_captains_word(ship, held, f"you may not {rest}")
-        return "agent.deck", said, data
+        return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
     if held.has_deck or not agent.station.has_authority:
         _not_his_already(agent, grant, rest)
-    said = agent.allow(grant.verb, grant.words, grant=grant)
-    reports.keep_captains_word(ship, held, f"you may {rest}")
     return (
         "agent.deck",
-        said,
+        agent.allow(grant.verb, grant.words, grant=grant, as_said=rest),
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
 

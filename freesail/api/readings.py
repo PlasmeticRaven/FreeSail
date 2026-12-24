@@ -3635,15 +3635,12 @@ def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
 def _told_leave(world: Any, agent: Any) -> list[str]:
     """The orders that stand for a station by what the captain told it, but those he allowed it by
     name, which are said as grants."""
-    from freesail.orders.vocabulary import load_vocabulary
-    from freesail.world import leave, reports
+    from freesail.world import reports
 
     ship = world.ship
     if not hasattr(ship, "parts"):
         return []
-    named = [f"{g.verb} {g.words}" for g in agent.all_grants()]
-    stands = [text for _, text, _, _ in reports.leaves_of(ship, agent)]
-    return [t for t in stands if not leave.is_of(ship, load_vocabulary(), t, named)]
+    return [x.text for x in reports.leaves_of(ship, agent) if x.grant is None]
 
 
 def _no_officer_words(world: Any) -> str | None:
