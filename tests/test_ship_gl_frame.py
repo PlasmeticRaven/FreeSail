@@ -399,6 +399,110 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         plain.close()
 
 
+# what the view was last drawn from where it is her deck, the panel's words and the glass's tube
+DECK_WATCH = """() => {
+  const G = window.ShipGL, real = G.render;
+  G.render = function (c, sk, facing, heel, o) {
+    window.__deck = o.deck ? {at: o.deck.at, turn: o.deck.turn, rise: o.deck.rise,
+                              glass: o.deck.glass} : null;
+    window.__orbit = o.orbit ? {tilt: o.orbit.tilt, zoom: o.orbit.zoom} : null;
+    return real.apply(this, arguments);
+  };
+}"""
+DECK = """() => {
+  window.FreeSailApp.drawShip();
+  const G = window.ShipGL, b = document.getElementById('btn-view-deck');
+  return {deck: window.__deck, orbit: window.__orbit, hidden: b.hidden, button: b.textContent,
+          pressed: b.getAttribute('aria-pressed'), fov: G.DECK_FOV, powers: G.GLASS_POWERS,
+          tube: !document.getElementById('ship-glass').hidden,
+          band: document.getElementById('ship-caption').textContent,
+          high: document.getElementById('ship-gl').clientHeight};
+}"""
+
+
+def test_the_view_from_her_deck_looks_round_and_takes_up_the_glass(gl_browser, gl_game):
+    """The owner's notes 6 and 7 of 10 December, and his words of the 23rd: the eye fixed on her
+    quarterdeck at a man's height, turned freely by dragging and held short of straight up and down,
+    a power of the glass to each step of the wheel. The control takes the player to the deck and
+    back to the view as it was; today's view has none."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(DECK_WATCH)
+        off = pg.evaluate(DECK)
+        assert (off["hidden"], off["button"], off["deck"]) == (False, "from the deck", None)
+        pg.click("#btn-view-deck")
+        first = pg.evaluate(DECK)
+        look = first["deck"]
+        assert (look["turn"], look["rise"], look["glass"]) == (0, 0, 0) and look["at"][1] == 0
+        assert first["button"] == "leave the deck" and first["pressed"] == "true"
+        assert "from her deck, looking ahead" in first["band"] and not first["tube"]
+        assert [x["hidden"] for x in controls(pg)] == [True, True]
+        assert "Drag to look round from the deck" in pg.inner_text("#ship-orbit-words")
+        # what is under the pointer stays under it: a pixel is its share of the height of view
+        box = pg.locator("#ship-gl").bounding_box()
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+        def drag(dx, dy):
+            pg.mouse.move(cx, cy)
+            pg.mouse.down()
+            pg.mouse.move(cx + dx, cy + dy, steps=4)
+            pg.mouse.up()
+            return pg.evaluate(DECK)
+
+        px = first["fov"] / first["high"]
+        moved = drag(-100, 40)
+        assert moved["deck"]["turn"] == pytest.approx(100 * px)
+        assert moved["deck"]["rise"] == pytest.approx(40 * px)
+        assert moved["deck"]["at"] == look["at"] and pg.is_hidden("#ship-orbit-words")
+        assert "from the bow to starboard" in moved["band"]
+        # held short of straight up and down, however far it is dragged
+        for way, held in ((1, 80), (-1, -80)):
+            for _ in range(12):
+                got = drag(0, way * (box["height"] / 2 - 4))
+            assert math.degrees(got["deck"]["rise"]) == pytest.approx(held)
+
+        # the wheel: a power at each step, no more than the glass has, and put down again
+        def wheel(dy, want):
+            pg.mouse.move(cx, cy)
+            pg.mouse.wheel(0, dy)
+            pg.wait_for_function(
+                "(g) => (window.FreeSailApp.drawShip(), window.__deck.glass === g)", arg=want
+            )
+            return pg.evaluate(DECK)
+
+        for want in (1, 2):
+            got = wheel(-120, want)
+            assert (
+                got["tube"]
+                and f"through the glass, {got['powers'][want - 1]} times" in (got["band"])
+            )
+        pg.mouse.wheel(0, -120)
+        assert pg.evaluate(DECK)["deck"]["glass"] == 2
+        turned = drag(-100, 0)["deck"]["turn"] - got["deck"]["turn"]
+        assert turned == pytest.approx(100 * px / got["powers"][1])  # finer by the glass's power
+        assert not (wheel(120, 1) and wheel(120, 0))["tube"]
+        # a double-click looks ahead again; the keys turn it a point
+        pg.mouse.dblclick(cx, cy)
+        assert pg.evaluate(DECK)["deck"] == look
+        pg.keyboard.press("]")
+        assert pg.evaluate(DECK)["deck"]["turn"] == pytest.approx(math.radians(11.25))
+        # and back to the view from off her, as it was
+        pg.click("#btn-view-deck")
+        back = pg.evaluate(DECK)
+        assert back["deck"] is None and back["orbit"] == pytest.approx(off["orbit"])
+        assert (back["button"], back["tube"]) == ("from the deck", False)
+        assert "viewed from" in back["band"]
+        assert [x["hidden"] for x in controls(pg)] == [False, False]
+        assert not pg.errors
+    finally:
+        pg.close()
+    plain = open_page(gl_browser, gl_game, "")
+    try:
+        assert plain.is_hidden("#btn-view-deck") and plain.is_hidden("#ship-glass")
+    finally:
+        plain.close()
+
+
 # the orbit's eye as the view was last drawn from it, in her axes, metres (z up from the water),
 # and its tilt, radians; and the picture's top and bottom rows' colours
 EYE_DRAWN = """() => {
