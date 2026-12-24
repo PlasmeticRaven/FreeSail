@@ -349,3 +349,27 @@ def test_no_man_is_landed_for_a_visitor_who_is_not_to_be_found():
     _run_until(w, lambda: not w.dealings.boat.away, 3.0)
     mine = w.people.captain
     assert str(mine.hull) == str(w.own.id) and mine.where != "shore"
+
+
+def test_a_man_in_another_ships_boat_is_not_brought_aboard_by_this_one():
+    """The chart's reader's second should: at "back" a list whose ships are not its people's brings
+    the man in no ship aboard by his id; not one whom another ship's boat has."""
+    w, (lynx, swift), (hers, his) = two_captains_visiting()
+    for h, who in ((lynx, hers), (swift, his)):
+        h.submit(f"send the boat to the {w.ship.name} for {who.name}", actor=OFFICER)
+    _run_until(w, lambda: bool(lynx.dealings.boat.people and swift.dealings.boat.people), 1.5)
+    assert lynx.dealings._in_another_boat(his) and not lynx.dealings._in_another_boat(hers)
+    lynx.dealings.boat.people = ["captain"]
+    lynx.dealings.boat.people_of = ("a ship that is gone",)
+    _run_until(w, lambda: not lynx.dealings.boat.away and not swift.dealings.boat.away, 1.5)
+    assert str(his.hull) == str(swift.id)
+
+
+def test_a_sleeping_hulls_boat_keeps_the_ship_of_whom_she_carries():
+    """...and the ships' names are told to a boat worked by the hour, of a hull not stepped."""
+    w, visitor = _visiting_at_carrick_road()
+    ports = w.dealings
+    boat = next(iter(w.ship.spec.boats))
+    visitor.aboard, visitor.where = False, "boat"
+    ports._send_boat_coarse(ports.in_port(), boat, "landing", [], [visitor.id], (visitor.home,))
+    assert w.dealings.boat.each("people") == [(visitor.id, str(visitor.home))]

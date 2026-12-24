@@ -3056,15 +3056,20 @@ class Dealings:
         ]
 
     def _person(self, pid: str, of: str | None) -> Any:
+        """A person of the boat's by his id and his ship; None where there is none, and never her
+        own man of the post for him. `of` None, a list of a build from before that kept no ships:
+        her own man, but where he is in a ship and one other of the id is in none, that one."""
         own = self.world.people.find(pid)
-        if of is None or (own is not None and _home_of(own) == of):
-            return own
         registry = getattr(self.world, "registry", None)
-        everyone = registry.persons() if registry is not None else ()
-        him = next((p for p in everyone if p.id == pid and _home_of(p) == of), None)
-        # none of that ship: her own man of the post only where he is in no ship himself, and so may
-        # be the one a list told wrong is of; never one taken off her deck for him
-        return him or (own if own is not None and own.hull is None else None)
+        same = [p for p in (registry.persons() if registry is not None else ()) if p.id == pid]
+        if of is None:
+            adrift = [p for p in same if p.hull is None and p.where in ("boat", "shore")]
+            if own is not None and own.aboard and len(adrift) == 1:
+                return adrift[0]
+            return own
+        if own is not None and _home_of(own) == of:
+            return own
+        return next((p for p in same if _home_of(p) == of), None)
 
     def _boat_kept(self) -> None:
         """The boat's state kept with her work (package 45c; the owner's note 3 of gate
@@ -3398,7 +3403,7 @@ class Dealings:
                 raise OrderError(f"{person.name} is not aboard the {her}.")
         now = int(world.clock.tick)
         for person in carrying:
-            person.hull = None
+            person.aboard = False
             person.where = "boat"
         moving = bool(hands) or join or bool(loads)
         alongside_at, back_at = self._boat_to_trip(
@@ -3585,7 +3590,7 @@ class Dealings:
                 p = aboard_her(pid, of)
                 if p is None or str(getattr(p, "hull", "") or "") != str(target.id):
                     continue
-                p.hull = None
+                p.aboard = False
                 p.where = "boat"
                 p.port = None
                 self._into_the_boat(p)
@@ -3726,7 +3731,7 @@ class Dealings:
         persons = []
         for p in waiting:
             if str(getattr(p, "hull", "") or "") == str(self.hull_id):
-                p.hull = None
+                p.aboard = False
                 p.where = "boat"
                 persons.append(p)
         metres = bearing_and_distance(self.world.position, target.position)[1]
