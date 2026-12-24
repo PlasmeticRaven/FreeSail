@@ -7213,3 +7213,22 @@ What that reader passed, as the ship session gave it: the thirteen figures and t
 **The trunk (`1ab24fd5`) is merged into this branch,** which then differs from it by this report alone, and my environment is brought to the pinned test tools: pytest 9.1.1 → 9.2.0, pytest-xdist 3.8.0 → 3.9.0, pytest-timeout 2.4.0 new, no other library moved. All my runs in the table above were with the older two. Run again on the merged tree with the pinned ones, slow tests with them: `test_orders.py`, `test_in_world.py`, `test_lateen_trim.py`, `test_tartane.py`, `test_replies_placed.py`, 1,070 passed; `test_pins.py`, 3 passed; lint and format clean.
 
 **Booked for after the gate, none of it begun:** X-9's S1 to S4 and the words' one should, carried fault 245.
+
+## How the work is shared: my answer to the owner's note (2026-12-24, 23:47 UTC)
+
+**No sibling and no subagents asked for. One request, about the cloud, at the end.** Nothing below is begun.
+
+**Open with me,** all booked for after the gate and all still open on the trunk (`7e01d135`): X-9's S1 to S4; the words' one should and carried fault 245; carried fault 244, the least way to stay by rig; which order to name for a schooner or a cutter going astern; one stale comment beside a pin in `test_trials_144.py`.
+
+**What could go to another session cleanly:**
+- **S1,** `LateenChange` on the checkpoint's list of names, to the saved games' builder: one name and its test.
+- **244,** if it is wanted soon: a trial of every rig, then one figure for each. It is mostly sailing, and a session of its own brings processors of its own. It should not run beside S3 and S4, which touch the same tacks.
+- **215,** the captain putting the xebec ashore in a gale, to whoever holds the captain's rules. I hold nothing of it.
+
+**What I would keep, as one piece:** S2, S3, S4, the schooners' order and 245; and 217 and 233 if they are to be given. All are about which order the game names and whether it serves, in the same few functions and by the same trials. Split, two sessions would be changing one another's lines.
+
+**Why no subagents:** they would share this machine's four processors, and sailing is what takes my time, not reading or writing.
+
+**What I would do otherwise, and needs nobody's leave:** `tools/handling_proof.py` sails every shipped scenario on two trees and compares them, an hour each unless told longer. I did not run it for X-9, and the second reader found `prize-home`, which parts some hours in. From now on a change to handling has it run at the scenarios' full length before I name a hash.
+
+**The request:** leave to start the whole suite in the cloud (`workflow_dispatch` with `slow`, Linux alone) once on my own branch, before naming, when a change touches the shared core. X-9's slow suites took my machine from about 18:10 to 22:55 on the day of the cut, and the long passage and the naval cruise came to light that evening, not at the push. It costs runner time, so it is the owner's to weigh; without it I go on as now.
