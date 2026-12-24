@@ -14,6 +14,8 @@ from freesail.agents import Harness, Reply, SamplingPolicy
 from freesail.agents.agent import officer
 from freesail.agents.fake import Fake, call
 from freesail.agents.harness import Seating, seating
+from freesail.agents.journal import person_journal
+from freesail.agents.remote import make_station
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from tests.test_crews import hove_to_world
@@ -1196,10 +1198,30 @@ def test_truth_7_998_the_next_at_an_emptied_seat_is_not_given_the_last_ones_jour
         assert "Aboard the X." in json.dumps(part["agent_journals"][WATCH])
 
 
+def test_an_emptied_seats_man_begins_anew_and_nobody_elses_journal_is_touched():
+    """What is done with the journals at an emptied seat, of itself (the games it is done in are the
+    slow tier's): the next model there begins with an empty one, and another officer's stands."""
+    from freesail.core import left_out
+
+    w = hove_to_world()
+    gone, other = (
+        _seated(w, make_station(w, name, EVERY), call("journal", note=f"The {name}'s."))
+        for name in ("officer of the watch", "second officer")
+    )
+    w.run(61)
+    assert len(gone.journal) and len(other.journal)
+    gone._release("the save has not her ship")
+    del w.agents[gone.station.name]
+    left_out._begun_anew(w, w.agent_journals.pop(gone.station.name), gone.journal)
+    again = _seated(w, make_station(w, gone.station.name, EVERY), call("journal", note="New."))
+    assert "The officer" not in json.dumps(again.journal.save())
+    assert again.journal is not gone.journal and again.journal.person is gone.journal.person
+    assert person_journal(w, w.stations.holder("second officer")) is other.journal
+
+
 def test_a_second_man_of_the_name_at_an_emptied_seat_keeps_his_journal():
     """Two ships' companies are named from one list, and the second of a name has his journal by
     way of the first's (`journal._book`): the first's emptied, the second's is found still."""
-    from freesail.agents.journal import person_journal
     from freesail.core import left_out
 
     w = hove_to_world()

@@ -67,7 +67,8 @@ def _broken_as_they_leave(
         h = Harness(hull, officer(policy, world=hull), Fake([act], loop=True))
         h.model_name, h.door, h.save_fn = name, "mcp", lambda *_: None
         if saves is not None:
-            h.save_fn = lambda world, why: _save_in(saves, lambda _said: None, world, why)
+            h.save_fn = lambda world, why: _save_in(saves, h.__dict__["said"].append, world, why)
+            h.__dict__["said"] = []
         h.start()
         return h
 
@@ -169,8 +170,11 @@ def test_truth_7_998_the_leavings_own_save_is_of_the_last_whole_second_and_has_i
     """The save a door writes at the leaving is asked in the second that breaks, and written once
     that is out of the record: the breaking second is not in it to break again as it is loaded,
     nor the model held at the second before, who left for good."""
-    w, _both = _broken_as_they_leave([who], "for good", monkeypatch, saves=tmp_path)
+    w, held = _broken_as_they_leave([who], "for good", monkeypatch, saves=tmp_path)
+    assert len(held[who].__dict__["said"]) == 1  # once, and not again as the leaving is made again
     (path,) = tmp_path.iterdir()  # and no checkpoint of a stopped game
+    held[who].save_fn(w, "asked again")
+    assert len(held[who].__dict__["said"]) == 2  # and its door's saver is its own still
     saved = replay.load_file(path)
     assert saved["end_tick"] == w.fault.kept and saved["log_end"]
     for road in ROADS:

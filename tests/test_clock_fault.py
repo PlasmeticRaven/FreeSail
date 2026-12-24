@@ -746,6 +746,34 @@ def test_the_player_moved_in_the_broken_second_is_shown_where_he_was(seated, mon
     }
 
 
+def test_the_players_seat_and_the_journals_of_the_broken_second_are_put_back(monkeypatch):
+    """The player seated as another officer in the second that breaks, and a journal begun in it:
+    the stopped game has him where he was, and no such journal. (The boats' errands are the slow
+    tier's; this holds the putting back for the fast one.)"""
+    from freesail.agents.journal import Journal
+    from freesail.agents.seat import seat_player
+
+    w = frigate_world()
+    seat_player(w, "second officer")
+    w.run(5)
+    was, books, whole = w.player_seat, dict(w.agent_journals), World._second
+    assert was is not None
+
+    def seats_him_anew(self: World) -> None:
+        whole(self)
+        w.player_seat = None
+        seat_player(w, "third officer")
+        w.agent_journals["a station of that second"] = Journal("a station of that second")
+        assert w.player_seat is not was
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", seats_him_anew)
+        tick_breaks(w)
+    assert w.player_seat is was and was.station.name == "second officer"
+    assert w.ship.extra.get("player_seat") is was and w.agent_journals == books
+
+
 def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
     monkeypatch, tmp_path
 ):
