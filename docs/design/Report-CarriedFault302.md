@@ -25,5 +25,31 @@
 **The join with the trunk** (24 December). The ships session's 8ae65fbc has a save that is asked for within a second written when the second is over (`World.when_whole`). It came to the trunk while this branch stood apart, and the two are one saver now (`replay.save_to_file`): when, by that; how, and what the player is told of it, by this branch's `save_and_say`.
 
 - *The leaving's own save is mended by it, for every door.* It is written after the broken second is out of the record and the leaving made again: it ends at the last whole second, has the leaving, and loads by both roads with the model gone and barred. It has no broken second in it to break again. Its file is named by the second it was asked in, one later than the game in it. Held by a test of its own.
-- *What is left of the open half:* the saves already written inside a second that broke; whatever calls `save_and_say` itself within a second, which no door does; and any load to a moment before a leaving, which is a rule and waits for the owner.
+- *What is left of the open half:* the saves already written inside a second that broke; whatever calls `save_and_say` itself within a second, which no door does; and any load to a moment before a leaving, which was a rule, and the owner's to make (below).
 - *A save made as a model leaves by its own reply, in a second that does not break,* has its checkpoint now, and nothing to say of half a second. The words for one made in the middle of a second are kept, for a save written there at once and for a checkpoint that says it was.
+
+## A leaving for good holds at every moment of the save that has it
+
+**The owner's ruling,** 24 December: "Understood, leaving for good should hold in a saved game." Before it, a save loaded to a tick before the leaving (`--load SAVE --until TICK`) had the model at its station again and barred from nothing.
+
+**What is done** (`core/left_out.py`: `_leavings_not_there`, `held_to`).
+
+- *The model is barred.* The leavings for good that the save has after the tick are kept on the game, where the rule of seating reads them. They are found in the stations' acts, by either road and with the ship's number, so a consort's or a boat's is found alike; in what an earlier load kept; in the inputs, for one that left at the consent question; and in the transcripts, for a station whose acts are in no record.
+- *Its station is empty.* The station it held at that tick is left there, by the road a door takes: the log and the journal have the line a leaving has always had, as of the moment loaded, and the next save has an ordinary leaving. The refusal says that moment as the time it left. Where the model held no station at that moment, the refusal says the time it truly left, which may lie ahead.
+- *The player is told,* by the loader, a line for each model: "<model> left this game for good at <time>, which is after the moment loaded. That is held to: it is not seated again in this game. The <station>'s station, which it held at this moment, is empty: another model may take it, or you."
+- *It is done last,* when the log has been compared with the save's, so that its own line is not called a parting.
+
+**One model at two stations: where the ruling could be read two ways.** A model may hold two stations at once, and leave for good from the one while it plays on at the other. In play it stays at the other, though it would not be seated again. A load to a moment before does the same: the station it left is empty, and it is still at the one where it played on. "Played on" is what the save shows: it answered there after it had left the first, or held it at the save's end. A station it held at the moment loaded, and had given up before it left for good, is empty too, so that no barred model is left sitting. If the owner would have it out of both, that is one line.
+
+**What else it changes.**
+
+- *A save with no leaving for good:* nothing. The same log, words and stations, by both roads.
+- *A load to a save's end, or from a checkpoint:* nothing.
+- *A leaving not for good, or a stand-down,* that is still to come at the moment loaded: as before, it has not been made. The question is not put again there. The ruling is of a leaving for good.
+- *The save's form:* nothing new in it. A build before this loads the save as it did, unbarred at the earlier moment. It loads the save of a game played on from such a load with the model barred and the log as played (tried on the trunk at e1ca9978, both roads, ours and a consort's).
+- *An earlier save file,* made before the leaving, cannot know of it.
+- *A consort's own leaving in the save made AT it:* found, by either road, only where the save was written with carried fault 300's mend, since it is the acts that are read. In a save made later it is found whatever build wrote it.
+
+**`replay.replay` called bare, with a tick,** has the bar and not the empty station; and for one who left at the consent question it has neither, since that is written by the loader. No door and no tool calls it so: the one way to a tick is `load_report`. Only tests do (`test_replies_placed`, `test_ship_not_there`, `test_replay`, `test_checkpoint`, `test_agents`, `test_ports`), of the replay itself, and none of them wants the loader's.
+
+**Tests:** `tests/test_leaving_for_good_holds.py`, truth 7-998. Ours, a consort's and one in the launch, at four moments; played on, saved and loaded again; two stations; two models in turn; the consent question; each leaving that is not for good, and a game nobody left; a save with no acts; and a save of half a second that breaks again as it is loaded, taken up where the loader offers.

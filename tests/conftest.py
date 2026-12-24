@@ -59,6 +59,9 @@ SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four load
 DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
+    # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
+    # loaded to several moments
+    "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),
     # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
     # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
     "test_ship_gl.py": frozenset({"gl_game"}),

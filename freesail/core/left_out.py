@@ -16,7 +16,11 @@ before) goes on without her: what was done aboard her, and the orders given her,
   itself (`World.leavings_kept`, the save's `leavings_kept`), and the rule of seating reads it
   there: a station aboard a ship left out, a visitor's who never came, or any the replay parted
   from before it was made. Nor is one lost in play: a ship done with leaves hers there
-  (`keep_leavings`)."""
+  (`keep_leavings`).
+- **A leaving for good holds at every moment of the save that has it** (the owner's ruling of 24
+  December, carried fault 302). A load to a tick before it keeps it on the game too, so the model
+  is barred there; and `held_to` empties the station it held at that tick. Any other leaving that
+  is still to come at the tick has not been made."""
 
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ __all__ = [
     "end",
     "follows",
     "given_back",
+    "held_to",
     "inputs_aboard",
     "keep_leavings",
     "keep_on_the_game",
@@ -408,9 +413,10 @@ def _not_to_be_held(
 
 
 def _leavings_not_there(world: Any, data: dict[str, Any], until: int) -> list[dict[str, Any]]:
-    """Every leaving in the save's record to `until` that no station of the game has now: those
-    its stations' acts say, those the replay kept as it let a ship go, and those the save kept on
-    the game already, with what was answered since."""
+    """Every leaving in the save's record to `until`, and every one for good whenever it was made,
+    that no station of the game has now: those its stations' acts say (or their transcripts, of a
+    station whose acts are in no record), those the replay kept as it let a ship go, and those the
+    save kept on the game already, with what was answered since."""
     from freesail.core.acts import decode
 
     names = names_of(data)
@@ -426,16 +432,165 @@ def _leavings_not_there(world: Any, data: dict[str, Any], until: int) -> list[di
     found: dict[Key, dict[str, Any]] = {}
     for i, a in enumerate(data.get("station_acts") or []):
         state = a.get("state") or (a.get("seated") or {}).get("state") or {}
-        if "agent.leavings" not in state or int(a.get("tick") or 0) > until:
+        if "agent.leavings" not in state:
             continue
         said = _station_said(
             str(a.get("station") or ""), aboard(str(a.get("ship") or ""), i), known
         )
         for left in decode(state["agent.leavings"]) or ():
             found[_key(left)] = {"station": said, "leaving": dict(vars(left))}
+    for ship, record in _seatings(data):
+        if not record.get("acts"):
+            said = _station_said(_station_of(record), names.get(ship, ""), known)
+            for left in _for_good_in(data, record):
+                found.setdefault(_key(left), {"station": said, "leaving": dict(vars(left))})
     for k in [*(world.leavings_kept or []), *(data.get("leavings_kept") or [])]:
         found[_key_of(k["leaving"])] = {**k, "leaving": dict(k["leaving"])}
-    return _less_those_there(world, [k for key, k in found.items() if key[1] <= until])
+    # (an act later than `until` says of one asked again since what was not answered by then)
+    return _less_those_there(world, [k for key, k in found.items() if key[1] <= until or key[3]])
+
+
+def _seatings(data: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """The save's part of each station, with the number of the ship it was first seated on."""
+    blocks = [("", data), *((str(b.get("id") or ""), b) for b in data.get("hulls") or [])]
+    return [(ship, r) for ship, b in blocks for r in b.get("agents") or []]
+
+
+def _station_of(record: dict[str, Any]) -> str:
+    return str((record.get("station") or {}).get("name") or "")
+
+
+def _entries_of(record: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """A station's transcript, each entry with whose it is: the model of the first seating, and
+    of each since."""
+    who = str(record.get("first_model_name") or record.get("model_name") or "")
+    out = []
+    for e in record.get("transcript") or []:
+        if e.get("door") == "reseat":
+            who = str(e.get("reason") or "")
+        out.append((who, e))
+    return out
+
+
+def _for_good_in(data: dict[str, Any], record: dict[str, Any]) -> list[Any]:
+    """The leavings for good in a station's transcript."""
+    from freesail.agents.agent import OPTED_OUT, Leaving
+    from freesail.agents.consent import leaving_in
+    from freesail.agents.model import Reply
+    from freesail.core.replay import stamp_at
+
+    out = []
+    for who, e in _entries_of(record):
+        if e.get("door") in ("leave", "left_after"):
+            reason, how, final = str(e.get("reason") or ""), str(e.get("by") or ""), e.get("final")
+        elif "reply" in e and (left := leaving_in(Reply.from_dict(e["reply"]))) is not None:
+            reason, how, final = left
+        else:
+            continue
+        if final:
+            tick = int(e.get("tick") or 0)
+            at = stamp_at(data, tick)
+            out.append(Leaving(who, OPTED_OUT, tick, at, reason=reason, final=True, by=how))
+    return out
+
+
+def _held_on_past(record: dict[str, Any] | None, identity: str, until: int, left: int) -> bool:
+    """Whether the save shows that a model which held this station at the tick `until` held it still
+    after the tick at which it left the game for good from another: by a reply it gave there
+    after that, or by holding it at the save's end."""
+    if record is None:
+        return False
+    who = identity
+    for by, e in _entries_of(record):
+        tick = int(e.get("tick") or 0)
+        if tick <= until:
+            continue
+        if by != identity:
+            return False
+        if tick > left and "reply" in e:
+            return True
+        who = by
+    return who == identity and str(record.get("state") or "") != "released"
+
+
+def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
+    """The leavings for good that the save has and that lie after the tick it was loaded to, held to
+    in the game handed over: each model is barred, and the station it held at that tick is empty,
+    left there by the road a door takes, so that the next save has an ordinary leaving. One that
+    the model held on at past its leaving from another is its still, as in play. The words for
+    whoever loads it, a line each. Done when all else of the load is, the log compared with the
+    save's: what this writes in it is no part of the play."""
+    from freesail.agents.harness import (
+        CONSENT_FINAL_KIND,
+        harnesses_of,
+        record_final_at_consent,
+    )
+
+    later: dict[str, tuple[str, dict[str, Any], bool]] = {}  # the last of each model's
+    kept = [(str(k["station"]), dict(k["leaving"]), False) for k in world.leavings_kept or []]
+    for e in data.get("inputs") or []:
+        line = e.get("line") or {}
+        said = line.get("data") or {}
+        if line.get("kind") == CONSENT_FINAL_KIND and said.get("final"):
+            at = {"tick": int(e["tick"]), "reason": said.get("reason"), "by": said.get("how")}
+            at |= {"identity": said.get("identity"), "stamp": said.get("stamp"), "final": True}
+            kept.append((str(said.get("station") or ""), at, True))
+    for one in sorted(kept, key=lambda k: int(k[1]["tick"])):
+        if one[1]["final"] and int(one[1]["tick"]) > until:
+            later[str(one[1]["identity"])] = one
+    if not later:
+        return []
+    records = {
+        str(r.get("ident") or f"{s or 'the ship'}/{_station_of(r)}"): r for s, r in _seatings(data)
+    }
+    names = [_name(h) for h in world.hulls.values()]
+    words = []
+    for identity, (asked_for, left, at_the_question) in later.items():
+        emptied = []
+        for hull, h in harnesses_of(world):
+            if h.agent.released or not h.started or h.model_name != identity:
+                continue
+            if _held_on_past(records.get(str(h.ident)), identity, until, int(left["tick"])):
+                continue
+            saver, h.save_fn = h.save_fn, lambda *_: None
+            try:
+                h.door_act("leave", str(left["reason"] or ""), str(left["by"] or ""), final=True)
+            finally:
+                h.save_fn = saver
+            of = "" if hull is world.first_hull else _name(hull)
+            emptied.append(_station_said(h.station.name, of, names))
+        if emptied:
+            # it is barred by its leaving there, and that is the one record of it
+            world.leavings_kept = [
+                k
+                for k in world.leavings_kept or []
+                if k["leaving"]["identity"] != identity or int(k["leaving"]["tick"]) <= until
+            ] or None
+        elif at_the_question:
+            record_final_at_consent(
+                world,
+                asked_for,
+                identity,
+                str(left["by"] or ""),
+                str(left["reason"] or ""),
+                stamp=str(left["stamp"] or ""),
+            )
+        words.append(_held_to_words(identity, str(left["stamp"] or ""), emptied))
+    return words
+
+
+def _held_to_words(identity: str, stamp: str, emptied: list[str]) -> str:
+    when = f" at {stamp}" if stamp else ""
+    said = (
+        f"{identity or 'A model'} left this game for good{when}, which is after the moment loaded. "
+        "That is held to: it is not seated again in this game."
+    )
+    for station in emptied:
+        said += (
+            f" The {station}'s station, which it held at this moment, is empty: another model may "
+            "take it, or you."
+        )
+    return said
 
 
 def leavings_of(world: Any) -> list[tuple[str, Any]]:

@@ -5731,10 +5731,13 @@ def _every_station(world: Any) -> list[tuple[str, Any]]:
 CONSENT_FINAL_KIND = "agent.consent_final"
 
 
-def record_final_at_consent(world: Any, station: str, identity: str, how: str, reason: str) -> None:
+def record_final_at_consent(
+    world: Any, station: str, identity: str, how: str, reason: str, stamp: str = ""
+) -> None:
     """The log's line for an identity that left for good at the consent question for a
     station of this game (`opt_out` with `final`, in the conversation). `barred` reads
-    it, so the identity is not asked again in this game, at any station or door."""
+    it, so the identity is not asked again in this game, at any station or door. `stamp`, when
+    it left, where that is not now (`core.left_out.held_to`)."""
     from freesail.world.hulls import world_of
 
     game = world_of(world)
@@ -5751,7 +5754,7 @@ def record_final_at_consent(world: Any, station: str, identity: str, how: str, r
             "how": how,
             "reason": reason,
             "final": True,
-            "stamp": game.clock.stamp(),
+            "stamp": stamp or game.clock.stamp(),
         },
     )
 
