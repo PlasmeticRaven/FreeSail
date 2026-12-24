@@ -108,3 +108,23 @@ Asked whether the captain should stay below after writing aboard a small vessel 
 
     We can standardize to the captain staying below until coming back up themselves when going below for the writing, and the same for any person taken below or to their work: they return to the deck by their own volition, if an order carries them elsewhere to be performed.
 
+## The owner's verdict (24 December, about 20:35 UTC): passed, with notes
+
+Word for word:
+
+    OK, my verdict for the gate is passed, with notes, and my other verdicts:
+
+    1. Passed, with notes.
+    2. WebGL may become the default view, for both player and model. The old view is retained for fallback, but need not gain new features at parity with WebGL.
+    3. Bas may keep it's current road, as may Aix.
+    4. Accepted.
+    5. Yes, my ruling covers any of the currently sourced figures.
+
+
+    For the backlog consolidation:
+    Agreed for most of the ruled consolidations and strikes, except the ship collision package, which can be kept in the backlog archive for consideration. If we do implement collision, it will be fairly simplified and mostly for encouraging proper separation and station keeping. As well, added to the backlog, temperature. At it's basic implementation, it should provide a sourced temperature model which provides a reading akin to the "sky" reading, about the temperature and perhaps humidity if it is coupled. Extending, low and high temperatures could begin to have effects on the ship or crew, pending a full proposal to decide the extent.
+
+    On returning to the deck by their own volition, yes, I think we generally strive to let stations choose their own actions rather than being forced around by the code. There may be exceptions to this which are necessary for smooth and efficient gameplay, but, generally, the main problems I see with stations now are when the game does something to them they don't expect and can't properly control, so we strive to allow better agency and for no order to perform an undesirable and irrevocable action to a station, where possible.
+
+It is recorded with the gate, in `docs/gates/gate-m8a.md`.
+

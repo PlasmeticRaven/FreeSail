@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 20:30 UTC (AHEAD OF EVERYTHING: THE ADMIRAL's STATION in the owner's running game: a new fault 318, a station stood down while its holder is a visitor cannot be seated again rightly once he is home; read `lead-backup/triage-ADMIRAL.md` on `claude/trial-6` at a7fe9e6f; try it on a copy of the owner's latest save on the build he plays, find the surest way round for his hands, then the smallest mend as its own commit; 314's build after). Nudge number: 485.
+Latest note: 2026-12-24, 20:35 UTC (THE GATE OF MILESTONE 8a IS PASSED, WITH NOTES: the owner's verdict is in `docs/gates/gate-m8a.md`; WebGL may become the default view: tell me in ten lines what that takes, build nothing; SLEEP IS RULED IN as a commit of its own after 314's; the order: the admiral's station first (nudge 485), the officer's mend, 314, sleep). Nudge number: 486.
