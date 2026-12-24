@@ -3290,3 +3290,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 134 FIRST REPORT on 330 (616c9a7e, pkg-134-design): DESIGN TAKEN (the quarter). Triggers to 134 (trig_01TGYT9f) and chart (trig_01Kbbu7V) TO FIRE 22:48. TELL OWNER the figure.
 - Check-in re-armed: trig_01K93bc9atEQ2SwoiHjS92iZ fires 23:23.
 - NEXT NUDGE 504. NEXT FAULT 344.
+
+== 22:51 UTC 24 Dec ==
+- MERGED 22:50: package 148's outside door to ac5d20f5 = merge ffe73e1c (tree 85d7c757). Whole run 315 all 14 gating jobs green, READ: Linux 14,132 passed/8 skipped/10 xfail; Windows 14,125/11/14; browser 13; skips = hull f5be9110 (8 each) + 3 bash-launcher on Windows. Pace jobs (informative) STILL RUNNING: read when they end (background b2c75uy4z notifies). Merged tree = stage outside my docs.
+- TRUNK CHECK 51681282217 on ffe73e1c: queued 22:51. READ IT WHEN IT ENDS (six jobs) AND TELL THE OWNER. NO CODE PUSH TO THE TRUNK WHILE IT RUNS (so step 0's merge waits for it AND run 316).
+- Trunk docs tip e792ce3f (nudge 504). CODE ffe73e1c. 148 told: trig_01Lt2gLnc TO FIRE 22:55.
+- claude/trial frees when run 315's pace jobs end.
+- NEXT NUDGE 505. NEXT FAULT 344. Check-in 23:23.
