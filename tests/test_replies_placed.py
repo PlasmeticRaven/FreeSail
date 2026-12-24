@@ -591,17 +591,19 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
         "From there the Amazon's log is another game's from the same beginning."
     ]
     # where it parted and the system was another, said; and not said where it did not part
-    d["system"] = {"kind": "Windows", "python": "3.12"}
+    # (a system nobody has: a real one named here is somebody's own, carried fault 342)
+    another = {"kind": "No such system", "python": "0.0"}
+    d["system"] = dict(another)
     import platform
     import sys
 
     here = f"{platform.system()}, Python {sys.version_info[0]}.{sys.version_info[1]}"
     assert load(d)[-1] == (
-        f"It was made on another system (Windows, Python 3.12; this is {here}): a long day's "
-        "last hours can sail otherwise on another system, which may be the reason."
+        f"It was made on another system (No such system, Python 0.0; this is {here}): a long "
+        "day's last hours can sail otherwise on another system, which may be the reason."
     )
     d = json.loads(json.dumps(data))
-    d["system"] = {"kind": "Windows", "python": "3.12"}
+    d["system"] = dict(another)
     assert not any("another system" in w for w in load(d))  # it did not part
     d["log_end"]["digest"] = "0" * 64
     del d["system"]
