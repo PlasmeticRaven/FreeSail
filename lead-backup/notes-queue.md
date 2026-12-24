@@ -3297,3 +3297,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Trunk docs tip e792ce3f (nudge 504). CODE ffe73e1c. 148 told: trig_01Lt2gLnc TO FIRE 22:55.
 - claude/trial frees when run 315's pace jobs end.
 - NEXT NUDGE 505. NEXT FAULT 344. Check-in 23:23.
+- 22:55: run 315 COMPLETED. PACE JOBS (informative): Linux 17 passed; Windows 2 failed (497 and 473 ticks a second against 500; run 314 had 495, 465). TO RECORD in the next record push (under 311 / pace fault for 128). 148 trigger fired 22:55. Trunk check 51681282217: 1 running 5 queued. Run 316: 8 green 6 running. claude/trial is FREE now.
