@@ -1031,11 +1031,7 @@ def _heard_again(ship: Any, agent: Any) -> None:
             elif kind == "may":
                 allow_by_name(ship, agent, grant, words)
             else:
-                gone = [
-                    g
-                    for g in agent.grants
-                    if g.verb == grant.verb and (not grant.key or g.key == grant.key)
-                ]
+                gone = [g for g in agent.grants if grant.key and g.key == grant.key]
                 disallow_by_name(ship, agent, grant, words, gone)
 
 
@@ -1080,54 +1076,57 @@ def keep_captains_word(
     return change
 
 
-def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> None:
+def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> Any:
     """`you may <said>`: his word like any other, with the grant beside the order it gives. An
-    earlier grant of the same thing gives place, and of the order whole where this is of it so."""
+    earlier grant of the same thing gives place. Returns what else the word changed."""
     from freesail.world import leave
 
-    keep_captains_word(ship, agent, f"you may {said}")
+    change = keep_captains_word(ship, agent, f"you may {said}")
     n = len(agent.bidden) - 1
-    same = (grant.verb, grant.key, grant.thing)
-    gives_place = [
-        x
-        for x in _kept(agent)
-        if x.grant is not None
-        and x.n != n
-        and (
-            (x.grant.verb, x.grant.key, x.grant.thing) == same
-            or (not grant.key and x.grant.verb == grant.verb and not x.grant.key)
-        )
-    ]
+    text = " ".join(str(said).lower().split())
+
+    def place(x: Any) -> bool:
+        if x.grant is None or x.n == n or x.grant.verb != grant.verb:
+            return False
+        return x.grant.key == grant.key if grant.key else not x.grant.key and x.text == text
+
+    gives_place = [x for x in _kept(agent) if place(x)]
     _keep(agent, [x for x in _kept(agent) if x not in gives_place])
     stands = _kept(agent)
     mine = [k for k, x in enumerate(stands) if x.n == n]
     if mine:
         stands[mine[0]] = stands[mine[0]]._replace(grant=grant)
         _keep(agent, stands)
-        return
+        return change
     # an order the reading makes nothing of by itself ("you may steer", and no course said)
-    text = " ".join(str(said).lower().split())
     _keep(agent, [*stands, leave.Leave(n, text, (), "", grant)])
     if n not in agent.ordered:
         agent.ordered = [*agent.ordered, n]
+    return change
 
 
-def disallow_by_name(
-    ship: Any, agent: Any, grant: Any, said: str, gone: Any = ()
-) -> tuple[str, ...]:
+def disallow_by_name(ship: Any, agent: Any, grant: Any, said: str, gone: Any = ()) -> Any:
     """`you may not <said>`: every leave for it ended, whichever word of his gave it: the grants
-    `gone`, with all else that their words gave; the order whole, where he names no thing of it;
-    else what is of the same thing. The words of the told ones ended."""
+    `gone` (of the same place or person), with all else that their words gave; the order whole,
+    where he names no thing of it; else what is of the same thing, or that part of it. Returns it
+    (`leave.Change`), each leave ended in its grant's words where it had one; None, and nothing
+    changed, where no leave of his was for it."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
     before = leaves_of(ship, agent)
+    fields = ("bidden", "leaves", "ordered", "heard_upto")
+    kept = {k: getattr(agent, k) for k in fields}
     words = {x.n for x in before if x.grant is not None and x.grant in gone}
-    told = [x.text for x in before if x.grant is None and x.n not in words]
     left = [x for x in before if x.n not in words]
-    if hasattr(ship, "parts"):
-        left = leave.without(ship, load_vocabulary(), left, grant.verb, said)
+    if hasattr(ship, "parts") and not (grant.key or grant.words):
+        left = leave.without(ship, load_vocabulary(), left, grant.verb)
     _keep(agent, left)
-    keep_captains_word(ship, agent, f"you may not {said}")
+    change = keep_captains_word(ship, agent, f"you may not {said}")
     now = {x.text for x in _kept(agent)}
-    return tuple(t for t in told if t not in now)
+    ended = [x for x in before if x.text not in now]
+    if not ended and not change.less:
+        for k, v in kept.items():
+            setattr(agent, k, v)
+        return None
+    return change._replace(ended=tuple(x.grant.said() if x.grant else x.text for x in ended))

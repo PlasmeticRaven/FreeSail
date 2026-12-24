@@ -3977,7 +3977,9 @@ class Harness:
         g = grant if grant is not None else Grant(verb, words)
         from freesail.world import reports
 
-        reports.allow_by_name(self.world.ship, a, g, as_said or f"{g.verb} {g.words}".strip())
+        change = reports.allow_by_name(
+            self.world.ship, a, g, as_said or f"{g.verb} {g.words}".strip()
+        )
         said = g.said()
         self.add_word(f"You may {said}.", f"a word from {by}")
         self.note(f"Allowed by {by}: {said}.", kind="agent.deck")
@@ -3987,7 +3989,9 @@ class Harness:
             what = f", and for no other {g.key.split(':', 1)[0]}"
         elif domain is not None and domain.course and verb in _course_verbs(domain):
             what = ": the course is his to alter, by any of its orders"
-        return f"The {st.name} may {said}{what}, by {by}'s word."
+        # what it ended is said with it: "you may fill away" is the end of "you may heave to"
+        rest = change._replace(given=()).words(st.name)
+        return f"The {st.name} may {said}{what}, by {by}'s word. {rest}".strip()
 
     def disallow(
         self,
@@ -3999,31 +4003,30 @@ class Harness:
         """`you may not <order> [<thing>]`: the grant taken back. Said of the order alone
         it takes back every grant of it; said with the thing a grant named (`you may not
         shape a course for Brest`), that one."""
-        a = self.agent
-        st = self.station
-        named = self.grants()
-        mine = [g for g in named if g.verb == verb]
-        if not mine:
-            raise OrderError(f"The {st.name} was not allowed to {verb}.")
-        gone = mine
-        if grant is not None and grant.key:
-            gone = [g for g in mine if g.key == grant.key]
-            if not gone:
-                standing = "; ".join(g.said() for g in mine)
-                raise OrderError(
-                    f"The {st.name} was not allowed to {grant.said()}; what stands of that "
-                    f"order: {standing}."
-                )
         from freesail.world import reports
 
-        whole = grant.verb if grant is not None else verb
-        told = reports.disallow_by_name(
-            self.world.ship, a, grant or Grant(verb), as_said or whole, gone
-        )
-        said = "; ".join([*(g.said() for g in gone), *told])
-        self.add_word(f"You may not {said}.", f"a word from {by}")
-        self.note(f"Taken back by {by}: {said}.", kind="agent.deck")
-        return f"The {st.name} may not {said}; {by}'s word is taken back."
+        a = self.agent
+        st = self.station
+        mine = [g for g in self.grants() if g.verb == verb]
+        if not mine:
+            raise OrderError(f"The {st.name} was not allowed to {verb}.")
+        g = grant or Grant(verb)
+        by_key = [x for x in mine if x.key == g.key] if g.key else []
+        gone = by_key if hasattr(self.world.ship, "parts") or g.key else mine
+        change = reports.disallow_by_name(self.world.ship, a, g, as_said or verb, gone)
+        if change is None:
+            standing = "; ".join(x.said() for x in mine)
+            raise OrderError(
+                f"The {st.name} was not allowed to {g.said()}; what stands of that order: "
+                f"{standing}."
+            )
+        said = "; ".join(change.ended)
+        self.add_word(f"You may not {said or as_said}.", f"a word from {by}")
+        self.note(f"Taken back by {by}: {said or as_said}.", kind="agent.deck")
+        rest = change._replace(ended=()).words(st.name)
+        if not said:
+            return rest
+        return f"The {st.name} may not {said}; {by}'s word is taken back. {rest}".strip()
 
     def told_no(self, words: str, change: Any, by: str = "the captain") -> str:
         """`you may not <order>` of a thing he was told to do and not allowed by name: the

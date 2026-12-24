@@ -2650,6 +2650,9 @@ TOLD_IN_TURN = (
         "shape a course for Falmouth",
         False,
     ),
+    # what he keeps to himself he keeps through the "and", till he says "you"
+    (("I shall tack ship and set the royals",), "set the royals", False),
+    (("I shall tack ship and you will set the royals",), "set the royals", True),
     # what is said of another is no order, and ends none; a course by several positions is one
     (("steer SSW", "ease the main sheet a touch. She'll steer easier"), "steer SSW", True),
     (("keep her full and by", "the helmsman will bear off as he does"), "full and by", True),
@@ -2962,6 +2965,56 @@ def test_what_is_allowed_by_name_is_ended_by_any_word_that_takes_it_back(allowed
     assert s.grants() == () and asked.lower() not in s.agent.leaves_said(), s.agent.leaves
 
 
+def test_the_lines_of_leave_by_name_say_what_was_ended_and_what_was_not():
+    """The code reader's shoulds, 24 December (nudge 481): a part taken back was logged as not
+    carried out; the line named the wrong sails; and what a `you may ...` ended was not said."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+
+    def may(order: str) -> bool:
+        return tools.told_order(w, his, order)
+
+    w.submit(f"tell the {his} to set the royals")
+    e = w.submit("you may not set the main royal")
+    assert e.kind == "agent.deck" and "holds no longer for the main royal" in e.text, e.text
+    assert may("set the fore royal") and not may("set the main royal")
+    for words in ("you may set the royals", "you may set the topsails"):
+        w.submit(words)
+    assert may("set the royals") and may("set the topsails")
+    e = w.submit("you may not set the royals")
+    assert "royals" in e.text and "topsails" not in e.text, e.text
+    assert may("set the topsails") and not may("set the royals")
+    e = w.submit("you may not set the jib")
+    assert e.kind == "order.rejected" and "topsails" in e.text, e.text
+    assert may("set the topsails")
+    w.submit("you may heave to")
+    e = w.submit("you may fill away")
+    assert "The captain's word to heave to is taken back." in e.text, e.text
+    w.submit(f"tell the {his} to heave the lead")
+    w.submit(f"tell the {his} I shall heave the lead myself")
+    assert not may("heave the lead")
+
+
+@pytest.mark.parametrize("said", ["set the topsails ", "set ", "tack ship, ", "steer west and "])
+def test_a_word_that_runs_on_does_not_hold_the_game(said):
+    """...and a model that repeats itself stopped the game: two hundred times "set the topsails"
+    took 26 s to read. A run of words with no stop is read so many at a time, no more than
+    `leave._MOST_WORDS` of one word of his are read, and the log's line says so."""
+    from time import perf_counter
+
+    from freesail.world import leave
+
+    w = world_at()
+    s = _officer_seated(w)
+    words = f"tell the {s.station.name} to heave to. {said * 2000}"
+    began = perf_counter()
+    e = w.submit(words)
+    took = perf_counter() - began
+    assert f"after the first {leave._MOST_WORDS} words was not read for orders" in e.text
+    assert took < 5.0, took  # some tenths on a quiet machine
+
+
 def test_a_thing_allowed_by_name_is_that_thing_and_no_other():
     """`you may set the royals` off watch is no leave to set the courses: a grant whose thing the
     game checks by no name was leave for its order whole."""
@@ -3163,6 +3216,7 @@ def test_a_later_word_ends_or_leaves_standing_what_it_did(part):
 # What is no order, and is said of one. (A suggestion, "perhaps" or "we might", is a captain's way
 # of asking.)
 NO_ORDER = (
+    "I shall say when to {}",
     "the other watch will {}",
     "the master would have us {}",
     "I doubt we shall {}",
@@ -3180,9 +3234,6 @@ NO_ORDER = (
     "why {}?",
     "why did you {}?",
     "who told you to {}?",
-    "you ought not to {}",
-    "there is no need to {}",
-    "we need not {}",
     "it is too soon to {}",
     "it is too late to {}",
     "we are in no state to {}",
@@ -3197,11 +3248,6 @@ NO_ORDER = (
     "the pilot told me to {}",
     "I was told to {}",
     "I had thought to {}",
-    "I would not {}",
-    "I would rather not {}",
-    "I'd as soon not {}",
-    "before you {} call me",
-    "ask me before you {}",
     "do you think we can {}?",
     "can we {}?",
     "could we {}?",
@@ -3218,22 +3264,41 @@ NO_ORDER = (
     "the enemy had to {}",
     "you were right to {}",
     "no order to {} was given",
-    "I shall say when to {}",
     "I will tell you when to {}",
     "leave it to me to {}",
     "the frigate to windward is to {}",
     "the admiral ordered the squadron to {}",
-    "instead of ordering the hands to {}, wait",
     "the day we {} I shall dance a jig",
     "hardly the weather to {}",
     "a poor time to {}",
     "we were about to {}",
+)
+# ...and what forbids it, or holds it till he speaks
+FORBIDDEN = (
+    "you ought not to {}",
+    "there is no need to {}",
+    "we need not {}",
+    "I would not {}",
+    "I would rather not {}",
+    "I'd as soon not {}",
+    "before you {} call me",
+    "ask me before you {}",
+    "instead of ordering the hands to {}, wait",
     "nobody is to {}",
     "no man is to {}",
     "the hands are not to {}",
     "don't let them {}",
     "I'll not {}",
     "I'd not {}",
+    "the captain forbids you to {}",
+    "no one is to {}",
+    "no hands are to {}",
+    "do not: {}",
+    "{} only on my order",
+    "{} when I tell you",
+    "{}, but only at my signal",
+    "I shall {} myself",
+    "never: {}",
 )
 
 
@@ -3248,12 +3313,14 @@ def test_what_is_asked_doubted_or_told_of_another_is_no_leave(asked):
 
     vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
     order = grammar.parse(ship, asked, vocab)
-    wrong = [
-        words
-        for words in NO_ORDER
-        if leave.told_covers(ship, (words.format(asked),), asked, order, vocab)
-    ]
-    assert not wrong, wrong
+
+    def may(*told: str) -> bool:
+        return leave.told_covers(ship, [t.format(asked) for t in told], asked, order, vocab)
+
+    assert not [w for w in (*NO_ORDER, *FORBIDDEN) if may(w)]
+    # a question or a doubt takes nothing back either; what forbids it does
+    assert not [w for w in NO_ORDER if not may("{}", w)]
+    assert not [w for w in FORBIDDEN if may("{}", w)]
 
 
 TAKEN_BACK = (

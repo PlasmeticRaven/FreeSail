@@ -64,6 +64,7 @@ class Change(NamedTuple):
     given: tuple[str, ...]
     ended: tuple[str, ...]
     less: tuple[tuple[str, str], ...] = ()
+    unread: bool = False  # it ran on past `_MOST_WORDS`, and the rest was not read for orders
 
     def words(self, station: str) -> str:
         """The line that tells it, "" where it changed nothing. True whoever has the deck: an
@@ -75,6 +76,8 @@ class Change(NamedTuple):
             out.append(f"The captain's word to {'; '.join(self.ended)} is taken back.")
         for text, part in self.less:
             out.append(f"The captain's word to {text} holds no longer for {part}.")
+        if self.unread:
+            out.append(f"What came after the first {_MOST_WORDS} words was not read for orders.")
         return " ".join(out)
 
 
@@ -85,6 +88,7 @@ _NO = r"(?:not|never|don t|dont|won t|can t|mustn t|shan t|needn t)"
 # tack", "never mind the royals" and "do not wait for me" forbid nothing of the ship's
 _FORBID = re.compile(
     rf"\b(?:(?<!why ){_NO}(?! (?:fail|forget|hesitate|mind|wait|call)\b)"
+    r"|(?:nobody|no (?:one|man|hands?)) (?:is|are|may|shall|will|must)|forbids"
     r"|by no means|on no account|under no|in no case|no need|no more|nor|neither|forbid|forbidden"
     r"|forbear|refrain)\b"
 )
@@ -97,12 +101,15 @@ _FORBID_ALONE = re.compile(
 _IN_PLACE_OF = re.compile(r"\b(?:rather than|instead of|cease|avoid|leave off)\b")
 # ...and those that hold an order till the captain says it. Not "steer west till I come up", nor
 # "not before eight bells", which is the officer's own to judge
+_NOT_THIS = re.compile(r"(?i)\b((?:do not|don['\u2019]?t|never|by no means|on no account))\s*:\s*")
 _WAITS = re.compile(r"\b(?:before you|(?<!not )(?<!don t )wait(?: to| till i| until i))\b")
-_AT_HIS_WORD = re.compile(r"\b(?:when i (?:say|give)|not (?:before|till|until) i)\b")
-_HOLDS_THE_LAST = re.compile(
-    r"^(?:but |and |only )*(?:not (?:before|till|until) i|when i (?:say|give))\b"
+_HIS_WORD = (
+    r"when i (?:say|give|tell|order)|not (?:before|till|until) i"
+    r"|(?:on|at) my (?:order|word|command|signal|mark)"
 )
-_HOLDS_THE_REST = re.compile(r"^when i (?:say|give)\b|\bwait (?:till|until) i\b")
+_AT_HIS_WORD = re.compile(rf"\b(?:{_HIS_WORD})\b")
+_HOLDS_THE_LAST = re.compile(rf"^(?:(?:but|and|only) )*(?:{_HIS_WORD})\b")
+_HOLDS_THE_REST = re.compile(r"^when i (?:say|give|tell|order)\b|\bwait (?:till|until) i\b")
 # Those that keep a thing to the captain himself, until he says "you" or "we"
 _HIMSELF = re.compile(
     r"\bi (?:shall|will|ll|am going to|mean to|intend to|must|may|have|had|was|did|would|could"
@@ -131,7 +138,7 @@ _NOT_YET = re.compile(rf"\b(?:before|{_LATER})\b")
 _AFTER = re.compile(
     r" (?:now|for now|again|yet|just yet|at all|any more|any longer|until|till|when|while|as soon"
     r"|if|unless|once|please|sir|mr \w+|before"
-    r"|after|so|since|because|without|instead|directly|presently|yourself|for me"
+    r"|after|so|since|because|without|instead|directly|presently|yourself|myself|for me"
     r"|at (?:once|noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?)"
     r"|not (?:before|till|until))\b.*$"
 )
@@ -141,7 +148,7 @@ _AFTER = re.compile(
 _NO_ORDER_AFTER = re.compile(
     r"\b(?:the|a|an|her|his|its|our|their|my|your|this|that|these|those|of|with|for|in|on|by|from"
     r"|at|under|over|into|upon|about|is|are|was|were|be|been|being|am|has|have|had|having|does|did"
-    r"|she|he|it|they|him|them|who|which|what)$"
+    r"|she|he|it|they|him|(?<!let )them|who|which|what)$"
 )
 # ...and a single word ("trim", "fire", "tack") only after nothing, or words he asks with
 _LEADS = re.compile(
@@ -164,8 +171,8 @@ _A_QUESTION = re.compile(
     r"|(?:can|could|may|will|would) (?:we|i|she|he|they|it))\b"
 )
 _TOLD_OF = re.compile(
-    r"\b(?:doubt|wonder|whether|why(?! not)|who|hardly|nobody|no (?:one|man|order|hands?)"
-    r"|told (?:me|us)|would have (?:me|us)|the other watch"
+    r"\b(?:doubt|wonder|whether|why(?! not)|who|hardly|no order"
+    r"|i had thought|i have a mind|told (?:me|us)|would have (?:me|us)|the other watch"
     r"|the (?:day|night|last time|first time) (?:we|i|you|she)"
     r"|(?:if|had) (?:we|i|you|she|they|he)(?! (?:please|like|will|can|could|would))"
     r"|(?:too \w+|how|how long|when|failed|took .*|(?:was|were) \w+|order|signal|to me"
@@ -175,6 +182,8 @@ _TOLD_OF = re.compile(
     r"\b.*(?<!enough) to$"
 )
 _YOU_MAY = re.compile(r"\b(?:you|we) (?:may|can|will|shall|must|should|are to|ll) ")
+_RUN_ON = 40  # words with no stop among them are read so many at a time
+_MOST_WORDS = 600  # ...and of one word of his no more than these; the line says so
 _ORDER_WORDS = 14  # the longest order looked for, in words (the grammar's longest told is shorter)
 NOT_THE_SHIPS = ("query", "free", "needs", "glass", "station", "book", "standing", "driver")
 
@@ -219,7 +228,10 @@ def _clauses(sentence: str) -> list[_Clause]:
             himself = False
         if _HOLDS_THE_LAST.match(c) and out:
             out[-1] = out[-1]._replace(struck=True)  # "tack ship, but not till I give the word"
-        out.append(_Clause(c, forbidden or himself or held, joint))
+        run = c.split()
+        for at in range(0, len(run), _RUN_ON):
+            piece = " ".join(run[at : at + _RUN_ON])
+            out.append(_Clause(piece, forbidden or himself or held, joint if at == 0 else ""))
         alone = _FORBID_ALONE.match(c) is not None or (alone and joint == ",")
         forbidden = forbidden or _FORBID.search(c) is not None
         himself = himself or _HIMSELF.search(c) is not None
@@ -333,7 +345,7 @@ def _by_its_words(ship: Any, vocab: Any, run: list[str], ends: list[int]) -> Any
         for end in ends:
             whole = " ".join(run[at:end])
             text = _AFTER.sub("", whole).strip() or whole
-            if text.endswith((" for", " to", " that")) and end != ends[-1]:
+            if text.endswith((" for", "signal to", " that")) and end != ends[-1]:
                 continue  # and what it says, in the next: 'the signal for "show your colours"'
             if signals.recognises(text, ship) or _stores_order(text) is not None:
                 if _read(ship, vocab, text) is None:
@@ -354,18 +366,24 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     read = _reader(ship, vocab)
     out: list[Heard | None] = []
     words = re.sub(r"[\"\u201c\u201d]", ", ", str(words or ""))
+    words = _NOT_THIS.sub(r"\1 ", words)
     said = [*_SENTENCES.split(words.lower().replace("\u2019", "'")), ""]
     for sentence, end in zip(said[::2], said[1::2], strict=True):
         clauses = _clauses(sentence)
-        if "?" in end and _A_QUESTION.match(_norm(sentence)):
-            clauses = [c._replace(struck=True) for c in clauses]
+        question = "?" in end and _A_QUESTION.match(_norm(sentence)) is not None
+
+        def told_of(head: str, question: bool = question) -> bool:
+            # neither leave nor the end of any: "have you set the royals?"
+            return (question or _TOLD_OF.search(head) is not None) and not _FORBID.search(head)
+
         k, last = 0, None  # `last`: the order of the clause before, for "... and the royals"
         while k < len(clauses):
             c = clauses[k]
             back = _TAKEN_BACK.search(c.words)
             if back is not None and not _gear(ship, f"belay the{c.words[back.end() :]}"):
                 head, rest = c.words[: back.start()].strip(), c.words[back.end() :].strip()
-                if not c.struck and _he_asks(head) and not _NOT_YET.search(f"{head} {rest}"):
+                late = _NOT_YET.search(f"{head} {rest}")
+                if not (c.struck or late or told_of(head)) and _he_asks(head):
                     out.append(None)
                     n_rest = rest.split()
                     said = read(n_rest, [len(n_rest)])  # "belay that tack ship", and no comma
@@ -376,6 +394,8 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             # the clause, and those after it: an order's own words may hold an "and" or a comma
             run, ends = list(c.words.split()), [len(c.words.split())]
             for n in clauses[k + 1 :]:
+                if len(run) > ends[0] + _RUN_ON:
+                    break
                 run += [*([n.joint] if n.joint not in ("", ",") else []), *n.words.split()]
                 ends.append(len(run))
             took, own = _order_at(run, ends, read), _by_its_words(ship, vocab, run, ends)
@@ -384,6 +404,9 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                 used = next((i + 1 for i, e in enumerate(ends) if at + n <= e), len(ends))
                 after = _norm(words).partition(text)[2].strip()
                 head = " ".join(run[:at])
+                if told_of(head):
+                    k, last = k + used, None
+                    continue
                 late = _NOT_YET.search(f"{head} {' '.join(run[at + n : ends[used - 1]])}")
                 gives = not c.struck and _he_asks(head)
                 out.append(Heard(text, gives, late is not None, after))
@@ -401,6 +424,9 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             at, text, order, n = took
             used = next((i + 1 for i, e in enumerate(ends) if at + n <= e), len(ends))
             head, rest = " ".join(run[:at]), " ".join(run[at + n : ends[used - 1]])
+            if told_of(head):
+                k, last = k + used, None
+                continue
             asks = not c.struck and _he_asks(head)
             if order.verb == "belay that" and not _gear(ship, text):
                 # his word taken back in the grammar's other words ("avast there"), and never an
@@ -451,7 +477,7 @@ def _he_asks(head: str) -> bool:
     """Whether what stands before an order in its clause leaves it one he asks for: not forbidden,
     nor held till he speaks, nor kept to himself."""
     his = _HIMSELF.search(head) and not _THEM.search(head)
-    return not (his or any(n.search(head) for n in (_FORBID, _IN_PLACE_OF, _WAITS, _TOLD_OF)))
+    return not (his or any(no.search(head) for no in (_FORBID, _IN_PLACE_OF, _WAITS)))
 
 
 def _said_all(read: str, text: str) -> bool:
@@ -668,6 +694,8 @@ def hear(
     """The captain's `n`th word heard: the leaves that stand after it, which of his words held
     orders and are not taken back, and what it changed."""
     was = {x.text: x.less for x in stands}
+    said = str(words or "").split()
+    words, unread = " ".join(said[:_MOST_WORDS]), len(said) > _MOST_WORDS
     held = False
     for heard in orders_in(ship, vocab, words):
         if heard is None:
@@ -717,7 +745,7 @@ def hear(
         for t in was
         if t in now and t not in given and len(now[t]) > len(was[t])
     )
-    return stands, ordered, Change(given, ended, less)
+    return stands, ordered, Change(given, ended, less, unread)
 
 
 def _names(ship: Any, parts: frozenset[str]) -> str:
@@ -747,20 +775,18 @@ def names_no_other(ship: Any, vocab: Any, grant: Any, order: Any) -> bool:
     return not asked or not given or asked <= given
 
 
-def without(ship: Any, vocab: Any, stands: list[Leave], verb: str, said: str) -> list[Leave]:
+def without(ship: Any, vocab: Any, stands: list[Leave], verb: str) -> list[Leave]:
     """What is left when he takes back an order by its name alone ("you may not set"), whatever
-    thing it was of; all of it, where he names a thing (`hear` ends that)."""
-    order = _read(ship, vocab, said)
-    if order is not None and (order.object or order.modifiers):
-        return stands
-    if _norm(said) != verb and vocab.phrase_to_verb.get(_norm(said)) != verb:
-        return stands  # "you may not let go the best bower": a thing by the verb's own words
-    told = {x.text: _read(ship, vocab, x.text) for x in stands}
-    return [
-        x
-        for x in stands
-        if (x.grant.verb if x.grant is not None else getattr(told[x.text], "verb", None)) != verb
-    ]
+    thing it was of."""
+
+    def of(x: Leave) -> str | None:
+        return (
+            x.grant.verb
+            if x.grant is not None
+            else getattr(_read(ship, vocab, x.text), "verb", None)
+        )
+
+    return [x for x in stands if of(x) != verb]
 
 
 def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
