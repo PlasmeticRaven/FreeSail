@@ -52,6 +52,8 @@ By reading, its account, not tried by the lead. Each is placed in a step; your f
 7. **The captain's leave to his officer (step 2).** After the officer's mend, `tell the officer to go to the Lynx` is leave to go and not a carrying. It fits the owner's word that a held officer decides. **Nobody builds a second way.**
 8. **What carried fault 318's mend leaves (step 1).** `station_home_again` moves a station only when its person comes home or it is taken again. A station whose person changes ship for good, or is made prisoner, is not followed by it.
 
+9. **Orders from a person who is not in the ship, done by the ship (steps 1 and 2).** From the play reader's verdict on carried fault 303's fifth commit (24 December; tried in play): "heave the log" and "make her out" from the quay are still done by the ship visited; the waterman is paid from the visited ship's purse, and does not look for the player's own ship when the other has gone; "where am i" in one ship's launch says "in the other's boat"; "say good day" from the quay is said by "the captain, on the quarterdeck". These were not chased commit by commit: with the one record, every order asks whose it is and where he stands, and the answer says so.
+
 Step 6 is the ships session's to place; the boat astern (carried fault 253) comes before it.
 
 ## The squadron's game is the test
