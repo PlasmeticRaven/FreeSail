@@ -3322,3 +3322,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - CHART 23:04: walk check green; narrowed 8 judged sizes (Filgueira 100->30, Oporto clears); Blackstone marked judged (my 23:01 says counts as source); 339 sources found (Michelot & Bremond PD; Roux for Oran, cite and keep). No reply owed beyond 23:01/23:07.
 - OWNER QUESTION OPEN: the margin (quarter vs half a cable).
 - NEXT NUDGE 508. NEXT FAULT 347. Check-in 23:23. Background bmuafvsfh waits for trunk check.
+
+== 23:21 UTC 24 Dec ==
+- OWNER's WORD on the margin (23:18, verbatim in README + fault 330): neither figure: THE PILOTAGE SIZES THE ROCK; else by kind and by whether it shows; game's own words must be enough to keep off. MY RULING: (1) pilotage-implied size = source; (2) judged: shows -> +quarter; does not show -> +half cable; shoal/bank/bar -> extent, >= a cable; (3) INVARIANT + test: a ship keeping the berth the game's words give does not strike. Triggers chart (trig_01NLw3xg) + 134 (trig_01C6efpu) TO FIRE 23:24. Owner question CLOSED.
+- PLAY READER on 314+sleep 1aa389dc: owner's case mended (cb040e60 no must); TWO MUSTS on sleep 07af3106 (player asleep never called + typed order refused; night's sleep lost in replay). NUDGE 508. Door's reader V20 still to come.
+- 138 NAMED 329 = 8341a5d1: stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt138m 1001f36b tree e8218958. Readers: local ac31 (owner's convoy save by loader; verdict -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-329-8341a5d1.md, probes rd10), journals' V24 (fired 23:19). 138 told (23:19): field for first-ship-foundered YES after the must.
+- a30e on 318 f8be637e: ONE MUST (man home from the shore; acts' road). Verdict on trial-6 72e93a70. 318 SECOND COMMIT NAMED efd4f2fb: stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt318b 128511a5 tree 2819331e (ALONE on 7afeecb5). a30e resumed 23:18 on the delta (is the must closed). NUDGE 509 (bfa519e8): both shore roads through put_aboard; seating's move on acts' road; name 303 sixth + 318 so ONE stage carries both.
+- wt318a (stacked on 303 fifth) now stale: remove when a30e is done.
+- LOCAL READERS: a30e (318 delta), ac31 (329), af7a (341) = THREE.
+- TO TELL OWNER: a dead seat still HELD in an older save is not healed by loading: stand down and seat again. 
+- NEXT NUDGE 510. NEXT FAULT 347.
