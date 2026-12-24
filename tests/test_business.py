@@ -659,6 +659,28 @@ def test_a_trader_with_no_port_that_a_captain_finds_is_gone_and_the_game_goes_on
     assert "no voyage home to the Road to Ruin 0: " in told
 
 
+@pytest.mark.parametrize("first, second", [("plymouth", "falmouth"), ("falmouth", "plymouth")])
+def test_of_two_routes_alike_a_trader_takes_the_first_come_to(first, second):
+    """Routes worth the same are common (some ports' best is shared by two or more of a day),
+    and which of them she takes is where she sails: the port that stands first among the
+    World's, and never the last. The two here are alike to the penny, one market under two
+    names, and neither is her port of lading; put either first and she is for that one."""
+    from types import SimpleNamespace
+
+    w = world_with(None)
+    ports = w.ports.ports
+    ports[second].market = ports[first].market
+    assert ports[second].nation == ports[first].nation
+    w.ports.ports = {i: ports[i] for i in ("brest", first, second)}
+    v = _trader_in_brest(w)
+    v.brain.intent.origin = ""
+    v.brain.state, v.brain._state_entered = "in port", 0
+    v.brain._in_port(SimpleNamespace(in_port="brest", tick=10**6))
+    intent = v.brain.intent
+    assert (intent.kind, intent.origin, intent.destination) == ("trade", "brest", first)
+    assert f"bought for {ports[first].name}" in v.story[-1][1]
+
+
 @pytest.mark.parametrize("crewed", [False, True], ids=["far", "crewed"])
 @pytest.mark.parametrize("name", [*ODD_NAMES, None])
 def test_a_fisherman_goes_home_whatever_her_port_is_named_and_lies_to_when_it_is_lost(
