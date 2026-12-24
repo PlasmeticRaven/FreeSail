@@ -3214,3 +3214,7 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - TO TELL: 138 (329), chart (330), ships session (333, 334 view; 322-324 are 151's), 134 (325? ask where a far vessel is removed in sight).
 - Both triage readers FINISHED. Local running: aefd only (officer's mend).
 - 21:21: fired 21:21: 138 (fault 329, the convoy save that does not load: after the join), chart (fault 330 the Blackstone: answer + a sweep before Dartmouth is named). STILL TO TELL the ships session in its next nudge (494): the triage is in the repo; 333 and 334 are the view's; 322-324 are 151's; 328 not placed. Check-in due 21:22: re-arm ONE.
+
+== 21:27 UTC 24 Dec ==
+- CHART on CARTAGENA (fault 99): a WALL across the mouth (modern breakwaters fused; 0.4 m over datum); Tofiño 1788 plan (public domain) shows it open. MY RULING: CARTAGENA OPENS; patch after Dartmouth (fired 21:26). NEW FAULTS 339 (Oran, Genoa shut; Civita Vecchia, Palermo, Palma, Barcelona shoaled by modern works), 340 (25 dangers moved up to 400 m). The cable's reach for a rock of known size: under 330: FOR THE OWNER's WORD. Trunk d1cc4978. NEXT FREE FAULT 341.
+- CHECK-IN fired 21:22; RE-ARMED ONE: trig_01LGLtKnrt7TkEoNVTYuoXpP fires 22:04.
