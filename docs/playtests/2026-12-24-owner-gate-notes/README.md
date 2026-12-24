@@ -17,8 +17,8 @@ I'm not fully through yet". The gate's verdict is not given yet.
   `m8a-gate-xebec-action.json`, `m8a-neufchatel-cruise-anchored-in-deal.json`; and seventeen
   saves the game named itself (`freesail-seed...-tick...json`), all of the squadron's game, most of them
   near tick 4,056 and near tick 30,720).
-- `TRIAGE.md`, beside this file, is the triage of each note against the saves and the code,
-  when it is written. Nothing is built from a note before that, and nothing of carried faults
+- `TRIAGE.md`, beside this file, is the triage of each note against the saves and the code
+  (written 24 December). Nothing is built from a note before that, and nothing of carried faults
   255, 257 and 258 until the owner has spoken on them.
 
 ## The owner's twenty notes
@@ -127,4 +127,41 @@ Word for word:
     On returning to the deck by their own volition, yes, I think we generally strive to let stations choose their own actions rather than being forced around by the code. There may be exceptions to this which are necessary for smooth and efficient gameplay, but, generally, the main problems I see with stations now are when the game does something to them they don't expect and can't properly control, so we strive to allow better agency and for no order to perform an undesirable and irrevocable action to a station, where possible.
 
 It is recorded with the gate, in `docs/gates/gate-m8a.md`.
+
+## The owner's word on the new view as the default (24 December, about 20:51 UTC)
+
+Asked whether "default" for a model's picture means the trunk's new view or the owner's own pilots (the orbit picture, the deck view), word for word:
+
+    Yes, let's bring in the new viewer work to be merged before we make the view default, as the new features are solid and can be tested further in actual use.
+
+## The owner's word on the squadron's game and the boats (24 December, about 21:00 UTC)
+
+Word for word:
+
+    I think the squadron game is a solid case study for ensuring coherence and stability for people and stations even with complex situational changes and cases. I think it's reasonable that no one giving an order like "send the boat to the <ship> for Mr X" or "send the boat to the <ship> with the captain" and the like should be punished for it with confusing and inconsistent movement and behavior. It's not an edge case to say that a person should have agency enough to know and control whether they go somewhere in a boat or not.
+
+The lead takes it as the standard of the boats' package: a plain boat order does what it says to the
+person it names; nobody is carried anywhere without knowing it and being able to refuse or undo it;
+and the squadron's game is the package's test case, each miscarried captain and stranded visitor of
+that save a scene the work must pass.
+
+## The owner's word on a held officer and the boat (24 December, about 21:07 UTC)
+
+Asked whether a captain should be able to send a held officer by boat without that officer's own word, word for word:
+
+    Hmm, I think, generally, I am inclined to allow the officer to decide when they are held, as I like to encourage agency and choice rather than just "a voice in an automaton". Do you think it's liable to cause a great deal of trouble or rework to do so?
+
+The lead answered that it is no great trouble and is how the people-and-boats draft already stands; taken as the owner's answer on that point.
+
+## The owner's leave to launch the people-and-boats builder (24 December, about 21:09 UTC)
+
+Word for word:
+
+    Yes, you may start the builder session for the people-and-boats package, and I would start it on Fable as it is wide-reaching enough.
+
+## The owner's ruling on a rock's reach and on the modern breakwaters (24 December, about 21:29 UTC)
+
+Asked "Should a rock whose size is known strike a ship only at its own size, not a full cable away?", word for word:
+
+    Certainly, the rock should only represent it's own size if known, and tending towards a more conservative size if unsure. As for the modern breakwaters, we should certainly have them fixed, and we should look for the period sheets or a textual source for them, either already held or not, and you may have them fixed to make the harbors accessible as the period sources would indicate.
 

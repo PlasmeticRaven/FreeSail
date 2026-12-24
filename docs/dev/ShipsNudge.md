@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 20:48 UTC (your 20:50 is read: FAULT 318's MEND FIRST: push and name f8be637e when its near files are green; the officer's mend named when its slow tests are read, the 31 listed by test; the new view as the default: the owner's pilots first, named to me on the trunk with their cost; build nothing of the switch). Nudge number: 487.
+Latest note: 2026-12-24, 21:33 UTC (your 21:30 message taken; MY RULING on your question: LEAVE IT, the drivers' `follow` keeps what it does on the trunk; the ruling of nudge 493 is for normal play, where the prompt is always the player's own person's; show in the naming that no road of normal play reaches `follow`'s voice; name 7f7bfa4a when green; the owner has ruled that a rock reaches only its own size where known and that the modern breakwaters are fixed from period sources, nothing of yours changes before that lands). Nudge number: 494.
