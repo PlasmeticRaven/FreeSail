@@ -3254,3 +3254,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Runs 22:16: 315 = 12 green 2 running; 316 = 3 green 11 running; walk check 3 running.
 - PLAN: after 315/316 merge, ONE whole run for whatever is clean of 303 + 318 + 138 (stack: 7afeecb5 + a2ecafd4 + f8be637e + 138 tip), on claude/trial.
 - NEXT NUDGE 499. NEXT FAULT 343. Check-in trig_018JRXVx 22:41.
+
+== 22:21 UTC 24 Dec ==
+- DOOR's READER V19 on officer 7289cea8: FAIL, M1+M2 (_heard_again), should (bare Yes line) ruled in. NUDGE 499 pushed (5e5527f3). aefd whole verdict STILL TO COME -> then to trial-6 + nudge.
+- 138 on 329: RULED A + stop only for player's own ship (fired 22:21). 138 order: small mend of (b) -> 329 -> 307, 310.
+- MERGE ORDER (tree-equality): on 315 green: ac5d20f5 ALONE (3fedde01 tests-only WAITS: it is not in 316's stage). On 316 green + trunk check done: 9a53d5db, then 3fedde01, then the walk 4208cff2, one push.
+- Run 315 at 22:20: 13 green, 1 running (windows slow shard 1).
+- NEXT NUDGE 500. NEXT FAULT 343.
