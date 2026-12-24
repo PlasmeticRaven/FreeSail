@@ -8,9 +8,11 @@ station was told that nobody was named there, and had no word that would bring h
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
-from freesail.agents import Fake, Harness, SamplingPolicy, tools
+from freesail.agents import Fake, Harness, SamplingPolicy, call, tools
 from freesail.agents.agent import officer as officer_station
 from freesail.agents.model import Reply
 from freesail.api.session import ship_factory
@@ -304,3 +306,70 @@ def test_no_line_of_normal_play_follows_a_ship():
             pass
         assert w.followed != lynx.id, line
     assert w.submit('follow "Lynx"').kind == "order.rejected" and w.followed != lynx.id
+
+
+# ---------------------------------------------------------------------------
+# A station let go, and its man home from the shore (the code reader on f8be637e; nudge 509)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("build", ["this one", "one of before"])
+def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monkeypatch, tmp_path):
+    """The director's `person:` from the shore put a man aboard without his station, which was moved
+    as it was taken again; a game loaded by its acts did not make that move: both ships' logs
+    parted, his seat was let go in the other ship, and "Mr Newton, you have the deck" was lost. He
+    comes home by the one road now; and the move at the seating, which a game of before still wants,
+    is an act of the station's own ("one of before": nothing follows him as he comes)."""
+    if build == "one of before":
+        monkeypatch.setattr(M, "_what_he_let_go_follows", lambda *a: None)
+    w, lynx = at_falmouth()
+    gone: list[int] = []
+
+    def ashore(last, turns):
+        # his own orders, in his own transcript: ashore as soon as he is aboard the other
+        if gone or "a visitor" not in str(last):
+            return Reply()
+        gone.append(1)
+        return Reply(calls=[call("submit_order", text="go ashore")])
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(lynx, officer_station(policy, world=lynx), Fake([ashore], loop=True))
+    h.start()
+    him, name = lynx.stations.holder(h.station.name), h.station.name
+    w.world_order(f'ship "Lynx": order send the boat to the Amazon with {him.name}')
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    e = w.world_order(f"person: {him.name} comes aboard the Lynx")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert str(him.hull) == lynx.id
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
+    w.run(60)
+    assert h.world is lynx and not h.visiting and lynx.agents[name] is h
+    w.world_order(f'ship "Lynx": order {him.name}, you have the deck')
+    w.run(60)
+    path = tmp_path / "home.json"
+    replay.save_to_file(w, path)
+    games = {"checkpoint": replay.load_report(path, ship_factory)[0]}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        games[road] = replay.replay(data, ship_factory, road=road)
+    for road, g in games.items():
+        there = g.hulls[lynx.id]
+        assert g.log.digest() == w.log.digest(), road
+        assert there.log.digest() == lynx.log.digest(), road
+        assert not there.agents[name].visiting, road
+        assert there.agents[name].agent.has_deck is h.agent.has_deck, road
+
+
+def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
+    """The other road from the shore, by the function alone: no order of a man let go sends it."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    h.stand_down("to rest", by="its own word")
+    lynx.dealings.fetch_person(him)
+    _run_until(w, lambda: him.aboard, 3.0)
+    assert h.world is lynx and not h.visiting and h.agent.released

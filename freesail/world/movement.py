@@ -1208,6 +1208,16 @@ def station_with_its_person(harness: Any) -> bool:
     return True
 
 
+def _what_he_let_go_follows(world: Any, person: Any) -> None:
+    """A station of his let go, which nobody holds, goes where he does (carried fault 318)."""
+    from freesail.agents.harness import harnesses_of
+
+    for _hull, h in list(harnesses_of(world)):
+        named = str(getattr(h.station, "person", "") or "")
+        if h.agent.released and named == person.name:
+            station_with_its_person(h)
+
+
 def _unbind_visit(hull: Any, person: Any, why: str, name: str = "") -> None:
     """A visitor's voice unbound from the hull he left (its harness taken out first, so
     that the unbinding stands nobody down), by the name it was bound under there (package
@@ -1298,13 +1308,7 @@ def put_aboard(
                         was_name,
                     )
     else:
-        # a station of his let go, which nobody holds, goes where he does (carried fault 318)
-        from freesail.agents.harness import harnesses_of
-
-        for _hull, h in list(harnesses_of(world)):
-            named = str(getattr(h.station, "person", "") or "")
-            if h.agent.released and named == person.name:
-                station_with_its_person(h)
+        _what_he_let_go_follows(world, person)
     seated = seat_of_person(world, person)
     if seated is not None:
         # the player's seat goes with its person as a harness does (package 82, item 2)
