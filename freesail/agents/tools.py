@@ -587,6 +587,28 @@ class Page(str):
         return page
 
 
+def _asked(words: Any) -> str:
+    """A call's `section` or `find` as the library reads it: one space between words,
+    no marks round the whole."""
+    return " ".join(str(words or "").split()).strip("'\"")
+
+
+def topic_key(topic: Any) -> str:
+    """A call's `topic` as the library reads it (no topic is the contents)."""
+    return " ".join(str(topic or "contents").lower().split()).strip("'\"")
+
+
+def is_search(find: Any) -> bool:
+    """Whether a call with this `find` is a search (its section is then not read)."""
+    return bool(_asked(find))
+
+
+def whole_asked(section: Any, find: Any = "") -> bool:
+    """Whether a call with this `section` and `find` is for a topic's whole: one of
+    `ALL_WORDS`, and no search."""
+    return not is_search(find) and _asked(section).lower() in ALL_WORDS
+
+
 def library(
     world: World, station: str, topic: str = "contents", section: str = "", find: str = ""
 ) -> Page:
@@ -610,9 +632,7 @@ def library_by(
     under `knowledge: all`."""
     from freesail.world import knowledge as K
 
-    key = " ".join(str(topic or "contents").lower().split()).strip("'\"")
-    section = " ".join(str(section or "").split()).strip("'\"")
-    find = " ".join(str(find or "").split()).strip("'\"")
+    key, section, find = topic_key(topic), _asked(section), _asked(find)
     everything = senses is None or senses.everything
     if key in ("", "contents", "index", "the library", "library"):
         if find:
@@ -1184,19 +1204,24 @@ def told_order(world: World, station: str, text: str) -> bool:
             return False
         harness = seat
     told, ship = reports.captains_words(harness.agent), world.ship
-    named = getattr(harness.agent, "grants", None) or getattr(harness.agent, "allowances", None)
+    named = harness.agent.grants or getattr(harness.agent, "allowances", None)
     if not told and not named:
         return False
+    if not hasattr(ship, "parts"):
+        return leave.told_covers(ship, told, text)
+    vocab = load_vocabulary()
     try:
         from freesail.orders import grammar as imperative
 
-        vocab = load_vocabulary()
         order = imperative.parse(ship, text, vocab)
-    except Exception:  # noqa: BLE001  (words the grammar refuses, or a point ship)
-        return leave.told_covers(ship, told, text)
+    except OrderError:
+        order = None  # a signal, a standing order: asked of the same list, by its words
     if leave.covers(ship, vocab, reports.leaves_of(ship, harness.agent), text, order):
         return True
-    return _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
+    return (
+        order is not None
+        and _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
+    )
 
 
 def reach_order(world: World, text: str) -> bool:
@@ -1259,6 +1284,7 @@ def no_deck_words(world: World, harness: Any, text: str = "") -> str:
     """How an order of the ship's is given without the deck: the deck itself, or the captain's
     word for the one thing."""
     from freesail.agents.agent import OFFICER
+    from freesail.orders.stations import captain_answers
 
     station = harness.station.name
     word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
@@ -1270,7 +1296,10 @@ def no_deck_words(world: World, harness: Any, text: str = "") -> str:
             f"the captain gives it with 'you have the deck'{one}, {both} to say: nobody else is "
             "at the captain's station"
         )
-    return f"the captain gives it with 'you have the deck'{one}{how_to_ask(world)}"
+    if not captain_answers(world):
+        return "her captain here goes by his own orders, and answers no question"
+    general = "his general authority, which you have, waits for the deck: " * harness.agent.general
+    return f"{general}the captain gives it with 'you have the deck'{one}{how_to_ask(world)}"
 
 
 def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> bool | str | None:
@@ -1283,6 +1312,7 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
     by any grant of it (`let go the anchor` under `you may let go the best bower`: the
     ship's own anchor)."""
     from freesail.orders import stations
+    from freesail.world import leave
 
     domain = harness.domain
     grants = list(harness.grants())
@@ -1297,8 +1327,11 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
         ]
     if not mine:
         return None
-    if any(not g.key for g in mine):
+    if any(not g.key and leave.names_no_other(world.ship, vocab, g, order) for g in mine):
         return True
+    mine = [g for g in mine if g.key]
+    if not mine:
+        return None
     named = stations.thing_named(world.ship, order.verb, order.verb_phrase, order.object or "")
     if named is None or any(g.key == named[0] for g in mine):
         return True
@@ -2411,6 +2444,10 @@ class Topic:
 
 HEADING = re.compile(r"^(#{1,3}) +(.+?)\s*$")
 ALL_WORDS = ("all", "whole", "the whole", "everything", "the whole chapter")
+# The names the catalogue and the grammar are asked for by (`_topic`; the bridge of the
+# outside agent's door reads the same two lists, to know a call for either)
+CATALOGUE_NAMES = ("catalogue", "evolutions", "the catalogue", "the evolutions")
+GRAMMAR_NAMES = ("grammar", "orders", "the grammar", "the order language")
 
 
 def _plain(words: str) -> str:
@@ -3103,9 +3140,9 @@ def _topic(world: World, key: str) -> Topic | str:
             return _primer_topic()
         n = _chapter_of(which)
         return _chapter_topic(n) if n is not None else _no_chapter(which)
-    if key in ("catalogue", "evolutions", "the catalogue", "the evolutions"):
+    if key in CATALOGUE_NAMES:
         return _catalogue_topic()
-    if key in ("grammar", "orders", "the grammar", "the order language"):
+    if key in GRAMMAR_NAMES:
         return _grammar_topic()
     if key in ("the ship", "ship", "names", "parts"):
         return _ship_topic(world)

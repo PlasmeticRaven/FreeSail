@@ -66,6 +66,16 @@ patches:
       - [48.7343, -4.0205]
     source: "Bellin 1764, the two soundings of 3 in the Chenal de Bas south of the island's middle (georeferenced to 48.7356, -4.0155 and 48.7377, -4.0168); Faden 1793, 'Isle de Bas', p. 46: over-against the great cove 'you may anchor in 4 fathoms at low water'; La Barre 1825, p. 40: 'from three to four fathoms of water' with sandy bottom"
     note: "Three brasses at low water springs, 3.6 m below the chart's datum with the 1.3 m correction (6.2 m before package 147's step 4, which takes the sheet's low water off and does not add it); Faden's four fathoms and La Barre's three to four are the same road a little deeper. The polygon is drawn where the modern channel is wide (five to nine metres at the datum), a little south of the second sounding, whose place lies within the georeference's error of the island's rocks."
+  - name: "the road's north part, to Bellin's second three brasses"
+    kind: depth
+    depth: 3
+    polygon:
+      - [48.7383, -4.0185]
+      - [48.7383, -4.0108]
+      - [48.7370, -4.0108]
+      - [48.7370, -4.0185]
+    source: "Bellin 1764, the second sounding of 3 in the Chenal de Bas, toward the great cove, in open water: he dots drying ground at the cove's own shore alone"
+    note: "The road ended at 48.7370 N, short of the second sounding, and north of it stood GEBCO's fill, for EMODnet knows nothing there: raised to the datum by package 147's step 4 it dried 2.4 m at 48.7377 N 4.0119 W, where a lugger struck (the step after the gate; the lead's 2026-12-23, 02:57). By the fit of all seven marks, the one that places the sheet's rocks and the one taken here, the second sounding is at 48.7381 N 4.0150 W; by the fit of the marks nearest the road, at 48.7400 N 4.0137 W, with the first at 48.7377 N 4.0130 W, 81 m from the bank. The north edge is the first fit's, the nearer to the road; the east and west bounds are JUDGEMENT, either side of both."
   - name: "the channel west of the road, six brasses"
     kind: depth
     depth: 6

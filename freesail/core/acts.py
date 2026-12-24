@@ -323,21 +323,25 @@ def _sync(world: Any) -> None:
 def saved(world: Any) -> list[dict[str, Any]]:
     """The acts as a save holds them: the list, and each station's state where it changed
     since it was last journaled (a save written in the middle of an act, as a stand-down's
-    is, holds the state it saves), without journaling them twice."""
+    is, holds the state it saves), without journaling them twice. Every ship's stations: one
+    that left a consort was in no act of the save made at its leaving, and a load by the acts
+    had it at her watch again, and one that had left for good barred from nothing (carried
+    fault 300)."""
     out = [dict(e) for e in (getattr(world, "station_acts", None) or [])]
-    for name, h, kind in _held(world):
-        last = getattr(h, "_acts_last", None) or {}
-        now = state_of(h)
-        changed = {k: v for k, v in now.items() if last.get(k, _MISSING) != v}
-        if changed:
-            out.append(
-                {
+    for hull in list((getattr(world, "hulls", None) or {}).values()) or [world]:
+        ship = hull_id_of(hull)
+        for name, h, kind in _held(hull):
+            last = getattr(h, "_acts_last", None) or {}
+            now = state_of(h)
+            changed = {k: v for k, v in now.items() if last.get(k, _MISSING) != v}
+            if changed:
+                entry = {
                     "tick": world.clock.tick,
                     "after_inputs": len(world.inputs),
                     "station": name,
                     kind: encode(changed),
                 }
-            )
+                out.append(entry | ({"ship": ship} if ship else {}))  # as `_entry` names her
     return out
 
 
@@ -378,6 +382,7 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     did, so that he grows tired again and falls asleep where he did; what the waking tells
     him was told in play to a sample before the act."""
     driven = bool(getattr(h, "driven", False))
+    seatings = getattr(getattr(h, "agent", None), "seatings", 0)
     asleep = _asleep(h)
     journaled = (getattr(h, "__dict__", None) or {}).get("_journaled") if driven else None
     if journaled is not None:
@@ -385,6 +390,7 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     _set(h, decode(encoded))
     if driven:
         h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
+        _leave_ended(h, encoded, seatings)
     sync = getattr(h, "_sync_captain", None)
     if callable(sync):
         sync()
@@ -397,8 +403,26 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
             h.agent.notices[:] = notices
 
 
+def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
+    """The leave of a station that was left, or taken by another, in an act of a build that kept it
+    otherwise: ended here as there (`AgentState.end_leave`)."""
+    if "agent.leaves" in encoded:
+        return
+    left = encoded.get("agent.state") == "released"
+    if left or getattr(h.agent, "seatings", 0) != seatings:
+        h.agent.end_leave()
+
+
+# The captain's leave as a build from before `world.leave` kept it. He gives it again in a replay,
+# by the orders that gave it, and what stood is worked out from them; the old list laid over it
+# had an order he took back stand again
+_THE_OLD_LEAVE = ("agent.grants", "agent.allowances")
+
+
 def _set(h: Any, state: dict[str, Any]) -> None:
     for k, v in state.items():
+        if k in _THE_OLD_LEAVE:
+            continue
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
         else:

@@ -15,7 +15,7 @@ Four rules, each one a captain could be told in a line:
 3. Leave ends when he forbids the thing, takes his word back ("belay that", "as you were"), or
    gives an order that undoes it: by the vocabulary's own pairs (set and take in, heave to and
    fill away), the yards braced another way, or another course by its name. A word with its own
-   time ("at sunset", "for now"), or an "if", ends nothing; nor does one that goes with the first
+   time to come ("at sunset"), or an "if", ends nothing; nor does one that goes with the first
    ("set the royals", "trim the royals").
 4. `you may ...` is his word like any other. Nothing lapses by time.
 
@@ -27,6 +27,7 @@ that answers it.
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import functools
 import re
 import threading
@@ -63,6 +64,7 @@ class Change(NamedTuple):
     given: tuple[str, ...]
     ended: tuple[str, ...]
     less: tuple[tuple[str, str], ...] = ()
+    unread: bool = False  # it ran on past `_MOST_WORDS`, and the rest was not read for orders
 
     def words(self, station: str) -> str:
         """The line that tells it, "" where it changed nothing. True whoever has the deck: an
@@ -74,6 +76,8 @@ class Change(NamedTuple):
             out.append(f"The captain's word to {'; '.join(self.ended)} is taken back.")
         for text, part in self.less:
             out.append(f"The captain's word to {text} holds no longer for {part}.")
+        if self.unread:
+            out.append(f"What came after the first {_MOST_WORDS} words was not read for orders.")
         return " ".join(out)
 
 
@@ -84,6 +88,7 @@ _NO = r"(?:not|never|don t|dont|won t|can t|mustn t|shan t|needn t)"
 # tack", "never mind the royals" and "do not wait for me" forbid nothing of the ship's
 _FORBID = re.compile(
     rf"\b(?:(?<!why ){_NO}(?! (?:fail|forget|hesitate|mind|wait|call)\b)"
+    r"|(?:nobody|no (?:one|man|hands?)) (?:is|are|may|shall|will|must)|forbids"
     r"|by no means|on no account|under no|in no case|no need|no more|nor|neither|forbid|forbidden"
     r"|forbear|refrain)\b"
 )
@@ -96,12 +101,15 @@ _FORBID_ALONE = re.compile(
 _IN_PLACE_OF = re.compile(r"\b(?:rather than|instead of|cease|avoid|leave off)\b")
 # ...and those that hold an order till the captain says it. Not "steer west till I come up", nor
 # "not before eight bells", which is the officer's own to judge
+_NOT_THIS = re.compile(r"(?i)\b((?:do not|don['\u2019]?t|never|by no means|on no account))\s*:\s*")
 _WAITS = re.compile(r"\b(?:before you|(?<!not )(?<!don t )wait(?: to| till i| until i))\b")
-_AT_HIS_WORD = re.compile(r"\b(?:when i (?:say|give)|not (?:before|till|until) i)\b")
-_HOLDS_THE_LAST = re.compile(
-    r"^(?:but |and |only )*(?:not (?:before|till|until) i|when i (?:say|give))\b"
+_HIS_WORD = (
+    r"when i (?:say|give|tell|order)|not (?:before|till|until) i"
+    r"|(?:on|at) my (?:order|word|command|signal|mark)"
 )
-_HOLDS_THE_REST = re.compile(r"^when i (?:say|give)\b|\bwait (?:till|until) i\b")
+_AT_HIS_WORD = re.compile(rf"\b(?:{_HIS_WORD})\b")
+_HOLDS_THE_LAST = re.compile(rf"^(?:(?:but|and|only) )*(?:{_HIS_WORD})\b")
+_HOLDS_THE_REST = re.compile(r"^when i (?:say|give|tell|order)\b|\bwait (?:till|until) i\b")
 # Those that keep a thing to the captain himself, until he says "you" or "we"
 _HIMSELF = re.compile(
     r"\bi (?:shall|will|ll|am going to|mean to|intend to|must|may|have|had|was|did|would|could"
@@ -110,44 +118,87 @@ _HIMSELF = re.compile(
 _THEM = re.compile(r"\b(?:you|we)\b")
 _TURNS = re.compile(r"^(?:but|only|instead)\b")
 _PARTS = re.compile(r"(,|\band then\b|\bthen\b|\band\b|(?=\bbut\b))")
+# "Belay that", however he goes on ("directly", "sir", "that order to tack"), but of a thing of the
+# ship's ("belay that jib halliard"); "as you were saying" is talk
 _TAKEN_BACK = re.compile(
-    r"^(?:no |but )*(?:belay (?:that|my last|the last)(?: order)?|as you were)$"
+    r"\bbelay (?:that|my last|the last)\b"
+    r"|\bas you were\b(?! (?:\w+ing|told|ordered|asked|bid)\b)"
 )
-# A time of its own, or an "if", about an order
-_TIMED = re.compile(
-    r"\b(?:for now|for the present|until|till|when|while|as soon as|if|unless|in case|should she"
-    r"|once|before|after|at (?:noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?|\w+ o clock)"
-    r"|in (?:a|an|\w+) (?:glass|glasses|hour|hours|minutes?))\b"
+# A time of its own that is not yet, or an "if", about an order. "For now" and "until I come up"
+# begin at once; "once more", "if you please", "after all" and "as soon as you can" are none
+_CAN = r"(?: you (?:can|please|like|are ready|are able)| possible| convenient)"
+_LATER = (
+    rf"when(?!{_CAN})|as soon as(?!{_CAN})"
+    r"|if(?! you (?:please|like|will)| it please)|unless|in case|should she|(?<!at )once(?! more)"
+    r"|after(?! all)|at (?:noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?|\w+ o clock)"
+    r"|in (?:a|an|\w+) (?:glass|glasses|hour|hours|minutes?)"
 )
+_NOT_YET = re.compile(rf"\b(?:before|{_LATER})\b")
 # What a captain says after an order that is none of its own words
 _AFTER = re.compile(
-    r" (?:now|for now|again|until|till|when|while|as soon|if|unless|once|please|sir|mr \w+|before"
-    r"|after|so|since|because|without|instead|directly|presently|yourself|for me"
+    r" (?:now|for now|again|yet|just yet|at all|any more|any longer|until|till|when|while|as soon"
+    r"|if|unless|once|please|sir|mr \w+|before"
+    r"|after|so|since|because|without|instead|directly|presently|yourself|myself|for me"
     r"|at (?:once|noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?)"
     r"|not (?:before|till|until))\b.*$"
 )
-# What stands before an order in a clause: nothing, or words he asks with
+# What stands before an order in a clause. A captain may say anything first ("very well", "you had
+# better", "smartly"), so that an order that names its thing begins after any word but one that
+# makes it no order: "the set of the tide", "we have set the royals", "she set the royals"
+_NO_ORDER_AFTER = re.compile(
+    r"\b(?:the|a|an|her|his|its|our|their|my|your|this|that|these|those|of|with|for|in|on|by|from"
+    r"|at|under|over|into|upon|about|is|are|was|were|be|been|being|am|has|have|had|having|does|did"
+    r"|she|he|it|they|him|(?<!let )them|who|which|what)$"
+)
+# ...and a single word ("trim", "fire", "tack") only after nothing, or words he asks with
 _LEADS = re.compile(
     r"(?:^|\b(?:to|please|pray|kindly|just|now|also|may|can|will|shall|should|must|we|you|i|ll|d"
-    r"|account|means|case|circumstances|yes|aye|no|not|never|than|but|only|instead|hands|mr \w+"
-    r"|sir|once|go|first|immediately|presently|t|bells|noon|sunset|dawn))$"
+    r"|account|means|case|circumstances|yes|aye|no|not|never|than|but|only|instead|hands|men|lads"
+    r"|mr \w+|sir|once|go|first|best|immediately|presently|t|bells|noon|sunset|dawn|do|us|s|so"
+    r"|well|ok|okay|right|better|smartly|lively|quickly|ready|then|good|certainly|indeed))$"
 )
 # ...and what says it of another: "she'll steer easier", "the helmsman will bear off"
 _ANOTHERS = re.compile(
     r"\b(?!(?:you|we|i|hands|watch|people|men|officer|divisions?|battery|guns|marines)\b)"
     r"(?<!\bmr )\w+ (?:ll|will|may|can|must|should|shall)$"
 )
+# What is asked about, doubted or told of, and not asked for: "did you tack ship?", "I doubt we
+# shall set the royals", "the Lynx has made ready to tack ship". A suggestion ("perhaps", "we
+# might") is a captain's way of asking
+_A_QUESTION = re.compile(
+    r"^(?:(?:and|but|well|so|now|mr \w+) )*(?:did|have|has|had|do|does|should|shall|must|are|is"
+    r"|was|were|why(?! not)|who|what|when|how|where|which"
+    r"|(?:can|could|may|will|would) (?:we|i|she|he|they|it))\b"
+)
+_TOLD_OF = re.compile(
+    r"\b(?:doubt|wonder|whether|why(?! not)|who|hardly|no order"
+    r"|i had thought|i have a mind|told (?:me|us)|would have (?:me|us)|the other watch"
+    r"|the (?:day|night|last time|first time) (?:we|i|you|she)"
+    r"|(?:if|had) (?:we|i|you|she|they|he)(?! (?:please|like|will|can|could|would))"
+    r"|(?:too \w+|how|how long|when|failed|took .*|(?:was|were) \w+|order|signal|to me"
+    r"|an? (?:poor|bad|ill) \w+|in no \w+) to)\b"
+    r"|^(?:they|he|she"
+    r"|the (?!(?:hands|people|watch|men|crew|guns|other|larboard|starboard)\b)\w+)"
+    r"\b.*(?<!enough) to$"
+)
 _YOU_MAY = re.compile(r"\b(?:you|we) (?:may|can|will|shall|must|should|are to|ll) ")
+_RUN_ON = 40  # words with no stop among them are read so many at a time
+_MOST_WORDS = 600  # ...and of one word of his no more than these; the line says so
 _ORDER_WORDS = 14  # the longest order looked for, in words (the grammar's longest told is shorter)
 NOT_THE_SHIPS = ("query", "free", "needs", "glass", "station", "book", "standing", "driver")
 
 
 # Where a sentence ends; not at the point of "280.5", "St. Anthony Head" or "No. 8"
-_SENTENCES = re.compile(r"(?:(?<!\bst)(?<!\bno)\.(?!\d)|[;:!?])+")
+_SENTENCES = re.compile(r"((?:(?<!\bst)(?<!\bno)\.(?!\d)|[;:!?])+)")
+
+
+# The apostrophe of "don't" and "she'll" parts two words; that of "stuns'ls" and "fo'c'sle" does not
+_APOSTROPHE = re.compile(r"'(?=(?:t|ll|ve|re|d|s|m|clock)\b)|(?<!\w)'|'(?!\w)")
 
 
 def _norm(text: str) -> str:
-    said = re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[;:!?'\"]+", " ", str(text or "").lower())
+    said = str(text or "").lower().replace("\u2019", "'")
+    said = _APOSTROPHE.sub(" ", re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[;:!?\"]+", " ", said))
     return " ".join(said.split())
 
 
@@ -177,7 +228,10 @@ def _clauses(sentence: str) -> list[_Clause]:
             himself = False
         if _HOLDS_THE_LAST.match(c) and out:
             out[-1] = out[-1]._replace(struck=True)  # "tack ship, but not till I give the word"
-        out.append(_Clause(c, forbidden or himself or held, joint))
+        run = c.split()
+        for at in range(0, len(run), _RUN_ON):
+            piece = " ".join(run[at : at + _RUN_ON])
+            out.append(_Clause(piece, forbidden or himself or held, joint if at == 0 else ""))
         alone = _FORBID_ALONE.match(c) is not None or (alone and joint == ",")
         forbidden = forbidden or _FORBID.search(c) is not None
         himself = himself or _HIMSELF.search(c) is not None
@@ -247,30 +301,120 @@ def _reader(ship: Any, vocab: Any) -> Any:
     return read
 
 
+# What the deck reads besides the grammar's orders: a sentence that is all his words together, a
+# standing order, a sheet posted or a word to another ship; and a signal, or stores, in its clause
+_BEFORE_A_SENTENCE = re.compile(
+    r"^(?:(?:mr \w+|please|pray|kindly|to|now|aye|yes|do not|don t|never|you (?:may|will|can|must)"
+    r"|i want you to|not|make sure to) ?)*$"
+)
+_ARTICLES = re.compile(r"\b(?:the|a|an) ")
+
+
+def _whole(ship: Any, words: str) -> Heard | None:
+    """A sentence of the deck's that is all of what he says ("standing order: at two bells ...",
+    "hail the brig: what ship is that?")."""
+    from freesail.orders import signals
+    from freesail.standing import grammar as standing
+    from freesail.world import books
+
+    hail = re.search(r"\b(?:hail|say to)\b.*", words, re.I | re.S)
+    if hail is not None and signals.recognises(hail.group(0), ship) == "hail":
+        head = _norm(words[: hail.start()])
+        if _BEFORE_A_SENTENCE.match(head):
+            said = _norm(hail.group(0))
+            text = _AFTER.sub("", said).strip()  # "hail her again, if you will"
+            return Heard(text, _he_asks(head), False, said[len(text) :].strip())
+    said = _norm(words).split()
+    for at in range(min(len(said), 7)):
+        head, text = " ".join(said[:at]), " ".join(said[at:])
+        if _BEFORE_A_SENTENCE.match(head) and (
+            standing.recognises(text) or books.recognises(text) or text.startswith("aboard the ")
+        ):
+            return Heard(text, _he_asks(head), False)
+    return None
+
+
+def _by_its_words(ship: Any, vocab: Any, run: list[str], ends: list[int]) -> Any:
+    """A signal, or stores asked for, in a clause: (where it begins, its words, how many)."""
+    from freesail.orders import _stores_order, signals
+
+    for at in range(ends[0]):
+        before = " ".join(run[:at])
+        if before and (_NO_ORDER_AFTER.search(before) or not _LEADS.search(before)):
+            continue
+        for end in ends:
+            whole = " ".join(run[at:end])
+            text = _AFTER.sub("", whole).strip() or whole
+            if text.endswith((" for", "signal to", " that")) and end != ends[-1]:
+                continue  # and what it says, in the next: 'the signal for "show your colours"'
+            if signals.recognises(text, ship) or _stores_order(text) is not None:
+                if _read(ship, vocab, text) is None:
+                    return at, text, len(text.split())
+    return None
+
+
 def orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     """The orders in the captain's words, in their order; None where he takes his word back. What he
     puts between quotation marks begins afresh ("try giving it a 'trim the sails'")."""
+    heard = _once(("words", id(ship), words), lambda: _orders_in(ship, vocab, words))
+    return list(heard)
+
+
+def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
+    if (whole := _whole(ship, str(words or ""))) is not None:
+        return [whole]
     read = _reader(ship, vocab)
     out: list[Heard | None] = []
     words = re.sub(r"[\"\u201c\u201d]", ", ", str(words or ""))
-    for sentence in _SENTENCES.split(str(words or "").lower().replace("\u2019", "'")):
+    words = _NOT_THIS.sub(r"\1 ", words)
+    said = [*_SENTENCES.split(words.lower().replace("\u2019", "'")), ""]
+    for sentence, end in zip(said[::2], said[1::2], strict=True):
         clauses = _clauses(sentence)
+        question = "?" in end and _A_QUESTION.match(_norm(sentence)) is not None
+
+        def told_of(head: str, question: bool = question) -> bool:
+            # neither leave nor the end of any: "have you set the royals?"
+            return (question or _TOLD_OF.search(head) is not None) and not _FORBID.search(head)
+
         k, last = 0, None  # `last`: the order of the clause before, for "... and the royals"
         while k < len(clauses):
             c = clauses[k]
-            if _TAKEN_BACK.match(c.words):
-                out.append(None)
+            back = _TAKEN_BACK.search(c.words)
+            if back is not None and not _gear(ship, f"belay the{c.words[back.end() :]}"):
+                head, rest = c.words[: back.start()].strip(), c.words[back.end() :].strip()
+                late = _NOT_YET.search(f"{head} {rest}")
+                if not (c.struck or late or told_of(head)) and _he_asks(head):
+                    out.append(None)
+                    n_rest = rest.split()
+                    said = read(n_rest, [len(n_rest)])  # "belay that tack ship", and no comma
+                    if said is not None and said[2] > 1 and read.strict(said[0]):
+                        out += orders_in(ship, vocab, rest)
                 k, last = k + 1, None
                 continue
             # the clause, and those after it: an order's own words may hold an "and" or a comma
             run, ends = list(c.words.split()), [len(c.words.split())]
             for n in clauses[k + 1 :]:
+                if len(run) > ends[0] + _RUN_ON:
+                    break
                 run += [*([n.joint] if n.joint not in ("", ",") else []), *n.words.split()]
                 ends.append(len(run))
-            took = _order_at(run, ends, read)
+            took, own = _order_at(run, ends, read), _by_its_words(ship, vocab, run, ends)
+            if own is not None and (took is None or own[0] <= took[0]):
+                at, text, n = own
+                used = next((i + 1 for i, e in enumerate(ends) if at + n <= e), len(ends))
+                after = _norm(words).partition(text)[2].strip()
+                head = " ".join(run[:at])
+                if told_of(head):
+                    k, last = k + used, None
+                    continue
+                late = _NOT_YET.search(f"{head} {' '.join(run[at + n : ends[used - 1]])}")
+                gives = not c.struck and _he_asks(head)
+                out.append(Heard(text, gives, late is not None, after))
+                k, last = k + used, None
+                continue
             if took is None:
                 if last is not None and c.joint:
-                    text, before = f"{last[1].verb_phrase} the {_bare(c.words)}", last[0]
+                    text, before = _of_it(last[1], c.words), last[0]
                     again = read(text.split(), [len(text.split())])
                     if again is not None and _said_all(again[0], text) and read.strict(again[0]):
                         # "clew up the foresail and the topgallants"
@@ -280,21 +424,35 @@ def orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             at, text, order, n = took
             used = next((i + 1 for i, e in enumerate(ends) if at + n <= e), len(ends))
             head, rest = " ".join(run[:at]), " ".join(run[at + n : ends[used - 1]])
-            shut = _FORBID.search(head) or _IN_PLACE_OF.search(head) or _WAITS.search(head)
-            his = _HIMSELF.search(head) and not _THEM.search(head)
+            if told_of(head):
+                k, last = k + used, None
+                continue
+            asks = not c.struck and _he_asks(head)
+            if order.verb == "belay that" and not _gear(ship, text):
+                # his word taken back in the grammar's other words ("avast there"), and never an
+                # order of the ship's to have leave for
+                if asks and not _NOT_YET.search(f"{head} {rest}"):
+                    if not _gear(ship, f"belay the {rest}"):
+                        out.append(None)
+                k, last = k + used, None
+                continue
             around = f"{head} {rest} {clauses[k - 1].words if k and c.joint == ',' else ''}"
             heard = Heard(
                 text,
-                not (c.struck or shut or his or _AT_HIS_WORD.search(rest)),
-                _TIMED.search(around) is not None or _AT_HIS_WORD.search(rest) is not None,
+                asks and not _AT_HIS_WORD.search(rest),
+                _NOT_YET.search(around) is not None or _AT_HIS_WORD.search(rest) is not None,
                 " ".join(run[at + n :]),
             )
             out.append(heard)
+            halves = text.split(" and ")
+            if len(halves) > 1 and all(h in vocab.phrase_to_verb for h in halves):
+                # two orders the grammar has as one: "up anchor and make sail"
+                out += [Heard(h, heard.gives, heard.timed) for h in halves]
             if used > 1 and vocab.verbs[order.verb].object == "sail":
                 # the things after the first by themselves, where the whole does not name them all:
                 # "shift the trysail for the mainsail and the storm jib for the jib"
                 for n_ in clauses[k + 1 : k + used]:
-                    each = f"{order.verb_phrase} the {_bare(n_.words)}"
+                    each = _of_it(order, n_.words)
                     again = read(each.split(), [len(each.split())])
                     if again and again[0] == each and not _gear(ship, each) <= _gear(ship, text):
                         out.append(Heard(each, heard.gives, heard.timed))
@@ -311,9 +469,25 @@ def orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     return out
 
 
+def _plain(text: str) -> str:
+    return _ARTICLES.sub("", f"{_norm(text)} ").strip()
+
+
+def _he_asks(head: str) -> bool:
+    """Whether what stands before an order in its clause leaves it one he asks for: not forbidden,
+    nor held till he speaks, nor kept to himself."""
+    his = _HIMSELF.search(head) and not _THEM.search(head)
+    return not (his or any(no.search(head) for no in (_FORBID, _IN_PLACE_OF, _WAITS)))
+
+
 def _said_all(read: str, text: str) -> bool:
     """Whether what was read is all of the words, but for a time or a "please" after them."""
     return read in (text, _AFTER.sub("", text).strip())
+
+
+def _of_it(order: Any, words: str) -> str:
+    """The same done to another thing: "clew up the foresail and the topgallants"."""
+    return f"{order.verb_phrase.removesuffix(' the')} the {_bare(words)}"
 
 
 def _bare(words: str) -> str:
@@ -324,10 +498,16 @@ def _order_at(run: list[str], ends: list[int], read: Any) -> tuple[int, str, Any
     """The first order that begins in a clause's own words, after nothing or words he asks with."""
     for at in range(ends[0]):
         before = " ".join(run[:at])
-        if _LEADS.search(before) and not _ANOTHERS.search(before):
-            found = read(run[at:], [e - at for e in ends])
-            if found is not None:
-                return at, *found
+        if _NO_ORDER_AFTER.search(before) or _ANOTHERS.search(before):
+            continue
+        found = read(run[at:], [e - at for e in ends])
+        if found is None:
+            continue
+        # after a word that is none of those he asks with, an order that names a thing the grammar
+        # knows: "smartly there set the royals", and not "a bit of sound reasoning"
+        known = found[2] > 1 and read.strict(found[0]) and not found[0].startswith(("the ", "a "))
+        if _LEADS.search(before) or known:
+            return at, *found
     return None
 
 
@@ -441,18 +621,42 @@ def _same(a: Any, b: Any) -> bool:
     return a.verb == b.verb and all(value(a, k) == value(b, k) for k in _VALUES)
 
 
+def _on_the_tack_told(order: Any, told: Any) -> Any:
+    """An order that leaves out the tack he named ("heave to", of "heave to on the starboard tack")
+    is asked for as he told it."""
+    tack = told.modifiers.get("tack")
+    if tack is None or order.modifiers.get("tack") is not None:
+        return order
+    return dataclasses.replace(order, modifiers={**order.modifiers, "tack": tack})
+
+
+# The yards laid one way are laid no other; and "cease firing" ends every order to fire. Neither is
+# of the vocabulary's `undoes`, which counts the links of a chain of contrary orders: an officer who
+# fires, ceases and fires again is fighting his guns, and is to have no word for it
+_YARDS = frozenset({"brace", "square", "back"})
+_GUNS = frozenset({"fire", "fire as they bear", "fire on the roll", "fire by divisions"})
+_SILENCES = {
+    "cease firing": _GUNS,
+    "hold your fire": _GUNS,
+    "marines hold your fire": frozenset({"marines fire by volley", "marines fire at will"}),
+    "small arms hold your fire": frozenset({"small arms fire at will"}),
+}
+
+
 def _ends(
     ship: Any, vocab: Any, later: Any, later_text: str, told: Any, told_text: str
 ) -> frozenset:
     """The parts of an order told that a later one, given, undoes."""
     if _course(vocab, later) and _course(vocab, told):
-        named = vocab.verbs[later.verb].object != "points"
-        points = vocab.verbs[told.verb].object == "points"
-        if (named or points) and not _same(later, told):
-            return _parts(ship, told_text) or frozenset({""})
-        return frozenset()
-    if later.verb == told.verb == "brace" and not _same(later, told):
+        if _same(later, told) and _one_thing(ship, later, told):
+            return frozenset()
+        if vocab.verbs[later.verb].object == "points" and told.verb == "shape a course for":
+            return frozenset()  # "come up half a point", for a rock or a sail: bound there still
+        return _parts(ship, told_text) or frozenset({""})
+    if {later.verb, told.verb} <= _YARDS and not _same(later, told):
         return _parts(ship, later_text) & _parts(ship, told_text)  # braced another way
+    if told.verb in _SILENCES.get(later.verb, ()):
+        return _parts(ship, told_text) or frozenset({""})
     shared: set[str] = set()
     for a in _acts(ship, later_text):
         for b in _acts(ship, told_text):
@@ -469,10 +673,18 @@ def _course(vocab: Any, order: Any) -> bool:
     )
 
 
-# A leave as it is kept: which of the captain's words gave it, the order's own words, the parts
-# taken out of it since, and what he said after it. Plain tuples, so that a checkpoint names no
-# class for them
-Leave = tuple[int, str, tuple[str, ...], str]
+class Leave(NamedTuple):
+    """One leave that stands: which of the captain's words gave it, the order's own words, the parts
+    taken out of it since, what he said after it, and the grant where he gave it by name ("you may
+    ..."; `agents.agent.Grant`). There is this one list and no other of what a station may do by the
+    captain's word: its named grants are read out of it. Kept as plain tuples (`AgentState.leaves`),
+    so that a checkpoint names no class for it."""
+
+    n: int
+    text: str
+    less: tuple[str, ...] = ()
+    rest: str = ""
+    grant: Any = None
 
 
 @_remembered
@@ -481,27 +693,34 @@ def hear(
 ) -> tuple[list[Leave], list[int], Change]:
     """The captain's `n`th word heard: the leaves that stand after it, which of his words held
     orders and are not taken back, and what it changed."""
-    was = {text: less for _, text, less, _ in stands}
+    was = {x.text: x.less for x in stands}
+    said = str(words or "").split()
+    words, unread = " ".join(said[:_MOST_WORDS]), len(said) > _MOST_WORDS
     held = False
     for heard in orders_in(ship, vocab, words):
         if heard is None:
             if held:
                 stands, held = (
-                    [x for x in stands if x[0] != n],
+                    [x for x in stands if x.n != n],
                     False,
                 )  # "tack ship; no, belay that"
             elif ordered:
                 back, ordered = ordered[-1], ordered[:-1]
-                stands = [x for x in stands if x[0] != back]
+                stands = [x for x in stands if x.n != back]
             continue
         held = True
         later = _read(ship, vocab, heard.text)
         kept: list[Leave] = []
-        for i, text, less, rest in stands:
+        for x in stands:
+            i, text, less = x.n, x.text, x.less
             told = _read(ship, vocab, text)
-            if told is None:
+            if told is None or later is None:  # one of them read by its words, and not the grammar
+                if heard.gives or not f"{_plain(text)} ".startswith(f"{_plain(heard.text)} "):
+                    kept.append(x)
                 continue
             gone: frozenset[str] = frozenset()
+            if not heard.gives and later.verb == "fire" and told.verb in _GUNS:
+                continue  # "do not fire", of every way of firing them
             if not heard.gives and _same(later, told):
                 if _one_thing(ship, later, told):
                     continue
@@ -511,21 +730,22 @@ def hear(
             out = frozenset(less) | gone
             if gone and (not _parts(ship, text) or _parts(ship, text) <= out):
                 continue
-            kept.append((i, text, tuple(sorted(out)), rest))
+            kept.append(x._replace(less=tuple(sorted(out))))
         stands = kept
         if heard.gives:
-            stands = [x for x in stands if x[1] != heard.text] + [(n, heard.text, (), heard.rest)]
+            stands = [x for x in stands if x.text != heard.text]
+            stands.append(Leave(n, heard.text, (), heard.rest))
     if held:
         ordered = [*ordered, n]
-    now = {text: less for _, text, less, _ in stands}
-    given = tuple(t for i, t, _, _ in stands if i == n)
+    now = {x.text: x.less for x in stands}
+    given = tuple(x.text for x in stands if x.n == n)
     ended = tuple(t for t in was if t not in now)
     less = tuple(
         (t, _names(ship, frozenset(now[t]) - frozenset(was[t])))
         for t in was
         if t in now and t not in given and len(now[t]) > len(was[t])
     )
-    return stands, ordered, Change(given, ended, less)
+    return stands, ordered, Change(given, ended, less, unread)
 
 
 def _names(ship: Any, parts: frozenset[str]) -> str:
@@ -543,6 +763,30 @@ def leaves(ship: Any, vocab: Any, told: Any) -> list[Leave]:
     for n, words in enumerate(told or ()):
         stands, ordered, _ = hear(ship, vocab, stands, ordered, n, words)
     return stands
+
+
+def names_no_other(ship: Any, vocab: Any, grant: Any, order: Any) -> bool:
+    """Whether a grant whose thing the game does not check by a name is of an order's gear, or of
+    none: "you may set the royals" is no leave to set the courses."""
+    told = _read(ship, vocab, f"{grant.verb} {grant.words}")
+    if told is None or told.verb != order.verb:
+        return True
+    asked, given = _gear(ship, order.text), _gear(ship, told.text)
+    return not asked or not given or asked <= given
+
+
+def without(ship: Any, vocab: Any, stands: list[Leave], verb: str) -> list[Leave]:
+    """What is left when he takes back an order by its name alone ("you may not set"), whatever
+    thing it was of."""
+
+    def of(x: Leave) -> str | None:
+        return (
+            x.grant.verb
+            if x.grant is not None
+            else getattr(_read(ship, vocab, x.text), "verb", None)
+        )
+
+    return [x for x in stands if of(x) != verb]
 
 
 def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
@@ -577,11 +821,17 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
     or of things each told ("set the royals" of "set the topgallants and royals"), and of none
     taken out of it since."""
     if order is None:
-        return False
+        # a signal, a standing order: his own words for it, and as he went on
+        said = f"{_plain(text)} "
+        return any(
+            said.startswith(f"{_plain(x[1])} ") and f"{_plain(f'{x[1]} {x[3]}')} ".startswith(said)
+            for x in stands or ()
+            if _read(ship, vocab, x[1]) is None
+        )
     asked, told_of = _gear(ship, text), frozenset()
-    for _, told_text, less, rest in stands or ():
+    for _, told_text, less, rest, _ in stands or ():
         told = _read(ship, vocab, told_text)
-        if told is None or not _same(order, told):
+        if told is None or not _same(_on_the_tack_told(order, told), told):
             continue
         if asked & frozenset(less):
             continue
@@ -593,8 +843,9 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
 
 
 def told_covers(ship: Any, told: Any, text: str, order: Any = None, vocab: Any = None) -> bool:
-    """Whether his words, oldest first, are leave for an order (decision 63)."""
-    if vocab is None or not hasattr(ship, "parts"):
+    """Whether his words, oldest first, are leave for an order (decision 63). A point ship has no
+    grammar to read them by: his very words, or none."""
+    if not hasattr(ship, "parts"):
         said = _norm(text).removeprefix("to ")
         return bool(said) and any(_norm(t).removeprefix("to ") == said for t in told or ())
     return covers(ship, vocab, leaves(ship, vocab, told), text, order)

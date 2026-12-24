@@ -2776,13 +2776,11 @@ class AgentState:
     # seated again in this game. Both rebuilt by a replay (the reply or the door act).
     left_by: str = ""
     no_return: bool = False
-    # package 37g. What the captain's word allows by name, several of one order together
-    # (`allowances` above is the form a checkpoint from before holds, read with these by
-    # `all_grants`); his general authority to work the ship, with his words for it; why
-    # the harness took the deck from a paused or silent officer ("" when it did not: the
-    # captain's `resume` gives it back as it was held); every leaving, by identity; and
-    # the identity relieved at the last seating, for the log.
-    grants: tuple[Grant, ...] = ()
+    # package 37g. What the captain's word allows by name is `grants`, read out of `leaves`
+    # (`allowances` above is the form an old checkpoint holds); his general authority to work the
+    # ship, with his words for it; why the harness took the deck from a paused or silent officer
+    # ("" when it did not: the captain's `resume` gives it back as it was held); every leaving, by
+    # identity; and the identity relieved at the last seating, for the log.
     general: bool = False
     general_words: str = ""
     deck_lost: str = ""
@@ -2815,11 +2813,20 @@ class AgentState:
     def released(self) -> bool:
         return self.state == RELEASED
 
+    @property
+    def grants(self) -> tuple[Grant, ...]:
+        """What the captain has allowed by name, of what stands by his word (`world.leave`): no list
+        of its own, for two lists parted (the lead's nudge 475). A checkpoint from before holds one,
+        which is it until his words are first read (`world.reports.leaves_of`)."""
+        if self.leaves is None:
+            return tuple(self.__dict__.get("grants") or ())
+        return tuple(x[4] for x in self.leaves if x[4] is not None)
+
     def all_grants(self) -> tuple[Grant, ...]:
         """Every named grant that stands: those of a checkpoint from before package 37g
         (a verb to the captain's words, one to an order), then the grants."""
         legacy = tuple(Grant(v, w) for v, w in (self.allowances or {}).items())
-        return legacy + tuple(self.grants)
+        return legacy + self.grants
 
     def general_said(self) -> str:
         """The general grant in words, "" when it does not stand."""
@@ -2838,6 +2845,18 @@ class AgentState:
     @property
     def standing_by(self) -> bool:
         return self.state == STANDING_BY
+
+    def leaves_said(self) -> list[str]:
+        """The orders that stand by the captain's word, in their own words."""
+        return [x[1] for x in self.leaves or ()]
+
+    def end_leave(self) -> None:
+        """What the captain allowed or told this holder ends with his holding of the station, by
+        name or by a word (`world.leave`): whoever is seated after him has the captain's word
+        anew. What he was told stays in `told`, to be read."""
+        self.__dict__.pop("grants", None)
+        self.allowances = {}
+        self.bidden, self.leaves, self.ordered, self.heard_upto = [], [], [], 0
 
     @property
     def has_deck(self) -> bool:

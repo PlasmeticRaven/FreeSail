@@ -1307,18 +1307,14 @@ def _deck(
         if not any(g.verb == grant.verb for g in agent.grants()):
             # leave he gave by telling him, and not by name, is ended by the same words
             change = reports.keep_captains_word(ship, held, f"you may not {rest}")
-            if change.ended:
+            if change.ended or change.less:
                 return "agent.deck", agent.told_no(rest, change), data
-        said = agent.disallow(grant.verb, grant=grant)
-        reports.keep_captains_word(ship, held, f"you may not {rest}")
-        return "agent.deck", said, data
+        return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
     if held.has_deck or not agent.station.has_authority:
         _not_his_already(agent, grant, rest)
-    said = agent.allow(grant.verb, grant.words, grant=grant)
-    reports.keep_captains_word(ship, held, f"you may {rest}")
     return (
         "agent.deck",
-        said,
+        agent.allow(grant.verb, grant.words, grant=grant, as_said=rest),
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
 
@@ -1450,6 +1446,13 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
             return None
         return f"person:{person.name}", f"send for {person.name}"
     return None
+
+
+def allowed_words(text: str) -> tuple[bool, str] | None:
+    """(whether he allows it, his words for the order) of `you may ...` and `you may not ...`,
+    said to a station; None of any other sentence."""
+    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    return None if m is None else (not m.group("not"), m.group("rest").strip(" ."))
 
 
 def read_grant(

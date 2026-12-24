@@ -434,7 +434,7 @@ class PlayerSeat:
         a.question = None
         a.deck, a.deck_tick, a.deck_stamp = False, None, ""
         a.deck_lost, self._deck_was = "", None
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         self.note(f"Stood down by {by}: {reason}.", kind="agent.stopped")
         extra = getattr(self.world.ship, "extra", None)

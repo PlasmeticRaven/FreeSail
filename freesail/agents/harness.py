@@ -3890,15 +3890,11 @@ class Harness:
         holds them one to an order with the captain's words beside the verb
         (`AgentState.allowances`): each is read now as a grant given today would be, so
         that its words mean what they say, and kept with the rest."""
-        a = self.agent
-        if a.allowances:
-            from freesail.orders.stations import read_grant
+        from freesail.world import reports
 
-            ship = self.world.ship
-            old = tuple(read_grant(ship, verb, words) for verb, words in a.allowances.items())
-            a.grants = (*old, *a.grants)
-            a.allowances = {}
-        return tuple(a.grants)
+        a = self.agent
+        reports.leaves_of(self.world.ship, a)
+        return a.grants
 
     def granted_words(self) -> str:
         """What the captain's word allows now, for the sample that gives the deck: his
@@ -3956,7 +3952,12 @@ class Harness:
         return f"{By} has the deck. The {st.name} stays at the station, off watch."
 
     def allow(
-        self, verb: str, words: str = "", by: str = "the captain", grant: Grant | None = None
+        self,
+        verb: str,
+        words: str = "",
+        by: str = "the captain",
+        grant: Grant | None = None,
+        as_said: str = "",
     ) -> str:
         """`you may <order> [<words>]`: the captain's word allows a named thing beyond the
         domain (`you may tack ship if the land closes within two miles`; `you may shape a
@@ -3974,12 +3975,11 @@ class Harness:
         if a.released:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         g = grant if grant is not None else Grant(verb, words)
-        same = (g.verb, g.key, g.thing)
-        kept = tuple(x for x in self.grants() if (x.verb, x.key, x.thing) != same)
-        if not g.key:
-            # the order granted whole takes the place of an earlier grant of it whole
-            kept = tuple(x for x in kept if x.verb != g.verb or x.key)
-        a.grants = (*kept, g)
+        from freesail.world import reports
+
+        change = reports.allow_by_name(
+            self.world.ship, a, g, as_said or f"{g.verb} {g.words}".strip()
+        )
         said = g.said()
         self.add_word(f"You may {said}.", f"a word from {by}")
         self.note(f"Allowed by {by}: {said}.", kind="agent.deck")
@@ -3989,32 +3989,44 @@ class Harness:
             what = f", and for no other {g.key.split(':', 1)[0]}"
         elif domain is not None and domain.course and verb in _course_verbs(domain):
             what = ": the course is his to alter, by any of its orders"
-        return f"The {st.name} may {said}{what}, by {by}'s word."
+        # what it ended is said with it: "you may fill away" is the end of "you may heave to"
+        rest = change._replace(given=()).words(st.name)
+        return f"The {st.name} may {said}{what}, by {by}'s word. {rest}".strip()
 
-    def disallow(self, verb: str, by: str = "the captain", grant: Grant | None = None) -> str:
+    def disallow(
+        self,
+        verb: str,
+        by: str = "the captain",
+        grant: Grant | None = None,
+        as_said: str = "",
+    ) -> str:
         """`you may not <order> [<thing>]`: the grant taken back. Said of the order alone
         it takes back every grant of it; said with the thing a grant named (`you may not
         shape a course for Brest`), that one."""
+        from freesail.world import reports
+
         a = self.agent
         st = self.station
-        named = self.grants()
-        mine = [g for g in named if g.verb == verb]
+        mine = [g for g in self.grants() if g.verb == verb]
         if not mine:
             raise OrderError(f"The {st.name} was not allowed to {verb}.")
-        gone = mine
-        if grant is not None and grant.key:
-            gone = [g for g in mine if g.key == grant.key]
-            if not gone:
-                standing = "; ".join(g.said() for g in mine)
-                raise OrderError(
-                    f"The {st.name} was not allowed to {grant.said()}; what stands of that "
-                    f"order: {standing}."
-                )
-        a.grants = tuple(g for g in named if g not in gone)
-        said = "; ".join(g.said() for g in gone)
-        self.add_word(f"You may not {said}.", f"a word from {by}")
-        self.note(f"Taken back by {by}: {said}.", kind="agent.deck")
-        return f"The {st.name} may not {said}; {by}'s word is taken back."
+        g = grant or Grant(verb)
+        by_key = [x for x in mine if x.key == g.key] if g.key else []
+        gone = by_key if hasattr(self.world.ship, "parts") or g.key else mine
+        change = reports.disallow_by_name(self.world.ship, a, g, as_said or verb, gone)
+        if change is None:
+            standing = "; ".join(x.said() for x in mine)
+            raise OrderError(
+                f"The {st.name} was not allowed to {g.said()}; what stands of that order: "
+                f"{standing}."
+            )
+        said = "; ".join(change.ended)
+        self.add_word(f"You may not {said or as_said}.", f"a word from {by}")
+        self.note(f"Taken back by {by}: {said or as_said}.", kind="agent.deck")
+        rest = change._replace(ended=()).words(st.name)
+        if not said:
+            return rest
+        return f"The {st.name} may not {said}; {by}'s word is taken back. {rest}".strip()
 
     def told_no(self, words: str, change: Any, by: str = "the captain") -> str:
         """`you may not <order>` of a thing he was told to do and not allowed by name: the
@@ -4356,7 +4368,7 @@ class Harness:
         a.deck_tick, a.deck_stamp = None, ""
         a.deck_lost, self._deck_was = "", None
         # what the captain's word allowed lapsed when the station was left (package 37g)
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         a.nudged_for = None
         a.repeat_text, a.repeat_digest, a.repeat_count = None, None, 0
@@ -5178,10 +5190,11 @@ class Harness:
         # which lapsed, for the reseat's line to say (package 67; R-34: a forced reseat
         # lapsed the captain's grants without telling the player)
         general = f"the general authority ({a.general_words})" if a.general_words else ""
-        self._lapsed = tuple(g.said() for g in getattr(a, "grants", ()) or ()) + (
+        stood = [x[1] for x in getattr(a, "leaves", None) or () if x[4] is None]
+        self._lapsed = (*(g.said() for g in a.grants), *stood) + (
             (general or "the general authority",) if getattr(a, "general", False) else ()
         )
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
         if left_by:
