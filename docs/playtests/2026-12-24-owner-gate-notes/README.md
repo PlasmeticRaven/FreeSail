@@ -83,3 +83,22 @@ the heights seen at Falmouth, Bas, Dover, Cartagena and Oran are sound; towing w
 Having asked what the two ways would each do, word for word: "Understood, leaving for good should
 hold in a saved game."
 
+## The owner's own first question on the squadron's game (24 December, about 20:20 UTC)
+
+Word for word:
+
+    The main question I have about the squadron save is how did the admiral's station become lost after being taken aboard the Bellerophon? I was asleep for the latter end of the current save, and it seems the station for the admiral was lost after being taken to the Bellerophon, as the other captains reported him unable to respond, apparently, or return to the flagship.
+
+Put to the reader of the squadron's saves as the first thing to answer, with the ticks and the
+game's own words.
+
+## The sweeps (the owner's note 8), as the record has them
+
+The owner chose sweeps for the King's xebec on 18 November, as a fit (Package 90's Part F, row 6).
+On 21 December the lead placed the engine step that works them (A7) after the gate (nudge 295,
+X-10), with her order refused in words meanwhile ("Her sixteen sweeps, three men to each, are kept
+lashed inboard this cruise; in a calm she lies at her drift till a wind comes."). The gate's
+document did not say so among the things known before the start; it named "the tartane's sweeps"
+among things to try. That was the lead's omission. The tartane's design names no sweeps. So Package
+90 does owe the xebec her sweeps, and A7 is the next thing to be put to the owner after the gate.
+
