@@ -3298,3 +3298,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - claude/trial frees when run 315's pace jobs end.
 - NEXT NUDGE 505. NEXT FAULT 344. Check-in 23:23.
 - 22:55: run 315 COMPLETED. PACE JOBS (informative): Linux 17 passed; Windows 2 failed (497 and 473 ticks a second against 500; run 314 had 495, 465). TO RECORD in the next record push (under 311 / pace fault for 128). 148 trigger fired 22:55. Trunk check 51681282217: 1 running 5 queued. Run 316: 8 green 6 running. claude/trial is FREE now.
+
+== 23:01 UTC 24 Dec ==
+- CHART 22:43 + 22:47 answered 23:01 (trig_01A6bm4M): Falmouth mark in no commit until 134's part (i); course out 158 for 169 YES own commit (sail a 74 over St Mawes Bank first); truth 7-1104 stays (dispatches 5 of 11 seeds vs 4: TELL OWNER); pass: source-for-foul-ground counts as source; HEADS mended by rule over ocean coasts (two commits); 340 = 47 dangers. NEW FAULT 344 (captain weighing passes over first mark: 41 ports, 13 cross land) -> 134's part (i).
+- THE MARGIN: TWO PROPOSALS BEFORE THE OWNER: a quarter more (134; build starts with it) vs half a cable more (chart). OWNER ASKED about the quarter at 22:56; UPDATE the question with the chart's alternative.
+- 134's correction (mark alone in to_sea strands) passed to chart. 134 told (trig_01MsLXLn) 23:01.
+- JOURNALS' V23 on 318: PASS no must; should S1 (third ship) RULED IN as SECOND COMMIT; mays -> point 10 of 151's brief. NUDGE 505 (69b3e7cb). a30e's verdict still to come.
+- PEOPLE-AND-BOATS LAUNCH now waits on: 303 sixth commit + 318 second commit, both through readers and merged.
+- QUEUE FOR OWNER (after the margin): 287 (b) the boards (PassageFinding step 5 decisions) now more pressing.
+- NEXT NUDGE 506. NEXT FAULT 345. Check-in 23:23.
