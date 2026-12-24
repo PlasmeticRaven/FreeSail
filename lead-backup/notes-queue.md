@@ -3346,3 +3346,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Chart + 138 triggers fired 23:30. Recorded b64ec157.
 - OWNER ASKED 23:31: should the lookout make out a sunken rock by the water's colour (design it / not now).
 - Runs 23:34: trunk check 6 running; run 316 13 green 1 running.
+
+== 23:38 UTC 24 Dec ==
+- OWNER's THIRD WORD on rocks/lookout (23:36; verbatim README + 330): work within the existing system; unabridged dangers; few abstractions; as in life; ships may be lost, not unfairly. MY AMENDMENTS: lookout question WITHDRAWN; reach plain and still (source/pilotage size; judged rock +quarter; never shows at LWS +half cable; shoal/bank extent >= cable); invariant = game's words never put a keel on the ground (no invented words); an AUDIT of foul-water practice vs the game by 134 (nothing built without my ruling). Triggers 134 (trig_01PH799w) + chart (trig_01LHsYQW) TO FIRE 23:42. Recorded + pushed.
+- 134's V341 trigger fired 23:37.
+- NEXT NUDGE 510. NEXT FAULT 348. Check-in 00:05.
