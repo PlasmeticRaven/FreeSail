@@ -519,6 +519,25 @@ def _station_speaking(ship: Any) -> dict[str, str] | None:
     return {"station": station, "words": who, "place": where, "place_id": place}
 
 
+def _visitor_speaking(ship: Any) -> dict[str, str] | None:
+    """The player at the prompt of a ship he is visiting, as a station's speaker: his word to one of
+    her stations is his own, and not her captain's, which is leave (carried fault 343)."""
+    from freesail.orders.prompt import world_of
+    from freesail.world import knowledge
+    from freesail.world.movement import hull_name, hull_of
+    from freesail.world.places import place_words
+
+    world = world_of(ship)
+    visitor = knowledge.players_visitor(world) if world is not None else None
+    if visitor is None:
+        return None
+    home = hull_of(world, getattr(visitor, "home", None))
+    of = f" of the {hull_name(home)}" if home is not None else ""
+    place = str(getattr(visitor, "where", "") or "quarterdeck")
+    who = f"{visitor.name}, a visitor{of}"
+    return {"station": "a visitor", "words": who, "place": place_words(place), "place_id": place}
+
+
 def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
     """`say <words>` and the lookout's `hail <words>` (package 41): the words a line in
     the log with where the speaker stood, heard by every station within hearing (the
@@ -818,6 +837,7 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 )
             return kept
         agent = _manned(agents, station, seat)
+        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         return (
             "agent.told",
             agent.put_word(words, by=by, officer=officer, speaker=speaker),

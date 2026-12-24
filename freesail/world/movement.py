@@ -347,6 +347,20 @@ CAPTIVE_STATION_VERBS = frozenset({"say", "ask", "tell"})
 CAPTIVE_LEAVING_VERBS = frozenset({"go ashore", "come aboard"})
 
 
+# What a visitor may do of the signals (`orders.signals`): hail and signal. What a ship shows of
+# herself, her colours, her private signal and her lights, is her captain's to order
+VISITOR_SIGNALS = frozenset(
+    {
+        "hail",
+        "make the signal",
+        "make the telegraphic signal",
+        "answer the signal",
+        "repeat the signal",
+        "haul down the signal",
+    }
+)
+
+
 def _captives_own(verb: str, obj: str) -> bool:
     return obj in VISITOR_OBJECTS or verb in CAPTIVE_VERBS
 
@@ -369,6 +383,44 @@ def captive_at_prompt(ship: Any, leaving: bool = False) -> str | None:
     from freesail.world.hearing import own_hull
 
     return captive_words(world, person, hull_of(world, own_hull(world)), leaving=leaving)
+
+
+def _visitor_words(world: Any, here: Any, home_id: str) -> str:
+    home = hull_of(world, home_id)
+    return (
+        f"You are aboard the {hull_name(here)} as a visitor"
+        f"{', of the ' + hull_name(home) if home is not None else ''}: a visitor aboard "
+        "another ship gives no order of her deck, and none of his own ship's from there "
+        "(hail her, make a signal or send a letter); 'go to the boat' takes you off in "
+        "your own boat where she lies alongside, 'come aboard' sends hers for you."
+    )
+
+
+def visitor_at_prompt(ship: Any) -> str | None:
+    """...and a visitor's refusal, for the same orders (carried fault 343; the lead's ruling of 24
+    December 2026: nothing in normal play gives anyone another ship's captain's voice): her book
+    of standing orders, her officer's deck and his leave, her stations stood down, whether he is
+    aboard her or ashore from her. None for one of her own, and for one in his own ship's boat."""
+    from freesail.orders.prompt import world_of
+    from freesail.world.hearing import own_hull
+
+    world = world_of(ship)
+    if world is None or not _mustered(world):
+        return None
+    actor = (getattr(ship, "extra", None) or {}).get("order_actor") or "captain"
+    person = person_of_actor(world, actor)
+    hers = hull_of(world, own_hull(world))
+    home_id = str(getattr(person, "home", "") or "")
+    if hers is None or not home_id or str(hers.id) == home_id or is_boat_hull(hers):
+        return None
+    if person.aboard:
+        return _visitor_words(world, hers, home_id)
+    home = hull_of(world, home_id)
+    return (
+        f"The {hull_name(hers)} is another captain's: you are ashore from her as a visitor"
+        f"{', of the ' + hull_name(home) if home is not None else ''}, and give no order of her "
+        "deck. 'come aboard' brings a boat for you."
+    )
 
 
 def hand_on_her(world: Any, actor: str | None) -> bool:
@@ -455,18 +507,11 @@ def check(ship: Any, verb: str, obj: str) -> None:
         and home_id
         and str(here.id) != home_id
         and not _visitors_own(verb, obj)
-        and obj != SIGNALS  # his own hail and signal, as the refusal below says (package 98)
+        and not (obj == SIGNALS and verb in VISITOR_SIGNALS)  # his own hail and signal (package 98)
     ):
         # a visitor aboard another ship (decision 62; package 65, step 4): a passenger's
         # reach, as a seated visitor's domain gives it (`agent.VISITOR_DOMAIN`)
-        home = hull_of(world, home_id)
-        raise OrderError(
-            f"You are aboard the {hull_name(here)} as a visitor"
-            f"{', of the ' + hull_name(home) if home is not None else ''}: a visitor aboard "
-            "another ship gives no order of her deck, and none of his own ship's from there "
-            "(hail her, make a signal or send a letter); 'go to the boat' takes you off in "
-            "your own boat where she lies alongside, 'come aboard' sends hers for you."
-        )
+        raise OrderError(_visitor_words(world, here, home_id))
     if verb in BELAY_VERBS and _in_the_boat_at_the_side(world, person):
         # a person in the boat that has not left the ship's side (package 109; the owner's
         # play of 2026-11-12, note 1) may belay her, and is on deck again when she is stood
@@ -911,13 +956,42 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(f"You are {place_words(person.where)}; the boat brings you aboard.")
     if ports is None or not ports.ports:
         raise OrderError("There is no ship's boat to send for you.")
-    # the ship he came ashore from, where she lies there still, and else his own
-    for hid in (person.left_hull, str(getattr(person, "home", "") or "")):
+    # the ship he came ashore from, where she lies there still, and else his own, or his own where
+    # the first can send no boat
+    why = None
+    for hid in dict.fromkeys((person.left_hull, str(getattr(person, "home", "") or ""))):
         hull = hull_of(world, hid)
         port = hull.dealings.in_port() if hull is not None else None
         if port is not None and port.id == person.port:
-            return hull.dealings.fetch_person(person)
+            try:
+                return hull.dealings.fetch_person(person)
+            except OrderError as e:
+                why = why or e
+    if why is not None:
+        raise why
     return ports.fetch_person(person)
+
+
+def in_no_boat_at_load(world: Any) -> list[str]:
+    """For the door that loads a checkpoint: a person an older build left "in the boat" when it had
+    taken another man for him (carried fault 303), and whom no boat has: every word was refused him.
+    He is put aboard his own ship again, and the load says so."""
+    registry = getattr(world, "registry", None)
+    hulls = [h for h in (getattr(world, "hulls", None) or {}).values() if hasattr(h, "dealings")]
+    out = []
+    for p in list(registry.persons()) if registry is not None else ():
+        home = hull_of(world, str(getattr(p, "home", "") or ""))
+        if p.aboard or p.where != "boat" or getattr(p, "dead", False) or home is None:
+            continue
+        him = (None, str(home.id))
+        if any(h.dealings.has_in_a_boat(p.id, him) for h in hulls):
+            continue
+        put_aboard(world, p, home, by="the load", said=False)
+        out.append(
+            f"{p.name} was in no boat and no ship: an older build had left him so when a boat "
+            f"took another man in his place. He is aboard the {hull_name(home)} again."
+        )
+    return out
 
 
 # ---------------------------------------------------------------------------

@@ -3668,6 +3668,14 @@ class Dealings:
         boats = [getattr(getattr(h, "dealings", None), "boat", None) for h in hulls]
         return any(him in b.each("people") for b in boats if b is not None and b is not self.boat)
 
+    def has_in_a_boat(self, pid: str, of: tuple[str | None, ...]) -> bool:
+        """Whether this ship's boat, or a waterman of hers, has a man of this id, of one of these
+        ships (None: a list of an older build, that names none)."""
+        lists = [x for k in ("people", "landing", "fetching") for x in self.boat.each(k)]
+        jobs = [(j.payload.get("person"), j.payload.get("of")) for j in self.jobs]
+        mine = [x for x in (lists if self.boat.away else []) + jobs if x[0] == pid]
+        return any(x[1] in of for x in mine)
+
     def _into_the_boat(self, person: Any) -> None:
         known = [home for _, home in self.boat.each("people")]
         self.boat.people = [*self.boat.people, person.id]
@@ -3678,11 +3686,29 @@ class Dealings:
         and not his own."""
         from freesail.world.movement import put_aboard
 
-        if _home_of(person) in ("", str(self.hull_id)):
+        if _home_of(person) in ("", str(self.hull_id)) and not self._voice_elsewhere(person):
             person.aboard = True
             person.where = place
             return
         put_aboard(self.world, person, self.world.own, place, by="the boat", said=False)
+
+    def _voice_elsewhere(self, person: Any) -> bool:
+        """Whether one of her own, coming home, has his station or the player's prompt still in the
+        ship he was visiting: `put_aboard` brings them with him (the play's reader on a2ecafd4: she
+        had sailed, and took his orders at sea)."""
+        from freesail.agents.harness import harnesses_of
+        from freesail.world import knowledge
+
+        # held, or let go while he visited (carried fault 318)
+        abroad = any(
+            h.visiting and str(getattr(h.station, "person", "") or "") == person.name
+            for _hull, h in harnesses_of(self.world)
+        )
+        root = knowledge._root(self.world)
+        return abroad or (
+            knowledge.players_person(root) is person
+            and str(getattr(root, "followed", "") or "") != str(self.hull_id)
+        )
 
     def _out_of_the_boat(self, pid: str, of: str | None) -> None:
         """One person out of her lists: he, and not another ship's man of the same post."""
