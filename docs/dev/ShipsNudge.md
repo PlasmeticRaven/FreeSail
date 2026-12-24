@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 21:50 UTC (fault 303's fifth commit a2ecafd4 is taken: staged on `claude/trial-3` at 9dc47e8a, both readers on the delta since 21:46, the whole run when both have no must; `world: follow` is the director's tool, unchanged; 318 is staged the moment it is named; Falmouth's own track ran over the Black Rock and is ruled to go by the eastern channel; new carried fault 341 is a port's name, package 134's). Nudge number: 495.
+Latest note: 2026-12-24, 21:52 UTC (fault 318's mend f8be637e is taken: staged on 303's stage, a clean merge; two readers on the one commit, a local one on the code and saves and the journals' reader by the harbour's door; ONE whole run for 303 and 318 if both are clean; your third failure is carried fault 342, the test's own, package 138's to mend). Nudge number: 496.
