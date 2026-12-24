@@ -145,3 +145,11 @@ person it names; nobody is carried anywhere without knowing it and being able to
 and the squadron's game is the package's test case, each miscarried captain and stranded visitor of
 that save a scene the work must pass.
 
+## The owner's word on a held officer and the boat (24 December, about 21:07 UTC)
+
+Asked whether a captain should be able to send a held officer by boat without that officer's own word, word for word:
+
+    Hmm, I think, generally, I am inclined to allow the officer to decide when they are held, as I like to encourage agency and choice rather than just "a voice in an automaton". Do you think it's liable to cause a great deal of trouble or rework to do so?
+
+The lead answered that it is no great trouble and is how the people-and-boats draft already stands; taken as the owner's answer on that point.
+
