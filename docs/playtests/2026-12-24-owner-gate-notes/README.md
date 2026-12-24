@@ -165,3 +165,11 @@ Asked "Should a rock whose size is known strike a ship only at its own size, not
 
     Certainly, the rock should only represent it's own size if known, and tending towards a more conservative size if unsure. As for the modern breakwaters, we should certainly have them fixed, and we should look for the period sheets or a textual source for them, either already held or not, and you may have them fixed to make the harbors accessible as the period sources would indicate.
 
+
+## The owner's note on a hail that did not wake the director (24 December, about 23:10 UTC)
+
+To the lead, word for word:
+
+    Note from the gate version: hailed a ship without a station, the director was standing by for a hail through two different stand by wordings for it, and was not woken by my or my officer's hail to the other ship.
+
+Carried fault 346. Kin to carried fault 320 (a hail to the player's own ship gets silence), but the other way about: here the hail went from the owner's ship to another ship that had no station, and the director, who answers for such a ship, was standing by for exactly that and slept through it.
