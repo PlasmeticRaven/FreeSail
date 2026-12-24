@@ -3238,3 +3238,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudges 495, 496 pushed (aa58da0f). NEXT NUDGE 497. NEXT FAULT 343.
 - Local readers running: aefd (officer 7289cea8), a30e (318). Check-in 22:04.
 - 21:57: my run of 303's two test files on its stage: 30 passed, 2 deselected, 809 s, exit 0 (/tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/run-303e-own.txt). OWED in next nudge. Journals' V23 trigger fired 21:56; 138's 342 fired 21:57.
+
+== 22:03 UTC 24 Dec ==
+- DISK FILLED ~21:58 (a30e reported): removed 23 stale stages of mine + rd189, rev147b-probes, rev128s3-probes. 23 GB free. KEPT: wt148w (run 315 stage), wtCh0c (316), wtOff5/6/7, wt303e, wt318a, wt134e, wtWalk, wtMalo, wtChOwn, wtTrunk24, wtprov, pilot-tree, rd6 (aefd's). Both local readers told to rerun anything cut short.
+- CHART 2nd part (21:39) answered 22:02 (trig_01C8iAZ9): pass (sizes/extent_by/heads) own step after Mylor Point; MY CORRECTION: Falmouth's mark was tried by 134 on 23 Dec (5 of 11 strand vs 3) -> mark prepared as a leave-out commit, named only with seeds old/new; waits for boards' cure if worse. Same to 134 (trig_01Kijo6d). RULE'S TEST = owner's cutter passes at White's half cable.
+- WALK: play reader PASS no must (b31f577f); one should (1.1 -> 1.5) rides Dartmouth. Walk merges as is when check 51666365630 green + its turn (after 148, step 0). Walk has: view reader V11/V12 no must + play reader no must.
+- SHIPS 21:58: 8 points on 151's brief -> ADDED to brief. Pilots = one commit b6c63574 local (leak mended). Play copy list agreed. NUDGE 497 pushed (50af4f3b). NEXT NUDGE 498. NEXT FAULT 343.
+- TO TELL OWNER: my slip on Falmouth mark (ruled w/o reading 287) + corrected; Cartagena shore 150-250 m out of place; disk.
