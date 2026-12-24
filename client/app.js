@@ -190,6 +190,7 @@
     glView.hull = params.get("hull") === "smooth" ? "smooth" : "flat";
     glView.orbit = params.get("orbit") !== "0";
     glView.orbitWorld = params.get("orbit") === "world";
+    if (params.get("deck") === "1") deckHome();
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
     glView.flash = on("flash");
@@ -515,6 +516,33 @@
     glView.cam = { tilt: ORBIT_TILT, zoom: ORBIT_HOME_ZOOM };
   }
 
+  // -- the view from her deck (a pilot; the owner's notes 6 and 7 of 10 December, V-g61) ------------
+  //
+  // `glView.deck`, null or where the eye looks: {turn (clockwise from her bow), rise (above the
+  // level), glass (0 the eye, 1 and 2 the glass's powers)}, from a fixed place on her quarterdeck at
+  // a man's height (`Projection.deckStand`). It is turned freely by dragging, held short of straight
+  // up and down so that it never goes over; the wheel takes up the glass and puts it down, a step a
+  // power; a double-click looks ahead again with the naked eye. `&deck=1` opens it at first.
+  var DECK_WORDS = "Drag to look round from the deck, the wheel to use the glass, a double-click to look ahead again.";
+  var DECK_RISE = [U.rad(-80), U.rad(80)], DECK_WHEEL_PX = 60;
+
+  function deckHome() {
+    glView.deck = { turn: 0, rise: 0, glass: 0 };
+  }
+
+  function deckTurned(turn, rise) {
+    glView.deck.turn = U.wrap2pi(glView.deck.turn + turn);
+    glView.deck.rise = Math.min(DECK_RISE[1], Math.max(DECK_RISE[0], glView.deck.rise + rise));
+  }
+
+  /** The words of where the eye on deck looks, for the caption. */
+  function deckWords() {
+    var d = Math.round(U.deg(U.wrap2pi(glView.deck.turn))) % 360, g = glView.deck.glass;
+    var way = { 0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard" }[d];
+    if (!way) way = Math.min(d, 360 - d) + "° from the bow to " + (d < 180 ? "starboard" : "larboard");
+    return "from her deck, looking " + way + (g ? "  ·  through the glass, " + root.ShipGL.GLASS_POWERS[g - 1] + " times" : "");
+  }
+
   /** The orbit held to the world: her turn between two snapshots taken off the view's bearing,
    *  which is her own, so that the eye keeps its bearing to the world. */
   function holdBearing(prev, snap) {
@@ -527,7 +555,7 @@
   /** The caption's words in its band, as the SVG writes them, fitted to the band's width: made
    *  smaller until they fit, to CAPTION_LEAST_PX, and on more lines than one past it. */
   function captionIn(band, info) {
-    band.textContent = info.name + "  ·  viewed from " + info.facingWords + "  ·  heel " + info.heelWords;
+    band.textContent = info.name + "  ·  " + (glView.deck ? deckWords() : "viewed from " + info.facingWords) + "  ·  heel " + info.heelWords;
     band.style.fontSize = "";
     band.style.whiteSpace = "";
     var size = parseFloat(getComputedStyle(band).fontSize) || 13;
@@ -553,6 +581,7 @@
 
   function hideGL() {
     if (glView.canvas) glView.canvas.hidden = true;
+    if ($("ship-glass")) $("ship-glass").hidden = true;
     var band = $("ship-caption");
     if (band) band.hidden = true;
     svg.style.background = "";
@@ -587,7 +616,9 @@
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
-    var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
+    var orbit = glView.orbit || glView.deck ? glView.cam || (orbitHome(), glView.cam) : null;
+    var deck = glView.deck ? Object.assign({ at: P.deckStand(state.ship).at }, glView.deck) : null;
+    if (deck) facing = U.wrap2pi(deck.turn + Math.PI); // the light and the sea as this eye has them
     // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
     // clock as drawn
     var t = gameNow(snap);
@@ -613,6 +644,7 @@
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
+      deck: deck,
       haze: orbit || others.length || coast ? scene.hazeOf(snap) : 0,
       wind: snap.wind ? snap.wind.mean_speed : 0,
       flashes: flashes,
@@ -653,8 +685,10 @@
     if (made.orbit) {
       // kept within its limits; the WebGL draws the sky and the sea to the horizon, the SVG's
       // sky, sea, sea line and effects hidden under it
-      glView.cam.tilt = made.orbit.tilt;
-      glView.cam.zoom = made.orbit.zoom;
+      if (!deck) {
+        glView.cam.tilt = made.orbit.tilt;
+        glView.cam.zoom = made.orbit.zoom;
+      }
       svgLayers(["sky", "sea", "sea-line", "effects"]);
     } else {
       // the fixed view's sea is the WebGL's, the panel's whole width (nudge 194): the SVG's sea
@@ -663,6 +697,13 @@
       svgLayers(["sea", "sea-line"]);
     }
     canvas.hidden = false;
+    var tube = $("ship-glass");
+    if (tube) {
+      ["left", "top", "width", "height"].forEach(function (k) {
+        tube.style[k] = canvas.style[k];
+      });
+      tube.hidden = !(deck && deck.glass);
+    }
     made.ms.skeleton = t1 - t0;
     glView.last = made.ms;
     return true;
@@ -684,7 +725,7 @@
     box.hidden = !words;
     if (!how) return;
     var drawn = glView.on && !glView.none && !glView.lost;
-    var orbitWords = drawn && glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
+    var orbitWords = !drawn ? "" : glView.deck ? (glView.deckTold ? "" : DECK_WORDS) : glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
     if (how.textContent !== orbitWords) how.textContent = orbitWords;
     how.hidden = !orbitWords;
   }
@@ -695,8 +736,16 @@
     var eye = $("btn-view-eye"), lock = $("btn-view-lock");
     if (!eye || !lock) return;
     var drawn = glView.on && !glView.none && !glView.lost;
-    eye.hidden = !drawn;
-    lock.hidden = !drawn || !glView.orbit;
+    eye.hidden = !drawn || !!glView.deck;
+    lock.hidden = !drawn || !glView.orbit || !!glView.deck;
+    var dk = $("btn-view-deck");
+    if (dk) {
+      dk.hidden = !drawn;
+      var dkWords = glView.deck ? "leave the deck" : "from the deck";
+      if (dk.textContent !== dkWords) dk.textContent = dkWords;
+      dk.setAttribute("aria-pressed", glView.deck ? "true" : "false");
+      dk.title = glView.deck ? "back to the view from off her" : "the view from her quarterdeck at a man's height, with a glass on the wheel";
+    }
     var eyeWords = glView.orbit ? "fixed view" : "orbit";
     if (eye.textContent !== eyeWords) eye.textContent = eyeWords;
     eye.title = glView.orbit ? "the view from afar, abeam of her" : "a free eye about her, dragged round her and tilted";
@@ -709,11 +758,18 @@
   /** The orbit's drag, wheel and double-click on the canvas; nothing unless it orbits. The eye
    *  once moved, the orbit's words are put away. */
   function orbitControls(canvas) {
-    var from = null;
+    var from = null, wheeled = 0;
     function orbiting() {
-      return glView.on && glView.orbit && !canvas.hidden && state.snapshot;
+      return glView.on && (glView.orbit || glView.deck) && !canvas.hidden && state.snapshot;
     }
     function told() {
+      if (glView.deck) {
+        if (!glView.deckTold) {
+          glView.deckTold = true;
+          noticeGL();
+        }
+        return;
+      }
       if (glView.orbitTold) return;
       glView.orbitTold = true;
       noticeGL();
@@ -727,6 +783,15 @@
       if (!from || !orbiting()) return;
       var dx = ev.clientX - from[0], dy = ev.clientY - from[1];
       from = [ev.clientX, ev.clientY];
+      if (glView.deck) {
+        // what is under the pointer stays under it: a pixel is its share of the height of view
+        var power = glView.deck.glass ? root.ShipGL.GLASS_POWERS[glView.deck.glass - 1] : 1;
+        var px = root.ShipGL.DECK_FOV / power / Math.max(canvas.clientHeight, 1);
+        deckTurned(-dx * px, dy * px);
+        told();
+        drawShip();
+        return;
+      }
       if (!glView.cam) orbitHome();
       var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(state.snapshot.ship.tack);
       state.facingOverride = U.wrap2pi(current - dx * ORBIT_TURN);
@@ -742,6 +807,17 @@
       function (ev) {
         if (!orbiting()) return;
         ev.preventDefault();
+        if (glView.deck) {
+          // a step a power, however fine the wheel's own steps are
+          wheeled = wheeled * ev.deltaY < 0 ? ev.deltaY : wheeled + ev.deltaY * (ev.deltaMode ? DECK_WHEEL_PX : 1);
+          if (Math.abs(wheeled) < DECK_WHEEL_PX) return;
+          var step = wheeled < 0 ? 1 : -1;
+          wheeled = 0;
+          glView.deck.glass = Math.min(root.ShipGL.GLASS_POWERS.length, Math.max(0, glView.deck.glass + step));
+          told();
+          drawShip();
+          return;
+        }
         if (!glView.cam) orbitHome();
         glView.cam.zoom *= Math.exp(ev.deltaY * ORBIT_ZOOM_STEP);
         told();
@@ -751,6 +827,12 @@
     );
     canvas.addEventListener("dblclick", function () {
       if (!orbiting()) return;
+      if (glView.deck) {
+        deckHome();
+        told();
+        drawShip();
+        return;
+      }
       state.facingOverride = null;
       orbitHome();
       told();
@@ -1343,6 +1425,11 @@
       if (glView.orbit && !glView.cam) orbitHome();
       drawShip();
     });
+    $("btn-view-deck").addEventListener("click", function () {
+      if (glView.deck) glView.deck = null;
+      else deckHome();
+      drawShip();
+    });
     $("btn-view-lock").addEventListener("click", function () {
       glView.orbitWorld = !glView.orbitWorld;
       drawShip();
@@ -1502,6 +1589,12 @@
         glView.on = !glView.on;
         drawShip();
         startCloth();
+        return;
+      }
+      if (glView.on && glView.deck && "[]\\".indexOf(ev.key) >= 0) {
+        if (ev.key === "\\") deckHome();
+        else deckTurned(ev.key === "]" ? U.POINT : -U.POINT, 0);
+        drawShip();
         return;
       }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;
