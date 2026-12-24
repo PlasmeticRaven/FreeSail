@@ -10030,9 +10030,11 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     """Spec M7 §22 (the owner's requirement of 2026-10-17): the business's region is
     wherever the player's ship is; crossing the Channel's edge at 3° W her business
     becomes the mid-Channel's, that region is peopled once, and a convoy sailing beside
-    her is carried over whole. At seed 7 the schooner from six miles west of the edge
-    crosses within two hours before a westerly, and the business's regions entered read
-    the west then the mid-Channel."""
+    her is carried over whole. The schooner from six miles west of the edge crosses within
+    two hours before a westerly, and the business's regions entered read the west then the
+    mid-Channel, which is peopled with traders and with a convoy and her escort. Seed 1 and
+    not the file's 7 since package 147: ships bound to and from St Malo are drawn again, and
+    at 7 the draws end in traders alone."""
     from freesail.world.geo import Position, destination
 
     sc = Scenario(
@@ -10045,9 +10047,9 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         region="channel-west",
         # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
         # the last two alone, and St Malo shut by her own track, so that every ship drawn was
-        # Weymouth's; open now, she takes the draw's tries, and no passage from her to Weymouth
-        # is planned round the islands, so that none was drawn at all. That none is drawn from
-        # Weymouth and St Malo alone is carried fault 170's: when it is mended, take the two out
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
         ports=[
             "falmouth",
             "plymouth",
@@ -10063,7 +10065,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(SEED, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -10078,6 +10080,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     crossed = None
     for _ in range(12):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             crossed = w.clock.tick
@@ -10085,6 +10088,8 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     assert crossed is not None and crossed <= 7200, (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before
+    # peopled, and not given the one ship of the hour's draw alone, which falls there too
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     assert all(not w.vessels.get(m).done for m in convoy.members)
 
 

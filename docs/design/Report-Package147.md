@@ -5394,23 +5394,50 @@ out: of 127 ports she was the one whose own track crossed the land. The audit's 
 that was wrong: "The only way the grid's water allows is ... the Décollées". It allows the Grande Porte, on this chart
 and on the trunk's before it.
 
-| leg, going out | least depth at the datum |
-|---|---|
-| the road's own mark | 4.1 m |
-| to 48°38.99′N 2°02.93′W | 7.8 m |
-| to 48°39.80′N 2°04.28′W | 6.2 m |
-| to 48°40.37′N 2°06.11′W, the Jardin to starboard | 8.2 m |
-| to 48°41.10′N 2°06.90′W, then the sea at 48°44.50′N 2°11.00′W | 17.0 m |
+| leg, coming in | least depth at the datum | a cable to either side |
+|---|---|---|
+| from the sea at 48°44.50′N 2°15.00′W to the bay of La Fresnaye | 7.5 m | 6.2 m |
+| from the bay to 48°41.10′N 2°06.90′W | 5.8 m | 5.2 m |
+| to 48°40.37′N 2°06.11′W, the Jardin to larboard | 8.2 m | 7.5 m |
+| to 48°39.80′N 2°04.28′W | 6.2 m | 1.4 m |
+| to 48°38.99′N 2°02.93′W | 7.8 m | 0.4 m |
+| to the road's own mark | 4.1 m | dries 1.2 m |
 
-By Faden 1793, p. 40 (the Grande Porte "from the west or Cape Fréhel", the beacon of the Jardin to larboard coming in)
-and White 1835, p. 86 (with the Petite Porte, one of "the only channels navigable at low water"). The outermost mark
-stands five miles off the land, beyond the captains' offing of three. Her last course out is 322°, the pilot's own
-being 320. Her three entries leave the known list.
+By Faden 1793, p. 40 (the Grande Porte "when you come from the west, or from Cape de Frehel", the beacon of the Jardin
+"which you leave on the larboard side") and White 1835, p. 85: "The only navigable channels into St. Malo at low water are
+those of La Grande and La Petite Porte." It is a narrow way: a ship a cable off her line in the last three legs has little water
+at the lowest tide. Her three entries leave the known list.
 
-**What it does in play.** The middle Channel peopled at the start under eight seeds, St Malo shut and open: 48
-merchantmen, now 44; she has ships of her own in three of the eight. The fall is not the track's. The planner finds no
-way round the Channel Islands from her, or from St Helier today, to the ports north and east of them, so a trader
-drawn for one of those passages is refused and the draw's try is spent. That is carried fault 170 (below).
+**The first track did not open her, and it was a reader who said so.** Named as bdb0f25e, it laid the channel in `from_sea` and
+never named her outer road, the bay of La Fresnaye. The planner adds a port's outer road at the end of any way in that names none,
+and laid the bay after her anchor, nine miles back across the land. Nobody sails that leg (a far ship rode at her anchor 72 hours and
+never took it up), but the guard at a ship's making reads the whole plan: **none could be made bound for St Malo.** The audit and 7-1085
+read the way in cut at her anchor, and were content.
+
+It was worse than the refusals. A captain bound for her, sailed for the first time after that reading, went in on the ebb without
+waiting; the pilot would not take the conn ("bring her to the station first, the bay of La Fresnaye"); and she took the ground
+again and again for seven hours.
+
+*The bay is her outer road rightly:* ships are bound there "either to wait for the tide to go up to St. Malo, or to take a pilot"
+(Faden, p. 41). So the track has the form that Brest's and Lisbon's have: `from_sea` ends at the bay, where the tide is waited for, and the
+channel's marks stand in `in`, along which the pilot conns. Naming the bay between the old track's first two marks also lets the ships
+be made, but the pilot refuses still. The first mark is moved four minutes west, to 2°15′ W: from 2°11′ a passage up from the
+north-east was laid round Guernsey, 262 miles from Portland for 97 now.
+
+**Who can sail for her now.** Made under the guard: from Weymouth, Poole, Alderney, Plymouth and Falmouth, and from 25 of 30 places at
+sea. Out of her: for Falmouth and Plymouth. The rest are refused by the planner, which finds no way among the Channel Islands: to her
+from Portsmouth, St Helier, St Peter Port and Brest, and from her to every other port of the middle Channel. That is carried
+fault 170 (below).
+
+**What it does in play.** The middle Channel peopled at the start under eight seeds:
+
+| | merchantmen, by seed | in all | hers |
+|---|---|---|---|
+| St Malo shut (the trunk) | 6, 6, 6, 6, 6, 6, 6, 6 | 48 | none |
+| open, now | 6, 6, 5, 5, 5, 6, 6, 5 | 44 | seven, in six of the eight seeds; four of them bound for her |
+
+The fall is not the track's: a trader drawn for a passage that the planner cannot find among the islands is refused, and the draw's try is
+spent (fault 170). On the first track none of hers was bound for her.
 
 **No sea-track was added for the gulf.** One was tried, by four marks west of the Minquiers, Guernsey and the Casquets,
 clear of the land by the captains' own offing on every leg. It opens Portsmouth, Weymouth and St Helier to her. But
@@ -5458,15 +5485,25 @@ hold the same least depths as before.
 
 - **7-1085:** St Malo by the Grande Porte: clear both ways, its least depth, the Jardin and Cézembre to larboard coming
   in, its first mark beyond the offing.
+- **7-1105:** a port no ship can be made bound for is found. The audit reads each port's way in whole now, as the guard does
+  (`f-made`). None of the 127 is found; with the first track put back, St Malo is.
+- **7-1107:** ships are made bound for St Malo, from five places at sea and out of three ports, and bound out of her for two; and
+  one made off her coast sails in by the bay to an anchor in the road. **7-1107b** (slow): the captain with the flood under him, and
+  with the ebb.
 - **7-1086:** the Penfeld's mouth raised: Brest's mooring is found shut in. **7-1086b:** a way out that goes round is
   no finding, and is one if the search is not widened.
+- **7-1106:** an entry of (k) on the known list says the least its way held, and a way shoaler than that by a decimetre is found
+  again. The Alfaques, listed for 5.5 m, had been walled with thirty metres of ground and nothing said. **7-1106b:** a mooring is
+  asked for no deeper a ship than its file lets in; nothing had failed with that passed over.
 - **Changed by design:** the crossing at 3° W (`test_squadrons`, and truth 7-157). Its world had two ports in the middle
-  Channel, Weymouth and St Malo. St Malo was shut, so every ship drawn there was Weymouth's: three. With her open none
-  was drawn, by the planner's refusals. It now has Poole and Portsmouth too, and the region is peopled with four
-  merchantmen and a convoy. That none is drawn from Weymouth and St Malo alone is carried fault 170's; the test says so,
-  and that the two added ports come out when it is mended.
+  Channel, Weymouth and St Malo. St Malo was shut, so every ship drawn there was Weymouth's: three. With her open, and no
+  way out of her to Weymouth, none is drawn at three seeds of four. It has Poole and Portsmouth too, which come out when fault 170 is
+  mended, and it is sailed at seed 1: at seed 7 the draws now end in traders alone, with no convoy.
 - **Changed by design:** truth 7-563, the ports the land guard refuses: Genoa, Cartagena and Oran, where it had St Malo
   too.
+
+*What check (k) does not ask:* it stops at the outer road, so what lies between that and the sea is check (f)'s, by the land alone; and
+where two of a port's three places are one spot, nothing is asked between them (129 of 254, against the 125 tried).
 
 **What the crossing test protected, and whether it does still.** Planted in the business's code, on the tree before St Malo
 opened with the test as it was, and on this one with the test as it is:

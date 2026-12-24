@@ -142,14 +142,27 @@ crew_pool:
 
 closed_to: []                    # the table's war with Britain makes the stance
 
-# The Grande Porte, "from the west or Cape Fréhel" (Faden 1793, p. 40), the beacon of the
-# Jardin to larboard coming in; with the Petite Porte one of "the only channels navigable at
-# low water" (White 1835, p. 86). Package 147's mend of carried fault 184: the track before it
-# ran over Cézembre itself (ground drying 8.7 m), and the game's guard let no ship in or out.
-# The marks are laid in the chart's own water: the least on it is 6.2 m at the datum from the
-# sea to the road, and 4.1 m at the road's own mark. The outermost stands five miles off the
-# land, beyond the captains' offing (`captains.OFFING_NM`), where a track at sea can join it.
+# In from the sea to her outer road, the bay of La Fresnaye, where a ship waits "for the tide to go
+# up to St. Malo, or to take a pilot" (Faden 1793, p. 41); and from the bay by the Grande Porte,
+# "when you come from the west, or from Cape de Frehel", the beacon of the Jardin "which you leave
+# on the larboard side" (p. 40). White 1835, p. 85: "The only navigable channels into St. Malo at
+# low water are those of La Grande and La Petite Porte." The pilot conns her along the inner track
+# (`in`), so the channel's marks stand there, as Brest's and Lisbon's do.
+#
+# Package 147, carried fault 184. Old: a track over Cézembre itself, on ground that dries 8.7 m, so
+# that the game's guard let no ship in or out. The first mend had the channel in `from_sea` and
+# never named the bay: a ship was sent on to it from her anchor, over the land, so that none could
+# be made bound for her; and a captain went in without waiting for the tide, the pilot would not
+# take the conn, and she took the ground.
+#
+# The marks are laid in the chart's own water. The first stands four miles off the land, beyond the
+# captains' offing (`captains.OFFING_NM`), where a passage from sea joins it, between Guernsey and
+# Jersey or west of them; her leg to the bay keeps four cables and more off Cape Fréhel.
 tracks:
   to_sea: [st-malo-road, 48 38.99 N 2 02.93 W, 48 39.80 N 2 04.28 W, 48 40.37 N 2 06.11 W, 48 41.10 N 2 06.90 W, 48 44.50 N 2 11.00 W]
-  from_sea: [48 44.50 N 2 11.00 W, 48 41.10 N 2 06.90 W, 48 40.37 N 2 06.11 W, 48 39.80 N 2 04.28 W, 48 38.99 N 2 02.93 W, st-malo-road]
-  in: [st-malo-road]
+  from_sea: [48 44.50 N 2 15.00 W, baie-de-la-fresnaye]
+  in: [48 41.10 N 2 06.90 W, 48 40.37 N 2 06.11 W, 48 39.80 N 2 04.28 W, 48 38.99 N 2 02.93 W, st-malo-road]
+track_notes:
+  from_sea: {least_m: 7.47}
+  in: {least_m: 4.11, tide: "the bay is where the tide is waited for, and its own mouth holds 5.8 m at the datum; the Grande Porte holds 6.2 m, and a cable to one side of it 0.4 to 1.4 m, and the road's own mark 4.1 m"}
+  to_sea: {least_m: 4.11}

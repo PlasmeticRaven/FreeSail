@@ -32,7 +32,9 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     the depth the file gives against the chart's; each spot inside a region's bounds;
     its nations in the table and its dated rows whole; and **reachable**: a way
     in from open water to its anchorage and out again that crosses no land by the game's
-    own test (`ships.land_crossing` over `ships.approach_plan` and the track to sea).
+    own test (`ships.land_crossing` over `ships.approach_plan` and the track to sea); and
+    the way in read whole, as a ship is made by it (`Planner.legs_for`: the business's,
+    whose guard reads the legs past her anchor too), package 147.
 (g) **the marks**: a headland, town, light or other mark ashore standing in the water,
     a rock or shoal standing on the land, beyond the grid's reach of the shore
     (`MARK_REACH_CELLS`, a cable at the least), unless it stands on a rock or an island
@@ -59,7 +61,10 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     at the highest of the tide the best way out by water holds the draught of the deepest
     ship that lies there afloat at the lowest (at a mooring, no more than its file lets in).
     A berth in a pool the chart shuts passes every other check: its depth is right, and its
-    track is judged by the land alone.
+    track is judged by the land alone. It stops at the outer road, and where two of a port's
+    three places are one spot nothing is asked of them. Its entry on the known list says the
+    least the way held when it was listed (`least_m`), and a way shoaler than that by
+    `SHOALER_M` is found again.
 
 **The ratchet** (`tools/audit_chart_known.yaml`): every finding of the first run listed by
 its key, with its place, its reason in a line and whose it is; `tests/test_chart_audit.py`
@@ -103,6 +108,10 @@ from freesail.world.chart import (  # noqa: E402
 )
 from freesail.world.geo import Position, bearing_and_distance, destination  # noqa: E402
 from freesail.world.weather import load_climatology  # noqa: E402
+
+# A listed berth's way is found again when it holds less than its entry says by more than this
+# (JUDGEMENT: the grain of a sounding on a cell's slope; the least of the fifteen is short by 0.1).
+SHOALER_M = 0.1
 
 # beside the tool and not under data/ (package 111's ruling 4, the chart session's tracks step;
 # old: data/charts/audit-known.yaml): the build's fingerprint hashes every file under data/
@@ -268,6 +277,9 @@ class Finding:
     count: int
     words: str
     worst: list[str] = field(default_factory=list)
+    # the least water of the way, metres over the datum, where the finding is of one: None where
+    # no way by water is found, or where the check is of something else
+    least_m: float | None = None
 
     def line(self) -> str:
         where = f" (worst: {'; '.join(self.worst)})" if self.worst else ""
@@ -1234,8 +1246,30 @@ def check_ports(
                 )
             )
         from freesail.world.brains import _plan_of_legs
-        from freesail.world.captains import Planner
+        from freesail.world.captains import Intent, Planner
 
+        # the same way in read whole, with whatever the planner lays past her anchor: the guard at
+        # a ship's making reads it so (`ships.vessel_from_spec`), and refuses her for it
+        if not crossing:
+            bound = SimpleNamespace(chart=chart, dealings=SimpleNamespace(ports={pid: port}))
+            whole = _plan_of_legs(
+                Planner(bound).legs_for(
+                    Intent("passage", f"bound for {port.name}", destination=pid), first
+                )
+            )
+            crossing = land_crossing(world, first, whole)
+            if crossing:
+                audit.add(
+                    Finding(
+                        "f",
+                        f"f-made:{pid}",
+                        home,
+                        1,
+                        f"no ship can be made bound for {port.name}: her plan, read past her "
+                        f"anchor, {crossing}",
+                        [fmt(port.outer_road.position.lat_deg, port.outer_road.position.lon_deg)],
+                    )
+                )
         out = _plan_of_legs(Planner(world)._port_track(port, "to_sea")) or [
             ("to", port.outer_road.position, port.outer_road.name)
         ]
@@ -1688,6 +1722,7 @@ def check_berths(audit: Audit, chart: Chart, tide: T.Tide, ports_dir: Path = POR
                     f"{port.name}'s {what} is shut in: {words}, where a ship of {draught:.1f} m "
                     f"lies and the tide's highest is {high:.1f} m",
                     [fmt(where.lat_deg, where.lon_deg)],
+                    None if held is None else round(held[0], 2),
                 )
             )
     audit.info.append(f"(k) {read} berths tried for the ship that lies there")
@@ -1831,13 +1866,28 @@ def unlisted(audit: Audit, known: dict[str, dict[str, Any]]) -> list[Finding]:
 
 
 def over_ceiling(audit: Audit, known: dict[str, dict[str, Any]]) -> list[Finding]:
+    """The listed findings that are worse than they were listed: more of them than the entry's
+    `most`, or a way that holds less water than its `least_m`."""
     return [
         f
         for f in audit.findings
         if f.key in known
-        and known[f.key].get("most") is not None
-        and f.count > int(known[f.key]["most"])
+        and (
+            (known[f.key].get("most") is not None and f.count > int(known[f.key]["most"]))
+            or _shoaler(f, known[f.key])
+        )
     ]
+
+
+def _shoaler(f: Finding, entry: dict[str, Any]) -> bool:
+    """Whether a berth's way out (k) holds less than its entry on the known list says, or none is
+    left at all. An entry of (k) that says no figure answers for nothing."""
+    if f.check != "k":
+        return False
+    listed = entry.get("least_m")
+    if listed is None:
+        return True
+    return f.least_m is None or f.least_m < float(listed) - SHOALER_M
 
 
 def report(audit: Audit, known: dict[str, dict[str, Any]] | None = None) -> str:

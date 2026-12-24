@@ -2720,3 +2720,101 @@ def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hol
     assert berth.depth_m == pytest.approx(w.chart.depth_at(berth.position), abs=0.1)
     assert falmouth.mooring_for(3.3) is berth  # the topsail schooner, 10.8 ft
     assert falmouth.mooring_for(3.5) is falmouth.anchorage  # the brig, 11.5 ft
+
+
+# -- package 147, carried fault 184: St Malo, in and out ------------------------------------------
+
+
+def _off_st_malo(hour: int, wind: float, at=(48.80, -2.20), **kw):
+    """A trader of the topsail schooner's rig four hours' sail from St Malo, on the whole chart."""
+    return make_world(
+        7,
+        str(Path(__file__).resolve().parents[1] / "data" / "ships" / "topsail-schooner.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 12, hour, 0),
+            wind_from_deg=wind,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": at[0], "lon_deg": at[1]},
+            region="channel-west",
+            ports=["falmouth", "plymouth", "brest", "weymouth", "poole", "st-malo"],
+            nation="denmark",
+            ship_heading_deg=160.0,
+            ship_speed_kn=4.0,
+            **kw,
+        ),
+    )
+
+
+def test_truth_7_1107_ships_are_made_bound_for_st_malo_and_sail_in_by_the_bay():
+    """No ship could be made bound for St Malo (the view's reader's tenth verdict). Made as the
+    world's business makes them, under the far guard: from five places at sea, and out of Weymouth,
+    Poole and Plymouth, for her; and out of her for Falmouth and Plymouth. The one off her coast
+    sails in: by her outer road, the bay of La Fresnaye, to an anchor in the road of St Malo."""
+    from freesail.world.geo import Position, bearing_and_distance
+    from freesail.world.ships import vessel_from_spec
+
+    # the player's ship is well out, so that this one stays a far body from first to last
+    w = _off_st_malo(4, 315.0, at=(49.6, -3.2))
+    ports = w.ports.ports
+
+    def made(at, bound, departing=""):
+        spec = {
+            "id": f"try-{bound}-{departing}",
+            "description": "merchant brig",
+            "name": "Twee Gebroeders",
+            "nation": "denmark",
+            "position": {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg},
+            "goal": "bound for Falmouth",  # the intent's plan takes its place
+            "intent": f"bound for {ports[bound].name}",
+            "colours": "shown",
+        }
+        return vessel_from_spec(w, spec | ({"departing": departing} if departing else {}), 1)
+
+    for lat, lon in ((50.05, -3.4), (49.6, -3.2), (50.35, -2.5), (49.4, -3.1), (49.1, -2.95)):
+        made(Position(lat, lon), "st-malo")
+    for pid in ("weymouth", "poole", "plymouth"):
+        made(ports[pid].anchorage.position, "st-malo", pid)
+    for pid in ("falmouth", "plymouth"):
+        made(ports["st-malo"].anchorage.position, pid, "st-malo")
+    # her last leg is the anchor's: the planner laid the bay after it while the file did not name it
+    ship = made(Position(48 + 44.5 / 60, -2.25), "st-malo")
+    assert [leg[0] for leg in ship.plan].index("anchor") == len(ship.plan) - 1
+    w.vessels.add(ship)
+    road, bay = ports["st-malo"].anchorage.position, ports["st-malo"].outer_road.position
+    nearest = math.inf
+    for _ in range(66):
+        w.run(300)
+        nearest = min(nearest, bearing_and_distance(ship.position, bay)[1])
+        if ship.plan[0][0] == "anchor":
+            break
+    assert ship.plan == [("anchor", "st-malo")]
+    assert bearing_and_distance(ship.position, road)[1] < 0.5 * units.NAUTICAL_MILE
+    assert nearest < 1.5 * units.NAUTICAL_MILE
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(("hour", "goes_in"), [(5, True), (8, False)], ids=["flood", "ebb"])
+def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the_bay(hour, goes_in):
+    """Faden 1793, p. 41: a ship is bound to the bay of La Fresnaye "either to wait for the tide to
+    go up to St. Malo, or to take a pilot". A schooner under her captain's intent, off Cape Fréhel
+    at two hours of one tide. With the flood under her the pilot conns her in by the Grande Porte to
+    an anchor in the road; on the ebb she comes to an anchor in the bay. She touches in neither.
+    (The channel stood in the track from the sea: she went in on the ebb, the pilot would not take
+    the conn, "bring her to the station first, the bay of La Fresnaye", and she lay aground.)"""
+    from freesail.world.geo import bearing_and_distance
+
+    w = _off_st_malo(hour, 315.0, intent="bound for St Malo")
+    port = w.ports.ports["st-malo"]
+    for _ in range(60):
+        w.run(300)
+        if any(e.kind == "ship.brought_up" for e in w.log):
+            break
+    kinds = {e.kind for e in w.log}
+    assert "ship.brought_up" in kinds and "port.pilot_aboard" in kinds
+    assert "ship.aground" not in kinds
+    assert not [e for e in w.log if e.kind == "order.rejected" and "to the station first" in e.text]
+    berth = port.anchorage if goes_in else port.outer_road
+    off = bearing_and_distance(w.position, berth.position)[1] / units.NAUTICAL_MILE
+    assert off < (0.5 if goes_in else 1.5), round(off, 2)

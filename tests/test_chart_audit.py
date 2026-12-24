@@ -488,7 +488,7 @@ def test_truth_7_1085_st_malo_is_entered_and_left_by_the_grande_porte(chart):
     """St Malo's track ran over Cézembre, on ground that dries 8.7 m, and the game's guard let no
     ship in or out: every trader the business drew for her was refused. She goes by the Grande
     Porte now (Faden 1793, p. 40, "from the west or Cape Fréhel", the beacon of the Jardin to
-    larboard; White 1835, p. 86, one of the two channels navigable at low water): clear of the
+    larboard; White 1835, p. 85, one of the two channels navigable at low water): clear of the
     land both ways, the least on it between four and seven metres at the datum, the Jardin and
     Cézembre left on her larboard hand coming in, and her first mark from the sea beyond the
     captains' offing, where a passage can be shaped for it."""
@@ -521,6 +521,29 @@ def test_truth_7_1085_st_malo_is_entered_and_left_by_the_grande_porte(chart):
         (bearing, off), course = near
         assert off > 370.0, (name, round(off))  # two cables
         assert 0.0 < (course - bearing) % 360.0 < 180.0, name  # to larboard, coming in
+
+
+def test_truth_7_1105_a_port_no_ship_can_be_made_bound_for_is_found(tmp_path, chart):
+    """(f) The first mend of St Malo's track laid the whole channel in `from_sea` and never named
+    her outer road, the bay of La Fresnaye. Her way in, cut at her anchor, was clear; the planner
+    laid the bay after it, nine miles west over the land, and the guard at a ship's making reads
+    the whole plan: none could be made bound for her, and no check said so. The track so is found;
+    the bay named and the channel inside it, as the file has it, is not."""
+
+    def whole_channel_from_sea(doc):
+        tracks = doc["tracks"]
+        tracks["from_sea"] = ["48 44.50 N 2 11.00 W", *tracks["in"]]
+        tracks["in"] = ["st-malo-road"]
+        doc.pop("track_notes")
+
+    water = A.Water(chart)
+    for edit, keys in ((whole_channel_from_sea, {"f-made:st-malo"}), (lambda doc: None, set())):
+        audit = A.Audit()
+        A.check_ports(audit, chart, water, _port_file(tmp_path, "st-malo", edit))
+        reach = {
+            f.key for f in audit.findings if f.key.split(":")[0] in ("f-in", "f-out", "f-made")
+        }
+        assert reach == keys
 
 
 def _along(marks, step_m: float = 50.0):
@@ -570,6 +593,40 @@ def test_truth_7_1086_a_berth_shut_in_by_its_rivers_mouth_is_found(tmp_path, cha
     A.check_berths(whole, chart, tide, folder)
     assert [f.key for f in shut.findings] == ["k-shut:brest:mooring"]
     assert whole.findings == []
+
+
+def test_truth_7_1106_a_listed_berth_whose_way_shoals_further_is_found_again(tmp_path, chart):
+    """(k) The Alfaques are listed for a mouth of 5.5 m, a tenth of a metre too little. With the
+    ground of it raised by thirty the key and the count are the same; the entry's depth is not, and
+    the listing answers for it no longer. The mouth as it is, and a listing with no depth said."""
+    folder, tide = _port_file(tmp_path, "alfaques", lambda d: None), A.T.load_tide()
+    key, known = "k-shut:alfaques:anchorage", A.load_known()
+    walled, whole = A.Audit(), A.Audit()
+    A.check_berths(walled, _Raised(chart, (40.55, 40.65, 0.60, 0.80), 30.0), tide, folder)
+    A.check_berths(whole, chart, tide, folder)
+    assert [f.key for f in walled.findings] == [f.key for f in whole.findings] == [key]
+    assert [f.key for f in A.over_ceiling(walled, known)] == [key]
+    assert A.over_ceiling(whole, known) == []
+    entry = {k: v for k, v in known[key].items() if k != "least_m"}
+    assert [f.key for f in A.over_ceiling(whole, {key: entry})] == [key]
+
+
+def test_truth_7_1106b_a_mooring_is_asked_for_no_more_than_its_file_lets_in(tmp_path, chart):
+    """(k) Barcelona's way in holds 2.1 m, and a ship of her file's twelve feet is shut in. Let the
+    file say six feet, and the ship that lies there comes and goes: no finding, though the berth
+    itself would float a deeper."""
+    tide = A.T.load_tide()
+    for feet, keys in ((6, []), (12, ["k-shut:barcelona:mooring"])):
+        audit = A.Audit()
+        A.check_berths(
+            audit,
+            chart,
+            tide,
+            _port_file(
+                tmp_path, "barcelona", lambda d, ft=feet: d["mooring"].update(deep_draught_ft=ft)
+            ),
+        )
+        assert [f.key for f in audit.findings] == keys, feet
 
 
 def test_truth_7_1086b_a_berth_whose_way_out_goes_round_is_no_finding(tmp_path, chart, monkeypatch):
