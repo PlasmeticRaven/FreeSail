@@ -134,3 +134,14 @@ Asked whether "default" for a model's picture means the trunk's new view or the 
 
     Yes, let's bring in the new viewer work to be merged before we make the view default, as the new features are solid and can be tested further in actual use.
 
+## The owner's word on the squadron's game and the boats (24 December, about 21:00 UTC)
+
+Word for word:
+
+    I think the squadron game is a solid case study for ensuring coherence and stability for people and stations even with complex situational changes and cases. I think it's reasonable that no one giving an order like "send the boat to the <ship> for Mr X" or "send the boat to the <ship> with the captain" and the like should be punished for it with confusing and inconsistent movement and behavior. It's not an edge case to say that a person should have agency enough to know and control whether they go somewhere in a boat or not.
+
+The lead takes it as the standard of the boats' package: a plain boat order does what it says to the
+person it names; nobody is carried anywhere without knowing it and being able to refuse or undo it;
+and the squadron's game is the package's test case, each miscarried captain and stranded visitor of
+that save a scene the work must pass.
+
