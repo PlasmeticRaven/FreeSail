@@ -711,10 +711,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
         )
     if person.occupied and person.task != WRITING:
         raise OrderError(f"You are at the {person.task}; it is not left for a walk about the ship.")
-    if person.occupied and person.task == WRITING and person.mirror is None:
+    if person.occupied and person.task == WRITING:
         # the captain's writing is his own to leave (package 65, step 6)
-        person.occupied_until = None
-        person.occupied_with = ""
+        world.people.free(person)
     if verb == "go below":
         place_id = "cabin" if "cabin" in words.lower() else _berth(person, world)
     elif verb == "come on deck":

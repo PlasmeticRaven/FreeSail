@@ -381,8 +381,9 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     takes him out of his sleep, his needs wake him as the play's `_resume_from_stand_by`
     did, so that he grows tired again and falls asleep where he did; what the waking tells
     him was told in play to a sample before the act."""
+    from freesail.agents.harness import ASLEEP_BELOW
+
     driven = bool(getattr(h, "driven", False))
-    seatings = getattr(getattr(h, "agent", None), "seatings", 0)
     asleep = _asleep(h)
     journaled = (getattr(h, "__dict__", None) or {}).get("_journaled") if driven else None
     if journaled is not None:
@@ -390,39 +391,26 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     _set(h, decode(encoded))
     if driven:
         h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
-        _leave_ended(h, encoded, seatings)
     sync = getattr(h, "_sync_captain", None)
     if callable(sync):
         sync()
-    if asleep and driven and not _asleep(h):
+    if driven and asleep != _asleep(h):
         person_and_needs = getattr(h, "_person_and_needs", None)
         person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
-        if person is not None and keeper is not None:
+        if person is None or keeper is None:
+            pass
+        elif not asleep:
+            # he turned in below by his stand-by (`Harness._turn_in`): below he is, and wakes there
+            if h.agent.stand_by.words == ASLEEP_BELOW:
+                keeper.sleep_below(person)
+        else:
             notices = list(h.agent.notices)
-            keeper.wake(person, h, "")
+            keeper.wake(person, h, "", called=bool(getattr(h.agent, "called_up", True)))
             h.agent.notices[:] = notices
-
-
-def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
-    """The leave of a station that was left, or taken by another, in an act of a build that kept it
-    otherwise: ended here as there (`AgentState.end_leave`)."""
-    if "agent.leaves" in encoded:
-        return
-    left = encoded.get("agent.state") == "released"
-    if left or getattr(h.agent, "seatings", 0) != seatings:
-        h.agent.end_leave()
-
-
-# The captain's leave as a build from before `world.leave` kept it. He gives it again in a replay,
-# by the orders that gave it, and what stood is worked out from them; the old list laid over it
-# had an order he took back stand again
-_THE_OLD_LEAVE = ("agent.grants", "agent.allowances")
 
 
 def _set(h: Any, state: dict[str, Any]) -> None:
     for k, v in state.items():
-        if k in _THE_OLD_LEAVE:
-            continue
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
         else:

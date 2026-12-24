@@ -79,7 +79,6 @@ from typing import Any
 
 from freesail import units
 from freesail.agents.seat import seat_player
-from freesail.agents.tools import glass_from_below
 from freesail.api import queries
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -915,9 +914,7 @@ class Console(FaultKeeper):
             seat = getattr(self.world, "player_seat", None)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            guess = None
-            if not (active and glass_from_below(self.world, seat.station.name, line)):
-                line, guess = sail_keys.door_order(self.world, line, actor)
+            line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None:
                 self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True
