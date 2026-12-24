@@ -1,0 +1,136 @@
+# The owner's notes of play on gate m8a, so far (24 December 2026)
+
+The owner is playing the gate build of milestone 8a (the release `gate-m8a`, with a joined play
+copy kept for play by the ships session) and sent these notes and a set of saves on 24 December,
+about 19:45 UTC, saying they are partial: "notes and saves run on the gate so far", "even though
+I'm not fully through yet". The gate's verdict is not given yet.
+
+- The notes below are the owner's, word for word; nothing is changed.
+- The saves stay with the lead and are not in the repository. They are read only by the game's
+  own loader, never run and never handed to a builder or a cloud reader. Named games:
+  `m8a-gate-dartmouth-cutter-foundered.json`,
+  `m8a-gate-merchant-schooner-st-marys-falmouth-to-hostile-roscoff.json`,
+  `m8a-gate-merchant-schooner-st-marys-to-falmouth.json`,
+  `m8a-gate-spanish-convoy-encounter.json`, `m8a-gate-squadron-cruise-1.json`,
+  `m8a-gate-squadron-cruise-2.json`, `m8a-gate-squadron-cruise-3.json`,
+  `m8a-gate-tartane-out-of-cartagena.json`, `m8a-gate-tartane-out-of-cartagena-2.json`,
+  `m8a-gate-xebec-action.json`, `m8a-neufchatel-cruise-anchored-in-deal.json`; and seventeen
+  saves the game named itself (`freesail-seed...-tick...json`), all of the squadron's game, most of them
+  near tick 4,056 and near tick 30,720).
+- `TRIAGE.md`, beside this file, is the triage of each note against the saves and the code,
+  when it is written. Nothing is built from a note before that, and nothing of carried faults
+  255, 257 and 258 until the owner has spoken on them.
+
+## The owner's twenty notes
+
+    1. Is there a max amount of ships rendered in the viewer currently? It should be a setting, and the default should be the amount of full-detail ships currently set as max.
+
+    2. Readings shift when moving between ships, in the sense of knowledge (the name of the sails in sights).
+
+    3. Stations should not be stood down when taken prisoner. Durability of people and stations.
+
+    4. Director seating of Claude CLI
+
+    5. Transfer of hands, stores, spares, and items between ships, either by boat, or when close enough abstracted as realistically explicable.
+
+    6. Player as officer is refused self orders when having not the deck (go to the gunroom refused, how am I refused).
+
+    7. Main takeaway from the start of the m8a-gate-squadron-cruise save is the still insufficient durability of people and coherence of stations. No person should ever be "lost" to the code or "stuck" with no recourse by a word or order in game, as a baseline expectation. What bears most on this is probably the boat system currently, as it leads to much confusion and consternation when different formulations of the boat order result in different behavior, and some behavior which is usually undesirable, like the person being sent by boat either arriving and becoming stuck, or being sent back automatically. The ability to "go to the boat" and use the real boat hull naturally from every ship for each errand, and connecting this with the free transfer of hands, stores, spares, and items, so that, for example, one could go into the boat, have multiple people go into it, and take them one by one to their ships, the people naturally being able to choose to go aboard when they arrive to their ship, and, if a person on the boat wanted to take back a letter or a ton of water, for example, they should be able to as long as the boat might hold it.
+
+    8. I had expected the sweeps would be in as a part of the full implementation of Package 90.
+
+    9. Full and by versus keep her full versus keep her a good full, the differing trims of each and of other variants, and the helm holding to each as with full and by.
+
+    10. The enemy's smoke still moves up and down by the roll of the player's ship.
+
+    11. Let's consider a trial on leeway and tideway versus reality and physical expectations, as I think it may be just slightly out of tune with reality, though I would not say so without some testing of it against a real life standard, or an accurate physical simulation considering every important factor.
+
+    12. WebGL viewer should depict and follow the boat hull when the player/subject is in a boat.
+
+    13. For ships/boats with no pumps, bailing water for a slow or even automatic method of lowering water in the well.
+
+    14. Being taken below and returned to the deck automatically for drafting and writing causes desync in position, orders are refused until manually going below and coming up again, even though everything appears to show that I am back on the deck as far as instruments go.
+
+    15. Possibility of interpolating motion for the player view, for smooth depiction of the ticks and movement?
+
+    16. Guns firing process in viewer should match the actual firing (gun recoils and fires in sync, at least).
+
+    17. Waking when a gun fires at once, rather than after the summary report of shots fired. Someone can tell the instant a ship fires a gun, reasonably, especially their own, and an enemy ship if firing in range and in sight.
+
+    18. For stand-ins/mark depictions: windows, lighting at night, and specific marked lights depicted. Aim to match the coziness of a ship's lights at night, but at settlements and buildings on the shore when within range and at night. Lights in windows can be uncommon/reserved for certain marks/mark types, or even by region and historical accessibility. Consider depth of implementation necessity, reasonable distribution of lights throughout inhabited marks probably enough outside of marked specific lights.
+
+    19. It doesn't seem possible to get out of the inner Cartagena harbor, even in a tartane, as the harbor shoal extends to cover basically the whole mouth, and does not seem to be deep enough to traverse, at least on the 12th and 13th of March 1805.
+
+    20. The stand-in land is actually pretty solid. It's not fully ready, obviously, but it was surprisingly usable so far in areas not intended to be done yet (Dover, Oran)
+
+## The owner's later words on the gate (24 December, about 20:15 UTC): a leaning, not yet the verdict
+
+Word for word, to the lead:
+
+    Thinking about it, I think I'm ready to either pass the gate by verdict, or with only a few small notes for the actual gated work. The sweeps should be added, but, besides that, I am basically comfortable to pass the gate on the terms that the viewer is comfortably up to pilot spec with a few good experimental additions already like the deck view and focused on flag. The heights at Falmouth, Bas, Dover, Cartagena, and Oran have been visually seen by me and are very solid, even the stand-in land is better than I expected as it has some of the important heights (Mount Agustin, for example). Package 90 is solid to pass except for the sweeps not being usable yet. I even towed the tartane, using the towing feature for the first time, and was happily impressed with how simple and well it seemed to work, the boat showing in the viewer and pulling the tartane nicely, returning to towed astern when ordered to come alongside, as the boat was before towing her.
+
+    Do you want me to push anything harder that I haven't in the gate before passing it? I'm quite happy with what I've seen so far, besides any faults in the notes.
+
+The lead's answer: nothing more is needed to pass; the one area the notes and saves do not yet show
+is loading one of the long squadron saves and playing on from it, best after a model has stood down
+or left in the game, since saves with many model stations are where most of the mends still in
+flight sit. Held as the owner's leaning until the owner says the gate is passed. What it says of the
+work: the sweeps are the one thing Package 90 still owes; the view is up to the pilot's measure;
+the heights seen at Falmouth, Bas, Dover, Cartagena and Oran are sound; towing worked at its first use.
+
+## The owner's ruling of the same evening (about 20:07 UTC), on carried fault 302
+
+Having asked what the two ways would each do, word for word: "Understood, leaving for good should
+hold in a saved game."
+
+## The owner's own first question on the squadron's game (24 December, about 20:20 UTC)
+
+Word for word:
+
+    The main question I have about the squadron save is how did the admiral's station become lost after being taken aboard the Bellerophon? I was asleep for the latter end of the current save, and it seems the station for the admiral was lost after being taken to the Bellerophon, as the other captains reported him unable to respond, apparently, or return to the flagship.
+
+Put to the reader of the squadron's saves as the first thing to answer, with the ticks and the
+game's own words.
+
+## The sweeps (the owner's note 8), as the record has them
+
+The owner chose sweeps for the King's xebec on 18 November, as a fit (Package 90's Part F, row 6).
+On 21 December the lead placed the engine step that works them (A7) after the gate (nudge 295,
+X-10), with her order refused in words meanwhile ("Her sixteen sweeps, three men to each, are kept
+lashed inboard this cruise; in a calm she lies at her drift till a wind comes."). The gate's
+document did not say so among the things known before the start; it named "the tartane's sweeps"
+among things to try. That was the lead's omission. The tartane's design names no sweeps. So Package
+90 does owe the xebec her sweeps, and A7 is the next thing to be put to the owner after the gate.
+
+## The owner's ruling on note 14 (carried fault 314), 24 December, about 20:22 UTC
+
+Asked whether the captain should stay below after writing aboard a small vessel or be brought up, word for word:
+
+    We can standardize to the captain staying below until coming back up themselves when going below for the writing, and the same for any person taken below or to their work: they return to the deck by their own volition, if an order carries them elsewhere to be performed.
+
+## The owner's verdict (24 December, about 20:35 UTC): passed, with notes
+
+Word for word:
+
+    OK, my verdict for the gate is passed, with notes, and my other verdicts:
+
+    1. Passed, with notes.
+    2. WebGL may become the default view, for both player and model. The old view is retained for fallback, but need not gain new features at parity with WebGL.
+    3. Bas may keep it's current road, as may Aix.
+    4. Accepted.
+    5. Yes, my ruling covers any of the currently sourced figures.
+
+
+    For the backlog consolidation:
+    Agreed for most of the ruled consolidations and strikes, except the ship collision package, which can be kept in the backlog archive for consideration. If we do implement collision, it will be fairly simplified and mostly for encouraging proper separation and station keeping. As well, added to the backlog, temperature. At it's basic implementation, it should provide a sourced temperature model which provides a reading akin to the "sky" reading, about the temperature and perhaps humidity if it is coupled. Extending, low and high temperatures could begin to have effects on the ship or crew, pending a full proposal to decide the extent.
+
+    On returning to the deck by their own volition, yes, I think we generally strive to let stations choose their own actions rather than being forced around by the code. There may be exceptions to this which are necessary for smooth and efficient gameplay, but, generally, the main problems I see with stations now are when the game does something to them they don't expect and can't properly control, so we strive to allow better agency and for no order to perform an undesirable and irrevocable action to a station, where possible.
+
+It is recorded with the gate, in `docs/gates/gate-m8a.md`.
+
+## The owner's word on the new view as the default (24 December, about 20:51 UTC)
+
+Asked whether "default" for a model's picture means the trunk's new view or the owner's own pilots (the orbit picture, the deck view), word for word:
+
+    Yes, let's bring in the new viewer work to be merged before we make the view default, as the new features are solid and can be tested further in actual use.
+
