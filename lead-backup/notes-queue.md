@@ -3246,3 +3246,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - SHIPS 21:58: 8 points on 151's brief -> ADDED to brief. Pilots = one commit b6c63574 local (leak mended). Play copy list agreed. NUDGE 497 pushed (50af4f3b). NEXT NUDGE 498. NEXT FAULT 343.
 - TO TELL OWNER: my slip on Falmouth mark (ruled w/o reading 287) + corrected; Cartagena shore 150-250 m out of place; disk.
 - 22:04: check-in of 22:04 read; re-armed ONE: trig_018JRXVxusnLycMYh3iDHkgJ fires 22:41.
+
+== 22:16 UTC 24 Dec ==
+- 138 NAMED db055a89 (join 94dda854 + a,b,c + ruling bf972314 + 342). Stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt138j b05246d8 tree 610af186 (7afeecb5 + db055a89; clean). Readers: local ac31 (22:11; verdict -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-138-join-db055a89-code.md, probes /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/rd8), view reader VERDICT-13 (fired 22:15). 138 told (22:15): build the small mend of (b) next as one commit above (readers get delta), then 329.
+- aefd interim (22:10): FOURTH MUST on officer 7289cea8: plain forbiddings outside _FORBID give leave. Sent early to ships by NUDGE 498 (b4412bdd). Whole verdict still to come -> then put on trial-6.
+- LOCAL READERS RUNNING: aefd, a30e, ac31 = THREE (cap). No heavy local run of mine.
+- Runs 22:16: 315 = 12 green 2 running; 316 = 3 green 11 running; walk check 3 running.
+- PLAN: after 315/316 merge, ONE whole run for whatever is clean of 303 + 318 + 138 (stack: 7afeecb5 + a2ecafd4 + f8be637e + 138 tip), on claude/trial.
+- NEXT NUDGE 499. NEXT FAULT 343. Check-in trig_018JRXVx 22:41.
