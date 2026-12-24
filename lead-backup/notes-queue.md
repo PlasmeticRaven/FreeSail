@@ -3314,3 +3314,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - SCRATCH BRANCHES: trial = St Malo stage (readers); trial-2 = 314+sleep (readers); trial-3 = 303 fifth (stale once sixth named); trial-4 = step 0 run 316.
 - Walk check green. Trunk check + run 316 below.
 - NEXT NUDGE 507. NEXT FAULT 345. Check-in 23:23.
+
+== 23:13 UTC 24 Dec ==
+- OWNER's NOTE 23:10 (verbatim in playtest README): hail to a ship with no station did not wake a director standing by for a hail. FAULT 346 -> ships session, first report (NUDGE 507, 208e1ca8). Kin 320.
+- 138: VIEW READER V13: bf972314 ONE MUST (model seats itself after earlier load by transcripts); root = NEW FAULT 345 (trunk: later record still acts after --until by transcripts). ac31 (local): join + f611e0a6 PASS no must, 2 shoulds (S1 leaving lost by one fault -> taken with the must if same place; S2 = 297). Both sent to 138 (23:12, 23:13). ac31's verdict on trial-6 f51bf547. View reader's delta V13b on f611e0a6 + St Malo V14 still to come. NO WHOLE RUN on 138.
+- MEMORY at 22:23 was ac31's own looping probe (11.8 GB). ac31 FINISHED. LOCAL READERS now: a30e (318), af7a (341) = two.
+- CHART 23:04: walk check green; narrowed 8 judged sizes (Filgueira 100->30, Oporto clears); Blackstone marked judged (my 23:01 says counts as source); 339 sources found (Michelot & Bremond PD; Roux for Oran, cite and keep). No reply owed beyond 23:01/23:07.
+- OWNER QUESTION OPEN: the margin (quarter vs half a cable).
+- NEXT NUDGE 508. NEXT FAULT 347. Check-in 23:23. Background bmuafvsfh waits for trunk check.
