@@ -110,13 +110,22 @@ _HIMSELF = re.compile(
 _THEM = re.compile(r"\b(?:you|we)\b")
 _TURNS = re.compile(r"^(?:but|only|instead)\b")
 _PARTS = re.compile(r"(,|\band then\b|\bthen\b|\band\b|(?=\bbut\b))")
+# "Belay that", with what a captain says about it and no thing named after it ("belay that jib
+# halliard" is of the halliard; "as you were saying" is talk)
+_WITH_IT = r"(?:order|last|sir|now|please|then|instead|at once|for now|if you please|mr \w+)"
 _TAKEN_BACK = re.compile(
-    r"^(?:no |but )*(?:belay (?:that|my last|the last)(?: order)?|as you were)$"
+    r"^(?:(?:no|but|now|please|kindly|pray|aye|sir|mr \w+) )*"
+    rf"(?:belay (?:that|my last|the last)|as you were)(?: {_WITH_IT})*$"
 )
-# A time of its own, or an "if", about an order
+_WITH_IT_ALONE = re.compile(rf"^(?:{_WITH_IT}(?: |$))*$")
+# A time of its own, or an "if", about an order; "at once", "once more", "if you please", "after
+# all" and "as soon as you can" are none
+_CAN = r"(?: you (?:can|please|like|are ready|are able)| possible| convenient)"
 _TIMED = re.compile(
-    r"\b(?:for now|for the present|until|till|when|while|as soon as|if|unless|in case|should she"
-    r"|once|before|after|at (?:noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?|\w+ o clock)"
+    rf"\b(?:for now|for the present|until|till|when(?!{_CAN})|while|as soon as(?!{_CAN})"
+    r"|if(?! you (?:please|like|will)| it please)|unless|in case|should she|(?<!at )once(?! more)"
+    r"|before|after(?! all)"
+    r"|at (?:noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?|\w+ o clock)"
     r"|in (?:a|an|\w+) (?:glass|glasses|hour|hours|minutes?))\b"
 )
 # What a captain says after an order that is none of its own words
@@ -126,11 +135,20 @@ _AFTER = re.compile(
     r"|at (?:once|noon|midnight|sunset|sunrise|dawn|dusk|\w+ bells?)"
     r"|not (?:before|till|until))\b.*$"
 )
-# What stands before an order in a clause: nothing, or words he asks with
+# What stands before an order in a clause. A captain may say anything first ("very well", "you had
+# better", "smartly"), so that an order that names its thing begins after any word but one that
+# makes it no order: "the set of the tide", "we have set the royals", "she set the royals"
+_NO_ORDER_AFTER = re.compile(
+    r"\b(?:the|a|an|her|his|its|our|their|my|your|this|that|these|those|of|with|for|in|on|by|from"
+    r"|at|under|over|into|upon|about|is|are|was|were|be|been|being|am|has|have|had|having|does|did"
+    r"|she|he|it|they|him|them|who|which|what)$"
+)
+# ...and a single word ("trim", "fire", "tack") only after nothing, or words he asks with
 _LEADS = re.compile(
     r"(?:^|\b(?:to|please|pray|kindly|just|now|also|may|can|will|shall|should|must|we|you|i|ll|d"
-    r"|account|means|case|circumstances|yes|aye|no|not|never|than|but|only|instead|hands|mr \w+"
-    r"|sir|once|go|first|immediately|presently|t|bells|noon|sunset|dawn))$"
+    r"|account|means|case|circumstances|yes|aye|no|not|never|than|but|only|instead|hands|men|lads"
+    r"|mr \w+|sir|once|go|first|immediately|presently|t|bells|noon|sunset|dawn|do|us|s|so|well|ok"
+    r"|okay|right|better|smartly|lively|quickly|ready|then|good|certainly|indeed))$"
 )
 # ...and what says it of another: "she'll steer easier", "the helmsman will bear off"
 _ANOTHERS = re.compile(
@@ -282,6 +300,13 @@ def orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             head, rest = " ".join(run[:at]), " ".join(run[at + n : ends[used - 1]])
             shut = _FORBID.search(head) or _IN_PLACE_OF.search(head) or _WAITS.search(head)
             his = _HIMSELF.search(head) and not _THEM.search(head)
+            if order.verb == "belay that" and not order.object:
+                # his word taken back in the grammar's other words ("avast there"), and never an
+                # order of the ship's to have leave for
+                if not (c.struck or shut or his) and _WITH_IT_ALONE.match(rest):
+                    out.append(None)
+                k, last = k + used, None
+                continue
             around = f"{head} {rest} {clauses[k - 1].words if k and c.joint == ',' else ''}"
             heard = Heard(
                 text,
@@ -324,10 +349,16 @@ def _order_at(run: list[str], ends: list[int], read: Any) -> tuple[int, str, Any
     """The first order that begins in a clause's own words, after nothing or words he asks with."""
     for at in range(ends[0]):
         before = " ".join(run[:at])
-        if _LEADS.search(before) and not _ANOTHERS.search(before):
-            found = read(run[at:], [e - at for e in ends])
-            if found is not None:
-                return at, *found
+        if _NO_ORDER_AFTER.search(before) or _ANOTHERS.search(before):
+            continue
+        found = read(run[at:], [e - at for e in ends])
+        if found is None:
+            continue
+        # after a word that is none of those he asks with, an order that names a thing the grammar
+        # knows: "smartly there set the royals", and not "a bit of sound reasoning"
+        known = found[2] > 1 and read.strict(found[0]) and not found[0].startswith(("the ", "a "))
+        if _LEADS.search(before) or known:
+            return at, *found
     return None
 
 
@@ -441,6 +472,19 @@ def _same(a: Any, b: Any) -> bool:
     return a.verb == b.verb and all(value(a, k) == value(b, k) for k in _VALUES)
 
 
+# The yards laid one way are laid no other; and "cease firing" ends every order to fire. Neither is
+# of the vocabulary's `undoes`, which counts the links of a chain of contrary orders: an officer who
+# fires, ceases and fires again is fighting his guns, and is to have no word for it
+_YARDS = frozenset({"brace", "square", "back"})
+_GUNS = frozenset({"fire", "fire as they bear", "fire on the roll", "fire by divisions"})
+_SILENCES = {
+    "cease firing": _GUNS,
+    "hold your fire": _GUNS,
+    "marines hold your fire": frozenset({"marines fire by volley", "marines fire at will"}),
+    "small arms hold your fire": frozenset({"small arms fire at will"}),
+}
+
+
 def _ends(
     ship: Any, vocab: Any, later: Any, later_text: str, told: Any, told_text: str
 ) -> frozenset:
@@ -451,8 +495,10 @@ def _ends(
         if (named or points) and not _same(later, told):
             return _parts(ship, told_text) or frozenset({""})
         return frozenset()
-    if later.verb == told.verb == "brace" and not _same(later, told):
+    if {later.verb, told.verb} <= _YARDS and not _same(later, told):
         return _parts(ship, later_text) & _parts(ship, told_text)  # braced another way
+    if told.verb in _SILENCES.get(later.verb, ()):
+        return _parts(ship, told_text) or frozenset({""})
     shared: set[str] = set()
     for a in _acts(ship, later_text):
         for b in _acts(ship, told_text):

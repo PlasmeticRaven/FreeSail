@@ -1,0 +1,835 @@
+{
+ "data/ships/brig.yaml": {
+  "A note on the topgallant or royal shaking while we are full and by: the helmsman steers by seeing it shake, so you should expect it to, and no need to retrim necessarily. In fact, if we brace sharp up and leave her, she could point a bit better than with a trim order. Counter intuitive, I know.": [
+   "brace sharp up"
+  ],
+  "About the mark by my reckoning, ready to wear ship.": [
+   "wear ship"
+  ],
+  "Aim for her rigging, and fire on the up roll": [
+   "aim for her rigging",
+   "fire on the up roll"
+  ],
+  "Aye, Portland seems like a dream, we'll bear off for Guernsey and St Aubin.": [
+   "bear off"
+  ],
+  "Aye, brace sharp up on the starboard now and I'll have her about once we're braced up.": [
+   "brace sharp up"
+  ],
+  "Aye, take in the stuns'ls then rig in the booms, clew up the main course, leave all other sail for now.": [
+   "clew up the main course"
+  ],
+  "Aye, we may anchor here, get the sails coming in.": [
+   "anchor here"
+  ],
+  "Aye, we shall heave to, then fill away by 18:00 whether the pilot is off or not, his cutter can stay with us as we gain sea, we shan't ground on their account.": [
+   "heave to",
+   "fill away"
+  ],
+  "Based on the pilot's word, I think we come south on past the Great Russel, on the Sark side, then bear up west once past and come in towards the Great Road for anchorage.": [
+   "bear up west"
+  ],
+  "Brace the fore yards aback until we've paid off, and brace the main yards sharp up on the starboard tack": [
+   "brace the fore yards aback",
+   "brace the main yards sharp up on the starboard tack"
+  ],
+  "Bring in the royals, ready to wear ship.": [
+   "wear ship"
+  ],
+  "Clew up the foresail and the topgallants, if you please.": [
+   "clew up the foresail and the topgallants"
+  ],
+  "Come to the gunroom, Mr Pearce, and take a look at my marks on the chart here. This is my proposal to take a run past La Fresnaye and St Malo, then back up to windward of Guernsey, or a jog to leeward if need be.": [
+   "back up to windward"
+  ],
+  "Fill away, wear ship, then heave to on starboard.": [
+   "fill away",
+   "wear ship",
+   "heave to"
+  ],
+  "Have the hands brace sharp up on the larboard tack, we'll bring her closer to the wind and see whether we have a hope of pointing for Portland tonight.": [
+   "brace sharp up on the larboard tack"
+  ],
+  "Hoist the signal to heave to, and fire a gun to leeward. We'll see if we can speak her.": [
+   "hoist the signal",
+   "fire a gun to leeward"
+  ],
+  "Hold off on the studding sails for just a bit, we'll heave to first and let the pilot off before we really set everything.": [
+   "heave to"
+  ],
+  "I shall give you the deck so you may keep an eye on her sails, note that they do not always need a trim when we are full and by, the helm will steer to just keep the highest sail from lifting and the rest drawing when the sails are trimmed at the proper apparent wind. We will be heaving to soon to allow the pilot from Dartmouth to be put off.": [
+   "allow the pilot from dartmouth to be put off"
+  ],
+  "I shall give you the deck, sir, so you may tend the sails as we get on our course, please keep an ear and eye in on the master's recommendations, and send for him with a word if you need any second word.": [
+   "tend the sails",
+   "tend the",
+   "send for him with a word"
+  ],
+  "I'd like you to go to the signal book and make the signal for \"show your true colours\", maybe one of these craft are trying to blend in and also happen to be very honest rapscallions.": [
+   "go to the signal book",
+   "make the signal"
+  ],
+  "IF you like, you can also trim individual sails. Give it a try, if you like. Try trimming just the sails you see lifting, I wonder what would happen. The helm steering full and by will probably keep those sails lifting no matter how you trim it, at least sometimes, as it is how the helm steers in full and by.": [
+   "trim",
+   "full and by"
+  ],
+  "If you'll allow me, I have her for now.": [
+   "allow me",
+   "i have her"
+  ],
+  "Mr Pearce, have the hands clew up the topgallants and courses, and take in the main topgallant staysail, we'll bring her speed down a bit and let the cutter catch up to us with our way on.": [
+   "clew up the topgallants and courses",
+   "take in the main topgallant staysail"
+  ],
+  "Nay, if we can ghost towards the Road, then we ghost towards the Road. My hands have a strict policy about how far they'll row the boat, so if we can get to about 2 miles from the port, we can anchor in place wherever it may be and conduct our business.": [
+   "anchor in place wherever it may be"
+  ],
+  "Nay, we could anchor here perhaps, but I prefer for my own edification to make some more way in to the road and proper harbor. Let us try to at least clear the Great Bank on our west and anchor to the northeast of it with clearance about.": [
+   "anchor to the northeast of it with clearance about"
+  ],
+  "No reading made on the sounding. Bore off to SE by E for the tide. There's no light to be raised nearby, so we work as is. We'll sail by the account until we have seaway on the Start, then wear and head north towards Torbay where we'll heave to on the starboard.": [
+   "wear",
+   "head north",
+   "heave to"
+  ],
+  "Once tacked and steady you may run in the guns then pipe down and they should remain generally cleared, just pending another cast loose and beat to quarters.": [
+   "steady",
+   "run in the guns",
+   "pipe down",
+   "cast loose",
+   "beat to quarters"
+  ],
+  "Our account is passing the waypoint abeam now, we shall be turning south directly off the wind, take in the royals and the topgallant staysail": [
+   "off the wind",
+   "take in the royals and the topgallant staysail"
+  ],
+  "Our mark to make for is the Seven Islands, between Roscoff and the bay of La Fresnaye.": [
+   "make for is the seven islands"
+  ],
+  "Pipe down the watch, but leave the guns ready for now.": [
+   "pipe down the watch"
+  ],
+  "Please take a look at the chart view, and journal as your first response to it, as it does show up but when shelved gives the impression you never saw it, unless you journal first with the important details and ground truth of your view. All is well, I plan on the current course to come south until closer to Sark, then steer southwest by points as I come in to the gap between Great Russel and Sark that runs a bit northeast-southwest.": [
+   "steer southwest"
+  ],
+  "Set the royals, please, Mr Pearce.": [
+   "set the royals"
+  ],
+  "She stands to the southeastward, we heave to and wait to windward and see how she reacts.": [
+   "heave to"
+  ],
+  "The pilot is standing out to us, we're on the starboard tack towards Dartmouth now. We may not go all the way in to Dartmouth Harbour, we may anchor in the Range and send a boat from there for the prices and news.": [
+   "anchor in the range",
+   "send a boat from there for the prices"
+  ],
+  "The wind is telling us something. It's saying \"Go to Roscoff instead\". And so, we shall. Let us make west by north half north and for Roscoff off the wind.": [
+   "go to roscoff",
+   "off the wind"
+  ],
+  "We forgo Dartmouth for now. This is no wind for it. We shall wear and let the tide and light airs bring us towards Torbay.": [
+   "wear"
+  ],
+  "We hold on this tack until we pass the mark by account, then we wear. Either way, we are driving eastward and the tide takes us north and east anyway. We'll push on the current course until about the mark, then wear.": [
+   "wear",
+   "wear"
+  ],
+  "We intend to purchase some copper and tin here, and sail up Channel for Torbay and Weymouth to stop in. When we weigh anchor, I'll give you the deck and have you on the sails while I con her out to the pilot, understood?": [
+   "purchase some copper",
+   "weigh anchor"
+  ],
+  "We may also give the order \"trim for close hauled\" and all the sails will be preset for a fairly close hauled point, which can then be fine tuned as we like. Same kind of formulation can used for \"trim for the wind abeam\" or \"trim for the wind large\", and \"trim for a run\"": [
+   "trim for close hauled",
+   "close hauled",
+   "trim for the wind abeam",
+   "trim for the wind large",
+   "trim for a run"
+  ],
+  "We shall be wearing about and making for the weather gage and to make her out more closely.": [
+   "make her out more closely"
+  ],
+  "We will hold on the wind for a moment, and see if she picks back up, but we could drop anchor if needed. I would prefer to do so in the road, but if needs be we can here for the weather.": [
+   "back up"
+  ],
+  "We'll make the first move here and close her, I'll order fill away and steer west by north and we'll make her out one way or another. Hold fire until we're sure, we don't need an incident.": [
+   "make her out one way or another",
+   "hold fire"
+  ],
+  "We've spent enough time on her, she may escape as she pleases straight into the Roches if she likes. We tack and make for Malo now.": [
+   "tack",
+   "make for malo"
+  ],
+  "When we weigh anchor, I'll get her under way and the hands will see to her sails being set, then I'll want you on the fine trim and the watch for any sail worth taking in, or that we might be able to set.": [
+   "weigh anchor"
+  ],
+  "With such a fresh wind, we'll be turning south for the coast and making every bit of westing we can, though if the wind backs to south we'll have to bear off towards Cherbourg.": [
+   "bear off"
+  ],
+  "With the tide flowing WSW now, we'll fill away at 2 AM, then wear and heave to on the other tack until sunrise.": [
+   "fill away",
+   "wear",
+   "heave to"
+  ],
+  "YOu may manually brace the yards if there is no wind to trim to, something like \"brace the yards square\" or \"brace the yards up two points\", and other variations.": [
+   "brace the yards",
+   "brace the yards square",
+   "brace the yards up two points"
+  ],
+  "Yes, please enter a regular standing order for the lead. I will begin my standing order for regular fixes again, as well.": [
+   "enter a regular standing order for the lead"
+  ],
+  "You may also manually adjust the trim of the sheets as you like, feel free to try and get us some way on, things like \"ease the mainsail sheet 4 fathoms\", \"let fly the mainsail sheet\", \"ease the fore topmast staysail sheets\", etc.": [
+   "ease the mainsail sheet 4 fathoms",
+   "let fly the mainsail sheet",
+   "ease the fore topmast staysail sheets"
+  ],
+  "You may fill away and make sail to round the Start properly in daylight now.": [
+   "fill away",
+   "make sail"
+  ]
+ },
+ "data/ships/cutter.yaml": {
+  "(As well, you may note that you can move about the ship to the various places. Try \"Go to the gunroom\", and you'll go below. That is how you may also sleep for your fatigue need, by going below, then sleeping. I believe for you, you have a stand by, asleep until called command, though you'd have to try to be sure.)": [
+   "go to the gunroom",
+   "go below"
+  ],
+  "(As well, you should note that you can move about the ship to the various places. Try \"Go to the gunroom\", and you\\'ll go below. That is how you may also sleep for your fatigue need, by going below, then sleeping. I believe for you, you have a stand by, asleep until called command, though you\\'d have to try to be sure.)": [
+   "go to the gunroom",
+   "go below"
+  ],
+  "Aye, agreed, I shall get a proper course and lay it directly. One moment, keep her settled full and by on the new tack for now.": [
+   "full and by"
+  ],
+  "Aye, fill away and keep her full and by with the fore and aft sails, take the topsail in, set the gaff topsail.": [
+   "fill away",
+   "keep her full and by",
+   "set the gaff topsail"
+  ],
+  "Aye, if the constant logging of it is bearable to you for now, we may sit easy. I will send you ashore in the morning to fetch Hale and give Bettencourt the word on the lighters. I am rested enough to hold deck for the rest of the night, go ahead and sleep until at least sunrise and get your rest back a bit.": [
+   "back a bit"
+  ],
+  "Aye, shape a course for Fayal Road, I'll give the order on the sails, and we should lose some speed as we bear up rightly.": [
+   "shape a course for fayal road",
+   "bear up"
+  ],
+  "Aye, thank you for the report. Steady so.": [
+   "steady"
+  ],
+  "Aye, we shall pipe down shortly, I am about it. We are likely aiming for the southern mark now, if you look at the chart. The leeway will drive us so, and we'll end up beating up into Horta on short boards at the end. Fine, unless the wind shifts, then it shall be fairer, but this is how it shall be it seems.": [
+   "pipe down"
+  ],
+  "Aye, we'll heave to for a time, all hands quiet, no shouting.": [
+   "heave to",
+   "all hands"
+  ],
+  "Aye, well by me for you to keep her for now, if you are not tired. Once the square sail is set, haul the weather bowlines again so the tack is brought forward enough to catch the wind. She'll draw, I reckon.": [
+   "haul the weather bowlines"
+  ],
+  "Aye, west by north made good, but that includes our work before making for 295, and we haven't made good enough on 295 for the made good to work it in yet, I'd say. All is well, if our reckoning is close in on the first mark and we are fogged in, we shall heave to rather than take the passage blind and unfixed. Otherwise, all is well.": [
+   "heave to"
+  ],
+  "Belay that, heave the deep-sea lead instead.": [
+   "heave the deep-sea lead"
+  ],
+  "Belay the log for now. Get the topsail trimmed and drawing, or take her in. I want the ship settled before the weather breaks.": [
+   "belay the log"
+  ],
+  "Decline the pilot, Mr. Jarvis. We are bound south.": [
+   "decline the pilot"
+  ],
+  "Even better, I've the coordinates of the central routes marks: shape a course for 38 41 N 28 28 W via 38 29 N 27 58 W": [
+   "shape a course for 38 41 n 28 28 w via 38 29 n 27 58 w"
+  ],
+  "For your reference, the term is \"trim for close hauled\", just so.": [
+   "trim for close hauled"
+  ],
+  "Go below and get some rest, I'll handle this approach tonight.": [
+   "go below"
+  ],
+  "Her topsail is aback, Mr Lieutenant. Bear up to SSE to fill it and get way on her, then leave the Lugo rock to larboard and the Black Rock to starboard going out by the eastern channel under St Anthony.": [
+   "bear up to sse"
+  ],
+  "Hmm. You are right. We wear ship.": [
+   "wear ship"
+  ],
+  "I have her through the narrows, Mr Lieutenant. The ebb sets us SSW onto the Black Rock, so I'm keeping her SSE to split the channel between it and the Lugo. I'll give you the deck back once we're clear of St Anthony.": [
+   "i have her through the narrows"
+  ],
+  "I have her, I'll get her up to wind. A moment.": [
+   "i have her"
+  ],
+  "I intend to go ashore with the letter for Senhor Bettencourt, if he is asleep, so be it, I shall spend the night ashore to get it to him in the morning, but it is well due by now and by all rights should have been here a week ago at least. I entrust the deck to you until I return, keep her moored happily. If such a situation occurs as requires you to unmoor, you may, but only in the worst case while I am ashore. Understood?": [
+   "unmoor"
+  ],
+  "I must get some sleep, so I shall go below presently. When the moon is up, make sure to take a lunar if it serves, and just before sunset, take an amplitude for the compass.": [
+   "take a lunar",
+   "take an amplitude for the compass"
+  ],
+  "I think the topsail may be shaking due to trimming, if we brace sharp up, it may actually shake less, though keeping it full and by is probably why it always shakes: the helmsman steers by letting it shake, then bearing off, but it may nearly shake continuously anyway by how you see it.": [
+   "brace sharp up"
+  ],
+  "If the heel stays on, reef the topsail one reef adfter the gaff topsail is in.": [
+   "reef the topsail one reef"
+  ],
+  "If you please, Mr Pearce, enter a standing order in your name in the shape of the one I just did. Then, you may strike it once we reach the mark and enter a new one for the new mark, or belay it as necessary if we heave to.": [
+   "enter a standing order in your name in the shape of the one i just did",
+   "enter a new one for the new mark",
+   "heave to"
+  ],
+  "If you please, trim for close hauled and keep her full and by.": [
+   "trim for close hauled",
+   "keep her full and by"
+  ],
+  "Keep her by the wind.": [
+   "keep her by the wind"
+  ],
+  "Land fine on the larboard bow, four cables, Mr Lieutenant. Put her about now and stand out to the southward between Pendennis and St Anthony, clear of the Governor and the Lugo, then shape for Plymouth. The cutter to the south is the Falmouth pilot; we want none.": [
+   "put her about"
+  ],
+  "Maintain the course west by south-west and keep us standing well out to sea. I want a report on the glass and the wind every half hour. If the wind freshens to a gale, we shall shorten sail immediately.": [
+   "shorten sail"
+  ],
+  "Mr Pearce, if you see the topgallant shaking, make sure you try giving it a \"brace the topgallant up half a point\" and see if it doesn't stop shaking before you take it in.": [
+   "brace the topgallant up half a point"
+  ],
+  "Mr Pearce, up on deck if you please.": [
+   "up on deck"
+  ],
+  "Nay, if the wind backs, for now, take in the sail if it shakes and does not stop while steady on the course, and we will pare down to fore and aft if need be to hold the course for now. All is well.": [
+   "take in the sail"
+  ],
+  "Nay, we hold for now, bearing off will just lay us into land sooner. We aim for a new fix at dawn before a proper passage in.": [
+   "lay",
+   "aim for a new fix"
+  ],
+  "No, Mr. Pearce, we'll tack ship now and get on the larboard tack.": [
+   "tack ship"
+  ],
+  "Noted, and agreed, I am watching the wind closely and we may come back about for southing if it holds on sou'westerly.": [
+   "back about"
+  ],
+  "Now that we are running before the wind, have the hands shift the trysail for the mainsail, and the storm jib for the jib.": [
+   "shift the trysail for the mainsail and the storm jib for the jib",
+   "shift the storm jib for the jib"
+  ],
+  "OK, shape a course again, if the sails lift, hold off, they are likely mid-trim, or we are waiting to steady on to trim.": [
+   "steady on"
+  ],
+  "Once steady on south and the apparent is settled, please trim.": [
+   "steady on south",
+   "trim"
+  ],
+  "Re trim, and set the topgallant and square if you please.": [
+   "set the topgallant",
+   "square"
+  ],
+  "Sail ho! Do you make her out?": [
+   "make her out"
+  ],
+  "Set it. She'll draw, and we can haul the tack out with the weather bowline if needs be, but she'll draw.": [
+   "haul the tack"
+  ],
+  "Set the topgallant.": [
+   "set the topgallant"
+  ],
+  "She is on full and by, which is alright for now. Keep her full and by as so.": [
+   "keep her full and by"
+  ],
+  "Sir, if you please, take a round down below through the places and make sure all is well. Tell Mr Pascoe to come with you, and check in the sail room and for the spare spars. With the water incident, I want to do a thorough check to make sure all is well below and in the stores. \"Tell Mr Pascoe\" directly when you're ready.": [
+   "check in the sail",
+   "below"
+  ],
+  "Sir, perhaps you've misread something, but it is understandable: Mr Ruiz and Senhor Bettencourt are no men of ours. If you please, do not mention their names again if an errant ear is around, for our business is private, as it were. We have an important cargo bound for the sirs at Fayal, Senhor Bettencourt to be exact. If you tell that our stores are sufficient, then we shall weigh anchor. We might do with taking a bit more than we precisely need, though if the hold allows it. I shall consider it for a moment, the morning is early.": [
+   "weigh anchor"
+  ],
+  "Thank you, Mr Pearce, I am on deck now. I see the shift has come with a drop in the glass. We keep all sail out for now, but watch the gusts closely. If they being to build seriously, we take in the square sail and the topgallant first. Leave it for a real squall, though, not little gusts in the airs here.": [
+   "take in the square sail"
+  ],
+  "Thank you, around noon time, if the visibility allows, take a fix again and see how it does against the account. Getting a bit closer should help the fix's accuracy. I'll be below to sleep, you have the deck.": [
+   "take a fix"
+  ],
+  "The fog is thick; keep a sharp lookout and keep the bell going.": [
+   "keep the bell going"
+  ],
+  "The fog is too thick, Mr. Jarvis. I'll not risk the boat in a cable's visibility. We'll wait for the weather to break before we send the boatswain ashore. Keep the bell going and keep a sharp lookout.": [
+   "keep the bell going"
+  ],
+  "The helsman will steer by the topgallant just shaking, while we are full and by you should let it shake, the helsman will bear off just as it does to keep her by the wind.": [
+   "keep her by the wind"
+  ],
+  "The turn is made, we're making for Fayal Road quite hot now. Once we pass the Bank of Fayal we shall bear up for Fayal Road and bring the speed off by head to wind, and ready the best bower quick as you like.": [
+   "bear up"
+  ],
+  "Very well, Mr. Jarvis. Steer 265 and shape the course for Gibraltar. We shall keep Lisbon in mind as we make our way south.": [
+   "steer 265"
+  ],
+  "We are making our turn for full and by to the Azores now. We shall keep her so, until either the wind forces us further southward, which we accept, or backs through north or back through south and makes it fair.": [
+   "keep her so"
+  ],
+  "We may tack now and keep full and by on the larboard tack.": [
+   "tack",
+   "full and by on the larboard tack"
+  ],
+  "We may tack now, by either the account or the lunar we were close to the line, and closer now by the lunar, so we tack for the larboard board, then full and by. You may work her so.": [
+   "tack",
+   "tack",
+   "full and by"
+  ],
+  "We sail for Plymouth as soon as the tin is aboard. Have the hands ready to make sail and weigh. Word is there's a frigate stopping sail to windward of the Dodman, so we'll keep a sharp lookout to seaward.": [
+   "make sail and weigh"
+  ],
+  "We shall steer west by north for now.": [
+   "steer west by north"
+  ],
+  "We tack ship now, for a bit of southing.": [
+   "tack ship"
+  ],
+  "We'll be tacking fairly soon. If you take a look at the chart in the gunroom, you'll see the lines i've laid, and I plan to tack between them for now while the wind remains sou'westerly. We near the southern and eastern line, so we'll tack when the account nears it and hear for westing as we may.": [
+   "tack",
+   "tack"
+  ],
+  "You may avast sounding the well for now, it is holding.": [
+   "avast sounding the well"
+  ],
+  "You may go below and get a rest in, if you like, before sunset. I have the deck.": [
+   "go below"
+  ],
+  "You may go below and get some rest, Mr Pearce, I'll hold the deck for now.": [
+   "go below"
+  ],
+  "that will be the pilot; hail him and let him know we are ready to take him aboard.": [
+   "take him aboard"
+  ],
+  "the pilot has the conn; he may work the ship to lead us out.": [
+   "the pilot has the conn"
+  ],
+  "to come on deck": [
+   "come on deck"
+  ],
+  "to keep the bell going": [
+   "keep the bell going"
+  ],
+  "to trim the sails sharp; we must get our way back.": [
+   "trim the sails"
+  ],
+  "very well, keep the bell going.": [
+   "keep the bell going"
+  ],
+  "we wait for the fog to lift before we weigh anchor; keep the bell going.": [
+   "weigh anchor",
+   "keep the bell going"
+  ]
+ },
+ "data/ships/frigate-36.yaml": {
+  "\"Thank you for the report, you may haul it down and ensure that we are provisioned and stocked for our voyage, then we'll weigh and get under way once it is so.\"": [
+   "haul it down",
+   "weigh",
+   "get under way"
+  ],
+  "Agreed on the plan for tacking, the wind backed but as you say, we hold a better apparent. We may also tend the sheets, which will retrim only the fore and aft sails and not touch the yards.": [
+   "tend the sheets"
+  ],
+  "Aim for her rigging initially, sir, then her hull only if she shall not strike her colours.": [
+   "aim for her rigging initially"
+  ],
+  "Aye, I shall tack, ensure both sides are engaged and give the bow chasers a fire order as they bear while we tack through.": [
+   "tack"
+  ],
+  "Aye, heave the cask and prepare to engage with round shot.": [
+   "engage with round shot"
+  ],
+  "Aye, make for that lugger. Clear for action!": [
+   "make for that lugger",
+   "clear for action"
+  ],
+  "Aye, so that you know, while full and by, the helsman steers by the shaking of the highest set sail, and whether that is the best we can point depends on the trim separately. If we brace sharp up, all yards will be braced as sharp up as they'll go, and we may point a fair bit higher with not too much of a loss in way. We must then make sure not to retrim while pointing, or else the topgallants and royals will come in and start to shake and drive the helmsman to bear off. Regardless, while full and by, the royals may be shaking, so do not fret on that point alone.": [
+   "full and by",
+   "brace sharp up",
+   "full and by"
+  ],
+  "Aye, the wind is veering and not fixed on a northerly yet. If it continues to veer and hold northerly we may bear off it for a steady course, but full and by and sharp up serve for now.": [
+   "veer",
+   "bear off",
+   "full and by"
+  ],
+  "Aye, there was that other sail to the west that we could see about if we cannot make this one, but allow me to steer for a time and see what I can do, even if she lifts.": [
+   "allow me to steer for a time"
+  ],
+  "Aye, you may heave the cask and prepare to engage with round shot.": [
+   "engage with round shot"
+  ],
+  "Haul the weather bowlines and let's see if she gains anything to windward.": [
+   "haul the weather bowlines"
+  ],
+  "I pass you the conn, please reference the chart and make way on a starboard beam reach once we are clear of the shore, heading for open water where we may exercise the guns.": [
+   "exercise the guns"
+  ],
+  "I see the wind has veered a bit. Let's reshape for the point and see what we can make for it directly.": [
+   "make for it"
+  ],
+  "I think we may have lost whatever that westward sail was. Let's wear about and make east past Bas again.": [
+   "wear about"
+  ],
+  "I'd hold for the ebb on this tack and go about only if the wind backs southerly.": [
+   "go about"
+  ],
+  "One more division may fire once we are wore round.": [
+   "fire"
+  ],
+  "Thank you for the report, haul it down if you please and ensure that we are provisioned and stocked for our voyage, then we'll weigh and get under way once it is so.": [
+   "haul it down",
+   "weigh",
+   "get under way"
+  ],
+  "Thank you for the report, you may haul it down and ensure that we are provisioned and stocked for our voyage, then we'll weigh and get under way once it is so.": [
+   "haul it down",
+   "weigh",
+   "get under way"
+  ],
+  "We are getting under way on the starboard tack, I have the conn out of Plymouth.": [
+   "i have the conn out of plymouth"
+  ],
+  "We are quite near to the first waypoint, let's prepare to wear ship and begin wearing down on Bas. We needn't follow the exact waypoints, just the general idea as the wind allows. We'll want to bring the stuns'ls in before we wear, as we approach the first waypoint.": [
+   "wear ship",
+   "wear"
+  ],
+  "Welcome aboard, Mr. Pearce. This is the Amazon, and we're anchored in Plymouth. Today, we shall be sailing to the south to exercise the guns in the open water near the Eddystone, and then heading on to the French coast to take what we may. Please take a moment and familiarize yourself in the library while we're at anchor, read up on your station, the standing orders, the guns, and the signals. You may take a few turns to do so if you need, and make sure you journal all the things you want to keep from your first read.": [
+   "exercise the guns in the open water near the eddystone"
+  ],
+  "With the wind on the starboard now, if you heave it from the starboard and wear, you would be engaging it on the larboard side, no? As you would be going generally northerly, and a cask dropped over starboard would only be engage on the starboard if you tacked from here.": [
+   "wear"
+  ],
+  "You may keep it until sunset, then go below and get your rest. Make sure you've eaten and drank as well.": [
+   "go below"
+  ],
+  "You may pipe down the watch for now.": [
+   "pipe down the watch"
+  ],
+  "You may set the royals and the rest of the staysails, besides the middle staysail.": [
+   "set the royals"
+  ]
+ },
+ "data/ships/lugger.yaml": {
+  "A moment, let me look at the chart. You can take a look too. I think we want a fair offing north'ard before we come back about for south and west, depending on what the wind says of course.": [
+   "back about for south"
+  ],
+  "Aye, I say we haul the gear now, and make the run as we can. If the visibility comes well down, we'll hold off despite the catch, but I have made the Goulet before. I can do it in a ship as handy as the Eclair, providing we can see at all. Worst case, we'll get our salt in Brest and make sure we keep the catch properly next time.": [
+   "haul the gear"
+  ],
+  "Aye, I think west by north is too much to ask, tack ship and we'll gain northing on the larboard tack.": [
+   "tack ship"
+  ],
+  "Aye, before you give full and by, I recommend pointing her as high as you would like to go by a steer order, then trimming to the apparent wind a few minutes after settled, then full and by to try and keep as well with that trim as you can.": [
+   "full and by"
+  ],
+  "Aye, thank you, the wind was merely coming forward on the set trim by our speed. If you ever see a singular sail shaking, you can trim it fine by hauling or easing the sheets by fathoms. When in doubt, trim it out, though.": [
+   "trim",
+   "trim"
+  ],
+  "Aye, west it is, if the wind keeps backing to north we may come up to it apiece.": [
+   "come up"
+  ],
+  "Aye, when the reef is in, dip the lugs, as we'll be on the larboard by a hair.": [
+   "dip the lugs"
+  ],
+  "Aye, you are right. We make for Bertheaume.": [
+   "make for bertheaume"
+  ],
+  "Bring her to anchor, we aren't tacking out of this right now.": [
+   "bring her to anchor"
+  ],
+  "Bring her up a point and a half, at least. See how she luffs.": [
+   "bring her up a point and a half"
+  ],
+  "Fine job, sir, now we make ready for a course to shoot the gear. I must admit, I have not tried this yet, but perhaps we'll both read the fishing primer and see if we can't get her fishing properly.": [
+   "shoot the gear"
+  ],
+  "Hah! Ah, it's wonderful. Good catch on the close hauled, if she still lifts with that trim, trim again with \"trim the sails\" and it'll go as well as it can to the apparent wind.": [
+   "trim",
+   "trim the sails"
+  ],
+  "I \"the catch'd\", seems 57 minutes fishing, no fish aboard.": [
+   "the catch d",
+   "fish aboard"
+  ],
+  "I have the conn from here, bearing off a point to miss the Platresses. Take a moment for a close chart look, if you like.": [
+   "i have the conn from here"
+  ],
+  "I think you'd be better of taking the direct course, 296 is layable, or at least near enough that full and by will likely fall off too far.": [
+   "fall off"
+  ],
+  "I'd hold for now another 15 minutes, then shape a plain course for 48 23 N 4 49 W": [
+   "course for 48"
+  ],
+  "My word, sir, that was incredible. My chart showed that passage basically totally closed, and we navigated it across land based on my account, and somehow we managed to make it without a single course correction, on your mark. Simply fantastic. With the wind as it is, where would you make for? I must confess, I know not the ports which would be friendly to us on this day.": [
+   "make for"
+  ],
+  "Nay, we make for it. We can duck in to Blanc Sablon if need be.": [
+   "make for it"
+  ],
+  "Nay, we shan't chase. We haven't a gun on us, nor the crew for a fight besides. We'll make for best speed if they continue to close us.": [
+   "make for best speed"
+  ],
+  "No need to fight for the exact mark, you can keep off the wind and aim for the line south of the mark.": [
+   "keep off",
+   "aim for the line south of the mark"
+  ],
+  "Now, we get under way.": [
+   "get under way"
+  ],
+  "OK, we're doing it, we've clawed off and we have real way on. Once we are clear a bit more we can bear off and just need to watch the Lavandiere. The worst is over for now.": [
+   "bear off"
+  ],
+  "Of course, and my apologies, I made a split-second decision to trim close hauled before giving you a chance to react. She is yours until further notice.": [
+   "trim close"
+  ],
+  "Perhaps bear off a point, then we make some tight tacks through the gap here. You could check the chart to see what I mean. Once up near Toulinget, a starboard board may clear the gap and let us come about again the larboard for the Goulet.": [
+   "bear off a point"
+  ],
+  "Please do not countermand me while we are in this passage, I have her, the trimming takes time and the aback was transient.": [
+   "i have her"
+  ],
+  "Reef the lugs, one reef. The wind is freshening and we needn't the speed or canvas here.": [
+   "reef the lugs one reef"
+  ],
+  "Shape a course to 48 17 N 4 48 W via 48 36 N 4 52 W, then 48 23 N 4 49 W, then 48 22 N 4 49 W": [
+   "shape a course to 48 17 n 4 48 w via 48 36 n 4 52 w"
+  ],
+  "Sorry, it would be \"shake out the sails, all reefs\"": [
+   "shake out the sails all reefs"
+  ],
+  "Sound plan, sir. Agreed.": [
+   "sound plan"
+  ],
+  "Steer west by south for now.": [
+   "steer west by south"
+  ],
+  "The wind coming onto the quarter more, we may dip the main lug next and get her properly re trimmed. The wing-on-wing was fantastic, though.": [
+   "dip the main lug"
+  ],
+  "We could see if we are in the bounds of the fishing grounds here, perhaps it is not so strict. Let's wait 10 more minutes, head directly downwind, south southwest, and try to shoot the gear.": [
+   "shoot the gear"
+  ],
+  "Welcome aboard the Éclair, Monsieur Lecoq, I shall give you the deck and we shall get under way at once. You shall have the general authority as well.": [
+   "get under way"
+  ],
+  "With this wind, I've a mind to fish before standing in to Brest.": [
+   "fish"
+  ],
+  "You may go below and rest, Mr Lecoq, I shall keep the deck.": [
+   "go below"
+  ]
+ },
+ "data/ships/privateer-schooner.yaml": {
+  "Back already, and hardly would have known we were gone!": [
+   "back"
+  ],
+  "For now, Mr. Ray, we rest easy and worry little. The wind out of the west shall be keeping us here for the moment, and besides, I intend we go ashore today and see what's what about Roscoff. You're aware of our current privateer status for France, right? We'll need to keep an eye out once we do set sail, and while we're about town anyway. Go ahead and take a moment to familiarize yourself with the library, it's quite extensive aboard here, as well as how you can \"go\" various places aboard the ship, and your needs, as it were.": [
+   "go ashore today",
+   "set sail"
+  ],
+  "For now, why don't you go ashore first, and I'll take the boat second. Once you're ashore, you can check \"the places ashore\" to see what's what, and if there's anybody to talk to, otherwise you might simply await me at the quay.": [
+   "go ashore first",
+   "the places ashore"
+  ],
+  "I shall give you the deck for now and go below to sleep, keep her full and by until you may shape a course for two miles west of the western entrance of the channel of Bas": [
+   "keep her full and by",
+   "shape a course for two miles west of the western entrance of the channel of bas"
+  ],
+  "I shall give you the deck, we shape a course for the first mark now.": [
+   "shape a course for the first mark"
+  ],
+  "I'd trim the sails once more now that the wind is properly settled abaft the beam, we'll get absolutely the most out of her we can.": [
+   "trim the sails"
+  ],
+  "If you like, go below and get some rest. You've earned it. I'll take the deck for a time.": [
+   "go below"
+  ],
+  "If you please, shape a course for the road of the isle of bas and we'll take her in to anchor.": [
+   "shape a course for the road of the isle of bas",
+   "anchor"
+  ],
+  "She's struck her colour! Send up the signal to heave to.": [
+   "heave to"
+  ],
+  "Tack ship, sir, we are standing on to Bas on this board. We need some westing, then we may make for the western entrance.": [
+   "tack ship",
+   "make for the western entrance"
+  ],
+  "Thank you, Mr Ray, and God be with those we lost. If you may, shift the jib so that we don't pull back to Roscoff looking too much like Swiss cheese.": [
+   "shift the jib"
+  ],
+  "Understood, and thank you. If you check the chart, I've made some waypoints to aim for. The first is at 48 48 N 4 03 W, the second at 48 51 N 3 37 W, and then the third at 48 52 N 3 26 W. Look reasonable to you?": [
+   "aim for"
+  ],
+  "We are gaining on her, leave the ringtail for now. I'd rather hands ready for the guns, we may close quickly now and we must bear off some for the pivot to come to bear.": [
+   "bear off"
+  ],
+  "We have the weather gage, we turn for them now and set the topgallant and gaff topsail to catch her with all speed, stuns'ls again if we are not gaining.": [
+   "set the topgallant"
+  ],
+  "We may tack and make for the western entrance now.": [
+   "tack",
+   "make for the western entrance"
+  ],
+  "We stand to intercept, giving no quarter should she fire on us. Go to the signal book, find the right signal for a request to parlay and hoist it at once. I will bring the stuns'ls in.": [
+   "go to the signal book"
+  ],
+  "With the windward tide, we'll do well here, We just need a few boards with this wind and we can clear the Lavandiere to larboard and out northwest to clear of Bas, then we turn east off the wind to the Seven islands.": [
+   "off the wind"
+  ]
+ },
+ "data/ships/topsail-schooner.yaml": {
+  "Agreed in every particular, Mr Ray. E by N now to allow for the ebb, lead going every glass, studdingsail in before we haul up at St Mathieu.": [
+   "allow for the ebb"
+  ],
+  "Agreed on all three, Mr Ray. Have the carpenter look at the forefoot and report. At about 15:45, half an hour before slack high water, call me. We'll weigh the sheet anchor and the small bower first, then the stream, and with Mr Tanguy conning, run up through the Goulet on the last of the flood, keeping well over to the north shore this time, and anchor in the bay in ten fathoms on mud. Until then, keep the deck, the lead every glass, and call me for any drag.": [
+   "weigh the sheet anchor",
+   "anchor in the bay in ten fathoms on mud"
+  ],
+  "Agreed, Mr Ray, and well reasoned. No tacking yet — a board to the NW throws away southing we can't spare. The wind's near abeam by the true bearing, so she'll lie closer than she is: steer SSW, sheets aft, and if she'll hold it without shaking, SW by S. I want her to make good S by W or better through the dark. Plan for the night: we pass Ushant well to the westward, eight or ten miles off, and stand off and on or heave to until daylight before we bear up for the Iroise. Call me at four bells in the second dog with the reckoning, or sooner if the light on Ushant is raised.": [
+   "steer ssw",
+   "heave to"
+  ],
+  "Agreed, Mr Ray. At four knots we'll not be off St Mathieu much before half past ten or eleven in any case, which suits the flood well. We'll take a pilot off St Mathieu if one comes; if we're early, we'll stand off and on in Bertheaume bay rather than anchor. Keep the lead and the cross bearings going; I want the master's danger list read to me every glass from here in.": [
+   "take a pilot off st mathieu"
+  ],
+  "Agreed, Mr Ray. That 'no water' is most likely Gouemont itself, a mile NW and inside the mile of doubt. Your plan stands: fill and stand SE if the lead shoals under ten fathoms. The pilot's two cables off.": [
+   "fill"
+  ],
+  "Agreed, Mr Ray. The heaving on the stream is stopped and I'm veering a little to ease her; the small bower is ordered let go under the forefoot to hold her when she lifts. I'll not part a second anchor. We'll wait out the ebb and haul off on the next flood. Send down the topgallant yard to ease her aloft, and keep the lead going.": [
+   "send down the topgallant yard"
+  ],
+  "Agreed, Mr Ray: sound thinking about the drift. Run on until Gouemont is well astern and heave to in mid-bay for the pilot. Mind the Lis on the other hand as you come off.": [
+   "sound thinking about the drift",
+   "heave to in"
+  ],
+  "Agreed, Mr Ray: watch and watch. Sound every glass, watch the heel as she dries, and call me if she heels past five degrees, if she takes water, if she floats, or at three bells in the middle watch for the flood. Let the small bower go when she floats as you've ordered, short scope, and no hauling off until I'm on deck with the pilot.": [
+   "sound every glass"
+  ],
+  "Belay that, Mr Ray; I spoke too fast. A full point would put us on the Mingan. Come up a quarter point only, to E by N ¾ N... simply: steer E by N ½ N, enough to even the gap, and no more. Lead and the castle mark as before.": [
+   "come up a quarter point",
+   "steer e by n ½ n"
+  ],
+  "Carry on, Mr Ray; you've brought her this far as well as I could, and better. Hold E by N till Gouemont is abaft the beam, then haul NE for the Goulet, Gouemont, Parquette and the Cock to larboard. Take a pilot if a boat comes off, and call me at the pilot's hail or for anything inside a mile.": [
+   "take a pilot"
+  ],
+  "Correction: the kedge can't go out while she's fast. So, Mr Ray: the moment she floats, let go the best bower at once, before the flood carries her anywhere, and veer to a good scope; we'll sort ourselves out at anchor. You have my word for it already.": [
+   "let go the best bower",
+   "veer to a good scope"
+  ],
+  "Good catch, Mr Ray. 'Tend the sheets' is belayed for the night; trim her as you see fit. If she still runs over four knots, take in the foresail and jog under reefed topsail and mainsail.": [
+   "tend the sheets",
+   "trim",
+   "take in the foresail",
+   "take in the the mainsail"
+  ],
+  "Good reasoning, Mr Ray. But mark: the Fillettes at E by N are right on your bow now, and the Mingan NE by N is drawing aft. As the Mingan comes abeam, come up to ENE and leave the Fillettes clearly to starboard.": [
+   "come up to ene"
+  ],
+  "Hold on, Mr Ray, and split it evenly: come up half a point to E ½ N... no, to ENE by the compass, as much as she'll take, until the Mingan is abeam, so we pass the two at equal distance rather than closer to the Fillettes. Once the Mingan is abaft the beam, you're free to haul up toward the north shore and the Fillettes fall astern. Keep the castle open of Penaleuch the whole way. Ask Mr Tanguy to watch it with you.": [
+   "come up half a point to e ½ n"
+  ],
+  "Mr Ray, I've hauled her up to NNE: the Fillettes E three cables, land close on the starboard bow, the Mingan now abaft the beam NW by N. Claw north until the Fillettes are abaft the starboard beam, then bear up along the north shore. Lead going.": [
+   "bear up"
+  ],
+  "Mr Ray, I've ordered the best bower veered, but only to seventy-five fathoms, not a hundred: she lies to the flood with the land a cable astern to the east, and every fathom veered takes her toward it. Two bowers down should hold her. If she still drags, back the best bower with the stream.": [
+   "back the best bower with the stream"
+  ],
+  "Mr Ray, change of plan, and I'll own the reason: by the time three anchors are up it will be past high water, with the ebb making against us in the Goulet, the same stream that set us on the Fillettes. I'll not try the narrows on a strengthening ebb. So: weigh the sheet anchor and the small bower now at slack, so she swings clear on the best bower backed by the stream, and we lie here tonight and go in on tomorrow forenoon's flood, in daylight with Mr Tanguy. Watch the swing as the ebb takes her; the Mingan will be seven cables to the west.": [
+   "weigh the sheet anchor"
+  ],
+  "Mr Ray, correction from the passenger's chart, which he can see and I can't: the Monks lie just SW of St Mathieu light, and Gouemont and Vandrée a mile and a half to two miles south of the light, so north-side rocks as well, not south. In mid-channel to the south of them lie the Basses du Lis, with two miles or more between Lis and Gouemont. So: leave Monks, Gouemont and Vandrée all to larboard, and the Basses du Lis to starboard. Your E by S keeps Gouemont on the larboard bow and opening; hold it until Gouemont bears NE by E or broader, then come up E and haul NE into the Goulet once Gouemont is abaft the beam. Watch the master's list for the Basses du Lis and tell me its bearing when it appears.": [
+   "come up e"
+  ],
+  "Mr Ray, eight bells shortly. We're past Ushant and running E for the Iroise, the ebb setting us SW by S. I'll keep the deck for the approach; I'd like you on deck with me at eight bells to con her past the Pierres Noires and into the Goulet.": [
+   "on deck with me"
+  ],
+  "Mr Ray, mark this: the Basses du Lis have held at E from six miles down to four. A steady bearing closing, and the passenger's chart agrees we're tending toward them. Come up to ENE now and keep the Lis drawing aft on the starboard bow; Gouemont is three and a half miles off on NE by E and opening, so there's room to larboard. The passenger says that past the gap it's clear water up to the Mengam and Petit Minou at the Goulet, the Cock and Buzec lying close inshore on the north side.": [
+   "come up to ene"
+  ],
+  "Mr Ray, my fix just now moved us back: Petit Minou NNE, Camaret SE by S, Bertheaume WNW, good to three cables. That puts the Mingan NE by E two miles and the Fillettes E by N two miles, so we're two miles short of the gap, not in it. The gap's middle is ENE. The course made good is E by N just now, which is straight at the Fillettes, so the track is falling south of the heading. Steer NE by E ½ E so we make good ENE, then keep both bearings drawing aft evenly.": [
+   "back",
+   "steer ne by e ½ e"
+  ],
+  "Mr Ray, no blame now; we'll talk of it at anchor. All hands are up. Light sails coming in, foresail and jib in, studdingsail boom rigged in, and the kedge going out to the W, up-tide and astern, to hold her when she lifts so the flood doesn't carry her onto the south shore or the rest of the Fillettes. The master thinks she floats as the flood makes. When she lifts, we haul off on the kedge, then let go the bower in clear water and take stock. Keep the lead going alongside, both sides.": [
+   "all hands",
+   "let go the bower in clear water"
+  ],
+  "Mr Ray, she's griping up into the wind with the helm hard over: the reefed main is overpowering the little headsail. I've eased the main sheet; set the jib too if she still won't pay off, and keep the main sheet eased while she's under this sail.": [
+   "set the jib"
+  ],
+  "Mr Ray, she's pinched dead at NNE: every sail shaking, one knot, leeway eight degrees. Fix by the Mingan, Penaleuch and Camaret, good to a cable: the Fillettes are E by S three cables and the flood sets us E by N, so we drift past north of them, but only just. I've given NE to fill her and get way on; she needs speed to claw north. Keep her full and by, not pinching.": [
+   "fill",
+   "keep her full and by"
+  ],
+  "Mr Ray, the Mingan has drawn left to NE, nine cables, and the Fillettes are now fine on the starboard bow at a mile: the land ahead the masthead reports. We're now closer to the Fillettes than to the Mingan. Come up to ENE to even it, and keep the castle open of Penaleuch. Once the Mingan is abeam, favour the north side through the narrows.": [
+   "come up to ene"
+  ],
+  "Mr Ray, the course made good is ENE and the Mingan bears ENE two miles: she's on a steady bearing for it, and she won't lie higher. Don't fight for the north side. Bear away and take the south channel, which is the one Mr Tanguy named: keep the castle of Brest in full view and clear of Penaleuch point, and leave the Mingan and the Fillettes both to larboard. Steer about E by S till the Fillettes bear NE, then range up the south shore of the Goulet. If the castle is ever hidden by Penaleuch point, you're on the Fillettes: haul off south at once.": [
+   "bear away",
+   "steer about e by s"
+  ],
+  "Mr Tanguy is aboard, Mr Ray. Fill away and take her in by his directions: stand NE until Point Bertheaume bears north, then E for the Goulet, keeping the castle of Brest in full view, clear of Penaleuch point, which is the south channel. Range along one shore of the Goulet, never the middle where the Fillettes and the Mingan lie. Inside, anchor in the Bay of Brest in ten fathoms on mud off the town. The flood serves until half past four. Call me for the anchoring.": [
+   "fill away",
+   "anchor in the bay of brest in ten fathoms on mud off the town"
+  ],
+  "SW by S it is, Mr Ray; sound reasoning, and westing is cheap insurance tonight. I'm below clearing a lunar of Altair; it should give us a longitude to check the account against. Carry on, and call me at seven bells or at the rule broken.": [
+   "sound reasoning"
+  ],
+  "Thank you for saying so, Mr Ray; it's the same trouble I had with the chart myself yesterday, and I'd far rather know. We'll go by the master's danger list, the lead and cross bearings, as you say.": [
+   "cross bearings"
+  ],
+  "Thank you, Mr Ray, a fine night's work and exactly where I wanted her. I have the deck. I'm standing S under easy sail to bring Ushant well abaft the beam before I bear up for the Iroise, outside the Pierres Vertes and Pierres Noires, with the ebb after half past seven to carry us in. Turn in; I'll want you at eight bells in the morning watch.": [
+   "bear up"
+  ],
+  "Thank you, Mr Ray, and for owning the miss — keep a hand at the masthead on her now. She's to leeward and drawing ahead, so let her go; if she alters toward us, call me. For the night: at seven knots we'd have Ushant at half past midnight, three hours before the dawn, with the flood making toward the Four. So at sunset take in the gaff topsail, t'gallant and flying jib and let her jog at four or five knots, keeping SSW so the westing stays in hand. If the light on Ushant is raised, or by the account she comes within fifteen miles, heave to on the starboard tack and call me. I'll take the deck myself for the landfall at first light.": [
+   "take in the gaff topsail",
+   "take in the the flying jib",
+   "stays in",
+   "heave to on the starboard tack"
+  ],
+  "Then take the deck again, Mr Ray, and work her in as you've proposed: E by N allowing the ebb, lead and cross bearings every glass, studdingsail in before you haul up. Call me for any charted danger within three miles on the master's list, for soundings under twenty fathoms, at the pilot's hail, or when St Mathieu bears NE.": [
+   "cross bearings every glass"
+  ],
+  "Very good, Mr Ray, I agree. Steer S by W ½ W; if 'keep her full' fights you, steer small and full rather than pinch. Better we fetch up a little west of Ushant than east of it: east is the Four and its rocks, no place by night. If at sunset the reckoning puts us east of Ushant's meridian, we'll stand off to the westward and heave to or jog under easy sail for a daylight landfall.": [
+   "steer s by w ½ w",
+   "keep her full",
+   "heave to"
+  ],
+  "Very good, Mr Ray. Fourteen degrees of weather helm is too much to carry all night; she's all aft with no headsail. Set the fore staysail again to balance her and ease the main sheet a touch. She'll steer easier and lie-to better when the time comes. Heave to at fifteen miles as planned and call me.": [
+   "set the fore staysail",
+   "ease the main sheet",
+   "lie-to",
+   "heave to"
+  ],
+  "Very good, Mr Ray. I've belayed 'keep her full' while you have the deck: steer her yourself, full and by, as near S by W as she'll lie without pinching. Your plan for the SE sail stands. With the wind taking off, we'll not raise Ushant before the small hours — I'll decide at sunset how to take the night.": [
+   "keep her full",
+   "full and by"
+  ],
+  "Very good, Mr Ray. Let her cross; if she closes our course ahead, luff or check rather than bear away under her stern — keep our westing. She's making seven knots still; ease her to five once the frigate's clear, and heave to at fifteen miles as agreed.": [
+   "luff",
+   "heave to"
+  ],
+  "Well done, Mr Ray: she's brought up, riding to the best bower backed by the stream, with the small bower and the sheet anchor down too, in seven fathoms and the land a cable astern. Keep the lead going alongside every glass and a hand on the cables for any drag. High water is about half past four; the ebb will swing her head to the east and her stern toward the Fillettes side. At slack water before the turn, we'll weigh, with Mr Tanguy's advice, and go in to the bay. Until then, rest the watch below by turns.": [
+   "weigh"
+  ],
+  "Well done, Mr Ray: through the gap clean. Mind the Buzec and the Cock on the north shore as you open up toward the Goulet; keep to mid-bay. Heave to for the pilot when he comes close.": [
+   "heave to"
+  ],
+  "Well done, Mr Ray; a good fix, and I'd rather have it now than at two in the morning. Your plan is mine: lie-to on this tack. Take a bearing of the light every glass. At two bells in the middle watch fill on the starboard tack under the same easy sail and stand SSW, or as close as she'll lie, at four or five knots, so that we're abreast of Ushant, eight miles to the west of her, at first light. Rule for the night: the light must not bear west of S by E while she's to the south of us; if it does, haul your wind or heave to and call me. Call me at once if you get soundings under forty fathoms, and in any case at seven bells in the middle watch. I'll take her into the Iroise by daylight.": [
+   "lie-to",
+   "take a bearing of the light every glass",
+   "fill on the starboard tack",
+   "heave to"
+  ],
+  "Yes, Mr Ray, check her and drop astern. No good comes of creeping up close under a King's ship's weather quarter in the dark; it looks either insolent or suspicious. Haul down the fore staysail and ease the foresheet till she's making four knots, and let the frigate draw away ahead. That suits our plan anyway: we've time in hand for the dawn landfall. Keep SSW for the westing.": [
+   "check her",
+   "haul down the fore staysail"
+  ],
+  "You did right to call me, Mr Ray; I'm coming on deck. Your plan stands: hold your course, she's to leeward, and luff if she comes inside four cables steady. Show our colours if she can make them out at all. If she fires a gun or hails, heave to at once and answer civilly: we're the American schooner Speedwell, Falmouth for Brest with tin, neutral papers in order. No running from a King's ship — she'd outsail us and we'd only give her an excuse.": [
+   "luff",
+   "show our colours",
+   "heave to"
+  ]
+ }
+}

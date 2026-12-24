@@ -2839,6 +2839,13 @@ class AgentState:
     def standing_by(self) -> bool:
         return self.state == STANDING_BY
 
+    def end_leave(self) -> None:
+        """What the captain allowed or told this holder ends with his holding of the station, by
+        name or by a word (`world.leave`): whoever is seated after him has the captain's word
+        anew. What he was told stays in `told`, to be read."""
+        self.grants, self.allowances = (), {}
+        self.bidden, self.leaves, self.ordered, self.heard_upto = [], [], [], 0
+
     @property
     def has_deck(self) -> bool:
         return self.deck and self.state != RELEASED

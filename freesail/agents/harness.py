@@ -4356,7 +4356,7 @@ class Harness:
         a.deck_tick, a.deck_stamp = None, ""
         a.deck_lost, self._deck_was = "", None
         # what the captain's word allowed lapsed when the station was left (package 37g)
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         a.nudged_for = None
         a.repeat_text, a.repeat_digest, a.repeat_count = None, None, 0
@@ -5181,7 +5181,7 @@ class Harness:
         self._lapsed = tuple(g.said() for g in getattr(a, "grants", ()) or ()) + (
             (general or "the general authority",) if getattr(a, "general", False) else ()
         )
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
         if left_by:
