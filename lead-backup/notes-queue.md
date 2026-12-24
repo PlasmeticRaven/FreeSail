@@ -3283,3 +3283,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 316, 317: ruled yes, own commits after the rock's-reach report. Recorded 27a7bdf7.
 - LOCAL READERS: a30e (318), ac31 (138), af7a (341) = THREE.
 - Runs 22:36 below.
+
+== 22:45 UTC 24 Dec ==
+- CHART's READER V11 on 303: FAIL one must (same as play reader's). NUDGE 502 (b276e006). 138 small mend f611e0a6 staged wt138k; both its readers given the delta.
+- 314 + SLEEP NAMED 1aa389dc: stage wt314a 1d068031 tree 6c107f6c on trial-2 f98edf2c; readers play reader + door's reader V20 (fired 22:43). NUDGE 503 (483cd228): "only" yes; 343-kin yes.
+- 134 FIRST REPORT on 330 (616c9a7e, pkg-134-design): DESIGN TAKEN (the quarter). Triggers to 134 (trig_01TGYT9f) and chart (trig_01Kbbu7V) TO FIRE 22:48. TELL OWNER the figure.
+- Check-in re-armed: trig_01K93bc9atEQ2SwoiHjS92iZ fires 23:23.
+- NEXT NUDGE 504. NEXT FAULT 344.
