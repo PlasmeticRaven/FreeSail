@@ -1501,6 +1501,7 @@ def _picture(
     span: str = "",
     station: str = "",
     afloat: bool = False,
+    aim: dict[str, Any] | None = None,
 ) -> Any:
     """A picture of a view (package 42, item 4): `{"picture": its note, "words": ...}`, which
     a door that carries images shows by the picture's id; where none can be had, the words
@@ -1517,6 +1518,7 @@ def _picture(
         span if view == P.CHART else "",
         station=station,
         afloat=afloat,
+        **({"aim": aim} if aim else {}),
     )
     keys = P.CHART_WORDS if view == P.CHART else P.SHIP_WORDS
     every = {} if afloat else readings_words(world)  # in a boat no instrument (nudge 260)
@@ -1526,6 +1528,8 @@ def _picture(
         # picture says so and gives them (`pictures.not_shown`); one that shows it drops them
         return {"picture": made.note(), "words": made.words(), "readings": shown}
     what = "the chart" if view == P.CHART else f"the ship seen from {said}"
+    if aim:
+        what = "what is seen from her deck" if aim.get("deck") else "her with it beyond"
     return {
         "words": f"{made}, so there is no picture of {what}; the readings it would have "
         "shown, in words, instead.",
@@ -1554,7 +1558,14 @@ def chart(world: World, station: str, span: str = "") -> Any:
     return _picture(world, "chart", span=key, station=station)
 
 
-def ship_view(world: World, station: str, facing: str = "") -> Any:
+def ship_view(
+    world: World,
+    station: str,
+    facing: str = "",
+    from_deck: str = "",
+    focused_on: str = "",
+    glass: str = "",
+) -> Any:
     """The ship seen from where he stands (package 65, step 5): the open deck, aloft and
     the boat; from the cabin or the hold the words say so, and the walk."""
     from freesail.agents import pictures as P
@@ -1570,7 +1581,17 @@ def ship_view(world: World, station: str, facing: str = "") -> Any:
         return words
     # from a boat (the lead's nudge 260): her as a man in her boat sees her, no instrument
     afloat = bool(knowledge.BOATS & senses.tokens) and not senses.everything
-    return _picture(world, P.SHIP, facing, station=station, afloat=afloat)
+    # a pilot (the owner's notes 6 and 7 of 10 December): the eye on her own deck, and the
+    # picture focused on a thing in sight
+    deck = str(from_deck or "").strip().lower() not in ("", "no", "false", "0", "none")
+    aim: dict[str, Any] | None = None
+    if deck or str(focused_on or "").strip() or str(glass or "").strip():
+        if str(glass or "").strip().lower() not in ("", "none", "eye", "low", "high"):
+            return f"'{glass}' is no glass: say low (8 times), high (20 times) or none."
+        if not deck and not str(focused_on or "").strip():
+            return "The glass is used from her deck: ask it with from_deck."
+        aim = {"deck": deck, "focused_on": focused_on, "glass": glass}
+    return _picture(world, P.SHIP, facing, station=station, afloat=afloat, aim=aim)
 
 
 def own_reckoning_order(world: World, text: str) -> bool:
@@ -1931,15 +1952,28 @@ TOOLS: dict[str, Tool] = {
         Tool(
             "ship_view",
             "The ship as the game's viewer draws her, as a picture: her hull, spars and "
-            "sails as they are set, from where you stand. Drawn by the game from your own "
+            "sails as they are set, from where you stand, or what is seen from her own deck. "
+            "Where the game draws them, the sea, the land and the other ships in sight are in it "
+            "where they lie. From off her you look past her, so that a ship to starboard is seen "
+            "from the larboard side. Drawn by the game from your own "
             "ship; where she cannot be drawn, the readings it would have shown, in words. "
             "A picture is a book that stays until you put it back: journal what it showed, "
             "then shelve it with a note, and its line keeps the note and the time it was "
             "open; ask again for a fresh one.",
             {
                 "facing": "string, optional: where you stand, in degrees from the bow, "
-                "clockwise (0 right ahead, 90 the starboard beam, 180 right astern, 270 the "
-                "larboard beam), or 'leeward' (the default, abeam to leeward)",
+                "any number of them, clockwise (0 right ahead, 90 the starboard beam, 180 right "
+                "astern, 270 the larboard beam), or 'leeward' (the default, abeam to leeward); "
+                "from her deck, which way you look, in the same degrees (0 ahead, the "
+                "default, 40 on the starboard bow, 90 to starboard, 270 to larboard, 350 a "
+                "little to larboard of ahead)",
+                "from_deck": "string, optional: 'yes' for the view from her quarterdeck at a "
+                "man's height, in place of the ship seen from off her",
+                "focused_on": "string, optional: a sail or a mark in sight, named as for a "
+                "bearing ('the brig', 'the San Josef', 'the Lizard'): the picture looks at it; "
+                "with from_deck, through the glass",
+                "glass": "string, optional, from her deck: 'low' (8 times), 'high' (20 times) or "
+                "'none'; with focused_on, chosen for you if you say nothing",
             },
             ship_view,
         ),
@@ -2177,6 +2211,15 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         if guess is not None:
             return sail_keys.refused(world, text, guess).text
         args["text"] = given
+    named = str(args.get("focused_on") or "").strip() if name == "ship_view" else ""
+    if named and not director:
+        # a thing to look at is named as for a bearing: a sail by her key or by what the deck
+        # calls her, and a name it has not had is no sail in sight
+        order = "take a bearing of "
+        given, guess = sail_keys.door_order(world, order + named, f"the {station}")
+        if guess is not None:
+            return f"Nothing in sight answers to '{named}': look at a sail by the lookout's words."
+        args["focused_on"] = given.removeprefix(order)
     try:
         if director:
             return tool.fn(world, station, **args)

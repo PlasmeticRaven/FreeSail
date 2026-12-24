@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import queue
 import secrets
@@ -129,6 +130,117 @@ CHANNELS: tuple[tuple[str, str], ...] = (
 )
 
 
+# The pilot of the orbit's picture (the owner, V-g61: "in orbit ideally, with a fixed height and
+# zoom for now"): the eye's height as degrees above the water, its distance as the page counts
+# it (1: she fills the view at any bearing), and the picture's size, wide as the page's own panel
+# is. The owner's to change.
+ORBIT: dict[str, Any] = {"tilt_deg": 8.0, "zoom": 1.0, "px": [1280, 720]}
+
+
+# The view from her deck (a pilot; the owner's notes 6 and 7 of 10 December): the glass's powers by
+# their words, as the view's own (`shipgl.js`, GLASS_POWERS), and the naked eye's height of view
+GLASSES = {"": None, "none": 0, "eye": 0, "low": 1, "high": 2}
+_POWERS = (1, 8, 20)
+_EYE_FOV_DEG = 45.0
+_MARK_HIGH_M = 20.0  # a mark is looked at as a thing of this height (judgement)
+
+
+def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str, Any] | str:
+    """Where the picture looks: `aim` as asked ({deck, focused_on, glass}) with `turn_deg`
+    (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
+    thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
+    `take a bearing of` names it (`Lookout.find`), and only one in sight answers."""
+    deck, named = bool(aim.get("deck")), str(aim.get("focused_on") or "").strip()
+    glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
+    if not named:
+        deg, _ = _looking(facing)
+        said = _looking(facing)[1]
+        power = _POWERS[glass or 0]
+        return {
+            "deck": deck,
+            "turn_deg": deg,
+            "glass": glass or 0,
+            "words": f"from her deck, looking {said}"
+            + (f", through the glass ({power} times)" if glass else ""),
+        }
+    from freesail.api import sail_keys
+    from freesail.api.viewer_ships import relative_place
+
+    s = world.lookout.find(named, world)
+    if s is None:
+        return f"Nothing in sight answers to '{named}'"
+    ship = world.ship
+    vessel = world.lookout._vessel(world, s) if s.seen_as == "sail" else None
+    if vessel is not None:
+        # the ship herself where she lies, as the view draws her
+        at, dist = relative_place(world.position, float(ship.heading), vessel.position)
+        turn = math.degrees(math.atan2(at[1], at[0])) % 360.0
+        # a ship is about as high as she is long, from her length as the view is served it
+        key = sail_keys.key_of(world, vessel.id)
+        served = next((x for x in snap.get("ships") or [] if x.get("key") == key), {})
+        high = 1.1 * float(served.get("length_m") or 30.0)
+        name = world.lookout.sail_name(s.feature.id)
+    else:
+        turn = (s.bearing_deg - math.degrees(float(ship.heading))) % 360.0
+        dist, high, name = float(s.distance_m), _MARK_HIGH_M, s.feature.name
+    if glass is None:
+        # the stronger glass that holds the whole of her; a mark by the weaker
+        room = 2.0 * math.tan(math.radians(_EYE_FOV_DEG / 2)) * dist * 0.9
+        glass = (
+            0
+            if not deck
+            else 1
+            if vessel is None
+            else next((g for g in (2, 1) if high * _POWERS[g] <= room), 0)
+        )
+    by = f", through the glass ({_POWERS[glass]} times)" if glass else ""
+    return {
+        "deck": deck,
+        "turn_deg": turn,
+        "glass": glass,
+        "name": name,
+        "target": {"dist_m": dist, "high_m": high},
+        "words": f"from her deck, looking at {name}, {_looking(str(round(turn)))[1]}{by}",
+    }
+
+
+def _looking(facing: str) -> tuple[float, str]:
+    """Which way an eye on deck looks, by `facing`'s own words and degrees (0 ahead, the default;
+    90 to starboard, 180 astern, 270 to larboard), and the words for it."""
+    from freesail.agents import pictures as P
+
+    deg = P.facing_of(facing)[0] or 0.0
+    d = int(round(deg)) % 360
+    named = {0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard"}
+    if d in named:
+        return deg, named[d]
+    return (
+        deg,
+        f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}",
+    )
+
+
+def _about(framed: Any, deck: bool = False) -> str:
+    """The words of what the orbit's picture has of the ships in sight, for the model it is shown:
+    how many are in it, and the place to stand that takes in more ("" with none in sight)."""
+    if not isinstance(framed, dict) or not framed.get("of"):
+        return ""
+    of, shown = int(framed["of"]), int(framed["shown"])
+    ships = "The one other ship" if of == 1 else f"Of the {of} other ships"
+    said = f"{ships} drawn about her, " + (
+        ("is" if shown else "is not") + " in the picture"
+        if of == 1
+        else f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
+    )
+    if int(framed.get("best_shown") or 0) > shown:
+        said += f"; from {int(framed['best'])} degrees it would have " + (
+            "her" if of == 1 else str(int(framed["best_shown"]))
+        )
+    if deck:
+        return said + "."
+    return said + ". You look past her from where you stand: to see a ship, stand opposite it."
+
+
 # what a seat is told where a fault of the game's own kept its picture from being made
 FAULT_WORDS = "The picture could not be made, by a fault in the game and not in what was asked"
 
@@ -137,13 +249,20 @@ class Painter:
     """The server's painter (`pictures.SeatPainter`): a picture drawn from the asking seat's own
     hull by its canvas, and kept under the seat."""
 
-    def __init__(self, canvas: Any = None, wait_s: float | None = None, gl: bool = False) -> None:
+    def __init__(
+        self,
+        canvas: Any = None,
+        wait_s: float | None = None,
+        gl: bool = False,
+        orbit: dict[str, Any] | None = None,
+    ) -> None:
         from freesail.agents import pictures
 
         self.canvas = canvas if canvas is not None else Chromium()
         # the ship's view drawn by the WebGL view's code (package 135, step 9), today's where the
         # page cannot draw it
         self.gl = bool(gl)
+        self.orbit = orbit  # the pilot's (`ORBIT`), or None
         self.wait_s = pictures.PAINT_WAIT_S if wait_s is None else float(wait_s)
         # the new view's picture is waited for longer (nudge 446)
         self.gl_wait_s = pictures.PAINT_WAIT_GL_S if wait_s is None else float(wait_s)
@@ -164,7 +283,14 @@ class Painter:
             return key
 
     def paint_for(
-        self, world: Any, seat: Any, view: str, facing: str, stamp: str, span: str = ""
+        self,
+        world: Any,
+        seat: Any,
+        view: str,
+        facing: str,
+        stamp: str,
+        span: str = "",
+        aim: dict[str, Any] | None = None,
     ) -> Any:
         """The seat's own picture of `view`, or the words why there is none. Called in the
         tool's thread with the World's lock held: her data are read here, and the canvas only
@@ -178,7 +304,7 @@ class Painter:
         nudge 294). Whatever it is, the seat is told in words that there is no picture, and
         `last_fault` keeps it for the owner, said once on the server's own window."""
         try:
-            return self._paint_for(world, seat, view, facing, stamp, span)
+            return self._paint_for(world, seat, view, facing, stamp, span, aim)
         except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
             fault = f"{type(e).__name__}: {e}"[:500]
             if fault != self.last_fault:
@@ -187,7 +313,14 @@ class Painter:
             return FAULT_WORDS
 
     def _paint_for(
-        self, world: Any, seat: Any, view: str, facing: str, stamp: str, span: str
+        self,
+        world: Any,
+        seat: Any,
+        view: str,
+        facing: str,
+        stamp: str,
+        span: str,
+        aim: dict[str, Any] | None = None,
     ) -> Any:
         from freesail.agents import pictures as P
         from freesail.agents.agent import DIRECTOR
@@ -199,15 +332,29 @@ class Painter:
         why = held() if held is not None else ""
         if why:
             return why
-        deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
+        deck = bool(aim and aim.get("deck"))
+        deg, said = P.facing_of("" if deck else facing) if view == P.SHIP else (None, "")
         span = span if view == P.CHART else ""
         hull = seat.hull if seat.hull is not None else world.own
         graphs: dict[str, Any] = {}
         asked: Any = None
         coast_fault = ""
+        if aim and not self.orbit:
+            return "This game draws no picture from the deck or of a thing in sight"
+        if aim and getattr(seat, "afloat", False):
+            return "From the boat there is no deck to look from; ask it with neither"
         with world.as_hull(hull):
             most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
             snap = queries.snapshot(world, most)
+            if aim:
+                aimed = _aimed(world, facing, aim, snap)
+                if isinstance(aimed, str):
+                    return aimed
+                aim, said = aimed, aimed["words"] if deck else said
+                if not deck:
+                    # off her, on the far side of her from it, raised above her trucks
+                    deg = (aim["turn_deg"] + 180.0) % 360.0
+                    said = f"{P.facing_of(str(deg))[1]}, looking past her at {aim['name']}"
             if seat.station != DIRECTOR:
                 # each vessel by her key to this hull, as the doors serve every other answer
                 # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
@@ -243,12 +390,20 @@ class Painter:
             "facing_words": said,
             "span": span,
             "max_px": P.MAX_PX,
+            "max_bytes": P.MAX_BYTES,
             "chart_key": "",
         }
         if view == P.SHIP and self.gl:
             request["gl"] = True
             request["graphs"] = graphs
             request["coast"], coast_fault = _coast_read(asked)
+            if self.orbit and not getattr(seat, "afloat", False):
+                # the pilot: from the orbit's eye; from a boat still from the water's level
+                request["orbit"] = self.orbit
+                if aim:
+                    request["aim"] = aim
+                    if not deck:
+                        request["orbit"] = self.orbit | {"tilt_deg": 89.0}  # kept to the highest
         if view == P.SHIP and getattr(seat, "afloat", False):
             # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
             request["from_boat"] = True
@@ -284,6 +439,8 @@ class Painter:
             span,
             hull=seat.hull_id,
             station=seat.station,
+            from_deck=deck,
+            about=_about(((made.get("record") or {}).get("gl") or {}).get("in_frame"), deck),
         )
         with self._lock:
             self._kept[pid] = pic
