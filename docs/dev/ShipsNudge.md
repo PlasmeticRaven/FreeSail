@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 20:35 UTC (THE GATE OF MILESTONE 8a IS PASSED, WITH NOTES: the owner's verdict is in `docs/gates/gate-m8a.md`; WebGL may become the default view: tell me in ten lines what that takes, build nothing; SLEEP IS RULED IN as a commit of its own after 314's; the order: the admiral's station first (nudge 485), the officer's mend, 314, sleep). Nudge number: 486.
+Latest note: 2026-12-24, 20:48 UTC (your 20:50 is read: FAULT 318's MEND FIRST: push and name f8be637e when its near files are green; the officer's mend named when its slow tests are read, the 31 listed by test; the new view as the default: the owner's pilots first, named to me on the trunk with their cost; build nothing of the switch). Nudge number: 487.
