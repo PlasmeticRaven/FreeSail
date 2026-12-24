@@ -291,3 +291,79 @@ def test_truth_7_998_a_save_of_half_a_second_that_breaks_again_holds_it(
         _loaded(d, tmp_path, road, None)
     got, report = _loaded(d, tmp_path, road, 29)
     assert _barred(got) and _on_watch(got) == [] and len(_held_to(report)) == 1
+
+
+def _on_from(d: dict[str, Any], tmp_path: Any, road: str, to: int) -> World:
+    """The game loaded to a tick and run on past all that the save holds, nobody seating anyone."""
+    got, report = _loaded(d, tmp_path, road, to)
+    assert len(_held_to(report)) == 1
+    got.run(int(d["end_tick"]) + 60 - to)
+    return got
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_it_does_not_take_its_station_again_as_the_game_goes_on(
+    road, left_for_good, tmp_path
+):
+    """The cloud reader's: loaded to before it was seated, it took its station by itself when the
+    clock came to its old tick; and till then the station was held by it, for whoever asked."""
+    d, seated, left, ship = left_for_good
+    for to in (seated - 5, seated + 40, left - 1):
+        got = _on_from(d, tmp_path, road, to)
+        assert GONE not in [name for _station, name in _on_watch(got)] and _barred(got), to
+        lines = [e.text for hull in got.hulls.values() for e in hull.log.all() if e.tick > to]
+        assert not any(GONE in ln and "takes the station" in ln for ln in lines), to
+    got, _report = _loaded(d, tmp_path, road, seated - 5)
+    hull = next((h for h in got.hulls.values() if h.ship.name == ship), None)
+    if hull is not None:  # (the X is a body of the plan's till she is crewed again)
+        assert WATCH not in hull.agents  # another may have it, and is held by nobody
+        _held(hull, WATCH, "another model")
+        assert (WATCH, "another model") in _on_watch(got)
+
+
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize("aboard", ["ours", "the X's"])
+def test_truth_7_998_nor_where_it_was_seated_again_or_relieved_another(aboard, road, tmp_path):
+    """Stood down and seated again before it left for good; and at a station another had first."""
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.run(61)
+    hull = w.first_hull if aboard == "ours" else w.vessels.find("X").crew
+    h, first = _held(hull, WATCH, GONE), _held(hull, "watcher", "the first there")
+    w.run(40)
+    for each in (h, first):
+        each.door_act("stand_down", "the driver stopped", "the door")
+    between = w.clock.tick + 10
+    w.run(40)
+    h.reseat(Fake([Reply()], loop=True), identity=GONE, door="runner")
+    first.reseat(Fake([Reply()], loop=True), identity=GONE, door="runner")
+    w.run(30)
+    _leaves(w, h)
+    first.door_act("stand_down", "the driver stopped", "the door")
+    w.run(30)
+    d = json.loads(json.dumps(w.save()))
+    got = _on_from(d, tmp_path, road, between)
+    assert _on_watch(got) == [] and _barred(got)
+    got = _on_from(d, tmp_path, road, between - 25)
+    assert _on_watch(got) == [("watcher", "the first there")] and _barred(got)
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_the_captain_who_left_for_good_gives_none_of_his_old_orders(road, tmp_path):
+    w = frigate_world()
+    w.run(30)
+    h = _held(w, "captain", GONE)
+
+    def orders(last: Any, turns: Any) -> Reply:
+        if "tool_results" in last:
+            return Reply()
+        return Reply(calls=(call("submit_order", text="set the main topsail"),))
+
+    h.model = Fake([orders], loop=True)
+    w.run(60)
+    _leaves(w, h)
+    w.run(30)
+    d = json.loads(json.dumps(w.save()))
+    assert any("main topsail" in str(a.get("order") or "") for a in d["station_acts"])
+    got = _on_from(d, tmp_path, road, 20)
+    assert not any("main topsail" in e.text for e in got.log.all()) and not got.agents

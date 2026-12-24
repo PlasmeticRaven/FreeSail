@@ -356,6 +356,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         ),
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
         "was_lost_is_held_to[acts]",
+        *(
+            "test_leaving_for_good_holds.py::test_truth_7_998_nor_where_it_was_seated_again_or_"
+            f"relieved_another[ours-{road}]"
+            for road in ("transcript", "acts")
+        ),
         # carried fault 302: two ships crewed, the game stopped as a model leaves one of them, and
         # replayed by both roads (9 to 28 s each under load)
         *(

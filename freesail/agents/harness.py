@@ -5499,6 +5499,13 @@ class Playback(Transcript):
     def spent(self) -> bool:
         return self.at >= len(self.entries)
 
+    def end_here(self) -> None:
+        """What was recorded and has not been given is not to come (carried fault 345): the game is
+        handed over at this moment, and what the save holds after it is left out of it. The model
+        of a station still held is a spent playback, which a door takes over."""
+        del self.entries[self.at :]
+        del self.replies[self.calls :]
+
 
 def driven_station(world: World, seated: dict[str, Any]) -> Harness:
     """A station built by a replay of its acts where its `seated` act stands (package 42;

@@ -806,6 +806,10 @@ def replay(
                     m.ship,
                 )
             m.placed = None
+            if end < int(data["end_tick"]):
+                m.end_here()
+        if end < int(data["end_tick"]):
+            _none_to_come(world)
     world.__dict__.pop("_placing", None)
     world.__dict__.pop("_replaying", None)
     world.__dict__.pop("_slept", None)
@@ -867,6 +871,16 @@ def replay(
 
 # a replay's hand on an older save's notes, which holds the World's own journals (`OldNotes`)
 NOTES = ("_note_books", "_notes_placed")
+
+
+def _none_to_come(world: World) -> None:
+    """A game handed over at a tick short of the save's end has no station that was seated later
+    (carried fault 345): each waited for its tick, and was seated by itself as the game went on,
+    whoever had asked for the station since, and one that had left the game for good."""
+    for hull in list(world.hulls.values()):
+        agents = hull.__dict__.get("agents") or {}
+        for name in [n for n, h in agents.items() if not h.started]:
+            del agents[name]
 
 
 def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> tuple:
