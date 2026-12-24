@@ -344,6 +344,11 @@ def _by_its_words(ship: Any, vocab: Any, run: list[str], ends: list[int]) -> Any
 def orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     """The orders in the captain's words, in their order; None where he takes his word back. What he
     puts between quotation marks begins afresh ("try giving it a 'trim the sails'")."""
+    heard = _once(("words", id(ship), words), lambda: _orders_in(ship, vocab, words))
+    return list(heard)
+
+
+def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     if (whole := _whole(ship, str(words or ""))) is not None:
         return [whole]
     read = _reader(ship, vocab)
