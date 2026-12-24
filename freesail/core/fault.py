@@ -367,7 +367,10 @@ def _own_leavings(h: Any, kept: int, state: dict[str, Any] | None, named: str) -
             if last is not None and last != (state or {}).get("_left_note"):
                 head, _, words = last[2].partition("): ")
                 note = words if head.startswith("Handover note (standing down") else ""
-            out.append(("stand_down_note", note, "its own word", False))
+            if note:
+                out.append(("stand_down_note", note, "its own word", False))
+            else:  # (with the deck a note is asked for; and one that was given may be lost)
+                out.append(("stand_down", "its own word", f"the {h.station.name}", False))
     return out
 
 

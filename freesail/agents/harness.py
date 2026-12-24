@@ -3710,10 +3710,6 @@ class Harness:
             if final
             else ""
         )
-        self.note(
-            f"Left the game, the station already released, by {said}{final_words}",
-            kind="agent.opted_out",
-        )
         data: dict[str, Any] = {
             "reason": reason,
             "how": how,
@@ -3722,28 +3718,34 @@ class Harness:
         }
         if final:
             data["final"] = True
-        self.world.record(
-            Severity.NOTABLE,
-            "agent.opted_out",
-            f"The {self.station.name}'s model, its station already released "
-            f"({full_stop(a.released_reason)[:-1]}), has left the game by {said}{final_words} "
-            "Its leaving is kept as a withdrawal.",
-            actor=self.actor,
-            data=data,
-        )
-        self._has_left(
-            Leaving(
-                identity,
-                OPTED_OUT,
-                self.world.clock.tick,
-                self.world.clock.stamp(),
-                reason=reason,
-                final=bool(final),
-                by=how,
+        try:
+            self.note(
+                f"Left the game, the station already released, by {said}{final_words}",
+                kind="agent.opted_out",
             )
-        )
-        if final:
-            a.no_return = True
+            self.world.record(
+                Severity.NOTABLE,
+                "agent.opted_out",
+                f"The {self.station.name}'s model, its station already released "
+                f"({full_stop(a.released_reason)[:-1]}), has left the game by {said}{final_words} "
+                "Its leaving is kept as a withdrawal.",
+                actor=self.actor,
+                data=data,
+            )
+        finally:  # as in `leave`
+            self._has_left(
+                Leaving(
+                    identity,
+                    OPTED_OUT,
+                    self.world.clock.tick,
+                    self.world.clock.stamp(),
+                    reason=reason,
+                    final=bool(final),
+                    by=how,
+                )
+            )
+            if final:
+                a.no_return = True
         self._save(f"the {self.station.name}'s model opted out after its release")
         return (
             "The station was already released; your leaving is now kept as your own "
@@ -5129,9 +5131,11 @@ class Harness:
                 "ordered, what you noticed, what you are watching for); nothing has been "
                 "done yet."
             )
-        if note:
-            self._say_handover(note, "standing down, for whoever sits here next")
-        self.stand_down("its own word", by=f"the {self.station.name}")
+        try:
+            if note:
+                self._say_handover(note, "standing down, for whoever sits here next")
+        finally:  # as in `leave`: it has stood down, whatever its note meets
+            self.stand_down("its own word", by=f"the {self.station.name}")
         noted = (
             "your note is journaled and said in the log for whoever sits here next, "
             if note
@@ -5158,15 +5162,17 @@ class Harness:
             f"The {self.station.name} stood down by {said} The station is released and "
             "may be taken again. The game is saved."
         )
-        self.note(f"Stood down by {said}", kind="agent.stopped")
-        self.world.record(
-            Severity.NOTABLE,
-            "agent.stopped",
-            text,
-            actor=self.actor,
-            data={"reason": reason, "by": by, "leaving": "stand down"},
-        )
-        self._release(f"stood down by {by}: {reason}", STOOD_DOWN, by=by)
+        try:
+            self.note(f"Stood down by {said}", kind="agent.stopped")
+            self.world.record(
+                Severity.NOTABLE,
+                "agent.stopped",
+                text,
+                actor=self.actor,
+                data={"reason": reason, "by": by, "leaving": "stand down"},
+            )
+        finally:  # as in `leave`
+            self._release(f"stood down by {by}: {reason}", STOOD_DOWN, by=by)
         self._save(f"the {self.station.name} stood down: {reason}")
 
     @acts.frame
@@ -5192,23 +5198,28 @@ class Harness:
             if final
             else ""
         )
-        self.note(f"Left the game by {said}{final_words}", kind="agent.opted_out")
         data: dict[str, Any] = {"reason": reason, "how": how, "leaving": "withdrawal"}
         if final:
             data["final"] = True
-        self.world.record(
-            Severity.NOTABLE,
-            "agent.opted_out",
-            f"The {self.station.name} has left the game by {said}{final_words} A "
-            "withdrawal: the game is saved and the station is released.",
-            actor=self.actor,
-            data=data,
-        )
         left = f"left the game{why}"
         if final:
             left = f"{left.rstrip('.!?')}, for good"
-        self._release(left, OPTED_OUT, by=how, gave=reason, final=final)
-        self.agent.no_return = final
+        try:
+            self.note(f"Left the game by {said}{final_words}", kind="agent.opted_out")
+            self.world.record(
+                Severity.NOTABLE,
+                "agent.opted_out",
+                f"The {self.station.name} has left the game by {said}{final_words} A "
+                "withdrawal: the game is saved and the station is released.",
+                actor=self.actor,
+                data=data,
+            )
+        finally:
+            # whatever the words of it meet: a leaving hangs on nothing else, and a fault in the
+            # writing of it lost it whole, with nothing for the clock's guard to make again
+            # (`core.fault`; carried fault 302)
+            self._release(left, OPTED_OUT, by=how, gave=reason, final=final)
+            self.agent.no_return = final
         self._save(f"the {self.station.name} opted out")
 
     def _release(

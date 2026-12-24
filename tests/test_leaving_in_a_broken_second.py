@@ -348,3 +348,63 @@ def test_truth_7_998_a_leaving_that_could_not_be_made_again_is_held_to_all_the_s
         # its record has nothing of the leaving where the act failed before it was begun
         assert again.released or at == "before anything"
         assert len(again.leavings) + len(game.leavings_kept or []) == 1  # one leaving, once
+
+
+LEAVES_BY = (
+    "for good",
+    "by the token",
+    "a stand-down with a note",
+    "a stand-down and no note",
+    "for good, after a release",
+)
+
+
+@pytest.mark.parametrize("at", ["its journal", "the log"])
+@pytest.mark.parametrize("way", LEAVES_BY)
+def test_truth_7_998_one_fault_in_the_leaving_itself_does_not_lose_it(way, at, monkeypatch):
+    """The code reader's: the note or the log's line of a leaving raised in the model's own turn,
+    and that broke the second before the leaving was kept anywhere; the guard had nothing to make
+    again, and the model was at its station, free to be seated, with not a word of it."""
+    w = frigate_world()
+    h = _held(w, "second officer", every=30)
+    him = w.stations.holder("second officer").name
+    if way != "a stand-down and no note":  # with the deck one is asked for
+        w.submit(f"{him}, you have the deck")
+    w.run(29)
+    after = way == "for good, after a release"
+    if after:
+        h.door_act("stand_down", "the driver stopped", "the door")
+    else:
+        h.model = Fake([WAYS[way]], loop=True)
+    whole, fails = World._second, {"left": 0}
+    held_by, name = (h, "note") if at == "its journal" else (w, "record")
+    real = getattr(held_by, name)
+
+    def once(*a: Any, **k: Any) -> Any:
+        kind = str(k.get("kind") or (a[1] if len(a) > 1 else ""))
+        if fails["left"] and kind in ("agent.opted_out", "agent.stopped", "agent.handover"):
+            fails["left"] = 0
+            raise Broken(SAID)
+        return real(*a, **k)
+
+    def leaving(self: World) -> None:
+        fails["left"] = 1
+        whole(self)
+        if after:
+            h.heard_after_release(WAYS["for good"], h.model_name)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", leaving)
+        m.setattr(held_by, name, once)
+        tick_breaks(w)
+    assert not fails["left"] and "could not be made again" not in w.fault.trace
+    saved = json.loads(json.dumps(w.save()))
+    for game in (w, *(replay.replay(saved, ship_factory, road=r) for r in ROADS)):
+        a = game.agents["second officer"].agent
+        assert a.released and a.leavings[-1].tick == 29 and not a.deck
+        rule = seating(game, "captain", h.model_name)
+        if way.startswith("for good"):
+            assert not rule.ok
+        else:
+            assert rule.ok and rule.ask_again is (way == "by the token")
+        assert game.log.digest() == w.log.digest()
