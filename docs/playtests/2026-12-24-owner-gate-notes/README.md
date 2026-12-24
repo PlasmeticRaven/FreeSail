@@ -189,3 +189,11 @@ Following the word above, word for word:
     I have never sailed in real life, and my boating experience is minimal, but I have navigated regularly around a rock while coming in to dock and leaving, and the way in which it was avoided was 1. Knowing it was there, and it's rough dimensions (it did not show above water, and it was a "sheet" or two of rock more than a single pointed spire that you might imagine) 2. The rock marker above water, a stick, showing the center point of the rock 3. While close and in certain lighting conditions, seeing the rock below the water surface.
 
 Recorded under carried fault 330. The lead reads three things in it: the game's words should give a hidden rock's rough dimensions and shape; a mark on a rock, where the period had one, should be in the chart and seen; and a rock under water may be seen when close, in the right light.
+
+## The owner on the lookout and on hazardous waters as they are in life (24 December, about 23:36 UTC)
+
+Asked whether the lookout should make out a sunken rock by the colour of the water, word for word:
+
+    For the lookout, I think we can work within the currently existing system with this, with little substantive change needed. What I am comfortable with is the legitimate and non-abridged dangers of navigating shallow and hazardous waters, and I'd prefer to avoid numerous abstractions to assist it. Rather, we should seek to treat it as it is in real life. How does a ship navigate uncertain and possibly hazardous waters in real life? I believe we have most of the features already, and probably most of it already implemented in terms of navigating. We probably just have problems of tuning and certain features being missed or unevenly implemented for it. For example, how often in reality does the lookout give the good way in shallow water, by seeing what is below? Many a ship has been lost in real life from poor navigation, and we needn't build a world where no ship is lost. We just do not want a ship to be lost to an unfair and excessive situation, rather, where they might be in real life.
+
+The lead's question is withdrawn: no new lookout feature. Recorded under carried fault 330 with what it changes in the lead's ruling of 23:19.
