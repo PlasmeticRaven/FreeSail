@@ -4326,9 +4326,13 @@ class Harness:
         if door_note is not None:
             self.door_note = door_note
         self.door_act("reseat", identity, door)
-        return f"The {st.name} takes the station again, the {ordinal_words(a.seatings)} seating."
+        name = self.station.name  # his own again, where he was a visitor and is home
+        return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
     def _reseat_now(self, identity: str, by: str) -> None:
+        from freesail.world.movement import station_home_again
+
+        station_home_again(self)  # in a save of before it came home with him (`put_aboard`)
         a = self.agent
         world = self.world
         left = a.released_reason

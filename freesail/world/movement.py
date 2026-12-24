@@ -1079,6 +1079,36 @@ VISITOR_BRIEF = (
 )
 
 
+def station_home_again(harness: Any) -> bool:
+    """A visitor's station put back in his own ship where its person is in her again (carried
+    fault 318). Held, it goes with him; let go while he visited, by a stand-down or a client gone,
+    it stayed where it was, and whoever was seated at it next was given a visitor's voice with
+    nobody at it, and every order refused. Asked as he comes home (`put_aboard`), and at a
+    reseating for a save that has such a station already. False, and nothing moved, where he is
+    still abroad, or his own station is held by another."""
+    home = getattr(harness, "_home", None)
+    if home is None:
+        return False
+    abroad, (hull_id, station) = harness.world, home
+    hull = hull_of(abroad, hull_id)
+    registry = getattr(abroad, "registry", None)
+    named = str(getattr(harness.station, "person", "") or "")
+    person = next(
+        (
+            p
+            for p in (registry.persons() if registry is not None else ())
+            if p.name == named and p.aboard and str(getattr(p, "hull", "") or "") == str(hull_id)
+        ),
+        None,
+    )
+    if hull is None or person is None or station.name in (getattr(hull, "agents", None) or {}):
+        return False
+    was_name = str(harness.station.name)
+    harness.move_to(hull, station, None)
+    _unbind_visit(abroad, person, f"{person.name} is in the {hull_name(hull)} again", was_name)
+    return True
+
+
 def _unbind_visit(hull: Any, person: Any, why: str, name: str = "") -> None:
     """A visitor's voice unbound from the hull he left (its harness taken out first, so
     that the unbinding stands nobody down), by the name it was bound under there (package
@@ -1168,6 +1198,13 @@ def put_aboard(
                         f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
                         was_name,
                     )
+    elif hid == str(getattr(person, "home", "") or ""):
+        from freesail.agents.harness import harnesses_of
+
+        for _hull, h in list(harnesses_of(world)):
+            named = str(getattr(h.station, "person", "") or "")
+            if h.agent.released and h.visiting and named == person.name:
+                station_home_again(h)
     seated = seat_of_person(world, person)
     if seated is not None:
         # the player's seat goes with its person as a harness does (package 82, item 2)
