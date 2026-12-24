@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 11:45 UTC (65eb5d3f and 2548043a are MERGED, trunk 7733e3d0; d866d3ab, 8ae65fbc and the tip 91668d57 are staged and with both readers, 8ae65fbc being the shared core; the code reader's whole verdict on the four is in, with a new should on 3cb5e8e6 ruled mended before the merge, carried fault 298: another station's word counts as the captain's for a player officer.) Nudge number: 455.
+Latest note: 2026-12-24, 19:59 UTC (the code's reader's closed verdict on 4ac9d4d1 is on `claude/trial-6` at 8e427bdc, `lead-backup/verdict-officer-4ac9d4d1-code.md`: eight shoulds; RULED MUSTS by (iii): "forbids you to", "nobody is to", "no one is to", "do not: X" give no leave; a long word is to be bounded; nudge 480 stands: the trunk's code moved to 4e4f8b9b, the owner's gate notes, notes 6 and 14). Nudge number: 481.
