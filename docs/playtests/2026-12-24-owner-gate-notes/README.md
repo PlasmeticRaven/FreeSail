@@ -197,3 +197,11 @@ Asked whether the lookout should make out a sunken rock by the colour of the wat
     For the lookout, I think we can work within the currently existing system with this, with little substantive change needed. What I am comfortable with is the legitimate and non-abridged dangers of navigating shallow and hazardous waters, and I'd prefer to avoid numerous abstractions to assist it. Rather, we should seek to treat it as it is in real life. How does a ship navigate uncertain and possibly hazardous waters in real life? I believe we have most of the features already, and probably most of it already implemented in terms of navigating. We probably just have problems of tuning and certain features being missed or unevenly implemented for it. For example, how often in reality does the lookout give the good way in shallow water, by seeing what is below? Many a ship has been lost in real life from poor navigation, and we needn't build a world where no ship is lost. We just do not want a ship to be lost to an unfair and excessive situation, rather, where they might be in real life.
 
 The lead's question is withdrawn: no new lookout feature. Recorded under carried fault 330 with what it changes in the lead's ruling of 23:19.
+
+## The owner on what lies under the water, in the view (24 December, about 23:39 UTC)
+
+Word for word:
+
+    Agreed, basically, we needn't come up with a complex system for judging lookout view beneath the water. We could consider rendering beneath the water in different lighting conditions, so that the view might be used to judge if the conditions allow it, but it needn't be a hard requirement.
+
+Carried as a possible later idea for the view's builder (under carried fault 330): not a requirement, and nothing is built on it now.
