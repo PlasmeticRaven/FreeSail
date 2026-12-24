@@ -4330,9 +4330,9 @@ class Harness:
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
     def _reseat_now(self, identity: str, by: str) -> None:
-        from freesail.world.movement import station_home_again
+        from freesail.world.movement import station_with_its_person
 
-        station_home_again(self)  # in a save of before it came home with him (`put_aboard`)
+        station_with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
         left = a.released_reason
