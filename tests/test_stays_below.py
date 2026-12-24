@@ -1,0 +1,150 @@
+"""Whoever goes below stays there till he comes up by his own word (carried fault 314; the owner,
+24 December 2026: "we can standardize to the captain staying below until coming back up themselves
+when going below for the writing, and the same for any person taken below or to their work: they
+return to the deck by their own volition").
+
+Aboard a small vessel the captain is the master, whose place the reckoning kept beside his own: a
+book or a letter written, or noon come while he was below, and he read as on the quarterdeck while
+every order of the deck was refused him from his cabin, and `go on deck` was refused because he was
+there. Proven here: both roads into it, on the prompt; that a master nobody plays goes and comes as
+he did; and that a save made with the two places apart opens with one, his room.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import pytest
+
+from freesail.api.session import make_world, ship_factory
+from freesail.core import replay
+from freesail.core.world import Scenario
+from freesail.world import movement as M
+from tests.test_knowledge import OFF_THE_LIZARD
+
+SMALL = ("topsail-schooner", "tartane", "cutter")
+BOOK = 'draft a book "the passage": We made the Lizard at noon.'
+LETTER = "write a letter to Mr Hale: all is well"
+
+
+def at_sea(ship: str, hour: int = 10, minute: int = 0):
+    w = make_world(
+        7,
+        f"data/ships/{ship}.yaml",
+        Scenario(
+            start_time=datetime(1805, 6, 10, hour, minute),
+            wind_from_deg=225.0,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=250.0,
+            position=OFF_THE_LIZARD,
+            chart="channel-west",
+            glass=True,
+        ),
+    )
+    w.run(60)
+    return w
+
+
+def her_master(w):
+    assert w.people.captain.mirror is None  # which musters her people
+    return next(p for p in w.people.people if p.mirror is not None)
+
+
+def in_the_cabin(w) -> None:
+    """Every reading has him in his cabin, an order of the deck is refused him from it, and he
+    comes up by his own word and gives it."""
+    captain = w.people.captain
+    assert captain.where == captain.place == "cabin"
+    assert "in the cabin" in M.where_am_i(w, captain)
+    e = w.submit("set the jib")
+    assert e.kind == "order.rejected" and "You are in the cabin; go on deck" in e.text, e.text
+    assert w.submit("go on deck").kind == "captain.on_deck"
+    assert captain.where == captain.place == "quarterdeck"
+    assert "You are" not in w.submit("take in the jib").text
+
+
+@pytest.mark.parametrize("words", [BOOK, LETTER], ids=["a book", "a letter"])
+@pytest.mark.parametrize("ship", [*SMALL, "frigate-36"])
+def test_the_captain_stays_in_his_cabin_when_his_writing_is_done(ship, words):
+    w = at_sea(ship)
+    assert (w.people.captain.mirror is None) is (ship == "frigate-36")
+    assert w.submit(words).kind in ("book.drafted", "free.line")
+    w.run(900)
+    assert not w.people.captain.occupied
+    lines = [e for e in w.log if e.tick > 60 and "done" in e.text and "writing" in e.text]
+    assert [e.kind for e in lines] == ["person.free"] and "came on deck" not in lines[0].text
+    in_the_cabin(w)
+
+
+def test_his_writing_is_his_own_to_leave():
+    """He comes up in the middle of it, and is at it no longer: as in a ship with a master."""
+    w = at_sea("topsail-schooner")
+    w.submit(BOOK)
+    w.run(60)
+    captain = w.people.captain
+    assert captain.occupied and captain.task == "writing"
+    assert w.submit("go on deck").kind == "captain.on_deck"
+    assert not captain.occupied
+    w.run(900)
+    assert captain.where == "quarterdeck" and not [e for e in w.log if e.kind == "master.place"]
+
+
+@pytest.mark.parametrize("ship", SMALL)
+def test_noon_does_not_bring_a_captain_up_from_his_cabin(ship):
+    w = at_sea(ship, 11, 30)
+    assert w.submit("go below").kind == "captain.below"
+    w.run(1200)
+    captain = w.people.captain
+    assert captain.task == "sight" and captain.where == captain.place == "cabin"
+    w.run(3600)
+    assert not captain.occupied
+    assert any(e.kind == "nav.days_work" or "noon" in e.text.lower() for e in w.log)
+    assert not [e for e in w.log if e.kind == "master.place"]
+    in_the_cabin(w)
+
+
+def test_a_master_nobody_plays_goes_below_to_his_work_and_comes_up_as_he_did():
+    """The game is his own will: his line at the end of the day's work is what it was."""
+    w = at_sea("frigate-36", 11, 30)
+    master = her_master(w)
+    assert master.where == "quarterdeck"
+    w.run(1200)
+    assert master.task == "sight" and master.where == "quarterdeck"
+    w.run(900)
+    assert master.task == "day's work" and master.where == "gunroom"
+    w.run(3600)
+    assert master.where == "quarterdeck" and not master.occupied
+    said = [e.text for e in w.log if e.kind == "master.place"]
+    assert said == [f"{master.name} came on deck, the day's work done."]
+
+
+def test_a_master_sent_for_to_the_cabin_is_on_deck_for_the_noon():
+    w = at_sea("frigate-36", 11, 0)
+    master = her_master(w)
+    w.submit("go below")
+    w.submit("send for the master")
+    w.run(300)
+    assert master.where == "cabin"
+    w.run(2400)
+    assert master.task == "sight" and master.where == master.place == "quarterdeck"
+
+
+@pytest.mark.parametrize("road", ["checkpoint", "replay"])
+def test_a_save_with_his_two_places_apart_opens_with_one_his_room(road, tmp_path):
+    """As the build before saved him: his writing done, the reckoning's place on deck and his room
+    the cabin."""
+    w = at_sea("topsail-schooner")
+    w.submit(BOOK)
+    w.run(900)
+    captain = w.people.captain
+    captain.mirror.place = "on deck"
+    assert captain.place == "cabin"
+    path = replay.save_to_file(w, tmp_path / "apart.json")
+    if road == "replay":
+        path.with_suffix(".checkpoint").unlink()
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == road
+    assert "Mr Travers, below" in copy.submit("the master").text
+    in_the_cabin(copy)
