@@ -3351,3 +3351,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - OWNER's THIRD WORD on rocks/lookout (23:36; verbatim README + 330): work within the existing system; unabridged dangers; few abstractions; as in life; ships may be lost, not unfairly. MY AMENDMENTS: lookout question WITHDRAWN; reach plain and still (source/pilotage size; judged rock +quarter; never shows at LWS +half cable; shoal/bank extent >= cable); invariant = game's words never put a keel on the ground (no invented words); an AUDIT of foul-water practice vs the game by 134 (nothing built without my ruling). Triggers 134 (trig_01PH799w) + chart (trig_01LHsYQW) TO FIRE 23:42. Recorded + pushed.
 - 134's V341 trigger fired 23:37.
 - NEXT NUDGE 510. NEXT FAULT 348. Check-in 00:05.
+
+== 23:42 UTC 24 Dec ==
+- OWNER 23:39 (verbatim README + 330): no complex system for the lookout under water; rendering beneath the water in the view = possible later idea, not a requirement.
+- OWNER 23:40 (verbatim README): THE DECK VIEW FOLLOWS WHERE A PERSON STANDS (decks, tops, masthead; external now, interiors later; deck names added; player view + model pictures). TAKEN AS THE OWNER's WORD TO BUILD for external positions. NUDGE 510 (ef9e4d19): ships session asked for a PROPOSAL after pilots named; point 11 added to 151's brief (the one record names the place finely enough).
+- Rock amendments fired 23:42 to 134 + chart.
+- NEXT NUDGE 511. NEXT FAULT 348. Check-in 00:05.
