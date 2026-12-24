@@ -203,9 +203,10 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
             except Exception as again:  # noqa: BLE001
                 trace += (
                     f"\nand the leaving of {h.model_name or 'the model'} at the {h.station.name}'s "
-                    "station could not be made again. It is gone from this stopped game, and stays "
-                    "so; but a save of the game, loaded, may have it at the station again, and "
-                    f"seat it unasked even where it left for good:\n{_of(again)[1]}"
+                    "station could not be made again. It is gone from this stopped game, and its "
+                    "leaving is held to there and in every save of the game; but a save, loaded, "
+                    "may show it at the station still, and its ship's log may have other lines of "
+                    f"the leaving than this one:\n{_of(again)[1]}"
                 )
     except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
         trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
@@ -378,6 +379,7 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
     Nothing is saved here: the leaving's own save, asked as it left, is written after this."""
     from freesail.agents.agent import STATIONED
     from freesail.core import acts
+    from freesail.core.left_out import keep_on_the_game
 
     lefts = _own_leavings(h, kept, state, named)
     if not lefts:
@@ -400,7 +402,18 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
                 act = "left_after"
             h.door_act(act, reason, by, final=final)
     except Exception:
-        acts.set_state(h, now)  # not held again, whatever comes
+        # not held again, whatever comes; and what it left by is kept on the game too, of the last
+        # whole second, for a load whose record of the station has nothing of it
+        acts.set_state(h, now)
+        clock = h.world.clock
+        made = [
+            replace(x, tick=kept, stamp=clock.stamp()) if int(x.tick) > kept else x
+            for x in h.agent.leavings
+        ]
+        h.agent.leavings = tuple(made)
+        if h.agent.released_tick is not None:
+            h.agent.released_tick = min(int(h.agent.released_tick), kept)
+        keep_on_the_game(h.world, h.station.name, [x for x in made if int(x.tick) == kept])
         raise
     finally:
         h.save_fn = saver

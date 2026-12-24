@@ -193,7 +193,7 @@ def test_truth_7_998_no_models_leaving_is_lost_by_the_failure_of_anothers(fails,
     (other,) = {OURS, HERS} - {fails}
     assert [x.tick for x in held[other].agent.leavings] == [w.fault.kept]
     assert FAILS in w.fault.trace and fails in w.fault.trace and other not in w.fault.trace
-    assert "a save of the game, loaded, may have it at the station again" in w.fault.trace
+    assert "its leaving is held to there and in every save of the game" in w.fault.trace
     for h in held.values():
         assert h.agent.released and not seating(w, "captain", h.model_name).ok
     saved = json.loads(json.dumps(w.save()))
@@ -293,3 +293,58 @@ def test_truth_7_998_a_leaving_sent_after_an_earlier_release_leaves_that_as_it_w
         got = replay.replay(saved, ship_factory, road=road)
         assert not seating(got, "captain", h.model_name).ok, road
         assert got.log.digest() == w.log.digest(), road
+
+
+@pytest.mark.parametrize("acts", [True, False], ids=["its acts in the record", "an older game"])
+@pytest.mark.parametrize("way", ["for good", "by the token"])
+@pytest.mark.parametrize(
+    "at", ["before anything", "at its note", "at the log's line", "at the end"]
+)
+def test_truth_7_998_a_leaving_that_could_not_be_made_again_is_held_to_all_the_same(
+    at, way, acts, monkeypatch
+):
+    """Wherever the making again fails: whoever left for good is barred in every save of the stopped
+    game, and one that left by its own word is asked again, by each road; and the leaving is of
+    the last whole second, and no moment that never came in this game."""
+    w = frigate_world()
+    if not acts:
+        w.station_acts = w._acts_frames = None  # as a checkpoint of before package 42 has them
+    h = _held(w, "second officer", every=30)
+    w.run(29)
+    h.model = Fake([WAYS[way]], loop=True)
+    whole, fails = World._second, {"now": False}
+    held_by, name = {
+        "before anything": (h, "door_act"),
+        "at its note": (h, "note"),
+        "at the log's line": (w, "record"),
+        "at the end": (h, "_save"),
+    }[at]
+    real = getattr(held_by, name)
+
+    def cannot(*a: Any, **k: Any) -> Any:
+        if fails["now"]:
+            raise RuntimeError(FAILS)
+        return real(*a, **k)
+
+    def breaks(self: World) -> None:
+        whole(self)
+        fails["now"] = True
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", breaks)
+        m.setattr(held_by, name, cannot)
+        tick_breaks(w)
+    assert FAILS in w.fault.trace and h.agent.released
+    assert {x.tick for x in h.agent.leavings} == {29} and h.agent.released_tick == 29
+    saved = json.loads(json.dumps(w.save()))
+    games = [replay.replay(saved, ship_factory, road=r) for r in (ROADS if acts else ROADS[:1])]
+    for game in (w, *games):
+        rule = seating(game, "captain", h.model_name)
+        assert rule.left is not None and rule.left.tick == 29
+        assert not rule.ok if way == "for good" else rule.ask_again
+    for game in games:
+        again = game.agents["second officer"].agent
+        # its record has nothing of the leaving where the act failed before it was begun
+        assert again.released or at == "before anything"
+        assert len(again.leavings) + len(game.leavings_kept or []) == 1  # one leaving, once
