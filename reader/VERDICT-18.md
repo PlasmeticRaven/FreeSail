@@ -1,4 +1,8 @@
-# The reader's eighteenth verdict: the mended tests, 8bacdca5 on ac5d20f5
+# The reader's eighteenth verdict: the mended tests, 8bacdca5 and 3fedde01 on ac5d20f5
+
+**Both PASS.** 8bacdca5 is first; 3fedde01, which was named to me after I had pushed this, is the second part below.
+
+# 8bacdca5
 
 **PASS. No must, no should, one may.** OBSERVED unless I say READ. Only tests, a comment and the report are changed. No consent file is touched, and no real agent program was started.
 
@@ -41,3 +45,29 @@ My should of the seventeenth, and the second stop I saw missed, are both mended.
 ## Not checked
 
 Python 3.11, Windows and macOS, and the whole suite. The three things the report describes and leaves unbuilt are the lead's to rule on; I read them, and they agree with what I found.
+
+# 3fedde01, the stopped door's sixty seconds
+
+**PASS. No must, no should, one may.**
+
+**Is the figure put back, whatever way the test ends? Yes.** In a copy I made the test end by a failed assertion, by an exception, by an exit of the program and by a skip. Each time the figure was 60 inside the test, and 6 again when the next test began.
+
+**Does what the test protects still fail it? Yes.**
+
+| planted | the test should | it did |
+|---|---|---|
+| the stop no longer waits for the door's reader | fail | **caught** |
+| the door ended at once, with no Ctrl-C | fail | **caught** |
+| the door's answer to the stop 7 s late | pass | passed |
+
+**Does anything else test the six seconds themselves? No, nothing does.** I set the game's figure to 0.05 s, to 1 s and to ten minutes, and ran `test_harbour`, `test_outside_door` and `test_claude_door` whole on each: 240 passed, each time. So yes, this test can pass where the game's six seconds would cut a real door's last words.
+
+But this commit gives nothing up there. The test as it was, at 8bacdca5, also passed with the game's figure at 0.01, 0.05, 0.2 and 1 s, three times each. It never held the figure; it only failed when the machine was slow. Other tests do shorten the figure for themselves and see a door that does not answer ended (READ).
+
+## MAY
+
+2. **Nothing would notice if the six seconds were changed by mistake.** With ten minutes, a door that ignores the stop would hold it for ten minutes, and every test would pass. If the figure matters, one line can hold it, with no clock: that it is no less than a few seconds and no more than, say, ten.
+
+## Tests run
+
+`test_harbour`, whole, at 3fedde01: **72 passed**.
