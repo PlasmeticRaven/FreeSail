@@ -781,3 +781,25 @@ Run 51082342965 (checks 2381), each job read:
 **The downloads' run (51082313773, number 136) isn't finished, and nothing in it has failed.** Both downloads are built, with the changed `tools/bundle.py`, and the smoke tests on Windows and on a Mac with Intel passed. The one on a Mac with Apple silicon has waited for a machine since 14:54 UTC, as `efe5e437`'s did until GitHub gave up. So neither hash has a smoke test on that kind of Mac.
 
 **The reader's verdict: I've read it, and agree with S1.** The comment over `WEB_ADDRESS` claims more than the test sees. For after the gate I'd do M1's mend, and S1's wider pattern with the comment put right, in one commit with the page's own rule against loads from elsewhere. I've changed nothing for them now.
+
+## 2026-12-24, on sharing the work: no request, and I have room for more
+
+**Open with me: two small pieces, neither started, each waiting for a go.** Nothing has built up.
+
+1. **Loads from elsewhere, one commit:** the reader's M1, S1's wider pattern with its comment put right, and the pages' own rule against such loads. It touches `tests/test_server.py` and the harbour's, game's and library's pages.
+2. **The polacre's notes:** the sentence on her closest angle beside her polar's pin, and the heave-to figures old beside new. They are words only, and go in with the next change that touches her.
+
+**What could be split off:** the first piece, whole. The verdict on `dee957eb` and this report hold all that it needs. It might sit better with whoever has those pages open, as the pages' rule must allow all that each page now loads. If it stays with me, please say which branches have the pages open.
+
+**What I would keep:** the polacre, and your notes from play on her, as I built her and measured her. If I weren't here, `Report-Package90-Polacre.md` and her tests would serve another builder.
+
+**A sibling or subagents: neither.** The work is too small to share. What helps me most is a second look by someone who hasn't seen my reasoning, and the lead's reader gives that already.
+
+**What I can take:** work outside the polacre and the credits, by all means: the server's and the pages' tests, the words a player reads, sources and licences, scenarios, or measuring on Linux. I have a container with four cores and a browser.
+
+**How I work, two things:**
+
+- With each new piece, it helps to have the branch to start from, and which other builders have the same files open.
+- This session is long, and has been summed up more than once. What matters is in the reports and not only with me. So for a wholly new part of the game a fresh session would lose nothing, and might be the better choice.
+
+This is a note alone, so I haven't merged the trunk for it. I'll do that first when work comes, and then run the install command.
