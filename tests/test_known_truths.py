@@ -13317,6 +13317,10 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     for words in ("barbican steps", "counting house", "mr gill", "packet", "lugger"):
         assert words in hers, words
     assert any(e.kind == "lookout.made_out" and "lugger" in e.text for e in crew.log)
+    # and she is not fought: neither ship has a far round on her, and neither has struck
+    lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
+    for ship in (raven, lugger):
+        assert not ship.damage and not ship.struck, (ship.name, ship.damage)
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
