@@ -210,6 +210,9 @@ def person_of_actor(world: Any, actor: str | None) -> Any:
             # the player aboard another ship as a visitor (decision 62; package 65, step 4):
             # the prompt is his and not her captain's
             return visitor
+        landed = players_person_in_no_ship(world)
+        if landed is not None:
+            return landed
         try:
             return people.captain
         except IndexError:
@@ -226,6 +229,22 @@ def person_of_actor(world: Any, actor: str | None) -> Any:
         return stations.holder(station)
     except Exception:  # a people's build that cannot run holds nobody
         return None
+
+
+def players_person_in_no_ship(world: Any) -> Any:
+    """The player's person ashore or in a boat, where the prompt follows a ship that is not his:
+    one he was visiting, or one he watches. The prompt is his there still (carried fault 303; the
+    lead's ruling of 24 December: to follow a ship gives nobody her captain's voice). It fell to
+    her captain, and she got under way at the player's word from the quay."""
+    from freesail.world import knowledge
+    from freesail.world.hearing import own_hull
+
+    if not getattr(world, "is_followed", True) or knowledge._seat(world) is not None:
+        return None
+    person = knowledge.players_person(world)
+    if person is None or person.aboard or str(getattr(person, "home", "") or "") == own_hull(world):
+        return None
+    return person
 
 
 def _mustered(world: Any) -> bool:
@@ -892,6 +911,12 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(f"You are {place_words(person.where)}; the boat brings you aboard.")
     if ports is None or not ports.ports:
         raise OrderError("There is no ship's boat to send for you.")
+    # the ship he came ashore from, where she lies there still, and else his own
+    for hid in (person.left_hull, str(getattr(person, "home", "") or "")):
+        hull = hull_of(world, hid)
+        port = hull.dealings.in_port() if hull is not None else None
+        if port is not None and port.id == person.port:
+            return hull.dealings.fetch_person(person)
     return ports.fetch_person(person)
 
 
