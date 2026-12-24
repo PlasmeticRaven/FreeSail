@@ -15,6 +15,7 @@ from freesail.agents import OPT_OUT_TOKEN, Harness, Reply, SamplingPolicy
 from freesail.agents.agent import officer
 from freesail.agents.fake import Fake, call
 from freesail.agents.harness import seating
+from freesail.agents.remote import _save_in
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
@@ -45,9 +46,12 @@ WAYS = {
 }
 
 
-def _broken_as_they_leave(leavers: list[str], way: str, monkeypatch: Any, fails: str = "") -> Any:
+def _broken_as_they_leave(
+    leavers: list[str], way: str, monkeypatch: Any, fails: str = "", saves: Any = None
+) -> Any:
     """Our officer and the X's, each a model's, and the second in which the leavers have left broken
-    at its end; the act of the one who `fails`, made again, made to raise. The game and the two."""
+    at its end; the act of the one who `fails`, made again, made to raise; each leaving's own save
+    by the desk in the folder `saves`, if one is given. The game and the two."""
     w = hove_to_world()
     w.world_order(BRIG)
     w.run(61)
@@ -62,6 +66,8 @@ def _broken_as_they_leave(leavers: list[str], way: str, monkeypatch: Any, fails:
         policy = SamplingPolicy.in_lockstep(60, "urgent")
         h = Harness(hull, officer(policy, world=hull), Fake([act], loop=True))
         h.model_name, h.door, h.save_fn = name, "mcp", lambda *_: None
+        if saves is not None:
+            h.save_fn = lambda world, why: _save_in(saves, lambda _said: None, world, why)
         h.start()
         return h
 
@@ -154,6 +160,24 @@ def test_truth_7_998_with_the_deck_a_stand_down_and_a_leaving_after_it_are_both_
         assert a.released and not a.deck and game.log.digest() == w.log.digest()
         assert not seating(game, "captain", h.model_name).ok
         assert any(NOTE in e.text for e in game.log.all() if e.tick == 29)
+
+
+@pytest.mark.parametrize("who", [OURS, HERS])
+def test_truth_7_998_the_leavings_own_save_is_of_the_last_whole_second_and_has_it(
+    who, monkeypatch, tmp_path
+):
+    """The save a door writes at the leaving is asked in the second that breaks, and written once
+    that is out of the record: the breaking second is not in it to break again as it is loaded,
+    nor the model held at the second before, who left for good."""
+    w, _both = _broken_as_they_leave([who], "for good", monkeypatch, saves=tmp_path)
+    (path,) = tmp_path.iterdir()  # and no checkpoint of a stopped game
+    saved = replay.load_file(path)
+    assert saved["end_tick"] == w.fault.kept and saved["log_end"]
+    for road in ROADS:
+        got = replay.replay(saved, ship_factory, road=road)
+        assert got.clock.tick == w.fault.kept and not seating(got, "captain", who).ok, road
+        there = [h for hull in got.hulls.values() for h in hull.agents.values()]
+        assert [h.agent.released for h in there if h.model_name == who] == [True], road
 
 
 @pytest.mark.parametrize("fails", [OURS, HERS])

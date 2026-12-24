@@ -273,20 +273,21 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
-def _saved_in(folder: Path, world: Any, reason: str) -> tuple[str, str]:
-    """A station's game saved in the desk's folder: the file, and what whoever runs the game is
-    told, with the digest, so that a replay of the file can be checked against it (the
-    console's `replay` prints the same sixteen characters)."""
+def _save_in(folder: Path, say: Callable[[str], None], world: Any, reason: str) -> str:
+    """A station's game saved in the desk's folder under its own name, whichever ship the station
+    is of: the file. Whoever runs the game is told once it is written, with the digest, so that a
+    replay of the file can be checked against it (the console's `replay` prints the same sixteen
+    characters)."""
     from freesail.core import replay as replay_mod
-    from freesail.world.hulls import at_rest, seed_of
 
-    with at_rest(world) as game:  # the game's file and log, and not one ship's
-        path = folder / f"freesail-seed{seed_of(game)}-tick{game.clock.tick}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        p, alone = replay_mod.save_and_say(game, path)
-        digest = game.log.digest()[:16]
-    said = f"FreeSail: saved to {p} ({reason}); the log's digest is {digest}. {alone}".strip()
-    return str(p), said
+    path = folder / replay_mod.save_name(world)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def told(whole: Any, alone: str) -> None:
+        digest = whole.log.digest()[:16]
+        say(f"FreeSail: saved to {path} ({reason}); the log's digest is {digest}. {alone}".strip())
+
+    return str(replay_mod.save_to_file(world, path, then=told))
 
 
 # What a model is told when it has left the consent conversation, and when it left it for
@@ -630,9 +631,7 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
-        written, said = _saved_in(self.saves_dir, world, reason)
-        self.say(said)
-        return written
+        return _save_in(self.saves_dir, self.say, world, reason)
 
     # -- stationing ------------------------------------------------------------------
 
@@ -1090,9 +1089,8 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            written, said = _saved_in(self.saves_dir, world, reason)
+            written = _save_in(self.saves_dir, self.say, world, reason)
             seat.saves.append(written)
-            self.say(said)
             return written
 
         return save

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from freesail.agents import Fake, Harness, SamplingPolicy, call
 from freesail.agents.agent import captain as captain_station
 from freesail.agents.model import Reply
@@ -371,3 +373,171 @@ def test_a_boat_refused_beyond_the_pull_leaves_no_hull_made_for_nothing():
     assert e.kind == "order.rejected" and "beyond a boat's pull" in e.text, e.text
     assert far.crew is None and far.id not in w.hulls
     assert w.people.find("the master").aboard and not w.dealings.boat.away
+
+
+def test_the_save_written_when_a_model_leaves_a_consort_opens_in_a_new_process(tmp_path):
+    """Carried fault 294, from the owner's squadron game (23 December): the game writes a save when
+    a model leaves its station, handed the ship the station was in. Aboard a consort that was a
+    hull, the checkpoint's root a hull and the file named by her seed, and none of them opened. The
+    save is the game's whichever ship is asked for, and a process just started takes it up from its
+    checkpoint; so is any other of a hull, by the one road every save passes."""
+    import subprocess
+    import sys
+    import threading
+
+    from freesail.agents.remote import Desk
+    from freesail.core import replay
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves")
+    desk.mark(w)
+    h = _seat(hull, lambda last, turns: Reply())
+    w.run(30)
+    h.stand_down("the test")
+    (left,) = (tmp_path / "saves").glob("*.json")
+    assert left.name == f"freesail-seed{w.seed}-tick{w.clock.tick}.json"
+    handed = replay.save_to_file(hull, tmp_path / "handed.json")
+    code = (
+        "import sys; from freesail.core.replay import load_report\n"
+        "for p in sys.argv[1:]:\n"
+        "    w, r = load_report(p); print(type(w).__name__, r.how, w.clock.tick, len(w.hulls))"
+    )
+    read = subprocess.run(
+        [sys.executable, "-c", code, str(left), str(handed)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    line = f"World checkpoint {w.clock.tick} {len(w.hulls)}"
+    assert read.stdout.splitlines() == [line, line], (read.stdout, read.stderr[-600:])
+
+
+@pytest.mark.parametrize(
+    ("aboard", "more_s"),
+    [("a consort", 900), ("the first ship", 900), ("a consort, the first ship's speaking", 0)],
+)
+def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
+    aboard, more_s, tmp_path, monkeypatch
+):
+    """The code reader of 23 December on the save above: a model that calls `opt_out` itself is
+    heard within the tick, with its ship current and the followed ship's second half played. The
+    file was named by the consort's seed and held a log it had not the digest of. It is written
+    when the second is whole: named by the game's seed, read from its checkpoint by a new process,
+    and at the same second a quarter of an hour on what the game played on is, every ship of it.
+    Where a model aboard the first ship speaks in the second the consort's leaves, after it, the
+    save has its words: written at once it had the half of that second."""
+    import json
+    import subprocess
+    import sys
+    import threading
+
+    from freesail.agents import call
+    from freesail.agents.remote import Desk
+    from freesail.core import replay
+
+    w, _b, hull = _brig_alongside()
+    said: list[str] = []
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves", say=said.append)
+    desk.mark(w)
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    h = _seat(w.own if aboard == "the first ship" else hull, leaves)
+    if "speaking" in aboard:
+        # the first ship's stations come last in the second, the consort's tick being within it:
+        # her captain says a word in the second the consort's model leaves in
+        hers, on_tick = _seat(w.own, lambda last, turns: Reply()), Harness.on_tick
+
+        def heard(self):  # type: ignore[no-untyped-def]
+            on_tick(self)
+            if self is hers and h.agent.released and w.clock.tick == asked[-1]:
+                w.submit("say all is well", actor="the captain")
+
+        monkeypatch.setattr(Harness, "on_tick", heard)
+    for _ in range(900):
+        w.tick()
+        if h.agent.released:
+            break
+    assert h.agent.released and len(asked) == 2
+    (left,) = (tmp_path / "saves").glob("*.json")
+    assert left.name == f"freesail-seed{w.seed}-tick{w.clock.tick}.json" == replay.save_name(hull)
+    assert w.clock.tick == asked[-1]
+    digest = w.log.digest()
+    assert any(str(left) in s and digest[:16] in s for s in said), said
+    read = subprocess.run(
+        [sys.executable, "-c", WHOLE_GAME, str(left), str(more_s)],
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    assert read.returncode == 0, read.stderr[-800:]
+    how, why, at_first, after = json.loads(read.stdout.splitlines()[-1])
+    assert how == "checkpoint", why
+    assert at_first == _whole_game(w)
+    if not more_s:
+        assert any(e.tick == asked[-1] and "all is well" in e.text for e in w.own.log)
+    w.run(more_s)
+    assert after == _whole_game(w)
+
+
+def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_one(
+    tmp_path, monkeypatch
+):
+    """The clock stopped by a fault in the second a model leaves in, after it (`core.fault`: that
+    second is out of the record): what is written is the game to its last whole second, with no
+    checkpoint of half a one beside it, and it opens."""
+    import threading
+
+    from freesail.agents.remote import Desk
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path)
+    desk.mark(w)
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    h = _seat(hull, leaves)
+    hers, on_tick = _seat(w.own, lambda last, turns: Reply()), Harness.on_tick
+
+    def breaks(self):  # type: ignore[no-untyped-def]
+        on_tick(self)
+        if self is hers and h.agent.released:
+            raise RuntimeError("planted")
+
+    monkeypatch.setattr(Harness, "on_tick", breaks)
+    with pytest.raises(RuntimeError, match="planted"):
+        w.run(300)
+    assert w.fault is not None and w.clock.tick == asked[-1] - 1
+    (left,) = tmp_path.iterdir()
+    assert left.suffix == ".json"
+    monkeypatch.setattr(Harness, "on_tick", on_tick)
+    again, report = replay.load_report(left, ship_factory)
+    assert report.how == "replay" and again.clock.tick == w.clock.tick
+    assert again.log.digest() == w.log.digest()
+
+
+def _whole_game(w):
+    """Every ship's place, heading and log, and the time."""
+    ships = {}
+    for name, h in sorted(w.hulls.items()):
+        p = h.position
+        ships[name] = [p.lat_deg, p.lon_deg, float(h.ship.heading), h.log.digest()]
+    return [w.clock.tick, ships]
+
+
+WHOLE_GAME = """
+import json, sys
+from freesail.api.session import ship_factory
+from freesail.core.replay import load_report
+from tests.test_between_hulls import _whole_game
+w, r = load_report(sys.argv[1], ship_factory)
+first = _whole_game(w)
+w.run(int(sys.argv[2]))
+print(json.dumps([r.how, r.checkpoint, first, _whole_game(w)]))
+"""

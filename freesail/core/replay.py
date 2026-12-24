@@ -335,9 +335,46 @@ def replays_unasked(data: dict[str, Any]) -> bool:
     return True
 
 
-def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Path:
-    """`save_and_say`, for a caller that wants the save's path alone."""
-    return save_and_say(world, path, checkpoint)[0]
+def save_name(world: Any) -> str:
+    """The name a save the game makes of itself is given: by the game's seed, its first ship's,
+    whichever hull is asked or current, and its tick."""
+    from freesail.world.hulls import world_of
+
+    world = world_of(world)
+    first = world.__dict__.get("_own")
+    with world.as_hull(first) if first is not None else contextlib.nullcontext():
+        return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+
+
+def save_to_file(
+    world: World,
+    path: str | Path,
+    checkpoint: bool = True,
+    then: Callable[[World, str], None] | None = None,
+    beside: dict[str, Any] | None = None,
+) -> Path:
+    """`save_and_say`, for a caller that wants the save's path alone, and for a station's door.
+    A game is saved whole whoever asks: handed a hull, as a station aboard a consort holds her
+    for its world, it is her World's (carried fault 294).
+
+    Asked in the middle of a second, by a model that leaves by its own reply, it is written when
+    the second is whole (`World.when_whole`): a consort's part of it is played within the
+    followed ship's, and a save taken there would be of half a second. In a second that breaks
+    it is written once that is out of the record, and is of the last whole one (`core.fault`).
+    `then` is called once it is written with the World, the followed hull current, and what the
+    player is told of it besides (`save_and_say`)."""
+    from freesail.world.hulls import at_rest, world_of
+
+    path = Path(path)
+
+    def write() -> None:
+        with at_rest(world) as game:
+            _path, said = save_and_say(game, path, checkpoint, beside)
+            if then is not None:
+                then(game, said)
+
+    world_of(world).when_whole(write)
+    return path
 
 
 def save_digest(data: dict[str, Any]) -> str:

@@ -184,9 +184,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    from freesail.world.hulls import seed_of
-
-    return f"freesail-seed{seed_of(world)}-tick{world.clock.tick}.json"
+    return replay_mod.save_name(world)
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -206,16 +204,16 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        from freesail.world.hulls import at_rest
+        path = agent_save_path(w)
 
-        with at_rest(w) as game:  # the game's file and log, and not one ship's
-            p, alone = replay_mod.save_and_say(game, agent_save_path(game))
-            digest = game.log.digest()[:16]
-        if out is not None:
-            # the digest, so a replay of the file can be checked against it (`replay`)
-            said = f"Saved to {p} ({reason}); the log's digest is {digest}. {alone}"
-            print(said.strip(), file=out, flush=True)
-        return str(p)
+        def told(whole: World, alone: str) -> None:
+            if out is not None:
+                # the digest, so a replay of the file can be checked against it (`replay`)
+                said = f"Saved to {path} ({reason}); the log's digest is "
+                said += f"{whole.log.digest()[:16]}. {alone}"
+                print(said.strip(), file=out, flush=True)
+
+        return str(replay_mod.save_to_file(w, path, then=told))
 
     existing = world.agents.get("watcher")
     if existing is not None:

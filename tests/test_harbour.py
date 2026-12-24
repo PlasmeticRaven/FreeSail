@@ -37,7 +37,7 @@ import yaml
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
-from own_page import PAGE_OPEN_MS, PageClient, close_served  # noqa: E402
+from own_page import GAME_IN_THE_PAGE, PAGE_OPEN_MS, PageClient, close_served  # noqa: E402
 
 from freesail import settings as S  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
@@ -855,6 +855,32 @@ def _ended_while_a_page_asks(port) -> list[dict]:
     for asker in askers:
         asker.join(5)
     return seen
+
+
+def test_the_end_of_a_game_names_a_save_that_several_seats_left_once(
+    port, client, tmp_path, monkeypatch
+):
+    """Nudge 454: the stations of a squadron stood down in one second leave one game, and it is
+    one file; the end of the game says its name once, and another save's beside it."""
+    from types import SimpleNamespace
+
+    begun = client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200
+    h = client.app.state.harbour
+    seats = {k: SimpleNamespace(saves=["old.json"], released=True) for k in ("a", "b", "c")}
+    monkeypatch.setattr(h.driver.desk, "seats", dict(seats))
+    door = SimpleNamespace(id="d", running=True)
+    monkeypatch.setattr(h, "doors", {"d": door})
+
+    def stopped(_id: str) -> None:
+        door.running = False
+        for k, name in (("a", "one"), ("b", "one"), ("c", "another")):
+            seats[k].saves.append(str(tmp_path / f"{name}.json"))
+
+    monkeypatch.setattr(h, "stop_door", stopped)
+    ended = client.post("/api/harbour/end", json={"lose_unsaved": True})
+    assert ended.status_code == 200, ended.text
+    assert ended.json()["lines"][-1].endswith("was saved as one, another, among your saves.")
 
 
 def test_truth_7_771_a_page_that_asks_while_a_game_ends_finds_one_whole_game_or_none(port, client):
@@ -2265,9 +2291,7 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(
     assert new == old.replace("\nseed: 7\n", "\nseed: 11\n")
     # the game's page reads the game started
     pg.goto(live.url + "/")
-    pg.wait_for_function(
-        "document.getElementById('status').textContent === 'connected'", timeout=PAGE_OPEN_MS
-    )
+    pg.wait_for_function(GAME_IN_THE_PAGE, timeout=PAGE_OPEN_MS)
     assert "schooner" in pg.inner_text("#ship-name")
     assert errors == []
 
@@ -3544,9 +3568,14 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
     pg.uncheck('[data-set="view.shadows"]')
     pg.uncheck('[data-set="view.coast"]')
     pg.select_option('[data-set="view.hull_light"]', "smooth")
+    # the most ships drawn (the owner, 2026-12-22): empty until set, then the driver's at once
+    assert pg.input_value('[data-set="view.ships_most"]') == ""
+    assert port.harbour.driver.ships_most is None
+    pg.fill('[data-set="view.ships_most"]', "7")
     pg.click("#btn-settings-save")
     pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
     view = port.harbour.settings()["view"]
+    assert view["ships_most"] == 7 == port.harbour.driver.ships_most
     assert [p for p in S.VIEW_PARTS if not view[p]] == ["shadows", "coast"]
     assert view["hull_light"] == "smooth"
     served = pg.evaluate("() => fetch('/api/harbour/view').then(r => r.json())")
@@ -3566,7 +3595,50 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
     assert not pg.is_checked('[data-set="view.shadows"]')
     assert pg.is_checked('[data-set="view.light"]')
     assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert pg.input_value('[data-set="view.ships_most"]') == "7"
     assert pg.inner_text("#st-refusal").startswith("This build does not know view.rain, ")
+    assert not errors
+
+
+def test_in_the_browser_the_view_draws_as_many_ships_as_the_player_sets(browser_page):
+    """The owner's change of 2026-12-22 (carried fault 270), end to end: six ships in sight of a
+    game whose own number is four, the clock held. The page draws the nearest four; the setting kept
+    at six, all six, two of them past the world's own number; and at two, the nearest two: each as
+    it is kept, on the page already open."""
+    from test_brains import put
+
+    from freesail import units
+    from freesail.api import queries
+    from freesail.world.geo import destination
+
+    pg, live, port, errors = browser_page
+    port.harbour.start({"scenario": "data/scenarios/encounter.yaml"})  # the clock held
+    d = port.driver
+    with d.lock:
+        w = d.world
+        w.crewed_settings = {"cap": 1}  # so that the world's own number is the least, four
+        for i, cables in enumerate((14.0, 8.0, 20.0, 11.0, 17.0, 6.0)):
+            off = destination(w.position, 60.0 * i, cables * units.CABLE)
+            where = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+            put(w, "merchant brig", "britain", where, "bound for Falmouth", name=f"Brig {i}")
+        w.run(61)
+        near = [s["key"] for s in queries.snapshot(w, 6)["ships"]]
+    assert len(near) == 6
+    pg.goto(live.url + "/?view=webgl")
+    pg.wait_for_function("window.FreeSailApp && FreeSailApp.state.snapshot", timeout=60_000)
+    if not pg.evaluate("() => window.ShipGL.available()"):
+        pytest.skip("this Chromium gives no WebGL2")
+    drawn = "(keys) => JSON.stringify(FreeSailApp.shipsDrawn()) === JSON.stringify(keys)"
+    pg.wait_for_function(drawn, arg=near[:4], timeout=60_000)
+    keep = """(most) => fetch("/api/harbour/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings: { view: { ships_most: most } } }),
+    }).then((r) => r.status)"""
+    for most in (6, 2):
+        assert pg.evaluate(keep, most) == 200
+        assert d.ships_most == most
+        pg.wait_for_function(drawn, arg=near[:most], timeout=60_000)
     assert not errors
 
 

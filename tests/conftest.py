@@ -260,9 +260,24 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for f in ("the frigate", "the brig")
         ),
         *(
+            "test_station_saves.py::test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_"
+            f"it_has_no_other_road[the brig-{saver}]"
+            for saver in ("by a door", "at once")
+        ),
+        *(
             "test_station_saves.py::test_truth_7_998_a_station_stood_down_and_loaded_is_taken_"
             f"again[{how}]"
             for how in ("in its own turn", "by a door, between two ticks")
+        ),
+        # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
+        # both roads (6.5 to 13 s each on four loaded cores)
+        *(
+            "test_consort_leaving_saved.py::test_truth_7_998_the_save_made_at_a_leaving_has_it_"
+            f"whichever_ship_was_left[{who}-{way}-{how}-{followed}]"
+            for who in ("a model aboard us", "a model aboard the X")
+            for way in ("opt_out", "stand_down")
+            for how in ("between two seconds", "by its own reply, inside one")
+            for followed in ("the ship", "X")
         ),
         # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
         # she drags (five seconds, built once a worker) and given each order the game names; a
@@ -332,6 +347,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
             "test_leaving_in_a_broken_second.py::test_truth_7_998_no_models_leaving_is_lost_by_the_"
             f"failure_of_anothers[{fails}]"
             for fails in ("a model aboard us", "a model aboard the X")
+        ),
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_the_leavings_own_save_is_of_the_"
+            f"last_whole_second_and_has_it[{who}]"
+            for who in ("a model aboard us", "a model aboard the X")
         ),
         "test_leaving_in_a_broken_second.py::test_truth_7_998_one_carried_to_another_ship_who_then_"
         "stands_down_has_left",

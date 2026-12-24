@@ -16,6 +16,7 @@ from freesail.agents.agent import officer
 from freesail.agents.fake import Fake, call
 from freesail.api.session import ship_factory
 from freesail.core import replay
+from freesail.world.hulls import at_rest
 from tests.test_crews import hove_to_world
 
 
@@ -114,6 +115,18 @@ def _desk(folder, said):
     return remote.Desk._saver(desk, SimpleNamespace(saves=[]))
 
 
+def _at_once(folder, said):
+    """A save written where it is asked, in the middle of the second, as no door's is now."""
+
+    def save(world, _reason):
+        path, words = replay.save_and_say(world, folder / "at-once.json")
+        with at_rest(world) as game:
+            said.append(f"{game.log.digest()[:16]} {words}")
+        return str(path)
+
+    return save
+
+
 HOUR = 3600
 SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
 STANDS_DOWN = Reply(calls=(call("stand_down", note="Off."),))
@@ -127,8 +140,9 @@ def test_truth_7_998_a_station_that_stands_down_in_its_own_turn_leaves_the_game_
     """Its turn comes within its ship's own tick, in the middle of the World's second: here at
     eleven of the forenoon, with six bells still to strike and the log to heave aboard the other
     ship. A checkpoint of that began at the next second without them, and at noon the account was
-    eight cables out. The save has none, and says so; replayed, it is the game played. The digest
-    the door tells and the file's name are the game's, whichever ship is followed."""
+    eight cables out. The save is written when the second is whole, and is the game played, taken
+    from its checkpoint and replayed alike. The digest the door tells and the file's name are the
+    game's, whichever ship is followed."""
     w, h = _game(aboard, every=HOUR - 61)  # her turn falls on the hour
     if followed == "the brig":
         w.follow("X")
@@ -144,21 +158,26 @@ def test_truth_7_998_a_station_that_stands_down_in_its_own_turn_leaves_the_game_
     h.model = Fake([act], loop=True)
     w.run(HOUR + 60 - w.clock.tick)
     assert h.agent.released and h.agent.released_tick == HOUR, h.agent.words()
-    (game,) = tmp_path.iterdir()  # and no checkpoint
+    (game,) = tmp_path.glob("*.json")
     assert game.name == f"freesail-seed7-tick{HOUR}.json"
-    assert said[0].endswith(
-        "It was made in the middle of a second and has no checkpoint, so it will be slower to load."
-    )
-    back, report = replay.load_report(game, ship_factory)
-    assert report.how == "replay"
-    assert not any("parted" in t or "differ" in t for t in report.words), report.words
-    for world in (w, back):
+    (alone := tmp_path / "alone").mkdir()
+    (alone / game.name).write_bytes(game.read_bytes())
+    backs = []
+    for path, how in ((game, "checkpoint"), (alone / game.name, "replay")):
+        back, report = replay.load_report(path, ship_factory)
+        assert report.how == how and back.clock.tick == HOUR, report.checkpoint
+        assert not any("parted" in t or "differ" in t for t in report.words), report.words
+        assert said[0].endswith(f"the log's digest is {back.log.digest()[:16]}."), said
+        backs.append(back)
+    for world in (w, *backs):
         world.run(HOUR + 1800 - world.clock.tick)
-    for hid, hull in w.hulls.items():
-        play = [(e.tick, e.kind, e.text) for e in hull.log]
-        assert [(e.tick, e.kind, e.text) for e in back.hulls[hid].log] == play, hid
-    bells = [e for e in back.hulls["the ship"].log if e.kind == "clock.bell" and e.tick == HOUR]
-    assert bells and "bells" in bells[0].text
+    for back in backs:
+        for hid, hull in w.hulls.items():
+            play = [(e.tick, e.kind, e.text) for e in hull.log]
+            assert [(e.tick, e.kind, e.text) for e in back.hulls[hid].log] == play, hid
+        ours = back.hulls["the ship"].log
+        bells = [e for e in ours if e.kind == "clock.bell" and e.tick == HOUR]
+        assert bells and "bells" in bells[0].text
 
 
 @pytest.mark.parametrize("how", ["in its own turn", "by a door, between two ticks"])
@@ -199,23 +218,26 @@ def test_truth_7_998_a_station_stood_down_and_loaded_is_taken_again(how, tmp_pat
     assert asked[0] == asked[1] and asked[0][1] >= 4, asked
 
 
+@pytest.mark.parametrize("saver", [_desk, _at_once], ids=["by a door", "at once"])
 @pytest.mark.parametrize("aboard", ["the frigate", "the brig"])
 def test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_it_has_no_other_road(
-    aboard, tmp_path, monkeypatch
+    aboard, saver, tmp_path, monkeypatch
 ):
     """A game this build would not replay unasked has nothing but its checkpoint: it is written,
-    and loads, whichever ship the station is aboard."""
+    and loads, whichever ship the station is aboard. A door's is of the whole second, and has
+    nothing to say of it; one written at once is a second short, and says so."""
     monkeypatch.setattr(replay, "_replays", lambda *_a, **_k: False)
     w, h = _game(aboard)
     said = []
-    h.save_fn = _desk(tmp_path, said)
+    h.save_fn = saver(tmp_path, said)
     h.model = Fake([STANDS_DOWN], loop=True)
     w.run(400)
     (game,) = tmp_path.glob("*.json")
     back, report = replay.load_report(game, ship_factory)
     assert report.how == "checkpoint", report.checkpoint
     assert back.log.digest()[:16] in said[0]
-    assert said[0].endswith(SHORT) and SHORT in report.words
+    short = saver is _at_once
+    assert said[0].endswith(SHORT) is short and (SHORT in report.words) is short
 
 
 SHORT = (
@@ -228,7 +250,7 @@ SHORT = (
 def test_truth_7_998_a_save_a_second_short_says_so_at_the_save_and_at_the_load(tmp_path):
     """The lead's reader's case: an older build's game, which this one replays only when asked,
     a brig put in it and her captain stood down on the hour. The frigate's six bells are not in
-    the save, and everything looked right."""
+    the save, and everything looked right. (Written at once, as every door's was then.)"""
     import gzip
     import json
 
@@ -256,7 +278,7 @@ def test_truth_7_998_a_save_a_second_short_says_so_at_the_save_and_at_the_load(t
     h = Harness(brig, captain(every, 3600, world=brig), Fake([act], loop=True))
     h.model_name, h.door = "the fake", "runner"
     said = []
-    h.save_fn = _desk(tmp_path, said)
+    h.save_fn = _at_once(tmp_path, said)
     h.start()
     w.run(2 * HOUR - w.clock.tick)
     assert h.agent.released and h.agent.released_tick == 2 * HOUR, h.agent.words()

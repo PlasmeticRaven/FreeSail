@@ -430,11 +430,12 @@ def _station(args: argparse.Namespace, world: World | None = None) -> Station:
 
 def _save_fn(path: str, beside: dict[str, Any] | None = None):
     def save(world: World, reason: str) -> str:
-        p, alone = replay_mod.save_and_say(world, path, beside=beside)
-        if alone:
-            # to whoever runs it, and not into what the model is served
-            print(f"Saved to {p}. {alone}", file=sys.stderr)
-        return str(p)
+        def told(_whole: World, alone: str) -> None:
+            if alone:
+                # to whoever runs it, and not into what the model is served
+                print(f"Saved to {path}. {alone}", file=sys.stderr)
+
+        return str(replay_mod.save_to_file(world, path, then=told, beside=beside))
 
     return save
 

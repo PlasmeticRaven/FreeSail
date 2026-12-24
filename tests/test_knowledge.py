@@ -2076,6 +2076,75 @@ def test_a_seat_without_the_deck_is_answered_its_readings_and_refused_its_orders
     assert e.kind == "agent.refused" and "has not the deck" in e.text
 
 
+def test_a_seated_officer_without_the_deck_sees_to_himself():
+    """The owner, playing the gate as the officer while a model had the deck (23 December): "when I
+    don't have the deck, I can't perform any self orders (how am I, go to the gunroom, eat, drink,
+    sleep)". A person's own moves and needs are his with the deck or without, for the player at a
+    station as for a model there, from the one list of them; the ship's orders still wait for it."""
+    from freesail.agents import tools
+    from freesail.ui.server import Driver
+    from freesail.world.needs import needs_of
+
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    assert not s.agent.deck
+    d = Driver(w)
+    d.tick(60)
+    me = w.needs.person_of(s.order_actor)[0]
+    for line in ("how am I", "eat", "drink"):
+        e = d.submit(line)
+        assert e.kind == "needs.answer" and "has not the deck" not in e.text, (line, e.kind, e.text)
+    for line, there in (("go to the gunroom", "gunroom"), ("come on deck", "quarterdeck")):
+        e = d.submit(line)
+        assert e.kind not in ("agent.refused", "order.rejected"), (line, e.kind, e.text)
+        d.tick(300)
+        assert me.where == there, (line, me.where)
+    d.submit("go below")
+    d.tick(300)
+    needs_of(me).awake_h = 16.0  # a long day: he may sleep
+    e = d.submit("sleep")
+    assert e.kind == "needs.answer" and e.text.startswith("You turn in below"), (e.kind, e.text)
+    for line in ("set the royals", "tack ship", "drop the anchor"):
+        e = d.submit(line)
+        assert e.kind == "agent.refused" and "has not the deck" in e.text, (line, e.kind, e.text)
+    # the one list, whoever holds the station
+    for line in ("how am I", "sleep", "go below", "draft a book", "say good morning"):
+        assert tools.off_watch_order(w, "officer", line), line
+    for line in ("set the royals", "tack ship", "the officer may go below"):
+        assert not tools.off_watch_order(w, "officer", line), line
+
+
+@pytest.mark.parametrize("listed", [True, False], ids=["", "an older checkpoint"])
+@pytest.mark.parametrize("deck", [False, True])
+def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(
+    tmp_path, deck, listed
+):
+    """The owner's save of 23 December, taken up by a server just started: nobody has been seated
+    in that process, and the officer at his station is still a person who eats and drinks, with
+    the deck or without it. The stations the game knows are its own and in its checkpoint, and no
+    list of the process's is asked; and one from before they were is given them as it is read."""
+    from freesail.core import replay
+    from freesail.ui.server import Driver
+
+    w = world_at()
+    s = seat_player(w, "officer", door="browser")
+    if deck:
+        assert w.submit("you have the deck").kind == "agent.deck"
+    w.run(60)
+    if not listed:
+        w.__dict__.pop("_station_titles", None)
+    path = replay.save_to_file(w, tmp_path / "officer.json")
+    again, report = replay.load_report(path)
+    assert report.how == "checkpoint", report.checkpoint
+    seat = again.player_seat
+    assert seat.station.name == s.station.name and seat.agent.deck is deck
+    d = Driver(again)
+    for line in ("how am I", "eat", "drink"):
+        e = d.submit(line)
+        assert e.kind == "needs.answer", (line, e.kind, e.text)
+    assert again.is_station(seat.station.title) and not again.is_station("the captain's clerk")
+
+
 def test_a_visitors_word_to_the_captain_goes_to_her_captain_and_is_shown_him():
     """Truth 7-458, (b) (package 98, the lead's addition of 2026-11-10): the player a visitor
     aboard another ship (no captive) says and asks his word to her captain, a line of her log

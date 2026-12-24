@@ -300,6 +300,9 @@ class Driver(FaultKeeper):
         # the folders the server reads and writes files in (package 115, part A); the app
         # gives its own (`create_app`: the saves place, the player's scenarios place)
         self.places = Places()
+        # the most ships in sight served for the WebGL view: the player's setting, which the
+        # harbour gives (`view.ships_most`); None for as many as may be at full detail
+        self.ships_most: int | None = None
         self._listeners: list[Listener] = []
         self._stop = threading.Event()
         self._ticks_since_snapshot = 0
@@ -483,7 +486,7 @@ class Driver(FaultKeeper):
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
             try:
-                snap = queries.snapshot(self.world)
+                snap = queries.snapshot(self.world, self.ships_most)
                 if self.desk is not None:
                     snap["agents"] = self.desk.stations()
                 snap["driver"] = self.state()
@@ -1662,7 +1665,7 @@ def create_app(
         """A ship in sight's drawing by the key the snapshot serves her under (package 135,
         step 6), only while she is in sight: her parts and their sizes in her own frame."""
         with driver.lock:
-            drawing = viewer_ships.graph_of(driver.world, key)
+            drawing = viewer_ships.graph_of(driver.world, key, driver.ships_most)
             if drawing is None:
                 raise HTTPException(status_code=404, detail="No such sail in sight.")
             return JSONResponse(drawing)

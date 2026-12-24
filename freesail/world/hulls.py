@@ -226,11 +226,6 @@ def at_rest(handle: Any) -> Iterator[Any]:
         yield world
 
 
-def seed_of(game: Any) -> int:
-    """The game's seed, as its save has it: the first hull's, whichever is followed."""
-    return int(getattr(game.__dict__.get("_own"), "seed", game.seed))
-
-
 def players_id(world: Any) -> str:
     """The id of the player's ship now (package 60; `docs/design/Design-ShipBought.md` §2):
     the hull `World.players` names, the first hull's `own_id()` until the player takes

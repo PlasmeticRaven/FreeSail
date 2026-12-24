@@ -1106,6 +1106,7 @@ class Harbour:
         from freesail.agents import director as director_mod
 
         director_mod.set_seat_doors(driver.world, self)
+        self.view_to_driver()
         on_replace = getattr(driver, "on_replace", None)
         if callable(on_replace):
             on_replace(self._taken_up)
@@ -1122,12 +1123,22 @@ class Harbour:
 
         director_mod.set_seat_doors(old, None)
         director_mod.set_seat_doors(new, self)
+        self.view_to_driver()
         for ident in tuple(self._player_codex):
             door = self.doors[ident]
             self._release(door)
             threading.Thread(target=door.stop, daemon=True).start()
 
     # -- settings ------------------------------------------------------------------
+
+    def view_to_driver(self) -> bool:
+        """The most ships the view draws (`view.ships_most`), given to the driver that serves
+        them: at the start, at each new game and as the settings are kept. Whether it changed."""
+        s, _error = self.settings_or_defaults()
+        most = s["view"][settings_mod.SHIPS_MOST]
+        changed = getattr(self.driver, "ships_most", None) != most
+        self.driver.ships_most = most
+        return changed
 
     @property
     def path(self) -> Path:
@@ -1811,12 +1822,15 @@ class Harbour:
                     with contextlib.suppress(Exception):
                         self.stop_door(door.id)
             # the saves the stand-downs wrote, by the seats' own record of them (not by the
-            # saves place's names, which a save of the same name would hide)
-            written = [
-                Path(path).stem
-                for seat in seats
-                for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
-            ]
+            # saves place's names, which a save of the same name would hide), each once: those
+            # who leave in one second leave one game, and it is one file
+            written = list(
+                dict.fromkeys(
+                    Path(path).stem
+                    for seat in seats
+                    for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
+                )
+            )
         lines = ["The game is ended."]
         if written:
             lines.append(
@@ -3154,6 +3168,8 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 )
             except settings_mod.SettingsNotRead as e:
                 raise HarbourError(str(e), 409) from None
+            if h.view_to_driver() and h.started:
+                h.driver.emit_snapshot()  # the open pages drawn anew, the clock held or not
             return {"path": str(path), "settings": h.settings(), "said": said}
 
         return call(save)

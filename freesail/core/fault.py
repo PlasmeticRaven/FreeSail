@@ -27,9 +27,11 @@ Two things of the broken second do reach the disk, and are left there:
   whoever reads the file. A load makes them again from the record; the one it takes from the
   file is the count of a Python order whose own file is not there (`standing.restore_absent`),
   which it lists and does not run.
-- **A save written inside the second before it broke**, by a station that left in it
-  (`Harness._save`): it ends at the broken second, and stays where it was written (carried
-  fault 236). Nothing is promised here of how it loads.
+- **A save written inside the second before it broke**, by whatever calls `replay.save_and_say`
+  there: it ends at the broken second, and stays where it was written (carried fault 236).
+  Nothing is promised here of how it loads. No door does so: a station's leaving asks for its
+  save, and that is written when the second is over (`World.when_whole`), of the last whole one
+  where it broke, and under the name it was asked by, with the leaving in it.
 
 **The drivers say it** (`ui.server.Driver`, `ui.console.Console`, `agents.repl`): to the player
 (`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the
@@ -371,7 +373,7 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
     fault 302): it is the model's word and none of the second's work, and a load of the stopped
     game had the station held again, and seated unasked whoever had left for good. The station is
     as its last act before the second left it, and leaves by the road a door takes after a fault.
-    Nothing is saved here: the leaving's own save was written as it left, and the next has it."""
+    Nothing is saved here: the leaving's own save, asked as it left, is written after this."""
     from freesail.agents.agent import STATIONED
     from freesail.core import acts
 

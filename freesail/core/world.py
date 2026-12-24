@@ -9,8 +9,10 @@ and `save`. Determinism: same seed, same scenario, same ship, same
 from __future__ import annotations
 
 import math
+import sys
 import threading
-from collections.abc import Iterator
+import weakref
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import MISSING, asdict, dataclass, field, fields, replace
 from datetime import datetime, timedelta
@@ -2785,6 +2787,7 @@ class World:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
         kept, held = self.clock.tick, fault_mod.held_now(self)
         self.__dict__["_in_a_second"] = True
+        due = _DUE[self] = []
         try:
             self._second()
         except BaseException as e:  # an interrupt leaves the second as much undone
@@ -2792,6 +2795,23 @@ class World:
             raise
         finally:
             self.__dict__.pop("_in_a_second", None)
+            _DUE.pop(self, None)
+            for do in due:
+                try:
+                    do()
+                except Exception as e:  # noqa: BLE001 - a full disk stops no clock
+                    said = f"{type(e).__name__}: {e}"
+                    print(f"Not done at the second's end: {said}", file=sys.stderr, flush=True)
+
+    def when_whole(self, do: Callable[[], None]) -> None:
+        """`do` now, or at the end of the second where the World is in the middle of one: what
+        reads the World whole is not done with one ship's second played and another's not (a
+        save asked by a model that leaves by its own reply, which is given within the tick)."""
+        due = _DUE.get(self)
+        if due is None:
+            do()
+        else:
+            due.append(do)
 
     def _refuse_if_stopped(self) -> None:
         """A driver's line that moves the game's eye, refused in words (a `ValueError`) while
@@ -3259,6 +3279,9 @@ from freesail.world.hulls import PER_SHIP_FIELDS as _PER_SHIP_FIELDS  # noqa: E4
 from freesail.world.hulls import delegated as _delegated  # noqa: E402
 
 _CURRENT = threading.local()
+# What waits for a World's second to be whole (`World.when_whole`), while one is worked; beside the
+# World and not on it, so that a copy taken meanwhile holds none of it
+_DUE: weakref.WeakKeyDictionary[World, list[Callable[[], None]]] = weakref.WeakKeyDictionary()
 
 
 def _current_hulls(world: Any) -> list[Any]:
