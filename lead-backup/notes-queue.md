@@ -3155,3 +3155,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - ST MALO: road moves 400 m west (own commit, old beside new; gives up my ruling of pkg 111's place); correction recorded under 184. Chart holds unpushed: St Malo mend, Dartmouth a8553f2d, Mylor cb8b4f1d, Black Rock 9ff87cb4, 290 ffe952e5.
 - 148 asked 20:18 to look at test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last (failed once under load for chart).
 - LOCAL AGENTS RUNNING: a48228bf1acfb0f93 (triage squadron), a8dcd2363b9c56158 (triage single ships), af7a (step 0 test) = THREE.
+- 20:22: THE OWNER's FIRST QUESTION on the squadron save (word for word in the playtest README): how was the admiral's station lost after being taken aboard the Bellerophon; put to triage reader a48228 (-> $S/tri-a/ADMIRAL.md, summary to me first). SWEEPS: the record says A7 placed AFTER THE GATE by me (nudge 295, X-10); the gate's doc did not say so and named "the tartane's sweeps" to try: MY OMISSION, told to the owner. Ships session's ten lines on A7 received (the xebec's sixteen sweeps; tartane never promised any; captains' use and the view's drawing are to be ruled). A7 = the next thing to present to the owner after the gate.
+
+== 20:27 UTC 24 Dec ==
+- THE OWNER's RULING ON 314 (about 20:22, word for word in the record and the playtest README): he stays below until he comes up himself; the same for any person an order carries elsewhere. NUDGE 483 sent (trunk d6558d1b): the list first, then build on my word, own branch from the trunk; two readers + whole run. NEXT NUDGE 484.
+- 138: design for the ruling on 302 TAKEN (fired 20:23): A yes, B as proposed, C as is; join local b8812828 gate running; names join + (a)(b)(c) when green; the ruling's commit after. 138's stage must be stacked on 148 (remote.py, conftest.py may conflict).
+- STEP 0: af7a passed fb957f68 (no must, one may: the test cites fault 287 wrongly -> tell chart). WHOLE RUN 316 = 51660678592 started 20:21 on claude/trial-4 cec9d46b: DO NOT PUSH TO trial-4.
+- WHOLE RUN 315 = 51658651214 on claude/trial 66b8719f (148's stack): DO NOT PUSH TO claude/trial.
+- 148's tests-only 8bacdca5: door's reader V18 (fired 20:23) + ac31 local (resumed 20:24; stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wt148x head d66a9f73 -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/verdict-148-tests-8bacdca5.md). Merges by kind after the stack.
+- LOCAL RUNNING: two triage readers + ac31 = THREE.
+- MERGE ORDER NOW: 148 stack (315) -> chart step 0 (316, stacked on 148) -> 282 (V9 out) -> 138 (join) -> officer -> 303.
