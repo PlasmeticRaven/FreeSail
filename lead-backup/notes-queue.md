@@ -3218,3 +3218,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 == 21:27 UTC 24 Dec ==
 - CHART on CARTAGENA (fault 99): a WALL across the mouth (modern breakwaters fused; 0.4 m over datum); Tofiño 1788 plan (public domain) shows it open. MY RULING: CARTAGENA OPENS; patch after Dartmouth (fired 21:26). NEW FAULTS 339 (Oran, Genoa shut; Civita Vecchia, Palermo, Palma, Barcelona shoaled by modern works), 340 (25 dangers moved up to 400 m). The cable's reach for a rock of known size: under 330: FOR THE OWNER's WORD. Trunk d1cc4978. NEXT FREE FAULT 341.
 - CHECK-IN fired 21:22; RE-ARMED ONE: trig_01LGLtKnrt7TkEoNVTYuoXpP fires 22:04.
+
+== 21:34 UTC 24 Dec ==
+- OWNER RULED rocks + breakwaters (recorded 9221ee0d). SENT 21:33: chart (trig_01C71m9k: build Cartagena then the six of 339, Oran first; dangers' sizes as data; Blackstone answer; 340 list) and 134 (trig_01YbnDCr: first report on danger_under after 315's mend, nothing built).
+- NUDGE 494 pushed (18a8b578): ships' 21:30 message taken; ruling: drivers' follow kept as on trunk, nudge 493 is for normal play; name 7f7bfa4a when green. NEXT NUDGE 495. NEXT FAULT 341.
+- Runs 21:34: 315 = 7 green 7 running; 316 = 2 green 8 running 4 queued. No failure.
+- Waiting: aefd + door's reader V19 whole verdicts on 7289cea8 (then put aefd's on trial-6, nudge ships for one more round); 303 fifth commit 7f7bfa4a to be named; 318 mend f8be637e to be named; St Malo ffb07a4a; play reader on walk b2f1aa4b.
+- Check-in: trig_01LGLtKnrt7TkEoNVTYuoXpP 22:04.
