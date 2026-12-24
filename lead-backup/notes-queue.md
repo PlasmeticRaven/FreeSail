@@ -3340,3 +3340,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Owner's-word triggers fired 23:24 (chart, 134). Recorded 9c4f2e57.
 - Check-in re-armed: trig_016DmvKnehfp4Gz8m7LdDd8K fires 00:05.
 - NEXT NUDGE 510. NEXT FAULT 348.
+
+== 23:34 UTC 24 Dec ==
+- af7a on 341 (5d083577): PASS no must, one should (test for ties in transact) RULED IN. Verdict on trial-6 c8b30c58. To 134: trig_012ERNyV TO FIRE 23:37 (with the course-rounding note + fault 347). af7a FINISHED. LOCAL READERS: a30e (318 delta), ac31 (329) = two.
+- Chart + 138 triggers fired 23:30. Recorded b64ec157.
+- OWNER ASKED 23:31: should the lookout make out a sunken rock by the water's colour (design it / not now).
+- Runs 23:34: trunk check 6 running; run 316 13 green 1 running.
