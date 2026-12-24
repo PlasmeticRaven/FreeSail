@@ -991,6 +991,8 @@ def heard_at_load(world: Any) -> list[str]:
             a = h.agent
             if not hasattr(ship, "parts") or not _gives_orders(a) or a.leaves is not None:
                 continue
+            if a.released:
+                continue  # nobody's, and what he allowed ended as it was left
             lapsed = _heard_again(ship, a)
             if lapsed:
                 said = (
@@ -1014,6 +1016,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     was given before the last of them may have been taken back by it. That lapses, and so does a
     grant which cannot be dated (the lead's ruling of 24 December 2026: a leave taken back never
     stands again after a load). Returns the orders whose leave has lapsed."""
+    from freesail.agents.agent import Grant
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
     from freesail.orders.stations import read_grant, said_to
@@ -1072,9 +1075,12 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
             grant = read_grant(ship, None, words)
         except OrderError:
             continue
-        if grant in named or kind == "may not":
+        # an older build kept some by the order alone ("let go the anchor", of the best bower): it
+        # is as he said it
+        kept = grant if grant in named else Grant(grant.verb)
+        if kept in named or kind == "may not":
             turns.append((kind, grant, words))
-            dated.add(grant)
+            dated.add(kept)
     if since < 0 and unkept < 0:
         turns += [("told", None, w) for w in reversed(left)]
         left = []

@@ -3124,6 +3124,21 @@ def test_an_older_save_with_a_model_captain_keeps_no_leave_it_cannot_show(tmp_pa
     assert not [x for x in second.words if "lapsed" in x]
 
 
+def test_an_older_save_that_shows_when_he_allowed_a_thing_keeps_the_leave():
+    """What the World's inputs show does not lapse, though the older build kept it by the order
+    alone (the Harpy's playtest save: "You may let go the best bower", kept as "let go the
+    anchor")."""
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit("you may let go the best bower")
+    w.run(1)
+    w.submit("you may tack ship")
+    _of_an_older_build(w, s.agent, named=["let go the anchor", "tack ship"])
+    assert reports.heard_at_load(w) == []
+    assert tools.told_order(w, s.station.name, "let go the best bower")
+    assert tools.told_order(w, s.station.name, "tack ship")
+
+
 def test_an_older_saves_words_from_before_the_station_was_last_taken_are_not_his():
     """The door's reader's plant that no test held: what the last officer was told is no leave of
     the one who has the station now, by the checkpoint of a build that kept them in one list."""
