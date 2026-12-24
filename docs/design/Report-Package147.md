@@ -5405,7 +5405,7 @@ tender's track. She was passed at 4.0, on the very edge. With Dartmouth's step i
 her at 4.7, and sees "a sail" and no more.
 
 **How near to chance it is now.** No point of the new beat is over 3.2 miles from the tender's track, so she is made out wherever on it the
-tender finds her. Tried: the lugger put at the place above, and at the north, the east, the south and the west of her beat, on this
+tender finds her by daylight. Tried: the lugger put at the place above, and at the north, the east, the south and the west of her beat, on this
 chart and on Dartmouth's. The whole walk passes all ten times; she is made out by rig at 3.8 to 4.0 miles and passed at 1.4 to 2.5, still beating to
 and fro.
 
@@ -5419,3 +5419,19 @@ rules she would not be fought either: she shows no colours, and is passed beyond
 captain would rather have closed her to make her out; that is a different walk, and nothing is built for it. By the reader's own trial, the
 lugger's beat slid against the tender's day by up to four hours each way, the old staging loses her in 26 of 161, the first at three minutes, and
 this one in none.
+
+**And why she is not fought, after both its readers.** The play's reader gave the lugger a captain, and she chased from seven miles and took the
+tender; so the line alone proved little. The test asks now that she has none, that she is beating round her four marks still at the end, and that
+neither ship has struck or is a prize; and it asks for rounds and hits by name, since a hull put to sleep unhurt has a record of noughts.
+
+| planted | the walk before these lines | now |
+|---|---|---|
+| nothing | passes | passes |
+| the tender fires seven rounds at her, none hitting | passed at e39aa900, failed at 5398beb7 | fails, at the rounds |
+| the lugger given a captain | the tender is taken, and not home in 18 hours | the same |
+| the lugger given a captain, and the tender the part of a cruiser | passed, chase and all (the reader's) | fails, at the captain |
+
+The reader sailed the way home 65 times, old staging beside new: by day the lugger is made out in every one of the new, at 1.28 to 3.14 miles. By
+night she is passed unseen, on either. The old staging had held one thing more by chance, that a rig is made out at four miles and no
+less; `test_ships` holds it now, a brig at 3.9 miles and at 4.1. *Left to the owner (carried fault 321):* the tender sails by a merchantman's
+doctrine, and would yield to a lugger without a shot.
