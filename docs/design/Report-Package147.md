@@ -5401,12 +5401,12 @@ and on the trunk's before it.
 | to 48°40.37′N 2°06.11′W, the Jardin to larboard | 8.2 m | 7.5 m |
 | to 48°39.80′N 2°04.28′W | 6.2 m | 1.4 m |
 | to 48°38.99′N 2°02.93′W | 7.8 m | 0.4 m |
-| to the road's own mark | 4.1 m | dries 1.2 m |
+| to the road, in the channel's middle | 9.0 m | 5.8 m |
 
 By Faden 1793, p. 40 (the Grande Porte "when you come from the west, or from Cape de Frehel", the beacon of the Jardin
 "which you leave on the larboard side") and White 1835, p. 85: "The only navigable channels into St. Malo at low water are
-those of La Grande and La Petite Porte." It is a narrow way: a ship a cable off her line in the last three legs has little water
-at the lowest tide. Her three entries leave the known list.
+those of La Grande and La Petite Porte." It is a narrow way: a ship a cable off her line off the Jardin and Cézembre has little
+water at the lowest tide. Her three entries leave the known list.
 
 **The first track did not open her, and it was a reader who said so.** Named as bdb0f25e, it laid the channel in `from_sea` and
 never named her outer road, the bay of La Fresnaye. The planner adds a port's outer road at the end of any way in that names none,
@@ -5423,6 +5423,48 @@ again and again for seven hours.
 channel's marks stand in `in`, along which the pilot conns. Naming the bay between the old track's first two marks also lets the ships
 be made, but the pilot refuses still. The first mark is moved four minutes west, to 2°15′ W: from 2°11′ a passage up from the
 north-east was laid round Guernsey, 262 miles from Portland for 97 now.
+
+**The road itself was in the wrong place, and moves.** Of the first two captains sailed into it, one lay with her anchor on the strand under the
+town, on ground that dries 1.9 m, 465 m beyond the anchorage, and took the ground at each low water. The pilot had named the berth in good time; the
+anchoring took seven minutes more, and she carried two knots of way across the river. The road stood 150 m short of that strand, on the line
+she came in by, and where it stood even a merchant brig's swinging circle lay over the sand. (Carried fault 134 had it on its list: off the patch of its own sounding.)
+
+| | before (package 111) | now |
+|---|---|---|
+| the anchorage | 48.64532 N 2.03813 W | 48.64532 N 2.04358 W, 400 m to the west, in the middle of the channel |
+| the water at the datum, and at low water of springs | 8.3 m; 9.8 m, 5.4 fathoms | 9.8 m; 11.3 m, 6.2 fathoms |
+| the depth the file gives | 4½ (Bellin's brasses, by his anchor) | 6 fathoms |
+| under a merchant brig's keel, all round her circle, at the lowest of the tide | she touches, by 1.1 m | 3.3 m |
+| a frigate's; a 74's | they touch, by 3.0 and 5.2 m | 2.2 m; 0.3 m |
+| the last mark of her track | the chart's mark of the road, in 4.1 m at the edge of the strand | the channel, half a mile short of the anchorage, and then the anchorage |
+
+*By what sources:* Faden, p. 40: "under the city, where you cast anchor in 6 or 7 fathoms water". White, p. 86: the best anchorage is between the
+Brutart, the Pierres de Rance and the town, "Grande Conchee in sight to the westward of Petite Baie Fort, and Fort Royal appearing between Grande
+Baie Island and the Garrison of St. Malo : here you will never have less water than 30 feet." Both his marks hold from the new place: the Conchée bears north,
+25 degrees to the west of the Petit Bé, and the Fort Royal shows 1 to 3 degrees clear of the town's corner. From the old place the fort stood at the
+very corner. Bellin's anchor stands between the two, with his 4½ beside it. The pilot's own words said four or five fathoms, and say Faden's six or seven.
+
+*A 74 is not held out of it.* She has 0.3 m under her at the lowest the tide can be, where her circle takes in the patch of Bellin's 4½, and 4.3 m at the
+mark itself. White's thirty feet is nine more than she draws. Of the ships of war he says that the road of Solidor "is the general rendezvous",
+where "long-heeled vessels take the ground occasionally"; no source read bars the outer road to them. The port's file holds a limit of draught for a
+mooring and none for a road. A three-decker would touch there, by 1.1 m: the game lays none at St Malo. *What is left:* the chart's own mark of the same name stays by the strand, and is named by no track now. To move
+it moves the chart's fingerprint, so it goes with the next commit that does.
+
+**Six captains sailed with the bay and the road as they are now,** a schooner off Cape Fréhel, each watched fourteen hours after her anchor was down:
+
+| the wind | at | where she lies | the least water about her | aground |
+|---|---|---|---|---|
+| N W | 05:00, the flood under her | the road, 100 m from the mark | 11.7 m | never |
+| N | 14:00, the flood under her | the road's channel, 550 m past the mark: she let go late again | 8.7 m | never |
+| N W | 08:00 | off the bay, to wait for the tide | 17.1 m | never |
+| N W | 20:00 | the same | 9.4 m | never |
+| W | 11:00 | the same | 14.5 m | never |
+| N E | 02:00 | the same | 22.9 m | never |
+
+So four in six stop in the bay now, where on the first track they went in on the ebb and took the ground.
+
+*Two things she shows that are not hers,* carried by the lead: a captain who anchors in an outer road for his tide counts as in port, and did not go
+up on the next flood in 26 hours, as at any port (312); and the order to anchor waits behind the bracing of the yards and the lead (313).
 
 **Who can sail for her now.** Made under the guard: from Weymouth, Poole, Alderney, Plymouth and Falmouth, and from 25 of 30 places at
 sea. Out of her: for Falmouth and Plymouth. The rest are refused by the planner, which finds no way among the Channel Islands: to her
@@ -5492,6 +5534,8 @@ hold the same least depths as before.
   with the ebb.
 - **7-1086:** the Penfeld's mouth raised: Brest's mooring is found shut in. **7-1086b:** a way out that goes round is
   no finding, and is one if the search is not widened.
+- **7-1109:** the road lies in six fathoms; a brig, a frigate and a 74 float there all round; and a ship carried a quarter of a mile past it is in
+  water still. The old place fails each of the three.
 - **7-1106:** an entry of (k) on the known list says the least its way held, and a way shoaler than that by a decimetre is found
   again. The Alfaques, listed for 5.5 m, had been walled with thirty metres of ground and nothing said. **7-1106b:** a mooring is
   asked for no deeper a ship than its file lets in; nothing had failed with that passed over.

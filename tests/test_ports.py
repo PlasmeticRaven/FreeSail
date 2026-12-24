@@ -2794,6 +2794,36 @@ def test_truth_7_1107_ships_are_made_bound_for_st_malo_and_sail_in_by_the_bay():
     assert nearest < 1.5 * units.NAUTICAL_MILE
 
 
+def test_truth_7_1109_the_road_of_st_malo_lies_in_six_fathoms_clear_of_the_strand():
+    """Faden 1793, p. 40: "under the city, where you cast anchor in 6 or 7 fathoms water"; White
+    1835, p. 86: "you will never have less water than 30 feet". The road has six fathoms at low
+    water of springs. A merchant brig, a frigate and a 74 float there all round at the lowest of
+    the tide, and a ship carried a quarter of a mile past it on the course she comes in by is in
+    water still. (Old: 400 m to the east, where the brig's circle lay over the strand, and a
+    captain who let go late took the ground there.)"""
+    from freesail.world import regimes
+    from freesail.world.geo import Position, bearing_and_distance, destination
+    from freesail.world.ports import load_port, port_files
+
+    w = _off_st_malo(4, 315.0)
+    port = load_port(port_files()["st-malo"], w.chart)
+    road = port.anchorage
+    lowest = regimes.tide_span(w.tide, road.position)[0]
+    springs = w.chart.depth_at(road.position) + 1.5  # the sheet's low water over the datum
+    assert 6.0 <= springs / units.FATHOM <= 7.0
+    assert springs == pytest.approx(road.depth_m, abs=0.5)
+    for hull in ("merchant-brig", "frigate-36", "seventy-four"):
+        figures = regimes.figures_of_file(f"data/ships/{hull}.yaml")
+        water, where = regimes.on_her_circle(w.chart, w.tide, road.position, figures)
+        assert water > 0.0, (hull, round(water, 2), where)
+    last = Position(48 + 38.99 / 60, -(2 + 2.93 / 60))
+    course = bearing_and_distance(last, road.position)[0]
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml").draught_m
+    for past in range(0, 464, 25):
+        here = w.chart.depth_at(destination(road.position, course, float(past)))
+        assert here + lowest > brig, (past, here)
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize(("hour", "goes_in"), [(5, True), (8, False)], ids=["flood", "ebb"])
 def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the_bay(hour, goes_in):

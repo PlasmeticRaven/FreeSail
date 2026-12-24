@@ -532,7 +532,7 @@ def test_truth_7_1105_a_port_no_ship_can_be_made_bound_for_is_found(tmp_path, ch
 
     def whole_channel_from_sea(doc):
         tracks = doc["tracks"]
-        tracks["from_sea"] = ["48 44.50 N 2 11.00 W", *tracks["in"]]
+        tracks["from_sea"] = ["48 44.50 N 2 11.00 W", *tracks["in"], "st-malo-road"]
         tracks["in"] = ["st-malo-road"]
         doc.pop("track_notes")
 
