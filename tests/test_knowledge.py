@@ -2672,6 +2672,16 @@ TOLD_IN_TURN = (
     # an "only" that is not of his word is the order's own, as captains have said it
     (("come up a quarter point only",), "come up a quarter point", True),
     (("tack ship without delay",), "tack ship", True),
+    # a captain's own, and his officer braced them so: the "no" is of the case, not of the order
+    (
+        (
+            "You may manually brace the yards if there is no wind to trim to, something like "
+            '"brace the yards square" or "brace the yards up two points", and other variations.',
+        ),
+        "brace the yards square",
+        True,
+    ),
+    (("do not tack ship if there is no wind, or wear ship",), "wear ship", False),
     (("set the royals, there is no time to lose",), "set the royals", True),
     (("tack ship? No.",), "tack ship", False),
     (("tack ship", "tack ship? No."), "tack ship", False),

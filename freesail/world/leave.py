@@ -101,6 +101,7 @@ _NO_FORBIDDING = re.compile(
     r"|mind|worry|wait|call)|never mind|no (?:doubt|matter|problem|trouble|sooner)|if not|not only"
     r"|not (?:before|till|until|later than)(?! i\b))\b"
 )
+_THE_CASE = re.compile(r"\b(?:if|when|while|since|because|as long as|until|till)\b.*$")
 # ...said alone, before what they forbid ("do not, on any account, set the royals")
 _FORBID_ALONE = re.compile(
     r"^(?:(?:please|pray|but|mr \w+) )*(?:you (?:are|must|may|will|shall|should|do) )?"
@@ -360,7 +361,9 @@ def _clauses(sentence: str) -> list[_Clause]:
             struck = BARS if forbidden or himself else HOLDS if held else ""
             out.append(_Clause(piece, struck, joint if at == 0 else ""))
         alone = _FORBID_ALONE.match(c) is not None or (alone and joint == ",")
-        forbidden = forbidden or _FORBID.search(_NO_FORBIDDING.sub(" ", c)) is not None
+        # a "no" of the case he gives it for is not the order's: "if there is no wind to trim to"
+        his = _THE_CASE.sub(" ", _NO_FORBIDDING.sub(" ", c))
+        forbidden = forbidden or _FORBID.search(his) is not None
         himself = himself or _HIMSELF.search(c) is not None
         held = held or _HOLDS_THE_REST.search(c) is not None
         joint = ""
