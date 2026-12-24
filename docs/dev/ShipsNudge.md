@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 19:51 UTC (back after the account's weekly limit; THE TRUNK's CODE HAS MOVED: 0a3b8c56 and 4185f080 merged at 4e4f8b9b; the officer's mend: go on, name it when the whole fast tier is green; 303's readers are woken now; THE OWNER's GATE NOTES are in `docs/playtests/2026-12-24-owner-gate-notes/README.md`: build nothing from them, and answer by trying on notes 6 and 14). Nudge number: 480.
+Latest note: 2026-12-24, 19:59 UTC (the code's reader's closed verdict on 4ac9d4d1 is on `claude/trial-6` at 8e427bdc, `lead-backup/verdict-officer-4ac9d4d1-code.md`: eight shoulds; RULED MUSTS by (iii): "forbids you to", "nobody is to", "no one is to", "do not: X" give no leave; a long word is to be bounded; nudge 480 stands: the trunk's code moved to 4e4f8b9b, the owner's gate notes, notes 6 and 14). Nudge number: 481.
