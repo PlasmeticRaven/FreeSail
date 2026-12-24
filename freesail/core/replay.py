@@ -2742,9 +2742,9 @@ def load_report(
         from freesail.agents.director import DayBudget
 
         world.director_state = DayBudget.from_dict(budget)
-    if until_tick is not None:
-        # last, the log compared and the words of it said: what it writes is no part of the play
-        report.words += left_out.held_to(world, data, int(until_tick))
+    # last, the log compared and the words of it said: what it writes is no part of the play
+    until = int(data["end_tick"]) if until_tick is None else int(until_tick)
+    report.words += left_out.held_to(world, data, until)
     return world, report
 
 

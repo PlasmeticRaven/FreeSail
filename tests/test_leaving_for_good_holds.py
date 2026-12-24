@@ -112,8 +112,12 @@ def test_truth_7_998_a_leaving_for_good_holds_at_every_moment_of_the_save(
     road, left_for_good, tmp_path
 ):
     d, seated, left, ship = left_for_good
+    refused = set()
     for to in (seated - 5, seated + 40, left - 1, left):
         got, report = _loaded(d, tmp_path, road, to)
+        why = seating(got, "captain", GONE).why
+        assert "Enough. It is not" in why
+        refused.add(why.partition(", at ")[2].partition("'s station")[0])
         assert got.clock.tick == to and _barred(got), to
         on = [("second officer", STAYS)] if to >= seated else []
         assert _on_watch(got) == on, to
@@ -128,6 +132,9 @@ def test_truth_7_998_a_leaving_for_good_holds_at_every_moment_of_the_save(
         if seated < to and ship != "Amazon":
             assert f"of the {ship.removeprefix('the ')}'s station" in said
         assert not any("parted" in ln or "differ" in ln for ln in report.words), report.words
+    # one name for one station, wherever its leaving is kept
+    of = "" if ship == "Amazon" else f" of the {ship.removeprefix('the ')}"
+    assert refused == {f"the {WATCH}{of}"}
 
 
 @pytest.mark.parametrize("road", ROADS)

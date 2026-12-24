@@ -484,13 +484,13 @@ def test_a_visitors_kept_leaving_names_each_ship_once():
 
     key = "officer of the watch, of the amazon, aboard the the amazon's launch"
     assert (
-        left_out._station_said(key, "the Amazon's launch", ["the Amazon's launch", "Amazon"])
+        left_out.station_and_ship(key, "the Amazon's launch", ["the Amazon's launch", "Amazon"])
         == "officer of the watch of the Amazon"
     )
-    assert left_out._station_said("captain", "the Amazon's launch", []) == (
+    assert left_out.station_and_ship("captain", "the Amazon's launch", []) == (
         "captain of the Amazon's launch"
     )
-    assert left_out._station_said("captain", "", []) == "captain"
+    assert left_out.station_and_ship("captain", "", []) == "captain"
 
 
 # ---------------------------------------------------------------------------

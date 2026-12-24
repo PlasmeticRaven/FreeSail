@@ -19,8 +19,10 @@ before) goes on without her: what was done aboard her, and the orders given her,
   (`keep_leavings`).
 - **A leaving for good holds at every moment of the save that has it** (the owner's ruling of 24
   December, carried fault 302). A load to a tick before it keeps it on the game too, so the model
-  is barred there; and `held_to` empties the station it held at that tick. Any other leaving that
-  is still to come at the tick has not been made."""
+  is barred there; and `held_to` empties the station it held at that tick. So it does, at the
+  save's end as well, where a replay has at its station still a model whose leaving of it for good
+  is kept on the game: no table shows a barred model there. Any other leaving that is still to
+  come at the tick has not been made."""
 
 from __future__ import annotations
 
@@ -45,6 +47,7 @@ __all__ = [
     "names_now",
     "names_of",
     "passed_over",
+    "station_and_ship",
 ]
 
 NOT_THERE = "a ship of the save is not there in the replay"  # the loader's words are longer
@@ -307,7 +310,7 @@ def _key(left: Any) -> Key:
     return str(left.identity), int(left.tick), str(left.how), bool(left.final)
 
 
-def _station_said(station: str, ship: str, names: Any) -> str:
+def station_and_ship(station: str, ship: str, names: Any) -> str:
     """A station and her ship as a refusal says them ("the officer of the watch of the X"'s
     station); a visitor's by its own ship, each once: his station's name has both ships in it, in
     small letters ("officer of the watch, of the amazon, aboard the ...")."""
@@ -421,7 +424,7 @@ def keep_on_the_game(hull: Any, station: str, leavings: Any) -> None:
     from freesail.world.hulls import world_of
 
     game = world_of(hull)
-    said = _station_said(station, _name(hull), [_name(h) for h in [*game.hulls.values(), hull]])
+    said = station_and_ship(station, _name(hull), [_name(h) for h in [*game.hulls.values(), hull]])
     kept = [{"station": said, "leaving": dict(vars(left))} for left in leavings]
     if kept:
         game.leavings_kept = [*(game.leavings_kept or []), *kept]
@@ -543,14 +546,14 @@ def _leavings_not_there(world: Any, data: dict[str, Any], until: int) -> list[di
         state = a.get("state") or (a.get("seated") or {}).get("state") or {}
         if "agent.leavings" not in state:
             continue
-        said = _station_said(
+        said = station_and_ship(
             str(a.get("station") or ""), aboard(str(a.get("ship") or ""), i), known
         )
         for left in decode(state["agent.leavings"]) or ():
             found[_key(left)] = {"station": said, "leaving": dict(vars(left))}
     for ship, record in _seatings(data):
         if not record.get("acts"):
-            said = _station_said(_station_of(record), names.get(ship, ""), known)
+            said = station_and_ship(_station_of(record), names.get(ship, ""), known)
             for left in _for_good_in(data, record):
                 found.setdefault(_key(left), {"station": said, "leaving": dict(vars(left))})
     for k in [*(world.leavings_kept or []), *(data.get("leavings_kept") or [])]:
@@ -626,9 +629,10 @@ def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
     """The leavings for good that the save has and that lie after the tick it was loaded to, held to
     in the game handed over: each model is barred, and the station it held at that tick is empty,
     left there by the road a door takes, so that the next save has an ordinary leaving. One that
-    the model held on at past its leaving from another is its still, as in play. The words for
-    whoever loads it, a line each. Done when all else of the load is, the log compared with the
-    save's: what this writes in it is no part of the play."""
+    the model held on at past its leaving from another is its still, as in play. And one that lies
+    no later, and is kept on the game because the replay did not make it, where the model is at
+    that very station still. The words for whoever loads it, a line each. Done when all else of the
+    load is, the log compared with the save's: what this writes in it is no part of the play."""
     from freesail.agents.harness import (
         CONSENT_FINAL_KIND,
         harnesses_of,
@@ -645,7 +649,7 @@ def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
             at |= {"identity": said.get("identity"), "stamp": said.get("stamp"), "final": True}
             kept.append((str(said.get("station") or ""), at, True))
     for one in sorted(kept, key=lambda k: int(k[1]["tick"])):
-        if one[1]["final"] and int(one[1]["tick"]) > until:
+        if one[1]["final"] and (int(one[1]["tick"]) > until or not one[2]):
             later[str(one[1]["identity"])] = one
     if not later:
         return []
@@ -655,11 +659,14 @@ def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
     names = [_name(h) for h in world.hulls.values()]
     words = []
     for identity, (asked_for, left, at_the_question) in later.items():
-        emptied = []
+        emptied, to_come = [], int(left["tick"]) > until
         for hull, h in harnesses_of(world):
             if h.agent.released or not h.started or h.model_name != identity:
                 continue
-            if _held_on_past(records.get(str(h.ident)), identity, until, int(left["tick"])):
+            if not to_come:
+                if station_and_ship(h.station.name, _name(hull), names) != asked_for:
+                    continue
+            elif _held_on_past(records.get(str(h.ident)), identity, until, int(left["tick"])):
                 continue
             saver, h.save_fn = h.save_fn, lambda *_: None
             try:
@@ -667,14 +674,17 @@ def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
             finally:
                 h.save_fn = saver
             of = "" if hull is world.first_hull else _name(hull)
-            emptied.append(_station_said(h.station.name, of, names))
+            emptied.append(station_and_ship(h.station.name, of, names))
         if emptied:
             # it is barred by its leaving there, and that is the one record of it
             world.leavings_kept = [
                 k
                 for k in world.leavings_kept or []
-                if k["leaving"]["identity"] != identity or int(k["leaving"]["tick"]) <= until
+                if k["leaving"]["identity"] != identity
+                or (int(k["leaving"]["tick"]) <= until and k["leaving"] != left)
             ] or None
+        elif not to_come:
+            continue  # its station is empty already
         elif at_the_question:
             record_final_at_consent(
                 world,
@@ -684,28 +694,33 @@ def held_to(world: Any, data: dict[str, Any], until: int) -> list[str]:
                 str(left["reason"] or ""),
                 stamp=str(left["stamp"] or ""),
             )
-        words.append(_held_to_words(identity, str(left["stamp"] or ""), emptied))
+        words.append(_held_to_words(identity, str(left["stamp"] or ""), emptied, to_come))
     return words
 
 
-def _held_to_words(identity: str, stamp: str, emptied: list[str]) -> str:
+def _held_to_words(identity: str, stamp: str, emptied: list[str], to_come: bool) -> str:
     when = f" at {stamp}" if stamp else ""
     said = (
-        f"{identity or 'A model'} left this game for good{when}, which is after the moment loaded. "
+        f"{identity or 'A model'} left this game for good{when}"
+        f"{', which is after the moment loaded' if to_come else ''}. "
         "That is held to: it is not seated again in this game."
     )
+    then = "at this moment" if to_come else "still in the replay"
     for station in emptied:
         said += (
-            f" The {station}'s station, which it held at this moment, is empty: another model may "
+            f" The {station}'s station, which it held {then}, is empty: another model may "
             "take it, or you."
         )
     return said
 
 
 def leavings_of(world: Any) -> list[tuple[str, Any]]:
-    """The leavings kept on the game, as (the station it was at, the leaving)."""
+    """The leavings kept on the game, as (the station it was at, the leaving): one aboard the
+    game's first ship without her name, as a leaving on her station is said."""
     from freesail.agents.agent import Leaving
     from freesail.world.hulls import world_of
 
-    kept = getattr(world_of(world), "leavings_kept", None) or []
-    return [(str(k["station"]), Leaving(**k["leaving"])) for k in kept]
+    game = world_of(world)
+    kept = getattr(game, "leavings_kept", None) or []
+    hers = station_and_ship("", _name(getattr(game, "first_hull", None)), [])
+    return [(str(k["station"]).removesuffix(hers), Leaving(**k["leaving"])) for k in kept]

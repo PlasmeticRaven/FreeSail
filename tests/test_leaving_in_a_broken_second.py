@@ -7,6 +7,7 @@ itself did in the second (a station let go as her ship strikes) is undone with i
 from __future__ import annotations
 
 import json
+import threading
 from typing import Any
 
 import pytest
@@ -15,7 +16,7 @@ from freesail.agents import OPT_OUT_TOKEN, Harness, Reply, SamplingPolicy
 from freesail.agents.agent import officer
 from freesail.agents.fake import Fake, call
 from freesail.agents.harness import seating
-from freesail.agents.remote import _save_in
+from freesail.agents.remote import Desk, _save_in
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
@@ -36,6 +37,7 @@ BRIG = (
     "bound for Falmouth"
 )
 OURS, HERS = "a model aboard us", "a model aboard the X"
+ANOTHER = {"name": "another", "rules": "0000aaaa1111bbbb"}
 FAILS = "the leaving would not be written"
 NOTE = "Nothing in sight, and the glass steady."
 WAYS = {
@@ -301,7 +303,7 @@ def test_truth_7_998_a_leaving_sent_after_an_earlier_release_leaves_that_as_it_w
     "at", ["before anything", "at its note", "at the log's line", "at the end"]
 )
 def test_truth_7_998_a_leaving_that_could_not_be_made_again_is_held_to_all_the_same(
-    at, way, acts, monkeypatch
+    at, way, acts, monkeypatch, tmp_path
 ):
     """Wherever the making again fails: whoever left for good is barred in every save of the stopped
     game, and one that left by its own word is asked again, by each road; and the leaving is of
@@ -348,6 +350,27 @@ def test_truth_7_998_a_leaving_that_could_not_be_made_again_is_held_to_all_the_s
         # its record has nothing of the leaving where the act failed before it was begun
         assert again.released or at == "before anything"
         assert len(again.leavings) + len(game.leavings_kept or []) == 1  # one leaving, once
+    if way != "for good":
+        return
+    # and whoever loads it, to its end by name or without, is shown no barred model at a station
+    for road in ROADS if acts else ROADS[:1]:
+        build = dict(ANOTHER) if road == replay.BY_ACTS else saved["build"]
+        path = tmp_path / "game.json"
+        path.write_text(json.dumps(saved | {"build": build, "builds": [build]}))
+        for to in (None, 29):
+            game, report = replay.load_report(path, ship_factory, until_tick=to)
+            assert report.road == road
+            desk = Desk(threading.RLock(), lambda g=game: g, saves_dir=tmp_path)
+            (row,) = desk.stations()
+            assert row["state"] == "released", (road, to)
+            assert not seating(game, "captain", h.model_name).ok
+            assert len(game.agents["second officer"].agent.leavings) == 1
+            assert not game.leavings_kept
+            said = [ln for ln in report.words if "left this game for good" in ln]
+            emptied = road == replay.BY_TRANSCRIPT and at == "before anything"
+            assert len(said) == emptied, (road, to)
+            assert all("second officer's station" in ln and "is empty" in ln for ln in said)
+            assert not any("after the moment loaded" in ln for ln in said)
 
 
 LEAVES_BY = (

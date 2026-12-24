@@ -5735,10 +5735,22 @@ DEFAULT_SAVERS: weakref.WeakKeyDictionary[Any, Callable[[Any, str], str]] = (
 
 def _every_station(world: Any) -> list[tuple[str, Any]]:
     """Every station's harness in the game the handle is of, every hull's (package 117),
-    as (the station's name as the driver says it, the harness)."""
+    as (the station's name as a sentence says it, the harness): on another ship than the game's
+    first "the captain of the Raven", as a leaving kept on the game has it."""
+    from freesail.core.left_out import station_and_ship
     from freesail.world.hulls import world_of
 
-    return [(name, h) for name, h, _ in all_agents(world_of(world))]
+    game = world_of(world)
+    ships = [str(getattr(getattr(x, "ship", None), "name", "") or "") for x in game.hulls.values()]
+    out = []
+    for name, h, hull in all_agents(game):
+        if hull is not game and hull is not game.first_hull:
+            her = str(getattr(getattr(hull, "ship", None), "name", "") or hull.id)
+            name = station_and_ship(h.station.name, her, ships)
+        elif not h.visiting:
+            name = h.station.name
+        out.append((name, h))
+    return out
 
 
 # The game's line for a final leaving made at the consent question, before any station was
@@ -5894,11 +5906,11 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     if bar is not None:
         at, left = bar
         when = f" at {left.stamp}" if left.stamp else ""
-        why = f": {left.reason}" if left.reason else ""
+        why = f": {full_stop(left.reason)}" if left.reason else "."
         return Seating(
             False,
             f"{identity or 'The model at that station'} left this game for good{when}, at "
-            f"the {at}'s station{why}. It is not seated again in this game, at any station; "
+            f"the {at}'s station{why} It is not seated again in this game, at any station; "
             "the station stays open to another model.",
             left=left,
             left_at=at,
