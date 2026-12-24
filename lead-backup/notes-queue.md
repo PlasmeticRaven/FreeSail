@@ -3245,3 +3245,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - WALK: play reader PASS no must (b31f577f); one should (1.1 -> 1.5) rides Dartmouth. Walk merges as is when check 51666365630 green + its turn (after 148, step 0). Walk has: view reader V11/V12 no must + play reader no must.
 - SHIPS 21:58: 8 points on 151's brief -> ADDED to brief. Pilots = one commit b6c63574 local (leak mended). Play copy list agreed. NUDGE 497 pushed (50af4f3b). NEXT NUDGE 498. NEXT FAULT 343.
 - TO TELL OWNER: my slip on Falmouth mark (ruled w/o reading 287) + corrected; Cartagena shore 150-250 m out of place; disk.
+- 22:04: check-in of 22:04 read; re-armed ONE: trig_018JRXVxusnLycMYh3iDHkgJ fires 22:41.
