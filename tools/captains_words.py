@@ -4,11 +4,15 @@
                                               the other way about
     python tools/captains_words.py --write    the file written as today's reading has it
 
-`tests/captains_words.json` holds every word told an officer in the saves under `docs/playtests`,
-once for each ship, with the orders it gave leave for as `world.leave` reads it. The test that reads
-it fails where a sentence gives less than it did (`tests/test_knowledge.py`): the lists of words the
-reading goes by are where it is brittle, and a sentence that was leave yesterday is to be leave
-today, or to have been taken out of this file by someone who read it.
+`tests/captains_words.json` holds, under "gives", every word told an officer in the saves of
+`docs/playtests` that gave leave, once for each ship, with the orders it gave leave for as
+`world.leave` reads it; and under "after", an order told, a word after it, and whether the order
+still stands. The second were asked first of f6335e53, whose reading was another, and are its
+answers but where one was judged wrong (`docs/dev/TuningNotes.md`); they are written by hand. The
+tests fail where a sentence gives less than it did, or a later word ends more or less
+(`tests/test_knowledge.py`): the lists of words the reading goes by are where it is brittle, and a
+sentence that was leave yesterday is to be leave today, or to have been taken out of this file by
+someone who read it.
 """
 
 from __future__ import annotations
@@ -82,12 +86,13 @@ def main() -> int:
     now = given(told())
     if args.write:
         body = {s: {w: g for w, g in sorted(rows.items()) if g} for s, rows in sorted(now.items())}
-        KEPT.write_text(
-            json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-        )
+        kept = json.loads(KEPT.read_text(encoding="utf-8")) | {"gives": body}
+        gives = json.dumps({"gives": kept["gives"]}, ensure_ascii=False, indent=1)[:-2]
+        rows = ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in kept["after"])
+        KEPT.write_text(f'{gives},\n "after": [\n{rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
         print(f"{sum(len(r) for r in body.values())} words of {sum(len(r) for r in now.values())}")
         return 0
-    was = json.loads(KEPT.read_text(encoding="utf-8"))
+    was = json.loads(KEPT.read_text(encoding="utf-8"))["gives"]
     differs = 0
     for ship, rows in now.items():
         for words, gives in rows.items():

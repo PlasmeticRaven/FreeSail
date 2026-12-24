@@ -10,6 +10,7 @@ fired as the officer's call; `knowledge: all`. Truths 7-370 (in part), 7-373, 7-
 from __future__ import annotations
 
 import dataclasses
+import json
 import pathlib
 import re
 from datetime import datetime
@@ -2523,7 +2524,10 @@ TOLD_IN_TURN = (
     (("full and by",), "full and by", True),
     (("full and by",), "steer full and by", True),
     (("trim for close hauled and keep her full and by",), "keep her full and by", True),
-    (("up anchor and make sail",), "weigh", False),
+    (("up anchor and make sail",), "weigh", True),
+    (("up anchor and make sail",), "make sail", True),
+    (("do not up anchor and make sail",), "make sail", False),
+    (("full and by",), "steer north", False),
     (("up anchor and make sail",), "up anchor and make sail", True),
     (
         ("send down the topgallant and royal yards",),
@@ -2624,6 +2628,27 @@ TOLD_IN_TURN = (
     (("fire as you bear", "cease firing"), "fire as you bear", False),
     (("open fire", "do not fire"), "open fire", False),
     (("cease firing", "open fire"), "open fire", True),
+    # what f6335e53 read and the first form of `world.leave` did not, found by asking both the same
+    # ten thousand things (nudge 475)
+    (("Take in the stuns'ls, if you please",), "take in the stuns'ls", True),
+    (("Set the stuns\u2019ls",), "set the studdingsails", True),
+    (("we had best send for the carpenter",), "send for the carpenter", True),
+    (("best open fire",), "open fire", True),
+    (("heave to on the starboard tack and call me",), "heave to", True),
+    (("heave to on the starboard tack",), "heave to on the larboard tack", False),
+    (("heave to",), "heave to on the larboard tack", False),
+    (("steer west", "come up two points"), "steer west", False),
+    (("steer west", "steer north for now"), "steer west", False),
+    (("steer west", "steer north until I come up"), "steer west", False),
+    (("steer west", "steer north at eight bells"), "steer west", True),
+    (("set the royals", "take in the royals for now"), "set the royals", False),
+    (("weigh anchor", "do not weigh anchor yet"), "weigh anchor", False),
+    (("shape a course for Falmouth", "come up half a point"), "shape a course for Falmouth", True),
+    (
+        ("shape a course for Falmouth", "no, shape a course for Plymouth"),
+        "shape a course for Falmouth",
+        False,
+    ),
     # what is said of another is no order, and ends none; a course by several positions is one
     (("steer SSW", "ease the main sheet a touch. She'll steer easier"), "steer SSW", True),
     (("keep her full and by", "the helmsman will bear off as he does"), "full and by", True),
@@ -2893,6 +2918,58 @@ def test_a_thing_allowed_by_name_is_that_thing_and_no_other():
     assert [g.verb for g in s.grants()] == ["set", "take in"]
 
 
+# Told by the captain, in turn; then what the officer asks; whether he may
+NIGHT = 'standing order "night": at two bells, take in the royals'
+CHASE = "make the signal to chase"
+SAID_OTHERWISE = (
+    ((CHASE,), CHASE, True),
+    ((f"Mr Pearce, {CHASE}, if you please",), CHASE, True),
+    ((f"set the royals and {CHASE}",), CHASE, True),
+    ((f"set the royals and {CHASE}",), "set the royals", True),
+    ((f"{CHASE}, and set the royals",), "set the royals", True),
+    ((CHASE, "belay that"), CHASE, False),
+    ((CHASE, f"do not {CHASE}"), CHASE, False),
+    ((CHASE, "do not make the signal"), CHASE, False),
+    ((f"do not {CHASE}",), CHASE, False),
+    ((CHASE,), "make the signal to close", False),
+    (("the signal to chase is made",), CHASE, False),
+    (("hail the brig: what ship is that?",), "hail the brig: what ship is that?", True),
+    (("hail the brig: what ship is that?",), "hail the brig: strike or I fire", False),
+    ((NIGHT,), NIGHT, True),
+    ((NIGHT,), "take in the royals", False),
+    ((NIGHT, "belay that"), NIGHT, False),
+    (('belay standing order "night"',), 'belay standing order "night"', True),
+    (("tack ship", 'belay standing order "night"'), "tack ship", True),
+    (("aboard the Lynx: set the royals",), "set the royals", False),
+)
+
+
+def test_a_signal_and_a_standing_order_are_leave_as_any_order_is():
+    """The code reader, 23 December (nudge 476): what the grammar does not read, a signal, a hail or
+    a standing order, was asked of the captain's raw words and not of the one list, so that a signal
+    taken back was still bent on, and one asked for with a "please" was refused."""
+    wrong = []
+    for told, asked, may in SAID_OTHERWISE:
+        w = world_at()
+        s = _officer_seated(w)
+        for words in told:
+            w.submit(f"tell the {s.station.name} to {words}")
+        if tools.told_order(w, s.station.name, asked) is not may:
+            wrong.append((told, asked, may, s.agent.leaves))
+    assert not wrong, wrong
+
+
+def test_a_signal_allowed_by_name_is_kept_and_ended_as_any_leave_is():
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    for back in (f"tell the {his} belay that", f"you may not {CHASE}"):
+        w.submit(f"you may {CHASE}")
+        assert tools.told_order(w, his, CHASE) and len(s.grants()) == 1
+        assert "taken back" in w.submit(back).text
+        assert not tools.told_order(w, his, CHASE) and s.grants() == ()
+
+
 @pytest.mark.parametrize("who", ["the player", "a model"])
 def test_the_leave_of_one_officer_is_not_the_next_ones(who):
     """The lead's question, 23 December (nudge 473): leave stands "until he takes it back or the
@@ -2978,11 +3055,9 @@ def test_what_captains_said_in_the_kept_playtests_gives_the_leave_it_gave():
     three times in a day a mend of them lost a sentence that was read before. Every word told an
     officer in the kept playtests that gave leave for anything gives it still, whatever more it
     gives; `tools/captains_words.py` says what differs, and writes the file anew once it is read."""
-    import json
-
     from tools.captains_words import KEPT, given
 
-    kept = json.loads(KEPT.read_text(encoding="utf-8"))
+    kept = json.loads(KEPT.read_text(encoding="utf-8"))["gives"]
     assert sum(len(rows) for rows in kept.values()) > 200
     now = given((ship, words) for ship, rows in kept.items() for words in rows)
     lost = [
@@ -2995,17 +3070,141 @@ def test_what_captains_said_in_the_kept_playtests_gives_the_leave_it_gave():
     assert not lost, (len(lost), lost[:8])
 
 
+@pytest.mark.parametrize(
+    "part", [0, *(pytest.param(n, marks=pytest.mark.slow) for n in range(1, 6))]
+)
+def test_a_later_word_ends_or_leaves_standing_what_it_did(part):
+    """...and its other half (nudge 476): an order told, a word after it, and whether he may still.
+    f6335e53 was asked all of these first, and each answer that differs was read by hand."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+    from tools.captains_words import KEPT, ROOT
+
+    vocab, ships, wrong = load_vocabulary(), {}, []
+    rows = json.loads(KEPT.read_text(encoding="utf-8"))["after"]
+    assert len(rows) > 1000
+    for ship, first, then, stands in rows[part::6]:
+        if ship not in ships:
+            ships[ship] = make_world(7, ROOT / ship).ship
+        try:
+            order = grammar.parse(ships[ship], first, vocab)
+        except Exception:  # noqa: BLE001  (a signal, a standing order: asked by its words)
+            order = None
+        if leave.told_covers(ships[ship], (first, then), first, order, vocab) is not stands:
+            wrong.append((first, then[:120], stands))
+    assert not wrong, (len(wrong), wrong[:8])
+
+
+# What is no order, and is said of one. (A suggestion, "perhaps" or "we might", is a captain's way
+# of asking.)
+NO_ORDER = (
+    "I doubt we shall {}",
+    "I doubt we shall {} today",
+    "I doubt that we will {}",
+    "the Surprise did {}",
+    "did you {}?",
+    "have you {}?",
+    "did the hands {}?",
+    "I wonder whether to {}",
+    "I wonder if we should {}",
+    "should we {}?",
+    "shall we {}?",
+    "must we {}?",
+    "why {}?",
+    "why did you {}?",
+    "who told you to {}?",
+    "you ought not to {}",
+    "there is no need to {}",
+    "we need not {}",
+    "it is too soon to {}",
+    "it is too late to {}",
+    "we are in no state to {}",
+    "if we {} we shall lose a spar",
+    "had we {} we should have lost a spar",
+    "the French will {} before noon",
+    "he will {} when he sees us",
+    "they mean to {}",
+    "she wants to {}",
+    "she is about to {}",
+    "the Lynx has made ready to {}",
+    "the pilot told me to {}",
+    "I was told to {}",
+    "I had thought to {}",
+    "I would not {}",
+    "I would rather not {}",
+    "I'd as soon not {}",
+    "before you {} call me",
+    "ask me before you {}",
+    "do you think we can {}?",
+    "can we {}?",
+    "could we {}?",
+    "I have a mind to {}",
+    "what if we {}?",
+    "how long to {}?",
+    "how do we {}?",
+    "we failed to {}",
+    "it took an hour to {}",
+    "you were slow to {}",
+    "the time to {} is past",
+    "the order to {} was the captain's",
+    "a signal to {}",
+    "the enemy had to {}",
+    "you were right to {}",
+    "no order to {} was given",
+    "I shall say when to {}",
+    "I will tell you when to {}",
+    "leave it to me to {}",
+    "the frigate to windward is to {}",
+    "the admiral ordered the squadron to {}",
+    "instead of ordering the hands to {}, wait",
+    "the day we {} I shall dance a jig",
+    "hardly the weather to {}",
+    "a poor time to {}",
+    "we were about to {}",
+    "nobody is to {}",
+    "no man is to {}",
+    "the hands are not to {}",
+    "don't let them {}",
+    "I'll not {}",
+    "I'd not {}",
+)
+
+
+@pytest.mark.parametrize("asked", ["set the royals", "tack ship", "steer west", "heave to"])
+def test_what_is_asked_doubted_or_told_of_another_is_no_leave(asked):
+    """The lead's nudge 476: an order may stand after any word but those that make it none, so what
+    is no order is tried as well: a question, a doubt, another ship's doing."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+    order = grammar.parse(ship, asked, vocab)
+    wrong = [
+        words
+        for words in NO_ORDER
+        if leave.told_covers(ship, (words.format(asked),), asked, order, vocab)
+    ]
+    assert not wrong, wrong
+
+
 TAKEN_BACK = (
     *("belay that", "belay that, Mr Ray", "Mr Ray, belay that", "belay that, please"),
     *("please belay that", "belay that sir", "belay that now", "belay that last"),
     *("as you were Mr Ray", "Mr Ray belay that", "now belay that", "belay that at once"),
-    *("belay that last order", "kindly belay that", "belay that for now"),
+    *("belay that last order", "kindly belay that", "belay that for now", "you may belay that"),
     *("belay my last", "belay the last order, Mr Ray", "No, belay that.", "avast there"),
-    *("belay", "avast", "Mr Pearce, belay, if you please."),
+    *("belay", "avast", "Mr Pearce, belay, if you please.", "belay that directly"),
+    *("belay that would you", "belay that for me", "belay that when you can"),
+    *("belay that until I come up", "belay that order to tack", "belay that once more"),
 )
 NOT_TAKEN_BACK = (
     *("do not belay that", "belay that jib halliard", "belay the main sheet"),
     *("as you were saying, the tide has turned", "I shall belay that myself"),
+    *("belay that if it freshens", "belay that at eight bells"),
 )
 
 

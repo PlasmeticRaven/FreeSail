@@ -1187,16 +1187,21 @@ def told_order(world: World, station: str, text: str) -> bool:
     named = harness.agent.grants or getattr(harness.agent, "allowances", None)
     if not told and not named:
         return False
+    if not hasattr(ship, "parts"):
+        return leave.told_covers(ship, told, text)
+    vocab = load_vocabulary()
     try:
         from freesail.orders import grammar as imperative
 
-        vocab = load_vocabulary()
         order = imperative.parse(ship, text, vocab)
-    except Exception:  # noqa: BLE001  (words the grammar refuses, or a point ship)
-        return leave.told_covers(ship, told, text)
+    except OrderError:
+        order = None  # a signal, a standing order: asked of the same list, by its words
     if leave.covers(ship, vocab, reports.leaves_of(ship, harness.agent), text, order):
         return True
-    return _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
+    return (
+        order is not None
+        and _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
+    )
 
 
 def reach_order(world: World, text: str) -> bool:
