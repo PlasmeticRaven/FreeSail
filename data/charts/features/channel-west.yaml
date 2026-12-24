@@ -353,9 +353,10 @@ features:
     modern: the eastern channel's leading line, N 1/4 E by the compass of 1835
     lat_deg: 50.1424
     lon_deg: -5.0250
-    marks: [mylor-point, st-anthony-head]
+    marks: [mylor-point]
+    far: {name: Killiganoon house, lat_deg: 50.22430, lon_deg: -5.07550}
     bearing_deg: 338
-    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The second mark is not White's: the house is not among the chart's marks (carried fault 290)"
+    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The house is on the map alone, by the register's place, a house of today's list for the period's: no lookout raises it, five miles and more up the Road (carried fault 290; the line ran to St Anthony's Head before)"
     source: "White 1835, 'Coast of England', p. 26: Killiganoon House on with Milor Point bearing N 1/4 E carries a ship in mid-channel through Carrick Road"
     says: "The leading mark for the eastern channel: Killiganoon house on with Mylor Point, bearing north a quarter east, carries a ship in mid-channel through Carrick Road."
 
@@ -365,9 +366,10 @@ features:
     modern: the western channel's leading line, N by E half E by the compass of 1835
     lat_deg: 50.1440
     lon_deg: -5.0380
-    marks: [mylor-point, pendennis-point]
+    marks: [mylor-point]
+    far: {name: Feock house, lat_deg: 50.2030, lon_deg: -5.0518}
     bearing_deg: 352
-    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. The second mark is not White's: Feock House is not found (carried fault 290)"
+    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. JUDGEMENT: the house is laid at Feock on White's own bearing, 3.2 km from Mylor Point at 352 (N by E 1/2 E is 16.9 by compass, less 25), for no source read names it: not the six-inch Ordnance sheet (second edition), nor the register of listed buildings by the names of its 89 entries in the parish, nor four searches of the web, 2026-12-23. By that sheet two buildings stand nearest the line: Porthgwidden, the great house by the shore, at 349 and 3.1 km, and Feock church at 355 and 3.5. The line drawn is his bearing, whichever house it was. It is on the map alone, and no lookout raises it (carried fault 290; the line ran to Pendennis Point before)"
     source: "White 1835, 'Coast of England', p. 26: frigates not drawing more than 18 feet may pass between the Black Rock and Pendennis Point; Feock House on with Milor Point, N by E half E, carries a ship over Falmouth Bank in 5 fathoms at half-tide"
     says: "Frigates drawing not more than eighteen feet may pass between the Black Rock and Pendennis Point, Feock house on with Mylor Point; at half-tide there is water for ships of the line."
 
@@ -997,7 +999,7 @@ features:
     lat_deg: 50.1165
     lon_deg: -5.4783
     height_m: 60
-    fix: "its top by the land model; it stood at 50.11758 N 5.47468 W, in the water 285 m east-north-east of it (package 147, the step after the gate)"
+    fix: "its top by the land model (Copernicus GLO-30, as the heights layer is); it stood at 50.11758 N 5.47468 W, in the water 285 m east-north-east of it (package 147, the step after the gate)"
     source: "Imray 1874, 'Plymouth to Land's End', p. 96 ('Mount St. Michael')"
     says: "St Michael's Mount, the castled rock in the head of Mount's Bay, joined to Marazion at low water."
 
@@ -2148,7 +2150,7 @@ features:
     lat_deg: 48.1701
     lon_deg: -4.5528
     height_m: 90
-    fix: "the headland's head by the land model; it stood at 48.16703 N 4.55611 W, in the water 425 m south-west of it (package 147, the step after the gate)"
+    fix: "the headland's head by the land model (Copernicus GLO-30, as the heights layer is); it stood at 48.16703 N 4.55611 W, in the water 425 m south-west of it (package 147, the step after the gate)"
     source: "Faden 1793, 'Le Bec de la Chevre', pp. 58 to 59: two leagues SE 1/4 S of the Pezeaux, forked, with little banks of rocks a good quarter of a league into the sea; the bay of Dinan between"
     says: "The She-goat's Bill, two leagues south-east of the Pezeaux, forked into two points with banks of rocks a quarter of a league off them; the bay of Dinan between."
 

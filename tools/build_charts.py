@@ -2666,10 +2666,11 @@ def coarse_of_fine(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Level 2's block with the harbours' ground in it (package 147, the harbours' rule): a cell
     that lies whole on a harbour patch is what most of the ground under it is, the median of the
-    patch's cells there, land or water, and never a sounding of its own. `fine` is each patch's
-    block (its south and west corner in seconds, its elevations). Returns the new block and the
-    cells so taken. A patch had been cut and raised at level 3 alone, so from beyond two kilometres,
-    where the view reads level 2, its hills sank and its rivers were filled.
+    patch's cells there, land or water, and never a sounding of its own. (Where half of it is land
+    and half water it stands midway between the two middle heights, which is neither's.) `fine` is
+    each patch's block (its south and west corner in seconds, its elevations). Returns the new block
+    and the cells so taken. A patch had been cut and raised at level 3 alone, so from beyond two
+    kilometres, where the view reads level 2, its hills sank and its rivers were filled.
 
     And no piece of land is lost for being small: one that stands over the highest tide and is
     the most of no cell keeps the cell that holds the most of it, at its own height there, if it

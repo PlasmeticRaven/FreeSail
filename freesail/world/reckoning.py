@@ -3684,10 +3684,11 @@ class Navigation:
         lookout = self.world.lookout
         found = lookout.find(name)
         if found is None:
-            if self._transit_named(name) is not None:
+            line = self._transit_named(name)
+            if line is not None:
+                then = "" if line.far else ": take a bearing of it when its marks are in one"
                 raise OrderError(
-                    f"{_head(name)} is a transit, a line of its own and no mark for a fix: "
-                    f"take a bearing of it when its marks are in one."
+                    f"{_head(name)} is a transit, a line of its own and no mark for a fix{then}."
                 )
             found = lookout.find(name, self.world)  # a sail in the lookout's words for her
         if found is None:
@@ -3720,6 +3721,12 @@ class Navigation:
         world = self.world
         chart = world.chart
         marks = [chart.feature(m) for m in transit.marks]
+        if transit.far:
+            # its far mark is on the map alone (carried fault 290): no lookout raises it
+            raise OrderError(
+                f"{_head(transit.far['name'])} is not made out from the ship, so its line with "
+                f"{marks[0].name} cannot be taken; take a bearing of {marks[0].name}."
+            )
         seen = {s.feature.id for s in world.lookout.sightings}
         if any(m is None for m in marks) or not all(m.id in seen for m in marks):
             raise OrderError(f"The marks of {transit.name} are not both in sight.")

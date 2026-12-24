@@ -345,6 +345,10 @@ class Feature:
     view: str = ""
     marks: tuple[str, ...] = ()  # a transit's two marks
     bearing_deg: float | None = None  # a transit's bearing
+    # a transit's far mark where that is none of the chart's (a house over the shore): its name and
+    # its place, for the line on the map alone (carried fault 290). It is no feature, so no lookout
+    # raises it; `marks` then names the near mark and no other
+    far: dict[str, Any] | None = None
     bottom: str = ""  # a bottom note's ground
     depth_fathoms: float | None = None  # a bank's or an anchorage's depth as the pilot gives it
     # A danger's head above the chart's datum, metres (package 34, spec M5 §16, §18): the
@@ -436,6 +440,7 @@ class Feature:
             view=str(d.get("view", "")),
             marks=tuple(str(m) for m in (d.get("marks") or ())),
             bearing_deg=None if d.get("bearing_deg") is None else float(d["bearing_deg"]),
+            far=dict(d["far"]) if d.get("far") else None,
             bottom=str(d.get("bottom", "")),
             depth_fathoms=None if d.get("depth_fathoms") is None else float(d["depth_fathoms"]),
             dries_m=None if d.get("dries_m") is None else float(d["dries_m"]),
@@ -460,6 +465,8 @@ class Feature:
         if self.marks:
             out["marks"] = list(self.marks)
             out["bearing_deg"] = self.bearing_deg
+        if self.far:
+            out["far"] = dict(self.far)
         if self.bottom:
             out["bottom"] = self.bottom
         if self.depth_fathoms is not None:

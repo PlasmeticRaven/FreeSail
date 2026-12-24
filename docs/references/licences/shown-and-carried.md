@@ -94,6 +94,11 @@ read these three rows.
 | the David Rumsey Map Collection's scans of Bellin, at the Internet Archive and on the collection's own pages: 1764 (Rumsey 6903.538, the Isle of Bas; 6903.359, Plymouth; 6903.572, the Charente) and 1773 (12066.036, the coast about Brest) | open for a use that is not commercial: CC BY-NC-SA 3.0, the credit asked for; "contact ... for commercial use" (`scans-read.md`, which has the collection's other, wider words) | the depths of Roscoff's patches, the marks of the channel of Bas and their names (`roscoff.yaml`, `features/channel-west.yaml`); the Penfeld, the Aulne, the shore of St Marc and Île Longue's outline, 27 points read off by hand (`brest-iroise.yaml`, `data/charts/ground/channel-west.yaml`); the road of Aix's three depths (`overrides/biscay-north/aix-basque-roads.yaml`); of Plymouth's, nothing |
 | the National Library of Scotland's scan of the Ordnance Survey's six-inch map, second edition (Cornwall) | the map is out of copyright by its age; the scan's terms not read: the library's own page of them refuses an automatic reader. By a search's account it offers most scans of such maps under CC BY, and says so on each sheet's own record, which was not seen | one place, the Black Rock's (`features/channel-west.yaml`), measured by eye; no picture of the scan is carried |
 
+**One place that rests on no source:** Feock house, the far mark of Falmouth's western leading line
+(`features/channel-west.yaml`, `falmouth-western-channel`). It is laid by judgement at Feock, on
+the bearing White prints, for no source read names it. The six-inch Ordnance sheet was read by eye as a
+check, in the scan of the last row above; it has no such house, and nothing of it is taken for this place.
+
 What would take the place of eOceanic's levels and of Puertos del Estado's from open sources is
 worked out in `docs/design/Report-Package147.md`, "Fault 179's measure".
 

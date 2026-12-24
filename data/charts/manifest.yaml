@@ -5,9 +5,9 @@
 # FULL build by this tool (its code, the features, the overrides, the marks' ground, the
 # tide's table and the sources' fetches); a heights build leaves it.
 format: 1
-built: '2026-12-23'
+built: '2026-12-24'
 tool: tools/build_charts.py
-build_hash: ed11d0de5b9aabac
+build_hash: 90673ed90f3548a1
 levels:
   '0':
     cell_sec: 150.0

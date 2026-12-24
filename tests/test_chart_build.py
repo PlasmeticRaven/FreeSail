@@ -11,7 +11,8 @@ breakages there, seventeen passed.
   an islet outside every harbour, an outline, a shore that keeps off the sheet's patch, and the
   river's bed; and each of the tool's stops.
 - 7-1108: the same region under the harbours' rule (`coarse_of_harbours`, step 0): where the rule
-  stands in the build. Of three breakages there none was found before (carried fault 287).
+  stands in the build. Of three breakages there none was found before (the harbours' report,
+  docs/design/Report-Package147-Harbours.md).
 """
 
 from __future__ import annotations

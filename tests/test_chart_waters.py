@@ -1284,3 +1284,51 @@ def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
         to_rock, off = bearing_and_distance(lead.position, rock.position)
         clear = abs(off * math.sin(math.radians(to_rock - lead.bearing_deg)))
         assert clear > 1.5 * 185.2, (line, round(clear))
+
+
+def test_truth_7_1103_the_two_lines_have_their_own_houses_and_no_lookout_raises_them(cw):
+    """Each of White's two lines had a headland for its second mark, so the map drew it out of the
+    channel and a captain could "take" it with the wrong two in one (carried fault 290). Each has
+    its house's own place now, on the map alone: the house, Mylor Point and the line's own point in
+    the channel lie in one within two degrees; the house is no feature, so no lookout names it; and
+    a captain who asks the line's bearing is told so, his account unmoved."""
+    from datetime import datetime
+
+    from freesail.api.queries import chart_block
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+    from freesail.world.geo import bearing_and_distance
+
+    world = make_world(
+        7,
+        str(ROOT / "data" / "ships" / "frigate-36.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            position={"lat_deg": 50.1600, "lon_deg": -5.0330},
+            chart="atlantic-east",
+        ),
+    )
+    world.run(60)
+    point = cw.features["mylor-point"]
+    assert world.lookout.find(point.name) is not None
+    served = {f["id"]: f for f in chart_block(world)["features"]}
+    account = world.navigation.reckoning.position
+    for line, house in (
+        ("falmouth-eastern-channel", "Killiganoon house"),
+        ("falmouth-western-channel", "Feock house"),
+    ):
+        lead = cw.features[line]
+        assert lead.marks == ("mylor-point",) and lead.far["name"] == house
+        far = Position(lead.far["lat_deg"], lead.far["lon_deg"])
+        for a, b in ((lead.position, point.position), (point.position, far)):
+            off = bearing_and_distance(a, b)[0] - lead.bearing_deg
+            assert abs((off + 180.0) % 360.0 - 180.0) <= 2.0, (line, round(off, 1))
+        assert cw.land_height_at(far) > 0.0
+        assert served[line]["far"] == lead.far and served[line]["marks"] == ["mylor-point"]
+        assert not [f for f in cw.features.values() if f.kind != "transit" and house in f.name]
+        assert world.lookout.find(house) is None
+        said = world.submit(f"take a bearing of {lead.name}")
+        assert said.kind == "order.rejected"
+        assert f"{house} is not made out from the ship" in said.text
+        assert "take a bearing of Mylor Point" in said.text
+    assert world.navigation.reckoning.position == account

@@ -293,6 +293,7 @@
     zoomAbout: zoomAbout,
     panBy: panBy,
     namesShown: namesShown,
+    leadingLine: leadingLine,
     gridStep: gridStep,
     stepWords: stepWords,
   };
@@ -863,6 +864,18 @@
     return true;
   }
 
+  /** A leading line's points as the map draws it, [latitude, longitude] each: its two marks; or,
+   *  where the far one is no mark of the chart's (`far`: a house over the shore), from that house
+   *  over the near mark to the line's own point, which lies in the channel it leads through.
+   *  Nothing for a line whose marks this chart has not. */
+  function leadingLine(f, byId) {
+    var near = f.marks && byId[f.marks[0]], other = f.far || (f.marks && byId[f.marks[1]]);
+    if (f.kind !== "transit" || !near || !other) return [];
+    return (f.far ? [other, near, f] : [near, other]).map(function (p) {
+      return [p.lat_deg, p.lon_deg];
+    });
+  }
+
   Map.prototype.drawChart = function (ctx, frame, toPx, scale, cw, ch, year, inkColour, landColour, v) {
     var chart = this.chart;
     if (!chart || !frame.geo) return;
@@ -912,16 +925,17 @@
       if (f.lat_deg < lo.lat || f.lat_deg > hi.lat || f.lon_deg < lo.lon || f.lon_deg > hi.lon) return;
       var sym = SYMBOL[f.kind] || "point";
       if (sym === "none") {
-        if (f.kind === "transit" && f.marks && f.marks.length === 2 && byId[f.marks[0]] && byId[f.marks[1]]) {
-          var a = byId[f.marks[0]], b = byId[f.marks[1]];
-          var pa = toPx.apply(null, frame.of(a.lat_deg, a.lon_deg));
-          var pb = toPx.apply(null, frame.of(b.lat_deg, b.lon_deg));
+        var line = leadingLine(f, byId);
+        if (line.length) {
           ctx.save();
           ctx.setLineDash([4, 4]);
           ctx.strokeStyle = inkColour;
           ctx.beginPath();
-          ctx.moveTo(pa[0], pa[1]);
-          ctx.lineTo(pb[0], pb[1]);
+          line.forEach(function (p, i) {
+            var at = toPx.apply(null, frame.of(p[0], p[1]));
+            if (i) ctx.lineTo(at[0], at[1]);
+            else ctx.moveTo(at[0], at[1]);
+          });
           ctx.stroke();
           ctx.restore();
         }

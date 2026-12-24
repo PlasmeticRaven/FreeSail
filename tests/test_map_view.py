@@ -310,3 +310,39 @@ def test_the_library_pane_renders_the_models_markdown(tmp_path):
     assert "<script>" not in out["hostile"] and "&lt;script&gt;" in out["hostile"]
     assert "javascript" not in out["hostile"] and "<code>&lt;b&gt;</code>" in out["hostile"]
     assert out["args"] == {"topic": "primer 3", "section": "reefing", "find": ""}
+
+
+@needs_node
+def test_truth_7_1103b_a_leading_line_is_drawn_from_its_house_into_the_channel(tmp_path):
+    """The map's line is through its two marks; and where the far one is a house that is none of the
+    chart's (carried fault 290), from the house over the near mark to the line's own point, which
+    lies in the channel. Drawn between the house and the near mark it would lie ashore. A line whose
+    near mark this chart has not is not drawn."""
+    at = {
+        "point": {"lat_deg": 50.17, "lon_deg": -5.04},
+        "head": {"lat_deg": 50.14, "lon_deg": -5.01},
+    }
+    own = {"kind": "transit", "lat_deg": 50.142, "lon_deg": -5.025}
+    house = {"name": "the house", "lat_deg": 50.22, "lon_deg": -5.07}
+    out = run_js(
+        tmp_path,
+        MAP,
+        {
+            "at": at,
+            "lines": [
+                {**own, "marks": ["point", "head"]},
+                {**own, "marks": ["point"], "far": house},
+                {**own, "marks": ["elsewhere"], "far": house},
+                {**own, "marks": ["point"]},
+                {**own, "kind": "rock"},
+            ],
+        },
+        "return d.lines.map(function (f) { return M.view.leadingLine(f, d.at); });",
+    )
+    assert out == [
+        [[50.17, -5.04], [50.14, -5.01]],
+        [[50.22, -5.07], [50.17, -5.04], [50.142, -5.025]],
+        [],
+        [],
+        [],
+    ]

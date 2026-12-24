@@ -132,6 +132,7 @@ def chart_block(world: World) -> dict[str, Any] | None:
                 "lon_deg": f.lon_deg,
                 **({"lit": dict(f.lit)} if f.lit else {}),
                 **({"marks": list(f.marks), "bearing_deg": f.bearing_deg} if f.marks else {}),
+                **({"far": dict(f.far)} if f.far else {}),
             }
             for f in chart.features.values()
         ],
