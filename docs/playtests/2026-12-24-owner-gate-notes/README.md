@@ -165,3 +165,27 @@ Asked "Should a rock whose size is known strike a ship only at its own size, not
 
     Certainly, the rock should only represent it's own size if known, and tending towards a more conservative size if unsure. As for the modern breakwaters, we should certainly have them fixed, and we should look for the period sheets or a textual source for them, either already held or not, and you may have them fixed to make the harbors accessible as the period sources would indicate.
 
+
+## The owner's note on a hail that did not wake the director (24 December, about 23:10 UTC)
+
+To the lead, word for word:
+
+    Note from the gate version: hailed a ship without a station, the director was standing by for a hail through two different stand by wordings for it, and was not woken by my or my officer's hail to the other ship.
+
+Carried fault 346. Kin to carried fault 320 (a hail to the player's own ship gets silence), but the other way about: here the hail went from the owner's ship to another ship that had no station, and the director, who answers for such a ship, was standing by for exactly that and slept through it.
+
+## The owner's word on the size of a rock nobody measured (24 December, about 23:18 UTC)
+
+Asked which margin a rock sized by eye should have (a quarter more than its size, or half a cable more), word for word:
+
+    I am no expert in marine rocks or hazards, but, my intuition is that if their exact dimensions are not known, they should be sized by their implication for the pilotage or navigation in question, i.e., a pilotage known as dangerous and with only a specific good way blocked by rocks or ledges can have their rock sized to the pilotage record. Generally, I expect that, if I cannot see a rock above water to clearly know what to avoid visually, that there will be some way to know by the pilot or by the description and context (a shoal or bar is wider than a rock, in my mind, by assumption for safety) how to not run aground on it.
+
+Recorded under carried fault 330, with the lead's ruling made from it.
+
+## The owner on how a rock that does not show is avoided (24 December, about 23:22 UTC)
+
+Following the word above, word for word:
+
+    I have never sailed in real life, and my boating experience is minimal, but I have navigated regularly around a rock while coming in to dock and leaving, and the way in which it was avoided was 1. Knowing it was there, and it's rough dimensions (it did not show above water, and it was a "sheet" or two of rock more than a single pointed spire that you might imagine) 2. The rock marker above water, a stick, showing the center point of the rock 3. While close and in certain lighting conditions, seeing the rock below the water surface.
+
+Recorded under carried fault 330. The lead reads three things in it: the game's words should give a hidden rock's rough dimensions and shape; a mark on a rock, where the period had one, should be in the chart and seen; and a rock under water may be seen when close, in the right light.
