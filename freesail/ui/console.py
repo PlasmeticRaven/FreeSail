@@ -993,6 +993,13 @@ class Console(FaultKeeper):
 
         try:
             world = replay_mod.replay(data, ship_factory, road=report.road)
+            # where the replay parted from the play, said here as at every load (package 138)
+            report.words += replay_mod.after_replay_words(data, report, world)
+        except replay_mod.ReplayRefused as refused:
+            for line in refused.report.words:
+                self._print(line)
+            self._print("The game in hand is as it was.")
+            return
         except replay_mod.ReplayStopped as e:
             for line in fault_mod.load_stopped(e.world, path, replay_anyway):
                 self._print(line)
@@ -1003,8 +1010,6 @@ class Console(FaultKeeper):
         self._view = RollupView()
         self.world = world
         self._let_go_of_fault()
-        # where the replay parted from the play, said here as at every load (package 138)
-        report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
         if self.painter is not None:

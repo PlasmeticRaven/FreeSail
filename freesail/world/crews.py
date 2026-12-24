@@ -731,6 +731,7 @@ def release_done(world: World) -> None:
         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
+    left_out.looked_over(world)
     world.sea_vessels.crewed_ids = _crew_ids(world)
 
 

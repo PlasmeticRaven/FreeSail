@@ -59,6 +59,8 @@ SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four load
 DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
+    # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
+    "test_ship_lost_in_the_replay.py": frozenset({"lived_on"}),
     # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
     # loaded to several moments
     "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),
@@ -337,6 +339,23 @@ SLOW_TESTS: frozenset[str] = frozenset(
         ),
         "test_set_from_outside.py::test_truth_7_998_an_older_game_taken_up_from_its_checkpoint_"
         "keeps_its_budget",
+        # carried fault 329: a game of two ships played, and replayed with one of them lost (5 to
+        # 33 s each under load); the captain's own leaving for good, by the transcripts, is left to
+        # the fast tier with the console's door
+        *(
+            f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}[{road}]"
+            for t in (
+                "one_who_was_lost_in_play_too_and_later_is_said_with_when",
+                "one_who_was_lost_in_play_as_in_the_replay_is_not_spoken_of",
+                "what_the_player_ordered_aboard_her_is_not_done_aboard_his_own",
+                "the_ship_the_player_is_in_is_no_ship_to_go_on_without",
+                "the_players_own_ship_lost_in_the_replay_stops_the_load",
+                "the_players_own_ship_lost_in_play_as_well_loads_as_it_did",
+            )
+            for road in ("transcript", "acts")
+        ),
+        "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
+        "was_lost_is_held_to[acts]",
         # carried fault 302: two ships crewed, the game stopped as a model leaves one of them, and
         # replayed by both roads (9 to 28 s each under load)
         *(

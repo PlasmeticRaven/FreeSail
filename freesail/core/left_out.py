@@ -38,7 +38,9 @@ __all__ = [
     "inputs_aboard",
     "keep_leavings",
     "keep_on_the_game",
+    "looked_over",
     "leavings_of",
+    "lost_until",
     "manned_anew",
     "names_now",
     "names_of",
@@ -51,7 +53,21 @@ LEFT = "_ships_left_out"  # on a replaying World: each ship's id, and how much i
 LET_GO = "_ships_let_go"  # on a replaying World: the ids of those it had and is done with
 NAMED = "_ships_named"  # on a replaying World: each ship's id in the save, and her name there
 AWAY = "_followed_away"  # on a replaying World: the ship followed in play that is not there
-HAND = (LEFT, LET_GO, NAMED, AWAY)  # what a replay keeps so while it runs, and no save
+LOST = "a ship of the save was lost in the replay, who lived on in play"  # and longer words too
+PLAYED = "_ships_as_played"  # on a replaying World: the save, for when each ship was gone in play
+SINCE = "_ships_lost_since"  # on a replaying World: each ship so lost, and the tick
+LOOKED = "_ships_looked_over"  # and the tick at which the ships done with were last let go
+KEPT = "_ships_lost_before"  # and those an earlier load so lost: (id, acts, inputs, the tick)
+HAND = (
+    LEFT,
+    LET_GO,
+    NAMED,
+    AWAY,
+    PLAYED,
+    SINCE,
+    LOOKED,
+    KEPT,
+)  # what a replay keeps so, and no save
 FIRST = "the ship"  # the game's first ship's number, who is followed from its start
 BLOCK = ("id", "name", "agents", "agent_journals", "standing_orders", "stations")
 
@@ -59,11 +75,17 @@ BLOCK = ("id", "name", "agents", "agent_journals", "standing_orders", "stations"
 def begin(world: Any, data: dict[str, Any]) -> None:
     """The ships the save's own replay left out, for this one to leave out as far as it did."""
     left: dict[str, tuple[float, float]] = {}
+    lost = []
     for b in data.get("left_out") or []:
+        if "since" in b:  # she was there till then, and what was done aboard her is hers
+            lost.append((str(b["id"]), int(b["acts"]), int(b["inputs"]), int(b["since"])))
+            continue
         acts, inputs = left.get(str(b["id"]), (0, 0))
         left[str(b["id"])] = (max(acts, int(b["acts"])), max(inputs, int(b["inputs"])))
     world.__dict__[LEFT] = left
     world.__dict__[NAMED] = names_now(data)
+    world.__dict__[PLAYED] = data
+    world.__dict__[KEPT] = lost
 
 
 def names_now(data: dict[str, Any]) -> dict[str, str]:
@@ -185,6 +207,10 @@ def passed_over(
     acts, inputs = left.get(ship, (0, 0))
     if (act is not None and act < acts) or (given is not None and given < inputs):
         return True
+    for of, n, m, since in game.__dict__.get(KEPT) or ():
+        n, m = (n if act is not None else 0), (m if given is not None else 0)
+        if of == ship and tick > since and ((act or 0) < n or (given or 0) < m):
+            return True
     if acts == math.inf:
         return True
     try:
@@ -222,7 +248,9 @@ def _block(data: dict[str, Any], ship: str, until: int) -> dict[str, Any]:
 def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
     """The replay at its end: what it left out, and the leavings it has not, kept on the game."""
     until = int(world.clock.tick)
-    for key in (LET_GO, NAMED, AWAY):
+    since = world.__dict__.pop(SINCE, None) or {}
+    lost_before = world.__dict__.pop(KEPT, None) or []
+    for key in (LET_GO, NAMED, AWAY, PLAYED, LOOKED):
         world.__dict__.pop(key, None)
     left = world.__dict__.pop(LEFT, None) or {}
     here = {s for s, (n, _i) in left.items() if n == math.inf}
@@ -232,12 +260,22 @@ def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
         noted = {"tick": until, "why": UNPLACED, "station": station, "ship": ship, "sure": False}
         world.__dict__.setdefault("replay_partings", []).append(noted)
     record = world.station_acts
-    if left and not by_acts and record is not None:
+    if (left or lost_before) and not by_acts and record is not None:
         # (a replay by the acts has put each in the record as it passed it over)
         hers = [
             dict(a)
             for i, a in enumerate(data.get("station_acts") or [])
-            if i < left.get(str(a.get("ship") or ""), (0, 0))[0] and int(a["tick"]) <= until
+            if int(a["tick"]) <= until
+            and (
+                (
+                    i < left.get(str(a.get("ship") or ""), (0, 0))[0]
+                    and since.get(str(a.get("ship") or ""), -1) < int(a["tick"])
+                )
+                or any(
+                    str(a.get("ship") or "") == ship and i < n and int(a["tick"]) > tick
+                    for ship, n, _m, tick in lost_before
+                )
+            )
         ]
         record[:] = sorted(
             [*record, *hers], key=lambda a: (int(a["tick"]), int(a.get("after_inputs") or 0))
@@ -247,7 +285,11 @@ def end(world: Any, data: dict[str, Any], by_acts: bool) -> None:
         {**b, "acts": min(int(b["acts"]), acts), "inputs": min(int(b["inputs"]), inputs)}
         for b in data.get("left_out") or []
     ]
-    kept += [{**_block(data, s, until), "acts": acts, "inputs": inputs} for s in sorted(here)]
+    kept += [
+        {**_block(data, s, until), "acts": acts, "inputs": inputs}
+        | ({"since": since[s]} if s in since else {})
+        for s in sorted(here)
+    ]
     for ship, station, seat, notes in emptied:
         # the part of a seat left empty is kept as a missing ship's is, its journal above all
         block = next(b for b in reversed(kept) if b["id"] == ship)
@@ -290,9 +332,76 @@ def keep_leavings(world: Any, hull: Any) -> None:
     game = world_of(world)
     if game.__dict__.get("_replaying"):
         game.__dict__.setdefault(LET_GO, set()).add(str(hull.id))
+        _lost_here(game, hull)
     _write_down(game, hull)
     for name, h in (hull.__dict__.get("agents") or {}).items():
         keep_on_the_game(hull, str(name), leavings_on(h))
+
+
+def _lost_here(game: Any, hull: Any) -> None:
+    """A ship the replay is done with who lived on in play (carried fault 329: a consort sunk in
+    the replay of a save, whose captain in play was at his station for hours after: the load
+    ended with a bare error). What was done aboard her after that is passed over as a missing
+    ship's is, whoever followed her follows nobody there, and it is noted."""
+    from freesail.agents.harness import note_parting
+
+    data, ship, tick = game.__dict__.get(PLAYED), str(hull.id), int(game.clock.tick)
+    left = game.__dict__.setdefault(LEFT, {})
+    if data is None or left.get(ship, (0, 0))[0] == math.inf:
+        return
+    before = sum(str(g["id"]) == ship for g in game.ships_gone or [])
+    if lost_until(data, ship, tick, before) is None:
+        return
+    left[ship] = (math.inf, math.inf)
+    game.__dict__.setdefault(SINCE, {})[ship] = tick
+    if str(game.__dict__.get("followed") or "") == ship:
+        game.__dict__[AWAY] = ship
+    his = _the_players(game, ship)
+    note_parting(game, tick, LOST, "", ship, sure=True)
+    # she may have sunk some seconds before she was let go, and was there for certain in the
+    # second before they were last looked over
+    last = int(game.__dict__.get(LOOKED, tick)) - 1
+    for f in game.__dict__["replay_partings"]:
+        if f["why"] == LOST and str(f["ship"]) == ship:
+            f["there"], f["his"] = max(0, last), his
+
+
+def _the_players(game: Any, ship: str) -> bool:
+    """Whether a ship is the player's own, or the one his person is in."""
+    from freesail.world.knowledge import players_person
+
+    if str(getattr(game.players, "id", "") or "") == ship:
+        return True
+    return str(getattr(players_person(game), "hull", "") or "") == ship
+
+
+def looked_over(game: Any) -> None:
+    """The ships done with have been let go: in a replay, the tick of it."""
+    if game.__dict__.get("_replaying"):
+        game.__dict__[LOOKED] = int(game.clock.tick)
+
+
+def lost_until(data: dict[str, Any], ship: str, tick: int, before: int = 0) -> float | None:
+    """Till when a ship was there in play whom the replay is done with at `tick`, having been done
+    with her number `before` times: the tick she went, or infinity where she was there at the
+    save's end. None where she went no later, or nothing was done aboard her after; and where
+    the save cannot tell, being of before ships done with were written down (one of the first
+    ship's boats may have been hoisted in and manned again)."""
+    from freesail.world.ships import PLAYER_ID
+
+    gone = [int(g["gone"]) for g in data.get("ships_gone") or [] if str(g["id"]) == ship]
+    if len(gone) > before:
+        there: float = gone[before]
+        done = [*(data.get("station_acts") or []), *(data.get("inputs") or [])]
+        if not any(
+            str(e.get("ship") or "") == ship and tick < int(e["tick"]) <= there for e in done
+        ):
+            return None
+        return there
+    blocks = [b for k in ("hulls", "hull_logs") for b in data.get(k) or []]
+    if not any(str(b.get("id") or "") == ship for b in blocks):
+        return None
+    return math.inf if gone or not ship.startswith(f"{PLAYER_ID}:") else None
 
 
 def _write_down(game: Any, hull: Any) -> None:
