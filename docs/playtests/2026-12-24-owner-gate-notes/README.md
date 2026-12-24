@@ -62,3 +62,24 @@ I'm not fully through yet". The gate's verdict is not given yet.
     19. It doesn't seem possible to get out of the inner Cartagena harbor, even in a tartane, as the harbor shoal extends to cover basically the whole mouth, and does not seem to be deep enough to traverse, at least on the 12th and 13th of March 1805.
 
     20. The stand-in land is actually pretty solid. It's not fully ready, obviously, but it was surprisingly usable so far in areas not intended to be done yet (Dover, Oran)
+
+## The owner's later words on the gate (24 December, about 20:15 UTC): a leaning, not yet the verdict
+
+Word for word, to the lead:
+
+    Thinking about it, I think I'm ready to either pass the gate by verdict, or with only a few small notes for the actual gated work. The sweeps should be added, but, besides that, I am basically comfortable to pass the gate on the terms that the viewer is comfortably up to pilot spec with a few good experimental additions already like the deck view and focused on flag. The heights at Falmouth, Bas, Dover, Cartagena, and Oran have been visually seen by me and are very solid, even the stand-in land is better than I expected as it has some of the important heights (Mount Agustin, for example). Package 90 is solid to pass except for the sweeps not being usable yet. I even towed the tartane, using the towing feature for the first time, and was happily impressed with how simple and well it seemed to work, the boat showing in the viewer and pulling the tartane nicely, returning to towed astern when ordered to come alongside, as the boat was before towing her.
+
+    Do you want me to push anything harder that I haven't in the gate before passing it? I'm quite happy with what I've seen so far, besides any faults in the notes.
+
+The lead's answer: nothing more is needed to pass; the one area the notes and saves do not yet show
+is loading one of the long squadron saves and playing on from it, best after a model has stood down
+or left in the game, since saves with many model stations are where most of the mends still in
+flight sit. Held as the owner's leaning until the owner says the gate is passed. What it says of the
+work: the sweeps are the one thing Package 90 still owes; the view is up to the pilot's measure;
+the heights seen at Falmouth, Bas, Dover, Cartagena and Oran are sound; towing worked at its first use.
+
+## The owner's ruling of the same evening (about 20:07 UTC), on carried fault 302
+
+Having asked what the two ways would each do, word for word: "Understood, leaving for good should
+hold in a saved game."
+
