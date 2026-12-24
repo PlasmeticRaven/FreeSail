@@ -22757,6 +22757,9 @@ def _census_cases():
     # carried fault 142: a boarding, the fight on deck
     cases += [pytest.param("boarding", None, 0, (), id="a-boarding")]
     cases += [pytest.param("orders", None, 0, (), id="the-everyday-orders")]
+    # the play reader, 23 December 2026: a book drafted, and the upper yards coming down
+    cases += [pytest.param("book", None, 0, (), id="a-book-drafted")]
+    cases += [pytest.param("spars", None, 0, (), id="the-topgallant-yards-coming-down")]
     cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
     return cases
 
@@ -22792,6 +22795,8 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
         names = C.kin(set(ADMITTED))  # every class of the game kin to one the list admits
     elif kind == "wardroom":
         names = C.census_of_wardroom()
+    elif kind in ("book", "spars"):
+        names = C.run_job((kind,))[1]
     elif kind == "fixture":
         names = C.names_of_file(path)
     else:

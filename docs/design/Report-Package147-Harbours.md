@@ -73,6 +73,10 @@ days were sailed again, old beside new: see "What moves in the days".
 - **7-1095 and b,** the fifteen marks stand from afar, and no land is seen from afar where a harbour has none.
 - **7-1096 and b,** the road holds three brasses at both of Bellin's soundings and where the lugger struck; the two marks stand
   on their own hills.
+- **7-1108,** the rule in its place in the build: the made region of 7-1088 built under the switch, and without it. The marks'
+  ground, given to the fine grid alone, stands from afar; so does a hill of a neighbour's patch over the edge; the river, the most of
+  no coarse cell over the land, runs at its depth; and off the patches no cell changes. (Its fixture's record of the neighbour's tile
+  carries its corner and its harbour now, as the manifest's do. No test that stood is changed.)
 - *Changed:* 7-1017 read each sheet's sounding in every coarse cell too. On a harbour's patch, where a region has the rule,
   those cells are 7-1094's; it reads every fine cell as before, and its plants are found.
 
@@ -146,17 +150,26 @@ old digest.
 | `merchant-schooner-plymouth` | 140, be49e4393f5fe2a8 | 140, 30dfe19a7698d936 | nine lines: five of the wind's shifts by 2 to 18 seconds, one gust's mean by a knot, a far schooner lost sight of sooner | the coast's lie again, read by the planner and by the sea breeze both |
 | `lugger-roscoff` | 116, c5e271870ca97dc8 | 116, 9138f199a7b2e502 | two lines as she lies at anchor: the nearest land bears NW of her and not N; and figures no line prints, one of the world's ships 6 m off her old track from 19,800 s | two: the false bank gone from the road (put back, every word is the old one), and the coast's lie read by the sea breeze (put back with it, the digest is) |
 
-*One of the world's ships is lost in the new day.* The brig in `smack-falmouth` comes to grief on both charts: before, she took
-the ground up the Carrick road (50.2010 N 5.0339 W) and lay there to the day's end; now she stops by the Black Rock (50.1434 N
-5.0320 W) and goes down at 42,615 s. The depths along her track are the same on both. In `merchant-schooner-plymouth` another of
-the world's ships lies aground at one place on both (50.3187 N 4.1219 W). The planner's first leg out of Falmouth crosses the
-Black Rock on either chart (in `dispatches-falmouth` the ship's own answer says so of her line). Her loss is the planner's by
-this session's reading, and not proved; it is carried with fault 287, a captain who shapes a course over a rock and stands on.
+*One of the world's ships is newly lost in this day, by the planner and not by the ground.* She is the Danish merchant brig in
+`smack-falmouth`, tin from Falmouth to Roscoff. Sailed again for 24 hours three ways, her own log kept and her place each five seconds:
+
+| the chart | what becomes of her |
+|---|---|
+| before this step (cfbb125d) | aground at 6,739 s on mud up the Carrick road (50.2010 N 5.0339 W), and there to the end of 24 hours; not lost |
+| this step | "on the Black Rock" at 14,224 s, at three knots and a half on a falling tide, stove and making water; settling at 30,370 s; "lost where she lies" at 42,615 s (50.1434 N 5.0320 W) |
+| the old chart, every cell of it, with the planner alone given this step's reading of the coast's lie | as on this step, her track the same to the last figure and the same four seconds; the player's day has this step's digest at 12 hours and at 24 |
+
+So the ground is older than this step: of 40,401 depths read within a kilometre each way of the rock none differs, and its record is the same. What this step
+moves is the first mark of the plan, by a tenth of a mile (50 06.3 N 5 01.9 W, for 50 06.2 N 5 01.8 W); from there her tacks fall otherwise. On
+both charts her master's own words, from the first course he shapes, are "the line crosses the Black Rock", and he stands on: carried fault 287.
+Before, she took the mud before she came to it. (A danger is struck within a cable of its mark, `Chart`'s rule for every one, so she lies
+193 m from it.) In `merchant-schooner-plymouth` another of the world's ships lies aground at one place on both charts (50.3187 N 4.1219 W).
 
 **The planner's passages:** the 88 between eight ports and the two edges of the chart, laid on both. The same 32 are refused on
 both. In 21 a turning mark is laid elsewhere, for the coast's lie at its headland is read a little differently: off the Isles of
 Scilly by 1,142 m (four passages), off the Isle of Bas by 835 m (twelve), three others by 71 to 111 m, and Brest's to Morlaix
-turns once fewer (refused on both). Each of the five moved marks is in 35 m of water or more, and over two miles from the shore.
+turns once fewer (refused on both). The marks moved are in 35 m of water or more; all but one lie over two miles from the shore, and
+that one, on Brest's to Morlaix, 1.35 miles, where it was 1.42. (The chart's reader counts 22: two of them by less than a metre.)
 
 ## What was planted, and what found it
 
@@ -172,6 +185,8 @@ Each in a scratch copy; nothing planted, every truth passes.
 | the coarse tiles as they were | 7-1095, eleven marks |
 | the far heights as they were, with their records in the manifest | 7-1095 and b |
 | the two marks as they were | 7-1096b, both |
+| *in the build itself:* the rivers cut before the rule; level 2 never given the harbours; a neighbour's patch not handed over (the tools' reader's three, which nothing found before) | 7-1108 |
+| the harbours handed over without the marks' ground; the cells taken not marked as written; the rule kept where a region has no switch; the switch not recorded | 7-1108 |
 
 *What they do not find:* a coarse tile whose distances to the shore alone are old, its ground being right; the build's own check of
 each tile against its record finds that.
@@ -188,6 +203,51 @@ own, and asks the view the same question.
 | the same, `[falmouth]` | the same, off Falmouth | the same | the same |
 | the same, `[plymouth]` | the same, off Plymouth | the same | the same |
 | `test_land_raised_in_the_finer_level_alone_is_never_open_sea` | an island raised at 50.3558 N 4.1535 W, water in the far grid; it is Drake's Island, and the far grid has it now, 20.5 m | an island raised in open water at 50.3450 N 4.1480 W | land read by the level's own cells alone (`_land_of_the_chart`) |
+
+**Two more had lost their case and passed without a word;** the view's reader found the first (its ninth verdict) and measured the loss of
+both. The shipped far layer had held land over ground that covers, and with the harbours' rule it holds none: right for the chart, and
+nothing left for these to judge.
+
+| test | it met before the rule | after it | now |
+|---|---|---|---|
+| `test_a_far_cell_keeps_its_height_but_over_ground_that_covers` | 183 far cells whole under the tide, in eight blocks | none | 476, put into a chart of its own, by twos; it asserts that it met them in every block |
+| `test_a_river_is_open_water_at_high_water_from_afar_as_from_close_by`, eight rivers | rivers filled in the far layer | rivers cut in it | each filled again in a chart of its own, 56 to 199 far cells; it asserts that it did |
+
+*What it gains, by the tests of this file that fail when a fault is planted in the view:*
+
+| planted in `_covers` | on the trunk (the reader's count) | with the rule, before this | now |
+|---|---|---|---|
+| dropped whole | 11 | 4 | 12 |
+| its first half: ground that lies whole under the tide | 7 | 2 | 11 |
+
+And one is added, by the reader's leave: `test_a_harbours_mark_stands_at_its_height_from_afar`, Drake's Island, the Star Castle and the castle
+of Brest as the page is given them from three kilometres. On the chart before this step all three fail it.
+
+## What the chart's reader found beside it (its sixth verdict: no must)
+
+- **The Black Rock's mark at Falmouth stands 365 m south of the rock,** in 9 m of water; older than this step. To be mended with Mylor Point's
+  mark, the next of this harbour.
+- **Roscoff's road ends in a wall on the north:** 3.6 m of water and then ground that dries 2 m, within two or three cells. A lugger let go
+  near Bellin's second sounding (48.7378 N 4.0145 W) swung to the edge and lay aground 4.8 hours at a spring's low water. The port's own
+  berth is clear of it.
+- **One passage passes the Isle of Bas nearer,** at 1.5 miles for 2.1: from the south-west edge to Morlaix. Its water is good.
+- **Older, and as before:** in ten coarse cells a river is cut where the fine grid has no such depth (the Cattewater, the Laira, off Sutton
+  Pool, the Dart and one by St Mawes), seen from afar alone; and a 74 at Carrick Road's anchorage swings toward the St Mawes bank and lay
+  aground 2.9 hours at a spring's low water.
+
+## What the tools' reader found (no must, one should, five mays)
+
+- *The should:* no test held the rule's place in the build. 7-1108 does, above.
+- **A tie takes neither side's height.** Where 18 of a coarse cell's 36 fine cells are land and 18 water, the median is the mean of the two
+  middle heights, which is neither; about 920 cells tie so between land and water at the datum. It is kept: at a shore of one to one
+  a height between the two is as true as either. The rule's own words are to say so, in the next commit that moves the build's
+  fingerprint, for they stand in the tool.
+- **Two small rocks in one coarse cell are counted together.** Left: of the nineteen kept today none is such a pair, and a cell that two
+  rocks fill by a quarter between them is as foul as if one did.
+- **3,239 coarse cells at the patches' edges are read by neither 7-1017 nor 7-1094:** they lie part on a patch. Left, and said: none
+  lies under a sheet's patch today.
+- **The two marks' own lines say "by the land model" and do not name it.** To be named in the same commit as the first.
+- **St Michael's Mount's mark lies 67 m from its top,** at 37.7 m of its 41.9. Left: it is on its own hill.
 
 ## On the trunk again
 
