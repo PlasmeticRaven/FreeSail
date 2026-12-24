@@ -173,3 +173,11 @@ To the lead, word for word:
     Note from the gate version: hailed a ship without a station, the director was standing by for a hail through two different stand by wordings for it, and was not woken by my or my officer's hail to the other ship.
 
 Carried fault 346. Kin to carried fault 320 (a hail to the player's own ship gets silence), but the other way about: here the hail went from the owner's ship to another ship that had no station, and the director, who answers for such a ship, was standing by for exactly that and slept through it.
+
+## The owner's word on the size of a rock nobody measured (24 December, about 23:18 UTC)
+
+Asked which margin a rock sized by eye should have (a quarter more than its size, or half a cable more), word for word:
+
+    I am no expert in marine rocks or hazards, but, my intuition is that if their exact dimensions are not known, they should be sized by their implication for the pilotage or navigation in question, i.e., a pilotage known as dangerous and with only a specific good way blocked by rocks or ledges can have their rock sized to the pilotage record. Generally, I expect that, if I cannot see a rock above water to clearly know what to avoid visually, that there will be some way to know by the pilot or by the description and context (a shoal or bar is wider than a rock, in my mind, by assumption for safety) how to not run aground on it.
+
+Recorded under carried fault 330, with the lead's ruling made from it.
