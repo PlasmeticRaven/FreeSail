@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 13:30 UTC (the tip f6335e53 is taken as named, staged and with both readers; a captain's plain yes does not count, the answer's result says so to the captain, a commit of its own after the merge; fault 301 is 189's). Nudge number: 465.
+Latest note: 2026-12-24, 20:30 UTC (AHEAD OF EVERYTHING: THE ADMIRAL's STATION in the owner's running game: a new fault 318, a station stood down while its holder is a visitor cannot be seated again rightly once he is home; read `lead-backup/triage-ADMIRAL.md` on `claude/trial-6` at a7fe9e6f; try it on a copy of the owner's latest save on the build he plays, find the surest way round for his hands, then the smallest mend as its own commit; 314's build after). Nudge number: 485.

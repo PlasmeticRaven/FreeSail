@@ -2675,6 +2675,12 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     # aboard her he comes, or out of her he goes: either way it is done to this ship
     _touch(world, "person.move", hull=world, persons=[person])
     if move.startswith("comes aboard"):
+        from freesail.world.movement import hull_of
+
+        home = hull_of(world, str(getattr(person, "home", "") or ""))
+        if person.aboard and home is not None and str(person.hull or home.id) != str(home.id):
+            # one of ours who is in another ship: fetched home, and not "aboard already"
+            return _comes_aboard_hull(world, home, person, m.group("station"))
         said = []
         if not person.aboard:
             came = ports.ports.get(person.port) if (ports is not None and person.port) else None

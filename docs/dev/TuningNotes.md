@@ -47502,11 +47502,22 @@ while it is held is refused at once (`BUSY_WORDS`), and the next after it is let
 three times below stand as they are; where they say "the wedged words", the test now has the late
 words for the first and the busy words for the second, and two pictures more after the page's three
 seconds. A page still held a minute after its
-picture was asked (`HELD_S`, 60 s, judgement: ten times the longest a picture was seen to take on one
-core) is said to have stopped, in words that ask for the server to be started again, once on the
+picture was asked (`HELD_S`, 60 s, judgement: about ten times the longest a picture was seen to take
+on one core) is said to have stopped, in words that ask for the server to be started again, once on the
 server's window as well (nudge 446). The new view's picture is waited for ten seconds
 (`PAINT_WAIT_GL_S`): on one core with no graphics card twelve ships took 5.0 to 6.1 s, and none came
 within five (the view's reader).
+
+**A crewed ship peoples no sea of her own (carried fault 268, 23 December).** The World made to crew
+a ship (`crews._crew_scenario`) is made with the trade off, for its ships were thrown away with it:
+seven ships crewed at one tick of the owner's squadron took about 12 s where they had taken 80 on the
+same machine. The game that follows is the same where the ship followed is the World's first and the
+thrown-away World had drawn nothing of hers; it was so for the player's log and every ship's place
+over the owner's fifteen minutes, two consorts' own logs apart, which had hailed ships that were not
+there. **It is not promised:** the trade's luck is drawn from the followed ship's stream, so that with
+another ship followed the real sea can part from the old game's, part of that stream having been used
+by the World thrown away (the second reader's, seen in `captive` with the trade turned on; the cure of
+that is carried fault 277).
 
 **The wedged page's three times** (`test_a_painters_page_that_never_answers_...`). Over its own
 time each old bound measured up to 60 ms at load 17 to 18 on the trunk. Each is now a claim with

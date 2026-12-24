@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from freesail.agents import Fake, Harness, SamplingPolicy, call
 from freesail.agents.agent import captain as captain_station
 from freesail.agents.model import Reply
@@ -152,6 +154,212 @@ def test_the_moves_replay_by_both_roads_to_the_same_digests_with_the_harness_sea
         assert ch.log.digest() == hull.log.digest(), road
         assert "captain" in ch.agents and ch.agents["captain"].world is ch, road
         assert not ch.agents["captain"].visiting, road
+
+
+def _let_go_abroad(role: str = "captain"):
+    """The brig's man seated, sent aboard the frigate, and his station let go there."""
+    from freesail.agents.agent import officer as officer_station
+
+    w, b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = (
+        captain_station(policy, 3600, world=hull)
+        if role == "captain"
+        else officer_station(policy, world=hull)
+    )
+    h = Harness(hull, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.model_name, h.door = "the first", "runner"
+    h.start()
+    man = hull.stations.holder(h.station.name)
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    assert h.visiting and h.world is w.own
+    h.stand_down("to mend my seat", by="its own word")
+    assert h.agent.released
+    return w, b, hull, h, man
+
+
+def _seated_anew(hull, name: str, identity: str = "another"):
+    """As the harbour's desk takes a station again (`remote.Desk._take_station`)."""
+    from freesail.agents.remote import home_harness
+
+    h = home_harness(hull, name)
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity=identity, door="mcp")
+    return h
+
+
+@pytest.mark.parametrize("role", ["captain", "officer of the watch"])
+def test_a_station_let_go_abroad_is_taken_again_at_home_when_its_man_is_home(role):
+    """Carried fault 318, the owner's squadron of 23 December: the San Josef's captain stood down
+    while he was a visitor in the Bellerophon and was brought home by a boat; a model seated at his
+    station was given the visitor's, with nobody at it: `where am i` "no people are kept", `come on
+    deck` "Nobody is named". Any station's, not a captain's alone."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad(role)
+    voice = h.station.name
+    M.put_aboard(w, man, hull, "quarterdeck")
+    # let go, it comes home with him as a held one does, and is nobody's till it is taken
+    assert man.hull == b.id and hull.agents[role] is h and h.agent.released
+    again = _seated_anew(hull, role)
+    assert again is h and not h.visiting and h.world is hull and hull.agents[role] is h
+    assert h.station.name == role and hull.stations.holder(role) is man
+    assert voice not in w.own.agents and not w.own.stations.aboard(voice)
+    assert "a visitor" not in M.where_am_i(hull, man)
+    said = str(tools.call(hull, role, "submit_order", {"text": "go below"}))
+    assert "Nobody is named" not in said and man.where not in M.DECK_PLACES, said
+    assert any(e.kind == "agent.stationed" and f"The {role} takes" in e.text for e in hull.log)
+    # let go once more, at home, and taken again: his own as before
+    h.stand_down("enough", by="its own word")
+    assert _seated_anew(hull, role, "a third") is h and hull.agents[role] is h
+
+
+def test_a_station_let_go_abroad_is_a_visitors_while_its_man_is_abroad():
+    """...and while he is there still, a visitor's: `come aboard` takes him home, and his station
+    is whole."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad()
+    again = _seated_anew(hull, "captain")
+    assert again is h and h.visiting and h.world is w.own and h.agent.seatings == 2
+    tools.call(w.own, h.station.name, "submit_order", {"text": "come aboard"})
+    _run_until(w, lambda: man.hull == b.id, 1.5)
+    assert not h.visiting and hull.agents["captain"] is h
+
+
+def _a_third_ship(w):
+    e = w.world_order(
+        'ship: a merchant brig "Third" of Britain at 49 30.3 N 5 29 W, bound for Falmouth'
+    )
+    assert e.data.get("result") == "done", e.text
+    assert w.world_order('ship "Third": intent bound for Falmouth').data.get("result") == "done"
+    w.run(61)
+    third = w.vessels.find("Third").crew
+    assert third is not None and third.shape == "full"
+    return third
+
+
+@pytest.mark.parametrize("role", ["captain", "officer of the watch"])
+def test_a_station_let_go_abroad_goes_on_with_its_man_to_a_third_ship(role):
+    """The journals' reader on f8be637e: let go in one ship, and the man sent on to a third, it
+    stayed listed in the first, and whoever took it was seated there with nobody at it. The owner's
+    squadron sends its captains from ship to ship."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad(role)
+    voice = h.station.name
+    third = _a_third_ship(w)
+    M.put_aboard(w, man, third, "quarterdeck")
+    assert h.agent.released and h.world is third and h.visiting
+    assert voice not in w.own.agents and not w.own.stations.aboard(voice)
+    assert _seated_anew(hull, role) is h and h.world is third
+    said = str(tools.call(third, h.station.name, "submit_order", {"text": "where am i"}))
+    assert "aboard the Third" in said and "a visitor" in said, said
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert not h.visiting and hull.agents[role] is h and h.station.name == role
+    assert not third.agents
+
+
+def test_a_station_gone_on_to_a_third_ship_replays_by_both_roads():
+    w, b, hull = _brig_alongside()
+    third = _a_third_ship(w)
+    stage, act = _stages(w.ship.name)
+    h = _seat(hull, act)
+    man = hull.people.captain
+    _run_until(w, lambda: man.hull == w.own.id, 1.5)
+    h.door_act("stand_down", "to mend my seat", "its own word")
+    e = w.world_order(f"person: {man.name} comes aboard the Third")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert _seated_anew(hull, "captain") is h and h.world is third and h.visiting
+    w.run(60)
+    e = w.world_order(f"person: {man.name} comes aboard the X")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert hull.agents["captain"] is h and not h.visiting
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        for mine, its in ((w, copy), (hull, copy.hulls[b.id]), (third, copy.hulls[third.id])):
+            assert its.log.digest() == mine.log.digest(), road
+        assert not copy.hulls[b.id].agents["captain"].visiting, road
+
+
+def test_a_station_let_go_at_home_goes_abroad_with_its_man():
+    """...and one he let go in his own ship before he went visiting."""
+    from freesail.agents import tools
+
+    w, b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = captain_station(policy, 3600, world=hull)
+    h = Harness(hull, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.start()
+    man = hull.stations.holder(h.station.name)
+    h.stand_down("to rest", by="its own word")
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    again = _seated_anew(hull, "captain")
+    said = str(tools.call(again.world, again.station.name, "submit_order", {"text": "where am i"}))
+    assert "Nobody is named" not in said and "a visitor, of the X" in said, said
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert hull.agents["captain"] is h and not h.visiting
+
+
+def test_the_owners_hand_fetches_home_one_of_ours_from_another_ship():
+    """The journals' reader's third may: "comes aboard the Amazon" said that he was aboard already,
+    he being in another ship. It is the way round that was given for a station let go abroad."""
+    w, b, hull = _brig_alongside()
+    ours = w.stations.holder("officer of the watch")
+    M.put_aboard(w, ours, hull, "quarterdeck")
+    e = w.world_order(f'person: "{ours.name}" comes aboard the {w.ship.name}')
+    assert e.data.get("result") == "done" and str(ours.hull) == str(w.own.id), e.text
+    again = w.world_order(f'person: "{ours.name}" comes aboard the {w.ship.name}')
+    assert "aboard already" in again.text
+
+
+def test_a_station_taken_again_while_its_man_is_in_the_boat_is_his_when_she_lands_him():
+    w, b, hull, h, man = _let_go_abroad()
+    w.submit(f"send the boat to the X with {man.name}")
+    _run_until(w, lambda: man.where == "boat", 0.5)
+    again = _seated_anew(hull, "captain")
+    assert again is h and h.visiting
+    _run_until(w, lambda: man.hull == b.id, 1.5)
+    assert not h.visiting and hull.agents["captain"] is h
+
+
+def test_a_station_let_go_abroad_in_a_save_of_before_is_taken_again_at_home(tmp_path):
+    """The owner's own: saved with the visitor's station let go and left abroad, its man home."""
+    w, b, hull, h, man = _let_go_abroad()
+    man.hull, man.where = b.id, "quarterdeck"  # as the build before brought him home, alone
+    assert h.world is w.own and "captain" not in hull.agents
+    w.run(60)
+    saved = replay.save_to_file(w, tmp_path / "before.json")
+    copy, report = replay.load_report(saved, ship_factory)
+    assert report.how == "checkpoint"
+    there = copy.hulls[b.id]
+    again = _seated_anew(there, "captain")
+    assert there.agents["captain"] is again and not again.visiting
+
+
+def test_a_station_let_go_abroad_and_taken_again_at_home_replays_by_both_roads():
+    """...and with nothing done but by orders and the doors, both roads come to the same logs."""
+    w, b, hull = _brig_alongside()
+    stage, act = _stages(w.ship.name)
+    h = _seat(hull, act)
+    man = hull.people.captain
+    _run_until(w, lambda: man.hull == w.own.id, 1.5)
+    h.door_act("stand_down", "to mend my seat", "its own word")
+    e = w.world_order(f"person: {man.name} comes aboard the X")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert man.hull == b.id and hull.agents["captain"] is h and not h.visiting
+    assert _seated_anew(hull, "captain") is h
+    w.run(120)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        there = copy.hulls[b.id]
+        assert copy.log.digest() == w.log.digest(), road
+        assert there.log.digest() == hull.log.digest(), road
+        assert not there.agents["captain"].visiting, road
 
 
 def test_a_captive_put_aboard_the_captor_stands_his_station_down_by_the_handovers_rule():
@@ -371,3 +579,171 @@ def test_a_boat_refused_beyond_the_pull_leaves_no_hull_made_for_nothing():
     assert e.kind == "order.rejected" and "beyond a boat's pull" in e.text, e.text
     assert far.crew is None and far.id not in w.hulls
     assert w.people.find("the master").aboard and not w.dealings.boat.away
+
+
+def test_the_save_written_when_a_model_leaves_a_consort_opens_in_a_new_process(tmp_path):
+    """Carried fault 294, from the owner's squadron game (23 December): the game writes a save when
+    a model leaves its station, handed the ship the station was in. Aboard a consort that was a
+    hull, the checkpoint's root a hull and the file named by her seed, and none of them opened. The
+    save is the game's whichever ship is asked for, and a process just started takes it up from its
+    checkpoint; so is any other of a hull, by the one road every save passes."""
+    import subprocess
+    import sys
+    import threading
+
+    from freesail.agents.remote import Desk
+    from freesail.core import replay
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves")
+    desk.mark(w)
+    h = _seat(hull, lambda last, turns: Reply())
+    w.run(30)
+    h.stand_down("the test")
+    (left,) = (tmp_path / "saves").glob("*.json")
+    assert left.name == f"freesail-seed{w.seed}-tick{w.clock.tick}.json"
+    handed = replay.save_to_file(hull, tmp_path / "handed.json")
+    code = (
+        "import sys; from freesail.core.replay import load_report\n"
+        "for p in sys.argv[1:]:\n"
+        "    w, r = load_report(p); print(type(w).__name__, r.how, w.clock.tick, len(w.hulls))"
+    )
+    read = subprocess.run(
+        [sys.executable, "-c", code, str(left), str(handed)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    line = f"World checkpoint {w.clock.tick} {len(w.hulls)}"
+    assert read.stdout.splitlines() == [line, line], (read.stdout, read.stderr[-600:])
+
+
+@pytest.mark.parametrize(
+    ("aboard", "more_s"),
+    [("a consort", 900), ("the first ship", 900), ("a consort, the first ship's speaking", 0)],
+)
+def test_the_save_of_a_model_that_leaves_by_its_own_reply_is_of_a_whole_second(
+    aboard, more_s, tmp_path, monkeypatch
+):
+    """The code reader of 23 December on the save above: a model that calls `opt_out` itself is
+    heard within the tick, with its ship current and the followed ship's second half played. The
+    file was named by the consort's seed and held a log it had not the digest of. It is written
+    when the second is whole: named by the game's seed, read from its checkpoint by a new process,
+    and at the same second a quarter of an hour on what the game played on is, every ship of it.
+    Where a model aboard the first ship speaks in the second the consort's leaves, after it, the
+    save has its words: written at once it had the half of that second."""
+    import json
+    import subprocess
+    import sys
+    import threading
+
+    from freesail.agents import call
+    from freesail.agents.remote import Desk
+    from freesail.core import replay
+
+    w, _b, hull = _brig_alongside()
+    said: list[str] = []
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path / "saves", say=said.append)
+    desk.mark(w)
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    h = _seat(w.own if aboard == "the first ship" else hull, leaves)
+    if "speaking" in aboard:
+        # the first ship's stations come last in the second, the consort's tick being within it:
+        # her captain says a word in the second the consort's model leaves in
+        hers, on_tick = _seat(w.own, lambda last, turns: Reply()), Harness.on_tick
+
+        def heard(self):  # type: ignore[no-untyped-def]
+            on_tick(self)
+            if self is hers and h.agent.released and w.clock.tick == asked[-1]:
+                w.submit("say all is well", actor="the captain")
+
+        monkeypatch.setattr(Harness, "on_tick", heard)
+    for _ in range(900):
+        w.tick()
+        if h.agent.released:
+            break
+    assert h.agent.released and len(asked) == 2
+    (left,) = (tmp_path / "saves").glob("*.json")
+    assert left.name == f"freesail-seed{w.seed}-tick{w.clock.tick}.json" == replay.save_name(hull)
+    assert w.clock.tick == asked[-1]
+    digest = w.log.digest()
+    assert any(str(left) in s and digest[:16] in s for s in said), said
+    read = subprocess.run(
+        [sys.executable, "-c", WHOLE_GAME, str(left), str(more_s)],
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    assert read.returncode == 0, read.stderr[-800:]
+    how, why, at_first, after = json.loads(read.stdout.splitlines()[-1])
+    assert how == "checkpoint", why
+    assert at_first == _whole_game(w)
+    if not more_s:
+        assert any(e.tick == asked[-1] and "all is well" in e.text for e in w.own.log)
+    w.run(more_s)
+    assert after == _whole_game(w)
+
+
+def test_a_save_asked_in_a_second_that_is_never_finished_is_of_the_last_whole_one(
+    tmp_path, monkeypatch
+):
+    """The clock stopped by a fault in the second a model leaves in, after it (`core.fault`: that
+    second is out of the record): what is written is the game to its last whole second, with no
+    checkpoint of half a one beside it, and it opens."""
+    import threading
+
+    from freesail.agents.remote import Desk
+
+    w, _b, hull = _brig_alongside()
+    desk = Desk(threading.RLock(), lambda: w, saves_dir=tmp_path)
+    desk.mark(w)
+    asked: list[int] = []
+
+    def leaves(last, turns):  # type: ignore[no-untyped-def]
+        asked.append(w.clock.tick)
+        return Reply(calls=(call("opt_out"),)) if len(asked) == 2 else Reply()
+
+    h = _seat(hull, leaves)
+    hers, on_tick = _seat(w.own, lambda last, turns: Reply()), Harness.on_tick
+
+    def breaks(self):  # type: ignore[no-untyped-def]
+        on_tick(self)
+        if self is hers and h.agent.released:
+            raise RuntimeError("planted")
+
+    monkeypatch.setattr(Harness, "on_tick", breaks)
+    with pytest.raises(RuntimeError, match="planted"):
+        w.run(300)
+    assert w.fault is not None and w.clock.tick == asked[-1] - 1
+    (left,) = tmp_path.iterdir()
+    assert left.suffix == ".json"
+    monkeypatch.setattr(Harness, "on_tick", on_tick)
+    again, report = replay.load_report(left, ship_factory)
+    assert report.how == "replay" and again.clock.tick == w.clock.tick
+    assert again.log.digest() == w.log.digest()
+
+
+def _whole_game(w):
+    """Every ship's place, heading and log, and the time."""
+    ships = {}
+    for name, h in sorted(w.hulls.items()):
+        p = h.position
+        ships[name] = [p.lat_deg, p.lon_deg, float(h.ship.heading), h.log.digest()]
+    return [w.clock.tick, ships]
+
+
+WHOLE_GAME = """
+import json, sys
+from freesail.api.session import ship_factory
+from freesail.core.replay import load_report
+from tests.test_between_hulls import _whole_game
+w, r = load_report(sys.argv[1], ship_factory)
+first = _whole_game(w)
+w.run(int(sys.argv[2]))
+print(json.dumps([r.how, r.checkpoint, first, _whole_game(w)]))
+"""

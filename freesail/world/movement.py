@@ -1178,6 +1178,36 @@ VISITOR_BRIEF = (
 )
 
 
+def station_with_its_person(harness: Any) -> bool:
+    """A visitor's station let go abroad, by a stand-down or a client gone, put in the ship its
+    person is in (carried fault 318): his own station again in his own ship, and a visitor's in
+    another he has gone on to. Held, it goes with him; let go, it stayed where it was, and whoever
+    was seated at it next had a visitor's voice with nobody at it, and every order was refused.
+    Asked as he comes aboard (`put_aboard`), and at a reseating for a save that has such a station
+    already. False, and nothing moved, where he is there already or in no ship, or his own station
+    is held by another."""
+    was = harness.world
+    # let go in his own ship before he left her, it has no other home
+    home = getattr(harness, "_home", None) or (str(getattr(was, "id", "") or ""), harness.station)
+    home_id, own = home
+    registry = getattr(was, "registry", None)
+    named = str(getattr(harness.station, "person", "") or "")
+    everyone = registry.persons() if registry is not None else ()
+    person = next((p for p in everyone if p.name == named and p.aboard), None)
+    hull = hull_of(was, str(getattr(person, "hull", "") or ""))
+    if hull is None or str(hull.id) == str(getattr(was, "id", "")):
+        return False
+    was_name = str(harness.station.name)
+    at_home = str(hull.id) == str(home_id)
+    station = own if at_home else visiting_station(hull, person, harness.policy, own)
+    if station.name in (getattr(hull, "agents", None) or {}):
+        return False
+    harness.move_to(hull, station, None if at_home else home)
+    why = f"{person.name} is in the {hull_name(hull)}{' again' if at_home else ''}"
+    _unbind_visit(was, person, why, was_name)
+    return True
+
+
 def _unbind_visit(hull: Any, person: Any, why: str, name: str = "") -> None:
     """A visitor's voice unbound from the hull he left (its harness taken out first, so
     that the unbinding stands nobody down), by the name it was bound under there (package
@@ -1267,6 +1297,14 @@ def put_aboard(
                         f"{person.name} went aboard the {_aboard_name(world, from_hull, hull)}",
                         was_name,
                     )
+    else:
+        # a station of his let go, which nobody holds, goes where he does (carried fault 318)
+        from freesail.agents.harness import harnesses_of
+
+        for _hull, h in list(harnesses_of(world)):
+            named = str(getattr(h.station, "person", "") or "")
+            if h.agent.released and named == person.name:
+                station_with_its_person(h)
     seated = seat_of_person(world, person)
     if seated is not None:
         # the player's seat goes with its person as a harness does (package 82, item 2)
