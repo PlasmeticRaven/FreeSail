@@ -10,6 +10,8 @@ breakages there, seventeen passed.
 - 7-1089: the ground derived from that region built without it: a body with the water it shuts in,
   an islet outside every harbour, an outline, a shore that keeps off the sheet's patch, and the
   river's bed; and each of the tool's stops.
+- 7-1108: the same region under the harbours' rule (`coarse_of_harbours`, step 0): where the rule
+  stands in the build. Of three breakages there none was found before (carried fault 287).
 """
 
 from __future__ import annotations
@@ -204,7 +206,8 @@ def made(tmp_path, monkeypatch):
     )
     write("overrides/made/a-river.yaml", SHEET)
     write("features/made.yaml", {"features": FEATURES})
-    theirs = {"tiles": {"3": [{"name": bc.tile_name(S3, W3 + 768)}]}}
+    their_tile = {"name": bc.tile_name(S3, W3 + 768), "south_sec": S3, "west_sec": W3 + 768}
+    theirs = {"tiles": {"3": [their_tile | {"harbour": "their-road"}]}}
 
     def build(no_ground: bool = False) -> dict:
         write("manifest.yaml", {"regions": {"theirs": theirs}})
@@ -328,6 +331,53 @@ def test_truth_7_1088_a_region_is_built_whole_from_its_sources(made):
     # the least depth is the river's two brasses at its mouth, and one within, not the grid's nine
     assert [t["min_depth_m"] for t in out["tiles"]["3"]] == [2.4, 2.4, 0.8]
     assert out["ground"]["cells"] == {"a-rock": 33, "an-islet": 16} and out["fill_to_chart_datum"]
+
+
+def test_truth_7_1108_the_far_grid_takes_the_harbours_ground_and_the_rivers_run_through_it(made):
+    """The harbours' rule in its place in the build: the harbours are built first and level 2 is
+    given their ground, the marks' in it; a neighbour's patch, no harbour of this region, is given
+    with them; and the rivers are cut after it. Nothing changes off a patch, and a region without
+    the switch is built as before."""
+    head = {"id": "a-head", "harbour": "a-river", "cells": 42 * 36}
+    head["runs"] = _runs(3, range(304, 346), range(22, 58))
+    made.write("ground/made.yaml", {"bodies": [head], "waters": _ground_file(made)["waters"]})
+    recipe = made.bc.REGIONS["made"]
+    del recipe["harbours"]["their-road"]
+    before = made.build()
+    old = _tile(made.charts, 2, S2, W2)
+    # the neighbour's tile: a hill of seven metres over the whole of it
+    tiles = made.charts / "tiles" / "3"
+    with np.load(tiles / f"{S3}_{W3}.npz") as own:
+        hill = {k: own[k] for k in own.files}
+    hill["elevation"] = made.bc.differenced(np.full((512, 512), 70, dtype=np.int16))
+    hill["west_sec"] = np.int64(W3 + 768)
+    made.bc.save_tile(tiles / f"{S3}_{W3 + 768}.npz", **hill)
+    recipe["coarse_of_harbours"] = True
+    out = made.build()
+    new = _tile(made.charts, 2, S2, W2)
+    assert out.get("coarse_of_harbours") is True and "coarse_of_harbours" not in before
+
+    # the level-2 rows and columns whole on a patch: this region's two tiles, and the neighbour's
+    rows, ours, neighbour = slice(86, 170), slice(86, 256), slice(342, 426)
+    # the marks' ground, given at level 3 alone, stands at its height from afar
+    at = (slice(136, 143), slice(89, 95))
+    assert np.abs(old[at] - SEA).max() <= 0.051 and np.abs(new[at] - FLOOR).max() <= 0.051
+    with np.load(made.charts / "tiles" / "2" / f"{S2}_{W2}.npz") as z:
+        assert z["overridden"][at].all()  # no sounding of the grid's own is asked there
+    # the neighbour's hill, over the edge
+    assert np.abs(old[rows, neighbour] - (FILL + MEAN_LEVEL)).max() <= 0.051
+    assert np.abs(new[rows, neighbour] - 7.0).max() <= 0.051
+    # the river, of whose cells none is the most in a coarse one over the land, runs at its depth
+    row = int((S3 - S2 + (RIVER_ROW + 0.5) * 0.5) // 3)
+    cols = ((np.arange(512) + 0.5) * 3.0 + W2 - W3) / 0.5 - 0.5
+    run = (cols > RIVER_COLS[0]) & (cols < RIVER_COLS[1])
+    run &= (np.abs(cols - 400) > 6) & (np.abs(cols - 706) > 6)
+    assert (run & (cols > LAND_COL)).sum() > 30
+    assert np.abs(new[row, run] - _sounded(cols[run])).max() <= 0.051
+    # and off the patches the grid is as it was
+    off = np.ones(new.shape, dtype=bool)
+    off[rows, ours] = off[rows, neighbour] = False
+    assert np.array_equal(new[off], old[off])
 
 
 def test_truth_7_1088b_ground_no_tile_would_hold_stops_the_build(made):

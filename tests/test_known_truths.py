@@ -4645,7 +4645,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    "3238f4ed0f59a9d2"
+    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
+    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+    # same: was 3238f4ed0f59a9d2
+    "df9e0d2e3f011897"
 )
 
 
@@ -5223,7 +5227,9 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    "df452077bf7d1012"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+    "22afe7363d153f4c"
 )
 
 
@@ -5530,7 +5536,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    "5ab38507d792a633"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+    "9ab5c2beb3aca2a3"
 )
 
 
