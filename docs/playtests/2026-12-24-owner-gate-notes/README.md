@@ -159,3 +159,9 @@ Word for word:
 
     Yes, you may start the builder session for the people-and-boats package, and I would start it on Fable as it is wide-reaching enough.
 
+## The owner's ruling on a rock's reach and on the modern breakwaters (24 December, about 21:29 UTC)
+
+Asked "Should a rock whose size is known strike a ship only at its own size, not a full cable away?", word for word:
+
+    Certainly, the rock should only represent it's own size if known, and tending towards a more conservative size if unsure. As for the modern breakwaters, we should certainly have them fixed, and we should look for the period sheets or a textual source for them, either already held or not, and you may have them fixed to make the harbors accessible as the period sources would indicate.
+
