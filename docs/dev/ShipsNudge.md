@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 16:26 UTC (the door's reader's sixteenth verdict on 4ac9d4d1, `reader/VERDICT-16.md` at 58e501a1 on its branch: the must is the inheriting at a reseat, three places named; ITS SHOULD IS RULED MENDED WITH THE MUSTS: an older save can load with a leave the captain took back and its two roads disagree, and the owner's playtest is such a save; three cases to try and put in a test; nudges 477 and 478 stand). Nudge number: 479.
+Latest note: 2026-12-24, 19:51 UTC (back after the account's weekly limit; THE TRUNK's CODE HAS MOVED: 0a3b8c56 and 4185f080 merged at 4e4f8b9b; the officer's mend: go on, name it when the whole fast tier is green; 303's readers are woken now; THE OWNER's GATE NOTES are in `docs/playtests/2026-12-24-owner-gate-notes/README.md`: build nothing from them, and answer by trying on notes 6 and 14). Nudge number: 480.
