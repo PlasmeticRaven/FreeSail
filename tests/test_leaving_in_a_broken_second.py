@@ -189,6 +189,7 @@ def test_truth_7_998_no_models_leaving_is_lost_by_the_failure_of_anothers(fails,
     (other,) = {OURS, HERS} - {fails}
     assert [x.tick for x in held[other].agent.leavings] == [w.fault.kept]
     assert FAILS in w.fault.trace and fails in w.fault.trace and other not in w.fault.trace
+    assert "a save of the game, loaded, may have it at the station again" in w.fault.trace
     for h in held.values():
         assert h.agent.released and not seating(w, "captain", h.model_name).ok
     saved = json.loads(json.dumps(w.save()))

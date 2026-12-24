@@ -203,7 +203,9 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
             except Exception as again:  # noqa: BLE001
                 trace += (
                     f"\nand the leaving of {h.model_name or 'the model'} at the {h.station.name}'s "
-                    f"station could not be made again:\n{_of(again)[1]}"
+                    "station could not be made again. It is gone from this stopped game, and stays "
+                    "so; but a save of the game, loaded, may have it at the station again, and "
+                    f"seat it unasked even where it left for good:\n{_of(again)[1]}"
                 )
     except Exception as again:  # noqa: BLE001  (the first error is the one to be told)
         trace += f"\nand the second could not be taken out of the record:\n{_of(again)[1]}"
