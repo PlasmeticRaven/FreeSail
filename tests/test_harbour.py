@@ -1581,7 +1581,9 @@ def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never
     assert lines[0].startswith("== The ")
 
 
-def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tmp_path):
+def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
+    tmp_path, monkeypatch
+):
     """The stop joins the reader before it closes her itself: a reader a little behind
     (held here at her last words, and let go from another thread once the stop waits for
     it) writes those words first and the closing line after them, never the closing line
@@ -1590,8 +1592,16 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     her), the closing line still follows what she said."""
     import threading
 
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
+    # The stop gives her `STOP_WAIT_S` to answer its Ctrl-C and end, and then ends her: six
+    # seconds in the game, which a machine loaded with other jobs may not give a process
+    # that has only to print a line and go (the test failed so once, beside other jobs:
+    # ended before her last words, she had none). The test asks in what ORDER her lines
+    # stand, not how soon she goes: its own bound on that wait is the test's, sixty
+    # seconds, and a quiet machine waits none of it.
+    monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 60.0)
     up, held, joining = threading.Event(), threading.Event(), threading.Event()
 
     class SlowDoor(Door):
