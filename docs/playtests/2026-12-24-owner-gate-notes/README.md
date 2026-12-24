@@ -15,7 +15,7 @@ I'm not fully through yet". The gate's verdict is not given yet.
   `m8a-gate-squadron-cruise-2.json`, `m8a-gate-squadron-cruise-3.json`,
   `m8a-gate-tartane-out-of-cartagena.json`, `m8a-gate-tartane-out-of-cartagena-2.json`,
   `m8a-gate-xebec-action.json`, `m8a-neufchatel-cruise-anchored-in-deal.json`; and seventeen
-  saves the game named itself (`freesail-seed...-tick...json`, of seven seeds, most of them
+  saves the game named itself (`freesail-seed...-tick...json`), all of the squadron's game, most of them
   near tick 4,056 and near tick 30,720).
 - `TRIAGE.md`, beside this file, is the triage of each note against the saves and the code,
   when it is written. Nothing is built from a note before that, and nothing of carried faults
