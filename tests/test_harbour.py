@@ -3398,15 +3398,18 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         assert argv[argv.index("--station") + 1] == "officer of the watch"
         assert argv[argv.index("--budget-tokens") + 1] == "0.25"
         assert "--ship" not in argv
+        # The threads are looked at before the seat is given up: every thread begun after
+        # this look is waited out before the stops are counted, so that a second stop is
+        # seen whichever tending made it, the first among them. (The driver's own clock
+        # tends the seats too in this test, every tenth of a second, beside the test's
+        # own tendings: a stop may be begun by either.)
+        before = set(threading.enumerate())
         assert D.direct(w, "unseat: officer, the passage is quiet", by="the test").startswith(
             "Done"
         )
         port.harbour.tend_seats()
         assert a_stop.wait(STOP_WAIT_S), "the seat went and its door was never stopped"
-        assert stopped == ["d1"]
-        # and once: a further tending starts no second stop. Whatever thread it started
-        # is waited out before the look, so that a second stop, if one were made, is seen
-        before = set(threading.enumerate())
+        # and once: a further tending starts no second stop
         port.harbour.tend_seats()
         for thread in set(threading.enumerate()) - before:
             thread.join(STOP_WAIT_S)

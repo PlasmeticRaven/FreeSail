@@ -652,6 +652,9 @@ def test_the_keys_the_suite_puts_aside_are_every_name_the_api_door_reads():
 
     assert set(api.OTHER_DOORS_KEY_ENV) <= set(conftest.MACHINES_KEYS)
     assert set(conftest.MACHINES_KEYS) == set(MACHINES_KEYS)
+    # the token's name by name: it is on neither list but these two written by hand, and
+    # struck from both nothing else would fail
+    assert "ANTHROPIC_AUTH_TOKEN" in conftest.MACHINES_KEYS
 
 
 def test_the_clients_own_file_is_the_platforms_whatever_the_variable_names(tmp_path):
