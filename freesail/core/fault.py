@@ -384,7 +384,10 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
     before = state
     if before is None:  # a game whose stations' acts are in no record
         earlier = tuple(x for x in h.agent.leavings if int(x.tick) <= kept)
-        before = {"agent.state": STATIONED, "agent.leavings": earlier}
+        before = {"agent.leavings": earlier}
+        was = h.agent.released_tick
+        if was is None or int(was) > kept:  # else it had been released already, and is so still
+            before["agent.state"] = STATIONED
     h.save_fn = lambda *_: h.last_save
     try:
         acts.set_state(h, before)

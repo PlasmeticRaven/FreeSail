@@ -246,3 +246,45 @@ def test_truth_7_998_one_carried_to_another_ship_who_then_stands_down_has_left(m
         got = replay.replay(saved, ship_factory, road=road)
         assert got.agents[home].agent.released, road
         assert got.log.digest() == w.log.digest(), road
+
+
+@pytest.mark.parametrize("acts", [True, False], ids=["its acts in the record", "an older game"])
+def test_truth_7_998_a_leaving_sent_after_an_earlier_release_leaves_that_as_it_was(
+    acts, monkeypatch
+):
+    """The guard's reader's: a station stood down some seconds before, whose model sends its leaving
+    for good in the second that breaks. It is not made to leave its station anew: when it was
+    released, by whom and why are as they were, in a game taken up from a checkpoint of before the
+    stations' acts were in the record too, and the log is the one a load writes."""
+    w = frigate_world()
+    if not acts:
+        w.station_acts = w._acts_frames = None  # as such a checkpoint has them
+    h = _held(w, "second officer", every=30)
+    w.run(20)
+    h.door_act("stand_down", "the driver stopped", "the door")
+    w.run(5)
+
+    def released() -> tuple[Any, ...]:
+        a = h.agent
+        return a.released, a.released_tick, a.released_reason
+
+    was, whole = released(), World._second
+
+    def leaves_for_good(self: World) -> None:
+        whole(self)
+        last = Reply(calls=(call("opt_out", reason="And gone.", final=True),))
+        assert h.heard_after_release(last, h.model_name)
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", leaves_for_good)
+        tick_breaks(w)
+    assert was == (True, 20, "stood down by the door: the driver stopped") == released()
+    assert [(x.how, x.tick) for x in h.agent.leavings] == [("stood down", 20), ("opted out", 25)]
+    (line,) = [e.text for e in w.log.all() if e.tick == 25 and e.kind == "agent.opted_out"]
+    assert "already released (stood down by the door" in line
+    saved = json.loads(json.dumps(w.save()))
+    for road in ROADS if acts else ROADS[:1]:
+        got = replay.replay(saved, ship_factory, road=road)
+        assert not seating(got, "captain", h.model_name).ok, road
+        assert got.log.digest() == w.log.digest(), road
