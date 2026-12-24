@@ -1999,10 +1999,13 @@ class Harness:
             # package 65: what he slept through is read with a sleeper's senses by the
             # sample that wakes him (nothing but what woke him)
             self._slept = (self._wait_from[0], len(self.world.log))
-            # package 54: called, or rested; he wakes, and goes back where he turned in from
+            # package 54: called, and he goes back where he turned in from; or rested, and he
+            # wakes in his berth and comes up by his own word (carried fault 314)
             person, keeper = self._person_and_needs()
+            rested = reason == WOKE_RESTED
+            a.called_up = not rested
             if person is not None and keeper is not None:
-                keeper.wake(person, self, "rested" if reason == WOKE_RESTED else "")
+                keeper.wake(person, self, "rested" if rested else "", called=not rested)
         digest = self._stood_by_digest(reason.rstrip(".!"))
         a.state = STATIONED
         a.stand_by = None
@@ -4879,6 +4882,7 @@ class Harness:
             if a.stand_by.words in (ASLEEP_BELOW, ASLEEP_WHERE):
                 # package 66: his own order or word wakes him, as a call does (package 54)
                 person, keeper = self._person_and_needs()
+                a.called_up = False
                 if person is not None and keeper is not None:
                     keeper.wake(person, self, "")
             digest = self._stood_by_digest("your own word")

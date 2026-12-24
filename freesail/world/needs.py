@@ -649,7 +649,8 @@ class NeedsKeeper:
             p.where = self._berth(p)
         return (
             f"You turn in below, {place_words(_place(self.world, p))}. Your next order wakes "
-            "you, and so does an urgent line; you wake of yourself when you are rested."
+            "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
+            "below until you come on deck."
         )
 
     def too_rested(self, p: Any) -> str:
@@ -684,9 +685,11 @@ class NeedsKeeper:
             return "cabin"
         return self.table.berth(p.role)
 
-    def wake(self, p: Any, holder: Any, why: str) -> str:
-        """He wakes: called, by his own order, or rested. Called back from his berth, he
-        goes back where he turned in from. Returns the words, told to the player."""
+    def wake(self, p: Any, holder: Any, why: str, called: bool = False) -> str:
+        """He wakes: called, by his own order, or rested. Called, he goes back where he turned
+        in from: the call carries him up. Rested, or by his own order, he wakes in his berth, and
+        comes up by his own word (the owner, 24 December 2026, carried fault 314). Returns the
+        words, told to the player."""
         n = needs_of(p)
         if not n.asleep:
             return ""
@@ -694,10 +697,13 @@ class NeedsKeeper:
         n.asleep = ""
         back = n.turned_in_from
         n.turned_in_from = ""
-        if back and back != _place(self.world, p):
+        if called and back and back != _place(self.world, p):
             p.where = back
         rested = "rested, " if why == "rested" or n.awake_h <= 0.0 else ""
-        text = f"You wake, {rested}{place_words(_place(self.world, p))}."
+        here = _place(self.world, p)
+        text = f"You wake, {rested}{place_words(here)}."
+        if back and here != back and PLACES.get(here, PLACES["deck"]).below:
+            text += " Say 'come on deck' when you will come up."
         player = holder is None or getattr(holder, "model_name", "") == "the player"
         if player:
             self._tell(p, holder, text, Severity.NOTABLE, [])
