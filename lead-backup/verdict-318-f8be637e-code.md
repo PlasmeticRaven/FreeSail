@@ -105,3 +105,112 @@ I let them stand.
 The whole suite; Windows; a browser; the harbour's page and its door over the network; the owner's game from a
 checkpoint; the token's road home; the waterman, the gangway and "picked up" (by reading they go through
 `put_aboard`, but a waterman's boat for a man of that ship goes by `_aboard_again`); a host lost at sea.
+
+---
+
+# The second commit, efd4f2fb6: READ AS A DELTA
+
+**Verdict: NOT YET. The must stands as it was, and is wider than I first said: on the same two roads a station
+that is still HELD is dead at once, in play. The third ship (S1) is closed. One new should.**
+
+Run on the stage's head 128511a5 (`b`), and on 14458a22 with this commit laid on it (`mix`). My shore scene
+needs the second: on 128511a5 a visitor's `go ashore` is accepted but he never lands within the hour and a half
+I gave it (fault 303's commits are not there).
+
+## 1. The must
+
+**As it was.** The same recorded orders on `mix`: play, checkpoint and transcripts well; by the acts both logs
+differ, his seat is let go in the player's ship, and "Mr Newton, you have the deck" is not given.
+
+- The six lines in `orders.py` (2677-2683) are asked only where he is **aboard** another ship. From the shore
+  `person:` runs the lines it ran before.
+- The reseating's move is made only in `Harness._reseat_now` (`harness.py` 4335), which the acts' road does not
+  run.
+
+**Wider, and I missed it the first time (older than both commits; run on `mix`).** The same scene with the
+officer's model **still seated**: he comes home from the shore by the director's `person:`, or in his own
+ship's boat, and his seat stays in the ship he visited: "no people are kept: the ship is not in a world". No
+stand-down, no save and no other build are needed. In play the boat's road is his own `come aboard` where the
+ship he visited has sailed (by reading; I called `fetch_person` on his own ship).
+
+### What has to be built
+
+**a. The director's `person:` from the shore.** `orders._comes_aboard_hull`, the branch "from the shore". Take
+out the four lines that set `person.hull`, `where`, `port` and `ashore_at`, and call in their place
+`put_aboard(world, person, target, "quarterdeck", by="the director", said=False)`. Keep `whence` and the
+`target.record(...)` that follow, so the words "came aboard from Falmouth" stay.
+**The same in `_move_person`** (2685-2688: `person.aboard = True`, `where = "quarterdeck"`), which is the
+player's own ship's man from the shore: `put_aboard(world, person, <his home hull>, "quarterdeck",
+by="the director", said=False)`. That one I read and did not try.
+
+**b. His own ship's boat.** `dealings._aboard_again` (on the 303 line, 3681-3684): take out the branch for a
+man of her own, so that everyone goes by the `put_aboard` below it. Its callers (2591 the waterman, 2841, 3109,
+3269) are all covered by that. On 128511a5, without 303, the same is `p.aboard = True` at `dealings.py` 3034 and
+3245, and the waterman's and the fetching's landing.
+
+**Tried, in my own process only:** with a and b in, the officer let go is home at once, and transcripts, **acts**
+and checkpoint all give the play's logs and seats. The officer still held is alive at home by both roads.
+(`_move_person` was not in that trial.)
+
+**c. The seating's move as an act,** so that no later road can open this again. In `_reseat_now`, with the ship
+and the station's name as they were before the move:
+
+    with acts.aside(was):
+        moved = station_with_its_person(self)
+    if moved:
+        acts.record(was, name, "with_its_person", True)
+
+and in `acts.APPLIERS`, `"with_its_person"`: the harness `world.agents.get(station)`, given to
+`station_with_its_person`. **Tried alone, without a and b:** the let-go scene is the same by both roads. It does
+nothing for a held seat, so a and b are the mend and c the guard. An older build that reads such an act passes
+over it (by reading: `acts.give` falls through).
+
+**Tests that would hold it:** the shore scene let go, by both roads; the same held, asking `where am i` at home.
+
+## 2. S2, the reseating's move by a road of a load
+
+**Still held by no test.** In the new test by both roads the man is moved each time by `person: ... comes
+aboard` from one ship to another, which goes by `put_aboard`. With the move at the reseating taken out, 1 of the
+10 cases for a let-go station fails: the older save's, as before, and it loads nothing afterwards (run).
+
+## 3. S1, the third ship
+
+**Closed as I would close it.** Run by recorded orders and the desk's door, the captain of the X, let go in the
+Amazon:
+
+- fetched to the Third, his station is listed there and nowhere else, and seated there it is alive; home again,
+  it is his own;
+- the old voice is unbound once in the Amazon ("Mr Bradley is in the Third") and once in the Third, each in
+  that ship's own log; no visitor's voice is left bound in any ship;
+- all three logs and lists are the same by both roads.
+
+## 4. What the delta changes for the worse
+
+**S3 (should). A station let go AT HOME now leaves his ship with him, so it cannot be manned there.**
+`movement.put_aboard`, the new `else`: it no longer asks whether the station was a visitor's. `home_harness`
+then gives the desk the one that is away. Run on both commits:
+
+- *An officer stood down in the Amazon goes as prize master into the X.* First commit: a model seated at
+  the Amazon's "officer of the watch" sits in the Amazon; "Mr Pearce, you have the deck" is taken and he sets
+  the royals (`where am i` was dead: "no people are kept"). Now: the model is put in the X, as a passenger, and
+  the Amazon answers "There is no officer of the watch at the station; a model's door seats one first". The door
+  just has. The passenger's man is meanwhile the X's captain.
+- *Another man bound to the watch at home meanwhile:* the desk still puts the model with the first man, abroad.
+
+It is the rule a held station has had, so it may be what is wanted for a man on a visit. It is not for a man who
+has left the post to another, or has a command. A narrow mend: let a station let go at home go with him only
+where he is still the holder of it there (`stations.holder(name) is person`). In the prize case nobody was the
+holder at home. The builder's own test of the captain gone visiting would still pass, I think (not tried).
+
+**MAY.** Where a master is made hers before he goes aboard her (`prizes._put_master`), his let-go station is
+listed as "officer of the watch, of the x, aboard the x": a visitor in his own ship. Words only.
+
+**Nothing of the first commit is lost otherwise:** `tests/test_between_hulls.py` with the slow ones on 128511a5:
+24 passed.
+
+## Not checked on this delta
+
+The neighbouring files (not run again); an older build's save on this commit; the owner's save again; a captive
+whose station was let go before he was taken (by reading it goes with him to the captor as a visitor's); the
+waterman; the player's own seat from the shore (by reading it goes by the same `put_aboard`, so a and b mend it
+too); Windows and the whole suite.
