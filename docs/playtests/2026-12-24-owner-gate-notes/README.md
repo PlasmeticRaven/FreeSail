@@ -205,3 +205,11 @@ Word for word:
     Agreed, basically, we needn't come up with a complex system for judging lookout view beneath the water. We could consider rendering beneath the water in different lighting conditions, so that the view might be used to judge if the conditions allow it, but it needn't be a hard requirement.
 
 Carried as a possible later idea for the view's builder (under carried fault 330): not a requirement, and nothing is built on it now.
+
+## The owner on the deck view following where a person stands (24 December, about 23:40 UTC)
+
+Word for word:
+
+    While we're noting things for the view, an expansion that I think fits and is a good example for further ideas: the position of a person defines the view they get when using the deck view. This would allow moving around to be connected to what a person sees in the view, as well as allowing someone to climb to the tops and get a real view from up high, unobstructed, or from the masthead, or the varying decks, and, eventually, when interiors may be rendered, the interior views. For now, we could build for the external positions as they are all fairly realizable now. This may require some additions of deck names for specificity on a vessel, like the poop deck, or forecastle, but worth doing I think. This should extend to both the player view on deck and model pictures when requested.
+
+Taken by the lead as the owner's word to build it for the external positions, as an expansion of the deck-view pilot, placed after the pilots are named and merged. Put to the ships session in nudge 510.
