@@ -510,6 +510,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     return acting
 
 
+def known_kinds() -> frozenset[str]:
+    """The kinds of act this build gives again (`give`): one of any other is a newer build's, and
+    was passed over without a word (carried fault 307)."""
+    return frozenset({"seated", "line", "order", "note", "state", "seat_state", *APPLIERS})
+
+
 def _seated(world: Any, h: Any) -> None:
     """The station's first act: its definition and its whole state, from which a replay
     builds it. Its acts are whole from here when it had not yet started (a station taken

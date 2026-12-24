@@ -205,6 +205,25 @@ def test_truth_7_998_a_disk_that_fills_in_the_save_leaves_the_old_one_whole(tmp_
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
+def test_truth_7_998_a_stations_save_whose_checkpoint_fills_the_disk_is_told_as_saved(
+    tmp_path, monkeypatch
+):
+    """Carried fault 310: at the desk's own saver, by which a station leaves, the save was whole and
+    the player was told that the game could not be saved."""
+    from freesail.agents.remote import _save_in
+
+    world, said = _game(60), []
+    with monkeypatch.context() as m:
+        _fills(m, tmp_path, 2, on=True)
+        path = _save_in(tmp_path, said.append, world, "the watcher stood down")
+    assert [p.name for p in tmp_path.iterdir()] == [Path(path).name]
+    (line,) = said
+    assert line.startswith(f"FreeSail: saved to {path} (the watcher stood down)")
+    assert line.endswith("There was no room for its checkpoint, so it will be slower to load.")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and loaded.log.digest() == world.log.digest()
+
+
 @pytest.mark.parametrize("over", [False, True], ids=["a new name", "over an older game"])
 def test_truth_7_998_a_disk_that_fills_in_the_checkpoint_leaves_the_new_save_alone(
     over, tmp_path, monkeypatch

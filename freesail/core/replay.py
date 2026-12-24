@@ -979,6 +979,44 @@ def restore_hull(world: World, block: dict[str, Any]) -> Any:
     return hull
 
 
+# The kinds of input this build gives again, one to a branch of `_give`: a new one is put here too
+INPUT_KINDS = frozenset(
+    {
+        "order",
+        "ship_opened",
+        "crewed_settings",
+        "world_order",
+        "director_order",
+        "director_brief",
+        "seat_admitted",
+        "player_word",
+        "binding",
+        "line",
+    }
+)
+
+
+def refuse_unknown(data: dict[str, Any], path: str | Path = "") -> None:
+    """`ReplayRefused`, before anything is made of it, for a save whose record holds an input or a
+    station's act of a kind this build does not know (carried fault 307): it is a newer build's.
+    An input stopped the load with a bare error; an act was passed over, and the game loaded was
+    another with not a word. From a checkpoint too, whose next save would be such a one."""
+    known = ((data.get("inputs"), INPUT_KINDS), (data.get("station_acts"), acts_mod.known_kinds()))
+    if all(kinds.intersection(e) for entries, kinds in known for e in entries or []):
+        return
+    report = LoadReport(str(path), "refused", stamp_of(data))
+    # (taken up from a newer build's checkpoint and saved here, it has this build's own stamp)
+    newer = [build_words(b) for b in played_under(data) if not same_build(b)]
+    of = f" ({newer[-1]})" if newer else ""
+    report.words = [
+        f"Not loaded: {path}." if str(path) else "Not loaded.",
+        f"The game in the save was played on a newer build{of} than this one "
+        f"({build_words(build_stamp())}), and there are things in it that this one does not know. "
+        "It cannot be opened here: load it with the build that wrote it, or a later one.",
+    ]
+    raise ReplayRefused(report)
+
+
 def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
     """One input again: an order to the ship, a world order from outside the scenario
     (package 36: at its tick with its source, truth 72), or a driver's line to the log.
@@ -2053,9 +2091,11 @@ def _not_there_words(
     alike = bool(name) and any(v.name == name for v in _sea(world))
     said = (
         f"{_the(name) if name else 'a ship of the save'} was not "
-        f"{'known for herself' if alike else 'there'} in the replay, and what "
-        f"was done aboard her from then is left out{orders}"
+        f"{'known for herself' if alike else 'there'} in the replay"
     )
+    # (nothing was, aboard one opened for a seat that nobody took: carried fault 264)
+    if hers or seated:
+        said += f", and what was done aboard her from then is left out{orders}"
     if lost:
         till = "to the save's end"
         if there is not None and there != math.inf:
@@ -2819,7 +2859,9 @@ def check_replay(
     """The rule for a replay of a save's data, before it is run (`why`: why its
     checkpoint is not used): the report with its words, or `ReplayRefused` for a save from
     another build, or unstamped, that holds a station's transcript and was not asked for
-    with `replay_anyway`."""
+    with `replay_anyway`. A save with something in it that this build does not know is refused
+    however it was asked for (`refuse_unknown`)."""
+    refuse_unknown(data, path)
     stamp = stamp_of(data)
     # this build's own game: written by it, and played under no other on the way (a game
     # taken up from another build's checkpoint and saved again is not)
@@ -2939,6 +2981,7 @@ def load_report(
             raise ValueError(
                 f"--until {until_tick}: the save runs from tick 0 to tick {data['end_tick']}."
             )
+    refuse_unknown(data, path)
     cp = checkpoint_path(path)
     why = NO_CHECKPOINT
     if until_tick is not None:

@@ -16,3 +16,9 @@
 **What is not mended: the saves there are.** One written before this has not the setting, and nothing in it says what it was. Its checkpoint has it, so a game taken up from its checkpoint is right; and saved again by this build it keeps it (the save's `crewed_settings`, what the game began with, where no input says it), and replays.
 
 **Tests,** `tests/test_set_from_outside.py`, under truth 7-998: the cap and the range, changed again in the middle of the game; an older game taken up from its checkpoint, and its setting changed since; the four answers of the harbour; and a ship opened by each of the desk's three roads. Eight of the ten fail with the mends taken out.
+
+**Added on 24 December.**
+
+- *A build before 299d2e02 does not open a save with either new entry* (`ship_opened`, `crewed_settings`), the gate's a945f8c2 among them: it stops on a bare error, "KeyError: 'line'". The lead's ruling: a loud stop is the less harmful, since a build that passed them over would play another game and say nothing. What a build from here on does with an entry it does not know is carried fault 307 (`Report-CarriedFault307.md`).
+- *One exception to "the words of the director's log are the same"* (the guard's reader's may): a seat's order that the harbour refused, and that the game would have stopped too, is written in a replay's director's log with the game's reason and not the harbour's. The order is stopped in both.
+- *A ship opened for a seat that nobody took,* and who is not there in a replay, is said not to be there and no more. It was said that what was done aboard her was left out, and nothing was (the journals' reader's eighteenth).
