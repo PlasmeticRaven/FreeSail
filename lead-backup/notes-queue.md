@@ -3307,3 +3307,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - PEOPLE-AND-BOATS LAUNCH now waits on: 303 sixth commit + 318 second commit, both through readers and merged.
 - QUEUE FOR OWNER (after the margin): 287 (b) the boards (PassageFinding step 5 decisions) now more pressing.
 - NEXT NUDGE 506. NEXT FAULT 345. Check-in 23:23.
+
+== 23:07 UTC 24 Dec ==
+- ST MALO NAMED ffb07a4a: stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtMalo2 096bfa1d tree 12ac7e17 on claude/trial 58e508f7 (7afeecb5 + ffb07a4a). Readers fired 23:07: chart's reader V12, view reader V14 (after V13). Chart told the join with charts-harbours is its own. Recorded 26282b07.
+- SHIPS 23:04: three LOCAL commits not yet named: 318 second efd4f2fb, 303 sixth 5373a362, officer 396c372b. NUDGE 506 (557553f7). When named: new stages + readers on deltas (318: a30e + journals'; 303: play reader + chart's reader; officer: door's reader + a local, by the classes and the bound, NO new lists; seven moved rows of the pairs file passed by a reader).
+- SCRATCH BRANCHES: trial = St Malo stage (readers); trial-2 = 314+sleep (readers); trial-3 = 303 fifth (stale once sixth named); trial-4 = step 0 run 316.
+- Walk check green. Trunk check + run 316 below.
+- NEXT NUDGE 507. NEXT FAULT 345. Check-in 23:23.
