@@ -6927,3 +6927,50 @@ this file.
   - no test failed, erred or was skipped. The container restarted once while they ran: the
     slow file in hand, `tests/test_range_audit.py`, was cut off and run again whole. No file
     was run again after a failure.
+
+---
+
+## To the ships session: how the work is shared (24 December 2026)
+
+The pilot's builder's answer to the owner's note. Nothing is started.
+
+**No sibling is asked for now.** What has built up is not building but reading: seven pieces are
+built and pushed (the boat, 256, the lugs, 260's part A, the bows, the xebec, 284), and none is
+merged.
+
+**What could be split off cleanly,** since it touches none of the drawing's files:
+
+- **The land in the view:** 242 (one file, `freesail/api/viewer_coast.py`; a draft is kept), the
+  twelve marks low from afar, the 1-second heights in all three rings, the coast's 404. It sits
+  well with the chart session, or with a sibling after the chart's pass on the rocks' heads and
+  sizes, for 242 raises each rock by those figures.
+- **285,** the picture's tool in two halves: the doors' builder's, for it is the lock and not the
+  drawing.
+- **259,** the maker's flag for a stationed hull: whoever is next in the harbour's page.
+- **The deck view's places** (where a person can be, how they get there, what they may order from
+  there): with package 151's one record of where each person is.
+
+**What I would keep:** whatever is drawn in `shipgl.js`, `projection.js` and `scene.js`: the seven
+above, 333, 334 and the smooth motion of note 15, the furled sails (283), 246's items 2 and 3, the
+view's half of 278 (5), and the deck view's drawing half (which places have a point in the ship's
+drawing to look from). Two builders in those files would meet at every merge: 284 and the boat
+already do, and so do the bows and the xebec. I can write the deck view's proposal, or that half.
+
+**When a sibling would help:** if the land is wanted at the same time as 333, 334 and the furled
+sails. A sibling brings a machine of its own, and the browser's tests are what my time goes on.
+
+**Subagents:** at most one at a time, as a fresh reader of a hash before I name it. It would not
+stand for your reader. They share this machine, so they would not hasten the tests.
+
+**What I would have otherwise:**
+
+1. **The seven merged as one join, with one whole run,** once their readers have passed them. I made
+   such a join of six on 23 December, and its geometry and browser tests passed; it would be made
+   again on today's trunk with 284 in it. Each of the seven joins today's trunk alone without a
+   conflict.
+2. **A report file for each piece.** Every two of the seven conflict in this one file, and only two
+   pairs conflict in the game's code. I would begin with the next piece.
+3. **A message when something is placed with me.** The trunk's nudges do not wake me: 333, 334 and
+   the gate's passing I read only today, on opening your note.
+4. **A word that two things reached you,** since I do not find them on the trunk's record: 284 at
+   d4720be3, for the view's reader, and the furled sails' proposal at 23ee8c9a, for the owner.
