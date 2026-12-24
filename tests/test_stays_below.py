@@ -148,3 +148,87 @@ def test_a_save_with_his_two_places_apart_opens_with_one_his_room(road, tmp_path
     assert report.how == road
     assert "Mr Travers, below" in copy.submit("the master").text
     in_the_cabin(copy)
+
+
+def _officer_asleep():
+    """The frigate's officer, a model that turns in below once, off watch, as soon as it is let
+    (after an hour awake: it is told that it is rested, and waits a glass), and rested again some
+    minutes on."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
+    from freesail.agents.agent import officer
+
+    slept = []
+
+    def act(last, turns):
+        said = str(last.get("tool_results", ""))
+        if "asleep until called" in said or "Turned in" in said or slept:
+            slept.append(1)
+            return reply("", call("stand_by", until="a glass"))
+        if "rested" in said:
+            return reply("", call("stand_by", until="a glass"))
+        return reply("", call("stand_by", until="asleep below until called"))
+
+    w = at_sea("frigate-36", 16)
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(w, officer(policy, world=w), Fake([act], loop=True))
+    h.model_name, h.door = "the fake", "runner"
+    him = w.stations.holder(h.station.name)
+    h.start()
+    _until(w, lambda: him.needs.asleep == "below")
+    slept.append(1)
+    assert him.where == "gunroom"
+    return w, h, him
+
+
+def _until(w, done, hours: float = 8.0) -> None:
+    for _ in range(int(hours * 60)):
+        if done():
+            return
+        w.run(60)
+    raise AssertionError(f"not in {hours} h")
+
+
+def _woke(h) -> str:
+    from freesail.agents.model import DATA
+
+    said = [n for t in h.turns if t.role == DATA for n in t.content.get("notices") or ()]
+    return next(n for n in said if n.startswith("You wake"))
+
+
+def test_a_model_that_wakes_rested_is_in_its_berth_and_comes_up_by_its_own_word():
+    """The owner's ruling on sleep, 24 December 2026: by his own volition. OLD: he was put back on
+    the quarterdeck, where he turned in from."""
+    from freesail.agents import tools
+
+    w, h, him = _officer_asleep()
+    _until(w, lambda: not him.needs.asleep)
+    w.run(5)
+    assert him.where == "gunroom"
+    assert _woke(h).startswith("You wake, rested, in the gunroom. Say 'come on deck'")
+    tools.call(w, h.station.name, "submit_order", {"text": "come on deck"})
+    assert him.where == "quarterdeck"
+
+
+def test_a_model_that_is_called_is_carried_up_by_the_call():
+    w, h, him = _officer_asleep()
+    w.submit("tell the officer the wind is backing")
+    w.run(5)
+    assert not him.needs.asleep and him.where == "quarterdeck"
+    assert _woke(h) == "You wake, on the quarterdeck."
+
+
+@pytest.mark.parametrize("called", [True, False])
+def test_waking_replays_by_both_roads(called):
+    import json
+
+    w, h, him = _officer_asleep()
+    if called:
+        w.submit("tell the officer the wind is backing")
+    _until(w, lambda: not him.needs.asleep)
+    w.run(120)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        again = copy.stations.holder(h.station.name)
+        assert again.where == him.where == ("quarterdeck" if called else "gunroom"), road
+        assert copy.log.digest() == w.log.digest(), road
