@@ -3365,3 +3365,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - OTHER OWNER SAVES: the Dartmouth cutter foundered save may be a second case of 329's must (reader did not open it).
 - TELL OWNER: convoy save = refused wrongly by the fix (must), loads with --replay-anyway.
 - NEXT NUDGE 512. NEXT FAULT 348. Check-in 00:05.
+
+== 23:49 UTC 24 Dec ==
+- VIEW PILOTS NAMED 89744bb3 (claude/ships-scratch-views-from-her-deck): stage /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtViews fe0971be tree 193566b5 on claude/trial-3 f53a35fc. Readers queued: view reader V15 (trig_01Jn6rVD), door's reader V21 (trig_016FSxhH), TO FIRE 23:52. NUDGE 512 (34b86706).
+- OWNER's QUESTION 23:45 (verbatim README): operational changes the sessions want. ASKED: chart (trig_017jPUJz), 134 (trig_01JjoUb2), 138 (trig_01Dk8VAg) TO FIRE 23:52; view reader + door's reader in their messages. STILL TO ASK: journals' reader, play reader, chart's reader (with their next messages); 148/128 builders idle (ask with next message). RELAY ANSWERS WORD FOR WORD + MY OWN (disk + memory shared by local readers; scratch branches scarce; one whole run per stack; my records' size; my own context).
+- 138's 329 must trigger fired 23:48.
+- Ships local, to be named: sleep mend 418d9d91; 303 sixth + 318 joined 059ffd13; officer a8a6ea5f.
+- NEXT NUDGE 513. NEXT FAULT 348. Check-in 00:05.
