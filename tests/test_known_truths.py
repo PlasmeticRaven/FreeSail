@@ -4645,7 +4645,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    "3238f4ed0f59a9d2"
+    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
+    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+    # same: was 3238f4ed0f59a9d2
+    "df9e0d2e3f011897"
 )
 
 
@@ -5223,7 +5227,9 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    "df452077bf7d1012"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+    "22afe7363d153f4c"
 )
 
 
@@ -5530,7 +5536,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    "5ab38507d792a633"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+    "9ab5c2beb3aca2a3"
 )
 
 
@@ -10030,9 +10038,11 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     """Spec M7 §22 (the owner's requirement of 2026-10-17): the business's region is
     wherever the player's ship is; crossing the Channel's edge at 3° W her business
     becomes the mid-Channel's, that region is peopled once, and a convoy sailing beside
-    her is carried over whole. At seed 7 the schooner from six miles west of the edge
-    crosses within two hours before a westerly, and the business's regions entered read
-    the west then the mid-Channel."""
+    her is carried over whole. The schooner from six miles west of the edge crosses within
+    two hours before a westerly, and the business's regions entered read the west then the
+    mid-Channel, which is peopled with traders and with a convoy and her escort. Seed 1 and
+    not the file's 7 since package 147: ships bound to and from St Malo are drawn again, and
+    at 7 the draws end in traders alone."""
     from freesail.world.geo import Position, destination
 
     sc = Scenario(
@@ -10043,13 +10053,27 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(SEED, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -10064,6 +10088,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     crossed = None
     for _ in range(12):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             crossed = w.clock.tick
@@ -10071,6 +10096,8 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     assert crossed is not None and crossed <= 7200, (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before
+    # peopled, and not given the one ship of the hour's draw alone, which falls there too
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     assert all(not w.vessels.get(m).done for m in convoy.members)
 
 
@@ -19436,10 +19463,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
 def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
-    2026-11-13: they stay shut);
+    three and the way out by the track to sea for three: Genoa's, Cartagena's and Oran's, whose
+    harbours the grid's modern moles close (the lead's rulings of 2026-11-13: they stay shut).
+    Old: St Malo's too, held shut because her only way over the grid's water was said to be the
+    Décollées; the grid has the Grande Porte, and her track goes by it (package 147, carried
+    fault 184; 7-1085);
     every other port has a way in and out clear of the land, and every way in but Royan's
     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
@@ -19451,7 +19479,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
+    # old: 24 and 24; then these and St Malo
+    assert ins == outs == {"genoa", "cartagena", "oran"}
     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
         assert pid not in ins | outs, pid
