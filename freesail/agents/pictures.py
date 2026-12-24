@@ -173,6 +173,8 @@ class Picture:
     span: str = ""  # the chart's span (package 45): a key of SPANS, or "" fitted to her track
     hull: str = ""
     station: str = ""
+    from_deck: bool = False  # seen from her own deck and not from off her (a pilot)
+    about: str = ""  # what it has of the ships in sight, said with it (the orbit's pilot)
 
     def note(self) -> dict[str, Any]:
         """What is kept of it in the transcript: everything but the picture."""
@@ -192,6 +194,8 @@ class Picture:
         """The short name of the picture, for its book's handle and its stub."""
         if self.view == CHART:
             return f"the chart at {self.stamp} ({SPAN_WORDS.get(self.span, self.span)})"
+        if self.from_deck:
+            return f"the view {self.facing} at {self.stamp}"
         return f"the ship's view from {self.facing} at {self.stamp}"
 
     def words(self) -> str:
@@ -202,9 +206,12 @@ class Picture:
             )
         else:
             what = f"The ship as the viewer shows her, seen from {self.facing}"
+            if self.from_deck:
+                what = f"What is seen {self.facing}"
+        about = f"{self.about} " if self.about else ""
         return (
-            f"{what}, at {self.stamp}: a picture of {self.width} by {self.height} pixels. It "
-            "is a book that stays until you put it back (it never goes back by itself): "
+            f"{what}, at {self.stamp}: a picture of {self.width} by {self.height} pixels. "
+            f"{about}It is a book that stays until you put it back (it never goes back by itself): "
             "write in your journal what it shows, then shelve it with a note of what you saw; "
             "your conversation then holds a line with the time it was open and your note, "
             "and asking again draws a fresh one."
@@ -332,6 +339,7 @@ def paint(
     span: str = "",
     station: str = "",
     afloat: bool = False,
+    aim: dict[str, Any] | None = None,
 ) -> Picture | str:
     """The picture of a view through the World's painter, drawn from the asking seat's own
     hull (`seat_of`), or the words why there is none (no painter, no browser to draw in, a
@@ -346,6 +354,8 @@ def paint(
     paint_for = getattr(painter, "paint_for", None)
     if paint_for is not None:
         seat = seat_of(world, station, afloat)
+        if aim:  # from her deck, or focused on a thing in sight (a pilot)
+            return paint_for(world_of(world), seat, view, facing, stamp, span, aim)
         return paint_for(world_of(world), seat, view, facing, stamp, span)
     # a stand-in of a test's own, which draws whoever asks
     stand_in: Any = painter
@@ -369,7 +379,12 @@ def not_shown(value: dict[str, Any], why: str) -> dict[str, Any]:
     if pic.get("view") == CHART:
         what = f"the chart ({SPAN_WORDS.get(str(pic.get('span') or ''), 'fitted to her track')})"
     else:
-        what = f"the ship seen from {pic.get('facing') or 'abeam'}"
+        facing = str(pic.get("facing") or "abeam")
+        what = (
+            f"what is seen {facing}"
+            if facing.startswith("from ")
+            else f"the ship seen from {facing}"
+        )
     stamp = f" at {pic['stamp']}" if pic.get("stamp") else ""
     return {
         "words": f"A picture of {what}{stamp} was drawn, but it is not shown to you: {why}. "
