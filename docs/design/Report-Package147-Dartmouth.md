@@ -163,13 +163,13 @@ The Knap has no depth on file and is taken as awash; White and Imray give 18 and
 the reach as well, all of them the period's own: Dartmouth's half cable; Roscoff's, by the Pierre Blanche and the
 Lavandière; Camaret's, by the Toulinguet; and Port Mahon's, "within half a cable of either shore".
 
-## A captain without a pilot does not get out
+## A captain without a pilot does not get out (carried fault 344)
 
 A schooner given a rules captain and bound from Dartmouth for Brest takes the ground in the river, six minutes after her first course
 on this chart, and she took it on the chart before this step too (wind N W and N, twelve knots): on the old chart at 50.3487 N 3.5689 W and 50.3474 N 3.5668 W, on this one at 50.3510 N 3.5715 W
 and 50.3491 N 3.5725 W. *Part of the cause is in the planner, by reading and at Falmouth by sailing:* he counts a mark of the way out as
 reached from two miles off, and nine of the ten here lie nearer than that to the anchorage, so he shapes for the next, and the next, a
-minute apart. The pilot's own conn goes by the marks (truth 7-1099). It is reported to the lead and not built here.
+minute apart. The pilot's own conn goes by the marks (truth 7-1099). The lead has entered it as **carried fault 344, which this step leaves open:** its cure is the engine's, and not the chart's.
 
 ## The tests
 
@@ -201,6 +201,12 @@ minute apart. The pilot's own conn goes by the marks (truth 7-1099). It is repor
 the tides, the seams, the ports, the audit's lists and the tender (7-157, 7-200, 7-270, 7-274, 7-275, 7-282, 7-283, 7-314 and 7-560 to
 7-565): 14 passed. None failed and none was skipped. On the same step before its last merge of the trunk, a8553f2d1, the longer list of
 1,705 and the 24 pinned days passed. *Not run here:* the browser's tests and Windows.
+
+**The join with St Malo** (ffb07a4ae, carried faults 184 and 134), which the lead asked for in this branch, and with the trunk after package 148's outside
+door. One file was in conflict, the report of package 147, where each had added a section at its end; both stand, the harbours' first. The audit that came
+with St Malo's step was run over this chart, and finds its known list and nothing else.
+On the joined files, slow tests with the fast: `test_chart_audit`, `test_ports`, `test_squadrons`, `test_chart_waters`, `test_chart`, `test_via`, `test_places`,
+`test_credits`, `test_business`, and truths 7-200, 7-563 and 7-565: 376 passed, none failed.
 
 ## Not in it
 
