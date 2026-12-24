@@ -3357,3 +3357,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - OWNER 23:40 (verbatim README): THE DECK VIEW FOLLOWS WHERE A PERSON STANDS (decks, tops, masthead; external now, interiors later; deck names added; player view + model pictures). TAKEN AS THE OWNER's WORD TO BUILD for external positions. NUDGE 510 (ef9e4d19): ships session asked for a PROPOSAL after pilots named; point 11 added to 151's brief (the one record names the place finely enough).
 - Rock amendments fired 23:42 to 134 + chart.
 - NEXT NUDGE 511. NEXT FAULT 348. Check-in 00:05.
+
+== 23:45 UTC 24 Dec ==
+- a30e DELTA on 318 efd4f2fb: third ship closed; MUST STANDS + wider (held station dead at once when home from shore); (a)(b)(c) to build; NEW MUST ruled (station let go at home leaves the ship: A STATION IS ITS SHIP's POST). Verdict on trial-6 ab43235b. NUDGE 511 (7e01d135). a30e FINISHED.
+- ac31 on 329 8341a5d1 WITH THE OWNER's CONVOY SAVE: FAIL one must: refused WRONGLY (owner's first ship foundered in play too; owner played on in another ship); --replay-anyway loads to end 17698; consort told truly. Verdict on trial-6 60352ee2. To 138: trig_012Pux7s TO FIRE 23:48: stop only where replay lost the ship his person is in at the save's end and play did not; where the save cannot tell, do not stop. ac31 FINISHED.
+- NO LOCAL READER RUNNING NOW. Removed stale stages: wt318a, wt138k, wtOff5/6/7.
+- OTHER OWNER SAVES: the Dartmouth cutter foundered save may be a second case of 329's must (reader did not open it).
+- TELL OWNER: convoy save = refused wrongly by the fix (must), loads with --replay-anyway.
+- NEXT NUDGE 512. NEXT FAULT 348. Check-in 00:05.
