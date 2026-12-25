@@ -17,6 +17,7 @@ from freesail.core import replay
 from freesail.ship.parts import SailState
 from freesail.world import captains as C
 from freesail.world import squadrons as Q
+from freesail.world.crews import demote
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 from freesail.world.ships import approach_plan
@@ -473,6 +474,32 @@ def test_fault_221_a_prize_let_go_and_joined_again_is_a_prize_of_the_set(off_fal
     _brought_to_it(w, prize, "off her port")
     w.run(60)
     assert vid not in sq.members and prize.captain.let_go_for("falmouth") == C.PRIZE
+
+
+def test_fault_372_the_court_sits_on_a_prize_who_came_in_asleep_and_she_is_struck_off(off_falmouth):
+    """At far detail she lies at her anchor in the road till the court's day, though her passage
+    is done; the court sits on her there, her captor is paid, and then she is gone from the sea
+    as any ship come in to her port is. OLD (76922d3c): done with the sea in the minute she
+    anchored; and awake or asleep, no court ever found her (carried fault 372)."""
+    w, prize, _sq = _let_go(off_falmouth)
+    vessel, road = prize.vessel, w.dealings.ports["falmouth"].outer_road.position
+    prize.captain.leg_i = 1  # the sea mark passed, and a mile to go
+    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
+    demote(w, vessel)
+    vessel.position = destination(road, 165.0, 1.0 * units.NAUTICAL_MILE)
+    w.run(1200)
+    assert not prize.awake and _rides_in_the_road(w, prize)
+    jobs = [j for j in prize.dealings.jobs if j.kind == "prize_court"]
+    assert len(jobs) == 1 and jobs[0].due_tick == vessel.prize["court_due"]
+    purse = w.purse.pounds
+    jobs[0].due_tick = w.clock.tick + 90
+    w.run(60)
+    assert _rides_in_the_road(w, prize) and "court" not in vessel.prize
+    w.run(300)
+    assert vessel.prize["court"]["sentence"] == "condemned" and w.purse.pounds > purse
+    paid = [e.text for e in w.log if e.kind == "prize.money"]
+    assert len(paid) == 1 and f"paid at Falmouth for the {PRIZE}, condemned" in paid[0]
+    assert vessel.done and vessel not in w.vessels.vessels
 
 
 def test_fault_221_let_go_in_stays_her_course_is_shaped_when_she_is_about(off_falmouth):
