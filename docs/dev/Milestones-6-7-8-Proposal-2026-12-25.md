@@ -114,3 +114,26 @@ The world that moves and the career, then the player's first hours, as you order
 ## 7. What was not checked
 
 The reader read the head, the tail and the state sentences of each fault's entry, not every word, and searched rather than read most of the long package log. Thirty-two of the 88 closures are inferred from the history, because the entries do not say so. "In flight" was not verified branch by branch. Where the reader's page says "no answer found", it means none in the files it searched.
+
+## 8. The readers' scope (added the same day, on the owner's word; proposed, not decided)
+
+The owner, 25 December, on this page: "I think the most important sentence from your milestone proposal is this: 'No document says which fault must be mended before which gate. That is why the work in flight has no natural end: every reading finds something, and everything found is taken up.' The reading's frequency might be contributing to this seriously, as a reader is likely to find *something* that they rule as a must, or at least a fault of some kind, as it is their remit to find faults. We might want either tighter scope for reviews with better examples of what is acceptable and what is actually under reading or consideration, or to consolidate readers and run them on larger bits of work, also with real scoping of what they are to consider a fault or simply something not currently part of the work, but for later consideration."
+
+**What the day's record shows.** Of the musts ruled on 25 December, about half were what a reading is for: the hash itself had made something worse (a merchant planned over the land by the prize's mend; a ship that no longer answers a hail; an officer told of sails that cannot be seen from below; an older save that no longer replays; a third deep road). The other half were OLDER faults, the same on the trunk, that the lead ruled into the tip because they lay near its subject (a player's body not recorded when the ship is already followed; a sleeping player's guess carried out; two forms of the officer's words; a prize's captain fetched aboard). Each of those cost a renaming and a second reading, and some a third. The fault is the lead's ruling as much as the readers' finding.
+
+**The rule proposed.**
+
+1. **A reader is asked two questions and no more:** does this hash do what it says; and does it make worse anything that worked on the trunk?
+2. **Every finding goes into one of three bins,** and the brief says so in these words:
+   - **MUST, which holds the hash:** (a) the hash's own claim is untrue in a case the reader tried; (b) something that worked on the trunk is worse with the hash, tried on both; (c) the hash damages a save, a replay or a checkpoint that the trunk opens rightly; (d) grave: a ship, a save or a purse lost, or the consent's conduct.
+   - **FOR LATER, which never holds the hash:** anything that is the same on the trunk, however near the hash's subject. The reader writes ONE line of it, says whether it was tried or read, and goes on; no mend is drafted for it. The lead numbers it and gives it a gate.
+   - **NOT UNDER READING:** what the brief lists as known, ruled or carried, and the neighbouring subjects it names.
+3. **Shoulds are few and of two kinds only:** a test that cannot fail, and a sentence the game serves that is untrue. At most three. A should never renames a tip; it rides a follow-up of its own kind.
+4. **One round.** A tip named again is read once more, by one reader, on the delta alone, for two things: are the musts closed, and did the mend break something that worked. What else is found there is for later.
+5. **Fewer, larger readings.** A small hash that touches no shared core is not read alone: it rides a combined stage, which is read once, whole, by one reader, with the cloud's whole run. Two readers remain for the shared core and for a mended test, as the owner ruled.
+6. **Every brief has the same four parts:** what the hash claims; the commit to compare with; what is not under reading; and the bins above, with two worked examples from this project (one must, one for later).
+7. **The lead's part:** the lead rules no older fault into a tip unless it is grave, and says "for later" as readily as "must".
+
+**What it costs, said plainly.** Some older faults that lie right beside a mend will be merged un-mended and wait for their gate. The index of gate 8b's fifth condition is what keeps them from being lost; without the index this rule would only hide them.
+
+**If the owner agrees,** it is written into `docs/gates/README.md` beside the readers' rule, every reader and builder is told once, and two rulings of 25 December are changed by it: the player's body not recorded when the ship is already followed (package 138's tip) and the two older shoulds on the hails become "for later", each with a number and a gate, and their tips are named without them.
