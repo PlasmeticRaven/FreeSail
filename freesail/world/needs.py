@@ -736,8 +736,14 @@ class NeedsKeeper:
 
         up = back if called or self._before_314() else ""
         if called and not self._before_314() and below(up or was):
-            # ashore, or held a prisoner, there is no deck of his for a call to take him to
-            free = getattr(p, "aboard", True) and not getattr(p, "confined_to", "")
+            # ashore, or held a prisoner, there is no deck of his for a call to take him to; and
+            # nobody is taken out of the surgeon's hands (the lead's nudge 576: a captain carried up
+            # with his wound undressed collapsed of it half an hour after)
+            free = (
+                getattr(p, "aboard", True)
+                and not getattr(p, "confined_to", "")
+                and not self._with_the_surgeon(p, was)
+            )
             up = "quarterdeck" if free else up
         if up and up != was:
             p.where = up
@@ -754,6 +760,15 @@ class NeedsKeeper:
             if agent is not None:
                 agent.notices.append(text)
         return text
+
+    def _with_the_surgeon(self, p: Any, where: str) -> bool:
+        """Whether he lies below to be dressed or cured: in the cockpit or the sick berth, and his
+        wound undressed yet, or sick. Dressed, he may come up."""
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        body = crew.by_id.get(getattr(p, "sailor_id", None)) if crew is not None else None
+        if body is None or where not in ("cockpit", "sick_berth"):
+            return False
+        return body.hurt == "sick" or (body.hurt == "wounded" and not body.dressed)
 
     def _before_314(self) -> bool:
         """Whether this tick was played under a build from before carried fault 314's mend, by the
@@ -789,6 +804,8 @@ class NeedsKeeper:
         if n is None or not n.by_hand or not n.asleep:
             return False
         self.wake(p, holder, "")
+        if self._before_314():
+            return False  # as it was played: from his cabin, where he had gone first, refused
         return bool(PLACES.get(_place(self.world, p), PLACES["deck"]).below)
 
     def roused(self, e: Event) -> None:
