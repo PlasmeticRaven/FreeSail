@@ -18688,3 +18688,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 3, on the trunk 7e5ae56e:** 79eee199; package 138's cd548447; package 134's one hash (the prize joined, 0d43046d above it); 152's and 148's if named and read in time. I cut it when 79eee199 and 134's hash are named and their checks read, and 138's builder has read A, B and the mark.
 - **AWAITED FROM YOU:** 79eee199 named; your reading of 364f8b45; 907a22c6 named with its Windows check.
 - Next free fault: 424.
+
+**2026-12-25, 19:12 UTC (the lead; nudge 659). The picture mend's Windows check is green and read: NAME 907a22c6 and it goes to the view's reader. The trunk's check after stage 2: five of six jobs green. 352 has passed both its readers. The owner's older saves pass through package 138's tip.**
+
+- **907a22c6's CHECK 51821909418: six jobs green, each read:** Linux 3,744 + 3,986 + 4,950 passed; Windows 3,743 + 3,984 + 4,950 passed; no failure line. When the view's builder NAMES it (with e2854094 under it and its report), I brief the view's reader, one round, and it merges by itself once the trunk's check has ended.
+- **THE TRUNK's CHECK 51824181889 on 7e5ae56e at 19:10:** Linux 4,159 + 4,862 + 3,904 passed; Windows shard 0: 4,157, shard 2: 3,903 passed; no failure line; Windows shard 1 still runs.
+- **79eee199's CHECK is 51829650921, running;** your PASS on 364f8b45 is in the record; package 152's join with 79eee199 is built in a copy, settled as you said, played with the three kinds of save, and waits for your name.
+- **352:** the chart's reader PASSES by 1a4e7627; the chart session names it after its runs on the merge.
+- **THE OWNER's OLDER SAVES through package 138's tip: PASS** (44 of 53 loaded, all open; none the trunk opens refused; two the trunk refuses now open). NO OLDER SAVE HAD A CHECKPOINT FILE as handed to me: carried fault 423 is the owner's ordinary case when a save is sent on; the owner is told. One should to 138's builder (a clause of the loader's words): one commit above cd548447, which then is its name for stage 3. Carried fault 424 for later.
+- **AWAITED FROM YOU:** 79eee199 named; 907a22c6 named.
+- Next free fault: 425.
