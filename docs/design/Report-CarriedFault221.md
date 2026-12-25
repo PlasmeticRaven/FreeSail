@@ -336,7 +336,7 @@ The second alone was not enough. From the eastward of the road, where no line in
 
 - Inside the eight miles, under way, her prize is let go at once, with "Amazon being gone in: she makes for Falmouth alone", though he has gone in nowhere. A held prize is told "Amazon is gone in to Brest". Outside it, nothing.
 - **How much it matters:** of the sixteen places I set him at, none inside the circle is more than a mile and a half from land. A prize close by him would be let go for the land in the same minute, and rightly. What is wrong is the words, and that a prize lying miles outside him is sent home when he looks into the port.
-- **My advice, not built:** the circle should be the road's. The game has its own word for a ship in port, within two miles of the road or the mooring (`Ports.in_port_at`), and it should be that, at a port that is not hostile to him; at an anchor he counts as gone in wherever he is. At Falmouth and Plymouth nothing would change.
+- **My advice, built since by the lead's word (section 17):** the circle should be the road's. The game has its own word for a ship in port, within two miles of the road or the mooring (`Ports.in_port_at`), and it should be that, at a port that is not hostile to the captor; at an anchor she counts as gone in wherever she is. (I wrote here that nothing would change at Falmouth and Plymouth. That was wrong: section 17.)
 
 ### Each new part, and the test that holds it
 
@@ -477,3 +477,28 @@ These are the reader's runs and not mine. On the-channel-observed and dispatches
 ### Checked
 
 Eight breakages of the mend as first built, one at a time, each caught: the marks kept, the word kept, the port weighed from kept, the port bound for kept, a set joined asleep not told, or told by half, the word struck off though the port is named again, and a captain told while he is awake. Ten more of the rule for the three roads, each caught: the marks never carried into the falling asleep; kept for every plan after; all of his marks carried and not those before him alone; struck by coming into company not at all, or not asleep; struck by the parting not at all asleep, or in company, or out of his hands; struck by the parting in every state; and the striking itself left empty. Seven of the court's days and the ship retaken, each caught: the day never set again, set again before it is past, or set again though its job is in hand (this one was missed at first, and the test was made to see it); a salvage not waited for, or waited for where no court sits; the reserved fourth not waited for; and the word kept by a ship retaken. Nothing new is written in a save. What was run on this tip as a whole is in Report-CarriedFault313.md, whose commits stand on it.
+
+## 17. "Gone in" is the game's own word for a ship in port (the lead's ruling, 25 December, 07:17 UTC)
+
+A commit of its own, above carried fault 313's. It changes what counts as the captor's having gone in, which lets her prize go at once or, if the prize is held, is told to whoever holds her.
+
+- **Before:** her captor was "gone in" anywhere as near a port's anchorage as its outer road lies.
+- **Now:** within two miles of the port's roads or its mooring, which is the game's word for a ship in port everywhere else (`Ports.in_port_at`), at a port that is not hostile to her. At an anchor she is gone in wherever she lies, as before.
+
+| The captor, under way | Before | Now |
+|---|---|---|
+| In Brest's road, or anywhere within 8.1 miles of its anchorage; a British ship | "gone in to Brest" | not gone in: the port is hostile |
+| Half-way between Setubal's road and its anchorage, 5.3 miles from each | "gone in to Setubal" | not gone in |
+| In Setubal's road, or at its mooring | "gone in to Setubal" | the same |
+| Between Falmouth's road and its anchorage, 1.8 miles apart | "gone in to Falmouth" | the same |
+| **Up to two miles to seaward of Falmouth's road** | not gone in | **"gone in to Falmouth"** |
+
+**The last line is the one thing that goes the other way.** The old circle ended at the road. The new one goes two miles beyond it, at every port that is not hostile. So off Falmouth, Plymouth and the other ports whose road is close to the berth, a prize is let go a little sooner than before, not later. It matters little where the prize is for that same port, since she is let go two leagues off in any case.
+
+**The words are not new.** "Is gone in to Falmouth" and "has come to an anchor" stand as they were. The player's page (chapter 27) now says what going in is.
+
+**The test** (`test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile_to_it`) tries Falmouth, Setubal and Brest: the berth, the road, half-way between, just inside and just outside two miles to seaward, the wider circle that a held prize must see her leave before she is told again, and an anchor at sea. Five breakages were made one at a time, and each is caught: the hostile port counted, the wider circle forgotten, the berth alone counted, the old circle put back, and an anchor forgotten.
+
+**Shipped days:** `captive` and `prize-home`, the two of the 49 with a prize in company, were sailed for 24 hours. Both are the same as before in every field of the observer: the digest of the log, each hull's place at each hour, the anchorings and the groundings. The rule is asked only of a prize in a set, so no other day can call it.
+
+**What was checked** on the three together, the prize, 313 and this, is in Report-CarriedFault313.md, section 6.

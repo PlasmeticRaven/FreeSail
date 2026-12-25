@@ -1271,15 +1271,14 @@ class Squadron:
         return ""
 
     def _leader_gone_in(self, world: Any, vid: str, times: float = 1.0) -> str:
-        """That a member's leader is at an anchor, or within a port (or within so many times as
-        far of one), in words; else ""."""
+        """That the ship a member follows is at an anchor, or is in a port that is not hostile
+        to her (or within so many times its reach), in words; else ""."""
         leader = _body(world, self.leader_of(vid))
         if leader is None:
             return ""
         if getattr(getattr(leader, "crew", None), "at_anchor", False):
             return "has come to an anchor"
-        ports = getattr(getattr(world, "dealings", None), "ports", None) or {}
-        port = next((p for p in ports.values() if _within(p, leader.position, times)), None)
+        port = _in_a_port(world, leader, times)
         return f"is gone in to {port.name}" if port is not None else ""
 
     def _tell_whoever_holds_her(self, world: Any, vid: str, body: Any) -> None:
@@ -1656,12 +1655,20 @@ def _the_land(world: Any, body: Any, port: Any, times: float = 1.0) -> tuple[boo
     return False, ""
 
 
-def _within(port: Any, at: Position, times: float = 1.0) -> bool:
-    """Whether a place lies no farther from a port's anchorage than its outer road (or than so
-    many times as far)."""
-    anchorage = port.anchorage.position
-    out = bearing_and_distance(anchorage, port.outer_road.position)[1]
-    return bearing_and_distance(anchorage, at)[1] <= out * times
+def _in_a_port(world: Any, body: Any, times: float = 1.0) -> Any:
+    """The nearest port that a ship is in, by the game's own word for it: within the port's
+    reach of its roads or its mooring (`Ports.in_port_at`; two miles where the file gives no
+    other), or within so many times that reach. A port hostile to her is none: a British
+    captor off Brest is gone in nowhere. OLD: as far from the anchorage as the outer road is,
+    8.1 miles at Brest and 10.7 at Setubal."""
+    harbours = getattr(world, "ports", None)
+    found = [
+        (off, port.id, port)
+        for port in (getattr(harbours, "ports", None) or {}).values()
+        if (off := port.nearest_spot(body.position)[1]) <= port.reach_nm * times
+        and harbours.stance(port, str(body.nation)) != "hostile"
+    ]
+    return min(found)[2] if found else None
 
 
 def _followed_hull(body: Any) -> Any:

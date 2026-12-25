@@ -18,6 +18,7 @@ from freesail.core import replay
 from freesail.ship.parts import SailState
 from freesail.world import brains as B
 from freesail.world import captains as C
+from freesail.world import ports as PT
 from freesail.world import prizes as P
 from freesail.world import squadrons as Q
 from freesail.world.crews import demote, mirror_far
@@ -184,6 +185,45 @@ def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_go
     assert land == "The land is close: we see it three miles off, and we are bound for Plymouth."
     crew.readings = SimpleNamespace(value=lambda key: {"metres": 5700.0})
     assert sq._own_way_in(w, vid, body) == ""
+
+
+@pytest.mark.parametrize(
+    "name, between", [("falmouth", "Falmouth"), ("setubal", ""), ("brest", "")]
+)
+def test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile_to_it(
+    off_falmouth, monkeypatch, name, between
+):
+    """A captor under way is gone in within two miles of a port's roads or its mooring, the
+    game's own word for a ship in port, and not half-way between a road and an anchorage that
+    lie ten miles apart; and never in a port hostile to her. At an anchor she is gone in
+    wherever she lies. OLD (590287e1): anywhere as near the anchorage as the outer road is, 8.1
+    miles at Brest and 10.7 at Setubal, and a prize was let go miles outside her."""
+    w, _prize, sq = _read(off_falmouth)
+    port = PT.load_port(f"data/ports/{name}.yaml", chart=w.chart)
+    w.ports.ports.clear()
+    w.ports.ports[port.id] = port
+    vid, his = next(iter(sq.prizes)), w.players.vessel
+    road, berth = port.outer_road.position, port.anchorage.position
+    seaward, apart = bearing_and_distance(berth, road)
+    where = "" if name == "brest" else f"is gone in to {port.name}"
+    assert (w.ports.stance(port, "britain") == "hostile") == (name == "brest")
+
+    def said(at, times=1.0):
+        his.position = at
+        return sq._leader_gone_in(w, vid, times)
+
+    assert said(berth) == said(road) == where
+    halfway = destination(berth, seaward, apart / 2.0)
+    assert said(halfway) == (f"is gone in to {between}" if between else "")
+    miles = units.NAUTICAL_MILE
+    assert said(destination(road, seaward, 1.9 * miles)) == where
+    assert said(destination(road, seaward, 2.1 * miles)) == ""
+    # a prize that is held is told of it again only when her captor has stood half as far off again
+    assert said(destination(road, seaward, 2.9 * miles), Q.WELL_OFF_TIMES) == where
+    assert said(destination(road, seaward, 3.1 * miles), Q.WELL_OFF_TIMES) == ""
+    with monkeypatch.context() as m:
+        m.setattr(type(w.players), "at_anchor", True)
+        assert said(halfway) == said(Position(49.5, -6.5)) == "has come to an anchor"
 
 
 def test_fault_221_the_ports_track_is_joined_where_she_is_and_ends_in_the_road_for_a_prize(
