@@ -4045,3 +4045,13 @@ Nudge 666 pushed (d87c83183). NEXT NUDGE 667. NEXT FREE FAULT 432. Next free tru
 29c4e423's check 51835344114 READ GREEN by me (4,307 + 4,127 + 5,002). Ships PASS on 134's join bac12d8e at its two places (its Windows slow count running).
 STAGE 3 waits on: 134's NAME; 138's check 51840534764; 352's check 51845262516; trunk check 51845945958 (read, tell owner). Prize readers owe the conflict lines of 134's join.
 Open with the owner: heave-to ahead of the lead? readers' scope rule; gates' five decisions; lookout table.
+
+== 21:10 UTC 25 Dec ==
+NUDGE 667 pushed (645d027e7). NEXT NUDGE 668. NEXT FREE FAULT 432.
+OWNER (about 21:06, verbatim): "Yes, a heave to can go ahead of a sounding lead." Recorded in 413; 134 told 21:10 (trig_01UCyWuPGa2uGocrAgaxu6Xu fired; trig_01KgdJXsrq5nZzQFcxGxFG9X DISABLED unfired: loose wording).
+148: way (c) for 7-997 e (own fixture, _brig_alongside takes a position with today's default) fired 21:04.
+TRIAL MERGE stage 3 pieces on 10afb4b7 in wtTrialS3 (NOT a stage): 29c4e423, bac12d8e, f7c1300f, e4c975a3 all clean; lint clean; guards 16 passed (trialS3-guards.log). Removed worktrees wtPic, wtComb2, wtTrial3.
+134's join merges read by me (two constants; import line); NO further round of prize's readers. bac12d8e on claude/pkg-134-anchor, check 51846536789 running; NOT NAMED.
+SHIPS (21:09): owner said yes to the door probe (as relayed: "Yes, you may. I can restart now if you'd like, or shortly."); probe in place 21:07, nothing under a policy key; its watchers stop with the restart. Windows count on bac12d8e: 908 passed, 10 failed "all this machine's" (eight rulings' links, two company [xebec]) -> ASK IN NUDGE 668: names, and do the same ten fail on the trunk there. RECORD both in 668.
+TO READ: trunk check 51845945958; 138's 51840534764; 352's 51845262516; 134's 51846536789. Then cut stage 3 when 134 names (fresh worktree from trunk, guards, whole run on claude/trial-7; tell ships).
+Still open with the owner: readers' scope rule; gates' five decisions + M6/M7 close-out; lookout's table.
