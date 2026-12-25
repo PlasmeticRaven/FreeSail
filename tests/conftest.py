@@ -145,6 +145,14 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 404: a convoy sailed in to the Start after her commodore, and a merchantman
+        # of it crewed near the player (12 to 25 s each on four loaded cores)
+        "test_company_left_asleep.py::test_fault_404_a_convoy_comes_in_after_her_commodore_and"
+        "_none_sails_past",
+        "test_company_left_asleep.py::test_fault_404_awake_she_makes_her_own_way_or_her_holder"
+        "_is_told",
+        "test_company_left_asleep.py::test_fault_404_held_and_asleep_she_lies_to_and_sails_on"
+        "_when_she_is_her_captains_again",
         # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
         # both roads (6.5 to 13 s each on four loaded cores)
         *(

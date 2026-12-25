@@ -52,14 +52,23 @@ It is built once, `squadrons._lay_her_own_way`, and called where a ship leaves a
 
 ## 5. What moves
 
-**No shipped day is seen to move, of those sailed so far.** Of the 49, five begin with a set: `blockade`, `convoy`, `convoy-six`, `portugal` and `squadron`. `convoy-six` and `squadron` were sailed for 24 hours on a tree that holds this mend, with a mark made each time the mend lays a way for a ship. It laid none in either. The other three, and the rest of the 49, are being sailed the same way, and any day that moves goes to the lead, old beside new.
+**No shipped day is seen to move, of those sailed so far.** Of the 49, twelve have a set in the first minute:
+
+- **Three by their own files:** `blockade`, `convoy-six` and `squadron`.
+- **Nine in which the trade draws a convoy or a blockade at the start:** `dispatches-falmouth`, `lugger-roscoff`, `merchant-brig`, `merchant-cutter`, `merchant-schooner-plymouth`, `merchant-ship`, `prize-home`, `smack-falmouth` and `the-channel-observed`.
+
+`convoy` and `portugal` have none, whatever their names say. (This section first said "five", and counted those two; the view reader found it, VERDICT-25.)
+
+`convoy-six` and `squadron` were sailed for 24 hours by the package, and `blockade`, `convoy` and `portugal` by the reader, on trees that hold this mend, with a mark made each time that the mend lays a way for a ship. It laid none in any of the five, and in the reader's three no ship left a set. The rest of the 49 are being sailed the same way, and any day that moves goes to the lead, old beside new.
 
 Nothing new is written in a save. An older save opens as it was; if a ship in it has a station leg that is hers no longer, she sails on where she would have been gone.
 
 ## 6. Seen beside it, the trunk's, and not mended here
 
-- **A convoy whose commodore comes in and is done with the sea sails on for ever on the course she last had** (carried fault 404). Tried on the trunk: the Harpy came in to the Start at 3½ hours. Her five merchantmen stood on past her, still "in company", and were 9 to 17 miles off in less than three hours more, over whatever lay there. No one succeeds to a commander who is gone, and no member looks for the port. (`keep_station`: "the guide is gone: hold her course".)
+- **A convoy whose commodore comes in and is done with the sea sails on for ever on the course she last had** (carried fault 404). Tried on the trunk: the Harpy came in to the Start at 3½ hours. Her five merchantmen stood on past her, still "in company", and were 9 to 17 miles off in less than three hours more, over whatever lay there. No one succeeds to a commander who is gone, and no member looks for the port. (`keep_station`: "the guide is gone: hold her course".) **Mended by the commit above this one:** Report-CarriedFault404.md.
 - **Two ships released in one minute: only the first is let go** (carried fault 405, by the lead's number). `ship "M0": under the orders of nobody`, and the same for M1: M0 leaves, and in leaving, the set writes its orders on every member again, M1 among them (`Squadron._released`, `_rewrite_orders`). The hoist does not do this, for each ship obeys it in her own time.
+
+- **A division detached under a far ship that has a goal alone stands on away from the convoy,** its ships keeping their station on nobody (carried fault 407, by the lead's number; the view reader's find on this tip, and the trunk's). For later.
 
 ## 7. Checked
 
