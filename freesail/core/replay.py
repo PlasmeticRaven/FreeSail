@@ -1309,9 +1309,46 @@ def _bound_method(obj: Any, name: str) -> Any:
 
 
 class _Unpickler(pickle.Unpickler):
+    """What a checkpoint may name, and no more (`ADMITTED`). And one written of a ship and not of
+    her game (carried fault 434): a build before da224d45 handed her to the save as a model at a
+    consort's station left it. The file is whole, but her World is in her, and is given its state
+    before she has hers; it asks her for what she has not yet, and the file was read by no build.
+    Where a ship is at the top, which is the first thing a checkpoint makes, every World's state is
+    kept till the whole is read, and given then in the order it came (`game`)."""
+
+    _top: type | None = None
+    _kept: tuple[tuple[World, dict[str, Any]], ...] = ()
+
+    def _made(self, cls: type) -> Any:
+        from freesail.world.hulls import Hull
+
+        made = _new(cls)
+        if self._top is None:
+            self._top = cls
+        if self._top is Hull and isinstance(made, World):
+            # (the reading asks the object itself for it before its class)
+            made.__dict__["__setstate__"] = lambda state: self._keep(made, state)
+        return made
+
+    def _keep(self, world: World, state: dict[str, Any]) -> None:
+        self._kept = (*self._kept, (world, state))
+
+    def game(self) -> tuple[World, Any]:
+        """The whole read: the game, and the ship it was written of where it was of one."""
+        from freesail.world.hulls import world_of
+
+        read = self.load()
+        for world, state in self._kept:
+            del world.__dict__["__setstate__"]
+            world.__setstate__(state)
+        game = world_of(read)
+        return game, None if game is read else read
+
     def find_class(self, module: str, name: str) -> Any:
         if (module, name) == ("builtins", "getattr"):
             return _bound_method
+        if (module, name) == (_new.__module__, _new.__name__):
+            return self._made
         if (module, name) in ADMITTED:
             return super().find_class(module, name)
         raise CheckpointRefused(module, name)
@@ -1407,7 +1444,9 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
             raise ValueError(
                 f"{path}: checkpoint format {header.get('format')} is not {CHECKPOINT_FORMAT}"
             )
-        world = _Unpickler(f).load()
+        world, ship = _Unpickler(f).game()
+    if ship is not None:
+        header = _header_of_the_game(header, world, ship)
     _rebind(world)
     from freesail.agents.harness import harnesses_of
 
@@ -1423,6 +1462,23 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
 
     header["given"] = give_what_is_missing(world)  # what the load gave her, for the loader to say
     return header, world
+
+
+def _header_of_the_game(header: dict[str, Any], game: World, ship: Any) -> dict[str, Any]:
+    """The header of a checkpoint written of a ship (`_Unpickler`) says her seed, her orders and
+    her log's digest. The file is held to those first, as any is to its own; and then it is said of
+    the game, for the load to hold it to the save beside it, which was the game's."""
+    hers = (int(header.get("seed", -1)), header.get("digest"))
+    if hers != (int(ship.seed), ship.log.digest()):
+        raise ValueError("it was written of a ship, and what it holds of her is not what it says")
+    with game.as_hull(game.first_hull):
+        seed, journal_len, inputs_len = game.seed, len(game.journal), len(game.inputs)
+    return header | {
+        "seed": seed,
+        "journal_len": journal_len,
+        "inputs_len": inputs_len,
+        "digest": game.log.digest(),
+    }
 
 
 def _rig_word_now(vessel: Any) -> None:
