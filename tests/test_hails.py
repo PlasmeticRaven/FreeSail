@@ -805,6 +805,11 @@ def test_a_dry_run_says_what_her_captains_words_would_do_and_does_nothing(ships)
         ("the brig draws away from hail", None, None),
         ("the brig stops hailing", None, None),
         ("a hail of shot", None, None),
+        ("the enemy leaves hail", None, None),
+        ("the enemy never hails us", None, None),
+        ("the enemy not within hail", None, None),
+        ("nobody's hailing", None, None),
+        ("the missed hails", None, None),
     ],
 )
 def test_what_a_stand_by_that_speaks_of_a_hail_means(words, at_a_ship, above):
@@ -821,6 +826,7 @@ SAYINGS = {
         *("the captain of the Nancy hails", "the player's ship hails", "a ship is hailing"),
         *("the player hails a ship", "the officer of the watch hails the Nancy"),
         *("a ship is hailed", "the Nancy is hailed by the player", "a ship is spoken"),
+        *("the enemy hails", "the French frigate hails another", "we hail a ship"),
     ),
     "hailed": ("hailed", "we are hailed", "a ship hails us", "the Nancy hails our ship"),
     "a hail answered": (
@@ -831,6 +837,7 @@ SAYINGS = {
         *("a sail within hail", "within hail", "the brig comes within hail of us"),
         *("at hailing distance", "a ship in hailing distance", "she is near enough to hail"),
         *("she can be hailed", "we can hail her", "near enough to hail another"),
+        *("the enemy nears hail", "the brig's inside hail", "the Nancy reaches hailing distance"),
     ),
     "a hail from the masthead": ("the lookout hails the deck", "a hail from the masthead"),
     "the pilot's hail": ("the pilot hails", "the pilot's hail"),
@@ -848,7 +855,34 @@ def test_a_hail_is_stood_by_for_in_a_whole_saying_and_one_word_more_is_refused(e
             assert SR.hail_meant(f"{said} {more}", above=False) is None, f"{said} {more}"
 
 
-@pytest.mark.parametrize("until", ("near enough to hail", "she can be hailed", "a ship in hail"))
+@pytest.mark.parametrize(
+    "who", ("the enemy", "the merchant", "the French", "the brig's", "another")
+)
+def test_nothing_stands_between_a_ship_and_her_hail_but_the_words_of_a_saying(who):
+    """The play's reader's must (nudge 593), and the whole of its shape: after a kind of ship any
+    one word was read as her name, so that "the enemy never hails us" was a hail to us."""
+    between = (
+        *("not", "never", "no longer", "hardly", "seldom", "just out of", "past", "beyond"),
+        *("leaves", "quits", "loses", "refuses", "ignores", "misses", "stops", "unable to"),
+    )
+    ends = (
+        *("hail", "hails", "hailed", "hailing", "is hailed", "hails us", "is hailing"),
+        *("within hail", "in hail", "at hailing distance", "can hail us", "near enough to hail"),
+    )
+    for word in between:
+        for end in ends:
+            assert SR.hail_meant(f"{who} {word} {end}", above=False) is None, (who, word, end)
+
+
+@pytest.mark.parametrize(
+    "until",
+    (
+        *("near enough to hail", "she can be hailed", "a ship in hail"),
+        # the reader's six, each of which left an officer asleep till noon
+        *("the enemy nears hail", "the enemy inside hail", "the brig's near hail"),
+        *("the Nancy's inside hail", "the merchant nears hail", "at hail"),
+    ),
+)
 def test_an_officer_who_asks_for_a_sail_near_enough_to_hail_is_woken_as_she_comes(until):
     """Played: taken for a hail, the words left him asleep as a cutter came within hail of him."""
     w = hove_to_world()

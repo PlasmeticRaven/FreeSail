@@ -43,29 +43,38 @@ _ANY_HAIL_KINDS = {"kind": "hail.heard", "also": ("hail.made", "sail.spoke")}
 # A stand-by for a hail is one of a few **whole sayings**, and any other words that have a hail in
 # them are refused with the list of events: a word more may turn a saying round ("a hail missed",
 # "too distant to hail"), and there is no end to such words. A saying is made of who hails or is
-# hailed, the hail, to whom, and what is done with it. Who is a pronoun, or a ship or a person of
-# her; after `the`, `a` or `our`, any one word, so that a ship may be named ("the Nancy").
+# hailed, the hail, to whom, and what is done with it, each of known words. **One word alone is
+# free:** straight after `the` or `a`, where it names a ship ("the Nancy"), and nothing of
+# hers may stand between it and the hail but what is written here: after a kind of ship ("the
+# enemy ...", "the brig's ...") only a ship or a person of her, or "the enemy never hails us" is a
+# ship named Never (the play's reader's must, nudge 593).
 _KIND = (
-    r"(?:(?:other|strange|merchant|enemy|british|french|spanish|dutch|danish|american|[a-z]+'s) )?"
+    r"(?:other|strange|merchant|enemy|british|french|spanish|dutch|danish|portuguese|american|"
+    r"revenue|[a-z]+'s)"
 )
 _ONE = (
-    r"(?:ship|sail|vessel|stranger|boat|brig|sloop|schooner|frigate|cutter|lugger|consort|prize|"
-    r"merchantman|man of war|captain|officer|other)"
+    r"(?:ship|sail|vessel|stranger|boat|launch|gig|tender|prize|consort|chase|flagship|cruiser|"
+    r"privateer|merchantman|man of war|ship of the line|frigate|corvette|sloop|brig|brig-sloop|"
+    r"schooner|cutter|lugger|ketch|xebec|snow|barque|packet|smack|"
+    r"captain|officer|master|mate|lookout|commodore|admiral|other)"
 )
+_NAMED = r"(?![a-z]*[^e]ed\b)[a-z-]+"  # no ship is named by what was done: "the missed hails"
 _WHO = (
     r"(?:she|he|we|they|i|somebody|someone|anybody|anyone|another|"
-    rf"(?:any|another|one|some|this|that|my|her|his) {_KIND}{_ONE}|"
-    rf"(?:a|an|the|our) {_KIND}(?:man of war|[a-z-]+)(?: of (?:the|a) [a-z-]+)?)"
+    rf"(?:any|another|one|some|this|that|our|my|her|his) (?:{_KIND} )?{_ONE}|"
+    rf"(?:a|an|the) (?:{_KIND} {_ONE}|man of war|{_NAMED})(?: of (?:the|a) {_NAMED})?)"
 )
 _TO_US = r"(?:us|me|our ship|this ship)"
 _WHOM = rf"(?:{_TO_US}|her|him|them|{_WHO})"
 _A_HAIL = (
-    r"(?:(?:a|an|any|another|the|one|some|our|my|her|his|(?:the )?[a-z]+'s) )?"
+    r"(?:(?:a|an|any|another|the|one|some|our|my|her|his|(?:a|the|our) [a-z]+'s) )?"
     r"(?:(?:next|first|new) )?(?:hails?|hailing)"
 )
-_HAILS = r"(?:hails?|hailed|(?:is|are) hailing|ha(?:s|ve) hailed)"
+# What one ship does and what several do: "the enemy hail" is neither, nor the end of a saying
+_HAILS = r"(?:hails|hailed|is hailing|has hailed)"
+_WE_HAIL = r"(?:we|they|i) (?:hail|(?:are|am) hailing|have hailed)"
 _DISTANCE = r"(?:hail|hailing distance|hailing range)"
-_COMES = r"(?:is|are|comes?|gets?|draws?|closes?|lies|passes)"
+_COMES = r"(?:'s| is| are| comes?| gets?| draws?| closes?| lies| passes)?"
 _HAIL_MEANT = tuple(
     (re.compile("|".join(rf"(?:{saying})" for saying in sayings)), event)
     for sayings, event in (
@@ -87,10 +96,11 @@ _HAIL_MEANT = tuple(
         ),
         (
             (
-                rf"(?:{_WHO} (?:{_COMES} )?)?(?:within|in|into|at|to) (?:easy )?{_DISTANCE}"
+                rf"(?:{_WHO}{_COMES} )?(?:within|inside|near|in|into|at|to) (?:easy )?{_DISTANCE}"
                 rf"(?: of {_WHOM})?",
+                rf"{_WHO} (?:nears|reaches) {_DISTANCE}",
                 r"hailing (?:distance|range)",
-                rf"(?:{_WHO} (?:{_COMES} )?)?(?:close|near) enough "
+                rf"(?:{_WHO}{_COMES} )?(?:close|near) enough "
                 rf"(?:to hail(?: {_WHOM})?|to be hailed|for a hail)",
                 rf"{_WHO} can (?:be hailed|hail(?: {_WHOM})?)",
             ),
@@ -108,7 +118,7 @@ _HAIL_MEANT = tuple(
             (
                 r"hailed",
                 rf"(?:we are|{_TO_US} (?:is|are)|i am) hailed(?: by {_WHO})?",
-                rf"{_WHO} {_HAILS} {_TO_US}",
+                rf"(?:{_WHO} {_HAILS}|{_WE_HAIL}) {_TO_US}",
                 rf"{_A_HAIL} to {_TO_US}",
             ),
             "hailed",
@@ -119,7 +129,7 @@ _HAIL_MEANT = tuple(
                 r"(?: (?:is |has been )?(?:made|given|heard|received)| comes)?"
                 rf"(?: (?:from|by|to|of) {_WHOM}| between (?:(?:two )?other |two )?(?:ships|sail)"
                 r"| by (?:the )?trumpet| across the water)*",
-                rf"{_WHO} {_HAILS}(?: {_WHOM})?",
+                rf"(?:{_WHO} {_HAILS}|{_WE_HAIL})(?: {_WHOM})?",
                 rf"(?:{_WHO} )?(?:is|are|has been) hailed(?: by {_WHO})?",
                 rf"(?:{_WHO} )?(?:(?:is|has been) )?spoken(?: by {_WHO})?",
             ),
@@ -141,9 +151,13 @@ def hail_meant(words: str, above: bool) -> str | None:
     said = said.replace("officer of the watch", "officer")
     if not re.search(r"\bhail|\bspoken\b", said):
         return None
-    said = re.sub(r"^(?:when|whenever|once|as soon as|on|at) ", "", said)
-    meant = next((event for sayings, event in _HAIL_MEANT if sayings.fullmatch(said)), None)
-    return ANY_HAIL if above and meant == "hailed" else meant
+    said = re.sub(r"^(?:when|whenever|once|as soon as) ", "", said)
+    # as it stands first ("at hail" is a sail within hail), and then without its `at` ("at a hail")
+    for words in (said, re.sub(r"^(?:on|at) ", "", said)):
+        for sayings, event in _HAIL_MEANT:
+            if sayings.fullmatch(words):
+                return ANY_HAIL if above and event == "hailed" else event
+    return None
 
 
 def any_hail(event: str | None) -> bool:

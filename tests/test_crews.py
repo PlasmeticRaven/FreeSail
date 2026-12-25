@@ -1145,3 +1145,51 @@ def test_a_held_stations_own_course_ends_with_the_plans_last_mark_said_as_before
     assert v.plan[:1] == [("lie_to", float("inf"))] and not v.done and v.station_held()
     ended = [x.text for x in list(crew.log)[n:] if x.kind == "plan.ended"]
     assert len(ended) == 1 and ended[0].startswith("The plan's last mark reached"), ended
+
+
+@pytest.mark.parametrize("how", ["paused", "lent"])
+@pytest.mark.parametrize(
+    "intent", ["trade 40 tons of tin from Falmouth to Brest", "bound for Brest"]
+)
+def test_a_far_ship_whose_captain_is_paused_is_not_traded_sailed_or_put_out(intent, how):
+    """The door's reader on e8264afb (nudge 594). A merchant asleep far off at Brest, a model at her
+    captain's station and paused, or its deck lent: her log said that the one standing in neither
+    trades nor sails her from port, and some hours on her tin was sold, brandy bought and she was
+    under way; bound for Brest alone, she was put out of the world as gone in. Far off she is worked
+    by another road than near, and the stand-in is held there too. Woken, she is as she was left."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply, tools
+    from freesail.agents.agent import captain as captain_station
+
+    w = hove_to_world()
+    brest = w.ports.ports["brest"]
+    at = brest.anchorage.position
+    v = put(w, "merchant brig", "britain", at, "bound for Brest", intent, name="Nancy")
+    vessel, crew = K.station_world(w, "Nancy")
+    assert crew.shape == "far" and vessel is v
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, captain_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    if how == "paused":
+        h.pause("a test")
+    else:
+        tools.call(crew, "captain", "hand_over", {"note": "to sleep"})
+    assert crew.captain.stand_in and not v.station_held() and v.captain_seated()
+    sold = dict(brest.market.net_sold)
+
+    def as_she_was():
+        assert v in w.vessels.vessels and not v.done and not v.brain.intent.done
+        assert dict(brest.market.net_sold) == sold
+        assert K.bearing_and_distance(at, v.position)[1] < 1852.0
+
+    w.run(180)
+    assert v.brain.state == "in port"
+    v.brain._state_entered = -(10**6)  # her business done, and her wait out
+    w.run(1800)
+    as_she_was()
+    v.plan = []  # and a course run out under him is not the end of her
+    w.run(120)
+    as_she_was()
+    K.promote(w, v)
+    assert crew.shape == "full" and crew.agents["captain"] is h
+    w.run(120)
+    as_she_was()
