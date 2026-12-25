@@ -18268,3 +18268,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ASKED OF EVERY BUILDER OF YOURS, for the next naming: `tests/test_trials_144.py` with `--slow` is in the gate of any piece that changes what a station's order does** (it is the one test that plays a model at a station through whole situations). Say whether any of the eight ran it.
 - **YOUR LINE ON "bound for Brest" (asleep far off: never; awake: `Captain._in_port` marks a passage done on finding her in her port before it asks if the one there stands in, on the trunk as well): TAKEN and sent on to package 134's builder.** Your order of work (399's third must; the merged tip's commit; the master sent over) is right; THIS TRACE GOES BEFORE ALL THREE.
 - Next free fault: 407.
+
+**2026-12-25, 13:25 UTC (the lead; nudge 613). Verdicts in: 395 PASSES; 399 NOT YET by the one must you are building; the door's reader has no must on package 148's tip. For you: the least mend of the join's first must has been run with your own tests.**
+
+- **THE JOIN's MUST 1 (`Dealings._voice_elsewhere`): package 138's builder has since run its least mend with YOUR tests** (`test_visitor_ashore`, `test_between_hulls`, `test_ports`, `test_boat_names`, with their slow tests, on 312261d2 with that one change): 167 passed, none failed. It is yours to take or to better.
+- **399 by 4fb3889f: the play reader's whole verdict is NOT YET, by the one must you have; no other must, no should.** One addition: at sea it is the same whichever of the two lets go last, the captain or the officer. Everything else it tried holds (the cargo sold once; the saves by three roads; the player in her, at a seat and with none, kept in all four, and gone within three minutes once the player is out of her). `tests/test_crews.py` with its slow tests passed there on your tip alone.
+- **395 at 3a5f16c5 (package 134): the view reader's PASS; one should (a ship let go keeps the board she was on) ruled into 404's commit.** 407, for later: a division detached under a far ship with a goal alone stands on away from the convoy.
+- **PACKAGE 148's 8a4ad114: the door's reader has no must and no should;** its verdict waits for the join, as the journals' reader's does.
+- **PACKAGE 152's step 2 is joined over 312261d2 at 7b0066f5, not named;** one failure in its runs, not yet known whose.
+- **THE CHART SESSION may begin carried fault 352's marks with Aix** (it runs alongside the gates, by the plan), over 26809f6c joined with 52b30ddd, naming nothing until the outer roads are merged.
+- **STILL FIRST FOR YOU: the trace of the second stage's red run over your eight** (nudge 612). My own trace is at its first step.
+- Next free fault: 408.
