@@ -3797,3 +3797,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Check-in for 10:15 TO ARM.
 - 09:46: the old 09:35 check-in arrived late (handled; the chain is the 10:15 one, trig_01ML4KVbMN7xBHWRraugHTWe). 152 (09:43): guards green on b8bcc2a0 and its tip 703bcd3c; step 3 designed on the page (no code); its QUESTION (3.7): after a wait ends and no model comes back, the game's window says after a minute that the captain is wanted — ANSWER OWED (my view: yes, in the owner's window only, in-world words); not urgent; answer with its next report. test_one_arithmetic has three 7_840 tests; the third (b, monkeypatch) is not a tree-reader: guards.sh unchanged.
 - 09:5x: THE FRAME (397) NAMED = 5bcfb490 on claude/pkg-90-no-frames (one commit on trunk b3df5807: freesail/ui/guard.py + tests/test_no_frames.py; 704 passed Linux; Windows on the ships' machine 688 passed, 1 failed 7-808 the machine's). Rides STAGE 2, one reader. NOT YET IN THE RECORD (nudge 592). Ships' JOIN OF EIGHT made = 6a35dd52 (nine merges, c0e2fecd above 82458458), NOT PUSHED, in its runs; merged tip took the join: 8cf0a79b. Ships stopped its checks on the sleep and 384+386 (cancelled).
+
+== 25 Dec 10:08 UTC ==
+- Nudge 592 pushed. NEXT NUDGE 593. NEXT FREE FAULT 399.
+- STAGE 2 CUT: scratchpad/wtComb2 at 7f960ecd tree 269f71d6 = 289fc2a6 + d40faf3e + 6a35dd52 (ships' join of eight, + c0e2fecd) + 5bcfb490 (frame). On claude/trial-7 at f94e4ed4 (trial-10 refuses pushes: Internal Server Error x4). Lint clean; guards 14 passed. NO WHOLE RUN YET: goes when readers have no must (and think about the cloud: stage 1's run 51755329085 still queued).
+- READERS fired 10:07 (three bins, one round, PASS/NOT YET per piece): door's reader = the stage (381a, 383b, 384+386, frame whole; company's mended test; deltas; join's two places); play reader = hails' two commits + company (second reader); chart's reader = d40faf3e's two commits.
+- 134's 5f12af7f NOT on stage 2 (conflict with d40faf3e; join asked) -> stage 3 with 138's tip, the prize, 395, 148's tip, the merged tip, 152.
+- Ended checks read before the cut: 51742912897, 51758711725, 51747390406 all green, no FAILED lines.
+- I AM USING THE PROPOSED READERS' SCOPE (three bins, no mays, one round) ON STAGE 2's READINGS before the owner's formal word: TELL THE OWNER PLAINLY.
