@@ -47,6 +47,13 @@ _NOT_A_HAIL_ALONE = re.compile(
     r"[,;:\d]|\b(?:and|or|if|no|not|nor|never|unless|without|except|before|after|within the|bells?|"
     r"minutes?|hours?|glass|glasses|watch|squalls?|showers?|storms?)\b"
 )
+# Words that say the opposite: a sail out of hail, a hail that nobody answers, the hails at an end.
+# Refused too, for the nearest event would be the one that is not waited for.
+_NO_HAIL = re.compile(
+    r"\b(?:out of|outside|beyond|past|clear of|far|lost?|los(?:e|es|ing)|leav(?:e|es|ing)|left|"
+    r"unanswered|unheard|(?:refus|ignor|ceas)(?:e|es|ed|ing)|fail(?:s|ed|ing)?|"
+    r"stop(?:s|ped|ping)?|end(?:s|ed|ing)?|opens|done|silent|silence)\b|\b(?:is|are|be) over\b"
+)
 _HAIL_MEANT = (
     (re.compile(r"\bpilot"), "the pilot's hail"),
     (re.compile(r"\b(?:masthead|lookout)\b"), "a hail from the masthead"),
@@ -64,7 +71,9 @@ def hail_meant(words: str, above: bool) -> str | None:
     never hailed itself (carried fault 346: told that it stood by for a hail, it listened for one
     made to the player's ship alone, and slept through the captain's own)."""
     said = " ".join(str(words).lower().split()).replace("officer of the watch", "officer")
-    if _NOT_A_HAIL_ALONE.search(said) or not re.search(r"\bhail|\bspoken\b", said):
+    if _NOT_A_HAIL_ALONE.search(said) or _NO_HAIL.search(said):
+        return None
+    if not re.search(r"\bhail|\bspoken\b", said):
         return None
     meant = next((event for pattern, event in _HAIL_MEANT if pattern.search(said)), None)
     return ANY_HAIL if above and meant == "hailed" else meant

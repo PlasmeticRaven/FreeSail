@@ -672,6 +672,10 @@ class Harness:
     # by its tick and the count of journaled orders as it always was. A class default, so
     # that a checkpoint from before loads with it.
     _start_after_inputs: int | None = None
+    # The same count when the station was made, where an order came between its making and its
+    # first sample (nudge 555, `awaited`); None where it was made and seated at once, as every
+    # door does it. A class default too.
+    _made_after_inputs: int | None = None
 
     # Package 37g. Every attribute it adds has its plain default here, on the class, so
     # that a station held in a checkpoint of an earlier build loads with it (a checkpoint
@@ -781,6 +785,8 @@ class Harness:
         self._start_at = start_at
         self._start_after_orders = start_after_orders  # journal length at the start
         self._start_after_inputs = start_after_inputs  # the inputs' count at the start
+        if start_at is None:
+            self._made_after_inputs = len(getattr(world, "inputs", None) or ())
         self._seen_log = len(world.log)  # for the events policy and the stand-by watch
         self._sample_seen = len(world.log)  # for the sample's log lines
         # the roll-up (spec M4 §20, open item 8): the log as the captain reads it at the
@@ -988,6 +994,17 @@ class Harness:
         return self.agent.stationed_tick is not None
 
     @property
+    def awaited(self) -> bool:
+        """Whether a replay has made this station ahead of its time (`restore`), so that nobody
+        holds it yet: who holds a station is asked as of the moment of the act, in play and in a
+        replay alike (nudge 555). Nobody did in play till the station was made, which a door does
+        as it seats it."""
+        if self._start_at is None:
+            return False
+        made = self._made_after_inputs
+        return made is None or len(self.world.inputs) <= made
+
+    @property
     def floor(self) -> str:
         """Whose the floor is: "model" while a sample is open, else "game"."""
         return "model" if self._open is not None and not self.agent.released else "game"
@@ -1027,6 +1044,8 @@ class Harness:
         self._start_seq = placed(world)["seq"]
         self._start_after_orders = len(world.journal)
         self._start_after_inputs = len(world.inputs)
+        if self._made_after_inputs == self._start_after_inputs:
+            self._made_after_inputs = None  # made and seated at once
         if self.first_model_name is None:
             # the first seating's identity and door, which a replay seats the station
             # under (package 37g: a later seating may be another model's)
@@ -5265,6 +5284,11 @@ class Harness:
             }
             | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
             | (
+                {"made_after_inputs": self._made_after_inputs}
+                if self._made_after_inputs is not None
+                else {}
+            )
+            | (
                 # package 138: each act from outside the loop's number among every station's
                 # replies and acts, in the transcript's order, by which a replay makes it there
                 {"door_seqs": list(self._door_seqs)} if self._door_seqs else {}
@@ -5423,6 +5447,7 @@ def driven_station(world: World, seated: dict[str, Any]) -> Harness:
     )
     h.driven = True
     h._acts_complete = True
+    h._made_after_inputs = None  # made at its seating
     return h
 
 
@@ -5449,6 +5474,8 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
                 else int(record["stationed_after_inputs"])
             ),
         )
+        if record.get("made_after_inputs") is not None:
+            h._made_after_inputs = int(record["made_after_inputs"])
         # seated under the first seating's identity and door (package 37g); the reseats'
         # acts move them on as the replay reaches them. A save from before has one
         # identity throughout.
@@ -5827,12 +5854,12 @@ def _parts_of(sb: StandBy) -> tuple[StandBy, ...]:
 def holder_of(world: Any, station: str) -> Any:
     """Who holds a station now: its harness, or the player's seat at it (`agents.seat`),
     held and not released; None otherwise. Now, in play and in a replay alike (nudge 555): a
-    harness that a replay has made and not seated yet holds nothing."""
+    harness that a replay has made ahead of its time (`Harness.awaited`) holds nothing."""
     from freesail.agents.agent import station_name
 
     name = station_name(station)
     held = (getattr(world, "agents", None) or {}).get(name)
-    if held is not None and held.started and not held.agent.released:
+    if held is not None and not held.awaited and not held.agent.released:
         return held
     seat = getattr(world, "player_seat", None)
     if seat is not None and seat.station.name == name and not seat.agent.released:

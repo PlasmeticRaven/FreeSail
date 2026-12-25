@@ -1200,9 +1200,9 @@ def _manned(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
 def _held(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
     """Who holds a station: its harness, or the player's seat at it (package 40;
     `agents.seat`), to which the captain's sentences go as to a harness. One that a replay has
-    made and not seated yet holds nothing (nudge 555)."""
+    made ahead of its time (`Harness.awaited`) holds nothing (nudge 555)."""
     agent = agents.get(station)
-    if agent is not None and not getattr(agent, "started", True):
+    if getattr(agent, "awaited", False):
         agent = None
     if agent is None and seat is not None and seat.station.name == station:
         return None if seat.agent.released else seat
