@@ -484,6 +484,23 @@ def test_the_ways_out_are_not_held_back_and_a_station_left_is_not_kept(s, way):
     assert "is kept until" not in s.desk.lines()[0]
 
 
+@pytest.mark.parametrize("where", ["asked for the word", "the consent conversation"])
+def test_the_token_given_for_the_word_is_heard_at_the_api_too(tmp_path, where):
+    """Whatever program is at the API: the bridge sends the token as a leaving, and another
+    might send it in the field of the word."""
+    if where == "asked for the word":
+        s = Seated(tmp_path)
+        s.b.close()
+        g, name, (b, _) = s.g, "officer", s.program()
+    else:
+        g, name = Game(tmp_path), "watcher"
+        b = g.bridge(wait=0.0)
+        read_whole(b, b.serve("state", {}))
+    body = {"take_up": f"{OPT_OUT_TOKEN} enough", "key": b.game.key}
+    g.http.post(f"/api/agents/{name}/reply", json=body)
+    assert g.driver.desk.seat_at(OFFICER if name == "officer" else name).released
+
+
 def test_a_way_out_as_the_first_call_is_taken_at_once(s):
     s.b.close()
     client = GameClient("http://localhost:8000", "officer", http=s.g.http)

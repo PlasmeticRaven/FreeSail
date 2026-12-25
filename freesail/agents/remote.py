@@ -1544,11 +1544,13 @@ class Desk:
                     seat.hold.over = True
                     self.cuts.saw(self._door_of(seat), float(body["client_cut"] or 0.0))
                 return self._answer(seat, before)
-            if "take_up" in body and seat.phase == CONSENT:
+            # (what is given for the word is the model's: the token in it is a leaving)
+            takes_up = "take_up" in body and opt_out_in(reply) is None
+            if takes_up and seat.phase == CONSENT:
                 # no tool of that conversation's: answered as any such call is there, and not
                 # passed on to it, whose record is a file and would have the word in it
                 return self._answer(seat, before) | self._no_word_at_consent(seat)
-            if "take_up" in body:
+            if takes_up:
                 # what a new program gives for the word of the seating: the door's field and no
                 # reply, so that the word is in no transcript (package 152; `kept`)
                 if seat.asking is None or seat.released:
@@ -1619,11 +1621,22 @@ class Desk:
         """What a call of a tool the consent conversation does not have is answered there, in
         the conversation's own words, with nothing of the call written in it."""
         assert seat.conv is not None
-        call = ToolCall("take_up", {})
-        h = seat.conv.harness
-        if h.open_sample is None:  # (the owner has the word: said, and nothing is written)
-            return self._consent_reply(seat, Reply(calls=(call,)))
-        return {"words": str(h._call(call))}
+        if seat.conv.harness.open_sample is None:
+            return self._no_turn_at_consent(seat.conv)
+        return {"words": str(seat.conv.harness._call(ToolCall("take_up", {})))}
+
+    @staticmethod
+    def _no_turn_at_consent(conv: consent.Conversation) -> dict[str, Any]:
+        """What a call is answered while the conversation has no turn open for the model."""
+        if conv.waiting == consent.OWNER_TURN:
+            return {
+                "words": (
+                    "The owner has the next word in this conversation; your reply was not "
+                    "taken. Wait for it."
+                ),
+                "out_of_turn": True,
+            }
+        return {"words": "The consent conversation is over.", "out_of_turn": True}
 
     def _consent_reply(self, seat: Seat, reply: Reply) -> dict[str, Any]:
         conv = seat.conv
@@ -1634,15 +1647,7 @@ class Desk:
             if conv.leave_out_of_turn(reply):
                 self._after_consent(seat)
                 return {"out_of_turn": True}
-            if conv.waiting == consent.OWNER_TURN:
-                return {
-                    "words": (
-                        "The owner has the next word in this conversation; your reply was not "
-                        "taken. Wait for it."
-                    ),
-                    "out_of_turn": True,
-                }
-            return {"words": "The consent conversation is over.", "out_of_turn": True}
+            return self._no_turn_at_consent(conv)
         conv.deliver(reply)
         if conv.outcome is not None:
             self._after_consent(seat)
@@ -2421,7 +2426,6 @@ DOOR_FIELDS = (
     "cut_off",
     "hold",
     "client_cut",
-    "take_up",
 )
 
 
