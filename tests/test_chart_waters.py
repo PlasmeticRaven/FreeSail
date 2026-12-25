@@ -50,13 +50,14 @@ CW = "channel-west"
 # last moved them: re-counted by whoever changes a patch, a way or the marks' ground. Moved by the
 # second readings of package 147's step 2b-ii, by the chart alone: Scilly 172,725 before (Annet,
 # Nornour, Round Island and Peninnis Head given their ground); Roscoff 426,801 before (the English
-# Castle's 80 cells that the grid had under the datum, and the Pierre Blanche's 16).
+# Castle's 80 cells that the grid had under the datum, and the Pierre Blanche's 16), and 426,897
+# before the step after the gate (328 cells of the false bank in its road are Bellin's water again).
 LAND_CELLS = {
     "falmouth-helford": 4221022,
     "plymouth-cawsand": 1694209,
     "scilly": 174831,
     "brest-iroise": 2943479,
-    "roscoff": 426897,
+    "roscoff": 426569,
 }
 
 
@@ -710,10 +711,11 @@ ASKED_AT_BAS = [
 )
 def test_truth_7_1016e_the_channel_of_bas_is_sailed_by_asking_the_ship(ship, sail, at, west):
     """The play reader's finding on 5b38584c: the bearings of 7-1016 are true, and a captain has
-    only what his ship answers, by her compass; a frigate steered by asking for the figures then
+    only what the ship answers, by her compass; a frigate steered by asking for the figures then
     written struck at the top of a neap. By the figures as she answers them in the shipped games
     (seed 7), asked once a minute, she comes through both ways, and with a metre under her: by the
-    figures first written the frigate has 0.67 m at the neap by this helm, and struck by his."""
+    figures first written the frigate has 0.67 m at the neap by this helm, and by the reader's
+    she struck."""
     asked = BAS_WEST_ASKED if west else BAS_EAST_ASKED
     through, least, _ = _through_bas(ship, sail, at, west=west, asked=asked)
     assert through and least >= 1.0, round(least, 2)
@@ -901,3 +903,115 @@ def test_truth_7_1087c_no_ship_for_plymouth_goes_round_by_the_lizard_for_the_edd
     way = _marks_of_passage(cw, "bound for Plymouth", "brest", "plymouth")
     miles = sum(bearing_and_distance(a, b)[1] for a, b in zip(way, way[1:], strict=False)) / 1852
     assert 170.0 < miles < 184.0, miles  # 178.5 by the straight way; 190.3 by the Lizard
+
+
+# -- 7-1095: the harbours from afar -------------------------------------------------------------
+
+
+def _from_afar(chart, here: Position, reach_m: float) -> tuple[float, float | None]:
+    """The highest ground of the 3-second grid within a reach of a place, and the highest of the
+    3-second heights there (None where they hold none)."""
+    grid = next(lv for lv in chart.levels if lv.level == 2)
+    row, col = (math.floor(x) for x in grid.global_cell(here.lat_deg, here.lon_deg))
+    m = math.ceil(reach_m / grid.cell_m)
+    n = math.ceil(m / math.cos(math.radians(here.lat_deg)))
+    ground = [
+        v
+        for i in range(-m, m + 1)
+        for j in range(-n, n + 1)
+        if (v := grid.value(row + i, col + j)) is not None
+    ]
+    layer = next(h for h in chart.heights if h.key == "2")
+    held = layer.window(row - m, row + m + 1, col - n, col + n + 1)
+    return max(ground), float(np.nanmax(held)) if np.isfinite(held).any() else None
+
+
+FROM_AFAR = [
+    "drakes-island",
+    "mount-batten",
+    "plymouth-mewstone",
+    "star-castle",
+    "peninnis-head",
+    "round-island-scilly",
+    "nornour",
+    "annet",
+    "hugh-town",
+    "brest-castle",
+    "perharidy-point",
+    "batz-st-pol",
+    "pendennis-castle",
+    "pierre-blanche-bas",
+    "grand-chateau-aux-anglois",
+]
+
+
+@pytest.mark.parametrize("mark", FROM_AFAR)
+def test_truth_7_1095_a_harbours_mark_stands_from_afar(cw, mark):
+    """Beyond two kilometres the view reads the 3-second grid and heights alone. Twelve marks of
+    the western Channel's harbours stood in the fine grid and were water or low shore in that one;
+    each stands in both of its layers, over the highest tide."""
+    from freesail.world.regimes import tide_span
+    from freesail.world.tide import load_tide
+
+    here = cw.features[mark].position
+    top = tide_span(load_tide(), here)[1]
+    ground, height = _from_afar(cw, here, 120.0)
+    assert ground > top and height is not None and height > top, (ground, height, top)
+
+
+@pytest.mark.parametrize(
+    "harbour", ["falmouth-helford", "plymouth-cawsand", "scilly", "brest-iroise", "roscoff"]
+)
+def test_truth_7_1095b_no_land_is_seen_from_afar_where_the_harbour_has_none(cw, harbour):
+    """And the rivers cut in the fine grid had the old hill over them in the other: 268 heights of
+    three seconds stood over Falmouth's rivers and shores, 218 over Plymouth's. No height is held
+    now where the fine grid has no ground over the highest tide in the whole of the cell under it,
+    and where less than half of it is, the height is a small islet's, and there are few."""
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    bc, bh = (importlib.import_module(n) for n in ("build_charts", "build_heights"))
+    spec = load_manifest()["regions"][CW]
+    tiles = [t for t in spec["tiles"]["3"] if t["harbour"] == harbour]
+    ((south, west, fine),) = bc.harbours_elsewhere("", {CW: {"tiles": {"3": tiles}}})
+    n, cell = 6, 3
+    # the first coarse cell whole on the patch, on the whole world's grid of three seconds
+    row, col = math.ceil((south + 90 * 3600) / cell), math.ceil((west + 180 * 3600) / cell)
+    i = round((row * cell - 90 * 3600 - south) * 2)
+    j = round((col * cell - 180 * 3600 - west) * 2)
+    rows, cols = (fine.shape[0] - i) // n, (fine.shape[1] - j) // n
+    lats = ((row + np.arange(rows) + 0.5) * cell - 90 * 3600) / 3600
+    lons = ((col + np.arange(cols) + 0.5) * cell - 180 * 3600) / 3600
+    box = {"south": lats[0], "north": lats[-1], "west": lons[0], "east": lons[-1]}
+    tide = np.asarray(bh.highest_tide_grid(box).sample(lats, lons), dtype=float)
+    under = fine[i : i + rows * n, j : j + cols * n].reshape(rows, n, cols, n)
+    land = (under > tide[:, None, :, None]).mean(axis=(1, 3))
+    layer = next(h for h in cw.heights if h.key == "2")
+    held = np.isfinite(layer.window(row, row + rows, col, col + cols))
+    assert held.sum() > 1000
+    assert not (held & (land == 0)).any(), int((held & (land == 0)).sum())
+    assert (held & (land < 0.5)).sum() <= 8, int((held & (land < 0.5)).sum())
+
+
+# -- 7-1096: the road of Bas to Bellin's second sounding, and two marks on their own hills --------
+
+
+def test_truth_7_1096_the_road_of_bas_holds_three_brasses_at_both_of_bellins_soundings(cw):
+    """Bellin writes 3 twice in the Chenal de Bas over against the great cove. The road ended short
+    of the second, and north of it GEBCO's fill dried 2.4 m where a lugger struck (the play reader,
+    on dee76b69). By the fit of the sheet that places its rocks both soundings are water of three
+    brasses at the low water of springs, and so is the place where she struck."""
+    three_brasses = 3 * 1.62 - 1.3  # the Dépôt's brasse, the low water of springs over the datum
+    for lat, lon in ((48.7359, -4.0140), (48.7381, -4.0150), (48.7377, -4.0119)):
+        depth = cw.depth_at(Position(lat_deg=lat, lon_deg=lon))
+        assert depth == pytest.approx(three_brasses, abs=0.1), (lat, lon, depth)
+
+
+@pytest.mark.parametrize("mark", ["st-michaels-mount", "bec-de-la-chevre"])
+def test_truth_7_1096b_a_mark_stands_on_its_own_hill(cw, mark):
+    """St Michael's Mount stood in the sea 285 m from its top, and the Bec de la Chèvre 425 m from
+    its head: the ground at each one's own point is half the height it is given and more. (The
+    Mount is steep and small, and the 3-second heights have 38 m at its point for its 60.)"""
+    f = cw.features[mark]
+    height = cw.land_height_at(f.position)
+    assert height is not None and f.height_m / 2 <= height <= f.height_m * 1.2, height
