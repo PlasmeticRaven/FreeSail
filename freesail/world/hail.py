@@ -519,12 +519,9 @@ def model_holds_her(other_world: Any) -> bool:
     return player or is_players  # the player's ship with no rules captain at all
 
 
-def gone_visiting(world: Any) -> Any:
-    """Her captain where he is gone visiting, his station with him as a visitor's (package 82):
-    aboard another ship, or in the boat home till he is on his own deck. None at home; in the boat
-    out, his station his own yet; ashore from his own ship; or for a hull with no people."""
-    from freesail.world.hulls import world_of
-    from freesail.world.movement import harness_of, seat_of_person
+def captain_away(world: Any) -> Any:
+    """Her captain where he is not aboard her, whoever holds him: aboard another ship, in a boat,
+    or ashore; None where he is, and for a hull with no people to read."""
     from freesail.world.people import ABOARD_HOME
 
     try:
@@ -532,6 +529,19 @@ def gone_visiting(world: Any) -> Any:
     except Exception:  # noqa: BLE001 - a hull with no muster has no captain to be away
         return None
     if man is None or getattr(man, "hull", None) in ("", ABOARD_HOME, _own_id(world)):
+        return None
+    return man
+
+
+def gone_visiting(world: Any) -> Any:
+    """Her captain where he is gone visiting, his station with him as a visitor's (package 82):
+    aboard another ship, or in the boat home till he is on his own deck. None at home; in the boat
+    out, his station his own yet; ashore from his own ship; or for a hull with no people."""
+    from freesail.world.hulls import world_of
+    from freesail.world.movement import harness_of, seat_of_person
+
+    man = captain_away(world)
+    if man is None:
         return None
     root = world_of(world) or world
     held = harness_of(root, man) or seat_of_person(root, man)
