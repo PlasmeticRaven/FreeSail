@@ -951,7 +951,11 @@ class FarCaptain(Judgement):
                 )
             self._exchange = words
         if other_id != players_id(self.world) and hasattr(vessels, "spoke"):
-            vessels.spoke(self.vessel, other_id)
+            from freesail.world.signalling import one_company
+
+            me = self.vessel
+            if other is None or not one_company(self.world, me, str(me.id), other_id, other):
+                vessels.spoke(me, other_id)  # two of one company do not ask what ship she is
 
     def _weigh(self) -> bool:
         """Under way again from an anchorage: the plan taken up (`under way` fires next).
@@ -974,6 +978,12 @@ class FarCaptain(Judgement):
         done, she has gone in and is gone from the sea), a cargo bought or sold by the
         wait, and under way again when ready."""
         if self.intent is None:
+            return
+        near = getattr(getattr(self.vessel, "crew", None), "captain", None)
+        if near is not None and near.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: far off
+            # as near (`Captain._in_port`), the one standing in neither trades nor sails her from
+            # port, and ends no voyage of hers (carried fault 381; the door's reader, nudge 594)
             return
         port = p.in_port
         if self.intent.kind in ("passage", "home", "letter") and port == self.intent.destination:

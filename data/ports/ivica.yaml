@@ -28,6 +28,7 @@ source: "Tofiño 1787 pp. 181-182 (the entry by the Freus, the harbour, the anch
 datum: unverified
 
 outer_road:
+  feature: ivica-harbour-offing
   name: off the mouth of Ivica harbour
   lat_deg: 38.8950
   lon_deg: 1.4650

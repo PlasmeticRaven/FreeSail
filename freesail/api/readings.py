@@ -834,7 +834,8 @@ def _master(world: Any, _: str | None) -> dict[str, Any] | None:
         return None
     m = nav.master
     busy = f", at the {m.occupied_with}" if m.occupied_with else ""
-    out = m.to_dict() | {"words": f"{m.name}, {m.place}{busy}"}
+    place = m.place if m.occupied else nav.where_the_master_stands()
+    out = m.to_dict() | {"place": place, "words": f"{m.name}, {place}{busy}"}
     held = _station_held(world, "master")
     if held is not None:
         out["words"] += f"; the master's station held by {held['who']}"

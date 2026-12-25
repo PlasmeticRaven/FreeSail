@@ -1059,7 +1059,7 @@ class Vessel:
         if self.done:
             return
         if not self.plan:
-            if self.station_held():
+            if self.captain_seated():
                 self.plan = [("lie_to", math.inf)]
             elif self.kept_hull():
                 # a hull with no far brain to plan for her (package 60, the design's §4.2: the
@@ -1256,9 +1256,10 @@ class Vessel:
                 self.ordered_mark = None
                 return
         if kind == "home" or (kind == "to" and not self.plan):
-            if self.station_held():
+            if self.captain_seated():
                 # a crewed hull whose captain's station is held (package 84, step 4; the
-                # design's §2.5): her voyage is that station's to end, not the sea's, so
+                # design's §2.5), its holder paused or silent with the rest (carried fault 381):
+                # her voyage is that station's to end, not the sea's nor a stand-in's, so
                 # at the plan's last mark she lies to until a course is shaped or she is
                 # brought to an anchor; her World says so (`CrewedWorld.far_tick`)
                 self.plan = [("lie_to", math.inf)]
@@ -1277,6 +1278,12 @@ class Vessel:
             and getattr(self, "brain", None) is None
             and not getattr(self, "boat", False)
         )
+
+    def captain_seated(self) -> bool:
+        """Whether somebody holds her captain's station, with her deck or without it for now
+        (paused, silent, or lent to his book): she is not put out of the world under him."""
+        near = getattr(getattr(self, "crew", None), "captain", None)
+        return near is not None and bool(getattr(near, "seated", False))
 
     def station_held(self) -> bool:
         """Whether a station is seated at this hull's captain's station and holds her
@@ -2365,6 +2372,15 @@ class Vessels:
         seen = getattr(lookout, "_sails_seen", {}) or {}
         wa, wb = seen.get(f"sail:{a.id}"), seen.get(f"sail:{b_id}")
         if not wa or not wb:
+            other = self.get(b_id)
+            if other is not None and world is not None:
+                # no line of the player's log; a director standing by for hails is told
+                # (carried fault 346)
+                from freesail.agents.director import hail_between
+                from freesail.world.hail import standard_hail
+
+                role = str(getattr(a.brain, "role", "") or "merchant")
+                hail_between(world, a, other, standard_hail(role))
             return
         brain = a.brain
         exchange = str(getattr(brain, "_exchange", "") or "") if brain is not None else ""
@@ -2469,6 +2485,10 @@ class Vessels:
                     # her captain speaks the ship (package 43; the owner's note 19)
                     brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
+                    from freesail.world.hail import of_one_company
+
+                    if said and of_one_company(world, v):
+                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the
