@@ -400,6 +400,10 @@ class Seat:
     asking: dict[str, Any] | None = None
     key_before: str = ""  # the key of the door before the one that is asked
     kept_until: float | None = None
+    kept_seating: int = 0  # the harness's seating it is kept for, and no later one's
+    # the owner's asking again (`ask_again`) was met as this seating began: every program that
+    # follows its door's says it anew, and it is asked once for a seating. In the desk's memory
+    asked_again: bool = False
     # the director's seat the door is admitted under (package 67; `world.seats.match`),
     # its key on the parent World, and the World it is held on; "" for none
     director_seat: str = ""
@@ -919,6 +923,7 @@ class Desk:
                 address=key_name,
                 harbour_mcp=launch,
                 takes_up=bool(body.get("takes_up")),
+                asked_again=bool(body.get("ask_again")),
             )
             ask_again = bool(body.get("ask_again"))
             opted_out = decided.ask_again and not ask_again
@@ -1189,7 +1194,10 @@ class Desk:
 
     @staticmethod
     def _is_kept(seat: Seat) -> bool:
-        return seat.kept_until is not None and kept.is_kept(seat.harness)
+        h = seat.harness
+        if seat.kept_until is None or h is None or not kept.is_kept(h):
+            return False
+        return bool(seat.kept_seating == h.agent.seatings)
 
     def _new_word(self, seat: Seat) -> None:
         """The word of a brief about to be given, new each time."""
@@ -1204,6 +1212,7 @@ class Desk:
         assert h is not None
         if seat.kept_until is None:
             seat.kept_until = time.monotonic() + kept.KEPT_S
+            seat.kept_seating = h.agent.seatings
             kept.keep(h, True)
             # by weak references: a game that is over is not held in memory by its clock
             desk, held = weakref.ref(self), weakref.ref(seat)
@@ -1230,21 +1239,27 @@ class Desk:
         )
 
     @staticmethod
-    def _line_to_let_go(seat: Seat) -> str:
-        """The owner's line for a station that is kept, on any ship: with her name always, as
-        the owner's own entry for the door has it, or as our ship's is."""
+    def _ship_of(seat: Seat) -> str:
+        """Her name as the owner's own entry for the door has it, or as our ship's is."""
         from freesail.world.movement import hull_name
 
-        return f"stand down the {seat.station} of the {seat.ship or hull_name(seat.hull)}"
+        return seat.ship or str(hull_name(seat.hull))
+
+    @staticmethod
+    def _line_to_let_go(seat: Seat) -> str:
+        """The owner's line for a station that is kept, on any ship: with her name always."""
+        return f"stand down the {seat.station} of the {Desk._ship_of(seat)}"
 
     def owner_lets_go(self, text: str) -> str | None:
         """A line typed in the owner's own window (the page's order line, the console's prompt)
         that lets a kept station go at once, on whatever ship: no order of the player's reaches
         a station of a ship the player is not in, and the owner's hand is over every station.
-        It ends the keeping as its time running out would. The driver's line and no order, so
-        it is neither journaled nor an input: what is done to the station is recorded with the
-        station, as every letting go is. The words for the window; None for any other line,
-        which goes where it always did."""
+        So it reaches a station on another ship that is held and not known to be kept too: a
+        door that was killed told the desk nothing. (Aboard our own the line is the order it
+        always was.) It ends the keeping as its time running out would. The driver's line and no
+        order, so it is neither journaled nor an input: what is done to the station is recorded
+        with the station, as every letting go is. The words for the window; None for any other
+        line, which goes where it always did."""
 
         def plain(line: str) -> str:
             words = str(line).casefold().strip(" .!").split()
@@ -1258,7 +1273,7 @@ class Desk:
                 (
                     s
                     for s in self.seats.values()
-                    if self._is_kept(s)
+                    if (self._is_kept(s) or (s.ship and self._keeps(s)))
                     and self._of_this_game(s)
                     and plain(self._line_to_let_go(s)) == said
                 ),
@@ -1266,10 +1281,11 @@ class Desk:
             )
             if seat is None:
                 return None
+            closed = ", its door having closed" if self._is_kept(seat) else ""
             self._unkeep(seat)
             seat.asking = None
-            ship = self._line_to_let_go(seat).partition(" of the ")[2]
-            self._let_go(seat, "the owner let it go, its door having closed", "the owner")
+            ship = self._ship_of(seat)
+            self._let_go(seat, f"the owner let it go{closed}", "the owner")
             words = f"The {seat.station}'s station of the {ship} is let go, at your word."
             self.say(f"FreeSail: {words}")
             seat.bump()
@@ -1283,10 +1299,10 @@ class Desk:
                 return
             # (left meanwhile, or taken again since by a road that is not this desk's: the time
             # is the kept seating's, and puts nobody else out)
-            still = kept.is_kept(seat.harness)
-            self._unkeep(seat)
-            if not still:
+            if not self._is_kept(seat):
+                seat.kept_until = None  # (and a later seating's own mark stands)
                 return
+            self._unkeep(seat)
             seat.asking = None
             if not self._of_this_game(seat):
                 return  # another game has been started in this one's place
@@ -1317,7 +1333,7 @@ class Desk:
             self.records_dir,
             str(body.get("door") or seat.door).strip().lower(),
             drills=_drills(seat.station, seat.world),
-            ask_again=bool(body.get("ask_again")),
+            ask_again=bool(body.get("ask_again")) and not seat.asked_again,
         )
         return not kind and record is not None and record.proceeds
 
@@ -1565,12 +1581,15 @@ class Desk:
                         seat.key, seat.asking = seat.key_before, None
                     return self._answer(seat, before) | {"ask_anew": True}
                 return self._taken_up(seat, body["take_up"])
-            if seat.asking is not None and not seat.released and not _a_way_out(reply):
-                return self._answer(seat, before) | {
-                    "out_of_turn": True,
-                    "words": "This door has been asked for the word of its seating (take_up), "
-                    "and nothing is run until it has answered.",
-                }
+            if seat.asking is not None and not seat.released:
+                left = _a_way_out(reply)
+                if left is None:
+                    return self._answer(seat, before) | {
+                        "out_of_turn": True,
+                        "words": "This door has been asked for the word of its seating "
+                        "(take_up), and nothing is run until it has answered.",
+                    }
+                reply = left
             if body.get("hold"):
                 seat.hold = Hold(float(body["hold"]))
             if seat.phase == STOPPED:
@@ -2360,10 +2379,14 @@ def _read_to(stream: list[Turn]) -> int:
     return 1 + max((i for i, t in enumerate(stream) if t.role in (MODEL, OPERATOR)), default=-1)
 
 
-def _a_way_out(reply: Reply) -> bool:
-    return opt_out_in(reply) is not None or any(
-        c.name in ("opt_out", "stand_down", "hand_over") for c in reply.calls
-    )
+def _a_way_out(reply: Reply) -> Reply | None:
+    """What is run of a reply while the door is asked for the word: the ways out in it and
+    nothing beside them, an order least of all; None where it has none. The token is a way out
+    by itself, and nothing in a reply that holds it is run (`Harness`)."""
+    if opt_out_in(reply) is not None:
+        return reply
+    ways = tuple(c for c in reply.calls if c.name in ("opt_out", "stand_down", "hand_over"))
+    return dataclasses.replace(reply, text="", calls=ways, raw=None) if ways else None
 
 
 def _time_is_up(desk: Any, seat: Any, until: float) -> None:

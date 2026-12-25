@@ -366,7 +366,9 @@ Found by the door's reader at 738f1b27, and a must: a closed door used to let th
 
 **A kept station is let go in every such case,** as the reader proposed, and not only after a final leaving or a no. It is as safe, and simpler: nobody sits there to be put out, and the newcomer meets word for word what it met when a closed door let the station go. Otherwise a yes given later would take up a deck and a stand-by that belonged to a conversation which has ended.
 
-**What it costs:** a client started with `--ask-again` whose program is killed at each cut is put the question again each time. On the trunk that setting was not read at a station still held.
+**The owner's `--ask-again` counts once for a seating,** not once for a program. Every program that a client starts from an entry with the flag says it anew, so the question would have come at every cut call. A seating that began with the flag has answered it. One that began without it, whose owner adds the flag later, is asked once. A station let go is asked anew. The memory of it lies in the desk's seat, in no save: a game loaded puts the question at its first flagged program, as before, and an older save has nothing to read. It never outranks the other two: a no or a leaving on record stops the newcomer whatever the flag's memory says.
+
+**A program that is killed** tells the game nothing, so its station is never "kept" and is treated as a living door's. It is held until a program of that model comes for it, until the owner lets it go, or until the harness stands it down as it does a silent station (nudged, paused, and ten real minutes with nobody answering). It is the same on the trunk, read in the code and not played, but that aboard another ship the owner had no line that reached it. Now the owner's line does, by one condition more; aboard our own the same line is an order and always reached it. The desk cannot tell a killed door from a living one, so the line lets go a living one there too: the owner's hand over every station.
 
 A seat in its consent conversation is untouched: whoever asks rejoins it at its beginning.
 
@@ -375,6 +377,13 @@ A seat in its consent conversation is untouched: whoever asks rejoins it at its 
 Two musts of the journals' reader. **The owner's line went to a game put away.** With a station kept, a save opened in the same window, and the line typed, the station was let go in the old game and still held in the new. The line now looks only at the game in hand. The other places that use a seat of the desk's were looked at: the notice on the page and the half hour's end were right already. Two were not, and are mended: a word given after the game was changed took up the station of the game put away, and a door of that game that closed was said to keep a station here.
 
 **The word could stand in the consent record.** `take_up` called in the consent conversation was sent on as any call, and its argument was written into the record, a file. It is now answered with the conversation's own words for a tool it does not have, made by the same function, and nothing of the call is written or sent. While the owner's reply is awaited it gets that answer instead, as any call does. Found beside it: the opt-out token sent at the API in the field of the word was not heard. The bridge never sends it there, but another program might. It is a leaving now, wherever it is sent.
+
+### Four smaller mends
+
+- **An order beside a way out** (the door's reader's second must): a program at the API that was asked for the word, and sent an order and a `hand_over` in one reply, had the order run. While the word is asked for, only the ways out in a reply are run, and its text is dropped with the rest. The bridge sends one call at a time, so no model met it.
+- **The half hour's clock has its seating's number,** so that a clock left over from one seating can never end the keeping of the next.
+- **"The officer of the watch's station of the watch of the Amazon"** is now "... of the Amazon": the ship's name is taken from the seat and no longer cut out of the line, which would fail at a ship with "of the" in her own name.
+- **The older program's key** is refused also where the newer was let in by the right word. It was so, and no test told it.
 
 ### What a wrong try costs
 
@@ -413,10 +422,15 @@ The half hour is the desk's and not the game's. A game loaded from a save made m
 | the client going away (`test_mcp_server.py`; gone) | the station released with a save | `test_kept_seat.py`: kept with a save, then let go after its time with the reason | That a client that goes loses nobody's game and leaves no station held for ever. It does: the save is at once, the letting go after the half hour. |
 | a quick reconnect after a held call (gone) | within five minutes, no brief | the word decides, not the time | That a cut call does not cost the model its brief again. It does, for a model that holds it, however long after within the half hour. It no longer lets anybody off the brief for being quick, and that is right: a new chat was let off too (carried fault 389). |
 | a bridge restarted for the same model | the brief at the first call | asked at the first call, the brief at the second | That a new program at a held station is given the brief, on one seating, and that another model is refused. It does, one call later. |
+| a call whose key is refused, the newer let in by the right word (a new test) | not told by any test | the older is refused, stops, and its closing does nothing to the station | The same as the next line, on the road that is new. |
 | a call whose key is refused | the second program's first call seats it | its second does | That the older program is refused, stops, and does not take the seat back. It does, word for word. |
 | a late call of an earlier seating | the second program's first call seats it | its second does | That it changes nothing of the seating after it. It does. |
 | the bridge over stdio, at its end | the station released | kept, and the page's line says until when | That the real program's end reaches the game and the game is saved. It does. |
 | the tools listed (three places, one of them truth 7-988's test) | ending in `say` | ending in `say`, `take_up` | That the list is this and nothing else. It does. |
+
+**Truth 7-988 has the lead's new words:** "The tool list a chat client's seat is given is the trunk's with `take_up` (package 152), and nothing else added or left out." What it protects, that the list is exact, has not changed, and its test is as exact as it was.
+
+`test_the_word_is_in_no_file_and_no_record` read the files as they lie, and a checkpoint is compressed, so it could not have seen a word there. It opens them now, and there is none.
 
 One more is only read further: a cut call to a tool the bridge does not list is kept whole, now to its last line, which is the word.
 
@@ -424,7 +438,7 @@ One more is only read further: a cut call to a tool the bridge does not list is 
 
 35 tests in `tests/test_kept_seat.py` (30 at first; five came with the owner's line and the player's seat); two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
 
-With the mends of consent, of the game in hand and of the word at the consent question: 46 tests more, 81 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings. Eight more were planted in what followed, and all were caught. A newcomer at a living door was also compared with the join's answer at a released station: the same five, word for word.
+With the mends of consent, of the game in hand and of the word at the consent question: 61 tests more, 96 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings. Fifteen more were planted in what followed, and all were caught. A newcomer at a living door was also compared with the join's answer at a released station: the same five, word for word.
 
 ### The harness's page, old beside new
 
