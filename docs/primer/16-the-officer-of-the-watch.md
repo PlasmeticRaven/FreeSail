@@ -41,8 +41,6 @@ stand down the officer
 
 What the officer says is notable in the log (the asterisk), with the deck or without, so that his warning reaches a captain who has the con.
 
-Looking wants no deck either: an officer without it may put a glass on a sail (`the glass on the brig`, `make her out`) from the deck or aloft. From below he is told where a sight of her is to be had.
-
 A second `you have the deck` while he has it is refused (*has the deck already*), `I have the deck` with the deck already the captain's likewise, and `resume the officer` is for a station paused. Nobody at the station, and the sentences say so: *There is no officer of the watch at the station; a model's door seats one first, and then the captain gives the deck.* A name that is not his is refused with his (*Mr Nobody is not the officer of the watch; Mr Pearce is at the station*). `hand over the deck` is the officer's own order (below), and the captain is told to say `I have the deck`. `stand down the officer` is another thing than taking the deck: it releases the station, with a save (below, the three ways of stopping).
 
 ## What the officer may order, and may not
@@ -59,11 +57,9 @@ An order outside it is refused in words that say why, and the refusal is in the 
 
 ```
   Middle watch (01:40)  The officer of the watch may not tack ship without the captain: a
-  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. The captain allows
-  it with 'you may tack ship'; ask him with 'ask the captain ...'. 'tack ship' not carried out.
+  manoeuvre (tacking, wearing, heaving to, filling away) is the captain's. 'tack ship' not
+  carried out.
 ```
-
-Without the deck he gives the ship what the captain has told or allowed him, and no more: `tell the officer to set the royals` and `you may set the royals` are each leave to set them, and so is a captain's answer, "Yes, set the royals"; a yes alone is not. The log says what each word gave: *The officer of the watch may set the royals, by the captain's word.* "Do not", "never" and "I forbid you" give none; nor does "call me before you tack ship", nor what the captain says he will do himself. Leave ends when the captain forbids the thing, says `tell the officer belay that`, or gives an order that undoes it: told to take in the royals, or to steer north, he may no longer set them, or steer west. A word that goes with the first ("trim the royals when they draw"), or has its own time ("furl them at sunset"), ends nothing.
 
 A world order, a misspelt sail, a sentence the grammar will not take: the officer meets the same refusal the captain would, in the same words, since his orders go through the same grammar.
 
@@ -100,7 +96,7 @@ you have not my authority
 
 A captain who says "you have the con and nav and general authority in to Brest" and then gives twenty grants by name has two of them waited for at a bad moment. `you may work the ship` (or `you have general authority`, `you have my authority`, with any words after it kept as said) is the Captain's directions given beforehand. **Within it**: the helm and the course along the passage, tacking, wearing, heaving to and filling away, sail, all hands and the watch below, the anchors and their cables, the lead, the log, bearings, fixes and sights, the reckoning worked up, and a course shaped for a position at sea, a mark, or the place she is bound (the port, road or anchorage the captain last shaped a course for). **Kept back**, each refused in words that say it is kept back and may be allowed by name: the port's business (taking or declining a pilot, buying and selling, the purse, stores and provisions, the boat's errands ashore); the captain's book (his standing orders are his own); a new destination; what cannot be undone; the reckoning set by hand and the tide allowed in it, which overrule the master; a chase; and sending for a person. `you may not work the ship` takes it back, and what the captain allowed by name stands.
 
-**The life of what the captain allows**, a named thing or his general authority alike: it stands through the deck going to and fro, a named thing has force with the deck and without and his general authority only while the officer has the deck, it is said again in the sample that gives the deck, and it ends when the captain takes it back or the officer leaves the station (a stand-down or a withdrawal). The words "for the watch" are gone from its lines.
+**The life of what the captain allows**, a named thing or his general authority alike: it stands through the deck going to and fro, it has force only while the officer has the deck, it is said again in the sample that gives the deck, and it ends when the captain takes it back or the officer leaves the station (a stand-down or a withdrawal). The words "for the watch" are gone from its lines.
 
 ### The way out of danger
 

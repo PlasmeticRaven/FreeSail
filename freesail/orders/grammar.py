@@ -734,13 +734,12 @@ def _match_verb(
     """The longest verb phrase at the start of the words, and its canonical verb; a verb in
     `hidden` (`LATEEN_ONLY_VERBS` on a hull with no whole lateen) is neither matched nor hinted."""
     keyed = [w.replace("'", "") for w in words]  # "helm's a-lee" is the phrase "helms a lee"
-    # the words themselves looked up, longest first: thousands of phrases tried one by one were
-    # most of what reading an order took
-    for n in range(min(len(keyed), len(vocab.verb_phrases[0].split())), 0, -1):
-        phrase = " ".join(keyed[:n])
-        verb = vocab.phrase_to_verb.get(phrase)
-        if verb is not None and verb not in hidden and phrase.split() == keyed[:n]:
-            return phrase, verb
+    for phrase in vocab.verb_phrases:
+        if vocab.phrase_to_verb[phrase] in hidden:
+            continue
+        pw = phrase.split()
+        if keyed[: len(pw)] == pw:
+            return phrase, vocab.phrase_to_verb[phrase]
     # package 73: a synonym nearer in spelling than any verb is hinted first ("man the
     # boats" is "man the boat", not "man the pumps")
     raise _unknown_verb(words, vocab, hidden)

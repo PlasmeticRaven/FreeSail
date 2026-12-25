@@ -292,11 +292,10 @@ Before and during, `tell the officer ...` gives him your words and `ask the offi
 
 **What your word allows him.** Within his domain without a word from you: sail, the yards, the lines, the lead and the log, bearings and fixes, the lookout and the pilot's hail. Beyond it, two kinds of word:
 
-- **A named thing.** `you may tack ship if the land closes within two miles` allows the order, your condition kept in your words for him to judge. A grant means what it says: `you may shape a course for Falmouth` allows a course for Falmouth and for no other place (the log says so), `you may let go the best bower` that anchor; `you may shape a course` allows any. Grants of one order for different things stand together and the reading lists them all, but where the one undoes the other (a course for another place) the newer stands alone. `you may steer` is your word for the course by any of its orders (`come up half a point` and `steer 340` are judged alike). Words that would allow nothing are refused with the cure (`you may set the reckoning` reads as `set`; the refusal names `you may set the reckoning to`). `you may not tack ship` takes one back, and `you may not let go` every grant that begins so.
-- **Told, not named.** `tell the officer to tack ship`, `he may tack ship` and `he has my leave to tack ship` are leave as `you may tack ship` is. What gives leave is a sentence that holds the order whole; what bars it is a "no" of any kind, a taking back (`belay that`, `cancel my order to ...`), or a wait for the captain's word (`when I give the word`, `only with my leave`, `but not till I say`). `until I say` waits for nothing: it is how long the order lasts, and is leave. The captain's latest word governs: each of the three ends, or holds, the leave given before it. The log's line says what the words gave and what they ended; where it is not what was meant, say `you may ...` or `you may not ...`.
+- **A named thing.** `you may tack ship if the land closes within two miles` allows the order, your condition kept in your words for him to judge. A grant means what it says: `you may shape a course for Falmouth` allows a course for Falmouth and for no other place (the log says so), `you may let go the best bower` that anchor; `you may shape a course` allows any. Several grants of one order stand together and the reading lists them all. `you may steer` is your word for the course by any of its orders (`come up half a point` and `steer 340` are judged alike). Words that would allow nothing are refused with the cure (`you may set the reckoning` reads as `set`; the refusal names `you may set the reckoning to`). `you may not tack ship` takes one back.
 - **Your general authority**: `you may work the ship` (or `you have general authority`, `you have my authority`, with any words after it kept as you said them). Within it: the helm and the course along the passage, tacking, wearing, heaving to and filling away, sail, all hands and the watch below, the anchors and their cables, the sights, and a course shaped for a position at sea, a mark, or the place she is bound (the port, road or anchorage you last shaped a course for). **Kept back**, each refused in words that say so and may be allowed by name: the port's business (taking or declining a pilot, buying and selling, the purse, stores, the boat's errands ashore), your standing orders, a new destination, what cannot be undone, the reckoning set by hand and the tide allowed in it, a chase, and sending for a person. `you may not work the ship` takes it back, and what you allowed by name stands.
 
-Either kind stands through the deck going to and fro; a named thing has force with the deck and without, his general authority only while he has the deck; each is said to him again in the sample that gives the deck, and ends when you take it back or he leaves the station. **To avoid an immediate danger** he may, with no word of yours, alter her course by any helm order (`helm a-lee`, `hard a-weather`, `bear away two points`, `steer NW`), heave to or let go an anchor, giving his reason; the log says it, notable: `The officer of the watch gave that order on his own word, to avoid an immediate danger (land close ahead on the larboard bow): heave to.`
+Either kind stands through the deck going to and fro, has force only while he has the deck, is said to him again in the sample that gives the deck, and ends when you take it back or he leaves the station. **To avoid an immediate danger** he may, with no word of yours, alter her course by any helm order (`helm a-lee`, `hard a-weather`, `bear away two points`, `steer NW`), heave to or let go an anchor, giving his reason; the log says it, notable: `The officer of the watch gave that order on his own word, to avoid an immediate danger (land close ahead on the larboard bow): heave to.`
 
 **Three ways of stopping, which are not one another.**
 
@@ -600,6 +599,7 @@ A bare world order typed there (`ship: a cutter "Lark" of Britain at 49 28 N 5 4
 - **Words in a person's mouth**: `say as the cook: "Pease and pork, sir."`, `say as Mr Fox: "I knew your father, sir."`. The words are a line of your play log in his name where he is, heard by the stations within earshot (the quarterdeck, the deck and the galley hear one another; below, each place alone; ashore, the same place of the same port) and written in his own journal, never the order. A man of the ship's company by his trade (the cook, the cooper) is found when he is first spoken for or asked; since package 66 a station by its name (`say as the master`, `say as the officer of the watch`), and the ship's own voices, `say as the lookout` (his hail from the masthead, heard on deck) and `say as the hands`. The director's result says who heard it (*heard by the captain, ashore at Falmouth, at the counting house*; *heard by nobody: the captain is ashore at Falmouth, at the market*).
 - **The rule of reach**: nobody, the director or you, speaks as, moves or binds another to the station of a person a model or you hold (your captain at the prompt, a model's officer). Such an order is refused, in the director's log, with the stations held named; the director reads them in its truth too.
 - **Questions to people nobody holds**: while a director is seated, `ask the cook what is for dinner` (from you or from a station) is put to the director in its next sample; it may answer as him with `say as` (an answer costs none of its day's acts), and the answer goes back to the station that asked, waking it; unanswered within a glass, the station is told so. With no director seated, such a question is refused in the words it always was. The masthead (an unheld lookout) and the master's reckoning still answer by the rules whoever sits above.
+- **A hail to a ship nobody holds**: her book answers it at once, as it always did, and a director seated is told who hailed her, what was said and what her book answered, by a word that wakes it whatever it stands by for; it may speak for her captain with `say as the captain of the Nancy: "From Guernsey, sir."`, heard aboard the ship that hailed her while she lies within hail, and an answer costs none of the day's acts (§21d).
 
 **The director's hand** (package 62; spec M7b §3; `docs/primer/20-the-director.md` has the forms). The director (a model or you at its seat) may give another ship's captain an order of her own grammar as his own, without seating anyone and without a second conversation: `ship "Harpy": order heave to`, `ship "Harpy": order give chase`, `ship "Harpy": order shape a course for Falmouth`. Her log says it as her captain's ("By the captain: heaving to."), never yours or the director's; the director's log keeps it as the director's act, with its doubt and reason as every act; your play log shows only what your lookout sees of her. Her captain holds by it a glass, or until the director's next order to her, then sails by his intent again; `ship "Harpy": order carry on` gives her back sooner. **The hold may be named** (package 66): `ship "Harpy": order heave to for a watch` (`for two glasses`, `for an hour`), or `... until a sail within hail` (`a sail in sight`, `a landfall`, `hove to`, `at anchor`), her own events read from where she is: she holds past the glass until the event comes to her, a day at most, and the result says until when.
 
@@ -974,7 +974,13 @@ frigate on the starboard quarter runs out her guns."); a shot under false colour
 `she hauls down her colours`, `a signal made`, `a signal seen`, `a signal read`, `a signal
 answered`, `the private signal made`, `the private signal made to us` (or `challenged`;
 package 136), `the private signal answered`, `the private signal right`, `the private signal
-wrong`, `hailed`, `a hail answered`, `a light seen`, `a gun heard`.
+wrong`, `hailed` (a hail to this ship), `a hail` or `a sail spoken` (any hail: made from this
+ship, heard on her deck, or heard across the water between two others), `a hail answered`, `a
+light seen`, `a gun heard`. A stand-by takes a hail in any natural words (`a ship hails`, `we are
+hailed`, `when the captain hails a ship`) and its answer says what it listens for: *Standing by
+until a hail (any hail: made from this ship, or heard on her deck)*. A station's own hail does not
+end its own stand-by, and a hail made from the ship fires none of her standing orders: `at a hail`
+there is a hail heard.
 
 **The orders** (object `signals`, by their words): `hoist the colours`, `hoist French
 colours` / `hoist false colours`, `haul down the colours`, `hoist the ensign union down`,
@@ -995,8 +1001,24 @@ a crewed body; `ship "Nancy": under the orders of the ship` (or another ship, or
 names whose signals command her; his truth shows every ship's colours as shown beside her
 true nation (`colours_shown`), her hoists flying (`signals`), her lights and whose orders she
 is under; a brief's `limits: {false_colours: false}` refuses his ships the ruse, said in the
-brief's limits. `say as the captain of the Nancy: ...` within hail speaks for an unheld
-captain as 52 has it.
+brief's limits. `say as the captain of the Nancy: "From Guernsey, sir."` (or `the Nancy's
+captain`) speaks for a captain nobody holds, near or far, while she lies within hail: his words
+are a hail on the deck of the ship that hailed her last within the glass, or of the player's
+where none has (*A merchant brig, within hail, hails us: 'From Guernsey, sir.'*). An answer to a
+hail costs none of the day's acts; a further word is an act. A captain a model or the player
+holds is refused him, by the rule of reach.
+
+**A hail and the director (carried fault 346).** A hail to a ship nobody holds is told to the
+director as a word, *a hail to the Nancy, whose captain nobody holds*, and wakes it whatever it
+stands by for, or joins a word that waits already; her book has answered, and it may say more. So
+that one talkative captain does not spend its day, a further hail of his to the same ship within
+ten minutes of the one that woke it is only `heard`, and is before the director at its next
+waking, in its order and with its time; but one that answers words the director gave for her
+wakes it, one from the player's own ship always does, and so does any while it stands by for
+hails. A hail to a ship somebody holds, and the words two far captains exchange as they meet, are
+told only to a director that stands by for hails; and to it *hailed* is any hail, for it is never
+hailed itself. **A ship is held** while a live station sits at her captain's: one let go, or
+paused, leaves her book to answer.
 
 **The hail as fixed (package 86's fold-in of the owner's fix of 2026-10-27).** A rules
 captain's hail of the player's ship with nobody's rules captain commanding her (the player
