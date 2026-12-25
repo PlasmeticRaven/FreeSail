@@ -1556,12 +1556,14 @@ def read_journal(
     wrote there."""
     from freesail.agents.journal import journal_seen
 
-    book = journal_seen(world, station)  # the person's (package 45c)
+    # what the harness writes in, whoever has the station now (carried fault 231); else the
+    # person's (package 45c)
+    harness = world.agents.get(station)
+    book = harness.journal if harness is not None else journal_seen(world, station)
     if book is None or not len(book):
         return f"The {station}'s journal is empty."
     limit = READ_JOURNAL_DEFAULT if count is None else max(0, int(count))
     found, left_out = book.select(limit, since_tick, str(kind or ""))
-    harness = world.agents.get(station)
     me = harness.model_name if harness is not None else ""
     entries = []
     for e in found:

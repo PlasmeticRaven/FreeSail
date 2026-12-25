@@ -815,14 +815,14 @@ def test_a_model_officers_orders_after_a_take_up_are_his_acts_and_not_the_captai
     """The code reader of 23 December, on a game taken up by a server just started: the officer
     was not known there for a station, his orders were journaled as the captain's inputs as well
     as among his acts, and a replay gave the first of them twice and parted from the play."""
-    from freesail.core import events, replay
+    from freesail.core import replay
 
     world = chart_world()
     h, _, _ = seated(world, [reply("", call("stand_by", until="an hour"))])
     world.run(30)
     path = replay.save_to_file(world, tmp_path / "taken-up.json")
-    events.STATION_ACTORS.clear()  # as a process just started has them
     again, report = replay.load_report(path)
+    again.__dict__.pop("_station_titles", None)  # as a checkpoint of before has none of them
     assert report.how == "checkpoint", report.checkpoint
     name = h.station.name
     before = len(again.inputs)

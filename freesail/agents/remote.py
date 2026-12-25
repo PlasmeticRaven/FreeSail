@@ -273,6 +273,34 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+def _save_in(
+    folder: Path, say: Callable[[str], None], world: Any, reason: str, seat: Seat | None = None
+) -> str:
+    """A station's game saved in the desk's folder under its own name, whichever ship the station
+    is of: the file, which is kept with the seat's (`Seat.saves`, for the words at the game's end).
+    Whoever runs the game is told once it is written, with the digest, so that a replay of the file
+    can be checked against it (the console's `replay` prints the same sixteen characters). Where
+    the disk will not take it they are told on the server's window and the path is let go: at the
+    end no file is named that is not there."""
+    from freesail.core import replay as replay_mod
+
+    path = folder / replay_mod.save_name(world)
+
+    def told(whole: Any, alone: str) -> None:
+        digest = whole.log.digest()[:16]
+        say(f"FreeSail: saved to {path} ({reason}); the log's digest is {digest}. {alone}".strip())
+
+    def failed(e: OSError) -> None:
+        say(f"FreeSail: the game could not be saved to {path} ({reason}): {e}.")
+        if seat is not None and str(path) in seat.saves:
+            seat.saves.remove(str(path))
+
+    written = str(replay_mod.save_to_file(world, path, then=told, failed=failed, folder=True))
+    if seat is not None:
+        seat.saves.append(written)
+    return written
+
+
 # What a model is told when it has left the consent conversation, and when it left it for
 # good: that its word was kept as final.
 # The last words of the gate's sentence for a yes on record (`consent.gate`)
@@ -565,10 +593,10 @@ class Desk:
             parent = world = self.world()
             vessel_id = ""
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(parent, ship)
+                    vessel, world = ship_opened(parent, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -611,10 +639,10 @@ class Desk:
         with self.lock:
             world = self.world()
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    _vessel, world = station_world(world, ship)
+                    _vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
             station, _make = station_factory(world, station)
@@ -659,34 +687,7 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
-        return self._save_the_game(world, reason)
-
-    def _save_the_game(self, world: Any, reason: str, seat: Seat | None = None) -> str:
-        """The game saved under its own name, whichever ship the station that asks is of, and the
-        owner told once it is written; its path, which is kept with the seat's (`Seat.saves`, for
-        the words at the game's end). Where the disk will not take it the owner is told on the
-        server's window and the path is let go: at the end no file is named that is not there."""
-        from freesail.core import replay as replay_mod
-
-        path = self.saves_dir / replay_mod.save_name(world)
-
-        def told(whole: Any) -> None:
-            # the digest, so the owner can check a replay of the file against it (the
-            # console's `replay` prints the same sixteen characters)
-            self.say(
-                f"FreeSail: saved to {path} ({reason}); the log's digest is "
-                f"{whole.log.digest()[:16]}."
-            )
-
-        def failed(e: OSError) -> None:
-            self.say(f"FreeSail: the game could not be saved to {path} ({reason}): {e}.")
-            if seat is not None and str(path) in seat.saves:
-                seat.saves.remove(str(path))
-
-        written = str(replay_mod.save_to_file(world, path, then=told, failed=failed, folder=True))
-        if seat is not None:
-            seat.saves.append(written)
-        return written
+        return _save_in(self.saves_dir, self.say, world, reason)
 
     # -- stationing ------------------------------------------------------------------
 
@@ -725,10 +726,10 @@ class Desk:
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
                 # promoted or in the far shape, found by her id or her name
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(world, ship)
+                    vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -1149,7 +1150,7 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            return self._save_the_game(world, reason, seat)
+            return _save_in(self.saves_dir, self.say, world, reason, seat)
 
         return save
 

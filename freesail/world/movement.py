@@ -1625,7 +1625,7 @@ def _drivers_follow(world: Any, person: Any, hull: Any) -> None:
         his = None
     if his is not person:
         return
-    root.followed = str(hull.id)
+    root.follow_him(str(hull.id))
     # a sleeping hull he goes aboard is woken (package 60, the lead's second reading of
     # 4dda3dfe, item 3): followed she is stepped, and asleep she sailed on with her file's
     # sail set and no anchor down; woken by the trunk's wake, and where her far body rode at

@@ -38,6 +38,10 @@ class Event:
     actor: str = "sim"
     subject: str | None = None
     data: dict[str, Any] = field(default_factory=dict)
+    # whether a station of the game wrote it, as its World answers when it is logged
+    # (`World.is_station`): for the roll-up (`kept`), no part of what the line says or of the
+    # log's digest. False in a checkpoint from before carried fault 148.
+    station: bool = field(default=False, compare=False)
 
     def line(self) -> str:
         """The log line as a person reads it."""
@@ -171,11 +175,6 @@ ROLLUP_PERIOD_S = 3600
 # would read as lost).
 KEPT_ACTORS = frozenset({"captain", "driver"})
 
-# The stations' actors ("the watcher"; officers, a captain and a director later), each added
-# as its station is defined (`agents.agent.Station`), so a new station needs nothing here: a
-# station's own words are kept as the captain's are, never rolled up (the owner, package
-# 29b: at speed a watcher's `say` went into the hour's roll-up instead of showing at once).
-STATION_ACTORS: set[str] = set()
 # What the player's actor at a station has after the station's (`agents.seat.seat_actor`)
 PLAYER_SUFFIX = " (the player)"
 
@@ -197,7 +196,10 @@ def rolls_up(compression: float) -> bool:
 # the full record (the log's store, the save, the replay, the director's view) and never
 # in a station's sample, its `read_log` or the browser's play log, which carry only its
 # effects as they are met. Marked by kind, so that no line's words or digest move.
-RECORD_ONLY_KINDS = frozenset({"world.order", "director.revealed"})
+# So is the consent question put again to a model whose leaving is kept on the game, its ship
+# gone (package 138, carried fault 252): no station aboard another ship is to read of hers.
+ASKED_AGAIN_KEPT = "agent.asked_again_kept"
+RECORD_ONLY_KINDS = frozenset({"world.order", "director.revealed", ASKED_AGAIN_KEPT})
 # ...and the actors whose every line is for the record (spec M7b §6; package 50): the
 # director's station, whose seating, stand-bys and leaving no station and no play log
 # sees (a director you can see coming is not a director); added as its station is made
@@ -215,10 +217,9 @@ def for_the_record(e: Event) -> bool:
 
 def kept(e: Event) -> bool:
     """A line the roll-up shows as it is: notable and urgent lines, the captain's and the
-    driver's own, and every station's (`STATION_ACTORS`), whether a model holds it or the player
-    ("the officer of the watch (the player)", whose own lines were rolled up at speed)."""
-    who = e.actor.removesuffix(PLAYER_SUFFIX)
-    return e.severity is not Severity.ROUTINE or who in KEPT_ACTORS or who in STATION_ACTORS
+    driver's own, and every station's (the owner, package 29b: at speed a watcher's `say`
+    went into the hour's roll-up instead of showing at once), as the line itself says."""
+    return e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or e.station
 
 
 @dataclass(frozen=True)

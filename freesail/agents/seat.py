@@ -156,6 +156,18 @@ def seat_world(world: Any) -> Any:
     return world
 
 
+def set_seat(hull: Any, seat: Any) -> None:
+    """The player's seat on a hull, or none: on the hull and in her ship's `extra`."""
+    hull.player_seat = seat
+    extra = getattr(getattr(hull, "ship", None), "extra", None)
+    if not isinstance(extra, dict):
+        return
+    if seat is None:
+        extra.pop("player_seat", None)
+    else:
+        extra["player_seat"] = seat
+
+
 class PlayerSeat:
     """The player at a station with authority below the captain's. Quacks as a harness
     does where the game looks a station up (`agent`, `station`, `domain`, `journal`,
@@ -188,10 +200,7 @@ class PlayerSeat:
         self.journal: Journal = journal_of(world, name)  # the person's (package 45c)
         self.model_name = "the player"
         self.door = str(door or "console")
-        world.player_seat = self  # type: ignore[attr-defined]
-        extra = getattr(world.ship, "extra", None)
-        if isinstance(extra, dict):
-            extra["player_seat"] = self
+        set_seat(world, self)
         self.note(f"Seated as {seat_words(name, self.door)}.", kind="agent.stationed")
 
     # -- the seat with its person (package 82, item 2) -----------------------------------
@@ -219,10 +228,7 @@ class PlayerSeat:
         self.station = station
         self.agent.station = station
         self._home = home
-        hull.player_seat = self
-        extra = getattr(getattr(hull, "ship", None), "extra", None)
-        if isinstance(extra, dict):
-            extra["player_seat"] = self
+        set_seat(hull, self)
         self.journal = journal_of(hull, station.name)
         name = hull_name(hull)
         where = f"a visitor aboard the {name}" if home else f"home in the {name}"
