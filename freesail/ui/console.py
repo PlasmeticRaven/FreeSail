@@ -925,7 +925,7 @@ class Console(FaultKeeper):
                 return True
             # a guess at a sail by a name the deck has not had is the game's to answer, as it
             # answers a name of no ship (carried fault 175: `as_of_no_ship`)
-            with sail_keys.as_of_no_ship(self.world, guess):
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
                 if seat is not None and not seat.agent.released:
                     # the player's seat at a station (package 40): the line is the owner's
                     # where it is his, the seat's otherwise, judged by its authority

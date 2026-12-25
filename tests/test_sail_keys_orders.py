@@ -1874,7 +1874,7 @@ def test_a_visitors_question_by_a_name_his_deck_has_not_had_is_answered_as_of_no
     agreed and it was no guess; the game answers a question before that check
     (`orders.sails.named` reads it so now). The same sea with the third ship called otherwise is
     the measure: the answers, the log and the journal alike."""
-    lines = ("what is the bearing of the Fly", "give chase to the Fly")
+    lines = ("what is the bearing of the Fly", "give chase to the Fly", HIS_OWN)
     there, log_there, acts_there, w = _a_visitor_asks("Fly", lines)
     absent, log_absent, acts_absent, _w = _a_visitor_asks("Zyx", lines)
     assert there == absent, (there, absent)
@@ -1885,3 +1885,58 @@ def test_a_visitors_question_by_a_name_his_deck_has_not_had_is_answered_as_of_no
     # and she is there to be found: her own deck's captain is refused the name as a guess
     _given, guess = sail_keys.door_order(w, lines[0], "the captain")
     assert guess is not None and "Nothing in sight answers to 'fly'" in guess
+    # A MAN NAMES HIS OWN SHIP WHEREVER HE STANDS (the lead's ruling of 25 December, 19:57 UTC):
+    # the Lynx's captain, aboard the frigate, is told the Lynx's bearing by her name, which is
+    # his own knowledge and not the deck's...
+    assert re.fullmatch(r"The bearing of the Lynx: [A-Z][A-Za-z ]* \(\d+°\)\.", there[2]), there[2]
+    # ...and the frigate's own people have no leave by his being aboard: her captain's question
+    # by that name is a guess still, at the door and at the page
+    _given, guess = sail_keys.door_order(w, HIS_OWN, "the captain")
+    assert guess is not None and "Nothing in sight answers to 'lynx'" in guess
+    from tests.test_visitor_ashore import typed
+
+    assert typed(w, HIS_OWN).text == "The bearing of the Lynx: not in sight."
+
+
+HIS_OWN = "what is the bearing of the Lynx"
+
+
+@pytest.mark.parametrize("door", ["page", "prompt"])
+def test_the_player_a_visitor_names_his_own_ship_and_no_other_his_deck_has_not_had(door):
+    """The same for the player, aboard the Lynx as a visitor, at the page and at the typed prompt:
+    his own frigate by her name is answered him; the third ship, whose name no deck has had, is
+    answered as a name of no ship, alike on the sea where she is called otherwise; and an order of
+    the Lynx's deck is refused him alike."""
+    import io
+
+    from freesail.ui.console import Console
+    from freesail.world import movement as M
+    from tests.test_visitor_ashore import at_falmouth, typed
+
+    def asks(third: str) -> list[str]:
+        w, lynx = at_falmouth()
+        w.world_order(f'ship: a frigate "{third}" of Britain at 50 9.5 N 5 2.0 W, bound for Brest')
+        w.run(60)
+        me = w.people.captain
+        M.put_aboard(w, me, lynx)
+        assert me.hull == lynx.own.id != me.home and third in {v.name for v in w.vessels.vessels}
+        out = io.StringIO()
+        console = Console(w, out=out)
+        told = []
+        for line in ("what is the bearing of the Fly", "give chase to the Fly", MY_OWN):
+            if door == "page":
+                told.append(typed(w, line).text)
+            else:
+                at = len(out.getvalue())
+                console.handle_line(line)
+                told.append(out.getvalue()[at:].strip())
+        return told
+
+    there, absent = asks("Fly"), asks("Zyx")
+    assert there == absent, (there, absent)
+    assert there[0].endswith("The bearing of the Fly: not in sight."), there[0]
+    assert "You are a visitor aboard the Lynx" in there[1], there[1]
+    assert re.search(r"The bearing of the Amazon: [A-Z][A-Za-z ]* \(\d+°\)\.$", there[2]), there[2]
+
+
+MY_OWN = "what is the bearing of the Amazon"

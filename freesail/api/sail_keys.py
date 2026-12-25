@@ -254,16 +254,32 @@ def _stands_in(word: str, words: str) -> bool:
     return bool(word) and f" {word} " in f" {words} "
 
 
-def _not_had(world: Any) -> dict[str, bool]:
+def _not_had(world: Any, actor: str | None = None) -> dict[str, bool]:
     """Every vessel's id but his own, and whether the deck has had her name: what a search by
-    name is to pass over for the asker (`world.ships.names_not_had`)."""
+    name is to pass over for the asker (`world.ships.names_not_had`). The asker's own ship is
+    his wherever he stands (`_askers_own`)."""
     vessels = getattr(_root(world), "vessels", None)
-    own = _decks_own(world)
+    own = _decks_own(world) | _askers_own(world, actor)
     return {
         str(v.id): name_known(world, v)
         for v in getattr(vessels, "vessels", ()) or ()
         if str(v.id) not in own
     }
+
+
+def _askers_own(world: Any, actor: str | None) -> set[str]:
+    """The id of the ship the asker is of, where he gives the order aboard another: a man names
+    his own ship wherever he stands (the lead's ruling of 25 December 2026, 19:57 UTC). It is
+    his own knowledge and not the deck's: a visiting captain, the player a visitor, an officer
+    of ours aboard a prize. The deck's own people get no leave by his being aboard, and an
+    order with no person behind it (a standing order's firing, a rule) has none."""
+    if not actor:
+        return set()
+    from freesail.world.movement import person_of_actor
+
+    person = person_of_actor(world, actor)
+    home = str(getattr(person, "home", "") or "")
+    return {home} if home else set()
 
 
 def _decks_own(world: Any) -> set[str]:
@@ -445,7 +461,7 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
     if ship is None or getattr(world, "is_observer", False):
         return line, None
     keyed = KEY_RE.search(line) is not None
-    hidden = _not_had(world)
+    hidden = _not_had(world, actor)
     if not keyed and not _guessed_in(world, line, hidden):
         return line, None
     with _as_the_giver(world, actor):
@@ -625,13 +641,14 @@ def by_a_key(text: str) -> bool:
 
 
 @contextmanager
-def as_of_no_ship(world: Any, guess: str | None) -> Any:
+def as_of_no_ship(world: Any, guess: str | None, actor: str | None = None) -> Any:
     """While this stands, the game is given an order that guesses at a sail (`door_order`) **as
     it is given the same words on a sea where no ship is called so**: every name and id the
     asker's deck has not had is passed over by the game's own finders
     (`world.ships.names_not_had`), and the order goes to the game itself, as typed, by the
     asking door's own road (carried fault 175). While `guess` is None nothing is passed over,
     whatever stood before.
+    `actor` is the asker, whose own ship is never passed over for him (`_askers_own`).
 
     So the game does, itself and once, whatever it does for a name nothing answers to: the
     answer in that order's own words, the line in the log, the order kept among the inputs,
@@ -651,7 +668,7 @@ def as_of_no_ship(world: Any, guess: str | None) -> Any:
     # restores what stood before, in a `finally`); and for an order that guesses at nothing it
     # is set to NOTHING, so that an order given from inside another's (a station answering in
     # the same second) is never given under the first one's switch
-    with names_not_had(_not_had(world) if guess is not None else None):
+    with names_not_had(_not_had(world, actor) if guess is not None else None):
         yield
 
 

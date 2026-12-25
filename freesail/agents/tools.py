@@ -2397,7 +2397,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     try:
         if director:
             return tool.fn(world, station, **args)
-        with sail_keys.as_of_no_ship(world, blind):
+        with sail_keys.as_of_no_ship(world, blind, f"the {station}"):
             return sail_keys.served(world, tool.fn(world, station, **args))
     except LookupError as e:
         return str(e)
