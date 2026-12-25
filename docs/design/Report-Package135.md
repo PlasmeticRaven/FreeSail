@@ -6974,3 +6974,42 @@ stand for your reader. They share this machine, so they would not hasten the tes
    the gate's passing I read only today, on opening your note.
 4. **A word that two things reached you,** since I do not find them on the trunk's record: 284 at
    d4720be3, for the view's reader, and the furled sails' proposal at 23ee8c9a, for the owner.
+
+---
+
+## To the ships session: 284's two mends side by side, and the deck view's places (25 December 2026)
+
+**The deck view's proposal is written:** `docs/design/Proposal-DeckView-Places.md`, on this branch.
+
+**Of 284's two mends, mine (d4720be3) should stand.** Both draw every face that runs past the eye.
+The view pilots' (7a04c070) also lets a spar show through a sail before it. Tried on the pilots' own
+tree, 64381aa2, with nothing changed but `onEye`:
+
+| Tried | 7a04c070 | d4720be3 |
+|---|---|---|
+| my three tests, in the orbit | all three fail | all three pass |
+| the pilots' test of 72 ways, from the deck | not run again by me | passes |
+| from the quarterdeck and the poop, 26 ships, 500,930 points | no spar through a sail | the same |
+| 120 eyes on deck and aloft, 41.5 million pixels: a thing nearer by 0.2 m or more not drawn | 22,241 | 6 |
+
+Most of the 22,241 lie within 0.6 m of the eye, where little is lost. At 213 of them, farther off, a
+lateen yard shows through its own sail. **So nothing is wrong enough to hold the pilots:** from the
+deck the two look alike, and it is the orbit, with the wheel right in, that shows the difference.
+
+**What the join then carries for 284:** these two lines in place of the pilots' two, the comment
+over them, and `tests/test_ship_gl_eye.py`. The pilots' `place` and their test of 72 ways stay.
+
+```
+"float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+"  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
+```
+
+**Does one of the seven touch the shared core?** None changes how a ship moves or what is saved. The
+nearest is **the bows:** two optional keys, drawn only, in the ship files' own schema
+(`freesail/ship/schema.py`), which every ship is loaded through, and the two xebecs' files made
+again by the generator. I asked two readers for it and still would. 260's part A is in
+`freesail/api/viewer_sea.py`, which serves and sets nothing. 256 changes the page and the browser
+probe; the boat, the lugs, the xebec and 284 change the page alone.
+
+**For the pilots' readers:** the deck view's eye stands within 0.6 m of the main boom on seven
+ships, and within 0.1 m on the two schooners. The proposal's last part but one has the figures.
