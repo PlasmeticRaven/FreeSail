@@ -57,10 +57,10 @@ And it is worth holding. Ten winds at Falmouth, with it and without:
 
 ## What you asked
 
-**1. Nothing shipped moves.** READ: with no figure no leg is ever a `channel`, and the only lines that run and differ are the reading of the figure itself and one that forgets a mark never set. TRIED, trunk beside stage, all the same: merchant-intent (26 hours), dispatches-falmouth, tender, the-faro, merchant-passage (14), prize-home, lugger-roscoff, gate-4c-day (12), convoy (10). In five of them the tracks of Falmouth, Plymouth, Brest or Morlaix were planned by; in four a ship weighed. In none did a crewed ship come to her anchor in port.
+**1. Nothing shipped moves.** READ: with no figure no leg is ever a `channel`, and the only lines that run and differ are the reading of the figure itself and one that forgets a mark never set. TRIED, trunk beside stage, all the same: merchant-intent (26 hours), dispatches-falmouth, tender, the-faro, merchant-passage (14), prize-home, lugger-roscoff, gate-4c-day (12), convoy (10). In four of them the tracks of Falmouth, Plymouth, Brest or Morlaix were planned by; in four a ship weighed. In none did a crewed ship come to her anchor in port.
 
 **2. With a figure.**
-- *Falmouth out,* 13 winds. Clear in nine. Ashore in NE, ESE, S and SW: S and SW within a minute of today's time, before the mark can matter. SE: beating still after two and a half hours, as today.
+- *Falmouth out,* 13 winds. Clear in eight. Ashore in NE, ESE, S and SW: S and SW within a minute of today's time, before the mark can matter. SE: beating still after two and a half hours, as today.
 - *Where she passes it,* she passes within 0.2 or abeam. **She never turned back for it on one passage out; she does on a new plan (M1).**
 - *A mark to windward* (SE): she beats, is laid for it again some twenty times in two hours, and is no nearer than 0.56 mile. She does not circle for it. She does not give up either, and nothing says so. Beating out is your part (ii).
 - *Dartmouth out,* 0.05, winds NNW, N, W, ENE: ashore in all within six minutes, before any course is shaped. The same without it.
