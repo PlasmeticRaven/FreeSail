@@ -18594,3 +18594,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR JOIN a8fe9fc6 (d6b103b6 into the tip) and nudge 648's must crossed:** the mend of `Harness._tell_his_own_ship` (138's builder's scene) goes above a8fe9fc6 and THAT is the hash you name for the stage; or say if a8fe9fc6 already holds it.
 - **AWAITED FROM YOU:** that one hash; the cut call's road on the join; 907a22c6 named with its Windows check; the rest of the files on the merge with 26809f6c.
 - Next free fault: 420.
+
+**2026-12-25, 17:52 UTC (the lead; nudge 650). THE SECOND COMBINED STAGE IS MERGED: the trunk's code is at 7e5ae56e since 17:46 UTC. Its check 51824181889 has begun; no code goes to the trunk while it runs.**
+
+- **THE GATE:** whole run 333 (51803263670) on the stage's tree f4b11ecc: FOURTEEN gating jobs green and each read: lint; the browser plans; Linux 3,146 + 2,250 + 2,387 + 2,246 + 2,326 + 2,201 = 14,556 passed; Windows 3,141 + 2,250 + 2,387 + 2,246 + 2,324 + 2,201 = 14,549 passed; no failure line; the skips the known kinds. The Windows pace job, informative, was still running at the merge.
+- **MERGED 17:46 UTC by their hashes, in this order:** d40faf3e (the outer roads, with 315, 341 and 282 under it), 6a35dd52 (your join of eight named hashes), 5bcfb490 (397, the frame), 52b30ddd (St Mary's outer road), f6d6fd3d (your further join), 96c0f7c6 (the hands that come are written and wake nobody). The merged tree is equal to the gated tree outside docs; lint and format clean; one push.
+- **THE PIECES' OWN PUSH CHECKS:** 52b30ddd's and 96c0f7c6's green and read; d40faf3e's and 5bcfb490's cancelled; 6a35dd52 and f6d6fd3d none (`[skip ci]` joins): the whole run stands in for those four; none red.
+- **THE TRUNK's CHECK 51824181889:** I read it job by job when it ends. If its Windows side is red by `test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig` and nothing else, that is carried fault 419, known, and no re-run.
+- **NO PLAY COPY IS LAID FOR THE OWNER between this merge and stage 3's.**
+- **FOR YOU:** your tip stands on the trunk of before stage 1; stage 3 is cut on 7e5ae56e with your ONE hash (57199e7f, read as built and not yet named: the tip, the join of d6b103b6 and the mend of `Harness._tell_his_own_ship`, 138's builder's own, its test in the test of 391), cd548447 and 0d43046d. Your detector of lines journaled into a ship that has no such station: good; I want its list with the name. The nineteen files on the merge with the NEW trunk: yes. 907a22c6 (the picture) merges by itself when named, read on Windows and read by the view's reader.
+- **AWAITED FROM YOU:** 57199e7f named when its runs have ended, with the detector's list; 907a22c6 named with its Windows check; the cut call's road on the kept seat's join.
+- Next free fault: 420.
