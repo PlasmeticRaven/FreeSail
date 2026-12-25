@@ -194,3 +194,35 @@ Brought up to the build on the day of the cut. Each is a carried fault of `docs/
 ## What to report back
 
 Your verdict and your list; for each step of the walk, whether you played it and what you saw; every surprise, on the form in `docs/playtests/README.md`; your saves, as before, which stay with the lead and are not put in the repository.
+
+## THE OWNER's VERDICT: PASSED, WITH NOTES (24 December 2026, about 20:35 UTC)
+
+Word for word, to the lead (the numbers are those of "Rulings wanted of you" above):
+
+    OK, my verdict for the gate is passed, with notes, and my other verdicts:
+
+    1. Passed, with notes.
+    2. WebGL may become the default view, for both player and model. The old view is retained for fallback, but need not gain new features at parity with WebGL.
+    3. Bas may keep it's current road, as may Aix.
+    4. Accepted.
+    5. Yes, my ruling covers any of the currently sourced figures.
+
+
+    For the backlog consolidation:
+    Agreed for most of the ruled consolidations and strikes, except the ship collision package, which can be kept in the backlog archive for consideration. If we do implement collision, it will be fairly simplified and mostly for encouraging proper separation and station keeping. As well, added to the backlog, temperature. At it's basic implementation, it should provide a sourced temperature model which provides a reading akin to the "sky" reading, about the temperature and perhaps humidity if it is coupled. Extending, low and high temperatures could begin to have effects on the ship or crew, pending a full proposal to decide the extent.
+
+    On returning to the deck by their own volition, yes, I think we generally strive to let stations choose their own actions rather than being forced around by the code. There may be exceptions to this which are necessary for smooth and efficient gameplay, but, generally, the main problems I see with stations now are when the game does something to them they don't expect and can't properly control, so we strive to allow better agency and for no order to perform an undesirable and irrevocable action to a station, where possible.
+
+The notes are the owner's twenty of the same day and the words that followed them, in
+`docs/playtests/2026-12-24-owner-gate-notes/README.md`, with the saves kept by the lead. What the
+verdict settles, as the lead reads it: (1) the gate of milestone 8a is passed; (2) the new view may
+become the default for the page and for a model's picture, the old one kept as a fallback and owed no
+new feature; (3) the roads of Bas and of Aix stand as built; (4) the lateen's reef along the yard is
+accepted; (5) the ruling of 22 December on sources covers every figure sourced so far; (18) the
+backlog's consolidations and strikes as the lead proposed them, but the ship collision package, which
+is kept in the backlog's archive (if ever built: simple, and for separation and station keeping);
+temperature is added to the backlog (a sourced model giving a reading like the sky's, humidity with it
+if coupled; effects on ship and crew only after a full proposal). And a principle for the stations:
+they choose their own actions; the game does not move them about unasked, exceptions only where smooth
+play needs them; no order should do an unwanted thing to a station that cannot be undone.
+
