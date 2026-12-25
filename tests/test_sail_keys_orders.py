@@ -1509,6 +1509,16 @@ def test_a_stations_guess_kept_in_its_act_replays_to_the_game_played(tmp_path):
     assert loaded.log.digest() == w.log.digest()
     again = [e.text for e in loaded.log.of_kind("order.rejected") if "chase the Renard" in e.text]
     assert again == refused and refused
+    # and by his ACTS, the road on which the kept order itself is given back to the game (the
+    # journals' reader: opened by the transcripts alone, the passing over in `acts.give` was
+    # held by no test, and taken out nothing failed)
+    import json
+
+    by_acts = replay.replay(json.loads(path.read_text()), ship_factory, road=replay.BY_ACTS)
+    assert by_acts.log.digest() == w.log.digest()
+    assert len(by_acts.log.of_kind("helm.set")) == len(w.log.of_kind("helm.set"))
+    given = [e.text for e in by_acts.log.of_kind("order.rejected") if "chase the Renard" in e.text]
+    assert given == refused
 
 
 ASLEEP_ORDERS = ("chase the {}", "give chase to the {}", "lay her aboard: the {}")
