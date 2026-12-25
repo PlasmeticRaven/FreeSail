@@ -3917,3 +3917,14 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - LOCAL af7a handed back on the prize 96c23cc1: NOT YET (must G, with 134); S1 (joining line under two miles unchecked: 11 of 80 places near Plymouth cross land) RULED INTO 134's one commit; S2 (bearings vs station conflict lines, noise) to 134's judgement; prize-home also moves. 134 trigger stamped 12:17 trig_01WoRVRBHRULN2X1ixzgoEuC. Verdict copied to lead-backup/verdict-prize-96c23cc1-local.md. af7a FREE. wtPrize4 no longer under a reader.
 - SHIPS: 381's test (door's reader's should) NAMED = 3f0a1d37 on claude/ships-scratch-edge (above 1d6a3639 + two report commits; merging it brings 399 too): merge above stage 3 with 138's rows commit. Officer's next hash (S2 leave by checkpoint not replay; journals' S1; "in a glass"): ships has it, NOT begun, none a must: TO PLACE (S2 first; my view: gate 8b after the merged tip lands, the other two 8d) in nudge 609.
 - LOCAL READERS OUT: ac31 (saves), a30e (boats on wtComb3). af7a, a347, aefd free.
+
+== 25 Dec 12:21 UTC ==
+- Nudge 609 pushed (docs tip 2503d115). NEXT NUDGE 610. NEXT FREE FAULT 406. (405 = Squadron._released, later. 404 RULED INTO 8b: one commit above 395.)
+- 12:17 fired 138 (rows for NotInSight, Unframed) and 134 (local reader's verdict).
+- PLAY READER on 399 (1d6a3639): NOT YET: MUST a cargo sold again every minute (trader kept in port with a model officer aboard) + one should (officer's ship lies to for ever inside the region) -> ships (nudge 609): one commit above 3f0a1d37.
+- 395 NAMED = 3a5f16c5 on claude/pkg-134-company395 (one commit on 96c23cc1). Reader: view reader (trigger stamped 12:23 trig_01R62im9WPVww1Dvbynxxu7i). 134 told (trig_018s9xz7hEHjpFVZ3yYr8D79): 404 in, one commit above; prize's commit to name.
+- VIEW READER: 138 PASS by 289d1f9c.
+- 148: step 1 = 389061f8 + dd97bf83 (to be named when its gate ends). JOIN with 312261d2: EIGHT files; ONE HARD PLACE (needs.heard_order / World.submit / sail_keys.heard: what a sleeping player's order does): 148 STOPPED; its words + proposal put to the SHIPS' SLEEP BUILDER in nudge 609 (four questions). AWAIT the ships' answer, then bring it to 148 (trigger stamped 12:23 trig_015JSa9yAC79zbNcQEb9A65v says wait).
+- CHART: 52b30ddd's check 51770629719 ended GREEN by its reading (READ ITS JOBS before stage 2b merges).
+- Officer's next hash PLACED: S2 in gate 8b after the merged tip lands (own hash, two readers); the other two gate 8d.
+- STAGE 3 NEEDS ABOVE IT before a whole run: 138's rows commit; 3f0a1d37 (399 + far brain's test) + 399's mend commit. STAGE 4: prize tip + its commit, 395 + 404, 148's join, 152's join, probe.
