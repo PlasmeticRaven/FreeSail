@@ -38,7 +38,6 @@ datum: "the bay: Tofiño's plan of 1786 in brazas of two Castilian varas, read a
 # the west comes in; the anchorage the road off the Old Mole under the guns; the mooring
 # under the New Mole, where the King's ships lie in winter; the shore the Old Mole.
 outer_road:
-  feature: gibraltar-bay-mouth
   name: the mouth of the bay off Europa
   lat_deg: 36.1080
   lon_deg: -5.3680

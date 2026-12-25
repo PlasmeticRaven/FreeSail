@@ -603,16 +603,6 @@ features:
     says: "Tarifa road, east of the isle before the sea gate, in sixteen to twenty brazas: good in fair weather and no more."
     fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms"
 
-  - id: tarifa-offing
-    kind: road
-    name: off the Isle of Tarifa
-    lat_deg: 35.995
-    lon_deg: -5.585
-    height_m: 0
-    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/tarifa.yaml), and named in no pilot read; 122 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
-    source: "Tofiño 1787 pp. 4-9 (the Isle of Tarifa, the city, the roads, the tide); Purdy 1826 pp. 3, 8, 353"
-    says: "Off the Isle of Tarifa, a mile and a quarter east-south-east of the Isle of Tarifa: where a ship waits under sail to stand in to the road. Sixty-seven fathoms, and no place to let go an anchor."
-
   - id: camorro-point
     kind: headland
     name: the Punta del Camorro
@@ -927,16 +917,6 @@ features:
     source: "Tofiño 1787, p. 17: the ships of war moor under the New Mole in winter in 5 or 6 brazas the outermost; Purdy 1826, p. 9: during war, ships generally anchor off the New Mole"
     says: "Under the New Mole, where the King's ships moor in winter in five or six brazas."
     fix: "5 1/2 brazas (9.2 m) as English fathoms; moved 375 m to the tiles' water of that depth under the mole (the modern grid has 38 m where first placed)"
-
-  - id: gibraltar-bay-mouth
-    kind: road
-    name: the mouth of the bay off Europa
-    lat_deg: 36.108
-    lon_deg: -5.368
-    height_m: 0
-    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/gibraltar.yaml), and named in no pilot read; 277 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
-    source: "Tofiño 1787 pp. 12-22 (the Bay of Algeciras and Gibraltar); Purdy 1826 pp. 4, 9, 351"
-    says: "The mouth of Gibraltar Bay, off Europa, a mile and a quarter west of Europa Point: where a ship waits under sail to run in. A hundred and fifty-one fathoms, and no place to let go an anchor."
 
   - id: europa-point
     kind: headland

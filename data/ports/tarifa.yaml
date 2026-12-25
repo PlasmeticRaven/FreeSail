@@ -25,7 +25,6 @@ source: "Tofiño 1787 pp. 4-9 (the Isle of Tarifa, the city, the roads, the tide
 datum: unverified
 
 outer_road:
-  feature: tarifa-offing
   name: off the Isle of Tarifa
   lat_deg: 35.9950
   lon_deg: -5.5850

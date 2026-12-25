@@ -2851,6 +2851,14 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
     assert off < (0.5 if goes_in else 1.5), round(off, 2)
 
 
+# The two outer roads of 127 that the chart has no mark for. Gibraltar's lies in 151 fathoms and
+# Tarifa's in 67: places to wait under sail. With a mark there a captain who comes by night or on
+# the wrong tide orders his anchor in no anchoring ground, over and over, and his state says "at
+# anchor" while she sails on (carried fault 374, the engine's). The marks go in with that fault's
+# mend, and this list goes out; the truths below ask that it be exact.
+ROADS_THAT_WAIT_FOR_374 = {"gibraltar", "tarifa"}
+
+
 def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_place():
     """A captain measures his distance to the anchorage by the chart's mark of its name, and lets go
     by the depth the port's file gives. St Malo's road was moved into the channel by the file alone,
@@ -2858,12 +2866,12 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
     (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
     other by the name, it lies within a cable, and the two give one depth; and where the file gives
     a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
-    Each outer road is held the same way (sixteen had no mark: carried fault 369, and 7-1121), and
-    each mooring whose name the chart has: La Rochelle's stood 524 m from the mark of its name and
-    Lorient's 301, and the marks were wrong.
+    Each outer road is held the same way (sixteen had no mark, carried fault 369; two still have
+    none, `ROADS_THAT_WAIT_FOR_374`), and each mooring whose name the chart has: La Rochelle's stood
+    524 m from the mark of its name and Lorient's 301, and the marks were wrong.
 
     What it passes over is counted and not silent: 57 moorings have a name the chart has not, a quay
-    or a creek of the port's own; at 17 anchorages and outer roads the file or the mark gives no
+    or a creek of the port's own; at 15 anchorages and outer roads the file or the mark gives no
     depth, so none is compared; and a mooring is held to its place and not to the mark's depth, for
     four give a berth's own (Algiers 20 fathoms for 23, Almeria, Cartagena, Malaga). Nor is any
     figure held to the water that the chart has there."""
@@ -2886,8 +2894,12 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
             (port.mooring, "mooring"),
         ):
             named = chart.feature(spot.feature_id) if spot.feature_id else None
-            assert named is not None or word == "mooring", (key, spot.name)
+            by_file = written[word].get("feature")
             mark = chart.find_feature(named.name if named is not None else spot.name)
+            if word == "outer_road" and key in ROADS_THAT_WAIT_FOR_374:
+                assert by_file is None and mark is None, (key, "marked now: take it off the list")
+                continue
+            assert named is not None or (word == "mooring" and not by_file), (key, word, by_file)
             if mark is None:
                 assert word == "mooring", (key, spot.name)
                 unmarked.append(key)
@@ -2906,15 +2918,16 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
                 assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
             else:
                 without_depth.append((key, word))
-    assert (len(unmarked), len(without_depth)) == (57, 17), (unmarked, without_depth)
+    assert (len(unmarked), len(without_depth)) == (57, 15), (unmarked, without_depth)
 
 
 def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():
     """A captain's book asks "the distance to" the port's outer road by its name: for the bearing
     of the land in pilot water, fourteen miles off. At sixteen ports of 127 the road was a place
-    pricked in the port's file, with a name that the chart had not ("the mouth of the bay off
-    Europa"), so the question had no answer and the order was never carried out (carried fault
-    369). Asked here of the reader itself, by the words each captain's book is filled with."""
+    pricked in the port's file, with a name that the chart had not ("off the mole of Malaga"), so
+    the question had no answer and the order was never carried out (carried fault 369). Asked here
+    of the reader itself, by the words each captain's book is filled with. At two there is still no
+    answer, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`)."""
     from types import SimpleNamespace
 
     from freesail.world.captains import Captain
@@ -2927,6 +2940,9 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
     for key, port in ports.items():
         for spot in (port.outer_road, port.anchorage):
             found = world.navigation.place_of(words(SimpleNamespace(world=world), spot))
+            if spot is port.outer_road and key in ROADS_THAT_WAIT_FOR_374:
+                assert found is None, (key, "found now: take it off the list")
+                continue
             assert found is not None, (key, spot.name)
             apart = bearing_and_distance(found[0], spot.position)[1]
             assert apart < units.CABLE, (key, spot.name, found[1], round(apart))
