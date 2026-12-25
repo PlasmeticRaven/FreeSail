@@ -22,7 +22,7 @@ The scripts only read a tree and print, or write a result beside themselves. The
 
 ## Trials
 
-`malo313.py SHIP HOUR WIND [SEED] [HOURS]` (the chart reader's St Malo case), `wait312.py` (a captain waiting in an outer road), `say330.py` (what is said of a rock at half a cable, a quarter, and its edge), `cutter330.py` (the owner's cutter at the Blackstone), `mut344.py` and `mut344c.py` (each part of 62ccd1fd taken out in turn).
+`malo313.py SHIP HOUR WIND [SEED] [HOURS]` (the chart reader's St Malo case), `wait312.py` (a captain waiting in an outer road), `say330.py` (what is said of a rock at half a cable, a quarter, and its edge), `cutter330.py` (the owner's cutter at the Blackstone), `mut344.py` and `mut344c.py` (each part of 62ccd1fd taken out in turn), `play313.py SHIP "order;order" [MIN] [KN]` (what a player reads of orders given together), `scene350.py [SECONDS]` (an errand given while she comes to an anchor), `names341.py` (every name of a scenario asked of the old finder and the new), `holds313.py` (the ship's own work, scripted or by steps), `beacons.py` (each beacon and the danger nearest it).
 
 ## Half-done work, as patches
 
@@ -30,8 +30,8 @@ Each name ends with the commit it applies to.
 
 | Patch | State |
 |---|---|
-| `fault330_reach_34b86706.patch` | The reach of a rock, built with its 28 tests. Not run whole; not named. |
-| `fault313_lead_58e508f7.patch` | The anchoring puts the lead off. A trial: the bracing is not in it, and it has no test. |
+| `fault330_and_354_reach_c1c9e62d.patch` | The reach of a rock, built with its tests, and a beacon on a rock seen no farther than the rock. Not run whole; not named. |
+| `fault313_anchor_first_0ff0e0e1.patch` | The order to anchor goes before the casts and the bracing, with its tests. Its pins are being measured; not named. |
 | `fault312_trial_58e508f7.patch` | A captain waits in an outer road for the tide. A trial of four lines. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |

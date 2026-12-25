@@ -1,5 +1,28 @@
+From 153c2654884c9d853da5794a87366656bced9ea7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 01:12:48 +0000
+Subject: [PATCH] WIP: a danger reaches as far as its own size (carried fault
+ 330), and a pole on one is seen no farther (354)
+
+Not whole: the days, the audit and the report are still to come.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XooV49FcwFtPVgUhnewowk
+---
+ freesail/api/readings.py    |   8 +-
+ freesail/core/replay.py     |  18 ++
+ freesail/world/chart.py     | 118 ++++++++---
+ freesail/world/geo.py       |  10 +
+ freesail/world/ground.py    |  56 +++---
+ freesail/world/lookout.py   |  63 ++++--
+ freesail/world/reckoning.py |  13 +-
+ freesail/world/regimes.py   |   7 +-
+ tests/test_rock_reach.py    | 377 ++++++++++++++++++++++++++++++++++++
+ 9 files changed, 589 insertions(+), 81 deletions(-)
+ create mode 100644 tests/test_rock_reach.py
+
 diff --git a/freesail/api/readings.py b/freesail/api/readings.py
-index b1096448..669301f8 100644
+index b1096448d..669301f87 100644
 --- a/freesail/api/readings.py
 +++ b/freesail/api/readings.py
 @@ -2110,7 +2110,7 @@ def ahead_words(
@@ -25,7 +48,7 @@ index b1096448..669301f8 100644
          items.append((along, f"{f.name} {lies}, in {distance_words(max(along, units.CABLE))}"))
      end = destination(pos, head_deg, reach)
 diff --git a/freesail/core/replay.py b/freesail/core/replay.py
-index d7a68618..d2420a85 100644
+index d7a68618c..d2420a856 100644
 --- a/freesail/core/replay.py
 +++ b/freesail/core/replay.py
 @@ -1305,6 +1305,23 @@ def _ship_name(world: Any, hid: str, hull: Any) -> str:
@@ -61,7 +84,7 @@ index d7a68618..d2420a85 100644
                  return world, report
      report = check_replay(data, path, replay_anyway, why)
 diff --git a/freesail/world/chart.py b/freesail/world/chart.py
-index 760808d5..0eef659d 100644
+index 760808d57..eaafc90a0 100644
 --- a/freesail/world/chart.py
 +++ b/freesail/world/chart.py
 @@ -238,6 +238,21 @@ ISLAND_KIND = "island"
@@ -214,7 +237,48 @@ index 760808d5..0eef659d 100644
          ]
  
      def contour_point(
-@@ -2377,10 +2434,10 @@ class Chart:
+@@ -2289,7 +2346,8 @@ class Chart:
+         A light at night by its luminous range in the weather (`luminous_range_nm`); the
+         land on a moonlit night at `MOONLIT_LAND_NM` (package 33b); a danger only while
+         the tide leaves its head above the water (package 34: the Black Rock shows at
+-        half tide, the Penwin is awash at low water and covered after). `extra` are
++        half tide, the Penwin is awash at low water and covered after); a beacon that stands
++        on a danger no farther than the danger, at any tide (carried fault 354). `extra` are
+         features of the world beside the chart's (a point of interest, package 45c)."""
+         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
+         eye_nm = horizon_nm(height_of_eye_m)
+@@ -2323,7 +2381,7 @@ class Chart:
+                 rng = float((f.lit or {}).get("range_nm") or 0.0)
+                 luminous = luminous_range_nm(rng, vis_nm) if rng else vis_nm
+                 limit = min(luminous, horizon_nm(height_of_eye_m, f.height))
+-            elif seen_as == "danger":
++            elif seen_as == "danger" or (f.kind == "beacon" and self.on_a_danger(f)):
+                 limit = min(limit, DANGER_SEEN_NM)
+             else:
+                 limit = land_seen_nm(limit, daylight, moonlit)
+@@ -2332,6 +2390,21 @@ class Chart:
+         out.sort(key=lambda s: s.distance_m)
+         return out
+ 
++    def on_a_danger(self, f: Feature) -> bool:
++        """Whether a mark stands on a charted danger, within its berth: the pole on a rock,
++        the mast on a ledge (carried fault 354). It is a spar and no tower: a foot thick, it is
++        a hair to the eye three miles off (judgement), where its bare height above the water
++        would have it seen at twelve."""
++        known = getattr(self, "_on_a_danger", None)
++        if known is None:
++            known = self._on_a_danger = {}
++        if f.id not in known:
++            about = self.nearby(f.position, 2000.0, DANGER_KINDS)
++            known[f.id] = any(
++                bearing_and_distance(f.position, d.position)[1] <= d.berth for d in about
++            )
++        return known[f.id]
++
+     # -- the chart in the captain's hands (package 33b; decision 30) --------------------
+ 
+     def find_feature(self, name: str) -> Feature | None:
+@@ -2377,10 +2450,10 @@ class Chart:
          self, a: Position, b: Position, within_m: float
      ) -> list[tuple[Feature, float, bool]]:
          """The charted dangers the straight line from `a` to `b` passes within
@@ -229,7 +293,7 @@ index 760808d5..0eef659d 100644
          dx, dy = a.offset_to(b)
          length = math.hypot(dx, dy)
          if length < 1.0:
-@@ -2398,9 +2455,8 @@ class Chart:
+@@ -2398,9 +2471,8 @@ class Chart:
              if along < 0.0 or along > length:
                  continue
              off = abs(fx * uy - fy * ux)
@@ -242,7 +306,7 @@ index 760808d5..0eef659d 100644
          return out
  
 diff --git a/freesail/world/geo.py b/freesail/world/geo.py
-index 0ec1b9d1..5fab2dc4 100644
+index 0ec1b9d1e..5fab2dc48 100644
 --- a/freesail/world/geo.py
 +++ b/freesail/world/geo.py
 @@ -41,6 +41,7 @@ __all__ = [
@@ -270,7 +334,7 @@ index 0ec1b9d1..5fab2dc4 100644
      """The lookout's estimate of a distance off (spec §12: the estimate the period's,
      to the nearest league or mile, not the truth): under a mile in cables, under two
 diff --git a/freesail/world/ground.py b/freesail/world/ground.py
-index 96de3e89..5a6523ff 100644
+index 96de3e893..5a6523ff4 100644
 --- a/freesail/world/ground.py
 +++ b/freesail/world/ground.py
 @@ -51,6 +51,7 @@ from typing import Any
@@ -363,7 +427,7 @@ index 96de3e89..5a6523ff 100644
  
      def _strike(self, touched: Any, rock: bool) -> None:
 diff --git a/freesail/world/lookout.py b/freesail/world/lookout.py
-index d047a644..9c7c9e70 100644
+index d047a6447..9c7c9e701 100644
 --- a/freesail/world/lookout.py
 +++ b/freesail/world/lookout.py
 @@ -1419,12 +1419,14 @@ class Lookout:
@@ -504,7 +568,7 @@ index d047a644..9c7c9e70 100644
  
      def _dry_ground_along(
 diff --git a/freesail/world/reckoning.py b/freesail/world/reckoning.py
-index f1d6bf4c..0559f3b8 100644
+index f1d6bf4c3..0559f3b8e 100644
 --- a/freesail/world/reckoning.py
 +++ b/freesail/world/reckoning.py
 @@ -4709,16 +4709,17 @@ class Navigation:
@@ -532,7 +596,7 @@ index f1d6bf4c..0559f3b8 100644
              if crossed:
                  said.append(f"the line crosses {_and(crossed)}")
 diff --git a/freesail/world/regimes.py b/freesail/world/regimes.py
-index fb7735cb..36b25c65 100644
+index fb7735cb7..36b25c652 100644
 --- a/freesail/world/regimes.py
 +++ b/freesail/world/regimes.py
 @@ -107,7 +107,7 @@ def put_in_ordinary(world: Any, vessel: Any, port: Any, sortie: str = "") -> Non
@@ -566,10 +630,10 @@ index fb7735cb..36b25c65 100644
  
 diff --git a/tests/test_rock_reach.py b/tests/test_rock_reach.py
 new file mode 100644
-index 00000000..b323ca6d
+index 000000000..f3fddf894
 --- /dev/null
 +++ b/tests/test_rock_reach.py
-@@ -0,0 +1,341 @@
+@@ -0,0 +1,377 @@
 +"""How far a rock reaches (carried fault 330; the owner's words of 24 December 2026: "the rock
 +should only represent it's own size if known, and tending towards a more conservative size if
 +unsure"): where a danger strikes a keel, which is one figure of its own, and the berth it is
@@ -911,3 +975,42 @@ index 00000000..b323ca6d
 +    ]
 +    again.run(60)
 +    assert not again.ground.aground and again.log.of_kind("ship.afloat")
++
++
++# -- a pole on a rock (carried fault 354) -------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("miles_from_the_rock", "farthest_nm"),
++    [(0.0, C.DANGER_SEEN_NM), (0.5 * CABLE / units.NAUTICAL_MILE, C.DANGER_SEEN_NM), (1.0, 8.0)],
++    ids=["on the rock", "half a cable from its mark", "a mile from it"],
++)
++def test_a_beacon_on_a_rock_is_seen_no_farther_than_the_rock(
++    monkeypatch, miles_from_the_rock, farthest_nm
++):
++    """A pole of five metres on a rock was raised at twelve miles from the deck by its height
++    alone. It is seen from three, as the rock is, and at high water too, when the rock is not;
++    the same pole ashore is a mark like another."""
++    chart = C.load_chart("channel-west")
++    rock = replace(chart.find_feature("the Black Rock"), height_m=None, dries_m=1.0)
++    at = destination(rock.position, math.pi, miles_from_the_rock * units.NAUTICAL_MILE)
++    _lay(monkeypatch, chart, rock, rock.position)
++    pole = C.Feature.from_dict(ROCK | {"id": "p", "kind": "beacon", "height_m": 5.0})
++    _lay(monkeypatch, chart, pole, at)
++    monkeypatch.setattr(chart, "_on_a_danger", {}, raising=False)
++
++    def seen(nm: float, tide_m: float) -> set[str]:
++        eye = destination(at, math.pi, nm * units.NAUTICAL_MILE)
++        return {
++            s.feature.id for s in chart.in_sight(eye, 30.0, None, "day", MORNING, False, tide_m)
++        }
++
++    for tide_m in (0.0, 4.0):
++        assert "p" in seen(farthest_nm - 0.1, tide_m)
++    assert "p" not in seen(17.0, 0.0)
++    if farthest_nm == C.DANGER_SEEN_NM:
++        assert "p" not in seen(farthest_nm + 0.1, 0.0)
++    assert (rock.id in seen(1.5, 0.0), rock.id in seen(1.5, 4.0)) == (True, False)
+-- 
+2.43.0
+
