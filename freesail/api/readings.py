@@ -3605,16 +3605,19 @@ def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
     if told:
         words += "; told: " + " ".join(told)
     # what the captain's word allows (package 37g): every named grant that stands, several
-    # of one order together, and his general authority; in force only with the deck
+    # of one order together, and his general authority, which is in force only with the deck
     grants = [] if a.released else list(a.all_grants())
     general = bool(a.general) and not a.released
     if general:
         said = f" ({a.general_words})" if a.general_words else ""
         words += f"; has the captain's general authority to work the ship{said}"
+        words += "" if a.deck else " (in force when he has the deck)"
     if grants:
         words += "; may also " + "; ".join(g.said() for g in grants)
-    if (general or grants) and not a.deck:
-        words += " (in force when he has the deck)"
+    # ...and what he was told to do that stands (`world.leave`), with the deck or without
+    leave = [] if a.released else _told_leave(world, a)
+    if leave:
+        words += "; by the captain's word may " + "; ".join(leave)
     return {
         "words": words,
         "person": st.person,
@@ -3623,9 +3626,21 @@ def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
         "since": a.deck_stamp if a.deck else None,
         "told": list(told),
         "allowances": [g.said() for g in grants],
+        "leave": leave,
         "general": general,
         "state": a.state,
     }
+
+
+def _told_leave(world: Any, agent: Any) -> list[str]:
+    """The orders that stand for a station by what the captain told it, but those he allowed it by
+    name, which are said as grants."""
+    from freesail.world import reports
+
+    ship = world.ship
+    if not hasattr(ship, "parts"):
+        return []
+    return [x.text for x in reports.leaves_of(ship, agent) if x.grant is None]
 
 
 def _no_officer_words(world: Any) -> str | None:
@@ -4046,7 +4061,11 @@ def deck_words_for(world: Any, station: str | None) -> str:
     if cap is not None and not getattr(cap, "aboard", True):
         return "the deck nobody's"
     if station == "captain":
-        return "the deck yours"
+        # his who speaks there, but where he is a visitor aboard her (carried fault 365)
+        from freesail.world.movement import visitor_at_prompt
+
+        hers = visitor_at_prompt(getattr(world, "ship", None)) is not None and cap is not None
+        return f"the deck {cap.name}'s" if hers else "the deck yours"
     return "the deck the captain's"
 
 

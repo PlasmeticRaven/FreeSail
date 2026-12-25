@@ -15,8 +15,10 @@ from __future__ import annotations
 import json
 import threading
 
+import pytest
+
 from freesail.agents import consent
-from freesail.agents.remote import Desk, home_harness
+from freesail.agents.remote import Desk, DeskError, home_harness
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world.movement import visitor_name
@@ -124,3 +126,144 @@ def test_two_captains_through_one_door_each_answered_by_its_own_and_one_stood_do
     # and the other door's station is answered as before, its own turn its own
     rows = {d["ident"]: d for d in desk.stations() if "ident" in d}
     assert rows[h_own.ident]["state"] != "released" and rows[h_far.ident]["state"] == "released"
+
+
+@pytest.mark.parametrize("held", [True, False], ids=["held", "let go"])
+def test_a_prizes_captain_and_our_watch_are_each_had_by_the_door_that_asks(held, tmp_path):
+    """The readers of the post, by the desk itself (nudges 521 and 538): our officer has the X as a
+    prize. Let go, a model that asked for her captain's station was told that it was seated, and was
+    at our watch. Held, no door could man our watch: the desk went by the address he had been asked
+    at, and told the asker to stand down one whom the game had not got; and the same model, asking,
+    was given his seat under a new key and his own door cut off."""
+    from freesail.world import prizes
+
+    w, _b, hull = _brig_alongside()
+    desk = _desk(tmp_path, w)
+    watch = "officer of the watch"
+
+    def ask(name, model=WEIGHTS, ship="") -> dict:
+        return desk.station(name, {"model_name": model, "door": "api", "ship": ship})
+
+    first = ask(watch)
+    h = w.own.agents[watch]
+    prizes._put_master(w, w.stations.holder(watch), w.own, hull, {})
+    assert hull.agents["captain"] is h and watch not in w.own.agents
+    if not held:
+        h.stand_down("the client has gone", by="its own word")
+        hers = ask("captain", ship="X")
+        assert hull.agents["captain"] is h and not h.agent.released
+        assert desk._seat("captain", hers["key"], "X").harness is h
+    # the desk's list names his post, and not the one he left
+    assert "captain of X" in [d["station"] for d in desk.stations()]
+    # our watch is asked for by the same model: it is given a seat of its own
+    second = ask(watch)
+    other = w.own.agents[watch]
+    assert other is not h and hull.agents["captain"] is h and not h.agent.released
+    assert desk._seat(watch, second["key"]).harness is other
+    if held:
+        # ...and the first door is answered still, by the key and the address it has
+        assert desk._seat(watch, first["key"]).harness is h
+        assert desk.turns(watch, 0, 0, key=first["key"])["released"] is False
+        # his post is hers, and she who asks for it by its name has it
+        hers = ask("captain", ship="X")
+        assert hers["attached"] and desk._seat("captain", hers["key"], "X").harness is h
+        assert desk.seat_at("captain", "X").harness is h
+    # what the desk tells another to do is a thing that can be done, and does what it says
+    ways = (watch, "", f"'stand down the {watch}'"), ("captain", "X", "by its holder's own word")
+    for name, ship, way in ways:
+        with pytest.raises(DeskError) as no:
+            ask(name, "another-model", ship)
+        assert no.value.status == 409 and way in str(no.value)
+    assert w.submit(f"stand down the {watch}").kind != "order.rejected"
+    w.run(5)
+    assert other.agent.released and not h.agent.released
+    assert desk._seat("captain", hers["key"], "X").harness is h
+
+
+def test_the_harbour_begins_a_session_at_our_watch_while_its_first_has_a_prize(tmp_path):
+    """...and what the harbour asks of the desk: the station is free to a launch, and a door that is
+    stopped lets go its own seat and nobody else's."""
+    from freesail.world import prizes
+
+    w, _b, hull = _brig_alongside()
+    desk = _desk(tmp_path, w)
+    watch = "officer of the watch"
+    first = desk.reserve_harbour_mcp(watch, "", WEIGHTS)
+    with pytest.raises(DeskError):
+        desk.reserve_harbour_mcp(watch, "", WEIGHTS)
+    asked = {"model_name": WEIGHTS, "door": "mcp"}
+    desk.station(watch, asked | {"harbour_mcp": first})
+    h = w.own.agents[watch]
+    prizes._put_master(w, w.stations.holder(watch), w.own, hull, {})
+    second = desk.reserve_harbour_mcp(watch, "", WEIGHTS)
+    desk.station(watch, asked | {"harbour_mcp": second})
+    other = w.own.agents[watch]
+    assert other is not h and hull.agents["captain"] is h
+    assert desk.seat_of_door(watch) is None  # of two, neither is let go for the other
+    desk.close_harbour_mcp(first)
+    assert h.agent.released and not other.agent.released
+    desk.close_harbour_mcp(second)
+    assert other.agent.released
+
+
+@pytest.mark.slow
+def test_a_prizes_captain_and_our_watch_have_each_a_book_and_every_act_by_every_road(tmp_path):
+    """The journals' reader on 24eda90b (nudge 544). One seat has the prize and another our watch,
+    which nobody is bound to: they wrote in one book, each read the other's notes, and a load by the
+    transcripts split it otherwise. And the second's seating was in no act of a game so loaded,
+    played on and saved again: another build would have refused that save."""
+    from freesail.agents import tools
+    from tests.test_prizes import _frigate
+
+    w, watch = _frigate(7), "officer of the watch"
+    w.submit("heave to")
+    w.world_order('ship: a merchant brig "X" of France at 49 30 N 5 29 W, bound for Brest')
+    w.world_order('ship "X": intent bound for Brest')
+    w.run(61)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(120)
+    w.world_order('ship "X": order strike the colours')
+    w.run(5)
+    w.world_order(f"person: Mr Ward comes aboard as {watch}")
+    desk = _desk(tmp_path, w)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    one = w.own.agents[watch]
+    one.door_act("journal", "ONE's note, on our watch", "")
+    assert w.submit("take possession of her").kind == "prize.taken"
+    hull = w.vessels.find("X").crew
+    assert hull.agents["captain"] is one
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    two = w.own.agents[watch]
+    assert two is not one
+
+    def write(g, n: int) -> None:
+        there = next(h for h in g.hulls.values() if "captain" in h.agents)
+        there.agents["captain"].door_act("journal", f"ONE's note {n}, in the prize", "")
+        g.own.agents[watch].door_act("journal", f"TWO's note {n}, on our watch", "")
+        g.run(30)
+
+    def books(g) -> list[list[str]]:
+        there = next(h for h in g.hulls.values() if "captain" in h.agents)
+        seats = there.agents["captain"], g.own.agents[watch]
+        assert seats[0].journal is not seats[1].journal
+        assert "TWO" not in str(tools.call(there, "captain", "read_journal", {}))
+        assert "ONE" not in str(tools.call(g.own, watch, "read_journal", {}))
+        return [[e.text for e in s.journal.entries if "note" in e.text] for s in seats]
+
+    write(w, 1)
+    written = books(w)
+    assert [len(b) for b in written] == [2, 1]
+    path = tmp_path / "one.json"
+    replay.save_to_file(w, path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    games = {"checkpoint": replay.load_report(path, ship_factory)[0]}
+    for road in (replay.BY_ACTS, replay.BY_TRANSCRIPT):
+        games[road] = replay.replay(data, ship_factory, road=road)
+    for road, g in games.items():
+        assert books(g) == written, road
+        assert not g.__dict__.get("replay_partings"), road
+        # played on and saved again: every act of both is in it, and another build opens it by them
+        write(g, 2)
+        again = json.loads(json.dumps(g.save()))
+        assert all(r["acts"] for r in replay.agent_records(again)), road
+        assert books(replay.replay(again, ship_factory, road=replay.BY_ACTS)) == books(g), road

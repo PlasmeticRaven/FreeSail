@@ -277,12 +277,13 @@ def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
             continue  # judged with the challenges below
         if kind != "signal.read":
             continue  # seen and not read: nothing to answer with
+        if h.to not in (None, own):
+            continue  # made to another by her pennants: hers to answer and to obey, and no other's
         # a signal of the book read: answered with the pendant, and obeyed when he commands us
         if h.key not in locker.answered:
             _answer(cap, locker, books, sender, tick, near)  # the order marks it answered
             locker.answered.add(h.key)
-        commanded = S.commanded_by(_body_or_world(cap), sender) or (h.to == own)
-        if commanded:
+        if h.to == own or S.commanded_by(_body_or_world(cap), sender):
             if h.in_succession:
                 locker.challenges.setdefault("__succession__", {})
                 pending = locker.challenges["__succession__"]

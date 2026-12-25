@@ -376,7 +376,10 @@ def test_the_captains_station_gives_the_deck_allows_and_tells_the_officer_as_the
     # conversation): the captain's station speaks as the person who holds it
     told = lines(world, "agent.told")
     assert told and told[0].startswith(f"The captain ({ch.station.person}), on the quarterdeck")
-    assert told[0].endswith(", to the officer of the watch: keep her full and by")
+    assert told[0].endswith(
+        ", to the officer of the watch: keep her full and by. The officer of the watch may keep "
+        "her full and by, by the captain's word."
+    )
     world.run(EVERY)
     assert not oh.agent.has_deck and not oh.agent.released
     assert ch.agent.has_deck
