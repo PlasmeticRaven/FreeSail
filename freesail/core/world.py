@@ -791,12 +791,14 @@ class World:
             "routine", "driver.follow", f"Following the {name}.", {"ship": hid, "name": name}
         )
 
-    def follow_him(self, hid: str) -> None:
+    def follow_him(self, hid: str, put: bool = False, view: str = "") -> None:
         """The ship followed is the one the player's body has gone into: a consequence of an
-        order and no input, written down for a load whose replay has not that ship."""
-        self.followed = hid
+        order and no input, written down for a load whose replay has not that ship. `put`, by a
+        load, which the next makes again; `view`, the ship he follows there by his own choice."""
+        self.followed = view or hid
         if self.his_moves is not None:
             at = {"tick": self.clock.tick, "after_inputs": len(self.inputs), "ship": hid}
+            at |= ({"put": True} if put else {}) | ({"view": view} if view not in ("", hid) else {})
             self.his_moves.append(at)
 
     @property
