@@ -97,18 +97,13 @@ def journal_of(world: Any, station: str) -> Journal:
     2026-10-15 and his note 21 of gate m6a-2): the journal of the person who holds the
     station, so that a person moved to another station, or two stations of one kind held
     by two people, keep their own; a station bound to nobody named keeps one of its own
-    name, as before, and not the book of a man who has gone from her company to another ship's
-    (two models wrote in one: a prize's captain, and whoever had the watch he left; the lead's
-    nudge 544). Kept on the World by station name (`World.agent_journals`, which the
+    name, as before. Kept on the World by station name (`World.agent_journals`, which the
     save and `show the officer's journal` read) and by person (`World.person_journals`),
     the two names one object, re-pointed when the station's holder changes."""
     journals = world.agent_journals
     who = _holder_name(world, station)
     if not who:
-        journal = journals.get(station)
-        if journal is None or _of_one_gone(world, journal):
-            journal = journals[station] = Journal(station)
-        return journal
+        return journals.setdefault(station, Journal(station))
     by_person = getattr(world, "person_journals", None)
     if by_person is None:  # a World from before package 45c (a checkpoint)
         by_person = world_of(world).person_journals = {}  # the World's (97)
@@ -121,20 +116,6 @@ def journal_of(world: Any, station: str) -> Journal:
         by_person[who] = journal
     journals[station] = journal
     return journal
-
-
-def _of_one_gone(world: Any, journal: Journal) -> bool:
-    """Whether a book is a man's who is of another ship's company now."""
-    from freesail.world.hearing import own_hull
-
-    by_person = getattr(world, "person_journals", None) or {}
-    registry = getattr(world, "registry", None)
-    his = next((name for name, j in by_person.items() if j is journal), "")
-    if not his or registry is None:
-        return False
-    man = next((p for p in registry.persons() if p.name == his), None)
-    home = str(getattr(man, "home", "") or "")
-    return bool(home) and home != own_hull(world)
 
 
 def person_journal(world: Any, person: Any) -> Journal:

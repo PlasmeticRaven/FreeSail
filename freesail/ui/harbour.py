@@ -2702,7 +2702,7 @@ class Harbour:
                 self._player_codex.discard(door.id)
                 desk.close_harbour_mcp(door.harbour_mcp)
                 return
-            seat = desk.seat_of_door(door.station, door.ship, door.seat)
+            seat = desk.seat_at(door.station, door.ship)
             if seat is None or seat.released:
                 return
             if door.kind == "codex":

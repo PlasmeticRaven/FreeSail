@@ -16,16 +16,15 @@ game loads, and runs, as the game of the second before. What a station does afte
 always leave) is of that second too, and is kept. The world's own state is what the broken
 second left, and no checkpoint is made of it (`replay.write_checkpoint`).
 
-One thing of the broken second does reach the disk, and is left there: **a few figures in the
-save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for whoever reads the file. A load
-makes them again from the record; the one it takes from the file is the count of a Python order
-whose own file is not there (`standing.restore_absent`), which it lists and does not run.
+Two things of the broken second do reach the disk, and are left there:
 
-**A save asked inside the second before it broke**, by a station that left in it
-(`Harness._save`), is written when the second has ended or been taken out of the record
-(`World.when_whole`; carried fault 236): it is the game to its last whole second, with no
-checkpoint beside it, and it loads by its replay as any save of a stopped game does. Its name
-alone has the second it was asked in, one more than the last it holds.
+- **A few figures in the save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for
+  whoever reads the file. A load makes them again from the record; the one it takes from the
+  file is the count of a Python order whose own file is not there (`standing.restore_absent`),
+  which it lists and does not run.
+- **A save written inside the second before it broke**, by a station that left in it
+  (`Harness._save`): it ends at the broken second, and stays where it was written (carried
+  fault 236). Nothing is promised here of how it loads.
 
 **The drivers say it** (`ui.server.Driver`, `ui.console.Console`, `agents.repl`): to the player
 (`player_words`), to every station (`tell_stations`, `station_words`), and to whoever mends the

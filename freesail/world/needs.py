@@ -232,7 +232,7 @@ class NeedsKeeper:
                 p = stations.holder(name) if stations is not None else None
             except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
                 p = None
-            if p is None or id(p) in seen or not self.minds(p):
+            if p is None or id(p) in seen:
                 continue
             seen.add(id(p))
             out.append((p, h))
@@ -243,32 +243,14 @@ class NeedsKeeper:
                 prompt = bool(self.listeners)
                 if not prompt and built:
                     # an order of his own needs took him in hand: his while he holds it
-                    cap = _at_the_prompt(world)
+                    cap = _captain(people)
                     n = getattr(cap, "needs", None) if cap is not None else None
                     prompt = n is not None and n.by_hand
             if prompt:
-                cap = _at_the_prompt(world)
-                if cap is not None and id(cap) not in seen and self.minds(cap):
+                cap = _captain(people)
+                if cap is not None and id(cap) not in seen:
                     out.append((cap, None))
         return out
-
-    def minds(self, person: Any) -> bool:
-        """Whether this ship's routine is the one that keeps his needs: whichever ship he is aboard,
-        his own or one he visits. Ashore or in a boat, the ship the player's prompt is with for the
-        player's person, and his own for any other. Two kept one man (carried fault 365): his own
-        let him go each second, and woke him, as the ship he was a visitor in took him in hand."""
-        from freesail.world import knowledge
-        from freesail.world.hearing import own_hull
-        from freesail.world.movement import hull_of, is_boat_hull
-
-        here, world = own_hull(self.world), self.world
-        home = str(getattr(person, "home", "") or here)
-        if getattr(person, "aboard", True):
-            hid = str(getattr(person, "hull", "") or here)
-            return here == (home if is_boat_hull(hull_of(world, hid)) else hid)
-        if person is knowledge.players_person(world):
-            return bool(getattr(world, "is_followed", True))
-        return here == home
 
     def holder_of(self, person: Any) -> tuple[bool, Any]:
         """(whether the person is stationed, what holds him)."""
@@ -431,7 +413,7 @@ class NeedsKeeper:
         ids = {id(p) for p, _ in stationed}
         for p in list(getattr(people, "people", None) or []):
             n = getattr(p, "needs", None)
-            if n is not None and n.by_hand and id(p) not in ids and self.minds(p):
+            if n is not None and n.by_hand and id(p) not in ids:
                 self.let_go(p)
         for p, holder in stationed:
             self.take_in_hand(p)
@@ -725,21 +707,18 @@ class NeedsKeeper:
                 agent.notices.append(text)
         return text
 
-    def _any_asleep(self) -> bool:
-        """Whether anybody sleeps by his own needs: one of her people, or the player a visitor."""
-        people = getattr(self.world, "people", None)
-        if people is None or not getattr(people, "_built", False):
-            return False
-        mine = (getattr(p, "needs", None) for p in (*people.people, _at_the_prompt(self.world)))
-        return any(n is not None and n.by_hand and n.asleep for n in mine)
-
     def heard_order(self, actor: str) -> None:
         """An order given at the prompt or the player's seat: the player who gives it is
         awake (`World.submit`). Cheap when nobody sleeps by his needs."""
         station = str(actor or "").split(" (", 1)[0]
         if station != "captain" and not str(actor or "").endswith("(the player)"):
             return
-        if not self._any_asleep():
+        people = getattr(self.world, "people", None)
+        if people is None or not getattr(people, "_built", False):
+            return
+        if not any(
+            p.needs is not None and p.needs.by_hand and p.needs.asleep for p in people.people
+        ):
             return
         try:
             p, holder = self.person_of(actor)
@@ -793,15 +772,6 @@ class NeedsKeeper:
             return station_line(self.world, station, p, since)
         except Exception:  # noqa: BLE001  (never an answer lost to the line)
             return ""
-
-
-def _at_the_prompt(world: Any) -> Any:
-    """Whose needs the player's are at this ship's prompt: her captain's, or his own where he is a
-    visitor aboard her or ashore from her, as with every other order of his (carried fault 365: his
-    `eat` fed her captain, and his `sleep` put her captain to bed)."""
-    from freesail.world.movement import person_of_actor
-
-    return person_of_actor(world, "captain")
 
 
 def _captain(people: Any) -> Any:

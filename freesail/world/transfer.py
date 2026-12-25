@@ -513,16 +513,14 @@ def boat_lost(root: Any, giver: Any, state: Any) -> str:
     men = list(state.hands)
     registry = getattr(root, "registry", None)
     everyone = list(registry.persons()) if registry is not None else []
-    two = (str(giver.id), str(getattr(receiver, "id", "")))
-    aboard = state.each("people")
-
-    def was_in_her(p: Any) -> bool:
-        # by his ship where the boat was told it, a third ship's visitor among them; else of the
-        # two ships, as before it was
-        home = str(getattr(p, "home", "") or "")
-        return any(p.id == i and (home in two if of is None else home == of) for i, of in aboard)
-
-    persons = [p for p in everyone if p.hull is None and p.where == "boat" and was_in_her(p)]
+    persons = [
+        p
+        for p in everyone
+        if p.id in state.people
+        and p.hull is None
+        and p.where == "boat"
+        and str(getattr(p, "home", "") or "") in (str(giver.id), str(getattr(receiver, "id", "")))
+    ]
     if men:
         bound = str(getattr(state, "to_hull", "") or "")
         join(nearer, men, came_from=str(giver.id) if nearer is not giver else bound)
