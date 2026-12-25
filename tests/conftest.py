@@ -229,6 +229,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+        # ships at six seeds
+        *(
+            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
+            f"anchored_and_after[{seed}]"
+            for seed in (7, 11, 42, 101, 31, 9001)
+        ),
+        # ...and the prize let go while the Amazon stands out to sea (carried fault 221), two
+        # hours of the two of them, the first of it at full detail
+        *(
+            "test_prize_home.py::test_fault_221_let_go_while_her_captor_stands_out_to_sea_she_"
+            f"goes_in[{case}]"
+            for case in ("200.0-4", "200.0-22", "250.0-4", "250.0-22")
+        ),
+        *(
+            "test_prize_home.py::test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_"
+            f"and_rides_there[{case}]"
+            for case in ("4-200.0", "22-250.0")
+        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
