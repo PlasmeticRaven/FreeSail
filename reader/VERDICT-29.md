@@ -4,17 +4,17 @@ Read on `claude/trial-7` at f94e4ed4 (tree 269f71d6), beside its base 289fc2a6, 
 
 | | piece | |
 |---|---|---|
-| a | e8264afb, one who stands in for a seated captain (381) | **NOT YET**, one must |
+| a | e8264afb, one who stands in for a seated captain (381) | NOT YET alone; **PASS by c60ee3da**, one should |
 | b | bfa87320, a wait for an event ends at eight bells (383) | PASS |
 | c | 8062bf03, two refusals made true (384, 386) | PASS |
 | d | 5bcfb490, no other site's frame (397) | PASS |
 | e | c310afa5, no first hail to one's own company | PASS; the mended test gives nothing up |
 | f | 6b2ca14d, the sleep's delta | PASS |
-| f | c0e2fecd, 368's follow-up | **NOT YET**, one must |
+| f | c0e2fecd, 368's follow-up | NOT YET alone; **PASS by d046defb** |
 | f | e887b72c, 353's last commit | PASS |
 | g | 6a35dd52, the join's two places | PASS |
 
-No shoulds.
+One should, on c60ee3da. The two mends are read at the end of their pieces' sections.
 
 ## (a) e8264afb: NOT YET
 
@@ -29,6 +29,23 @@ The mend stands in `Captain._in_port`. A sleeping hull is worked by `FarCaptain`
 *Least mend, tried in a copy:* at the head of `FarCaptain._in_port`, nothing is done while her own captain's `stand_in` is true. She then lay fourteen hours at Brest with the deck lent, nothing sold; and "bound for Brest", paused, she stayed in the world.
 
 **On the player's ship it does as it says.** Paused, silent and lent: 1500 seconds, £6,000 still in the purse, where the base spent £5,640. Stood down for good, the rules trade again at once. Plants, both caught: the test taken out (5 fail); sailing let through (1).
+
+### The mend, c60ee3da: PASS, one should
+
+A merchant far off, a model at her captain's station. "Kept" means: in the world, nothing sold or bought in any port, no voyage ended.
+
+| | paused | silent | deck lent | nobody seated, or stood down for good |
+|---|---|---|---|---|
+| at Brest, tin for Brest, 16 h | kept | kept | kept | sold, brandy bought, sails, as before the mend |
+| at Brest, bound for Brest; a letter for Brest | kept | kept | kept | gone in, as before |
+| from sea, bound for Falmouth, 20 h | kept, at anchor there | kept | kept | gone in |
+| from sea, tin for Falmouth, 26 h | kept, at anchor there | kept | not run to its end | sold, coal bought |
+| her course run out at sea | kept, she lies to | kept | not run | gone |
+| cruising, 8 h | kept, cruises on | kept | not run | cruises |
+
+A course's last mark reached off a port: she lies to there; before the mend she was gone. Saved while he is paused, with a ship made by world orders and in port by herself, and opened by her checkpoint and by her acts: the same, fourteen hours on. Then stood down for good: sold, and she sails.
+
+**SHOULD. The second way she was lost is asked by half its test.** `captain_seated` stands in two places in `ships.py`: the empty plan and the last mark reached (`_arrived`). The test empties the plan. With the last mark put back to `station_held`, the eleven tests of `test_crews` on stations and voyages stay green, and that is the road by which a course does run out. *Least mend:* the test gives her one mark close by and lets her reach it.
 
 ## (b) bfa87320: PASS
 
@@ -81,6 +98,10 @@ The same random orders in six ships: 82458458 tells all 44 that waited so and ne
 
 For the rest it does as it says: every order short of hands is told as before, and the relief, the roads and the wakes are what I saw at 82458458.
 
+### The mend, d046defb: PASS
+
+My four pairs are told again, "tack ship" behind the braces too. The random orders in six ships: all 44 that waited, and all 41 of a second seed, are told; none told twice, none falsely: whatever was said to wait did wait, and whatever was told nothing was begun at once. Those short of hands are told as before. `test_officer` whole: 87 passed.
+
 **e887b72c: PASS.** 225 questions put by a model and by the player at the officer's seat without the deck, on deck and below: the same answers but for five that name who holds the station. No sail's, yard's or mast's state is told. Asleep, the model is told that it is asleep; the player's own word wakes the player.
 
 ## (g) The join: PASS
@@ -90,15 +111,15 @@ For the rest it does as it says: every order short of hands is told as before, a
 
 ## What ran
 
-On the stage, the slow too: `test_no_frames`, `test_a_captains_notes`, `test_own_company`, `test_brains`, `test_officer`, `test_captain`, `test_stays_below`: **208 passed**. Twelve plants, all caught.
+On the stage, the slow too: `test_no_frames`, `test_a_captains_notes`, `test_own_company`, `test_brains`, `test_officer`, `test_captain`, `test_stays_below`: **208 passed**. Twelve plants, all caught. On the mends: `test_crews` and `test_captain` on c60ee3da and `test_officer` on d046defb, whole, none failed; one more plant, not caught, the should above.
 
 ## Not under reading, seen and left
 
-Nothing to name.
+One line: a far ship put at Falmouth's anchorage, bound for Falmouth, with a captain seated, sails thirty miles off and her course ends there; with nobody seated she comes back in. The same at e8264afb. I put her there by hand.
 
 ## Not checked
 
-A whole suite; Windows; the chart's d40faf3e, the hails' own two commits and the first stage's five pieces; what pinned days (e) moves; Firefox and Safari for (d); a ship in port that comes there by her own sailing for (a).
+A whole suite; Windows; the chart's d40faf3e, the hails' own two commits and the first stage's five pieces; what pinned days (e) moves; Firefox and Safari for (d).
 
 ## The probes
 
@@ -402,4 +423,79 @@ for r in ("stranger","consort","commodore's","prize"):
     try: print(r,go(r),flush=True)
     except Exception as x: print(r,"RAISE",str(x)[:150])
 # (hd.py, i1.py, i2.py and g28.py are in VERDICT-28.md and VERDICT-26.md)
+# ---- ta1.py
+# a ship asleep far off, by every road: in port, coming in from sea, a course run out; seated or not, her captain paused, silent, lent, stood down
+import os,sys; sys.path.insert(0,os.environ["TREE"])
+from tests.test_captain import *
+from tests.test_crews import hove_to_world
+from tests.test_brains import put
+from freesail.world import crews as K
+def go(*a,**k):
+    try: go_(*a,**k)
+    except Exception as x: print(a[0],a[3],a[4],'RAISE',type(x).__name__,str(x)[:150],flush=True)
+def go_(lab,desc,at,intent,how,hours,port="brest",empty=False,nation="britain"):
+    w=hove_to_world(); P=w.ports.ports; at=P[port].anchorage.position if at is None else at
+    v=put(w,desc,nation,at,("bound for Falmouth" if "Falmouth" in intent[-9:] or "Falmouth" in lab else "bound for Brest"),intent,name="Nancy"); m0={k:dict(p.market.net_sold) for k,p in P.items()}; h=c=None
+    if how!="unseated":
+        _,c=K.station_world(w,"Nancy"); h=Harness(c,captain(SamplingPolicy.in_lockstep(600,"urgent"),10**6,world=c),Fake([reply("")],loop=True),save=lambda *a:None); h.model_name,h.door="the fake","runner"; h.start(); w.run(60)
+        if how=="paused": h.pause("a test")
+        elif how=="lent": tools_mod.call(c,CAPTAIN,"hand_over",{"note":"x"})
+        elif how=="silent": h._lose_deck("silent","no reply for an hour")
+        elif how=="stood down": h.door_act("stand_down","x","its own word")
+    if empty: v.plan=[]
+    p0=v.position; when=None; tr=None
+    for i in range(hours*6):
+        w.run(600)
+        if tr is None and {k:dict(p.market.net_sold) for k,p in P.items()}!=m0: tr=i*10
+        if v.done or v not in w.vessels.vessels: when=i*10; break
+    d=K.bearing_and_distance(p0,v.position)[1]/1852
+    print(f"{lab:10} {intent[:44]:44} {how:10} | in the world {when is None} {'' if when is None else 'gone at min '+str(when)} | traded {'no' if tr is None else 'at min '+str(tr)} | state {v.brain.state} plan {str(v.plan[:1])[:30]} moved {d:.1f} nm | done? {v.brain.intent.done}",[x[1][:80] for x in v.story][-1:],flush=True)
+HOW=sys.argv[2].split(",")
+for how in HOW:
+  if sys.argv[1]=="port":
+    for i in ("trade 40 tons of tin from Falmouth to Brest","bound for Brest"): go("in port","merchant brig",None,i,how,16)
+    go("home","merchant brig",None,"home to Brest",how,8)
+    go("letter","cutter",None,"carry this letter to Brest",how,8)
+    go("Falmouth","merchant brig",None,"bound for Falmouth",how,8,port="falmouth")
+  else:
+    go("from sea","merchant brig","49 50 N 5 10 W","bound for Falmouth",how,20)
+    go("from sea","merchant brig","49 50 N 5 10 W","trade 40 tons of tin from Brest to Falmouth",how,26)
+    go("run out","merchant brig","49 00 N 6 20 W","bound for Falmouth",how,3,empty=True)
+    go("cruise","brig-sloop","49 00 N 6 20 W","cruise off the Lizard within 20 miles",how,8)
+# ---- ta2.py
+import os,sys; sys.path.insert(0,os.environ["TREE"])
+from tests.test_captain import *
+from tests.test_crews import hove_to_world
+from tests.test_brains import put
+from freesail.world import crews as K
+def tr(how,at=None,port="falmouth",intent="bound for Falmouth",n=20):
+    w=hove_to_world(); P=w.ports.ports; at=P[port].anchorage.position if at is None else at; v=put(w,"merchant brig","britain",at,intent if intent.startswith("bound") else "bound for Falmouth",intent,name="Nancy"); c=None
+    if how!="unseated":
+        _,c=K.station_world(w,"Nancy"); h=Harness(c,captain(SamplingPolicy.in_lockstep(600,"urgent"),10**6,world=c),Fake([reply("")],loop=True),save=lambda *a:None); h.model_name,h.door="the fake","runner"; h.start(); w.run(60)
+        if how=="paused": h.pause("a test")
+    p0=v.position; out=[]
+    for i in range(n):
+        w.run(1500); out.append((round((i+1)*25/60,1),v.brain.state,str(v.plan[:1])[2:42],round(K.bearing_and_distance(p0,v.position)[1]/1852,1),round(v.speed_kn,1),v.detail))
+        if v.done: out.append("GONE"); break
+    print("==",how,port,intent); [print("   ",x) for x in out[:1]+[y for a,y in zip(out,out[1:]) if y[1:3]!=a[1:3] or y=="GONE"]+out[-2:]]
+    print("   her log:",[(e.tick,e.text[:130]) for e in c.log if e.kind.startswith(("ship.","captain.","agent.pa","land","danger"))][-5:] if c else "",flush=True)
+for how in ("unseated","paused","awake"): tr(how)
+# ---- ta3.py
+# saved while her captain is paused, far off; three roads; twelve hours on; then resumed; then stood down
+import os,sys; sys.path.insert(0,os.environ["TREE"]); import json,pathlib,tempfile
+from tests.test_captain import *
+from tests.test_crews import hove_to_world
+from freesail.world import crews as K
+from freesail.core import replay
+from freesail.api.session import ship_factory
+w=hove_to_world(); b=w.ports.ports["brest"].anchorage.position; e=w.world_order(f'ship: a merchant brig "Nancy" of Britain at {b.lat_deg:.4f} N {abs(b.lon_deg):.4f} W, bound for Brest'); print(e.data.get("result"),e.text[:100]); print(w.world_order('ship "Nancy": intent trade 40 tons of tin from Falmouth to Brest').data.get("result"))
+v=w.vessels.find("Nancy"); _,c=K.station_world(w,"Nancy"); h=Harness(c,captain(SamplingPolicy.in_lockstep(600,"urgent"),10**6,world=c),Fake([reply("")],loop=True),save=lambda *a:None); h.model_name,h.door="the fake","runner"; h.start(); w.run(60); h.pause("a test"); w.run(3600)
+p=pathlib.Path(tempfile.mkdtemp())/"g.json"; replay.save_to_file(w,p); d=json.load(open(p))
+def st(w): v=w.vessels.find("Nancy"); return None if v is None else (v.done,v.brain.state,str(v.plan[:1])[:22],w.ports.ports["brest"].market.net_sold.get("tin"),v.crew.captain.stand_in,v.crew.captain.seated)
+print("saved",st(w)); w.run(14*3600); print("played on",st(w))
+for road in ("checkpoint","acts","transcript"):
+    try:
+        g=replay.load_report(p,ship_factory)[0] if road=="checkpoint" else replay.replay(json.loads(json.dumps(d)),ship_factory,road=replay.BY_ACTS if road=="acts" else replay.BY_TRANSCRIPT); a=st(g); g.run(14*3600); print(road,a,"->",st(g),flush=True)
+    except Exception as x: print(road,"ERR",type(x).__name__,str(x)[:200])
+h.door_act("stand_down","gone","the owner"); w.run(14*3600); print("stood down for good",st(w),[x[1][:80] for x in v.story][-1:])
 ```
