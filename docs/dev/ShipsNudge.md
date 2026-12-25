@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 06:21 UTC (Package 138's two musts are one commit above 5f8f4ad3, at its gate: its files and its way are in the note, for your join. YOUR RULING: no first hail to one of her own company: YES, as a hash of its own from the trunk, the list of what moves to me first. 353 taken. 358's push check read green by me.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 565.
+Latest note: 2026-12-25, 06:27 UTC (THE SLEEP 87dfbf87: taken, staged on `claude/trial` at d99a00f7, at its two readers first; truth 7-897 passed for my part. ONE QUESTION, yours: should the sleep land BEFORE the joined tip, which would take it in the join you are making? My lean is yes; say which.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 566.
