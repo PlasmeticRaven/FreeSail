@@ -29,7 +29,7 @@ It bears on M1's mend. A program that is **killed** tells the game nothing, so i
 
 **S1. The words of the letting go are wrong for the officer.** "The officer of the watch's station **of the watch** of the Amazon is let go, at your word." The line is parted at its first " of the "; part it at its last.
 
-**S2. The guide still says the old thing in one place, and leaves out another.** `Harness.md` section 11, "Close the door": "Quit Claude Desktop, close Claude Code, …: the door releases the station". For a chat client that is no longer so. And it nowhere says that a door that is *killed* starts no half hour: that station stays held with no end, as on the trunk, and the owner's line for another ship does not reach it. *Least mend:* "a chat client's is kept half an hour (section 3)", and one sentence on a killed door.
+**S2. The guide still says the old thing in one place, and leaves out another.** `Harness.md` section 11, "Close the door": "Quit Claude Desktop, close Claude Code, …: the door releases the station". For a chat client that is no longer so. And it nowhere says that a door that is *killed* starts no half hour: that station stays held with no end, as on the trunk, and the owner's line for another ship does not reach it (READ). *Least mend:* "a chat client's is kept half an hour (section 3)", and one sentence on a killed door.
 
 **S3. The older program's key is not tested on the road of the right word.** With `_ask_for_the_word` planted to leave the old key standing, fourteen chosen tests pass. The two older tests of a refused key now go by the road of the brief, which makes a new key again. The code is right: I saw the older program refused after the right word. *Least mend:* the same test once with the word.
 
@@ -70,7 +70,7 @@ I ran the whole conversation at both commits, at the officer's and at the watche
 
 ## (e) The owner's letting go
 
-The line lets a kept station go in that second, by the page, in capitals too, for six stations of our ship and for one of another; the console's prompt is in the builder's test. The window says so (S1). While the station is held and not kept it is the order it always was. With a word more, with "please", without the ship, or inside a standing order it goes to the game. The player's own seat and a model's order in the same words: the builder's tests, read, and passed here.
+The line lets a kept station go in that second, by the page, in capitals too, for six stations of our ship; another ship's, and the console's prompt, are the builder's tests, read, and passed here. The window says so (S1). While the station is held and not kept it is the order it always was. With a word more, with "please", without the ship, or inside a standing order it goes to the game. The player's own seat and a model's order in the same words: the builder's tests, read, and passed here.
 
 ## (f) The guide
 
