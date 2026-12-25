@@ -555,6 +555,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_crews.py::test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_it",
         "test_crews.py::test_truth_87_the_brig_promoted_sails_near_the_track_her_polar_gave_her",
         "test_crews.py::test_a_checkpoint_carries_a_crewed_ship_and_ticks_on_alike",
+        # carried fault 282: a ship slept an hour and woken, twice (its fast half beside it)
+        "test_crews.py::test_fault_282_a_ship_woken_again_believes_herself_where_she_is",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[tack]",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[wear]",
         "test_hands.py::test_tack_ship_belays_the_topgallant_being_set_and_it_resumes_after",
