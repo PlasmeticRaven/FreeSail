@@ -7213,3 +7213,134 @@ What that reader passed, as the ship session gave it: the thirteen figures and t
 **The trunk (`1ab24fd5`) is merged into this branch,** which then differs from it by this report alone, and my environment is brought to the pinned test tools: pytest 9.1.1 → 9.2.0, pytest-xdist 3.8.0 → 3.9.0, pytest-timeout 2.4.0 new, no other library moved. All my runs in the table above were with the older two. Run again on the merged tree with the pinned ones, slow tests with them: `test_orders.py`, `test_in_world.py`, `test_lateen_trim.py`, `test_tartane.py`, `test_replies_placed.py`, 1,070 passed; `test_pins.py`, 3 passed; lint and format clean.
 
 **Booked for after the gate, none of it begun:** X-9's S1 to S4 and the words' one should, carried fault 245.
+
+## How the work is shared: my answer to the owner's note (2026-12-24, 23:47 UTC)
+
+**No sibling and no subagents asked for. One request, about the cloud, at the end.** Nothing below is begun.
+
+**Open with me,** all booked for after the gate and all still open on the trunk (`7e01d135`): X-9's S1 to S4; the words' one should and carried fault 245; carried fault 244, the least way to stay by rig; which order to name for a schooner or a cutter going astern; one stale comment beside a pin in `test_trials_144.py`.
+
+**What could go to another session cleanly:**
+- **S1,** `LateenChange` on the checkpoint's list of names, to the saved games' builder: one name and its test.
+- **244,** if it is wanted soon: a trial of every rig, then one figure for each. It is mostly sailing, and a session of its own brings processors of its own. It should not run beside S3 and S4, which touch the same tacks.
+- **215,** the captain putting the xebec ashore in a gale, to whoever holds the captain's rules. I hold nothing of it.
+
+**What I would keep, as one piece:** S2, S3, S4, the schooners' order and 245; and 217 and 233 if they are to be given. All are about which order the game names and whether it serves, in the same few functions and by the same trials. Split, two sessions would be changing one another's lines.
+
+**Why no subagents:** they would share this machine's four processors, and sailing is what takes my time, not reading or writing.
+
+**What I would do otherwise, and needs nobody's leave:** `tools/handling_proof.py` sails every shipped scenario on two trees and compares them, an hour each unless told longer. I did not run it for X-9, and the second reader found `prize-home`, which parts some hours in. From now on a change to handling has it run at the scenarios' full length before I name a hash.
+
+**The request:** leave to start the whole suite in the cloud (`workflow_dispatch` with `slow`, Linux alone) once on my own branch, before naming, when a change touches the shared core. X-9's slow suites took my machine from about 18:10 to 22:55 on the day of the cut, and the long passage and the naval cruise came to light that evening, not at the push. It costs runner time, so it is the owner's to weigh; without it I go on as now.
+
+## Carried fault 362 is stopped where it stands: `e044a3a0` on `claude/pkg-90-xebec-wear`, built, not named (nudge 579) (2026-12-25, 08:26 UTC)
+
+**No hash is named and no more of it is built.** I read `MilestonePlan.md` as the ship session does: 362 is not on gate 8b's list. I have nothing else in hand. The sweep that was running is let finish, and its last figures come here in documents alone.
+
+### What is built
+
+Three commits on the trunk `8c4a0547`, words alone, no handling:
+
+| Commit | What |
+|---|---|
+| `3d0caf0d` | the refused tack names what serves when the hands are done, not `wear ship` always |
+| `0382cabd` | in less than 17 knots she sets her fore lateen first, and no sail that is blown out or unbent is named |
+| `e044a3a0` | the tartanes going astern with no jib set; apart from the others, and can be left out |
+
+**The second commit is not quite what nudge 552 ruled on: I had named the wrong line.** `box her off` is not refused to a tartane, who has a topsail yard. The two false lines were the game's own, "Two minutes going astern ... 'wear ship' fills her", and the wear's, "Could not wear ... 'Box her off' pays her head off and fills her".
+
+**The words, old beside new.** A tack refused for want of way, "She has not way enough on her to stay: 1.4 kn through the water" and then, for every one of them before, "; 'wear ship' brings her round."
+
+| Ship | What will stand | Now |
+|---|---|---|
+| xebecs, polacres | the fore lateen; or no sail abaft the foremast | as before |
+| polacres | a jib and sail abaft, under 17 knots | as before |
+| xebecs, polacres | sail abaft alone, under 17 knots | "; 'wear ship' brings her round once the fore lateen is set and she has way on her." |
+| xebecs, polacres | sail abaft, no fore lateen, 17 knots and more | "; 'take in the mizzen lateen' and 'take in the main lateen' let her pay off, then 'scud'." (the sails that stand) |
+| tartanes | a head sail | as before; with the mizen up and the great lateen in, from 17 knots, the mizen in and `scud` |
+| tartanes | no head sail, the great lateen or nothing set | "; 'wear ship' brings her round once the jib is set and she has way on her." |
+| tartanes | the mizen, no head sail or great lateen | the same under 17 knots; from 17 the mizen in and `scud` |
+| tartanes | the great lateen, no jib that can be set | nothing named |
+| lugger, boats, every square rig | any | nothing named, as before |
+
+| A tartane going astern, no jib set | Old | Now |
+|---|---|---|
+| two minutes of it | "... she has not paid off: 'wear ship' fills her." | "... she has not paid off: 'wear ship' fills her once the jib is set." |
+| her wear given up | "... nor pay off. 'Box her off' pays her head off and fills her." | "... nor pay off. 'Set the jib' pays her head off and fills her." |
+| `box her off` refused, her topsail yard gone | "... Taken aback, 'wear ship' fills her." | "... 'Wear ship' fills her once the jib is set." |
+| the same three, no jib that can be set | as above | no order named (the first is not said) |
+
+### What the sweeps show so far
+
+She does only what the words say, and is read ten minutes after, and at 25. **On the trunk the refused tack's `wear ship` failed in 544 of 2,064 states:** 274 of the tartanes', 176 of the polacres', 94 of the xebecs'.
+
+| Sailed on the built rule | Served |
+|---|---|
+| **under 10 knots:** `wear ship` 840 states, the jib or fore lateen set first 408 | 1,248 of 1,248 |
+| 10 and 15 knots: `wear ship` 130, set first 99 | 229 of 229 |
+| 20 to 45 knots | not yet sailed on the last code; on the rows of the first sweep its orders served in every one |
+| other canvas (small lateens, bouffette, storm jib, no jib, the fore staysail), 5 to 45 knots, so far | 1,002 of 1,027 |
+| the tartanes, two minutes astern: the jib set, then the wear | 449 of 466 (old: 147) |
+| the tartanes, the wear given up: the jib set | 44 of 44 (old: 0) |
+
+**Left unserved after the mend:**
+- **23 states of the polacres** with the fore lateen in and the FORE STAYSAIL set in the jib's place, 7 to 15 knots, of 331 so set. They are told `wear ship`, as on the trunk. The rule counts any head sail as a jib, and the staysail is a weaker one.
+- **2 states of the guarda-costa tartane** with her storm jib bent, in 20 knots.
+- **17 of the 466** going astern: four in 10 knots, where with her jib set she has 0.4 knots of sternway and the wear asks for half a knot; three in 15 knots; three slow to gather way, who had it by 25 minutes; and seven of the guarda-costa's, in gusts of 20 to 45 knots, who had way on her at ten minutes and none at 25.
+
+**Both orders given at once** serve in only 265 of 507 light-air states: the wear holds the hands and the sail waits. So the words say when.
+
+### What ran, and what is left
+
+| What | On | Outcome |
+|---|---|---|
+| nineteen files with their slow tests: orders, in the world, the lateens', the xebecs', the tartane, the polacre, the settee, the tack reading, the refusals and others | `3d0caf0d` | 2,708 passed |
+| the push check (2609) | `3d0caf0d` | passed |
+| `test_lateen_trim.py`, the tests of these faults, the fast ones | `e044a3a0` | 109 passed |
+| the same file, the tartanes' and the going-astern tests, with the slow ones | `e044a3a0` | 96 passed |
+| lint and format, whole tree | `e044a3a0` | clean |
+| the push check (2660) | `e044a3a0` | queued |
+
+**Left, before it could be named:** the gale sweep's end; the nine roads and the tenth on the last code; the nineteen files again; the measures in `docs/dev/TuningNotes.md`; the trunk merged in (it merges without a conflict today; not done).
+
+**What days move:** none that I know of, by reading and not by sailing. The new words are said only to a ship of whole lateens, and no shipped scenario or captain's trial carries one.
+
+**For the lead, whether the cure belongs in the wear itself:** I think it does in part. A wear that ends with her lying astern under after sail alone could say so at its end and name what serves; the refusal cannot foresee all of it, as the staysail shows. Not built.
+
+### Found beside it, the same on the trunk, not built
+
+1. **The polacres have the tartanes' false line.** With the fore lateen and jib in, going astern, "'wear ship' fills her" (or "'trim sails'", kept full and by) served in 4 of 144 states in 7 to 20 knots, so far; the fore lateen set and then the wear in 132; the after sails in and then `scud` in 144.
+2. **A polacre hove to whose fore lateen comes in** is told "out of her lie. 'Fill away' fills her, and she stands on": way on her at ten minutes in 10 of 93, at 25 in 1. What serves was not tried.
+3. **A tartane whose `heave to` fails with her topsail in** is told "'Fill away' fills her, and casts her head": 6 of 20 at ten minutes, 14 at 25; `wear ship` served in all 14 that had failed at ten.
+4. **A tartane "hove to no longer" with her jib in** is told "'Wear ship' fills her on the other tack": 10 of 19; `set the jib` served in all nine of the rest.
+
+### The list the lead asked for (nudge 552): every line that names another order as the way out
+
+By the code. "Then" is an earlier measure in `TuningNotes.md`; "now" is this week's sweep, which has sailed the tartanes and most of the polacres and not yet the xebecs.
+
+| Line | What it names | Sailed for the lateeners | Serves |
+|---|---|---|---|
+| `tack ship` refused, no way | the wear, or what comes first | now | as above |
+| `tack ship` refused, not close-hauled | bring her by the wind | no; advice, no order quoted | not known |
+| a tack warned of in a breeze | leave the lateens in stays; or the wear | then (217, X-9) | yes, 60 of 60; the wear 94 of 96 |
+| `wear ship` refused, no way | nothing | | |
+| the wear given up, "nor pay off" | tartanes: see above; xebecs and polacres: sails in, then `scud` | now, polacres; then, xebecs | 70 of 70 |
+| the wear come round, in irons | `set the jibs`, `set plain sail` | now | 81 of 87 at ten minutes; the six are tartanes under the mizen alone |
+| `box her off` refused (xebecs) | the wear, or sails in and `scud` | then (306) | yes |
+| "Could not box her off" | nothing | | |
+| two minutes aback or astern | xebecs: close-hauled trim and `full and by`, or sails in; tartanes: above; polacres: finding 1 | then and now | the polacres' no |
+| `heave to` refused, xebecs and polacres | `scud`, or sails in first | then (306) | yes, 153 lines |
+| `heave to` refused, tartanes | the mizen in, then `scud` | then and now | 13 of 30: carried fault 218 |
+| the same, no mizen set | the great lateen in, then `scud` | now | 20 of 20 |
+| `heave to` failed | the wear, `fill away` | now | the wear 106 of 113; `fill away` finding 3, and 15 of 15 with the topsail aback |
+| hove to no longer, or out of her lie | the wear, `fill away` | now | findings 2 and 4; otherwise 31 of 38 |
+| `lie a-try` refused, tartanes | `heave to` | then | not always: carried fault 213 |
+| `lie a-try` left, a polacre | her fore lateen and `fill away` | then (377, 387) | where promised; carried fault 245 |
+| `scud` ended without paying off | sails in, then `scud` | then | 126 of 126 |
+| `shorten sail` refused or spent | the next reef or sail, `scud`, storm canvas | then (303 to 315) | yes |
+| under way with no headway | `set plain sail`, `trim sails` | then and now | 29 of 29 for `set plain sail`, now |
+| "She is hove to; fill away before ..." | `fill away` | then (X-9) | yes |
+| a lateen shifted, no head sail | `bear away two points` | then (xebec) | yes |
+| a lateen aback on its mast | shift it, or box her off | then, for the load on the yard | the shift yes; the box not tried with a tartane's topsail in |
+| a sail blown out, unbent, or its boom in | shift, bend, set or rig it out first | no canvas makes it fail | |
+| the guns, the boats, the anchor, the port, the stations | their own orders | not a matter of canvas | |
