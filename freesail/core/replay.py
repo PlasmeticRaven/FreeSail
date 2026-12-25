@@ -2067,7 +2067,7 @@ def _not_there_words(
         for r in block.get("agents") or []
         if int(r.get("stationed_tick") or 0) <= until
     ]
-    given, followed = left_out.inputs_aboard(data, ship, until)
+    given, followed = left_out.inputs_aboard(data, ship, until, lost)
     acts = [a for a in data.get("station_acts") or [] if str(a.get("ship") or "") == ship]
     hers = [e for e in [*acts, *given] if tick <= int(e.get("tick") or 0) <= until]
     there = left_out.lost_until(data, ship, tick) if lost else None
@@ -2121,7 +2121,8 @@ def _not_there_words(
             ", but for any order you gave from her yourself, which was given to "
             f"{_ship_name(world, '', first)} instead"
         )
-    if followed and own:
+    his = world.__dict__.get(left_out.HIS) or {}
+    if followed and own and his.get("ship") != ship:  # (else he was aboard her, and that is said)
         said += f". You were following her, and are following {_the(own)} now"
     stations = [s for s in dict.fromkeys(seated) if s]
     if not stations:
@@ -2366,7 +2367,7 @@ def _where_he_is_words(data: dict[str, Any], world: Any, until: int) -> list[str
         else:
             said += (
                 f" {moment}, you are aboard {put}, as you were in the game as it was played, and "
-                f"what you ordered from then on is given there: {given}."
+                f"what you ordered from then on is given there{f': {given}' if done else ''}."
             )
     return [said]
 

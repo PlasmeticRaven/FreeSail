@@ -931,7 +931,7 @@ def hoist_in(world: Any, hull: Any) -> str:
     # the drivers back to the ship before anyone moves, so that the lines land where they did
     was_followed = getattr(_root(world), "followed", None) == hull.id
     if was_followed:
-        _root(world).follow_him(str(ship_hull.id))
+        _root(world).follow_him(str(ship_hull.id), body=False)
     for p in people:
         if str(getattr(p, "home", "") or "") == str(hull.id):
             continue  # her own crew go back into the ship's muster with her
@@ -1437,7 +1437,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
             p.where = "lost"
             lost.append(p.name)
         if getattr(_root(world), "followed", None) == hull.id:
-            _root(world).follow_him(str(ship_hull.id))
+            _root(world).follow_him(str(ship_hull.id), body=False)
         hull.record(
             Severity.URGENT,
             "boat.lost",

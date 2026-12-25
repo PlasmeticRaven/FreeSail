@@ -621,9 +621,10 @@ class World:
     # ...and a record of each ship done with that something was done aboard of: her number, her
     # name, and the tick she went. Her stations' record is to be kept in it (carried fault 249).
     ships_gone: list[dict[str, Any]] | None = None
-    # each change of the ship followed that came of the player's body going into another, and of
-    # no input: a save's one word for which ship an order that names none was given in (package
-    # 138, carried fault 329). None: a game from a checkpoint of before it
+    # each time the player's body went into another ship, and the ship then followed where she is
+    # not that one (`view`). It is no input, and is a save's one word for where he was and for
+    # which ship an order that names none was given in (package 138, carried fault 329). None: a
+    # game from a checkpoint of before it
     his_moves: list[dict[str, Any]] | None = None
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
@@ -791,15 +792,32 @@ class World:
             "routine", "driver.follow", f"Following the {name}.", {"ship": hid, "name": name}
         )
 
-    def follow_him(self, hid: str, put: bool = False, view: str = "") -> None:
+    def follow_him(self, hid: str, put: bool = False, view: str = "", body: bool = True) -> None:
         """The ship followed is the one the player's body has gone into: a consequence of an
         order and no input, written down for a load whose replay has not that ship. `put`, by a
-        load, which the next makes again; `view`, the ship he follows there by his own choice."""
+        load, which the next makes again; `view`, the ship he follows there by his own choice;
+        not `body`, where the ship followed is another and he has not gone into her (yet)."""
         self.followed = view or hid
-        if self.his_moves is not None:
-            at = {"tick": self.clock.tick, "after_inputs": len(self.inputs), "ship": hid}
-            at |= ({"put": True} if put else {}) | ({"view": view} if view not in ("", hid) else {})
-            self.his_moves.append(at)
+        self._moved(hid if body else self.his_body, put)
+
+    def went_into(self, hid: str) -> None:
+        """The player's body has gone into a ship, and the one followed is as it was: she already,
+        by a driver's word, or another."""
+        if hid != self.his_body:
+            self._moved(hid)
+
+    @property
+    def his_body(self) -> str:
+        """The ship the player's body went into last by the record, the game's first till then."""
+        return str(self.his_moves[-1]["ship"] if self.his_moves else self.__dict__["_own"].id)
+
+    def _moved(self, body: str, put: bool = False) -> None:
+        if self.his_moves is None:
+            return
+        at = {"tick": self.clock.tick, "after_inputs": len(self.inputs), "ship": body}
+        view = self.__dict__.get("followed")
+        at |= ({"put": True} if put else {}) | ({"view": view} if view not in (None, body) else {})
+        self.his_moves.append(at)
 
     @property
     def followed_words(self) -> str:
