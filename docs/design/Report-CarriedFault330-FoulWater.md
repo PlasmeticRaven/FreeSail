@@ -1,6 +1,6 @@
 # How a ship works foul water: life beside the game
 
-The audit the lead ruled on 24 December 2026 in place of new features (carried fault 330, point 5). By package 134's builder, by reading the code on the trunk of 25 December (c1c9e62d) and measuring where a figure was wanted. **Nothing here is built, and nothing is without a ruling.**
+The audit the lead ruled on 24 December 2026 in place of new features (carried fault 330, point 5). By package 134's builder, by reading the code on the trunk of 25 December (c1c9e62d) and measuring where a figure was wanted. **Nothing here is built, and nothing is to be without a ruling.** The rock's own reach (carried fault 330) is built on a branch of its own and is not merged: on the trunk a danger still strikes within a cable at the least, and where this page speaks of that build it says so.
 
 *Of the sources.* For the lead the project has Falconer's *Sounding* and Lever, both in `Navigation1805.md`. What is said below of the pilot, easy sail, the anchor kept ready and the boat sent ahead is my understanding of the practice, with no page on file. A source should be found before anything is built on it.
 
@@ -8,7 +8,7 @@ The audit the lead ruled on 24 December 2026 in place of new features (carried f
 
 | What a ship had in life | In the game today | Verdict |
 |---|---|---|
-| The lead | Cast every five minutes in pilot water. No captain acts on what it says | **Missing:** the acting on it |
+| The lead | Cast every five minutes in pilot water, and worked into the reckoning. No captain alters course or sail for it | **Missing:** the acting on it |
 | The pilot | Comes aboard, conns, warns of each danger once, ten minutes ahead | Right as it is |
 | ... and in thick weather | Asks for the lead kept going and the anchor ready. No captain does either | **Built for one case:** the words and not the doing |
 | The written directions | A player reads them. A captain sails the port's track instead | Right as it is |
@@ -22,9 +22,9 @@ The audit the lead ruled on 24 December 2026 in place of new features (carried f
 
 **Three that I would put first,** in this order:
 
-1. **A captain who heeds the lead.** It is hove every five minutes and read by nobody. It is the one help of a ship that has lost her place.
+1. **A captain who heeds the lead.** It is hove every five minutes, and a cast that finds bottom mends the master's reckoning. But no captain alters course or sail because the water shoals.
 2. **The pilot's thick-weather words obeyed:** the lead every few minutes, and the anchor cleared away.
-3. **Easy sail on the last leg.** The owner has half 2 of fault 313 before him in effect already, and this audit finds the same want from the other side.
+3. **Easy sail on the last leg** (half 2 of fault 313). This audit finds the same want from the other side. It has not been put to the owner.
 
 The boat ahead is a new order and a new evolution. I would leave it for a package that wants it.
 
@@ -32,12 +32,14 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 
 **What is cast.** Three things heave it for a captain:
 - **His book, near the anchorage:** the hand lead every five minutes, from six miles of the anchorage in. Nine of the ten rôles have this line; the fisherman has not.
-- **Running for shelter:** every ten minutes.
-- **The captain himself on a long leg:** the hand lead every half hour where the chart has under twenty fathoms, the deep-sea lead every hour inside a hundred. He stops doing it in pilot water, and with a pilot aboard, because the book's own line is meant to have taken over.
+- **Running for shelter:** every ten minutes, in five of the ten books (merchant, packet, Indiaman, privateer, prize-master).
+- **The captain himself on a long leg:** the hand lead every half hour where the chart has under twenty fathoms, the deep-sea lead every hour inside a hundred, within fifteen miles of the coast; and she is brought to for it once in a watch at the most. He stops doing it in pilot water, and with a pilot aboard, because the book's own line is meant to have taken over.
 
 **Is it kept going?** In life a leadsman in the chains casts about as fast as he can recover the lead. Every five minutes is slow for that, and quick for the log. At five knots she runs four cables between casts.
 
 **What it can warn of.** I took every charted danger, came at it from eight sides at five knots, and asked whether the last cast before she struck would have told: five fathoms or less, or half the depth of a mile and a half off.
+
+*By reckoning over the chart's grid; no ship was sailed for it.*
 
 | A cast every | Told from half the sides or more | From fewer | From none |
 |---|---|---|---|
@@ -45,15 +47,15 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 | **5 minutes, as now** | **138** | **71** | **61** |
 | 15 minutes | 74 | 103 | 94 |
 
-(Two to four more have no open water round them on the chart's grid.) So the lead as it is cast today would give notice of about half the dangers from most sides. The interval is not the fault: a cast every minute gains one danger in twelve. *The figure is rough:* the depths are the chart's grid, which does not carry the rising ground close round every rock.
+(One to four more have no open water round them on the chart's grid.) So the lead as it is cast today would give notice of about half the dangers from most sides. The interval is not the fault: a cast every minute gains one danger in twelve. *The figure is rough:* the depths are the chart's grid, which does not carry the rising ground close round every rock.
 
-**What is said, and to whom.** The cast is a line in the log: the fathoms, and the ground when the lead is armed. It goes to the player and to the captain's book alike.
+**What is said, and to whom.** The cast is a line in the log: the fathoms, and the ground when the lead is armed. It goes to the player and to the captain's book alike. The master works every cast that finds bottom into his reckoning: he looks for that depth and ground on the chart within his doubt, and moves the account or confirms it. The captain steers by that account, so in this one way the lead does guide him.
 
-**What is done.** One order reads a cast, in the same nine books: "the anchorage", which says to come to an anchor when the water is shoal enough and the road is near. **No captain does anything because the water shoals.** He holds his course from fifteen fathoms to four.
+**What is done with the ship.** One order reads a cast, in the same nine books: "the anchorage", which says to come to an anchor when the water is shoal enough and the road is near. **No captain alters course or sail because the water shoals.** He holds his course from fifteen fathoms to four.
 
 **A gap.** The book's line begins six miles from the *anchorage*. At five ports the outer road is farther than that: Setubal (10.7 miles), Lisbon (9.6), St Malo (9.4), Brest (8.1) and Vigo (7.1). There a captain without a pilot goes the first miles of pilot water with no lead at all, since his own casts have stopped.
 
-*Verdict: the casting is right, or near it, with one gap. The heeding is missing.*
+*Verdict: the casting is right, or near it, with one gap. The reckoning's use of it is right. The captain's heeding of it is missing.*
 
 ## 2. The pilot
 
@@ -67,7 +69,7 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 
 ## 3. The written directions and the leading marks
 
-**The directions** are on the chart's features and in the ports' files, and a player can ask for them. A captain does not read them: he sails the port's track, which was drawn from them. By the chart session's count, 87 of the 167 dangers that do not always show have words on how to keep off, and 80 have none. As ruled, none are to be invented. The build's own test now holds the words that give a distance to the truth: a ship that keeps the berth they give does not strike.
+**The directions** are on the chart's features and in the ports' files, and a player can ask for them. A captain does not read them: he sails the port's track, which was drawn from them. By the chart session's count, 87 of the 167 dangers that do not always show have words on how to keep off, and 80 have none. As ruled, none are to be invented. When the reach is merged, a test of its own will hold the words that give a distance to the truth: a ship that keeps the berth they give does not strike. On the trunk she may.
 
 *Verdict: right as it is.*
 
@@ -81,7 +83,7 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 
 *Verdict: missing, but for that one case.* A player can do it with the orders there are.
 
-**The tide and the day.** Every port's file says the flood to go in and the ebb to come out, and both want daylight. The captain reads it at the outer road and before he weighs, and nowhere else. Where no tide is reckoned he goes at any hour, by night too. **He never asks how much water is over a danger on his way.** With the tracks clear of the dangers he does not need to; at the ports whose way still lies over one, it is luck.
+**The tide and the day.** Every port's file says the flood to go in and the ebb to come out, and both want daylight. The captain reads it at the outer road and before he weighs, and nowhere else. Where no tide is reckoned he goes at any hour, by night too. **He never asks how much water the tide in hand gives over a danger on his way.** His own rule for a danger ahead reads the chart at low water, and only out of pilot water, with no pilot and no land in sight. With the tracks clear of the dangers he does not need to; at the ports whose way still lies over one, it is luck.
 
 *Verdict: built for one case. It is enough where the track is clear, and the tracks are the chart's work. A captain who has anchored to wait for the tide never goes on (fault 312, which has its own page).*
 
@@ -97,13 +99,13 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 
 ## 6. The lookout and the warnings
 
-**By day** he sees a danger that shows at three miles. He calls it ten minutes before she would be on it, and again at four, if it lies within a point of her course. A captain on passage shapes his course again at the first call; when beating, his book puts her about. Four minutes is time for any ship to bear away or haul her wind.
+**By day** he sees a danger that shows at three miles. He calls it ten minutes before she would be on it, and again at four, if it lies within a point of her course. A captain on passage or beating shapes his course again at the first call. In company his book puts her about; so does a King's ship's or a commodore's on her station. No beating book has an order for the call. What puts her about when beating is the order for the nearness of the land, or the captain's own rule for a danger ahead by the chart, once in ten minutes and not in pilot water. Four minutes is time for any ship to bear away or haul her wind.
 
-**By night, in thick weather, or with the rock covered,** he sees nothing. By the lead's ruling he is not to.
+**By night, in thick weather, or with the rock covered,** he sees nothing. By the lead's ruling he is not to. Out of pilot water the captain's own rule by the chart, just named, still guards him then.
 
 **In time, noise, or an epitaph?**
 
-| The warning | In time? | What this build changes |
+| The warning | In time? | What the reach's build would change (not merged) |
 |---|---|---|
 | The lookout, ten minutes | In time | He says "she is standing into danger" only where her keel would strike; elsewhere "she will pass close by it" |
 | The lookout, four minutes | In time to bear away, not to tack | "She will be on it in four minutes" only where it is true |
@@ -113,6 +115,6 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 | A shoaling cast | **In time for half the dangers, and no captain heeds it** | Nothing |
 | "She has taken the ground" | An epitaph | Nothing |
 
-Until this build the warnings were true of a circle a cable wide, and so was the strike. Now that the strike is the rock's own size, the same words would have been noise for a ship that passes it well. That is why the words had to change in the same commit.
+On the trunk the warnings are true of a circle a cable wide, and so is the strike. When the reach is merged and the strike is the rock's own size, the same words would be noise for a ship that passes it well. That is why that build changes the words in the same commit.
 
-*One thing found:* a captain does nothing with the master's "the line crosses ...". He asks for the course, hears that it crosses a rock, and steers it. That is fault 287's first line, and its boards are drafted for the owner.
+*One thing found:* a captain does nothing with the master's "the line crosses ...". He asks for the course, hears that it crosses a rock, and steers it. That is fault 287's first line. Its boards are to go to the owner on a page before any of them is built.

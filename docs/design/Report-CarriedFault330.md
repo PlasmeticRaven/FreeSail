@@ -1,5 +1,7 @@
 # Carried fault 330: how far a rock reaches. The first report
 
+**Changed since by a later ruling.** This report proposes one margin, a quarter more, for every judged size. The lead ruled otherwise on 24 December 2026 at 23:42 UTC: a size by a source or by the pilotage is the size; a judged rock takes a quarter more; one that never shows at low water of springs takes half a cable more; a shoal or a bank is its extent, and not less than a cable; with no size, a cable. Do not build from the table in (c). The rulings in force are in `docs/dev/briefs/Rulings-Package134.md`.
+
 For the lead, by package 134's builder. By reading and by small probes on bb4a20b8 and 5d083577; nothing is built. The owner's ruling (24 December, about 21:29 UTC): "Certainly, the rock should only represent it's own size if known, and tending towards a more conservative size if unsure."
 
 ## In brief
@@ -8,7 +10,7 @@ For the lead, by package 134's builder. By reading and by small probes on bb4a20
 - **The first test, the owner's cutter, passes.** Sailed by the engine past the Blackstone at White's half cable, with the 50 m the chart session would give it, she goes by with 28 m to spare. Under the one-line rule (a judged size takes a cable) she strikes, as today.
 - **One number does three jobs today:** where the keel strikes, where a prudent man steers, and when he is warned. The design parts them.
 - **What moves is small, as far as I can see it.** In the 49 shipped days, as I sailed them, ships take the ground 18 times, and never on a charted danger. With the chart's step 0 in, one does: the Danish brig in `smack-falmouth`, on the Black Rock. By this design she was 50 m clear of it.
-- **A trap for whoever builds it.** The keel's test reads a list of dangers made once a minute. A small rock could be sailed over between two looks: at 8 knots, a rock of 15 m radius would be missed six times in ten. The list must be made wider in the same commit.
+- **A trap for whoever builds it.** The keel's test reads a list of dangers made once a minute. A small rock could be sailed over between two looks: at 8 knots, a rock of 15 m radius would be missed six times in ten (reckoned, not sailed). The list must be made wider in the same commit.
 
 ## (a) What the reach is today
 

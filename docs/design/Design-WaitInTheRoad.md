@@ -1,6 +1,10 @@
 # A captain who waits in the outer road for the tide (carried fault 312)
 
-A design, one page, for the lead's word. Nothing of it is built on any branch that will be named. The ruling it answers (the lead, 25 December, 00:11): "a captain who has anchored in an outer road TO WAIT FOR THE TIDE is not in port: he weighs and goes up on the next tide that serves."
+A design, one page, by package 134's builder.
+
+**Decided:** the lead ruled on it on 25 December 2026 at 02:05 UTC (carried fault 312): THE 19 PORTS whose anchorage is beyond the reach of the road, built as this page designs it. **Not yet merged:** everything under "The design" is what is to be, and "What happens today" is the trunk.
+
+The ruling it answers (the lead's message of 25 December, 00:11): "a captain who has anchored in an outer road TO WAIT FOR THE TIDE is not in port: he weighs and goes up on the next tide that serves."
 
 ## What happens today
 
@@ -9,7 +13,7 @@ A captain bound for St Malo at the wrong tide anchors in the bay of La Fresnaye,
 1. **"In port" asks only where she lies.** The captains' tables hold one rule for it, "anchored in port": an anchor down, within reach of any of the port's places. The outer road is one of those places.
 2. **Were he to wait, nothing would weigh him.** The book for a ship at anchor has an order for it, "the tide to go in". It fires only at the turn of the tide, and only if that turn falls by day with the visibility readable. In a scenario with a wind of its own and no kept weather it can never fire ("no weather is kept in this scenario"). At Brest the turn came at night, and was let go by.
 
-**It was ruled once already.** Package 45, item 3 (b): "at anchor within the port's reach he is in port and does his business from the road by the boat ...; waiting for the wind to go further in is only for a port whose anchorage is beyond the reach". The first half was built. The second never was.
+**It was laid down once already,** in package 45's own rules, written from the owner's notes. Item 3 (b): "at anchor within the port's reach he is in port and does his business from the road by the boat ...; waiting for the wind to go further in is only for a port whose anchorage is beyond the reach". The first half was built. The second never was.
 
 ## The design
 
@@ -24,7 +28,7 @@ A captain bound for St Malo at the wrong tide anchors in the bay of La Fresnaye,
 
 ## What it changes
 
-**The ports.** Of 127, the outer road is the anchorage at 73. It lies apart at 54, and at 35 of those the anchorage or the mooring is within the reach. **At 19 it is beyond,** and only these change. All 19 are entered on the flood by their files:
+**The ports.** Of 127, counted from the port files of the stage 58e508f7, the outer road is the anchorage at 73. It lies apart at 54, and at 35 of those the anchorage or the mooring is within the reach. **At 19 it is beyond,** and only these change. All 19 are entered on the flood by their files:
 
 | Port | Miles from road to anchorage | Port | Miles |
 |---|---|---|---|
@@ -41,7 +45,15 @@ A captain bound for St Malo at the wrong tide anchors in the bay of La Fresnaye,
 
 **A trader at one of these no longer trades from the road.** Today she sends her boat for the prices and her goods from there: three miles at Cadiz, eight at Brest, eleven at Setubal. She will go up first and trade at the anchorage. Her voyage takes up to a day longer.
 
-**A captain's voyage ends later** at these ports, when she lies at the anchorage. Two shipped scenarios are bound for Brest, `directed-passage` and `merchant-intent`, and their recorded days may move. They are to be measured, old beside new.
+**A captain's voyage ends later** at these ports, when she lies at the anchorage. Four shipped scenarios have a captain bound for Brest, and all four are to be sailed old beside new:
+
+| Scenario | Who is bound for Brest | In her first 24 hours |
+|---|---|---|
+| `directed-passage`, `merchant-intent` | the merchant ship herself | comes to some 24 miles from the outer road and no nearer |
+| `captive` | the Didon, frigate, in full detail from the start | some 20 miles |
+| `the-channel-observed` | the Harpy, "run home to Brest" | some 12 miles, at the end |
+
+Those are the hourly places in my own runs of the days before this design. **So in a recorded day none of the four comes to the road, and the wait is not met in it.** To see it they must be sailed on into the second day.
 
 **What does not change:**
 
@@ -67,8 +79,8 @@ Two throwaway changes to the captain, on the stage 58e508f7: the wait kept, and 
 
 **Two builds of it failed first,** and both are in the design's points above. With only the state mended she never weighed: the book's order cannot fire in such a scenario. With the captain weighing her and the road still his mark in hand, she turned back for it at St Malo and struck at 14:37.
 
-## What I ask
+## What I asked, and the answer
 
-- **The 19 ports, or all 54?** I recommend the 19. It is package 45's ruling as it stands. At the other 35 a boat can trade from the road, and to send every captain farther in would move many recorded days. That would be a change of what the owner ruled, and so for the owner.
+- **The 19 ports, or all 54? Ruled: the 19** (the lead, 25 December, 02:05), as I had recommended. It is package 45's rule as it stands. At the other 35 a boat can trade from the road, and to send every captain farther in would move many recorded days.
 - **I see no other point that needs the owner's word.**
-- **The size:** one note kept, one condition, one act, and the squadron's reading, with four tests: the tide missed and taken the next day; a winter's day with none; a wait for the wind; a port within the reach unchanged. It is of the captains, so two readers and the two Brest days.
+- **The size:** one note kept, one condition, one act, and the squadron's reading, with four tests: the tide missed and taken the next day; a winter's day with none; a wait for the wind; a port within the reach unchanged. It is of the captains, so two readers and the four Brest days.
