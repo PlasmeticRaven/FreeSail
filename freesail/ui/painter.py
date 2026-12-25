@@ -66,6 +66,11 @@ START_WAIT_S = 30.0
 # it is let go is drawn (`Chromium.draw`; nudge 444: one late picture had ended them all).
 # Judgement: four fifths leaves the reply time to cross back.
 PAGE_BOUND = 0.8
+# The part of the tool's wait within which the page may still be telling which ships are in the
+# picture it has drawn (the lead's nudge 541: that telling may never cost the picture itself). It
+# begins no drawing for it that would end later, and says in words that it had not the time. Half,
+# by judgement: what is left is for a slower machine's last drawing and the answer's way back.
+TELL_SHARE = 0.5
 
 # The words for a picture the browser did not draw in time, and for one asked while the browser is
 # still held by it, which costs its asker nothing (nudges 258 and 444).
@@ -230,14 +235,28 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
     lie ("" with none in sight)."""
     if not isinstance(framed, dict) or not framed.get("of"):
         return ""
-    of, shown = int(framed["of"]), int(framed["shown"])
-    hidden, far = int(framed.get("hidden") or 0), int(framed.get("far") or 0)
+    of, lie = int(framed["of"]), [_on_the_bow(int(d)) for d in framed.get("elsewhere") or []]
     one, more = of == 1 and in_sight <= 1, in_sight > of
+    if framed.get("untold"):
+        # no word of any that she is in it or is not (the lead's nudge 541)
+        there = "One other ship is" if one else f"{max(in_sight, of)} other ships are"
+        whose = (
+            "She lies" if one else "The nearest lie" if len(lie) > ELSEWHERE_SAID else "They lie"
+        )
+        return (
+            f"{there} in sight; there was not the time to tell which of them the picture has. "
+            f"{whose} {', '.join(lie[:ELSEWHERE_SAID])}."
+        ).replace("which of them the picture has. She", "whether the picture has her. She")
+    shown = int(framed["shown"])
     why = [
         f"{n} {'lies' if n == 1 else 'lie'} that way {words}"
         for n, words in (
-            (hidden, "and cannot be seen: this ship's own side or gear is in the way"),
-            (far, "and cannot be made out in it, so far off"),
+            (
+                int(framed.get("hidden") or 0),
+                f"{UNSEEN} this ship's own side or gear is in the way",
+            ),
+            (int(framed.get("behind") or 0), f"{UNSEEN} another ship is in the way"),
+            (int(framed.get("far") or 0), "and cannot be made out in it, so small or so faint"),
         )
         if n
     ]
@@ -255,12 +274,13 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
             "her" if one else str(int(framed["best_shown"]))
         )
     if deck:
-        lie = [_on_the_bow(int(d)) for d in (framed.get("elsewhere") or [])[:ELSEWHERE_SAID]]
+        lie = lie[:ELSEWHERE_SAID]
         whose = "She lies" if one else "Others lie" if len(lie) > 1 else "Another lies"
         return f"{said}." + (f" {whose} {', '.join(lie)}." if lie else "")
     return said + ". You look past her from where you stand: to see a ship, stand opposite it."
 
 
+UNSEEN = "and cannot be seen:"
 ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the nearest first
 
 
@@ -597,6 +617,8 @@ class Chromium:
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
         asked = time.monotonic()
+        # by the clock the page reads as well
+        request = request | {"tell_by": int(1000 * (time.time() + TELL_SHARE * wait_s))}
         self._jobs.put((request, done, wait_s))
         try:
             return dict(done.result(timeout=wait_s))
