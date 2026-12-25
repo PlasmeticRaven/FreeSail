@@ -1454,22 +1454,16 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
     return None
 
 
-def said_to(ship: Any, text: str) -> tuple[str, str, str] | None:
-    """(the station, "may" | "may not" | "tell", his words) of a sentence of the captain's to a
-    station, as the deck reads whom it is to; None of any other."""
+def allowed_in(ship: Any, text: str) -> tuple[str, str, str] | None:
+    """(the station, "may" | "may not", his words) of a sentence that allows or forbids a station an
+    order by name; None of any other."""
     m = _ALLOW.match(normalise(text).replace(" , ", ", "))
-    if m is not None:
-        who = " ".join((m.group("who") or "").split())
-        station = _station_in(who, ship) if who else OFFICER
-        rest = m.group("rest").strip(" .")
-        return None if station is None else (station, "may not" if m.group("not") else "may", rest)
-    if recognises(text, ship) != "tell":
+    if m is None:
         return None
-    try:
-        station, words = _split_ask(text, ship, "tell")
-    except OrderError:
-        return None
-    return station, "tell", " ".join(str(words).split())
+    who = " ".join((m.group("who") or "").split())
+    station = _station_in(who, ship) if who else OFFICER
+    kind = "may not" if m.group("not") else "may"
+    return None if station is None else (station, kind, m.group("rest").strip(" ."))
 
 
 def read_grant(

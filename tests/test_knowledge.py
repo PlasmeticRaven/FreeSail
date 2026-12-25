@@ -3139,6 +3139,56 @@ def test_an_older_save_that_shows_when_he_allowed_a_thing_keeps_the_leave():
     assert tools.told_order(w, s.station.name, "tack ship")
 
 
+SPOKEN_FOR_HIM = (
+    # his standing order's words, and what he said before; what the officer may then do
+    ("belay that", "you may tack ship", False),
+    ("do not tack ship", "you may tack ship", False),
+    ("belay that", "tell the officer to tack ship", False),
+    ("tack ship", "you may wear ship", True),
+)
+
+
+@pytest.mark.parametrize("words, before, may", SPOKEN_FOR_HIM)
+def test_an_older_save_hears_what_a_standing_order_said_for_the_captain(
+    words, before, may, tmp_path
+):
+    """The load's reader on 0d08a853 (nudge 515): an older save's words were dated by the World's
+    inputs, and a standing order's are not among them. So a leave taken back by one stood again by
+    the checkpoint, and nothing was said; by the replay it did not."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit(f'standing order "a": every 5 minutes then tell the officer {words}')
+    w.submit(before)
+    w.run(400)
+    assert s.agent.told[-1] == words
+    assert tools.told_order(w, s.station.name, "tack ship") is may
+    named = [g.verb for g in s.grants()] or (["tack ship"] if before == "you may tack ship" else [])
+    told = list(s.agent.told)
+    played = json.loads(json.dumps(w.save()))
+    _of_an_older_build(w, s.agent, told, named)
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert not [x for x in report.words if "lapsed" in x]  # the log dates each of them
+    for g in (copy, replay.replay(played, ship_factory)):
+        assert tools.told_order(g, s.station.name, "tack ship") is may
+        assert tools.told_order(g, s.station.name, "wear ship") is (before == "you may wear ship")
+
+
+def test_an_older_saves_word_the_log_does_not_show_is_no_leave():
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit("you may wear ship")
+    _of_an_older_build(w, s.agent, ["set the royals"], ["wear ship"])
+    (said,) = reports.heard_at_load(w)
+    assert "has lapsed: set the royals." in said
+    assert s.agent.leaves_said() == ["wear ship"]
+
+
 def test_an_older_saves_words_from_before_the_station_was_last_taken_are_not_his():
     """The door's reader's plant that no test held: what the last officer was told is no leave of
     the one who has the station now, by the checkpoint of a build that kept them in one list."""
