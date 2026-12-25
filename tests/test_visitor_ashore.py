@@ -373,3 +373,18 @@ def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
     lynx.dealings.fetch_person(him)
     _run_until(w, lambda: him.aboard, 3.0)
     assert h.world is lynx and not h.visiting and h.agent.released
+
+
+def test_a_seat_held_is_alive_at_home_when_the_director_brings_its_man_off_the_shore():
+    """The code reader on efd4f2fb, older than it: his station held still, he was home and his seat
+    was dead in the ship he had visited: "no people are kept: the ship is not in a world"."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    e = w.world_order(f"person: {him.name} comes aboard the Lynx")
+    assert e.data.get("result") == "done", e.text
+    assert str(him.hull) == lynx.id and not h.visiting and lynx.agents[h.station.name] is h
+    assert "no people are kept" not in order("where am i")
+    assert "You are on the quarterdeck already" in order("go to the quarterdeck")
