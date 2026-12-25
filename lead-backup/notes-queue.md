@@ -3636,3 +3636,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Local running now (three): a347 (hails 7e6f927f, superseded tip), af7a (station's notes on the trunk), a3e6 (the mirror's code on $S/wt148m -> $S/revMirror/). Free: aefd, a30e, a80e (waits chart tip), ac31 (waits 138's tip).
 - Run 317 (St Malo, trial-10): twelve jobs READ green (logs in $S/check-51695336272/); Windows shards 0 and 1 running at 07:02.
 - Company's hail f66ae91f NOT named (whole suite 51742080038 queued); widening one_company ruled in as its own commit.
+
+== 25 Dec 07:10 UTC ==
+- 376: ships session's account of the play copy recorded (cut at 180 s; bridge program started anew each cut; station released on the way out at cuts 1 and 4; brief whole once in four; evening's programs ran --wait 14330, entries now 55). Passed to 148 as (d1)-(d3) (fired 07:10). 148's study = docs/design/Report-DoorStandBy.md on its branch, AFTER the name hash; then TO THE OWNER with the page.
+- Nudge 573 pushed: company's pinned line (test_brains ... speaks_her_within_hail) NOT flipped bare: builder says where a cruiser speaks a merchant on the new tree; if none -> THE OWNER. Company's hash now ddbaaf54 (not named).
+- Trial of the one rule: 178 sentences, none escapes now; S1 save guard in. Boats' three built with tests.
+- af7a EARLY WORD (station's notes on trunk): item 1 ON THE TRUNK IN PART (a wear that leaves her in irons holds all hands to its 900 s limit and starves the very order it advises, 'set the jib'; captain IS told 'the hands are wearing ship' once; no line says belay frees them; cause WearScript.tick/_at_her_limit, wear_timeout_s 900). Item 7: the three clauses are real events; 'a sail spoken' CAN NEVER FIRE (hail.exchange raised nowhere); WITHOUT the deck a wait for an event has no bound (with the deck it ends at eight bells) = slept-through; 'a landfall' with land in sight never fires; 'the boat's report' accepted with no boat out. FULL VERDICT TO COME ($S/revNotes/VERDICT.md) -> then allot faults (next free 377) and place them.
+- a347 (hails 7e6f927f) FINAL: FAIL on the two known musts (M1 director.seated before start: replay parts; M2 gone_visiting in the boat home), S1 ('out of hailing distance' read as 'a sail within hail'), S2 (no test of the ten minutes beginning again). Copied to lead-backup/verdict-hails-7e6f927f-local.md (TO PUSH with next backup); TO PASS in nudge 574 for the hails' builder. a347 now FREE.
+- Local running: af7a (notes), a3e6 (mirror). Free: aefd, a30e, a347, a80e, ac31.
+- Run 317: 13 of 14 read green; Windows shard 1 running at 07:05.
+- NEXT NUDGE 574. NEXT FREE FAULT 377.
