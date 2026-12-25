@@ -665,6 +665,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ui.console.Pace",
         "freesail.ui.guard.Guard",
         "freesail.ui.guard.PageGuard",
+        "freesail.ui.guard.Unframed",
         "freesail.ui.harbour.Door",
         "freesail.ui.harbour.Harbour",
         "freesail.ui.harbour._Job",
@@ -677,6 +678,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ui.server.Driver",
     ),
     "a picture on its way to a station: the save keeps a note of it and not the thing": (
+        "freesail.agents.pictures.NotInSight",
         "freesail.agents.pictures.Painter",
         "freesail.agents.pictures.Picture",
         "freesail.agents.pictures.Seat",

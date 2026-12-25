@@ -1123,7 +1123,8 @@ class Console(FaultKeeper):
 
         self.painter = Painter()
         pictures.set_painter(self.world, self.painter)
-        app = FastAPI(title="FreeSail agents")
+        # with none of FastAPI's own pages (carried fault 358), as the game's server
+        app = FastAPI(title="FreeSail agents", openapi_url=None)
         app.include_router(router)
         # the doors' own rule (package 115, part A): no web page seats a station here either
         from freesail.ui.guard import Guard, guard_app

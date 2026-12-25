@@ -2350,8 +2350,13 @@ def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str])
             ident = str(r.get("ident") or f"{ship or left_out.FIRST}/{name}")
             if str(r.get("state") or "") == "released" or int(r.get("stationed_tick") or 0) > until:
                 continue
+            hull = world.hulls[ship] if ship else world.first_hull
+            # by who is there, and not by the seats' numbers alone: a second to have a station is
+            # given, by the acts, the number of the first, who was lost in his prize
+            now = (getattr(hull, "agents", None) or {}).get(name)
+            if now is not None and now.started and not now.agent.released:
+                continue
             if ident not in held:
-                hull = world.hulls[ship] if ship else world.first_hull
                 empty.append(f"{_ship_name(world, ship, hull)}'s {name}'s")
     if not empty:
         return ""

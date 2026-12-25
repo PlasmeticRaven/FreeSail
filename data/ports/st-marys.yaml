@@ -51,6 +51,7 @@ source: "White 1835 pp. 13-17; Imray 1874 pp. 104-108; the Regulations of 1806, 
 # Road; the mooring is the Pool off Hugh Town, where small craft lie and a ship drawing
 # more goes to the Road instead.
 outer_road:
+  feature: st-marys-sound-mouth
   name: the mouth of St Mary's Sound
   lat_deg: 49.9020      # the fair way between the Woolpack and the Bartholomew Ledge, half a
   lon_deg: -6.3270      # mile south of them (the chart's water, 12 m at the datum)
