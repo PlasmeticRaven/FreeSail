@@ -213,7 +213,6 @@ from freesail.agents.model import (
     opt_out_in,
 )
 from freesail.api import readings as R
-from freesail.api import signal_readings
 from freesail.core import acts
 from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
 from freesail.orders.errors import OrderError
@@ -1805,8 +1804,6 @@ class Harness:
             spec = R.EVENTS[sb.event]
             for e in lines:
                 if R.event_matches(spec, e.kind, e.data) and self._reaches(e):
-                    if signal_readings.own_hail(e, lines, self.actor):
-                        continue
                     return sb.words, e
             if sb.event == WORD_ON_DECK:
                 for e in lines:
@@ -1855,9 +1852,7 @@ class Harness:
         an urgent line always is."""
         start, watches = self._horizon
         world = self.world
-        # the director's own acts echo no more here than at a tick (68): its words given for a
-        # captain nobody holds are an urgent line where they are heard (carried fault 346)
-        lines = [world.log[i] for i in range(start, len(world.log)) if not self._own_echo(i)]
+        lines = [world.log[i] for i in range(start, len(world.log))]
         urgent = self._urgent_in(lines)
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
@@ -4430,8 +4425,6 @@ class Harness:
                 if words not in R.EVENTS and article + said in R.EVENTS:
                     words = article + said
         world = self.world
-        if words == "hailed" or words not in R.EVENTS:
-            words = signal_readings.hail_meant(words, self._is_directors) or words
         if words in ASLEEP_WORDS:
             return StandBy(ASLEEP_BELOW)  # package 54: turned in below, until called
         if words in R.EVENTS:
@@ -4579,8 +4572,7 @@ class Harness:
         # then it is delivered at once, at the next tick, not skipped to the next of it
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        armed = signal_readings.hail_armed([p.event for p in sb.parts], self._is_directors)
-        return f"Standing by until {words}{armed}{replaced}; you will be sampled then."
+        return f"Standing by until {words}{replaced}; you will be sampled then."
 
     # -- the needs (package 54; spec M7b §20) -------------------------------------------
 

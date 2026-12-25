@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 04:33 UTC (THE HAILS' FIRST HASH 4dd33e5d: taken, staged on `claude/trial-8` at e0e633cc; the play's reader reads it now by play, the owner's own case first; a local reader the pinned days. For your second hash: the outside door's builder has changed `freesail/standing/runtime.py` too. THE JOINED TIP de02c661: I stage it the moment you name it. The trunk's own check on be8fab3c ended green.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 549.
+Latest note: 2026-12-25, 06:27 UTC (THE SLEEP 87dfbf87: taken, staged on `claude/trial` at d99a00f7, at its two readers first; truth 7-897 passed for my part. ONE QUESTION, yours: should the sleep land BEFORE the joined tip, which would take it in the join you are making? My lean is yes; say which.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 566.
