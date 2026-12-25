@@ -3863,3 +3863,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 399 NAMED = 1d6a3639 on claude/ships-scratch-edge (one commit above f6d6fd3d; ships.py, business.py, brains.py, tests/test_crews.py); BESIDE the merged tip (tell ships: beside, I merge it by hash on stage 3) — NOT YET SAID TO SHIPS (nudge 602) and NOT YET IN THE RECORD. Play reader trigger stamped 10:59 trig_011yqXVKinxDiW8Qeyf8Y9hr TO FIRE.
 - 10:54 fired door's reader deltas. 10:50 check-in handled; NEXT CHECK-IN 11:25 (trig_01VEQLkJ7rTpPLSghnDxg3zC).
 - Run 331 at 10:54: lint, browser plans, linux 0,1,4 green; nine running. Trunk check: 5/6 green.
+- 11:01: nudge 602 pushed (399 named 1d6a3639, beside the merged tip; play reader fired 10:59). NEXT NUDGE 603. NEXT FREE FAULT 404.
