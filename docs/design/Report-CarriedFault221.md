@@ -197,3 +197,47 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
 - **The four seeds at which the player's Amazon struck** (3, 53, 1805 and 9001), sailed again. The prize comes to an anchor of her own at all four, between 17:06 and 17:38, never aground. The Amazon still strikes at three of them, at 19:06, 18:02 and 18:01, in the same place and for the same reason. At seed 3 she lets go at 17:38, eight minutes later than before, and lies clear.
 - **The push check** on e04a1ae2: all three Linux shards green, 4,657, 3,879 and 4,033 passed and none failed. One failed as it is marked to, and 142 were skipped.
 - **Not run again on the merge:** the other truths, and the 49 days. A whole run in the cloud is still to come. It is asked for on 313's branch (`bb391418`), which stands on this hash.
+
+## 10. Six seeds that were one, and a prize a model commands (the lead's reader, 25 December)
+
+### The truth sailed one seed
+
+**Truth 7-1105 names six seeds and sailed seed 7 six times.** Its test wrote the seed on the scenario (`sf.scenario.seed`), where nothing reads it. The world is made with the seed it is given in the call, or with the scenario file's own (`make_scenario_world`). So what section 9 and the list just above say of "six seeds" was true of one.
+
+- **Mended:** each case gives its seed in the call, and first asserts that the world has it.
+- **The six as they truly are:** all six pass, sailed on be8aa737 with nothing changed but the test. The prize comes to an anchor of her own in the outer road at every one, and is never aground.
+- **The thirty-four seeds of section 9 were truly thirty-four.** They were not sailed by this test but by a script, which set the seed where it is read (`sf.seed`, then `make_scenario_world(sf)`). Its results show it: no two of the thirty-four have the same two times of anchoring.
+- **No other test has the fault.** Every test file was searched, on the trunk of 25 December and on each branch of this package, for a seed set in the dead place, and for a test that takes a seed and does not use it. One dead line was found and no false claim: `tests/test_far_action.py:31` writes `w.seed_used`, which nothing reads, in a helper whose callers never give a seed.
+
+### A prize whose captain's station is held
+
+**What was wrong.** With a model at her captain's station the rule still let her go. It struck her book and her station, and laid no passage, since the command was not her own captain's to use. The model was told nothing. The player was told that she made her own way in, and she did not.
+
+**The ruling:** she is not let go by rule. She keeps her book and her station, as on the trunk; what her captor's leaving means is for whoever holds the station to judge, and he is told.
+
+**What is done** (`Captain.held`, `Squadron._own_way_in`, `Squadron._tell_whoever_holds_her`):
+
+- **Held** means a model with the deck, or the player's own hand on her, her captain standing aside. A model whose door has gone silent does not hold her: her captain's judgements stand in then, and the rule is his.
+- **Two things are told aboard her, each once,** in her own log:
+  - off her port, or the land close: "We are off Falmouth, where we are bound: by our reckoning its outer road is five miles and a half off. If we keep our station we go where Amazon goes. What we do now is our captain's to order." Bound for another port: "The land is close: by our reckoning a mile off, and we are bound for Plymouth. ..."
+  - her captor gone in: "Amazon is gone in to Falmouth, and we are bound for Falmouth. What we do now is our captain's to order.", or "Amazon has come to an anchor, ...".
+- **The line is urgent, and of a kind that wakes a sleeper.** A model that is standing by is called by an urgent line and by no lesser one. Told in a quieter way it would have read of it at its next bell, some of them after she had struck.
+- **The player hears nothing of a way of her own,** since she has none. She stays a member of his set, and what is said of her there is as on the trunk.
+- **Parted by an order** (`squadron "...": detach`, the signal to part company, the set dissolved) while her station is held: the same fault by another door, and mine, for on the trunk her book was not struck. Nothing of hers is struck now. She is told "We are of the company no more: detached by order. The order to keep our station stands till our captain ends it." This holds for any ship of a set, and not a prize only.
+- **The station given up,** her own captain judges again: in company, he is let go by the rule at the next minute; parted meanwhile, he lays her passage.
+
+**She may still be led ashore.** The rule does not save a prize that a model commands and leaves on her station. Sailed so: `prize-home` as shipped, seed 7, a made-up model seated aboard her which only stood by. It was told that the land was close at 16:16, and that the Amazon was gone in at 17:23. She kept her station and struck at 18:24, at eight knots, two hours and eight minutes after the first of the two. On the trunk, with her own captain, she strikes at 18:54. This is the model's own conn, or the player's, which is the game.
+
+**The player as her master.** He cannot take command of a ship that is in a squadron: the game refuses it (`world/command.py`, "her command is the squadron's"). So the case met in play is his order given aboard her, at which her captain stands aside. That is what the test tries.
+
+| Test | On be8aa737 |
+|---|---|
+| A prize a model commands is told once and not let go: off her port, the land close, her captor in (three cases, a made-up model seated) | book and station struck, the model told nothing, the player told of a way of her own |
+| The player's hand on her is told the same; her command given back, she is let go | nothing told |
+| Parted by an order while a model commands her, he is told; the station given up, her captain lays her passage in | her book struck, nothing told |
+
+**Each part was broken in turn, and a test failed for it:** the rule let go a held prize; told every minute; told quietly, so that no stand-by is ended; parted by an order and struck; the player's hand counted for no hold; and her captain, his station given back, left in company with nobody.
+
+**The player's page** (`docs/primer/27-the-prize.md`) says it in three sentences.
+
+**What moves elsewhere:** nothing. The new code is reached only by a ship of a set whose captain's station is held. No shipped scenario seats a model by itself.

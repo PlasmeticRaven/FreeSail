@@ -25,6 +25,8 @@ The boat crosses with a prize master and a prize crew, and the log says what was
 
 **In company she follows you, and looks to nothing else.** She steers by where you are, and not by the land, so do not take her close under it. Two leagues off the port she is for, or with the land within three miles of her, or as soon as you go in anywhere or come to an anchor, she parts company and makes her own way ("Deux Frères parts company, to make her own way into Falmouth"). With her few hands she takes in sail a league short of the road, goes no farther than the outer road, and lies there at her anchor for the court.
 
+A prize with a model at her captain's station, or under your own orders aboard her, is not let go so. She keeps her station on you, and her captain is told once that the land is close, and once that you have gone in. What she does then is for whoever has the command of her; left alone, she will follow you on to a rock.
+
 A ship that cannot spare a prize crew does not take possession: the refusal says so, and a prize not worth her men is burnt (below).
 
 ## The readings

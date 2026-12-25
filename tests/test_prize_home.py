@@ -10,6 +10,8 @@ from types import SimpleNamespace
 import pytest
 
 from freesail import units
+from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
+from freesail.agents.remote import make_station
 from freesail.core import replay
 from freesail.ship.parts import SailState
 from freesail.world import captains as C
@@ -301,3 +303,116 @@ def test_fault_221_a_consort_aground_and_no_prize_is_lost_to_the_set_as_before(o
     prize.vessel.position = Position(here.lat_deg - 9.0 / 60.0, here.lon_deg)
     lines = [ln[1] for ln in sq.minute(w) if ln[3].get("id") == vid]
     assert vid not in sq.members and "squadron.lost" in lines, lines
+
+
+def _a_model_at_her_captains_station(prize):
+    """A made-up model seated as the prize's captain, which stands by for the bell."""
+    stand = reply("", call("stand_by", until="eight bells"))
+    st = make_station(prize, "captain", SamplingPolicy.in_lockstep(600, "notable", "urgent"))
+    h = Harness(prize, st, Fake([stand] * 60, when_done=stand), save=lambda w, r: None)
+    h.model_name, h.door = "the fake captain", "runner"
+    h.start()
+    assert prize.captain.seated and prize.captain.held and not prize.captain.commands
+    return h
+
+
+ORDER = "What we do now is our captain's to order."
+KEEP = "If we keep our station we go where Amazon goes."
+TOLD = {
+    "off her port": (
+        "prize.land_close",
+        "We are off Falmouth, where we are bound: by our reckoning its outer road is "
+        f"five miles and a half off. {KEEP} {ORDER}",
+    ),
+    "the land close": (
+        "prize.land_close",
+        "The land is close: by our reckoning a mile off, and we are bound for "
+        f"Plymouth. {KEEP} {ORDER}",
+    ),
+    "her captor in": (
+        "prize.captor_in",
+        f"Amazon is gone in to Falmouth, and we are bound for Falmouth. {ORDER}",
+    ),
+}
+
+
+def _brought_to_it(w, prize, what):
+    """One of the three things that let a prize go, and neither of the others."""
+    port = w.dealings.ports["falmouth"]
+    road = port.outer_road.position
+    if what == "her captor in":
+        w.players.vessel.position = port.anchorage.position
+        return
+    if what == "the land close":
+        prize.captain.intent = C.read_intent(prize, "bound for Plymouth")
+    prize.navigation.set_reckoning(Position(road.lat_deg - 5.5 / 60.0, road.lon_deg))
+
+
+@pytest.mark.parametrize("what", list(TOLD))
+def test_fault_221_a_prize_a_model_commands_is_told_once_and_not_let_go(off_falmouth, what):
+    """Her captain's station held by a model, no rule parts her: she keeps her book and her
+    station, the model is told once why a prize under these rules would go, and a stand-by is
+    ended by it; the player hears of no way of her own. OLD (be8aa737): the book of `in
+    company` struck and her station with it, no passage laid, nothing said to the model, and
+    the player told she made her own way in."""
+    w, prize, sq = _read(off_falmouth)
+    h = _a_model_at_her_captains_station(prize)
+    w.run(5)
+    assert h.agent.stand_by is not None
+    vid, n, seen = str(prize.id), len(prize.log), len(h.turns)
+    assert not [ln for ln in sq.minute(w) if ln[3].get("id") == vid] and len(prize.log) == n
+    _brought_to_it(w, prize, what)
+    said = [ln for _ in range(3) for ln in sq.minute(w) if ln[1] == "squadron.parted"]
+    assert said == []
+    told = [(e.kind, e.text) for e in prize.log[n:] if e.kind.startswith("prize.")]
+    assert told == [TOLD[what]]
+    assert vid in sq.members and vid in sq.prizes and prize.captain.state == "in company"
+    assert "in company" in prize.standing.books_loaded()
+    assert prize.vessel.prize["company"] == sq.id
+    w.run(3)
+    assert TOLD[what][1] in str([t.content for t in h.turns[seen:]])  # his stand-by ended by it
+
+
+def test_fault_221_the_players_hand_on_a_prize_is_told_the_same(off_falmouth):
+    """The player's own order given aboard her, her captain stands aside: she is let go by no
+    rule while he does, and her log says what would have let her go. Her command given back,
+    she is let go when he has judged, and the player told so."""
+    w, prize, sq = _read(off_falmouth)
+    prize.submit("sound the well")
+    assert prize.captain.aside and prize.captain.held and prize.captain.state is None
+    n = len(prize.log)
+    _brought_to_it(w, prize, "off her port")
+    assert [ln for ln in sq.minute(w) if ln[1] == "squadron.parted"] == []
+    assert [(e.kind, e.text) for e in prize.log[n:]] == [TOLD["off her port"]]
+    prize.captain.carry_on()
+    parted = []
+    for _ in range(10):  # his first judgement, five minutes after
+        w.run(60)
+        parted = [e.text for e in w.log if e.kind == "squadron.parted"]
+        if parted:
+            break
+    assert parted == [f"{PRIZE} parts company, to make her own way into Falmouth."]
+
+
+def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_falmouth):
+    """`squadron "...": detach` with a model at her captain's station: nothing of hers is struck
+    and he is told. His station given up, her own captain lays her passage in. OLD (be8aa737):
+    her book struck, and no word of it aboard."""
+    w, prize, sq = _read(off_falmouth)
+    h = _a_model_at_her_captains_station(prize)
+    n = len(prize.log)
+    e = w.world_order(f'squadron "{sq.name}": detach {PRIZE}', "the test")
+    assert e.data["result"] == "done", e.text
+    assert [(e.kind, e.text) for e in prize.log[n:] if e.kind.startswith("prize.")] == [
+        (
+            "prize.parted",
+            "We are of the company no more: detached by order. The order to keep our station "
+            "stands till our captain ends it.",
+        )
+    ]
+    assert "in company" in prize.standing.books_loaded()
+    h.leave("the test is done", how="the test", final=True)
+    assert not prize.captain.held
+    w.run(300)
+    assert prize.captain.state in ("on passage", "beating")
+    assert prize.captain.legs and "in company" not in prize.standing.books_loaded()
