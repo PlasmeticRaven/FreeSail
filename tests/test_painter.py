@@ -113,6 +113,7 @@ def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
     canvas = Canvas(5, 4)
     P.set_painter(w, Painter(canvas))
     if going:
+        w.run(60)  # the brig's lookout raises the frigate: her name is not had on his deck
         order = "send the boat to the frigate with the captain"
     else:
         M.put_aboard(w, captain, w.own)

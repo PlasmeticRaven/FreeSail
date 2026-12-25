@@ -2106,6 +2106,7 @@ def three_ships() -> tuple[Any, dict[str, Any]]:
         assert e.data.get("result") == "done", e.text
     x = w.vessels.find("X").crew
     visitor = x.people.captain
+    w.run(60)  # the brig's lookout raises the frigate, whom her captain will send his boat to
     policy, wrote = SamplingPolicy.in_lockstep(300, "urgent"), {"aboard": False}
     for ship, hull in (("Y", w.vessels.find("Y").crew), ("the frigate", w), ("X", x)):
         for station in (captain(policy, 3600, world=hull), officer(policy, world=hull)):
@@ -3175,6 +3176,7 @@ def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_na
     w.run(61)
     x = next(v for v in w.vessels.vessels if v.name == "X" and v.crew is not None).crew
     assert [h.ship.name for h in w.hulls.values()].count("X") == 2
+    w.run(60)  # the brig's lookout raises the frigate, whom her captain will send his boat to
     visitor, said = x.people.captain, {"n": 0}
 
     def act(last, turns):
