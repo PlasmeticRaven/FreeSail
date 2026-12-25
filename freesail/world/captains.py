@@ -4458,15 +4458,6 @@ class Captain(Judgement):
             out += ["staysails"] if stay and "jib" in up else []
         return out
 
-    def _put_off_the_lead(self) -> None:
-        """A cast in hand, or waiting its turn, put off for the anchor. All hands to come to an
-        anchor put off the braces and the sheets of themselves, but the lead they wait for; and
-        a cast that waited its own turn behind the braces kept a prize from her anchor for five
-        minutes and for seven (carried fault 221)."""
-        runner = (getattr(self.world.ship, "extra", None) or {}).get("evolutions")
-        if any(i.evo.id == "heave_lead" for i in getattr(runner, "instances", None) or ()):
-            self.give("belay heave the lead", why="the hands wanted for the anchor")
-
     def _stream_changed(self, p: Perception, events: list[Any], leg: Leg) -> str:
         """Why the leg is to be laid again for the stream (package 58b, item 1), or "": the
         master's tide turned since it was laid (his `reckoning.tide` line), or the stream he
@@ -4639,7 +4630,6 @@ class Captain(Judgement):
         world = self.world
         if leg.kind == "road":
             if self.leg_i == len(self.legs) - 1:
-                self._put_off_the_lead()
                 self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
                 self._advance()
                 return
