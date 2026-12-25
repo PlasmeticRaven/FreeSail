@@ -96,6 +96,8 @@ What a cut teaches the bridge (`_adapt`) is held in the program and dies with it
   - **Why a model cannot fail it by accident:** what it needs is in its conversation, and failing costs it only the brief. A model whose client has shortened its conversation and lost the brief fails, and that is right: it needs the brief.
   - **Why a new chat cannot pass by accident:** the word is in nothing it can see, and one guess is all it has.
   - **What is never held back by the question:** the ways out, and the token in any argument. A question from the captain or an urgent line is said in the same result, so that nobody waits for a word while the ship is in danger.
+  - **Which text gains the line.** The last line of the station's brief as the bridge gives it to the model, and no other text: after the situation and the first sample, in the first result, in `get_brief`, in the `brief` prompt and resource, and in the result of a consenting answer that goes on to a station, below the station brief it carries. The game makes the word and hands it to the bridge with the seating; the bridge adds the line as it serves the brief (`Bridge.brief_text`, `_outcome`). The game's own brief is not changed, nor the door's note in it, because that note is written in the save and the word must not be.
+  - **The consent conversation is not touched.** Its brief, its questions, its reminder and what is told after an answer are other texts, made elsewhere (`consent.Conversation`, `Desk._begin_consent`), and no word of them changes. A model that is still in that conversation has no seating, so no word and no question about one.
   - **What it does not mend:** a new chat that shares the running program of an old one. The bridge cannot see that the chat changed, and today such a chat is given no brief unless the owner attaches it (`docs/agents/Harness.md`, "A new chat"). I name it so that nobody thinks it closed.
 
 **Step 3, the task form.** `stand_by` and the wait after `say` run as they do now, on the same worker and through the same `_hand_back` and `_wait`; what differs is only who is handed the result.
@@ -124,7 +126,7 @@ Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, t
 
 The rule on names is kept as the brief itself keeps it: a page's address is given because the brief asks for citations, and an address holds its maker's name.
 
-### 0.7 Chat first: the longest wait it can be given (added 25 December, 08:30 UTC)
+### 0.7 Chat first: the longest wait it can be given (added 25 December, 08:25 UTC)
 
 The owner's word through the lead: an hour is "far better than a minute and possibly sufficient if no other means is available", and it is for Chat "as much as the Code side, if not more". By the pages there are three roads, none of them tried:
 
@@ -224,3 +226,21 @@ The client's name, version, revision and the names of what it declares; the revi
 - The tests against a stand-in client of mine, and against the library's own client in both eras and in both guises.
 - Fourteen faults planted in copies of the program, one at a time: a cut not logged, a task given to a client that did not declare, a declaration remembered from an earlier call, a killed program not noticed, a client's words kept, and the like. Twelve were caught at first; the test of a cut was tightened and the other two are caught too. Six more were planted in what was added since (the two guises, the places, the lines at each start, the second look at a killed program), and all six are caught.
 - **Not run:** any real client. What the desktop app does is not known until the owner tries it.
+
+## Step 2 (a) and (c): what a cut teaches is kept
+
+Built, and **not yet named**: it waits for the ships session's merged tip, to be joined over first. Nothing of (b) is in it.
+
+**What changed.** `freesail/agents/holds.py` is new: which cuts are believed, and which holds were cut. `remote.py`: `Seat.hold`, `Desk.cuts`, `Desk._held_under_the_cut` (called once in `station`), a few lines in `turns`, `reply` and `_answer`, and `GameClient.client_cut`. `mcp_server.py`: `cut_off`, `contact`, `_send`, `_hand_back`, and two small functions; the margin, the floor and the words for a length of time moved to `holds.py` unchanged.
+
+**How it goes.** The bridge tells the game of a cut as soon as it hears of one. A program killed first says nothing, so the game also knows how long each call was meant to be held and when it was last polled, and works the cut out when the next program asks. That program is told the limit as it is seated and holds ten seconds under it. The owner's window says so, a brief sent then gives the wait as it is, and a model that is sent no brief is told in one sentence.
+
+**A judgement to look at: not every cut is believed.** A person who presses stop, or closes the app, cuts a call too. Were one such cut kept, every later wait would be shortened to the moment somebody pressed a button. So a cut counts at once only within a second and a half of a whole half minute, where the known limits all fall (60, 180, 240, 3,600 seconds), and otherwise when a second agrees. A person's cut lands there by chance about one time in ten. Within the one program a cut shortens the wait at once, as before.
+
+**What it does not do:** it never lengthens a wait again while the game runs; and it keeps a client's limit apart by the name the client gives, so two places of one app that give the same name share it.
+
+**Tried with real programs:** the bridge as a child process set to `--wait 14330`, a real game on a port, a held call cut after 30 seconds, and a second bridge. Three endings: the cut told and the program killed; the program killed with nothing told; the program let go in good order. In each the second bridge held 20 seconds from the start and said so.
+
+**A fault of my own, found and mended before this was pushed.** The game first looked at a cut's figure and not at whether the field was there, so a cut after 0 seconds was taken for an empty reply; where the captain's question had just opened the model's turn, it closed that turn unanswered. An older test failed 5 times in 16 on my tree and not once in 16 on the trunk, which is how it showed. Mended, it passed 24 of 24, and a test now holds that very case.
+
+**Planted faults:** ten, one at a time (every cut believed; a wait's own end counted as a cut; the killed program not worked out; and the like). All ten are caught.

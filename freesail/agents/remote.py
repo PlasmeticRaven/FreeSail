@@ -115,6 +115,7 @@ from freesail.agents.agent import (
     station_name,
 )
 from freesail.agents.harness import Harness, Playback, full_stop
+from freesail.agents.holds import Cuts, Hold, held_under, seconds_words
 from freesail.agents.model import (
     DATA,
     MODEL,
@@ -360,6 +361,8 @@ class Seat:
     # the real time the door last held a call open for the next turn (package 68,
     # `RECONNECT_S`): a door that comes back soon after is a cut call, not a new chat
     held_at: float = 0.0
+    # the call the door holds open now, or held last (package 152; `holds`)
+    hold: Hold | None = None
     # the director's seat the door is admitted under (package 67; `world.seats.match`),
     # its key on the parent World, and the World it is held on; "" for none
     director_seat: str = ""
@@ -503,6 +506,8 @@ class Desk:
         self.race = False
         # ...and a trial's (package 144): told it is a test, what test said plainly
         self.trial = False
+        # how long each door's client lets a call be held, as it has shown (package 152)
+        self.cuts = Cuts()
 
     def world(self) -> World:
         """The driver's World now, marked with the game's default saver (package 117): a
@@ -747,6 +752,7 @@ class Desk:
             seat = self.seat_at(name, ship)
             if seat is not None and seat.parent is not None and seat.parent is not parent:
                 seat = None  # the game was replaced (the console's replay): a new seat
+            body = self._held_under_the_cut(seat, key_name, model_name, body)
             stopped = self.stopped_words()
             if stopped and (seat is None or seat.released):
                 # the clock stopped by a fault (`core.fault`): no station is taken in this
@@ -1056,6 +1062,36 @@ class Desk:
                 ).strip()
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
 
+    @staticmethod
+    def _door_of(seat: Seat) -> tuple[str, ...]:
+        """What a client's cuts are kept by (`holds.Cuts`)."""
+        return (seat.address, seat.model_name, seat.client)
+
+    def _held_under_the_cut(
+        self, seat: Seat | None, address: str, model_name: str, body: dict[str, Any]
+    ) -> dict[str, Any]:
+        """A door that holds calls (`hold`, in seconds) asks for a station: a call the
+        last door of the same model left unfinished was cut with its program; and where
+        the client is known to cut a call sooner than this door would hold one, the owner
+        is told so, and the door's words in the brief say the wait as it will be
+        (package 152; the door itself is told by `client_cut` in the answer)."""
+        if seat is not None and seat.model_name == model_name and not seat.harbour_mcp:
+            self.cuts.ended(self._door_of(seat), seat.hold)
+        client = " ".join(str(body.get("client") or "").split())
+        limit = self.cuts.limit((address, model_name, client))
+        meant = float(body.get("hold") or 0.0)
+        if limit is None or held_under(limit) >= meant:
+            return body
+        held = seconds_words(held_under(limit))
+        self.say(
+            f"FreeSail: this client has cut a held call after {seconds_words(limit)}, and the "
+            f"door is set to hold one for {seconds_words(meant)} (--wait {meant:g}). Calls are "
+            f"held for {held} at a time instead."
+        )
+        note = str(body.get("door_note") or "")
+        note = note.replace(f"for up to {seconds_words(meant)}", f"for up to {held}")
+        return {**body, "door_note": note}
+
     def _attach(self, seat: Seat, door: str, body: dict[str, Any]) -> dict[str, Any]:
         """The same model asks for a station it holds (a door restarted, or another door
         of the same model): the door reads the consent conversation from its start, or
@@ -1129,7 +1165,15 @@ class Desk:
                 stream = seat.stream()
                 n = max(0, min(int(since or 0), len(stream)))
                 now = time.monotonic()
-                if n < len(stream) or seat.released or now >= deadline:
+                over = n < len(stream) or seat.released or now >= deadline
+                if wait > 0 and seat.hold is not None:
+                    if not over:
+                        seat.hold.polling(now, deadline - now)
+                    else:
+                        turn = any(t.role == DATA and "readings" in t.content for t in stream[n:])
+                        ends = turn or seat.released or bool(self.stopped_words())
+                        seat.hold.answered(now, ends)
+                if over:
                     return self._answer(seat, n, stream)
                 version = seat.version
             seat.wait(version, min(POLL_RECHECK_S, deadline - now))
@@ -1166,6 +1210,16 @@ class Desk:
             seat = self._seat(name, body.get("key"), body.get("ship"))
             since = body.get("since")
             before = len(seat.stream()) if since is None else int(since)
+            if "client_cut" in body:
+                # not a reply: the door says that its client cut a held call (package 152).
+                # By the field's being there and not by its figure: a cut after no time at
+                # all is a cut too, and must never be taken for an empty reply
+                if seat.hold is not None and not seat.hold.over and not seat.harbour_mcp:
+                    seat.hold.over = True
+                    self.cuts.saw(self._door_of(seat), float(body["client_cut"] or 0.0))
+                return self._answer(seat, before)
+            if body.get("hold"):
+                seat.hold = Hold(float(body["hold"]))
             if seat.phase == STOPPED:
                 if self._final_after_an_answer(seat, reply):
                     self.changed()
@@ -1868,6 +1922,9 @@ class Desk:
             # that keeps the turns reads them again when it moves (package 28d)
             "revision": h.revision if h is not None else 0,
         }
+        limit = self.cuts.limit(self._door_of(seat))
+        if limit is not None:
+            out["client_cut"] = limit  # the door holds no call longer than this (package 152)
         stopped = self.stopped_words() if h is not None and not seat.released else ""
         if stopped:
             # the clock stopped by a fault: said on every answer, with the floor the game's
@@ -1949,7 +2006,7 @@ def _station_line(d: dict[str, Any]) -> str:
 
 
 # The fields of a reply's body that are the door's and not the model's (package 117)
-DOOR_FIELDS = ("key", "since", "ship", "served_tokens", "cut_off")
+DOOR_FIELDS = ("key", "since", "ship", "served_tokens", "cut_off", "hold", "client_cut")
 
 
 def _holds_token(text: str) -> bool:
@@ -2084,6 +2141,7 @@ class GameClient:
         mcp_seat: int | None = None,
         mcp_game: str = "",
         harbour_mcp: str = "",
+        hold: float = 0.0,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model_name": model_name,
@@ -2112,6 +2170,8 @@ class GameClient:
             body["mcp_game"] = mcp_game
         if harbour_mcp:
             body["harbour_mcp"] = harbour_mcp
+        if hold:
+            body["hold"] = float(hold)  # how long the door holds a call open (package 152)
         # the answer carries the turns from where this door starts reading (the start, or
         # the brief sent again when it attaches) and the index to read on from
         self.key = ""
@@ -2132,18 +2192,34 @@ class GameClient:
         return {"ship": self.ship} if self.ship else {}
 
     def reply(
-        self, reply: Reply, advance: bool = True, cut_off: str | None = None
+        self,
+        reply: Reply,
+        advance: bool = True,
+        cut_off: str | None = None,
+        hold: float = 0.0,
     ) -> dict[str, Any]:
         """Deliver a reply; the answer carries the turns from the cursor. `advance=False`
         leaves the cursor where it is (a read made beside a call that is waiting, whose
-        own poll reads the turns on from there). `cut_off`, the door's words, says that no
-        reply was to be had (package 37i, item 1): the turn ends with nothing done."""
+        own poll reads the turns on from there). `hold`: the call that brought the reply
+        is to be held open for the next turn, for this many seconds. `cut_off`, the
+        door's words, says that no reply was to be had (package 37i, item 1): the turn
+        ends with nothing done."""
         body = reply.to_dict() | {"since": self.cursor, "key": self.key, **self._ship_param()}
         if cut_off:
             body["cut_off"] = cut_off
+        if hold:
+            body["hold"] = float(hold)
         path = f"/api/agents/{self.name}/reply"
         answer = self._request("POST", path, json=body)
         return self._took(answer) if advance else answer
+
+    def client_cut(self, after: float) -> None:
+        """Tell the game that the door's client cut a held call after so many seconds
+        (package 152), so that the program that follows this one has it."""
+        path = f"/api/agents/{self.name}/reply"
+        self._request(
+            "POST", path, json={"client_cut": after, "key": self.key, **self._ship_param()}
+        )
 
     def owner(self, text: str) -> dict[str, Any]:
         path = f"/api/agents/{self.name}/owner"

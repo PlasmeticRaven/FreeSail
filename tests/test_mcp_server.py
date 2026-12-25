@@ -32,10 +32,17 @@ from mcp import Client  # noqa: E402
 from mcp_types import Implementation  # noqa: E402
 from own_page import DoorClient  # noqa: E402
 
-from freesail.agents import OPT_OUT_TOKEN, TOOLS, consent, tools  # noqa: E402
+from freesail.agents import (  # noqa: E402
+    OPT_OUT_TOKEN,
+    TOOLS,
+    consent,
+    remote,  # noqa: E402
+    tools,
+)
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import A_GLASS_S  # noqa: E402
-from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.agents.model import Reply, ToolCall  # noqa: E402
+from freesail.agents.remote import GameClient, GameError  # noqa: E402
 from freesail.api.session import make_world, ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
@@ -1730,6 +1737,126 @@ def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_p
     assert b.wait == M.WAIT_FLOOR_S == 15.0 and b.adapted_from == 120.0
     b._adapt(100.0)
     assert b.wait == 15.0
+
+
+def after_a_cut(g: Game, wait: float, **kw: Any) -> tuple[M.Bridge, str]:
+    """The next program of the same client, and its first result."""
+    b = g.bridge(wait=wait, slice_s=0.05, **kw)
+    return b, b.serve("readings", {}, client=("a-client", "1"))
+
+
+def seated_to_hold(g: Game, wait: float) -> M.Bridge:
+    """A bridge at its station with a `stand_by` begun that means to hold for `wait`, and
+    no poll of it made yet: the test says what became of it."""
+    yes_on_record(g.tmp / "consent")
+    b = g.bridge(wait=wait)
+    b.call("state", {}, client=("a-client", "1"))
+    call = ToolCall("stand_by", {"until": "a glass"})
+    b._send(Reply(calls=(call,), raw="{}"), hold=b.wait)
+    return b
+
+
+def the_seat(g: Game) -> Any:
+    return g.driver.desk.seat_at("watcher")
+
+
+def test_what_a_cut_taught_one_program_the_next_one_has(tmp_path):
+    """Package 152, step 2 (a) and (c): the client cuts a held call at three minutes and
+    ends the bridge's program with it. The next program, set to hold for four hours as the
+    first was, holds under the cut from its first call; the owner is told so, and so is the
+    model, whose brief says the longer wait."""
+    g = Game(tmp_path)
+    b = seated_to_hold(g, 14330)
+    b._tell_of_the_cut(180.4)
+    again, first = after_a_cut(g, 14330)
+    assert (again.wait, again.adapted_from) == (170.0, 14330.0)
+    assert "say and stand_by now hold a call open for up to 170 seconds." in first or (
+        "for up to 170 seconds" in first and "239 minutes" not in first
+    )
+    assert any("(--wait 14330). Calls are held for 170 seconds at a time" in w for w in g.said)
+    # another client of the same model is another matter
+    other = g.bridge(wait=14330)
+    other.call("readings", {}, client=("another-client", "1"))
+    assert other.wait == 14330
+
+
+def test_the_game_is_told_of_a_cut_as_the_client_makes_it(tmp_path):
+    g = Game(tmp_path)
+    b = seated_to_hold(g, 600)
+    cid = b.begin_call()
+    with b._book:
+        b._waiting.add(cid)
+        b._started[cid] -= 180.0
+    b.cut_off(cid)
+    end = time.monotonic() + 30
+    while g.driver.desk.cuts.limit(g.driver.desk._door_of(the_seat(g))) != 180.0:
+        assert time.monotonic() < end, "the game was not told"
+        time.sleep(0.02)
+
+
+def test_a_brief_sent_after_a_cut_says_the_wait_as_it_is(tmp_path, monkeypatch):
+    g = Game(tmp_path)
+    seated_to_hold(g, 14330)._tell_of_the_cut(180.0)
+    monkeypatch.setattr(remote, "RECONNECT_S", -1.0)  # long enough after to be sent it
+    _, first = after_a_cut(g, 14330)
+    whole = g.bridge(wait=14330)
+    assert "This is a message from the harness of FreeSail" in first
+    text_of_it = whole.brief_prompt(("a-client", "1"))
+    assert "for up to 170 seconds" in text_of_it and "239 minutes" not in text_of_it
+
+
+@pytest.mark.parametrize(
+    "held, meant, learned",
+    [
+        (179.0, 14330, 170.0),  # killed at the client's three minutes
+        (433.0, 14330, None),  # at a moment that is nobody's limit: a person, most likely
+        (50.0, 50, None),  # it ran to its own end, and the program ended later
+    ],
+)
+def test_a_program_killed_without_a_word_is_worked_out(tmp_path, held, meant, learned):
+    g = Game(tmp_path)
+    seated_to_hold(g, meant)
+    hold = the_seat(g).hold
+    hold.polling(1000.0, 2.0)
+    hold.polling(1000.0 + held, 2.0 if held < meant else 0.0)
+    again, _ = after_a_cut(g, meant)
+    assert again.wait == (learned or meant)
+
+
+def test_a_wait_that_brought_a_turn_was_not_cut(tmp_path):
+    """The hold is the game's own account of a real `stand_by`: polled, and over with the
+    turn that came."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=30, slice_s=0.05)
+    b.call("state", {})
+    t = g.advance_when_the_floor_is_the_games(A_GLASS_S, len(g.harness.transcript))
+    assert "Your turn is open" in b.call("stand_by", {"until": "a glass"})
+    t.join()
+    hold = the_seat(g).hold
+    assert hold.meant == 30 and hold.over and hold.unfinished() is None
+
+
+def test_a_cut_told_to_the_game_is_no_reply_and_needs_the_key(tmp_path):
+    """A cut after no time at all was once taken for an empty reply (the figure was looked
+    at, and nought is nothing): where the captain's question had just opened the model's
+    turn, it closed that turn as if the model had answered with nothing."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=600)
+    b.call("state", {})
+    b._send(Reply(text="All quiet.", raw="{}"), hold=b.wait)
+    g.world.submit("ask the watcher whether the jib draws")
+    said, turns, asked = len(g.harness.transcript), len(g.harness.turns), g.harness.open_sample
+    assert asked is not None
+    b.game.client_cut(0.0)
+    the_seat(g).hold.over = False
+    b.game.client_cut(180.0)
+    assert (len(g.harness.transcript), len(g.harness.turns)) == (said, turns)
+    assert g.harness.open_sample is asked and not g.harness.agent.released
+    b.game.key = "not-the-key"
+    with pytest.raises(GameError):
+        b.game.client_cut(60.0)
 
 
 def test_a_call_whose_key_is_refused_stops_the_bridge_and_it_does_not_take_the_seat_back(

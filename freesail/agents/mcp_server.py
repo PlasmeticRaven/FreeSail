@@ -114,7 +114,10 @@ captain's or the model's decision, and a new seating is the owner's to start.
 cloud relay cut calls at a minute, and the bridge named `--wait 50` and went on waiting
 two hundred seconds). A waiting call the client cancels after fewer seconds than the
 wait shortens the wait to a little under what the client allowed (`WAIT_MARGIN_S` under
-it, never below `WAIT_FLOOR_S`), and the note after the next result says so.
+it, never below `WAIT_FLOOR_S`), and the note after the next result says so. What a cut has
+shown is told to the game as well, which keeps it for the program that follows, since a
+client may end this one with the call (package 152; `freesail/agents/holds.py`): that
+program holds its calls under the cut from its first.
 
 **The shelf** (package 28d). The model's conversation lives in the MCP client, not in
 the game, so `shelve` cannot take a book's pages out of it: the game notes the book as
@@ -158,6 +161,7 @@ from mcp.server.mcpserver.tools import Tool as McpTool
 
 from freesail.agents import tools
 from freesail.agents.agent import CADENCES, OPT_OUT_TOKEN
+from freesail.agents.holds import WAIT_FLOOR_S, WAIT_MARGIN_S, held_under, seconds_words
 from freesail.agents.model import (
     DATA,
     MODEL,
@@ -221,14 +225,6 @@ PROGRESS_EVERY_S = 15.0
 # stops waiting within two seconds, and the next call does not wait long for the
 # bridge; a poll a second or two is nothing to a game on the same machine).
 WAIT_SLICE_S = 2.0
-
-# The wait adapts to a client that cuts calls short (package 37g, item 8): after a waiting
-# call is cancelled, the bridge waits this many seconds less than the client allowed
-# (judgement: ten, the margin the owner's `--wait 50` leaves under a relay that cuts at a
-# minute), and never less than the floor (judgement: a quarter of a minute; under it the
-# model would do little but call again).
-WAIT_MARGIN_S = 10.0
-WAIT_FLOOR_S = 15.0
 
 # The first words of the result of a wait that ended with no turn (`still_waiting`).
 STILL_WAITING = "Still waiting"
@@ -562,15 +558,6 @@ SAY_SCHEMA = {
 }
 
 
-def _seconds_words(seconds: float) -> str:
-    # in seconds up to five minutes, so that the door's wait reads as set ("200 seconds")
-    s = int(round(seconds))
-    if s < 300:
-        return "a second" if s == 1 else f"{s} seconds"
-    m = int(round(seconds / 60))
-    return f"{m} minutes"
-
-
 def door_note(wait: float) -> str:
     """The door's words in the brief (the head's documentation item), plain and exact."""
     return (
@@ -581,7 +568,7 @@ def door_note(wait: float) -> str:
         "you hand the floor "
         "back: say(text) writes your words in your journal under your mark and hands it back; "
         "stand_by(until) stands by and hands it back. After say or stand_by the call is "
-        f"held open until your next turn and returns it, for up to {_seconds_words(wait)}; "
+        f"held open until your next turn and returns it, for up to {seconds_words(wait)}; "
         "the first line of each result says whose turn it is. If no turn has opened by "
         "then, the result says since when you have waited and lists the notable lines "
         "logged since your last call (the earlier ones counted, not listed again); call "
@@ -612,7 +599,7 @@ def still_waiting(interim: dict[str, Any] | None, waited: float, listed: int = 0
     and 12,000 characters, 1.3 million characters in four hours for one director):
     `listed` is how many of the wait's notable lines earlier results of the same wait
     gave already (`Bridge._listed`); they are counted, and only the new ones listed."""
-    head = f"{STILL_WAITING}: this call waited {_seconds_words(waited)} and no turn opened."
+    head = f"{STILL_WAITING}: this call waited {seconds_words(waited)} and no turn opened."
     if interim is None:
         return f"{head} Calling stand_by again continues the same wait."
     if interim.get("now"):
@@ -661,7 +648,7 @@ def _count_words(n: int) -> str:
 
 def _progress_words(interim: dict[str, Any] | None, waited: float) -> str:
     """A held call's progress message: for the client's display and the owner."""
-    words = f"Waiting for the next turn: {_seconds_words(waited)} so far"
+    words = f"Waiting for the next turn: {seconds_words(waited)} so far"
     if interim:
         if interim.get("standing_by"):
             words += f"; standing by until {interim.get('until')}"
@@ -982,7 +969,7 @@ class Bridge:
         if not in_order and not told:
             self.tell_owner(
                 f"FreeSail: a call went on without an earlier one having had its turn at "
-                f"the bridge within {_seconds_words(GATE_WAIT_S)}; calls sent together may "
+                f"the bridge within {seconds_words(GATE_WAIT_S)}; calls sent together may "
                 "have been taken out of their order."
             )
 
@@ -1286,21 +1273,46 @@ class Bridge:
                 self._cut[call_id] = after
             if call_id in self._waiting:
                 self._adapt(after)
+                # on a thread of its own: this is the server's loop, which waits for no
+                # game, and the client may be about to end this program (package 152)
+                threading.Thread(target=self._tell_of_the_cut, args=(after,), daemon=True).start()
 
     def _adapt(self, after: float) -> None:
         """A waiting call was cut off after `after` seconds: if that is sooner than the
         bridge waits, it waits a little under it from now on (package 37g, item 8), so
         that its own "Still waiting" comes back before the client's cut and no call of
         the model's is lost to one."""
-        shorter = max(WAIT_FLOOR_S, after - WAIT_MARGIN_S)
+        shorter = held_under(after)
         if after < self.wait and shorter < self.wait:
             self.adapted_from = self.wait if self.adapted_from is None else self.adapted_from
             self.wait = shorter
             self.tell_owner(
-                f"FreeSail: the client cut a waiting call after {_seconds_words(after)}; the "
-                f"bridge now waits {_seconds_words(self.wait)} at a time (it was "
-                f"{_seconds_words(self.adapted_from)})."
+                f"FreeSail: the client cut a waiting call after {seconds_words(after)}; the "
+                f"bridge now waits {seconds_words(self.wait)} at a time (it was "
+                f"{seconds_words(self.adapted_from)})."
             )
+
+    def _tell_of_the_cut(self, after: float) -> None:
+        """The game keeps what a cut has shown, for the program that follows this one
+        (`holds`). If it cannot be told, it works the cut out when that program asks."""
+        try:
+            self.game.client_cut(after)
+        except Exception:
+            pass
+
+    def _hold_under(self, cut: Any) -> str:
+        """What the game knows of this client from the programs before this one: its calls
+        are held under the cut from the first. The words for a model that holds a brief
+        with the longer wait in it; "" where nothing changes."""
+        if not cut or self.launched or held_under(float(cut)) >= self.wait:
+            return ""
+        self.adapted_from, self.wait = self.wait, held_under(float(cut))
+        self.tell_owner(
+            f"FreeSail: this client has cut a held call after {seconds_words(float(cut))}; the "
+            f"bridge waits {seconds_words(self.wait)} at a time (it was set to "
+            f"{seconds_words(self.adapted_from)})."
+        )
+        return f" say and stand_by now hold a call open for up to {seconds_words(self.wait)}."
 
     def _is_cut(self, call_id: int | None) -> bool:
         with self._book:
@@ -1355,6 +1367,7 @@ class Bridge:
                 mcp_seat=self.mcp_seat,
                 mcp_game=self.mcp_game,
                 harbour_mcp=self.harbour_mcp,
+                hold=self.wait,
             )
         except GameError as e:
             if e.status in (403, 409):
@@ -1371,12 +1384,13 @@ class Bridge:
         self.ask_again = False
         self.phase = str(a.get("phase"))
         self._take(a)
+        shorter = self._hold_under(a.get("client_cut"))
         if a.get("reconnected") and self.phase == STATION:
             # the same model's door back soon after its last call (package 68, R-25: a
             # client that cuts a held call at sixty seconds starts the bridge afresh): a
             # cut call, so the brief it holds already is not sent again, and the turn is
             self.briefed = True
-            self._reconnected = RECONNECTED_WORDS
+            self._reconnected = RECONNECTED_WORDS + shorter
             self.tell_owner(
                 f"FreeSail: {self.identity} back at the {self.game.name}'s station after a "
                 "cut call; the brief is not sent again."
@@ -1901,8 +1915,8 @@ class Bridge:
             f"call again.\n\n{self.brief_text()}"
         )
 
-    def _send(self, reply: Reply) -> tuple[dict[str, Any], list[Turn]]:
-        a = self.game.reply(reply)
+    def _send(self, reply: Reply, hold: float = 0.0) -> tuple[dict[str, Any], list[Turn]]:
+        a = self.game.reply(reply, hold=hold) if hold else self.game.reply(reply)
         return a, self._take(a)
 
     def _ask_owner(self, question: str, raw: str) -> str:
@@ -2035,7 +2049,7 @@ class Bridge:
         outs = self._outs
         if name == "say":
             text = " ".join(str(args.get("text") or "").split())
-            a, new = self._send(Reply(text=text, raw=raw))
+            a, new = self._send(Reply(text=text, raw=raw), hold=self.wait)
             if a.get("released"):
                 return str(a.get("words") or ""), True
             if a.get("spoke"):
@@ -2059,7 +2073,7 @@ class Bridge:
             else:
                 did = "Noted in your journal, under your mark." if text else "Nothing said."
         else:
-            a, new = self._send(Reply(calls=(ToolCall(name, args),), raw=raw))
+            a, new = self._send(Reply(calls=(ToolCall(name, args),), raw=raw), hold=self.wait)
             if a.get("released"):
                 return str(a.get("words") or ""), True
             if a.get("out_of_turn"):
@@ -2211,7 +2225,7 @@ def _lost_first(name: str, lost: list[tuple[str, str, bool, float]]) -> str:
         opening = text.partition("\n\n")[0]
         ran = "" if NOT_RUN_WORDS.format(name=tool) in opening else "; it was run"
         parts.append(
-            f"== The result of your call to {tool}, cut off after {_seconds_words(after)}{ran} "
+            f"== The result of your call to {tool}, cut off after {seconds_words(after)}{ran} "
             f"==\n{text}"
         )
     return "\n\n".join(parts)
@@ -2224,13 +2238,13 @@ def _lost_note(lost: list[tuple[str, str, bool, float]], wait_now: float | None 
     tool, _, _, after = lost[-1]
     head = (
         f"\n\n(Your call to {tool} before this one was cut off by the client after "
-        f"{_seconds_words(after)}, before its result reached you; no turn had opened in it, "
+        f"{seconds_words(after)}, before its result reached you; no turn had opened in it, "
         "so nothing was lost."
     )
     if wait_now is not None:
         return (
             f"{head} The bridge has shortened its wait to that: say and stand_by now hold a "
-            f"call open for up to {_seconds_words(wait_now)}, and then come back of "
+            f"call open for up to {seconds_words(wait_now)}, and then come back of "
             "themselves with what has been logged.)"
         )
     return (
