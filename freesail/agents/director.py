@@ -635,7 +635,7 @@ def set_brief(
         kind="director.brief",
     )
     held = (getattr(director_hull(world), "agents", None) or {}).get(DIRECTOR)
-    if held is not None and not held.agent.released:
+    if held is not None and held.started and not held.agent.released:
         held.agent.notices.append(
             f"The player's brief was given anew by {source}: {resolved.name}. Its limits: "
             f"{resolved.limits_words()}. The situation at your next brief says it whole."
@@ -1372,7 +1372,7 @@ def noticed_reveal(world: Any, event: Any) -> None:
     director's notice (`World.record` calls it, so a replay says it the same)."""
     log_of(world).append(director_hull(world), str(event.text), kind=REVEALED_KIND)
     held_now = (getattr(director_hull(world), "agents", None) or {}).get(DIRECTOR)
-    if held_now is not None and not held_now.agent.released:
+    if held_now is not None and held_now.started and not held_now.agent.released:
         held_now.agent.notices.append(
             f"{event.text} He has read every act and its reason to this moment."
         )

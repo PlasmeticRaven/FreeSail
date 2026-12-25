@@ -880,3 +880,73 @@ def test_a_ship_whose_captain_is_gone_visiting_is_answered_for_and_he_is_nobodys
     assert not woken(dh, at) and "whose captain nobody holds" not in json.dumps(data_turns(dh))
     said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
     assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held by a")
+
+
+def test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in(ships):
+    """The local reader's second must (nudge 555). From his own deck to ours and home again, the
+    player hailing his ship at each stage: she answers by her book while his station is a
+    visitor's, aboard us and in the boat home till he is on his own deck. At home, and in the boat
+    OUT, the station is his own yet and the answer is left to him, as it was on the trunk before the
+    hails: that is not a fault to be mended here. And at no stage is the director told that nobody
+    holds him, nor let speak for him."""
+    w, v = scene(ships)
+    bid: list[str] = []
+
+    def act(_last, _turns):
+        if bid:
+            return reply(
+                "", call("submit_order", text=bid.pop()), call("stand_by", until="a glass")
+            )
+        return stand_by("a glass")
+
+    h = seat_nancy(w, captain, act)
+    man = v.crew.people.captain
+    dh = director_by(w, "a watch")
+
+    def order(words: str) -> None:
+        bid.append(words)
+        h.add_word("as you were bid", "a word")
+
+    def until(there) -> None:
+        for _ in range(120):
+            w.run(10)
+            if there():
+                return
+        raise AssertionError(f"{man.where} {man.hull}")
+
+    def stage(visiting: bool) -> None:
+        assert h.visiting is visiting
+        at = hail_from(w, "the player")
+        w.run(2)
+        assert bool(of_kind(w.log, "hail.answered", at)) is visiting, man.where
+        assert not woken(dh, at)
+        said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+        assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held")
+
+    stage(visiting=False)  # on his own deck
+    order(f"send the boat to the {w.ship.name} with the captain")
+    until(lambda: man.where == "boat")
+    stage(visiting=False)  # the boat out
+    until(lambda: man.hull == w.own.id)
+    stage(visiting=True)  # aboard us
+    order("come aboard")
+    until(lambda: man.where == "boat")
+    stage(visiting=True)  # the boat home
+    until(lambda: man.hull == v.id)
+    stage(visiting=False)
+
+
+def test_a_captain_in_his_own_manned_boat_has_left_his_ship_to_answer_for_herself(ships):
+    """The boat is a hull of her own while she is manned, and he a visitor's station in her."""
+    w, v = scene(ships)
+    go = reply("", call("submit_order", text="go to the boat"), call("stand_by", until="a glass"))
+    h = seat_nancy(w, captain, once(go))
+    dh = director_by(w, "a watch")
+    w.run(30)
+    man = v.crew.people.captain
+    assert h.visiting and man.hull not in (None, v.id, w.own.id)
+    at = hail_from(w, "the player")
+    w.run(2)
+    assert of_kind(w.log, "hail.answered", at) and not woken(dh, at)
+    said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+    assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held")

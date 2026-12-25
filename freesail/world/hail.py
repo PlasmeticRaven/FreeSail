@@ -520,18 +520,22 @@ def model_holds_her(other_world: Any) -> bool:
 
 
 def gone_visiting(world: Any) -> Any:
-    """Her captain where he is aboard another ship (his station gone with him as a visitor's,
-    package 82), or None: at home, in the boat, ashore, or a hull with no people to read."""
+    """Her captain where he is gone visiting, his station with him as a visitor's (package 82):
+    aboard another ship, or in the boat home till he is on his own deck. None at home; in the boat
+    out, his station his own yet; ashore from his own ship; or for a hull with no people."""
+    from freesail.world.hulls import world_of
+    from freesail.world.movement import harness_of, seat_of_person
     from freesail.world.people import ABOARD_HOME
 
     try:
         man = world.people.captain
     except Exception:  # noqa: BLE001 - a hull with no muster has no captain to be away
         return None
-    if man is None or not getattr(man, "aboard", True):
+    if man is None or getattr(man, "hull", None) in ("", ABOARD_HOME, _own_id(world)):
         return None
-    hull = getattr(man, "hull", None)
-    return None if hull in (None, "", ABOARD_HOME) or str(hull) == _own_id(world) else man
+    root = world_of(world) or world
+    held = harness_of(root, man) or seat_of_person(root, man)
+    return man if held is not None and getattr(held[1], "visiting", False) else None
 
 
 def _remember(other_world: Any, hailer: str, said: str, tick: int) -> None:

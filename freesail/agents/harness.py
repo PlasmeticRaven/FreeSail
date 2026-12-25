@@ -5824,12 +5824,13 @@ def _parts_of(sb: StandBy) -> tuple[StandBy, ...]:
 
 def holder_of(world: Any, station: str) -> Any:
     """Who holds a station now: its harness, or the player's seat at it (`agents.seat`),
-    held and not released; None otherwise."""
+    held and not released; None otherwise. Now, in play and in a replay alike (nudge 555): a
+    harness that a replay has made and not seated yet holds nothing."""
     from freesail.agents.agent import station_name
 
     name = station_name(station)
     held = (getattr(world, "agents", None) or {}).get(name)
-    if held is not None and not held.agent.released:
+    if held is not None and held.started and not held.agent.released:
         return held
     seat = getattr(world, "player_seat", None)
     if seat is not None and seat.station.name == name and not seat.agent.released:
