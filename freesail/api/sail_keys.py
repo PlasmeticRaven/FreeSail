@@ -615,7 +615,8 @@ def as_of_no_ship(world: Any, guess: str | None) -> Any:
     it is given the same words on a sea where no ship is called so**: every name and id the
     asker's deck has not had is passed over by the game's own finders
     (`world.ships.names_not_had`), and the order goes to the game itself, as typed, by the
-    asking door's own road (carried fault 175). Nothing stands while `guess` is None.
+    asking door's own road (carried fault 175). While `guess` is None nothing is passed over,
+    whatever stood before.
 
     So the game does, itself and once, whatever it does for a name nothing answers to: the
     answer in that order's own words, the line in the log, the order kept among the inputs,
@@ -631,10 +632,11 @@ def as_of_no_ship(world: Any, guess: str | None) -> Any:
     and the log told it for most orders."""
     from freesail.world.ships import names_not_had
 
-    if guess is None:
-        yield
-        return
-    with names_not_had(_not_had(world)):
+    # set for this one order and cleared after it whatever happens inside (`names_not_had`
+    # restores what stood before, in a `finally`); and for an order that guesses at nothing it
+    # is set to NOTHING, so that an order given from inside another's (a station answering in
+    # the same second) is never given under the first one's switch
+    with names_not_had(_not_had(world) if guess is not None else None):
         yield
 
 

@@ -915,9 +915,9 @@ def test_every_form_that_takes_a_sails_name_is_refused_at_the_firing(verb):
     that takes a sail's name, and the firing's tests asked only `chase` and `keep station`; a
     firing that asked the door of those two alone passed them all, and sent the glass to her.
     Every form of the tests' own table (`KEYED`), fired with the Fly in sight and not named:
-    all the book writes is the refusal of that order, nothing of it is accepted, and her name
-    is no more had after than before. (The refusal's words are each order's own for a name
-    nothing answers to, and are not asked here.)"""
+    all the book writes is, line for line, what it writes on a sea with the same brig and no
+    Fly (the game's own answer to that order for a name nothing answers to), nothing of it is
+    accepted, and her name is no more had after than before."""
     order = KEYED[verb].format("the Fly")
     w = _sea(("Fly",), NEAR_NM)
     (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
@@ -929,10 +929,16 @@ def test_every_form_that_takes_a_sails_name_is_refused_at_the_firing(verb):
         assert entered.kind == other.kind == "order.rejected" and entered.text == other.text
         return
     assert entered.kind == "standing.given", entered.text
+    twin = _sea(("Quorra",), NEAR_NM)  # the same brig at the same place, and no Fly
+    assert _at_the_page(twin, EVERY.format(order)).kind == "standing.given"
     w.run(400)
-    mine = [e for e in w.log.all() if e.actor == BOOKS_OWN]
-    assert mine and {e.kind for e in mine} == {"order.rejected"}, [(e.kind, e.text) for e in mine]
-    assert {e.data["order"] for e in mine} == {order}
+    twin.run(400)
+    mine = [(e.kind, e.text, e.data) for e in w.log.all() if e.actor == BOOKS_OWN]
+    theirs = [(e.kind, e.text, e.data) for e in twin.log.all() if e.actor == BOOKS_OWN]
+    # the game's own answer to that order for a name nothing answers to, line for line: a
+    # refusal for all but `the bearing of`, which the game answers with a reading
+    assert mine and mine == theirs
+    assert "order.accepted" not in {k for k, _t, _d in mine}
     assert not sail_keys.name_known(w, fly)
 
 
@@ -1407,3 +1413,98 @@ def test_a_sleeping_players_guess_wakes_him_as_his_order_for_a_name_of_no_ship_d
         )
     assert told[0] == told[1]
     assert told[0][1] and not told[0][4] and told[0][5].startswith("You wake"), told[0]
+
+
+# ---------------------------------------------------------------------------
+# 13: the switch is one order's, and a save keeps what it was
+# ---------------------------------------------------------------------------
+
+
+def test_the_switch_is_one_orders_and_is_off_again_whatever_happens_inside():
+    """The lead's second condition: what is passed over is set for one order and cleared after
+    it, in one place, whatever the order does: it is off after a guess refused, off after an
+    order that RAISED, at the page's driver and at a station's tool; and an order with no guess
+    in it, given from inside another's, is given with nothing passed over."""
+    from freesail.agents import tools
+    from freesail.ui.server import Driver
+    from freesail.world.ships import not_had_now
+
+    w = _sea(WORDS, NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    assert not_had_now() is None
+    _at_the_station(w, "chase the Fly")  # a guess refused at a station's tool
+    assert not_had_now() is None
+    d = Driver(w)
+    d.hold()
+    assert d.submit("chase the Fly").kind == "order.rejected"  # and at the page's driver
+    assert not_had_now() is None
+
+    seen = []
+    real = type(w).submit
+
+    def raising(self, text, *a, **k):
+        seen.append(dict(not_had_now() or {}))
+        raise RuntimeError("planted in the order")
+
+    type(w).submit = raising
+    try:
+        with pytest.raises(RuntimeError, match="planted"):
+            d.submit("chase the Fly")
+        assert not_had_now() is None
+        with pytest.raises(RuntimeError, match="planted"):
+            tools.call(w, "captain", "submit_order", {"text": "make out the Fly"})
+        assert not_had_now() is None
+    finally:
+        type(w).submit = real
+    assert len(seen) == 2 and all(m.get(fly.id) is False for m in seen)  # it was on, inside
+
+    with sail_keys.as_of_no_ship(w, "a guess"):
+        assert not_had_now() is not None
+        with sail_keys.as_of_no_ship(w, None):  # an order from inside, guessing at nothing
+            assert not_had_now() is None
+        assert not_had_now() is not None
+    assert not_had_now() is None
+
+
+def test_a_stations_guess_kept_in_its_act_replays_to_the_game_played(tmp_path):
+    """The lead's third condition, by a station's acts: a stand-in captain seated in the
+    encounter's scene orders `chase the Renard`, her name not had; the save holds the order in
+    his act with what was passed over, and opened by a replay it gives the game played: the
+    same digest, the same refusal, nothing said to have parted."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, call
+    from freesail.agents.agent import captain
+    from freesail.agents.model import Reply
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/encounter.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(600)
+    (renard,) = [v for v in w.vessels.vessels if v.name == "Renard"]
+    assert not sail_keys.name_known(w, renard)
+    said = {"n": 0}
+
+    def act(last, turns):
+        if "tool_results" in last or said["n"]:
+            return Reply()
+        said["n"] = 1
+        return Reply(calls=(call("submit_order", text="chase the Renard"),))
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(w, captain(policy, 3600, world=w), Fake([act], loop=True))
+    h.model_name, h.door = "a stand-in", "runner"
+    h.start()
+    w.run(900)
+    orders = [e["order"] for e in w.station_acts if isinstance(e.get("order"), dict)]
+    (kept,) = [o for o in orders if o["order"] == "chase the Renard"]
+    assert kept["not_had"][renard.id] is False
+    refused = [e.text for e in w.log.of_kind("order.rejected") if "chase the Renard" in e.text]
+    assert refused
+    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=False)
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and not any("parted" in words for words in report.words)
+    assert loaded.log.digest() == w.log.digest()
+    again = [e.text for e in loaded.log.of_kind("order.rejected") if "chase the Renard" in e.text]
+    assert again == refused and refused

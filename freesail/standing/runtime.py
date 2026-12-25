@@ -42,6 +42,7 @@ does not journal, since firings are a deterministic function of the seed and the
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -564,16 +565,14 @@ class Runtime:
         self.firing = rule
         try:
             for parts in given:
-                asked = self._asked_at_the_door(rule, parts.text, actor)
-                if asked is None:
-                    continue  # a guess at a sail the deck has not had: refused, and not given
-                done = world.submit(
-                    asked,
-                    actor=actor,
-                    said=f"By standing order '{rule.name}': {said_as_done(ship, parts.text)}",
-                    # a cadence's firing is the watch's routine work: a routine line
-                    routine=rule.trigger.kind == "every",
-                )
+                with self._as_the_deck_knows(rule, parts.text, actor) as asked:
+                    done = world.submit(
+                        asked,
+                        actor=actor,
+                        said=f"By standing order '{rule.name}': {said_as_done(ship, parts.text)}",
+                        # a cadence's firing is the watch's routine work: a routine line
+                        routine=rule.trigger.kind == "every",
+                    )
                 if done.kind != "order.rejected":
                     # taken: a later refusal of it is said again
                     self.clear_held(rule, f"order:{parts.text}:")
@@ -588,38 +587,38 @@ class Runtime:
             rule.last_fired_tick = tick
         self._firings.append(firing)
 
-    def _asked_at_the_door(self, rule: Rule, text: str, actor: str) -> str | None:
+    @contextlib.contextmanager
+    def _as_the_deck_knows(self, rule: Rule, text: str, actor: str) -> Any:
         """A firing's order asked the door's question, as a typed order is asked it
-        (`api.sail_keys.door_order`; carried fault 175, the standing order's firing): the
-        words the game is given, or None where the order guesses at a sail by a name or an
-        id her deck has not had, which is then refused here as the game refuses a firing's
-        order (`World.submit`: the same line, actor and data, said once a watch for each
-        reason by `say_refused`) and never given. Before this a standing order was judged
-        when it was entered and never again: entered with no such ship on the sea, it found
-        her by her name when she came, which no typed order could.
+        (`api.sail_keys.door_order`; carried fault 175, the standing order's firing): while
+        this stands, the words the game is to be given, and, where the order guesses at a sail
+        by a name or an id her deck has not had, the game's finders passing those over
+        (`api.sail_keys.as_of_no_ship`), so that the game itself refuses the firing in that
+        order's own words for a name nothing answers to, by its own road (`World.submit`: the
+        line, the actor, the once-a-watch rule of `say_refused`). The deck is asked as it
+        stands WHEN THE ORDER FIRES, not when it was entered; a firing is kept in no save, and
+        a replay asks again at the same tick of the same deck. Before this a standing order
+        was judged when it was entered and never again: entered with no such ship on the sea,
+        it found her by her name when she came, which no typed order could.
 
         The deck's own book alone is asked: the player's, a seated station's, a scenario's
         file read as the captain's. A book loaded for a state of the game's own captain
-        (`load_book`, `Rule.book`) is the game's, and may know what the game knows."""
+        (`load_book`, `Rule.book`) is the game's, and may know what the game knows. An order
+        that names a sail by a key the door would refuse in its own words is given as it
+        stands (the door judged the key when the order was entered)."""
         if rule.book:
-            return text
+            yield text
+            return
         from freesail.api import sail_keys
 
-        world = self.world
         said = " ".join(str(text).split())
-        asked, guess = sail_keys.door_order(world, said, actor)
-        if guess is None:
+        asked, guess = sail_keys.door_order(self.world, said, actor)
+        if guess is not None and sail_keys.by_a_key(said):
+            yield text
+            return
+        with sail_keys.as_of_no_ship(self.world, guess):
             # the words as they stood, where the door changed nothing of them
-            return text if asked == said else asked
-        if self.say_refused(said, guess):
-            world.record(
-                Severity.ROUTINE,
-                "order.rejected",
-                f"{actor[0].upper()}{actor[1:]}: order not carried out ({said!r}): {guess}",
-                actor=actor,
-                data={"order": said, "reason": guess},
-            )
-        return None
+            yield text if asked == said else asked
 
     def _countermanded(self, rule: Rule, parts: ActionParts) -> bool:
         """The conflict rule. True when this order must not be given."""
