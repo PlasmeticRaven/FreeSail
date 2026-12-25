@@ -44,8 +44,8 @@ outer_road:
 anchorage:
   feature: belem-road
   name: the road of Belém
-  lat_deg: 38.69272
-  lon_deg: -9.20442
+  lat_deg: 38.68723
+  lon_deg: -9.21600
 mooring:
   feature: lisbon-road
   name: the road before Lisbon
@@ -147,7 +147,10 @@ closed_to: []
 #   to_sea: [38 41.49 N 9 12.46 W, 38 40.39 N 9 19.38 W, 38 40.44 N 9 23.29 W, 38 41.46 N 9 24.60 W, 38 39.34 N 9 27.32 W]
 #   from_sea: [38 39.34 N 9 27.32 W, cascais-road]
 #   in: [cascais-road, 38 40.39 N 9 19.60 W, 38 40.46 N 9 17.46 W, 38 40.56 N 9 17.23 W, 38 41.51 N 9 12.33 W, belem-road]
+# The road stands at the castle now, half a mile short of its old mark (package 147, carried fault
+# 352): the point there, 38 41.5 N 9 12.4 W, is out of both ways, and the way in leaves its old line at
+# 38 41.32 N 9 13.30 W.
 tracks:
-  to_sea: [38 41.49 N 9 12.46 W, 38 40.39 N 9 19.38 W, 38 40.44 N 9 23.29 W, 38 41.46 N 9 24.60 W, 38 39.34 N 9 27.32 W]
+  to_sea: [38 40.39 N 9 19.38 W, 38 40.44 N 9 23.29 W, 38 41.46 N 9 24.60 W, 38 39.34 N 9 27.32 W]
   from_sea: [38 39.34 N 9 27.32 W, cascais-road]
-  in: [cascais-road, 38 40.39 N 9 19.64 W, 38 40.44 N 9 17.49 W, 38 40.54 N 9 17.30 W, 38 41.51 N 9 12.33 W, belem-road]
+  in: [cascais-road, 38 40.39 N 9 19.64 W, 38 40.44 N 9 17.49 W, 38 40.54 N 9 17.30 W, 38 41.32 N 9 13.30 W, belem-road]

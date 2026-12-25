@@ -169,9 +169,9 @@ features:
     kind: anchorage
     name: Marsa Scirocco
     modern: 'Marsaxlokk Bay'
-    lat_deg: 35.8322
-    lon_deg: 14.5539
-    fix: 'moved 224 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 35.82978
+    lon_deg: 14.55242
+    fix: 'moved 224 m to the grid''s water of about the pilot''s depth; then 300 m south-south-west, still under the north-east side, to his depth with room to swing (package 147, carried fault 352: a ship swung there into the shoal, 30 m off)'
     height_m: 0
     depth_fathoms: 9
     bottom: good holding ground
@@ -322,7 +322,7 @@ features:
     depth_fathoms: 12
     bottom: sand
     source: 'Smyth 1824, p. xvii: shelter from westerly gales between the isle and Avola in 9 to 30 fathoms; mind the tunny nets; the bottom JUDGEMENT'
-    says: 'The road north of Passaro, nine fathoms and more, a shelter from westerly gales; mind the tunny nets.'
+    says: 'The road north of Passaro, nine to thirty fathoms, a shelter from westerly gales; mind the tunny nets.'
 
   - id: cape-murro-di-porco
     kind: headland
@@ -568,7 +568,7 @@ features:
     depth_fathoms: 25
     bottom: mud
     source: 'Smyth 1824, p. xii: run in off the Marina and anchor in about 30 fathoms with a stern-fast to the quay; on her own anchors the best bower in 31, the small in 22, the ship in 35; heavy squalls from the north-west; foul ground in the north-east quarter from two Spanish ships of the line sunk there; Purdy 1826, p. 137: a circular basin open to the north-west, the entrance 500 yards (Smyth p. 123: 700); no pilot required, most moor in 20 fathoms with a hawser to the stone posts'
-    says: 'The harbour of Messina within the Braccio, deep water to the quay: anchor in thirty fathoms with a stern-fast ashore.'
+    says: 'The harbour of Messina within the Braccio, deep water to the quay: anchor in twenty to thirty fathoms with a stern-fast ashore.'
 
   - id: messina-road
     kind: anchorage
@@ -664,13 +664,14 @@ features:
     kind: anchorage
     name: the bay of Scilla
     modern: 'Marina Grande, Scilla'
-    lat_deg: 38.2535
-    lon_deg: 15.7100
+    lat_deg: 38.25474
+    lon_deg: 15.71029
     height_m: 0
     depth_fathoms: 12
     bottom: sand
     source: 'Smyth 1854, p. 442: anchorage in the bay, with caution for the currents; Purdy 1826, p. 115: the town in nine rows of houses, its only danger wind and current opposed; the depth and the bottom JUDGEMENT'
     says: 'The bay of Scilla west of the rock, a road for a short stay, minding the stream.'
+    fix: 'JUDGEMENT: the bay''s water of the judged depth with room to swing, 140 m north from the first placing (package 147, carried fault 352: a ship swung there into the shoal, 46 m off)'
 
   # ---------------------------------------------------------------------------
   # Reggio and Calabria's toe
@@ -772,13 +773,14 @@ features:
     kind: anchorage
     name: the road of Milazzo
     modern: 'the road off Milazzo'
-    lat_deg: 38.2170
-    lon_deg: 15.2480
+    lat_deg: 38.22033
+    lon_deg: 15.25072
     height_m: 0
     depth_fathoms: 25
     bottom: stiff mud
     source: 'Smyth 1824, p. viii: off the lower town in 25 fathoms, stiff mud, a quarter of a mile off shore, the best bower moored to the south; the bottom grips anchors hard; the anchorage fouled by the tunny nets'' stones; the pratique office under Fort St Elmo, the watering place S by E of the anchorage; p. 105: ships may be got out of the anchorage under Paradiso, out of shot'
     says: 'The road of Milazzo, twenty-five fathoms of stiff mud a quarter of a mile off the lower town; the anchors grip hard, and the tunny nets'' stones foul the ground.'
+    fix: 'moved 440 m north-north-east to a quarter of a mile off the shore, as Smyth has it, in his depth (package 147, carried fault 352: a ship swung there into the shoal of the modern moles, 46 m off)'
 
   # ---------------------------------------------------------------------------
   # Step 3: the north coast from Cape Orlando to Palermo (the harbour patch palermo)
@@ -1461,14 +1463,14 @@ features:
     kind: anchorage
     name: the harbour of Lampedusa
     modern: 'Porto di Lampedusa'
-    lat_deg: 35.4978
-    lon_deg: 12.6015
-    fix: 'moved 80 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 35.49454
+    lon_deg: 12.60338
+    fix: 'moved 80 m to the grid''s water of about the pilot''s depth; then 400 m south-south-east, to the harbour''s mouth, in his five and a half fathoms with room to swing: within, the chart has not the cove''s own shape, and the game has no fasts to the rocks (package 147, carried fault 352: a ship swung there into the shoal, 15 m off)'
     height_m: 0
     depth_fathoms: 5.5
     bottom: soft mud
     source: 'Smyth 1824, App. pp. xxxiv to xxxv: a cove where ships of three or four hundred tons find excellent shelter from every wind, the S S W the worst for its ground-swell, scarcely room to moor a frigate unless by fasts to the shore; the berth five and a half fathoms opposite the low rocky point; the rocks cut for small vessels'' fasts; Norie 1831, p. 147: the mouth about 400 yards wide, the bottom mostly soft mud'
-    says: 'The harbour of Lampedusa, five and a half fathoms of soft mud, with fasts to the rocks: shelter from every wind but the south-south-west.'
+    says: 'The harbour of Lampedusa, five and a half fathoms of soft mud in its mouth, with fasts to the rocks within: shelter from every wind but the south-south-west.'
 
   - id: rabbit-island
     kind: island
@@ -1522,9 +1524,9 @@ features:
     kind: anchorage
     name: the anchorage of Lipari
     modern: 'Marina Lunga, Lipari'
-    lat_deg: 38.4710
-    lon_deg: 14.9559
-    fix: 'the grid''s water of about the pilot''s depth (18.5 m), placed by hand: the anchorage lies on tyrrhenian''s tile beyond the harbour patch'
+    lat_deg: 38.46867
+    lon_deg: 14.95877
+    fix: 'the grid''s water of about the pilot''s depth (18.5 m), placed by hand: the anchorage lies on tyrrhenian''s tile beyond the harbour patch; then moved 360 m south-east, still between the reef and the castle, to his twelve fathoms with room for a ship of the line to swing, for the game has no fast to the shore (package 147, carried fault 352: a ship swung there into the shoal, 31 m off)'
     height_m: 0
     depth_fathoms: 13
     bottom: sand

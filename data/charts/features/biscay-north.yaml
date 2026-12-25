@@ -1110,13 +1110,14 @@ features:
     kind: anchorage
     name: the road of Aix
     modern: the anchorage east of the Île d'Aix
-    lat_deg: 46.0014
-    lon_deg: -1.1518
+    lat_deg: 45.99460
+    lon_deg: -1.14050
     height_m: 0
-    depth_fathoms: 7
+    depth_fathoms: 5.3
     bottom: "mud"
     source: "Faden 1793, 'Isle d'Aix', p. 82: bound for Charente, range along the whole length of the isle on the eastern side, steering east till the opening of the river, and anchor between the isle and the river in expectation of a pilot; it is best to anchor near the isle in 7 or 8 fathoms; Bellin 1764, the soundings of the road"
-    says: "The road of Aix between the isle and the Charente, in seven or eight fathoms near the isle, where a ship waits for the Charente's pilot."
+    says: "The road of Aix between the isle and the Charente, in six brasses of mud at low water, where a ship waits for the Charente's pilot."
+    fix: 'moved 1,150 m south-east to Bellin''s drawn anchor, into the ground cut from his sheet (six brasses at low water): it had stood outside, on the modern silt, in 6.5 m; the seven or eight fathoms near the isle are Faden''s, and the modern grid has silt there (package 147, carried fault 352)'
 
   - id: boyart-bank
     kind: shoal

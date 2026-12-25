@@ -29,7 +29,8 @@ Pared by the lead's rule (nudge 133), its cases are `TRUTH_CASES`: every hull th
 those ports, at both places; and of those it leaves at the mark as before, the least and the
 greatest draught at each port, in ordinary. A ship's joining takes no case from the hulls before
 her (the lead's nudge 150): the least and the greatest are taken among them as well as among all
-(`JOINED`). The rest are the proof's (the engine's report).
+(`JOINED`); and seven at Rochefort kept by name (`KEPT_AT_THE_MOVED_MARK`). The rest are the
+proof's (the engine's report).
 """
 
 from __future__ import annotations
@@ -136,7 +137,9 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ("bilander", "brig", "corvette-20", "frigate-36", "merchant-brig"),
         ("razee-44", "seventy-four", "sixty-four", "three-decker"),
     ),
-    "rochefort": (("razee-44", "seventy-four", "sixty-four", "three-decker"), ()),
+    # package 147 (carried fault 352): the road of Aix by Bellin's anchor, in his six brasses.
+    # Before, on the modern silt outside that ground, the razee and the ships of the line were moved
+    "rochefort": ((), ()),
     "corunna": (("three-decker",), ()),
     "ferrol": ((), ()),
     "royan": ((), ()),
@@ -147,32 +150,9 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "vigo": ((), ()),
     "cadiz": ((), ()),
     "lagos": ((), ()),
-    "lisbon": (
-        (
-            "bilander",
-            "brig",
-            "coastguard-tartane",
-            "corvette-20",
-            "cutter",
-            "frigate-36",
-            "hermaphrodite-brig",
-            "lugger",
-            "merchant-brig",
-            "merchant-xebec",
-            "polacre",
-            "polacre-of-war",
-            "privateer-schooner",
-            "razee-44",
-            "seventy-four",
-            "sixty-four",
-            "smack",
-            "tartane",
-            "three-decker",
-            "topsail-schooner",
-            "xebec",
-        ),
-        (),
-    ),
+    # package 147 (carried fault 352): the road at the castle of Belém, two cables and three
+    # quarters off the shore. Before, 15 m off the north shore, all twenty-one were moved
+    "lisbon": ((), ()),
     "oporto": (
         (
             "bilander",
@@ -204,19 +184,22 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 # package 147, step 4: Roscoff's frigate, razee, 64 and 74 (above), 247 and 69 before; and since
 # the Dart is in its own bed Dartmouth's eleven at the mark, 243 and 73 before, and the
 # three-decker, 11 and 4 refused before
-BERTH_COUNTS = {"at the mark": 254, "moved": 62, "refused": 6}
-THREE_DECKER_COUNTS = {"at the mark": 12, "moved": 8, "refused": 3}
-# and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
-# other 21 ports (package 90, the tartane's builder; measured by the rule)
-TARTANE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
-# and the xebec's two, where her files are: moved at Morlaix, Lisbon and Oporto, at the
-# mark at the other 20 ports (package 90, the xebec's builder; measured by the rule; at Dartmouth
+# and since the roads of Belém and Aix stand in their own water (carried fault 352), the seventeen
+# there, 254 and 62 before; the three-decker's two, 12 and 8 before
+BERTH_COUNTS = {"at the mark": 271, "moved": 45, "refused": 6}
+THREE_DECKER_COUNTS = {"at the mark": 14, "moved": 6, "refused": 3}
+# and the tartane's two, where her files are: moved at Oporto, at the mark at the other 22 ports
+# (package 90, the tartane's builder; measured by the rule; at Lisbon too before package 147's
+# carried fault 352, 42 and 4)
+TARTANE_COUNTS = {"at the mark": 44, "moved": 2, "refused": 0}
+# and the xebec's two, where her files are: moved at Morlaix and Oporto, at the mark at
+# the other 21 ports (package 90, the xebec's builder; measured by the rule; at Dartmouth and at
+# Lisbon too before package 147, 38 and 8)
+XEBEC_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
+# and the polacre's two, where her files are: moved at Morlaix and Oporto, at the mark
+# at the other 21 ports (package 90, her builder; measured by the rule; at Dartmouth and at Lisbon
 # too before package 147, 38 and 8)
-XEBEC_COUNTS = {"at the mark": 40, "moved": 6, "refused": 0}
-# and the polacre's two, where her files are: moved at Morlaix, Lisbon and Oporto, at the
-# mark at the other 20 ports (package 90, her builder; measured by the rule; at Dartmouth too before
-# package 147, 38 and 8)
-POLACRE_COUNTS = {"at the mark": 40, "moved": 6, "refused": 0}
+POLACRE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
 BY_DRAUGHT = (
@@ -272,11 +255,24 @@ KEPT_BY_NAME = (
     ("seventy-four", "cadiz", "ordinary"),
     ("seventy-four", "ferrol", "ordinary"),
 )
+# Rochefort's cases of the rule before the road of Aix had its own water (package 147, carried fault
+# 352), kept by name: her razee, 64, 74 and three-decker were moved from the mark, and the frigate
+# was the greatest left at it. All lie at the mark now, so the rule alone would drop these seven;
+# and that they ride their tide at that mark is what the moved mark claims
+KEPT_AT_THE_MOVED_MARK = (
+    ("frigate", "rochefort", "ordinary"),
+    ("razee", "rochefort", "ordinary"),
+    ("razee", "rochefort", "an anchorage"),
+    ("sixty-four", "rochefort", "ordinary"),
+    ("sixty-four", "rochefort", "an anchorage"),
+    ("seventy-four", "rochefort", "an anchorage"),
+    ("three-decker", "rochefort", "an anchorage"),
+)
 
 
 def _truth_cases() -> list[tuple[str, str, str]]:
     """(her words, the port, the place): the lead's rule of nudge 133, and of nudge 150 for the
-    hulls joined since (`JOINED`)."""
+    hulls joined since (`JOINED`); and those kept by name (`KEPT_AT_THE_MOVED_MARK`)."""
     cases = []
     for port_id in LAYING_UP_PORTS:
         moved, refused = REGION_PORTS[port_id]
@@ -290,7 +286,7 @@ def _truth_cases() -> list[tuple[str, str, str]]:
             ends += [before[0], before[-1]] if before else []
         for stem in dict.fromkeys(ends):
             cases.append((STEMS[stem], port_id, "ordinary"))
-    return cases
+    return cases + [case for case in KEPT_AT_THE_MOVED_MARK if case not in cases]
 
 
 TRUTH_CASES = _truth_cases()
@@ -929,7 +925,8 @@ def test_the_truth_s_cases_are_the_rule_s():
     """The truth's cases are the lead's rule (nudge 133): `BY_DRAUGHT` holds the files in the
     order of their draughts, and `REGION_PORTS` at the five ports is the chart's. A joining takes
     no case (nudge 150): `KEPT_BY_NAME` are among them, and every hull joined is in the files."""
-    assert set(KEPT_BY_NAME) <= set(TRUTH_CASES)
+    assert set(KEPT_BY_NAME) | set(KEPT_AT_THE_MOVED_MARK) <= set(TRUTH_CASES)
+    assert len(TRUTH_CASES) == 31
     assert set(JOINED) <= set(STEMS) and set(JOINED) <= set(BY_DRAUGHT)
     draughts = [regimes.figures_of_file(f).draught_m for f in RIGS]
     order = sorted(STEMS, key=BY_DRAUGHT.index)

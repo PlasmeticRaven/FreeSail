@@ -43,7 +43,7 @@ mooring:
   lat_deg: 38.9095
   lon_deg: 1.4440
   depth_fathoms: 7
-  bottom: sand and mud
+  bottom: oozy mud       # Michelot 1715: "the Ground is all Owzy Mudd"
   deep_draught_ft: 18    # judgement: seven or eight brazas, the best
 shore:
   feature: ivica-castle
