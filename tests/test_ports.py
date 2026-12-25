@@ -2886,7 +2886,8 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
             (port.mooring, "mooring"),
         ):
             named = chart.feature(spot.feature_id) if spot.feature_id else None
-            assert named is not None or word == "mooring", (key, spot.name)
+            by_file = written[word].get("feature")
+            assert named is not None or (word == "mooring" and not by_file), (key, word, by_file)
             mark = chart.find_feature(named.name if named is not None else spot.name)
             if mark is None:
                 assert word == "mooring", (key, spot.name)

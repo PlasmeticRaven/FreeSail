@@ -620,7 +620,7 @@ features:
   height_m: 0
   fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/cartagena.yaml), and named in no pilot read; 27 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
   source: "Tofiño 1787 pp. 76-90 (the harbour, the narrows, the Espalmador, the entry from Capes Palos and Tiñoso, the winds); Purdy 1826 pp. 17-19"
-  says: "Within the Podadera, in the mouth of Cartagena's harbour, a quarter of a mile south-east of the fort of the Podadera: where a ship waits for the pilot. Fifteen fathoms."
+  says: "Within the Podadera, in the mouth of Cartagena's harbour, a third of a mile south-east of the fort of the Podadera: where a ship waits for the pilot. Fifteen fathoms."
 - id: escombrera-island
   kind: island
   name: the little isle Escombrera

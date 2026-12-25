@@ -23,7 +23,7 @@ outer_road:
   name: off the Colombara
   lat_deg: 38.0020
   lon_deg: 12.4880
-  depth_fathoms: 14
+  depth_fathoms: 10
 anchorage:
   feature: trapani-harbour
   name: the harbour of Trapani

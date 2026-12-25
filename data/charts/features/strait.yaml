@@ -936,7 +936,7 @@ features:
     height_m: 0
     fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/gibraltar.yaml), and named in no pilot read; 277 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
     source: "Tofiño 1787 pp. 12-22 (the Bay of Algeciras and Gibraltar); Purdy 1826 pp. 4, 9, 351"
-    says: "The mouth of Gibraltar Bay, off Europa, a mile and a quarter west of Europa Point: where a ship waits under sail to run in. A hundred and fifty-one fathoms, and no place to let go an anchor."
+    says: "The mouth of Gibraltar Bay, off Europa, a little over a mile west of Europa Point: where a ship waits under sail to run in. A hundred and fifty-one fathoms, and no place to let go an anchor."
 
   - id: europa-point
     kind: headland

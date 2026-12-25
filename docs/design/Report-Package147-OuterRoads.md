@@ -34,6 +34,7 @@ None is a place the chart marks already: the nearest mark is from 580 m to 2.8 k
 | Tarifa | off the Isle of Tarifa | **122 m** |
 | Trapani | off the Colombara | 19 m |
 
+- **Three figures were the file's guess and are the chart's now,** in the file, the mark and its sentence: Syracuse 28 fathoms for 20, Trapani 10 for 14, St Helier 7 for 10. No captain reads an outer road's depth.
 - **The places are judgement,** each pricked by its block's builder and named in no pilot read; every mark says so. None is moved. The sentence of each gives its distance and bearing from a mark near it, worked out, its depth, and what it is for, and nothing more.
 - **Two are too deep to lie in.** At Gibraltar and Tarifa a ship waits under sail, and the mark's sentence says there is "no place to let go an anchor". *The map draws an anchor for every `road`, and so for those two.* A kind of its own, an offing, drawn without
   one, would take a line in each of six places of the game's code; it is not built.
@@ -49,11 +50,16 @@ None is a place the chart marks already: the nearest mark is from 580 m to 2.8 k
 *Found by the chart's reader, who sailed captains bound in at Gibraltar and Tarifa on the tree before and on this one.* **At all sixteen ports a captain now knows the outer road when he comes to it, and waits there for his tide, his wind or the day.** Before, he could not measure his
 distance to it, and never counted it reached.
 
-- **For the better, by day with the tide serving:** a schooner for Gibraltar and one for Tarifa came in to an anchor, where before they were carried past by 58 and 39 miles; and a frigate that took the ground before lay afloat.
+- **Twenty-two pairs of captains bound in, one chart beside the other, at nine of the sixteen:** aground before, ten; now, eight. Four are better (St Mary's, Palma, Morlaix, Trapani) and two worse: at Trapani one tacked where she had worn, close under the lee shore, and touched off
+  the Formiche; at Syracuse one follows the inner marks now and cuts the last corner, which is carried faults 287 and 344. Bound out, the same on both at three ports. Seven of the sixteen were not sailed: Algiers, Almería, Ceuta, Ivica, Málaga, Oran and Tangier.
+- **By day with the tide serving they arrive:** a schooner for Gibraltar and one for Tarifa came in to an anchor, where before they were carried past by 58 and 39 miles; and a frigate that took the ground before lay afloat.
 - **For the worse, at two of the sixteen. Gibraltar's road and Tarifa's are places to wait under sail, and not to anchor:** 277 and 122 m deep. A captain who comes there by night, on the wrong tide or with a foul wind orders his anchor let go; the ship refuses ("no anchoring ground
   here"); his state is "at anchor" for a minute while she sails on, and he orders it again. At Gibraltar with the wind S S W a frigate did so 14 times and a schooner 13; at Tarifa a schooner 54 times and a frigate 111, in under five hours, drifting till there was ground. None went
   ashore. On the tree before, none gave the order once. **It is carried fault 374, the engine's:** where the road is too deep for her cable he should lie to, or stand off and on.
 - The other fourteen roads have 10 to 62 m, thirty-four fathoms at the most: a cable of a hundred and twenty fathoms is more than three times that, which is the least the game lets a ship ride by.
+- *Not looked into by the reader:* a frigate told to blockade Gibraltar was 12 miles off her station after eight hours, and one off Tarifa 21. The stream is enough to do it. Gibraltar's road lies in the bay's weak water, but two miles south of it the
+  middle of the Strait would set a ship 8 to 20 miles to the east in eight hours, by the age of the moon; at Tarifa's road the shore's stream runs at up to two knots and a half, a tide each way. Worked out from the game's own streams at two dates, not sailed; whether he
+  stems it is for the engine.
 
 ## The days sailed
 
@@ -73,7 +79,7 @@ known truths, slow with fast, of the passages and ports of these regions: all pa
   mooring within the towers. Lorient's road of Pennemané was marked in 0.6 m, 301 m from the mooring, which has 7.5 m, its four fathoms. Each mark stands at the mooring now, and the port's file names it.
 - **Truth 7-1117 holds the moorings too,** wherever the chart has the mooring's name (70 of 127), and says what it passes over: 57 moorings whose name is a quay's or a creek's of the port's own; 17 anchorages and outer roads where the file or the mark gives no
   depth to compare, eleven of them in this step; and a mooring's own depth, for four give a berth's (Algiers 20 fathoms for 23, Almería 8 for 11.4, Cartagena 5 for 5.9, Málaga 9 for 10.1).
-- **St Malo's road says its shoal again:** "three [fathoms] a cable and a half to the east-north-east, where Bellin has four brasses and a half". A captain rounds to beside it, and may be refused his berth there.
+- **St Malo's road says its shoal again,** in one water, the low water of springs: "six fathoms ... and four a cable and a half to the east-north-east, which are Bellin's four brasses and a half". A captain rounds to beside it, and may be refused his berth there.
 - **Cádiz has 3.7 fathoms on file and 6.8 on the chart,** and both are Tofiño's: within the shoals she anchors "in four to seven brazas, ooze, by her draught"; the file has his least, and the place his most. *Not moved:* it is one of many, below.
 
 **The figures and the water.** At 76 of the 127 anchorages the chart's water at its datum parts from the figure by more than a fathom and more than a quarter of it. Seventeen have more water, like Cádiz. **Fifty-nine have less:** Falmouth 7.1 fathoms for 12, Bona 7 for 14,
