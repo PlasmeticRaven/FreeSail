@@ -517,8 +517,8 @@ def _refuse_a_visitor(ship: Any, text: str) -> None:
     from freesail.world import movement
 
     refusal = movement.visitor_at_prompt(ship)
-    if refusal is None:
-        return
+    if refusal is None or movement.captive_at_prompt(ship):
+        return  # a captive is no visitor: he is refused as one, by each reader and `check`
     verb, of = _whose_order(ship, text)
     if verb and not movement.visitors_own(verb, of):
         raise OrderError(refusal)
