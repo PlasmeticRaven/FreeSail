@@ -3743,3 +3743,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - OWED: tell 134 (395 grave in; S3 in; b/c/d numbers), tell 152 (_reseat_now), chart (369 taken; reader for the two commits on stage 2).
 - 08:48 fired: 134 (trig_01FKBJ7B), 152 (_reseat_now for step 2a), chart. Local reader af7a on prize delta handed back: must wider (ways F, A), S2 salvage in, S3 reserved fourth if one clause, S1 retaken builder's judgement -> trigger to 134 stamped 08:52 (trig_019dTzyJ76SkAaCNtF35i2JN). Verdict backed up: lead-backup/verdict-prize-590287e1-local.md. af7a is FREE now; a347 (hails delta) still running. NOT YET IN THE RECORD: the local reader's prize verdict (owed in nudge 585).
 - OWNER OWED/OPEN: readers' scope rule; gates 8b/8c/8d five decisions; 152 step 2(b); lookout table (ships asks); do NOT set policy key (told in closing 08:5x).
+
+== 25 Dec 08:56 UTC ==
+- Nudge 585 pushed (docs tip 0582f6f5). NEXT NUDGE 586. NEXT FREE FAULT 398.
+- Run 330 (51753663649) FORCE-CANCELLED at 08:53 (its pace jobs if: always() held the concurrency group; run 331 was "pending" with no jobs 08:28-08:53). Run 331 = 51755329085 now QUEUED with 14 jobs. LESSON: after cancelling a whole run, read it ENDED; force-cancel if pace jobs linger.
+- Cloud full: 13 jobs running. Asked ships session (nudge 585) to stop its whole runs 51740158694 (pkg-90-hails, head 7e6e4788) and 51743820741 (pkg-90-own-company, head ddbaaf54) if superseded. New pace rule: builder's own whole run only on a tip named and staged alone.
+- 138 trigger stamped 08:58 (V23's two shoulds) TO FIRE. View reader V23: must = the one built.
+- Owner asked (closing 08:53): may 152 build the kept seat (step 2b)? Also pending: readers' scope rule; gates' five decisions.
+- 09:00 check-in armed (trig_01KYDgZd67oidXNNDwAUkjnA); re-arm one 30-45 min on after it fires.
+- 08:58 fired 138 trigger (V23 shoulds). NAMED by ships 08:57: 383(b) = bfa87320 on claude/ships-scratch-wait-ends (trunk f35ec208 merged in; touches harness.py, agent.py comment, tests/test_officer.py, Harness.md, primer 16); rides stage 2; one reader. Hails' should in at 718f36cb (one rule), to be named. NOT YET IN THE RECORD (owed in nudge 586).
