@@ -94,6 +94,20 @@ The page, `tools/measuring/README.md`, says how to run a road, how another build
 | `take in the mizen`, then `scud`, as `box her off`'s refusal says at the same second | 165 off, +8.8 | 165, +8.8 | 165, +8.8 |
 
 - **The cause, by reading:** `_wear_serves` asks whether she has whole lateens, headway, and the wear's own conditions. It doesn't ask what will stand when the hands are done, as `out_of_irons` does since 21d38e8c (`scripts.left_standing`).
+- **The nine roads,** each a command after `python tools/measuring/midserve.py`, five to ten seconds each. The failure is the line "brought head to wind, ... | N s into 'take in the foresail'"; the other roads each names serve. Mended, each should end with nothing under "not:".
+
+| Road | How she lies 25 minutes after `wear ship` |
+|---|---|
+| `merchant-xebec --knots 20 --seed 2 --gusts 0.3 --state "take in the mainsail" --waits 60 --orders "tack ship"` | 64 off, -1.3 kn |
+| `merchant-xebec --knots 20 --seed 7 --state "take in the mainsail" --waits 60 --orders "tack ship"` | 65 off, -1.3 kn |
+| `merchant-xebec --knots 35 --seed 2 --gusts 0.3 --state "" --waits 20 --orders "tack ship"` | 56 off, -1.5 kn |
+| `merchant-xebec --knots 45 --seed 7 --state "take in the mainsail" --waits 3 --orders "tack ship"` | 72 off, -1.0 kn |
+| `xebec --knots 20 --seed 2 --gusts 0.3 --state "take in the mainsail" --waits 60 --orders "tack ship"` | 65 off, -1.3 kn |
+| `xebec --knots 20 --seed 7 --state "take in the mainsail" --waits 60 --orders "tack ship"` | 65 off, -1.3 kn |
+| `xebec --knots 35 --seed 2 --gusts 0.3 --state "" --waits 20 --orders "tack ship"` | 56 off, -1.5 kn |
+| `xebec --knots 45 --seed 2 --gusts 0.3 --state "take in the mainsail" --waits 3 --orders "tack ship"` | 78 off, -0.9 kn |
+| `xebec --knots 45 --seed 7 --state "take in the mainsail" --waits 3 --orders "tack ship"` | 68 off, -0.9 kn |
+
 - **It is no fault of the count in the xebec's report,** 926 of 927 (§53.5): that was on 86ee9118, and this line came after it.
 
 ## Left out, and why
