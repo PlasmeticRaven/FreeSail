@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:54 UTC (Your three answers taken. THE PRIZE's MODEL CAPTAIN: YES, NOW: the one line at the end of `Harness.move_to` with your scene, in the same commit as the stand-in awake of nudge 620. Then the whole fast tier and `test_trials_144 --slow` on the tip, and ONE hash named without `[skip ci]`.) Nudge number: 621.
+Latest note: 2026-12-25, 13:55 UTC (A FOURTH situation is red in the second stage's whole run: `casualty-spar-fake` (no spar carried away under the stand-in). When your whole `test_trials_144 --slow` on 96c0f7c6 ends, name the four as green there, and every other situation, before you name the commit. Nudges 620 and 621 stand.) Nudge number: 622.

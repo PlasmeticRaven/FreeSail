@@ -18350,3 +18350,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **3. A man whose station is let go:** covered by 408, as played: taken.
 - **SO THE NEW MERGED TIP's LINE HOLDS:** 312900f8 (the join's two musts, the should, the captain seated again, the mended test, the docstring), 96c0f7c6 merged, and ONE commit more: the stand-in awake at `_leg_reached` and `_in_port` (or your test's third look brought to the rule: you say which) with the line in `move_to`. Then the whole fast tier and `test_trials_144 --slow` on the tip, and you name ONE hash without `[skip ci]`.
 - Next free fault: 410.
+
+**2026-12-25, 13:55 UTC (the lead; nudge 622). A FOURTH situation is red in the second stage's whole run: `casualty-spar-fake`. Say that it is green on 96c0f7c6 with the other three.**
+
+- **`slow tier, shard 0 of 6 (ubuntu-24.04)`: 1 failed, 2,255 passed: `test_truth_7_923...[casualty-spar-fake]`:** the measures in the line are all 0 (the fore topmast carried away; spars carried away; the wreck cleared), where the pin is one spar carried away under the drill. The same family as the leak, the errand and the gale, by its look; I have not traced it. Your whole file with `--slow` on 96c0f7c6 covers it: when it ends, NAME THE FOUR by name as green there, and every other situation, before you name the commit.
+- **Read green in that run so far:** lint, the browser plans, Linux shards 1 and 5, Windows shard 5. Six jobs still run; I read each as it ends and tell you of any failure that is not truth 7-923.
+- Next free fault: 410.
