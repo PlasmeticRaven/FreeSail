@@ -12,6 +12,7 @@ import pytest
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.crew import hands
+from freesail.evolutions import registry, runner
 
 MERCHANT_BRIG = "data/ships/merchant-brig.yaml"  # a watch of seven: one brace at a time
 BRIG = "data/ships/brig.yaml"  # a watch for every brace at once
@@ -72,6 +73,17 @@ def test_truth_7_1110_an_order_to_anchor_waits_for_no_cast_and_no_brace(cast, an
         f"{CASTS[cast]}: the hands are wanted for the anchor."
     ]
     assert not lines(w, "will follow", "heave")
+
+
+def test_the_casts_let_be_are_named_and_a_new_work_of_the_kind_is_not_dropped_unasked():
+    """The two leads, the log and the lunar are to-day every work about the ship whole that is
+    worked by steps. One that is added is waited for till it is named among them."""
+    ships = {
+        eid
+        for eid, evo in registry.EVOLUTIONS.items()
+        if evo.script is None and evo.applies_to.get("class") == "ship"
+    }
+    assert ships == set(runner.CASTS)
 
 
 def test_a_cast_in_hand_is_let_be_and_its_hands_are_the_anchors():

@@ -290,6 +290,9 @@ TURN_WAIT_SEVERITY = "routine"
 # The work that lets an anchor go: no cast and no bracing keeps it waiting (carried fault 313;
 # `Runner._let_be_for_the_anchor`, `Runner._work_gives_way_to_the_anchor`)
 ANCHORINGS = ("come_to_anchor", "let_go_anchor")
+# What such an order lets be: a cast of either lead, the log or a lunar, each of which holds the
+# ship. Named one by one, so that no other work that comes to hold her is ever dropped for it.
+CASTS = ("heave_lead", "heave_deep_sea_lead", "heave_log", "take_lunar")
 # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
 # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
 # for all at once" said twice with a turn-wait between is routine the second time, as before.
@@ -636,13 +639,9 @@ class Runner:
             stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
         elif evo.id == "lie_a_try":
             stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
-        # a cast of either lead, the log or a lunar, the ship's own step-list work, is let be for
-        # an anchor, in hand or waiting its turn, and is not in its way (carried fault 313)
-        let_be = [
-            i
-            for i in self.instances
-            if evo.id in ANCHORINGS and i.script is None and ship.name in i.holds
-        ]
+        # a cast (`CASTS`), in hand or waiting its turn, is let be for an anchor and is not in its
+        # way (carried fault 313)
+        let_be = [i for i in self.instances if evo.id in ANCHORINGS and i.evo.id in CASTS]
         stopping = {id(i) for i in stopped + let_be}
         blockers = [
             other
