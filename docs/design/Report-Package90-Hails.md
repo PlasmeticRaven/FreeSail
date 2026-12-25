@@ -212,3 +212,105 @@ None of the other unmerged files is touched.
 - No whole tier was run. Nothing under `freesail/` is changed, so nothing but this file's own tests
   can have moved.
 - The push check on this branch will be red while the faults stand, by the tests named in `SHOWS`.
+
+## 2. The first hash built (25 December 2026, 01:11 UTC): 6ba4d82d, NOT YET NAMED; its runs are going
+
+Built to the rule as the lead settled it (nudges 516 and 520), the trunk merged in at nudge 520. It
+is named in the next entry, when the cloud's whole suite on it has been read.
+
+**In short.** The owner's case is mended: every wording that slept wakes, whoever hails and whatever
+ship is hailed, and the director can answer. A ship whose station is let go or paused answers by her
+book. No new line is written in any log of a game with no director, but the answer of such a ship.
+**A King's ship's own first hail is not the same rule** (it wants a line that is not written today),
+so it is in the second hash, with fault 320.
+
+### 2.1 Four readings of mine for you to pass or turn back
+
+1. **The minutes: ten,** counted from the hail that last woke the director, and not from the last
+   hail, so that a captain who goes on hailing cannot keep it asleep. Why ten: at five knots two
+   ships on passing courses lie within four cables of one another for about ten minutes, so one
+   meeting is one talk. It is one figure, `director.TALK_S`. By the squadron's count the cost is at
+   most the 41 a day of today and falls with every repeat inside ten minutes. **What I would like
+   measured, if you will:** for each of the 16 hails, its time, who hailed and whom; from that, how
+   many would have woken a director at 5, 10, 15 and 30 minutes.
+2. **"The same ship" is read as the same two ships.** A second captain's first hail to a ship that
+   another has just hailed wakes the director.
+3. **Two second hails wake it all the same, where the letter of nudge 520 would not:** any hail from
+   the player's own ship (none in the squadron's 9.3 hours, so it costs nothing there), and a hail
+   that answers words the director itself gave for her. Both by the owner's standing word on a
+   doubt; without the second, a talk the director had taken up would fall dead at its first reply.
+   Each is one line in `director.hail_passed` to take out.
+4. **The words two far captains exchange as they meet** are no order's hail and stand in no log out
+   of the player's sight, so the squadron's count could not see them. They are told only to a
+   director that stands by for hails. Counted here: 3 in 10.0 hours in `the-channel-observed` (26
+   ships), 1 in 4.8 hours in `merchant-ship` (31), 1 in 8.0 hours in `blockade`, none in 4.7 hours
+   in `convoy-six`: some five to seven a day at the most, if you would have them wake it too.
+
+### 2.2 What is served, old beside new
+
+| Where | Old | New |
+|---|---|---|
+| `stand_by("a hail")`, at a ship's station | "Standing by until a hail; you will be sampled then." | "Standing by until a hail (any hail: made from this ship, or heard on her deck); you will be sampled then." |
+| the same, the director | the same as above | "Standing by until a hail (any hail, by any ship to any other); you will be sampled then." |
+| `stand_by("hailed")`, at a ship's station | "Standing by until hailed; ..." | "Standing by until hailed (a hail to this ship); ..." |
+| `stand_by("we are hailed")` and every natural wording of section 1.2 | refused | read as "hailed" or "a hail", and answered as above |
+| a hail bounded or denied ("a hail within 10 minutes", "no hail") | refused | refused, as before |
+| the director, at a hail to a ship nobody holds | nothing | a word: "At 10:02 the captain hails the Nancy (a merchant brig, deep laden), whose captain nobody holds: 'what ship is that?'. Her book answered for him: 'The Nancy of Guernsey, ...'. He is yours to speak for if you will, while she is within hail, with world_order('say as the captain of the Nancy: <his words>'); an answer costs none of the day's acts, and none is owed." |
+| the reason of that sample | none | "a hail to the Nancy, whose captain nobody holds" |
+| a further hail of that talk within ten minutes | nothing | the same words, under `heard` in the next sample |
+| a director that stands by for hails, at one that is not its own to answer | nothing | "At 10:02 the captain (Mr Bradley), of the Anna, hails the Bess (a cutter): 'what ship is that?'.", for "a hail" |
+| `say as the captain of the Nancy: ...` | "The game has no way to do this as said: nobody answering to 'the captain of the Nancy' ..." | "Done: the captain of the Nancy hailed the Amazon: '...' ... (an answer, counted against nothing; ...)" |
+| the same, where a model or the player holds him | the same as above | "Refused, by the rule of reach: the captain of the Nancy is held by a model: his words are his holder's own, and nobody speaks as a held station. ..." |
+| the same, beyond four cables | the same as above | "... she is 50.2 cables from the Amazon, beyond hail; within four cables her captain's words are heard ..." |
+| the deck that hailed her | nothing | "A merchant brig, within hail, hails us: 'From Guernsey, sir.'." (urgent, as every hail) |
+| a hail to a ship let go or paused | "... She has not yet answered.", for good | her book's answer, at once |
+| the grammar's page, `say as` | "words in the mouth of a person nobody holds, heard where he is" | the same, and "; as 'the captain of the <ship>' nobody holds, by the trumpet, heard aboard the ship that hailed her, within hail" |
+
+The guide (`Harness.md`, the director's list and §21d) and the primer (chapters 11, 20 and 23) say the
+same. No list of events in a brief or a tool's description has grown. No word of the consent
+conversation is touched.
+
+### 2.3 What else it changes
+
+- **A standing order's `at a hail` and `at a sail spoken` now hear the ship's own hails too;** `at
+  hailed` hears only one made to her. The two read one event, as they must. It cannot run away: a
+  standing order hails no sail, and is refused as it is given (a test holds it).
+- **"a sail spoken" can come.** It waited for a kind of line that nothing writes; it is now any hail.
+- **The director's own words do not end the stand-by it takes with them.** Found by the replay's
+  scene: `say as the captain of ...` and `stand_by` in one reply woke the director at once by its own
+  words, an urgent line where they are heard. The harness leaves a director's own lines out at each
+  tick (package 68), and now also as a stand-by is taken.
+- **The hail of doubt reads the same rule of who holds her.** It read the same marks before; the one
+  case that differs is the player's ship, with no rules captain, while the player follows another:
+  she is the player's now for both.
+- **A hail of doubt to a ship nobody holds is told as any other** (a scene at 9 minutes holds it).
+- **Left out, and said:** a far captain's hail of doubt to a ship a station holds is not told to a
+  director standing by for hails. It is on that ship's own log and calls her captain, as before. I
+  could make no scene in which it happens (three tries, the longest of 150 minutes), and I leave no
+  line that no test can hold.
+- **New state in a save:** one field at the director's station, `hails_told` (when a talk last woke
+  it), empty in an older checkpoint. Who hailed whom is read from the ships' own logs.
+
+### 2.4 `freesail/agents/harness.py`: five places, against the two I had said
+
+The import (line 216); `_matched_in` (1808), a station's own hail left out; `_in_flight` (1858 to
+1860), the director's own lines left out; `_one_stand_by` (4433, 4434), the wording read; the end of
+`stand_by` (4582, 4583), what is armed. And one field in `freesail/agents/agent.py`. No other of the
+unmerged files is touched.
+
+### 2.5 The count begun in entry 1
+
+18 files that hail, with their slow tests, under the recorder at 3efe69b2: 494 of some 550 tests
+when I stopped it at its fifty minutes. In them:
+
+| What was counted | Tests | For |
+|---|---|---|
+| a hail to a ship held only by a station let go or paused | 0 | the first hash |
+| a stand-by in a hail's words | 5, all "hailed" at a ship's own station, whose meaning stands | the first hash |
+| a hail to a ship nobody holds | 28 (it is told only where a director is seated, which I did not record) | the first hash |
+| a cruiser's or King's ship's own first hail of the player | 14 | the second hash, part 5 |
+| a hail in no doubt to a ship somebody holds, not answered at once | 4 | the second hash, part 7 |
+| the same, her captain asleep, below or away | 0 | the second hash, part 6 |
+
+It left out `test_known_truths.py`, where most pinned days are. The cloud's whole suite on the hash
+itself answers for those, and a wider count was dropped for it.
