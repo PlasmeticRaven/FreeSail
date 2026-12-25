@@ -467,10 +467,7 @@
     function shipsInIt() {
       var heave = made.sea ? made.sea.heave : 0;
       var cam = deck ? G.deckOf(deck, heel, heave, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
-      var fresh = true, began = 0, dearest = 0, small = document.createElement("canvas");
-      small.width = w;
-      small.height = hv;
-      var on = small.getContext("2d", { willReadFrequently: true });
+      var fresh = true, began = 0, dearest = 0;
       var seen = whatIsSeen(made.others, cam, w, hv, function (others, bare) {
         began = Date.now();
         if (!fresh || bare || others !== made.others) {
@@ -478,11 +475,8 @@
           var but = { others: others, mesh: bare ? G.meshOf({ figures: [] }, { hull: ALL_ON.hull }) : mesh };
           G.render(gc, skeleton, rad, heel, Object.assign({}, how, but, bare ? { cloth: null, lanterns: null } : {}));
         }
-        on.fillStyle = drawn.light ? drawn.light.sky : "#dfe7ea";
-        on.fillRect(0, 0, w, hv);
-        on.imageSmoothingQuality = "high";
-        on.drawImage(gc, 0, 0, w, hv);
-        var data = on.getImageData(0, 0, w, hv).data;
+        // the orbit's and the deck's drawing has its own sky and sea, and nothing behind it shows
+        var data = G.pixelsOf(gc, ss).data;
         dearest = Math.max(dearest, Date.now() - began);
         return data;
       }, function () {
