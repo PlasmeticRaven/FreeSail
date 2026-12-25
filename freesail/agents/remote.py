@@ -1232,31 +1232,50 @@ class Desk:
     def kept_words(seat: Seat) -> str:
         """The owner's words for a station that is kept: until when, and how it is let go now."""
         left = max(0.0, (seat.kept_until or 0.0) - time.monotonic())
+        line = Desk._line_to_let_go(seat.harness)
         return (
-            f"The {seat.station}'s door has closed. The station is kept until "
-            f"{kept.by_the_clock(left)} by your clock; '{Desk._line_to_let_go(seat)}' lets it go "
-            "now."
+            f"The {Desk._post_of(seat.harness)[1]}'s door has closed. The station is kept until "
+            f"{kept.by_the_clock(left)} by your clock; '{line}' lets it go now."
         )
 
     @staticmethod
-    def _ship_of(seat: Seat) -> str:
-        """Her name as the owner's own entry for the door has it, or as our ship's is."""
-        from freesail.world.movement import hull_name
+    def _post_of(harness: Any) -> tuple[str, str, str]:
+        """(her id, the post, her name) of the post a station's holder has in his own ship,
+        wherever he is: a station is its ship's post, and is named by it. Our captain on a visit
+        to the X is the captain of ours; our officer who has a prize is hers."""
+        from freesail.world.movement import hull_name, hull_of, own_post
 
-        return seat.ship or str(hull_name(seat.hull))
+        ship, post = own_post(harness)
+        hull = hull_of(harness.world, ship) or harness.world
+        return str(ship), str(post.name), hull_name(hull)
 
     @staticmethod
-    def _line_to_let_go(seat: Seat) -> str:
-        """The owner's line for a station that is kept, on any ship: with her name always."""
-        return f"stand down the {seat.station} of the {Desk._ship_of(seat)}"
+    def _line_to_let_go(harness: Any, by_id: bool = False) -> str:
+        """The owner's line for a station, on any ship: with her name always, or her id."""
+        ship, post, name = Desk._post_of(harness)
+        return f"stand down the {post} of the {ship if by_id else name}"
+
+    def _reached_by_the_line(self, harness: Any) -> Seat | None:
+        """The seat of a station that the owner's line lets go: one that is kept, or one held
+        through the door of a chat client, alive or killed, whose post is in another ship than
+        the player's orders go to (there the line is an order)."""
+        seat = next((s for s in self.seats.values() if s.harness is harness), None)
+        if seat is None or seat.released or not self._of_this_game(seat):
+            return None
+        here = self._where_orders_go(harness)
+        return seat if self._is_kept(seat) or (self._keeps(seat) and not here) else None
+
+    def _where_orders_go(self, harness: Any) -> bool:
+        """Whether a station's post is in the ship the player's orders go to."""
+        return self._post_of(harness)[0] == str(getattr(self.world().own, "id", ""))
 
     def owner_lets_go(self, text: str) -> str | None:
         """A line typed in the owner's own window (the page's order line, the console's prompt)
         that lets a kept station go at once, on whatever ship: no order of the player's reaches
         a station of a ship the player is not in, and the owner's hand is over every station.
         So it reaches a station on another ship that is held and not known to be kept too: a
-        door that was killed told the desk nothing. (Aboard our own the line is the order it
-        always was.) It ends the keeping as its time running out would. The driver's line and no
+        door that was killed told the desk nothing. (Aboard the player's the line is the order
+        it always was.) It ends the keeping as its time running out would. The driver's line and no
         order, so it is neither journaled nor an input: what is done to the station is recorded
         with the station, as every letting go is. The words for the window; None for any other
         line, which goes where it always did."""
@@ -1269,28 +1288,48 @@ class Desk:
         if not said.startswith("stand down "):
             return None
         with self.lock:
-            seat = next(
-                (
-                    s
-                    for s in self.seats.values()
-                    if (self._is_kept(s) or (s.ship and self._keeps(s)))
-                    and self._of_this_game(s)
-                    and plain(self._line_to_let_go(s)) == said
-                ),
-                None,
-            )
-            if seat is None:
+            answer = [
+                h
+                for _hull, h in harness_mod.harnesses_of(self.world())
+                if not h.agent.released
+                and said in (plain(self._line_to_let_go(h)), plain(self._line_to_let_go(h, True)))
+            ]
+            reached = [seat for h in answer if (seat := self._reached_by_the_line(h)) is not None]
+            if not reached:
                 return None
+            if len(answer) > 1:
+                return self._more_than_one(answer)
+            seat = reached[0]
             closed = ", its door having closed" if self._is_kept(seat) else ""
+            _ship, post, name = self._post_of(seat.harness)
             self._unkeep(seat)
             seat.asking = None
-            ship = self._ship_of(seat)
             self._let_go(seat, f"the owner let it go{closed}", "the owner")
-            words = f"The {seat.station}'s station of the {ship} is let go, at your word."
+            words = f"The {post}'s station of the {name} is let go, at your word."
             self.say(f"FreeSail: {words}")
             seat.bump()
             self.changed()
             return words
+
+    def _more_than_one(self, answer: list[Any]) -> str:
+        """Ships of one name: the line lets nobody go, and the owner is told which there are,
+        each with a line that is hers alone."""
+        each = []
+        for h in answer:
+            ship, post, name = self._post_of(h)
+            here = self._where_orders_go(h)
+            seat = self._reached_by_the_line(h)
+            line = f"stand down the {post}" if here and seat is None else ""
+            hers = "the ship you are in" if here else f"the {name} numbered {ship}"
+            each.append(
+                f"the {post} of {hers}, "
+                f"{'kept for' if seat is not None and self._is_kept(seat) else 'held by'} "
+                f"{h.model_name or 'the game'} ('{line or self._line_to_let_go(h, True)}')"
+            )
+        return (
+            f"{len(answer)} stations answer to that, and none is let go: {'; '.join(each)}. Type "
+            "the line of the one you mean."
+        )
 
     def time_is_up(self, seat: Seat, until: float) -> None:
         """Nobody came back: the station is let go, as a door's closing let it go before."""
@@ -1308,7 +1347,8 @@ class Desk:
                 return  # another game has been started in this one's place
             minutes = f"{kept.KEPT_S / 60:g} minutes"
             self.say(
-                f"FreeSail: nobody came back to the {seat.station}'s station in {minutes}, and "
+                f"FreeSail: nobody came back to the {self._post_of(seat.harness)[1]}'s station in "
+                f"{minutes}, and "
                 "it is let go."
             )
             self._let_go(seat, f"the client disconnected, and was not back in {minutes}")
@@ -1343,7 +1383,8 @@ class Desk:
         self._unkeep(seat)
         seat.asking = None
         self.say(
-            f"FreeSail: the {seat.station}'s station is kept no longer, and is let go: "
+            f"FreeSail: the {self._post_of(seat.harness)[1]}'s station is kept no longer, and "
+            "is let go: "
             f"{seat.model_name} may not take it up again as it was."
         )
         self._let_go(seat, "the client disconnected")

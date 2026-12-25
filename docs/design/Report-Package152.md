@@ -446,6 +446,16 @@ With the mends of consent, of the game in hand and of the word at the consent qu
 
 **The player's own seat** is none of the desk's: no word is made for it, no time runs, and no door's closing touches it (a test, at the page and at the prompt). Found beside it and the same on the trunk, reported and not built: a model that comes through a chat client's door is seated at the station the player sits at (carried fault 414). An earlier wording here said that a session the harbour starts is refused there. That was read in the code and not tried, and it is wrong: tried on this branch and on the trunk, the harbour's own check lets such a session through too, because it compares the player's hull with the world and the two are never the same object.
 
+## The owner's line names a station by its own ship (a must of the ships session)
+
+Played by the ships session on 109f645f joined with its tip. Our captain, a model, was kept while on a visit to the X, whose own captain is another model. The game told the owner to type "stand down the captain of the X", and that let go the X's captain, whose door was alive, and left ours held. The line took the ship the man was in, where a station is its ship's post.
+
+**Now** the post and the ship come from `movement.own_post`: "stand down the captain of the Amazon" lets ours go, and an officer who has a prize is let go as her captain. The notice, the half hour's end and the words after the line all name the same post. **Where two ships of one name answer, neither is let go:** the owner is told which there are, whose they are, whether kept or held, and a line for each, by her number. Three tests type back the line that the game itself gave, or gives for each. Three faults planted, all caught.
+
+A station whose post is in the ship the player's orders go to is let go by the line only while it is kept; otherwise the line is the order it always was.
+
+**The false parting** (a must of package 138's builder, in the merged tip): a visiting captain's station let go is said to have parted from the play when the game is replayed. The kept seat reaches it by all three of its ends, played: the half hour, the owner's line, and a no on record. The test is `test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads`, and it is red until the ships session's mend is merged.
+
 ## The second join: the ships session's new merged tip (6e2282ca)
 
 Merged by its hash above 109f645f, which the readers have, as 64515f27. No conflict: `harness.py`, `docs/agents/Harness.md` and `tests/test_captain.py` were changed on both sides and joined by themselves. Read beside one another in `harness.py`: their `_sync_captain` in `_reseat_now` tells the rules' captain that the station is held again, and ours gives a captain seated again the ship; and their mend of `core/left_out.py` does not touch the leavings that `harness.seating` reads. What was run on it is in the messages to the lead, and the numbers are written here when the step is named.

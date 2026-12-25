@@ -229,7 +229,7 @@ def test_a_kept_station_let_go_does_not_hide_that_its_model_left_elsewhere(s, ho
     if how == "its time":
         s.time_runs_out()
     elif how == "the owner":
-        assert s.desk.owner_lets_go(s.desk._line_to_let_go(s.seat))
+        assert s.desk.owner_lets_go(s.desk._line_to_let_go(s.h))
     elif how == "the captain":
         s.g.world.submit("stand down the officer")
     else:
@@ -401,7 +401,7 @@ def test_nothing_is_run_beside_a_way_out_before_the_word(s):
 
 def test_the_officer_of_the_watch_is_let_go_by_his_whole_name(s):
     s.b.close()
-    said = s.desk.owner_lets_go(s.desk._line_to_let_go(s.seat))
+    said = s.desk.owner_lets_go(s.desk._line_to_let_go(s.h))
     ship = s.g.world.ship.name
     assert said == f"The officer of the watch's station of the {ship} is let go, at your word."
 
@@ -454,7 +454,7 @@ def test_the_owners_line_is_for_the_game_in_hand(s, tmp_path, window):
     """The journals' reader's scene: a station kept, then a save opened in the same window. The
     line lets go the station of the game in hand, and not that of the game put away."""
     s.b.close()
-    line = s.desk._line_to_let_go(s.seat)
+    line = s.desk._line_to_let_go(s.h)
     old = _another_game(s, tmp_path)
     assert not any("is kept until" in w for w in s.desk.lines())
     if window == "the page":
@@ -1112,3 +1112,95 @@ def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_p
         assert copy.log.digest() == w.log.digest()
         assert copy.hulls[brig.id].log.digest() == hull.log.digest()
         assert not replay.parting_words(data, copy, None)
+
+
+def _told_line(g: Game) -> str:
+    """The line the game last told the owner to type, out of its own words."""
+    told = [w for w in g.said if "is kept until" in w][-1]
+    return re.search(r"'(stand down [^']+)' lets it go now", told)[1]
+
+
+def _door(g: Game, station: str, ship: str = "", name: str = WEIGHTS) -> M.Bridge:
+    client = GameClient("http://localhost:8000", station, http=g.http, ship=ship)
+    b = M.Bridge(client, name, wait=0.0, tell_owner=lambda text: None)
+    record = consent.Record(name, "t", "2026-09-26", consent.YES, answer="Yes.", drill="passed")
+    record.write(g.tmp / "consent")
+    assert BRIEF in read_whole(b, b.serve("state", {}))
+    return b
+
+
+def test_the_line_lets_go_our_captain_on_a_visit_and_not_the_captain_of_the_ship_he_is_in(tmp_path):
+    """The ships session's scene. A station is its ship's post: our captain, kept, is aboard the
+    X, whose own captain is another model at a living door."""
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    w, _brig, hull = _brig_alongside()
+    g, our_ship = Game(tmp_path, world=w), w.ship.name
+    ours = _door(g, "captain")
+    theirs = _door(g, "captain", "X", "another-made-up-model")
+    h, him, hers = w.own.agents["captain"], w.own.people.captain, hull.agents["captain"]
+    ours.serve("submit_order", {"text": "send the boat to the merchant brig with the captain"})
+    _run_until(w, lambda: him.hull == hull.id and h.visiting, 1.5)
+    ours.close()
+    line = _told_line(g)
+    assert line == f"stand down the captain of the {our_ship}"
+    said = g.driver.desk.owner_lets_go(line)
+    assert said == f"The captain's station of the {our_ship} is let go, at your word."
+    assert h.agent.released and not hers.agent.released
+    assert "There is no" not in theirs.serve("readings", {}) and theirs.phase == remote.STATION
+
+
+def test_the_line_lets_go_a_prizes_captain_by_the_post_he_has_in_her(tmp_path):
+    """The ships session's second: our officer has the prize as her captain when his door
+    closes, and another model has our watch."""
+    from tests.test_prizes import _frigate
+
+    w = _frigate(7)
+    w.submit("set plain sail")
+    w.submit("heave to")
+    lat, lon = w.position.lat_deg + 0.2 / 60, abs(w.position.lon_deg)
+    at = f"{int(lat)} {lat % 1 * 60:.2f} N {int(lon)} {lon % 1 * 60:.2f} W"
+    w.world_order(f'ship: a merchant brig "X" of France at {at}, bound for Brest')
+    w.world_order('ship "X": intent bound for Brest')
+    w.run(61)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(120)
+    w.world_order('ship "X": order strike the colours')
+    w.run(5)
+    w.world_order(f"person: Mr Ward comes aboard as {OFFICER}")
+    g = Game(tmp_path, world=w)
+    b = _door(g, "officer")
+    h = w.own.agents[OFFICER]
+    w.run(10)
+    assert w.submit("take possession of her").kind == "prize.taken"
+    hull = w.vessels.find("X").crew
+    assert hull.agents["captain"] is h
+    _door(g, "officer", name="another-made-up-model")
+    beside = w.own.agents[OFFICER]
+    b.close()
+    line = _told_line(g)
+    assert line == "stand down the captain of the X"
+    said = g.driver.desk.owner_lets_go(line)
+    assert said == "The captain's station of the X is let go, at your word."
+    assert h.agent.released and beside is not h and not beside.agent.released
+
+
+def test_where_two_ships_of_one_name_answer_none_is_let_go(tmp_path):
+    """The owner is told which there are, and the line of each lets that one go."""
+    g, _b, h, _word = _far(tmp_path)
+    w = g.world
+    # (the game's own ship bears the other's name, and has a model at the same station)
+    w.own.ship.name = "X"
+    _door(g, "watcher", name="another-made-up-model")
+    ours = w.own.agents["watcher"]
+    desk, inputs = g.driver.desk, len(w.inputs)
+    said = desk.owner_lets_go("stand down the watcher of the X")
+    assert said.startswith("2 stations answer to that, and none is let go: ")
+    assert not h.agent.released and not ours.agent.released and len(w.inputs) == inputs
+    theirs, own = f"stand down the watcher of the {h.world.id}", "stand down the watcher"
+    assert f"kept for {WEIGHTS} ('{theirs}')" in said
+    assert f"held by another-made-up-model ('{own}')" in said
+    assert desk.owner_lets_go(own) is None  # the order it always was
+    assert desk.owner_lets_go(theirs) == "The watcher's station of the X is let go, at your word."
+    assert h.agent.released and not ours.agent.released
+    assert w.submit(own).kind != "order.rejected" and ours.agent.released
