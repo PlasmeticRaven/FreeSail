@@ -180,6 +180,9 @@ HER_CAPTAINS = (
     'draft a book "n": mind the wind',
     'post the book "n"',
     'give the book "n" to the boat',
+    'belay "q"',
+    "buy 1 ton of coal",
+    "enter five men",
     "short allowance",
     "take in twenty tons of water",
     "heave the lead",
@@ -201,6 +204,7 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     h, _him, _order = _her_officer(lynx)
     me = w.people.captain
     lynx.submit('draft a book "n": standing order "z": every glass then weigh')
+    lynx.submit('standing order "q": every glass then trim the sails')  # belayed by its bare name
     w.submit("send the boat to the Lynx with the captain")
     _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
     if ashore:
@@ -228,7 +232,7 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
             "go to the market",
             "the places ashore",
             "go to the quay",
-            "where is the Lynx",
+            "the wind",
         ):
             assert typed(w, line).kind != "order.rejected", line
         assert "visitor" not in typed(w, "hire a waterman").text  # her purse is empty, no more
@@ -262,13 +266,58 @@ def test_her_own_captain_does_his_ships_business_from_the_quay():
         ("take in twenty tons of water", "yard.demanded"),
         ("go to the market", "person.moved"),
         ("buy 1 ton of coal", ""),
-        ("short allowance", "stores.allowance"),
+        ("enter two men", ""),
         ('draft a book "n": mind the wind', "book.drafted"),
         ("go to the quay", "person.moved"),
         ("come aboard", ""),
     ):
         e = typed(w, line)
         assert e.kind != "order.rejected" and kind in ("", e.kind), (line, e.kind, e.text)
+
+
+def test_her_own_captain_gives_no_order_of_her_deck_from_the_quay():
+    """The other side of the line (nudge 522): nobody aboard hears him from there."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == "shore" and not w.dealings.boat.away, 3.0)
+    for line in (
+        "heave the lead",
+        "heave the log",
+        "set the reckoning to 50 N 5 W",
+        "short allowance",
+        "whole allowance",
+        "cut the boat adrift",
+        "weigh",
+    ):
+        e = typed(w, line)
+        assert e.kind == "order.rejected" and "You are ashore at Falmouth" in e.text, e.text
+
+
+def test_a_visiting_model_posts_no_sheet_and_its_questions_are_its_own():
+    """The chart's reader on f88509f7: a visiting model whom its own captain had told "to weigh"
+    could post a sheet in the other ship's book; and a visitor's question reached a model as her
+    captain's."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    lynx.submit(f"tell the {h.station.name} to weigh")
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    for line in (
+        'draft a book "n": standing order "w": every glass then weigh',
+        'post the book "n"',
+        "weigh",
+    ):
+        assert "Order not carried out" in order(line) or "refused" in order(line), order(line)
+    assert not books_of(w).items and not w.standing.book.rules
+    # the player visits her officer, and asks
+    M.put_aboard(w, him, lynx, "quarterdeck")
+    me = w.people.captain
+    w.submit("send the boat to the Lynx with the captain")
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    e = typed(w, f"ask the {h.station.name} how she heads")
+    assert e.text.startswith("Captain Bowen, a visitor of the Amazon"), e.text
+    asked = str(h.agent.question or h.agent.question_text or e.text)
+    assert "a question from the captain" not in str(h.agent.question_reason), asked
 
 
 def test_a_man_an_older_build_left_in_no_boat_is_aboard_his_ship_when_the_save_is_opened(tmp_path):

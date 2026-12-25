@@ -791,6 +791,7 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, question, speaker, asked=True)
+        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         if not by and _kind_of(ship, station) == "lookout" and _held_now(ship, station) is None:
             # package 45c (the owner's interview of 2026-10-15): the masthead answers from
             # what is in sight when nobody holds the station, as its own hails are made

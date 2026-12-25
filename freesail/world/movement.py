@@ -489,6 +489,28 @@ def visitors_own(verb: str, obj: str) -> bool:
     return obj in VISITOR_OBJECTS or verb in VISITOR_VERBS
 
 
+def _not_from_the_shore(verb: str, obj: str) -> bool:
+    """What her captain may order from below and not from the quay, where nobody aboard hears him
+    (the lead's ruling, nudge 522): the lead, the log and the reckoning, her people's allowance, her
+    boat cut adrift or taken in. He is ashore for his ship's business with the port, which is his:
+    her purse, her stores, her men entered, a pilot, a waterman, his boat sent for."""
+    return obj == "allowance" or verb in NOT_FROM_THE_SHORE
+
+
+NOT_FROM_THE_SHORE = frozenset(
+    {
+        "heave the log",
+        "heave the lead",
+        "heave the deep sea lead",
+        "set the reckoning to",
+        "cut the boat adrift",
+        "tow her with the boat",
+        "veer the boat astern",
+        "hoist in the boat",
+    }
+)
+
+
 def is_deck_order(verb: str, obj: str) -> bool:
     """Whether an order is the deck's: given from the quarterdeck or the deck alone."""
     return obj in DECK_OBJECTS or verb in DECK_NAVIGATION
@@ -549,7 +571,9 @@ def check(ship: Any, verb: str, obj: str) -> None:
         # play of 2026-11-12, note 1) may belay her, and is on deck again when she is stood
         # down (`dealings._boat_kept`)
         return
-    if is_deck_order(verb, obj):
+    if is_deck_order(verb, obj) or (
+        not person.aboard and person.where == "shore" and _not_from_the_shore(verb, obj)
+    ):
         # where he went by his own word: the master's reckoning takes him below to his
         # sights and his day's work by its own rule (his mirror), which is not his going
         # below, and the captain who is the schooner's master gives his orders from there
