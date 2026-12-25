@@ -901,3 +901,19 @@ The cloud's check is still wanted for the rest of the quick tier, on both system
 - **With the phrase taken out,** both the browser's test and the quick tier's tell of it. The rule's tests in both tiers pass with it in: 23 in 51 seconds.
 
 **The draft still stands on `64381aa2`.** I'll join it to the pilots when you write that they're merged. Check 2588 on `01020938` has begun: two of its six jobs were running at 02:47 UTC, and none had ended.
+
+## 2026-12-25, 06:15 UTC: check 2588 is through on `01020938`, green on both systems
+
+**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages` (carried fault 358) is named.** Its check, run 51704713223, ended at 06:10 UTC: all six jobs green, and no test failed.
+
+| Shard | Linux | Windows |
+|---|---|---|
+| 0 | 3,708 passed, 49 skipped | 3,708 passed, 49 skipped |
+| 1 | 4,857 passed, 67 skipped, 1 expected failure | 4,855 passed, 69 skipped, 1 expected failure |
+| 2 | 3,996 passed, 26 skipped | 3,995 passed, 27 skipped |
+| The picture's budget, apart | 1 passed | 1 passed |
+
+- **The two new tests passed on both systems.**
+- **What was skipped:** 134 tests on each system want a browser, and the cloud's machines have none for them. The few others want an old commit that the cloud's clone doesn't hold, or a bash launcher on Windows. The browser tests of the files this change touches ran here on Linux, with none skipped (the 794 above). This check says nothing of them on Windows.
+
+**The pages' rule, tried against the pilots' tip `76163b37`, with no branch changed.** The draft `2b4f8e33` joins it without a conflict, and I found nothing in the lines the pilots add to the client and the painter that the rule would refuse. That was a search of the text; the browser tests have it to prove after the join. The draft and `01020938` do meet, in `freesail/ui/server.py` and `freesail/ui/console.py`, where each changes how the app is made. I'll keep `01020938`'s setting, which does what the draft's did and more. It still waits for your word that the pilots are merged.
