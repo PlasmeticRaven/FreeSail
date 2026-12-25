@@ -3478,3 +3478,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
   REMOVED stages (disk): wt138n, wtOff9, wtJoin, wtMeas. ~20 GB free.
   LOCAL READERS RUNNING (3): aefd (officer words), a30e (join), af7a (prize). FREE after: a3e6, a80e, a347 (measuring next commit), ac31 (138 next tip). STILL OWED A READER: 134's docs pages df2954f1.
   COMBINED STAGE READY NOW: c1de01f6 (315+341), 01020938 (358), edf500e8 (148: 348+355). WAITING: Dartmouth (chart's V14), measuring (one commit), pilots 8e9a2144 (view V17; after 355).
+- 03:02 (25 Dec): NUDGE 541 PUSHED. NEXT NUDGE 542. NEXT FREE FAULT 366.
+  OFFICER's WORDS (aefd on 915a20a7): FAIL, two musts (a wait for the captain's word read as leave; the new "or" refuses "tack ship now or never") + its tried mend (in lead-backup/verdict-officer-74764ff9-words.md); I RULED A THIRD MUST: a "no" reaches to the end of its clause ("do not set the fore or main royal"). Rides THE ONE JOINED TIP.
+  VIEW PILOTS V17 (view reader, 16c5bd92): FAIL STILL, three places (plain and denied by the ship's MIDDLE; said and not there by 49 hairline pixels; the wrong thing blamed) + I RULED THE TIME A MUST (the second drawing may never cost the picture: 8.5 s of the painter's ten with twelve ships, no card). PILOTS TO BE NAMED ONCE MORE; merge with or after 355.
+  175: 148's round two read; RULED: BUILD road 3 with the MIRROR (nudge 256 item 2 reversed) ON ONE CONDITION tried first (a refused line does not make a replay part); standing order: (i) in principle, size first. Fired 03:01 (the trigger's text has a slip of mine in point 0, "the saves... no:", could not be edited).
+  148's STRAY SESSION session_01XooV49qZrhuYEo8qGxUxLu (fired with text by mistake): archived; 36 s; no push, no run, no trigger found by me. TELL THE OWNER.
+  134's DOCS df2954f1: STAGED wt134doc eb671cc8 (4 files, docs only); READER a80e ($S/rev134doc). Then I merge the pages (docs-only).
+  LOCAL READERS RUNNING (3): a30e (join), af7a (prize), a80e (134 docs). FREE: aefd, a3e6, a347, ac31.
+  RUN 317 at 02:57: 4 success, 1 running, 9 queued. TRUNK CHECK: 3 success, 3 running.
