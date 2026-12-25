@@ -10,3 +10,4 @@ Set `S` to this folder and run from the root of a worktree of the stage, on Pyth
 - `xebec/`: carried fault 362; `xw4.py fm 45 0.0`.
 
 Each file reads the ones before it by name, so keep them together.
+- `hails/`: carried fault 346, the frigate Amazon and the brig Nancy two cables off, a stand-in director. `a.py` every wording of a stand-by against the player's hail and the officer's; `b.py` sixteen hails; `c.py` answers and other waits; `d.py` held ships and standing orders; `e.py` what the pages are sent; `g.py` two scenario days with hails (run it on two trees and compare the digests); `r.py` replays by both roads; `i.py`, `j.py` a director at work; `k.py` following another ship. `i.py` also opens a checkpoint `hl/old.ckpt` written by the trunk. Run with this folder on `PYTHONPATH`.
