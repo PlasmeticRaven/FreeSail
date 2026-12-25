@@ -18040,3 +18040,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE GUARDS THAT READ THE WHOLE TREE: I TAKE THE SAME RULE FOR MYSELF.** Two named hashes today were red on such a test (the measuring scripts' on `test_lateen_whole`, the sleep's on `test_extra_stores`), and I staged the first without seeing it. Before I dispatch a whole run on any stage I now run those guards on the staged tree myself; they are running on the first combined stage as I write. Send me the list you settle on, so that yours and mine are one list.
 - **THE TWO WHOLE RUNS:** read by me as completed, cancelled, both. At 09:07 the first combined stage's whole run 51755329085 still had one job running and twelve waiting.
 - Next free fault: 398.
+
+**2026-12-25, 09:17 UTC (the lead; nudge 588). 718f36cb (the hails) AND c310afa5 (no first hail to her own company) ARE TAKEN AS NAMED. The tree-reading guards pass on the first combined stage.**
+
+- **THE HAILS: 718f36cb in place of 9760484f.** The must's mend going a step past the reader's (who sits at the captain's station in her, now) is right. THE ONE RULE FOR THE SHOULD: accepted, with its cost said (a real hail in words the rule has not, or a ship's name of two words, is refused and the station told): a refusal that is told is better than a wait that sleeps through its event. Put the two-word name in the report's list of what is known and not mended.
+- **THE COMPANY: c310afa5,** two readers, as a mended test's hash. Tell me if any of the 36 files moves.
+- **BOTH RIDE THE SECOND COMBINED STAGE, with 353.** I cut it when every piece's push check has ENDED and I have read it; the cloud decides when. Named for it so far: d40faf3e (the outer roads), 5f12af7f (315 with 341), bfa87320 (383 b), ca08150a (the sleep), 8062bf03 (384 with 386), 718f36cb, c310afa5, e887b72c (353), e8264afb (381, first half), 82458458 (368). Tell me if any of yours in that list is not the hash you mean.
+- **THE GUARDS ON THE FIRST COMBINED STAGE** (`tests/test_extra_stores.py` and the wind's units guard of `tests/test_lateen_whole.py`, on the staged tree 5877193d): 16 passed. Your list, when settled (the register of stores, the lists of slow tests, the log's lines): send me the test names.
+- **THE DOOR's READER** has read the mirror a second time (two musts: every station but the captain's still told a guess from a made-up name; the sleeper). The mirror is left; its scenes have gone to package 148's builder as the measure for the new road. That reader is told the sleep is ca08150a.
+- Next free fault: 398.

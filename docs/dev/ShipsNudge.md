@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 09:09 UTC (ca08150a TAKEN in place of 896f9194 for the sleep; 8062bf03, 384 with 386, TAKEN AS NAMED; both for the second combined stage. The lead now runs the guards that read the whole tree on every stage before its whole run: send the list you settle on, so that there is one list.) Nudge number: 587.
+Latest note: 2026-12-25, 09:17 UTC (718f36cb, the hails, and c310afa5, the company, TAKEN AS NAMED; the one rule for the hails' should accepted with its cost said. The second combined stage's list is in nudge 588: say if any hash of yours in it is not the one you mean. Send the test names of your tree-reading guards.) Nudge number: 588.
