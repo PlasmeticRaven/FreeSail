@@ -859,7 +859,7 @@ Firefox and Safari: only Chromium is here. A game opened at an address like `[::
 
 ## 2026-12-25, after nudge 527: carried fault 358 mended alone, `01020938`; its checks are running
 
-**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages`,** made on the trunk at `8a577c83`. It is ready for its reader. **I name it when its check is green on both systems** (run 51704713223, checks 2588, asked for at 01:50 UTC and still queued at 02:21; I first wrote here that it started at 02:03, which was wrong). The trunk has gained only notes since.
+**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages`,** made on the trunk at `8a577c83`. It is ready for its reader. **I name it when its check is green on both systems** (run 51704713223, checks 2588, asked for at 01:50 UTC and still queued at 02:13; I first wrote here that it started at 02:03, which was wrong). The trunk has gained only notes since.
 
 **What it does.** FastAPI adds its own pages only when an app has an `openapi_url`. Both apps are now made with none, in `freesail/ui/server.py` and `freesail/ui/console.py`: one setting in each, and a comment.
 
