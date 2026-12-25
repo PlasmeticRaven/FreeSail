@@ -3104,12 +3104,12 @@ class Runner:
         return ctx
 
     def _wear_serves(self, inst: Instance) -> str:
-        """For the end of a tack's refusal for want of way (data/evolutions/tack.yaml): the order
-        that brings a ship of whole lateens round, where she has headway and the wear's own file
-        would take it; else "". By the wind in light airs such a ship may never have the two knots,
-        and the refusal named no order (package 90, X-9; the lead's nudge 405). Going astern the
-        wear is taken and may fail; she has a line of her own (`scripts._tell_her_astern`). Measured
-        in docs/dev/TuningNotes.md."""
+        """For the end of a tack's refusal for want of way (data/evolutions/tack.yaml): what serves
+        a ship of whole lateens (`scripts.brings_her_round`), where she has headway and the wear's
+        own file would take the order; else "". By the wind in light airs such a ship may never have
+        the two knots, and the refusal named no order (package 90, X-9; the lead's nudge 405). Going
+        astern the wear is taken and may fail; she has a line of her own
+        (`scripts._tell_her_astern`). Measured in docs/dev/TuningNotes.md."""
         from freesail.evolutions import scripts  # local import to avoid a cycle
 
         wear = registry.get("wear")
@@ -3118,7 +3118,7 @@ class Runner:
         env = self._env(self.ship, inst)
         if not all(expr.evaluate(cond.tree, env) for cond in wear.preconditions):
             return ""
-        return "; 'wear ship' brings her round"
+        return scripts.brings_her_round(self.ship)
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
         ctx = _SafeDict(self._format_context(inst))

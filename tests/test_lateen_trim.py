@@ -16,6 +16,7 @@ and the polacres."""
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -445,6 +446,11 @@ def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
 # ---------------------------------------------------------------------------
 NO_WAY_TO_STAY = "She has not way enough on her to stay: "
 WEAR_ROUND = "; 'wear ship' brings her round."
+JIB_FIRST = "; 'wear ship' brings her round once the jib is set."
+MIZEN_IN = "; 'take in the mizzen lateen' lets her pay off, then 'scud'."
+BOTH_IN = (
+    "; 'take in the mizzen lateen' and 'take in the main lateen' let her pay off, then 'scud'."
+)
 
 
 @pytest.mark.parametrize(
@@ -488,7 +494,180 @@ def test_x9_the_wear_is_named_only_where_it_would_be_taken_and_to_a_ship_of_late
         ship.dyn.u, ship.dyn.speed = units.knots_to_ms(kn), units.knots_to_ms(abs(kn))
         with pytest.raises(OrderError, match=NO_WAY_TO_STAY) as refused:
             runner.start(ship, "tack", "ship")
-        assert str(refused.value).endswith(WEAR_ROUND) == named, refused.value
+        assert (WEAR_ROUND.rstrip(".") in str(refused.value)) == named, refused.value
+
+
+# ---------------------------------------------------------------------------
+# What that refusal names serves her when the hands are done (carried fault 362)
+# ---------------------------------------------------------------------------
+def _short_of_way(name: str, kn: float, taken_in: str, coming_in: str, wait: int, irons=False):
+    """Her file by the wind under plain sail in 15 knots; so much wind comes on; the sails of
+    `taken_in` are got in, and `coming_in` is `wait` seconds in hand. `irons`: her head is thrown
+    into the wind before that last order and her way is off her, as a hard shift leaves her."""
+    w = _under_plain_sail(name, 15.0)
+    w.submit("brace sharp up on the starboard tack")
+    for _ in range(5):
+        w.submit("trim sails")
+        run(w, 120)
+    w.wind.follow(w.wind.base_direction, units.knots_to_ms(kn))
+    w.scenario.wind_speed_kn = kn
+    run(w, 120 if irons else 900)
+    for sail in filter(None, taken_in.split(", ")):
+        assert w.submit(f"take in the {sail}").kind == "order.accepted"
+        run(w, 400)
+    if irons:
+        dyn = w.ship.dyn
+        dyn.heading = w.wind.direction_from + 0.05
+        dyn.u = dyn.v = dyn.r = 0.0
+        run(w, 30)
+    if coming_in:
+        assert w.submit(f"take in the {coming_in}").kind == "order.accepted"
+    run(w, wait)
+    return w
+
+
+def _told_for_want_of_way(w) -> str:
+    """The end of the tack's refusal, behind her speed: what it names."""
+    refused = trial_copy(w, raising=True).submit("tack ship")
+    assert refused.kind == "order.rejected" and NO_WAY_TO_STAY in refused.text, refused.text
+    return refused.text.partition(" kn through the water")[2]
+
+
+def _hands_done(w) -> None:
+    for _ in range(1200):
+        if not any(i.subject_id in w.ship.sails for i in w.ship.extra["evolutions"].instances):
+            return
+        run(w, 1)
+    raise AssertionError("the hands are not done in twenty minutes")
+
+
+def _done_as_told(w, told: str) -> None:
+    """Her captain does what the refusal names and nothing else. Told to wear, she comes round, and
+    TEN MINUTES AFTER has way on her; told to scud, she runs before the wind."""
+    orders = re.findall(r"'([^']+)'", told)
+    assert orders, f"the refusal names nothing: {told!r}"
+    if once := re.search(r" once the (.+?) is set", told):
+        _hands_done(w)
+        assert w.submit(f"set the {once[1]}").kind == "order.accepted"
+        _hands_done(w)
+    start = w.clock.tick
+    for order in orders:
+        reply = w.submit(order)
+        assert "reject" not in reply.kind, reply.text
+    if orders[-1] == "wear ship":
+        for _ in range(1500):
+            if any(e.tick > start and e.kind == "ship.wore" for e in w.log):
+                break
+            run(w, 1)
+        else:
+            raise AssertionError("she has not worn in twenty-five minutes")
+        run(w, 600)
+    else:
+        run(w, 1500)
+        assert off_wind(w) > 135.0, told
+    lies = f"{off_wind(w):.0f} degrees off, {units.ms_to_knots(w.ship.dyn.u):+.1f} kn; told{told}"
+    assert units.ms_to_knots(w.ship.dyn.u) > 0.5, lies
+
+
+@pytest.mark.parametrize(
+    "name, kn, taken_in, coming_in, wait",
+    [
+        # her foremost mast's lateen is coming in, and a sail stands abaft it
+        ("xebec", 7.0, "mainsail", "foresail", 3),
+        ("merchant-xebec", 7.0, "mainsail", "foresail", 20),
+        ("polacre", 7.0, "mainsail, main topsail, mizen topsail, jib", "foresail", 20),
+        ("polacre-of-war", 5.0, "jib", "foresail", 3),
+        ("tartane", 7.0, "jib", "mainsail", 3),
+        ("coastguard-tartane", 5.0, "jib, topsail", "mainsail", 20),
+        # a tartane's great lateen stands, with no head sail before it
+        ("tartane", 7.0, "jib, topsail, mizen", "", 60),
+        ("coastguard-tartane", 7.0, "topsail", "jib", 20),
+    ],
+)
+def test_362_refused_a_tack_for_want_of_way_what_she_is_told_serves_her_when_the_hands_are_done(
+    name, kn, taken_in, coming_in, wait
+):
+    """The words go by what will stand when the hands have in what they are taking in. Old: `wear
+    ship` named in every one. She wore, or came round, and lay under what was left with sternway."""
+    w = _short_of_way(name, kn, taken_in, coming_in, wait)
+    _done_as_told(w, _told_for_want_of_way(w))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "name, kn, taken_in, coming_in, wait",
+    [
+        ("merchant-xebec", 20.0, "mainsail", "foresail", 60),
+        ("xebec", 25.0, "", "foresail", 60),
+        ("merchant-xebec", 35.0, "mizen", "foresail", 20),
+        ("xebec", 45.0, "mainsail", "foresail", 3),
+        ("polacre", 35.0, "jib", "foresail", 20),
+        ("polacre-of-war", 45.0, "mainsail", "foresail", 3),
+        ("polacre-of-war", 25.0, "foresail", "mainsail", 60),
+        ("tartane", 45.0, "jib, topsail", "mainsail", 20),
+        ("coastguard-tartane", 25.0, "topsail", "jib", 60),
+    ],
+)
+def test_362_and_in_a_breeze_and_a_gale_her_head_thrown_into_the_wind(
+    name, kn, taken_in, coming_in, wait
+):
+    """The same with her way off her in 20 to 45 knots, as the play's reader found it."""
+    w = _short_of_way(name, kn, taken_in, coming_in, wait, irons=True)
+    _done_as_told(w, _told_for_want_of_way(w))
+
+
+@pytest.mark.slow
+def test_362_and_done_as_she_was_told_when_the_foresail_is_in():
+    """In 45 knots under all three lateens, her way off her. Old: the wear given when the foresail
+    was in failed outright, "she would not come round, nor pay off"."""
+    w = _short_of_way("xebec", 45.0, "", "", 0)
+    w.ship.dyn.u = w.ship.dyn.v = w.ship.dyn.r = 0.0
+    w.submit("take in the foresail")
+    run(w, 3)
+    told = _told_for_want_of_way(w)
+    _hands_done(w)
+    _done_as_told(w, told)
+
+
+@pytest.mark.parametrize(
+    "name, kn, standing, told",
+    [
+        ("xebec", 25.0, "fore.lateen main.lateen mizzen.lateen", WEAR_ROUND),
+        ("xebec", 25.0, "main.lateen mizzen.lateen", BOTH_IN),
+        ("xebec", 25.0, "mizzen.lateen", MIZEN_IN),
+        ("xebec", 25.0, "", WEAR_ROUND),
+        ("polacre", 25.0, "fore.lateen mizzen.lateen", WEAR_ROUND),
+        ("polacre", 25.0, "jib mizzen.lateen", MIZEN_IN),
+        ("polacre", 10.0, "jib mizzen.lateen", WEAR_ROUND),
+        ("polacre", 25.0, "jib", WEAR_ROUND),
+        ("tartane", 25.0, "main.lateen jib mizzen.lateen", WEAR_ROUND),
+        ("tartane", 25.0, "main.lateen mizzen.lateen", JIB_FIRST),
+        ("tartane", 25.0, "main.lateen", JIB_FIRST),
+        ("tartane", 25.0, "main.lateen main.topsail", JIB_FIRST),
+        ("tartane", 25.0, "main.topsail mizzen.lateen", MIZEN_IN),
+        ("tartane", 10.0, "", JIB_FIRST),
+    ],
+)
+def test_362_what_is_named_goes_by_what_stands_forward_and_abaft(name, kn, standing, told):
+    ship = load_ship(f"data/ships/{name}.yaml")
+    ship.dyn.u = ship.dyn.speed = units.knots_to_ms(1.0)
+    ship.extra["true_wind_kn"] = kn
+    for sid in standing.split():
+        ship.sails[sid].state = SailState.SET
+    with pytest.raises(OrderError, match=NO_WAY_TO_STAY) as refused:
+        Runner(ship).start(ship, "tack", "ship")
+    assert str(refused.value).endswith(f"kn through the water{told}"), refused.value
+
+
+def test_362_a_tartane_with_no_head_sail_bent_is_told_nothing():
+    """The great lateen alone left her going astern after the wear, and there is no jib to set."""
+    ship = load_ship("data/ships/tartane.yaml")
+    ship.dyn.u = ship.dyn.speed = units.knots_to_ms(1.0)
+    ship.sails["main.lateen"].state = SailState.SET
+    ship.sails["jib"].state = SailState.UNBENT
+    with pytest.raises(OrderError, match=NO_WAY_TO_STAY) as refused:
+        Runner(ship).start(ship, "tack", "ship")
+    assert str(refused.value).endswith("kn through the water."), refused.value
 
 
 # ---------------------------------------------------------------------------

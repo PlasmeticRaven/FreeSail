@@ -4925,6 +4925,7 @@ def _opening(out: str) -> str:
 
 
 WEAR_FILLS_HER = ": 'wear ship' fills her"
+WEAR_BRINGS_HER_ROUND = "; 'wear ship' brings her round"
 
 
 def out_of_irons(ship: Ship) -> str:
@@ -4939,6 +4940,39 @@ def out_of_irons(ship: Ship) -> str:
     lateen = any(sl.cls == "lateen" and bears_her_off(ship, sl) for sl in left_standing(ship))
     out = lets_her_pay_off(ship) if abaft_her_foremast(ship) and not lateen else ""
     return f"; {out}" if out else WEAR_FILLS_HER
+
+
+def brings_her_round(ship: Ship) -> str:
+    """What serves a ship of whole lateens that has not the way to stay, for the end of the tack's
+    refusal (`Runner._wear_serves`), by what will stand when the hands are done (`left_standing`):
+    `wear ship` with her foremost mast's own lateen standing or no sail abaft that mast, and with a
+    head sail in less than a fresh breeze (`READING_TACK_KN`); else the sails that hold her up are
+    to come in (`lets_her_pay_off`), since after a wear she lies under them going astern. So a
+    tartane lies under her great lateen too, on her foremost mast and her main: with no head sail
+    she is to have one set first, or, none being bent, is told nothing. Measured (carried fault 362,
+    docs/dev/TuningNotes.md) from 2,064 states of six ships' canvas in 5 to 45 kn, how she lies read
+    ten minutes after a wear: what is named served in every one, where `wear ship`, named in all of
+    them before, failed in 544."""
+    from freesail.orders import storm  # local imports to avoid a cycle
+    from freesail.orders.resolve import display_name
+
+    left = left_standing(ship)
+    foremost = max((sp for sp in ship.spars.values() if sp.cls == "mast"), key=lambda m: m.x_m)
+    heads = [sl for sl in ship.sails.values() if sl.x_m > foremost.x_m]
+    head_left = any(sl in heads for sl in left)
+    lateen = any(sl.cls == "lateen" and bears_her_off(ship, sl) for sl in left)
+    abaft = any(not bears_her_off(ship, sl) for sl in left)
+    fresh = (storm.true_wind_kn(ship) or 0.0) >= READING_TACK_KN
+    if abaft and not lateen and (fresh or not head_left):
+        out = lets_her_pay_off(ship)
+        return f"; {out}" if out else ""
+    if foremost.id != "main.mast" or head_left:
+        return WEAR_BRINGS_HER_ROUND
+    bent = [sl for sl in heads if sl.state is not SailState.UNBENT and not sl.wrecked]
+    if not bent:
+        return ""
+    again = " again" if bent[0].id in storm.coming_off(ship) else ""
+    return f"{WEAR_BRINGS_HER_ROUND} once the {display_name(ship, bent[0].id)} is set{again}"
 
 
 def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:
