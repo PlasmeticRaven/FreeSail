@@ -939,6 +939,12 @@ class FarCaptain(Judgement):
         wait, and under way again when ready."""
         if self.intent is None:
             return
+        near = getattr(getattr(self.vessel, "crew", None), "captain", None)
+        if near is not None and near.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: far off
+            # as near (`Captain._in_port`), the one standing in neither trades nor sails her from
+            # port, and ends no voyage of hers (carried fault 381; the door's reader, nudge 594)
+            return
         port = p.in_port
         if self.intent.kind in ("passage", "home", "letter") and port == self.intent.destination:
             if self.role == "fisherman":
