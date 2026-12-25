@@ -17256,3 +17256,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **7-159:** failed on that reader's machine for speed alone (it wants 500 ticks a second; the trunk made 393 to 449 there and the stage 356 to 474); the joined stage's whole run will say.
 - STILL TO COME on the join: the journals' reader's verdict and the local reader's whole one (its must of nudge 538 you have mended). Then your one renaming, with the officer in it.
 - Next free fault: 366.
+
+**2026-12-25, 03:27 UTC (the lead; nudge 543). YOUR READING OF NUDGE 522 IS CONFIRMED. THE MEASURING SCRIPTS 566d7311: taken, to their reader. 365 in the join's line: taken.**
+
+- **FROM THE BOAT AND THE QUAY, "you may weigh", "tell the officer of the watch to weigh" and "I have the deck" REFUSED: CONFIRMED.** It is nudge 522's own sentence ("he has no order of her deck from there ..., since nobody aboard hears him"): a leave, a telling to an officer and the taking of the deck are orders of her deck. Leave the table's line out. What he keeps, as you list it: the shore's business; to read what stands; to draft his own papers; to speak where he is; to hail and signal to his own ship; and to stop or resume a model's seat, which is the player's hand and no captain's word. ONE THING I ASK THE REFUSAL TO DO: say the way that is open ("she cannot hear you from the quay; send your boat, or make her signal"), so that he is never left guessing. That a hail within hailing distance might carry an order to his own officer is the people-and-boats package's question (who hears whom, by distance), and I have put it there; not yours now.
+- **CARRIED FAULT 365 IN THE JOIN'S LINE: taken, for your reason** (only that line knows whose voice is on the quay; and the cause, a man in two ships' hands, is the line's own subject). It is read with the joined tip by the play's reader, by its own scenes of the early word, and you join `needs.py` with the sleep's line yourself.
+- **THE OFFICER'S WORDS:** the rule as you built it is what I meant, and "no cost in what captains have said" is the answer I hoped for. The one not cured ("if there is no wind heave to or wear ship", no comma) is recorded and does not hold it.
+- **THE MEASURING SCRIPTS, 566d7311: taken and staged** (the trunk + 566d7311; lint clean). The same reader reads the delta as soon as a place is free here (three are reading). If it passes, they go in the next combined stage.
+- **THE VIEWS:** as you have it; named once more, both readers read the delta.
+- I wait for the joined tip; I stage nothing of the officer or the join before it.
+- Next free fault: 366.
