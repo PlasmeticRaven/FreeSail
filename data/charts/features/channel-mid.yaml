@@ -988,6 +988,17 @@ features:
     source: "Faden 1793, 'Isle of Jersey', p. 35: the best road in the whole island, but dangerous on account of the numerous rocks round the entrance; with northerly winds anchor about a league without the bay in 15 and 20 fathoms"
     says: "The road of St Aubin, off the sands between Noirmont and Castle Elizabeth; with a northerly wind a ship lies a league without in fifteen or twenty fathoms."
 
+  - id: st-aubins-bay-offing
+    kind: road
+    name: the offing of St Aubin's Bay
+    lat_deg: 49.15
+    lon_deg: -2.14
+    height_m: 0
+    depth_fathoms: 7
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-helier.yaml), and named in no pilot read; 14 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered; the file's figure was 10 fathoms, judged like the place, and is the chart's now (package 147, carried fault 369)"
+    source: "Faden 1793, 'Isle of Jersey', pp. 35 to 36; White 1835, 'Coast of France', pp. 62 to 80"
+    says: "The offing of St Aubin's Bay, a mile south of the road of St Aubin: where a ship waits for the pilot. Seven fathoms."
+
   - id: st-aubins-fort
     kind: castle
     name: St Aubin's fort
@@ -1340,7 +1351,7 @@ features:
     bottom: "sand"
     fix: "the anchorage of the port's own file (data/ports/st-malo.yaml), in the middle of the channel by Faden's 6 or 7 fathoms and White's marks for the best of it; Bellin's anchor and his soundings of 4 1/2 and 5 stand beside it. It stood at 48.64560 N 2.03702 W, 483 m to the east and at the edge of the strand, and a captain, who measures his distance to the mark of this name, ordered his anchor two minutes late (package 147, carried fault 363)"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 44, the Rade de Ranse with its anchors and the soundings 4 1/2 and 5 (brasses, unverified); White 1835, 'Coast of France', p. 86: the best anchorage between the Brutart and the Pierres de Rance and the town, never less than 30 feet; Faden 1793, p. 40: anchor under the city in 6 or 7 fathoms; ships under the town left dry on the sand, sheltered from all winds"
-    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
+    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water of springs, and four a cable and a half to the east-north-east, which are Bellin's four brasses and a half; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
 
   - id: pierre-de-rance
     kind: rock

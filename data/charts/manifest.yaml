@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-23'
 tool: tools/build_charts.py
-build_hash: 28964716422425ee
+build_hash: 56efe641647cb76d
 levels:
   '0':
     cell_sec: 150.0
@@ -1327,7 +1327,7 @@ regions:
         plymouth-shore: 19201
     fill_to_chart_datum: true
     coarse_of_harbours: true
-    feature_count: 227
+    feature_count: 229
     features_by_kind:
       anchorage: 20
       bank: 4
@@ -1344,6 +1344,7 @@ regions:
       mark: 1
       mill: 1
       place: 10
+      road: 2
       rock: 47
       shoal: 6
       tower: 1
@@ -2680,7 +2681,7 @@ regions:
         dartmouth-castle: 1000
         dartmouth-shore: 28160
     fill_to_chart_datum: true
-    feature_count: 123
+    feature_count: 124
     features_by_kind:
       anchorage: 15
       bank: 4
@@ -2694,6 +2695,7 @@ regions:
       ledge: 10
       light: 10
       place: 7
+      road: 1
       rock: 13
       shoal: 1
       tower: 3
@@ -7340,7 +7342,7 @@ regions:
         east: -5.78
     fill_to_chart_datum: true
     skip_dry_tiles: true
-    feature_count: 100
+    feature_count: 101
     features_by_kind:
       anchorage: 15
       bank: 2
@@ -7354,6 +7356,7 @@ regions:
       light: 6
       mark: 2
       place: 1
+      road: 1
       rock: 9
       shoal: 1
       tower: 10
@@ -9527,7 +9530,7 @@ regions:
         west: -0.74
         east: -0.6
     fill_to_chart_datum: true
-    feature_count: 107
+    feature_count: 111
     features_by_kind:
       anchorage: 34
       castle: 9
@@ -9538,6 +9541,7 @@ regions:
       ledge: 1
       light: 1
       place: 1
+      road: 4
       rock: 9
       shoal: 3
       tower: 2
@@ -10807,7 +10811,7 @@ regions:
         west: 3.02
         east: 3.12
     fill_to_chart_datum: true
-    feature_count: 89
+    feature_count: 92
     features_by_kind:
       anchorage: 16
       bank: 1
@@ -10821,6 +10825,7 @@ regions:
       light: 2
       mark: 1
       place: 2
+      road: 3
       rock: 7
       shoal: 3
       tower: 4
@@ -16850,7 +16855,7 @@ regions:
         west: 12.59
         east: 12.63
     fill_to_chart_datum: true
-    feature_count: 123
+    feature_count: 125
     features_by_kind:
       anchorage: 33
       castle: 14
@@ -16860,6 +16865,7 @@ regions:
       ledge: 3
       light: 5
       mark: 1
+      road: 2
       rock: 2
       shoal: 8
       tower: 1

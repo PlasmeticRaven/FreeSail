@@ -1047,6 +1047,16 @@ features:
     says: "Tangier road before the town in nine or ten fathoms, sand: buoy your cables, for the bottom's weed-roots and coral chafe them, and the Levanter sends a heavy swell in."
     fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth"
 
+  - id: tangier-bay-mouth
+    kind: road
+    name: the mouth of Tangier Bay
+    lat_deg: 35.8
+    lon_deg: -5.79
+    height_m: 0
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/tangier.yaml), and named in no pilot read; 25 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    source: "Tofiño 1787 pp. 22-23 (the bay of Tangier); Purdy 1826 pp. 5-6 and 8"
+    says: "The mouth of Tangier Bay, three-quarters of a mile north-north-east of Tangier road: where a ship waits to stand in to the road. Thirteen fathoms."
+
   - id: tangier-shoal
     kind: rock
     name: the shoal in Tangier Bay
