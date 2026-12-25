@@ -44,9 +44,12 @@ __all__ = [
     "answer_by_table",
     "exchange_words",
     "hail_order",
+    "hailed_by",
+    "her_words",
     "nation_in_words",
     "questions_in",
     "standard_hail",
+    "talk_with",
 ]
 
 HAIL_PATH = Path(__file__).resolve().parents[2] / "data" / "captains" / "hail.yaml"
@@ -490,9 +493,15 @@ def _stations_hear(other_world: Any, line: str) -> None:
 
 def model_holds_her(other_world: Any) -> bool:
     """Whether a model (or the player) holds the other ship's captain, so that no table
-    answers for her: the player's own ship with no rules captain commanding, or a seat at
-    her captain's station."""
+    answers for her: a seat at her captain's station, held and not paused, or the player's own
+    ship with no rules captain commanding. **The one rule of who holds her** (carried fault 346):
+    the hail of doubt's (package 136, `signalling._answers_by_table`) and every other hail's read
+    it here, by the marks the harness writes on her captain (`seated`, `station_paused`). Before
+    it, this read the stations' list, where a station let go is kept, and a ship whose station was
+    let go, or paused, answered no hail at all."""
     captain = getattr(other_world, "captain", None)
+    if captain is not None and getattr(captain, "seated", False):
+        return not bool(getattr(captain, "station_paused", False))
     # the followed hull (`parent` None), whose prompt is the player's (package 84, step
     # 10; 82's §4: by the hull the player holds, which is the followed one)
     player = getattr(other_world, "parent", None) is None
@@ -503,20 +512,9 @@ def model_holds_her(other_world: Any) -> bool:
     # player's ship alone (package 86's fold-in, the review's finding): a crewed ship whose
     # captain stands aside or holds by the director's hand is answered by the table as
     # before, for nobody else would answer her hail
-    if player and captain is not None and not getattr(captain, "commands", True):
-        return True
-    if captain is None and (player or is_players):
-        return True  # the player's ship with no rules captain at all
-    stations = getattr(other_world, "stations", None)
-    try:
-        from freesail.agents.agent import CAPTAIN
-
-        holder = stations.holder(CAPTAIN) if stations is not None else None
-        if holder is not None and CAPTAIN in (getattr(other_world, "agents", {}) or {}):
-            return True
-    except Exception:  # noqa: BLE001
-        pass
-    return False
+    if captain is not None:
+        return player and not getattr(captain, "commands", True)
+    return player or is_players  # the player's ship with no rules captain at all
 
 
 def _remember(other_world: Any, hailer: str, said: str, tick: int) -> None:
@@ -577,16 +575,10 @@ def _read_hailer(world: Any, vessel: Any, hailer_id: str, said: str) -> None:
         rec[str(hailer_id)] = {"nation": nation, "how": "the hail", "enemy": bool(enemy)}
 
 
-def hear_hail(
-    other_world: Any, hailer_vessel: Any, said: str, tick: int, wanted: bool = True
-) -> None:
-    """A far rules captain's hail of doubt heard on a crewed deck (package 136, line 8; the
-    lead's item 5 and words of 11 December): the line on her log (urgent, so that a held station
-    wakes), with the answer wanted and by when where it is wanted of the deck (`wanted`: under
-    colours not her own; under her own her officer answers it, `officer_answers`), her captain
-    sent for where he is asleep or below (`send_for_the_captain`), the words heard by her
-    stations, and the hail kept for her `say to her`, which the far captain reads
-    (`_read_hailer`)."""
+def _heard_from(other_world: Any, hailer_vessel: Any, said: str, tick: int, more: str = "") -> str:
+    """The voice of a ship that has no log of her own to hail from (a far body's captain, or the
+    words given for a captain nobody holds) heard on a crewed deck: the line on that deck's log
+    (urgent, so that a held station wakes) and in its stations' next samples; the words of it."""
     lookout = getattr(other_world, "lookout", None)
     who = ""
     if lookout is not None:
@@ -597,9 +589,7 @@ def hear_hail(
     if not who:
         kind = str(getattr(hailer_vessel, "kind", "") or "")
         who = f"the {kind.removeprefix('a ')}" if kind else "a sail"
-    heard = f"{_cap(who)}, within hail, hails us: '{said}'"
-    if wanted:
-        heard += f"; {answer_wanted(other_world)}"
+    heard = f"{_cap(who)}, within hail, hails us: '{said}'{more}"
     other_world.record(
         Severity.URGENT,
         "hail.heard",
@@ -607,8 +597,85 @@ def hear_hail(
         data={"id": hailer_vessel.id, "words": said, "questions": questions_in(said)},
     )
     _stations_hear(other_world, heard)
+    return heard
+
+
+def hear_hail(
+    other_world: Any, hailer_vessel: Any, said: str, tick: int, wanted: bool = True
+) -> None:
+    """A far rules captain's hail of doubt heard on a crewed deck (package 136, line 8; the
+    lead's item 5 and words of 11 December): the line on her log (urgent, so that a held station
+    wakes), with the answer wanted and by when where it is wanted of the deck (`wanted`: under
+    colours not her own; under her own her officer answers it, `officer_answers`), her captain
+    sent for where he is asleep or below (`send_for_the_captain`), the words heard by her
+    stations, and the hail kept for her `say to her`, which the far captain reads
+    (`_read_hailer`)."""
+    heard = _heard_from(
+        other_world,
+        hailer_vessel,
+        said,
+        tick,
+        f"; {answer_wanted(other_world)}" if wanted else "",
+    )
     send_for_the_captain(other_world, heard)
     _remember(other_world, str(hailer_vessel.id), said, tick)
+
+
+def talk_with(hull: Any, vessel: Any, within_s: int) -> list[tuple[str, int]]:
+    """The hails between a hull and another ship in the last `within_s` seconds, by the hull's own
+    log, oldest first: ("made", its tick) for each it made to her, ("heard", its tick) for each of
+    hers it heard."""
+    log = getattr(hull, "log", None)
+    if log is None:
+        return []
+    since = int(hull.clock.tick) - int(within_s)
+    out: list[tuple[str, int]] = []
+    for i in range(len(log) - 1, -1, -1):
+        e = log[i]
+        if e.tick < since:
+            break
+        # the hail's own line, and not the order's after it, which says it again
+        if e.kind in ("hail.made", "hail.heard") and e.actor == "sim":
+            if str((e.data or {}).get("id") or "") == str(vessel.id):
+                out.append((e.kind.removeprefix("hail."), int(e.tick)))
+    return out[::-1]
+
+
+def hailed_by(world: Any, vessel: Any, within_s: int) -> tuple[Any, bool] | None:
+    """The hull that hailed her last within `within_s` seconds, by the ships' own logs, and
+    whether it still waits for a word of hers (nothing heard of her since): whom the words given
+    for her captain answer, and whether they are an answer (carried fault 346). None where no
+    hull has hailed her."""
+    from freesail.world.hulls import world_of
+
+    root = world_of(world) or world
+    best: tuple[int, Any, bool] | None = None
+    for hull in (getattr(root, "hulls", None) or {}).values():
+        talk = talk_with(hull, vessel, within_s)
+        made = [i for i, (what, _tick) in enumerate(talk) if what == "made"]
+        if made and (best is None or talk[made[-1]][1] > best[0]):
+            best = (talk[made[-1]][1], hull, made[-1] == len(talk) - 1)
+    return best[1:] if best is not None else None
+
+
+def her_words(world: Any, vessel: Any, hearer: Any, said: str) -> None:
+    """Her captain's words by the trumpet, spoken for him by the director while nobody holds him
+    (`say as the captain of the Nancy: ...`; carried fault 346): heard on the hearer's deck as any
+    hail is (`hail.heard`, urgent), read by the hearer's captain for his nation as any answer is,
+    and kept for the hearer's own `say to her`; a line of her log, or of her far body's story."""
+    from freesail.world.crews import her_log
+    from freesail.world.hulls import world_of
+
+    root = world_of(world) or world
+    tick = int(root.clock.tick)
+    sea = getattr(root, "vessels", None)
+    other = sea.get(_own_id(hearer)) if sea is not None else None
+    if other is not None:
+        _read_hailer(root, other, str(vessel.id), said)
+    _heard_from(hearer, vessel, said, tick)
+    _remember(hearer, str(vessel.id), said, tick)
+    name = str(getattr(getattr(hearer, "ship", None), "name", "") or "ship")
+    her_log(root, vessel, f"Hailed the {name.removeprefix('the ')} by the trumpet: '{said}'.")
 
 
 def _own_nation(world: Any) -> str:
