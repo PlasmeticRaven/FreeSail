@@ -3910,3 +3910,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - STAGE 4 (later): the prize 96c23cc1 + its commit (G, S1, S2), 395, 148's join, 152's join, the probe b8bcc2a0, the test for c60ee3da.
 - LOCAL READERS OUT (three, the limit): ac31 (saves), af7a (prize), a30e (boats). DO NOT REMOVE wt138r, wt138s, wtPrize4, wtComb1b, wtComb2, wtComb3.
 - TELL THE OWNER: after 138 a save cannot go back to an earlier build.
+
+== 25 Dec 12:15 UTC ==
+- 12:13 FIRED: officer's reader (officer's leave on stage 3), 138 (join's six places), 148 (join over 312261d2 after its commit), 152 (join step 2).
+- GUARDS ON STAGE 3 (wtComb3 c3fe2e17): 15 passed, ONE FAILED: test_truth_7_999_every_class...: `freesail.agents.pictures.NotInSight` (pilots 76163b37) and `freesail.ui.guard.Unframed` (frame 5bcfb490) ruled on by nobody. NO WHOLE RUN ON STAGE 3 until mended. Asked 138 (trigger stamped 12:17 trig_018vdzZRTAWAzRsxTuRxUcCu): new branch from 312261d2 + merge 76163b37 + merge 5bcfb490 + ONE commit ruling both in tools/checkpoint_names.py; named; I merge it above stage 3.
+- LOCAL af7a handed back on the prize 96c23cc1: NOT YET (must G, with 134); S1 (joining line under two miles unchecked: 11 of 80 places near Plymouth cross land) RULED INTO 134's one commit; S2 (bearings vs station conflict lines, noise) to 134's judgement; prize-home also moves. 134 trigger stamped 12:17 trig_01WoRVRBHRULN2X1ixzgoEuC. Verdict copied to lead-backup/verdict-prize-96c23cc1-local.md. af7a FREE. wtPrize4 no longer under a reader.
+- SHIPS: 381's test (door's reader's should) NAMED = 3f0a1d37 on claude/ships-scratch-edge (above 1d6a3639 + two report commits; merging it brings 399 too): merge above stage 3 with 138's rows commit. Officer's next hash (S2 leave by checkpoint not replay; journals' S1; "in a glass"): ships has it, NOT begun, none a must: TO PLACE (S2 first; my view: gate 8b after the merged tip lands, the other two 8d) in nudge 609.
+- LOCAL READERS OUT: ac31 (saves), a30e (boats on wtComb3). af7a, a347, aefd free.
