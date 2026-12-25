@@ -3741,3 +3741,5 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Ships: 391 = 106491e7 in merged tip; _reseat_now finding -> 152 step 2(a) (TO SEND to 152).
 - Run 331 = 51755329085 pending at 08:42; trunk check 51752828659 3 running.
 - OWED: tell 134 (395 grave in; S3 in; b/c/d numbers), tell 152 (_reseat_now), chart (369 taken; reader for the two commits on stage 2).
+- 08:48 fired: 134 (trig_01FKBJ7B), 152 (_reseat_now for step 2a), chart. Local reader af7a on prize delta handed back: must wider (ways F, A), S2 salvage in, S3 reserved fourth if one clause, S1 retaken builder's judgement -> trigger to 134 stamped 08:52 (trig_019dTzyJ76SkAaCNtF35i2JN). Verdict backed up: lead-backup/verdict-prize-590287e1-local.md. af7a is FREE now; a347 (hails delta) still running. NOT YET IN THE RECORD: the local reader's prize verdict (owed in nudge 585).
+- OWNER OWED/OPEN: readers' scope rule; gates 8b/8c/8d five decisions; 152 step 2(b); lookout table (ships asks); do NOT set policy key (told in closing 08:5x).
