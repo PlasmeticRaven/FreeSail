@@ -1,0 +1,2722 @@
+{
+"formigas": {
+"region": "azores",
+"mean": 3.98,
+"hws": 4.64,
+"lws": 3.32,
+"lwn": 3.72,
+"d": null,
+"h": 9,
+"kind": "rock"
+},
+"dados-shoal": {
+"region": "balearics",
+"mean": 0.17,
+"hws": 0.19,
+"lws": 0.15,
+"lwn": 0.16,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"malvins-shoal": {
+"region": "balearics",
+"mean": 0.17,
+"hws": 0.19,
+"lws": 0.15,
+"lwn": 0.16,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"mataret": {
+"region": "balearics",
+"mean": 0.17,
+"hws": 0.19,
+"lws": 0.14,
+"lwn": 0.16,
+"d": -3.3,
+"h": 0,
+"kind": "rock"
+},
+"espardell-shoal": {
+"region": "balearics",
+"mean": 0.16,
+"hws": 0.18,
+"lws": 0.14,
+"lwn": 0.15,
+"d": -5.9,
+"h": 0,
+"kind": "rock"
+},
+"cuervo-marino-shoal": {
+"region": "balearics",
+"mean": 0.16,
+"hws": 0.2,
+"lws": 0.12,
+"lwn": 0.15,
+"d": -4.2,
+"h": 0,
+"kind": "rock"
+},
+"mola-ledge": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": -1.0,
+"h": 0,
+"kind": "ledge"
+},
+"philipet-ledge": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": -1.0,
+"h": 0,
+"kind": "ledge"
+},
+"st-philip-ledge": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": -1.0,
+"h": 0,
+"kind": "ledge"
+},
+"es-redo-ledge": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": -2.0,
+"h": 0,
+"kind": "ledge"
+},
+"mahon-lazaretto": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": null,
+"h": 15,
+"kind": "island"
+},
+"quarantine-island": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": null,
+"h": 5,
+"kind": "island"
+},
+"isla-del-rey": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": null,
+"h": 15,
+"kind": "island"
+},
+"rat-island": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": null,
+"h": 3,
+"kind": "island"
+},
+"isla-del-aire": {
+"region": "balearics",
+"mean": 0.2,
+"hws": 0.27,
+"lws": 0.13,
+"lwn": 0.17,
+"d": null,
+"h": 15,
+"kind": "island"
+},
+"mtahem": {
+"region": "balearics",
+"mean": 0.17,
+"hws": 0.21,
+"lws": 0.14,
+"lwn": 0.16,
+"d": -0.3,
+"h": 0,
+"kind": "rock"
+},
+"algefna": {
+"region": "balearics",
+"mean": 0.17,
+"hws": 0.21,
+"lws": 0.13,
+"lwn": 0.16,
+"d": -2.3,
+"h": 0,
+"kind": "rock"
+},
+"la-gamelle": {
+"region": "biscay-north",
+"mean": 4.18,
+"hws": 6.9,
+"lws": 1.47,
+"lwn": 3.07,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"penmarch-rocks": {
+"region": "biscay-north",
+"mean": 3.56,
+"hws": 5.79,
+"lws": 1.33,
+"lwn": 2.65,
+"d": null,
+"h": 2,
+"kind": "ledge"
+},
+"la-jument-glenan": {
+"region": "biscay-north",
+"mean": 3.33,
+"hws": 5.43,
+"lws": 1.23,
+"lwn": 2.48,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"bout-des-chats": {
+"region": "biscay-north",
+"mean": 3.2,
+"hws": 5.25,
+"lws": 1.15,
+"lwn": 2.39,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"les-truies": {
+"region": "biscay-north",
+"mean": 3.22,
+"hws": 5.28,
+"lws": 1.17,
+"lwn": 2.4,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"quiberon-ledge": {
+"region": "biscay-north",
+"mean": 3.38,
+"hws": 5.58,
+"lws": 1.18,
+"lwn": 2.49,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"la-teignouse": {
+"region": "biscay-north",
+"mean": 3.38,
+"hws": 5.59,
+"lws": 1.17,
+"lwn": 2.49,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"the-cardinals": {
+"region": "biscay-north",
+"mean": 3.48,
+"hws": 5.71,
+"lws": 1.24,
+"lwn": 2.57,
+"d": null,
+"h": 4,
+"kind": "ledge"
+},
+"les-poulains": {
+"region": "biscay-north",
+"mean": 3.41,
+"hws": 5.55,
+"lws": 1.26,
+"lwn": 2.54,
+"d": null,
+"h": 6,
+"kind": "ledge"
+},
+"basse-palais": {
+"region": "biscay-north",
+"mean": 3.44,
+"hws": 5.61,
+"lws": 1.26,
+"lwn": 2.55,
+"d": -8.2,
+"h": 0,
+"kind": "rock"
+},
+"le-four-croisic": {
+"region": "biscay-north",
+"mean": 3.54,
+"hws": 5.82,
+"lws": 1.26,
+"lwn": 2.62,
+"d": 1,
+"h": 1,
+"kind": "drying"
+},
+"pierre-percee": {
+"region": "biscay-north",
+"mean": 3.57,
+"hws": 5.93,
+"lws": 1.21,
+"lwn": 2.62,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"les-morees": {
+"region": "biscay-north",
+"mean": 3.61,
+"hws": 5.99,
+"lws": 1.22,
+"lwn": 2.65,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"chiens-perrins": {
+"region": "biscay-north",
+"mean": 3.57,
+"hws": 5.82,
+"lws": 1.33,
+"lwn": 2.66,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"barges-dolonne": {
+"region": "biscay-north",
+"mean": 3.32,
+"hws": 5.47,
+"lws": 1.18,
+"lwn": 2.46,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"les-baleines": {
+"region": "biscay-north",
+"mean": 3.68,
+"hws": 5.96,
+"lws": 1.4,
+"lwn": 2.77,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"laverdin": {
+"region": "biscay-north",
+"mean": 3.9,
+"hws": 6.3,
+"lws": 1.5,
+"lwn": 2.94,
+"d": 0.3,
+"h": 0,
+"kind": "rock"
+},
+"les-antiochats": {
+"region": "biscay-north",
+"mean": 3.89,
+"hws": 6.28,
+"lws": 1.5,
+"lwn": 2.93,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"cordouan-rocks": {
+"region": "biscay-south",
+"mean": 3.35,
+"hws": 5.4,
+"lws": 1.3,
+"lwn": 2.48,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"bancha-grande": {
+"region": "biscay-south",
+"mean": 2.54,
+"hws": 4.32,
+"lws": 0.76,
+"lwn": 1.81,
+"d": -4.2,
+"h": 0,
+"kind": "rock"
+},
+"santa-clara-island": {
+"region": "biscay-south",
+"mean": 2.55,
+"hws": 4.32,
+"lws": 0.78,
+"lwn": 1.83,
+"d": null,
+"h": 40,
+"kind": "rock"
+},
+"bancha-san-sebastian": {
+"region": "biscay-south",
+"mean": 2.55,
+"hws": 4.32,
+"lws": 0.78,
+"lwn": 1.83,
+"d": -5.0,
+"h": 0,
+"kind": "rock"
+},
+"mouro-island": {
+"region": "biscay-south",
+"mean": 3.03,
+"hws": 4.81,
+"lws": 1.25,
+"lwn": 2.3,
+"d": null,
+"h": 30,
+"kind": "rock"
+},
+"santa-marina-island": {
+"region": "biscay-south",
+"mean": 3.02,
+"hws": 4.8,
+"lws": 1.24,
+"lwn": 2.3,
+"d": null,
+"h": 30,
+"kind": "rock"
+},
+"santander-bank": {
+"region": "biscay-south",
+"mean": 3.04,
+"hws": 4.82,
+"lws": 1.26,
+"lwn": 2.31,
+"d": 0.5,
+"h": 0,
+"kind": "drying"
+},
+"aguillones": {
+"region": "biscay-south",
+"mean": 3.58,
+"hws": 5.2,
+"lws": 1.95,
+"lwn": 2.92,
+"d": null,
+"h": 15,
+"kind": "rock"
+},
+"la-muela": {
+"region": "biscay-south",
+"mean": 3.37,
+"hws": 4.99,
+"lws": 1.76,
+"lwn": 2.72,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"pedrido": {
+"region": "biscay-south",
+"mean": 3.39,
+"hws": 4.99,
+"lws": 1.78,
+"lwn": 2.74,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"baldayo-shoals": {
+"region": "biscay-south",
+"mean": 3.4,
+"hws": 5.01,
+"lws": 1.79,
+"lwn": 2.75,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"bufardo": {
+"region": "biscay-south",
+"mean": 3.89,
+"hws": 6.15,
+"lws": 1.62,
+"lwn": 2.96,
+"d": -1.0,
+"h": 0,
+"kind": "rock"
+},
+"quebranta": {
+"region": "biscay-south",
+"mean": 3.74,
+"hws": 6.09,
+"lws": 1.39,
+"lwn": 2.8,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"turdeiro": {
+"region": "biscay-south",
+"mean": 3.93,
+"hws": 6.55,
+"lws": 1.31,
+"lwn": 2.87,
+"d": -4.2,
+"h": 0,
+"kind": "rock"
+},
+"meixidos": {
+"region": "biscay-south",
+"mean": 3.45,
+"hws": 5.38,
+"lws": 1.52,
+"lwn": 2.67,
+"d": -0.8,
+"h": 0,
+"kind": "rock"
+},
+"biduido": {
+"region": "biscay-south",
+"mean": 2.67,
+"hws": 4.18,
+"lws": 1.17,
+"lwn": 2.07,
+"d": -5.9,
+"h": 0,
+"kind": "rock"
+},
+"estelas-of-bayona": {
+"region": "biscay-south",
+"mean": 2.67,
+"hws": 4.17,
+"lws": 1.17,
+"lwn": 2.07,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"silleiro-reef": {
+"region": "biscay-south",
+"mean": 2.67,
+"hws": 4.17,
+"lws": 1.17,
+"lwn": 2.07,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"west-rock": {
+"region": "canaries",
+"mean": 1.58,
+"hws": 2.72,
+"lws": 0.43,
+"lwn": 1.13,
+"d": null,
+"h": 40,
+"kind": "island"
+},
+"arenys-ledge": {
+"region": "catalan-coast",
+"mean": 0.21,
+"hws": 0.27,
+"lws": 0.15,
+"lwn": 0.18,
+"d": -10.5,
+"h": 0,
+"kind": "ledge"
+},
+"bembridge-ledge": {
+"region": "channel-east",
+"mean": 3.29,
+"hws": 4.84,
+"lws": 1.74,
+"lwn": 2.66,
+"d": 0.3,
+"h": 0,
+"kind": "ledge"
+},
+"the-nab": {
+"region": "channel-east",
+"mean": 3.33,
+"hws": 4.86,
+"lws": 1.8,
+"lwn": 2.72,
+"d": -7.0,
+"h": 0,
+"kind": "rock"
+},
+"the-mixon": {
+"region": "channel-east",
+"mean": 3.93,
+"hws": 5.72,
+"lws": 2.14,
+"lwn": 3.11,
+"d": 0.5,
+"h": 0,
+"kind": "rock"
+},
+"the-owers": {
+"region": "channel-east",
+"mean": 4.0,
+"hws": 5.84,
+"lws": 2.16,
+"lwn": 3.16,
+"d": -1.2,
+"h": 0,
+"kind": "ledge"
+},
+"the-owers-brake": {
+"region": "channel-east",
+"mean": 3.87,
+"hws": 5.59,
+"lws": 2.14,
+"lwn": 3.09,
+"d": -1.2,
+"h": 0,
+"kind": "ledge"
+},
+"bognor-rocks": {
+"region": "channel-east",
+"mean": 3.97,
+"hws": 5.86,
+"lws": 2.08,
+"lwn": 3.11,
+"d": 0.5,
+"h": 0,
+"kind": "ledge"
+},
+"north-goodwin": {
+"region": "channel-east",
+"mean": 3.87,
+"hws": 6.83,
+"lws": 0.91,
+"lwn": 2.51,
+"d": 2.0,
+"h": 0,
+"kind": "drying"
+},
+"goodwin-trinity-bay-head": {
+"region": "channel-east",
+"mean": 3.87,
+"hws": 6.84,
+"lws": 0.9,
+"lwn": 2.5,
+"d": 1.0,
+"h": 0,
+"kind": "drying"
+},
+"goodwin-callipers": {
+"region": "channel-east",
+"mean": 3.88,
+"hws": 6.87,
+"lws": 0.88,
+"lwn": 2.5,
+"d": 2.0,
+"h": 0,
+"kind": "drying"
+},
+"south-goodwin": {
+"region": "channel-east",
+"mean": 3.85,
+"hws": 6.85,
+"lws": 0.85,
+"lwn": 2.47,
+"d": 1.0,
+"h": 0,
+"kind": "drying"
+},
+"south-sand-head": {
+"region": "channel-east",
+"mean": 3.83,
+"hws": 6.82,
+"lws": 0.83,
+"lwn": 2.45,
+"d": 0.3,
+"h": 0,
+"kind": "drying"
+},
+"the-splinter": {
+"region": "channel-east",
+"mean": 3.28,
+"hws": 6.09,
+"lws": 0.46,
+"lwn": 1.94,
+"d": 0.3,
+"h": 0,
+"kind": "drying"
+},
+"la-galere": {
+"region": "channel-east",
+"mean": 5.06,
+"hws": 9.11,
+"lws": 0.99,
+"lwn": 3.23,
+"d": 1.0,
+"h": 0,
+"kind": "rock"
+},
+"aiguille-detretat": {
+"region": "channel-east",
+"mean": 4.87,
+"hws": 7.91,
+"lws": 1.82,
+"lwn": 3.46,
+"d": 51,
+"h": 51,
+"kind": "rock"
+},
+"l-eclat": {
+"region": "channel-east",
+"mean": 4.96,
+"hws": 8.46,
+"lws": 1.44,
+"lwn": 3.35,
+"d": -2.2,
+"h": 0,
+"kind": "ledge"
+},
+"the-amfar": {
+"region": "channel-east",
+"mean": 4.96,
+"hws": 8.47,
+"lws": 1.43,
+"lwn": 3.35,
+"d": 1.0,
+"h": 0,
+"kind": "drying"
+},
+"rocks-of-calvados": {
+"region": "channel-east",
+"mean": 4.74,
+"hws": 6.73,
+"lws": 2.75,
+"lwn": 3.88,
+"d": 0.5,
+"h": 0,
+"kind": "ledge"
+},
+"the-blackstone-dartmouth": {
+"region": "channel-mid",
+"mean": 3.21,
+"hws": 5.31,
+"lws": 1.1,
+"lwn": 2.32,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"the-homestone": {
+"region": "channel-mid",
+"mean": 3.22,
+"hws": 5.32,
+"lws": 1.1,
+"lwn": 2.32,
+"d": -0.9,
+"h": 0,
+"kind": "rock"
+},
+"thatcher-rock": {
+"region": "channel-mid",
+"mean": 3.1,
+"hws": 5.11,
+"lws": 1.09,
+"lwn": 2.25,
+"d": null,
+"h": 40,
+"kind": "rock"
+},
+"portland-ledge": {
+"region": "channel-mid",
+"mean": 1.32,
+"hws": 2.3,
+"lws": 0.33,
+"lwn": 0.98,
+"d": -5.5,
+"h": 0,
+"kind": "ledge"
+},
+"kimmeridge-ledges": {
+"region": "channel-mid",
+"mean": 1.6,
+"hws": 2.7,
+"lws": 0.5,
+"lwn": 1.21,
+"d": 1,
+"h": 0,
+"kind": "ledge"
+},
+"old-harry": {
+"region": "channel-mid",
+"mean": 2.0,
+"hws": 3.21,
+"lws": 0.79,
+"lwn": 1.56,
+"d": null,
+"h": 25,
+"kind": "rock"
+},
+"the-needles": {
+"region": "channel-mid",
+"mean": 2.66,
+"hws": 3.98,
+"lws": 1.36,
+"lwn": 2.18,
+"d": null,
+"h": 30,
+"kind": "rock"
+},
+"the-casquets": {
+"region": "channel-mid",
+"mean": 4.33,
+"hws": 7.03,
+"lws": 1.63,
+"lwn": 3.23,
+"d": null,
+"h": 25,
+"kind": "ledge"
+},
+"ortac": {
+"region": "channel-mid",
+"mean": 4.32,
+"hws": 7.0,
+"lws": 1.63,
+"lwn": 3.24,
+"d": null,
+"h": 24,
+"kind": "rock"
+},
+"pierre-au-vrach": {
+"region": "channel-mid",
+"mean": 4.35,
+"hws": 7.07,
+"lws": 1.64,
+"lwn": 3.27,
+"d": 0,
+"h": 0,
+"kind": "rock"
+},
+"les-etacs": {
+"region": "channel-mid",
+"mean": 4.34,
+"hws": 7.05,
+"lws": 1.64,
+"lwn": 3.26,
+"d": null,
+"h": 35,
+"kind": "rock"
+},
+"roustel": {
+"region": "channel-mid",
+"mean": 5.0,
+"hws": 8.39,
+"lws": 1.61,
+"lwn": 3.61,
+"d": 1,
+"h": 0,
+"kind": "rock"
+},
+"les-hanois": {
+"region": "channel-mid",
+"mean": 4.95,
+"hws": 8.25,
+"lws": 1.64,
+"lwn": 3.59,
+"d": null,
+"h": 3,
+"kind": "ledge"
+},
+"roches-douvres": {
+"region": "channel-mid",
+"mean": 5.26,
+"hws": 8.81,
+"lws": 1.71,
+"lwn": 3.79,
+"d": null,
+"h": 17,
+"kind": "ledge"
+},
+"la-corbiere": {
+"region": "channel-mid",
+"mean": 5.94,
+"hws": 10.54,
+"lws": 1.34,
+"lwn": 4.07,
+"d": null,
+"h": 10,
+"kind": "rock"
+},
+"the-paternosters": {
+"region": "channel-mid",
+"mean": 5.81,
+"hws": 10.25,
+"lws": 1.39,
+"lwn": 4.01,
+"d": null,
+"h": 5,
+"kind": "ledge"
+},
+"les-ecrehous": {
+"region": "channel-mid",
+"mean": 5.68,
+"hws": 9.92,
+"lws": 1.43,
+"lwn": 3.94,
+"d": null,
+"h": 10,
+"kind": "ledge"
+},
+"les-dirouilles": {
+"region": "channel-mid",
+"mean": 5.73,
+"hws": 10.05,
+"lws": 1.41,
+"lwn": 3.97,
+"d": null,
+"h": 3,
+"kind": "ledge"
+},
+"les-minquiers": {
+"region": "channel-mid",
+"mean": 5.95,
+"hws": 10.4,
+"lws": 1.49,
+"lwn": 4.13,
+"d": null,
+"h": 9,
+"kind": "ledge"
+},
+"violet-bank": {
+"region": "channel-mid",
+"mean": 5.96,
+"hws": 10.6,
+"lws": 1.33,
+"lwn": 4.07,
+"d": 2,
+"h": 0,
+"kind": "drying"
+},
+"les-trois-grunes": {
+"region": "channel-mid",
+"mean": 5.25,
+"hws": 8.96,
+"lws": 1.54,
+"lwn": 3.74,
+"d": 0.5,
+"h": 0,
+"kind": "ledge"
+},
+"la-conchee": {
+"region": "channel-mid",
+"mean": 6.82,
+"hws": 11.96,
+"lws": 1.66,
+"lwn": 4.71,
+"d": null,
+"h": 15,
+"kind": "rock"
+},
+"pierre-de-rance": {
+"region": "channel-mid",
+"mean": 6.83,
+"hws": 11.99,
+"lws": 1.66,
+"lwn": 4.72,
+"d": 0.5,
+"h": 0,
+"kind": "rock"
+},
+"le-grand-jardin": {
+"region": "channel-mid",
+"mean": 6.81,
+"hws": 11.94,
+"lws": 1.66,
+"lwn": 4.71,
+"d": null,
+"h": 2,
+"kind": "rock"
+},
+"the-stags": {
+"region": "channel-west",
+"mean": 3.17,
+"hws": 5.46,
+"lws": 0.87,
+"lwn": 2.16,
+"d": null,
+"h": 2,
+"kind": "ledge"
+},
+"rose-rock": {
+"region": "channel-west",
+"mean": 3.18,
+"hws": 5.47,
+"lws": 0.88,
+"lwn": 2.18,
+"d": -4,
+"h": 0,
+"kind": "rock"
+},
+"spanam-rock": {
+"region": "channel-west",
+"mean": 3.19,
+"hws": 5.48,
+"lws": 0.89,
+"lwn": 2.19,
+"d": -8.2,
+"h": 0,
+"kind": "rock"
+},
+"craggan-rock": {
+"region": "channel-west",
+"mean": 3.18,
+"hws": 5.46,
+"lws": 0.88,
+"lwn": 2.18,
+"d": -2.9,
+"h": 0,
+"kind": "rock"
+},
+"the-manacles": {
+"region": "channel-west",
+"mean": 3.22,
+"hws": 5.5,
+"lws": 0.94,
+"lwn": 2.23,
+"d": 2,
+"h": 3,
+"kind": "ledge"
+},
+"penwin-and-vaze": {
+"region": "channel-west",
+"mean": 3.22,
+"hws": 5.5,
+"lws": 0.94,
+"lwn": 2.23,
+"d": 0,
+"h": 0,
+"kind": "rock"
+},
+"the-gedges": {
+"region": "channel-west",
+"mean": 3.17,
+"hws": 5.45,
+"lws": 0.89,
+"lwn": 2.18,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"black-rock-falmouth": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.47,
+"lws": 0.94,
+"lwn": 2.22,
+"d": 3,
+"h": 2,
+"kind": "drying"
+},
+"lugo-rock": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.48,
+"lws": 0.94,
+"lwn": 2.22,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"governor-rock": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.47,
+"lws": 0.94,
+"lwn": 2.22,
+"d": -3.7,
+"h": 0,
+"kind": "rock"
+},
+"the-old-wall": {
+"region": "channel-west",
+"mean": 3.22,
+"hws": 5.49,
+"lws": 0.95,
+"lwn": 2.23,
+"d": -8.2,
+"h": 0,
+"kind": "rock"
+},
+"gull-rock-nare": {
+"region": "channel-west",
+"mean": 3.26,
+"hws": 5.52,
+"lws": 1.01,
+"lwn": 2.27,
+"d": null,
+"h": 38,
+"kind": "rock"
+},
+"gwineas-rock": {
+"region": "channel-west",
+"mean": 3.28,
+"hws": 5.54,
+"lws": 1.03,
+"lwn": 2.3,
+"d": null,
+"h": 8,
+"kind": "rock"
+},
+"udder-rock": {
+"region": "channel-west",
+"mean": 3.26,
+"hws": 5.54,
+"lws": 0.98,
+"lwn": 2.27,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"dragstone": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.52,
+"lws": 0.89,
+"lwn": 2.2,
+"d": -3.4,
+"h": 0,
+"kind": "rock"
+},
+"the-knap": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.52,
+"lws": 0.88,
+"lwn": 2.2,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"shagstone": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.52,
+"lws": 0.89,
+"lwn": 2.21,
+"d": null,
+"h": 8,
+"kind": "rock"
+},
+"gear-rock": {
+"region": "channel-west",
+"mean": 3.0,
+"hws": 5.3,
+"lws": 0.7,
+"lwn": 1.99,
+"d": null,
+"h": 1,
+"kind": "rock"
+},
+"low-lee": {
+"region": "channel-west",
+"mean": 3.0,
+"hws": 5.3,
+"lws": 0.7,
+"lwn": 1.99,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"runnel-stone": {
+"region": "channel-west",
+"mean": 3.04,
+"hws": 5.35,
+"lws": 0.74,
+"lwn": 2.04,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"the-brisons": {
+"region": "channel-west",
+"mean": 3.04,
+"hws": 5.34,
+"lws": 0.74,
+"lwn": 2.04,
+"d": null,
+"h": 27,
+"kind": "rock"
+},
+"wolf-rock": {
+"region": "channel-west",
+"mean": 3.14,
+"hws": 5.46,
+"lws": 0.82,
+"lwn": 2.13,
+"d": 4.5,
+"h": 2,
+"kind": "rock"
+},
+"seven-stones": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.56,
+"lws": 0.85,
+"lwn": 2.19,
+"d": 2.5,
+"h": 1,
+"kind": "ledge"
+},
+"bishop-rock": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.58,
+"lws": 0.83,
+"lwn": 2.2,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"crim-rocks": {
+"region": "channel-west",
+"mean": 3.21,
+"hws": 5.58,
+"lws": 0.83,
+"lwn": 2.19,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"bishops-ridge-and-shovel": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.83,
+"lwn": 2.19,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"nun-deeps": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"the-gilstone": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": 0,
+"h": 1,
+"kind": "drying"
+},
+"woolpack-rock": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": 0,
+"h": 1,
+"kind": "drying"
+},
+"spanish-ledge": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": -1.5,
+"h": 0,
+"kind": "drying"
+},
+"bartholomew-ledge": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": 0,
+"h": 1,
+"kind": "drying"
+},
+"nut-rock": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"great-minalto": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": null,
+"h": 15,
+"kind": "rock"
+},
+"great-mincarlo": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"old-wreck-rock": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": -0.9,
+"h": 0,
+"kind": "rock"
+},
+"crow-rock": {
+"region": "channel-west",
+"mean": 3.2,
+"hws": 5.58,
+"lws": 0.82,
+"lwn": 2.19,
+"d": 4,
+"h": 2,
+"kind": "drying"
+},
+"pierres-noires": {
+"region": "channel-west",
+"mean": 4.02,
+"hws": 6.78,
+"lws": 1.25,
+"lwn": 2.89,
+"d": null,
+"h": 10,
+"kind": "rock"
+},
+"le-four": {
+"region": "channel-west",
+"mean": 4.08,
+"hws": 6.84,
+"lws": 1.32,
+"lwn": 2.96,
+"d": null,
+"h": 12,
+"kind": "rock"
+},
+"les-platresses": {
+"region": "channel-west",
+"mean": 3.99,
+"hws": 6.76,
+"lws": 1.21,
+"lwn": 2.86,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"la-valbelle": {
+"region": "channel-west",
+"mean": 3.98,
+"hws": 6.75,
+"lws": 1.2,
+"lwn": 2.85,
+"d": -4.6,
+"h": 0,
+"kind": "rock"
+},
+"la-helle": {
+"region": "channel-west",
+"mean": 4.02,
+"hws": 6.78,
+"lws": 1.24,
+"lwn": 2.89,
+"d": null,
+"h": 15,
+"kind": "rock"
+},
+"la-vinotiere": {
+"region": "channel-west",
+"mean": 3.98,
+"hws": 6.75,
+"lws": 1.2,
+"lwn": 2.85,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"les-moines": {
+"region": "channel-west",
+"mean": 3.99,
+"hws": 6.76,
+"lws": 1.21,
+"lwn": 2.86,
+"d": null,
+"h": 5,
+"kind": "rock"
+},
+"le-coq": {
+"region": "channel-west",
+"mean": 4.0,
+"hws": 6.77,
+"lws": 1.22,
+"lwn": 2.87,
+"d": null,
+"h": 2,
+"kind": "rock"
+},
+"la-parquette": {
+"region": "channel-west",
+"mean": 4.0,
+"hws": 6.77,
+"lws": 1.22,
+"lwn": 2.87,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"buzec-rock": {
+"region": "channel-west",
+"mean": 4.02,
+"hws": 6.79,
+"lws": 1.24,
+"lwn": 2.89,
+"d": -3,
+"h": 0,
+"kind": "rock"
+},
+"les-fillettes": {
+"region": "channel-west",
+"mean": 4.12,
+"hws": 6.92,
+"lws": 1.31,
+"lwn": 2.98,
+"d": 0.5,
+"h": 1,
+"kind": "drying"
+},
+"le-mengam": {
+"region": "channel-west",
+"mean": 4.11,
+"hws": 6.92,
+"lws": 1.31,
+"lwn": 2.98,
+"d": null,
+"h": 2,
+"kind": "rock"
+},
+"toulinguet": {
+"region": "channel-west",
+"mean": 4.08,
+"hws": 6.85,
+"lws": 1.29,
+"lwn": 2.94,
+"d": null,
+"h": 30,
+"kind": "rock"
+},
+"le-bellen": {
+"region": "channel-west",
+"mean": 4.08,
+"hws": 6.86,
+"lws": 1.3,
+"lwn": 2.95,
+"d": -1,
+"h": 0,
+"kind": "rock"
+},
+"gouemont-and-vandree": {
+"region": "channel-west",
+"mean": 4.0,
+"hws": 6.77,
+"lws": 1.22,
+"lwn": 2.87,
+"d": -3.7,
+"h": 0,
+"kind": "rock"
+},
+"tas-de-pois": {
+"region": "channel-west",
+"mean": 4.08,
+"hws": 6.86,
+"lws": 1.3,
+"lwn": 2.95,
+"d": null,
+"h": 40,
+"kind": "rock"
+},
+"ar-men": {
+"region": "channel-west",
+"mean": 4.12,
+"hws": 6.82,
+"lws": 1.42,
+"lwn": 3.0,
+"d": null,
+"h": 1,
+"kind": "rock"
+},
+"la-lavandiere": {
+"region": "channel-west",
+"mean": 5.07,
+"hws": 8.76,
+"lws": 1.38,
+"lwn": 3.56,
+"d": null,
+"h": 2,
+"kind": "rock"
+},
+"pierre-blanche-bas": {
+"region": "channel-west",
+"mean": 5.1,
+"hws": 8.83,
+"lws": 1.37,
+"lwn": 3.57,
+"d": null,
+"h": 1,
+"kind": "rock"
+},
+"les-triagoz": {
+"region": "channel-west",
+"mean": 4.88,
+"hws": 8.21,
+"lws": 1.56,
+"lwn": 3.51,
+"d": null,
+"h": 5,
+"kind": "rock"
+},
+"la-vieille": {
+"region": "channel-west",
+"mean": 4.13,
+"hws": 6.85,
+"lws": 1.41,
+"lwn": 3.01,
+"d": null,
+"h": 12,
+"kind": "rock"
+},
+"la-plate": {
+"region": "channel-west",
+"mean": 4.13,
+"hws": 6.85,
+"lws": 1.41,
+"lwn": 3.01,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"tevennec": {
+"region": "channel-west",
+"mean": 4.12,
+"hws": 6.84,
+"lws": 1.39,
+"lwn": 3.0,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"pont-des-chats": {
+"region": "channel-west",
+"mean": 4.13,
+"hws": 6.85,
+"lws": 1.41,
+"lwn": 3.01,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"chaussee-de-sein": {
+"region": "channel-west",
+"mean": 4.12,
+"hws": 6.83,
+"lws": 1.42,
+"lwn": 3.01,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"the-regas": {
+"region": "gulf-of-lion",
+"mean": 0.49,
+"hws": 0.58,
+"lws": 0.4,
+"lwn": 0.45,
+"d": -1.7,
+"h": 0,
+"kind": "ledge"
+},
+"planier": {
+"region": "gulf-of-lion",
+"mean": 0.49,
+"hws": 0.58,
+"lws": 0.4,
+"lwn": 0.45,
+"d": null,
+"h": 10,
+"kind": "island"
+},
+"the-veyrun": {
+"region": "gulf-of-lion",
+"mean": 0.49,
+"hws": 0.58,
+"lws": 0.4,
+"lwn": 0.45,
+"d": -4.6,
+"h": 0,
+"kind": "rock"
+},
+"canoubier": {
+"region": "gulf-of-lion",
+"mean": 0.49,
+"hws": 0.58,
+"lws": 0.4,
+"lwn": 0.45,
+"d": -0.3,
+"h": 0,
+"kind": "rock"
+},
+"cassidaigne": {
+"region": "gulf-of-lion",
+"mean": 0.47,
+"hws": 0.56,
+"lws": 0.38,
+"lwn": 0.44,
+"d": -0.8,
+"h": 0,
+"kind": "rock"
+},
+"ile-verte-shoal": {
+"region": "gulf-of-lion",
+"mean": 0.46,
+"hws": 0.56,
+"lws": 0.37,
+"lwn": 0.43,
+"d": -1.5,
+"h": 0,
+"kind": "rock"
+},
+"the-brothers": {
+"region": "gulf-of-lion",
+"mean": 0.42,
+"hws": 0.51,
+"lws": 0.33,
+"lwn": 0.39,
+"d": null,
+"h": 25,
+"kind": "rock"
+},
+"rascas": {
+"region": "gulf-of-lion",
+"mean": 0.42,
+"hws": 0.51,
+"lws": 0.33,
+"lwn": 0.39,
+"d": -0.3,
+"h": 0,
+"kind": "rock"
+},
+"fourmigues-giens": {
+"region": "gulf-of-lion",
+"mean": 0.43,
+"hws": 0.52,
+"lws": 0.34,
+"lwn": 0.4,
+"d": null,
+"h": 10,
+"kind": "rock"
+},
+"grand-ribaud": {
+"region": "gulf-of-lion",
+"mean": 0.45,
+"hws": 0.54,
+"lws": 0.35,
+"lwn": 0.41,
+"d": null,
+"h": 40,
+"kind": "island"
+},
+"sarranier": {
+"region": "gulf-of-lion",
+"mean": 0.46,
+"hws": 0.55,
+"lws": 0.36,
+"lwn": 0.42,
+"d": null,
+"h": 15,
+"kind": "rock"
+},
+"bagaud": {
+"region": "gulf-of-lion",
+"mean": 0.47,
+"hws": 0.57,
+"lws": 0.38,
+"lwn": 0.43,
+"d": null,
+"h": 58,
+"kind": "island"
+},
+"esquillade": {
+"region": "gulf-of-lion",
+"mean": 0.49,
+"hws": 0.59,
+"lws": 0.39,
+"lwn": 0.45,
+"d": -0.5,
+"h": 0,
+"kind": "rock"
+},
+"la-fourmigue-golfe-juan": {
+"region": "gulf-of-lion",
+"mean": 0.52,
+"hws": 0.62,
+"lws": 0.41,
+"lwn": 0.47,
+"d": null,
+"h": 4,
+"kind": "rock"
+},
+"medas-islands": {
+"region": "gulf-of-lion",
+"mean": 0.51,
+"hws": 0.59,
+"lws": 0.43,
+"lwn": 0.48,
+"d": null,
+"h": 77,
+"kind": "island"
+},
+"palamos-rock": {
+"region": "gulf-of-lion",
+"mean": 0.51,
+"hws": 0.59,
+"lws": 0.42,
+"lwn": 0.47,
+"d": -3.1,
+"h": 0,
+"kind": "ledge"
+},
+"hormigas": {
+"region": "gulf-of-lion",
+"mean": 0.51,
+"hws": 0.59,
+"lws": 0.42,
+"lwn": 0.47,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"tino": {
+"region": "ligurian-sea",
+"mean": 0.5,
+"hws": 0.58,
+"lws": 0.41,
+"lwn": 0.46,
+"d": null,
+"h": 122,
+"kind": "island"
+},
+"palmaiola": {
+"region": "ligurian-sea",
+"mean": 0.5,
+"hws": 0.6,
+"lws": 0.41,
+"lwn": 0.47,
+"d": null,
+"h": 105,
+"kind": "island"
+},
+"formiche-di-grosseto": {
+"region": "ligurian-sea",
+"mean": 0.51,
+"hws": 0.62,
+"lws": 0.41,
+"lwn": 0.47,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"giraglia": {
+"region": "ligurian-sea",
+"mean": 0.48,
+"hws": 0.6,
+"lws": 0.36,
+"lwn": 0.43,
+"d": null,
+"h": 65,
+"kind": "island"
+},
+"lavezzi": {
+"region": "ligurian-sea",
+"mean": 0.54,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": null,
+"h": 40,
+"kind": "island"
+},
+"lavezzi-rock": {
+"region": "ligurian-sea",
+"mean": 0.53,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": -2.4,
+"h": 0,
+"kind": "rock"
+},
+"the-monks-corsica": {
+"region": "ligurian-sea",
+"mean": 0.52,
+"hws": 0.63,
+"lws": 0.4,
+"lwn": 0.47,
+"d": null,
+"h": 6,
+"kind": "ledge"
+},
+"sanguinaires": {
+"region": "ligurian-sea",
+"mean": 0.48,
+"hws": 0.58,
+"lws": 0.37,
+"lwn": 0.43,
+"d": null,
+"h": 80,
+"kind": "island"
+},
+"citadel-rock": {
+"region": "ligurian-sea",
+"mean": 0.47,
+"hws": 0.58,
+"lws": 0.36,
+"lwn": 0.43,
+"d": -2.3,
+"h": 0,
+"kind": "rock"
+},
+"paganetto-rocks": {
+"region": "ligurian-sea",
+"mean": 0.53,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": 0.6,
+"h": 1,
+"kind": "rock"
+},
+"mezzo-passo-rocks": {
+"region": "ligurian-sea",
+"mean": 0.53,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": 0.6,
+"h": 1,
+"kind": "rock"
+},
+"parau-rocks": {
+"region": "ligurian-sea",
+"mean": 0.53,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": 0.9,
+"h": 1,
+"kind": "rock"
+},
+"barrettini": {
+"region": "ligurian-sea",
+"mean": 0.54,
+"hws": 0.66,
+"lws": 0.42,
+"lwn": 0.49,
+"d": null,
+"h": 40,
+"kind": "rock"
+},
+"the-monks-maddalena": {
+"region": "ligurian-sea",
+"mean": 0.54,
+"hws": 0.65,
+"lws": 0.42,
+"lwn": 0.49,
+"d": 3.0,
+"h": 3,
+"kind": "rock"
+},
+"sail-rock": {
+"region": "madeira",
+"mean": 3.98,
+"hws": 4.97,
+"lws": 2.98,
+"lwn": 3.58,
+"d": null,
+"h": 50,
+"kind": "rock"
+},
+"torre-bermeja-rock": {
+"region": "mediterranean-west",
+"mean": 0.43,
+"hws": 0.69,
+"lws": 0.17,
+"lwn": 0.33,
+"d": -2.5,
+"h": 0,
+"kind": "rock"
+},
+"gata-rock": {
+"region": "mediterranean-west",
+"mean": 0.3,
+"hws": 0.44,
+"lws": 0.16,
+"lwn": 0.24,
+"d": -2.8,
+"h": 0,
+"kind": "rock"
+},
+"la-losa": {
+"region": "mediterranean-west",
+"mean": 0.33,
+"hws": 0.51,
+"lws": 0.16,
+"lwn": 0.27,
+"d": -0.6,
+"h": 0,
+"kind": "rock"
+},
+"escombrera-shoal": {
+"region": "mediterranean-west",
+"mean": 0.33,
+"hws": 0.51,
+"lws": 0.16,
+"lwn": 0.27,
+"d": -2.3,
+"h": 0,
+"kind": "rock"
+},
+"portman-rock": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.51,
+"lws": 0.16,
+"lwn": 0.27,
+"d": 0.0,
+"h": 0,
+"kind": "rock"
+},
+"hormiga-grande": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.51,
+"lws": 0.16,
+"lwn": 0.27,
+"d": null,
+"h": 7,
+"kind": "island"
+},
+"isla-grosa": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.52,
+"lws": 0.16,
+"lwn": 0.27,
+"d": null,
+"h": 95,
+"kind": "island"
+},
+"grosa-losa": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.52,
+"lws": 0.16,
+"lwn": 0.27,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"alboran": {
+"region": "mediterranean-west",
+"mean": 0.35,
+"hws": 0.53,
+"lws": 0.16,
+"lwn": 0.28,
+"d": null,
+"h": 15,
+"kind": "island"
+},
+"la-lupiana": {
+"region": "mediterranean-west",
+"mean": 0.33,
+"hws": 0.51,
+"lws": 0.15,
+"lwn": 0.26,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"zafarines-rock": {
+"region": "mediterranean-west",
+"mean": 0.33,
+"hws": 0.51,
+"lws": 0.16,
+"lwn": 0.26,
+"d": -3.0,
+"h": 0,
+"kind": "rock"
+},
+"barreta-reef": {
+"region": "mediterranean-west",
+"mean": 0.35,
+"hws": 0.54,
+"lws": 0.16,
+"lwn": 0.28,
+"d": -9.1,
+"h": 0,
+"kind": "ledge"
+},
+"tabarca": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.52,
+"lws": 0.16,
+"lwn": 0.27,
+"d": null,
+"h": 11,
+"kind": "island"
+},
+"tabarca-shoal": {
+"region": "mediterranean-west",
+"mean": 0.34,
+"hws": 0.52,
+"lws": 0.16,
+"lwn": 0.27,
+"d": -4.2,
+"h": 0,
+"kind": "rock"
+},
+"cape-ghir-reef": {
+"region": "morocco-mogador",
+"mean": 1.57,
+"hws": 2.71,
+"lws": 0.42,
+"lwn": 1.12,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"mazagan-ledge": {
+"region": "morocco-sallee",
+"mean": 1.96,
+"hws": 3.39,
+"lws": 0.53,
+"lwn": 1.39,
+"d": 0.3,
+"h": 0,
+"kind": "ledge"
+},
+"cantin-ledge": {
+"region": "morocco-sallee",
+"mean": 1.96,
+"hws": 3.39,
+"lws": 0.53,
+"lwn": 1.39,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"cavalos-de-fao": {
+"region": "portugal",
+"mean": 1.92,
+"hws": 3.3,
+"lws": 0.55,
+"lwn": 1.38,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"leixoes": {
+"region": "portugal",
+"mean": 1.93,
+"hws": 3.3,
+"lws": 0.56,
+"lwn": 1.38,
+"d": null,
+"h": 3,
+"kind": "rock"
+},
+"filgueira": {
+"region": "portugal",
+"mean": 1.93,
+"hws": 3.3,
+"lws": 0.56,
+"lwn": 1.38,
+"d": null,
+"h": 2,
+"kind": "rock"
+},
+"nau-dos-corvos": {
+"region": "portugal",
+"mean": 1.98,
+"hws": 3.35,
+"lws": 0.62,
+"lwn": 1.44,
+"d": null,
+"h": 30,
+"kind": "rock"
+},
+"estelas": {
+"region": "portugal",
+"mean": 1.98,
+"hws": 3.35,
+"lws": 0.62,
+"lwn": 1.44,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"estelas-laja": {
+"region": "portugal",
+"mean": 1.98,
+"hws": 3.35,
+"lws": 0.62,
+"lwn": 1.44,
+"d": 0.0,
+"h": 0,
+"kind": "rock"
+},
+"farilhao-grande": {
+"region": "portugal",
+"mean": 1.98,
+"hws": 3.35,
+"lws": 0.61,
+"lwn": 1.43,
+"d": null,
+"h": 90,
+"kind": "rock"
+},
+"roca-shoal": {
+"region": "portugal",
+"mean": 2.0,
+"hws": 3.37,
+"lws": 0.63,
+"lwn": 1.45,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"st-vincent-farallon": {
+"region": "portugal",
+"mean": 1.99,
+"hws": 3.38,
+"lws": 0.6,
+"lwn": 1.44,
+"d": null,
+"h": 10,
+"kind": "rock"
+},
+"el-perro": {
+"region": "portugal",
+"mean": 1.56,
+"hws": 2.84,
+"lws": 0.28,
+"lwn": 1.03,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"el-sabinal": {
+"region": "portugal",
+"mean": 1.57,
+"hws": 2.86,
+"lws": 0.28,
+"lwn": 1.04,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"candor-reef": {
+"region": "portugal",
+"mean": 1.58,
+"hws": 2.96,
+"lws": 0.2,
+"lwn": 1.03,
+"d": -2.0,
+"h": 0,
+"kind": "ledge"
+},
+"rota-rocks": {
+"region": "portugal",
+"mean": 1.58,
+"hws": 2.96,
+"lws": 0.19,
+"lwn": 1.02,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"la-olla": {
+"region": "portugal",
+"mean": 1.6,
+"hws": 3.02,
+"lws": 0.18,
+"lwn": 1.04,
+"d": -1.67,
+"h": 0,
+"kind": "rock"
+},
+"los-cochinos": {
+"region": "portugal",
+"mean": 1.59,
+"hws": 3.02,
+"lws": 0.17,
+"lwn": 1.03,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"las-puercas": {
+"region": "portugal",
+"mean": 1.59,
+"hws": 3.02,
+"lws": 0.17,
+"lwn": 1.03,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"great-salvage-north-shoal": {
+"region": "salvages",
+"mean": 1.37,
+"hws": 2.35,
+"lws": 0.39,
+"lwn": 0.99,
+"d": -5.5,
+"h": 0,
+"kind": "rock"
+},
+"great-salvage-ne-shoals": {
+"region": "salvages",
+"mean": 1.37,
+"hws": 2.35,
+"lws": 0.39,
+"lwn": 0.99,
+"d": -5.5,
+"h": 0,
+"kind": "rock"
+},
+"great-salvage-east-shoals": {
+"region": "salvages",
+"mean": 1.37,
+"hws": 2.35,
+"lws": 0.39,
+"lwn": 0.99,
+"d": -5.5,
+"h": 0,
+"kind": "rock"
+},
+"pitons-bank": {
+"region": "salvages",
+"mean": 1.37,
+"hws": 2.35,
+"lws": 0.39,
+"lwn": 0.99,
+"d": null,
+"h": 0,
+"kind": "rock"
+},
+"salamandre-bank": {
+"region": "sardinian-sea",
+"mean": 0.2,
+"hws": 0.28,
+"lws": 0.12,
+"lwn": 0.17,
+"d": -4.0,
+"h": 0,
+"kind": "ledge"
+},
+"djidjelli-reef": {
+"region": "sardinian-sea",
+"mean": 0.2,
+"hws": 0.28,
+"lws": 0.12,
+"lwn": 0.17,
+"d": null,
+"h": 1,
+"kind": "ledge"
+},
+"ricasoli-reef": {
+"region": "sicily",
+"mean": 0.09,
+"hws": 0.14,
+"lws": 0.04,
+"lwn": 0.08,
+"d": -5.2,
+"h": 0,
+"kind": "rock"
+},
+"munxar-reef": {
+"region": "sicily",
+"mean": 0.09,
+"hws": 0.14,
+"lws": 0.04,
+"lwn": 0.08,
+"d": -1.5,
+"h": 0,
+"kind": "ledge"
+},
+"filfla": {
+"region": "sicily",
+"mean": 0.09,
+"hws": 0.14,
+"lws": 0.04,
+"lwn": 0.08,
+"d": null,
+"h": 58,
+"kind": "island"
+},
+"braccio-south": {
+"region": "sicily",
+"mean": 0.03,
+"hws": 0.06,
+"lws": 0.01,
+"lwn": 0.03,
+"d": null,
+"h": 3,
+"kind": "island"
+},
+"braccio-middle": {
+"region": "sicily",
+"mean": 0.03,
+"hws": 0.06,
+"lws": 0.01,
+"lwn": 0.02,
+"d": null,
+"h": 3,
+"kind": "island"
+},
+"braccio-point": {
+"region": "sicily",
+"mean": 0.03,
+"hws": 0.06,
+"lws": 0.0,
+"lwn": 0.02,
+"d": null,
+"h": 10,
+"kind": "island"
+},
+"porcelli-milazzo": {
+"region": "sicily",
+"mean": 0.06,
+"hws": 0.09,
+"lws": 0.02,
+"lwn": 0.05,
+"d": 2.0,
+"h": 3,
+"kind": "rock"
+},
+"solanto-reefs": {
+"region": "sicily",
+"mean": 0.17,
+"hws": 0.32,
+"lws": 0.03,
+"lwn": 0.12,
+"d": -0.5,
+"h": 0,
+"kind": "ledge"
+},
+"porcelli-trapani": {
+"region": "sicily",
+"mean": 0.13,
+"hws": 0.19,
+"lws": 0.07,
+"lwn": 0.11,
+"d": 0,
+"h": 0,
+"kind": "ledge"
+},
+"lampione": {
+"region": "sicily",
+"mean": 0.14,
+"hws": 0.26,
+"lws": 0.02,
+"lwn": 0.1,
+"d": null,
+"h": 40,
+"kind": "island"
+},
+"la-pulpera": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.24,
+"lws": 2.72,
+"lwn": 3.48,
+"d": 0.3,
+"h": 0,
+"kind": "drying"
+},
+"la-tinosa": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.22,
+"lws": 2.74,
+"lwn": 3.49,
+"d": -0.5,
+"h": 0,
+"kind": "ledge"
+},
+"juan-vela": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.23,
+"lws": 2.73,
+"lwn": 3.49,
+"d": -4.2,
+"h": 0,
+"kind": "rock"
+},
+"laja-de-plaste": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.17,
+"lws": 2.79,
+"lwn": 3.51,
+"d": -5.0,
+"h": 0,
+"kind": "ledge"
+},
+"marrajotes": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.11,
+"lws": 2.85,
+"lwn": 3.53,
+"d": -3.3,
+"h": 0,
+"kind": "ledge"
+},
+"laja-de-cabo-roche": {
+"region": "strait",
+"mean": 3.98,
+"hws": 5.03,
+"lws": 2.93,
+"lwn": 3.56,
+"d": -2.5,
+"h": 0,
+"kind": "ledge"
+},
+"laja-de-conil": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.86,
+"lws": 3.1,
+"lwn": 3.63,
+"d": -3.3,
+"h": 0,
+"kind": "ledge"
+},
+"aceitera": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.74,
+"lws": 3.22,
+"lwn": 3.68,
+"d": -2.5,
+"h": 0,
+"kind": "ledge"
+},
+"trafalgar-rocky-flat": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.77,
+"lws": 3.19,
+"lwn": 3.67,
+"d": -2.1,
+"h": 0,
+"kind": "rock"
+},
+"barbate-reef": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.64,
+"lws": 3.32,
+"lwn": 3.72,
+"d": -2.0,
+"h": 0,
+"kind": "ledge"
+},
+"camarinal-rocks": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.54,
+"lws": 3.42,
+"lwn": 3.76,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"cabezos": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.54,
+"lws": 3.43,
+"lwn": 3.76,
+"d": -0.5,
+"h": 0,
+"kind": "rock"
+},
+"valdevaqueros-rock": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.54,
+"lws": 3.42,
+"lwn": 3.76,
+"d": -3.1,
+"h": 0,
+"kind": "rock"
+},
+"marroquina": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.56,
+"lws": 3.4,
+"lwn": 3.76,
+"d": 0.0,
+"h": 0,
+"kind": "rock"
+},
+"la-perla": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.44,
+"lws": 3.52,
+"lwn": 3.8,
+"d": -2.7,
+"h": 0,
+"kind": "rock"
+},
+"la-galera-algeciras": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.43,
+"lws": 3.53,
+"lwn": 3.8,
+"d": 0.0,
+"h": 0,
+"kind": "rock"
+},
+"punta-mala-reef": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.42,
+"lws": 3.54,
+"lwn": 3.8,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"tangier-point-reef": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.52,
+"lws": 3.44,
+"lwn": 3.77,
+"d": null,
+"h": 0,
+"kind": "ledge"
+},
+"tangier-shoal": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.52,
+"lws": 3.44,
+"lwn": 3.77,
+"d": -3.7,
+"h": 0,
+"kind": "rock"
+},
+"torre-blanca-laja": {
+"region": "strait",
+"mean": 3.98,
+"hws": 4.41,
+"lws": 3.55,
+"lwn": 3.81,
+"d": -1.7,
+"h": 0,
+"kind": "rock"
+},
+"galita-dogs": {
+"region": "tunis-coast",
+"mean": 0.2,
+"hws": 0.3,
+"lws": 0.1,
+"lwn": 0.16,
+"d": null,
+"h": 20,
+"kind": "rock"
+},
+"sorelle": {
+"region": "tunis-coast",
+"mean": 0.2,
+"hws": 0.3,
+"lws": 0.1,
+"lwn": 0.16,
+"d": -1.5,
+"h": 0,
+"kind": "ledge"
+},
+"keiths-reef": {
+"region": "tunis-coast",
+"mean": 0.2,
+"hws": 0.3,
+"lws": 0.1,
+"lwn": 0.16,
+"d": 0.0,
+"h": 0,
+"kind": "ledge"
+},
+"catalano-rock": {
+"region": "tyrrhenian",
+"mean": 6.83,
+"hws": 6.93,
+"lws": 6.73,
+"lwn": 6.79,
+"d": null,
+"h": 9,
+"kind": "rock"
+},
+"toro-islet": {
+"region": "tyrrhenian",
+"mean": 6.83,
+"hws": 6.92,
+"lws": 6.74,
+"lwn": 6.79,
+"d": null,
+"h": 113,
+"kind": "rock"
+},
+"cavoli-island": {
+"region": "tyrrhenian",
+"mean": 6.83,
+"hws": 6.94,
+"lws": 6.72,
+"lwn": 6.79,
+"d": null,
+"h": 40,
+"kind": "island"
+},
+"formica-di-burano": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.83,
+"lws": 3.57,
+"lwn": 3.65,
+"d": null,
+"h": 4,
+"kind": "rock"
+},
+"marangone-rocks": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.84,
+"lws": 3.56,
+"lwn": 3.64,
+"d": -1.5,
+"h": 0,
+"kind": "ledge"
+},
+"ponza-sunken-rock": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.82,
+"lws": 3.58,
+"lwn": 3.65,
+"d": -4.6,
+"h": 0,
+"kind": "rock"
+},
+"la-botte": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.83,
+"lws": 3.57,
+"lwn": 3.65,
+"d": null,
+"h": 13,
+"kind": "rock"
+},
+"santo-stefano-ventotene": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.84,
+"lws": 3.56,
+"lwn": 3.64,
+"d": null,
+"h": 82,
+"kind": "island"
+},
+"secca-della-gaiola": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.86,
+"lws": 3.54,
+"lwn": 3.64,
+"d": 0.0,
+"h": 0,
+"kind": "rock"
+},
+"formiche-di-vivara": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.85,
+"lws": 3.55,
+"lwn": 3.64,
+"d": -3.7,
+"h": 0,
+"kind": "ledge"
+},
+"li-galli": {
+"region": "tyrrhenian",
+"mean": 3.7,
+"hws": 3.86,
+"lws": 3.54,
+"lwn": 3.64,
+"d": null,
+"h": 50,
+"kind": "island"
+}
+}
