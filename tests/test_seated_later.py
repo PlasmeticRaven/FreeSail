@@ -65,12 +65,15 @@ def game(seas, name: str = "near"):
     return replay.read_checkpoint(seas[name])[1]
 
 
-def seat(hull, station, *script: Reply) -> Harness:
-    """A model at a station, which does what its script says and then only looks."""
+def seat(hull, station, *script) -> Harness:
+    """A model at a station, which does what its script says and then only looks; or at each turn
+    what a function says."""
     h = Harness(
         hull,
         station(SamplingPolicy.in_lockstep(NEVER, "notable", "urgent"), world=hull),
-        Fake(list(script) or [Reply()], loop=False, when_done=Reply()),
+        Fake([script[0]], loop=True)
+        if script and callable(script[0])
+        else Fake(list(script) or [Reply()], loop=False, when_done=Reply()),
         save=lambda _w, _why: None,
     )
     h.model_name, h.door = "the fake", "runner"
@@ -231,4 +234,52 @@ def test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with
     h = seat(w, officer)
     assert not h.visiting
     w.run(60)
+    loads_as_it_was_played(w, tmp_path)
+
+
+def test_a_visitor_who_has_stood_down_leaves_his_ship_to_her_book_by_every_road_of_a_load(
+    seas, tmp_path
+):
+    """The other end of a seat (nudge 579): the Nancy's captain goes aboard us in her boat, and
+    his model leaves its station there by its own word. We hail her while he visits, after he has
+    stood down, and when we have sent him home; her book answers each time, in play and at a load
+    by each road."""
+    w = game(seas)
+    seat_the_director(w)
+    v = w.vessels.find("Nancy")
+    done: list[str] = []
+
+    def act(_last, _turns):
+        if not done:
+            done.append("sent the boat")
+            order = f"send the boat to the {w.ship.name} with the captain"
+            return reply("", call("submit_order", text=order), call("stand_by", until="one minute"))
+        if h.visiting:
+            return reply("", call("opt_out", reason="the watch is over"))
+        return reply("", call("stand_by", until="one minute"))
+
+    h = seat(v.crew, captain, act)
+    man = v.crew.people.captain
+
+    def until(there) -> None:
+        for _ in range(180):
+            w.run(10)
+            if there():
+                return
+        raise AssertionError((man.hull, h.agent.released))
+
+    def answered() -> bool:
+        n = len(w.log)
+        e = w.submit(HAIL)
+        assert e.kind != "order.rejected", e.text
+        w.run(5)
+        return any(e.kind == "hail.answered" for e in list(w.log)[n:])
+
+    until(lambda: man.hull == w.own.id)
+    assert h.visiting and not h.agent.released and answered()
+    until(lambda: h.agent.released)
+    assert man.hull == w.own.id and answered()
+    assert w.submit(f"send the boat to the Nancy with {man.name}").kind == "order.accepted"
+    until(lambda: man.hull == v.id)
+    assert answered()
     loads_as_it_was_played(w, tmp_path)

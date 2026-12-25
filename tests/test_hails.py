@@ -1038,6 +1038,38 @@ def test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in(ships):
     stage(visiting=False)
 
 
+def test_a_visitor_who_stands_down_leaves_his_ship_to_her_book_and_himself_to_the_director(ships):
+    """The local reader's third must (nudge 579). The Nancy's captain, a model, is aboard us
+    visiting, and his model stands down there: nobody holds him, nor her. She answers a hail by her
+    book, as she did while he was held; and the director is woken by it, is told her answer, where
+    he is, and that nobody holds him, and may speak for him where he stands."""
+    w, v = scene(ships)
+    h, man = _gone_visiting(w, v)
+    dh = director_by(w, "a watch")
+    h.stand_down("his model's day is done", by="the test")
+    assert h.agent.released and man.hull == w.own.id
+    at = hail_from(w, "the player")
+    w.run(5)
+    answered = of_kind(w.log, "hail.answered", at)
+    assert answered and "The Nancy of Guernsey" in answered[0].text, "his ship is silent"
+    assert woken(dh, at) == ["a hail to the Nancy, whose captain nobody holds"]
+    told = data_turns(dh)[-1]["word"]
+    assert "Her book answered for him: 'The Nancy of Guernsey" in told
+    assert f"He is not aboard her: {man.name} is aboard the {w.ship.name}" in told
+    said = D.direct(w, 'say as the captain of the Nancy: "Good day to you."', by="the test")
+    assert said.startswith(f"Done: {man.name} spoke on the quarterdeck"), said
+    # and so she does when he is home again, with nobody at his station
+    assert w.submit(f"send the boat to the Nancy with {man.name}").kind == "order.accepted"
+    for _ in range(120):
+        w.run(10)
+        if man.hull == v.id:
+            break
+    assert man.hull == v.id
+    at = hail_from(w, "the player")
+    w.run(5)
+    assert of_kind(w.log, "hail.answered", at), "his ship is silent, and he aboard her"
+
+
 def test_a_captain_in_his_own_manned_boat_has_left_his_ship_to_answer_for_herself(ships):
     """The boat is a hull of her own while she is manned, and he a visitor's station in her."""
     w, v = scene(ships)

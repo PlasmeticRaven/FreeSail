@@ -501,9 +501,12 @@ def model_holds_her(other_world: Any) -> bool:
     let go, or paused, answered no hail at all."""
     captain = getattr(other_world, "captain", None)
     if captain is not None and getattr(captain, "seated", False):
-        # her captain gone visiting has his station with him, and the mark stays on his own ship:
-        # she is not held while he is aboard another, and her book answers
-        return not getattr(captain, "station_paused", False) and not gone_visiting(other_world)
+        # the mark stays on his own ship when he takes his station with him as a visitor, and
+        # when he lets it go there: so whether anybody sits at her captain's station **now** is
+        # asked of the seats, as the rule of reach asks it (`crews.captain_held_by`). Nobody does
+        # while he is aboard another ship, nor when he has stood down there, nor when he is home
+        # again after it (nudge 579), and her book answers
+        return not getattr(captain, "station_paused", False) and _her_captain_seated(other_world)
     # the followed hull (`parent` None), whose prompt is the player's (package 84, step
     # 10; 82's §4: by the hull the player holds, which is the followed one)
     player = getattr(other_world, "parent", None) is None
@@ -517,6 +520,14 @@ def model_holds_her(other_world: Any) -> bool:
     if captain is not None:
         return player and not getattr(captain, "commands", True)
     return player or is_players  # the player's ship with no rules captain at all
+
+
+def _her_captain_seated(hull: Any) -> bool:
+    """Whether a model or the player's seat is at the captain's station of this hull now."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import _stations_held
+
+    return any(h.station.name == CAPTAIN for h in _stations_held(hull))
 
 
 def captain_away(world: Any) -> Any:
