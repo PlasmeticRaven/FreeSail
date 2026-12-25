@@ -963,14 +963,14 @@ def test_a_disk_that_will_not_take_a_leaving_save_is_told_and_is_nothing_in_the_
         raise OSError(28, "No space left on device")
 
     if why == "no space left":
-        monkeypatch.setattr(replay, "_write_save", full)
+        monkeypatch.setattr(replay, "save_and_say", full)
     w.run(300)
     assert h.agent.released and w.fault is None
     assert seat.saves == ["an earlier one"]
     assert len(said) == 1 and "could not be saved" in said[0], said
     assert why != "no space left" or "No space left" in said[0]
     # asked between ticks it is the asker's to hear, as it was
-    monkeypatch.setattr(replay, "_write_save", full)
+    monkeypatch.setattr(replay, "save_and_say", full)
     with pytest.raises(OSError):
         replay.save_to_file(w, tmp_path / "now.json", failed=lambda e: None)
     monkeypatch.undo()

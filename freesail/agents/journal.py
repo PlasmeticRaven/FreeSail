@@ -171,10 +171,19 @@ def holders_journal(world: Any, station: str) -> Journal:
 
 
 def has_a_book(world: Any, station: str) -> bool:
-    """Whether whoever is bound to the station has a journal of his own already."""
+    """Whether whoever is bound to the station has a journal of his own to go on in: one that a
+    model has written in as him, and that nobody writes in now, as one does where he has another
+    station besides. A book of nothing but words kept for him has had no writer."""
+    from freesail.agents.harness import harnesses_of
+
     person = _holder(world, station)
     by_person = getattr(world, "person_journals", None) or {}
-    return bool(getattr(person, "name", "")) and _book(by_person, person)[1] is not None
+    his = _book(by_person, person)[1] if getattr(person, "name", "") else None
+    if his is None or not any(e.own for e in his.entries):
+        return False
+    return not any(
+        h.journal is his and h.started and not h.agent.released for _hull, h in harnesses_of(world)
+    )
 
 
 def _of_one_gone(world: Any, journal: Journal) -> bool:

@@ -300,7 +300,11 @@ def _held_station(world: Any, station: str) -> bool:
     if seat_at(world, station) is not None:  # one let go here and gone with its man besides
         return True
     return any(
-        (home := getattr(h, "_home", None)) is not None and home[1].name == station
+        (home := getattr(h, "_home", None)) is not None
+        and home[1].name == station
+        # come home let go, in the act of being taken again, which is written under the visitor's
+        # name he had (`with_its_person`)
+        or (getattr(h, "_let_go_at", None) or ("", ""))[1] == station
         for h in agents.values()
     )
 

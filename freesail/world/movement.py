@@ -1399,14 +1399,16 @@ def own_post(seat: Any, person: Any = None) -> tuple[str, Any]:
     from freesail.world.seats import _voice_name
 
     home = getattr(seat, "_home", None)
-    if home is None or not is_a_visitors(seat.station):
-        here = str(getattr(seat.world, "id", "") or "")
+    here = str(getattr(seat.world, "id", "") or "")
+    if home is None:
         return here, seat.station
     if person is None:
         named = str(getattr(seat.station, "person", "") or "")
         registry = getattr(seat.world, "registry", None)
         everyone = registry.persons() if registry is not None else ()
         person = next((p for p in everyone if p.name == named), None)
+    if not is_a_visitors(seat.station) and str(getattr(person, "home", "") or here) == here:
+        return here, seat.station
     if getattr(seat, "no_post", False) and person is not None:
         return str(home[0]), dataclasses.replace(home[1], name=_voice_name(person))
     his = hull_of(seat.world, str(getattr(person, "home", "") or ""))
