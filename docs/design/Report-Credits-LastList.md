@@ -854,5 +854,33 @@ Firefox and Safari: only Chromium is here. A game opened at an address like `[::
 ### Tests on the draft
 
 - **561 passed in 13:31, none failed:** both tiers of every test file that opens a browser (but `test_known_truths.py`), the browser's plans among them, with the server's, the credits' and the downloads' tests. One was skipped, a pace test that wants no workers beside it. This ran on `0b529f57`; `834c18b6` changes only which page one new test opens.
-- **The quick tier of every test file that touches the server, 3,451 tests, is still running** as I write. I'll add its count here.
+- **The quick tier of every test file that touches the server, 3,451 tests, is still running** as I write. (At 01:41 UTC I ended it by mistake, at 61 tests, all passed, and began it again on `834c18b6`.) I'll add its count here.
 - Lint and format are clean.
+
+## 2026-12-25, after nudge 527: carried fault 358 mended alone, `01020938`; its checks are running
+
+**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages`,** made on the trunk at `8a577c83`. It is ready for its reader. **I name it when its check is green on both systems** (run 51704713223, checks 2588, started 02:03 UTC). The trunk has gained only notes since.
+
+**What it does.** FastAPI adds its own pages only when an app has an `openapi_url`. Both apps are now made with none, in `freesail/ui/server.py` and `freesail/ui/console.py`: one setting in each, and a comment.
+
+| Asked for | Before, at both servers | Now, at both |
+|---|---|---|
+| `/docs`, `/redoc` | A page that runs a script from the web | 404, as for any page that is not there |
+| `/docs/oauth2-redirect` | A page of the framework's | 404 |
+| `/openapi.json` | The list of the routes | 404 |
+
+**`/openapi.json` goes too: nothing reads it.** I looked through the whole repository for the four addresses, and for "openapi", "swagger", "redoc" and `docs_url`: the game, its doors, the tools, the tests, the client and the documents. Only the notes of this fault name them.
+
+**What else I looked for:**
+
+- **Any other route the framework adds by itself: none.** I listed every route of each app by whose code answers it. Those four alone were the framework's. The one other that isn't the game's own code is `/client`, the folder of the page's files, which the game's server mounts itself.
+- **Any other server: none.** `freesail/` makes two apps, these.
+- **What the framework does without a route:** an address with a stroke too many at its end is sent on to the one without, at the same host, and a wrong request is answered in JSON. Neither is a page, and I've left both.
+
+**The rest answers as before.** The framework's own account of the routes is the same to the last word, before and after: 42 paths at the game's server and 8 at the console's doors. I also started both servers from the command line and asked them: the four are 404 at each. The game's page, the harbour, the library's window, `/api/state` and `/api/agents` answer at the game's, and `/api/agents` at the console's.
+
+**The tests, one at each server** (`tests/test_server.py`, `tests/test_console.py`): each of the four answers as a page that is not there; no route of the app is answered by the framework's own code, whatever a later version may add; and the game's pages and doors answer. With either server put back as it was, its own test fails and the other passes. No test was changed.
+
+**Run here:** 196 passed in 3:26, none skipped: both tiers, with Chromium, of the server's, console's, agents', credits' (two files), painter's and downloads' tests. The doors', the harbour's, the guard's and the browser plans are running.
+
+**The frame:** thank you. `frame-ancestors 'none'` goes into the pages' rule, with a test that another address can't show the game, and my trial in its report. The rule waits for the pilots.
