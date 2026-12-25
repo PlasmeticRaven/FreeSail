@@ -141,5 +141,7 @@ On Windows, Python 3.12. The failures named "this machine's" are the same on the
 | `22ff0bf4` | the files that line reaches, and the guards | 229 passed, 2 failed, the same |
 | `79eee199` | the files of the last commits, the replay's and the checkpoints' with them | 745 passed, 8 failed: they want leave to make links |
 | `79eee199` with `7e5ae56e` | the fast tests of every file either side changed | 3,483 passed, 34 failed: 33 this machine's, and truth 7-999, green on `29c4e423` |
+| `57199e7f` with `7e5ae56e` | twenty-five test files of both sides, slow ones with them, the known truths whole | 2,210 passed, 33 failed: 25 this machine's, and eight of the pace's |
+| `29c4e423` | those eight of the pace, each on a fast core | 8 passed |
 
 **The pace** falls under its floors here whenever Windows puts a run in the background on the processor's slow cores; see above.
