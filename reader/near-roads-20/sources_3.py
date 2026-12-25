@@ -1,0 +1,17 @@
+exec(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/sources_1.py').read().split("sm='smyth")[0])
+sm='smyth-1824-memoir-sicily-ocr.txt'
+g(sm,'t had better be let go',1500,1100,1)
+g(sm,'pratique office',700,900,4)
+g(sm,'stern.?fast',900,900,4)
+g(sm,'tunny',100,500,2)
+g(sm,'grip|twenty-five fathoms',500,700,4)
+g('tofino-1787-derrotero-costas-espana-mediterraneo-ocr.txt','medan[ií]a.{0,40}Arra|del Castillo de la Santísima Trinidad \(',100,500,2)
+g('tofino-1787-derrotero-costas-espana-mediterraneo-ocr.txt','fango blando amarr',300,700,1)
+g('lamberti-1844-portolano-del-mare-mediterraneo-ocr.txt','5, 6 a 9 passa',700,400,1)
+p='purdy-1826-new-sailing-directions-mediterranean-ocr.txt'
+g(p,'terminating with the white cliff',0,2200,1); g(p,'REMA8K3 ON Villa',0,1600,1)
+g('smyth-1854-the-mediterranean-ocr.txt','Scilla',200,300,8)
+g('imray-1874-sailing-directions-english-channel-ocr.txt','zzz')
+g('faden-1793-le-petit-neptune-francois-ocr.txt','bank (before|lies before)|prames|two sides',500,700,2)
+g('derrotero-1849-costas-europa-africa-mediterraneo-ocr.txt','Villafranca|Villa-?franca',100,1300,3)
+g('purdy-1826-new-sailing-directions-mediterranean-ocr.txt','Bugia|Bougia|Boujeiah',200,700,3)
