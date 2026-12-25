@@ -56,7 +56,9 @@ anchorage:
   # the walls, as they stand from here. Old: 400 m east (48.64532 N 2.03813 W, package 111), 150 m off
   # the strand that dries, where a merchant brig's swinging circle touched at the lowest of the tide
   # by 1.1 m, and a captain who let go late lay on the strand. Here she has 3.3 m under her all
-  # round, a frigate 2.2 and a 74 0.3.
+  # round, a frigate 2.2 and a 74 0.3. The chart's mark of the road is laid on it (carried fault
+  # 363): a captain measures his distance to that mark.
+  feature: st-malo-road
   name: the road of St Malo
   lat_deg: 48.64532
   lon_deg: -2.04358
@@ -166,7 +168,8 @@ closed_to: []                    # the table's war with Britain makes the stance
 # captains' offing (`captains.OFFING_NM`), where a passage from sea joins it, between Guernsey and
 # Jersey or west of them; her leg to the bay keeps four cables and more off Cape Fréhel. The last
 # mark of `in` is within the channel, half a mile short of the road, and the planner lays the
-# anchorage after it (the chart's own mark of the road, by the strand in 4.1 m, is named no more).
+# anchorage after it (where the chart's own mark of the road stands now; it stood by the strand, in
+# 4.1 m).
 tracks:
   to_sea: [48 38.99 N 2 02.93 W, 48 39.80 N 2 04.28 W, 48 40.37 N 2 06.11 W, 48 41.10 N 2 06.90 W, 48 44.50 N 2 11.00 W]
   from_sea: [48 44.50 N 2 15.00 W, baie-de-la-fresnaye]
