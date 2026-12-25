@@ -705,8 +705,12 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
         said_so = not gives and (not here or _DO_IT.search(_norm(sentence)) is not None)
         if not question and (said_so or here and len(gives) == len(here)):
             of = begun if gives else back_to
-            named = {x.text.split()[0] for x in out[of:] if x is not None}
-            if _unplaced(clauses, named, read.begins):
+            texts = {x.text for x in out[of:] if x is not None}
+            if len(texts) == 1 and gives:
+                # an order may be a "no" or a wait in its own words: "wait for the word", "cancel"
+                its = texts.copy().pop()
+                clauses = [x._replace(words=x.words.replace(its, " ").strip()) for x in clauses]
+            if _unplaced(clauses, {x.split()[0] for x in texts}, read.begins):
                 out[of:] = [x and x._replace(gives=False) for x in out[of:]]
     return out
 

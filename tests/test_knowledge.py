@@ -4093,6 +4093,8 @@ def test_a_no_or_a_wait_after_two_things_is_of_both(time):
 
     assert stand("set the main royal", f"do not set the fore or main royal{time}") == []
     assert stand("steer west", f"do not steer north, west or south{time}") == []
+    # an order that is a wait, or a "no", in its own words is one
+    assert stand("wait for the word") == ["wait for the word"] and stand("cease firing")
     for wait in (
         "when I give the word",
         "but not till I say",
