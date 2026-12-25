@@ -78,7 +78,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 **The 49 shipped scenarios,** six hours each beside the trunk, ship for ship: 47 are the same whole. In the other two the player's log is the same, and every ship's place; only the prize's own log is longer, by the bearings she now takes: `prize-home` (the Deux Frères, 1,118 lines to 1,187) and `captive` (the player's Amazon, a prize in it, 1,702 to 1,762). No pin moves.
 
-**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and his own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* on both trees she loses sight of the Didon at 20:05, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
+**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and the player's own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* on both trees she loses sight of the Didon at 20:05, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
 
 ## 6. Not mended, for the lead
 
@@ -93,7 +93,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 | Test | On the trunk |
 |---|---|
-| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11, 42, 101, 31 and 9001: never aground, at anchor in the outer road, the player told once (slow) | cast away at each |
+| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11, 42, 101, 31 and 9001: never aground, at anchor in the outer road, the player told once (slow) | aground at each and never at anchor: at four of them between 17:16 and 19:24; at 101 and 31 at 20:09 and 20:42, after the truth's own end (section 10) |
 | **Truth 7-1106:** a ship detached lays a passage of her own | stays in company, no plan |
 | What is said of a prize aground, and of her loss | "regained her station"; "A merchant brig", an enemy |
 | Only a prize is let go, and only off her port or with her leader gone in | no such rule |
@@ -206,6 +206,7 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
 
 - **Mended:** each case gives its seed in the call, and first asserts that the world has it.
 - **The six as they truly are:** all six pass, sailed on be8aa737 with nothing changed but the test. The prize comes to an anchor of her own in the outer road at every one, and is never aground.
+- **What section 7 said of the trunk was more than was so:** "cast away at each". By the script of section 9 the prize does take the ground at each of the six on the trunk, and is lost at one, seed 42. Section 7 now gives the times.
 - **The thirty-four seeds of section 9 were truly thirty-four.** They were not sailed by this test but by a script, which set the seed where it is read (`sf.seed`, then `make_scenario_world(sf)`). Its results show it: no two of the thirty-four have the same two times of anchoring.
 - **No other test has the fault.** Every test file was searched, on the trunk of 25 December and on each branch of this package, for a seed set in the dead place, and for a test that takes a seed and does not use it. One dead line was found and no false claim: `tests/test_far_action.py:31` writes `w.seed_used`, which nothing reads, in a helper whose callers never give a seed.
 
@@ -222,13 +223,13 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
   - off her port, or the land close: "We are off Falmouth, where we are bound: by our reckoning its outer road is five miles and a half off. If we keep our station we go where Amazon goes. What we do now is our captain's to order." Bound for another port: "The land is close: by our reckoning a mile off, and we are bound for Plymouth. ..."
   - her captor gone in: "Amazon is gone in to Falmouth, and we are bound for Falmouth. What we do now is our captain's to order.", or "Amazon has come to an anchor, ...".
 - **The line is urgent, and of a kind that wakes a sleeper.** A model that is standing by is called by an urgent line and by no lesser one. Told in a quieter way it would have read of it at its next bell, some of them after she had struck.
-- **The player hears nothing of a way of her own,** since she has none. She stays a member of his set, and what is said of her there is as on the trunk.
+- **The player hears nothing of a way of her own,** since she has none. She stays a member of the player's set, and what is said of her there is as on the trunk.
 - **Parted by an order** (`squadron "...": detach`, the signal to part company, the set dissolved) while her station is held: the same fault by another door, and mine, for on the trunk her book was not struck. Nothing of hers is struck now. She is told "We are of the company no more: detached by order. The order to keep our station stands till our captain ends it." This holds for any ship of a set, and not a prize only.
 - **The station given up,** her own captain judges again: in company, he is let go by the rule at the next minute; parted meanwhile, he lays her passage.
 
 **She may still be led ashore.** The rule does not save a prize that a model commands and leaves on her station. Sailed so: `prize-home` as shipped, seed 7, a made-up model seated aboard her which only stood by. It was told that the land was close at 16:16, and that the Amazon was gone in at 17:23. She kept her station and struck at 18:24, at eight knots, two hours and eight minutes after the first of the two. On the trunk, with her own captain, she strikes at 18:54. This is the model's own conn, or the player's, which is the game.
 
-**The player as her master.** He cannot take command of a ship that is in a squadron: the game refuses it (`world/command.py`, "her command is the squadron's"). So the case met in play is his order given aboard her, at which her captain stands aside. That is what the test tries.
+**The player as her master.** The player cannot take command of a ship that is in a squadron: the game refuses it (`world/command.py`, "her command is the squadron's"). So the case met in play is an order the player gives aboard her, at which her captain stands aside. That is what the test tries.
 
 | Test | On be8aa737 |
 |---|---|
@@ -241,3 +242,238 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
 **The player's page** (`docs/primer/27-the-prize.md`) says it in three sentences.
 
 **What moves elsewhere:** nothing. The new code is reached only by a ship of a set whose captain's station is held. No shipped scenario seats a model by itself.
+
+### Checked
+
+- **The tests of the files the code is in, with their slow tests,** on be842a78: `test_prize_home`, `test_prizes`, `test_prize_scenarios`, `test_squadrons`, `test_water` and `test_knowledge`. All 116 pass, truth 7-1105 at its six seeds among them.
+- **Lint and format** clean.
+- **The push check** on be842a78 was still waiting for a machine when this was written.
+- **Not run:** the other truths, the 49 days, and the thirty-four seeds again. No prize's station is held in any of them, and what a prize does whose own captain judges is not changed by this section. The whole run is the stage's.
+
+## 11. A prize put to far detail off her port (the second reader, 25 December)
+
+**What the reader found.** The prize is let go five miles off Falmouth while the Amazon stands on out to sea. A few minutes short of an hour later the Amazon is far enough off for the prize to be put to far detail. She was then a mile and seven tenths from the road, and she turned round and stood out to sea again.
+
+**What was wrong.** Awake, her captain joins the port's track where he is (section 9). Asleep, her far brain lays a plan of its own, and that plan was the port's whole track from its first mark, ten miles behind her.
+
+**The two of them, sailed on for three and a half days** (wind SSW, let go at 04:03; the same script on both):
+
+| | On 76922d3c | On this tip |
+|---|---|---|
+| Put to far detail | 04:56, 1.7 miles off the road | the same |
+| How far she then stood out | 16.1 miles | she stood on in |
+| At an anchor in the road | 15:20 on the next day, thirty-five hours after she was let go, and only because the Amazon had come near enough by then to wake her | **05:16 on the first** |
+| Where she lay to the end | | 0.05 to 0.12 mile from the road's mark, woken and put to sleep as the Amazon came and went |
+
+**Three more things were wrong of the same prize asleep,** and were found by sailing the scene on:
+
+| | Old | New |
+|---|---|---|
+| At the road | her far body would have stood on for Carrick Road, by the marks a prize with few hands does not use | she anchors in the outer road, as she does awake |
+| In the minute she anchored | she was gone from the sea, as a trader is whose passage is over, and the day set for the prize court went with her | she lies at her anchor till the court has sat on her |
+| Woken there | under her topsails with no anchor down, and from ten minutes to two hours under way off the road | riding at the anchor she let go |
+
+**The rule has two halves, each built once** (the lead's ruling of 25 December). Carried fault 370, the same fault in every ship bound into a port, is to widen this rule and not to lay a second beside it.
+
+1. **Where her way is known, it is kept.** The marks her captain had still to pass go with her from him to her far body.
+2. **Where it is not known,** because he had laid no passage yet, the plan begins with the first mark still before her (`Planner.joining_the_track`, section 9).
+
+The second alone was not enough. From the eastward of the road, where no line in is clear by a mile of the land, it picks a mark four to nine miles behind her; and beating in, she may well be there.
+
+**What is done** (`FarCaptain._let_go_off_her_port`, `lies_for_the_court`, `Captain.let_go_for`, `crews._to_full`). It is for a ship whose captain was let go from her set, and only while she is bound for the port she was let go for. What the second table says is for a prize alone. There is nothing new in a save or a checkpoint.
+
+**A mistake of mine in the first build of it, for the readers to look at hard.** I set the road's anchor in the plan-maker that she shares with every ship shaped for a port (`_plan_of_legs`), and every far ship bound into one would have stopped in its outer road. No test failed; I found it by asking who else calls it. The anchor is now set in the prize's own path, and a test holds the shared one.
+
+### Four things of her at her anchor, asleep, each tried
+
+- **Is she seen by a player who comes back?** Yes, and where she truly lies. She lay 196 metres from the road's mark. From ten miles, three miles and one mile the Amazon's lookout has her "at anchor", by name, on her true bearing and distance, and she does not move. Come near enough to wake her, he finds her riding at her anchor, 31 metres from where she slept.
+- **Does she count against the far body's peopling?** A prize the scenario gives does not: only ships the business drew are counted. A drawn trader who is taken does, till the court has sat; it was tried with the prize written into the business's list. So while she lies there one trader or fisherman fewer may be drawn, if the region is at its most (sixteen in the Channel's file). On 76922d3c her place was free in the minute she anchored. A prize awake always counted so.
+- **Is she struck off when the court has sat?** Yes, within five minutes of it, and her place in the business's list is free again: "gone in at her port".
+- **A save made on the trunk, in which she was struck off before her court:** her captor is never paid. She is gone from that save, hull and record, and nothing is said of her: `the prizes` answers "no prize". This tip changes nothing for it.
+
+| Test | On 76922d3c |
+|---|---|
+| Let go five miles off, the Amazon standing out to sea, the prize put to far detail: at anchor in the outer road, the court's day set; by day and by night, wind SSW and WSW (four cases) | stands back out to sea at all four |
+| Put to far detail and back to full twice: she goes in, and rides at her anchor each time she is woken; one case by day, one by night | the same |
+| Asleep, she is sent to the marks her captain had still to pass; bound since for another port, or never let go, to the port's track as ever | sent to the first |
+
+## 12. What the two readers would have better (25 December)
+
+### The first reader's three
+
+**S1. He was told that she parts company when nobody could see it.** Mended. She leaves the set at once, and the line waits till his deck can make her out, as the line of her taking the ground does. Seen as she goes, it is "parts company"; seen later, "has parted company".
+
+- **What the lists show him meanwhile, plainly:** the set's own list drops her in the same minute, and the reading `the prizes` says "parted" in the same minute, by day and by night. So the line's waiting hides it only from a player who does not ask. I have not changed either: a list that went on naming a ship of his company who is not of it would be the worse fault.
+- **A fault of mine that the test found:** a captor whose one prize has gone is alone in his set, and for him the line was never said at all.
+- **The sinking told unseen is another rule in another place.** It is `World`'s own way of telling that any ship has gone down, whatever she is and however far (`water.py`, `_founder`), and no matter of prizes. It is not mended here, and is left to be carried under its own number.
+
+**S2. She was told once in her life in the set.** Mended. She is told again when she has stood well off and comes back. **Well off is half as far again as what told her:** nine miles from the road for the six, four and a half from the land for the three, and one and a half times a port's circle for her captor gone in. My judgement: a fix that moves her account by a mile or two does not tell him twice, and a needless call is a smaller harm than a missed one. She is told afresh, too, if she was her own captain's between.
+
+**S3. A model whose door was silent was shown "on passage" and not why.** Mended. Her log says "We are of the company no more: to make our own way into Falmouth.", which it reads when it looks again.
+
+### The local reader's four
+
+**C1. Let go, joined again by the director's `join`, and no prize.** Mended: she is a prize of the set again. The test found a second half to it. Her captain stayed "on passage" after the join, so that the rule never saw her. Let go and joined again, he now gives up his own passage and takes up her station.
+
+- **Wider, and older, and not touched:** any ship who is joined to a set while she is awake and on passage keeps to her own passage till something else changes her captain's state. On the trunk as here.
+
+**C2. Parted while the player's hand was on her.** Two faults:
+
+- **Back out to sea when she was his again:** cured by the same narrow mend as section 11, for her captain now remembers that she was let go, whoever had her at the time.
+- **Told nothing:** the same telling as S3, and built with it. The same for an order given over her captain's head.
+
+**C3. The words of a prize under the player's own orders.** They were not true. "If we keep our station we go where Amazon goes", it said, when the player's order had struck her station. Tried: with `sound the well` given aboard her, she held her course for twenty-five minutes while the Amazon hauled off to SSE. After `captain: carry on` she was following again within ten. The line now says "Our captain stands aside: we keep no station on Amazon, and stand on as we were last ordered till he carries on.", and the player's page says so too.
+
+- **Whether so small an order should strike her station** is left as it is. It is the game's rule for every captain and every order.
+
+**C4. "The land close" was by her account alone, which can be miles out.** The land as her lookout sees it now counts too, at the same three miles. It is six lines, and moves no shipped day (below). What remains: where neither sees it, by night with her account astray, she may still be led close in. That goes with the design note on how a captain comes to an anchor, with the reader's scene.
+
+### What the lead asked besides
+
+**In a fresh breeze or a gale on shore she can anchor in the road and still end aground.** The reader's, one seed each: at 26 and at 36 knots she did, on the trunk as here; at 22 she lay safe. The player's page now says it. It is the outer road's openness, and how a captain comes to an anchor in it, and it is not mended here.
+
+**"Gone in" is a circle.** Her captor counts as gone in within the distance from a port's anchorage to its outer road. That is under two miles at Falmouth and Plymouth, 8.1 at Brest, 9.4 at St Malo, 9.6 at Lisbon and 10.7 at Setubal; twelve of France's and Spain's ports have more than three. I set the Amazon round Brest at each mile and read what follows:
+
+- Inside the eight miles, under way, her prize is let go at once, with "Amazon being gone in: she makes for Falmouth alone", though he has gone in nowhere. A held prize is told "Amazon is gone in to Brest". Outside it, nothing.
+- **How much it matters:** of the sixteen places I set him at, none inside the circle is more than a mile and a half from land. A prize close by him would be let go for the land in the same minute, and rightly. What is wrong is the words, and that a prize lying miles outside him is sent home when he looks into the port.
+- **My advice, not built:** the circle should be the road's. The game has its own word for a ship in port, within two miles of the road or the mooring (`Ports.in_port_at`), and it should be that, at a port that is not hostile to him; at an anchor he counts as gone in wherever he is. At Falmouth and Plymouth nothing would change.
+
+### Each new part, and the test that holds it
+
+| Test | On 76922d3c |
+|---|---|
+| He is told that she parts company when his deck can see it; at once in plain sight; at once of a set he is not of; never of one who is of the set again | told in the minute, unseen |
+| Let go and joined again, and brought to her port, she is let go again | a member and no prize |
+| Parted by an order with the player's hand on her, or an order over his head: her log says so, and she is taken in from where she is | nothing told; the port's whole track |
+| The player's hand taken off her, she has her station again | as here |
+| The player's hand on her is told what is true | told of a station she did not keep |
+| A model whose door is silent is told that she was let go | nothing told |
+| Told again when she has stood well off and comes back, and not before | once only |
+| The rule by itself, with her leader at an anchor, and the land as her lookout sees it | the second not counted |
+| Let go in stays, her course is shaped when she is about | as here, and held by no test |
+
+## 13. The prize court that never sat (carried fault 372)
+
+**What was wrong.** The prize court never sat on a prize that still had her hull, near or far, on the trunk as on this branch. Her day was set, and came. The port's job then looked for her among the ships of her own hull's world, which leaves herself out. The job was spent, no sentence was given and no money was paid. A captor was paid only for a prize of which no hull was kept.
+
+**The mend is one line** (`dealings._apply_job`): the job looks in the World's own list. It is a commit of its own.
+
+| Test | Without the line |
+|---|---|
+| The French brig at anchor in Falmouth road, the day brought on: condemned, and the money in the purse | no sentence, the purse at nothing |
+| A prize who came in asleep: she lies at her anchor till the court has sat, her captor is paid once, and then she is gone from the sea | the same |
+
+**The other jobs of the same runner, each read for the same hole. None has it.**
+
+| Job | What it looks for |
+|---|---|
+| `boat_to` (the boat to another hull and back) | the other hull, among all the hulls of the world (`movement.hull_of`); never herself |
+| `waterman` | a person, by the one list of persons |
+| `boat`, `yard`, `recruits`, `lighter`, the ordnance hoy | nobody: each acts on her own hull |
+| The pilot's cutter (`Dealings._cutter`, no job) | another ship than herself, in the list that leaves out only herself |
+| The court's own minute (`prizes._court_minute`) and the reserved fourth | the World's list already |
+
+**What moves: no shipped day and no pinned figure.** The soonest a court sits is a week after she is brought in, and no shipped day, truth or test sails a prize so long. The tests of the sentence call it directly. A captor who waits a week is paid where before there was silence.
+
+**Three things more of the court, from the two readers of 590287e1, ruled in by the lead on 25 December** (08:48 and 08:52 UTC):
+
+| What was lost | Now | The test, and what 590287e1 did |
+|---|---|---|
+| **A day come and gone with no sentence.** An older save may have it: made on 76922d3c with the day past, the job was spent, nothing was said, and she lay in the road for good. | Where her day is past, no sentence is on her and no job is left to pass one, the day is set again. Her log says once more that the court will sit on her in 7 days, and then her captor is paid. | `..._a_day_gone_by_with_no_sentence_is_set_again`: no court ever sat |
+| **A salvage come in asleep.** The court's day was set for a ship retaken, and she was gone from the sea within five minutes of it, so her recaptor was never paid. | She lies at her anchor for the court, as a prize does. Where the port is shut to her recaptor and no court sits, she is gone in as before, and lies there for nothing. | `..._a_ship_retaken_who_comes_in_asleep_lies_there_for_her_salvage`, and one for the shut port: gone |
+| **The reserved fourth.** For a prize of war taken by a King's ship the court keeps back a fourth for a later sentence. Asleep she was gone five minutes after the first. | She lies there till it is paid. It is one clause of the same condition. | `..._a_prize_of_war_asleep_lies_there_till_the_reserved_fourth_is_paid`: never paid |
+
+A ship retaken who has no hull of her own, only a place on the chart, is still gone when she comes in, as on the trunk: nobody has asked for more.
+
+## 14. Saves with a prize whose station is held
+
+Made seventeen minutes in, with the Deux Frères about five miles off Falmouth and the Amazon standing out to sea, on 76922d3c and on this tip. Each was opened on this tip by its checkpoint and by replay, and sailed on to three hours beside the game that was never saved.
+
+| Who holds her | Opened, and sailed on |
+|---|---|
+| **The player's hand** (`sound the well` given aboard her; `captain: carry on` half an hour after the save is opened) | She parts forty-eight minutes in, and is at anchor a tenth of a mile from the road when the three hours are up, with the day set for the court. This tip's save, by checkpoint and by replay, is the unsaved game to the last word. The old tip's, by its checkpoint, goes on to the same places and the same words to the player; only what she had been told before the save is in the old words. |
+| **A model** (the scripted one of the tests, no real one) | All four go on alike, and the player's log and her place are the unsaved game's: in company, told of the land, let go by nobody. In the unsaved game the model sits on. In an opened one no model sits till one is called again, and her captain has the deck meanwhile, as at any station; so her own log differs by the model's words. |
+
+- **The old tip's save by replay, the player's hand on her:** the replay says that it was written by another build and that its log parts from the save's at the word that is now different. That is the replay's own rule for another build's save, and the game goes on.
+
+## 15. Seventeen seeds more, and what was checked
+
+These are the second reader's, and not mine. `prize-home` as shipped was sailed to midnight at seeds 23, 61, 137, 271, 404, 619, 1066, 1588, 2024, 3141, 5555 and 7919, and to 20:00 at 11, 31, 42, 101 and 9001. "The prize came to an anchor within half a mile of the road at all seventeen, and never struck. The player's Amazon took the ground at 619, 1588 and 3141."
+
+**`prize-home` as shipped, this tip beside 76922d3c,** eleven hours at seeds 7, 11, 42, 101, 31 and 9001: the same at all six, by every ship's place at every minute and every line of the player's log.
+
+**Two shipped days whole, this tip beside 76922d3c,** 24 hours each: `captive` and `prize-home`, the two that carry a prize. Both the same, by every ship's place at each hour, the digest of the log, each grounding, each line that speaks of an anchor, and each danger passed over. In `prize-home` the merchant Bom Jesus takes the ground 16 hours 40 minutes into the run in both.
+
+**Twenty-eight breakages, one at a time,** each a part of sections 11 to 13 taken out or turned round: every one is caught by at least one test. Among them are the mistake of my own first build (every ship anchored in the road), the lying for the court for ever, the order over a captain's head forgotten, and the court looking from her own deck.
+
+**My own gate on this tip:** lint clean, and 1,586 tests passed, none failed, with the slow ones in: `test_prize_home`, `test_prizes`, `test_prize_court`, `test_prize_scenarios`, `test_squadrons`, `test_crews`, `test_brains`, `test_far_action`, `test_captains`, `test_captain_rules`, `test_water`, `test_business`, `test_court`, `test_captive`, `test_ports`, `test_primer`, `test_knowledge` and `test_company_moved`.
+
+**Not run by me:** the other known truths and the other 47 shipped days. None of them lets a prize go from a set, which is all that these three commits change. The branch's push check begins when this is pushed.
+
+## 16. What a captain asleep goes on believing (the readers' must, 25 December)
+
+**The fault, new in a45bec40.** A merchant brig, no prize, was joined to the player's set and let go again off Falmouth. Her captain laid the last marks of the way in. Put to far detail, she went in by them, sold, traded out to Plymouth, sold there, and was bound for Falmouth again. Her far plan was then the two marks her captain had left from the first approach, "Falmouth outer road, Carrick Road": 36 miles across the land from Plymouth, 110 from Brest. The far plan asks her captain whether he was let go for this port. He slept, so nobody had told him that that voyage was over.
+
+**What else was stale on him.** Everything he had of the voyage he fell asleep on:
+
+| What he kept | Who trusted it |
+|---|---|
+| The marks he had laid, and how far along them he was | her far plan; and he himself, when he was woken |
+| Where he was bound | the question whether he was let go for this port, which compared the port's name alone |
+| The word that he was let go from a set | her far plan; and he, when he was woken |
+| The port he had weighed from, and the mark he was to anchor at | he, when he was woken |
+| That he was in no company, when she had been joined to a set again asleep | her far plan; and the rule that lets a ship go, which passed her over |
+
+**The mend closes the kind.** A voyage is given to a ship asleep in one place, `brains.FarCaptain.set_intent`: her cargo sold and another bought, her catch run home, her set lost, an order. That place now tells her captain (`Captain.told_asleep`), and he puts by what was the voyage's before, as he does awake at an order. Joined to a set asleep he is in company, with no marks and no leave to go in (`Captain.of_a_set_asleep`), and let go of it he is let go afresh. The port named again by an order, he is still let go for it, as he is awake. The reader's own mend was one line in the far plan. It would have closed the case, and left him the same marks to wake to.
+
+**Two more roads to the same fault** (the lead's own reader; the lead's ruling of 25 December, 08:30 UTC), both tried on 590287e1:
+
+- **F.** Let go with her marks into Falmouth laid, put to far detail, joined to the set again asleep, carried west round the Lizard in company, and detached asleep. Her captain's state was still "on passage", so the parting struck nothing of his. From off Mounts Bay she made for Falmouth's outer road, across the land.
+- **A.** Awake: her marks laid, joined again, an order over his head, detached. With an order over his head he has no state, and the parting left him his marks. Put to far detail then, she took the same line over the land.
+
+**The rule for all three roads:**
+
+1. **His marks serve her far body once, at the falling asleep itself** (`FarCaptain.fold_back`), and never after. Any plan laid later while she sleeps is laid from where she is then, by section 9's rule.
+2. **The company strikes them, whatever his state** (`Captain._strike_his_marks`): when he comes into it, and when he parts from it asleep, or with an order over his head or another at his station.
+
+There is one state in which the parting leaves them. Awake and on her own passage, as the leader of a set is, they are the marks he steers by, and she has been carried nowhere. Struck, he would lay the port's track again and might stand back for a mark he had passed (carried fault 370).
+
+| Test | On 590287e1 |
+|---|---|
+| Asleep, a plan laid a second time is laid from where she is, and his marks are none of it | his marks, every time |
+| F, unforced but for the four hours' sailing, done at a stroke: she kept the name of her passage, or had come into company (two cases) | the outer road from Mounts Bay, over the land |
+| A, the same: the order over his head before he has come into company, or after (two cases) | the same |
+
+**A ship retaken is a prize let go no more** (the same reader). Let go for Falmouth as a prize and then retaken, she was still taken no farther than the outer road. The word is struck where her own people are given their ship back (`prizes._give_intent`), and she goes in to the anchorage as any ship does. `test_fault_221_a_prize_let_go_and_retaken_is_a_prize_let_go_no_more` holds it.
+
+**A prize let go while she slept in company was gone from the sea.** Found by the builder on this branch and by no reader, in trying the roads out of a set. Where the rule itself lets her go (off her port, or her captor gone in), her station was struck and her own plan left for her brain to lay at its next minute. Her body moves before her brain judges again (every second near the player's ship, once a minute far off), and one with no plan is done with the sea. The player was told "Deux Frères parts company, Amazon being gone in: she makes for Falmouth alone", and she was nowhere. Her plan is now laid in the same minute (`Squadron.minute`), to the road and no farther. `test_fault_221_let_go_asleep_in_company_she_goes_in_and_is_not_lost_from_the_sea` sails her in by both ways. The trunk lets no prize go, so it never lost one so. The same hole is on the trunk for a ship detached by order, by signal or by her set's dissolving, and that is carried fault 395, which has a hash of its own.
+
+**What the prize of section 11 does by it: the same to the minute.** She was 73 minutes from let go to her anchor, and is so still: let go 04:03, put to far detail 04:56, at anchor 05:16. The four scenes of the tests (by day and by night, wind SSW and WSW) take 69, 73, 67 and 83 minutes, before and after.
+
+**What the once costs.** A ship let go close in, whose plan is laid again while she sleeps, has no marks of her captain's to go by. From where no line in is clear by a mile, as beating in from the eastward of Falmouth's road, she is sent about seven miles back. So it is with an order given to her there that lays her plan afresh, with a ship put to far detail while she is hove to, in chase or at an anchor, and with one who weighs asleep and has no plan put by. This is by reading the code and by the test's own case; no shipped day was seen to do it.
+
+**Woken after such a voyage.** The brig sold at Falmouth, sailed for Plymouth, and was woken seven or eight miles out. Before, she held the marks for Falmouth's outer road and Carrick Road, and was still making for them an hour later. Now she lays her way to Plymouth from where she is. The marks he wakes with were the trunk's fault too, for any ship that trades on asleep, whether she was ever let go or not; the same mend cures it.
+
+**The round, and nothing forced.** `test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_home_by_the_tracks`: her own brain sells, buys and sails, and only the sea's minutes are given her. In to Falmouth, out to her port of lading, and in to Falmouth again, from Plymouth and from Brest. Each plan since is what any trader from there is given, and no line of it crosses the land but in a port's own water. On 590287e1's behaviour both rounds fail, by those two marks.
+
+**Beating, she is still over the land.** On the way home from Plymouth, with the wind south-west, her body asleep stands across Cornwall for some three hours on one tack. A brig never let go, sailed beside her, does the same to the minute. It is how any far ship beats, and the trunk's: her plan's lines are clear, and her boards between them are looked at by nobody.
+
+### The prize court and the player's own ship (`captive`)
+
+The lead asked what 372's mend does where the player is the one taken. The shipped `captive` was begun four miles off Brest's road, and the court's day brought forward.
+
+- The Amazon comes to an anchor in the road of Bertheaume. Her people are landed prisoners, and it is written in her own log that "le Conseil des prises at Brest will sit on her in 7 days".
+- On the day she is condemned, "a ship of Britain at war with the captors at the taking". She lies at her anchor after it, and nothing more is done to her.
+- The player, a prisoner aboard the Didon, reads the Didon's log, and so is told of the money: £14,355 by the eighths, into the Didon's purse, the captor's. Nothing is taken from the player or paid to the player.
+- One word of it is false: "the head money £0 (a merchantman)", of a frigate with 264 people landed. It is how the court speaks of any prize whose people were not counted at the taking, and the trunk's.
+- A save made after it opens as it was.
+
+**The shipped day does not change by it.** The court sits on the seventh day, and the day is one. On the trunk, in four hours of the same scene, no court is asked for: the Amazon follows the Didon in and is in distress two miles from the road.
+
+### What the lead's reader found held (590287e1)
+
+These are the reader's runs and not mine. On the-channel-observed and dispatches-falmouth (24 hours), convoy (20), spithead (8) and convoy-six (5) the far ships are the trunk's byte for byte. 372's line planted out fails exactly its two tests. A save of 76922d3c with the prize let go and asleep opens both ways: by its checkpoint, the same to the last digit 20 hours on, with the old plan kept; and by replay, with the new plan, at her anchor within 55 minutes.
+
+### Checked
+
+Eight breakages of the mend as first built, one at a time, each caught: the marks kept, the word kept, the port weighed from kept, the port bound for kept, a set joined asleep not told, or told by half, the word struck off though the port is named again, and a captain told while he is awake. Ten more of the rule for the three roads, each caught: the marks never carried into the falling asleep; kept for every plan after; all of his marks carried and not those before him alone; struck by coming into company not at all, or not asleep; struck by the parting not at all asleep, or in company, or out of his hands; struck by the parting in every state; and the striking itself left empty. Seven of the court's days and the ship retaken, each caught: the day never set again, set again before it is past, or set again though its job is in hand (this one was missed at first, and the test was made to see it); a salvage not waited for, or waited for where no court sits; the reserved fourth not waited for; and the word kept by a ship retaken. Nothing new is written in a save. What was run on this tip as a whole is in Report-CarriedFault313.md, whose commits stand on it.

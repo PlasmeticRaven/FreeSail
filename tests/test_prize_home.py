@@ -5,6 +5,8 @@ from her set is told so, and her loss is told to the player as the loss of his p
 
 from __future__ import annotations
 
+import itertools
+import math
 from types import SimpleNamespace
 
 import pytest
@@ -14,10 +16,14 @@ from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
 from freesail.agents.remote import make_station
 from freesail.core import replay
 from freesail.ship.parts import SailState
+from freesail.world import brains as B
 from freesail.world import captains as C
+from freesail.world import prizes as P
 from freesail.world import squadrons as Q
-from freesail.world.geo import Position, bearing_and_distance
+from freesail.world.crews import demote, mirror_far
+from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from freesail.world.ships import approach_plan
 
 HOME = "data/scenarios/prize-home.yaml"
 PRIZE = "Deux Frères"
@@ -122,7 +128,9 @@ def test_fault_221_what_the_player_is_told_of_a_prize_aground_and_of_her_loss(of
     assert [(e.kind, e.text) for e in lost] == [("squadron.lost", f"{PRIZE} {gone}")]
 
 
-def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_gone_in(off_falmouth):
+def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_gone_in(
+    off_falmouth, monkeypatch
+):
     """The rule by itself: a prize within two leagues of her own port's outer road by her
     account; or with the land nearer than the three miles her captain's book gives it; or
     anywhere, with her leader at an anchor or within a port. A consort who is no prize, a
@@ -160,8 +168,22 @@ def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_go
     # her leader within a port that is not hers, and she well off the land
     at["here"] = Position(49.70, -5.40)
     assert sq._own_way_in(w, vid, body) == ""
-    w.players.vessel.position = port.anchorage.position
+    was, w.players.vessel.position = w.players.vessel.position, port.anchorage.position
     assert sq._own_way_in(w, vid, body) == "Amazon being gone in: she makes for Plymouth alone"
+    # or at an anchor, wherever he lies
+    w.players.vessel.position = was
+    assert sq._own_way_in(w, vid, body) == ""
+    with monkeypatch.context() as m:
+        m.setattr(type(w.players), "at_anchor", True)
+        assert sq._own_way_in(w, vid, body).startswith("Amazon being gone in")
+    # the land as her lookout sees it counts, and not her account alone (a reader's scene of
+    # carried fault 221: his account three miles out, she was let go a mile off Lowland Point)
+    crew.readings = SimpleNamespace(value=lambda key: {"metres": 5400.0})
+    assert sq._own_way_in(w, vid, body) == close
+    land = Q._the_land(w, body, w.dealings.ports["plymouth"])[1]
+    assert land == "The land is close: we see it three miles off, and we are bound for Plymouth."
+    crew.readings = SimpleNamespace(value=lambda key: {"metres": 5700.0})
+    assert sq._own_way_in(w, vid, body) == ""
 
 
 def test_fault_221_the_ports_track_is_joined_where_she_is_and_ends_in_the_road_for_a_prize(
@@ -305,6 +327,339 @@ def test_fault_221_a_consort_aground_and_no_prize_is_lost_to_the_set_as_before(o
     assert vid not in sq.members and "squadron.lost" in lines, lines
 
 
+def _the_captor_stands_out(hour, wind_from):
+    """The reader's scene: the two begun five miles off Falmouth's road at the hour, the wind
+    fair for her; the prize let go at three minutes, and the Amazon sent out to sea."""
+    sf = load_scenario(HOME)
+    sc = sf.scenario
+    road = Position(50.133, -5.035)
+    at = destination(road, 165.0, 5 * units.NAUTICAL_MILE)
+    sc.start_time = sc.start_time.replace(hour=hour, minute=0)
+    sc.world_orders[0]["at"] = sc.start_time.replace(minute=2).isoformat()
+    sc.wind_from_deg, sc.wind_speed_kn, sc.business = wind_from, 13.0, "off"
+    sc.position = {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg}
+    sc.ships[0]["position"] = {"lat_deg": at.lat_deg - 0.004, "lon_deg": at.lon_deg + 0.004}
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(240)
+    prize = _hull(w)
+    assert prize.captain.let_go_for("falmouth") == C.PRIZE
+    w.submit("steer 160")
+    return w, prize
+
+
+def _rides_in_the_road(w, prize, mark="outer_road"):
+    road = getattr(w.dealings.ports["falmouth"], mark).position
+    assert prize.vessel in w.vessels.vessels and not prize.vessel.done
+    assert not prize.ship.extra.get("aground")
+    off = bearing_and_distance(prize.vessel.position, road)[1]
+    return off < 0.6 * units.NAUTICAL_MILE and prize.vessel.state == "in port"
+
+
+@pytest.mark.parametrize("hour", [4, 22])
+@pytest.mark.parametrize("wind_from", [200.0, 250.0])
+def test_fault_221_let_go_while_her_captor_stands_out_to_sea_she_goes_in(hour, wind_from):
+    """Put to far detail six miles from the Amazon and under two from the road, by day and by
+    night, she stands on and lies at an anchor in it, the court's day set. OLD (76922d3c): her
+    far plan was the port's whole track, and she stood out to sea again for its first mark, ten
+    miles behind her; and any prize brought in asleep was gone from the sea in the minute she
+    anchored, and the court's day with her."""
+    w, prize = _the_captor_stands_out(hour, wind_from)
+    while prize.awake and w.clock.tick < 2 * 3600:
+        w.run(60)
+    assert not prize.awake and prize.vessel.plan[-1] == ("anchor", "falmouth")
+    assert [leg[2] for leg in prize.vessel.plan[:-1]] == ["Falmouth outer road"]
+    w.run(3600)
+    assert not prize.awake and _rides_in_the_road(w, prize)
+    assert prize.vessel.prize["court_port"] == "falmouth"
+    assert [j.port_id for j in prize.dealings.jobs if j.kind == "prize_court"] == ["falmouth"]
+
+
+@pytest.mark.parametrize(("hour", "wind_from"), [(4, 200.0), (22, 250.0)])
+def test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_and_rides_there(hour, wind_from):
+    """Asleep, awake, asleep again on her way in, and woken at the last where she lies: she goes
+    in all the same, and rides at an anchor of her own. OLD (76922d3c): sent out to sea at each
+    sleep; and woken in a road she had been put to an anchor in asleep, any ship had her
+    topsails set and no anchor down."""
+    w, prize = _the_captor_stands_out(hour, wind_from)
+    w.run(26 * 60)
+    prize.vessel.dealing_tick = -1  # her hail of the Amazon, which kept her awake half an hour
+    for asleep in (True, False, True):  # by the range alone: every ship beyond it, or none
+        w.scenario.crewed = {"range_nm": -2.0 if asleep else 50.0}
+        w.run(8 * 60)
+        assert prize.awake is not asleep
+    w.run(2400)
+    assert not prize.awake and _rides_in_the_road(w, prize)
+    w.scenario.crewed = {"range_nm": 50.0}
+    for _ in range(6):
+        w.run(600)
+        assert prize.awake and prize.at_anchor and _rides_in_the_road(w, prize)
+
+
+def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass(off_falmouth):
+    """Beating in, two miles and three quarters east of the road, no line in is clear by a mile
+    of the land: the track joined by that rule alone began seven miles back. Bound since for
+    another port, or a ship never let go, her far plan is the port's track as it always was.
+    OLD (590287e1): his marks were hers in every plan laid while she slept."""
+    w, prize, _sq = _let_go(off_falmouth)
+    brain, road = prize.vessel.brain, w.dealings.ports["falmouth"].outer_road.position
+    brain.intent = prize.captain.intent
+    prize.vessel.position = destination(road, 103.0, 2.8 * units.NAUTICAL_MILE)
+    whole = C.Planner(prize.world).legs_for(brain.intent, prize.vessel.position, "")
+    prize.captain.legs = whole
+    prize.captain.leg_i = [leg.kind for leg in whole].index("road")
+
+    def marks(laid=lambda: brain.fold_back(prize.captain)):  # put to sleep
+        laid()
+        return [leg[2] for leg in prize.vessel.plan if leg[0] == "to"]
+
+    assert marks() == ["Falmouth outer road"] and prize.vessel.plan[-1] == ("anchor", "falmouth")
+    # that once: a plan laid again while she sleeps is laid from where she is then, and his
+    # marks, which he still has when he is woken, are none of it
+    assert marks(brain._plan)[0] == "50 00 N 4 57 W" and prize.captain.legs == whole
+    prize.captain._business["from_company"] = True  # a consort let go: in to the anchorage
+    assert marks() == ["Falmouth outer road", "Carrick Road"]
+    del prize.captain._business["from_company"]
+    assert marks()[0] != "Falmouth outer road" and marks()[-1] == "Carrick Road"
+    prize.captain._business["from_company"] = C.PRIZE
+    brain.set_intent("bound for Plymouth")
+    assert marks(brain._plan)[-1] == "the anchorage in the Sound"  # and not at its outer road
+    # asleep before he had laid his passage, there is no mark he was making for, but the rule
+    brain.intent, prize.captain.legs, prize.captain.leg_i = prize.captain.intent, [], 0
+    prize.vessel.position = destination(road, 165.0, 1.7 * units.NAUTICAL_MILE)
+    assert marks() == ["Falmouth outer road"]
+    # and the plan-maker they share sends any other ship shaped for the port on to its anchorage
+    assert approach_plan(w, w.dealings.ports["falmouth"])[-2][2] == "Carrick Road"
+
+
+def test_fault_221_he_is_told_that_she_parts_company_when_his_deck_can_see_it(
+    off_falmouth, monkeypatch
+):
+    """Let go by night, or in thick weather, she is out of his set at once and he is told of it
+    when she is next made out. OLD (76922d3c): told in the minute, of a ship nobody could see."""
+    from freesail.world import ships
+
+    w, prize, sq = _read(off_falmouth)
+    _brought_to_it(w, prize, "off her port")
+
+    def said():
+        return [ln[2] for ln in w.squadrons.tick(w) if ln[1] == "squadron.parted"]
+
+    way = "to make her own way into Falmouth."
+    with monkeypatch.context() as blind:
+        blind.setattr(ships, "_seen_from_her_deck", lambda world, line: False)
+        assert said() == [] and str(prize.id) not in sq.members
+        w.run(60)  # and the World says no more of it than he does
+        assert said() == []
+        assert "squadron.parted" not in [e.kind for e in w.log]
+    assert said() == [f"{PRIZE} has parted company, {way}"]
+    assert said() == []
+    # in plain sight, told as she goes; and nothing held back of a set he is not of
+    w, prize, sq = _read(off_falmouth)
+    _brought_to_it(w, prize, "off her port")
+    assert said() == [f"{PRIZE} parts company, {way}"]
+    with monkeypatch.context() as blind:
+        blind.setattr(ships, "_seen_from_her_deck", lambda world, line: False)
+        gone = f"parted {prize.id}: to make her own way into Falmouth"
+        sq.made[gone], sq.members = 60, ["the Phoebe"]
+        assert [ln[2] for ln in sq._seen_to_go(w)] == [f"{PRIZE} has parted company, {way}"]
+        # of the set again before she was made out, there is nothing to tell
+        sq.made[gone], sq.members = 60, [Q.PLAYER_ID, prize.id]
+        assert sq._seen_to_go(w) == [] and gone not in sq.made
+
+
+def test_fault_221_a_prize_let_go_and_joined_again_is_a_prize_of_the_set(off_falmouth):
+    """`squadron "...": join` on a prize let go, or detached: brought to her port, the rule lets
+    her go again. OLD (76922d3c): a member and no prize, and led on for good."""
+    w, prize, sq = _let_go(off_falmouth)
+    vid = str(prize.id)
+    e = w.world_order(f'squadron "{sq.name}": join {PRIZE}', "the test")
+    assert e.data["result"] == "done", e.text
+    assert vid in sq.members and vid in sq.prizes
+    w.run(120)
+    assert prize.captain.state == "in company"
+    # an older save has the marks of her passage on him yet; let go, he lays his own afresh
+    prize.captain.legs = [C.Leg("an older save's", prize.position, "sea", 0.5)]
+    _brought_to_it(w, prize, "off her port")
+    w.run(60)
+    assert vid not in sq.members and prize.captain.let_go_for("falmouth") == C.PRIZE
+    assert "an older save's" not in [leg.words for leg in prize.captain.legs]
+
+
+def _brought_in_asleep(w, prize, mark="outer_road"):
+    """Put to far detail with a mile to go, she comes to her anchor in Falmouth's outer road, or
+    the anchorage, and the court's day is set on her there: the port's jobs for it."""
+    prize.captain.leg_i = max(0, len(prize.captain.legs) - 1)  # the sea mark passed
+    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
+    demote(w, prize.vessel)
+    road = getattr(w.dealings.ports["falmouth"], mark).position
+    prize.vessel.position = destination(road, 165.0, 1.0 * units.NAUTICAL_MILE)
+    prize.vessel.plan = prize.vessel.plan[-2:]  # her last leg, and the anchor
+    w.run(1200)
+    return _the_courts_day(w, prize, mark)
+
+
+def _the_courts_day(w, prize, mark="outer_road"):
+    assert not prize.awake and _rides_in_the_road(w, prize, mark)
+    jobs = [j for j in prize.dealings.jobs if j.kind == "prize_court"]
+    assert len(jobs) == 1 and jobs[0].due_tick == prize.vessel.prize["court_due"]
+    return jobs
+
+
+def test_fault_372_the_court_sits_on_a_prize_who_came_in_asleep_and_she_is_struck_off(off_falmouth):
+    """At far detail she lies at her anchor in the road till the court's day, though her passage
+    is done; the court sits on her there, her captor is paid, and then she is gone from the sea
+    as any ship come in to her port is. OLD (76922d3c): done with the sea in the minute she
+    anchored; and awake or asleep, no court ever found her (carried fault 372)."""
+    w, prize, _sq = _let_go(off_falmouth)
+    vessel = prize.vessel
+    jobs = _brought_in_asleep(w, prize)
+    purse = w.purse.pounds
+    jobs[0].due_tick = w.clock.tick + 90
+    w.run(60)
+    assert _rides_in_the_road(w, prize) and "court" not in vessel.prize
+    w.run(300)
+    assert vessel.prize["court"]["sentence"] == "condemned" and w.purse.pounds > purse
+    paid = [e.text for e in w.log if e.kind == "prize.money"]
+    assert len(paid) == 1 and f"paid at Falmouth for the {PRIZE}, condemned" in paid[0]
+    assert vessel.done and vessel not in w.vessels.vessels
+
+
+def test_fault_372_a_day_gone_by_with_no_sentence_is_set_again(off_falmouth):
+    """A prize whose court's day is past, with no sentence on her and nothing left to pass one,
+    as a save of 76922d3c may have her: the court sits seven days on, and her captor is paid.
+    While the day is to come, or its job is in hand, it is not set twice. OLD (590287e1): no
+    court ever sat on her, and nothing was said."""
+    w, prize, _sq = _let_go(off_falmouth)
+    rec, jobs = prize.vessel.prize, _brought_in_asleep(w, prize)
+    prize.dealings.jobs.remove(jobs[0])
+    w.run(120)
+    assert not prize.dealings.jobs  # the day is to come yet
+    rec["court_due"] = w.clock.tick
+    w.run(120)
+    jobs = _the_courts_day(w, prize)
+    assert jobs[0].due_tick > w.clock.tick + 6 * 86400
+    said = [e.text for e in prize.log if e.kind == "prize.court_sits"]
+    assert len(said) == 2 and said[1].endswith("will sit on her in 7 days.")
+    rec["court_due"] = w.clock.tick  # by her book it is past; the port has the job in hand
+    w.run(120)
+    assert [j for j in prize.dealings.jobs if j.kind == "prize_court"] == jobs
+    purse = w.purse.pounds
+    jobs[0].due_tick = rec["court_due"] = w.clock.tick + 90
+    w.run(120)
+    assert prize.vessel.prize["court"]["sentence"] == "condemned" and w.purse.pounds > purse
+    assert len([e for e in prize.log if e.kind == "prize.court_sits"]) == 2
+
+
+def test_fault_372_a_prize_of_war_asleep_lies_there_till_the_reserved_fourth_is_paid(off_falmouth):
+    """The fourth the court keeps back with a later sentence is paid from her own minute. OLD
+    (590287e1): she was gone from the sea five minutes after the first, and it was never paid."""
+    w, prize, _sq = _let_go(off_falmouth)
+    prize.vessel.prize["role_was"] = "privateer"
+    jobs = _brought_in_asleep(w, prize)
+    jobs[0].due_tick = w.clock.tick + 30
+    w.run(900)
+    account = prize.vessel.prize["court"]
+    assert account["reserved"] > 0 and _rides_in_the_road(w, prize)
+    purse = w.purse.pounds
+    prize.vessel.prize["reserved_due"] = w.clock.tick
+    w.run(60)
+    assert w.purse.pounds == purse + account["reserved"]
+    w.run(300)
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+@pytest.mark.parametrize("what", ["off her port", "her captor in"])
+def test_fault_221_let_go_asleep_in_company_she_goes_in_and_is_not_lost_from_the_sea(
+    off_falmouth, what
+):
+    """The prize asleep at her station when the rule lets her go: her passage is laid in that
+    minute, to the road and no farther, and she rides there. OLD (590287e1): she had no plan for
+    a second, and a far ship with none is done with the sea; the player was told that she parted
+    company to go in, and she was nowhere."""
+    w, prize, sq = _read(off_falmouth)
+    _asleep(w, prize.vessel)
+    w.run(120)
+    port, vessel = w.dealings.ports["falmouth"], prize.vessel
+    assert vessel.brain.state == prize.captain.state == "in company"
+    vessel.position = destination(port.outer_road.position, 165.0, 1.5 * units.NAUTICAL_MILE)
+    captor = port.anchorage.position if what == "her captor in" else vessel.position
+    w.players._position = destination(captor, 90.0, 400.0)
+    w.run(120)
+    assert not vessel.squadron and vessel in w.vessels.vessels and not vessel.done
+    assert [leg[2] for leg in vessel.plan if leg[0] == "to"] == ["Falmouth outer road"]
+    w.run(1800)
+    assert not prize.awake and _rides_in_the_road(w, prize)
+
+
+def _retaken(w, prize):
+    """The prize, taken when she was bound for Falmouth, retaken by the player's ship, who is
+    of her own nation again for it."""
+    prize.vessel.prize["intent_was"] = "bound for Falmouth"
+    prize.vessel.prize["nation_was"] = "britain"
+    P.retake(w, prize.vessel, by="the Amazon coming up", how="retaken", captor=w.players.vessel)
+    assert not P.is_prize(prize.vessel)
+
+
+def test_fault_372_a_ship_retaken_who_comes_in_asleep_lies_there_for_her_salvage(off_falmouth):
+    """OLD (590287e1): the salvage court's day was set, and she was gone from the sea within five
+    minutes of it: her recaptor was never paid."""
+    w, prize, _sq = _let_go(off_falmouth)
+    _retaken(w, prize)
+    jobs = _brought_in_asleep(w, prize, "anchorage")
+    assert jobs[0].payload["salvage"]
+    purse = w.purse.pounds
+    jobs[0].due_tick = w.clock.tick + 30
+    w.run(60)
+    assert prize.vessel.prize["court"]["sentence"] == "salvage" and w.purse.pounds > purse
+    w.run(300)
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+def test_fault_372_a_ship_retaken_where_no_court_sits_for_it_is_gone_in_as_before(
+    off_falmouth, monkeypatch
+):
+    """A port shut to her recaptor's nation has no court for her salvage: nothing is waited for."""
+    w, prize, _sq = _let_go(off_falmouth)
+    _retaken(w, prize)
+    monkeypatch.setattr(type(w.ports), "stance", lambda self, port, nation: "closed")
+    with pytest.raises(AssertionError):
+        _brought_in_asleep(w, prize, "anchorage")
+    assert [e.kind for e in prize.log if e.kind.startswith("prize.")][-1] == "prize.no_court"
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+def test_fault_221_a_prize_let_go_and_retaken_is_a_prize_let_go_no_more(off_falmouth):
+    """Awake and asleep her way is any ship's into the port, to its anchorage. OLD (590287e1):
+    given back to her own people, she was still taken no farther than the outer road."""
+    w, prize, _sq = _let_go(off_falmouth)
+    assert prize.captain.let_go_for("falmouth") == C.PRIZE
+    _retaken(w, prize)
+    assert prize.captain.let_go_for("falmouth") is None
+    prize.vessel.brain._plan()
+    assert prize.vessel.plan[-2][2] == "Carrick Road"
+    w.run(120)
+    assert prize.captain.legs[-1].words == "Carrick Road"
+
+
+def test_fault_221_let_go_in_stays_her_course_is_shaped_when_she_is_about(off_falmouth):
+    """The course shaped with the tack in hand is lost when she is about, and she sailed off
+    full and by (`prize-home` at seed 9001): it is shaped again, once, for a ship let go."""
+    w, prize, _sq = _let_go(off_falmouth)
+    captain, shaped = prize.captain, []
+    captain._shape_leg = lambda why="": shaped.append(why)
+    captain._leg_reached = lambda leg, p: None
+    p = C.Perception.read(prize)
+    for let_go in (C.PRIZE, None):
+        captain._business = {"from_company": let_go} if let_go else {}
+        shaped.clear()
+        for manoeuvre in ("tacking", "tacking", "", ""):
+            p.manoeuvre = manoeuvre
+            with w.as_hull(prize):
+                captain._passage(p, [], set())
+        assert shaped.count("she is about") == (1 if let_go else 0), shaped
+
+
 def _a_model_at_her_captains_station(prize):
     """A made-up model seated as the prize's captain, which stands by for the bell."""
     stand = reply("", call("stand_by", until="eight bells"))
@@ -318,6 +673,10 @@ def _a_model_at_her_captains_station(prize):
 
 ORDER = "What we do now is our captain's to order."
 KEEP = "If we keep our station we go where Amazon goes."
+ASIDE = (
+    "Our captain stands aside: we keep no station on Amazon, and stand on as we were last ordered "
+    "till he carries on."
+)
 TOLD = {
     "off her port": (
         "prize.land_close",
@@ -375,15 +734,19 @@ def test_fault_221_a_prize_a_model_commands_is_told_once_and_not_let_go(off_falm
 
 def test_fault_221_the_players_hand_on_a_prize_is_told_the_same(off_falmouth):
     """The player's own order given aboard her, her captain stands aside: she is let go by no
-    rule while he does, and her log says what would have let her go. Her command given back,
-    she is let go when he has judged, and the player told so."""
+    rule while he does, and her log says what would have let her go, and that she keeps no
+    station (OLD, 76922d3c: "If we keep our station we go where Amazon goes", when his order had
+    struck it). Her command given back, she is let go when he has judged, and the player told."""
     w, prize, sq = _read(off_falmouth)
     prize.submit("sound the well")
     assert prize.captain.aside and prize.captain.held and prize.captain.state is None
     n = len(prize.log)
     _brought_to_it(w, prize, "off her port")
     assert [ln for ln in sq.minute(w) if ln[1] == "squadron.parted"] == []
-    assert [(e.kind, e.text) for e in prize.log[n:]] == [TOLD["off her port"]]
+    kind, text = TOLD["off her port"]
+    assert [(e.kind, e.text) for e in prize.log[n:]] == [
+        (kind, text.replace(f"{KEEP} {ORDER}", ASIDE))
+    ]
     prize.captain.carry_on()
     parted = []
     for _ in range(10):  # his first judgement, five minutes after
@@ -392,6 +755,116 @@ def test_fault_221_the_players_hand_on_a_prize_is_told_the_same(off_falmouth):
         if parted:
             break
     assert parted == [f"{PRIZE} parts company, to make her own way into Falmouth."]
+
+
+def test_fault_221_parted_by_an_order_with_the_players_hand_on_her_her_log_says_so(off_falmouth):
+    """Her captain standing aside at the player's order, or held by an order over his head, and
+    she is detached: her log says it, and when he has her again he takes her in from where she
+    is. OLD (76922d3c): no word of it aboard, and the port's whole track, ten miles astern."""
+    w, prize, sq = _read(off_falmouth)
+    captain = prize.captain
+    prize.submit("sound the well")
+    n = len(prize.log)
+    e = w.world_order(f'squadron "{sq.name}": detach {PRIZE}', "the test")
+    assert e.data["result"] == "done", e.text
+    assert [(e.kind, e.text) for e in prize.log[n:] if e.kind.startswith("prize.")] == [
+        ("prize.parted", "We are of the company no more: detached by order.")
+    ]
+    captain.carry_on()
+    prize.navigation.set_reckoning(Position(50.04, -4.98))
+    with w.as_hull(prize):
+        captain._plan(C.Perception.read(prize))
+    assert [leg.words for leg in captain.legs] == ["Falmouth outer road"]
+
+    w, prize, sq = _read(off_falmouth)
+    assert (
+        w.world_order(f'ship "{PRIZE}": order heave to for a watch', "x").data["result"] == "done"
+    )
+    assert prize.captain.state is None and not prize.captain.held
+    n = len(prize.log)
+    sq.leave(w, prize.id, "detached by order")
+    assert "We are of the company no more: detached by order." in [e.text for e in prize.log[n:]]
+    assert prize.captain.let_go_for("falmouth") == C.PRIZE
+
+
+def test_fault_221_the_players_hand_taken_off_her_she_has_her_station_again(off_falmouth):
+    """What the player is told of it: a small order aboard her strikes her station, and she
+    stands on as she was when the Amazon hauls her wind; `captain: carry on` gives it back,
+    while she is of his company, and she follows."""
+    w, prize, sq = _read(off_falmouth)
+    w.run(300)
+
+    def kept():
+        return prize.ship.extra["station"].get("last")
+
+    prize.submit("sound the well")
+    stood, last = math.degrees(prize.ship.heading) % 360.0, kept()
+    w.submit("steer 160")
+    w.run(1500)
+    assert abs((math.degrees(prize.ship.heading) - stood + 180.0) % 360.0 - 180.0) < 5.0
+    assert kept() == last
+    prize.captain.carry_on()
+    w.run(600)
+    assert prize.captain.state == "in company" and str(prize.id) in sq.members
+    assert kept() > last + 1500
+    assert 90.0 < math.degrees(prize.ship.heading) % 360.0 < 220.0
+
+
+def test_fault_221_a_model_whose_door_is_silent_is_told_that_she_was_let_go(off_falmouth):
+    """No reply from the model at her captain's station: her captain's judgements stand in, she
+    is held no more, and the rule lets her go; her log says so, for the model to read when it
+    looks again. OLD (76922d3c): it was shown that he was "on passage", and not why."""
+    w, prize, sq = _read(off_falmouth)
+    h = _a_model_at_her_captains_station(prize)
+    h.agent.deck = False
+    h._sync_captain()
+    assert prize.captain.seated and prize.captain.stand_in and not prize.captain.held
+    n = len(prize.log)
+    _brought_to_it(w, prize, "off her port")
+    sq.minute(w)
+    assert str(prize.id) not in sq.members and prize.captain.state is None
+    assert [(e.kind, e.text) for e in prize.log[n:] if e.kind.startswith("prize.")] == [
+        ("prize.parted", "We are of the company no more: to make our own way into Falmouth.")
+    ]
+
+
+def test_fault_221_told_again_when_she_has_stood_well_off_and_comes_back(off_falmouth):
+    """Of the land, and of her captor gone in: told once, not again for a mile or two more or
+    less, and again when she has stood off to half as far again and comes back to it. OLD
+    (76922d3c): once in her whole life in the set."""
+    w, prize, sq = _read(off_falmouth)
+    prize.submit("sound the well")
+    port = w.dealings.ports["falmouth"]
+    road, his = port.outer_road.position, w.players.vessel
+
+    def told(miles_off):
+        prize.navigation.set_reckoning(destination(road, 150.0, miles_off * units.NAUTICAL_MILE))
+        n = len(prize.log)
+        sq.minute(w)
+        return [e.kind for e in prize.log[n:] if e.kind.startswith("prize.")]
+
+    assert told(7.0) == [] and told(4.5) == ["prize.land_close"]
+    assert told(4.5) == [] and told(7.0) == [] and told(4.5) == []
+    assert told(12.0) == [] and told(4.5) == ["prize.land_close"]
+
+    was, out = his.position, bearing_and_distance(port.anchorage.position, road)[1]
+    his.position = port.anchorage.position
+    assert told(4.5) == ["prize.captor_in"] and told(4.5) == []
+    his.position = destination(port.anchorage.position, 160.0, 1.2 * out)
+    assert told(4.5) == []
+    his.position = port.anchorage.position
+    assert told(4.5) == []
+    his.position = was
+    assert told(4.5) == []
+    his.position = port.anchorage.position
+    assert told(4.5) == ["prize.captor_in"]
+    # and afresh when she is held a second time, her own captain having had her between
+    his.position = was
+    prize.captain.carry_on()
+    prize.navigation.set_reckoning(destination(road, 150.0, 7.0 * units.NAUTICAL_MILE))
+    assert not prize.captain.held and sq.minute(w) is not None
+    prize.captain.aside = True
+    assert told(4.5) == ["prize.land_close"]
 
 
 def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_falmouth):
@@ -416,3 +889,190 @@ def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_
     w.run(300)
     assert prize.captain.state in ("on passage", "beating")
     assert prize.captain.legs and "in company" not in prize.standing.books_loaded()
+
+
+def _a_merchant_let_go(off_falmouth, lading="Plymouth"):
+    """A merchant brig in no one's charge, joined to the player's company off Falmouth and
+    detached by order, making for her port: (the world, the set, her, her captain)."""
+    w, _prize, sq = _read(off_falmouth)
+    at = destination(w.players.position, 120.0, 900.0)
+    lat, lon = (f"{int(abs(x))} {abs(x) % 1 * 60:.2f}" for x in (at.lat_deg, at.lon_deg))
+    _ordered(w, f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for Falmouth')
+    _ordered(w, f'ship "Nancy": intent trade 60 tons of wine from {lading} to Falmouth')
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    w.run(180)
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    w.run(300)
+    brig = w.vessels.find("Nancy")
+    captain = brig.crew.captain
+    assert captain.let_go_for("falmouth") and captain.legs and captain.state == "on passage"
+    return w, sq, brig, captain
+
+
+def _ordered(w, order):
+    e = w.world_order(order, "the test")
+    assert e.data["result"] == "done", e.text
+
+
+def _asleep(w, brig):
+    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
+    demote(w, brig)
+    assert not brig.crew.awake
+
+
+def _a_merchant_let_go_and_asleep(off_falmouth, lading):
+    w, _sq, brig, captain = _a_merchant_let_go(off_falmouth, lading)
+    _asleep(w, brig)
+    return w, brig, captain
+
+
+def _left_to_herself(w, brig, hours, seen):
+    """The sea's minutes for her alone (`ships.Vessels.tick`), the rest of the sea at a stand:
+    her brain judges, her body moves, and nothing is ordered. `seen` is called every minute,
+    and ends it."""
+    for _ in range(int(hours * 60)):
+        w.clock.tick += 60
+        brig.brain.tick()
+        brig.tick(w, 60.0)
+        mirror_far(brig.crew)
+        if seen():
+            return
+    raise AssertionError(f"{hours} hours, and not there: {brig.brain.intent.words}")
+
+
+@pytest.mark.parametrize("lading, hours", [("Plymouth", 100), ("Brest", 300)])
+def test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_home_by_the_tracks(
+    off_falmouth, lading, hours
+):
+    """Left to herself asleep she goes in to Falmouth by the marks her captain had laid, sells,
+    trades out to her port of lading and is bound for Falmouth again: each plan since is what any
+    trader from there is given, no line of it across the land but in a port's own water, and she
+    comes in. OLD (a45bec40 to 590287e1): home again by "Falmouth outer road, Carrick Road", the
+    last two marks of the voyage before the last: 36 miles across the land from Plymouth, 110
+    from Brest."""
+    w, brig, captain = _a_merchant_let_go_and_asleep(off_falmouth, lading)
+    brain, planner, voyages = brig.brain, C.Planner(w), []
+
+    def marks():
+        return [leg[1:3] for leg in brig.plan if leg[0] == "to"]
+
+    assert [m[1] for m in marks()] == [leg.words for leg in captain.legs[captain.leg_i :]]
+
+    def seen():
+        if not voyages or voyages[-1][0] is not brain.intent:
+            voyages.append((brain.intent, captain.let_go_for(brain.intent.destination)))
+            if len(voyages) > 1:  # sold, bought, and under way
+                any_traders = planner.legs_for(
+                    brain.intent, brig.position, brain._departing, brain._berth_figures()
+                )
+                assert [m[1] for m in marks()] == [
+                    leg[2] for leg in B._plan_of_legs(any_traders) if leg[0] == "to"
+                ]
+                at = [m[0] for m in marks()]
+                assert bearing_and_distance(brig.position, at[0])[1] < 12 * units.NAUTICAL_MILE
+                assert all(planner.clear(a, b, 0.0, 0.0) for a, b in itertools.pairwise(at[:-1]))
+        return len(voyages) == 3 and brain.state == "in port" and brig.plan[0][0] == "anchor"
+
+    _left_to_herself(w, brig, hours, seen)
+    assert [v[0].destination for v in voyages] == ["falmouth", lading.lower(), "falmouth"]
+    assert [v[1] for v in voyages] == [True, None, None]
+    berth = w.ports.ports["falmouth"].anchorage.position
+    assert bearing_and_distance(brig.position, berth)[1] < units.NAUTICAL_MILE
+
+
+def test_fault_221_what_she_takes_up_asleep_is_told_to_her_captain(off_falmouth):
+    """The marks he had laid, the port he weighed from and the word that he was let go are of
+    the voyage he was on: on another they are put by, and he lays his own when he is woken; the
+    port named again, by an order to her, he is still let go to make his way into it. Of a set
+    again, he is in company, and let go of it he is let go afresh. OLD (590287e1): kept all of
+    it, and woken bound for Plymouth he stood back for Falmouth's outer road."""
+    w, brig, captain = _a_merchant_let_go_and_asleep(off_falmouth, "Plymouth")
+    brain, sq = brig.brain, w.squadrons.commanded_by(w.players.id)
+    captain._departing = "plymouth"
+    brain.set_intent("bound for Falmouth")
+    assert captain.intent is brain.intent and captain.legs == []
+    assert captain.let_go_for("falmouth")
+    w.world_order(f'squadron "{sq.name}": join Nancy', "the test")
+    brain.state = None  # judged afresh, as when she weighs or has done with a chase
+    w.run(60)
+    assert brain.state == captain.state == "in company"
+    assert not captain.let_go_for("falmouth")
+    sq.leave(w, str(brig.id), "the test")
+    assert captain.let_go_for("falmouth") and captain.state is None
+    brain.set_intent("trade 60 tons of tin from Falmouth to Plymouth")
+    brain._plan()
+    assert captain.intent is brain.intent and captain._departing == ""
+    assert not captain.let_go_for("plymouth")
+    brain.set_intent("trade 60 tons of wine from Plymouth to Falmouth")
+    assert not captain.let_go_for("falmouth")
+    brain.set_intent("trade 60 tons of tin from Falmouth to Plymouth")
+    brain._plan()
+    w.scenario.crewed = {"range_nm": 200.0}
+    w.run(180)
+    assert brig.crew.awake and captain.legs[-1].words == "the anchorage in the Sound"
+    assert "Falmouth outer road" not in [leg.words for leg in captain.legs]
+
+
+def _carried_west(w, brig):
+    """The set's four hours to the westward, and hers with it, at a stroke: from off Falmouth to
+    off Mounts Bay, with the Lizard between."""
+    for hull in (w.players, brig.crew):
+        hull._position = destination(hull.position, 250.0, 22 * units.NAUTICAL_MILE)
+    brig.position = brig.crew.position
+    w.run(120)
+
+
+def _her_way_in_from_mounts_bay(w, brig, captain):
+    """Her far plan laid where she is now: Falmouth's track from its first mark, as any ship's
+    from there, clear of the land; and he has no mark left of the passage he laid before."""
+    assert not brig.squadron and captain.legs == [] and captain.let_go_for("falmouth")
+    assert not brig.crew.awake and brig.position.lon_deg < -5.4
+    brig.brain._plan()
+    at = [leg[1:3] for leg in brig.plan if leg[0] == "to"]
+    assert [m[1] for m in at][:2] == ["49 52 N 5 06 W", "50 00 N 4 57 W"]
+    assert at[-1][1] == "Carrick Road"
+    planner, way = C.Planner(w), [brig.position, *(m[0] for m in at[:-1])]
+    assert all(planner.clear(a, b, 0.0, 0.0) for a, b in itertools.pairwise(way))
+
+
+@pytest.mark.parametrize("judged_afresh", [False, True])
+def test_fault_221_joined_again_asleep_and_let_go_far_off_she_does_not_make_for_her_old_marks(
+    off_falmouth, judged_afresh
+):
+    """Asleep on her way into Falmouth she is of a set again, is carried round the Lizard and is
+    detached there, asleep still: whether she had kept the name of her passage or had come into
+    company. OLD (590287e1): his state was not `in company`, so nothing of his was struck, and
+    from Mounts Bay she made for Falmouth's outer road across the land."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    _asleep(w, brig)
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    if judged_afresh:
+        brig.brain.state = None  # as when she weighs, or has done with a chase
+    _carried_west(w, brig)
+    assert (brig.brain.state == "in company") is judged_afresh
+    assert (captain.state == "in company" and captain.legs == []) is judged_afresh
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    _her_way_in_from_mounts_bay(w, brig, captain)
+
+
+@pytest.mark.parametrize("in_company_first", [False, True])
+def test_fault_221_let_go_far_off_with_an_order_over_his_head_he_does_not_keep_his_old_marks(
+    off_falmouth, in_company_first
+):
+    """The same awake: of a set again, an order over his head before he has judged it or after,
+    carried off, detached, and put to sleep. OLD (590287e1): no state of his to strike, so the
+    marks he had laid off Falmouth stood, and were her far plan from Mounts Bay."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    his = list(captain.legs)
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    captain.leave_company("the test")  # awake and on her own passage: the marks he steers by
+    assert his and captain.legs == his
+    if in_company_first:
+        w.run(120)
+        assert captain.state == "in company" and captain.legs == []
+    _ordered(w, 'ship "Nancy": order make sail')
+    assert captain.state is None and captain.over_head_until is not None
+    _carried_west(w, brig)
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    _asleep(w, brig)
+    _her_way_in_from_mounts_bay(w, brig, captain)

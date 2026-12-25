@@ -28,6 +28,7 @@ from freesail.world.captains import (
     FREE,
     IN_PORT_NM,
     JUDGE_EVERY_S,
+    PRIZE,
     SIZE_RANK,
     STATES,
     Captain,
@@ -380,6 +381,9 @@ class FarCaptain(Judgement):
     of his mind is a line in the player's log. Across the crewed promotion his state is
     folded into the near body's `Captain` and back (`fold_in`, `fold_back`)."""
 
+    # the marks her captain had still to pass, his only while he is put to sleep (`fold_back`)
+    _marks_he_had: tuple[Leg, ...] = ()
+
     def __init__(
         self,
         world: Any,
@@ -450,7 +454,16 @@ class FarCaptain(Judgement):
         self.planned = False
         self.vessel.saved_plan = None
         self.state = None
+        near = self._captain_asleep()
+        if near is not None and near.intent_words != self.intent_words:  # told of it by nobody
+            near.told_asleep(self.intent, self.intent_words)
         return f"the captain's intent: {self.intent.words}"
+
+    def _captain_asleep(self) -> Captain | None:
+        """Her hull's captain while she sleeps at far detail, whose passage is this brain's to
+        make; None for a ship awake, whose captain makes it, and for one never crewed."""
+        crew = getattr(self.vessel, "crew", None)
+        return None if crew is None or getattr(crew, "awake", True) else crew.captain
 
     # -- the tick ---------------------------------------------------------------------
 
@@ -527,6 +540,9 @@ class FarCaptain(Judgement):
         self.state = state
         self._state_entered = self.world.clock.tick
         self.history.append((self.world.clock.tick, state))
+        near = self._captain_asleep()
+        if state == "in company" and near is not None:
+            near.of_a_set_asleep()
         if state in _PLAN_STATES and state != "in company" and not self.planned:
             self._plan()
         resolve_state(self.vessel, state, self)
@@ -579,12 +595,32 @@ class FarCaptain(Judgement):
             legs = []
         if self._departing:
             legs = self._weighed_from(legs)
-        plan = _plan_of_legs(legs)
+        plan = self._let_go_off_her_port(legs) or _plan_of_legs(legs)
         self.vessel.plan = plan
         self.vessel.cycle = False
         self.vessel.saved_plan = None
         self.vessel.tack = 0.0
         self.planned = True
+
+    def _let_go_off_her_port(self, legs: list[Leg]) -> list[tuple[Any, ...]]:
+        """The plan of a ship whose captain was let go from her set to find her own way in
+        (carried fault 221): the port's track, joined from where she is as he would join it
+        (`joining_the_track`), and at the falling asleep itself the marks he had still to pass.
+        They serve that once: asleep she is carried off by a set, or trades out and home, and he
+        knows nothing of it. A prize goes no farther than the road, and anchors there. Put to
+        far detail she was given the port's track whole, and stood back out to sea from two miles
+        off for a mark ten miles behind her. Empty for any other ship, and for her where she is
+        bound for another port since."""
+        near = getattr(getattr(self.vessel, "crew", None), "captain", None)
+        let_go = near.let_go_for(self.intent.destination) if near is not None else None
+        if not let_go:
+            return []
+        planner = Planner(self.world)
+        legs = planner.joining_the_track(self.vessel.position, list(self._marks_he_had) or legs)
+        if let_go == PRIZE:
+            legs = planner.no_farther_than_the_road(legs)
+        road = [("anchor", leg.port) for leg in legs[-1:] if leg.kind == "road"]
+        return _plan_of_legs(legs) + road
 
     def _berth_figures(self) -> Any:
         """Her figures for a berth, from her ship file (`regimes.figures_of_file`), by
@@ -939,6 +975,8 @@ class FarCaptain(Judgement):
         if self.intent.kind in ("passage", "home", "letter") and port == self.intent.destination:
             if self.role == "fisherman":
                 self._land_the_catch(port)
+            if self.lies_for_the_court():
+                return
             self.intent.done = True
             self.vessel.done = True
             return
@@ -963,6 +1001,20 @@ class FarCaptain(Judgement):
             self.vessel.saved_plan = None
             self._plan()
             self.vessel.tack = 0.0
+
+    def lies_for_the_court(self) -> bool:
+        """A prize brought in asleep, her hull kept, or a ship retaken with salvage due on her,
+        who lies at her anchor till the prize court has sat on her, and has paid what it kept
+        back, as she does awake (carried faults 221 and 372). Done with the sea in the minute she
+        anchored, she took the court's day with her. Woken, she rides at the anchor her far body
+        let go (`crews._to_full`)."""
+        from freesail.world.prizes import is_prize, record_of
+
+        rec = record_of(self.vessel) or {}
+        salvage = rec.get("recaptor") and not rec.get("no_court_said")
+        if getattr(self.vessel, "crew", None) is None or not (is_prize(self.vessel) or salvage):
+            return False
+        return not rec.get("court") or rec.get("reserved_due") is not None
 
     def _land_the_catch(self, port_id: str) -> None:
         """The fisherman home (package 56): her catch sold at her port's fish quay at the
@@ -1127,7 +1179,9 @@ class FarCaptain(Judgement):
         self._business.pop(PASSAGE_HELD, None)
         self.state = None
         self.last_judged = -1
+        self._marks_he_had = tuple(captain.legs[captain.leg_i :])
         self._enter(state)
+        del self._marks_he_had
         near_until = getattr(captain, "over_head_until", None)
         near_world = getattr(captain, "world", None)
         left = None

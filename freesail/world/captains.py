@@ -2993,28 +2993,75 @@ class Captain(Judgement):
         let_go = self._business.get("from_company") if same_port else None
         self._business = {"from_company": let_go} if let_go else {}
 
+    def told_asleep(self, intent: Intent, words: str) -> None:
+        """A voyage her far brain took up while her hull slept (`brains.FarCaptain.set_intent`:
+        her cargo sold and another bought, her catch run home, her set lost), told to him as an
+        order gives it to him awake: the marks he had laid, the port he had weighed from and his
+        business were the voyage's before, and are put by. Told of none of it, he kept them: let
+        go of a set off Falmouth, a merchant who sold there, traded out and was bound for Falmouth
+        again was sent from Plymouth by his two last marks, across the land."""
+        was = self.intent.destination if self.intent is not None else ""
+        self.intent, self.intent_words = intent, words
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._departing, self._entry_stop, self._waiting_at_road = "", None, False
+        self._begin_again(same_port=intent.destination == was)
+
+    def of_a_set_asleep(self) -> None:
+        """Joined to a set while her hull slept (`brains.FarCaptain._enter`): in company, as he
+        would be awake, the marks of her own passage and the word that he was let go to make it
+        given up for her station, so that he is let go afresh from where the set has taken her."""
+        self.state = "in company"
+        self._strike_his_marks()
+        self._business.pop("from_company", None)
+
+    def _strike_his_marks(self) -> None:
+        """The marks of her own passage put by when she comes into company or parts from it (the
+        set takes her where it goes): his next plan is laid from where she is then."""
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+
+    def let_go_for(self, port: str) -> Any:
+        """Whether he was let go from his set to find his own way into this port (carried
+        fault 221), and `PRIZE` for a prize: his to know awake, and her far brain's to ask
+        while she sleeps (`brains.FarCaptain._let_go_off_her_port`)."""
+        bound = self.intent is not None and self.intent.destination == port
+        return self._business.get("from_company") if bound else None
+
     def leave_company(self, why: str = "") -> None:
         """She is of her set no more (carried fault 221): the book of `in company` struck, and
         her own passage laid from where she is at his next judgement. Untold of it, she kept
         her station on her late leader by the last order of her book, and followed the
         leader ashore, whatever order had parted them. Where his station is held (`held`)
-        nothing of hers is struck: the holder is told, and the rest is the holder's to order."""
-        if self.state != "in company":
+        nothing of hers is struck: the holder is told, and the rest is the holder's to order.
+        A model whose door is silent is told too, and reads it when it looks again; and so is
+        she whose captain stands aside, or has an order over his head, his book struck already:
+        her passage is his to lay from where she is when he has her again. The marks he had
+        laid before are struck in any state but one, awake and on her own passage, where they are
+        the marks he steers by: asleep his state is what it was when he fell asleep, and she was
+        carried on by the set from there."""
+        out_of_his_hands = self.state is None and (
+            self.held or getattr(self, "over_head_until", None) is not None
+        )
+        crew = getattr(getattr(self.world, "vessel", None), "crew", None)
+        if out_of_his_hands or not getattr(crew, "awake", True):
+            self._strike_his_marks()
+        if self.state != "in company" and not out_of_his_hands:
             return
-        if self.held:
-            told = "We are of the company no more" + (f": {why}" if why else "")
-            self.world.record(
-                Severity.URGENT,
-                "prize.parted" if self.role == PRIZE else "ship.parted",
-                f"{told}. The order to keep our station stands till our captain ends it.",
-            )
+        if self.held or self.seated or out_of_his_hands:
+            ours = why.replace("make her own", "make our own").replace(": she makes", ": we make")
+            told = "We are of the company no more" + (f": {ours}." if ours else ".")
+            if not out_of_his_hands and self.held:
+                told += " The order to keep our station stands till our captain ends it."
+            kind = "prize.parted" if self.role == PRIZE else "ship.parted"
+            self.world.record(Severity.URGENT, kind, told)
+        if self.held and not out_of_his_hands:
             self._business["parted"] = True  # hers to act on when she is his again (`tick`)
             return
         self._business.pop("parted", None)
-        self._leave(self.state)
-        self.state = None
+        if self.state is not None:
+            self._leave(self.state)
+            self.state = None
+            self._strike_his_marks()
         getattr(self.world.ship, "extra", {}).pop("station", None)
-        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
         self._business["from_company"] = PRIZE if self.role == PRIZE else True
 
     def player_hand(self, text: str) -> None:
@@ -3177,12 +3224,18 @@ class Captain(Judgement):
         self._seen_log = len(world.log)
         p = Perception.read(world)
         self._read_trend(p)
+        of_a_set = bool(getattr(getattr(world, "vessel", None), "squadron", ""))
         if self._business.get("parted") and self.state == "in company":
             # parted from her set while another held his station, and his again (`leave_company`)
-            if getattr(getattr(world, "vessel", None), "squadron", ""):
+            if of_a_set:
                 del self._business["parted"]  # of a set again, or of another
             else:
                 self.leave_company()
+        elif of_a_set and self._business.pop("from_company", None):
+            # let go from her set, and of one again: her own passage given up for her station
+            if self.state in ("on passage", "beating"):
+                self._leave(self.state)
+                self.state = None
         if self.state is None:
             self._enter(self._first_state(p))
         self._transitions(p)
@@ -3295,6 +3348,8 @@ class Captain(Judgement):
             self._leave(old)
         self.state = state
         self._state_entered = world.clock.tick
+        if state == "in company":
+            self._strike_his_marks()
         lines = self._book_lines(state)
         runtime = getattr(world, "standing", None)
         loaded = []

@@ -629,6 +629,8 @@ def _give_intent(world: Any, vessel: Any, words: str, role: str) -> None:
         except ValueError:
             cap.set_intent(words, free=True)
         cap._stranger = None
+        # let go from her set as a prize, or a prize's captor's, she goes in as neither now
+        cap._business.pop("from_company", None)
 
 
 def possess(
@@ -1512,7 +1514,9 @@ def _court_minute(hull: Any, vessel: Any, rec: dict[str, Any], tick: int) -> Non
     """The prize court's road for a prize hull (the design's §5.2): lying in a port open to
     her captor's nation she queues the port's job `prize_court`, due in the court's days by
     the port's nation; a ship retaken by her own nation's cruiser queues the salvage sentence
-    the same; the reserved fourth is paid when its day comes."""
+    the same; the reserved fourth is paid when its day comes. A day gone by with no sentence
+    and no job left to pass it (a save of a prize struck off asleep, carried fault 372) is set
+    again."""
     from freesail.world import prize_court as PC
     from freesail.world.ports import Job
 
@@ -1522,12 +1526,16 @@ def _court_minute(hull: Any, vessel: Any, rec: dict[str, Any], tick: int) -> Non
         if due is not None and tick >= int(due):
             PC.pay_reserved(world, vessel)
         return
-    if rec.get("court_due") is not None:
-        return
+    dealings = getattr(hull, "dealings", None)
+    due = rec.get("court_due")
+    if due is not None and (
+        tick < int(due)
+        or any(j.kind == "prize_court" for j in getattr(dealings, "jobs", None) or ())
+    ):
+        return  # the day is set; past, and nothing left to keep it, it is set again below
     salvage = bool(rec.get("recaptor")) and not is_prize(vessel)
     if not is_prize(vessel) and not salvage:
         return
-    dealings = getattr(hull, "dealings", None)
     port = dealings.in_port() if dealings is not None else None
     if port is None:
         return
