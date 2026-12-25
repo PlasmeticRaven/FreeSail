@@ -4088,6 +4088,8 @@ def _line_who(world: Any, station: str | None, person: Any) -> str:
         role = str(getattr(person, "role", "") or "")
         rank = f"{role}{whose}" if role else f"a person{whose}"
         return f"{name}, {rank}, aboard the {hull_name(getattr(world, 'own', world))} as a visitor"
+    if name.lower() == station:  # his own voice, and no post: "Mr Pearce", not "the mr pearce"
+        return name
     return f"{name}, the {station}" if name else f"the {station}"
 
 

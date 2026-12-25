@@ -1261,6 +1261,14 @@ def how_to_ask(world: World) -> str:
     return "; but her captain here goes by his own orders, and answers no question"
 
 
+def _spoken_to(harness: Any) -> str:
+    """The station as its captain speaks to it: "the master"; and one that has no post but his own
+    voice by his name, "Mr Pearce", and not "the mr pearce"."""
+    station = str(harness.station.name)
+    person = str(getattr(harness.station, "person", "") or "")
+    return person if person.lower() == station else f"the {station}"
+
+
 def _how_allowed(world: World, harness: Any, text: str) -> str:
     """How an order out of a station's domain is allowed, for the refusal of it (the play
     reader, 23 December: it named whose the order is and stopped). `you may ...` speaks to the
@@ -1279,7 +1287,7 @@ def _how_allowed(world: World, harness: Any, text: str) -> str:
             if station == OFFICER
             else ""
         )
-    word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
+    word = f"you may {text}" if station == OFFICER else f"tell {_spoken_to(harness)} to {text}"
     return f" The captain allows it with '{word}'{how_to_ask(world)}."
 
 
@@ -1290,7 +1298,7 @@ def no_deck_words(world: World, harness: Any, text: str = "") -> str:
     from freesail.orders.stations import captain_answers
 
     station = harness.station.name
-    word = f"you may {text}" if station == OFFICER else f"tell the {station} to {text}"
+    word = f"you may {text}" if station == OFFICER else f"tell {_spoken_to(harness)} to {text}"
     one = f", or this alone with '{word}'" if text else ""
     if nobody_is_captain(world, harness):
         both = "both yours" if one and station == OFFICER else "yours"

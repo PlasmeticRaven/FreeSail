@@ -385,6 +385,14 @@ def test_a_prize_burnt_while_her_captain_is_aboard_us_leaves_him_ours_and_withou
     assert f"aboard the {w.ship.name}, on the" in ask("where am i")
     assert "visitor" not in ask("where am i")
     assert "You are aboard already" in ask("come aboard")
+    # he is spoken of by his name, and the leave he is told of is had by the words he is told
+    assert ask("how am i").startswith("You: Mr Ward, on the") and "the mr ward" not in ask(
+        "how am i"
+    )
+    said = ask("take in the jib")
+    assert "'tell Mr Ward to take in the jib'" in said, said
+    assert w.submit("tell Mr Ward to take in the jib").kind != "order.rejected"
+    assert ask("take in the jib").startswith("By ")
     assert home_harness(w.own, watch) is None
     desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
     assert w.own.agents[watch] is not h and not h.agent.released

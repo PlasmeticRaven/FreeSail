@@ -809,7 +809,7 @@ PASSENGER_DOMAIN_WORDS = (
     "the chart, keep your journal, speak and ask, and leave. There is no deck at this "
     "station and nothing gives or takes one."
 )
-_PASSENGER = "a passenger gives no order of the ship"
+_PASSENGER = "a passenger gives no order of the ship but by the captain's word"
 
 PASSENGER_DOMAIN = Domain(
     levels=frozenset(),
