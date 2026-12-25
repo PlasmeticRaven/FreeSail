@@ -973,6 +973,27 @@ def _rig_word_now(vessel: Any) -> None:
         vessel.kind = str(rig)
 
 
+def _tops_now(ship: Any) -> None:
+    """The tops of a ship saved by a build that knew none (package 135), as her file gives them now:
+    each on the lower mast it is filed on, where her mast still reaches above it. Without it a
+    frigate saved before them was refused `go aloft` as a ship with no tops. A file no longer
+    there, or read no longer, leaves her as she was saved."""
+    from freesail.ship.loader import load_spec
+
+    spec = getattr(ship, "spec", None)
+    masts = {s.id: s for s in getattr(spec, "spars", None) or () if s.cls == "mast"}
+    if not masts or any(getattr(s, "top", None) is not None for s in masts.values()):
+        return
+    try:
+        filed = {s.id: s.top for s in load_spec(spec.source).spars if s.top is not None}
+    except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+        return
+    for sid, top in filed.items():
+        mast = masts.get(sid)
+        if mast is not None and (mast.height_m or 0.0) > top.height_m:
+            mast.top = top
+
+
 def _rebind(world: World, _seen: set[int] | None = None) -> None:
     # each World once (found on the way by package 58a: a crewed vessel's World lists the
     # parent's other vessels, so with two crewed at once each rebound the other's World
@@ -992,6 +1013,9 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
     here = build_stamp()
     if not lineage or lineage[-1] != here:
         lineage.append(here)
+        hulls = (getattr(world, "hulls", None) or {}).values()
+        for hull in {id(h): h for h in (world, *hulls)}.values():
+            _tops_now(getattr(hull, "ship", None))
     world.played_under = lineage
     # the chart in play as the World takes it (package 45's `chart_holding`): a scenario
     # that names a region has the chart that holds it, and a checkpoint loaded so (the

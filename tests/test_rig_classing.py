@@ -296,6 +296,9 @@ RIG: dict = {
 NEW_SAIL = ("settee", "yard_lowered", "cut_at_mast")
 NEW_SAIL_SPEC = ("settee", "cut_at_mast")
 NEW_SPAR = ("heave_to_aback",)
+# package 135's key of a lower mast, which twelve ships' files give: a spec's alone, and pickled
+# where the file gives it, so that every other spar of theirs is pickled as before
+TOPS = "top"
 
 
 def _rig(part: str = "", **keys) -> dict:
@@ -412,7 +415,10 @@ def test_a_ships_sails_and_spars_are_pickled_as_before_stage_0e(name):
     """The checkpoint (the owner's rule for stage 0E): every `Sail`, `Spar`, `SailSpec` and
     `SparSpec` of the eight files pickles its fields as before, in their order, the new ones
     left out while they hold their defaults; the whole ship's pickle names none of them; and
-    what is unpickled reads the class's default back."""
+    what is unpickled reads the class's default back. A lower mast's top (package 135) is in its
+    `SparSpec`'s, last, where her file gives one, and in no other spar's."""
+    doc = yaml.safe_load((ROOT / "data" / "ships" / f"{name}.yaml").read_text(encoding="utf-8"))
+    topped = {s["id"] for s in doc["spars"] if TOPS in s}
     ship = load_ship(f"data/ships/{name}.yaml")
     for objs, new in (
         (ship.sails.values(), NEW_SAIL),
@@ -421,7 +427,9 @@ def test_a_ships_sails_and_spars_are_pickled_as_before_stage_0e(name):
         (ship.spec.spars, NEW_SPAR),
     ):
         for obj in objs:
-            before = [f.name for f in fields(obj) if f.name not in new]
+            before = [f.name for f in fields(obj) if f.name not in (*new, TOPS)]
+            if objs is ship.spec.spars and obj.id in topped:
+                before.append(TOPS)
             assert list(obj.__getstate__()) == before, obj.id
             again = pickle.loads(pickle.dumps(obj))
             assert again == obj and not set(new) & set(again.__dict__), obj.id

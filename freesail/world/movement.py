@@ -53,6 +53,7 @@ from freesail.world.places import (
     PLACES,
     Places,
     find_port_place,
+    has_tops,
     place_words,
     port_places,
 )
@@ -612,6 +613,19 @@ def _duty_allows(world: Any, person: Any, place_id: str) -> str | None:
     return None
 
 
+def _no_tops(world: Any) -> str | None:
+    """Why nobody goes into the tops of a ship whose file gives her none (package 135, the deck
+    view's places), naming the places she has on deck and aloft; None where she has one. A world
+    whose ship has no file (a bare rig in a test) keeps the place, as it was."""
+    ship = getattr(world, "ship", None)
+    if getattr(getattr(ship, "spec", None), "spars", None) is None or has_tops(ship):
+        return None
+    return (
+        f"The {ship.name} has no tops. On deck she has the quarterdeck and the deck; aloft, her "
+        "masthead is the lookout's."
+    )
+
+
 def _deck_kept(world: Any, person: Any, place_id: str) -> str | None:
     """Why a man with the deck does not go below (package 65; the lead's ruling of
     2026-10-31: the period's officer of the watch did not leave the deck, and a man with the
@@ -721,6 +735,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
         place_id = _on_deck(person, world)
     elif verb == "go aloft":
         place_id = "tops"
+        why = _no_tops(world)
+        if why is not None:
+            raise OrderError(why)
     else:
         low = words.lower().removeprefix("the ").strip()
         if _names_a_boat(world, person, low):
@@ -746,7 +763,10 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
                     "'go ashore' first, and the boat lands you at the quay."
                 )
             if found is None:
-                aboard = ", ".join(p.name for p in PLACES.values() if p.aboard)
+                bare = _no_tops(world) is not None
+                aboard = ", ".join(
+                    p.name for p in PLACES.values() if p.aboard and not (bare and p.id == "tops")
+                )
                 raise OrderError(
                     f"'{words}' is no place aboard; the places are {aboard}. Say 'go to the "
                     "gunroom', 'go below', 'come on deck'."
@@ -759,6 +779,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
                     "'go ashore' goes by the boat."
                 )
             place_id = found.id
+            why = _no_tops(world) if place_id == "tops" else None
+            if why is not None:
+                raise OrderError(why)
     why = _duty_allows(world, person, place_id)
     if why is not None:
         raise OrderError(why)

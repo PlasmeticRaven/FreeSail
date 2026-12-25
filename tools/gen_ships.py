@@ -1152,6 +1152,27 @@ class Builder:
             self.notes[id] = note
         return id
 
+    def top(self, mast, topmast_m, head_m, words=""):
+        """A lower mast's `top` (package 135, the deck view's places), on the trestle-trees at
+        its hounds, its head's length `head_m` below its cap: "The dimensions of tops are, their
+        breadths [one] third the length of their topmasts; their length fore and aft,
+        three-fourths the breadth" (Steel 1794 vol. I, TOPS, OCR l. 4314-4317; Falconer 1780, TOP,
+        has the same "in the royal navy"). `topmast_m` is the topmast's whole length; `words`
+        what is judged. The note follows the mast's own."""
+        spar = next(s for s in self.doc["spars"] if s["id"] == mast)
+        breadth = topmast_m / 3.0
+        spar["top"] = {
+            "height_m": round(spar["height_m"] - head_m, 2),
+            "breadth_m": round(breadth, 2),
+            "length_m": round(0.75 * breadth, 2),
+        }
+        self.notes[mast] = (
+            f"{self.notes[mast]} Her top at the hounds, {head_m / FT:.1f} ft below the cap: a "
+            f"third of the topmast's {topmast_m / FT:.1f} ft athwart, three-fourths of that fore "
+            "and aft "
+            f"(Steel 1794 vol. I, TOPS){words}."
+        )
+
     def sail(self, id, cls, note=None, **kw):
         d = {"id": id, "class": cls}
         d.update({k: v for k, v in kw.items() if v is not None})
@@ -2414,6 +2435,7 @@ def frigate(out_dir="data/ships"):
             f"(Luce: 3/5 of the main mast), {g['t_hoist']:.0f} ft of it above the lower "
             f"cap.{prov}",
         )
+        b.top(lower, g["t_len"] * FT, g["head"] * FT)
         tg = b.spar(
             f"{name}.topgallant_mast",
             "topgallant_mast",
@@ -3460,6 +3482,12 @@ def schooner(out_dir="data/ships", armed=False):
         ),
         note=f"fore topmast {fore_top:.0f} ft with its pole (Fincham: hounded the beam, "
         f"pole half of that), hounds {fore_top_hoist:.0f} ft above the lower cap.{prov}",
+    )
+    b.top(
+        fore,
+        topmast_hounded * FT,
+        fore_head * FT,
+        ", the pole not counted; that she has one is JUDGEMENT, from the hands stationed in it",
     )
     fore_tgm = b.spar(
         "fore.topgallant_mast",
@@ -7290,6 +7318,7 @@ def brig(out_dir="data/ships", merchant=False):
             "1.13 x the breadth, the fore's 0.945 of the main's, the head 0.1585 of the "
             f"hounded length), {g['t_hoist']:.0f} ft of it above the lower cap.{prov}",
         )
+        b.top(lower, g["t_len"] * FT, g["head"] * FT)
         tg = b.spar(
             f"{name}.topgallant_mast",
             "topgallant_mast",

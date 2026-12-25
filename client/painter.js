@@ -469,22 +469,47 @@
     return ships.map(function (o) { return Math.round(U.deg(U.wrap2pi(Math.atan2(o.at[1], o.at[0])))) % 360; });
   }
 
-  /** Where the eye on her deck looks (`req.aim`): `ShipGL.deckOf`'s {at, turn, rise, glass}. With a
-   *  target the eye goes to her rail on its side, up on the poop for one abaft the beam, and looks
-   *  at half its height. */
-  function deckLook(aim, drawing) {
+  /** Where the eye aboard her looks (`req.aim`): `ShipGL.deckOf`'s {at, turn, rise, glass}, from
+   *  where the asker stands (`aim.stand`, `ShipGL.placeEye`). With a target it looks at half its
+   *  height, and on deck goes to her rail on its side (on the quarterdeck up on the poop for one
+   *  abaft the beam), unless a boom sweeps it there. */
+  function deckLook(aim, drawing, skeleton) {
     var turn = U.rad(aim.turn_deg || 0), rise = 0, t = aim.target;
-    var stand = P.deckStand(drawing, !!t && Math.cos(turn) < 0), at = stand.at;
+    var stand = root.ShipGL.placeEye(drawing, skeleton, aim.stand, turn), at = stand.at;
     if (t) {
-      at = [at[0], Math.sin(turn) * Math.max(stand.half - RAIL_IN_M, 0), at[2]];
+      if (stand.half) {
+        var poop = !aim.stand || aim.stand.place === "quarterdeck" ? P.deckStand(drawing, Math.cos(turn) < 0) : stand;
+        var rail = [poop.at[0], Math.sin(turn) * Math.max(poop.half - RAIL_IN_M, 0), poop.at[2]];
+        var boom = root.ShipGL.boomOver(skeleton, rail);
+        if (boom === null || Math.abs(boom - rail[1]) >= 1) at = rail;
+      }
       // it lies so from her middle, and is looked at from where the eye stands
       var x = t.dist_m * Math.cos(turn) - at[0], y = t.dist_m * Math.sin(turn) - at[1];
       turn = Math.atan2(y, x);
       rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
     }
-    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0 };
+    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0, cloth: stand.cloth || 0 };
   }
   var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
+
+  // from this share of the way he looks behind her own sails, by their plan, the picture is measured
+  // for how much of the horizon they hide (judgement: under it what they hide is not worth a word)
+  var CLOTH_ASKED = 0.4, HORIZON_PX = 12;
+
+  /** The share of the horizon in the picture `a` that her own hull, gear and sails hide, held
+   *  beside `b`, the same with none of her: of the columns `w` wide, those where most of what is
+   *  within HORIZON_PX of the level is hers; null where the horizon is out of the frame. */
+  function horizonHidden(a, b, cam, w, h) {
+    var level = Math.round(h / 2 + ((cam.F[2] / Math.hypot(cam.F[0], cam.F[1])) / Math.tan(cam.fov / 2)) * (h / 2));
+    if (level < HORIZON_PX || level >= h - HORIZON_PX) return null;
+    var hid = 0;
+    for (var x = 0; x < w; x++) {
+      var n = 0;
+      for (var y = level - HORIZON_PX; y <= level + HORIZON_PX; y++) if (differ(a, b, 4 * (y * w + x)) >= THING_LEVELS) n++;
+      if (n > HORIZON_PX) hid++;
+    }
+    return hid / w;
+  }
 
   /** What of the ships in sight is in the picture from her deck: `countsOf`, and `elsewhere` (how
    *  each that is not that way lies, the nearest first). */
@@ -502,7 +527,8 @@
     var t0 = now(), t = snap.tick, ss = PICTURE_SS;
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
     // from her deck (`req.aim`, a pilot: `ship_view`'s from_deck and focused_on)
-    var aim = req.aim || null, deck = aim && aim.deck ? deckLook(aim, drawing) : null;
+    var aim = req.aim || null, skeleton = P.buildSkeleton(drawing, snap);
+    var deck = aim && aim.deck ? deckLook(aim, drawing, skeleton) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
     var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
     var scene = Sc.make({
@@ -515,7 +541,6 @@
         return 0;
       },
     });
-    var skeleton = P.buildSkeleton(drawing, snap);
     // a night signal of hers alive: its whole show taken into the frame (ruling 9)
     var lit = scene.nightFrame(snap, skeleton, t);
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
@@ -611,7 +636,7 @@
         return data;
       }
       var asDrawn = read(), shore = null;
-      var seen = whatIsSeen(made.others, cam, w, hv, function (others, bare, noLand) {
+      function drawnWith(others, bare, noLand) {
         if (!bare && others === made.others) return asDrawn;
         var empty = bare && !others.length;
         if (empty && shore && !how.coast) return shore; // the sea with the land and without, in one
@@ -624,12 +649,17 @@
         var got = read();
         if (empty) shore = got;
         return got;
-      }, function () {
+      }
+      function left() {
         // the telling has its share of the painter's time (`req.tell_by`), and never the picture's
         var next = costs.length > 2 ? Math.max.apply(null, costs.slice(1)) : costs[0] * TELL_FIRST;
         return !req.tell_by || Date.now() + next <= req.tell_by;
-      });
+      }
+      var seen = whatIsSeen(made.others, cam, w, hv, drawnWith, left);
       var says = deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
+      // beside the sea with nothing of hers; and with no other ship drawn, that one close aboard is
+      // not taken for her own canvas
+      if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith(made.others.length ? [] : made.others), drawnWith([], true), cam, w, hv);
       return Object.assign(says, { costs: costs });
     }
 

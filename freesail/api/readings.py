@@ -2689,7 +2689,7 @@ def _places(world: Any, _: str | None) -> dict[str, Any] | None:
     descriptions ride in `items`, where the prompt's answer and the pane find them)."""
     from freesail.evolutions.scripts import helm_words
     from freesail.world import things as TH
-    from freesail.world.places import PLACES
+    from freesail.world.places import PLACES, has_tops
 
     places = getattr(world, "places", None)
     if places is None:
@@ -2697,13 +2697,21 @@ def _places(world: Any, _: str | None) -> dict[str, Any] | None:
     # the quarterdeck "where ... the wheel is", by her helm, from the one table (package 90,
     # A3; the lead's nudge 47): "the tiller is" where she steers by one, a wheel ship's as it was
     by_helm = f"{helm_words(getattr(world, 'ship', None))['helm']} is"
+    # the tops only where her file gives her any (package 135, the deck view's places)
+    ship = getattr(world, "ship", None)
+    bare = getattr(getattr(ship, "spec", None), "spars", None) is not None and not has_tops(ship)
+    had = {pid: p for pid, p in PLACES.items() if not (bare and pid == "tops")}
     out = {
-        "words": ", ".join(p.name for p in PLACES.values()),
+        "words": ", ".join(p.name for p in had.values()),
         "items": {
             p.id: {"name": p.name, "description": p.description.replace("the wheel is", by_helm)}
-            for p in PLACES.values()
+            for p in had.values()
         },
-        "described": [d.replace("the wheel is", by_helm) for d in places.describe()],
+        "described": [
+            d.replace("the wheel is", by_helm)
+            for pid, d in zip(PLACES, places.describe(), strict=True)
+            if pid in had
+        ],
     }
     lying = TH.lying_aboard(world)
     if lying:

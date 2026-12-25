@@ -214,17 +214,25 @@ MAST_CLASSES = frozenset({"mast", "topmast", "topgallant_mast", "royal_mast"})
 
 
 def height_of_eye(ship: Any) -> float:
-    """The lookout's eye at the topmast head: the deck's height above the water plus the
-    lower mast and the topmast of the tallest chain standing (a topmast sent down or
-    carried away brings him to the lower masthead); the default without a rig."""
+    """The lookout's eye above the water, in metres (`masthead`)."""
+    return masthead(ship)[0]
+
+
+def masthead(ship: Any) -> tuple[float, str]:
+    """The lookout's own place: the height of his eye above the water, and the lower mast he is
+    on ("" in a boat and without a rig). At the topmast head: the deck's height above the water plus
+    the lower mast and the topmast of the tallest chain standing (a topmast sent down or
+    carried away brings him to the lower masthead); the default without a rig. The one place the
+    height is worked out: the lookout's sightings and the view from the masthead read it (package
+    135)."""
     spars = getattr(ship, "spars", None)
     hull = getattr(ship, "hull", None)
     if not spars or hull is None:
-        return DEFAULT_HEIGHT_OF_EYE_M
+        return DEFAULT_HEIGHT_OF_EYE_M, ""
     deck = float(hull.spec.deck_height_m)
     if getattr(getattr(ship, "spec", None), "oars", None) is not None:
-        return deck + BOAT_EYE_OVER_GUNWALE_M  # a boat: a man standing in her (package 82)
-    best = 0.0
+        return deck + BOAT_EYE_OVER_GUNWALE_M, ""  # a boat: a man standing in her (package 82)
+    best, mast = 0.0, ""
     for spar in spars.values():
         if spar.cls not in ("mast", "topmast") or spar.wrecked or spar.sent_down:
             continue
@@ -232,8 +240,10 @@ def height_of_eye(ship: Any) -> float:
         if any(p.wrecked or p.sent_down for p in chain):
             continue
         height = sum(float(p.height_m) for p in chain if p.cls in MAST_CLASSES)
-        best = max(best, height)
-    return deck + best if best > 0.0 else DEFAULT_HEIGHT_OF_EYE_M
+        if height > best:
+            best = height
+            mast = next((p.id for p in chain if p.cls == "mast"), "")
+    return (deck + best, mast) if best > 0.0 else (DEFAULT_HEIGHT_OF_EYE_M, "")
 
 
 def _key(name: str) -> str:

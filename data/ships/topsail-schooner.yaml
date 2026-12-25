@@ -140,13 +140,17 @@ hull:
       form.stern.round_up_m: stand-in
       form.head: stand-in
 spars:
-# fore mast 72 ft heel to head (Fincham: 0.95 of the main), 61 ft above the deck, raking 1 in 5 like the main (Chapelle p. 82); stationed 0.30 of LWL before the middle (Fincham). Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.sail, fore.staysail, jib, flying_jib in 55 kn -> 240.9 kN.
+# fore mast 72 ft heel to head (Fincham: 0.95 of the main), 61 ft above the deck, raking 1 in 5 like the main (Chapelle p. 82); stationed 0.30 of LWL before the middle (Fincham). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 8.4 ft below the cap: a third of the topmast's 24.0 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS), the pole not counted; that she has one is JUDGEMENT, from the hands stationed in it. Rating: fore.topsail, fore.topgallant, fore.sail, fore.staysail, jib, flying_jib in 55 kn -> 240.9 kN.
 - id: fore.mast
   class: mast
   x_m: 7.8
   rake_deg: 11.3
   height_m: 18.7
   rating_kn: 240.9
+  top:
+    height_m: 16.14
+    breadth_m: 2.44
+    length_m: 1.83
 # fore topmast 36 ft with its pole (Fincham: hounded the beam, pole half of that), hounds 16 ft above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, flying_jib in 40 kn -> 47.1 kN.
 - id: fore.topmast
   class: topmast

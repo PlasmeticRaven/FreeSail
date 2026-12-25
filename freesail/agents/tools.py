@@ -1589,7 +1589,7 @@ def ship_view(
     """The ship seen from where he stands (package 65, step 5): the open deck, aloft and
     the boat; from the cabin or the hold the words say so, and the walk."""
     from freesail.agents import pictures as P
-    from freesail.world import knowledge
+    from freesail.world import knowledge, stands
 
     try:
         P.facing_of(facing)
@@ -1611,6 +1611,9 @@ def ship_view(
         if not deck and not str(focused_on or "").strip():
             return "The glass is used from her deck: ask it with from_deck."
         aim = {"deck": deck, "focused_on": focused_on, "glass": glass}
+        if deck and not afloat:
+            # from where he stands (package 135, the deck view's places)
+            aim["stand"] = stands.served(world, stands.where(world, senses.person, station))
     return _picture(world, P.SHIP, facing, station=station, afloat=afloat, aim=aim)
 
 
@@ -1989,8 +1992,8 @@ TOOLS: dict[str, Tool] = {
                 "from her deck, which way you look, in the same degrees (0 ahead, the "
                 "default, 40 on the starboard bow, 90 to starboard, 270 to larboard, 350 a "
                 "little to larboard of ahead)",
-                "from_deck": "string, optional: 'yes' for the view from her quarterdeck at a "
-                "man's height, in place of the ship seen from off her",
+                "from_deck": "string, optional: 'yes' for the view from where you stand in her "
+                "(the deck, the tops), at a man's height, in place of the ship seen from off her",
                 "focused_on": "string, optional: a sail or a mark in sight, named as for a "
                 "bearing ('the brig', 'the San Josef', 'the Lizard'): the picture looks at it; "
                 "with from_deck, through the glass",

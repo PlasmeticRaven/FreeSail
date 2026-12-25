@@ -151,13 +151,32 @@ _EYE_FOV_DEG = 45.0
 _MARK_HIGH_M = 20.0  # a mark is looked at as a thing of this height (judgement)
 
 
+# Where the eye is, in words, by the place it looks from (`world.stands.EYES`; package 135): "the
+# deck" is her forecastle, a deep waist seeing no sea, and "the tops" the foremost top that stands
+# (`stand.mast`).
+FROM = {
+    "quarterdeck": "from her deck",
+    "deck": "from her forecastle",
+    "tops": "from her {mast} top",
+    "masthead": "from her masthead",
+}
+
+
+def _from(stand: dict[str, Any]) -> str:
+    """Where the eye of `stand` (`world.stands.served`) is, in words."""
+    return FROM[stand["place"]].format(mast=str(stand.get("mast") or "fore").split(".")[0])
+
+
 def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str, Any] | str:
-    """Where the picture looks: `aim` as asked ({deck, focused_on, glass}) with `turn_deg`
+    """Where the picture looks: `aim` as asked ({deck, stand, focused_on, glass}) with `turn_deg`
     (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
     thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
-    `take a bearing of` names it (`Lookout.find`), and only one in sight answers."""
+    `take a bearing of` names it (`Lookout.find`), and only one in sight answers. `stand` is where
+    the asker stands (`world.stands.served`), her quarterdeck where it is not said."""
     from freesail.agents.pictures import NotInSight
 
+    stand = aim.get("stand") or {"place": "quarterdeck"}
+    at = _from(stand)
     asked = aim.get("focused_on")
     deck, named = bool(aim.get("deck")), str(asked or "").strip()
     glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
@@ -169,7 +188,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
             "deck": deck,
             "turn_deg": deg,
             "glass": glass or 0,
-            "words": f"from her deck, looking {said}"
+            "stand": stand,
+            "words": f"{at}, looking {said}"
             + (f", through the glass ({power} times)" if glass else ""),
         }
     from freesail.api import sail_keys
@@ -207,9 +227,10 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
         "deck": deck,
         "turn_deg": turn,
         "glass": glass,
+        "stand": stand,
         "name": name,
         "target": {"dist_m": dist, "high_m": high},
-        "words": f"from her deck, looking at {name}, {_looking(str(round(turn)))[1]}{by}",
+        "words": f"{at}, looking at {name}, {_looking(str(round(turn)))[1]}{by}",
     }
 
 
@@ -227,6 +248,18 @@ def _looking(facing: str) -> tuple[float, str]:
         deg,
         f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}",
     )
+
+
+# From aloft the sail before him may fill the view, with no ship behind it to be told of (the lead's
+# nudge 516): from these shares of the horizon hidden by her own canvas the words say so.
+_OWN_CANVAS = ((0.95, "the whole"), (0.6, "most"))
+
+
+def _own_canvas(framed: Any) -> str:
+    """The words for a view that her own sails fill ("" where they do not, or it was not told)."""
+    own = framed.get("own") if isinstance(framed, dict) else None
+    much = next((words for share, words in _OWN_CANVAS if own is not None and own >= share), "")
+    return f"Her own canvas hides {much} of the horizon that way." if much else ""
 
 
 def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
@@ -494,6 +527,7 @@ class Painter:
         if len(data) > P.MAX_BYTES:
             return f"The picture was {len(data):,} bytes, past the bound of {P.MAX_BYTES:,}"
         w, h = _png_size(data)
+        framed = ((made.get("record") or {}).get("gl") or {}).get("in_frame")
         pid = secrets.token_hex(8)
         pic = P.Picture(
             pid,
@@ -508,9 +542,7 @@ class Painter:
             hull=seat.hull_id,
             station=seat.station,
             from_deck=deck,
-            about=_about(
-                ((made.get("record") or {}).get("gl") or {}).get("in_frame"), deck, in_sight
-            ),
+            about=" ".join(x for x in (_about(framed, deck, in_sight), _own_canvas(framed)) if x),
         )
         with self._lock:
             self._kept[pid] = pic

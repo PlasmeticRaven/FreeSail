@@ -749,6 +749,66 @@ def test_a_ship_beyond_the_land_is_said_to_be_hidden_by_it(looker):
 HIGH_LAND, BEYOND = 300.0, 9000.0
 
 
+def test_a_picture_from_the_top_says_so_and_that_her_own_sail_fills_it(looker):
+    """The lead's nudge 516: the picture is from where the asker stands; and a frame her own
+    topsail fills, with no ship behind it to be told of, is explained. Old: a grey picture "from
+    her deck", and no word."""
+    w = _sees("frigate-36.yaml", [("merchant brig", 300.0, 1300)])
+    _, request = _asked(w, "300", deck=True)
+    assert request["aim"]["stand"] == {"place": "quarterdeck"}  # with none said, as before
+    stand = {"place": "tops", "mast": "fore.mast"}
+    pic = looker.paint_for(w, _seat(w), SHIP, "300", "now", "", {"deck": True, "stand": stand})
+    assert pic.facing.startswith("from her fore top, looking") and pic.from_deck
+    assert "Her own canvas" not in pic.about  # no sail set yet
+    w.submit("set plain sail")
+    w.run(700)
+    pic = looker.paint_for(w, _seat(w), SHIP, "0", "now", "", {"deck": True, "stand": stand})
+    own = _drawn_or_skip(looker.record(pic.id))["in_frame"]["own"]
+    assert own > 0.6, own
+    much = "the whole" if own >= 0.95 else "most"
+    assert pic.about.endswith(f"Her own canvas hides {much} of the horizon that way.")
+
+    # a ship close aboard, across the horizon that her sail leaves clear, is no canvas of hers: old
+    # (my own first form), counted with it, 0.91 for 0.85
+    def moved(request, ships):
+        request["aim"].update(stand=stand, turn_deg=0.0)
+        way = math.radians(-22.0)
+        ships[0].update(at=[90.0 * math.cos(way), 90.0 * math.sin(way)], heading=way + math.pi / 2)
+
+    framed, _ = _drawn_with(looker, w, "0", moved)
+    assert framed["shown"] == 1 and framed["own"] == pytest.approx(own, abs=0.02), framed
+
+
+def test_the_words_for_a_view_her_own_sails_fill():
+    from freesail.ui.painter import _own_canvas
+
+    assert _own_canvas({"own": 0.97}) == "Her own canvas hides the whole of the horizon that way."
+    assert _own_canvas({"own": 0.7}) == "Her own canvas hides most of the horizon that way."
+    assert _own_canvas({"own": 0.5}) == _own_canvas({"of": 1}) == _own_canvas(None) == ""
+
+
+def test_the_tool_asks_the_picture_from_where_the_station_stands():
+    """Each station's own place reaches its picture: the captain's as he moves, the lookout's."""
+    from freesail.agents import tools
+
+    kept, w = _Kept(), _world(12)
+    P.set_painter(w, Painter(canvas=kept, gl=True, orbit=ORBIT))
+    for order, station, place in (
+        ("", "captain", "quarterdeck"),
+        ("go aloft", "captain", "tops"),
+        ("come on deck", "captain", "quarterdeck"),
+        ("", "lookout", "masthead"),
+    ):
+        if order:
+            w.submit(order)
+        tools.ship_view(w, station, "0", from_deck="yes")
+        assert kept.asked[-1]["aim"]["stand"]["place"] == place, (order, station)
+    w.submit("go below")
+    asked = len(kept.asked)
+    assert "She is seen from the deck" in tools.ship_view(w, "captain", "0", from_deck="yes")
+    assert len(kept.asked) == asked
+
+
 def test_the_telling_of_who_is_in_it_never_costs_the_picture(looker, monkeypatch):
     """The lead's ruling (nudge 541): with twelve ships in a cluster a picture took 8.5 seconds of
     the painter's ten, for 3.7 before. The telling has its share; past it the picture comes without,
