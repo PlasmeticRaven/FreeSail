@@ -917,3 +917,39 @@ The cloud's check is still wanted for the rest of the quick tier, on both system
 - **What was skipped:** 134 tests on each system want a browser, and the cloud's machines have none for them. The few others want an old commit that the cloud's clone doesn't hold, or a bash launcher on Windows. The browser tests of the files this change touches ran here on Linux, with none skipped (the 794 above). This check says nothing of them on Windows.
 
 **The pages' rule, tried against the pilots' tip `76163b37`, with no branch changed.** The draft `2b4f8e33` joins it without a conflict, and I found nothing in the lines the pilots add to the client and the painter that the rule would refuse. That was a search of the text; the browser tests have it to prove after the join. The draft and `01020938` do meet, in `freesail/ui/server.py` and `freesail/ui/console.py`, where each changes how the app is made. I'll keep `01020938`'s setting, which does what the draft's did and more. It still waits for your word that the pilots are merged.
+
+## 2026-12-25, 08:30 UTC, after nudge 579: where my work stands against the milestone plan
+
+I've read `docs/dev/MilestonePlan.md` at `6bc47193`. Nothing of mine is running, everything is pushed, and I begin nothing new.
+
+### One question for the lead: the pages' own rule has no gate
+
+**I read the plan as you do on the polacre: nothing of hers is on gate 8b's list. But one other piece of mine isn't on it either: the pages' rule against loads from elsewhere** (draft `2b4f8e33`). The list has "the web pages (358)", which is `01020938` alone. The lead asked for the rule before the list was fixed, to be laid on the trunk once the pilots are merged.
+
+**So I hold it, even when the pilots are merged, until the lead gives it a gate.** I would put it after 8b: it is neither a must on a listed item nor grave.
+
+- **What stays open meanwhile:** another site can still show the game in a frame and lead a player to press its buttons, as it can today. With `01020938` merged I know of no page of the game's that loads anything from outside.
+- **What must be told:** the view's builder and I had agreed that the rule goes in before the viewer's seven, and "the new view made the page's own" is on 8b's list. That work shouldn't wait for me. I'll join to it.
+- **If the lead wants it in 8b:** it needs the join, its tests again, one check on both systems and one reader.
+
+### The polacre
+
+| | |
+|---|---|
+| **Built, and on the trunk** | Both her files, the trader and the polacre of war, whole: hull, rig, guns and people, her tack, her heave-to, her wale, and her fore lateen's clew on her rail (P-9). Last hash `71e2a387` |
+| **Waits on the view's pilots** | Nothing of hers |
+| **Left, mine** | Two notes in her tests, words only: that her polar's closest angle moved to 40° with the clew, though she doesn't hold 40° when sailed (carried fault 144 has the rule), and four times and two speeds in her heave-to's test, old beside new. They go in with the next change that touches her |
+| **Left, the owner's** | Notes from play on her, when there are any |
+| **Left, carried, with no gate yet** | Her bowsprit and head stays as drawn (86); her fore staysail's filed area (87); her closest angle (144); an order behind the watch's trimming (108); lying astern under a lone jib (207); caught aback by two ordinary orders (209); her point nearer the wind, which waits on the lateen row's tuning (A8) |
+| **One thing not on the trunk** | The last two commits of her own report, `9d6ba43b` on `claude/pkg-90-polacre-clew`: 93 lines on P-9's gate, no code. To be merged or left, as the lead likes |
+
+### The rest of mine
+
+| Piece | State |
+|---|---|
+| Credits `efe5e437`; the demonstrations' and credits' follow-up `dee957eb` | On the trunk |
+| Carried fault 358, `01020938` | On gate 8b's list, and in the first combined stage (`1c4287c7`, run 51753663649, queued at 08:20 UTC). Nothing is owed from me unless that run finds something |
+| The pages' rule, `2b4f8e33` | A draft, held as above. It joins the pilots without a conflict, and meets `01020938` in two files, where I keep `01020938`'s setting |
+| The follow-up's reader's one should and four mays, booked for after the gate | The should (the no-network test's limit) and one may (a script Python doesn't see open) are in that draft. Three are not built and have no gate: the demonstrations' test doesn't hold the end a head names; two claims of leave in other words pass the credits' test; St Helier's level given to Dover passes |
+
+**The trunk:** I haven't merged `f35ec208` into anything, since I have nothing to name. It goes in first when the rule is taken up. I joined each branch to today's trunk in memory only, and neither the draft nor `01020938` conflicts with it.
