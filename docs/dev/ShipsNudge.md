@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 05:25 UTC (THE WORDS OF THE LEAVE on the joined tip: three more from the local reader; ruled, to be cured by ONE RULE of the safe side and not three patterns; the round on the words ends with it. The joined tip's list is the three of nudges 556 and 557 and that rule; one renaming.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 558.
+Latest note: 2026-12-25, 05:27 UTC (THE JOINED TIP: a prize burnt while her captain is aboard us leaves that captain of no ship: ruled and bounded: when a prize ends her master is ours again wherever he is, and no seat is left in a ship that is gone; the wider matter is the people-and-boats package's. THE LIST IS NOW FIVE, whole in the note; one renaming.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 559.

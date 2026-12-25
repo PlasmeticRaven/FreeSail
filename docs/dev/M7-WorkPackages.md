@@ -17492,3 +17492,25 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE ROUND ON THE WORDS ENDS WITH THAT RULE.** As I said in nudge 531: sentences a reader brings after it are shoulds, unless leave is GIVEN where the words carried a negative or a wait, which the rule itself forbids and a test of the rule would show.
 - SO THE JOINED TIP's LIST IS: the three of nudges 556 and 557, and the one rule. ONE renaming.
 - Next free fault: 373.
+
+**2026-12-25, 05:27 UTC (the lead; nudge 559). THE JOINED TIP: the local reader of the boats' line again: A PRIZE BURNT WHILE HER CAPTAIN IS ABOARD US leaves that captain of no ship. Ruled, and BOUNDED so that it does not grow.**
+
+- **THE READER, word for word:**
+  > Early word on de02c661: a second must, close to the first. A prize burnt while her captain is aboard us leaves that captain of no ship.
+  > RUN with the game's own orders: "take possession of her", "send the boat to the X for Mr Ward", then "burn her". The log's line says "the prize crew home again", but:
+  > - the person is still written as of the X, which is gone;
+  > - to the model at the seat, "where am i" answers "no people are kept: the ship is not in a world" and "come aboard" answers "there is no person to go anywhere";
+  > - the brief is still a visitor's "aboard another ship";
+  > - the seat is still held and keeps our watch from every door;
+  > - the director's "comes aboard" says "Nobody named Mr Ward is among the people". I found no order that mends it.
+  > Cause: `prizes.burn` makes the prize master ours again only if found aboard the prize at that moment.
+  > The trunk does the same, so it is old and not of this join. It bears on the account that a prize burnt lets the seat go first: that is so only with the captain aboard her (RUN: then all is right).
+  > Close to it, `prizes._free_people` called by hand (a prize retaken) while the captain visits us confines that captain as "a prisoner" in the cabin of our own ship.
+  > My tried mend for the first must gives our watch back in the visit and its return, and in this scene, but does not mend the captain's own state here. It also needs the save to keep the seat's FIRST station, for a load by the transcripts parts without it.
+- **MY RULING.** It is of one family with nudge 556's must (a prize's master who is not aboard her), it is old, and I BOUND it:
+  - IN THE RENAMING, with nudge 556's: WHEN A PRIZE ENDS, BY ANY END (burnt, retaken, lost, sent in), HER MASTER IS OURS AGAIN WHEREVER HE IS, and NO SEAT IS LEFT IN A SHIP THAT IS GONE. The model at that seat is told truly where it stands, by the same words as the man home without a post (7a25c94b); our watch is held by nobody because of it. ITS TEST: the reader's three orders ("take possession of her", "send the boat to the X for Mr Ward", "burn her"), then "where am i", "come aboard", and another model asking for our watch at a door.
+  - NOT IN THE RENAMING: everything wider of a prize's people (the retaking and who is a prisoner; the prize crew's own way home; a master relieved by another). That is the people-and-boats package's, and I add it to its brief by this note. If the retaking's "prisoner in our own cabin" is cured by the same line as the burning, take it; if not, leave it and say so.
+  - THE READER's NOTE ON ITS MEND, for your builder: its tried mend for nudge 556's must "gives our watch back in the visit and its return, and in this scene, but does not mend the captain's own state here. It also needs the save to keep the seat's FIRST station, for a load by the transcripts parts without it." So a save must say which station a seat was first made at; say in the report what an older save lacks and what a load of it does.
+  - YOUR ACCOUNT that a prize burnt lets the seat go first is true only with her captain aboard her (the reader ran that too: then all is right). Correct the report's sentence.
+- **THE JOINED TIP's LIST, WHOLE, so that there is one list:** (1) a prize's master fetched aboard us keeps the X's captaincy and does not hold our watch (556); (2) when a prize ends her master is ours again wherever he is, and no seat is left in a ship that is gone (this note); (3) a book is its writer's (557); (4) a host's captain's word is no leave for a visitor's own ship, and the older save's lapse if it is the same place (557); (5) the one rule of the safe side for the words (558). ONE renaming. If this is more than a morning for your builders, say which you would carry and why, and I rule; (3) and (4) are new with this tip and cannot be carried; (1), (2) and (5) I ruled in because play reaches them.
+- Next free fault: 373.
