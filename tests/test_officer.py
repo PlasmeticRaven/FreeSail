@@ -2905,7 +2905,8 @@ def test_a_wait_for_an_event_without_the_deck_ends_at_eight_bells_too(until):
     """Carried fault 383: an officer without the deck, waiting for an event that did not come, was
     waiting after nine hours. A false-alarm wake is better than a slept-through event: it ends at
     the next eight bells, as with the deck, and says so, and he is told of it as he asks. A wait
-    for a bell or a time ends with that, and so has no other end."""
+    for a bell or a time ends with that, and so has no other end; nor has one for anything urgent,
+    which waits for no one thing."""
     world = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
     h, _, _ = seated(world, [stand(until), "Awake.", stand("two bells"), "Again."], deck=False)
     assert h.agent.standing_by and h.agent.stand_by.bound == "eight bells"
@@ -2919,7 +2920,7 @@ def test_a_wait_for_an_event_without_the_deck_ends_at_eight_bells_too(until):
     ]
     told = tools_mod.call(world, OFFICER, "stand_by", {"until": until})
     assert told.endswith("sampled then, or at the next eight bells if it has not come."), told
-    for ends_itself in ("four bells", "an hour", "a sighting, or six bells"):
+    for ends_itself in ("four bells", "an hour", "a sighting, or six bells", "an urgent event"):
         told = tools_mod.call(world, OFFICER, "stand_by", {"until": ends_itself})
         assert told.endswith("; you will be sampled then."), told
         assert h.agent.stand_by.bound is None, ends_itself

@@ -4535,10 +4535,10 @@ class Harness:
                     return cannot
             if all(p.event != EIGHT_BELLS for p in sb.parts):
                 sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
-        elif all(p.until_tick is None and not _a_bell(p) for p in sb.parts):
-            # without the deck the same, but where he has said a time or a bell, which comes: an
-            # officer who waited for an event that did not come was waiting nine hours after
-            # (carried fault 383)
+        elif not any(p.until_tick is not None or p.severity or _a_bell(p) for p in sb.parts):
+            # without the deck the same, but where he has said a time or a bell, which comes, or
+            # "an urgent event", which is a wait for whatever comes: an officer who waited for an
+            # event that did not come was waiting nine hours after (carried fault 383)
             sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
         # taken while the game has the floor (a door's call out of turn, package 31c): the
         # wait the model is in goes on as a stand-by, its digest from the wait's start; a
