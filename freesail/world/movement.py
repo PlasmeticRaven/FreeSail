@@ -1656,13 +1656,13 @@ def _drivers_follow(world: Any, person: Any, hull: Any) -> None:
     hulls = getattr(root, "hulls", None)
     if not isinstance(hulls, dict) or str(getattr(hull, "id", "")) not in hulls:
         return
-    if getattr(root, "followed", None) == hull.id:
-        return
     try:
-        his = knowledge.players_person(root)
+        his, player = knowledge.players_person(root), knowledge.the_player(root)
     except Exception:  # noqa: BLE001  (a world whose people cannot be read)
-        his = None
-    if his is not person:
+        his = player = None
+    if his is not person or getattr(root, "followed", None) == hull.id:
+        if player is person:
+            root.went_into(str(hull.id))  # written down, whichever ship is followed
         return
     root.follow_him(str(hull.id))
     # a sleeping hull he goes aboard is woken (package 60, the lead's second reading of
