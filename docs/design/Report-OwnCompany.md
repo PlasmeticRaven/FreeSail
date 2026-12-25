@@ -1,8 +1,9 @@
 # Report: a ship makes no first hail to one of her own company
 
 The builder's account, on `claude/pkg-90-own-company`, from the trunk at 7105a7b1 (nudge 566). Built to
-the lead's ruling of nudge 565. The code is **f66ae91f. NOT YET NAMED: the count of what moves is not
-whole.** "Observed" is what was run on this machine, under Python 3.11.18.
+the lead's rulings of nudges 565 and 571. The code is **ddbaaf54**, two commits: f66ae91f, no first hail to
+one of her own company; and ddbaaf54, whose company a ship is of. **NOT YET NAMED: the count of what
+moves is not whole.** Sections 1 to 5 were written on the first commit; section 6 is the second. "Observed" is what was run on this machine, under Python 3.11.18.
 
 ## 1. What is served, old beside new (written 25 December 2026, 06:47 UTC)
 
@@ -27,23 +28,39 @@ player's or a model's. What is changed is only that a consort who answers it ask
 `ships._promote_and_hail`, one in `brains.speak`, and one word handed to `hail.answer_by_table`. It goes by
 orders and by squadron, and reads no name.
 
-## 2. What moves
+## 2. What moves (as it stands at 07:01 UTC, 25 December)
 
-**No figure has been written and no pin changed.** The list so far:
+**No figure has been written and no pin changed.**
+
+**2.1 Moved: one pinned line, and it is for the lead to pass.**
+`tests/test_brains.py::test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, its last
+assertion, that our log has a `sail.spoke` line. The trunk passes it; f66ae91f and after fail it. A French
+sloop takes a British schooner at 2,100 s and speaks her at 2,400 s, when she is his prize and under his orders:
+
+| | On our log at 2,400 s |
+|---|---|
+| Old | "The sail on the starboard bow and the sail on the starboard bow are within hail of one another. The sail on the starboard bow hails her, and the words carry across the water: 'What ship is that?' 'The Betsey, prize to the Renard, from St Malo for Falmouth.' 'What ship is that?' 'The French national sloop Renard. And what ship is that?'" |
+| New | no line |
+
+He asks his own prize what ship she is, five minutes after he took her: the thing that was ruled
+against. Everything before it in that test, the chase, the fight, the possession and their ticks, is
+unmoved. If it is passed, the assertion becomes its opposite: no such line, since she is his. **I have
+not changed it.**
+
+**2.2 Not moved, or not yet counted.**
 
 | What | Found |
 |---|---|
-| The shipped scenes with a company, each sailed three hours on the trunk and here, every hull's whole log and every ship's last place compared | `tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`, all six: **the same to the last line.** On the trunk no such hail is in any of them |
+| The six shipped scenes with a company (`tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`), three hours each, every hull's whole log and every ship's last place | on f66ae91f **the same as the trunk to the last line.** On ddbaaf54: sailing now |
 | Why, by reading | only a cruiser's book and a revenue cutter's have words for a first hail: a convoy's merchants never made one. And in `squadron` and `blockade` the player is not of the company |
-| Pinned words in the tests, by search | ten places have "And what ship is that?", in three files; none of those hailers is seen to be of the hailed ship's company. To be shown by the runs |
-| Thirteen files near it, here | running |
-| The whole suite, in the cloud (51742080038) | waiting in the queue: **this is the count that settles it,** pinned days with the rest |
+| Fifteen files near it, here, `test_friend_and_foe_136` (the private signal), `test_lookout` and `test_ships_in_sight` (`_making_ready`) among them | on ddbaaf54, after the scenes. (On f66ae91f I stopped them, to run them on the second commit: about 150 had passed, and the one above had failed) |
+| The whole suite, in the cloud (51743820741, on ddbaaf54) | waiting in the queue |
 
 **If the owner's PC is free before the cloud is, these are the files,** each `tests/test_<name>.py`, with
-the slow tests, on f66ae91f. They are all that make a squadron, a convoy, a prize or a ship under
-another's orders, or pin whole days, and are not among the thirteen running here:
+the slow tests, on **ddbaaf54**. They are all that make a squadron, a convoy, a prize or a ship under
+another's orders, or pin whole days, and are not among the fifteen running here:
 
-`known_truths`, `friend_and_foe_136`, `bellerophon`, `between_hulls`, `bilander`, `business`,
+`known_truths`, `bellerophon`, `between_hulls`, `bilander`, `business`,
 `concepcion`, `crews`, `director`, `director_limits`, `far_action`, `far_last_list`, `fight`,
 `flags`, `handling_133`, `harbour`, `mcp_server`, `mends_75`, `nations`, `neufchatel`, `ports`,
 `practice`, `prize_court`, `prizes`, `probes_90`, `range_audit`, `replies_placed`, `ship_changed`,
@@ -92,3 +109,34 @@ When two of the game's captains speak, each is meant to read the other's nation 
 are cut apart at every apostrophe (`brains.speak`), and "His Majesty's" has one: so the ship that is
 hailed by a King's ship learns nothing of her nation (observed: what the hailed captain knows is
 empty). It is not given to me.
+
+## 6. Whose company a ship is of: the second commit, ddbaaf54 (nudge 571)
+
+**The rule as built,** in the lead's words: two ships are of one company where the orders of each, followed
+up from ship to ship, come to the same ship, or where the following of one comes to the other; or where
+they are of one set, as before. By orders and by the set only. One function, `signalling._orders_up`, read by
+`one_company` and nothing else.
+
+- **A ring of orders ends where it began,** and twelve ships are the most that are followed.
+- **A captured escort.** I asked whether her merchants would now be of her captor's company, their orders
+  going through her. They are not: the game already frees every ship under a ship's orders as she is
+  taken. A scene holds it.
+
+**What it serves anew,** only for ships joined through another ship:
+
+| Who reads it | Before | Now |
+|---|---|---|
+| The first hail, and the answer | as strangers | as section 1 |
+| The private signal | a man of war challenges a consort's consort, and waits for the reply | no challenge |
+| The lookout | he reports a sail standing towards us with her guns run out | he does not, of our own |
+
+**Tests,** seven more in `tests/test_own_company.py`, sixteen in all. The two cases the lead names fail without
+the piece, each by play:
+
+| Scene | With `one_company` as it was |
+|---|---|
+| We, and a ship whose commodore is under our orders: no first hail | she hails us |
+| Two cruisers joined through a third: they speak, no hail is heard, no private signal is made | the signal is made |
+| The Medusa and a merchant under the Active, who is under her; then the Medusa put under us | strangers |
+| A ring of two, a ring of three, and a ship under herself; a stranger beside them | passes: it followed nothing. It is there for the piece itself |
+| A captured escort's merchant and the captor | passes, as it must |
