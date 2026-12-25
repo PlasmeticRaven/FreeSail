@@ -3819,3 +3819,7 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - STAGE 2 (f94e4ed4 on trial-7) NEEDS ABOVE IT before its whole run: the chart's mend (one commit above d40faf3e) + the hails' mend. Then whole run.
 - 10:15 check-in due: re-arm for ~10:50.
 - 10:18 fired 138 + view reader triggers. 10:15 check-in handled; NEXT CHECK-IN 10:50 (trig_011v9vzLTaJmVzCew1diRQXK). Run 331 at 10:18: lint + browser plans green, 8 slow shards running, 4 Windows queued. Trunk check: 3 green (linux 0,1; windows 1), 3 running.
+
+== 25 Dec 10:23 UTC ==
+- Nudge 594 pushed. NEXT NUDGE 595. NEXT FREE FAULT 399.
+- DOOR's READER early word: MUST on e8264afb (381 first half): FarCaptain._in_port (brains.py) still trades/sails/ends voyage for a seated paused captain's ship asleep far off -> ships: one commit above e8264afb. STAGE 2 NOW WANTS THREE COMMITS ABOVE IT before its whole run: chart's one line; hails' wordings; this (ships may give one further join over 6a35dd52).
