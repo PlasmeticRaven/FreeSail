@@ -54,6 +54,10 @@ What works well and should stay: a reader who did not make the change, old besid
 4. My tests run on Python 3.13; the game's own is 3.11. A machine that has 3.11 ready with the game's packages would close a gap I name in every verdict.
 What works well and I would keep: numbered questions, the builder's account marked "to be tested, not believed", and your measure for a must given beforehand."
 
+### The chart's reader (25 December, 00:57 UTC)
+
+"The setup serves well, and I ask for no more access than I have. Three small things would help. First, name in each brief the commit to compare with; the stage's first parent is often another line's tree, and I spend time finding the right one. Second, tell me what is already known and ruled on, as the lead does now; it saves reporting old faults as new. Third, a few small saves from older builds, made by the game's own scenes and not by anyone's play, kept in one place: old saves are where faults hide, and I make them again each time. I would also rather push my scripts with each verdict from now on, if that is welcome, so that a builder can repeat a finding without writing it again."
+
 ## What they have in common
 
 Five things are asked by more than one session:
@@ -93,4 +97,4 @@ So points 1 and 3 above are given, as far as a fresh session at each builder's o
 
 ## Not yet answered
 
-Asked and not yet answered: the journals' reader, the play reader and the chart's reader. Not yet asked: the outside door's builder (package 148) and the checks' builder (package 128), whose work is nearly done or waiting. Answers are added here as they come.
+Asked and not yet answered: the journals' reader, the play reader and the outside door's builder (package 148). The lead has granted the chart's reader's first, second and last (the commit to compare with named in each brief; scripts pushed with each verdict). Its third, and the door's reader's second, come to one thing the lead would book as a small piece of the saves' builder's: a folder of small saves from older builds, made by the game's own scenes and by nobody's play, with their checkpoints, for every reader and test to load. Not yet asked: the checks' builder (package 128), whose work is waiting. Answers are added here as they come.
