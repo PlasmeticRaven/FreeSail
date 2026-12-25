@@ -580,6 +580,28 @@ def execute(ship: Any, order: Order) -> Result:
     return result
 
 
+def _tell_the_director(ship: Any, world: Any, hail: dict[str, Any]) -> None:
+    """The hail put to the director where one is seated (`director.hail_passed`; carried fault
+    346), said as the one who gave it: a station by its words, a visitor by his name, else her
+    captain, and his ship where she is not the player's."""
+    from freesail.agents import director
+    from freesail.orders.stations import _station_speaking
+    from freesail.world import knowledge
+
+    if director.seated(world) is None:
+        return
+    vessel = world.vessels.get(str(hail["id"]))
+    if vessel is None:
+        return
+    speaker = _station_speaking(ship)
+    visitor = knowledge.players_visitor(world) if speaker is None else None
+    who = speaker["words"] if speaker else visitor.name if visitor is not None else "the captain"
+    hull = getattr(world, "own", None) or world
+    if hull is not director.director_hull(world):
+        who += f", of the {str(ship.name).removeprefix('the ')},"
+    director.hail_passed(hull, vessel, str(hail["words"]), hail.get("answer"), who)
+
+
 def _form_of(verb: str) -> re.Pattern[str]:
     return next(pat for v, pat in _FORMS if v == verb)
 
@@ -687,7 +709,9 @@ def _execute(ship: Any, order: Order) -> Result:
 
         m = _HAIL.match(raw) or _SAY_TO.match(raw)
         who, words = hail_parts(ship, m) or (m.group("rest"), "")
-        return H.hail_order(world, who, words)
+        result = H.hail_order(world, who, words)
+        _tell_the_director(ship, world, result[2])
+        return result
     raise OrderError(f"'{order.text}' is no signal order the ship knows.")
 
 

@@ -840,6 +840,8 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
             said = f"By the {station}, in command: {said_as_done(world.ship, text)}"
         else:
             said = f"By the {station}: {said_as_done(world.ship, text)}"
+    runner = (getattr(world.ship, "extra", None) or {}).get("evolutions")
+    given = runner.orders_given() if runner is not None else 0
     e = world.submit(text, actor=f"the {station}", said=said)
     if how == DANGER and e.kind != "order.rejected":
         # logged notable with the reason, as his and as taken on his own word
@@ -864,7 +866,11 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
         return f"{e.text} (The order was yours to give already; the danger's word was not needed.)"
     from freesail.world.hearing import said_tail
 
-    tail = said_tail(world, e)  # who heard it, or until when a question waits (package 66)
+    # who heard it, or until when a question waits (package 66); and whether there are the hands
+    # for it, told with the order's answer and not when the yards stand (carried fault 368)
+    tail = said_tail(world, e)
+    if not tail and runner is not None and e.kind != "order.rejected":
+        tail = runner.hands_for(world.ship, given)
     return f"{e.text} {tail}" if tail else e.text
 
 
@@ -2281,6 +2287,9 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         and harness is not None
         and harness.station.domain is not None
         and not harness.agent.has_deck
+        # nor does a reading want the deck, for a model as for the player at the same seat (carried
+        # fault 353): answered by the asker's place
+        and not (name == "submit_order" and reading_order(world, str(args.get("text", ""))))
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
         asked = " ".join(str(args.get("text", "")).split()) if name == "submit_order" else ""

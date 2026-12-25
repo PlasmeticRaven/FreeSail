@@ -2645,9 +2645,9 @@ class StandBy:
     event: str | None = None  # a key of readings.EVENTS
     until_tick: int | None = None  # for an interval
     severity: str | None = None  # "notable" or "urgent", for a stand-by until a severity
-    # a station with the deck (package 37g, item 4): its wait for an event ends at the
-    # next eight bells if the event has not come (`bound`, the bell's words); None for a
-    # station without the deck, and in a checkpoint from before
+    # a wait for an event ends at the next eight bells if the event has not come (`bound`, the
+    # bell's words; package 37g, item 4, and carried fault 383 without the deck); None for a wait
+    # that ends of itself, for a sleeper's, and in a checkpoint from before
     bound: str | None = None
     # a reading's condition in the standing dialect's words (package 41: 'the true wind
     # exceeds 30 knots', 'the land is in sight'), watched once a tick as the book's `when`
@@ -2810,6 +2810,13 @@ class AgentState:
     # the officer told once, the captain gone below while he has the deck, that the duty
     # to report is his (package 65, step 3); said again when the captain goes below again
     report_duty_told: bool = False
+    # the director's (carried fault 346): the tick a hail from one ship to another that nobody
+    # holds last woke it, by the two ships' ids, so that a talk between them wakes it once
+    # (`director.hail_passed`)
+    hails_told: dict[str, int] = field(default_factory=dict)
+    # and the further hails of a talk, heard since and not yet before it: put ahead of the one
+    # that wakes it next, in the order they were made
+    hails_heard: list[str] = field(default_factory=list)
 
     @property
     def released(self) -> bool:

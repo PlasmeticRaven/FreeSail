@@ -374,6 +374,40 @@ def recognises(text: str, ship: Any = None) -> str | None:
     return None
 
 
+_SAY_TO = re.compile(r"^say to (?P<who>.+)$")
+
+
+def nobody_to_say_it_to(text: str, ship: Any) -> str:
+    """The refusal of `say to <somebody>` where the words name no station and nobody who has one
+    (carried fault 384): that he is aboard and has none, or that nobody aboard answers to the name,
+    and what is heard by whoever stands there. "" for any other sentence. It asks who answers to a
+    name, and musters nobody to know it."""
+    from freesail.orders.prompt import world_of
+
+    m = _SAY_TO.match(normalise(text).replace(" , ", " "))
+    people = getattr(world_of(ship), "people", None)
+    if m is None or people is None:
+        return ""
+    words = m.group("who").split()
+    heads = (" ".join(words[:n]) for n in range(min(4, len(words)), 0, -1))
+    bare = (h.removeprefix("the ") for h in heads)
+
+    def aboard(name: str) -> bool:  # one of hers, or a visitor
+        return people.answers_to(name) or people.find_aboard(name) is not None
+
+    who = next((h for h in bare if h != "the" and aboard(h)), "")
+    if who:
+        name = " ".join(w.capitalize() for w in who.split()) if who.startswith("mr ") else who
+        said = f"{name} has" if who.startswith("mr ") else f"The {who} has"
+        said += " no station here, and a word to one man goes to a station or to him who holds it"
+    else:
+        said = f"Nobody aboard is known by the words '{m.group('who')}', to have a word said to him"
+    return (
+        f"{said}: 'say to the master ...', 'say to the lookout ...'. 'say <words>' alone is heard "
+        "by all who are near you."
+    )
+
+
 def _held_now(ship: Any, station: str) -> Any:
     """Who holds a station now: a harness or the player's seat, not released; None."""
     extra = getattr(ship, "extra", None) or {}
@@ -1245,8 +1279,11 @@ def _manned(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
 
 def _held(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
     """Who holds a station: its harness, or the player's seat at it (package 40;
-    `agents.seat`), to which the captain's sentences go as to a harness."""
+    `agents.seat`), to which the captain's sentences go as to a harness. One that a replay has
+    made ahead of its time (`Harness.awaited`) holds nothing (nudge 555)."""
     agent = agents.get(station)
+    if getattr(agent, "awaited", False):
+        agent = None
     if agent is None and seat is not None and seat.station.name == station:
         return None if seat.agent.released else seat
     return agent
