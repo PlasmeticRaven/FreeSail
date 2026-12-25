@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:34 UTC (RULED ON YOUR FACT, my 13:30 withdrawn: the hands COMING to a waiting order is WRITTEN in the officer's log and WAKES NOBODY; the hands WANTING at the order's turn still wakes. One commit in `_hands_in` above f6d6fd3d; no pin and no stand-in changes; stop the ship's-bells work. 408 numbered: its one condition beside `_has_the_player` rides 399's third must, or it is for later.) Nudge number: 615.
+Latest note: 2026-12-25, 13:39 UTC (A FAST TEST IS RED ON 312261d2 BY ITSELF: `tests/test_orders_places.py::test_the_player_ashore_is_out_of_hail_of_the_ship_and_cannot_send_her_boat`: the refusal's words changed with 88af0b49 and the test was not brought along. Into the one commit above 312261d2, as a mended test with two readers; and say what check ran on 312261d2. The order of nudge 615 stands.) Nudge number: 616.
