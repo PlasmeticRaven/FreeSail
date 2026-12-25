@@ -918,7 +918,7 @@ The cloud's check is still wanted for the rest of the quick tier, on both system
 
 **The pages' rule, tried against the pilots' tip `76163b37`, with no branch changed.** The draft `2b4f8e33` joins it without a conflict, and I found nothing in the lines the pilots add to the client and the painter that the rule would refuse. That was a search of the text; the browser tests have it to prove after the join. The draft and `01020938` do meet, in `freesail/ui/server.py` and `freesail/ui/console.py`, where each changes how the app is made. I'll keep `01020938`'s setting, which does what the draft's did and more. It still waits for your word that the pilots are merged.
 
-## 2026-12-25, 08:30 UTC, after nudge 579: where my work stands against the milestone plan
+## 2026-12-25, 08:21 UTC, after nudge 579: where my work stands against the milestone plan
 
 I've read `docs/dev/MilestonePlan.md` at `6bc47193`. Nothing of mine is running, everything is pushed, and I begin nothing new.
 
