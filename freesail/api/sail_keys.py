@@ -259,12 +259,23 @@ def _not_had(world: Any) -> dict[str, bool]:
     """Every vessel's id but his own, and whether the deck has had her name: what a search by
     name is to pass over for the asker (`world.ships.names_not_had`)."""
     vessels = getattr(_root(world), "vessels", None)
-    own = _own_ids(world)
+    own = _decks_own(world)
     return {
         str(v.id): name_known(world, v)
         for v in getattr(vessels, "vessels", ()) or ()
         if str(v.id) not in own
     }
+
+
+def _decks_own(world: Any) -> set[str]:
+    """The ids a deck's own ship answers to at this door: the observing hull's, and for a boat's
+    people their ship's. NOT the player's ship's where the deck is another's (carried fault
+    175: `_own_ids` left her out of every deck's list, so from any other ship's deck the
+    player's ship was found by a name that deck had not had, typed or fired; a deck names only
+    a ship whose name it has had, and the player's ship is no exception)."""
+    observer = observer_of(world)
+    ship = _boats_ship(world, observer)
+    return {observer, str(getattr(ship, "id", "") or observer)}
 
 
 def _another_of_the_name(world: Any, vessel: Any) -> bool:
