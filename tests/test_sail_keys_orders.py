@@ -1559,3 +1559,26 @@ def test_a_sleeping_players_guess_is_not_carried_out(door, seat):
             assert len(w.log.of_kind("helm.set")) == helm, (line, wrote)
         assert told[0] == told[1], form
         assert not told[0][2], "he gave an order and is still asleep"
+
+
+@pytest.mark.parametrize("station", ["officer", "master", "lookout"])
+def test_the_seats_own_journal_notes_a_guess_refused_as_a_name_of_no_ship_refused(station):
+    """The local reader's sixth item: a seat's own refusal of an order not its to give is noted
+    in the seat's journal ("Refused: ..."), by the seat's own road. Tried aside on a copy, the
+    note was never written in the game. The seat's journal after the orders is, entry for entry
+    (the tick, the kind, the words), the journal on the sea with no such ship; and it holds a
+    refusal."""
+    from freesail.agents.seat import seat_player
+    from freesail.ui.server import Driver
+
+    journals = []
+    for w in _twin_seas(NEAR_NM):
+        seat = seat_player(w, station, "browser")
+        d = Driver(w)
+        d.hold()
+        before = len(seat.journal.entries)
+        for line in NOT_THEIRS:
+            d.submit(line)
+        journals.append([(e.tick, e.kind, e.text) for e in seat.journal.entries[before:]])
+    assert journals[0] == journals[1]
+    assert any(k == "agent.refused" and t.startswith("Refused: ") for _n, k, t in journals[0])
