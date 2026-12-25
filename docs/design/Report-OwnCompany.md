@@ -33,7 +33,7 @@ orders and by squadron, and reads no name.
 
 | What | Found |
 |---|---|
-| The shipped scenes with a company, each sailed three hours on the trunk and here, every hull's whole log and every ship's last place compared | `tender`, `squadron`, `convoy`, `blockade`, `prize-home`: **the same to the last line.** On the trunk no such hail is in any of them. `convoy-six` is still sailing |
+| The shipped scenes with a company, each sailed three hours on the trunk and here, every hull's whole log and every ship's last place compared | `tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`, all six: **the same to the last line.** On the trunk no such hail is in any of them |
 | Why, by reading | only a cruiser's book and a revenue cutter's have words for a first hail: a convoy's merchants never made one. And in `squadron` and `blockade` the player is not of the company |
 | Pinned words in the tests, by search | ten places have "And what ship is that?", in three files; none of those hailers is seen to be of the hailed ship's company. To be shown by the runs |
 | Thirteen files near it, here | running |
