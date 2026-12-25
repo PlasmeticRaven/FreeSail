@@ -52,6 +52,42 @@ client's is changed by the merge. Run on the joined tree, none failed and none w
 | `test_browser_probe` | 13 |
 
 ## 5. What was run at 2bac0093
+# Package 135, the sea drawn aboard any ship followed (carried fault 260, nudge 434; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 4dced91f, on
+`pkg-135-aboard`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+Aboard any ship the view follows, the sea is now drawn and she rolls and heaves on it, as aboard the
+player's own. No ship's motion, log or place is changed by it.
+
+![Aboard the Two Brothers off Cartagena, the same minute: the trunk above, this commit
+below](pictures/package135-sea-aboard/aboard-the-brig-before-and-after.webp)
+
+## 1. What was built
+
+One file of the game changes, `freesail/api/viewer_sea.py`; no page file does.
+
+- **The first hull's sea is lent to her,** with a motion of her own particulars as built. Both are
+  kept beside the World. Nothing is set on `world.sea`, `world.motion` or any ship's `extra`.
+- **When the first ship is lost,** a copy of her sea is carried on under the followed ship's mean
+  wind. Her own stands as it stopped.
+- **Where the first hull keeps no sea,** none is served. The words of the sea aboard her are as they
+  were: no reading changes.
+
+## 2. The moment the followed ship changes
+
+**The page holds no sea over.** It draws the newest snapshot's, so any jump would be in what is
+served. There would have been one: a hull's waves are drawn by her own seed, and would have begun
+at no particular place. They are now the first hull's waves, laid from the ship last followed by the
+distance between the two, and the water is the same to 0.7 mm in a sea of 1.07 m.
+
+**One thing seen there and not mended, older than this:** for the quarter of a second the page takes
+to fetch the new ship's drawing, it draws the last ship's hull at the new one's heel (three pictures
+in the run logged). It is the page's, and small, and I have left it.
+
+## 3. What was run
 
 Here, on Linux with four cores and Python 3.13, the slow tier with the browser; none failed and
 none was skipped:
@@ -76,6 +112,25 @@ Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
   it did.
 - **The WebGL's flash** lives 0.15 s of the game's clock, so a slow page misses most of them, as
   before.
+| `test_seaway_aboard` (new), `test_seaway`, `test_sea`, `test_parity`, `test_view_payload`, `test_aboard_another`, `test_follow_out_of_play`, `test_server` | 143 |
+| `test_hulls`, `test_between_hulls`, `test_crews`, `test_ship_gl_ships`, `test_ship_gl_scene` | 58 |
+| `test_browser_probe` | 13 |
+| `test_pictures`, `test_picture_gl`, `test_painter`, `test_in_world`, `test_conftest_lists` | 126 |
+
+Lint is clean. Eleven plants each fail (the notes have the list). **Not run:** the whole suite,
+Windows and the long days. Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 4. For its reader
+
+- **No pinned day can move by it:** the function is called only for a snapshot, and
+  `test_serving_it_changes_nothing_of_the_game` sails two worlds alike for ten minutes, one served
+  the sea at each step and one never: the same digests, places, ways and streams of chance on every
+  hull, and the same first sea and motion. The long days were not sailed for it.
+- **After a load** a sea long stopped is made up by the wind as it is then, there being no record of
+  the wind between.
+- **A model seated on another ship** has the sea in its picture too, since its picture is made from
+  the same snapshot. Its words of the sea stay empty, as ruled.
+- **Not built:** carried fault 267, that those ships' guns and hulls do not feel the sea.
 
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
