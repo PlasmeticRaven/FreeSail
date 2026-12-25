@@ -3704,10 +3704,15 @@ class Dealings:
             h.visiting and str(getattr(h.station, "person", "") or "") == person.name
             for _hull, h in harnesses_of(self.world)
         )
+        # the player by whichever ship his seat is in, and by the record of where his body went as
+        # well as by the ship he follows: seated as our officer, or following his own ship from the
+        # quay, he was set on her deck with his seat and the record in the other still (package
+        # 138's reader on 312261d2)
         root = knowledge._root(self.world)
+        his = (getattr(root, "followed", ""), root.his_body)
         return abroad or (
-            knowledge.players_person(root) is person
-            and str(getattr(root, "followed", "") or "") != str(self.hull_id)
+            knowledge.the_player(root) is person
+            and any(str(ship or "") != str(self.hull_id) for ship in his)
         )
 
     def _out_of_the_boat(self, pid: str, of: str | None) -> None:

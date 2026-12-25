@@ -21,10 +21,7 @@ carried fault 302). The world's own
 state is what the broken second left, and no checkpoint is made of it
 (`replay.write_checkpoint`).
 
-One thing of the broken second does reach the disk, and is left there: **a few figures in the
-save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for whoever reads the file. A load
-makes them again from the record; the one it takes from the file is the count of a Python order
-whose own file is not there (`standing.restore_absent`), which it lists and does not run.
+Two things of the broken second do reach the disk, and are left there:
 
 - **A few figures in the save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for
   whoever reads the file. A load makes them again from the record; the one it takes from the

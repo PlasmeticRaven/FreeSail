@@ -759,3 +759,41 @@ def test_a_station_below_the_captains_is_told_who_commands_in_its_session_kind()
     w.run(EVERY + 1)
     samples = json.dumps([t.content for t in oh.turns if t.role == "data"])
     assert samples.count("Who commands has changed") == 1 and COMMANDS_MODEL in samples
+
+
+@pytest.mark.slow
+def test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him(tmp_path):
+    """Package 138's builder on 312261d2 (nudge 618). The Speedwell at Falmouth, bound to trade,
+    with 6,000 pounds: her captain stood down, and another was seated, who said nothing for
+    twenty-five minutes. Her rules' captain had not been told, and bought forty-seven tons of tin
+    beside him; by the acts of the same game nothing was bought."""
+    from freesail.core import replay
+
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(30)
+    h.door_act("stand_down", "to rest", "its own word")
+    assert not world.captain.seated
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
+    assert world.captain.seated and world.captain.stand_in
+
+    def money(w) -> float:
+        return w.readings.value("purse")["pounds"]
+
+    saves = [json.loads(json.dumps(world.save()))]
+    replay.write_checkpoint(world, tmp_path / "before.json")
+    world.run(1500)
+    saves.append(json.loads(json.dumps(world.save())))
+    assert money(world) == 6000 and not [e for e in world.log if e.kind == "market.bargain"]
+    games = [replay.read_checkpoint(tmp_path / "before.json")[1]]
+    games += [
+        replay.replay(data, ship_factory, road=road)
+        for data in saves
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    for game in games:
+        game.run(world.clock.tick - game.clock.tick)
+        assert money(game) == 6000 and game.log.digest() == world.log.digest()
+    # and she is his by his first order, as any captain's
+    tools_mod.call(world, CAPTAIN, "submit_order", {"text": "buy 10 tons of tin"})
+    assert not world.captain.stand_in

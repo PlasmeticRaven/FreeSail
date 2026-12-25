@@ -118,6 +118,47 @@ def test_the_ship_he_visited_gone_his_own_ships_boat_brings_him_off(player_on_th
     assert "heave the log" in w.own.log.of_kind("order.accepted")[-1].text
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("who", ["seated as our officer", "the captain, following his own ship"])
+def test_brought_off_by_his_own_ship_he_is_home_with_his_seat_and_in_the_record(who, tmp_path):
+    """Package 138's reader on 312261d2. Seated as our officer, he visited the Lynx and went ashore
+    from her; she sailed, and the Amazon's boat brought him home: he stood on her deck with his
+    seat in the Lynx still, no person was the player's, and the record had his body in the Lynx.
+    The captain the same way, where he follows his own ship from the quay."""
+    from freesail.agents.seat import seat_player
+    from freesail.world import knowledge
+
+    w, lynx = at_falmouth()
+    if who == "seated as our officer":
+        seat = seat_player(w, "officer", door="browser")
+        me, say = w.stations.holder(seat.station.name), seat.route
+    else:
+        me, say = w.people.captain, lambda words: typed(w, words)
+    assert w.submit(f"send the boat to the Lynx with {me.name}").kind != "order.rejected"
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    assert say("go ashore").kind != "order.rejected"
+    _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
+    if who != "seated as our officer":
+        w.follow("the ship")
+    lynx.dealings.in_port = lambda *a, **k: None  # she has sailed
+    assert say("come aboard").kind != "order.rejected"
+    _run_until(w, lambda: me.aboard and not w.own.dealings.boat.away, 3.0)
+    del lynx.dealings.in_port
+
+    def at_home(g) -> None:
+        his = knowledge.the_player(g)
+        assert his is not None and his.name == me.name and str(his.hull) == str(g.players.id)
+        assert g.his_body == str(g.players.id) and g.save()["player_in"] == str(g.players.id)
+        seat = g.players.__dict__.get("player_seat")
+        assert (seat is not None and not seat.visiting) is (who == "seated as our officer")
+        assert g.hulls[lynx.id].__dict__.get("player_seat") is None
+
+    at_home(w)
+    path = tmp_path / "home.json"
+    replay.save_to_file(w, path)
+    at_home(replay.load_report(path, ship_factory)[0])
+
+
 def test_her_boat_lost_his_own_ships_brings_him_off(player_on_the_quay):
     """The chart's reader's should on a2ecafd4: `come aboard` asked the one ship only."""
     w, lynx, me = player_on_the_quay
@@ -1012,6 +1053,12 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
         assert not h.visiting and hers.seated
     h.door_act("stand_down", "to rest", "its own word")
     assert not hers.seated and hers.commands and hers.intent.destination == "brest"
+    # her own people are told, and once: in our log alone, her officer heard of it by a later line
+    # (the officer's reader on 312261d2)
+    told = [e for e in lynx.log if e.kind == "agent.stopped"]
+    assert len(told) == 1 and told[0].severity == "notable"
+    if where == "aboard us":
+        assert "let go aboard the Amazon (stood down by its own word: to rest)" in told[0].text
     before = len(lynx.log)
     w.run(900)
     by_rule = [e for e in list(lynx.log)[before:] if e.actor.startswith("captain's rule ")]

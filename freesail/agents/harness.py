@@ -1177,9 +1177,19 @@ class Harness:
         cap = getattr(hull_of(self.world, ship), "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
-        cap.seated = not self.agent.released
+        was, cap.seated = cap.seated, not self.agent.released
         if not cap.seated:
             cap.stand_in = cap.station_paused = False
+        if was and not cap.seated:
+            # and her people with her: his officer, with her deck, first heard of it by a later
+            # line (the officer's reader on 312261d2)
+            aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
+            hull_of(self.world, ship).record(
+                Severity.NOTABLE,
+                "agent.stopped",
+                f"The captain's station of this ship was let go aboard the {aboard} "
+                f"({self.agent.released_reason}); the rules-based captain commands her.",
+            )
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the
@@ -4611,6 +4621,10 @@ class Harness:
         )
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
+        # her rules' captain is told that his station is held again, as at the first seating: he
+        # was not, and traded and sailed her beside whoever had it till the first order (carried
+        # fault 381), but for a replay by the acts, which lays the marks on with each
+        self._sync_captain()
         self._refresh_station()
         self.resend_brief()
         self._wait_from = (len(world.log), world.clock.stamp())

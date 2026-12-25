@@ -199,7 +199,9 @@ def test_the_player_ashore_is_out_of_hail_of_the_ship_and_cannot_send_her_boat()
     until(w, lambda: master.where == "shore" and not w.dealings.boat.away)
     assert w.submit("send the boat ashore").text.endswith("'come aboard' sends the boat for you.")
     e = w.submit("tell the mate we sail on the morning tide")
-    assert e.kind == "order.rejected" and "he is out of hail" in e.text
+    # by the place, before the mate is looked for: nobody aboard hears him from the quay
+    assert e.kind == "order.rejected" and "too far off for anybody aboard" in e.text
+    assert "'come aboard' brings a boat for you" in e.text and not w.dealings.boat.away
     assert w.submit("go to the tavern").text.startswith(f"{master.name} went to the tavern")
     assert "in the tavern already" in w.submit("go to the tavern").text
     assert w.people.state_words(master) == "ashore at Falmouth, in the tavern"
