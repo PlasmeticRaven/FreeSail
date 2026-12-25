@@ -665,6 +665,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ui.console.Pace",
         "freesail.ui.guard.Guard",
         "freesail.ui.guard.PageGuard",
+        "freesail.ui.guard.Unframed",
         "freesail.ui.harbour.Door",
         "freesail.ui.harbour.Harbour",
         "freesail.ui.harbour._Job",
@@ -681,6 +682,10 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.pictures.Picture",
         "freesail.agents.pictures.Seat",
         "freesail.agents.pictures.SeatPainter",
+    ),
+    "a name asked of a picture, marked in the call's own copy of what was asked and let go with "
+    "the call: the transcript has the words as asked, and the refusal is in plain words": (
+        "freesail.agents.pictures.NotInSight",
     ),
     "the library's and the tools' tables, built from the code": (
         "freesail.agents.tools.Page",
