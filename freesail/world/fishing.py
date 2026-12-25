@@ -1023,6 +1023,20 @@ BACK_TO_GROUND_RADII = 1.5
 BACK_TO_GROUND_EVERY_S = 1800
 
 
+def homeward(world: Any, origin: str) -> tuple[str, str]:
+    """The words of a fisherman's run home to the port she sailed from, by its name, else by
+    its id; and why no captain reads them, "" where one does. Where none does (carried fault
+    341: read strictly, they stopped the game) her captain takes them as a free intent and
+    lies her to, and the why is said."""
+    from freesail.world.captains import first_read, port_words
+
+    ports = getattr(world, "ports", None)
+    found = ports.find(origin) if ports is not None and getattr(ports, "ports", None) else None
+    said = [f"run home to {n}" for n in port_words(found, origin)] or ["run home"]
+    words, why = first_read(world, said, found.id if found is not None else "")
+    return words or said[0], why
+
+
 def captain_work(captain: Any, p: Any) -> None:
     """A crewed fisherman's captain on his ground, once a minute (package 56): the trip's
     hours counted as the far brain counts them (one brain, two bodies); the gear the
@@ -1057,14 +1071,15 @@ def captain_work(captain: Any, p: Any) -> None:
         if out is not None:
             captain.give("haul the gear", why="the trip's hours done")
             return
-        ports = getattr(world, "ports", None)
-        found = (
-            ports.find(intent.origin)
-            if ports is not None and getattr(ports, "ports", None)
-            else None
-        )
-        name = found.name if found is not None else intent.origin
-        captain.set_intent(f"run home to {name}")
+        words, why = homeward(world, intent.origin)
+        captain.set_intent(words, free=bool(why))
+        if why:
+            world.record(
+                Severity.NOTABLE,
+                "captain.intent",
+                f"The hours are done and the captain can lay no course home: {why}.",
+                data={"intent": words, "why": why},
+            )
         captain.role = "fisherman"
         captain.doctrine = load_doctrine("fisherman")
         return

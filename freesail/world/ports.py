@@ -76,6 +76,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +84,7 @@ import yaml
 
 from freesail import units
 from freesail.world import ordnance
+from freesail.world.chart import _name_key
 from freesail.world.geo import Position, bearing_and_distance, parse_position
 from freesail.world.people import Message
 
@@ -680,6 +682,13 @@ def _off_the_leg(a: Position, b: Position, p: Position) -> tuple[float, float]:
         return math.hypot(px, py), 0.0
     share = (px * dx + py * dy) / length2
     return abs(px * dy - py * dx) / math.sqrt(length2), share
+
+
+@lru_cache(maxsize=1024)
+def _port_keys(port_id: str, name: str) -> tuple[str, ...]:
+    """What a port is found by (`Ports.find`), as the chart matches a name: her id's words
+    and her name, remembered, since an intent's reader asks it of every port in turn."""
+    return tuple(k for k in (_name_key(port_id.replace("-", " ")), _name_key(name)) if k)
 
 
 def port_files(root: Path = PORTS_DIR) -> dict[str, Path]:
@@ -1422,9 +1431,15 @@ class Ports:
         return port.blockaded_by
 
     def find(self, words: str) -> Port | None:
-        key = " ".join(str(words).lower().split()).removeprefix("the ")
+        """The port of that name or that id, read as the chart reads its own names
+        (`chart._name_key`): the case, the accents, the punctuation and a leading `the`
+        disregarded in the words and in the port's name alike (carried fault 341: struck off
+        the words alone, `the Goletta, the road of Tunis` was the name of no port)."""
+        key = _name_key(words)
+        if not key:
+            return None
         for port in self.ports.values():
-            if key in (port.id, port.name.lower()):
+            if key in _port_keys(port.id, port.name):
                 return port
         return None
 

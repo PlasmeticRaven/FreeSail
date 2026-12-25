@@ -786,6 +786,26 @@ def test_the_silence_detector_stays_for_the_officer():
     assert "no reply for" in lines(world, "agent.nudged")[0]
 
 
+def test_a_game_saved_while_a_model_waits_on_a_tripwire_opens_from_its_checkpoint(tmp_path):
+    """The owner's own save of the gate (23 December): a model stood by on "the wind over n knots"
+    when the game was saved, its checkpoint held the tripwire, the list of what a checkpoint may
+    hold had none, and the save opened on no build. It opens, and the model waits on as it did."""
+    from freesail.core import replay
+
+    world = chart_world()
+    until = "eight bells or the wind over 60 knots"
+    h, _, _ = seated(world, [reply("", call("stand_by", until=until))], deck=False)
+    assert h.agent.standing_by, h.agent.stand_by
+    world.run(30)
+    path = replay.save_to_file(world, tmp_path / "waiting.json")
+    again, report = replay.load_report(path)
+    assert report.how == "checkpoint", report.checkpoint
+    a = again.agents[h.station.name].agent
+    assert a.standing_by and a.stand_by.words == h.agent.stand_by.words
+    assert again.log.digest() == world.log.digest()
+    again.run(30)
+
+
 def test_a_stand_by_with_the_deck_wants_an_event_or_a_bell_and_the_book_holds_the_deck():
     """Item 3: `stand_by` for a station above none requires a wake condition of at least a
     bell: an hour or a watch is refused in words; a bell, a glass, an event or a severity

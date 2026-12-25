@@ -1114,11 +1114,12 @@ class FarCaptain(Judgement):
         if b["fishing_s"] < float(intent.hours or 0.0) * 3600.0:
             return
         fishing.trip_done_far(self.world, self.vessel)
-        home = intent.origin
-        port = getattr(self.world, "ports", None)
-        found = port.find(home) if port is not None and getattr(port, "ports", None) else None
-        name = found.name if found is not None else home
-        self.set_intent(f"run home to {name}")
+        words, why = fishing.homeward(self.world, intent.origin)
+        self.set_intent(words, free=bool(why))
+        if why:
+            from freesail.world.regimes import _story
+
+            _story(self.vessel, p.tick, f"the hours done, and no course home: {why}")
         self.role = "fisherman"
         self.doctrine = load_doctrine("fisherman")
         self._enter("on passage")

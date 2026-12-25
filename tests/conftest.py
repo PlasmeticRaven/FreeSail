@@ -145,6 +145,16 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
+        # both roads (6.5 to 13 s each on four loaded cores)
+        *(
+            "test_consort_leaving_saved.py::test_truth_7_998_the_save_made_at_a_leaving_has_it_"
+            f"whichever_ship_was_left[{who}-{way}-{how}-{followed}]"
+            for who in ("a model aboard us", "a model aboard the X")
+            for way in ("opt_out", "stand_down")
+            for how in ("between two seconds", "by its own reply, inside one")
+            for followed in ("the ship", "X")
+        ),
         # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
         # she drags (five seconds, built once a worker) and given each order the game names; a
         # save with such an order in hand, loaded and replayed; truth 7-1023, two hours at anchor
