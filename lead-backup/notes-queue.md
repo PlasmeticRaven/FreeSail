@@ -3766,3 +3766,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 09:05 fired 152 reply.
 - 09:12 NAMED by ships (NOT YET IN THE RECORD; owed in nudge 588): THE HAILS = 718f36cb on claude/pkg-90-hails in place of 9760484f (trunk merged in + e128685a the must + 718f36cb the should by one rule; report entry 11 at 19869602; cost: a real hail in words the rule lacks, or a two-word ship's name, is refused and the station told). THE COMPANY = c310afa5 on claude/pkg-90-own-company (f66ae91f, ddbaaf54, mended test 2d1290d8, trunk; Report-OwnCompany.md at 72fea83d; TWO READERS: a mended test; one pinned line turned round). The two join clean with 353 (195 passed, six files). Guards run by ships on 718f36cb, c310afa5, e887b72c: 25 passed each. a347 (local) still reading the hails' delta at 9760484f on wtHails3.
 - STAGE 2 PIECES NAMED SO FAR: d40faf3e, 5f12af7f, bfa87320, ca08150a, 8062bf03, 718f36cb, c310afa5, e887b72c, e8264afb, 82458458. Read EVERY piece's ENDED push check before cutting; run the guards on the stage before dispatch.
+- 09:1x guards on wtComb1b: 16 passed in 167.27s (0:02:47) exit 0 
+
+== 25 Dec 09:18 UTC ==
+- Nudge 588 pushed. NEXT NUDGE 589. NEXT FREE FAULT 398.
+- Hails 718f36cb (check 51757081892 queued), company c310afa5 (check 51755233254 queued; TWO READERS) recorded as named. Door's reader V27 (mirror, dead road) -> scenes to 148 (fired 09:17), reader told sleep = ca08150a (fired 09:17).
+- Guards on wtComb1b: 16 passed.
