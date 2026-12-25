@@ -31,6 +31,7 @@ source: "Tofiño 1787 pp. 147-148 (Mers-el-Kebir's harbour, the Polvorista, Sant
 datum: unverified
 
 outer_road:
+  feature: oran-bay-road
   name: the bay of Oran
   lat_deg: 35.7400
   lon_deg: -0.6700
