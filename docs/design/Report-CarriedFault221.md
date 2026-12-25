@@ -78,7 +78,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 **The 49 shipped scenarios,** six hours each beside the trunk, ship for ship: 47 are the same whole. In the other two the player's log is the same, and every ship's place; only the prize's own log is longer, by the bearings she now takes: `prize-home` (the Deux Frères, 1,118 lines to 1,187) and `captive` (the player's Amazon, a prize in it, 1,702 to 1,762). No pin moves.
 
-**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and his own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* on both trees she loses sight of the Didon at 20:05, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
+**`captive.yaml` sailed on past the six hours, to thirty.** The player is a prisoner in the French frigate Didon, and the player's own Amazon follows her as her prize. On the trunk the Amazon goes ashore near Roscoff at 02:15 in the night. With this hash she did not, and was at sea at the end of the thirty hours. *That is not the rule's doing:* on both trees she loses sight of the Didon at 20:05, and nothing here lets her go for that. Her bearings changed her small doings, and she stood off to the north-west instead of in to the land. The danger is there still.
 
 ## 6. Not mended, for the lead
 
@@ -93,7 +93,7 @@ In `data/scenarios/prize-home.yaml`, as shipped, the frigate Amazon takes the br
 
 | Test | On the trunk |
 |---|---|
-| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11, 42, 101, 31 and 9001: never aground, at anchor in the outer road, the player told once (slow) | cast away at each |
+| **Truth 7-1105:** `prize-home` as shipped to 20:00 at seeds 7, 11, 42, 101, 31 and 9001: never aground, at anchor in the outer road, the player told once (slow) | aground at each and never at anchor: at four of them between 17:16 and 19:24; at 101 and 31 at 20:09 and 20:42, after the truth's own end (section 10) |
 | **Truth 7-1106:** a ship detached lays a passage of her own | stays in company, no plan |
 | What is said of a prize aground, and of her loss | "regained her station"; "A merchant brig", an enemy |
 | Only a prize is let go, and only off her port or with her leader gone in | no such rule |
@@ -206,6 +206,7 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
 
 - **Mended:** each case gives its seed in the call, and first asserts that the world has it.
 - **The six as they truly are:** all six pass, sailed on be8aa737 with nothing changed but the test. The prize comes to an anchor of her own in the outer road at every one, and is never aground.
+- **What section 7 said of the trunk was more than was so:** "cast away at each". By the script of section 9 the prize does take the ground at each of the six on the trunk, and is lost at one, seed 42. Section 7 now gives the times.
 - **The thirty-four seeds of section 9 were truly thirty-four.** They were not sailed by this test but by a script, which set the seed where it is read (`sf.seed`, then `make_scenario_world(sf)`). Its results show it: no two of the thirty-four have the same two times of anchoring.
 - **No other test has the fault.** Every test file was searched, on the trunk of 25 December and on each branch of this package, for a seed set in the dead place, and for a test that takes a seed and does not use it. One dead line was found and no false claim: `tests/test_far_action.py:31` writes `w.seed_used`, which nothing reads, in a helper whose callers never give a seed.
 
@@ -222,13 +223,13 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
   - off her port, or the land close: "We are off Falmouth, where we are bound: by our reckoning its outer road is five miles and a half off. If we keep our station we go where Amazon goes. What we do now is our captain's to order." Bound for another port: "The land is close: by our reckoning a mile off, and we are bound for Plymouth. ..."
   - her captor gone in: "Amazon is gone in to Falmouth, and we are bound for Falmouth. What we do now is our captain's to order.", or "Amazon has come to an anchor, ...".
 - **The line is urgent, and of a kind that wakes a sleeper.** A model that is standing by is called by an urgent line and by no lesser one. Told in a quieter way it would have read of it at its next bell, some of them after she had struck.
-- **The player hears nothing of a way of her own,** since she has none. She stays a member of his set, and what is said of her there is as on the trunk.
+- **The player hears nothing of a way of her own,** since she has none. She stays a member of the player's set, and what is said of her there is as on the trunk.
 - **Parted by an order** (`squadron "...": detach`, the signal to part company, the set dissolved) while her station is held: the same fault by another door, and mine, for on the trunk her book was not struck. Nothing of hers is struck now. She is told "We are of the company no more: detached by order. The order to keep our station stands till our captain ends it." This holds for any ship of a set, and not a prize only.
 - **The station given up,** her own captain judges again: in company, he is let go by the rule at the next minute; parted meanwhile, he lays her passage.
 
 **She may still be led ashore.** The rule does not save a prize that a model commands and leaves on her station. Sailed so: `prize-home` as shipped, seed 7, a made-up model seated aboard her which only stood by. It was told that the land was close at 16:16, and that the Amazon was gone in at 17:23. She kept her station and struck at 18:24, at eight knots, two hours and eight minutes after the first of the two. On the trunk, with her own captain, she strikes at 18:54. This is the model's own conn, or the player's, which is the game.
 
-**The player as her master.** He cannot take command of a ship that is in a squadron: the game refuses it (`world/command.py`, "her command is the squadron's"). So the case met in play is his order given aboard her, at which her captain stands aside. That is what the test tries.
+**The player as her master.** The player cannot take command of a ship that is in a squadron: the game refuses it (`world/command.py`, "her command is the squadron's"). So the case met in play is an order the player gives aboard her, at which her captain stands aside. That is what the test tries.
 
 | Test | On be8aa737 |
 |---|---|
@@ -241,3 +242,10 @@ She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06
 **The player's page** (`docs/primer/27-the-prize.md`) says it in three sentences.
 
 **What moves elsewhere:** nothing. The new code is reached only by a ship of a set whose captain's station is held. No shipped scenario seats a model by itself.
+
+### Checked
+
+- **The tests of the files the code is in, with their slow tests,** on be842a78: `test_prize_home`, `test_prizes`, `test_prize_scenarios`, `test_squadrons`, `test_water` and `test_knowledge`. All 116 pass, truth 7-1105 at its six seeds among them.
+- **Lint and format** clean.
+- **The push check** on be842a78 was still waiting for a machine when this was written.
+- **Not run:** the other truths, the 49 days, and the thirty-four seeds again. No prize's station is held in any of them, and what a prize does whose own captain judges is not changed by this section. The whole run is the stage's.
