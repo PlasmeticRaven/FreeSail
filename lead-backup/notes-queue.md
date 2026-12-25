@@ -3753,3 +3753,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 09:00 check-in armed (trig_01KYDgZd67oidXNNDwAUkjnA); re-arm one 30-45 min on after it fires.
 - 08:58 fired 138 trigger (V23 shoulds). NAMED by ships 08:57: 383(b) = bfa87320 on claude/ships-scratch-wait-ends (trunk f35ec208 merged in; touches harness.py, agent.py comment, tests/test_officer.py, Harness.md, primer 16); rides stage 2; one reader. Hails' should in at 718f36cb (one rule), to be named. NOT YET IN THE RECORD (owed in nudge 586).
 - 09:01: the 09:00 check-in fired; next check-in armed for 09:35 (send_later). Run 331: 1 success, 1 running, 12 queued at 09:00. Trunk check 51752828659: 3 running, 3 queued.
+
+== 25 Dec 09:03 UTC ==
+- Nudge 586 pushed (docs tip 2ca34720). NEXT NUDGE 587. NEXT FREE FAULT 398.
+- 152: step 2 (a),(c) + captain seated again BUILT, not named (shared core: whole run + two readers at naming; named only after ships' merged tip + its join; naming push without skip). Reply trigger stamped 09:05: trig_01TybaBXMfDbpZ2nvopMPDV7 (TO FIRE at 09:05).
+- 383(b) bfa87320 recorded as named.
