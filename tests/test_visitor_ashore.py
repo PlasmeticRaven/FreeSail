@@ -1163,6 +1163,15 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
         replay.replay(data, ship_factory, road=road)
         for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
     ]
+    # and by a save of another build, whose replay is held against what was played: her line is the
+    # letting go's, and no act of a station she never had (138's builder on 312900f8)
+    data["build"] = {"name": "another", "rules": "0" * 16}
+    data["builds"] = [data["build"]]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    replay.checkpoint_path(path).unlink(missing_ok=True)
+    game, report = replay.load_report(path, ship_factory, replay_anyway=True)
+    assert not report.same_build and not [x for x in report.words if "never aboard" in x], report
+    games.append(game)
     for g in games:
         there = g.hulls[lynx.id]
         assert there.captain.commands and there.log.digest() == lynx.log.digest()

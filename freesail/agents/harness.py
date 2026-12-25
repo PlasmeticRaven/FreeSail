@@ -1185,12 +1185,17 @@ class Harness:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
-            hull_of(self.world, ship).record(
-                Severity.NOTABLE,
-                "agent.stopped",
-                f"The captain's station of this ship was let go aboard the {aboard} "
-                f"({self.agent.released_reason}); the rules-based captain commands her.",
-            )
+            hers = hull_of(self.world, ship)
+            with acts.aside(hers):
+                # the letting go's own, and no act of a station aboard her: journaled as one, the
+                # replay looked for the visitor there, and said that he had never come aboard us
+                # (138's builder on 312900f8)
+                hers.record(
+                    Severity.NOTABLE,
+                    "agent.stopped",
+                    f"The captain's station of this ship was let go aboard the {aboard} "
+                    f"({self.agent.released_reason}); the rules-based captain commands her.",
+                )
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the
