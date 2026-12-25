@@ -3721,3 +3721,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 581 pushed. NEXT NUDGE 582. NEXT FREE FAULT 391 (390 = the way out named for a lateen ship seldom is one; later).
 - The 09:00 check-in's text says run 330 / 1c4287c7 / cc37f8c9: SUPERSEDED by run 331 / 1dbe8acb / 5877193d.
 - 08:33: nudge 582 pushed: 391 (a ship left with nobody in command) INTO the merged tip; 392 (Frenchman taken for British) later with 375. NEXT NUDGE 583. NEXT FREE FAULT 393. Hails' must mended e128685a (not named); company's hash c310afa5 (not named).
+
+== 25 Dec 08:35 UTC ==
+- PROBE NAMED b8bcc2a0 (152; tools/door_probe.py; READ by me). Ships asked (nudge 583) to put it beside the owner's app + ask the owner for the trial (Chat, Cowork, Code; nothing set). DO NOT SET ANY POLICY KEY on the owner's machine (makes the app 'managed': WSL refused, Code shell may reach no host): TOLD ships; TELL THE OWNER (closing). Roads: A --wait 170 (after the probe's Chat trial); B the key (not now); C connector with tasks (internet-reachable: not built, owner's alone).
+- STEP 2(b) designed (30 min keep; two words + a number in the brief's last line asked back; else the brief whole): TO PUT TO THE OWNER (not yet asked; the open question now is the readers' scope rule).
+- 148: nothing in flight in mcp_server.py: line clear for 152 (told, trigger stamped 08:40). 148 accepted: waking before the door reads for every line.
+- 393 (journals' reader on 138's tip; older; Playback._due): FOR LATER. 138 asked where it is with the body's-move must (ruled before the owner spoke).
+- Play reader: SLEEP 896f9194 PASS (no must/should); HAILS 9760484f PASS with one should (four wordings slept through) RULED INTO the hails' commit (e128685a's neighbour).
+- Nudge 583 pushed (docs tip 92c2adec). NEXT NUDGE 584. NEXT FREE FAULT 394.
+- Triggers stamped 08:40 TO FIRE: trig_017Tguk6TVs2pVhoBLAJCu4N (152), trig_01Ug5EcN3rvMafZVPegKvzQ2 (138), trig_0135fu61Tw2gTwSF5YLyznWC (148).
+- WHOLE RUN 331 = 51755329085 on trial-9 1dbe8acb (combined stage 1, tree 5877193d).
