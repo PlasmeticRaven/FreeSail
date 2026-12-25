@@ -1108,6 +1108,16 @@ class Harness:
         if cap is not None:
             cap.station_turn_from = int(getattr(self._open, "tick", 0) or 0)
 
+    def _stands_in(self) -> str:
+        """For the line that says that the captain's deck passes to his book: that the rules-based
+        captain stands in, where he does, and what he does not do in his place (carried fault 381);
+        "" where nobody does."""
+        cap = getattr(self.world, "captain", None)
+        if not self._is_captains or cap is None or not cap.active:
+            return ""
+        said = "; the rules-based captain's judgements stand in, "
+        return said + "and neither trade nor sail her from port"
+
     def deck_back(self, why: str) -> str:
         """The captain's deck back from his book (package 40): on an order he gives, or
         the owner's `resume`; said in the log, and the rules-based captain stands aside."""
@@ -3363,15 +3373,9 @@ class Harness:
             # and the rules-based captain's judgements stand in where the scenario gives
             # him an intent, until the captain gives an order again or is resumed
             self._sync_captain()
-            cap = getattr(self.world, "captain", None)
-            stands_in = bool(cap is not None and cap.active)
             self.note(f"The deck passed to my book: {seen}.", kind="agent.deck")
             if why == "silent":
-                tail = (
-                    "; the rules-based captain's judgements stand in"
-                    if stands_in
-                    else "; the standing orders hold the deck"
-                )
+                tail = self._stands_in() or "; the standing orders hold the deck"
                 self.world.record(
                     Severity.URGENT,
                     "agent.deck",
@@ -3434,7 +3438,7 @@ class Harness:
             world.record(
                 Severity.URGENT,
                 "agent.paused",
-                f"The {name} is paused ({reason}); the deck is {whose}. {ask}",
+                f"The {name} is paused ({reason}); the deck is {whose}{self._stands_in()}. {ask}",
                 actor=self.actor,
                 data=data,
             )
@@ -4093,14 +4097,11 @@ class Harness:
             a.deck = False
             a.deck_lost = "handed over"
             self._sync_captain()
-            cap = getattr(world, "captain", None)
-            stands_in = bool(cap is not None and cap.active)
             world.record(
                 Severity.NOTABLE,
                 "agent.deck",
                 "The captain lends the deck to his book and stays at the station"
-                + ("; the rules-based captain's judgements stand in" if stands_in else "")
-                + "; his next order takes it back.",
+                f"{self._stands_in()}; his next order takes it back.",
                 actor=self.actor,
                 data={"station": st.name, "deck": "handed over", "leaving": "deck"},
             )
