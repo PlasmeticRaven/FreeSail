@@ -380,3 +380,154 @@ three on this build.
   If less must do, these are the files that sail or replay days with ships about, and that I do not
   run here:
   `test_known_truths`, `test_captain_trials`, `test_crews`, `test_squadrons`, `test_between_hulls`, `test_far_action`, `test_far_last_list`, `test_brains`, `test_captains`, `test_prizes`, `test_captive`, `test_observer`, `test_regatta`, `test_wardroom_doors`, `test_checkpoint`, `test_replay`, `test_weigh_signals_checkpoint`, `test_ship_changed`, `test_consort_leaving_saved`, `test_flags`, `test_ships_in_sight`, `test_trials_144`, `test_health`, `test_primer`.
+
+## 4. The second hash (25 December 2026, 04:23 UTC): dca8445f on `claude/pkg-90-hails-2`, above the first; NOT NAMED
+
+The first hash is as it was, 4dd33e5d, and waits for a whole suite. The second is parts 5 to 7 of
+the design: fault 320, and a King's ship's own first hail. **No new figure is written into any
+test.** The count of what moves is 4.4, for the lead before anything else.
+
+### 4.1 What is served, old beside new
+
+| Where | Old | New |
+|---|---|---|
+| **a ship whose captain a MODEL holds, as she comes within hail of the player** | "A cutter is within hail, ... British colours, the red ensign. She hails: 'What ship is that?'." | "A cutter is within hail, ... British colours, the red ensign.", **and nothing said till her captain says it** |
+| the player's log, a King's ship or cruiser under her rules captain comes within hail | the sail's line, with "She hails: 'What ship is that?'." in it | the same, and after it, urgent: "The cutter, within hail, hails us: 'What ship is that?'." |
+| the log of a ship whose captain a model or the player holds, none of those they hold awake on her deck | nothing after the hail | "Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'." |
+| the same, a merchantman | nothing | "... answers the hail: 'The Nancy of Guernsey.'": neither voyage nor cargo |
+| the same, a model at the officer's station too, and asleep | nothing | "The deck answers the hail: '...'.", and "The captain is sent for: ..." |
+| the player's ship under her own rules captain, at a King's ship's first hail | nothing | "Answered the cutter's hail: '...'.": her book, as for any other hail |
+| the hailer's log, five minutes after a hail that nobody has answered | nothing | "A frigate makes no answer to our hail." (`hail.unanswered`, notable) |
+| the reason a stand-by for "a hail answered", "a hail" or "hailed" then ends | it did not end | "no answer to a hail" |
+
+**The first row is a mend of its own,** found on the way and passed by the ships session. Her rules
+captain's first hail was made though a model held his station: the model had not given it, and her
+own log had no line of it.
+
+`Harness.md` §21d and chapter 23 of the primer say all of this. `data/captains/hail.yaml` has a new
+table, `deck`: the officer's words for her, by her role.
+
+### 4.2 Who has her deck
+
+Her captain, or an officer of the watch whose station is held, **awake and on her deck**. Below,
+asleep in his berth, asleep where he dropped on his own quarterdeck, ashore, or aboard another ship,
+he has it not. A scene plays each of these but the last, which goes by the same line of code as
+ashore. **The captain ashore:** the frigate at her anchor in Carrick Road and the player landed at
+Falmouth, a cutter hails; Mr Pearce answers with her name, nobody is sent for, and the player's play
+log shows neither line.
+
+Under colours not her own nobody answers but her captain; he is called, and the hailer is told after
+the five minutes that no answer came.
+
+### 4.3 What else it changes
+
+- **The five minutes are read from the hailer's own log, once a minute.** Nothing new is kept in a
+  save. One line for one ship in five minutes, however often she is hailed. A hail of doubt has a
+  verdict of its own for silence, and is left out.
+- **A standing order's `at a hail answered` does not fire** when no answer came.
+- **A player asleep is called by the officer, and does not wake to an urgent line on this branch.**
+  That is the ships session's mend (f5bfab79), and this one leans on it and does not make it again.
+- **`freesail/agents/harness.py`: one more place,** two lines in `_matched_in`, above the first
+  hash's. `freesail/world/ships.py` has the minute and the first hail.
+
+### 4.4 What moves among the pinned days
+
+**None, so far as it is run: 0 pinned days of the 1,398 tests that passed.** The last sets are running
+as this is pushed, and their figures are the next entry.
+
+| Run on the second hash, slow tests with them | Passed | Failed | What failed |
+|---|---|---|---|
+| the 15 files likeliest to move (entry 2's count: a first hail in 14 tests, a held ship left to answer in 4) | 488 | 0 | |
+| `test_known_truths.py`, whole, in three parts | 910, and 8 expected failures | 6 | six pace tests, by the machine: 4.6 |
+| `test_captain_trials.py` and sixteen more that sail or replay days | running | | |
+
+I had said "some" in 1.5, by reading, since it writes new lines. That was wrong, for these files. The
+14 tests that meet a first hail pass with its line in the log. Why the known truths do not move I
+have not looked into test by test; I take it that no pinned day among them has a King's ship come
+within hail of the player.
+
+**It answers for the first hash too.** The second stands above the first and holds all of it, so no
+pinned day of these has moved by 4dd33e5d either. The first's own whole suite is still to be read
+before it is named.
+
+### 4.5 The planted faults: 16, each caught
+
+Two slipped through at first. One was a plant of mine that changed nothing, and showed a condition
+said twice, which is now said once. The other showed that every sleeper in my scenes was also below;
+the captain asleep on his own quarterdeck is the scene that was wanting.
+
+| The rule taken out | Tests that fail |
+|---|---|
+| the deck does not answer for him | 6 |
+| a captain below is taken for on deck | 2 |
+| the officer gives a lie for her | 1 |
+| told though she answered | 4 |
+| the first hail is no line of our log | 3 |
+| the deck does not answer the first hail | 1 |
+| the officer answers though somebody is awake on deck | 7 |
+| a sleeper is taken for awake | 1 |
+| nobody sent for where the officer is held and asleep | 1 |
+| told again at every hail | 1 |
+| a held ship hails in the game's words | 1 |
+| the officer answers for a held officer awake on deck | 2 |
+| more than her name is told | 2 |
+| the hailer is told nothing | 5 |
+| the stand-by for an answer not ended | 2 |
+| our book does not answer the first hail | 1 |
+
+### 4.6 The runs
+
+`tests/test_hails.py` whole, on this hash: 106 passed. `ruff check .` and `ruff format --check .`: clean.
+The known truths were run on 6978512b (the first part) and on dca8445f (the other two).
+
+**The pace.** Three pace tests fell under their floors beside three other workers, and alone this
+machine sits at the floors: before my changes and after them, one of the three failed in one round
+of two. Timed five times each in turn, the second hash was the lower by 6 to 9 in the hundred in the
+mean, inside a scatter of a quarter. So the work was counted and not timed (the function calls made
+for the same ticks, by the profiler):
+
+| Scene | The trunk (nudge 523) | Before my changes (3efe69b2) | The second hash (dca8445f) | In the hails' code |
+|---|---|---|---|---|
+| the day under systems | 53,731,132 | 53,742,263 | 53,698,266 | none |
+| a seventy-four crewed | 530,524,208 | 530,520,295 | 530,541,846 | 66 calls, 0.004 in the hundred of the time |
+
+The three are the same within one part in a thousand, and the second within one in twenty thousand.
+**Nothing is slower.** The pace tests want a machine to themselves, and one faster than this.
+
+**Not run here on the second hash yet:** the rest of the 24 nearest files of entry 3 (the officer, the
+agents, the director, knowledge and their like), which come after the days; the primer's own tests; and
+no whole suite.
+
+## 5. A FAULT IN THE NAMED HASH, mine (25 December 2026, 04:35 UTC): 4dd33e5d is to be replaced by 7e6f927f
+
+Found by asking the ships session's question about visitors of my own code.
+
+**What is wrong in 4dd33e5d.** When the captain of another ship, held by a model, is aboard a third as
+a visitor, his station goes with him, and the mark that says "a model holds her captain" stays on his
+own ship. The hail of doubt has read that mark since package 136; I made every hail read it, and did
+not ask what it says of a captain who is away. So, by 4dd33e5d:
+
+- **his ship answers no hail at all while he is visiting.** On the trunk her book answers. In the
+  squadron's game five captains were visiting at once;
+- **the director is told that "nobody holds" him,** and `say as the captain of ...` lets it speak for
+  a man whom a model holds. On the trunk that order was refused, by not being read.
+
+**The mend, 7e6f927f:** a ship is not held while her captain is aboard another, so her book answers, as on
+the trunk; and he is his holder's wherever he is, so the director is not told otherwise and is
+refused by the rule of reach. Two places: `hail.gone_visiting`, read by `hail.model_holds_her`; and
+`world.orders.captain_not_the_directors`. No word served is new.
+
+**Shown by a scene played on both:** the Nancy's captain sent aboard the frigate in his own boat, and
+the player hails the Nancy. It fails on 4dd33e5d ("his ship is silent") and passes on 7e6f927f.
+Each of the two places taken out, it fails. `tests/test_hails.py` whole: 91 passed.
+
+**What of the runs on 4dd33e5d?** They stand for all but these two places. The files that read who
+holds a captain are being run again on 7e6f927f now (the hail of doubt, visitors between hulls, the
+signals, the far hails), and their figures follow.
+
+**To the readers of the first hash:** the difference is one commit, and it is the whole of it.
+
+**The question that was asked.** A visitor awake on her deck, or asleep aboard her, is not taken for
+one of hers in the second hash: his station there is a visitor's and not an officer's, and the captain
+that is asked after is her own. Played: a visiting captain awake on the frigate's quarterdeck and the
+player asleep below; a cutter hails, and Mr Pearce answers. It goes into the second hash as a scene.

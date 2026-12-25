@@ -562,6 +562,8 @@ def model_holds_her(other_world: Any) -> bool:
     let go, or paused, answered no hail at all."""
     captain = getattr(other_world, "captain", None)
     if captain is not None and getattr(captain, "seated", False):
+        # the mark stays while he is aboard another ship as a visitor, his station with him
+        # (`gone_visiting`): out of his ship, his officer answers with her name (`deck_answers`)
         return not bool(getattr(captain, "station_paused", False))
     # the followed hull (`parent` None), whose prompt is the player's (package 84, step
     # 10; 82's §4: by the hull the player holds, which is the followed one)
@@ -576,6 +578,21 @@ def model_holds_her(other_world: Any) -> bool:
     if captain is not None:
         return player and not getattr(captain, "commands", True)
     return player or is_players  # the player's ship with no rules captain at all
+
+
+def gone_visiting(world: Any) -> Any:
+    """Her captain where he is aboard another ship (his station gone with him as a visitor's,
+    package 82), or None: at home, in the boat, ashore, or a hull with no people to read."""
+    from freesail.world.people import ABOARD_HOME
+
+    try:
+        man = world.people.captain
+    except Exception:  # noqa: BLE001 - a hull with no muster has no captain to be away
+        return None
+    if man is None or not getattr(man, "aboard", True):
+        return None
+    hull = getattr(man, "hull", None)
+    return None if hull in (None, "", ABOARD_HOME) or str(hull) == _own_id(world) else man
 
 
 def _remember(other_world: Any, hailer: str, said: str, tick: int) -> None:

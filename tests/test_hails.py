@@ -30,6 +30,7 @@ from freesail.api import signal_readings as SR
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world import crews as K
+from tests.test_brains import put
 from tests.test_crews import hove_to_world
 from tests.test_director import seat_director
 from tests.test_people import _behind
@@ -905,7 +906,6 @@ def test_a_captain_ashore_hears_nothing_of_a_hail_and_his_officer_answers_it():
     there is nobody aboard to send for; and of the hail and its answer the player's own play log
     shows nothing, where he stands."""
     from freesail.world import knowledge
-    from tests.test_brains import put
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
     w = at_anchor_in(CARRICK_ROAD)
@@ -1157,3 +1157,70 @@ def test_the_silence_the_decks_answer_and_a_first_hail_are_the_same_by_every_roa
         copy = replay.replay(data, ship_factory, road=road)
         got = (copy.log.digest(), copy.vessels.find("Nancy").crew.log.digest())
         assert got == (ours.digest(), hers.digest()), road
+
+
+def _gone_visiting(w, v):
+    """The Nancy's captain, a model, sent aboard the frigate in his own boat, and there still: his
+    station gone with him as a visitor's."""
+    sent: list[int] = []
+
+    def act(_last, _turns):
+        if not sent:
+            sent.append(1)
+            order = f"send the boat to the {w.ship.name} with the captain"
+            return reply("", call("submit_order", text=order), call("stand_by", until="a glass"))
+        return stand_by("a glass")
+
+    h = seat_nancy(w, captain, act)
+    man = v.crew.people.captain
+    for _ in range(60):
+        w.run(60)
+        if man.hull == w.own.id:
+            break
+    assert man.hull == w.own.id and h.visiting and "captain" not in v.crew.agents
+    return h, man
+
+
+def test_a_ship_whose_captain_is_gone_visiting_is_answered_for_and_he_is_nobodys_to_speak_for(
+    ships,
+):
+    """His station is with him aboard the frigate, and a model holds it: his ship answers a hail
+    by whoever is aboard her, as before he left; and the director is not told that nobody holds
+    him, nor may it speak for him."""
+    w, v = scene(ships)
+    _, man = _gone_visiting(w, v)
+    dh = director_by(w, "a watch")
+    at = hail_from(w, "the player")
+    w.run(5)
+    answered = of_kind(w.log, "hail.answered", at)
+    assert answered and "The Nancy of Guernsey" in answered[0].text, "his ship is silent"
+    assert [e.data["answer"] for e in of_kind(v.crew.log, "hail.answered", at)] == [
+        "The Nancy of Guernsey."  # out of his ship: her name, by her officer, and no more
+    ]
+    assert not woken(dh, at) and "whose captain nobody holds" not in json.dumps(data_turns(dh))
+    said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+    assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held by a")
+
+
+@pytest.mark.parametrize("visitor", ("awake", "asleep"))
+def test_a_visitor_aboard_her_is_none_of_hers_and_has_not_her_deck(ships, visitor):
+    """The Nancy's captain aboard the frigate, awake on her quarterdeck or asleep aboard her, and
+    the player asleep below: a cutter hails the frigate, and Mr Pearce answers for her."""
+    w, v = scene(ships)
+    _, man = _gone_visiting(w, v)
+    if visitor == "asleep":
+        _behind(w, w.needs.take_in_hand(man), awake=60)
+        w.run(61)
+        assert man.needs.asleep
+    else:
+        assert w.people.effective_place(man) == "quarterdeck" and not man.needs.asleep
+    _player_asleep(w)
+    here = w.vessels.find("Nancy").position
+    put(w, "cutter", "britain", here, "bound for Falmouth", "bound for Falmouth", name="Lark")
+    w.run(125)  # her masthead has looked, and has us
+    crew = K.station_world(w, "Lark")[1]
+    n = len(w.log)
+    e = crew.submit("hail the frigate: what ship is that?", actor="the captain")
+    assert e.kind == "hail.answered", e.text
+    said = [e.text for e in list(w.log)[n:] if e.kind.startswith("hail.")]
+    assert said[-1] == f"Mr Pearce answers the hail: '{OURS}'."

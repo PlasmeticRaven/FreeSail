@@ -2939,11 +2939,22 @@ def captain_not_the_directors(world: Any, vessel: Any) -> str | None:
     """Who holds a ship's captain, in words, so that nobody speaks for him: the player at the
     prompt of the ship he follows, a model or the player at his station; None where nobody does."""
     from freesail.world.crews import captain_held_by
+    from freesail.world.hail import gone_visiting
+    from freesail.world.movement import harness_of, seat_of_person
 
     if str(vessel.id) in players_hulls(world):
         return "the player at the prompt"
     held = captain_held_by(vessel)
-    return held[1] if held is not None else None
+    if held is not None:
+        return held[1]
+    # gone visiting, he holds no station in his own ship, and is his holder's wherever he is
+    away = gone_visiting(vessel.crew) if vessel.crew is not None else None
+    if away is None:
+        return None
+    root = world_of(world) or world
+    if harness_of(root, away) is not None:
+        return "a model"
+    return "the player at his seat" if seat_of_person(root, away) is not None else None
 
 
 def answers_a_hail(world: Any, text: str, within_s: int) -> bool:
