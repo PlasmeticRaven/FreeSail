@@ -167,7 +167,9 @@
     "heave to"
    ],
    "YOu may manually brace the yards if there is no wind to trim to, something like \"brace the yards square\" or \"brace the yards up two points\", and other variations.": [
-    "brace the yards"
+    "brace the yards",
+    "brace the yards square",
+    "brace the yards up two points"
    ],
    "Yes, please enter a regular standing order for the lead. I will begin my standing order for regular fixes again, as well.": [
     "enter a regular standing order for the lead"
@@ -745,9 +747,6 @@
    ],
    "Thank you for saying so, Mr Ray; it's the same trouble I had with the chart myself yesterday, and I'd far rather know. We'll go by the master's danger list, the lead and cross bearings, as you say.": [
     "cross bearings"
-   ],
-   "Thank you, Mr Ray, a fine night's work and exactly where I wanted her. I have the deck. I'm standing S under easy sail to bring Ushant well abaft the beam before I bear up for the Iroise, outside the Pierres Vertes and Pierres Noires, with the ebb after half past seven to carry us in. Turn in; I'll want you at eight bells in the morning watch.": [
-    "bear up"
    ],
    "Thank you, Mr Ray, and for owning the miss — keep a hand at the masthead on her now. She's to leeward and drawing ahead, so let her go; if she alters toward us, call me. For the night: at seven knots we'd have Ushant at half past midnight, three hours before the dawn, with the flood making toward the Four. So at sunset take in the gaff topsail, t'gallant and flying jib and let her jog at four or five knots, keeping SSW so the westing stays in hand. If the light on Ushant is raised, or by the account she comes within fifteen miles, heave to on the starboard tack and call me. I'll take the deck myself for the landfall at first light.": [
     "take in the gaff topsail",

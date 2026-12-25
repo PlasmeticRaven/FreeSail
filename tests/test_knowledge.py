@@ -4001,6 +4001,8 @@ REACHES = (
     ),
     ("do not let go the small bower and the best bower", "let go the best bower", "weigh"),
     ("do not steer north or west", "steer north, steer west", "steer south"),
+    ("do not steer north, west or south", "steer north, steer west, steer south", "steer east"),
+    ("do not set the royals till I come up. Tack ship.", "set the royals", "tack ship"),
     ("never furl the jib or the foresail", "furl the jib, furl the foresail", "furl the mainsail"),
     ("do not tack or wear ship", "tack ship, wear ship", "heave to"),
     ("no, weigh anchor", "", "weigh anchor"),
@@ -4008,6 +4010,97 @@ REACHES = (
     ("set the fore or main royal", "", "set the fore royal, set the main royal"),
     ("tack ship without delay or wear ship", "", "tack ship, wear ship"),
 )
+
+# THE SAFE SIDE (the lead's rule, nudge 558). What he says after an order, in its sentence or in
+# the next, that may be a "no" or a wait of the order's: it is no leave, though the reading knows
+# none of these by name...
+MAY_BE_OF_IT = (
+    "I do not want it done yet",
+    "but I would not have you do it",
+    "only it is not to be yet",
+    "not that I want it now",
+    "though not so soon",
+    "cancel that",
+    "but not just yet, sir",
+    "I never said you might do it",
+    "but do not do it till I come up",
+    "I have not given the word",
+    "nobody is to do it now",
+    "no, not yet",
+    "I would rather you did not do that now",
+    "but forget it",
+    "wait for my word",
+    "I do not want that now, Mr Pearce",
+)
+# ...and what has a thing of its own to forbid, gives a reason, or is of a case: his leave stands
+IS_OF_ANOTHER = (
+    "no need to ask",
+    "no shouting",
+    "and do not wait for me",
+    "I do not like the look of that sky",
+    "there is no danger in it",
+    "she will not take the ground",
+    "we shall not weather the point",
+    "and do not lose a moment",
+    "we have no time to lose",
+    "and do not touch the braces",
+    "do not carry anything away",
+    "the pilot is not aboard",
+    "I am not easy about the glass",
+    "do not let the hands dawdle",
+    "but do not if it blows",
+    "and let me hear no talking aloft",
+)
+
+
+@pytest.mark.parametrize(
+    "asked", ["set the royals", "tack ship", "steer west", "reef the topsails"]
+)
+def test_a_no_or_a_wait_that_is_placed_nowhere_is_taken_for_the_order_beside_it(asked):
+    """The lead's rule of the safe side: an officer refused asks his captain, and one wrongly given
+    leave acts. Each way of joining, and over an older leave, which is ended by the words."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+    order = grammar.parse(ship, asked, vocab)
+
+    def may(*told: str) -> bool:
+        return leave.told_covers(ship, list(told), asked, order, vocab)
+
+    for joint in (", ", "; ", ". "):
+        assert not [w for w in MAY_BE_OF_IT if may(f"{asked}{joint}{w}")], joint
+        assert not [w for w in MAY_BE_OF_IT if may(asked, f"{asked}{joint}{w}")], joint
+        assert not [w for w in IS_OF_ANOTHER if not may(f"{asked}{joint}{w}")], joint
+
+
+@pytest.mark.parametrize(
+    "time", ["", " yet", " till I come up", " now", " without my word", " until I say"]
+)
+def test_a_no_or_a_wait_after_two_things_is_of_both(time):
+    """The words' reader on de02c661 (nudge 558): the "no" stopped at whatever followed it, and "set
+    the jib and the royals when I give the word" was leave at once."""
+    from freesail.api.session import make_world
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+
+    def stand(*told: str) -> list[str]:
+        return [x.text for x in leave.leaves(ship, vocab, list(told))]
+
+    assert stand("set the main royal", f"do not set the fore or main royal{time}") == []
+    assert stand("steer west", f"do not steer north, west or south{time}") == []
+    for wait in (
+        "when I give the word",
+        "but not till I say",
+        "at my signal",
+        "with my leave only",
+    ):
+        assert stand(f"set the jib and the royals {wait}") == [], wait
+        assert stand(f"you may set the jib, the royals and the flying jib, {wait}") == [], wait
 
 
 @pytest.mark.parametrize("asked", ["set the royals", "tack ship", "heave to", "steer west"])
