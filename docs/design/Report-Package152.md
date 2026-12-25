@@ -109,3 +109,63 @@ On these pages the Chat column's "gives no tasks" is an absence: I found no pass
 Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, turns, release and the client; `harness.py`, `take_over`, `reseat`, `_reseat_now`; `settings.py`, the desktop entry; `claude_cli.py`, the harbour's own entry; `docs/agents/Harness.md`, sections 2 to 4.
 
 The rule on names is kept as the brief itself keeps it: a page's address is given because the brief asks for citations, and an address holds its maker's name.
+
+## Step 1: the probe
+
+`tools/door_probe.py`, with `tests/test_door_probe.py` (24 tests). One file, needing Python 3.11 or later and nothing else; it can be copied by itself to wherever the ships session wants it. It writes `door_probe_log.txt` beside itself, which git ignores.
+
+### 1.1 For the ships session: the entries
+
+In the desktop app's own file, under `mcpServers`, two entries of the one program. The second speaks only the older protocol, to show whether the app's "legacy" verdict turns on what a server says:
+
+```json
+"door-probe": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "app"]},
+"door-probe-older": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "app-older", "--only-older"]}
+```
+
+For the Code tab, in the `.mcp.json` of the folder it is opened on, since the pages say that only a server listed there, or in the program's own settings, is given tasks:
+
+```json
+"door-probe-project": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "project"]}
+```
+
+Then the app is quit completely and started again.
+
+### 1.2 For the owner: what to type
+
+In a new conversation, **of the same kind as the evening's**, one of these at a time. Then type nothing for ten minutes: whether the model comes back by itself is part of what is measured.
+
+> Call the door-probe tool hold with minutes 5, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is.
+
+> Call the door-probe tool wait_as_task with minutes 5, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is.
+
+Then the same two in a local session of the Code tab, with `door-probe-project` in place of `door-probe`. If a wait of 5 minutes goes well anywhere, the same with 120 shows whether hours do.
+
+The answer is the line the model gives, which is also the last line of the log. If the model gives none, "call the door-probe tool report" brings it.
+
+### 1.3 What the line says, and what follows
+
+| The line says | What it means for the bridge |
+|---|---|
+| "a call held for 5 minutes was CUT by the client after 180 seconds" | that kind of conversation cannot hold a call longer; the wait must be a task, or short |
+| "... ran to its end, and the model CAME BACK 3 seconds after" | hours by the held call as it is (measure 1 and 4), to be shown at 120 minutes |
+| "... ran to its end, but no model has come back with its code" | the wait held, and the model was not woken: the page must say that the captain is wanted |
+| "a task of 5 minutes ran to its end, and the model CAME BACK" | the road the owner asked for works there: step 3 |
+| "no task could be given, since the client did not declare tasks" | it does not, in that kind of conversation |
+| "was STOPPED with its program" | the client killed the program without a word |
+
+(Below ten minutes the line gives seconds: a wait of 5 minutes reads "300 seconds".)
+
+**How the program knows the model came back:** the result holds a code, and the model is asked to pass it to the tool `woken` at once. The program cannot see whether somebody typed in between, which is why the owner is asked not to.
+
+### 1.4 What the log holds
+
+The client's name, version, revision and the names of what it declares; the revision it asked for and the one answered; its first twelve messages by method; each call, its beats, its end and any cancellation. At each start, the programs above it by name, the names of environment variables that begin with the app's or the protocol's prefix, and the last part of the working folder's name. No value of a variable, no path, and nothing anyone wrote; a test puts a marked word everywhere a client can and looks for it.
+
+**One departure from what the lead asked:** where the working folder is the user's home, its last part is a person's name, so the log says `(home)`.
+
+### 1.5 What was run
+
+- The tests against a stand-in client of mine, and against the library's own client in both eras and in both guises.
+- Fourteen faults planted in copies of the program, one at a time: a cut not logged, a task given to a client that did not declare, a declaration remembered from an earlier call, a killed program not noticed, a client's words kept, and the like. Twelve were caught at first; the test of a cut was tightened and the other two are caught too. (The two guises and the lines at each start were added after that and had no faults planted.)
+- **Not run:** any real client. What the desktop app does is not known until the owner tries it.

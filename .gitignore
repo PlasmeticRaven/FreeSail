@@ -19,6 +19,8 @@ Thumbs.db
 freesail-seed*-tick*.json
 freesail-fault-*.txt
 day.json
+# what the door probe writes beside itself on the machine it is tried on (tools/door_probe.py)
+tools/door_probe_log.txt
 # the chart levels the tool builds and the repository does not carry (spec M5 §10): the
 # world at 2.5 minutes and the Atlantic at 30 seconds, tools/build_charts.py --world/--atlantic.
 # The corridor at level 1 (spec M6 §26, package 38; tools/build_charts.py --corridor) is the
