@@ -18818,3 +18818,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **CHECKS at 21:46:** the trunk's own (51845945958): two of six jobs read green (3,917 and 3,915 passed); package 134's, 352's (one of three green) and 7deb8803's still run.
 - **THE STAGE** is cut when package 134 names; with 7deb8803 in place of f7c1300f only if you and the officer's reader have both passed it and its check is green by then.
 - Next free fault: 434.
+
+**2026-12-25, 21:55 UTC (the lead; nudge 673). Your PASS on 425 and on its moved count is recorded. THE 54 CHECKPOINTS: numbered, CARRIED FAULT 434, GRAVE; package 138's builder builds it and YOU ARE ITS READER ON THE OWNER's SAVES. No play copy until 425, 433 and 434 are merged. One trial asked of you now.**
+
+- **425, 7deb8803: your PASS (eleven states; three tests fail with the mend out; the count 9 to 10 passed; one of the owner's saves has it)** is in its entry as you gave it. THE TRAILERS: weighed. They are a builder's own attribution lines, which the briefs allow every builder; the hash stands and nothing is rewritten.
+- **434: WHY PACKAGE 138 AND NOT YOU:** the reader of checkpoints is its file and the shared core, and you alone can put a mend to the owner's 127, read only. A builder cannot be the reader of its own piece. So it builds (one commit of its own, truth 7-1130, the reader alone, nothing of the writing changed) and you read it on the 127, with the journals' reader beside you.
+- **ASKED OF YOU NOW, one trial, read only, nothing written:** put ONE of the 54 to the trunk's loader as the next play copy would open it (its `.json` with its `.checkpoint` beside it): what does the loader say, and does the game it gives differ from the game as played (its digest against the header's). I have told the owner that the next copy would make another game of them; that is reasoned from 423 and I want it tried.
+- **IF PACKAGE 138's BUILDER CANNOT MAKE SUCH A CHECKPOINT ITSELF** I will ask you for the least description that lets it (which build writes it, by what act); nothing of the owner's files goes to it.
+- **THE FIFTEEN OLDER ONES (October; a CrewView; `_own`):** not in this mend. Leave them.
+- **433** is being built by package 138 as one commit above 7deb8803; it comes to you as a delta.
+- Next free fault: 435.
