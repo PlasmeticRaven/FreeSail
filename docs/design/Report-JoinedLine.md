@@ -10,7 +10,8 @@
 | what the captain told an officer is leave for what he told and no more (296, 298, 294) | with its readers' musts |
 | package 138 | `289d1f9c` |
 | the sleep and the berth (314) | `6b2ca14d` |
-| the join of the eight, and the further join (the readers' three musts) | `f6d6fd3d` |
+| the join of the eight | `6a35dd52` |
+| the readers' three musts above it, each by its hash; not the further join `f6d6fd3d` itself, which has the same three | `0684b7cd`, `c60ee3da`, `d046defb` |
 | a visiting captain's own ship is told when his station is let go (391) | in the join |
 
 Beside it and not in it: carried fault 399, `1d6a3639`.
