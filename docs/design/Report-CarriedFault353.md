@@ -42,3 +42,57 @@ of the game or its tests is changed there, and the two join without a conflict (
 
 **Its place:** after the first hash of the hails, as ruled. It touches `tools.py`, which others hold open:
 one new function and one condition in `call`, and nothing moved.
+
+## 2. The reader's must, and the naming again (25 December 2026, 07:28 UTC): e887b72c takes the place of 1c6ebf49. NOT YET NAMED: its runs are going
+
+**What was wrong in 1c6ebf49,** as the journals' reader found: it asked what the prompt answers of itself,
+and that names a sail and never asks where the asker stands. So an officer in the gunroom without the
+deck, or asleep there, was told every sail's state, a yard's and a mast's strain.
+
+**The mend is the reader's own, taken whole:** `tools.question` is gone, and `tools.call` asks
+`tools.reading_order`, which is what the player's seat asks. Against the trunk the code is now one condition.
+**I looked for a better one and found none:** with it the two seats are the same by one function.
+
+**Every question a model officer without the deck is now answered or refused as the player's seat is.**
+Tried with **536 ways of asking**: every reading the game's words have, with and without its article; each sail,
+some yards and masts, and the groups of sails; the four rooms; and four orders. Each was put to a model and to
+the player at the officer's seat, neither with the deck:
+
+| Where he stands | Refused for want of the deck, of 536: the trunk | 1c6ebf49 | e887b72c | the player | Answered to one and refused to the other |
+|---|---|---|---|---|---|
+| on the quarterdeck | 536 | 22 | 42 | 42 | **none** |
+| in the gunroom | 536 | 22 | 42 | 42 | **none** |
+| asleep in the gunroom | 536 | 22 | 42 | 42 | **none** |
+
+Awake, the words are the same too, but where they name him (13: who is at the station, and by what door).
+Asleep, a model is told "you are asleep", and the player's own question wakes him, as before.
+
+**1c6ebf49's seven tests, each against the player:**
+
+| Asked | The trunk | 1c6ebf49 and e887b72c, word for word the same | The player |
+|---|---|---|---|
+| `where am i` | refused | "Where am i: aboard the Amazon, on the quarterdeck." | the same |
+| `Where am I?` | refused | the same as that | the same |
+| `my keeping` | refused | "My keeping: You keep nothing, and nothing lies here." | the same |
+| `the wind` | refused | "The wind: 14 knots, from W, at the mean." | the same |
+| `what is in sight` | refused | "What is in sight: Godolphin Hill bearing N by E, ..." | the same |
+| `reckoning` | refused | "The reckoning: 49° 30' N, 5° 30' W by account; ..." | the same |
+| `the true wind`, from the gunroom | refused | "... to be had on deck, aloft or ashore; you are in the gunroom." | the same |
+
+**What changes from 1c6ebf49:**
+
+| | 1c6ebf49 | e887b72c | The player |
+|---|---|---|---|
+| a sail, a group of sails, a yard, a mast, by its name (`the fore topsail`, `the topsails`, `the sails`, `the main yard`) | told: "The fore topsail: loosed.", from the gunroom | refused for want of the deck, as on the trunk | refused |
+| `the booms`, `the sail room`, `the boatswain's store`, `the ground tackle` | refused | "The booms hold 12 spare spars: ...", and so for each | the same |
+| words that are half a question (`time`, `hold`, `course made good`, `distance to`) | some answered "not carried out", some refused | each as the player | the same |
+
+**Tests:** six more in `tests/test_officer.py`: the sails, a yard and a mast asked for on deck, in the gunroom
+and asleep there, while the captain has them handled; the four rooms; and 26 ways of asking put to a
+model and to the player, on deck and below, one answer for both. All six fail on 1c6ebf49. The first
+seven pass on both.
+
+**Where it meets the others:** it joins the trunk without a conflict, and package 138's tip, and the
+first hash of the hails (each tried by git, not pushed).
+
+**Runs:** those thirteen pass. The nine nearest files whole are running on e887b72c; the figures follow.
