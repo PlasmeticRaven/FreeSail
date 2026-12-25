@@ -106,6 +106,9 @@ no gun and no hand reads a top.
 
 - **The captain who is also the master** (the schooner's) goes aloft by one record and stays on the
   quarterdeck by the other, as before. That fault goes to package 151.
+- **`marines to the tops` is still taken on the xebec and the polacre-of-war,** which have none:
+  "eight of the 38 sent aloft as marksmen". It counts in a fight's figures
+  (`combat/small_arms.py`), so I found it and left it for the lead.
 - The poop, the waist, the other tops and the time a climb takes are package 151's names and orders.
 - The lookout's lower places on ten ships are the next hash.
 - Carried fault 146 stands (truth 7-284 on Python 3.13).

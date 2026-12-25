@@ -21,7 +21,8 @@ place it is now, it does not move.
 
 ## The ten that come down
 
-In nautical miles, in clear weather. Where the weather shuts in nearer, nothing changes.
+In nautical miles, by the earth's curve alone. **The game's weather shuts in nearer:** see "What a
+player would notice", below.
 
 | Ship | The eye | The sea's horizon | A sail 30 m high | Should stand on | Rests on |
 |---|---|---|---|---|---|
@@ -77,8 +78,52 @@ In nautical miles, in clear weather. Where the weather shuts in nearer, nothing 
   `lugger-roscoff` and `smack-falmouth`.
 - **Seven more name a cutter or a schooner among the other ships:** `convoy-six`, `encounter`,
   `merchant-brig`, `merchant-ship`, `naval-cruise`, `squadron`, `tender`.
-- **The pinned days that move are not counted yet.** I shall try the figures on a copy and send the
-  list before any is written.
+- **Seven pinned days move,** listed below, by the figure they record and nothing else. No height is
+  written yet.
+
+## What a player would notice
+
+**Hardly anything, and I had told the owner otherwise.** I gave the loss by the earth's curve alone,
+two miles and a quarter for the schooners. But the game's clearest weather lets a sail be seen 12
+miles off and no farther (`weather.VISIBILITY_NM`), and from every one of the lower heights the
+lowest-rigged ship is still over the horizon at 14.
+
+- **A sail is sighted no later** in any weather, from any of the ten.
+- **No light of 1805** is seen less far.
+- **A mountain over 300 m** is the one thing seen past 12 miles by day, in clear weather.
+  It is raised later by the whole loss: 2.3 miles from the schooners, 1.9 from the tartanes, 1.1
+  from the lugger, 0.9 from the cutter, 0.7 from the hermaphrodite brig and the smack, 0.1 from the
+  xebecs. The chart has 103.
+- **The lowest of the land,** a river's mouth or a flat point: 13 to 70 of the chart's 1,087 lower
+  marks, by as much at most.
+- **Three scenarios have no weather of their own,** all three the cutter's: `dispatches-falmouth`,
+  `first-action` and `leak`. There a sail 30 m high is sighted 0.9 of a mile nearer.
+
+## The pinned days that move
+
+The ten figures were tried on a copy, never committed, over the 3,443 tests that sail one of the ten
+hulls or read a lookout's height. **Every day that moves is the topsail schooner's,** her eye 18.5 m
+for 29.0. The cutter's, the smack's, the lugger's, the tartanes' and the xebecs' days are the same
+to the last line.
+
+| The day | Its log's digest, old | New |
+|---|---|---|
+| truth 77, the merchant half: the passage from Falmouth to Brest | df9e0d2e3f011897 | 1edf29d6e3a20eea |
+| the merchant passage at seed 7, its own constants | the same day | the same |
+| truth 78: the fake captain commands that passage | 9ab5c2beb3aca2a3 | 4467d8a4be167100 |
+| the merchant hauls off from a privateer and waits in the road | 71086bd222bea759 | 0bb23d30df7536eb |
+| in thick weather near the land the merchant runs for the road | 4603ff694a4b1e21 | 52de7a4b87e05d48 |
+| the schooner on an intent alone at seed 7 | 22afe7363d153f4c | 365637e2ca38510c |
+| the schooner with her octant, the log every two hours | 3180be129f92d576 | 1b24525ac789c6e2 |
+
+- **What is different, in words: nothing is sighted later in any of the seven.** Each sighting
+  records the height of the eye beside it, 18.5 for 29.0, and that figure is in the digest. With the
+  old figure in that one record and the new height everywhere else, all of them give their old
+  digests. The passage was also laid side by side: the same 3,157 lines, at the same moments, in the
+  same words.
+- **One more pin is the height itself,** in `tests/test_lookout.py`: it moves by design.
+- **Not tried:** truth 7-779's second half and a hull laid up at her anchor, two very long days.
+- **One failed on both trees,** truth 7-159, a floor on the pace that this machine is too slow for.
 
 ## The owner's answer
 
