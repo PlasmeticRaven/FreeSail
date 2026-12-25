@@ -101,7 +101,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from freesail.agents import consent, tools
+from freesail.agents import consent, kept, tools
 from freesail.agents import harness as harness_mod
 from freesail.agents.agent import (
     A_GLASS_S,
@@ -391,6 +391,14 @@ class Seat:
     held_at: float = 0.0
     # the call the door holds open now, or held last (package 152; `holds`)
     hold: Hold | None = None
+    # the word in the last line of the brief this seat's model was last given, by which a
+    # program that follows its door's shows that it holds that brief; whether one has been
+    # asked for it and has not answered, and what it sent as it asked for the station; and
+    # until when the station is kept, its door gone, on the desk's clock (package 152; `kept`)
+    takes_up: bool = False  # the door says that it can be asked; every other is as before
+    brief_word: str = ""
+    asking: dict[str, Any] | None = None
+    kept_until: float | None = None
     # the director's seat the door is admitted under (package 67; `world.seats.match`),
     # its key on the parent World, and the World it is held on; "" for none
     director_seat: str = ""
@@ -510,7 +518,10 @@ def _how_let_go(name: str, ship: str) -> str:
     """How a station that is held is let go, for whoever is refused it: `stand down` is said to a
     station of the ship the player is in, and reaches no other's."""
     if ship:
-        return "It is let go by its holder's own word, or when its door is stopped"
+        return (
+            "It is let go by its holder's own word, or when its door is stopped (a chat "
+            f"client's, {kept.KEPT_S / 60:g} minutes after)"
+        )
     return f"Stand it down first ('stand down the {name}' in the game)"
 
 
@@ -810,9 +821,19 @@ class Desk:
                 # the clock stopped by a fault (`core.fault`): no station is taken in this
                 # game, and no consent question put for one that could not be given
                 raise DeskError(409, stopped)
-            reconnected = not launch and reserved is None and _reconnected(seat, model_name)
+            # (a seat this desk keeps is asked for its word and not taken at its time: 152)
+            by_time = bool(director_seat) or name == "director"
+            reconnected = (
+                by_time and not launch and reserved is None and _reconnected(seat, model_name)
+            )
             if seat is not None and not seat.released:
                 if reserved is not None or launch or seat.harbour_mcp:
+                    if seat.kept_until is not None:
+                        raise DeskError(
+                            409,
+                            f"The station of the {name} is kept for {seat.who}, whose door has "
+                            f"closed. {_how_let_go(name, ship)}, and then it may be taken.",
+                        )
                     raise DeskError(409, "An MCP client is already connected to this seat.")
                 if seat.model_name != model_name:
                     raise DeskError(
@@ -821,6 +842,10 @@ class Desk:
                         f"is held is taken by nobody else. {_how_let_go(name, ship)}, and "
                         "then the same model or another may take it.",
                     )
+                # (a door that does not say it can be asked is given the brief whole)
+                asked = door == "mcp" and body.get("takes_up") and seat.brief_word
+                if asked and self._keeps(seat):
+                    return self._ask_for_the_word(seat, body)
                 return self._attach(seat, door, body) | (
                     {"reconnected": True} if reconnected else {}
                 )
@@ -873,6 +898,7 @@ class Desk:
                 budget_tokens=int(budget) if budget else None,
                 address=key_name,
                 harbour_mcp=launch,
+                takes_up=bool(body.get("takes_up")),
             )
             ask_again = bool(body.get("ask_again"))
             opted_out = decided.ask_again and not ask_again
@@ -1111,7 +1137,142 @@ class Desk:
                     + (f", the handover fold at {budget:,} tokens" if budget else "")
                     + "."
                 ).strip()
+        self._unkeep(seat)
+        self._new_word(seat)
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
+
+    # -- a station kept while its door is gone (package 152; `freesail/agents/kept.py`) ---
+
+    def _keeps(self, seat: Seat) -> bool:
+        """Whether this seat is one the desk keeps when its door goes: a station held through
+        the MCP door by a client the owner's own program started, whose bridge can be asked for
+        the word of its brief (`takes_up`). Not one the harbour started
+        a session for (its end is the session's), nor a director's or one under a director's
+        seat, nor any in a game whose clock a fault has stopped."""
+        return (
+            seat.door == "mcp"
+            and seat.takes_up
+            and seat.phase == STATION
+            and seat.harness is not None
+            and not seat.released
+            and not seat.harbour_mcp
+            and not seat.director_seat
+            and seat.station != "director"
+            and not self.stopped_words()
+        )
+
+    def _new_word(self, seat: Seat) -> None:
+        """The word of a brief about to be given, new each time."""
+        seat.asking = None
+        seat.brief_word = kept.new_word() if self._keeps(seat) else ""
+
+    def _keep(self, seat: Seat, reason: str) -> None:
+        """The door's client has gone: the game is saved, as it was when the station was let go
+        then, and the station is kept as it is for `KEPT_S`. A program that was asked for the
+        word and went without giving it does not begin the time again."""
+        h = seat.harness
+        assert h is not None
+        if seat.kept_until is None:
+            seat.kept_until = time.monotonic() + kept.KEPT_S
+            kept.keep(h, True)
+            # by weak references: a game that is over is not held in memory by its clock
+            desk, held = weakref.ref(self), weakref.ref(seat)
+            clock = threading.Timer(kept.KEPT_S, _time_is_up, (desk, held, seat.kept_until))
+            clock.daemon = True
+            clock.start()
+            if h.save_fn is not None:
+                h.save_fn(h.world, f"the {seat.station}'s door closed: {reason}")
+        self.say(f"FreeSail: {self.kept_words(seat)}")
+
+    def _unkeep(self, seat: Seat) -> None:
+        seat.kept_until = None
+        if seat.harness is not None:
+            kept.keep(seat.harness, False)
+
+    @staticmethod
+    def kept_words(seat: Seat) -> str:
+        """The owner's words for a station that is kept: until when, and how it is let go now."""
+        left = max(0.0, (seat.kept_until or 0.0) - time.monotonic())
+        # (no order of the player's reaches another ship's station: `_how_let_go`)
+        now = "" if seat.ship else f"; 'stand down the {seat.station}' lets it go now"
+        return (
+            f"The {seat.station}'s door has closed. The station is kept until "
+            f"{kept.by_the_clock(left)} by your clock{now}."
+        )
+
+    def time_is_up(self, seat: Seat, until: float) -> None:
+        """Nobody came back: the station is let go, as a door's closing let it go before."""
+        with self.lock:
+            if seat.kept_until != until or seat.harness is None:
+                return
+            # (left meanwhile, or taken again since by a road that is not this desk's: the time
+            # is the kept seating's, and puts nobody else out)
+            still = kept.is_kept(seat.harness)
+            self._unkeep(seat)
+            if not still:
+                return
+            seat.asking = None
+            if seat.parent is not None and seat.parent is not self.world():
+                return  # another game has been started in this one's place
+            minutes = f"{kept.KEPT_S / 60:g} minutes"
+            self.say(
+                f"FreeSail: nobody came back to the {seat.station}'s station in {minutes}, and "
+                "it is let go."
+            )
+            self._let_go(seat, f"the client disconnected, and was not back in {minutes}")
+            seat.bump()
+            self.changed()
+
+    def _let_go(self, seat: Seat, reason: str) -> None:
+        h, by = seat.harness, DOORS[seat.door][1]
+        assert h is not None
+        if self.stopped_words() and not h.agent.released:
+            self._leave_stopped(h, "stand_down", reason, by)
+        else:
+            h.door_act("stand_down", reason, by)
+
+    def _ask_for_the_word(self, seat: Seat, body: dict[str, Any]) -> dict[str, Any]:
+        """Another program of the same model asks for a station that is held: it is given the
+        seating's key, so that it can leave, and nothing else of the station's, until it has
+        answered (`_taken_up`). What the ship cannot wait to have said comes with the question."""
+        seat.key = _new_key()
+        seat.asking = dict(body)
+        seat.bump()
+        stream = seat.stream()
+        urgent: list[str] = []
+        for t in stream[_read_to(stream) :]:
+            if t.role != DATA:
+                continue
+            urgent += [
+                f"{e.get('stamp')}  {e.get('text')}"
+                for e in t.content.get("log") or []
+                if e.get("severity") == "urgent"
+            ]
+            if t.content.get("question"):
+                urgent.append(f"The captain asks: {t.content['question']}")
+        n = len(stream)
+        answer = self._answer(seat, n, stream) | {"since": n, "key": seat.key}
+        # (how long this client lets a call be held, and not the one before it)
+        client = " ".join(str(body.get("client") or "").split())
+        answer["client_cut"] = self.cuts.limit((seat.address, seat.model_name, client))
+        return answer | {"asks_word": True, "urgent": list(dict.fromkeys(urgent))}
+
+    def _taken_up(self, seat: Seat, said: Any) -> dict[str, Any]:
+        """What the program asked for the word gave. The right one: the station as it was,
+        nothing done to it and nothing written, and the turns from its brief on, with how many
+        of them its model had answered. Anything else: the brief whole, and a new word."""
+        body, seat.asking = seat.asking or {}, None
+        self._unkeep(seat)
+        if not kept.same_word(said, seat.brief_word):
+            return self._attach(seat, "mcp", body) | {"taken_up": False}
+        seat.client = " ".join(str(body.get("client") or "").split()) or seat.client
+        stream = seat.stream()
+        since = max((i for i, t in enumerate(stream) if t.role == OPERATOR), default=0)
+        self.say(f"FreeSail: {seat.who} is back at the {seat.station}'s station, as it was.")
+        seat.bump()
+        self.changed()
+        answer = self._answer(seat, since, stream) | {"since": since, "key": seat.key}
+        return answer | {"taken_up": True, "read_to": max(since, _read_to(stream))}
 
     @staticmethod
     def _door_of(seat: Seat) -> tuple[str, ...]:
@@ -1155,6 +1316,7 @@ class Desk:
         seat.door = door
         seat.client = " ".join(str(body.get("client") or "").split()) or seat.client
         seat.door_note = str(body.get("door_note") or "").strip() or seat.door_note
+        seat.takes_up = bool(body.get("takes_up"))
         if stopped and seat.phase == STATION and seat.harness is not None:
             # the clock stopped by a fault: the station as it was left, read from its last
             # brief on, with the game's word of it, and nothing made anew of a world whose
@@ -1176,6 +1338,8 @@ class Desk:
             h.door_act("door", seat.model_name, door)
             since = len(seat.archive) + len(h.turns) - seat.base
             h.take_over(h.model, save=self._saver(seat), door_note=self._note(seat, seat.record))
+        self._unkeep(seat)
+        self._new_word(seat)
         self.say(
             f"FreeSail: {seat.who} takes up the {seat.station}'s station again; the door "
             "that held it before is no longer answered."
@@ -1267,6 +1431,18 @@ class Desk:
                     seat.hold.over = True
                     self.cuts.saw(self._door_of(seat), float(body["client_cut"] or 0.0))
                 return self._answer(seat, before)
+            if "take_up" in body:
+                # what a new program gives for the word of the seating: the door's field and no
+                # reply, so that the word is in no transcript (package 152; `kept`)
+                if seat.asking is None or seat.released:
+                    return self._answer(seat, before)
+                return self._taken_up(seat, body["take_up"])
+            if seat.asking is not None and not seat.released and not _a_way_out(reply):
+                return self._answer(seat, before) | {
+                    "out_of_turn": True,
+                    "words": "This door has been asked for the word of its seating (take_up), "
+                    "and nothing is run until it has answered.",
+                }
             if body.get("hold"):
                 seat.hold = Hold(float(body["hold"]))
             if seat.phase == STOPPED:
@@ -1726,7 +1902,9 @@ class Desk:
         (it closed, its client disconnected, Ctrl-C). A station is stood down with a save
         and the reason journaled; a consent conversation ends without a record. Only the
         door that holds the seating's key releases it (package 37g: a stale door quitting
-        stood down another door's station)."""
+        stood down another door's station). A station held through the MCP door is not stood
+        down at once: a client that cuts a call ends its door too, and it is kept for a time
+        (package 152; `_keep`)."""
         reason = " ".join(str(reason or "").split()) or "the door closed"
         with self.lock:
             seat = self._seat(name, key, ship)
@@ -1738,12 +1916,14 @@ class Desk:
                     "written."
                 )
                 self.say(f"FreeSail: {seat.words}")
+            elif self._keeps(seat):
+                self._keep(seat, reason)
+                seat.bump()
+                self.changed()
+                return self._answer(seat, len(seat.stream())) | {"words": self.kept_words(seat)}
             elif seat.phase == STATION and seat.harness is not None:
-                h, by = seat.harness, DOORS[seat.door][1]
-                if self.stopped_words() and not h.agent.released:
-                    self._leave_stopped(h, "stand_down", reason, by)
-                else:
-                    h.door_act("stand_down", reason, by)
+                self._unkeep(seat)  # (left by its own word or the captain's meanwhile)
+                self._let_go(seat, reason)
             seat.bump()
             self.changed()
             return self._answer(seat, len(seat.stream()))
@@ -1810,6 +1990,7 @@ class Desk:
                 and world_of(seat.hull) is world
                 and isinstance(h.model, RemoteModel)
                 and h.floor == "model"
+                and seat.kept_until is None  # (its door has gone: nobody to wait for)
             ):
                 aboard = f" of {seat.ship}" if seat.ship else ""
                 return f"the {seat.station}{aboard}"
@@ -1843,6 +2024,12 @@ class Desk:
                 d["station"] = name
             d["ident"] = h.ident
             d["line"] = _station_line(d)
+            gone = next(
+                (s for s in self.seats.values() if s.harness is h and s.kept_until is not None),
+                None,
+            )
+            if gone is not None and not h.agent.released:
+                d["line"] = f"{d['line']} {self.kept_words(gone)}"  # on the page and the prompt
             out.append(d)
         for seat in self.seats.values():
             if seat.phase == STATION or (not seat.ship and seat.station in world.agents):
@@ -1984,6 +2171,8 @@ class Desk:
             # that keeps the turns reads them again when it moves (package 28d)
             "revision": h.revision if h is not None else 0,
         }
+        if seat.brief_word and seat.asking is None and self._keeps(seat):
+            out["brief_word"] = seat.brief_word  # the door writes it at the end of the brief
         limit = self.cuts.limit(self._door_of(seat))
         if limit is not None:
             out["client_cut"] = limit  # the door holds no call longer than this (package 152)
@@ -2024,6 +2213,25 @@ def not_on_record_words(model_name: str, why: str) -> str:
     )
 
 
+def _read_to(stream: list[Turn]) -> int:
+    """How far a seat's model has shown that it has read: to its last reply, or the brief it was
+    sent since. What lies past it may have reached nobody."""
+    return 1 + max((i for i, t in enumerate(stream) if t.role in (MODEL, OPERATOR)), default=-1)
+
+
+def _a_way_out(reply: Reply) -> bool:
+    return opt_out_in(reply) is not None or any(
+        c.name in ("opt_out", "stand_down", "hand_over") for c in reply.calls
+    )
+
+
+def _time_is_up(desk: Any, seat: Any, until: float) -> None:
+    """A kept station's clock has run out (`Desk._keep`), where the game is still there."""
+    d, s = desk(), seat()
+    if d is not None and s is not None:
+        d.time_is_up(s, until)
+
+
 def _reconnected(seat: Seat | None, model_name: str) -> bool:
     """Whether a door asking for a station is the same model's door come back soon after
     it last held a call open for the next turn (package 68; the cold review of 2026-10-22, R-25: the
@@ -2031,7 +2239,8 @@ def _reconnected(seat: Seat | None, model_name: str) -> bool:
     time the model was sent its whole station brief, 32 to 41 thousand characters, in
     place of the result): within `RECONNECT_S` of real time it is the same conversation,
     a cut call, and the door is told so (`reconnected`), so that it delivers the turn and
-    not the brief again."""
+    not the brief again. Since package 152 for a director's seat alone: every other is asked
+    for the word of its brief, and is not taken at its time (`Desk._ask_for_the_word`)."""
     if seat is None or seat.model_name != model_name or seat.phase not in (STATION, STOPPED):
         return False
     if seat.harness is None:
@@ -2068,7 +2277,16 @@ def _station_line(d: dict[str, Any]) -> str:
 
 
 # The fields of a reply's body that are the door's and not the model's (package 117)
-DOOR_FIELDS = ("key", "since", "ship", "served_tokens", "cut_off", "hold", "client_cut")
+DOOR_FIELDS = (
+    "key",
+    "since",
+    "ship",
+    "served_tokens",
+    "cut_off",
+    "hold",
+    "client_cut",
+    "take_up",
+)
 
 
 def _holds_token(text: str) -> bool:
@@ -2204,6 +2422,7 @@ class GameClient:
         mcp_game: str = "",
         harbour_mcp: str = "",
         hold: float = 0.0,
+        takes_up: bool = False,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model_name": model_name,
@@ -2232,6 +2451,8 @@ class GameClient:
             body["mcp_game"] = mcp_game
         if harbour_mcp:
             body["harbour_mcp"] = harbour_mcp
+        if takes_up:
+            body["takes_up"] = True  # it can be asked for the word of its brief (package 152)
         if hold:
             body["hold"] = float(hold)  # how long the door holds a call open (package 152)
         # the answer carries the turns from where this door starts reading (the start, or
@@ -2274,6 +2495,19 @@ class GameClient:
         path = f"/api/agents/{self.name}/reply"
         answer = self._request("POST", path, json=body)
         return self._took(answer) if advance else answer
+
+    def take_up(self, word: str) -> dict[str, Any]:
+        """Give the game what the model gave for the word of its seating (package 152): the
+        answer is a stationing's, with the station as it was or its brief sent again."""
+        path = f"/api/agents/{self.name}/reply"
+        body = {"take_up": word, "since": self.cursor, "key": self.key, **self._ship_param()}
+        answer = self._took(self._request("POST", path, json=body))
+        if "taken_up" in answer:
+            self.key = str(answer.get("key") or self.key)
+            self.origin = int(answer.get("since") or 0)
+            self.revision = int(answer.get("revision") or 0)
+            self.stale = False
+        return answer
 
     def client_cut(self, after: float) -> None:
         """Tell the game that the door's client cut a held call after so many seconds

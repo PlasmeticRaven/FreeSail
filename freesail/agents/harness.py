@@ -154,6 +154,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
+from freesail.agents import kept as kept_mod
 from freesail.agents import tools
 from freesail.agents.agent import (
     A_GLASS_S,
@@ -3653,6 +3654,9 @@ class Harness:
         if not a.paused:
             self._paused_real = None
             return False
+        if kept_mod.is_kept(self):
+            self._paused_real = None  # its door has gone, and it is kept for its own time (152)
+            return False
         now = time.monotonic() if now is None else now
         if since is not None:
             self._paused_real = since
@@ -6434,6 +6438,8 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
+        if kept_mod.is_kept(h):
+            continue  # its door has gone: no model is thinking, and the clock runs (152)
         sample = h.open_sample
         if sample is None:
             continue

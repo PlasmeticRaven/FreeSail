@@ -343,3 +343,55 @@ A stand-in client that declares tasks and one that does not, over stdio with a r
 "As played" is the log's digest the same, and the deck and the rules' captain as they were at the save.
 
 (1) By its acts, a captain seated again without the deck comes back marked as held and stood in for, where in play he was marked as not held. The rules' captain commands her either way. **The merged tip does this by itself, without a line of mine** (`core/acts.py` tells the captain afresh when it sets a station's state), so it is reported and not changed.
+
+## Step 2 (b): the kept seat
+
+**The owner's word** (25 December 2026, through the lead): "Build the kept seat". Built as section 0.4 has it, in commits of its own above the join. The new part is `freesail/agents/kept.py` and `Desk`'s functions from `_keeps` to `_taken_up` (`remote.py`); in `mcp_server.py`, `_for_the_word` and the last line of the brief.
+
+### What a model meets
+
+1. The first call of a new program at a station still held is not run. It is told that the station is held through a door that has closed, and asked for the word in the last line of its brief. An urgent line or the captain's question is said in the same result.
+2. **The right word:** the station as it was, and any turn it had not answered. No brief, nothing written in the log, the journal or the transcript, no new seating.
+3. **Anything else:** the brief whole, first, with a new word in it. The station keeps its deck and its stand-by.
+
+### What a wrong try costs
+
+The brief whole, and the word is new after it. There is one try, at about three and a half million, and nothing is asked after it, so nobody comes nearer to the word by trying. The model then holds the brief and is at the station: a wrong try harms nobody, and only costs the length of a brief.
+
+### What it does beside the design, each because the design needs it
+
+- **A kept station does not hold the clock.** A model's open turn slows the clock to real time, or stops it in lockstep. With nobody at the other end that would have been half an hour.
+- **The ten minutes of an unanswered pause do not shorten the thirty.** At a fast clock a silent station is paused within minutes, and would have been let go at ten.
+- **A bridge that does not say it can be asked is treated as before in everything:** let go as its door closes, given the brief whole. So an older bridge, or any other program at the API, meets nothing new.
+- **One tool more,** `take_up`, in the list of a bridge a chat client starts. The sessions the harbour starts and the director's bridge do not have it.
+
+### What is not mended, or is a little worse
+
+- **A new chat that shares the running program of an old one** is asked nothing, and is told nothing of the brief unless the owner attaches it. The bridge cannot see that the chat changed. It is so on the trunk.
+- **A station on another ship** cannot be let go early by the owner: no order of the player's reaches it, and stopping its door, which did it before, now begins the half hour. The refusal says so ("a chat client's, 30 minutes after"). The model can still leave at once.
+- **A session the harbour is asked to start** at a kept station is refused until the station is let go, and the refusal says how.
+- **A model that comes back to a station paused for its silence** finds it paused, and the captain is asked, as today.
+- **A director's seat** through a chat client is as it was, carried fault 389 with it: within five minutes it is taken for the same conversation. It was to be left untouched.
+
+### A save, a load and a replay
+
+The half hour is the desk's and not the game's. A game loaded from a save made meanwhile holds the station for the model that had it, deck and stand-by with it, with no half hour running; that model is given the brief whole. A game in which a station was kept, taken up, kept again and let go replays to its digest by its transcripts and by its acts.
+
+### Tests that changed their meaning, old beside new
+
+| Test | It held | It holds now |
+|---|---|---|
+| the client going away (`test_mcp_server.py`) | the station released with a save | gone; `test_kept_seat.py`: kept with a save, then let go after its time with the reason |
+| a quick reconnect after a held call | within five minutes, no brief | gone; the word decides, not the time |
+| a bridge restarted for the same model | the brief at the first call | asked at the first call, the brief at the second |
+| a key refused; a late call of an earlier seating | the second program's first call seats it | its second does |
+| the bridge over stdio, at its end | the station released | kept, and the page's line says until when |
+| the tools listed | ending in `say` | ending in `say`, `take_up` |
+
+### What was tried
+
+30 tests in `tests/test_kept_seat.py`; two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
+
+### The harness's page, old beside new
+
+`docs/agents/Harness.md`: the paragraph "A quick reconnect is a cut call" is replaced by "A station is kept for its model when its door closes"; "When Claude Desktop closes" said that the station is released, and says that it is kept for half an hour; "A new chat" said that it "uses the same bridge", and says that it may, and that no word is asked there; the count of tools ("thirteen") is gone. The old words whole are in the commit.

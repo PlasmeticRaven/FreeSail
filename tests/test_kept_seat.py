@@ -1,0 +1,511 @@
+"""A station kept for its model after its client's end of the MCP door has closed (package 152,
+step 2 (b); the owner, 25 December 2026: "Build the kept seat"; `freesail/agents/kept.py`):
+half an hour of real time, taken up again as it was by a program that shows it holds the
+brief, by the word in the brief's last line; anything else is given the brief whole.
+
+The bridges here are driven against a game in the test's own process, but for the last tests,
+where the bridge is the real program, started, killed and started again as a client does it,
+against a game on a local port. No real client and no model."""
+
+from __future__ import annotations
+
+import json
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("mcp")
+pytest.importorskip("fastapi")
+
+from test_mcp_server import FRIGATE, ROOT, WEIGHTS, Game, _free_port, frigate_world  # noqa: E402
+
+from freesail.agents import OPT_OUT_TOKEN, Fake, consent, kept, remote  # noqa: E402
+from freesail.agents import harness as H  # noqa: E402
+from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.agent import A_GLASS_S  # noqa: E402
+from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
+from freesail.ui.console import Pace  # noqa: E402
+
+BRIEF = "This is a message from the harness of FreeSail"
+WORD = re.compile(r"The word of this seating is: ([a-z]+ [a-z]+ \d{3})\.")
+OFFICER = "officer of the watch"
+
+
+def read_whole(b: M.Bridge, first: str) -> str:
+    """A result read to its last part, as a model reads it."""
+    out = [first]
+    while "and the result is not whole" in out[-1]:
+        out.append(b.serve("state", {}))
+    return "\n".join(out)
+
+
+class Seated:
+    """A game with an officer at the watch through a bridge, the deck given, standing by."""
+
+    def __init__(self, tmp_path: Path):
+        consent.Record(
+            WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
+        ).write(tmp_path / "consent")
+        self.g = Game(tmp_path)
+        self.b, brief = self.program()
+        self.brief = read_whole(self.b, brief)
+        self.word = WORD.search(self.brief)[1]
+        assert self.g.world.submit("you have the deck").kind == "agent.deck"
+        self.b.serve("stand_by", {"until": "eight bells"})
+        assert self.h.agent.has_deck and self.h.agent.standing_by
+
+    def program(self, wait: float = 0.0) -> tuple[M.Bridge, str]:
+        """Another bridge, as a client starts one, and its first result."""
+        client = GameClient("http://localhost:8000", "officer", http=self.g.http)
+        b = M.Bridge(client, WEIGHTS, wait=wait, slice_s=0.05, tell_owner=lambda text: None)
+        return b, b.serve("state", {})
+
+    @property
+    def h(self) -> Any:
+        return self.g.world.agents[OFFICER]
+
+    @property
+    def desk(self) -> remote.Desk:
+        return self.g.driver.desk
+
+    @property
+    def seat(self) -> remote.Seat:
+        return self.desk.seat_at(OFFICER)
+
+    def as_it_is(self) -> tuple[Any, ...]:
+        """All that a kept station must not lose, and what would show that it was touched."""
+        a = self.h.agent
+        return (
+            a.has_deck,
+            a.stand_by.words if a.stand_by else None,
+            a.seatings,
+            len(self.h.transcript),
+            len(self.h.turns),
+            len(self.h.journal.entries),
+            self.g.world.log.digest(),
+        )
+
+    def time_runs_out(self) -> None:
+        self.desk.time_is_up(self.seat, self.seat.kept_until)
+
+
+@pytest.fixture
+def s(tmp_path):
+    return Seated(tmp_path)
+
+
+def test_the_word_is_the_briefs_last_line_and_new_with_each_brief(s):
+    assert s.brief.rstrip().split("\n")[-2].startswith("The word of this seating is: ")  # (the
+    # last line of all is the part's own, "the last: the result is whole now")
+    assert s.b.brief_prompt().rstrip().split("\n")[-1].count(s.word) == 1
+    s.b.close()
+    b, _ = s.program()
+    again = read_whole(b, b.serve("take_up", {}))
+    assert BRIEF in again and WORD.search(again)[1] != s.word
+    words = {kept.new_word() for _ in range(200)}
+    assert len(words) == 200 and all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words)
+
+
+@pytest.mark.parametrize("ended", ["the program let go", "the program killed"])
+def test_with_the_word_the_station_is_as_it_was_and_no_brief_is_sent(s, ended):
+    """The deck, the stand-by and the game untouched, by a program that leaves in good order
+    (carried fault 388: all was lost) and by one killed without a word."""
+    was = s.as_it_is()
+    if ended == "the program let go":
+        s.b.close()
+    b, asked = s.program()
+    assert asked.startswith("Your call was not run. This station is held already")
+    assert BRIEF not in asked and s.word not in asked
+    back = b.serve("take_up", {"word": s.word})
+    assert back.startswith(M.AS_IT_WAS_WORDS) and BRIEF not in back
+    assert "You are standing by until eight bells" in back
+    assert s.as_it_is() == was
+    assert s.seat.kept_until is None and not kept.is_kept(s.h)
+    # the same word serves the next program, since the brief is the same
+    b.close()
+    c, _ = s.program()
+    assert c.serve("take_up", {"word": s.word.upper().replace(" ", "-")}).startswith(
+        M.AS_IT_WAS_WORDS
+    )
+
+
+def test_a_captains_question_put_while_the_door_was_gone_is_not_lost(s):
+    """Carried fault 388: it was in nobody's next result. It is said with the asking, and is
+    the open turn once the station is taken up."""
+    s.b.close()
+    s.g.world.submit("ask the officer how the sails are drawing")
+    b, asked = s.program()
+    assert f"{M.ASKED_URGENT}The captain asks: how the sails are drawing" in asked
+    back = b.serve("take_up", {"word": s.word})
+    assert back.startswith("Your turn is open") and "how the sails are drawing" in back
+    assert b.serve("answer", {"text": "They draw well."}) == "Heard."
+
+
+@pytest.mark.parametrize("gave", ["nothing", "a wrong word", "another tool", "another seating's"])
+def test_anything_else_is_given_the_brief_whole_first(s, gave):
+    """Carried fault 389, and the lead's condition: who does not show it holds the brief is
+    given it. A wrong try costs the brief whole, and the word is new after it."""
+    old = s.word
+    if gave == "another seating's":
+        s.b.close()
+        c, _ = s.program()
+        read_whole(c, c.serve("take_up", {}))  # a new brief, and with it a new word
+        s.b = c
+    now = s.seat.brief_word
+    s.b.close()
+    b, asked = s.program()
+    given = {
+        "nothing": lambda: b.serve("take_up", {}),
+        "a wrong word": lambda: b.serve("take_up", {"word": "amber apple 100"}),
+        "another tool": lambda: b.serve("submit_order", {"text": "set the royals"}),
+        "another seating's": lambda: b.serve("take_up", {"word": old}),
+    }[gave]()
+    whole = read_whole(b, given)
+    assert BRIEF in whole and now not in whole
+    new = WORD.search(whole)[1]
+    assert new not in (now, old)
+    # neither the old word nor the new is any use to it now: nothing is asked
+    for word in (now, new):
+        assert b.serve("take_up", {"word": word}) == M.NOTHING_ASKED_WORDS
+    # the station is its own all the same, with the deck it had, and no order was run unread
+    assert s.h.agent.has_deck and s.h.agent.seatings == 1
+    assert not [e for e in s.g.world.log if "royals" in e.text and e.kind.startswith("order")]
+
+
+def test_a_new_chat_is_never_told_that_it_holds_a_brief(s):
+    s.b.close()
+    b, asked = s.program()
+    assert "If you were not, or no longer have it, call take_up with nothing" in asked
+    assert "the brief you hold" not in asked
+    assert BRIEF in read_whole(b, b.serve("readings", {}))
+
+
+@pytest.mark.parametrize("way", ["opt_out", "stand_down", "the token"])
+def test_the_ways_out_are_not_held_back_and_a_station_left_is_not_kept(s, way):
+    s.b.close()
+    b, _ = s.program()
+    name, args = {
+        "opt_out": ("opt_out", {}),
+        "stand_down": ("stand_down", {"note": "All well."}),
+        "the token": ("take_up", {"word": OPT_OUT_TOKEN}),
+    }[way]
+    b.serve(name, args)
+    assert s.h.agent.released
+    b.close()
+    assert s.seat.kept_until is None and not kept.is_kept(s.h)
+    # and as the very first call of the new program, before it has been asked anything
+    assert "is kept until" not in s.desk.lines()[0]
+
+
+def test_a_way_out_as_the_first_call_is_taken_at_once(s):
+    s.b.close()
+    client = GameClient("http://localhost:8000", "officer", http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("opt_out", {})
+    assert s.h.agent.released
+
+
+def test_a_station_left_by_its_own_word_is_let_go_when_its_door_closes(s):
+    s.b.serve("stand_down", {"note": "All well."})
+    s.b.close()
+    assert s.h.agent.released and s.seat.kept_until is None
+
+
+def test_after_its_time_the_station_is_let_go_and_the_owner_told(s):
+    s.b.close()
+    until = s.seat.kept_until
+    assert 1790 < until - time.monotonic() <= kept.KEPT_S == 30 * 60
+    assert "'stand down the officer of the watch' lets it go now" in s.desk.lines()[0]
+    assert any("The station is kept until" in w for w in s.g.said)
+    s.desk.time_is_up(s.seat, until - 1)  # an earlier closing's clock: not this one's
+    assert not s.h.agent.released
+    s.time_runs_out()
+    assert s.h.agent.released and "is kept until" not in s.desk.lines()[0]
+    assert "the client disconnected, and was not back in 30 minutes" in s.h.agent.released_reason
+    assert any("nobody came back to the officer of the watch's station" in w for w in s.g.said)
+    # whoever comes after it is seated as at any seating, with the brief whole
+    b, first = s.program()
+    assert BRIEF in read_whole(b, first) and s.h.agent.seatings == 2
+
+
+def test_the_clock_itself_lets_it_go(tmp_path, monkeypatch):
+    monkeypatch.setattr(kept, "KEPT_S", 0.2)
+    s = Seated(tmp_path)
+    s.b.close()
+    end = time.monotonic() + 30
+    while not s.h.agent.released:
+        assert time.monotonic() < end, "it was never let go"
+        time.sleep(0.02)
+
+
+def test_a_program_that_is_asked_and_goes_does_not_begin_the_time_again(s):
+    s.b.close()
+    until = s.seat.kept_until
+    b, _ = s.program()
+    b.close()
+    assert s.seat.kept_until == until
+
+
+def test_the_captains_word_lets_a_kept_station_go_at_once(s):
+    s.b.close()
+    s.g.world.submit("stand down the officer")
+    assert s.h.agent.released and "is kept until" not in s.desk.lines()[0]
+    # seated again by a road that is not the desk's: the old mark is not the new seating's
+    s.h.reseat(Fake([""], loop=True), identity=WEIGHTS, door="repl")
+    assert not kept.is_kept(s.h)
+    s.time_runs_out()  # its clock runs out on a station already let go: nothing is done to it
+    assert not s.h.agent.released
+
+
+def test_another_model_is_refused_a_kept_station_and_told_how_it_is_let_go(s):
+    s.b.close()
+    client = GameClient("http://localhost:8000", "officer", http=s.g.http)
+    b = M.Bridge(client, "another-made-up-model", wait=0.0, tell_owner=lambda text: None)
+    assert "Stand it down first" in b.serve("state", {})
+
+
+def test_a_kept_stations_open_turn_does_not_hold_the_clock(s):
+    """Nobody is thinking: the game runs on at the owner's own pace, and in lockstep too."""
+    s.b.serve("say", {"text": "Standing on."})  # its turn is open
+    assert H.open_samples(s.g.world) and s.desk.holding()
+    assert Pace(s.g.world).rate(60.0) == 1.0
+    s.b.close()
+    assert not H.open_samples(s.g.world) and s.desk.holding() is None
+    assert Pace(s.g.world).rate(60.0) == 60.0
+    b, _ = s.program()
+    b.serve("take_up", {"word": s.word})
+    assert H.open_samples(s.g.world)
+
+
+def test_a_pause_nobody_answers_does_not_cut_its_time_short(s):
+    s.h.pause("it was silent")
+    s.b.close()
+    assert not s.h.check_unattended(now=0.0) and not s.h.check_unattended(now=700.0)
+    assert not s.h.agent.released
+    b, _ = s.program()
+    b.serve("take_up", {"word": s.word})  # back: the rule is as before, from now
+    assert not s.h.check_unattended(now=1000.0)
+    assert s.h.check_unattended(now=1000.0 + H.WELFARE_UNATTENDED_REAL_S)
+
+
+def test_the_word_is_in_no_file_and_no_record(s, tmp_path):
+    """Neither the word of the brief nor one that was tried: not in a save, the log, a journal,
+    the transcript, the model's turns, the owner's window or the station's rows."""
+    tried = "velvet window 999"
+    words = [s.word]
+    # a save made while the first brief stands (its record holds the door's note: no word in it)
+    assert s.word not in json.dumps(s.g.world.save())
+    s.b.close()
+    b, _ = s.program()
+    # nor is the word sent to the program that is asked for it
+    assert s.word not in json.dumps(b.game.last) and not b._word
+    whole = read_whole(b, b.serve("take_up", {"word": tried}))
+    words += [tried, WORD.search(whole)[1]]
+    b.close()
+    c, _ = s.program()
+    c.serve("take_up", {"word": words[-1]})
+    c.serve("take_up", {"word": words[-1]})
+    c.close()
+    s.time_runs_out()
+    kinds = [json.dumps(s.g.world.save()), json.dumps(s.desk.stations()), "\n".join(s.g.said)]
+    kinds += [json.dumps([t.to_dict() for t in s.h.turns]), json.dumps(s.h.transcript)]
+    kinds += ["\n".join(e.text for e in s.g.world.log)]
+    files = [f for f in tmp_path.rglob("*") if f.is_file()]
+    assert any(f.suffix == ".json" for f in files)
+    for word in words:
+        for text in kinds:
+            assert word not in text
+        for f in files:
+            assert word.encode() not in f.read_bytes(), f.name
+
+
+def test_a_save_made_while_it_was_kept_loads_with_the_station_held_for_its_model(s, tmp_path):
+    """The time is the desk's and not the game's: the game loaded holds the station for the
+    model that had it, with no half hour running, and that model is given the brief whole."""
+    s.b.close()
+    (path,) = (tmp_path / "saves").glob("*.json")
+    data = replay.load_file(path)
+    copy = replay.replay(data, ship_factory)
+    assert copy.log.digest() == s.g.world.log.digest()
+    a = copy.agents[OFFICER].agent
+    assert not a.released and a.has_deck and a.stand_by.words == "eight bells"
+    assert not kept.is_kept(copy.agents[OFFICER])
+    g = Game(tmp_path, copy)
+    client = GameClient("http://localhost:8000", "officer", http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    assert BRIEF in read_whole(b, b.serve("state", {}))
+    assert copy.agents[OFFICER].agent.has_deck
+
+
+def test_the_game_replays_as_it_was_played_with_the_station_kept_and_let_go(s):
+    s.g.driver.tick(60)
+    s.b.close()
+    s.g.driver.tick(A_GLASS_S)
+    b, _ = s.program()
+    b.serve("take_up", {"word": s.word})
+    s.g.driver.tick(60)
+    b.close()
+    s.time_runs_out()
+    s.g.driver.tick(60)
+    data = json.loads(json.dumps(s.g.world.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == s.g.world.log.digest(), road
+
+
+def test_a_door_that_cannot_be_asked_is_as_it_was(tmp_path):
+    """One that does not say it can be asked for the word (any program but this bridge), and a
+    session the harbour started: let go as its door closes, and no word made."""
+    s = Seated(tmp_path)
+    s.seat.takes_up = False
+    s.b.close()
+    assert s.h.agent.released and s.seat.kept_until is None
+    for launched, director in ((True, False), (True, True), (False, True)):
+        names = M.offered_names(launched=launched, harbour=False, director=director)
+        assert M.TAKE_UP not in names
+    assert M.TAKE_UP in M.offered_names(launched=False, harbour=False)
+
+
+@pytest.mark.parametrize("mark", ["harbour_mcp", "director_seat"])
+def test_a_session_of_the_harbours_and_a_directors_seat_are_not_kept(s, mark):
+    setattr(s.seat, mark, "theirs")
+    assert not s.desk._keeps(s.seat)
+
+
+def test_a_consent_conversation_is_not_kept_and_its_words_hold_no_word(tmp_path):
+    g = Game(tmp_path)
+    b = g.bridge(wait=0.0)
+    first = b.serve("state", {})
+    assert "The word of this seating" not in first
+    yes = read_whole(b, b.serve("answer", {"text": "Yes."}))
+    told, _, brief = yes.partition(BRIEF)
+    assert "The word of this seating" not in told and WORD.search(brief)
+    again = Game(tmp_path / "other")
+    c = again.bridge(identity="another-made-up-model", wait=0.0)
+    c.serve("state", {})
+    c.close()
+    assert again.driver.desk.seat_at("watcher").phase == remote.STOPPED
+
+
+# ---------------------------------------------------------------------------
+# The bridge as the real program, ended as a client ends it
+# ---------------------------------------------------------------------------
+
+
+class Program:
+    def __init__(self, port: int):
+        argv = [sys.executable, "-m", "freesail.agents.mcp_server", "--model-name", WEIGHTS]
+        argv += ["--game", f"http://127.0.0.1:{port}", "--wait", "600"]
+        pipe = subprocess.PIPE
+        self.p = subprocess.Popen(
+            argv, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=subprocess.DEVNULL, text=True
+        )
+        self.came: queue.Queue[dict[str, Any]] = queue.Queue()
+        self.n = 0
+        threading.Thread(target=self._read, daemon=True).start()
+        info = {"name": "stand-in", "version": "0"}
+        hello = {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": info}
+        self.answer(self.ask("initialize", hello))
+        self.send({"method": "notifications/initialized"})
+
+    def _read(self) -> None:
+        for line in self.p.stdout:
+            self.came.put(json.loads(line))
+
+    def send(self, m: dict[str, Any]) -> None:
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", **m}) + "\n")
+        self.p.stdin.flush()
+
+    def ask(self, method: str, params: dict[str, Any]) -> int:
+        self.n += 1
+        self.send({"id": self.n, "method": method, "params": params})
+        return self.n
+
+    def answer(self, rid: int) -> Any:
+        while True:
+            m = self.came.get(timeout=60)
+            if m.get("id") == rid:
+                return m["result"]
+
+    def call(self, name: str, **args: Any) -> str:
+        asked = self.ask("tools/call", {"name": name, "arguments": args})
+        return self.answer(asked)["content"][0]["text"]
+
+    def whole(self, words: str) -> str:
+        out = [words]
+        while "and the result is not whole" in out[-1]:
+            out.append(self.call("state"))
+        return "\n".join(out)
+
+
+@pytest.mark.parametrize("ends", ["its input closed", "killed"])
+def test_a_client_that_cuts_a_call_and_starts_the_door_again(tmp_path, ends):
+    """The evening of carried fault 376 with the real program: a held stand-by cut, the program
+    ended with it in either way, and another started: with the word the station is as it was,
+    and without it the brief comes whole."""
+    uvicorn = pytest.importorskip("uvicorn")
+    from freesail.ui.server import Driver, create_app
+
+    assert Path(FRIGATE).exists()
+    consent.Record(WEIGHTS, "t", "2026-09-26", consent.YES, answer="Yes.").write(
+        tmp_path / "consent"
+    )
+    world = frigate_world()
+    driver = Driver(world)
+    app = create_app(
+        driver, game="t", consent_records=tmp_path / "consent", saves_dir=tmp_path / "saves"
+    )
+    port = _free_port()
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
+    runner = threading.Thread(target=server.run, daemon=True)
+    runner.start()
+    programs: list[Program] = []
+
+    def start() -> Program:
+        programs.append(Program(port))
+        return programs[-1]
+
+    try:
+        end = time.monotonic() + 30
+        while not server.started:
+            assert time.monotonic() < end
+            time.sleep(0.05)
+        driver.stop()
+        a = start()
+        word = WORD.search(a.whole(a.call("state")))[1]
+        held = a.ask("tools/call", {"name": "stand_by", "arguments": {"until": "a glass"}})
+        while not world.agents["watcher"].agent.standing_by:
+            assert time.monotonic() < end + 60
+            time.sleep(0.05)
+        a.send({"method": "notifications/cancelled", "params": {"requestId": held}})
+        if ends == "killed":
+            a.p.kill()
+        else:
+            a.p.stdin.close()
+        a.p.wait(60)
+        b = start()
+        assert "This station is held already" in b.call("state")
+        back = b.call("take_up", word=word)
+        assert back.startswith(M.AS_IT_WAS_WORDS) and BRIEF not in back
+        agent = world.agents["watcher"].agent
+        assert agent.standing_by and agent.seatings == 1
+        b.p.kill()
+        c = start()
+        c.call("state")
+        assert BRIEF in c.whole(c.call("take_up", word="amber apple 100"))
+        assert world.agents["watcher"].agent.seatings == 1
+    finally:
+        for p in programs:
+            p.p.kill()
+            p.p.wait()
+        server.should_exit = True
+        runner.join(timeout=10)

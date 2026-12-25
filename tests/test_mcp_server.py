@@ -291,7 +291,7 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     listed = {t.name: t for t in session(g.bridge(), script)}
     # every tool but the director's own, which a bridge started for another station does
     # not list (package 50; `tools.tool_names`)
-    assert list(listed) == [*tools.tool_names(pictures=True), "say"]
+    assert list(listed) == [*tools.tool_names(pictures=True), "say", "take_up"]
     assert "world_order" not in listed and "truth" not in listed
     for name, t in TOOLS.items():
         if t.director_only:
@@ -945,24 +945,6 @@ def test_the_token_in_an_argument_ends_the_session_with_a_save_in_turn_or_out(tm
     assert list((tmp_path / "saves").glob("*.json"))
 
 
-def test_the_client_going_away_releases_the_station_with_a_save(tmp_path):
-    g = Game(tmp_path)
-    yes_on_record(tmp_path / "consent")
-    b = g.bridge()
-
-    async def script(c):
-        await c.call_tool("state", {})
-
-    session(b, script)
-    b.close()
-    h = g.harness
-    assert h.agent.released
-    assert h.agent.released_reason == "stood down by the MCP bridge: the client disconnected"
-    saved = list((tmp_path / "saves").glob("*.json"))
-    assert saved and replay.load_file(saved[0])["agents"][0]["station"]["name"] == "watcher"
-    assert h.journal.entries[-1].kind == "agent.stopped"
-
-
 def test_a_bridge_restarted_for_the_same_model_attaches_to_its_station(tmp_path):
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
@@ -970,49 +952,23 @@ def test_a_bridge_restarted_for_the_same_model_attaches_to_its_station(tmp_path)
     async def look(c):
         return text(await c.call_tool("readings", {}))
 
+    async def twice(c):
+        await look(c)
+        return await look(c)
+
     first = session(g.bridge(), look)
     again = session(g.bridge(), look)  # a new client for the same model
     assert first.startswith("Your call to readings was not run")
-    assert again.startswith("Your call to readings was not run")
-    assert "This is a message from the harness of FreeSail" in again
+    assert again.startswith("Your call was not run")
+    # (package 152: a program that follows another is asked first for the word of the brief it
+    # holds; a new client has none, and is given the brief: `tests/test_kept_seat.py`)
+    assert M.ASKED_WORDS in again and "This is a message from the harness" not in again
+    third = session(g.bridge(), twice)
+    assert "This is a message from the harness of FreeSail" in third
     assert len(g.lines("agent.stationed")) == 1  # one station, taken up again
     other = session(g.bridge(identity="another-made-up-model"), look)
     assert other.startswith("No station is offered in this session")
     assert "is held by made-up-chat-model" in other and "taken by nobody else" in other
-
-
-def test_a_quick_reconnect_after_a_held_call_is_a_cut_call_and_the_brief_is_not_sent_again(
-    tmp_path,
-):
-    """Package 68 (the cold review of 2026-10-22, R-25): the desktop client cut a held call
-    at sixty seconds and started the bridge afresh; the old bridge released the station on
-    the disconnect, the new one was seated again, and the model was sent its whole station
-    brief in place of the turn. Now a door of the same model that asks again soon after its
-    door held a call open is a cut call: seated again, the brief not sent again (it stays
-    the prompt and the resource), and the turn delivered with the words that say so."""
-    g = Game(tmp_path)
-    yes_on_record(tmp_path / "consent")
-    first = g.bridge(wait=0.3, slice_s=0.1)
-
-    async def stand(c):
-        await c.call_tool("state", {})  # the brief first
-        return text(await c.call_tool("stand_by", {"until": "a glass"}))  # held, in vain
-
-    stood = session(first, stand)
-    assert "Still waiting" in stood
-    first.close()  # the client went away, and the old bridge released the station
-    assert g.harness.agent.released
-    again = g.bridge(wait=0.3, slice_s=0.1)
-
-    async def look(c):
-        return text(await c.call_tool("readings", {}))
-
-    back = session(again, look)
-    assert back.startswith(M.RECONNECTED_WORDS)
-    assert "This is a message from the harness of FreeSail" not in back  # no brief again
-    assert "Your turn is open" in back
-    assert "FreeSail" in again.brief_resource()  # the brief is still the resource
-    assert not g.harness.agent.released
 
 
 def test_a_game_with_an_mcp_watcher_replays_from_its_save_to_the_same_log(tmp_path):
@@ -1484,7 +1440,7 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
     standard streams, against the browser game's app served on a local port that this
     test opens and closes: the tools are listed, the consent brief comes first, a yes
     goes on to the station, a say waits for the glass the game's clock brings, and the
-    client closing releases the station with a save."""
+    client closing leaves the station kept, with a save."""
     uvicorn = pytest.importorskip("uvicorn")
     from mcp import StdioServerParameters
 
@@ -1548,19 +1504,24 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             with driver.lock:
-                if world.agents["watcher"].agent.released:
+                if driver.desk.seat_at("watcher").kept_until is not None:
                     break
             time.sleep(0.05)
     finally:
         server.should_exit = True
         runner.join(timeout=10)
-    assert got["tools"] == [*tools.tool_names(pictures=True), "say"]  # not the director's (50)
+    assert got["tools"] == [
+        *tools.tool_names(pictures=True),
+        "say",
+        "take_up",
+    ]  # not the director's (50)
     assert "This is a message from the developer of a game" in got["first"]
     assert "This is a message from the harness of FreeSail" in got["yes"]
     assert "reason: the glass" in got["say"]
     assert consent.check(WEIGHTS, tmp_path / "consent").verdict == consent.YES
     h = world.agents["watcher"]
-    assert h.agent.released and "the client disconnected" in h.agent.released_reason
+    # (package 152: the station is kept for its model for a time, and not let go at once)
+    assert not h.agent.released and "is kept until" in driver.desk.lines()[0]
     saved = list((tmp_path / "saves").glob("*.json"))
     assert saved and replay.load_file(saved[0])["end_tick"] == A_GLASS_S
 
@@ -1739,10 +1700,13 @@ def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_p
     assert b.wait == 15.0
 
 
-def after_a_cut(g: Game, wait: float, **kw: Any) -> tuple[M.Bridge, str]:
-    """The next program of the same client, and its first result."""
+def after_a_cut(g: Game, wait: float, holds: bool = True, **kw: Any) -> tuple[M.Bridge, str]:
+    """The next program of the same client, and what it is given once it has answered for the
+    word of its brief: the right one, or none."""
+    word = the_seat(g).brief_word
     b = g.bridge(wait=wait, slice_s=0.05, **kw)
-    return b, b.serve("readings", {}, client=("a-client", "1"))
+    assert M.ASKED_WORDS in b.serve("readings", {}, client=("a-client", "1"))
+    return b, b.serve("take_up", {"word": word} if holds else {})
 
 
 def seated_to_hold(g: Game, wait: float) -> M.Bridge:
@@ -1770,9 +1734,7 @@ def test_what_a_cut_taught_one_program_the_next_one_has(tmp_path):
     b._tell_of_the_cut(180.4)
     again, first = after_a_cut(g, 14330)
     assert (again.wait, again.adapted_from) == (170.0, 14330.0)
-    assert "say and stand_by now hold a call open for up to 170 seconds." in first or (
-        "for up to 170 seconds" in first and "239 minutes" not in first
-    )
+    assert "say and stand_by now hold a call open for up to 170 seconds." in first
     assert any("(--wait 14330). Calls are held for 170 seconds at a time" in w for w in g.said)
     # another client of the same model is another matter
     other = g.bridge(wait=14330)
@@ -1794,11 +1756,10 @@ def test_the_game_is_told_of_a_cut_as_the_client_makes_it(tmp_path):
         time.sleep(0.02)
 
 
-def test_a_brief_sent_after_a_cut_says_the_wait_as_it_is(tmp_path, monkeypatch):
+def test_a_brief_sent_after_a_cut_says_the_wait_as_it_is(tmp_path):
     g = Game(tmp_path)
     seated_to_hold(g, 14330)._tell_of_the_cut(180.0)
-    monkeypatch.setattr(remote, "RECONNECT_S", -1.0)  # long enough after to be sent it
-    _, first = after_a_cut(g, 14330)
+    _, first = after_a_cut(g, 14330, holds=False)
     whole = g.bridge(wait=14330)
     assert "This is a message from the harness of FreeSail" in first
     text_of_it = whole.brief_prompt(("a-client", "1"))
@@ -1872,6 +1833,7 @@ def test_a_call_whose_key_is_refused_stops_the_bridge_and_it_does_not_take_the_s
     first = g.bridge()
     first.call("state", {})
     second = g.bridge()  # a new client for the same model: it attaches, with a new key
+    second.call("state", {})  # asked for the word of a brief it has not (package 152)
     second.call("state", {})
     assert second.game.key and second.game.key != first.game.key
     door = g.lines("agent.door")
@@ -2215,6 +2177,7 @@ def test_a_late_call_of_an_earlier_seating_changes_nothing_of_the_seating_after_
     h = g.harness
     try:
         after = g.bridge()  # the machine's clock is the first bridge's stand-in: no wait here
+        assert M.ASKED_WORDS in after.call("state", {})  # (package 152: asked for its word)
         assert "watcher" in after.call("state", {})
         before = (len(h.transcript), len(h.journal.entries), g.world.log.digest())
         for name, args in WAYS_OUT.values():
@@ -2624,7 +2587,6 @@ def test_the_game_takes_a_reply_under_its_own_lock(tmp_path, monkeypatch):
     another thread: what settles a wake and a departure once is that the game takes
     every reply under the driver's lock. Here, while each reply at a station is being
     taken, another thread asks for that lock without waiting and is refused it."""
-    from freesail.agents import remote
 
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
@@ -4429,7 +4391,8 @@ def test_a_cut_call_to_a_tool_the_bridge_does_not_list_is_kept_for_the_next_call
     # (the kept result whole, to its first sample: the reader's may, a result cut short
     # after the brief's heading passed)
     assert "== Sample at" in nxt
-    assert nxt.rstrip().endswith("(the readings tool gives every row).")
+    # ...and to its last line, which is the word of the seating (package 152)
+    assert "(the readings tool gives every row).\n\nThe word of this seating is: " in nxt
     assert "written with the brief unread" not in [e.text for e in g.harness.journal.entries]
 
 
