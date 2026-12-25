@@ -1,0 +1,1 @@
+S=/scratch; cd $S/$1; $S/venv311/bin/python -m pytest -q --slow -n 0 --durations=10 tests/test_known_truths.py -k "holds_truth_51s_floor or truth_51_the_frigate_under_the_starter or 7_196_a_seventy_four_crewed or 7_361_the_far_rounds" > $S/pace_$1.txt 2>&1

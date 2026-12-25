@@ -1,0 +1,59 @@
+diff --git a/freesail/evolutions/runner.py b/freesail/evolutions/runner.py
+index 06875fa7..12b4ae75 100644
+--- a/freesail/evolutions/runner.py
++++ b/freesail/evolutions/runner.py
+@@ -287,6 +287,9 @@ WAIT_SAID = "wait_said"
+ # that samples on notable lines; a wait for its turn is neither danger nor news, and the work's
+ # own first line says when it begins. A wait for hands keeps its severity (`_take_hands`).
+ TURN_WAIT_SEVERITY = "routine"
++# Work that lets an anchor go, and the casts that do not keep it waiting (`Runner._lead_let_be`)
++ANCHORINGS = ("come_to_anchor", "let_go_anchor")
++CASTS = ("heave_lead", "heave_deep_sea_lead")
+ # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
+ # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
+ # for all at once" said twice with a turn-wait between is routine the second time, as before.
+@@ -634,10 +637,14 @@ class Runner:
+         elif evo.id == "lie_a_try":
+             stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
+         stopping = {id(i) for i in stopped}
++        # a cast of the lead, in hand or waiting its own turn, does not keep an anchor waiting
++        # (carried fault 313): it is let be as the anchor is taken, begun or behind other work
++        casts = [i for i in self.instances if evo.id in ANCHORINGS and i.evo.id in CASTS]
+         blockers = [
+             other
+             for other in self.instances
+             if self._in_the_way(ship, inst, other)
++            and other not in casts
+             and other is not inst
+             and id(other) not in stopping
+             and not self._settees_only(ship, inst, other)
+@@ -654,6 +661,7 @@ class Runner:
+             # The subject is busy: the newcomer waits its turn. Its preconditions
+             # are checked when it begins, since the earlier work may satisfy them.
+             self._coming_to_stops_sail(ship, stopped, *coming_to)
++            self._lead_let_be(ship, casts)
+             self.instances.append(inst)
+             handed = [b for b in blockers if b.params.get(HANDED_ON)]
+             named = handed or blockers
+@@ -728,6 +736,7 @@ class Runner:
+             ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, sid)
+             inst.lateen_wait_said = True
+             return words
++        self._lead_let_be(ship, casts)
+         self.instances.append(inst)
+         if not self._begin(ship, inst):
+             return inst.wait_line
+@@ -1315,6 +1324,13 @@ class Runner:
+ 
+     # -- holds: which parts an evolution occupies ------------------------------
+ 
++    def _lead_let_be(self, ship: Ship, casts: list[Instance]) -> None:
++        """The leadsman called in for the anchor, and one line of it (carried fault 313)."""
++        if casts:
++            self.belay(ship, casts)
++            words = "The lead is let be: the hands are wanted for the anchor."
++            ship.note("routine", "evolution.belayed", words, casts[0].subject_id)
++
+     def _holds(self, ship: Ship, inst: Instance) -> set[str]:
+         held = {inst.subject_id}
+         # a sail set after one that does not stand with it is taken in (`orders.verbs`, the

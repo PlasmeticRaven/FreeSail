@@ -1,0 +1,913 @@
+diff --git a/freesail/api/readings.py b/freesail/api/readings.py
+index b1096448..669301f8 100644
+--- a/freesail/api/readings.py
++++ b/freesail/api/readings.py
+@@ -2110,7 +2110,7 @@ def ahead_words(
+     (crossing `AHEAD_SHOAL_FM`, or by a third or more), and a sail in sight within two
+     points of her head; in one line, nearest first. None without a chart or a position."""
+     from freesail.world.chart import fathoms_words
+-    from freesail.world.geo import destination, distance_words
++    from freesail.world.geo import destination, distance_words, passing_words
+ 
+     chart = getattr(world, "chart", None)
+     if chart is None or pos is None:
+@@ -2147,10 +2147,8 @@ def ahead_words(
+     ):
+         lies = (
+             "on her track"
+-            if off <= units.CABLE
+-            else (
+-                f"{distance_words(off)} to {'starboard' if side > 0 else 'larboard'} of her track"
+-            )
++            if off <= f.strikes_within
++            else (f"{passing_words(off)} to {'starboard' if side > 0 else 'larboard'} of her track")
+         )
+         items.append((along, f"{f.name} {lies}, in {distance_words(max(along, units.CABLE))}"))
+     end = destination(pos, head_deg, reach)
+diff --git a/freesail/core/replay.py b/freesail/core/replay.py
+index d7a68618..d2420a85 100644
+--- a/freesail/core/replay.py
++++ b/freesail/core/replay.py
+@@ -1305,6 +1305,23 @@ def _ship_name(world: Any, hid: str, hull: Any) -> str:
+     return kind if kind.startswith(("a ", "an ")) else "a sail"
+ 
+ 
++def lying_words(world: Any) -> list[str]:
++    """The loader's words for each ship of another build's checkpoint that lies aground where
++    this build has no ground for her (carried fault 330: a rock's reach was a cable whatever
++    its size, and is its own): she floats at the next look, and it is said why."""
++    out = []
++    for hid, hull in (world.__dict__.get("hulls") or {}).items():
++        ground = getattr(hull, "ground", None)
++        if ground is None or not ground.aground or ground.held():
++            continue
++        name = _ship_name(world, "" if hull is world.__dict__.get("_own") else str(hid), hull)
++        out.append(
++            f"{name[0].upper()}{name[1:]} lay aground when the game was saved, and this build "
++            "has no ground there to hold her: she floats as the game goes on."
++        )
++    return out
++
++
+ def _placeholder(vessel: Any, name: str) -> bool:
+     """Whether a vessel's name is the one `ships.vessel_from_spec` gives a ship made with
+     none (her description and a number), not a name of hers."""
+@@ -2052,6 +2069,7 @@ def load_report(
+                         f"({build_words(build_stamp())}): the game goes on from where it "
+                         "was saved, under this build's rules."
+                     ]
++                    report.words += lying_words(world)
+                 report.words += followed_body_words(data, "checkpoint")
+                 return world, report
+     report = check_replay(data, path, replay_anyway, why)
+diff --git a/freesail/world/chart.py b/freesail/world/chart.py
+index 760808d5..0eef659d 100644
+--- a/freesail/world/chart.py
++++ b/freesail/world/chart.py
+@@ -238,6 +238,21 @@ ISLAND_KIND = "island"
+ BOTTOM_NOTE_KINDS = frozenset({"bottom", "anchorage", "road"})
+ 
+ _GROUND_SEARCH_KINDS = DANGER_KINDS | {ISLAND_KIND}
++
++# How far a danger reaches (carried fault 330; the owner's words of 24 December 2026: a rock
++# represents "its own size if known", and a more conservative one "if unsure"). Who gives its
++# `extent_m` is the file's to say (`extent_by`): `source`, a source or the pilotage that passes
++# it; `judged`, a reading of the chart by eye, which is how a file that does not say is taken.
++# A judged rock strikes at a quarter more than its size; one that never shows at low water of
++# springs, which nobody can judge by eye from a deck, at half a cable more (the least berth
++# the pilots give a danger in the open sea); neither at more than a cable, unless its own size
++# is more. One figure a danger, whatever the hour's tide (`Feature.strikes_within`).
++EXTENT_BY = ("source", "judged")
++JUDGED_MARGIN = 0.25
++SUNKEN_MARGIN_M = 0.5 * units.CABLE
++# The run of a fast ship, sixteen knots, in the minute for which the list of the dangers about
++# her is kept (`ground.Ground.tick`): the list holds those she could come to within it.
++DANGERS_RUN_M = 500.0
+ _HAZARD_SEARCH_KINDS = HAZARD_KINDS | {ISLAND_KIND}
+ 
+ 
+@@ -338,7 +353,8 @@ class Feature:
+     lon_deg: float
+     modern: str = ""
+     height_m: float | None = None
+-    extent_m: float = 0.0
++    extent_m: float = 0.0  # the radius of a danger's foul ground, or of an isle
++    extent_by: str = ""  # who gives a danger its `extent_m` (`EXTENT_BY`)
+     lit: dict[str, Any] | None = None  # {"from": year, "until": year|None, "range_nm", ...}
+     source: str = ""
+     says: str = ""
+@@ -390,6 +406,38 @@ class Feature:
+             return float(self.height_m)
+         return 0.0
+ 
++    @property
++    def shows(self) -> bool:
++        """Whether a danger shows itself at low water of springs: it stands above the water,
++        or dries, or is awash there, by its file. One whose file does not say is not taken to
++        show."""
++        if self.kind == ISLAND_KIND:
++            return True
++        if self.dries_m is not None:
++            return float(self.dries_m) >= 0.0
++        return self.height_m is not None and float(self.height_m) > 0.0
++
++    @property
++    def berth(self) -> float:
++        """The berth of a danger, metres from its mark: its size, and a cable at the least.
++        What a careful man gives it and what the warnings are reckoned by, never the keel."""
++        return max(float(self.extent_m), units.CABLE)
++
++    @property
++    def strikes_within(self) -> float:
++        """How near a danger's mark a keel strikes it, metres (carried fault 330): its own
++        size where a source gives it; of a size judged by eye, a quarter more for a rock that
++        shows itself at low water of springs and half a cable more for one that never does,
++        and no more than a cable unless the size is; a cable where its file gives no size, and
++        a cable at the least for a shoal or a bank. Never more than its `berth`."""
++        size = float(self.extent_m)
++        if size <= 0.0 or not self.is_ground:
++            return self.berth
++        if self.extent_by == "source":
++            return size
++        more = JUDGED_MARGIN * size if self.shows else SUNKEN_MARGIN_M
++        return min(size + more, self.berth)
++
+     def covered(self, tide_m: float) -> bool:
+         """Whether the tide covers this danger now, so that the lookout does not see it:
+         a rock with a height stands above the water at any tide (the Manacles' one head
+@@ -421,6 +469,14 @@ class Feature:
+ 
+     @classmethod
+     def from_dict(cls, d: dict[str, Any]) -> Feature:
++        by, size = str(d.get("extent_by", "") or ""), float(d.get("extent_m", 0.0) or 0.0)
++        if by and (by not in EXTENT_BY or size <= 0.0):
++            why = (
++                "it gives no extent_m"
++                if by in EXTENT_BY
++                else f"it is said to be by {' or '.join(EXTENT_BY)}"
++            )
++            raise ChartError(f"the feature '{d['id']}' has extent_by '{by}': {why}")
+         return cls(
+             id=str(d["id"]),
+             kind=str(d["kind"]),
+@@ -429,7 +485,8 @@ class Feature:
+             lon_deg=float(d["lon_deg"]),
+             modern=str(d.get("modern", "")),
+             height_m=None if d.get("height_m") is None else float(d["height_m"]),
+-            extent_m=float(d.get("extent_m", 0.0) or 0.0),
++            extent_m=size,
++            extent_by=by,
+             lit=dict(d["lit"]) if d.get("lit") else None,
+             source=str(d.get("source", "")),
+             says=str(d.get("says", "")),
+@@ -1942,8 +1999,8 @@ class Chart:
+         """Whether the keel touches a charted danger (package 34, spec M5 §18): a rock, a
+         ledge or a drying rock whose head (`Feature.dries_m` above the datum, the datum
+         itself when the pilot gives no figure) has less water over it than she draws,
+-        within its extent (a cable at the least: the chart's rocks are points) of her
+-        bow, her stern or her middle. The tiles blur a rock to its cell, so the dangers
++        within its reach (`Feature.strikes_within`) of her bow, of her stern, or of the line
++        of her keel between them. The tiles blur a rock to its cell, so the dangers
+         are read by name as the pilots give them. `dangers` is the list already found
+         about her (the World keeps it a minute at a time); else the index is searched."""
+         if draught_m <= 0.0:
+@@ -1953,8 +2010,7 @@ class Chart:
+         if not dangers:
+             return None
+         half = 0.5 * length_m
+-        hx, hy = math.sin(heading_rad) * half, math.cos(heading_rad) * half
+-        places = (("forward", hx, hy), ("aft", -hx, -hy), ("amidships", 0.0, 0.0))
++        ux, uy = math.sin(heading_rad), math.cos(heading_rad)
+         for f in dangers:
+             head = f.head_above_datum_m()
+             if head is None:
+@@ -1963,23 +2019,24 @@ class Chart:
+             if water >= draught_m:
+                 continue  # covered deep enough for her
+             fx, fy = pos.offset_to(f.position)
+-            reach = max(float(f.extent_m), units.CABLE)
+-            for where, px, py in places:
+-                if math.hypot(fx - px, fy - py) <= reach:
++            along = min(max(fx * ux + fy * uy, -half), half)  # the keel's nearest to it
++            reach = f.strikes_within
++            for where, d in (("forward", half), ("aft", -half), ("amidships", along)):
++                if math.hypot(fx - d * ux, fy - d * uy) <= reach:
+                     what = "island" if f.kind == ISLAND_KIND else "rock"
+                     return Grounding(water, draught_m, where, f"{f.name} ({what})")
+         return None
+ 
+-    def dangers_about(self, pos: Position, length_m: float) -> list[Feature]:
+-        """The charted dangers within reach of her (the longest extent and her length),
+-        an island the grid lacks among them (package 94)."""
++    def dangers_about(self, pos: Position, length_m: float, run_m: float = 0.0) -> list[Feature]:
++        """The charted dangers within reach of her (each one's berth and her length, and
++        `run_m`, how far she may run before the list is made again), an island the grid lacks
++        among them (package 94)."""
+         reach = 2000.0 + length_m
+         return [
+             f
+             for f in self.nearby(pos, reach, _GROUND_SEARCH_KINDS)
+             if f.is_ground
+-            and bearing_and_distance(pos, f.position)[1]
+-            <= max(float(f.extent_m), units.CABLE) + length_m
++            and bearing_and_distance(pos, f.position)[1] <= f.berth + length_m + run_m
+         ]
+ 
+     def contour_point(
+@@ -2377,10 +2434,10 @@ class Chart:
+         self, a: Position, b: Position, within_m: float
+     ) -> list[tuple[Feature, float, bool]]:
+         """The charted dangers the straight line from `a` to `b` passes within
+-        `within_m` of (plus the danger's own extent), nearest the line first, each with
+-        its distance from the line in metres and whether the line crosses it (within its
+-        extent, or a cable of a point danger). The flat approximation at the mean
+-        latitude, as the lookout's ranges are."""
++        `within_m` of (plus the danger's own berth), nearest the line first, each with its
++        distance from the line in metres and whether the line crosses it (within its berth,
++        `Feature.berth`, which is not where the keel strikes). The flat approximation at the
++        mean latitude, as the lookout's ranges are."""
+         dx, dy = a.offset_to(b)
+         length = math.hypot(dx, dy)
+         if length < 1.0:
+@@ -2398,9 +2455,8 @@ class Chart:
+             if along < 0.0 or along > length:
+                 continue
+             off = abs(fx * uy - fy * ux)
+-            extent = max(float(f.extent_m), units.CABLE)
+-            if off <= within_m + extent:
+-                out.append((f, off, off <= extent))
++            if off <= within_m + f.berth:
++                out.append((f, off, off <= f.berth))
+         out.sort(key=lambda t: t[1])
+         return out
+ 
+diff --git a/freesail/world/geo.py b/freesail/world/geo.py
+index 0ec1b9d1..5fab2dc4 100644
+--- a/freesail/world/geo.py
++++ b/freesail/world/geo.py
+@@ -41,6 +41,7 @@ __all__ = [
+     "bearing_and_distance",
+     "destination",
+     "distance_words",
++    "passing_words",
+     "estimate_words",
+     "format_position",
+     "horizon_nm",
+@@ -281,6 +282,15 @@ def distance_words(distance_m: float) -> str:
+     return words
+ 
+ 
++def passing_words(distance_m: float) -> str:
++    """How near a thing is passed: "a quarter of a cable", "half a cable" or "a cable", each
++    the next above the truth, and past a cable the log's own words."""
++    for share, words in ((0.25, "a quarter of a cable"), (0.5, "half a cable")):
++        if distance_m <= share * units.CABLE:
++            return words
++    return distance_words(max(distance_m, units.CABLE))
++
++
+ def estimate_words(distance_m: float) -> str:
+     """The lookout's estimate of a distance off (spec §12: the estimate the period's,
+     to the nearest league or mile, not the truth): under a mile in cables, under two
+diff --git a/freesail/world/ground.py b/freesail/world/ground.py
+index 96de3e89..5a6523ff 100644
+--- a/freesail/world/ground.py
++++ b/freesail/world/ground.py
+@@ -51,6 +51,7 @@ from typing import Any
+ from freesail import units
+ from freesail.core.events import Severity
+ from freesail.physics import strain
++from freesail.world.chart import DANGERS_RUN_M
+ 
+ __all__ = [
+     "GRIP_FRICTION_ROCK",
+@@ -76,8 +77,9 @@ LEAK_SOFT_M_PER_H = 0.05
+ LEAK_REFERENCE_KN = 4.0
+ FOOT_M = 0.3048
+ 
+-# The dangers about her are read from the chart's index once a minute and tested every
+-# tick (the tiles' test is every tick as it was).
++# The dangers about her are read from the chart's index once a minute, as far off as she
++# could run in it (`chart.DANGERS_RUN_M`), and tested every tick (the tiles' test is every tick
++# as it was).
+ DANGERS_REFRESH_S = 60
+ # She is said to be off only with this much water under her keel beyond her draught
+ # (judgement: a foot; without it a ship on the edge of a bank floats and strikes again
+@@ -152,34 +154,15 @@ class Ground:
+         chart = world.chart
+         if pos is None or chart is None:
+             return
+-        ship = world.ship
+-        tide_m = world.tide_height_m
+-        length, draught = _length(ship), _draught(ship)
++        length, draught = _length(world.ship), _draught(world.ship)
+         if world.clock.tick - self._dangers_tick >= DANGERS_REFRESH_S:
+-            self._dangers = chart.dangers_about(pos, length)
++            self._dangers = chart.dangers_about(pos, length, run_m=DANGERS_RUN_M)
+             self._dangers_tick = world.clock.tick
+-        touched = chart.aground(pos, ship.heading, length, draught, _heel(ship), tide_m=tide_m)
+-        rock = False
+-        if touched is None and self._dangers:
+-            touched = chart.danger_under(
+-                pos, ship.heading, length, draught, tide_m, dangers=self._dangers
+-            )
+-            rock = touched is not None
++        touched, rock = self._touch(draught, self._dangers)
+         plain = touched  # the touch at her own draught, for the grip
+         if touched is None and self.grounded is not None:
+             # off only with a foot under her: the test again at the deeper draught
+-            touched = chart.aground(
+-                pos, ship.heading, length, draught + AFLOAT_MARGIN_M, _heel(ship), tide_m=tide_m
+-            )
+-            if touched is None and self._dangers:
+-                touched = chart.danger_under(
+-                    pos,
+-                    ship.heading,
+-                    length,
+-                    draught + AFLOAT_MARGIN_M,
+-                    tide_m,
+-                    dangers=self._dangers,
+-                )
++            touched, _ = self._touch(draught + AFLOAT_MARGIN_M, self._dangers)
+         if touched is not None and self.grounded is None:
+             self._strike(touched, rock)
+         elif touched is None and self.grounded is not None:
+@@ -187,6 +170,29 @@ class Ground:
+         elif touched is not None and self.grounded is not None:
+             self._heave_off(plain)
+ 
++    def _touch(self, draught: float, dangers: list[Any]) -> tuple[Any, bool]:
++        """What a keel this deep touches where she lies, as she lies, at the tide in hand:
++        the ground, or a charted danger of the list; and whether it is a danger."""
++        world, ship = self.world, self.world.ship
++        pos, chart, tide_m = world.position, world.chart, world.tide_height_m
++        length = _length(ship)
++        touched = chart.aground(pos, ship.heading, length, draught, _heel(ship), tide_m=tide_m)
++        if touched is not None or not dangers:
++            return touched, False
++        touched = chart.danger_under(pos, ship.heading, length, draught, tide_m, dangers=dangers)
++        return touched, touched is not None
++
++    def held(self) -> bool:
++        """Whether a ship that lies aground is held there by the ground and the dangers as
++        this build has them (carried fault 330): False for one taken up from another build's
++        checkpoint on a ground that this one does not lay there, who floats at the next look."""
++        world = self.world
++        if world.position is None or world.chart is None:
++            return True
++        ship = world.ship
++        dangers = world.chart.dangers_about(world.position, _length(ship))
++        return self._touch(_draught(ship) + AFLOAT_MARGIN_M, dangers)[0] is not None
++
+     # -- the strike -----------------------------------------------------------------------
+ 
+     def _strike(self, touched: Any, rock: bool) -> None:
+diff --git a/freesail/world/lookout.py b/freesail/world/lookout.py
+index d047a644..9c7c9e70 100644
+--- a/freesail/world/lookout.py
++++ b/freesail/world/lookout.py
+@@ -1419,12 +1419,14 @@ class Lookout:
+         course and speed are her true motion since the last look, a minute ago (the eye's
+         judgement of a bearing that does not change and a distance that does); nothing at
+         anchor, aground or without way, and nothing beyond what he can see of the
+-        shore."""
++        shore. He is called by a danger's berth (`Feature.berth`), and tells her by its reach
++        (`Feature.strikes_within`, carried fault 330): that she will be on it when her keel
++        will be, and that she will pass close by it when it will not."""
+         tick = int(world.clock.tick)
+         was = self._looked_from
+         self._looked_from = (tick, pos.lat_deg, pos.lon_deg)
+-        hit: tuple[float, float, Sighting | None] | None = None
+-        speed = 0.0
++        hit: tuple[float, float, Sighting | None, bool] | None = None
++        speed = course = 0.0
+         if (
+             was is not None
+             and 0 < tick - was[0] <= LAND_AHEAD_LOOK_GAP_S
+@@ -1446,7 +1448,7 @@ class Lookout:
+                 self._ahead_notable = self._ahead_urgent = False
+             return []
+         self._ahead_clear = 0
+-        distance_m, bearing_rad, danger = hit
++        distance_m, bearing_rad, danger, dry = hit
+         minutes = distance_m / speed / 60.0
+         urgent = minutes < LAND_AHEAD_URGENT_MIN
+         if urgent and not self._ahead_urgent:
+@@ -1456,6 +1458,12 @@ class Lookout:
+             urgent = False
+         else:
+             return []
++        clear = False
++        if danger is not None and not dry:
++            reach = danger.feature.strikes_within
++            clear = self._goes_clear(world, danger, course, heading, reach)
++            distance_m = max(0.0, danger.distance_m - reach)
++            minutes = distance_m / speed / 60.0
+         # by estimation, with the eye's error of the sighting it is (the danger's own,
+         # the shore's for the land)
+         ep = self._episodes.get(danger.feature.id if danger is not None else SHORE_ID)
+@@ -1474,7 +1482,8 @@ class Lookout:
+             else:
+                 place = f"close {where}"
+             soon = "within the minute" if minutes < 1.0 else f"in {_minutes_words(int(minutes))}"
+-            text = f"{name} {place}, {estimate}! She will be on {them} {soon}."
++            will = f"pass close by {them}" if clear else f"be on {them} {soon}"
++            text = f"{name} {place}, {estimate}! She will {will}."
+         else:
+             if where == "right ahead":
+                 place = "right ahead"
+@@ -1483,7 +1492,9 @@ class Lookout:
+             else:
+                 place = where
+             into = (
+-                "she is standing into danger"
++                f"she will pass close by {them}"
++                if clear
++                else "she is standing into danger"
+                 if danger is not None
+                 else ("she is standing into it" if forward else "she is setting down on it")
+             )
+@@ -1498,28 +1509,44 @@ class Lookout:
+             "estimate": estimate,
+             "minutes": round(minutes, 1),
+             "urgent": urgent,
++            "clear": clear,
+         }
+         severity = Severity.URGENT if urgent else Severity.NOTABLE
+         return [(severity, "lookout.land_ahead", text, data)]
+ 
++    @staticmethod
++    def _goes_clear(
++        world: Any, danger: Sighting, course: float, heading: float, reach_m: float
++    ) -> bool:
++        """Whether she passes a danger clear, standing on as she goes: her course made good
++        keeps her whole breadth, and her length as she lies across it, outside its reach."""
++        hull = getattr(world.ship, "hull", None)
++        spec = getattr(hull, "spec", None)
++        length = float(getattr(spec, "length_waterline_m", 0.0) or 0.0)
++        beam = float(getattr(spec, "beam_m", 0.0) or 0.0)
++        drift = heading - course
++        swath = 0.5 * (length * abs(math.sin(drift)) + beam * abs(math.cos(drift)))
++        off = danger.distance_m * abs(math.sin(math.radians(danger.bearing_deg) - course))
++        return off > reach_m + swath
++
+     def _first_ahead(
+         self, pos: Position, course: float, reach_m: float, tide_m: float, found: list[Sighting]
+-    ) -> tuple[float, float, Sighting | None] | None:
++    ) -> tuple[float, float, Sighting | None, bool] | None:
+         """The nearest thing she is standing into within `reach_m`: (its distance in
+-        metres, its bearing in radians, the danger's sighting or None for the land). The
++        metres, its bearing in radians, the danger's sighting or None for the land, and
++        whether it is dry ground of the chart's own surface). The
+         charted dangers in sight within a point of her course, and the first dry ground
+         at the tide's present height along her course and a point on either side. A
+-        danger is as near as its edge and as wide as it lies (its extent on the chart, a
+-        cable at the least, as the grounding takes it: a ship strikes a ledge's edge
+-        well before she is up with its mark). An island the grid lacks (package 94) is
+-        seen as land and stood into as a danger is, by its extent, the tiles having water
+-        there."""
++        danger is as near and as wide as its berth (`Feature.berth`: its size, and a cable at
++        the least), so that he calls in time for her to go clear of it. An island the grid
++        lacks (package 94) is seen as land and stood into as a danger is, the tiles having
++        water there."""
+         spread = units.points_to_rad(LAND_AHEAD_POINTS)
+-        best: tuple[float, float, Sighting | None] | None = None
++        best: tuple[float, float, Sighting | None, bool] | None = None
+         for s in found:
+             if s.seen_as != "danger" and not getattr(s.feature, "is_ground", False):
+                 continue
+-            extent = max(float(s.feature.extent_m), units.CABLE)
++            extent = s.feature.berth
+             edge = max(0.0, s.distance_m - extent)
+             if edge > reach_m:
+                 continue
+@@ -1528,7 +1555,7 @@ class Lookout:
+             if abs(units.wrap_pi(bearing - course)) <= spread + wide and (
+                 best is None or edge < best[0]
+             ):
+-                best = (edge, bearing, s)
++                best = (edge, bearing, s, False)
+         dangers = [
+             s for s in found if s.seen_as == "danger" or getattr(s.feature, "is_ground", False)
+         ]
+@@ -1544,10 +1571,10 @@ class Lookout:
+             named = None
+             for s in dangers:
+                 dx, dy = hit.offset_to(s.feature.position)
+-                if math.hypot(dx, dy) <= max(float(s.feature.extent_m), units.CABLE):
++                if math.hypot(dx, dy) <= s.feature.berth:
+                     named = s
+                     break
+-            best = (d, bearing, named)
++            best = (d, bearing, named, True)
+         return best
+ 
+     def _dry_ground_along(
+diff --git a/freesail/world/reckoning.py b/freesail/world/reckoning.py
+index f1d6bf4c..0559f3b8 100644
+--- a/freesail/world/reckoning.py
++++ b/freesail/world/reckoning.py
+@@ -4709,16 +4709,17 @@ class Navigation:
+             passes = chart.line_passes(r.position, target, DANGER_PASS_NM * units.NAUTICAL_MILE)
+             if feature is not None:
+                 passes = [p for p in passes if p[0].id != feature.id]
+-            crossed = [f.name for f, _off, crosses in passes if crosses]
++            # a line crosses a danger where it would put a keel on it (`Feature.strikes_within`,
++            # carried fault 330); past that it passes it, however near
++            crossed = [f.name for f, off, _berth in passes if off <= f.strikes_within]
+             # package 37j: how near, to the cable, from the account as it stands (it was
+             # "within a mile" for all)
+-            from freesail.world.geo import distance_words
++            from freesail.world.geo import passing_words
+ 
+             near = [
+-                f"{f.name} within "
+-                f"{distance_words(max(units.CABLE, off - float(getattr(f, 'extent_m', 0.0))))}"
+-                for f, off, crosses in passes
+-                if not crosses
++                f"{f.name} within {passing_words(off - float(getattr(f, 'extent_m', 0.0)))}"
++                for f, off, _berth in passes
++                if off > f.strikes_within
+             ]
+             if crossed:
+                 said.append(f"the line crosses {_and(crossed)}")
+diff --git a/freesail/world/regimes.py b/freesail/world/regimes.py
+index fb7735cb..36b25c65 100644
+--- a/freesail/world/regimes.py
++++ b/freesail/world/regimes.py
+@@ -107,7 +107,7 @@ def put_in_ordinary(world: Any, vessel: Any, port: Any, sortie: str = "") -> Non
+ #   (`least_over_circle`, the lead's nudge 139), against her draught at the lowest of the tide
+ #   (`Chart.aground`'s test, her keel upright at her anchor; a place with no depth on the chart
+ #   cannot touch, as there), and each charted danger whose head leaves less water over it than
+-#   she wants within its reach (`Chart.danger_under`'s) of the circle.
++#   she wants within its berth (`Feature.berth`) of the circle.
+ # - A berth is a place she can anchor in: her anchor's whole cable three times the depth at
+ #   the highest of the tide (`scripts.cannot_anchor`'s rule, `SHORT_SCOPE_PER_DEPTH`); the search
+ #   passes over a place too deep for it (the lead's nudge 139, item 6).
+@@ -209,7 +209,7 @@ def _dangers_for(chart: Any, centre: Any, reach_m: float, low_m: float, need_m:
+         head = f.head_above_datum_m()
+         if head is None or low_m - head >= need_m:
+             continue
+-        found.append((centre.offset_to(f.position), max(float(f.extent_m), units.CABLE)))
++        found.append((centre.offset_to(f.position), f.berth))
+     return found
+ 
+ 
+@@ -289,9 +289,8 @@ def on_her_circle(chart: Any, tide: Any, centre: Any, fig: BerthFigures) -> tupl
+         head = f.head_above_datum_m()
+         if head is None:
+             continue
+-        reach = max(float(f.extent_m), units.CABLE)
+         fx, fy = centre.offset_to(f.position)
+-        if math.hypot(fx, fy) <= r + reach and low - head - fig.draught_m < water:
++        if math.hypot(fx, fy) <= r + f.berth and low - head - fig.draught_m < water:
+             water, where = low - head - fig.draught_m, f.position
+     return water, where
+ 
+diff --git a/tests/test_rock_reach.py b/tests/test_rock_reach.py
+new file mode 100644
+index 00000000..b323ca6d
+--- /dev/null
++++ b/tests/test_rock_reach.py
+@@ -0,0 +1,341 @@
++"""How far a rock reaches (carried fault 330; the owner's words of 24 December 2026: "the rock
++should only represent it's own size if known, and tending towards a more conservative size if
++unsure"): where a danger strikes a keel, which is one figure of its own, and the berth it is
++given, which is another; and that nothing the game says puts a keel on the ground."""
++
++from __future__ import annotations
++
++import itertools
++import math
++from dataclasses import replace
++from datetime import datetime
++from pathlib import Path
++
++import pytest
++import yaml
++
++from freesail import units
++from freesail.api.readings import ahead_words
++from freesail.api.session import make_world
++from freesail.core import replay
++from freesail.core.world import Scenario
++from freesail.world import chart as C
++from freesail.world.captains import _mark
++from freesail.world.geo import Position, bearing_and_distance, destination, passing_words
++from tests.test_ports import _track_world
++
++CUTTER = "data/ships/cutter.yaml"
++CABLE = units.CABLE
++HALF = 0.5 * CABLE
++MORNING = datetime(1805, 6, 19, 10, 0)
++FEATURES = sorted(Path("data/charts/features").glob("*.yaml"))
++ROCK = {"id": "r", "kind": "rock", "name": "the Rock", "lat_deg": 50.0, "lon_deg": -5.0}
++
++
++def _rock(**more) -> C.Feature:
++    return C.Feature.from_dict(ROCK | more)
++
++
++def _dangers() -> list[C.Feature]:
++    """Every danger the keel can strike, of every region's file."""
++    read = [yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in FEATURES]
++    every = [C.Feature.from_dict(d) for doc in read for d in doc.get("features") or []]
++    return [f for f in every if f.is_ground]
++
++
++def _lay(monkeypatch, chart, rock: C.Feature, at: Position, **more) -> C.Feature:
++    """A danger of the chart's laid at another place, with another size, for this test."""
++    there = replace(rock, lat_deg=at.lat_deg, lon_deg=at.lon_deg, **more)
++    monkeypatch.setitem(chart.features, rock.id, there)
++    key = chart._cell_key(at.lat_deg, at.lon_deg)
++    ids = chart.index.get(key, ())
++    if rock.id not in ids:
++        monkeypatch.setitem(chart.index, key, [*ids, rock.id])
++    return there
++
++
++# -- the two figures --------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    "said, strikes",
++    [
++        ({}, CABLE),  # no size: a cable, as ever
++        ({"extent_m": 50, "extent_by": "source"}, 50),  # its own size, where a source has it
++        ({"extent_m": 50, "extent_by": "source", "dries_m": -2}, 50),  # sunken or no
++        ({"extent_m": 400, "extent_by": "source"}, 400),
++        ({"extent_m": 60, "extent_by": "judged", "height_m": 3}, 75),  # a quarter more
++        ({"extent_m": 60, "height_m": 3}, 75),  # a file that does not say is judged
++        ({"extent_m": 60, "dries_m": 0}, 75),  # awash at low water of springs: it shows
++        ({"extent_m": 60, "kind": "drying", "dries_m": 1.5}, 75),
++        ({"extent_m": 60, "kind": "island", "grid_lacks": True}, 75),
++        ({"extent_m": 60, "dries_m": -0.5}, 60 + HALF),  # never shows: half a cable more
++        ({"extent_m": 60}, 60 + HALF),  # nor is one taken to whose file does not say
++        ({"extent_m": 170, "height_m": 3}, CABLE),  # and no more than a cable,
++        ({"extent_m": 100, "dries_m": -2}, CABLE),
++        ({"extent_m": 300, "dries_m": -2}, 300),  # but where its own size is
++        ({"extent_m": 60, "kind": "bank"}, CABLE),  # a shoal or a bank: a cable at the least
++        ({"extent_m": 600, "kind": "shoal"}, 600),
++    ],
++)
++def test_a_danger_strikes_within_its_size_and_a_margin_where_the_size_is_judged(said, strikes):
++    f = _rock(**said)
++    assert f.strikes_within == pytest.approx(strikes)
++    assert f.berth == max(float(said.get("extent_m", 0)), CABLE) and f.strikes_within <= f.berth
++
++
++@pytest.mark.parametrize("said", [{"extent_by": "guess", "extent_m": 50}, {"extent_by": "source"}])
++def test_a_file_that_says_a_size_is_by_nobody_known_or_gives_none_is_refused(said):
++    with pytest.raises(C.ChartError, match="the feature 'r' has extent_by"):
++        _rock(**said)
++
++
++# -- the keel ---------------------------------------------------------------------------------
++
++
++def test_the_cutter_who_gives_the_blackstone_half_a_cable_goes_by(monkeypatch):
++    """The owner's cutter was lost giving the Blackstone the berth its directions give, half
++    a cable (White 1835), on a rock some fifty metres through. She is sailed past it here: the
++    track she makes first, and then the rock laid at half a cable from it."""
++
++    def sail(w):
++        w.submit("set plain sail")
++        track = []
++        for _ in range(16):
++            w.run(30)
++            track.append(w.position)
++        return track
++
++    def cutter():
++        sea = {"wind_from_deg": 200, "wind_speed_kn": 18, "gustiness": 0.15, "variability": 0.1}
++        at = {"lat_deg": 50.20, "lon_deg": -3.45}
++        sc = Scenario(start_time=MORNING, ship_heading_deg=20, position=at, **sea)
++        sc.region = "channel-mid"
++        return make_world(7, CUTTER, sc)
++
++    track = sail(cutter())
++    course, run = bearing_and_distance(track[-6], track[-4])
++    assert run > 60 * units.knots_to_ms(4)  # she has way on her
++    w = cutter()
++    stone = w.chart.find_feature("the Blackstone")
++    place = destination(track[-5], course - 90.0, HALF)
++    laid = _lay(monkeypatch, w.chart, stone, place, extent_m=50.0, extent_by="source")
++    assert sail(w) == track
++    assert min(bearing_and_distance(p, place)[1] for p in track) < HALF + 2.0 < CABLE
++    assert not w.log.of_kind("ship.aground") and laid.strikes_within == 50.0
++
++
++def _cutter_at(place: Position, heading: float = 0.0):
++    sc = Scenario(
++        start_time=MORNING,
++        gustiness=0.0,
++        variability=0.0,
++        ship_heading_deg=heading,
++        position=place.to_dict(),
++        region="channel-west",
++    )
++    w = make_world(7, CUTTER, sc)
++    w.tide_state = None  # the water at the chart's datum
++    return w
++
++
++def _run_north(w, knots: float, seconds: int) -> None:
++    """She is carried north, and her keel is tried at each second as the World tries it."""
++    start = w.position
++    for s in range(1, seconds + 1):
++        w.clock.advance()
++        w._position = destination(start, 0.0, s * units.knots_to_ms(knots))
++        w._geo_last = (w.ship_x, w.ship_y)
++        w.ground.tick()
++        if w.ground.aground:
++            return
++
++
++def test_a_small_rock_is_not_sailed_over_between_two_looks_at_the_chart(monkeypatch):
++    """The dangers about her are listed once a minute. A rock of fifteen metres lies just
++    past what the list held, her length and a cable off; at eight knots she is over it and
++    beyond before the next, and it was never tried."""
++    at = Position(50.05, -5.0)
++    w = _cutter_at(at)
++    length = w.ship.hull.spec.length_waterline_m
++    off = CABLE + length + 1.0
++    rock = w.chart.find_feature("the Black Rock")
++    place = destination(at, 0.0, off)
++    _lay(monkeypatch, w.chart, rock, place, extent_m=15.0, extent_by="source")
++    assert off + 15.0 + 0.5 * length < 60 * units.knots_to_ms(8)  # over it within the minute
++    w.ground.tick()  # the look
++    _run_north(w, 8.0, 60)
++    assert w.ground.aground and w.ground.grounded.bottom == "the Black Rock (rock)"
++
++
++def test_a_rock_between_her_bow_and_her_middle_is_struck_by_the_line_of_her_keel(monkeypatch):
++    """A ship of the line's bow, middle and stern lie some twenty-five metres apart: a rock of
++    five lies clear of all three with her keel upon it."""
++    w = _cutter_at(Position(50.05, -5.0))
++    here, chart = w.position, w.chart
++    rock = chart.find_feature("the Black Rock")
++    along = destination(here, 40.0, 13.0)
++    for off, where in ((3.0, "amidships"), (6.0, None)):
++        small = replace(
++            rock,
++            extent_m=5.0,
++            extent_by="source",
++            lat_deg=destination(along, 130.0, off).lat_deg,
++            lon_deg=destination(along, 130.0, off).lon_deg,
++        )
++        touched = chart.danger_under(here, math.radians(40.0), 52.0, 6.0, 0.0, dangers=[small])
++        assert (touched.where if touched else None) == where
++    for d, where in ((26.0, "forward"), (-26.0, "aft"), (0.0, "amidships"), (32.0, None)):
++        at = destination(here, 40.0, d)
++        small = replace(small, lat_deg=at.lat_deg, lon_deg=at.lon_deg)
++        touched = chart.danger_under(here, math.radians(40.0), 52.0, 6.0, 0.0, dangers=[small])
++        assert (touched.where if touched else None) == where
++
++
++# -- the words --------------------------------------------------------------------------------
++
++
++def test_a_distance_passed_is_said_to_the_quarter_of_a_cable_and_never_short():
++    assert passing_words(40.0) == "a quarter of a cable"
++    assert passing_words(50.0) == passing_words(HALF) == "half a cable"
++    assert passing_words(HALF + 1.0) == passing_words(CABLE) == "a cable"
++    assert passing_words(3.0 * CABLE) == "three cables"
++
++
++@pytest.mark.parametrize("off, strikes", [(HALF, False), (0.25 * CABLE, True), (49.0, True)])
++def test_nobody_says_she_will_strike_a_rock_that_she_clears(monkeypatch, off, strikes):
++    """The Black Rock at fifty metres, passed at half a cable, at a quarter, and at its own
++    edge: the lookout, the master and what lies ahead each call it as they did, by its berth of
++    a cable, and say that she will be on it where her keel will be and nowhere else."""
++    rock = _cutter_at(Position(50.05, -5.0)).chart.find_feature("the Black Rock")
++    line = destination(rock.position, 90.0, off)
++    start = destination(line, 180.0, 1500.0)
++    w = _cutter_at(start)
++    monkeypatch.setitem(w.chart.features, rock.id, replace(rock, extent_m=50.0, extent_by="source"))
++    words, data = w.navigation.shape_for(destination(line, 0.0, 900.0), "the inner road")[1:]
++    said = "the line crosses the Black Rock"
++    passes = "the line passes the Black Rock within a quarter of a cable"
++    assert (said in words) is strikes and (passes in words) is not strikes
++    danger = next(d for d in data["dangers"] if d["id"] == rock.id)
++    assert danger["crosses"]  # within its berth, which the planners read
++    ahead = ahead_words(w, start, 0.0, units.knots_to_ms(4.0))["words"]
++    assert ("the Black Rock on her track" in ahead) is strikes
++    called = []
++    for minute in range(1, 9):
++        for _ in range(60):
++            w.clock.advance()
++        w._position = destination(start, 0.0, minute * units.knots_to_ms(4.0) * 60.0)
++        w._geo_last = (w.ship_x, w.ship_y)
++        called += [e for e in w.lookout.look(w) if e[1] == "lookout.land_ahead"]
++    assert [e[3]["urgent"] for e in called] == [False, True]
++    for (_severity, _kind, text, data), will in zip(
++        called, ("she is standing into danger.", "She will be on it in four minutes."), strict=True
++    ):
++        assert text.startswith("The Black Rock ") and data["clear"] is not strikes
++        assert text.endswith(will) is strikes
++        assert text.lower().endswith("she will pass close by it.") is not strikes
++    _run_north(w, 4.0, 400)
++    assert w.ground.aground is strikes
++
++
++# -- nothing the game says puts a keel on the ground ------------------------------------------
++
++# The berths that the game's own directions give a danger in so many words: the danger, the
++# words as they stand in its file, and the berth in metres.
++SAID = [
++    ("the Blackstone", "give it half a cable", HALF),
++    ("the Pedrido", "keep two or three cables off them", 2 * CABLE),
++    ("Les Etats", "not to be approached within three cables", 3 * CABLE),
++    ("the Elbow of the Owers", "given a berth of two miles", 2 * units.NAUTICAL_MILE),
++]
++# Those whose own directions run a ship on them until the chart gives them their size (the
++# chart's pass under fault 330). Each fails here by its name when it is mended: take it out.
++WAIT_FOR_THE_CHART = {"the Blackstone"}
++
++
++def test_a_ship_that_keeps_the_berth_the_games_words_give_does_not_strike():
++    """Every danger on file: a warning is given by its berth, and a direction by the berth it
++    says; the keel strikes within neither."""
++    dangers = _dangers()
++    assert len(dangers) >= 272
++    short = [f.name for f in dangers if f.strikes_within > f.berth]
++    assert not short, short
++    by_name = {f.name: f for f in dangers}
++    struck = set()
++    for name, words, berth in SAID:
++        f = by_name[name]
++        assert words in f.says, (name, f.says)
++        if f.strikes_within >= berth:
++            struck.add(name)
++    assert struck == WAIT_FOR_THE_CHART
++
++
++# The ports' own ways, as their files have them (`tracks`), that run through a danger's reach:
++# the port, and the danger. Six are the chart's to mend, and Falmouth's is ruled (its mark, and
++# how near it is passed). Each fails here by its name when it is mended: take it out.
++WAYS_OVER_A_DANGER = {
++    ("djidjelli", "the reef of Djidjelli"),
++    ("falmouth", "the Black Rock"),
++    ("le-havre", "L'Éclat"),
++    ("oporto", "the Filgueira"),
++    ("plymouth", "the Knap"),
++    ("port-mahon", "the reef off St Philip's Point"),
++    ("santander", "the sand bank of Santander"),
++}
++
++
++def test_a_ship_on_the_way_a_port_file_gives_strikes_no_danger_but_those_known():
++    """Every port's ways in and out, mark by mark, with her berth and the outer road at their
++    ends: whether a leg lies within a danger's reach, there being less water over its head at
++    low water of springs than the largest hull draws (5.5 m)."""
++    world = _track_world()
++    struck = set()
++    for port in world.dealings.ports.values():
++        berth, road = [port.anchorage.position], [port.outer_road.position]
++        for which, first, last in (
++            ("in", road, berth),
++            ("to_sea", berth, []),
++            ("from_sea", [], road),
++        ):
++            read = (_mark(world, str(m)) for m in port.tracks.get(which) or [])
++            marks = [*first, *(m[1] for m in read if m), *last]
++            for a, b in itertools.pairwise(marks):
++                if bearing_and_distance(a, b)[1] < 1.0:
++                    continue  # her berth is the outer road itself, or the first mark
++                for f, off, _ in world.chart.line_passes(a, b, 0.0):
++                    head = f.head_above_datum_m()
++                    if f.is_ground and head is not None and head > -5.5 and off < f.strikes_within:
++                        struck.add((port.id, f.name))
++    assert struck == WAYS_OVER_A_DANGER
++
++
++# -- a save from before -----------------------------------------------------------------------
++
++
++def test_a_ship_aground_on_a_rocks_old_circle_is_said_to_float_when_her_save_is_taken_up(
++    monkeypatch, tmp_path
++):
++    """Another build's checkpoint with her aground a hundred and fifty metres from a rock that
++    reaches fifty here: the loader says why she comes off, and she does; and of one that the
++    ground still holds it says nothing."""
++    from tests.test_replay import OTHER_BUILD, _restamp
++
++    at = Position(50.05, -5.0)
++    w = _cutter_at(at)
++    rock = w.chart.find_feature("the Black Rock")
++    place = destination(at, 0.0, 150.0)
++    _lay(monkeypatch, w.chart, rock, place, extent_m=CABLE, extent_by="source", dries_m=9.0)
++    w.run(5)
++    assert w.ship.extra["aground"]["bottom"] == "the Black Rock (rock)"
++    path = replay.save_to_file(w, tmp_path / "ashore.json")
++    _restamp(path, OTHER_BUILD, checkpoint=True)
++    _, report = replay.load_report(path)
++    assert report.how == "checkpoint" and len(report.words) == 1
++    _lay(monkeypatch, w.chart, rock, place, extent_m=50.0, extent_by="source", dries_m=9.0)
++    again, report = replay.load_report(path)
++    assert report.words[1:] == [
++        f"The {w.ship.name} lay aground when the game was saved, and this build has no ground "
++        "there to hold her: she floats as the game goes on."
++    ]
++    again.run(60)
++    assert not again.ground.aground and again.log.of_kind("ship.afloat")

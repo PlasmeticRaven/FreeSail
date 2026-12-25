@@ -1,0 +1,34 @@
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index de00a97b..b39e496d 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -2522,7 +2522,7 @@ class Judgement:
+         if name == "anchored":
+             return p.anchor_down
+         if name == "anchored in port":
+-            return p.anchor_down and bool(p.in_port)
++            return p.anchor_down and bool(p.in_port) and not self._waits_to_go_up()
+         if name == "sheltered":
+             return p.anchor_down
+         if name == "aground":
+@@ -4696,6 +4696,20 @@ class Captain(Judgement):
+             return None
+         return float(found["metres"]) / units.NAUTICAL_MILE
+ 
++    def _waits_to_go_up(self) -> bool:
++        """TRIAL (fault 312): anchored in the outer road for the tide, and the port's own
++        anchorage and mooring both beyond its reach from there (package 45, item 3 (b))."""
++        if not self._waiting_at_road or self.intent is None:
++            return False
++        port = self._port_of(self.intent.destination)
++        if port is None:
++            return False
++        near = min(
++            bearing_and_distance(port.outer_road.position, spot.position)[1]
++            for spot in (port.anchorage, port.mooring)
++        )
++        return near / units.NAUTICAL_MILE > port.reach_nm
++
+     def _tide_serves(self, port: Any, p: Perception, which: str) -> bool:
+         wanted = str((getattr(port, "tide", None) or {}).get(f"{which}_on") or "")
+         if wanted not in ("flood", "ebb"):

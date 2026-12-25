@@ -1,0 +1,687 @@
+diff --git a/docs/design/Report-WhoseShip.md b/docs/design/Report-WhoseShip.md
+index c9256616..eca7381a 100644
+--- a/docs/design/Report-WhoseShip.md
++++ b/docs/design/Report-WhoseShip.md
+@@ -1,7 +1,9 @@
+-# Whose ship: the pilot's boat, the letter, the hoy and the ship in company (read as data and shown on the trunk; nothing built)
++# Whose ship: the pilot's boat, the letter, the hoy and the ship in company (shown on the trunk; then built, section 6)
+ 
+ Asked by the lead on 21 December, 21:26 UTC, on the owner's note 13 ("pilot requests/interaction by distant stationed ships might be interacting with the player instead") and carried fault 163. The outside reviewer's commit e981c107 on `codex/consultant` was read as data. Its three pilot tests and three passenger cases were run unchanged against the trunk from a scratch folder. **All six fail on the trunk.**
+ 
++Sections 1 to 5 are what was found and advised before anything was built, and stand as they were written. **Section 6 is what was built**, by the lead's ruling of 21 December, 23:02 UTC: the pilots, the letters, the hoy and the ship in company (carried faults 163 and 177) in one hash; the passengers (174) after it.
++
+ ## 1. Does a pilot asked for by another crewed ship go to the player's today? Yes
+ 
+ **Shown by an ordinary run** (12 June 1805 10:00, wind west 14 knots; the player's frigate hove to seven miles south of Falmouth's outer road; the merchant brig Raven three miles from her, under way, taken as a ship whose station is held, for which alone a pilot comes off unasked):
+@@ -69,3 +71,34 @@ All shown on the trunk:
+ **The pins:** I expect none to move, since the player's own errands keep their names and their course. "In company" changes only when the view is on another ship. To be measured, not assumed.
+ 
+ **By the rule the owner adopted** ("If I put the same qualified person on the other ship and watch from here, which result should change, and why?"): in all of these today the answer changes with who is watching, or with who the player is, and nothing in the errand gives a reason for it.
++
++## 6. As built: whose errand she is on
++
++**The one field.** `Vessel.errand_of` is the id of the ship whose errand she is on, written when she is sent. `Vessel.client` is its one reader, and steering, leading and keeping company all go by it:
++- the ship written on her; else the ship her letter names; else the player's own, whichever ship is being watched;
++- **a ship named and gone from the sea is nobody**, and never the player's. The boat goes home, a letter with her.
++
++**The owner's three cases** (note 13), each with its truth in `tests/test_errands.py`:
++
++| The owner saw | Now |
++|---|---|
++| **Morlaix, the Twende Brødre:** her captain sent for a pilot, his boat lay by the player's polacre, and the player took him by "Accept the pilot" | He comes to the ship that sent for him, hails her, boards her, and leaves her. In an ordinary run the boat never comes within two miles of the player's. "Take the pilot" in the player's ship reaches her own boat alone, and is told whose the other is |
++| **Morlaix, the Bom Jesus:** the same again, five hours after, with the boats of all these ships under one name | Three ships at one port have three boats and three pilots, each with her own name in the books, and each ship's word reaches her own |
++| **Off Brest, the Hirondelle:** a pilot's cutter lay by the player's ship, and "decline the pilot" was answered that no pilot's boat was in sight | "There is no pilot to decline: the Falmouth pilot's cutter near her is the Hirondelle's, who sent for her." Nothing of the Hirondelle's is changed |
++
++**The rest:**
++- **In company** (fault 177): a merchantman ordered "in company with the ship" keeps with the player's ship, whoever is watched. An hour with Raven followed: never a third of a mile from her charge, where on the trunk she went off after Raven.
++- **The hoy** goes to the ship that demanded the powder.
++- **Letters** (fault 163): one test, `ships.letter_for`, at each of the three places a letter is handed over: the hail, the pilot come aboard, the boat back from the quay. The one the letter names has it; a letter that names nobody is the player's.
++- **A pilot's boat whose ship goes to sleep at far detail** goes home, and is sent for afresh when she wakes. On the trunk she waited about her for good.
++- **Names:** the first ship's boats and pilots keep the names they had (`falmouth-pilot-cutter-1`), so no pin moves by it. Another ship's carry her id.
++
++**Saves.** An old save's vessels have no such field, and read as the player's, as they did. A vessel on nobody's errand writes none, so her saved shape is unchanged. *The checkpoint's list of names holds classes and not fields, so it needed no change; my section 5 was wrong in that.*
++
++**The reviewer's change, in a paragraph of its own.** It stayed data: read, run and judged, and nothing of it copied in but the idea of the field and three cases for the tests, which are said to be after it where they stand. By itself it makes a new fault: with each pilot come to the ship that sent for him, he brings aboard every letter waiting at his port, and another ship's pilot carries off the player's mail (shown in its own build). Here the pilots and the letters are mended together, and a truth holds it.
++
++**Not built, reported for a number: a letter left at a port cannot name a ship.** It is the words' grammar, not the handing over. `message: by a cutter from <port> from <sender> to "<ship>"` has a place for the ship; `message: at <port> from <sender>` has none, only `for "<person>"`. So `message: at Falmouth from the Admiral to "Raven": "..."` is taken with the sender read as `the Admiral to "Raven"`, and the letter is the player's. With this hash it waits at the port for the player's ship; before, the first ship to call had it. The handing over is ready for it: a letter left there with `to_hull` written on it would go to that ship alone. The same goes for a letter left at a port for a person who is aboard another ship.
++
++**The truths:** 14 tests in `tests/test_errands.py`. On the trunk 13 fail. The one that passes there is fault 163's letter with Raven watched, which is kept to hold it.
++
++**No pin moves.** All 49 shipped scenarios, six hours each, with this hash and without it: the player's log, every ship's own log and every ship's place are the same, 49 of 49. (Measured on the guards of carried fault 170, before their last addition for a ship lying in a port's water, which none of the errands touches.)
+diff --git a/docs/dev/TuningNotes.md b/docs/dev/TuningNotes.md
+index 0f3eaa5a..62df7262 100644
+--- a/docs/dev/TuningNotes.md
++++ b/docs/dev/TuningNotes.md
+@@ -50079,3 +50079,9 @@ words not to part them.
+   - *Five thousand lines read for one leg* (`ROUND_LINES`): the search's time and not its reach. At two thousand it gave up on Falmouth from the north of Cornwall.
+   - *Rings from half a mile to sixteen about a ship over the land* (`ASHORE_RINGS_NM`), and the six nearest waters tried.
+ - **No pin moves by it:** the business draws by the old rule, and the shipped scenarios are the same as in the bullet above, six hours each and `blockade.yaml` to 48.
++
++**Whose errand she is on (carried faults 163 and 177, the owner's note 13; the lead's ruling of 21 December, 23:02 UTC; report `docs/design/Report-WhoseShip.md`, section 6):**
++- **One field and one reader:** `Vessel.errand_of`, written when a pilot's boat or the Ordnance's hoy is sent, and `Vessel.client`, by which she steers, leads and keeps company. Nobody written on her is the player's ship, whichever is watched; a ship named and gone is nobody, and the boat goes home.
++- **Letters:** `ships.letter_for` is the one test at each handing over. A letter that names no ship is the player's.
++- **Names:** the first ship's boats and pilots keep theirs, so the pins that read them stand. Another ship's carry her id.
++- **No pin moves:** the 49 shipped scenarios, six hours each, are the same with it and without, log for log and place for place.
+diff --git a/freesail/world/dealings.py b/freesail/world/dealings.py
+index 8b7bbb21..88e0b985 100644
+--- a/freesail/world/dealings.py
++++ b/freesail/world/dealings.py
+@@ -324,6 +324,7 @@ class Dealings:
+             keep_in_tow(world.ship, self.boat)
+             stove_in_tow(world, world.own)
+         if self.coarse:
++            self._pilot_boat_home()
+             return  # asleep: her jobs alone (the boat's errands by the plan's time; step 4)
+         if world.clock.ship_time.second == 0 and self.ports and world.position is not None:
+             self._tick_pilot(now)
+@@ -343,12 +344,23 @@ class Dealings:
+     def _cutter(self) -> Any:
+         return self.world.vessels.get(self.cutter_id) if self.cutter_id else None
+ 
++    def _own_number(self) -> str:
++        """The next number of this ship's own boats and pilots. The sea and the registry are
++        every ship's, and each ship counts from one: the first hull's stand as they always
++        did, and another's carry her id (carried fault 163: three ships sent for a pilot and
++        one cutter answered to all three)."""
++        from freesail.world.hulls import own_id
++
++        self._counter += 1
++        hid = self.hull_id
++        return str(self._counter) if not hid or hid == own_id() else f"{self._counter}-{hid}"
++
+     def _launch_cutter(self, port: Port, errand: str, start: Position | None = None) -> None:
+         from freesail.world.ships import Vessel
+ 
+-        self._counter += 1
+         common = {
+-            "id": f"{port.id}-pilot-{port.pilot.craft}-{self._counter}",
++            "id": f"{port.id}-pilot-{port.pilot.craft}-{self._own_number()}",
++            "errand_of": self.hull_id,
+             "ship_file": port.pilot.cutter_file,
+             "nation": port.nation,
+             # from the pilots' station, the outer road, where the cutter cruises for ships
+@@ -377,6 +389,20 @@ class Dealings:
+         self.cutter_hailed = False
+         self._hail_reset()
+ 
++    def _pilot_boat_home(self) -> None:
++        """The pilot's boat of a ship that has gone to sleep on the far sea: nobody aboard her
++        is there to be hailed, so the boat goes home, and the pilot, or his boat, is asked for
++        afresh when she wakes (she would keep company with her for ever)."""
++        if self.cutter_id is None:
++            return
++        cutter = self._cutter()
++        if cutter is not None and self.cutter_errand is not None:
++            cutter.plan = [("home", self.ports[self.cutter_port or ""].outer_road.position)]
++            cutter.alongside = False
++        self.cutter_id = self.cutter_port = self.cutter_errand = None
++        self.cutter_hailed = self.pilot_boat_asked = False
++        self._hail_reset()
++
+     def _hail_reset(self) -> None:
+         self.hail_answer = ""
+         self.hail_count = 0
+@@ -692,6 +718,21 @@ class Dealings:
+         _, dist = bearing_and_distance(self.world.position, cutter.position)
+         return dist <= PILOT_HAIL_WITHIN_M
+ 
++    def _anothers_pilot_boat(self) -> str:
++        """The pilot's boat within hail that is on another ship's errand, and whose, in words;
++        "" for none (the owner's play of 21 December: off Brest the pilot's cutter lay by the
++        player's ship, "There is no pilot to decline: no pilot's boat is in sight")."""
++        world = self.world
++        for v in getattr(getattr(world, "vessels", None), "vessels", None) or []:
++            if v.done or not v.errand_of or v.errand_of == self.hull_id or "-pilot-" not in v.id:
++                continue
++            if bearing_and_distance(world.position, v.position)[1] > PILOT_HAIL_WITHIN_M:
++                continue
++            hull = world.hulls.get(v.errand_of)
++            whose = f"the {hull.ship.name}" if hull is not None else "another ship"
++            return f"{v.name} near her is {whose}'s, who sent for her"
++        return ""
++
+     def answer_pilot(self, verb: str) -> tuple[str, dict[str, Any], str]:
+         """`take the pilot`, `decline the pilot`, `hail the pilot` (package 37h): the
+         answer to the boat's hail, or the ship's own hail to a boat in sight. Returns the
+@@ -710,6 +751,9 @@ class Dealings:
+             )
+         cutter = self._cutter()
+         if cutter is None or self.cutter_errand != "bring":
++            anothers = self._anothers_pilot_boat()
++            if anothers:
++                raise OrderError(f"There is no pilot to {verb.split()[0]}: {anothers}.")
+             why = "no pilot's boat is in sight"
+             found = self.nearest()
+             if found is not None:
+@@ -827,9 +871,8 @@ class Dealings:
+             return
+         stream = world.rng.stream("people")
+         surname = stream.choice(list(port.pilot.names))
+-        self._counter += 1
+         pilot = Person(
+-            f"pilot-{port.id}-{self._counter}",
++            f"pilot-{port.id}-{self._own_number()}",
+             f"Mr {surname}",
+             "pilot",
+             port.pilot.skill,
+@@ -885,7 +928,9 @@ class Dealings:
+                     self._record(
+                         Severity.NOTABLE, "paper.written", line, {"paper": "the news of the war"}
+                     )
+-        for letter in list(port.letters):
++        from freesail.world.ships import letter_for
++
++        for letter in [x for x in port.letters if letter_for(world, x)]:
+             letter.carried_by = f"the pilot {port.pilot.craft}"
+             for severity, kind, text, data in world.people.message_aboard(letter):
+                 self._record(severity, kind, text, data)
+@@ -3196,7 +3241,9 @@ class Dealings:
+                 or port.id not in self.price_lists
+             ):
+                 self.boat.bringing.append({"kind": "prices"})
+-            for letter in list(port.letters):
++            from freesail.world.ships import letter_for
++
++            for letter in [x for x in port.letters if letter_for(world, x)]:
+                 self.boat.bringing.append(
+                     {
+                         "kind": "letter",
+diff --git a/freesail/world/ordnance.py b/freesail/world/ordnance.py
+index 369033a0..b07740ba 100644
+--- a/freesail/world/ordnance.py
++++ b/freesail/world/ordnance.py
+@@ -613,16 +613,19 @@ def _hoy_off(ports: Any, port: Any, issue: bool, hours: float) -> str:
+     if vessels is None or shore is None or getattr(shore, "position", None) is None:
+         return ""
+     from freesail.world.geo import bearing_and_distance
++    from freesail.world.hulls import own_id
+     from freesail.world.ships import Vessel
+ 
+     here = getattr(world, "position", None)
+     distance_m = bearing_and_distance(shore.position, here)[1] if here is not None else 0.0
+     pace_kn = max(1.0, min(4.0, distance_m / 1852.0 / max(hours, 0.25))) if distance_m else 2.0
+     name = "the Ordnance's hoy" if issue else "the merchants' hoy"
++    first = ports.hull_id in ("", own_id())  # another ship's hoy carries her id, as her pilot's
+     vessel = Vessel.boat_of(
+         port.id,
+         {"kind": "a hoy", "name": name, "height_m": 8.0, "pace_kn": round(pace_kn, 2)},
+-        id=f"{port.id}-hoy-{int(world.clock.tick)}",
++        id=f"{port.id}-hoy-{int(world.clock.tick)}" + ("" if first else f"-{ports.hull_id}"),
++        errand_of=str(ports.hull_id),
+         ship_file="data/ships/smack.yaml",
+         nation=str(port.nation),
+         position=shore.position,
+diff --git a/freesail/world/ships.py b/freesail/world/ships.py
+index 8da329ea..32f5f858 100644
+--- a/freesail/world/ships.py
++++ b/freesail/world/ships.py
+@@ -798,6 +798,11 @@ class Vessel:
+     tack: float = 0.0  # the tack she is beating on: +1 starboard, -1 larboard, 0 none
+     detail: str = "far"
+     letter: Any = None  # a Message she carries for the ship (`carry a letter`)
++    # the id of the ship whose errand she is on, written when she is sent (carried faults 163
++    # and 177): the pilot's boat and the Ordnance's hoy, whoever sent for them; "" for the
++    # player's ship, whichever that is, and in a checkpoint from before. Read by every step
++    # of the errand through `client`
++    errand_of: str = ""
+     hailed: bool = False  # within hail once: the line said
+     spoken: bool = False  # within hail at any time: a stranger no more (the book's)
+     # a boat under oars and sail (a port's `pilot.vessel`): her own height, the distance
+@@ -890,6 +895,8 @@ class Vessel:
+             state.pop("role", None)
+         if state.get("prize") is None:
+             state.pop("prize", None)
++        if not state.get("errand_of"):
++            state.pop("errand_of", None)
+         return state
+ 
+     @property
+@@ -1140,11 +1147,11 @@ class Vessel:
+             keep_station(self, world, dt, wind_from, wind_kn)
+             return
+         if kind == "to_ship":
+-            target = self._ship_target(world)
+-            if target is None:
+-                self.plan.pop(0)
++            ship = self.client(world)
++            if ship is None or ship.position is None:
++                self._no_client(world)
+                 return
+-            target = self._intercept(world, target)
++            target = self._intercept(ship, ship.position)
+             # she runs in to a little under the hailing distance asked, so that a ship
+             # under way is caught and not followed for ever at exactly that distance
+             arrive_m = (float(leg[1]) if len(leg) > 1 else units.CABLE * 2.0) * ARRIVE_FRACTION
+@@ -1182,16 +1189,18 @@ class Vessel:
+     def _keep_company(
+         self, world: Any, within_m: float, dt: float, wind_from: float, wind_kn: float
+     ) -> None:
+-        """The `company` leg (package 37h): within `within_m` of the ship she goes with
+-        her at her way over the ground, on her course; beyond it she closes straight for
+-        her at her own pace or the ship's and `COMPANY_CLOSING_KN` more, whichever is the
++        """The `company` leg (package 37h): within `within_m` of the ship whose errand she is
++        on (`client`; a merchantman of a convoy, the player's, whichever ship is watched) she
++        goes with her at her way over the ground, on her course; beyond it she closes straight
++        for her at her own pace or the ship's and `COMPANY_CLOSING_KN` more, whichever is the
+         greater. She keeps company until whoever gave her the leg gives her another (the
+         pilot's boat, `ports.py`)."""
+-        target = world.position
+-        if target is None:
+-            self.plan.pop(0)
++        ship = self.client(world)
++        if ship is None or ship.position is None:
++            self._no_client(world)
+             return
+-        east, north = _ship_velocity(world)
++        target = ship.position
++        east, north = _ship_velocity(ship)
+         ship_ms = math.hypot(east, north)
+         bearing, distance = bearing_and_distance(self.position, target)
+         if distance <= within_m:
+@@ -1226,16 +1235,29 @@ class Vessel:
+         if east or north:
+             self.position = self.position.advanced(east * dt, north * dt)
+ 
+-    def _ship_target(self, world: Any) -> Any:
+-        """Where 'the ship' of a `to_ship` leg is: the player's own hull (whichever is
+-        followed; package 84, step 10), or the hull a letter she carries is for
+-        (`Message.to_hull`; package 84, step 9)."""
+-        to_hull = str(getattr(self.letter, "to_hull", "") or "") if self.letter is not None else ""
+-        hull = (getattr(world, "hulls", None) or {}).get(to_hull) if to_hull else None
+-        if hull is not None:
+-            return hull.position
++    def client(self, world: Any) -> Any:
++        """The ship whose errand she is on, the 'ship' of her `to_ship` and `company` legs:
++        the one who sent for her (`errand_of`), or the one the letter she carries is for
++        (`Message.to_hull`; package 84, step 9); the player's own hull, whichever is followed,
++        where neither is written. None for a ship named and gone from the sea: her boat is
++        never another's (carried fault 163: it fell to the player's)."""
++        named = self.errand_of or str(getattr(self.letter, "to_hull", "") or "")
++        if named:
++            return (getattr(world, "hulls", None) or {}).get(named)
+         players = getattr(world, "players", None)
+-        return players.position if players is not None else world.position
++        return players if players is not None else world
++
++    def _no_client(self, world: Any) -> None:
++        """Her ship gone from the sea: she goes home, by what is left of her plan or, a boat
++        that had no more than her errand, to the road of the nearest port."""
++        self.plan.pop(0)
++        self.alongside = False
++        ports = getattr(world, "ports", None)
++        if self.plan or ports is None or not hasattr(ports, "nearest_to"):
++            return
++        found = ports.nearest_to(self.position)
++        if found is not None and found[0] is not None:
++            self.plan = [("home", found[0].outer_road.position)]
+ 
+     def _arrived(self, world: Any, leg: tuple[Any, ...]) -> None:
+         kind = leg[0]
+@@ -2414,11 +2436,13 @@ class Vessels:
+             if v.done or letter is None:
+                 continue
+             to_hull = str(getattr(letter, "to_hull", "") or "")
+-            hull = hulls.get(to_hull) if to_hull else None
+-            if hull is None and players is not None and players is not getattr(world, "own", None):
+-                hull = players  # the player's letter while another hull is followed (step 10)
+-            if hull is None or hull is getattr(world, "own", None) or hull.position is None:
++            # the player's letter while another hull is followed (step 10); a ship named and
++            # gone from the sea has hers taken by nobody (carried fault 163)
++            hull = hulls.get(to_hull) if to_hull else players
++            if hull is None or hull.position is None:
+                 continue
++            if hull is getattr(world, "own", None) and not v.hailed:
++                continue  # with the hail itself (`_promote_and_hail`)
+             _, distance = bearing_and_distance(hull.position, v.position)
+             if distance / units.NAUTICAL_MILE > HAIL_NM:
+                 continue
+@@ -2480,7 +2504,7 @@ class Vessels:
+                         from freesail.world.hail import player_hailed
+ 
+                         player_hailed(world, v, said)
+-                if v.letter is not None:
++                if v.letter is not None and letter_for(world, v.letter):
+                     v.alongside = True
+                     lines.append(
+                         (
+@@ -2646,6 +2670,16 @@ def _lights_of(v: Vessel) -> str:
+     return "a lantern at her nets" if out is not None and out.state == "fishing" else ""
+ 
+ 
++def letter_for(world: Any, letter: Any) -> bool:
++    """Whether a letter is for the ship `world` stands for (carried fault 163), the one test at
++    every handing over: the hail, the pilot come aboard, the boat back from the quay. The ship
++    it names, else the player's: a stranger's hail or a stranger's pilot takes nobody's mail."""
++    from freesail.world.hulls import players_id
++
++    own = str(getattr(getattr(world, "own", None), "id", "") or "") or players_id(world)
++    return (str(getattr(letter, "to_hull", "") or "") or players_id(world)) == own
++
++
+ def _ship_speed_ms(ship: Any) -> float:
+     dyn = getattr(ship, "dyn", None)
+     if dyn is not None:
+@@ -2654,7 +2688,7 @@ def _ship_speed_ms(ship: Any) -> float:
+ 
+ 
+ def _ship_velocity(world: Any) -> tuple[float, float]:
+-    """The player's ship's way over the ground, metres a second east and north (the
++    """The given ship's way over the ground, metres a second east and north (the
+     truth, for the world's own vessels); nothing for a point ship or at anchor."""
+     ship = world.ship
+     dyn = getattr(ship, "dyn", None)
+diff --git a/tests/test_errands.py b/tests/test_errands.py
+new file mode 100644
+index 00000000..4f79d81e
+--- /dev/null
++++ b/tests/test_errands.py
+@@ -0,0 +1,309 @@
++"""Whose errand she is on (carried faults 163 and 177; the owner's note 13 of 21 December 2026:
++"pilot requests/interaction by distant stationed ships might be interacting with the player
++instead"). A boat sent for, a ship in company and a letter are the ship's who sent for them, who
++is kept company with and whom the letter names, whoever is the player and whoever is watched.
++
++Each truth's OLD is the trunk's of that day (e01ce13c), shown in
++`docs/design/Report-WhoseShip.md`. Three of the pilots' are after the outside reviewer's
++`tests/test_pilot_client.py` (e981c107), read as data."""
++
++from __future__ import annotations
++
++import pickle
++
++import pytest
++
++from freesail import units
++from freesail.orders.errors import OrderError
++from freesail.world.crews import demote, promote
++from freesail.world.dealings import Dealings
++from freesail.world.geo import bearing_and_distance
++from tests.test_brains import put, world_at
++
++NM = units.NAUTICAL_MILE
++
++
++def _nm(a, b) -> float:
++    return bearing_and_distance(a, b)[1] / NM
++
++
++def _off_falmouth():
++    """The player's frigate seven miles south of Falmouth's outer road, the wind west."""
++    w = world_at(50.02, -5.02)
++    return w, w.ports.find("Falmouth")
++
++
++def _hull(w, name: str, east_nm: float, north_nm: float, goal: str = "bound for Falmouth"):
++    v = put(
++        w, "cutter", "britain", w.position.advanced(east_nm * NM, north_nm * NM), goal, name=name
++    )
++    return v, promote(w, v)
++
++
++def _kinds(log, start: str) -> list[str]:
++    return [e.kind for e in log if e.kind.startswith(start)]
++
++
++def _boat_to(w, hull, boat, minutes: int) -> None:
++    """The boat's own sailing and the asking ship's minute, no other ship's."""
++    for k in range(minutes):
++        boat.tick(w, 60)
++        hull.dealings._tick_pilot((k + 1) * 60)
++
++
++# -- the pilot's boat ---------------------------------------------------------------------
++
++
++def test_a_pilot_another_ship_sends_for_hails_her_and_not_the_players(monkeypatch):
++    """The owner's play at Morlaix (the Twende Brodre, then the Bom Jesus), in an ordinary
++    run: Raven, a ship whose station is held, three miles from the player's, makes for
++    Falmouth and its pilot comes off for her. His cutter hails her, takes her answer and puts
++    him aboard her. OLD: she passed two miles from Raven, ran to the player's ship and lay to
++    a cable or two off her for the rest of the run, and Raven never had a pilot."""
++    monkeypatch.setattr(Dealings, "pilot_offered", property(lambda self: True))  # as if held
++    w, port = _off_falmouth()
++    w.submit("heave to")
++    w.run(900)
++    v = put(
++        w, "merchant brig", "britain", w.position.advanced(2.5 * NM, 1.5 * NM), "bound for Falmouth"
++    )
++    raven = promote(w, v)
++    nearest = 99.0
++    for _ in range(45):
++        w.run(60)
++        boat = raven.dealings._cutter()
++        if boat is not None:
++            assert boat.errand_of == raven.id
++            nearest = min(nearest, _nm(boat.position, w.position))
++        if raven.dealings.pilot is not None:
++            break
++        if raven.dealings.cutter_hailed and not raven.dealings.hail_answer:
++            assert raven.submit("take the pilot").kind != "order.rejected"
++    assert raven.dealings.pilot is not None and raven.dealings.pilot.hull == raven.id
++    assert "port.pilot_aboard" in _kinds(raven.log, "port.pilot")
++    assert _kinds(w.log, "port.pilot") == [] and w.dealings.pilot is None
++    assert nearest > 2.0  # she never came near the player's
++
++
++def test_three_ships_at_one_port_have_each_her_own_boat_and_pilot():
++    """OLD: every ship counted her own boats from one, so three cutters bore one name and each
++    ship's book found the first: the third ship's `decline` sent the player's boat home, and
++    the player's `take` could take another's pilot. The first hull's boats keep their names."""
++    w, port = _off_falmouth()
++    ships = [w.own, _hull(w, "Raven", 2, 1)[1], _hull(w, "Harpy", -2, 1)[1]]
++    for s in ships:
++        s.dealings._launch_cutter(port, "bring")
++    boats = [s.dealings._cutter() for s in ships]
++    assert boats[0].id == "falmouth-pilot-cutter-1"
++    assert len({b.id for b in boats}) == 3
++    assert [b.client(w).id for b in boats] == [s.id for s in ships]
++    ships[2].dealings.answer_pilot("decline the pilot")
++    assert boats[2].plan[0][0] == "home"
++    assert boats[0].plan[0][0] == boats[1].plan[0][0] == "to_ship"
++    for s, b in zip(ships[:2], boats[:2], strict=True):
++        b.position = s.position.advanced(200, 0)
++        s.dealings._tick_pilot(60)
++        s.dealings.answer_pilot("take the pilot")
++        s.dealings._tick_pilot(120)
++        assert s.dealings.pilot.hull == s.id
++    assert w.dealings.pilot.id == "pilot-falmouth-2"
++    assert ships[1].dealings.pilot.id != w.dealings.pilot.id
++
++
++def test_the_boat_leads_and_keeps_company_by_her_own_ships_way():
++    """The three readings of "the ship" were three ships: she steered for the player's, led her
++    by the way of the one watched, and kept company with the one watched."""
++    w, port = _off_falmouth()
++    _, raven = _hull(w, "Raven", 3, 0)
++    raven.ship.extra["water"] = (0.0, 0.0)
++    raven.ship.dyn.v, raven.ship.dyn.heading = 0.0, 0.0
++    raven.ship.dyn.u = units.knots_to_ms(3)
++    raven.dealings._launch_cutter(port, "bring")
++    boat = raven.dealings._cutter()
++    boat.position = raven.position.advanced(-2000, 0)
++    boat.speed_kn = 6.0
++    boat.tick(w, 60)
++    assert boat.heading_deg == pytest.approx(60.0, abs=0.5)  # due east of her, making north
++    raven.dealings.answer_pilot("take the pilot")
++    boat.position = start = raven.position.advanced(100, 0)
++    boat.tick(w, 60)
++    assert _nm(boat.position, start.advanced(0, units.knots_to_ms(3) * 60)) < 0.001
++
++
++def test_the_boat_that_comes_off_for_the_pilot_goes_to_the_ship_he_is_in():
++    """The pilot's own boat, to fetch him, is the same errand."""
++    w, port = _off_falmouth()
++    _, raven = _hull(w, "Raven", 3, 0)
++    d = raven.dealings
++    d._launch_cutter(port, "bring")
++    boat = d._cutter()
++    boat.position = raven.position.advanced(200, 0)
++    d._tick_pilot(60)
++    d.answer_pilot("take the pilot")
++    d._tick_pilot(120)
++    pilot = d.pilot
++    assert pilot is not None
++    d._launch_cutter(port, "fetch")
++    fetch = d._cutter()
++    fetch.position = raven.position.advanced(1500, 0)
++    raven.ship.dyn.u = 0.0
++    _boat_to(w, raven, fetch, 30)
++    assert d.pilot is None and pilot not in w.registry.persons()
++    assert "port.pilot_left" in _kinds(raven.log, "port.pilot")
++    assert _kinds(w.log, "port.pilot") == []
++
++
++@pytest.mark.parametrize("words", ["decline the pilot", "take the pilot"])
++def test_anothers_pilot_boat_near_the_player_is_said_to_be_hers(words):
++    """The owner's play off Brest (the Hirondelle's pilot): a pilot's cutter lay by the
++    player's ship, and `decline the pilot` was answered "There is no pilot to decline: no
++    pilot's boat is in sight". It says whose she is, and changes nothing of hers."""
++    w, port = _off_falmouth()
++    _, raven = _hull(w, "Hirondelle", 0.3, 0)
++    raven.dealings._launch_cutter(port, "bring")
++    boat = raven.dealings._cutter()
++    boat.position = w.position.advanced(300, 0)
++    plan = list(boat.plan)
++    with pytest.raises(OrderError) as refused:
++        w.dealings.answer_pilot(words)
++    said = str(refused.value)
++    assert "the Falmouth pilot's cutter near her is the Hirondelle's, who sent for her" in said
++    assert boat.plan == plan and raven.dealings.cutter_errand == "bring"
++
++
++def test_a_boat_whose_ship_is_gone_or_asleep_goes_home():
++    """Never to another ship. OLD: to the player's."""
++    w, port = _off_falmouth()
++    v, raven = _hull(w, "Raven", 3, 0)
++    raven.dealings._launch_cutter(port, "bring")
++    boat = raven.dealings._cutter()
++    boat.errand_of = "ship-99"  # no such ship on the sea
++    boat.tick(w, 60)
++    assert boat.plan == [("home", port.outer_road.position)] and not boat.done
++    boat.errand_of, boat.plan = raven.id, [("company", 200.0)]
++    demote(w, v)
++    raven.dealings.tick()
++    assert boat.plan == [("home", port.outer_road.position)]
++    assert raven.dealings.cutter_id is None and raven.dealings.cutter_errand is None
++
++
++# -- in company, and the hoy ---------------------------------------------------------------
++
++
++def test_fault_177_a_merchantman_in_company_keeps_with_the_players_ship_whoever_is_watched():
++    """Carried fault 177: with another ship followed for an hour, a merchantman ordered to keep
++    company with the player's ship keeps company with her. OLD: she went off after the ship
++    that was watched, and was nine miles from her charge in eighty minutes."""
++    w = world_at(49.5, -5.5)
++    w.submit("heave to")
++    hope = put(
++        w, "merchant brig", "britain", w.position.advanced(200, 0), "in company with the ship"
++    )
++    _, raven = _hull(w, "Raven", 3, 0)
++    ship = w.own
++    w.run(300)
++    w.follow(raven.id)
++    for _ in range(4):
++        w.run(900)
++        assert _nm(hope.position, ship.position) < 0.3
++    assert _nm(hope.position, raven.position) > 2.0
++
++
++def test_the_hoy_goes_to_the_ship_that_demanded_the_powder():
++    from freesail.world.ordnance import _hoy_off
++
++    w, port = _off_falmouth()
++    _, raven = _hull(w, "Raven", 3, 0)
++    for hull in (w.own, raven):
++        hoy = w.vessels.get(_hoy_off(hull.dealings, port, True, 2.0))
++        assert hoy.client(w) is hull
++    assert len({v.id for v in w.vessels.vessels if "-hoy-" in v.id}) == 2
++
++
++# -- letters -------------------------------------------------------------------------------
++
++
++def _letter_for_raven(w):
++    e = w.world_order(
++        'message: by a cutter from Falmouth from the Port Admiral to "Raven": "Weigh at once." '
++        "[reason: the test]",
++        "the test",
++    )
++    assert e.data["result"] == "done", e.text
++    return next(v for v in w.vessels.vessels if v.letter is not None)
++
++
++@pytest.mark.parametrize("watched", ["the player's ship", "Raven"])
++def test_fault_163_a_letter_for_another_ship_is_hers_though_the_cutter_hails_the_players_first(
++    watched,
++):
++    """Carried fault 163 (the outside reviewer's sixth review, its case 1): the cutter passes
++    within hail of the player's ship on her way. The letter stays with her and comes aboard
++    Raven, once, whichever ship is watched. OLD: "A letter from the Port Admiral came aboard by
++    the Falmouth cutter" in the player's log, and Raven never had it."""
++    w, _ = _off_falmouth()
++    _, raven = _hull(w, "Raven", 3, 0)
++    ship, carrier = w.own, _letter_for_raven(w)
++    if watched == "Raven":
++        w.follow(raven.id)
++    carrier.position = ship.position.advanced(120, 0)
++    w.run(60)
++    assert carrier.letter is not None and not carrier.done
++    carrier.position = raven.position.advanced(120, 0)
++    w.run(120)
++    assert carrier.letter is None
++    came = [e for e in raven.log if e.kind == "message.aboard"]
++    assert len(came) == 1 and "Port Admiral" in came[0].text
++    assert not [e for e in ship.log if "Weigh at once" in e.text or e.kind == "message.aboard"]
++
++
++def test_a_letter_whose_ship_is_gone_is_nobody_elses():
++    w, _ = _off_falmouth()
++    _hull(w, "Raven", 3, 0)
++    carrier = _letter_for_raven(w)
++    carrier.letter.to_hull = "ship-99"
++    carrier.position = w.position.advanced(120, 0)
++    w.run(60)
++    assert carrier.letter is not None and carrier.plan[0][0] == "home"
++    assert not [e for e in w.log if e.kind == "message.aboard"]
++
++
++def test_a_pilot_brings_his_ships_letters_and_leaves_the_players_at_the_port():
++    """A pilot brings the letters waiting at his port. With each pilot come to the ship that
++    sent for him, another ship's would carry off the player's mail, as the outside reviewer's
++    change does by itself (shown in its own build)."""
++    w, port = _off_falmouth()
++    _, raven = _hull(w, "Raven", 3, 0)
++    e = w.world_order(
++        'message: at Falmouth from the Admiralty: "For the Amazon." [reason: the test]', "the test"
++    )
++    assert e.data["result"] == "done" and len(port.letters) == 1
++    for hull, left in ((raven, 1), (w.own, 0)):
++        d = hull.dealings
++        d._launch_cutter(port, "bring")
++        d._cutter().position = hull.position.advanced(200, 0)
++        d._tick_pilot(60)
++        d.answer_pilot("take the pilot")
++        d._tick_pilot(120)
++        assert d.pilot is not None and len(port.letters) == left
++    assert not [e for e in raven.log if e.kind == "message.aboard"]
++    assert [e for e in w.log if e.kind == "message.aboard"]
++
++
++# -- saves ---------------------------------------------------------------------------------
++
++
++def test_a_vessel_on_no_ships_errand_is_kept_as_before_and_an_old_one_is_the_players():
++    w, port = _off_falmouth()
++    v = put(
++        w, "merchant brig", "britain", w.position.advanced(2 * NM, 0), "in company with the ship"
++    )
++    assert "errand_of" not in v.__getstate__()  # an old save's, and what a new one writes
++    w.dealings._launch_cutter(port, "bring")
++    boat = w.dealings._cutter()
++    assert boat.__getstate__()["errand_of"] == w.own.id
++    old = pickle.loads(pickle.dumps(v.__getstate__()))
++    old.pop("errand_of", None)
++    again = object.__new__(type(v))
++    again.__dict__.update(old)
++    assert again.errand_of == "" and again.client(w) is w.own

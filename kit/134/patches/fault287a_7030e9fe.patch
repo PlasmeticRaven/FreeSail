@@ -1,0 +1,127 @@
+diff --git a/data/ports/falmouth.yaml b/data/ports/falmouth.yaml
+index 1002da5d..641852e9 100644
+--- a/data/ports/falmouth.yaml
++++ b/data/ports/falmouth.yaml
+@@ -158,9 +158,12 @@ closed_to: []                    # nations the port is closed to without war (a
+ # reverse; `in` from the outer road to Carrick Road (White 1835 p. 27: the eastern
+ # channel the better).
+ tracks:
+-  to_sea: [falmouth-outer-road, 50 00 N 4 57 W, 49 52 N 5 06 W]
++  to_sea: [50 08.5 N 5 01.5 W, falmouth-outer-road, 50 00 N 4 57 W, 49 52 N 5 06 W]
+   from_sea: [49 52 N 5 06 W, 50 00 N 4 57 W, falmouth-outer-road]
+-  in: [carrick-road]
++  in: [50 08.5 N 5 01.5 W, carrick-road]
++track_notes:
++  to_sea: {reached_nm: 0.2}
++  in: {reached_nm: 0.2}
+ 
+ # The port's own places ashore (package 53; spec M7b §14), beside every port's (the quay,
+ # the market, the counting house, the tavern, the pilots' office: freesail/world/places.py
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 85698775..2c035f06 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -1470,20 +1470,25 @@ class Planner:
+         (`road`); the inner track (`in`) ends at the anchorage (`anchorage`), its marks
+         reached within four cables or passed."""
+         tracks = getattr(port, "tracks", None) or {}
++        near = ((getattr(port, "track_notes", None) or {}).get(which) or {}).get("reached_nm")
+         out: list[Leg] = []
+         for words in tracks.get(which) or []:
+             m = _mark(self.world, str(words))
+             if m is None:
+                 continue
+             kind = "to"
+-            reached = 2.0
++            # the channel's marks, before the outer road, as near as the file says
++            channel = near is not None and (which == "in" or not any(g.kind == "out" for g in out))
++            reached = near if channel else 2.0
+             said = str(words)
+             if m[0] == port.outer_road.name or said == port.outer_road.feature_id:
+                 kind, reached = ("out", 0.6) if which == "to_sea" else ("road", 1.5)
+             elif m[0] == port.anchorage.name or said == port.anchorage.feature_id:
+                 kind, reached = "anchorage", 0.5
+-            elif which == "in":
++            elif which == "in" and not channel:
+                 reached = 0.4
++            elif which == "to_sea" and channel:
++                kind = "via"  # sailed by: reached, or left abeam (`Captain._passed`)
+             out.append(Leg(m[0], m[1], kind, reached, port=port.id))
+         return out
+ 
+@@ -1849,6 +1854,44 @@ class Planner:
+                 return marks
+         return []
+ 
++    def out_by_the_channel(self, intent: Intent, start: Position, legs: list[Leg]) -> list[Leg]:
++        """The plan of a ship already under way in a port's water, bound elsewhere, whose first
++        leg passes over a charted danger or within a cable of it (carried fault 287): the port's
++        own marks out laid before it, the fewest of those ahead of her from which the way on is
++        clear. The plan as it was where the first leg is clear, or none of them serves. "The
++        dispatches" shaped her first course over the Black Rock, for a mark off the Manacles
++        that was never tried from where she was."""
++        chart = getattr(self.world, "chart", None)
++        if chart is None or not legs:
++            return legs
++
++        def fouls(a: Position, b: Position) -> bool:
++            return any(crosses for _f, _off, crosses in chart.line_passes(a, b, units.CABLE))
++
++        if not fouls(start, legs[0].position):
++            return legs
++        port = self.port_of_the_water(start)
++        if port is None or port.id == intent.destination:
++            return legs
++        road = port.outer_road.position
++        out = self._port_track(port, "to_sea")
++        n = next((i for i, leg in enumerate(out) if leg.kind == "out"), -1)
++        ahead = bearing_and_distance(start, road)[1]
++        run = [
++            leg
++            for leg in out[: n + 1]
++            if leg.kind != "anchorage" and bearing_and_distance(leg.position, road)[1] < ahead
++        ]
++        for i in range(1, len(run) + 1):
++            at = run[i - 1].position
++            marks = [start, *(leg.position for leg in run[:i])]
++            if any(fouls(a, b) for a, b in zip(marks, marks[1:], strict=False)):
++                continue
++            on = self.legs_for(intent, at)
++            if on and not fouls(at, on[0].position):
++                return [*run[:i], *on]
++        return legs
++
+     def port_of_the_water(self, here: Position) -> Any:
+         """The port in whose water `here` lies, no farther from its anchorage than its outer
+         road and a mile (its pilots' water, with the land all round); None for none."""
+@@ -4979,6 +5022,8 @@ class Captain(Judgement):
+         figures = self._berth_figures()
+         try:
+             self.legs = planner.legs_for(self.intent, start, departing, figures)
++            if not departing and not planner.found_arrived:
++                self.legs = planner.out_by_the_channel(self.intent, start, self.legs)
+         except ValueError as e:
+             # a mark of the way the chart has not got (package 45): said once, no plan
+             self.world.record(
+diff --git a/freesail/world/ports.py b/freesail/world/ports.py
+index 75a1fb41..0acf3be9 100644
+--- a/freesail/world/ports.py
++++ b/freesail/world/ports.py
+@@ -692,7 +692,7 @@ class UnreadableMark(ValueError):
+     cannot read was skipped without a word, so a file described legs no ship sailed)."""
+ 
+ 
+-TRACK_NOTE_KEYS = ("least_m", "tide")
++TRACK_NOTE_KEYS = ("least_m", "tide", "reached_nm")
+ 
+ 
+ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str, dict[str, Any]]:
+@@ -719,6 +719,8 @@ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str
+         entry: dict[str, Any] = {}
+         if "least_m" in note:
+             entry["least_m"] = float(note["least_m"])
++        if "reached_nm" in note:
++            entry["reached_nm"] = float(note["reached_nm"])
+         if "tide" in note:
+             entry["tide"] = " ".join(str(note["tide"]).split())
+         out[which] = entry
