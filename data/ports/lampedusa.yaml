@@ -37,7 +37,7 @@ anchorage:
   lon_deg: 12.60338
 mooring:
   feature: lampedusa-harbour
-  name: the harbour of Lampedusa, fasts to the rocks
+  name: the mouth of the harbour of Lampedusa
   lat_deg: 35.49454
   lon_deg: 12.60338
   depth_fathoms: 5.5

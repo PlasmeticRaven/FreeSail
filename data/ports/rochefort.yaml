@@ -50,8 +50,8 @@ outer_road:
 anchorage:
   feature: aix-road
   name: the road of Aix
-  lat_deg: 45.99460
-  lon_deg: -1.14050
+  lat_deg: 46.0014
+  lon_deg: -1.1518
 mooring:
   feature: charente-below-soubise
   name: the Charente below Soubise
@@ -145,11 +145,9 @@ closed_to: []
 # starboard, not north of Aix, as the pilot has it.
 # Its least depth along the way, by the grid at its datum, the true least of its surface
 # along each leg (the chart session's tracks step; old: read every 2 m): 2.0 m,
-# on the leg to 46 00.01 N 1 09.22 W (8 of 17 legs under 3 m): the grid has no deeper way
+# on the leg to 46 00.01 N 1 09.22 W (8 of 13 legs under 3 m): the grid has no deeper way
 # within the pilot's sides, so the track stands and the audit lists it (f-shallow).
-# From the road's old mark, by 46 00.01 N 1 09.22 W, both ways go on to Bellin's anchor in his six
-# brasses, with 3.0 m at the least: no shoaler than the rest (package 147, carried fault 352).
 tracks:
-  to_sea: [45 59.71 N 1 08.78 W, 45 59.92 N 1 08.98 W, 45 59.98 N 1 09.32 W, 46 00.01 N 1 09.86 W, 46 00.03 N 1 09.90 W, 46 00.18 N 1 11.70 W, 46 02.70 N 1 15.60 W, 46 05.19 N 1 18.00 W]
+  to_sea: [45 59.98 N 1 09.32 W, 46 00.01 N 1 09.86 W, 46 00.03 N 1 09.90 W, 46 00.18 N 1 11.70 W, 46 02.70 N 1 15.60 W, 46 05.19 N 1 18.00 W]
   from_sea: [46 05.19 N 1 18.00 W, basque-road]
-  in: [basque-road, 46 00.18 N 1 11.70 W, 46 00.03 N 1 09.90 W, 45 59.98 N 1 09.36 W, 46 00.01 N 1 09.22 W, 45 59.92 N 1 08.98 W, 45 59.71 N 1 08.78 W, aix-road]
+  in: [basque-road, 46 00.18 N 1 11.70 W, 46 00.03 N 1 09.90 W, 45 59.98 N 1 09.36 W, 46 00.01 N 1 09.22 W, aix-road]

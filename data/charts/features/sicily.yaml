@@ -1465,12 +1465,12 @@ features:
     modern: 'Porto di Lampedusa'
     lat_deg: 35.49454
     lon_deg: 12.60338
-    fix: 'moved 80 m to the grid''s water of about the pilot''s depth; then 400 m south-south-east, to the harbour''s mouth, in his five and a half fathoms with room to swing: within, the chart has not the cove''s own shape, and the game has no fasts to the rocks (package 147, carried fault 352: a ship swung there into the shoal, 15 m off)'
+    fix: 'moved 80 m to the grid''s water of about the pilot''s depth; then 400 m south-south-east, to the harbour''s mouth, JUDGEMENT, in 5.7 fathoms with room to swing, open from the east-south-east round to the west. It is not Smyth''s berth, which is within, opposite the low rocky point with Wilgia Point south-west by west: there the chart has not the cove''s own shape, and the game has no fasts to the rocks (package 147, carried fault 352: a ship swung there into the shoal, 15 m off)'
     height_m: 0
     depth_fathoms: 5.5
     bottom: soft mud
     source: 'Smyth 1824, App. pp. xxxiv to xxxv: a cove where ships of three or four hundred tons find excellent shelter from every wind, the S S W the worst for its ground-swell, scarcely room to moor a frigate unless by fasts to the shore; the berth five and a half fathoms opposite the low rocky point; the rocks cut for small vessels'' fasts; Norie 1831, p. 147: the mouth about 400 yards wide, the bottom mostly soft mud'
-    says: 'The harbour of Lampedusa, five and a half fathoms of soft mud in its mouth, with fasts to the rocks within: shelter from every wind but the south-south-west.'
+    says: 'The harbour of Lampedusa: at the berth within, five and a half fathoms of soft mud, with fasts to the rocks and shelter from every wind but the south-south-west; a ship that must swing to her anchor lies in the mouth.'
 
   - id: rabbit-island
     kind: island

@@ -412,7 +412,7 @@ def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
 def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
     """The lead's list of 18 December, 22:46 UTC (MAY 1): "arrived" is a straight half mile,
     and a ship within it across a point of land is not arrived; the plan is as it was. At
-    Dartmouth, in the Range below the river's bend, in water fit for a brig and in the half
+    Dartmouth, in the river's mouth, below the bend, in water fit for a brig and in the half
     mile, the line to the mark crosses the land: not arrived. Without the land's test she is
     planned the anchorage alone, across it. (Old: Bougie, a third of a mile east of the mark; the
     land between was the modern port's mole, and the mark stands outside it since carried fault

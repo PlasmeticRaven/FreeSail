@@ -3014,11 +3014,18 @@ def test_truth_7_1124_a_roads_sentence_gives_the_depth_of_its_own_figure(manifes
 def test_truth_7_1125_a_marks_ground_is_a_ground_or_is_not_given(manifest):
     """The lead brings up a mark's `bottom:` for three miles about it, and a captain says it of his
     berth: "on unstated; the best berth in 7 or 8 brazas". Ten marks said there that their pilot
-    gives no ground. A mark whose pilots give none gives none, and the lead answers by the depth."""
+    gives no ground. A mark whose pilots give none gives none, and the lead answers by the depth.
+    So each names a ground that an anchor's holding is reckoned by (`GROUND_HOLDING`), or chalk;
+    or says how it is, good, clean or rough; or that none is found at the depth it gives."""
+    from freesail.physics.anchor import GROUND_HOLDING
+
+    said = [k for k, _ in GROUND_HOLDING] + ["chalk", "good", "excellent", "clean", "rough"]
+    said += ["no ground at", "no soundings"]
     grounds = {}
     for entry in manifest["regions"].values():
         if entry.get("features"):
             written = yaml.safe_load((CHARTS / entry["features"]).read_text(encoding="utf-8"))
             grounds |= {f["id"]: str(f["bottom"]) for f in written["features"] if "bottom" in f}
     assert len(grounds) > 350
-    assert not {k: v for k, v in grounds.items() if "stated" in v.lower() or not v.strip()}
+    assert not {k: v for k, v in grounds.items() if "stated" in v.lower()}
+    assert not {k: v for k, v in grounds.items() if not any(w in v.lower() for w in said)}
