@@ -406,6 +406,7 @@ def test_a_prize_master_and_our_watch_are_both_seated_by_every_road_of_a_load(he
         assert _seated_anew(hull, "captain") is h and h.world is hull
         w.run(30)
     other, _man = _an_officer_of_ours(w)
+    manned = w.clock.tick
     assert other is not h and other.world is w.own
     w.run(330)
 
@@ -418,6 +419,13 @@ def test_a_prize_master_and_our_watch_are_both_seated_by_every_road_of_a_load(he
 
     assert [(hid, name) for hid, name, *_ in seats(w)] == [(hull.id, "captain"), (w.own.id, watch)]
     data = json.loads(json.dumps(w.save()))
+    # to a moment before our watch was manned: the prize's captain's seat alone, and nobody waits
+    # to take the watch from one whom a door has given it to since (nudge 547)
+    early = replay.replay(data, ship_factory, road=replay.BY_TRANSCRIPT, until_tick=manned - 5)
+    assert [(hid, name) for hid, name, *_ in seats(early)] == [(hull.id, "captain")]
+    since, _man = _an_officer_of_ours(early)
+    early.run(60)
+    assert early.own.agents[watch] is since and [n for n in early.own.agents] == [watch]
     for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
         copy = replay.replay(data, ship_factory, road=road)
         assert seats(copy) == seats(w), road
