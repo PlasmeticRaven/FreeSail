@@ -602,6 +602,7 @@ def _to_full(vessel: Any) -> None:
     crew._position = vessel.position
     crew.awake = True
     vessel.detail = "crewed"
+    vessel.kept_with = None  # she is sailed by hand from here, and judged afresh asleep
     mirror_far(crew)
     if getattr(vessel, "damage", None):
         # what the far rounds did to her while she slept, into her parts (package 74, step 4)

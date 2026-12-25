@@ -1336,6 +1336,43 @@ def test_a_course_ended_at_sea_under_an_officer_is_the_end_of_her_when_he_lets_g
     assert v.done is (then == "let go")
 
 
+@pytest.mark.parametrize("ended", ["in port", "at sea"])
+def test_a_course_given_her_after_her_voyage_is_another_voyage(ended):
+    """The play's reader on 4fb3889f (nudge 611). Her passage over, she was kept at Brest for the
+    officer in her; a captain took his station and shaped a course for Falmouth; the officer let
+    go, and then the captain, and within two minutes she was gone from the world under way. She
+    sails on. Come to an anchor there, she has gone in, as any ship whose business is over."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import captain as captain_station
+
+    w = hove_to_world()
+    brest, falmouth = (w.ports.ports[k].anchorage.position for k in ("brest", "falmouth"))
+    where, bound = (brest, "Brest") if ended == "in port" else ("49 10 N 6 20 W", "Falmouth")
+    v, crew, officer = _with_an_officer(w, where, f"bound for {bound}", f"bound for {bound}")
+    w.run(180)
+    if ended == "in port":
+        v.brain._state_entered = -(10**6)
+    else:
+        v.plan = [("to", v.position.advanced(180.0, 0.2 * 1852.0), "the mark")]
+    w.run(900)
+    assert v.voyage_over() and not v.done
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    station = captain_station(policy, 10**6, world=crew)
+    captain = Harness(crew, station, Fake([reply("")], loop=True))
+    captain.start()
+    assert crew.submit("shape a course for Falmouth", actor="the captain").kind == "helm.set"
+    w.run(120)
+    officer.stand_down("enough", by="its own word")
+    w.run(600)
+    captain.stand_down("enough", by="its own word")
+    w.run(1800)
+    assert not v.done and v in w.vessels.vessels and v.plan[0][0] == "to", v.plan[:1]
+    v.position, v.plan = falmouth, [("anchor", "falmouth")]
+    v.brain.state = "in port"
+    w.run(180)
+    assert v.done
+
+
 def test_an_old_ship_at_her_anchor_with_a_station_held_in_her_rides_at_it():
     """A hull with no far brain and no plan rides at the anchor she lies at (package 60), though a
     man of hers is held, or her captain is paused: she was hove to there by carried fault 381."""
