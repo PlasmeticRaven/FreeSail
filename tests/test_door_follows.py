@@ -60,7 +60,10 @@ def _two_captains_one_moved(tmp_path):
     h_own, h_far = w.own.agents["captain"], hull.agents["captain"]
     assert h_own.ident != h_far.ident
     _run_until(w, lambda: h_far.open_sample is not None, 0.5)
-    _order(desk, "X", far, f"send the boat to the {w.ship.name} with the captain")
+    # "the frigate", as his own lookout has her: she is a stranger six cables off, and her name
+    # is not had on his deck (carried fault 175: he said her name here before, and was obeyed
+    # only because the door never asked a deck for the player's ship's name)
+    _order(desk, "X", far, "send the boat to the frigate with the captain")
     captain = hull.people.captain
     _run_until(w, lambda: captain.hull == w.own.id, 1.5)
     assert h_far.visiting and h_far.world is w.own
