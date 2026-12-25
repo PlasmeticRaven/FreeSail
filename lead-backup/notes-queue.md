@@ -3713,3 +3713,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 579 pushed (docs tip 6bc47193). NEXT NUDGE 580. NEXT FREE FAULT 390.
 - Triggers stamped 08:22 TO FIRE: trig_014AZXCGHwZh1xJaBM5zUFk9 (152), trig_01UcTAbDrs4B2WoJUE2d3Zzb (134), trig_01ERXMFctFJzKJ6HCqGZrr9h (chart).
 - 08:25: Nudge 580 pushed (docs tip cb663cd6): in 8b as built: 384+386 (4b7a4aa3), c0e2fecd, c7050235, f4409f82 (two readers); NOT in 8b: 362, hails' second hash (320), the pages' rule 2b4f8e33 (after 8b), polacre's points; her 93 report lines 9d6ba43b = docs merge OWED. NEXT NUDGE 581. Triggers 08:22 fired (152, 134, chart). 134 trigger stamped 08:30 TO FIRE: trig_01HFMeigs9N3r2yECtK66WFr (af7a's early word: stale marks open in two more ways F and A). New check-in armed 09:00 (trig_01KYDgZd67oidXNNDwAUkjnA); the 08:35 one disabled.
+
+== 25 Dec 08:32 UTC ==
+- MY SLIP: staged 566d7311 without reading its ENDED push check (51716364906 RED: 1 failed, the units guard at tests/test_measuring.py:47). The ships session caught it. FIX: run 330 (51753663649) cancel asked (was all queued); COMBINED STAGE 1 CUT AGAIN: $S/wtComb1b 289fc2a6 tree 5877193d = trunk f35ec208 + 01020938 + edf500e8 + bb2d3129 + 044a1ded (measuring, mended; branch claude/ecstatic-fermi-g12v0l) + 76163b37; on claude/trial-9 at 1dbe8acb; WHOLE RUN 331 = 51755329085 dispatched 08:28. WHEN GREEN AND EACH READ: merge those five BY HASH in that order; merged tree = 5877193d outside docs. BEFORE CUTTING ANY STAGE: READ EVERY PIECE's ENDED PUSH CHECK.
+- Read: pilots' check 51719969170 GREEN (3,959 + 4,553 + 4,064). 363's 51722467426: red shard (348's), one shard running.
+- LAPSE: 134's trigger stamped 08:30 fired at 08:28.
+- Nudge 581 pushed. NEXT NUDGE 582. NEXT FREE FAULT 391 (390 = the way out named for a lateen ship seldom is one; later).
+- The 09:00 check-in's text says run 330 / 1c4287c7 / cc37f8c9: SUPERSEDED by run 331 / 1dbe8acb / 5877193d.
