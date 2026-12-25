@@ -585,7 +585,7 @@ def test_a_hail_from_another_ship_to_one_somebody_holds_wakes_only_a_stand_by_fo
         assert bool(woken(dh, hails())) is wakes
         if wakes:
             assert data_turns(dh)[-1]["word"].endswith(
-                "hails the Bess (a cutter): 'what ship is that?'."
+                "hails the Bess (a cutter): 'what ship is that?'. (This hail woke you.)"
             )
 
 

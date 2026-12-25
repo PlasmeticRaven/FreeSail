@@ -1014,8 +1014,8 @@ director as a word, *a hail to the Nancy, whose captain nobody holds*, and wakes
 stands by for, or joins a word that waits already; her book has answered, and it may say more. So
 that one talkative captain does not spend its day, a further hail of his to the same ship within
 ten minutes of the one that woke it is only `heard`, and is before the director at its next
-waking, in the order they were made, each with its time, the one that woke it last and marked
-(*This hail woke you.*); but one that answers words the director gave for her
+waking, in the order they were made, each with its time. A hail that ends a stand-by is marked,
+alone in its turn or not (*This hail woke you.*). One that answers words the director gave for her
 wakes it, one from the player's own ship always does, and so does any while it stands by for
 hails. A hail to a ship somebody holds, and the words two far captains exchange as they meet, are
 told only to a director that stands by for hails; and to it *hailed* is any hail, for it is never
