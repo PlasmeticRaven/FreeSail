@@ -484,6 +484,8 @@ Six conflicts, all in `harness.py` at that act and settled so; the trunk brought
 
 **Two tests changed.** `test_a_save_from_before_replays_its_captains_seated_again_as_they_were` holds both older kinds now, where it held the first. In the ships session's `test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him` one line reads "seated and not stood in for", by that session's yes: he has the ship. That nothing is bought beside him stands as it did.
 
+**A race in a test of the probe** (`tests/test_door_probe.py`, found by the ships session on Windows). The probe writes an event and, a moment after, the line for the owner; the test read the log between the two and failed where it should have looked again. `last_line` waits now for the owner's line, whole. Only the waiting changed: the log's last line must still be the owner's, and every sentence asked of it is as it was. The probe is not touched.
+
 **Truth 7-999** asks for a ruling on every class: the package's two, `holds.Cuts` and `holds.Hold`, are left off by name. The desk's seat was left off already.
 
 ### Carried fault 414, tried and placed for later

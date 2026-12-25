@@ -137,10 +137,20 @@ def events(log: Path, kind: str) -> list[dict[str, Any]]:
 
 
 def last_line(log: Path) -> str:
-    """The line the owner reads: the log's last, but for the beats of a held call."""
-    lines = [ln for ln in log.read_text().splitlines() if '"event": "beat"' not in ln]
-    assert lines[-1].startswith(D.LAST)
-    return lines[-1]
+    """The line the owner reads: the log's last, but for the beats of a held call. The probe
+    writes an event, and the owner's line a moment after it: read between the two, or in the
+    middle of a line, the log is read again."""
+    last = ""
+
+    def written() -> bool:
+        nonlocal last
+        whole = log.read_text(encoding="utf-8")
+        lines = [ln for ln in whole.splitlines() if '"event": "beat"' not in ln]
+        last = lines[-1] if lines else ""
+        return whole.endswith("\n") and last.startswith(D.LAST)
+
+    until(written)
+    return last
 
 
 @pytest.fixture
