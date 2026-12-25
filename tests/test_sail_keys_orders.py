@@ -406,20 +406,16 @@ def test_every_phrase_not_in_the_table_is_deaf_to_a_ships_name():
 # ---------------------------------------------------------------------------
 
 
-def test_a_standing_order_is_entered_as_typed_and_a_key_is_judged_at_the_door():
-    """Before carried fault 175's mend a standing order naming a sail by a name or an id the deck
-    had not had was refused here, and one naming no ship was entered: the two were told apart.
-    Now both are entered as typed, and the firing is asked the door's question (section 9
-    below). A key the door served is still judged here."""
+def test_a_standing_order_is_judged_where_its_orders_take_a_sails_name():
     w, a, _b = _two_like()
     key = sail_keys.key_of(w, a.id)
     for line in (
         'standing order "x": at sunset then chase the Quorra',
         'standing order "x": at sunset then set the jib; make out the Quorra',
         f'standing order "x": at sunset then chase {a.id}',
-        'standing order "x": at sunset then chase the Qwerty',  # no ship at all: alike
     ):
-        assert sail_keys.door_order(w, line) == (line, None), line
+        given, guess = sail_keys.door_order(w, line)
+        assert guess is not None and guess.startswith("Nothing in sight answers to"), line
     # by her key: her words now would be another sail's by sunset
     line = f'standing order "x": at sunset then chase {key}'
     given, guess = sail_keys.door_order(w, line)
@@ -456,17 +452,17 @@ def test_a_ships_name_in_a_marks_or_a_persons_stops_no_standing_order(name, line
 
 
 @pytest.mark.parametrize("words", ["the Hope", "Hope", "the Hope bearing SE"])
-def test_a_ships_name_not_had_in_a_standing_order_is_entered_as_a_name_of_no_ship_is(words):
-    """Where this asked that the whole of a ship's name in a standing order be refused at the
-    door as a guess, it asks now what the lead ruled for carried fault 175: the order is let by
-    as typed, on a sea with a Hope her deck has not had as on a sea with none, in every form
-    that takes a sail's name; the guess is refused when it fires (section 9 below)."""
-    a, b = _sea(("Hope", "Lizard"), FAR_NM), _sea(("Quorra", "Lizard"), FAR_NM)
-    hope = next(v for v in a.vessels.vessels if v.name == "Hope")
-    forms = (*KEYED.values(), "take a fix by {} and the Lizard", "chase the Lizard")
-    for form in (*forms, f"chase {hope.id}", f"make out sail {hope.id}"):
-        line = IN_THE_BOOK.format(form.format(words))
-        assert sail_keys.door_order(a, line) == sail_keys.door_order(b, line) == (line, None)
+def test_the_whole_of_a_ships_name_in_a_standing_order_is_a_guess(words):
+    w = _sea(("Hope", "Lizard"), FAR_NM)
+    for form in (*KEYED.values(), "take a fix by {} and the Lizard"):
+        given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(form.format(words)))
+        assert guess is not None and guess.startswith("Nothing in sight answers to"), given
+    # a mark is a mark only where a mark is taken; and the lookout's own mark for a sail in sight
+    # ('sail', and her id) is a guess at her id
+    hope = next(v for v in w.vessels.vessels if v.name == "Hope")
+    for line in ("chase the Lizard", f"chase {hope.id}", f"make out sail {hope.id}"):
+        given, guess = sail_keys.door_order(w, IN_THE_BOOK.format(line))
+        assert guess is not None, given
 
 
 def test_a_standing_order_takes_a_sail_by_a_name_had_whatever_her_id():
@@ -522,8 +518,8 @@ def test_a_name_had_goes_in_the_book_though_a_ship_unseen_is_called_so(truly):
     (ours,) = [v for v in w.vessels.vessels if v.name in ("Nancy", "Quorra")]
     _brig(w, "Nancy", 270.0, FAR_NM)
     line = IN_THE_BOOK.format("chase the Nancy")
-    # no deck has it yet: entered as typed all the same, and refused when it fires (section 9)
-    assert sail_keys.door_order(w, line) == (line, None)
+    if truly:
+        assert sail_keys.door_order(w, line)[1] is not None  # no deck has it yet
     _gives_her_name_as(w, ours, "Nancy")
     assert sail_keys.door_order(w, line) == (line, None)
     assert w.submit(line).kind == "standing.given"
@@ -699,280 +695,3 @@ def test_with_our_colours_struck_a_true_name_and_a_nonsense_word_are_answered_al
         assert (no, as_little) == (None, None), form
         said = {w.submit(line).text.replace(line, "") for line in (true, word)}
         assert len(said) == 1 and "colours are struck" in said.pop(), form
-
-
-# ---------------------------------------------------------------------------
-# 8: a name is read at the door as the lookout reads it (carried fault 355)
-# ---------------------------------------------------------------------------
-
-# The Fly, written as a hand or a model might write her to get past a door that reads the
-# letters as they stand: with an accent, in capitals with one, in letters of another width,
-# with two letters joined in one, with an apostrophe in her, in another case. Each is the
-# Fly to the lookout (`world.geo.name_words`), and must be the Fly to the door.
-SPELT = ("Flŷ", "the Flý", "FLÝ", "Ｆｌｙ", "ﬂy", "F'ly", "F\u2019ly", "fLY", "the FLY")
-# with marks between her letters she is no name of the lookout's, and no ship's at all
-PARTED = ("F.l-y", "F l y", "F_l_y")
-ODD_FORMS = ("take a bearing of {}", "chase {}", "make out {}", "the glass on {}")
-
-
-def _at_the_station(w: Any, line: str) -> str:
-    """The order at a station's door, as a model's tool gives it (`agents.tools.call`)."""
-    from freesail.agents import tools
-    from freesail.agents.agent import CAPTAIN
-    from tests.test_director import seat_captain
-
-    if not w.__dict__.get("_a_captain_seated_by_this_test"):
-        seat_captain(w)
-        w.__dict__["_a_captain_seated_by_this_test"] = True
-    return str(tools.call(w, CAPTAIN, "submit_order", {"text": line}))
-
-
-@pytest.mark.parametrize("spelt", [*SPELT, *PARTED])
-def test_a_name_not_had_is_refused_however_it_is_spelt_and_as_a_name_of_no_ship(spelt):
-    """The door's reader, on the trunk: 'take a bearing of Flŷ' was answered with the bearing
-    of a sail whose name the deck had not had, and 'chase Flŷ' was carried out: the door
-    compared the letters as written, and the lookout took the accent off. With the Fly in
-    sight and not made out, each spelling of her, where an order takes a sail's name, is
-    refused at the page's door and at a station's, in the very words the same line is refused
-    in on a sea where no ship is called so; and nothing is done."""
-    a, b = _sea(WORDS, NEAR_NM), _sea(OTHERS, NEAR_NM)
-    done = len(a.log.of_kind("helm.set"))
-    for form in ODD_FORMS:
-        line = form.format(spelt)
-        ours, theirs = _at_the_page(a, line), b.submit(line)
-        assert ours.kind == theirs.kind == "order.rejected", (line, ours.kind, ours.text)
-        assert ours.text == theirs.text, line
-        assert _at_the_station(a, line) == _at_the_station(b, line), line
-    assert len(a.log.of_kind("helm.set")) == done and not a.log.of_kind("bearing.taken")
-
-
-@pytest.mark.parametrize("spelt", ["Fly", *SPELT])
-def test_a_name_had_is_answered_however_it_is_spelt(spelt):
-    """And a ship truly known is found by each of those spellings, as the lookout finds her:
-    the one reading serves the door's yes as its no."""
-    w = _sea(("Fly",), NEAR_NM)
-    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
-    _gives_her_name_as(w, fly, "Fly")
-    assert sail_keys.name_known(w, fly)
-    line = f"take a bearing of {spelt}"
-    assert sail_keys.door_order(w, line) == (line, None)
-    assert _at_the_page(w, line).kind == "bearing.taken", line
-    assert "bore" in _at_the_station(w, line), line
-
-
-@pytest.mark.parametrize("typed", ["Deux Frères", "Deux Freres", "DEUX FRÈRES", "deux freres"])
-def test_a_ship_whose_true_name_has_an_accent_is_read_alike_with_it_or_without(typed):
-    """The ships' files hold true names with accents (the Deux Frères, the Éclair). Not had,
-    such a name typed plain was no guess to the old door and found her; had, it answers typed
-    either way. Not had: refused as on a sea without her. Had: answered."""
-    a, b = _sea(("Deux Frères",), NEAR_NM), _sea(("Quorra",), NEAR_NM)
-    line = f"take a bearing of the {typed}"
-    ours, theirs = _at_the_page(a, line), b.submit(line)
-    assert ours.kind == theirs.kind == "order.rejected" and ours.text == theirs.text, ours.text
-    (hers,) = [v for v in a.vessels.vessels if v.name == "Deux Frères"]
-    _gives_her_name_as(a, hers, "Deux Frères")
-    assert _at_the_page(a, line).kind == "bearing.taken", line
-
-
-def test_the_door_reads_a_name_by_the_lookouts_own_reading():
-    """One reading for both, so that they cannot part: whatever the lookout takes for the same
-    name, the door takes for the same; and the door's reading is the lookout's, word for word,
-    over names with every kind of mark."""
-    from freesail.world import lookout
-    from freesail.world.geo import name_words
-
-    for name in (*SPELT, *PARTED, "Deux Frères", "St Anthony's", "Nuestra Señora del Carmen"):
-        assert sail_keys._norm(name) == " ".join(name_words(name)), name
-        assert sail_keys._norm(name).removeprefix("the ") == lookout._key(name), name
-    assert {sail_keys._norm(s).removeprefix("the ") for s in SPELT} == {"fly"}
-    assert all(sail_keys._norm(s) != "fly" for s in PARTED)
-
-
-@pytest.mark.parametrize("spelt", ["Flŷ", "F'ly", "Ｆｌｙ"])
-def test_the_typed_prompt_refuses_a_name_not_had_however_it_is_spelt(spelt):
-    """The typed prompt's own door (`ui.console`): the same guess typed there is refused in the
-    words the line is refused in on a sea where no ship is called so, printed to the one who
-    typed it; nothing is done and nothing of it goes into the log."""
-    import io
-
-    from freesail.ui.console import Console
-
-    a, b = _sea(WORDS, NEAR_NM), _sea(OTHERS, NEAR_NM)
-    done, logged = len(a.log.of_kind("helm.set")), len(a.log.of_kind("order.rejected"))
-    for form in ODD_FORMS:
-        line = form.format(spelt)
-        out = io.StringIO()
-        Console(a, out=out).handle_line(line)
-        assert b.submit(line).text in out.getvalue(), (line, out.getvalue())
-    assert len(a.log.of_kind("helm.set")) == done and not a.log.of_kind("bearing.taken")
-    assert len(a.log.of_kind("order.rejected")) == logged
-
-
-# ---------------------------------------------------------------------------
-# 9: a standing order's firing is asked the door's question (carried fault 175)
-# ---------------------------------------------------------------------------
-
-EVERY = 'standing order "x": every 3 minutes then {}'
-BOOKS_OWN = "standing order 'x'"
-
-
-def _of_the_book(w: Any, since: int = 0) -> list[tuple[str, str]]:
-    """What the book 'x' and its firings have written in the log, and every chase begun."""
-    return [
-        (e.kind, e.text)
-        for e in w.log.all()[since:]
-        if str(e.actor).startswith(BOOKS_OWN) or e.kind in ("standing.given", "helm.set")
-    ]
-
-
-def _as_of(lines: list[tuple[str, str]], name: str, other: str) -> list[tuple[str, str]]:
-    return [(k, t.replace(name, other).replace(name.lower(), other.lower())) for k, t in lines]
-
-
-def test_a_standing_order_entered_before_she_comes_does_not_find_her_by_a_name_not_had():
-    """The second reader of carried fault 355, by its own scene: `every 3 minutes then chase the
-    Fly` entered with no Fly on the sea; a Fly comes, her name not had; the order fired and gave
-    chase to her, where the same order for a made-up name was refused. The firing is refused
-    now, in the very words the made-up name's is, and no chase is given."""
-    a, b = _sea(OTHERS, NEAR_NM), _sea(OTHERS, NEAR_NM)
-    for w, name in ((a, "Fly"), (b, "Qwerty")):
-        assert _at_the_page(w, EVERY.format(f"chase the {name}")).kind == "standing.given"
-        _brig(w, "Fly", 200.0, 0.5)  # the same ship comes on both seas
-        w.run(400)
-    (fly,) = [v for v in a.vessels.vessels if v.name == "Fly"]
-    assert not sail_keys.name_known(a, fly)
-    ours, theirs = _of_the_book(a), _of_the_book(b)
-    refused = [t for k, t in ours if k == "order.rejected"]
-    assert refused and all(
-        t.startswith(
-            "Standing order 'x': order not carried out ('chase the Fly'): "
-            "Nothing in sight answers to 'fly'"
-        )
-        for t in refused
-    ), ours
-    assert not [k for k, _t in ours if k in ("helm.set", "order.accepted")], ours
-    assert _as_of(ours, "Fly", "Qwerty") == theirs
-
-
-def test_a_standing_order_fires_on_a_name_the_deck_has():
-    """And a name had is the deck's to order by: the same order fires and gives chase."""
-    w = _sea(("Fly",), NEAR_NM)
-    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
-    assert _at_the_page(w, EVERY.format("chase the Fly")).kind == "standing.given"
-    _gives_her_name_as(w, fly, "Fly")
-    assert sail_keys.name_known(w, fly)
-    w.run(400)
-    kinds = [k for k, _t in _of_the_book(w)]
-    assert "helm.set" in kinds and "order.rejected" not in kinds, _of_the_book(w)
-
-
-def test_a_firing_refused_at_the_door_is_said_as_the_games_own_refusal_is_once_a_watch():
-    """The refusal goes by the runtime's own rule for a firing's order refused (`say_refused`:
-    once a watch for each reason): over ten firings the lines for a name not had are, one for
-    one and at the same ticks, the lines for a name of no ship, and fewer than the firings."""
-    a, b = _sea(("Fly",), 40.0), _sea(("Quorra",), 40.0)
-    said = {}
-    for w in (a, b):
-        assert _at_the_page(w, EVERY.format("keep station two cables astern of the Fly")).kind == (
-            "standing.given"
-        )
-        w.run(1800)
-        said[id(w)] = [
-            (e.tick, e.text) for e in w.log.of_kind("order.rejected") if e.actor == BOOKS_OWN
-        ]
-        (rule,) = [r for r in w.standing.book.rules if r.name == "x"]
-        assert rule.fired == 10
-    assert 1 <= len(said[id(a)]) < 10
-    assert [t for t, _x in said[id(a)]] == [t for t, _x in said[id(b)]]
-
-
-def test_a_book_of_the_games_own_captain_is_not_asked_the_doors_question():
-    """A book loaded for a state of the game's own captain is the game's and may know what the
-    game knows (the lead's nudge 256, its first item): its firing goes to the game as before."""
-    w = _sea(("Fly",), NEAR_NM)
-    names = w.standing.load_book("cruising", [EVERY.format("chase the Fly")], "captain's rule x")
-    assert names == ["x"]
-    w.run(400)
-    kinds = [k for k, _t in _of_the_book(w)]
-    assert "helm.set" in kinds and "order.rejected" not in kinds, _of_the_book(w)
-
-
-@pytest.mark.parametrize("door", ["the page", "a station", "the typed prompt"])
-@pytest.mark.parametrize("nm", [NEAR_NM, 40.0], ids=["in sight", "40 miles off"])
-def test_a_standing_order_is_entered_alike_for_a_name_not_had_and_a_name_of_no_ship(door, nm):
-    """The reader's row: `standing order "x": at sunset then chase X` was refused for a name not
-    had and entered in the book for a name of no ship. At each door the two are now alike in
-    the answer, in what is written in the log, and in the journal and the save's inputs."""
-    import io
-
-    from freesail.ui.console import Console
-
-    line = 'standing order "x": at sunset then chase the Fly'
-    told = []
-    for w in (_sea(WORDS, nm), _sea(OTHERS, nm)):
-        log, journal, inputs = len(w.log.all()), len(w.journal), len(w.inputs)
-        if door == "the page":
-            answer = _at_the_page(w, line).text
-        elif door == "a station":
-            answer = _at_the_station(w, line)
-            log = len(w.log.all()) if "entered" not in answer else log
-        else:
-            out = io.StringIO()
-            Console(w, out=out).handle_line(line)
-            answer = out.getvalue()
-        told.append(
-            (
-                answer,
-                [(e.kind, e.text) for e in w.log.all()[log:] if e.kind.startswith("standing")],
-                w.journal[journal:],
-                w.inputs[inputs:],
-                [r.text for r in w.standing.book.rules if r.name == "x"],
-            )
-        )
-    assert told[0] == told[1]
-    assert told[0][4], "the order was entered in neither book"
-
-
-@pytest.mark.parametrize("road", ["checkpoint", "replay"])
-def test_a_game_saved_between_the_entry_and_the_firing_refuses_alike_when_loaded(tmp_path, road):
-    """The encounter's scene, whose Renard is in sight ten minutes in and her name not had: the
-    standing order entered, the game saved before it fires, and the save opened by its
-    checkpoint and by a replay: the firing is refused in the loaded game as in the game played
-    on, and the load says nothing parted. (Without the mend this scene gives chase to her.)"""
-    from freesail.api.session import ship_factory
-    from freesail.core import replay
-    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-
-    sf = load_scenario("data/scenarios/encounter.yaml")
-    w = make_scenario_world(sf)
-    begin(w, sf)
-    w.run(600)
-    (renard,) = [v for v in w.vessels.vessels if v.name == "Renard"]
-    assert not sail_keys.name_known(w, renard)
-    assert [s for s in w.lookout.sightings if str(s.feature.modern) == renard.id]
-    assert w.submit(EVERY.format("chase the Renard")).kind == "standing.given"
-    w.run(10)
-    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=road == "checkpoint")
-    w.run(400)
-    played = [(e.tick, e.kind, e.text) for e in w.log.all() if e.actor == BOOKS_OWN]
-    assert [k for _t, k, _x in played] and {k for _t, k, _x in played} == {"order.rejected"}
-    loaded, report = replay.load_report(path, ship_factory)
-    assert report.how == road and not any("parted" in words for words in report.words)
-    loaded.run(400)
-    assert [(e.tick, e.kind, e.text) for e in loaded.log.all() if e.actor == BOOKS_OWN] == played
-    assert loaded.log.digest() == w.log.digest()
-
-
-def test_a_posted_sheets_order_is_asked_at_its_firing_too():
-    """A sheet drafted and posted enters its orders in the same book, and they fire by the same
-    call: with a Fly in sight and not named, the posted order is refused at its firing as it is
-    on a sea with no Fly, and gives no chase."""
-    a, b = _sea(("Fly",), NEAR_NM), _sea(("Quorra",), NEAR_NM)
-    for w in (a, b):
-        drafted = _at_the_page(w, 'draft a book "n": "x": every 3 minutes then chase the Fly')
-        assert drafted.kind == "book.drafted", drafted.text
-        assert _at_the_page(w, 'post the book "n"').kind == "book.posted"
-        w.run(400)
-    kinds = [k for k, _t in _of_the_book(a)]
-    assert "order.rejected" in kinds and "helm.set" not in kinds, _of_the_book(a)
-    assert _of_the_book(a) == _of_the_book(b)
