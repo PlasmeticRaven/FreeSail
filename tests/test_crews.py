@@ -7,12 +7,16 @@ hysteresis; the pace with the cap full; a checkpoint with a crewed ship."""
 
 from __future__ import annotations
 
+import random
 import time
+from datetime import datetime
 
 import pytest
 
 from freesail import units
+from freesail.api.session import make_world
 from freesail.core import replay as replay_mod
+from freesail.core.world import Scenario
 from freesail.world import crews as K
 from freesail.world.geo import bearing_and_distance
 from tests.test_brains import put, world_at
@@ -971,6 +975,132 @@ def test_a_ship_woken_keeps_her_streams_and_her_sail_follows_the_plans_word():
     assert crew.shape == "full"
 
 
+def _near_again(w, b) -> None:
+    """Brought three miles from the ship and woken by the switch at its next minute."""
+    b.position = w.position.advanced(0.0, 3.0 * units.NAUTICAL_MILE)
+    w.run(61)
+    assert b.crew.shape == "full"
+
+
+def test_fault_282_a_ship_woken_again_believes_herself_where_she_is():
+    """Carried fault 282: her account is set to the truth at every waking, and stays there.
+    Her log-board from before she slept was left in hand, and in her first second awake the
+    whole of her sleep was run on at her last logged speed: after an hour asleep she woke
+    6.0 miles out the second time and 6.3 the third, where her first waking was exact. Now
+    she wakes within a quarter of a mile, and ten minutes on is within half a mile."""
+    w = hove_to_world()
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    w.run(61)
+    crew = b.crew
+
+    def out() -> float:
+        return nm_between(crew.navigation.account_now(), crew.position)
+
+    assert out() < 0.05  # her first waking, as it was
+    for _ in range(2):
+        w.run(600)
+        _asleep(w, b)
+        assert crew.navigation._n > 0  # a board in hand
+        w.run(3600)
+        assert crew.shape == "far"
+        _near_again(w, b)
+        assert out() < 0.25
+        w.run(600)
+        assert out() < 0.5
+
+
+def test_fault_282_a_waking_draws_one_figure_from_her_own_reckoning_and_from_no_other_ships():
+    """Carried fault 282: laying her board down draws the steering's error, one figure, from
+    the waking ship's own "reckoning" stream. No stream of the player's ship is drawn from,
+    nor of another crewed ship beside her, nor any other of her own."""
+    w = hove_to_world()
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    put(w, "brig-sloop", "britain", "49 31 N 5 27 W", "bound for Falmouth", "bound for Falmouth")
+    w.run(661)
+    crew = b.crew
+    assert len(w.hulls) == 3 and crew.shape == "full"
+    K.demote(w, b)
+    b.position = w.position.advanced(0.0, 9.0 * units.NAUTICAL_MILE)  # beyond the range
+    w.run(1200)
+    assert crew.shape == "far"
+
+    def drawn() -> dict[tuple[str, str], object]:
+        streams = {}
+        for hid, hull in w.hulls.items():
+            for name in hull.rng.stream_names():
+                streams[hid, name] = hull.rng.stream(name).getstate()
+        return streams
+
+    before = drawn()
+    assert len({hid for hid, _ in before}) == 3
+    expected = random.Random()
+    expected.setstate(before[b.id, "reckoning"])
+    expected.gauss(0.0, 1.0)
+    K.promote(w, b)
+    after = drawn()
+    assert {key for key in after if after[key] != before.get(key)} == {(b.id, "reckoning")}
+    assert after[b.id, "reckoning"] == expected.getstate()
+    # and her sleep of twenty minutes is not run on (it was, two miles, in the next second)
+    w.run(1)
+    assert nm_between(crew.navigation.account_now(), crew.position) < 0.25
+
+
+def test_fault_282_a_ship_who_sleeps_at_her_noon_wakes_where_she_is():
+    """Carried fault 282, the board empty at her sleep: her noon is worked on the first
+    second of a minute, and the ships are put to sleep on that same second. Nothing is on
+    her board then for the waking to lay down, and the time asleep was owed all the same:
+    two hours asleep, she was 13.0 miles out a minute after she woke, with her board laid
+    down first and no more. Her next board is begun at her waking, and with it all that is
+    worked from its beginning: the board in hand on the slate, its hours, and the tide the
+    master allows for them."""
+    w = make_world(
+        7,
+        "data/ships/frigate-36.yaml",
+        Scenario(
+            start_time=datetime(1805, 6, 12, 12, 29),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="channel-west",
+            nation="britain",
+        ),
+    )
+    w.submit("set plain sail")
+    w.submit("heave to")
+    b = put(
+        w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth"
+    )
+    w.run(61)
+    crew, nav = b.crew, b.crew.navigation
+    while not [e for e in crew.log if e.kind == "reckoning.noon"]:
+        w.run(1)
+        assert w.clock.tick < 1200
+    assert w.clock.ship_time.second == 0 and nav._n == 0  # her board worked this second
+    K.demote(w, b)
+    b.position = w.position.advanced(0.0, 9.0 * units.NAUTICAL_MILE)  # beyond the range
+    w.run(7200)
+    assert crew.shape == "far" and nav._n == 0
+    _near_again(w, b)
+    woke = [e for e in crew.log if e.kind == "crew.promoted"][-1].tick
+    w.run(60)
+    assert nm_between(nav.account_now(), crew.position) < 0.25
+    w.run(1140)  # past a quarter of an hour, when the tide of it is summed
+    assert nm_between(nav.account_now(), crew.position) < 0.5
+    first = next(x for x in [*nav.reckoning.slate, nav._in_hand()] if x["kind"] == "board")
+    assert first["from"] == woke
+    boards = [x for x in [*nav.reckoning.slate, nav._in_hand()] if x["kind"] == "board"]
+    awake_h = (w.clock.tick - woke) / 3600.0
+    assert sum(x["hours"] + x["hove_to_h"] for x in boards) <= awake_h + 0.01
+    for i in (0, 1):  # no stream of the book's is over four knots here
+        assert abs(sum(x["tide"][i] for x in boards)) <= 4.0 * awake_h
+
+
 # -- step 7: the cap's order with a stationed hull; a hull at anchor awake ------------------
 
 
@@ -1145,3 +1275,127 @@ def test_a_held_stations_own_course_ends_with_the_plans_last_mark_said_as_before
     assert v.plan[:1] == [("lie_to", float("inf"))] and not v.done and v.station_held()
     ended = [x.text for x in list(crew.log)[n:] if x.kind == "plan.ended"]
     assert len(ended) == 1 and ended[0].startswith("The plan's last mark reached"), ended
+
+
+@pytest.mark.parametrize("how", ["paused", "lent"])
+@pytest.mark.parametrize(
+    "intent", ["trade 40 tons of tin from Falmouth to Brest", "bound for Brest"]
+)
+def test_a_far_ship_whose_captain_is_paused_is_not_traded_sailed_or_put_out(intent, how):
+    """The door's reader on e8264afb (nudge 594). A merchant asleep far off at Brest, a model at her
+    captain's station and paused, or its deck lent: her log said that the one standing in neither
+    trades nor sails her from port, and some hours on her tin was sold, brandy bought and she was
+    under way; bound for Brest alone, she was put out of the world as gone in. Far off she is worked
+    by another road than near, and the stand-in is held there too. Woken, she is as she was left."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply, tools
+    from freesail.agents.agent import captain as captain_station
+
+    w = hove_to_world()
+    brest = w.ports.ports["brest"]
+    at = brest.anchorage.position
+    v = put(w, "merchant brig", "britain", at, "bound for Brest", intent, name="Nancy")
+    vessel, crew = K.station_world(w, "Nancy")
+    assert crew.shape == "far" and vessel is v
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, captain_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    if how == "paused":
+        h.pause("a test")
+    else:
+        tools.call(crew, "captain", "hand_over", {"note": "to sleep"})
+    assert crew.captain.stand_in and not v.station_held() and v.captain_seated()
+    sold = dict(brest.market.net_sold)
+
+    def as_she_was():
+        assert v in w.vessels.vessels and not v.done and not v.brain.intent.done
+        assert dict(brest.market.net_sold) == sold
+        assert K.bearing_and_distance(at, v.position)[1] < 1852.0
+
+    w.run(180)
+    assert v.brain.state == "in port"
+    v.brain._state_entered = -(10**6)  # her business done, and her wait out
+    w.run(1800)
+    as_she_was()
+    v.plan = []  # and a course run out under him is not the end of her
+    w.run(120)
+    as_she_was()
+    K.promote(w, v)
+    assert crew.shape == "full" and crew.agents["captain"] is h
+    w.run(120)
+    as_she_was()
+
+
+def _drawn_and_held(station="captain"):
+    """A ship the business drew, asleep far from us, a model at `station` in her: (the world, her
+    body, her World, the harness)."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import captain as captain_station
+    from freesail.agents.agent import officer as officer_station
+
+    w = world_at(49.5, -5.5, business="on")
+    live = {v.id: v for v in w.vessels.vessels}
+    ours = [live[d.id] for d in w.business.drawn if d.id in live]
+    v = next(v for v in ours if v.brain is not None and v.brain.intent.kind == "trade")
+    _, crew = K.station_world(w, v.name)
+    make = captain_station if station == "captain" else officer_station
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, make(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    return w, v, crew, h
+
+
+@pytest.mark.parametrize("how", ["steer west", "heave to", "paused", "an officer"])
+def test_a_ship_with_a_station_held_in_her_is_not_put_out_at_the_regions_edge(how):
+    """Carried fault 399 (nudge 599). A model captain steered his brig, which the business had
+    drawn, over the region's edge: fourteen minutes on she was out of the world, with nothing said
+    to him, and his station stood as held in a ship that was not there. For the player's own ship
+    there is no edge. She sails on, or lies there; when he lets go she is the business's again."""
+    from freesail.world.business import Position
+
+    w, v, crew, h = _drawn_and_held("officer" if how == "an officer" else "captain")
+    south, _north, west, _east = w.business.bounds
+    v.position = Position(49.2, west - 0.06)
+    assert not w.business.inside(v.position, 1.0)
+    if how in ("steer west", "heave to"):
+        assert crew.submit(how, actor="the captain").kind in ("helm.set", "ship.hove_to")
+    else:
+        v.plan = [("to", Position(49.2, west - 2.0), "a course W")]
+    if how == "paused":
+        h.pause("a test")
+    drawn = next(d for d in w.business.drawn if d.id == v.id)
+    w.run(1200)
+    assert not v.done and v in w.vessels.vessels and v.id in w.hulls and not drawn.ended
+    v.plan = []  # her course run out, out there
+    w.run(180)
+    assert not v.done and v in w.vessels.vessels and not drawn.ended
+    h.stand_down("enough", by="its own word")
+    v.plan = [("to", Position(49.2, west - 2.0), "a course W")]
+    w.run(180)
+    assert v.done and drawn.ended == "left at the edge" and v.id not in w.hulls
+
+
+@pytest.mark.parametrize(
+    "intent", ["bound for Brest", "trade 40 tons of tin from Falmouth to Brest"]
+)
+def test_a_voyage_done_under_an_officer_puts_no_ship_out_till_he_lets_go(intent, monkeypatch):
+    """The business's other road (nudge 599): a passage ended in her port, or a trader with no
+    cargo home, was gone from the sea with a model officer stationed in her."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import officer as officer_station
+    from freesail.world import business
+
+    monkeypatch.setattr(business, "transact", lambda *_a: False)  # no cargo worth the carrying
+    w = hove_to_world()
+    at = w.ports.ports["brest"].anchorage.position
+    v = put(w, "merchant brig", "britain", at, "bound for Brest", intent, name="Nancy")
+    _, crew = K.station_world(w, "Nancy")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, officer_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    w.run(180)
+    v.brain._state_entered = -(10**6)  # her business done, and her wait out
+    w.run(300)
+    assert v.brain.intent.done and not v.done and v in w.vessels.vessels
+    h.stand_down("enough", by="its own word")
+    w.run(180)
+    assert v.done and v not in w.vessels.vessels

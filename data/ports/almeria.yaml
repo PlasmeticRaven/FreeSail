@@ -27,6 +27,7 @@ source: "Tofiño 1787 pp. 47-48 (the road of Almería, the bastion of the Santí
 datum: unverified
 
 outer_road:
+  feature: almeria-bay-road
   name: the bay of Almería off the Point of Torrejón
   lat_deg: 36.8100
   lon_deg: -2.4750

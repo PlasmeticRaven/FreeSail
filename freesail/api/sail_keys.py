@@ -236,8 +236,17 @@ def _boats_ship(world: Any, observer: str) -> Any:
 
 
 def _norm(words: str) -> str:
-    """Words as a search by name might read them: lower case, letters and figures alone."""
-    return " ".join(re.sub(r"[\W_]+", " ", str(words or "").lower()).split())
+    """Words as the game's own search reads a name, by the game's own reading of one
+    (`world.geo.name_words`, which the lookout and every finder of a ship by her name go by):
+    lower case, accents folded, letters of another width or joined in one taken for the plain
+    ones, apostrophes dropped, every other mark a space. The door read a name by a rule of its
+    own, which kept an accent and made a space of an apostrophe: 'Flŷ' and "F'ly" were then no
+    guess to the door and the Fly to the lookout, and the order was carried out (carried fault
+    355). One reading for both, so that what the door refuses and what the lookout answers
+    cannot part."""
+    from freesail.world.geo import name_words
+
+    return " ".join(name_words(str(words or "")))
 
 
 def _stands_in(word: str, words: str) -> bool:

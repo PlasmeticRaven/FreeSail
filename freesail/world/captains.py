@@ -58,6 +58,7 @@ from __future__ import annotations
 import functools
 import math
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -67,6 +68,7 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
+from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -99,7 +101,9 @@ __all__ = [
     "actor_for",
     "load_doctrine",
     "load_tracks",
+    "first_read",
     "plain_position",
+    "port_words",
     "read_intent",
     "role_for",
     "size_of_words",
@@ -1079,6 +1083,35 @@ def read_intent(world: Any, words: str, free: bool = False) -> Intent:
         "the station off <place> within <n> miles', 'carry this letter to <place>', 'run "
         "home to <place>', 'bound for <place>' or 'convoy the trade from <A> to <B>'."
     )
+
+
+def port_words(port: Any, given: str = "") -> tuple[str, ...]:
+    """What a port may be called in an intent the world writes for a captain, the name first
+    and the id after it; the id alone where the port is not in this world's list."""
+    names = (str(port.name), str(port.id)) if port is not None else (str(given),)
+    return tuple(dict.fromkeys(n for n in names if n.strip()))
+
+
+def first_read(
+    world: Any, said: Iterable[str], destination: str = "", origin: str = ""
+) -> tuple[str, str]:
+    """The first of these words that a captain reads as an intent, for `destination` and from
+    `origin` where they are given, and "" after it; or "" and why the first of them was not.
+    The world's own business writes a voyage in words from a port's name, and gives it to a
+    captain in the tick, where words that no form reads, or a name the chart gives to
+    another place, are no one's to answer and stopped the game (carried fault 341): it asks
+    here first, and a voyage with no words is passed over with a line in her story."""
+    why = ""
+    for words in said:
+        try:
+            intent = read_intent(world, words)
+        except ValueError as e:
+            why = why or str(e)
+            continue
+        if destination in ("", intent.destination) and origin in ("", intent.origin):
+            return words, ""
+        why = why or f"'{words}' names another place to the chart"
+    return "", why or "it has no name"
 
 
 def _place_id(world: Any, words: str) -> str:
@@ -3252,10 +3285,8 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            try:
-                out.append(line.format_map(fills))
-            except (KeyError, IndexError, ValueError):
-                continue
+            if slots(line) <= set(fills):
+                out.append(fill(line, fills))
         return out
 
     def _pilot_has_conn(self) -> bool:
@@ -4729,6 +4760,12 @@ class Captain(Judgement):
         if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
             # the voyage's end (package 40c): she is not sailed again on the tide
             self.intent.done = True
+        if self.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: the one
+            # standing in keeps her safe where she lies, and neither spends her purse, nor sells her
+            # hold, nor sails her from port, which nobody can give him back (carried fault 381: a
+            # captain paused at anchor had forty-two tons of copper ore bought within the second)
+            return
         if self.intent.kind == "trade":
             if port.id == self.intent.origin and not p.hold.get(self.intent.cargo):
                 self._buy(port, p)
