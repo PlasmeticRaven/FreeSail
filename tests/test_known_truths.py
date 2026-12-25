@@ -4645,7 +4645,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    "3238f4ed0f59a9d2"
+    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
+    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+    # same: was 3238f4ed0f59a9d2
+    "df9e0d2e3f011897"
 )
 
 
@@ -5223,7 +5227,9 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    "df452077bf7d1012"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+    "22afe7363d153f4c"
 )
 
 
@@ -5530,7 +5536,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    "5ab38507d792a633"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+    "9ab5c2beb3aca2a3"
 )
 
 
@@ -13158,7 +13166,7 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     from freesail.agents.model import Reply
     from freesail.world import things as TH
     from freesail.world.crews import station_world
-    from freesail.world.geo import bearing_and_distance
+    from freesail.world.geo import Position, bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario("data/scenarios/tender.yaml")
@@ -13291,10 +13299,15 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     run_until(lambda: stage["n"] >= 6, 3.0)
     assert skipper.aboard and skipper.hull == raven.id
     assert TH.keeper_of(w, packet) is skipper and TH.place_of(w, packet)[3] == raven.id
-    # 7. past a ship the director placed: made out, not fought
+    # 7. past a ship the director placed: made out, not fought. A lookout makes out a rig at four
+    # miles (`ships.RIG_MADE_OUT_NM`), and no part of her beat is over 3.2 from the tender's track,
+    # so she is made out wherever on it the tender finds her by daylight. (Old, before package 147:
+    # at 50 09 N 3 44 W, "patrolling off 50 08 N 3 42 W within 3 miles", a beat that reached 5.7
+    # miles off the track; she was passed at 4.0, and a few minutes' difference in the tender's day
+    # lost her.)
     w.world_order(
-        'ship: a lugger "Renard" of France at 50 09 N 3 44 W, '
-        "patrolling off 50 08 N 3 42 W within 3 miles, no colours"
+        'ship: a lugger "Renard" of France at 50 08.5 N 3 43 W, '
+        "patrolling off 50 08.5 N 3 42 W within 1 mile, no colours"
     )
     # 8. home to report: within hail of the frigate, heard on her quarterdeck
     run_until(lambda: stage["n"] >= 7, 18.0)
@@ -13310,6 +13323,18 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     for words in ("barbican steps", "counting house", "mr gill", "packet", "lugger"):
         assert words in hers, words
     assert any(e.kind == "lookout.made_out" and "lugger" in e.text for e in crew.log)
+    # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
+    # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
+    # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
+    assert lugger.brain is None
+    for ship in (raven, lugger):
+        assert not ship.damage.get("rounds") and not ship.damage.get("hits"), ship.damage
+        assert not ship.struck and not ship.prize, (ship.name, ship.prize)
+    beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
+    assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()

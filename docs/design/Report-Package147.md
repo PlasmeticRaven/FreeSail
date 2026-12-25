@@ -3985,7 +3985,7 @@ off. Every other port reads the same old and new.
 
 ### Known faults of this step: waters cut from the sea, and later ground come up
 
-Found on 21 December, after the slow tests, and sent to the lead at 23:51. His ruling of 22 December,
+Found on 21 December, after the slow tests, and sent to the lead at 23:51. The lead's ruling of 22 December,
 00:00: the step goes in as it stands with these written, step 2b-ii opens the waters and takes the
 ground back to water before anything else, and **no build goes to the owner with this step and without
 those two works**. Both are done in step 2b-ii, the last section below. No port's track, trader, test or pinned day goes into any of the waters below.
@@ -4522,11 +4522,14 @@ of tide a player's eye finds no rock, though the lookout still gives her bearing
 Castle stood on 088 and the Pierre Blanche on 110, which come through steered closely, but the pair is near the top of what
 serves: with the Pierre Blanche on 112 a frigate was ashore at a spring. And the directions did not say that they were true,
 so a frigate steered by asking for them struck at the top of a neap (the play reader's three verdicts, 22 December). *And
-his fourth, on 3975737a (23 December), moved the first bearing of the road west by two degrees, 270 to 272 true and 272 to
+the fourth, on 3975737a (23 December), moved the first bearing of the road west by two degrees, 270 to 272 true and 272 to
 274 as asked:* on the old one a 74 passed close under the Roche Piguet, and by a slack helm, two degrees of course for each
-a mark is out, once a minute, he put her on its south end at a spring. By that helm in the truth's own ship she has 0.64 m
-on the old figure, 0.94 on the new, and strikes on one degree less than the old (truth 7-1016h). The price is some of a
-frigate's water at the neap by a close helm, 1.43 m for 2.09.
+a mark is out, once a minute, the reader put her on its south end at a spring. By that helm in the truth's own ship she has 0.64 m
+on the old figure, 0.94 on the new, and strikes on one degree less than the old (truth 7-1016h). The price is some of the
+water of the neap by a close helm. A frigate has 1.43 m for 2.09, and that at the top of the tide: 1.20 entering half an
+hour earlier, 0.89 an hour earlier (the play reader's fifth reading). A 74 strikes where she had 0.18. The new line passes
+277 m from the Roche Piguet's point, where the old passed 233, and just before the turn it crosses a bank that dries 1.2 m,
+where the old line's dried 0.4 (the tools' reader's).
 
 Sailed so in 12 knots of wind from astern, 45 minutes to 80 from end to end. The least water under her:
 
@@ -4542,7 +4545,7 @@ Sailed so in 12 knots of wind from astern, 45 minutes to 80 from end to end. The
 On 12 June, from 16:40, a frigate has 3.36 m going east by the true figures and 3.07 asked, and 2.56 going west asked. A 74
 has not the water at a neap, by any figures. A three-decker was sailed by the old pair alone, going east at the spring, and
 struck in the narrows with 0.24 m under her middle; by depth alone she would pass, and the lead's reader took one through
-that evening with 0.56 m, by marks of his own.
+that evening with 0.56 m, by other marks.
 
 **What tide each ship wants**, on the best way through, with half a metre under her. The hours are June 1805's, by the
 game's own tide in the narrows: low water 0.9 m at the springs and 3.3 at the neaps, high water 9.3 and 6.9.
@@ -4675,7 +4678,7 @@ Deux Frères, in company, sails up to take her station and does not stop or look
   from its mark) by tick 35300, and goes down at 37646: "A merchant brig has gone down; her people are in
   the water and her boats."
 
-It is a scenario the owner may play, and **he should expect to lose the prize and not be told why.** She was lost in
+It is a scenario the owner may play, and **whoever plays it should expect to lose the prize and not be told why.** She was lost in
 every play of it, by me and by the lead's reader: seeds 1, 2, 7, 11 and 42. At seed 42 she struck 28 minutes *before* the
 Amazon let go, so the fault is wider than a leader at anchor: a ship in company keeps her station and does not look for
 ground. No line ever says that the brig gone down is the prize. It is the world's (carried fault 221), not the
@@ -5288,20 +5291,20 @@ The tools' reader passed dee76b69 with three shoulds and five mays, no must.
 |---|---|
 | B1, another region's damaged tile could be recorded as sound unseen by any test | truth 7-1019d: a kept region's tile, and a corridor's, that is not its record stops the build, and the last manifest stands |
 | the tools' reader's S1 (on 3975737a), the check's gathering of the other regions' features was held by no test | truth 7-1090b goes through the block's own check, with a second region beside it |
-| his S2, the check looked one way: a new block's feature whose own name another region's feature goes by was let in | it looks both ways, as the guide says; two other regions' clash is theirs |
-| his mays | *all three taken:* modern names are compared in the truth; the four marks' entries say that their bearings are this package's own; Morlaix's mooring says that its figure is the period's and the chart has a hill there |
+| the same reader's S2, the check looked one way: a new block's feature whose own name another region's feature goes by was let in | it looks both ways, as the guide says; two other regions' clash is theirs |
+| the same reader's mays | *all three taken:* modern names are compared in the truth; the four marks' entries say that their bearings are this package's own; Morlaix's mooring says that its figure is the period's and the chart has a hill there |
 | B2, `also` has no test, and a name another feature has is passed over in silence | truth 7-1090: the English Castle is found by her other names, and another feature's own name is never taken. The block's check refuses an `also` that is another feature's, in any region (`names_taken`, truth 7-1090b), and the guide says so |
 | B3, figures not old beside new | the land counted in each harbour's patch (7-1012): Scilly 172,725 → 174,831, by Annet, Nornour, Round Island and Peninnis Head; Roscoff 426,801 → 426,897, by the English Castle's 80 cells and the Pierre Blanche's 16. The marks' table has its 28th entry |
 | may 1, 38 cells of the Cattewater at 4.7 m where the river is sounded 8.3 | where two channels cross the deeper stands, whichever is laid first (truth 7-1014e) |
 | may 2, the 45 m opening does nothing on the 3-second grid | the tool's words say so |
 | may 4, a modern name resting on a list not named | the Roche Piguet's says now what it rests on: a caption told by a search, the dossier not opened |
 | the play reader's S1, the last turn made by a rock that is under water, and no directions for the road west | the turn by the English Castle on 040, and the road west by the same marks, both sailed in truths 7-1016 and 7-1016d ("The channel of Bas, by the eye") |
-| his F1 (on 5b38584c), the directions are true bearings and the ship answers by her compass | both given, and said which is which; the ship asked in truth 7-1016e, and in 7-1016f at two other seeds by the error her compass shows on a line of two marks. The Castle 088 → 087 and the Pierre Blanche 110 → 109, the middle of what serves. The four marks' words say "true" |
-| his F2, out of sight the English Castle refused in other words by that name than by the chart's | one refusal by any of her names (truth 7-1092; `mark_in_sight`, `freesail/orders/navigation.py`). *Left:* "The Grand Château aux Anglois are not in sight", the verb taken from the name's last letter, older |
+| the play reader's F1 (on 5b38584c), the directions are true bearings and the ship answers by her compass | both given, and said which is which; the ship asked in truth 7-1016e, and in 7-1016f at two other seeds by the error her compass shows on a line of two marks. The Castle 088 → 087 and the Pierre Blanche 110 → 109, the middle of what serves. The four marks' words say "true" |
+| the play reader's F2, out of sight the English Castle refused in other words by that name than by the chart's | one refusal by any of her names (truth 7-1092; `mark_in_sight`, `freesail/orders/navigation.py`). *Left:* "The Grand Château aux Anglois are not in sight", the verb taken from the name's last letter, older |
 | the play reader's S3, two pilots' words that are not true of this chart | Brest's says that a ship of the line takes the mud in the Penfeld at low water of the springs and lies better in the bay, and that stays: it is what Bellin sounds. Morlaix's no longer sends the coasters up to the town: on this chart the river's bed ends near 48.61 N, close on two miles below the quays, which stand on forty metres of hill. The old words come back when Morlaix's step cuts the river |
 | the play reader's S2 and S4, Morlaix's outer road without a feature and Dartmouth's tight anchorage | left, by the lead's word: with Morlaix's step, and with the harbours' |
-| his S1 (the fourth reading, on 3975737a), the first bearing of the road west carries a 74 close under the Roche Piguet | 272 true and 274 as asked, for 270 and 272; truth 7-1016h, by a slack helm. The Isle Verte's words on the chart give the true one. Neither pilot gives a figure |
-| his mays on it | *taken:* Morlaix's file said that no boat reaches the quays, and the game's boat does. *Left:* "three leagues up", which are Faden's words for a way the chart has at two, and come true or not when the river is cut; the English Castle without her capitals when a fix is refused at night, as every mark is; and "are not in sight" |
+| the play reader's S1 (the fourth reading, on 3975737a), the first bearing of the road west carries a 74 close under the Roche Piguet | 272 true and 274 as asked, for 270 and 272; truth 7-1016h, by a slack helm. The Isle Verte's words on the chart give the true one. Neither pilot gives a figure |
+| the play reader's mays on it | *taken:* Morlaix's file said that no boat reaches the quays, and the game's boat does. *Left:* "three leagues up", which are Faden's words for a way the chart has at two, and come true or not when the river is cut; the English Castle without her capitals when a fix is refused at night, as every mark is; and "are not in sight" |
 | mays 3 and 5 | left: `--no-ground` laying coarse ground, an islet sought in one tile, and `bed_mask` on a block of one row |
 
 **What the 38 cells move.** Measured before it was built, over every river of the region: 38 cells of half a second at
@@ -5382,3 +5385,53 @@ rate. The open source to try is Shom's atlas of streams (Licence Ouverte 2.0), n
 **Is any single figure the better one, and not only the freer?** I would name none. Only St Mary's differs by enough to
 matter, and I cannot say which is right: the open figure takes the chart's datum there to be the lowest tide, and no
 source read says so.
+
+## The staging of the owner's walk with the tender (truth 7-200; the lead's ruling of 23 December 2026, 12:46)
+
+A commit of its own, before Dartmouth's. No tile moves, and no assertion of the walk is touched, added or taken away: one thing changes, where the
+director puts the French lugger that the tender passes on her way home.
+
+| | the lugger is put | her beat | its farthest point from the tender's track | she is passed at |
+|---|---|---|---|---|
+| before | at 50 09 N 3 44 W | "patrolling off 50 08 N 3 42 W within 3 miles" | 5.7 miles | 4.0 miles |
+| now | at 50 08.5 N 3 43 W | "patrolling off 50 08.5 N 3 42 W within 1 mile" | 3.2 miles | 1.6 miles |
+
+**What the walk protects:** that the tender's lookout makes the lugger out by name of rig, that she is not fought, and that she stands in the tender's
+log and not in the player's.
+
+**Why it wanted mending.** A lookout makes out a rig at four miles (`ships.RIG_MADE_OUT_NM`) and no farther. The lugger beats round four
+marks while the tender goes by, so how far off she is passed is a matter of the minute; and the old beat reached 5.7 miles from the
+tender's track. She was passed at 4.0, on the very edge. With Dartmouth's step in, the tender is six minutes later on the road, passes
+her at 4.7, and sees "a sail" and no more.
+
+**How near to chance it is now.** No point of the new beat is over 3.2 miles from the tender's track, so she is made out wherever on it the
+tender finds her by daylight. Tried: the lugger put at the place above, and at the north, the east, the south and the west of her beat, on this
+chart and on Dartmouth's. The whole walk passes all ten times; she is made out by rig at 3.8 to 4.0 miles and passed at 1.4 to 2.5, still beating to
+and fro.
+
+**A line added after its first reading: she is not fought.** The walk was said to protect that, and nothing in it asked. The view's reader had the
+tender fire seven rounds at the lugger as she passed, none hitting, and the walk went through. It asks now that neither ship has a far round
+on her and that neither has struck. The same planted again here (seven rounds, from 1.6 to 2 miles): the walk fails at the new line, and with
+that line out it passes.
+
+*What keeps the peace in it:* the lugger has no captain, and the tender's leaves the ship to the seated script, which orders no fight. By the game's
+rules she would not be fought either: she shows no colours, and is passed beyond the mile at which a cruiser engages. The reader notes that a rules
+captain would rather have closed her to make her out; that is a different walk, and nothing is built for it. By the reader's own trial, the
+lugger's beat slid against the tender's day by up to four hours each way, the old staging loses her in 26 of 161, the first at three minutes, and
+this one in none.
+
+**And why she is not fought, after both its readers.** The play's reader gave the lugger a captain, and she chased from seven miles and took the
+tender; so the line alone proved little. The test asks now that she has none, that she is beating round her four marks still at the end, and that
+neither ship has struck or is a prize; and it asks for rounds and hits by name, since a hull put to sleep unhurt has a record of noughts.
+
+| planted | the walk before these lines | now |
+|---|---|---|
+| nothing | passes | passes |
+| the tender fires seven rounds at her, none hitting | passed at e39aa900, failed at 5398beb7 | fails, at the rounds |
+| the lugger given a captain | the tender is taken, and not home in 18 hours | the same |
+| the lugger given a captain, and the tender the part of a cruiser | passed, chase and all (the reader's) | fails, at the captain |
+
+The reader sailed the way home 65 times, old staging beside new: by day the lugger is made out in every one of the new, at 1.28 to 3.14 miles. By
+night she is passed unseen, on either. The old staging had held one thing more by chance, that a rig is made out at four miles and no
+less; `test_ships` holds it now, a brig at 3.9 miles and at 4.1. *Left to the owner (carried fault 321):* the tender sails by a merchantman's
+doctrine, and would yield to a lugger without a shot.
