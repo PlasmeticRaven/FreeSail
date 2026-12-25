@@ -99,7 +99,7 @@ As a player or a model may type them:
 ## 5. The checks
 
 - **Lint and format:** clean.
-- **The push check** (the fast tier on Linux, three shards): green on 5d083577. On ebe44b0d, which adds tests only: still waiting in the cloud's queue on 25 December, 01:15 UTC. The lead is told of it when it is done. The whole suite was asked of the cloud the same hour (run 318) on 03229001, which stands on this commit and holds the in-port guards and the day's trunk as well.
+- **The push check** (the fast tier on Linux, three shards): green on 5d083577. On ebe44b0d, which adds tests only: still waiting in the cloud's queue on 25 December, 01:04 UTC. The lead is told of it when it is done. The whole suite was asked of the cloud the same hour (run 318) on 03229001, which stands on this commit and holds the in-port guards and the day's trunk as well.
 - **The known truths the change touches:** 61, chosen as those that sail or ask the business and its traders, the fishermen, the prizes, the ports, the seams with the business carried over them, the recorded passages, a promotion, and the ships in ordinary or commission. All 61 pass on 5d083577. Before the rule of 25 December, 43 others had passed there too, with none failing. The rest were not run.
 - **The slow tests of the code changed** (`test_business`, `test_brains`, `test_captains`, `test_captain_trials`, `test_crews`, `test_fishing`, `test_ports`, `test_prizes`, `test_prize_court`, `test_prize_scenarios`, `test_squadrons`), on 5d083577: 48 passed, none failed.
 - **On ebe44b0d** were run its own new test, with and without the fault it guards, and the quick tests of `test_business`: 40 passed.

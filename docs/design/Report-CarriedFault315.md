@@ -72,6 +72,6 @@ Every place that gives a captain an intent in words the game writes itself:
 ## 5. The checks
 
 - **Lint and format:** clean.
-- **The push check** (the fast tier on Linux, three shards) on bb4a20b8 was cancelled by the next push. It is green on 5d083577, which stands on it, and was asked again on ebe44b0d: still waiting in the cloud's queue on 25 December, 01:15 UTC. The lead is told of it when it is done. The whole suite was asked of the cloud the same hour (run 318) on 03229001, which stands on this commit and holds the in-port guards and the day's trunk as well.
+- **The push check** (the fast tier on Linux, three shards) on bb4a20b8 was cancelled by the next push. It is green on 5d083577, which stands on it, and was asked again on ebe44b0d: still waiting in the cloud's queue on 25 December, 01:04 UTC. The lead is told of it when it is done. The whole suite was asked of the cloud the same hour (run 318) on 03229001, which stands on this commit and holds the in-port guards and the day's trunk as well.
 - **The two new cases** (`tests/test_prizes.py`), a ship with no captain taken by a captor with a port open to him and with none: 14 and 6.5 seconds. The case with no port fails without the mend. The other passes with it and without: it holds the voyage home as it was.
 - **The known truths and the slow tests** were run once for 315 and 341 together, on 5d083577. What was run, what was not and why is in section 5 of that report.
