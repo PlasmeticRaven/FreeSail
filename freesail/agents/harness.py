@@ -601,8 +601,10 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# The reason a stand-by ends as the hands come to an order that waited for them (`_manned_in`)
+# The reasons a stand-by ends for the hands of an order (`_hands_in`): they come to one that waited
+# for them, or are not there for one whose turn has come
 WAITED_FOR_HANDS = "your order that waited for hands is in hand"
+WANTS_HANDS = "there are not the hands for your order"
 
 SaveFn = Callable[["World", str], Any]
 
@@ -1624,9 +1626,9 @@ class Harness:
             danger = self._danger_in(new)
             if danger is not None:
                 return f"a notable event that speaks of danger: {danger.text}"
-        manned = self._manned_in(new) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
-        if manned is not None:
-            return f"{WAITED_FOR_HANDS}: {manned.text}"
+        of_hands = self._hands_in(new) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
+        if of_hands is not None:
+            return f"{of_hands[0]}: {of_hands[1].text}"
         parts = _parts_of(sb)
         several = len(parts) > 1
         watches = self._stand_by_watch if isinstance(self._stand_by_watch, dict) else {}
@@ -1802,15 +1804,19 @@ class Harness:
                 return e  # and only where it reached him (package 65)
         return None
 
-    def _manned_in(self, lines: list[Event]) -> Event | None:
-        """The hands come to an order of this station's that it was told waited for them
-        (`Runner._say_manned`; carried fault 368): it ends the stand-by, whatever it is until,
-        since the answer to the order left the work standing."""
+    def _hands_in(self, lines: list[Event]) -> tuple[str, Event] | None:
+        """A line for whoever has this station that is of the hands for an order he gave at it
+        (carried fault 368): they come to one he was told waited for them, or are too few for one
+        whose turn has come (`Runner._say_manned`, `_told_now`). It ends the stand-by, whatever it
+        is until: the work stands, and the answer to the order said nothing of it, or no more."""
         from freesail.evolutions.runner import MANNED
 
-        for e in lines:
-            if e.kind == MANNED and (e.data or {}).get("station") == self.station.name:
-                return e if self._reaches(e) else None
+        mine = [self.station.name, self.agent.seatings]
+        for e in reversed(lines):  # the latest: they may be wanting and come between two looks
+            if list((e.data or {}).get("told") or ()) == mine:
+                if not self._reaches(e):
+                    return None
+                return (WAITED_FOR_HANDS if e.kind == MANNED else WANTS_HANDS), e
         return None
 
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
@@ -1879,9 +1885,10 @@ class Harness:
                     f"a notable event that speaks of danger: {danger.text} "
                     f"({_stamp(danger)}, {IN_FLIGHT})"
                 )
-        manned = self._manned_in(lines) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
-        if manned is not None:
-            return f"{WAITED_FOR_HANDS}: {manned.text} ({_stamp(manned)}, {IN_FLIGHT})"
+        of_hands = self._hands_in(lines) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
+        if of_hands is not None:
+            why, e = of_hands
+            return f"{why}: {e.text} ({_stamp(e)}, {IN_FLIGHT})"
         from freesail.standing.rules import event_condition
 
         parts = _parts_of(sb)

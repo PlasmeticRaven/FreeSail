@@ -4202,3 +4202,137 @@ def test_the_hands_come_to_an_order_that_waited_for_them_and_the_officer_is_woke
     for copy in copies:
         copy.run(400)
         assert lines(copy)[:2] == told[:2]
+
+
+def _hands_officer(orders, ship="cutter"):
+    """An officer with the deck who has given `orders` and stands by for eight bells, and what woke
+    him for the hands of an order since: (the world, his harness, the reasons with their ticks)."""
+    from freesail.agents import tools
+    from tests.test_knowledge import _officer_seated
+
+    w = make_world(7, f"data/ships/{ship}.yaml")
+    h = _officer_seated(w)
+    w.run(300)
+    w.submit("you have the deck")
+    answers = [str(tools.call(w, h.station.name, "submit_order", {"text": t})) for t in orders]
+    tools.call(w, h.station.name, "stand_by", {"until": "eight bells"})
+
+    def woken() -> list[tuple[int, str]]:
+        return [
+            (e.tick, e.text.split("] ", 1)[1].split(":")[0])
+            for e in w.log
+            if e.kind == "agent.resumed"
+            and "for hands is in hand" in e.text
+            or e.kind == "agent.resumed"
+            and "not the hands for" in e.text
+        ]
+
+    return w, h, answers, woken
+
+
+HANDS_WANT = "There are not the hands for your order"
+HANDS_COME = "Your order that waited for hands is in hand"
+
+
+def test_an_order_behind_other_work_is_told_and_woken_for_when_its_turn_finds_no_hands():
+    """The door's reader on c8a82e03: work that waited behind other work was answered as begun, and
+    stood at its turn for want of hands, 89 of 184 orders, with its officer neither told nor woken.
+    The answer says that it waits its turn; and at its turn he is told."""
+    orders = "set the mainsail", "brace the yards square", "brace the yards sharp up"
+    w, h, answers, woken = _hands_officer(orders)
+    assert answers[0].endswith("setting the mainsail.")
+    assert "Not hands enough on deck for it yet: the watch is setting the mainsail." in answers[1]
+    assert answers[2].endswith("It waits its turn behind 'brace the square sail yard'."), answers[2]
+    for _ in range(900):
+        w.run(1)
+        if h.agent.stand_by.words != "eight bells" and len(woken()) in (1, 2):
+            h.stand_by("eight bells")
+    why = [x for _tick, x in woken()]
+    # the second order's hands; then the third's turn come without them, and its hands
+    assert why == [HANDS_COME, HANDS_WANT, HANDS_COME], woken()
+    turn = next(e for e in w.log if e.tick == woken()[1][0] and (e.data or {}).get("told"))
+    assert turn.kind == "evolution.waiting" and "Not hands enough on deck to brace" in turn.text
+
+
+def test_the_hands_of_an_order_wake_him_who_gave_it_and_not_the_next_at_his_station():
+    """Both readers on c8a82e03: two orders waited, the officer stood down, and another model,
+    seated there and standing by, was woken twice by "YOUR order that waited for hands is in hand".
+    It ends with him: an order is of whoever gave it."""
+    orders = "set the mainsail", "set the topgallants", "brace the yards square"
+    w, h, _answers, woken = _hands_officer(orders)
+    w.run(20)
+    h.door_act("stand_down", "to rest", "its own word")
+    h.reseat(Fake([Reply()], loop=True), identity="another", door="mcp")
+    assert h.agent.seatings == 2
+    w.submit("you have the deck")
+    w.run(5)
+    h.stand_by("eight bells")
+    w.run(900)
+    assert not woken() and not [e for e in w.log if e.kind == "evolution.manned"]
+    assert h.agent.stand_by.words == "eight bells"
+
+
+def test_the_hands_of_an_order_wake_once_and_the_answer_says_all_of_it_or_part():
+    """Once for an order, whatever it is made of; and "for it yet" is said of all of it, and "in
+    turn" where there are the hands for some."""
+    w, h, answers, woken = _hands_officer(("set the mainsail", "brace the yards square"))
+    assert "for it yet" in answers[1] and "in turn" not in answers[1]
+    w.run(900)
+    yards = [e for e in w.log if e.kind == "yard.braced"]
+    assert len(yards) > 1 and [x for _tick, x in woken()] == [HANDS_COME]
+    assert len([e for e in w.log if e.kind == "evolution.manned"]) == 1
+
+    from freesail.agents import tools
+
+    w = frigate_world()
+    w.submit("set plain sail")
+    h, _fake, _ = seated(w, [""])
+    w.run(600)
+    orders = "reef the topsails", "brace the main yards square", "brace the mizen yards square"
+    said = []
+    for order_ in orders:
+        said.append(str(tools.call(w, h.station.name, "submit_order", {"text": order_})))
+        w.run(5)
+    # the topsail yard is manned at once, and the three yards above and below it wait
+    assert "for all of it at once, and it is taken in turn" in said[2], said
+    assert "for it yet" not in said[2]
+
+
+def test_hands_that_come_while_his_call_is_on_its_way_end_the_stand_by_he_asks_for(tmp_path):
+    """The work he was told waited is begun while the model thinks, before its stand-by reaches the
+    game: it is not slept through."""
+    from tests.test_door_follows import WEIGHTS, _desk
+
+    w = make_world(7, "data/ships/cutter.yaml")
+    w.run(300)
+    desk = _desk(tmp_path, w)
+    name = "officer of the watch"
+    key = desk.station(name, {"model_name": WEIGHTS, "door": "api"})["key"]
+
+    def reply(tool, **args) -> dict:
+        return desk.reply(name, {"calls": [{"name": tool, "args": args}], "key": key, "ship": ""})
+
+    h = w.agents[name]
+    reply("stand_by", until="eight bells")
+    w.submit("you have the deck")
+    _until_sampled(w, h)
+    reply("submit_order", text="set the mainsail")
+    reply("submit_order", text="set the topgallants")
+    for _ in range(600):
+        w.run(1)
+        if any(e.kind == "evolution.manned" for e in w.log):
+            break
+    w.run(5)
+    assert not h.agent.standing_by
+    reply("stand_by", until="eight bells")
+    w.run(2)
+    said = [e.text for e in w.log if e.kind == "agent.resumed"][-1]
+    assert HANDS_COME in said and "while your call was on its way" in said, said
+
+
+def _until_sampled(w, h) -> None:
+    for _ in range(120):
+        if h.open_sample is not None and not h.agent.standing_by:
+            return
+        w.run(1)
+    raise AssertionError("no turn was opened")

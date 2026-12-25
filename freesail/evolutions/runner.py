@@ -300,9 +300,9 @@ TURN_WAIT = "turn_wait"
 STILL_AT = "which the hands are still at"
 # The mark under which hands are asked for and let go again, to tell if there are enough
 FORETOLD = "foretold"
-# The mark of work whose giver, a station's officer, was told that it waits for hands: who he is.
-# He is told when they come to it (`Runner._say_manned`), and it ends his stand-by.
-TOLD_FEW = "told_few"
+# The mark of work that a station's officer gave: his station, which of its seatings, and whether he
+# has been told that it waits for hands (`Runner.hands_for`, `_told_now`, `_say_manned`)
+ASKED_BY = "asked_by"
 MANNED = "evolution.manned"
 WAITS_FOR_HANDS = ("which waits for hands", "which wait for hands")
 WAITS_ITS_TURN = ("which waits its turn", "which wait their turn")
@@ -2492,7 +2492,7 @@ class Runner:
                     inst.wait_line = self._group_waiting_line(ship, inst, group)
                 else:
                     inst.wait_line = self._waiting_line(ship, inst, got)
-                data = self._hands_data(inst, got)
+                data = self._hands_data(inst, got) | self._told_now(ship, inst)
                 if not (canvas_work(inst.params) and self._at_its_order(inst)):
                     # a reef of a heave-to's lying-to canvas, or a sail it sets, waiting at the
                     # order waits its turn for hands inside it, as its line at the order says (the
@@ -2854,24 +2854,36 @@ class Runner:
         (`hands_for`)."""
         return self._counter
 
-    def hands_for(self, ship: Ship, since: int, station: str = "") -> str:
+    def hands_for(self, ship: Ship, since: int, by: tuple[str, int] | None = None) -> str:
         """Whether there are the hands for the work given since `since` (`orders_given`), judged as
         they stand now, before any of it is manned: what is short of them, and what the watch is
-        at, in words for whoever gave the order; "" where there are enough, where all hands are
-        called for it, or where it waits behind other work, which its own line says. The log says
-        it as the work comes to be manned, a second after; a station's officer reads the answer to
-        his order, and had no word of it there (carried fault 368). Nothing is taken: the hands are
-        asked for as `_take_hands` asks, and let go. Work that waits is marked with the `station`
-        told so, who is told again when it is begun (`_say_manned`)."""
+        at, in words for whoever gave the order; that it waits its turn behind other work, whose
+        hands are nobody's to foretell; "" where there are enough, or where all hands are called
+        for it. The log says it as the work comes to be manned; a station's officer reads the answer
+        to his order, and had no word of it there (carried fault 368). Nothing is taken: the hands
+        are asked for as `_take_hands` asks, and let go.
+
+        `by`, the station that gave it and which of its seatings: he is told, and his stand-by
+        ended, if there are not the hands for it when its turn comes and he has not had it in the
+        answer (`_told_now`), and again when it is begun (`_say_manned`)."""
         crew = self._crew(ship)
-        new = [
-            i
-            for i in self.instances
-            if i.order > since
-            and i.want is not None
-            and not any(o.order < i.order and self._in_the_way(ship, i, o) for o in self.instances)
-        ]
-        if crew is None or not new or any(i.want.all_hands for i in new):
+        given = [i for i in self.instances if i.order > since and i.want is not None]
+        if crew is None or not given:
+            return ""
+        for i in given if by is not None else ():
+            i.params[ASKED_BY] = [*by, False]
+        ahead = {
+            i.order: [
+                o for o in self.instances if o.order < i.order and self._in_the_way(ship, i, o)
+            ]
+            for i in given
+        }
+        new = [i for i in given if not ahead[i.order]]
+        behind = [o for i in given for o in ahead[i.order] if o.order <= since]
+        waits = f"waits its turn behind '{self._describe(behind[0])}'." if behind else ""
+        if not new:
+            return f"It {waits}" if waits else ""
+        if any(i.want.all_hands for i in new):
             return ""
         got = {i.order: i.assignment for i in new if i.assignment is not None}  # manned at once
         try:
@@ -2892,11 +2904,13 @@ class Runner:
             return ""  # all hands are called for it
         if few:
             why = self._waiting_line(ship, few[0], got[few[0].order]).partition("; ")[2]
-            for i in few if station else ():
-                i.params[TOLD_FEW] = station
-            if len(few) == len(new):
+            for i in given if by is not None else ():
+                i.params[ASKED_BY][2] = True
+            if len(few) == len(given):
                 return f"Not hands enough on deck for it yet: {why}"
             return f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}"
+        if waits:
+            return f"Part of it {waits}"
         short = [i for i in new if got[i.order].outcome == hands.SHORT]
         if not short:
             return ""
@@ -2904,22 +2918,54 @@ class Runner:
         at = f": {'the hands are' if crew.all_hands_called else 'the watch is'} {others}"
         return f"There are few hands to spare for it, and it will go slowly{at if others else ''}."
 
+    def _asker(self, ship: Ship, inst: Instance) -> list[Any] | None:
+        """Who is to be told of the work: the station that gave it, while he who had the station
+        then has it still. A mark of one who has left it is let go: his order is not the next
+        man's (the door's reader on c8a82e03)."""
+        by = inst.params.get(ASKED_BY)
+        if not by:
+            return None
+        h = (getattr(_world_of(ship), "agents", None) or {}).get(by[0])
+        if h is None or h.agent.released or h.agent.seatings != by[1]:
+            for i in self._of_one_order(inst):
+                i.params.pop(ASKED_BY, None)
+            return None
+        return by
+
+    def _of_one_order(self, inst: Instance) -> list[Instance]:
+        mine = [i for i in self.instances if i.given is not None and i.given == inst.given]
+        return mine if inst in mine else [*mine, inst]
+
+    def _told_now(self, ship: Ship, inst: Instance) -> dict[str, Any]:
+        """For the line of work whose turn has come with too few hands for it: whom it is for, where
+        he was not told so in the answer to his order; it ends his stand-by, whatever it is until
+        (`AgentHarness._hands_in`). Once for an order."""
+        by = self._asker(ship, inst)
+        if by is None or by[2]:
+            return {}
+        for i in self._of_one_order(inst):
+            if i.params.get(ASKED_BY):
+                i.params[ASKED_BY][2] = True
+        return {"told": by[:2]}
+
     def _say_manned(self, ship: Ship, inst: Instance) -> None:
-        """The hands come to work whose giver was told that it waited for them (`hands_for`): a
-        line for him, which ends his stand-by whatever it is until (`AgentHarness._manned_in`),
-        so that he need not find it. Said once for an order, at the first of it."""
-        station = inst.params.pop(TOLD_FEW, None)
-        if not station:
+        """The hands come to work whose giver was told that it waited for them (`hands_for`,
+        `_told_now`): a line for him, which ends his stand-by whatever it is until, so that he need
+        not find it. Said once for an order, at the first of it."""
+        by = self._asker(ship, inst)
+        if by is None:
             return
-        for i in self.instances:
-            if i.given is not None and i.given == inst.given:
-                i.params.pop(TOLD_FEW, None)
+        if not by[2]:  # manned as he expects
+            inst.params.pop(ASKED_BY, None)
+            return
+        for i in self._of_one_order(inst):
+            i.params.pop(ASKED_BY, None)
         ship.note(
             "routine",
             MANNED,
             f"There are the hands now to {self._describe(inst)}, and they are at it.",
             inst.subject_id,
-            {"evolution": inst.evo.id, "subject": inst.subject_id, "station": station},
+            {"evolution": inst.evo.id, "subject": inst.subject_id, "told": by[:2]},
         )
 
     def _watch_too_few_for(self, inst: Instance, crew: Crew) -> str | None:

@@ -2440,7 +2440,10 @@ class World:
         if runner is not None:
             # a station told that its order waits for hands is told when they come to it, in
             # play and by whatever road the game is loaded (`Runner.hands_for`)
-            runner.hands_for(self.ship, given, actor.removeprefix("the "))
+            name = actor.removeprefix("the ")
+            held = (self.agents or {}).get(name)
+            if held is not None:
+                runner.hands_for(self.ship, given, (name, held.agent.seatings))
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay
