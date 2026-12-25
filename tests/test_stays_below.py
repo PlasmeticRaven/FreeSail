@@ -342,6 +342,11 @@ def test_one_who_wrote_or_slept_is_told_where_he_is():
     w.run(400)
     (line,) = [e.text for e in w.log if e.kind == "person.free"]
     assert line.endswith("is done with the writing, in the cabin.")
+    # ...and it reaches him there (the door's reader's should: its place was given as "below")
+    from freesail.world import knowledge
+
+    (e,) = [e for e in w.log if e.kind == "person.free"]
+    assert knowledge.reaches(w, knowledge.senses_of(w, w.people.captain), e)
     told: list[str] = []
     w.needs.listeners.append(lambda e: told.append(e.text))
     w.needs.take_in_hand(w.people.captain).awake_h = 3.0

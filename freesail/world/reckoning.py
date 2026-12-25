@@ -4200,7 +4200,9 @@ class Navigation:
             person = self._person()
             where = f", {place_words(person.where)}" if person is not None else ""
             line = f"{self.master.name} is done with the {WRITING}{where}."
-            world.record(Severity.ROUTINE, "person.free", line, data=self.master.to_dict())
+            # his own record, with the room he is in: "below" is none, and he did not hear of it
+            his = (person or self.master).to_dict()
+            world.record(Severity.ROUTINE, "person.free", line, data=his)
         elif line:
             self._person_on_deck()
             world.record(Severity.ROUTINE, "master.place", line, data=self.master.to_dict())
