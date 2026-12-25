@@ -2882,7 +2882,7 @@ class Runner:
 
         `by`, the station that gave it and which of its seatings: he is told, and his stand-by
         ended, if there are not the hands for it when its turn comes and he has not had it in the
-        answer (`_told_now`), and again when it is begun (`_say_manned`)."""
+        answer (`_told_now`). When it is begun his log says so (`_say_manned`)."""
         crew = self._crew(ship)
         given = [i for i in self.instances if i.order > since and i.want is not None]
         if crew is None or not given:
@@ -2954,8 +2954,8 @@ class Runner:
 
     def _say_manned(self, ship: Ship, inst: Instance) -> None:
         """The hands come to work whose giver was told that it waited for them (`hands_for`,
-        `_told_now`): a line for him, which ends his stand-by whatever it is until, so that he need
-        not find it. Said once for an order, at the first of it."""
+        `_told_now`): a line for him, which he reads at his next turn and which wakes nobody
+        (`AgentHarness._hands_in`). Said once for an order, at the first of it."""
         by = self._asker(ship, inst)
         if by is None:
             return
