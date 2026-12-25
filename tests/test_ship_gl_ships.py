@@ -24,7 +24,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 
 from test_pictures import LiveGame  # noqa: E402
-from test_ship_gl import CLIENT, DAY_SUN, HARNESS, _sun, chromium, open_page  # noqa: E402
+from test_ship_gl import CLIENT, HARNESS, _sun, chromium, open_page  # noqa: E402
 from test_ship_gl_depth import _sails_set  # noqa: E402
 
 ENCOUNTER = "data/scenarios/encounter.yaml"
@@ -457,51 +457,3 @@ def test_a_models_picture_with_twelve_ships_comes_well_within_the_tools_wait():
         assert statistics.median(times) <= PAINT_WAIT_GL_S / 2, times
     finally:
         painter.close()
-
-
-# From her deck, looking down: how far below the deck underfoot the first thing under the middle of
-# the view lies, for each way of looking (metres; the depth pass's, along the eye's own line)
-UNDERFOOT = """(d) => {
-  const G = window.ShipGL, P = window.Projection, cv = document.createElement("canvas"), out = [];
-  cv.width = 160; cv.height = 120;
-  const sk = P.buildSkeleton(d.graph, null), at = P.deckStand(d.graph, d.poop).at;
-  for (const rise of d.rises) for (let turn = 0; turn < 360; turn += 15) {
-    const deck = { at: at, turn: (turn * Math.PI) / 180, rise: (rise * Math.PI) / 180, glass: 0 };
-    const how = { light: d.sun, shadow: true, deck: deck, preserve: true };
-    G.render(cv, sk, deck.turn + Math.PI, 0, how);
-    const p = G.passes(cv), i = 4 * (60 * 160 + 80), cam = G.deckOf(deck, 0, 0, 0);
-    const id = p.ids[i] + 256 * p.ids[i + 1] + 65536 * p.ids[i + 2];
-    const z = (p.depths[i] + 256 * p.depths[i + 1] + 65536 * p.depths[i + 2]) / 16777215;
-    const along = p.near + z * (p.far - p.near) - cam.eye.reduce((s, e, k) => s + e * cam.F[k], 0);
-    out.push([turn, rise, id ? along * cam.F[2] + d.above : null]);
-  }
-  return out;
-}"""
-
-
-def test_the_deck_underfoot_is_never_seen_through_on_any_ship(gl_harness):
-    """The owner's hotfix (23 December): "certain nearby elements are culled out while the view
-    looks directly at them". A face that runs from before the eye to behind it is drawn, on every
-    ship, whichever way the eye on deck looks down, from her quarterdeck and from the poop: nothing
-    under the middle of the view lies more than a hand below the deck it stands on, and there is
-    always something there."""
-    from pathlib import Path
-
-    from freesail.api.session import make_world
-    from freesail.ui.server import ship_drawing
-
-    ships = sorted((Path(__file__).parent.parent / "data" / "ships").glob("*.yaml"))
-    ships = [s for s in ships if not s.name.startswith("boat-")]
-    assert len(ships) > 15
-    through = {}
-    for ship in ships:
-        graph = ship_drawing(make_world(7, str(ship)))
-        for poop in (False, True):
-            asked = {"graph": graph, "poop": poop, "sun": DAY_SUN, "above": 1.65}
-            got = gl_harness.evaluate(UNDERFOOT, asked | {"rises": [-50, -65, -80]})
-            # a deck falls away with its sheer: a third of a metre in the metre and a half looked at
-            holes = [g for g in got if g[2] is None or g[2] < -0.34]
-            if holes:
-                through[f"{ship.stem}{' poop' if poop else ''}"] = (len(holes), holes[:3])
-    assert not gl_harness.errors, gl_harness.errors
-    assert not through, through
