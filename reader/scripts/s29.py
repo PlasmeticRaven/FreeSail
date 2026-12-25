@@ -280,6 +280,126 @@ def leftgood_load():
         for road in (replay.BY_TRANSCRIPT,replay.BY_ACTS):
             g=replay.replay(json.loads(json.dumps(data)),ship_factory,road=road); print("  ",road,"may THREE be seated:",seating(g,W,"THREE").ok,seats(g),[x[:200] for x in replay.parting_words(data,g,None)])
         q=Path(tempfile.mkdtemp())/"g.json"; q.write_text(json.dumps(data)); g,r=replay.load_report(q,ship_factory); print("   by the loader:",r.road,seating(g,W,"THREE").ok,r.words)
+@scene
+def twoseats():
+    """prize's captain and our watch both held; loaded by the transcripts, played on, saved; and that save as another build would take it"""
+    undo=strikes(700)
+    try:
+        w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+        w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60)
+        again(w.first_hull,W,"TWO"); w.run(120); show(w,"both held"); d=json.loads(json.dumps(w.save())); print("  whole",[(r["station"]["name"],r["model_name"],r["acts"]) for r in replay.agent_records(d)])
+        q=Path(tempfile.mkdtemp())/"a.json"; q.write_text(json.dumps(d)); g,r=replay.load_report(q,ship_factory); print("  1st load by",r.road,r.words[1:],"same",g.log.digest()==w.log.digest()); g.run(60); show(g,"played on")
+        d2=json.loads(json.dumps(g.save())); print("  its save: whole",[(r_["station"]["name"],r_["model_name"],r_["acts"]) for r_ in replay.agent_records(d2)],"seated acts",[(a["tick"],a.get("ship"),a["station"]) for a in d2["station_acts"] if "seated" in a],"TWO's acts",sum(a["station"]==W and a["tick"]>800 for a in d2["station_acts"]),"of",sum(a["station"]==W and a["tick"]>800 for a in d["station_acts"]))
+        B={"name":"another","rules":"0000aaaa1111bbbb"}
+        for lab,dd in (("the first save",d),("the save of the loaded game",d2)):
+            for any_ in (False,True):
+                q.write_text(json.dumps(dd|{"build":B,"builds":[B]}))
+                try: g2,r2=replay.load_report(q,ship_factory,any_); print("  another build,",lab,"anyway" if any_ else "",":",r2.road,seats(g2),[x_[:300] for x_ in r2.words])
+                except replay.ReplayRefused as e: print("  another build,",lab,": REFUSED",[x_[:400] for x_ in e.report.words])
+        for lab in ("leaves",):
+            hh=home_harness(g.first_hull,W); hh.model=fake(); hh.door_act("leave","Enough.","the opt_out tool",final=True); g.run(30); d3=json.loads(json.dumps(g.save()))
+            from freesail.agents.harness import seating
+            for road in (replay.BY_TRANSCRIPT,replay.BY_ACTS):
+                try: g3=replay.replay(json.loads(json.dumps(d3)),ship_factory,road=road); print("  TWO left for good; by",road,"may be seated",seating(g3,W,"TWO").ok)
+                except Exception as e: print("  TWO left for good; by",road,type(e).__name__,e)
+    finally: undo()
+def books(w): return {(hu.ship.name,n,a.model_name):[(e.tick,e.kind,e.text[:46],e.by) for e in a.journal.entries] for hu,a in harnesses_of(w) for n in [a.station.name]}
+@scene
+def notes():
+    undo=strikes(700)
+    try:
+        w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+        w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60)
+        again(w.first_hull,W,"TWO"); w.run(120); d=json.loads(json.dumps(w.save())); A=books(w)
+        for k,v in A.items(): print("play",k,len(v),v[:2],v[-1:])
+        print("save's journals:",{k:len(v) for k,v in (d.get("agent_journals") or {}).items()},[(b["id"],{k:len(v) for k,v in (b.get("agent_journals") or {}).items()}) for b in d.get("hulls") or []],"persons",[k for k in d if "journal" in k])
+        for road in ("checkpoint",replay.BY_TRANSCRIPT,replay.BY_ACTS):
+            if road=="checkpoint":
+                p=Path(tempfile.mkdtemp())/"c.json"; replay.save_to_file(w,p); g,_=replay.load_report(p,ship_factory)
+            else: g=replay.replay(json.loads(json.dumps(d)),ship_factory,road=road)
+            B=books(g)
+            for k in sorted(set(A)|set(B)): print(road,k,"SAME" if A.get(k)==B.get(k) else ("DIFFERS",len(A.get(k,[])),len(B.get(k,[])),"first",next(((x_,y_) for x_,y_ in zip(A.get(k,[]),B.get(k,[])) if x_!=y_),None)))
+            print("   its save's journals same as the play's save's:",json.loads(json.dumps(g.save())).get("agent_journals")==d.get("agent_journals"), "words",[x_[:160] for x_ in (replay.parting_words(d,g,None) if road!="checkpoint" else [])])
+    finally: undo()
+@scene
+def notes1():
+    undo=strikes(700)
+    try:
+        w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+        w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60)
+        w.run(120); d=json.loads(json.dumps(w.save())); A=books(w)
+        for k,v in A.items(): print("play",k,len(v),v[:2],v[-1:])
+        print("save's journals:",{k:len(v) for k,v in (d.get("agent_journals") or {}).items()},[(b["id"],{k:len(v) for k,v in (b.get("agent_journals") or {}).items()}) for b in d.get("hulls") or []],"persons",[k for k in d if "journal" in k])
+        for road in ("checkpoint",replay.BY_TRANSCRIPT,replay.BY_ACTS):
+            if road=="checkpoint":
+                p=Path(tempfile.mkdtemp())/"c.json"; replay.save_to_file(w,p); g,_=replay.load_report(p,ship_factory)
+            else: g=replay.replay(json.loads(json.dumps(d)),ship_factory,road=road)
+            B=books(g)
+            for k in sorted(set(A)|set(B)): print(road,k,"SAME" if A.get(k)==B.get(k) else ("DIFFERS",len(A.get(k,[])),len(B.get(k,[])),"first",next(((x_,y_) for x_,y_ in zip(A.get(k,[]),B.get(k,[])) if x_!=y_),None)))
+            print("   its save's journals same as the play's save's:",json.loads(json.dumps(g.save())).get("agent_journals")==d.get("agent_journals"), "words",[x_[:160] for x_ in (replay.parting_words(d,g,None) if road!="checkpoint" else [])])
+    finally: undo()
+@scene
+def onebook():
+    from freesail.agents import tools
+    for how in ("nobody bound","another man bound","by the door","let go, hers taken again, then ours"):
+        undo=strikes(700)
+        try:
+            w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+            w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60)
+            if how=="another man bound":
+                o=next(p for p in w.people.people if p is not man and p is not w.people.captain); w.stations.bind(W,o)
+            if how.startswith("let go"): letgo(h); w.run(10); again(x,"captain","THREE"); w.run(60)
+            if how=="by the door":
+                import seat27 as Q
+                class G2(Q.G):
+                    def __init__(s):
+                        s.w=w; s.b=w.vessels.find("X"); s.x=s.b.crew; Q.Game.__init__(s,Path(tempfile.mkdtemp()),world=w); Q.yes_on_record(s.records,"TWO")
+                g=G2(); a=Q.ask(g,W,"TWO",""); a.reply("",("journal",{"note":"The door model's own note."})); t=w.agents.get(W)
+            else: t=again(w.first_hull,W,"TWO")
+            w.run(120); print("==",how,"| ours:",getattr(w.first_hull.stations.holder(W),"name",None),"| one and the same book:",t.journal is h.journal,"| the prize's captain's book holds notes by",sorted({e.by for e in h.journal.entries}),"| our watch's by",sorted({e.by for e in t.journal.entries}))
+            r=str(tools.call(h.world,h.station.name,"read_journal",{})) if hasattr(tools,"call") else ""; print("   her captain reads his journal; TWO's or the door model's notes in it:","TWO" in r or "door model" in r, r[-160:].replace("\n"," "))
+        except Exception as e: print("==",how,type(e).__name__,e); traceback.print_exc(limit=-3,file=sys.stdout)
+        finally: undo()
+@scene
+def waiting():
+    undo=strikes(700)
+    try:
+        w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+        w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60); t=w.clock.tick
+        again(w.first_hull,W,"TWO"); w.run(200); d=json.loads(json.dumps(w.save())); print("idents",[(r["station"]["name"],r["model_name"],r.get("ident"),r["stationed_tick"]) for r in replay.agent_records(d)],"TWO seated",t)
+        import threading
+        from freesail.agents.remote import Desk
+        for until in (600,t-20):
+          for road in (replay.BY_TRANSCRIPT,replay.BY_ACTS):
+            q=Path(tempfile.mkdtemp())/"a.json"; B=d["build"] if road==replay.BY_TRANSCRIPT else {"name":"another","rules":"0"}
+            q.write_text(json.dumps(d|{"build":B,"builds":[B]})); g,r=replay.load_report(q,ship_factory,until_tick=until)
+            print("==",r.road,"to",until,{hu.ship.name:[(k,a.model_name,"started" if a.started else "NOT STARTED","let go" if a.agent.released else "") for k,a in hu.agents.items()] for hu in g.hulls.values()},[x_[:140] for x_ in r.words[1:]])
+            D=Desk(threading.RLock(),lambda: g,saves_dir=Path(tempfile.mkdtemp()),say=lambda *_:None); D.world(); print("   page:",[(e_.get("ship") or "ours",e_["station"],e_["state"],e_["model_name"]) for e_ in D.stations()])
+            d3=json.loads(json.dumps(g.save())); print("   its save's records:",[(r_["station"]["name"],r_["model_name"],r_["state"]) for r_ in replay.agent_records(d3)])
+            hh=home_harness(g.first_hull,W); print("   our watch's harness for a door:",hh and (hh.model_name,hh.started,hh.world.ship.name))
+            try:
+                if until!=600: seat(g.first_hull,officer,(),"FOUR"); g.run(200); print("   FOUR takes our watch, 200 s on:",seats(g))
+                else: g.run(400); print("   400 s on:",seats(g))
+            except Exception as e: print("   FOUR:",type(e).__name__,str(e)[:200]); g.run(200); print("   200 s on:",seats(g))
+    finally: undo()
+@scene
+def burnt():
+    """the prize burnt by order, her master home while another has our watch"""
+    for how in ("held","let go"):
+        undo=strikes(700)
+        try:
+            w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+            w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60); t=again(w.first_hull,W,"TWO"); w.run(60)
+            if how=="let go": letgo(h); w.run(30)
+            e=w.submit("burn the prize"); print("==",how,e.kind,e.text[:160]); 
+            _run_until(w,lambda: str(man.hull)=="the ship",2.0); w.run(120); show(w,"home"); print("   he",man.hull,man.home,"our watch",getattr(w.stations.holder(W),"name",None),"| one book",t.journal is h.journal,"| h at",h.station.name,h.world.ship.name,"list",[n for n in w.first_hull.stations.names() if "aboard" in n or "seat" in n])
+            finish(w,1)
+            letgo(t); w.run(30); show(w,"TWO let go")
+            try: again(w.first_hull,W,"FIVE"); w.run(60); show(w,"asked for our watch")
+            except Exception as e: print("   asked:",type(e).__name__,str(e)[:200])
+            finish(w,1)
+        except Exception as e: print("==",how,type(e).__name__,e); traceback.print_exc(limit=-4,file=sys.stdout)
+        finally: undo()
 if __name__=="__main__":
     if sys.argv[1]!="LOAD": S[sys.argv[1]]()
     else:
