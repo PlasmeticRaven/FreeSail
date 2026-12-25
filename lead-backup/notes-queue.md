@@ -3752,3 +3752,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Owner asked (closing 08:53): may 152 build the kept seat (step 2b)? Also pending: readers' scope rule; gates' five decisions.
 - 09:00 check-in armed (trig_01KYDgZd67oidXNNDwAUkjnA); re-arm one 30-45 min on after it fires.
 - 08:58 fired 138 trigger (V23 shoulds). NAMED by ships 08:57: 383(b) = bfa87320 on claude/ships-scratch-wait-ends (trunk f35ec208 merged in; touches harness.py, agent.py comment, tests/test_officer.py, Harness.md, primer 16); rides stage 2; one reader. Hails' should in at 718f36cb (one rule), to be named. NOT YET IN THE RECORD (owed in nudge 586).
+- 09:01: the 09:00 check-in fired; next check-in armed for 09:35 (send_later). Run 331: 1 success, 1 running, 12 queued at 09:00. Trunk check 51752828659: 3 running, 3 queued.
