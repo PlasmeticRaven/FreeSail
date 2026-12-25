@@ -1,80 +1,91 @@
 # Where each ship's lookout stands, and should (a table)
 
-The view's builder, 25 December 2026, for the lead and the owner: carried fault 356 (nudge 523).
-Nothing is built. The heights are the ship files' and the horizons the game's own reckoning.
+The view's builder, 25 December 2026, for the lead and the owner: carried fault 356 (nudges 523 and
+535). Nothing is built. The heights are the ship files' and the horizons the game's own reckoning.
 
 ## In a line
 
-**Three ships want their lookout lowered, not seven: the smack and the two tartanes.** On the two
-polacres a person could stand at the masthead after all, and on the two xebecs the difference is
-0.3 m. I had said that nobody could stand at the tip on any of the seven; on the polacres that was
-wrong.
+By the owner's word the lookout stands where a person truly could, on the given ship, and the
+horizon comes down with it. **By that rule ten hulls come down, not three,** the schooners by far
+the most. Sixteen shipped scenarios sail one of the ten.
 
-![Four ships in profile, each at its own scale, with the lookout's eye as it is in red and as
-proposed in blue: far lower on the tartane, a little lower on the smack, hardly lower on the xebec,
-and the same on the polacre](pictures/package135-lookouts/where-four-lookouts-stand.webp)
+![Eight ships in profile, each at its own scale, with the lookout's eye as it is in red and as
+proposed in blue: the tartane, the xebec, the smack and the polacre; the cutter, the schooner, the
+hermaphrodite brig and the lugger](pictures/package135-lookouts/where-the-lookouts-stand.webp)
 
-## The seven, and what it costs each
+## The rule
 
-The eye is 1.65 m above what the lookout stands on. Distances are in nautical miles, in clear
-weather; where the weather shuts in nearer than that, nothing changes.
+The lookout stands on the highest thing aboard her that a source, her own plan or her build gives a
+person to stand on. The eye is 1.65 m above it. Where nothing of the kind is on record above the
+place it is now, it does not move.
 
-| Ship | The eye now | Should stand | The eye then | The sea's horizon | A sail 30 m high |
+## The ten that come down
+
+In nautical miles, in clear weather. Where the weather shuts in nearer, nothing changes.
+
+| Ship | The eye | The sea's horizon | A sail 30 m high | Should stand on | Rests on |
 |---|---|---|---|---|---|
-| tartane, coastguard tartane | 17.3 m | at the hounds, where the great yard is slung | 10.5 m | 8.7 to 6.7 | 20.0 to 18.1 |
-| smack | 14.8 m | at the hounds, 33 ft above the deck | 12.5 m | 8.0 to 7.3 | 19.4 to 18.7 |
-| xebec, merchant xebec | 18.5 m | on the main yard at its slings | 18.2 m | 8.9 to 8.9 | 20.4 to 20.3 |
-| polacre | 29.5 m | at the masthead, on the rope ladder | the same | 11.3 | 22.7 |
-| polacre of war | 29.8 m | the same | the same | 11.4 | 22.7 |
+| the two schooners | 29.0 to 18.5 m | 11.2 to 8.9 | 22.6 to 20.3 | the main crosstrees | a witness of a like mast |
+| tartane, coastguard tartane | 17.3 to 10.5 m | 8.6 to 6.7 | 20.0 to 18.1 | the great yard's slings, at the hounds | judgement |
+| lugger | 24.9 to 19.8 m | 10.4 to 9.3 | 21.8 to 20.6 | her main lower masthead | judgement |
+| cutter | 22.6 to 18.6 m | 9.9 to 9.0 | 21.3 to 20.4 | the crosstrees, on the lower cap | a source |
+| hermaphrodite brig | 30.0 to 26.2 m | 11.4 to 10.7 | 22.8 to 22.0 | the fore topmast crosstrees | her own plan |
+| smack | 14.8 to 12.5 m | 8.0 to 7.3 | 19.4 to 18.7 | the hounds, 33 ft above the deck | judgement |
+| the two xebecs | 18.5 to 18.2 m | 9.0 to 8.9 | 20.3 to 20.3 | the main yard's slings | judgement |
 
-**Why, ship by ship:**
+**What the sources bear:**
 
-- **The polacres: a source.** Lescallier (1791, p. 371) and Steel (1794, POLACRE) both give the pole
-  mast a rope ladder from its head down to the lower rigging.
-- **The xebecs: judgement.** Their files give block masts with no top and no crosstrees, the yard
-  slung 1.9 m under the head. I would leave them as they are: 0.07 of a mile is not worth a day
-  moved.
-- **The smack: judgement.** Mast and topmast are one stick, and the shrouds end at the hounds.
-- **The tartanes: judgement, and the least sure.** Above the great yard the mast is 8 m of bare
-  pole. But Lescallier (p. 377) has her shrouds hung from the head of the mast, and says that a
-  galley's mast of the same kind had a cage behind its head, a sort of top. He gives the tartane
-  none.
+- **The cutter.** Steel (1794) gives some cutters crosstrees and a cap with a topmast above, which
+  is how her file is built. Fincham (1843) lets a cutter's crosstrees down upon the cap itself.
+  Above them is a light topmast with no crosstrees on record.
+- **The schooners.** The eye now is at the very tip of the main topmast, a bare pole. Steel fixes a
+  schooner's topmasts in iron rings, abaft the lower mastheads. Cobb (1841) sailed in a vessel
+  whose main mast was rigged as a schooner's, with the crosstrees "the first landing place", and
+  there the man sent to the masthead stood.
+- **The hermaphrodite brig.** That vessel is hers. Cobb's man was on her main crosstrees, but at
+  night, in a storm, with the upper mast housed: that would be 23.4 m. Her fore mast is a brig's,
+  and her plan shows crosstrees at the fore topmast head. They are the higher, so I take them.
+- **The lugger.** Steel fixes her topmasts as a schooner's, and by her file they are struck in a
+  breeze. No source names a place to stand on, so I set the eye level with the lower masthead.
+- **The smack.** Mast and topmast are one stick, and the shrouds end at the hounds.
+- **The tartanes.** Above the great yard there is 8 m of bare pole. But Lescallier (1791) hangs her
+  shrouds from the head of the mast, so a man may have got higher. The least sure of the ten.
+- **The xebecs.** Block mastheads, with the yard slung 1.9 m under the head. Falconer (1780, YARD)
+  has the men climb a lateen yard by its woldings, so it did bear them.
 
-**That a lookout did go to the very top is on record.** The French order of 1802 (Audibert
-Ramatuelle, article 118) has the man with the best sight at the end of the masts in fine weather. If
-the masts are feared for, he comes down to the fore yard.
+## The sixteen that stay
 
-## The other nineteen
+- **The two polacres,** 29.5 and 29.8 m: Lescallier and Steel both give the pole mast a rope ladder
+  from its head down to the lower rigging.
+- **Nine square-rigged ships:** the three-decker, the seventy-four, the sixty-four, the razee, the
+  frigate, the corvette, the brig, the merchant brig and the bilander. The main topmast head, with
+  crosstrees under it.
+- **The five boats:** a man standing in her.
 
-| Vessels | The eye now | Should stand |
-|---|---|---|
-| three-decker, seventy-four, sixty-four, razee, frigate, corvette | 50.0, 43.8, 40.2, 38.7, 35.9, 29.0 m | as now: the main topmast head |
-| brig, merchant brig, bilander | 24.1, 24.1, 18.3 m | as now: the same |
-| hermaphrodite brig, the two schooners, lugger, cutter | 30.0, 29.0, 24.9, 22.6 m | as now, by the owner's words; see below |
-| the five boats | 1.9 to 2.1 m | as now: a man standing in her |
+## What it would touch
 
-**The last five ships are a doubt I name and would leave.** Their main topmasts are light poles, and
-I have found no crosstrees recorded at their heads. Of the hermaphrodite brig there is a witness:
-Cobb (1841) tells of a man sent to the masthead who stood on the main crosstrees. That was at night
-in a storm, with the upper mast housed, so it does not say where he stood in fine weather. By her
-file that is about 23 m, against the 30 m of today.
+- **The eye gets a figure of its own.** Today one figure is also how tall she is seen from afar
+  (`ships.rig_height_m`) and the measure of her length in a fight (`combat/action.py`). Those two
+  stay as they are, on every ship.
+- **The deck view's masthead and the game's lookout read that one figure,** so that they cannot
+  part.
+- **The game's own ships of these hulls** look out from it too.
+- **Sixteen scenarios start the player in one of the ten.** In the cutter: `biscay-north`,
+  `biscay-south`, `dispatches-falmouth`, `first-action`, `leak`, `merchant-cutter`. In the schooner:
+  `directed-passage`, `falmouth-to-corunna`, `gate-5b-passage-schooner`, `madeira`,
+  `merchant-intent`, `merchant-passage`, `merchant-schooner-plymouth`, `portugal`. And
+  `lugger-roscoff` and `smack-falmouth`.
+- **Seven more name a cutter or a schooner among the other ships:** `convoy-six`, `encounter`,
+  `merchant-brig`, `merchant-ship`, `naval-cruise`, `squadron`, `tender`.
+- **The pinned days that move are not counted yet.** I shall try the figures on a copy and send the
+  list before any is written.
 
-## What step 2 would then be
+## What wants a judgement
 
-- **Three ships: the smack and the two tartanes.** Every other ship keeps her height to the last
-  figure.
-- **How far she sees, and not how far she is seen.** Today one figure does three things. It is the
-  lookout's eye, the height of her masthead as others raise it over the horizon
-  (`ships.rig_height_m`), and the measure of her length in a fight (`combat/action.py`). Lowered
-  plainly, it would also make a tartane harder to see. So the eye gets a figure of its own, and the
-  other two keep theirs.
-- **It reaches the game's own vessels too.** A tartane or a smack that the game sails looks out from
-  the same height, so she would see a little less far.
-- **By a search of the scenario files, one shipped scenario names any of the seven:**
-  `smack-falmouth`. I have not counted the days and truths that would move; that is step 2's work.
+**The schooners.** They lose the most, two miles and a quarter, and rest on one witness of a like
+mast. I would do it: nobody stood at the tip of that pole. If it seems too much on one witness, they
+can be left and the other eight done.
 
-**The question for the owner:** may the game's lookout on these three come down to the hounds, and
-see a mile or two less in clear weather? If the tartanes seem too much, the smack can be done alone.
-
-**Named and not asked for:** the game's lookout stands at one height in all weathers, where the
-order of 1802 brings the man down in bad.
+**Named and not in it:** the French order of 1802 (Audibert Ramatuelle, article 118) has the lookout
+at the end of the masts in fine weather and brings the man down to the fore yard when the masts are
+feared for. The game's lookout keeps one height in all weathers.
