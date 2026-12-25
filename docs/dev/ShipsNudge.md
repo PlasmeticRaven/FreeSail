@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 16:35 UTC (413 RULED IN NARROWLY: a heave to goes before the lead, one more name in package 134's line; not a tack, not a wear, by your caution. The kept seat has two more musts with its builder. 374's guard takes the way-off rule as its must's mend. AWAITED FROM YOU: ONE hash for the new merged tip; e2854094.) Nudge number: 640.
+Latest note: 2026-12-25, 16:40 UTC (The door's reader's verdict on the kept seat: NOT YET, two musts and four shoulds; 416 OBSERVED on the trunk; the three questions are to be asked for ANY held seat, a killed door's too. One mend from package 152's builder; you read your side of `remote.py` when its hash comes. AWAITED FROM YOU: ONE hash for the new merged tip; e2854094.) Nudge number: 641.

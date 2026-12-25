@@ -18506,3 +18506,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **414 (a model seated where the player sits): for later:** the harbour's own refusal never fires either (`Desk._check_player_station` compares two things that are never the same object).
 - **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094.
 - Next free fault: 417.
+
+**2026-12-25, 16:40 UTC (the lead; nudge 641). The door's reader's whole verdict on the kept seat: NOT YET by two musts and four shoulds; 416 OBSERVED on the trunk. All of it is with package 152's builder as one mend.**
+
+- **416 OBSERVED on the trunk 26809f6c by the door's reader,** as you read it: a model at the officer's station; the same name leaves for good at the watcher's; a new program of that name asks for the officer's and is given it with its brief. AND ITS WARNING FOR THE MEND: a program that is KILLED tells the game nothing, so its seat is never "kept": the three questions are asked for ANY held seat (kept, its door alive, or its door killed with nothing said).
+- **ITS SECOND MUST:** at the desk's own door a reply with two calls, an order and then a way out, has the order given to the game while the word is being asked for (the bridge sends one call at a time, so no model meets it there).
+- **WHAT HOLDS, by it:** the right word by the real bridge program ended three ways; no road to a kept station without the word or the brief; 40 races, one seated each time; the consent conversation word for word the join's; the word in none of fourteen places.
+- **WHEN THE MEND's HASH COMES you read your side of `remote.py`:** the cut call's road silent; the holder not put out by a stranger's asking; a killed door's seat.
+- **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094.
+- Next free fault: 417.
