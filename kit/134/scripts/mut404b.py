@@ -1,5 +1,5 @@
 import subprocess, pathlib, shutil
-S = pathlib.Path("/tmp/claude-0/s/216819874483/scratchpad"); M = S/"mut404"; F = "freesail/world/squadrons.py"
+S = pathlib.Path("/scratch"); M = S/"mut404"; F = "freesail/world/squadrons.py"
 src = (S/"c395"/F).read_text()
 RULE = '        return boss is None or bool(getattr(boss, "done", False))\n'
 CALL = "            if s.led_no_more(world):\n"

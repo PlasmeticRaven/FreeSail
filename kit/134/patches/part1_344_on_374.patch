@@ -1,3 +1,19 @@
+From fcfd0ad755bf0309475dec6019c46cd9978af258 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 14:01:22 +0000
+Subject: [PATCH] temp part i on the final 374
+
+---
+ docs/design/Report-CarriedFault344.md | 139 ++++++++++
+ freesail/world/brains.py              |   5 +-
+ freesail/world/captains.py            | 166 ++++++++++--
+ freesail/world/ports.py               | 148 ++++++++++-
+ tests/conftest.py                     |  19 ++
+ tests/test_captains.py                | 370 ++++++++++++++++++++++++++
+ tests/test_ports.py                   | 127 +++++++++
+ 7 files changed, 939 insertions(+), 35 deletions(-)
+ create mode 100644 docs/design/Report-CarriedFault344.md
+
 diff --git a/docs/design/Report-CarriedFault344.md b/docs/design/Report-CarriedFault344.md
 new file mode 100644
 index 000000000..94c5c18ef
@@ -144,7 +160,7 @@ index 000000000..94c5c18ef
 +
 +**Not run:** the other 47 of the 49 days, and the whole suite. No port's file has the key, so nothing in them can meet the new code but its first question, whether the file has a figure.
 diff --git a/freesail/world/brains.py b/freesail/world/brains.py
-index cc367922f..bc31cbbe9 100644
+index 2d29a64e5..0a3559924 100644
 --- a/freesail/world/brains.py
 +++ b/freesail/world/brains.py
 @@ -620,9 +620,10 @@ class FarCaptain(Judgement):
@@ -161,10 +177,10 @@ index cc367922f..bc31cbbe9 100644
          return _plan_of_legs(legs) + road
  
 diff --git a/freesail/world/captains.py b/freesail/world/captains.py
-index 285d03f64..fabbc129a 100644
+index 63e710e29..da501fa38 100644
 --- a/freesail/world/captains.py
 +++ b/freesail/world/captains.py
-@@ -1276,9 +1276,9 @@ def _is_kings_ship(world: Any) -> bool:
+@@ -1320,9 +1320,9 @@ def _is_kings_ship(world: Any) -> bool:
  class Leg:
      """One leg of the plan: a mark to shape a course for, in the words the order takes
      (a feature of the chart by its name, or a position pricked on it), its position, its
@@ -177,7 +193,7 @@ index 285d03f64..fabbc129a 100644
  
      words: str
      position: Position
-@@ -1459,9 +1459,14 @@ class Planner:
+@@ -1503,9 +1503,14 @@ class Planner:
          cables, never shaped for from the anchorage: the merchant book's "clear of the
          road"); arriving (`from_sea`), the outer road is where the tide is waited for
          (`road`); the inner track (`in`) ends at the anchorage (`anchorage`), its marks
@@ -193,7 +209,7 @@ index 285d03f64..fabbc129a 100644
          for words in tracks.get(which) or []:
              m = _mark(self.world, str(words))
              if m is None:
-@@ -1475,7 +1480,13 @@ class Planner:
+@@ -1519,7 +1524,13 @@ class Planner:
                  kind, reached = "anchorage", 0.5
              elif which == "in":
                  reached = 0.4
@@ -207,7 +223,7 @@ index 285d03f64..fabbc129a 100644
          return out
  
      # -- the sea route -----------------------------------------------------------------
-@@ -1510,38 +1521,75 @@ class Planner:
+@@ -1554,38 +1565,75 @@ class Planner:
                  return False
          return True
  
@@ -300,7 +316,7 @@ index 285d03f64..fabbc129a 100644
      def no_farther_than_the_road(
          self, legs: list[Leg], figures: BerthFigures | None = None
      ) -> list[Leg]:
-@@ -1731,7 +1779,7 @@ class Planner:
+@@ -1775,7 +1823,7 @@ class Planner:
          self.found_arrived = False
          port_from = self._port(departing) if departing else None
          if port_from is not None:
@@ -309,7 +325,7 @@ index 285d03f64..fabbc129a 100644
          if intent.kind in ("station", "fish"):
              place = self._place(intent.destination)
              if place is not None:
-@@ -1787,6 +1835,22 @@ class Planner:
+@@ -1831,6 +1879,22 @@ class Planner:
              )
          return legs
  
@@ -332,10 +348,10 @@ index 285d03f64..fabbc129a 100644
      def _anchorage_leg(self, port: Any) -> Leg:
          """The arrival's anchorage leg, as the port's inner track gives it (`_port_track`:
          reached within half a mile), or as the plan appends it where the track has none."""
-@@ -4547,13 +4611,50 @@ class Captain(Judgement):
-         ):
-             self._leg_reached(leg, p)
-             return
+@@ -4600,13 +4664,50 @@ class Captain(Judgement):
+                 # hove to for the pilot, and he is aboard: nobody else fills her away here
+                 self.give("fill away", why=f"the pilot aboard, to stand on for {leg.words}")
+                 return
 +        if "ship.under_way" in kinds and leg.kind == "channel":
 +            self._shape_leg()
 +            return
@@ -383,7 +399,7 @@ index 285d03f64..fabbc129a 100644
      def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
          """A prize let go, on her last leg to the port's road with a few hands (carried fault
          221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
-@@ -4732,7 +4833,9 @@ class Captain(Judgement):
+@@ -4785,7 +4886,9 @@ class Captain(Judgement):
          the leg's own direction, from the mark before it."""
          if leg.kind == "via":
              pass  # a mark sailed by (package 45) is left on its hand, however far off
@@ -394,7 +410,7 @@ index 285d03f64..fabbc129a 100644
              return False
          nav = getattr(self.world, "navigation", None)
          here = nav.account_now() if nav is not None else None
-@@ -4867,6 +4970,11 @@ class Captain(Judgement):
+@@ -4972,6 +5075,11 @@ class Captain(Judgement):
              )
          self._advance()
          if self.leg_i < len(self.legs):
@@ -406,7 +422,7 @@ index 285d03f64..fabbc129a 100644
              self._shape_leg()
          else:
              what = self.intent.words if self.intent else "nothing more"
-@@ -4933,7 +5041,8 @@ class Captain(Judgement):
+@@ -5038,7 +5146,8 @@ class Captain(Judgement):
              )
              self.legs = []
          if self._business.get("from_company"):
@@ -416,7 +432,7 @@ index 285d03f64..fabbc129a 100644
              if self._business["from_company"] == PRIZE:
                  self.legs = planner.no_farther_than_the_road(self.legs, figures)
          self.leg_i = 0
-@@ -4966,12 +5075,17 @@ class Captain(Judgement):
+@@ -5071,12 +5180,17 @@ class Captain(Judgement):
              return
          leg = self.legs[self.leg_i]
          self.leg_shaped_tick = self.world.clock.tick
@@ -434,7 +450,7 @@ index 285d03f64..fabbc129a 100644
          if self._inner_leg():
              # the entry judged leg by leg (package 45, item 3a): the legs he can reach
              self._entry_stop = self._entry_stop_for(p)
-@@ -4997,6 +5111,10 @@ class Captain(Judgement):
+@@ -5102,6 +5216,10 @@ class Captain(Judgement):
                  "allowing": dict(shaped.get("allowing") or {}),
              }
  
@@ -446,10 +462,10 @@ index 285d03f64..fabbc129a 100644
          found = self.world.readings.value("distance_to", leg.words)
          if not isinstance(found, dict) or found.get("metres") is None:
 diff --git a/freesail/world/ports.py b/freesail/world/ports.py
-index 75a1fb41f..5f3cacdd7 100644
+index 64295a3fc..eed031d00 100644
 --- a/freesail/world/ports.py
 +++ b/freesail/world/ports.py
-@@ -534,8 +534,11 @@ class Port:
+@@ -536,8 +536,11 @@ class Port:
      # What a track's own data says of it (`track_notes`, package 147, step 4): by the
      # track's name, the least depth at the chart's datum along it (`least_m`, which
      # `tests/test_ports.py` holds to the chart's) and the tide it is sailed on, in words
@@ -463,7 +479,7 @@ index 75a1fb41f..5f3cacdd7 100644
      track_notes: dict[str, dict[str, Any]] = field(default_factory=dict)
      # The port's reach (package 45, Part B item 3c): at anchor within this many miles of
      # its roads or mooring she is in port and does her business by the boat (`reach_nm`
-@@ -621,6 +624,50 @@ class Port:
+@@ -623,6 +626,50 @@ class Port:
              return None
          return str(self.blockade.get("by") or "") or None
  
@@ -514,7 +530,7 @@ index 75a1fb41f..5f3cacdd7 100644
      def spots(self) -> list[Spot]:
          return [self.outer_road, self.anchorage, self.mooring]
  
-@@ -692,13 +739,47 @@ class UnreadableMark(ValueError):
+@@ -701,13 +748,47 @@ class UnreadableMark(ValueError):
      cannot read was skipped without a word, so a file described legs no ship sailed)."""
  
  
@@ -565,7 +581,7 @@ index 75a1fb41f..5f3cacdd7 100644
      if raw is None:
          return {}
      if not isinstance(raw, dict):
-@@ -713,18 +794,66 @@ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str
+@@ -722,18 +803,66 @@ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str
          odd = sorted(str(k) for k in note if k not in TRACK_NOTE_KEYS)
          if odd:
              raise ValueError(
@@ -635,7 +651,7 @@ index 75a1fb41f..5f3cacdd7 100644
  def _check_track_marks(tracks: dict[str, list[str]], where: str) -> None:
      """Every mark of a port's tracks written as the planner reads it (`captains._mark`): a
      feature by its id or name, or a position in the dialect's one form. A mark that begins
-@@ -823,7 +952,7 @@ def load_port(
+@@ -832,7 +961,7 @@ def load_port(
      tracks = {str(k): [str(m) for m in (v or [])] for k, v in (doc.get("tracks") or {}).items()}
      _check_track_marks(tracks, where)
      track_notes = _track_notes(doc.get("track_notes"), tracks, where)
@@ -644,7 +660,7 @@ index 75a1fb41f..5f3cacdd7 100644
          reach_nm=float(doc.get("reach_nm", IN_PORT_NM)),
          id=str(doc.get("id") or p.stem),
          name=str(doc.get("name") or p.stem),
-@@ -858,6 +987,7 @@ def load_port(
+@@ -867,6 +996,7 @@ def load_port(
          ordnance=ordnance.parse_block(doc.get("ordnance"), where),
          dated=tuple((key, rows) for key, rows in dated if _is_rows(doc.get(key), key)),
      )
@@ -653,10 +669,10 @@ index 75a1fb41f..5f3cacdd7 100644
  
  PORT_STATES = ("open", "blockaded")
 diff --git a/tests/conftest.py b/tests/conftest.py
-index b0e9c4192..5cf5a9c22 100644
+index 21b0fba78..5304b7a65 100644
 --- a/tests/conftest.py
 +++ b/tests/conftest.py
-@@ -237,6 +237,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
+@@ -518,6 +518,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
              for w in ("225.0", "135.0", "0.0")
          ),
          "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
@@ -1064,7 +1080,7 @@ index 3c6a70063..e49ed387e 100644
      sc = Scenario(
          start_time=datetime(1805, 6, 12, 10, 0),
 diff --git a/tests/test_ports.py b/tests/test_ports.py
-index 448ba577e..dc7f4e4ee 100644
+index 21a34459b..2dabf37db 100644
 --- a/tests/test_ports.py
 +++ b/tests/test_ports.py
 @@ -2697,6 +2697,133 @@ def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the
@@ -1201,3 +1217,6 @@ index 448ba577e..dc7f4e4ee 100644
  def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
      """Package 147, step 4 (the lead's rulings of 2026-12-18, 23:18; the owner's word of 17
      December: "a road should only hold the draught that it really could"): the road of Bas
+-- 
+2.43.0
+

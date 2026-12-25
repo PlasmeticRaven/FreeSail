@@ -1,6 +1,6 @@
 """Package 75's three mends taken out one at a time: do the three Hope tests catch it, by the old scene (old395) and by the new (c395)?"""
 import shutil, subprocess, os
-S='/tmp/claude-0/s/216819874483/scratchpad'
+S='/scratch'
 M=[("a change of hands forgets nothing","freesail/world/prizes.py","    R.changed_hands(world, vessel)\n","    pass\n","never_fights_her_rescuer"),
 ("a crewed captor is passed over","freesail/world/squadrons.py","        if crewed and (retake_for is None or str(o.nation) != str(retake_for)):\n            continue","        if crewed:\n            continue","back_by_coming_up"),
 ("the near captain asks only: not struck","freesail/world/captains.py",'''        return R.still(

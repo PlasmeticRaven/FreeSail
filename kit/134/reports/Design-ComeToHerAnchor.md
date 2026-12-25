@@ -1,6 +1,6 @@
 # How a captain comes to his anchor
 
-A design note by package 134's builder, 25 December 2026, for the lead and the owner. It covers carried faults 357, 359 and 371, with 313 (built), 374 (tried, a guard of its own) and easy sail (not built) beside them, because they are one subject. Of all this only 313 is built; the rest is proposed.
+A design note by package 134's builder, 25 December 2026, for the lead and the owner. It covers carried faults 357, 359 and 371, with 313 and 374 (both built, each as a step of its own) and easy sail (not built) beside them, because they are one subject. Of all this only 313 and 374 are built; the rest is proposed.
 
 ## In brief
 
@@ -102,6 +102,39 @@ The 74 is fault 357 whole. She ran by her berth in rounding to, could not get ba
 | **The land known by account alone.** Wind south, 26 knots, one seed: her tack waited behind the reefing for want of hands, 12 minutes after she was let go a mile off Lowland Point | She struck | Neither. Her captain now takes the land by sight as well as by account (221), which gives him the time she lacked |
 | **Weighing at Dartmouth.** A ship casts from her berth, and is ashore on the pilot's course before any mark of the channel can guide her | Ashore | Not this note. The course out in the port's file is the chart's to set. How she casts and gathers way in a narrow place is a page of its own, if you want one |
 
+### A road close under the land: Santa Cruz de la Palma
+
+The road is ninety metres from the shore, with a hundred fathoms and more half a mile off. A schooner was sailed in from four miles off, 12 knots of wind from six quarters, begun at 20:00 and at 09:00: twelve runs.
+
+| | Took the ground | At two and a half knots or more |
+|---|---:|---:|
+| Before 374's guard | 10 of 12 | 8, the most seven knots |
+| With the guard: he asks for ground, and orders once, over the first that serves | 10 | 6, the most six and a half |
+| With the guard, and her way taken off first: **as 374 is named** | 5 | none; the most one knot |
+
+**In the six the order was right and came too late.** From the order to the anchor going down is four to six minutes with the hands free, and she runs on all that time. The chart session read the same at Lipari and Villa Franca.
+
+**The third row is in 374's gate** (`docs/design/Report-CarriedFault374.md`, section 3a), because the guard alone left one ship ashore that the trunk had safe: come off the deep, with the shore ahead of her nearer than she runs in ten minutes, he heaves to first and anchors when her way is off; still over the deep, he does so when it is nearer than she runs in five. It asks only a captain who comes in over the deep. One with ground under him from the first anchors as he always did, and that is most of them: item 2 of the first commit below is for him, and should ask the shore ahead of her as well as the mark.
+
+**The five that remain** lay at their anchors and swung or drove on to the ground, at a knot or less, ten minutes to an hour and twenty minutes after it went down. She veers five times the depth, and the shore is nearer than that. That is the scope for the berth, which nothing in this note mends yet.
+
+**An order to heave to no longer waits behind a cast of the lead** (carried fault 413, in the same gate). A tack and a wear still do.
+
+### A mark moved farther in: Aix (carried fault 418)
+
+The chart session moved the mark of Aix 1,150 m further in, to where the road is, and seven of twelve captains went ashore. Nothing of the captain's had changed. The sentence in his book lets him order his anchor when the mark is under 1.8 miles off, and that point, moved in with the mark, now falls on the flat. **So the sentence works by chance of where the mark lies,** and a right mark can make it worse. That is 359, and the third way in which the sentence fails him, after "too soon" and "never". I have the case from the lead and have not sailed it. It should be sailed with the first commit: twelve captains, the mark where it now is.
+
+### Aground before any order: Messina and Santa Cruz de Tenerife (carried fault 436)
+
+Found with the roads of 374's guard, 25 December. A schooner from four miles off the road, by night, the wind fair, 12 knots: she takes the ground under way, and her captain has not yet ordered an anchor.
+
+| Port | Where she struck | Way on her |
+|---|---|---:|
+| Messina | On the Braccio of San Raineri, the arm that closes the harbour | 4 knots |
+| Santa Cruz de Tenerife | Five miles from the road | 5½ knots |
+
+The captain without 374's guard and the captain with it do the same. **Neither commit of this note mends it,** and nor does any rule for the anchor: she never came to where one is ordered. It is the finding of her way in. The lead has numbered it with this note. My advice is that it be judged with the finding of the passage, and that these two runs be sailed again after each commit here only to see that they are no worse.
+
 ## 4. The first commit: he anchors at the anchorage (359)
 
 1. **The sentence is struck from the nine books.** The order is given in one place, the captain's last leg in. So a ship going out is never brought to by it, and no depth can keep her from letting go at her berth. That is all that 371 wants.
@@ -126,7 +159,7 @@ The 74 is fault 357 whole. She ran by her berth in rounding to, could not get ba
 | **St Malo's mark** (the chart's data) | St Malo alone | nothing |
 | **359 with 371,** the place and not the depth | Every arrival, at any port, of a ship in full detail with a captain of the game's. She lies nearer her berth, and later | nothing; it is safest with 357, because at the 67 ports he goes farther in than he did |
 | The pilot's charge | His words, and when he leaves her, at a ship brought up short | 359, or he would stay aboard at half the ports |
-| **374,** a road he cannot hold in (a guard, ordered on 25 December as a step of its own) | Every captain who stops short of a port. He asks what the forecastle asks; refused, he lies to, looks again each glass, and anchors when she comes over water that serves. His state is "at anchor" when the anchor holds her | nothing |
+| **374,** a place where his cable cannot reach (built, a step of its own) | Every captain who would anchor over the deep, at a road or at the anchorage itself. He asks what the forecastle asks; refused, he stands on for the place, anchors over the first ground that serves, and if he comes up with it and finds none he lies to and looks again each glass. His state is "at anchor" when the anchor holds her | nothing |
 | **357,** he acts again | An anchoring refused or failed at the berth | nothing; it is the only one of these that saves the 74 |
 | **Easy sail** on the way in (313's half 2) | The speed of every arrival, some minutes longer | nothing, and nothing needs it |
 
@@ -142,6 +175,8 @@ What it would add is a margin where the reckoning is wrong (a gust, a stream tha
 
 ## 8. Trials before either is named
 
+- **The figure to beat: 16 ashore of 42.** The chart session's captains bound in at 42 ports, on the chart with carried fault 352 mended (`kit/f352`, on `claude/charts-kit`). Ten of the sixteen strike a mile or more from the road, and those are another matter.
+- La Palma's twelve runs, above.
 - Dartmouth's frigate and merchant brig, and the four Amazons of `prize-home` at seeds 3, 53, 1805 and 9001.
 - St Malo's eleven, with the chart's mark mended. The 74 at 14:00 is the hardest of them.
 - Ivica's merchant brig with the wind south, begun at 07:00 and at 09:00, and what 313 alone does for her (not tried yet).

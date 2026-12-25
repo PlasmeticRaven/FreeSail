@@ -1,6 +1,6 @@
 """Breakages of the joining line (the local reader's should on 96c23cc1)."""
 import subprocess, pathlib
-S = pathlib.Path("/tmp/claude-0/s/216819874483/scratchpad"); M = S/"mutG"; C = "freesail/world/captains.py"
+S = pathlib.Path("/scratch"); M = S/"mutG"; C = "freesail/world/captains.py"
 src = (S/"anc2"/C).read_text()
 L = 'if not land_crossing(self.world, start, [("to", mark.position)]):'
 E = "elif barred and self.clear(start, mark.position, 0.0, 0.0):"

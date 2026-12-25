@@ -1,4 +1,4 @@
-S=/tmp/claude-0/s/216819874483/scratchpad
+S=/scratch
 rm -f $S/G374.done
 while [ ! -e $S/G404t.done ]; do sleep 5; done
 cd $S/lay2

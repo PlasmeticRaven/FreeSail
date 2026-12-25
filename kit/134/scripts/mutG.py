@@ -1,5 +1,5 @@
 import subprocess, pathlib
-S = pathlib.Path("/tmp/claude-0/s/216819874483/scratchpad"); M = S/"mutG"
+S = pathlib.Path("/scratch"); M = S/"mutG"
 B, C = "freesail/world/brains.py", "freesail/world/captains.py"
 src = {f: (S/"anc2"/f).read_text() for f in (B, C)}
 LAND = 'if his and not land_crossing(self.world, here, [("to", his[0].position)]):'

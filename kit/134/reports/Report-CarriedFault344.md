@@ -1,6 +1,6 @@
 # Carried fault 344: the marks of a port's channel, and how near they are passed
 
-For the lead, by package 134's builder, 25 December. Part (i) of carried fault 287 and the whole of 344's engine, on `claude/pkg-134-track`, laid above the prize's tip (221). It takes the place of de87fd5f, which failed on one must at both its readers. **No port's file carries a figure yet, and none may until this is passed.**
+For the lead, by package 134's builder, 25 December. Part (i) of carried fault 287 and the whole of 344's engine, on `claude/pkg-134-track`, laid above 374's guard and so above the prize's tip (221) and 404. It takes the place of de87fd5f, which failed on one must at both its readers. **No port's file carries a figure yet, and none may until this is passed.**
 
 ## In brief
 
@@ -81,6 +81,7 @@ So a figure is wanted at eight of them: the six whose line crosses the land, and
 | St Malo | the first after the berth kept | kept |
 
 - **Of the 36 ports with a mark of a channel,** the asking leaves out the berth where the track begins at it, and one mark besides: St Peter Port's first, for a line to the second in 7.8 m. Orotava's is passed over too, in 145 m.
+- **It holds the prize's third way of joining as well** (221, e377c46f). No line may cross the land in her own water or in the mark's, however short it is; and a ship under a point, who has no line clear by a mile, takes the next mark out if the line to it crosses neither land nor danger and has the water. Joined with that, the way out from the berth is the same at all 96 ports that have one, with 0.2 put on each in memory.
 - **In and out differ in one thing.** Coming in, she must also be nearer the mark than the mark before it is, since a ship still outside the track comes in by its marks.
 - **What it costs:** 11 ms a line, 2 to 90 ms each time a plan is laid from a port with a figure, and nothing at a port without one. A far ship lays one plan a passage and can afford it; she asks the same.
 

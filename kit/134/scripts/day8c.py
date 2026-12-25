@@ -70,13 +70,26 @@ if hasattr(R.Runner, "_let_be_for_the_anchor"):
         if r: note("313 work held", ship.name, inst.evo.id)
         return r
     R.Runner._work_gives_way_to_the_anchor = way
-gi = Q.Squadron._leader_gone_in
-def gone(self, world, vid, times=1.0):
-    r = gi(self, world, vid, times)
-    if r: note("gone in", getattr(Q._body(world, vid), "name", vid), r, times)
-    return r
-Q.Squadron._leader_gone_in = gone
-if hasattr(K.Captain, "_lie_short"):
+if hasattr(R.Runner, "_let_casts_be"):
+    lcb = R.Runner._let_casts_be
+    def casts_be(self, ship, work, order):
+        if work: note("313/413 cast let be", ship.name, order, [i.evo.id for i in work])
+        return lcb(self, ship, work, order)
+    R.Runner._let_casts_be = casts_be
+    ww = R.Runner._work_gives_way_to_the_anchor
+    def way(self, ship, inst, crew, got):
+        r = ww(self, ship, inst, crew, got)
+        if r: note("313 work held", ship.name, inst.evo.id)
+        return r
+    R.Runner._work_gives_way_to_the_anchor = way
+if hasattr(Q.Squadron, "_leader_gone_in"):
+    gi = Q.Squadron._leader_gone_in
+    def gone(self, world, vid, times=1.0):
+        r = gi(self, world, vid, times)
+        if r: note("gone in", getattr(Q._body(world, vid), "name", vid), r, times)
+        return r
+    Q.Squadron._leader_gone_in = gone
+if hasattr(K.Captain, "_lie_short") and hasattr(K.Captain, "_stands_on") and hasattr(K.Captain, "_lies_to"):
     ls = K.Captain._lie_short; so = K.Captain._stands_on; lt = K.Captain._lies_to
     def lie(self, why, p):
         r = ls(self, why, p); note("374 lies short", self.world.ship.name, "anchor" if r else "heaves to", why); return r
@@ -85,6 +98,13 @@ if hasattr(K.Captain, "_lie_short"):
         if r: note("374 stands on", self.world.ship.name, leg.words, round(dist, 2))
         return r
     K.Captain._lie_short = lie; K.Captain._stands_on = stands
+    if hasattr(K.Captain, "_lies_to_first"):
+        lf1 = K.Captain._lies_to_first
+        def first(self, why, p):
+            ground = self._no_ground() is None; r = lf1(self, why, p)
+            if r: note("374 lies to first", self.world.ship.name, "over ground, the shore close" if ground else "no ground", why)
+            return r
+        K.Captain._lies_to_first = first
     ng = K.Planner.no_farther_than_the_road
     def nof(self, legs, figures=None):
         r = ng(self, legs, figures); note("221 no farther", getattr(self.world.ship, "name", "?"), r[-1].kind if r else ""); return r
@@ -116,5 +136,5 @@ while w.clock.tick < hours * 3600:
         c = getattr(v, "crew", None)
         if c is None or not getattr(c, "awake", True): far.add(v.name)
     if w.clock.tick % 3600 == 0: PL.append([w.clock.tick, w.log.digest()[:16], sorted([v.name, round(v.position.lat_deg, 6), round(v.position.lon_deg, 6)] for v in w.vessels.vessels)])
-json.dump({"scen": scen, "events": EV, "counts": {" | ".join(k): n for k, n in SEEN.items()}, "places": PL, "false": FALSE, "far": sorted(far), "sets": sorted(SETS), "digest": w.log.digest(), "wall": round(time.time() - t0)}, open(out, "w"))
+json.dump({"scen": scen, "events": EV, "counts": {" | ".join(k): n for k, n in SEEN.items()}, "places": PL, "false": FALSE, "far": sorted(far), "sets": sorted(SETS), "digest": w.log.digest(), "log": [[e.tick, e.kind, str(e.actor or ""), str(getattr(e, "ship", "") or ""), e.text] for e in w.log], "wall": round(time.time() - t0)}, open(out, "w"))
 print(scen, round(time.time() - t0), "s", w.log.digest()[:16], "far", len(far), "sets", sorted(SETS), "events", len(EV), "FALSE", json.dumps(FALSE, ensure_ascii=False), json.dumps(EV, ensure_ascii=False)[:1500], flush=True)

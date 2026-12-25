@@ -28,6 +28,14 @@ The scripts only read a tree and print, or write a result beside themselves. The
 | `days395.py` | The same for the prize and 395 alone, before 313 and 374. |
 | `guards.sh TREE OUT` | The lead's list of tests that read the whole tree (`guards.txt`), by name. Before every naming. |
 | `roads374.py LIST`, `roads374.py PORT HULL HOURS [WIND or fair]` | Which marked roads have water beyond a cable within a mile and a half; and a captain who comes there by night. `R374v3.sh` sails the list, old beside new. |
+| `roadstrike.py PORT`, `tableroads.py` | The runs by a fair wind that take the ground, on past the first touch (carried fault 436); and the roads' runs as one table, old beside new. |
+| `gib374.py` | The bay of Gibraltar minute by minute: what he orders, whether there is ground, and when his glass runs out. |
+| `save374c.py`, `sleep374c.py` | A game saved with his mark on him, as she heaves to, and as she lies to: by checkpoint and by replay beside the game never saved. The voyage is given in the scenario, or a replay cannot know it. And a trader put to sleep as she lies to. |
+| `mut374d.py` | The guard, 413 and the way-off rule: 33 breakages, each in a copy of the tree. |
+| `heldcourt.py ARM` | A prize off Falmouth whose captain is free, or held by a paused model: does her court sit? |
+| `IN42.sh`, `cmp42.py` | The chart session's 42 captains bound in (its `kit/f352`), and their count old beside new. |
+| `D49n.sh TREE OUT PROCS [LIST]` | The shipped days by `day8c.py`. A day already written is not sailed again. |
+| `readcheck.py RUN_ID COLLECTED` | A push check read by the log of each of its three jobs: the counts added up against what is collected, any failure line, the skips by kind. |
 | `F344b.sh` | Falmouth in thirteen winds and fourteen ports in four, with a port's figure and without. |
 | `mut395.py`, `mut404.py`, `mut404b.py`, `mut374b.py`, `mut221c.py`, `mutG.py`, `mutS.py`, `mutJ.py` | Each part of a mend taken out in turn. `mut75.py` does it for package 75's three, by the old scene and the new. |
 | `brest_probe.py`, `brest_long.py` | A brig asleep at Brest under a paused captain, woken: where he thinks he is, who marks the voyage ended, and what becomes of her when his station is let go. |
@@ -60,11 +68,9 @@ Each name ends with the commit it applies to.
 | `pilot_berth_and_fault347_on_bb1a8c82.patch` | Two commits: the pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on the reach. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
-| `fault395_on_96c23cc1.patch` | A far ship out of her set is not lost from the sea. Here only until it is pushed on `claude/pkg-134-company395`. |
-| `fault374_guard_and_three_marks.patch` | The captain without ground for his anchor, with the chart's three marks, its pins and pages. Goes on the prize's e377c46f with the trunk at 26809f6c, the chart session's 52b30ddd and 404's commit merged in, in that order. |
-| `part1_344_on_374.patch` | Part (i) with its two readers' mends, its one asking joined with 221's (the land under two miles, and the next mark out). Goes on the one above. Not yet run there. |
+| `part1_344_on_374.patch` | Part (i) with its two readers' mends. Goes on the guard's 75929e35 (`claude/pkg-134-road374`). Not yet run there; `G344p.sh` is its gate. |
 
-The reach (330, 354) and the anchor before the lead (313) are no longer here: they are on branches of their own, `claude/pkg-134-reach` and `claude/pkg-134-anchor`.
+No longer here, for they are on branches of their own: the reach (330, 354) on `claude/pkg-134-reach`; the prize, 313 and the one hash on `claude/pkg-134-anchor`; 395 with 404 on `claude/pkg-134-company395`; the guard of 374 with 413 on `claude/pkg-134-road374`.
 
 ## Drafts
 

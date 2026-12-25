@@ -15,13 +15,13 @@ All begin `claude/pkg-134`. "Named" means reported to the lead as ready.
 | Branch | Tip | What it holds | State |
 |---|---|---|---|
 | `-waking` | 0d43046d | 315 and 341: ships asleep and awake, names that no longer stop the game. Joined there with the chart session's mend | Named and taken into the lead's stages |
-| `-prize` | @@PRIZETIP | 221 and 372: a prize goes home by herself, her court sits and her captor is paid | @@PRIZE |
+| `-prize` | 70e94d2b | 221 and 372: a prize goes home by herself, her court sits and her captor is paid | All of it is in `-anchor`. Push nothing more here |
 | `-inport` | b6114b25 | 170, 282, 235: the planner's guards near a port | Pushed. @@GUARDS |
-| `-anchor` | @@ANCHORTIP | 313: the anchor before the lead. Laid on the prize. Above it, a commit of its own: "gone in" is the game's own word for a ship in port (221) | @@ANCHOR |
-| `-company395` | @@TIP395 | 395: a far ship out of her set is not lost from the sea. 404 above it: a convoy is let go when her commodore is done with the sea. Laid on 96c23cc1 of the one above | @@STATE395 |
-| @@GUARDBRANCH | @@GUARDTIP | 374: a captain asks before he orders his anchor, with the chart's three marks. Laid on the one above and on the chart session's 52b30ddd | @@GUARDSTATE |
+| `-anchor` | bac12d8e, and a page above it | **The one hash:** 315, 341, 282, the prize (221, 372), 313, "gone in", over the trunk's 7e5ae56e, with the ships session's 29c4e423 | Named 25 December, 22:19, and cut into the third stage (whole run 334, `claude/trial-7` at 44ea76e5). Push nothing more here |
+| `-company395` | 49498654, and its report above it | 395: a far ship out of her set is not lost from the sea. 404 above it: a convoy is let go when her commodore is done with the sea. Joined with the one hash | @@STATE395 |
+| `-road374` | 75929e35, and its report above it | 374: a captain asks before he orders his anchor, with the chart's three marks. In three commits: the guard, 413 (a heave-to goes before the lead), and the way-off rule. Laid on the one above and on the chart session's 52b30ddd | @@GUARDSTATE |
 | `-reach` | bb1a8c82 | 330 and 354: a danger reaches as far as its own size | Pushed. @@REACH |
-| `-track` | @@TRACKTIP | 344 and 349, part (i): the ways out of port. Laid on the prize | @@TRACK |
+| `-track` | @@TRACKTIP | 344 and 349, part (i): the ways out of port. Laid on the guard | @@TRACK |
 | `-design` | (this page's branch) | The rulings, the design pages, this page | Documents only |
 | `-wait` | a patch | 312: a captain waits in the outer road for the tide | Built. Not sailed old beside new, no report |
 | `-run` | a patch | 316 and 364: the noon of a ship asleep | Built, tests pass. The count of days is wanted |
@@ -30,7 +30,7 @@ All begin `claude/pkg-134`. "Named" means reported to the lead as ready.
 | `-kit` | (its own page) | Observers, trials, the four patches above, draft reports | Never to be merged |
 | `claude/pkg-134` | f65419d2 | The cable (40) | Goes to another builder |
 
-The branches stand on one another in three places: `-anchor` and `-track` hold the prize, and `-pilot` stands on `-reach`. If a must changes the lower one, merge it up; never rebase a pushed branch.
+The branches stand on one another: 404 on `-anchor`, the guard on 404, part (i) on the guard; and `-pilot` stands on `-reach`. If a must changes the lower one, merge it up; never rebase a pushed branch.
 
 ## 2. What is left, piece by piece
 
@@ -39,9 +39,9 @@ The branches stand on one another in three places: `-anchor` and `-track` hold t
 ### Under gate 8b, in this order
 
 1. **Whatever the readers find** in anything of ours that is named. It comes before anything new.
-2. **The prize with 372, 313 and "gone in",** one stage and one whole run, two readers. @@PRIZENOW
+2. **The one hash,** bac12d8e. Its readers are done with it, and it is in the third stage. What is left is the lead's whole run 334 (51856956949): a red test of ours is told to us by hash.
 3. **395, grave,** a far ship who leaves her set by any road is gone from the sea; **and 404,** a convoy whose commodore is done with the sea sails on for ever. @@NOW395
-4. **374's guard, with three marks** (Gibraltar, Tarifa, Ceuta). Two readers, a whole run. @@GUARD374
+4. **374's guard, with three marks** (Gibraltar, Tarifa, Ceuta). Two readers. @@GUARD374
 5. **Part (i), 344 with 349:** the way out of a port. Two readers. @@PARTI
 6. **The web pages (358) and the measuring scripts** ride the lead's first combined stage. Nothing is owed on them but what a reader finds.
 
@@ -63,13 +63,15 @@ The branches stand on one another in three places: `-anchor` and `-track` hold t
 15. **The pilot's berth with 347's words:** one reader, and one who plays it. The leave for 347 is for the pilot's words alone.
 16. **The rest as it stood:** the mays under 240, 221 and 341; 350 and 351 when they are placed. Last, the errand (163, 177) and 183.
 
-**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 147, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 405 and 407, which are for later. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
+**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 147, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 405, 407, 412 and 435, which are for later; nor 414 to 418, which are placed elsewhere; nor 436, which is judged with the design note. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
 
 ## 3. How a captain works, in the code
 
 What took longest to learn. Files are under `freesail/`.
 
 - **Two captains.** `Captain` with its `Planner` (`world/captains.py`) works a ship in full detail and judges once a minute. `FarCaptain` works one asleep, in far detail, along her plan. A mend in one does not reach the other.
+- **The depth under her is read once a minute,** and the order to anchor is refused by the same reading. A captain who asks oftener learns nothing more.
+- **An order to anchor takes four to six minutes** to be carried out: the light sails, the topsails, then her way. All that time she stands on.
 - **A ship sleeps and wakes.** `demote` and `_to_full` in `world/crews.py`. What is not carried over there is lost: her boards, her run since noon, her reefs. In a day with no player only four shipped scenarios have a waking: `convoy-six`, `dispatches-falmouth`, `encounter` and `squadron`.
 - **His book is text.** The standing orders in `data/captains/*.yaml` are filled in from the port and given to the same parser as a player's. A changed word in a book changes the log, and so the digest of every day that loads it.
 - **Two depths that read alike.** In a standing order, "the depth of water" is the chart's, at low water, where she is by account. "The depth" is the last cast of the lead. "At a sounding" is true only on a cast that finds bottom.
@@ -129,6 +131,11 @@ What took longest to learn. Files are under `freesail/`.
 27. **Try the row before writing it in the table.** The last line of 404's table, a ship held and asleep, was written from the code. Tried, it was a ship lying to for ever.
 28. **A test's scene changed must be shown to catch what the old one caught.** 404 changed what two tests of package 75 stood on. The first new scene passed, and passed as well with package 75's mend taken out: the ship was retaken a minute too soon for it to matter. Take the old mend out under the old scene and under the new.
 29. **A right mend may uncover another's fault.** 282 set right where a woken ship believes herself to be, and a test of the ships session's failed: her captain now knew that he had arrived, and marked a voyage ended that was not his to end. Find the line that does the wrong thing, not the line that changed.
+30. **A rule wider than the ruling goes in a commit of its own.** The guard at La Palma grew a second rule, the ship's way taken off before she anchors, in the hour in which the lead ruled that this was another piece of work. It came out whole for that reason, and went in whole when the lead let it in.
+31. **Compare run for run, not by the count.** The guard was better off La Palma by every count, and still made two runs of twelve worse. The lead's measure is the worst run, not the sum.
+32. **A join is another tree: ask what each side was standing on.** I proposed to join 282 with the prize and forgot that 282 had already failed a test of 381's on the lead's stage, for want of the ships session's second half. The gate found it, an hour after the lead had ruled on it. Before proposing a join, read back what each side was last said to need.
+33. **Two mends in one place can merge and say nothing.** 374's guard and the ships session's mend of 381 change neighbouring lines of `Captain._leg_reached`, and git joins them without a word. Look for the other session's lines in the functions you changed, and run both sets of tests on the join.
+34. **A pass counts for the tree it ran on and for no other.** The guard's tests passed at 16:39 with one of its three pieces not yet under them, and the piece went in at 16:42. One of them was red with it, and nobody knew for five hours. After the last piece goes in, run the piece's own tests again before anything longer.
 
 ## 6. Reporting
 
@@ -174,8 +181,31 @@ By fault. A quotation is the lead's own words; the rest is my summary of a longe
 | 407, a division under a far ship with a goal alone | Stands on away from the convoy. For later, not built | 13:29 |
 | 374's third mark | Ceuta's goes in with the guard as well. "THE GUARD MUST ASK THE WATER WHERE THE CAPTAIN IS, NOT AT THE MARK." The pinned trial that moves is passed by a reader, old beside new in the report | 07:38, 08:06 |
 | 374's tip | The three marks are laid on the chart session's 52b30ddd, with a line at the head of its report `Report-Package147-OuterRoads.md`. None of the three states a ground: no pilot read names them | 10:29, the chart session |
+| The prize, e377c46f | Passes both its readers, with no must and no should. Two lines for later, the trunk's, not built: a trader come in to Falmouth asleep and woken in port is "on passage" again for two marks she had passed; ships asleep still touch dry land for some minutes when beating or running from an enemy | 14:32 |
+| 374, the shape of the guard | "it should hold by what the captain finds ..., at every port", and not by a list. It asks at the anchorage itself as well, and Santa Cruz de la Palma is in its test | 15:24 |
+| 374, what it is not | "HOW A CAPTAIN COMES TO AN ANCHOR" is the design note's (357, 359, 367, 371): "do not widen 374's guard to cure it". The measure for it when its turn comes is the chart session's `kit/f352`, on `claude/charts-kit`: 16 of 42 ashore is the figure to beat. The rule that takes her way off first was kept out then, and let in at 16:39 | 16:04 |
+| No ship worse off | "A mend in this gate makes no ship worse off than the trunk has her." So the one run at La Palma which the guard made worse was a must on the guard. Filling away once the pilot is aboard is part of the guard | 16:15 |
+| 374, the way-off rule | "COMES IN AS THE MUST's MEND", by the least of it: its first part alone if that cures both runs and leaves none worse than the trunk, else both parts. The first alone left a third run worse, so both are in. A commit of its own above the guard | 16:39 |
+| 413, a heave-to that waits for the lead | Ruled in, narrowly: `heave_to` is one more name where the casts are let be. "NOT a tack and NOT a wear". It rests on the owner's word on 313, and "it is undone if the owner says otherwise" | 16:39 |
 | 394, and the words of the head money (396) | Not ours | 08:48, 08:52 |
 | What is found beside the work | Told in one line and not built, unless it is on the plan's list or grave. "Grave" is a ship, a save or a purse lost, or the conduct of a model's consent | 08:22 |
 | 359, the pilot's word | "A CAPTAIN LETS GO BY HIS OWN SOUNDINGS AND NOT BY THE PILOT'S WORD" (Ivica): in the design note | 07:17 |
+| The trunk | **The second combined stage is merged, the trunk's code at 7e5ae56e.** The prize is joined with it by us, in a merge commit above e377c46f that carries no `[skip ci]`, and each conflict told. Both readers read the conflict's lines alone, once. It rides the stage after the third | 17:55 |
+| 404's readers | The view's reader has not read it. It and the officer's reader (for the two changed tests of package 75) read it when it is named, over the new trunk | 17:55 |
+| The one hash | 0d43046d (315, 341, 282) was never on the trunk; the trunk holds the outer roads alone (18:02). So: "THE ONE HASH = your join of e377c46f with the trunk 7e5ae56e, with 0d43046d merged above it", in 0d43046d's place in the third stage. The prize's two readers read the join's two conflicts and nothing else | 18:02, 18:11 |
+| The one hash, and 381 | 282 on a trunk with the first half of 381 alone makes two tests red. Not named so: "a name that is red by itself can be merged by a mistake of mine". With the lead's leave the ships session's one hash, 29c4e423, is merged above ours by its hash, with no conflict. "In the ships session's lines you settle nothing by yourself" | 19:16, 19:31 |
+| Truth 7-999, every class of the game | It came with that merge: a new class goes on the list of `tools/checkpoint_names.py` if it can be in a checkpoint, or is left off by name with its reason. "Run that test file first" (`tests/test_checkpoint_rulings.py`); where unsure, package 138's builder is asked by way of the lead | 19:31 |
+| 404 above the one hash | Its own name and its own gate. It rides the third stage if it is named and read by then, else the one after, and holds nothing up. Its situations file is accepted in two pieces, 96 of 98 and the two long passages by themselves, and the naming says so | 18:07, 18:11 |
+| 374's guard | "BOTH PARTS COME IN": the way-off rule whole. A fair wind by night goes in the report "as the nearest thing to a question", belongs to the design note, and is not held against the hash | 18:07 |
+| 413, its cost | The cast of the deep-sea lead that is lost was put to the owner, whose word is: "Yes, a heave to can go ahead of a sounding lead." It stands as built and rides with the guard | 18:07, 21:10 |
+| 428, La Goletta by her whole name | Closes with 341, whose test asks it of every port. The cause was the article and not the comma. Nothing built | 21:10 |
+| The guard and 404 | Pushed with `[skip ci]` when tried, and named after the third stage is merged. "Do NOT merge the new trunk into them unasked": the lead tries that merge first | 21:10 |
+| A gate's fast tier | The named commit's own push check is that tier, for one machine here takes over three hours for it. It is read by the log of each of its three jobs and not by the run's label: the counts added up against what is collected, no failure line, the skips by kind. "Any test red, missing or newly skipped: the naming stops and you say which" | 21:14 |
+| 418, the mark of Aix | Moved 1,150 m further in, it put seven of twelve captains ashore: the order to anchor waits until the mark is under 1.8 miles off, which then falls on the flat. One more case for the design note, and not ours to mend now | 17:55 |
+| The third stage | Cut at 22:23: on the trunk, the ships session's 29c4e423, our bac12d8e, package 138's 7deb8803 and 352's e4c975a3. "Nothing of yours is to be merged, moved or pushed for it." The guard and 404 are named after it is merged | 22:28 |
+| 374's mended test, off Gibraltar | A mended test, so it goes to the guard's two readers with the old assertion beside the new and the reason. It is in section 5 of the guard's report | 22:28 |
+| 435, a prize beating home with the wind nearly ahead | She gains nothing. With passage-finding for far ships. Not built | 22:28 |
+| 436, aground by night before any order to anchor | A schooner with a fair wind at Messina and at Santa Cruz de Tenerife, the same on the trunk. With the design note, where it is written down. Not built | 22:28 |
+| A prize whose captain is held and stood in for | Sailed with the guard's line, as asked: her court sits and pays all the same, and she is marked arrived when her captain has her back. Section 9 of the guard's report. Nothing built | 22:28 |
 
-**The order in force** is that of 13:54: the slow trials on the prize's commit; 404; 374's guard over the trunk at 26809f6c, on the chart's 52b30ddd with the three marks; part (i); this hand-over; the 49 days old beside new. All else of ours is after gate 8b, or when the lead calls for it.
+**The order in force** is that of 18:11 and 19:16: the one hash, with the ships session's merged into it; 404 above it; then the guard, 413 and the way-off rule, named together by the upper commit; then part (i), this hand-over, and the 49 days old beside new. All else of ours is after gate 8b, or when the lead calls for it.
