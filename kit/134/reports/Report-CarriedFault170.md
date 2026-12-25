@@ -334,7 +334,19 @@ On the earlier trunk both counts of ships in port were the same, and those over 
 
 **The shipped scenarios,** six hours each, on db92082d beside the new trunk: 48 of the 49 are the trunk's whole, log for log and place for place at every hour. `blockade.yaml` moves as section 5 says and by as much: the Naiad and the Nimble are a fifth of a mile astern of the trunk's at four, six and twelve hours, and an eighth of a mile from them at 48. The Amazon's log and her place in it are the trunk's at every hour to the 48th. It is 2,353 lines with one digest on both trees (`18cf3af6f4d33259`); section 5's figures of it (2,349, `5ae3d851847556ec`) are of the earlier trunk. The 17 regatta courses were not sailed again: no guard acted in any of them, and what is new here is asked only where one does.
 
-**A day of each, with the guards on carried fault 282's cure:** DAYGUARDS
+**A day of each shipped scenario, the guards on carried fault 282's cure beside the cure alone.** 35 of the 49 are sailed (c19868ac beside bb4a20b8), no orders given. Every ship's place each hour, the player's log, who took the ground, and who slept and woke:
+
+- **31 are the same whole.**
+- **No ship takes the ground that did not, and none is saved.**
+- **Four differ, all by far ships led round the land:**
+
+| Scenario | What differs |
+|---|---|
+| `blockade` | The Naiad, bound for Torbay, is given a way round. She and the Nimble are 0.2 mile from where they were, from the fourth hour. |
+| `lugger-roscoff` | Traders for Falmouth and Morlaix and two westward passages are given ways round. No ship is in another place at any hour of the day. |
+| `merchant-brig`, `merchant-cutter` | One of the business's ships is 1.6 to 3.4 miles from where she was, from the 18th hour to the 20th; the Hirondelle, bound for Camaret, 1.6 to 8.9 miles from the 23rd. |
+
+The other fourteen are not sailed: `merchant-schooner-plymouth`, `merchant-ship`, `morocco`, `naval-cruise`, `portugal`, `prize-home`, `smack-falmouth`, `spithead`, `squadron`, `strait`, `tarragona`, `tender`, `the-channel-observed`, `the-faro`.
 
 **The ships package 150 found aground in a day** strike at the same minute with the guards and without:
 

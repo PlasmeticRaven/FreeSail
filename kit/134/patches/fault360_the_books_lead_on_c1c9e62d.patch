@@ -1,0 +1,241 @@
+The book's lead begins where the captain's own casts stop (carried fault 360)
+
+A captain leaves off his own casts when he has reached a port's outer road, because his book's
+lead goes every five minutes in pilot water. The book had it from six miles of the anchorage at
+every port. Where the road lies farther out she went her first miles in with no lead at all:
+Setubal, Lisbon, St Malo, Brest and Vigo, and by a mile or less Paimboeuf, Rochefort, Lorient
+and Hyeres. It begins at the road there now, and at six miles everywhere else as it did.
+
+
+---
+diff --git a/data/captains/commodore.yaml b/data/captains/commodore.yaml
+index e93b50cf3..82e39ba31 100644
+--- a/data/captains/commodore.yaml
++++ b/data/captains/commodore.yaml
+@@ -161,7 +161,7 @@ books:
+     # under the close-reefed main topsail alone, aback by turns
+     # package 45c: sail after the gale is the captain's own, by steps (thresholds above)
+     - 'standing order "a sail on passage": at a sail sighted then make her out'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+   beating:
+     - 'standing order "the leg": every glass, if the distance to {mark} is over {reached} miles then shape a course for {mark}'
+diff --git a/data/captains/cruiser.yaml b/data/captains/cruiser.yaml
+index ffbc3bafa..2a7ee6aa3 100644
+--- a/data/captains/cruiser.yaml
++++ b/data/captains/cruiser.yaml
+@@ -160,7 +160,7 @@ books:
+     - 'standing order "the pilot off": at the pilot off then fill away'
+     - 'standing order "under way again": at filled away then set plain sail'
+     - 'standing order "a sail on passage": at a sail sighted then make her out'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+   beating:
+     - 'standing order "the leg": every glass, if the distance to {mark} is over {reached} miles then shape a course for {mark}'
+diff --git a/data/captains/indiaman.yaml b/data/captains/indiaman.yaml
+index 4f7ad631b..b32e93a78 100644
+--- a/data/captains/indiaman.yaml
++++ b/data/captains/indiaman.yaml
+@@ -141,7 +141,7 @@ books:
+     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
+     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+     - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
+     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
+diff --git a/data/captains/kings-ship.yaml b/data/captains/kings-ship.yaml
+index 33e69029f..5a57af945 100644
+--- a/data/captains/kings-ship.yaml
++++ b/data/captains/kings-ship.yaml
+@@ -182,7 +182,7 @@ books:
+     # package 45c: not in a blow; after a gale the captain makes sail by steps
+     - 'standing order "under way again": at filled away, if the true wind is under {sail_again_kn} knots then set plain sail'
+     - 'standing order "a sail on passage": at a sail sighted then make her out'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+   beating:
+     - 'standing order "the leg": every glass, if the distance to {mark} is over {reached} miles then shape a course for {mark}'
+diff --git a/data/captains/merchant.yaml b/data/captains/merchant.yaml
+index 7e33f1fee..3f833a912 100644
+--- a/data/captains/merchant.yaml
++++ b/data/captains/merchant.yaml
+@@ -146,7 +146,7 @@ books:
+     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
+     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+     - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
+     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
+diff --git a/data/captains/packet.yaml b/data/captains/packet.yaml
+index c0b59cba8..04485db7c 100644
+--- a/data/captains/packet.yaml
++++ b/data/captains/packet.yaml
+@@ -135,7 +135,7 @@ books:
+     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
+     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+     - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
+     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
+diff --git a/data/captains/privateer.yaml b/data/captains/privateer.yaml
+index f61b9d8a9..65bb2b6b8 100644
+--- a/data/captains/privateer.yaml
++++ b/data/captains/privateer.yaml
+@@ -166,7 +166,7 @@ books:
+     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
+     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+     - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
+     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
+diff --git a/data/captains/prize-master.yaml b/data/captains/prize-master.yaml
+index ced5b2385..7814ace36 100644
+--- a/data/captains/prize-master.yaml
++++ b/data/captains/prize-master.yaml
+@@ -140,7 +140,7 @@ books:
+     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
+     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+     - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
+     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
+diff --git a/data/captains/revenue.yaml b/data/captains/revenue.yaml
+index 3effec77f..98fb69393 100644
+--- a/data/captains/revenue.yaml
++++ b/data/captains/revenue.yaml
+@@ -158,7 +158,7 @@ books:
+     - 'standing order "the pilot off": at the pilot off then fill away'
+     - 'standing order "under way again": at filled away then set plain sail'
+     - 'standing order "a sail on passage": at a sail sighted then make her out'
+-    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under 6 miles then heave the lead'
++    - 'standing order "the lead in pilot water": every 5 minutes, if the distance to {anchorage} is under {lead_from} miles then heave the lead'
+     - 'standing order "the anchorage": at a sounding, if the distance to {anchorage} is under 1.8 miles and the depth of water is under {anchorage_fathoms} fathoms and the speed is over 2 knots then come to an anchor'
+   beating:
+     - 'standing order "the leg": every glass, if the distance to {mark} is over {reached} miles then shape a course for {mark}'
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index de00a97bc..0362b2821 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -610,6 +610,12 @@ LEE_RAY_NM = 12.0
+ # book's twelve for the Bay of Brest: Faden's eight, ten or sixteen on mud); with a
+ # depth given, two fathoms over it.
+ ANCHORAGE_FATHOMS = 12
++# the outer road is reached within this of its mark, and pilot water begins there: the captain's
++# own casts stop (`Captain._casts`) and his book's five-minute lead goes on. The book has
++# it from six miles of the anchorage, or from the road where that is farther out (carried fault
++# 360: at Setubal, Lisbon, St Malo, Brest and Vigo she went her first miles in with no lead)
++ROAD_REACHED_NM = 1.5
++LEAD_FROM_NM = 6.0
+ 
+ # A leg re-laid as the stream changes (package 58b, item 1; the Éclair's first cruise: the
+ # leg laid on the flood was held through the ebb into the eastern narrows of the channel of
+@@ -1461,7 +1467,7 @@ class Planner:
+             reached = 2.0
+             said = str(words)
+             if m[0] == port.outer_road.name or said == port.outer_road.feature_id:
+-                kind, reached = ("out", 0.6) if which == "to_sea" else ("road", 1.5)
++                kind, reached = ("out", 0.6) if which == "to_sea" else ("road", ROAD_REACHED_NM)
+             elif m[0] == port.anchorage.name or said == port.anchorage.feature_id:
+                 kind, reached = "anchorage", 0.5
+             elif which == "in":
+@@ -3304,6 +3310,9 @@ class Captain(Judgement):
+                     if depth_m
+                     else str(ANCHORAGE_FATHOMS)
+                 )
++                road = bearing_and_distance(port.anchorage.position, port.outer_road.position)[1]
++                begins = road / units.NAUTICAL_MILE + ROAD_REACHED_NM
++                fills["lead_from"] = f"{math.ceil(max(LEAD_FROM_NM, begins)):d}"
+                 fills["cast_in"] = getattr(port.pilot, "cast", "starboard")
+                 course_in = self._course_in(port)
+                 fills["course_in"] = course_in
+diff --git a/tests/test_captains.py b/tests/test_captains.py
+index 3c6a70063..5854f46ee 100644
+--- a/tests/test_captains.py
++++ b/tests/test_captains.py
+@@ -11,12 +11,13 @@ from pathlib import Path
+ 
+ import pytest
+ 
++from freesail import units
+ from freesail.api.session import make_world
+ from freesail.core import replay as replay_mod
+ from freesail.core.world import Scenario
+ from freesail.standing import grammar as standing
+ from freesail.world import captains as C
+-from freesail.world.geo import Position, destination
++from freesail.world.geo import Position, bearing_and_distance, destination
+ from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+ from freesail.world.ships import Vessel, vessel_from_spec
+ 
+@@ -123,6 +124,7 @@ def test_every_book_line_of_every_doctrine_parses_in_the_dialect_on_every_ship()
+         "road": "the road of Bertheaume",
+         "anchorage": "the Bay of Brest",
+         "anchorage_fathoms": "12",
++        "lead_from": "10",
+         "cast_in": "larboard",
+         "course_in": "E",
+         "cast_out": "starboard",
+@@ -142,6 +144,50 @@ def test_every_book_line_of_every_doctrine_parses_in_the_dialect_on_every_ship()
+                     assert rule.name, (role, state, line)
+ 
+ 
++def test_fault_360_the_books_lead_goes_from_where_the_captains_own_casts_stop():
++    """The captain leaves off his own casts when he has reached a port's outer road, and his
++    book's lead, every five minutes, goes on. OLD: from six miles of the anchorage at every
++    port, so that at the ports whose road lies farther out a ship went her first miles in with
++    no lead at all. NEW: from the road there, and from six miles at the rest as it was."""
++    sc = Scenario(
++        start_time=datetime(1805, 6, 12, 9, 0),
++        wind_from_deg=270.0,
++        wind_speed_kn=12.0,
++        gustiness=0.0,
++        variability=0.0,
++        position={"lat_deg": 48.32, "lon_deg": -4.72},
++        chart="atlantic-east",
++        ports=sorted(p.stem for p in (ROOT / "data" / "ports").glob("*.yaml")),
++        nation="france",
++        ship_heading_deg=100.0,
++        ship_speed_kn=4.0,
++        intent="bound for Brest",
++    )
++    w = make_world(7, "data/ships/merchant-brig.yaml", sc)
++    captain, farther = w.captain, {}
++    for pid, port in w.ports.ports.items():
++        captain.intent.destination = pid
++        begins = float(captain._fills()["lead_from"])
++        road = bearing_and_distance(port.anchorage.position, port.outer_road.position)[1]
++        assert begins >= max(6.0, road / units.NAUTICAL_MILE + C.ROAD_REACHED_NM), pid
++        if begins != 6.0:
++            farther[pid] = begins
++    assert len(w.ports.ports) >= 127
++    assert set(farther) == {
++        *("brest", "hyeres", "lisbon", "lorient", "paimboeuf"),
++        *("rochefort", "setubal", "st-malo", "vigo"),
++    }, farther
++    # and at Brest, off the road of Bertheaume, eight miles and more from the Bay
++    captain.intent.destination = "brest"
++    w.run(1150)
++    off = bearing_and_distance(w.position, w.ports.ports["brest"].anchorage.position)[1]
++    assert off > 8.0 * units.NAUTICAL_MILE
++    ours = "standing order 'the lead in pilot water'"
++    casts = [e for e in w.log if e.kind == "order.accepted" and e.actor == ours]
++    assert len(casts) >= 2, [(e.tick, e.kind, e.text) for e in w.log][-20:]
++    assert any(e.kind == "sounding" for e in w.log)
++
++
+ # -- the plan ---------------------------------------------------------------------------
+ 
+ 

@@ -21,9 +21,23 @@ def keel_off(pos, heading, length, f):
 sf = load_scenario(f"data/scenarios/{scen}.yaml")
 w = make_scenario_world(sf, seed=int(os.environ["SEED"]) if os.environ.get("SEED") else None); begin(w, sf); NOW["w"] = w
 AG = {}; PL = []; name = lambda h: getattr(getattr(h, "ship", None), "name", None) or h.id
-NEAR = {}
+NEAR = {}; ANCH = []; SEEN = {}
+def anchor_lines(t):
+    """Every line of every hull's own log that speaks of an anchor (faults 357 and 359): the order, by whom, the refusal, the bringing up; with her place off the nearest port's anchorage."""
+    for hid, h in list(w.hulls.items()):
+        log = getattr(h, "log", None)
+        if log is None: continue
+        i = SEEN.get(hid, 0); n = len(log)
+        if n < i: i = 0
+        SEEN[hid] = n
+        for e in log[i:n] if isinstance(log, list) else list(log)[i:n]:
+            if "anchor" not in e.text.lower() or e.kind.startswith(("lookout", "captain.plan", "clock")): continue
+            port = None
+            if h.position is not None and getattr(h, "dealings", None) is not None:
+                port = min(((round(bearing_and_distance(h.position, q.anchorage.position)[1]), pid) for pid, q in h.dealings.ports.items()), default=None)
+            ANCH.append([e.tick, name(h), e.kind, str(getattr(e, "actor", "") or ""), e.text[:220], getattr(getattr(h, "captain", None), "state", None), port, getattr(h, "shape", None)])
 while w.clock.tick < hours * 3600:
-    w.run(5); t = w.clock.tick
+    w.run(5); t = w.clock.tick; anchor_lines(t)
     for h in list(w.hulls.values()):
         if h.position is None or w.chart is None: continue
         k = name(h)
@@ -43,5 +57,5 @@ while w.clock.tick < hours * 3600:
         if k in AG and not ag and AG[k]["off"] is None: AG[k]["off"] = t
     if t % 3600 == 0: PL.append([t, w.log.digest()[:16], sorted([name(h), None if h.position is None else round(h.position.lat_deg, 6), None if h.position is None else round(h.position.lon_deg, 6)] for h in w.hulls.values())])
 last = [f"{e.tick} {e.kind} {e.text[:160]}" for e in w.log if e.kind in ("lookout.land_ahead", "port.pilot_warns", "ship.aground") or "passes the" in e.text or "crosses the" in e.text]
-json.dump({"scen": scen, "aground": AG, "over": OVER, "places": PL, "danger_lines": last, "digest": w.log.digest(), "wall": round(time.time() - t0)}, open(out, "w"))
+json.dump({"scen": scen, "aground": AG, "over": OVER, "places": PL, "danger_lines": last, "anchorings": ANCH, "digest": w.log.digest(), "wall": round(time.time() - t0)}, open(out, "w"))
 print(scen, round(time.time() - t0), "s", w.log.digest()[:16], "AGROUND", json.dumps(AG, ensure_ascii=False), "OVER", json.dumps(OVER, ensure_ascii=False), flush=True)

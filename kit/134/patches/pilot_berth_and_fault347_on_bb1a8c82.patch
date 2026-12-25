@@ -1,5 +1,9 @@
+WIP: the pilot passes a danger at half a cable from where it would strike
+
+
+---
 diff --git a/freesail/world/dealings.py b/freesail/world/dealings.py
-index 8b7bbb219..7f5303216 100644
+index 8b7bbb219..d9cefbbf5 100644
 --- a/freesail/world/dealings.py
 +++ b/freesail/world/dealings.py
 @@ -33,6 +33,7 @@ from freesail.world.ports import (
@@ -10,23 +14,7 @@ index 8b7bbb219..7f5303216 100644
      PILOT_BOARDS_UNDER_KN,
      PILOT_BOARDS_WITHIN_M,
      PILOT_COMES_OFF_OVER_KN,
-@@ -171,6 +172,7 @@ class Dealings:
-     pilot_inward: bool = True
-     warned: tuple[str, ...] = ()
-     shoal_warned_tick: int | None = None
-+    tide_out_told: bool = False  # his word on the tide, had for the weighing in hand
-     thick_said: bool = False
-     lay_in: str | None = None  # the port she last lay in, until she is out of its ground
- 
-@@ -447,6 +449,7 @@ class Dealings:
-             # water (package 37h) and conns her when he has the conn (package 45)
-             self._fix(self.ports[self.pilot_port], now)
-             self._warn(self.ports[self.pilot_port], now)
-+            self._tide_to_go_out(self.ports[self.pilot_port])
-             if self.conn:
-                 self._conn(self.ports[self.pilot_port], now)
-         if self.pilot is None and cutter is None:
-@@ -1900,7 +1903,12 @@ class Dealings:
+@@ -1900,7 +1901,12 @@ class Dealings:
          # not one it passes clear of: his track through the north pass of the Goulet
          # leaves the Mingan two cables to starboard, and a keep-off at the warning's berth
          # laid her two points onto the north shore's ledge (package 45c)
@@ -40,7 +28,81 @@ index 8b7bbb219..7f5303216 100644
          if found:
              f, _along, _off, side = found[0]
              deeper = "larboard" if side > 0 else "starboard"
-@@ -2037,10 +2045,62 @@ class Dealings:
+diff --git a/freesail/world/ports.py b/freesail/world/ports.py
+index 75a1fb41f..053d20332 100644
+--- a/freesail/world/ports.py
++++ b/freesail/world/ports.py
+@@ -214,6 +214,11 @@ PILOT_CONN_TURN_RAD = units.POINT / 2.0
+ # A danger is on his line when the line passes within its own extent and this much more
+ # (package 45c; judgement: none beyond the extent, a cable for a point rock).
+ PILOT_CONN_ON_THE_LINE_M = 0.0
++# And of those, one he keeps her off passes nearer than this to where the danger would strike
++# her (`Feature.strikes_within`; the lead's ruling under carried fault 330): he knows the rock,
++# and gives it half a cable, the least berth his own directions give, where a stranger gives it
++# a cable from its mark. No wider than the stranger's in any case.
++PILOT_BERTH_M = 0.5 * units.CABLE
+ # He cons her for a point on his leg this far ahead of where she is abreast of it (package
+ # 45c; judgement: a ship's turning circle and a half, a minute and a half at five knots).
+ PILOT_CONN_AHEAD_M = 2.0 * units.CABLE
+diff --git a/tests/test_rock_reach.py b/tests/test_rock_reach.py
+index 0c6aaa42b..3976e0d7f 100644
+--- a/tests/test_rock_reach.py
++++ b/tests/test_rock_reach.py
+@@ -377,3 +377,29 @@ def test_a_beacon_on_a_rock_is_seen_no_farther_than_the_rock(
+     if farthest_nm == C.DANGER_SEEN_NM:
+         assert "p" not in seen(farthest_nm + 0.1, 0.0)
+     assert (rock.id in seen(1.5, 0.0), rock.id in seen(1.5, 4.0)) == (True, False)
++
++
++# -- the pilot, who knows the rock ------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    "size, said, off, keeps_off",
++    [
++        (50.0, "source", 1.1 * HALF, True),
++        (50.0, "source", 150.0, False),  # today's cable had him lay her two points off it
++        (100.0, "", 150.0, True),
++        (0.0, "", 150.0, True),
++        (0.0, "", 1.1 * CABLE, False),  # and never wider than the cable
++    ],
++)
++def test_the_pilot_keeps_her_half_a_cable_from_where_a_rock_would_strike(
++    monkeypatch, size, said, off, keeps_off
++):
++    """His line for the mark passes the Black Rock at `off`, the rock to larboard: he lays her
++    two points off it only where it would be nearer than half a cable to her keel."""
++    rock = _cutter_at(Position(50.05, -5.0)).chart.find_feature("the Black Rock")
++    start = destination(destination(rock.position, 90.0, off), 180.0, 500.0)
++    w = _cutter_at(start)
++    monkeypatch.setitem(w.chart.features, rock.id, replace(rock, extent_m=size, extent_by=said))
++    found = w.dealings._conn_keep_off(w.dealings.ports["falmouth"], start, 0.0, 1800.0)
++    assert (found is not None and found[1] == "the Black Rock to larboard") is keeps_off
+WIP: the pilot says which tide serves to go out (carried fault 347, its first case)
+
+
+---
+diff --git a/freesail/world/dealings.py b/freesail/world/dealings.py
+index d9cefbbf5..7f5303216 100644
+--- a/freesail/world/dealings.py
++++ b/freesail/world/dealings.py
+@@ -172,6 +172,7 @@ class Dealings:
+     pilot_inward: bool = True
+     warned: tuple[str, ...] = ()
+     shoal_warned_tick: int | None = None
++    tide_out_told: bool = False  # his word on the tide, had for the weighing in hand
+     thick_said: bool = False
+     lay_in: str | None = None  # the port she last lay in, until she is out of its ground
+ 
+@@ -448,6 +449,7 @@ class Dealings:
+             # water (package 37h) and conns her when he has the conn (package 45)
+             self._fix(self.ports[self.pilot_port], now)
+             self._warn(self.ports[self.pilot_port], now)
++            self._tide_to_go_out(self.ports[self.pilot_port])
+             if self.conn:
+                 self._conn(self.ports[self.pilot_port], now)
+         if self.pilot is None and cutter is None:
+@@ -2043,10 +2045,62 @@ class Dealings:
              t = nxt
          return None
  
@@ -105,7 +167,7 @@ index 8b7bbb219..7f5303216 100644
          world = self.world
          tide = getattr(world, "tide", None)
          if tide is None:
-@@ -2053,23 +2113,19 @@ class Dealings:
+@@ -2059,23 +2113,19 @@ class Dealings:
          if not waters:
              return "no high water he can name today"
          hw_ut, height = waters[0]
@@ -135,7 +197,7 @@ index 8b7bbb219..7f5303216 100644
              )
          return (
              f"high water at {port.name} about {when}, the tide rising some {rise:.0f} feet; "
-@@ -2102,7 +2158,8 @@ class Dealings:
+@@ -2108,7 +2158,8 @@ class Dealings:
          q = question.lower()
          w = port.pilot.words
          if any(k in q for k in ("tide", "flood", "ebb", "high water", "serve", "when")):
@@ -145,7 +207,7 @@ index 8b7bbb219..7f5303216 100644
          if any(
              k in q for k in ("channel", "way in", "passage", "go in", "take her in", "entrance")
          ):
-@@ -2118,7 +2175,7 @@ class Dealings:
+@@ -2124,7 +2175,7 @@ class Dealings:
              course = units.point_name(math.radians(port.pilot.course_out_deg))
              return (
                  f"{self.pilot.name}: cast her on the {cast} tack and stand out {course} "
@@ -155,22 +217,10 @@ index 8b7bbb219..7f5303216 100644
          return f"{self.pilot.name}: {self.pilot_words(port)}"
  
 diff --git a/freesail/world/ports.py b/freesail/world/ports.py
-index 75a1fb41f..0dbaa5729 100644
+index 053d20332..0dbaa5729 100644
 --- a/freesail/world/ports.py
 +++ b/freesail/world/ports.py
-@@ -214,6 +214,11 @@ PILOT_CONN_TURN_RAD = units.POINT / 2.0
- # A danger is on his line when the line passes within its own extent and this much more
- # (package 45c; judgement: none beyond the extent, a cable for a point rock).
- PILOT_CONN_ON_THE_LINE_M = 0.0
-+# And of those, one he keeps her off passes nearer than this to where the danger would strike
-+# her (`Feature.strikes_within`; the lead's ruling under carried fault 330): he knows the rock,
-+# and gives it half a cable, the least berth his own directions give, where a stranger gives it
-+# a cable from its mark. No wider than the stranger's in any case.
-+PILOT_BERTH_M = 0.5 * units.CABLE
- # He cons her for a point on his leg this far ahead of where she is abreast of it (package
- # 45c; judgement: a ship's turning circle and a half, a minute and a half at five knots).
- PILOT_CONN_AHEAD_M = 2.0 * units.CABLE
-@@ -1225,6 +1230,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
+@@ -1230,6 +1230,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
          "_launch_cutter",
          "_leg_made",
          "_legs_judged",
@@ -178,7 +228,7 @@ index 75a1fb41f..0dbaa5729 100644
          "_made_good_on",
          "_muster_recruits",
          "_note_lay_in",
-@@ -1238,6 +1244,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
+@@ -1243,6 +1244,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
          "_stream_at",
          "_stream_turn",
          "_tick_pilot",
@@ -186,7 +236,7 @@ index 75a1fb41f..0dbaa5729 100644
          "_tide_words",
          "_track_marks",
          "_turn_high",
-@@ -1302,6 +1309,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
+@@ -1307,6 +1309,7 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
          "take_conn_back",
          "thick_said",
          "tick",
@@ -251,37 +301,3 @@ index 8bbd35b63..e498df364 100644
  def test_no_pilot_comes_off_by_night_to_a_ship_at_anchor_or_to_one_without_way():
      night = world_at(SOUTH_OF_FALMOUTH, heading=0.0, speed=4.0, start=datetime(1805, 6, 10, 1, 0))
      night.submit("set plain sail")
-diff --git a/tests/test_rock_reach.py b/tests/test_rock_reach.py
-index de6b23336..dda69ce08 100644
---- a/tests/test_rock_reach.py
-+++ b/tests/test_rock_reach.py
-@@ -377,3 +377,29 @@ def test_a_beacon_on_a_rock_is_seen_no_farther_than_the_rock(
-     if farthest_nm == C.DANGER_SEEN_NM:
-         assert "p" not in seen(farthest_nm + 0.1, 0.0)
-     assert (rock.id in seen(1.5, 0.0), rock.id in seen(1.5, 4.0)) == (True, False)
-+
-+
-+# -- the pilot, who knows the rock ------------------------------------------------------------
-+
-+
-+@pytest.mark.parametrize(
-+    "size, said, off, keeps_off",
-+    [
-+        (50.0, "source", 1.1 * HALF, True),
-+        (50.0, "source", 150.0, False),  # today's cable had him lay her two points off it
-+        (100.0, "", 150.0, True),
-+        (0.0, "", 150.0, True),
-+        (0.0, "", 1.1 * CABLE, False),  # and never wider than the cable
-+    ],
-+)
-+def test_the_pilot_keeps_her_half_a_cable_from_where_a_rock_would_strike(
-+    monkeypatch, size, said, off, keeps_off
-+):
-+    """His line for the mark passes the Black Rock at `off`, the rock to larboard: he lays her
-+    two points off it only where it would be nearer than half a cable to her keel."""
-+    rock = _cutter_at(Position(50.05, -5.0)).chart.find_feature("the Black Rock")
-+    start = destination(destination(rock.position, 90.0, off), 180.0, 500.0)
-+    w = _cutter_at(start)
-+    monkeypatch.setitem(w.chart.features, rock.id, replace(rock, extent_m=size, extent_by=said))
-+    found = w.dealings._conn_keep_off(w.dealings.ports["falmouth"], start, 0.0, 1800.0)
-+    assert (found is not None and found[1] == "the Black Rock to larboard") is keeps_off

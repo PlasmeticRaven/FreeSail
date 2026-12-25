@@ -1,0 +1,630 @@
+A captain whom the tide stops in the road waits there and weighs when it serves (carried fault 312)
+
+At nineteen ports the anchorage lies beyond a cable's reach of the road where a captain may be
+stopped, and one who anchored there for the tide was "in port": he never went in. He now knows why
+he lies there. He is not in port while he waits; he weighs himself by day when the tide serves with
+three hours of it left; and the mark he waited at is counted reached when he does. After two days
+the log says so once a day. A squadron's book reads the wait too.
+
+Truth 7-1113 (slow) holds the whole of it at Brest.
+
+
+---
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index de00a97bc..0bca98184 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -589,6 +589,30 @@ IN_PORT_NM = 2.0
+ # by with a little in hand for the stream (Fincham's "seldom within six points").
+ ENTRY_POINTS = 6.0
+ 
++# The wait short of a port (fault 312; `Captain._wait_for_it`). Three hours of the tide to run
++# when he weighs: the longest way up, Setubal's 10.7 miles, takes a merchant brig about two and
++# a half at four and a half knots over the ground (judgement). An order to weigh that came to
++# nothing is given again after a quarter of an hour. She lies yet where she waited while she is
++# within two miles of the mark: a road counts as reached at a mile and a half.
++WAITS_TIDE_LEFT_H = 3.0
++WAITS_TRIES_EVERY_S = 900
++WAITS_WITHIN_NM = 2.0
++
++
++def beyond_her_reach(port: Any, at: Position) -> bool:
++    """Whether the port's own anchorage and mooring both lie farther from `at` than the port's
++    reach (package 45, item 3 (b)): she does no business from there, and goes up first."""
++    spots = (port.anchorage, port.mooring)
++    near = min(bearing_and_distance(at, spot.position)[1] for spot in spots)
++    return near > port.reach_nm * units.NAUTICAL_MILE
++
++
++def lies_in_port(captain: Any, p: Any) -> bool:
++    """Whether he counts himself in port where the port's own reading has her: not while he
++    waits in its outer road to go up."""
++    return bool(getattr(p, "in_port", "")) and getattr(captain, "_waits", None) is None
++
++
+ # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
+ # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
+ # out of its bolt-ropes is replaced from the sail room when the wind is under
+@@ -2083,6 +2107,22 @@ class Perception:
+             flood = not ebb
+         return ebb if which == "ebb" else flood
+ 
++    def tide_left_h(self, which: str) -> float | None:
++        """The hours the flood or the ebb has yet to run by the same almanac: none if it is not
++        running now, None with no table."""
++        running = self.tide_is(which)
++        if running is None:
++            return None
++        if not running:
++            return 0.0
++        now = self.now
++        hours = [(t - now).total_seconds() / 3600.0 for t in self.high_waters]  # type: ignore[operator]
++        after = min((h for h in hours if h > 0.0), default=None)
++        if which == "flood":
++            return after
++        before = max((h for h in hours if h <= 0.0), default=None)
++        return 6.2 + before if before is not None else (after or 6.2) - 6.2
++
+ 
+ # ---------------------------------------------------------------------------
+ # The captain
+@@ -2156,6 +2196,10 @@ class Judgement:
+     _wind_log: list[tuple[int, float]]
+     _business: dict[str, Any]
+     _waiting_at_road: bool
++    # fault 312: he lies at anchor short of a port whose own anchorage is beyond her reach, to
++    # go up when he can (`Captain._anchor_to_wait`): not in port, nor her voyage done. A class
++    # default, so that a checkpoint from before loads; the far body never waits
++    _waits: dict[str, Any] | None = None
+     # the strangers this captain has done with (package 43): a chase given up as stale is
+     # not taken up again while she is in sight, as a sail spoken is a stranger no more
+     given_up: set[str] = frozenset()  # type: ignore[assignment]
+@@ -2522,7 +2566,7 @@ class Judgement:
+         if name == "anchored":
+             return p.anchor_down
+         if name == "anchored in port":
+-            return p.anchor_down and bool(p.in_port)
++            return p.anchor_down and lies_in_port(self, p)
+         if name == "sheltered":
+             return p.anchor_down
+         if name == "aground":
+@@ -2934,6 +2978,7 @@ class Captain(Judgement):
+         self.doctrine = load_doctrine(self.role)
+         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+         self._business = {}
++        self._waits = None
+         self.error = ""
+         if self.state is not None:
+             self._leave(self.state)
+@@ -3014,9 +3059,7 @@ class Captain(Judgement):
+         if not getattr(self, "aside", False):
+             raise ValueError(f"{self.name} is not standing aside; he commands her.")
+         self.aside = False
+-        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+-        self._business = {}
+-        self.last_judged = -1
++        self._from_where_she_is()
+         return f"{self.name} carries on: {self.intent.words if self.intent else ''}"
+ 
+     def strike_state(self) -> None:
+@@ -3060,7 +3103,16 @@ class Captain(Judgement):
+         self.over_head_until = None
+         self.over_head_order = ""
+         self.over_head_event = ""
+-        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
++        self._from_where_she_is()
++
++    def _from_where_she_is(self) -> None:
++        """His plan dropped, to be worked afresh at his next judgement; kept where she still
++        lies at the anchor he let go to wait for the tide or the wind (fault 312), or he would
++        take the road for his port."""
++        if self._waits is not None and not self._still_waits():
++            self._waits = None
++        if self._waits is None:
++            self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+         self._business = {}
+         self.last_judged = -1
+ 
+@@ -3188,7 +3240,7 @@ class Captain(Judgement):
+     def _first_state(self, p: Perception) -> str:
+         if p.aground:
+             return "in distress"
+-        if p.anchor_down and p.in_port:
++        if p.anchor_down and lies_in_port(self, p):
+             self._departing = p.in_port
+             return "in port"
+         if p.anchor_down:
+@@ -3210,6 +3262,8 @@ class Captain(Judgement):
+         old = self.state
+         if old is not None:
+             self._leave(old)
++        if state != "at anchor" and self._waits is not None:
++            self._wait_over(state)  # before the state's book is filled with the leg in hand
+         self.state = state
+         self._state_entered = world.clock.tick
+         lines = self._book_lines(state)
+@@ -3554,6 +3608,8 @@ class Captain(Judgement):
+         elif state == "at anchor":
+             if "ship.under_way" in kinds or "ship.weighed" in kinds:
+                 self._waiting_at_road = False
++            elif self._waits is not None:
++                self._wait_for_it(p)
+         if "sail.across_the_stern" in kinds and state not in ("hove to for weather", "in distress"):
+             self._across_the_stern(events)
+         if "sail.across_the_bow" in kinds and state not in ("hove to for weather", "in distress"):
+@@ -4321,9 +4377,8 @@ class Captain(Judgement):
+                 return
+             port = self._port_of(leg.port)
+             where = port.name if port is not None else leg.words
+-            self._waiting_at_road = True
+-            self.give("come to an anchor", why=f"the wind does not serve to enter {where}")
+-            self._enter("at anchor")
++            why = f"the wind does not serve to enter {where}"
++            self._anchor_to_wait(leg, "wind", why, reached=False)
+             return
+         if p.pilot_conn and self._inner_leg():
+             # the pilot conns her (package 45): no course of the captain's fights his, the
+@@ -4529,19 +4584,16 @@ class Captain(Judgement):
+         if leg.kind == "road":
+             port = self._port_of(leg.port)
+             if port is not None and not self._tide_serves(port, p, "enter"):
+-                self._waiting_at_road = True
+-                self.give("come to an anchor", why=f"the tide does not serve to enter {port.name}")
+-                self._enter("at anchor")
++                why = f"the tide does not serve to enter {port.name}"
++                self._anchor_to_wait(leg, "tide", why)
+                 return
+         stop_here = self._entry_stop is not None and self.leg_i == self._entry_stop
+         if stop_here and leg.kind != "anchorage":
+             # as far in as the wind serves (package 45, item 3a): the next leg lies too
+             # near the wind, and this is the last anchorage he can reach
+             self._entry_stop = None
+-            self._waiting_at_road = True
+             why = f"at {leg.words}; the wind does not serve farther in"
+-            self.give("come to an anchor", why=why)
+-            self._enter("at anchor")
++            self._anchor_to_wait(leg, "wind", why)
+             return
+         if leg.kind == "anchorage":
+             self._entry_stop = None
+@@ -4705,6 +4757,114 @@ class Captain(Judgement):
+             return True
+         return bool(serves) and p.daylight == "day"
+ 
++    # -- the wait short of the port (fault 312) ----------------------------------------
++
++    def _anchor_to_wait(self, leg: Leg, cause: str, why: str, reached: bool = True) -> None:
++        """Come to an anchor short of the port, for its tide or for the wind (`cause`), at a
++        mark of the way in (`reached`) or before it. Where the port's own anchorage and mooring
++        both lie beyond its reach from there (package 45, item 3 (b); Brest's road is eight
++        miles from it), it is a wait, kept until she is under way again: she is not in port, and
++        he weighs himself (`_wait_for_it`). Within the reach she is in port, and does her
++        business from the road by the boat."""
++        port = self._port_of(leg.port)
++        nav = getattr(self.world, "navigation", None)
++        here = nav.account_now() if nav is not None else None
++        at = leg.position if reached else here
++        self._waits = None
++        if port is not None and at is not None and beyond_her_reach(port, at):
++            self._waits = {
++                "port": port.id,
++                "cause": cause,
++                "at": at,
++                "reached": reached,
++                "since": self.world.clock.tick,
++            }
++        self._waiting_at_road = True
++        self.give("come to an anchor", why=why)
++        self._enter("at anchor")
++
++    def _still_waits(self) -> bool:
++        """Whether she lies yet at the anchor she let go to wait: not weighed since by another
++        hand and brought up elsewhere."""
++        waits, nav = self._waits, getattr(self.world, "navigation", None)
++        here = nav.account_now() if nav is not None else None
++        if waits is None or here is None or not Perception.read(self.world).anchor_down:
++            return False
++        return bearing_and_distance(here, waits["at"])[1] <= WAITS_WITHIN_NM * units.NAUTICAL_MILE
++
++    def _wait_over(self, state: str) -> None:
++        """She has left the anchor she waited at. Under way for the port, the mark she waited at
++        is behind her and counted reached: the captain who still had it in hand put about for it
++        while the pilot steered in, and lost her."""
++        waits, self._waits = self._waits, None
++        self._waiting_at_road = False
++        if not waits or not waits.get("lain") or state in ("in port", "in distress"):
++            return
++        self._business.pop("course_not_laid", None)
++        self._business.pop("conn_given", None)
++        self._business.pop("conn_refused", None)
++        if waits["reached"] and self.leg_i < len(self.legs) - 1:
++            self.leg_i += 1
++
++    def _way_up_serves(self, p: Perception) -> bool:
++        """Whether the wind serves from where she waits as far as the next place she can lie."""
++        waits = self._waits or {}
++        nav = getattr(self.world, "navigation", None)
++        at = nav.account_now() if nav is not None else None
++        if at is None or p.wind_from_deg is None:
++            return True
++        for leg in self.legs[self.leg_i + (1 if waits.get("reached") else 0) :]:
++            bearing, _ = bearing_and_distance(at, leg.position)
++            off = abs(units.wrap_pi(math.radians(bearing - p.wind_from_deg)))
++            if off < ENTRY_POINTS * units.POINT:
++                return False
++            if leg.kind in ("road", "anchorage"):
++                return True
++            at = leg.position
++        return True
++
++    def _wait_for_it(self, p: Perception) -> None:
++        """At anchor short of the port, once a minute: he weighs and goes up when the tide
++        serves with `WAITS_TIDE_LEFT_H` of it to run, by day, with a mile to be seen and the
++        wind fair for the way (`_way_up_serves`). The book's own order, at the turn of the tide,
++        is left as it is; it is not given where the turn comes by night, nor where the scenario
++        keeps no weather."""
++        waits = self._waits
++        port = self._port_of(waits["port"]) if waits is not None else None
++        if waits is None or port is None or not p.anchor_down:
++            return
++        waits["lain"] = True
++        tick = self.world.clock.tick
++        days = (tick - waits["since"]) // 86400
++        if days >= 2 and days > waits.get("said", 0):
++            waits["said"] = days
++            self.world.record(
++                Severity.NOTABLE,
++                "captain.plan",
++                f"{self.name} has waited {days} days at anchor for the {waits['cause']} to go "
++                f"up to {port.name}.",
++                actor=actor_for("at anchor"),
++            )
++        if p.manoeuvre not in ("", "none") or p.boat_away:
++            return
++        if tick - waits.get("tried", -WAITS_TRIES_EVERY_S) < WAITS_TRIES_EVERY_S:
++            return
++        if p.daylight != "day" or p.visibility in ("a mile", "a cable"):
++            return
++        if not self._tide_serves(port, p, "enter") or not self._way_up_serves(p):
++            return
++        wanted = str((getattr(port, "tide", None) or {}).get("enter_on") or "")
++        left = p.tide_left_h(wanted) if wanted in ("flood", "ebb") else None
++        if left is not None and left < WAITS_TIDE_LEFT_H:
++            return
++        waits["tried"] = tick
++        cast = getattr(port.pilot, "cast", "starboard")
++        tide = "the tide serves" if left is not None else "the wind serves"
++        self.give(
++            f"get under way on the {cast} tack and steer {self._course_in(port)}",
++            why=f"{tide} to enter {port.name}",
++        )
++
+     # -- in port: the business --------------------------------------------------------
+ 
+     def _ready_for_sea(self, p: Perception) -> bool:
+diff --git a/freesail/world/squadrons.py b/freesail/world/squadrons.py
+index 52887992a..d5b0b0139 100644
+--- a/freesail/world/squadrons.py
++++ b/freesail/world/squadrons.py
+@@ -815,6 +815,7 @@ class Squadron:
+             m for m, off in self.off_station_m.items() if off > 3.0 * tol and self._behind(world, m)
+         ]
+         in_station = all(off <= 2.0 * tol for off in self.off_station_m.values())
++        from freesail.world.captains import lies_in_port
+         from freesail.world.signals import light_now
+ 
+         state = str(getattr(cap, "state", "") or "")
+@@ -830,7 +831,7 @@ class Squadron:
+             "state": state,
+             "wind_kn": float(getattr(p, "wind_kn", 0.0) or 0.0),
+             "wind_from": float(getattr(p, "wind_from_deg", 0.0) or 0.0),
+-            "in_port": bool(getattr(p, "in_port", "")),
++            "in_port": lies_in_port(cap, p),
+             "stragglers": list(self.stragglers),
+         }
+ 
+diff --git a/tests/test_wait_in_the_road.py b/tests/test_wait_in_the_road.py
+new file mode 100644
+index 000000000..54cea95bf
+--- /dev/null
++++ b/tests/test_wait_in_the_road.py
+@@ -0,0 +1,299 @@
++"""A captain who anchors short of his port to wait for its tide is not in port (carried fault 312;
++package 45, item 3 (b); the lead's ruling of 25 December 2026): he waits, and he weighs himself and
++goes up when the tide serves. It holds at the ports whose own anchorage lies beyond the reach of
++their outer road; at the others he is in port in the road, as he was."""
++
++from __future__ import annotations
++
++from datetime import datetime, timedelta
++
++import pytest
++
++from freesail import units
++from freesail.api.session import make_world
++from freesail.core.world import Scenario
++from freesail.world import captains as C
++from freesail.world.geo import Position, bearing_and_distance
++
++BRIG = "data/ships/merchant-brig.yaml"
++ROADS = {"brest": (48.335, -4.695), "falmouth": (50.140, -5.028)}  # in the outer road of each
++FROM = {"brest": Position(48.25, -5.0), "falmouth": Position(50.0, -5.0)}
++# the outer roads from which neither the anchorage nor the mooring is within the port's reach
++BEYOND = {
++    "alfaques",
++    "algeciras",
++    "brest",
++    "cadiz",
++    "ferrol",
++    "le-havre",
++    "lisbon",
++    "lorient",
++    "paimboeuf",
++    "poole",
++    "port-mahon",
++    "portsmouth",
++    "rochefort",
++    "royan",
++    "san-fiorenzo",
++    "setubal",
++    "st-malo",
++    "torbay",
++    "vigo",
++}
++
++
++def _off(ship: str, at, start: datetime, wind: float = 270.0, **more):
++    sc = Scenario(
++        start_time=start,
++        wind_from_deg=wind,
++        wind_speed_kn=12.0,
++        gustiness=0.0,
++        variability=0.0,
++        position={"lat_deg": at[0], "lon_deg": at[1]},
++        region="channel-west",
++        ports=["falmouth", "brest"],
++        nation="denmark",
++        **more,
++    )
++    return make_world(7, ship, sc)
++
++
++def in_the_road(pid: str, hour: int = 18, name: str = "", reached: bool = True):
++    """At anchor in the port's outer road, her captain bound in and come to the road's mark
++    by his plan as the tide begins to run out: what he does there is his own."""
++    w = _off(BRIG, ROADS[pid], datetime(1805, 6, 12, hour, 0), ship_heading_deg=200.0)
++    w.submit("let go the best bower")
++    w.run(300)
++    cap = w.captain
++    cap.set_intent(f"bound for {name or pid.capitalize()}")
++    figures = cap._berth_figures()
++    cap.legs = C.Planner(w).legs_for(cap.intent, FROM[pid], "", figures)
++    cap.leg_i = [leg.kind for leg in cap.legs].index("road")
++    cap.state = "on passage"
++    cap._leg_reached(cap.legs[cap.leg_i], C.Perception.read(w))
++    return w, cap
++
++
++def said(w, *words):
++    return [e.text for e in w.log if all(x in e.text for x in words)]
++
++
++# -- where it holds ---------------------------------------------------------------------------
++
++
++def test_the_ports_whose_anchorage_lies_beyond_the_reach_of_their_road_are_nineteen():
++    """By name, so that a port's file that moves its road or its anchorage is seen to move it
++    into the rule or out of it."""
++    from tests.test_ports import _track_world
++
++    ports = _track_world().dealings.ports
++    beyond = {pid for pid, q in ports.items() if C.beyond_her_reach(q, q.outer_road.position)}
++    assert beyond == BEYOND and len(ports) > 120
++
++
++def test_in_brests_outer_road_for_the_tide_he_is_not_in_port_and_her_voyage_is_not_done():
++    w, cap = in_the_road("brest")
++    assert said(w, "the tide does not serve to enter Brest") or cap.state == "at anchor"
++    w.run(900)
++    assert w.at_anchor and C.Perception.read(w).in_port == "brest"  # the port's own reading
++    assert cap.state == "at anchor" and not cap.intent.done
++    assert not said(w, "in port (bound for Brest)")
++
++
++def test_in_falmouths_outer_road_he_is_in_port_as_he_was():
++    """Carrick Road is within the reach of the outer road: he does his business from it."""
++    w, cap = in_the_road("falmouth")
++    assert cap.state == "at anchor" and cap._waiting_at_road and cap._waits is None
++    w.run(120)
++    assert cap.state == "in port" and cap.intent.done
++
++
++# -- when he weighs ---------------------------------------------------------------------------
++
++
++def _fair(cap, **more) -> C.Perception:
++    """What he sees when all serves: a June noon, the flood with five hours to run."""
++    p = C.Perception.read(cap.world)
++    p.now = datetime(1805, 6, 13, 12, 0)
++    p.high_waters = [p.now - timedelta(hours=7.4), p.now + timedelta(hours=5)]
++    p.daylight, p.visibility, p.wind_from_deg = "day", "", 270.0
++    p.manoeuvre, p.boat_away, p.anchor_down = "none", False, True
++    for key, value in more.items():
++        setattr(p, key, value)
++    return p
++
++
++@pytest.fixture
++def waiting(monkeypatch):
++    w, cap = in_the_road("brest")
++    orders: list[str] = []
++    monkeypatch.setattr(cap, "give", lambda text, why="": orders.append(f"{text} ({why})"))
++    return w, cap, orders
++
++
++NOON = datetime(1805, 6, 13, 12, 0)
++
++
++@pytest.mark.parametrize(
++    "held_by",
++    [
++        {"daylight": "night"},
++        {"visibility": "a mile"},
++        {"visibility": "a cable"},
++        {"high_waters": [NOON - timedelta(hours=2), NOON + timedelta(hours=10.4)]},  # the ebb
++        {"high_waters": [NOON - timedelta(hours=9.9), NOON + timedelta(hours=2.5)]},  # too late
++        {"wind_from_deg": 90.0},  # foul up the Goulet
++        {"manoeuvre": "get under way"},
++        {"boat_away": True},
++        {"anchor_down": False},
++    ],
++)
++def test_one_thing_that_does_not_serve_keeps_him_at_his_anchor(waiting, held_by):
++    _, cap, orders = waiting
++    cap._wait_for_it(_fair(cap, **held_by))
++    assert not orders
++
++
++def test_when_all_serves_he_weighs_and_if_it_comes_to_nothing_he_tries_again(waiting):
++    w, cap, orders = waiting
++    cap._wait_for_it(_fair(cap))
++    assert len(orders) == 1 and orders[0].startswith("get under way on the ")
++    assert orders[0].endswith("(the tide serves to enter Brest)")
++    cap._wait_for_it(_fair(cap))
++    assert len(orders) == 1  # not every minute
++    w.clock.tick += C.WAITS_TRIES_EVERY_S
++    cap._wait_for_it(_fair(cap))
++    assert len(orders) == 2
++
++
++def test_after_two_days_he_says_so_once_a_day(waiting):
++    w, cap, _ = waiting
++    since = w.clock.tick
++    for hours in range(0, 24 * 4):
++        w.clock.tick = since + 3600 * hours
++        cap._wait_for_it(_fair(cap, daylight="night"))
++    days = [t for t in said(w, "has waited") if "for the tide to go up to Brest" in t]
++    assert len(days) == 2 and "2 days" in days[0] and "3 days" in days[1]
++
++
++@pytest.mark.parametrize(
++    "which, before, after, left",
++    [
++        ("flood", 7.4, 5.0, 5.0),
++        ("flood", 2.0, 10.4, 0.0),
++        ("ebb", 2.0, 10.4, 4.2),
++        ("ebb", 7.4, 5.0, 0.0),
++    ],
++)
++def test_the_hours_a_tide_has_yet_to_run(which, before, after, left):
++    p = C.Perception(tick=0, now=NOON)
++    assert p.tide_left_h(which) is None  # no table
++    p.high_waters = [NOON - timedelta(hours=before), NOON + timedelta(hours=after)]
++    assert p.tide_left_h(which) == pytest.approx(left)
++
++
++# -- what becomes of the plan -----------------------------------------------------------------
++
++
++def test_when_he_weighs_the_mark_he_waited_at_is_behind_him(waiting):
++    """With the road yet in hand he put about for it while the pilot steered in, and struck."""
++    _, cap, _ = waiting
++    road = cap.leg_i
++    cap._wait_for_it(_fair(cap, daylight="night"))  # she has lain there
++    cap._enter("on passage")
++    assert cap.leg_i == road + 1 and cap._waits is None and not cap._waiting_at_road
++    cap._enter("at anchor")
++    cap._enter("on passage")
++    assert cap.leg_i == road + 1  # once
++
++
++def test_if_she_never_lay_there_the_road_is_still_his_mark(waiting):
++    """The anchoring refused, she is under way the next minute: she has reached nothing."""
++    _, cap, _ = waiting
++    road = cap.leg_i
++    cap._enter("on passage")
++    assert cap.leg_i == road and cap._waits is None
++
++
++def test_stopped_by_the_wind_short_of_a_mark_he_has_that_mark_yet_to_reach(waiting):
++    _, cap, orders = waiting
++    cap.leg_i += 1
++    leg = cap.legs[cap.leg_i]
++    cap._anchor_to_wait(leg, "wind", "the wind does not serve to enter Brest", reached=False)
++    assert cap._waits["cause"] == "wind"
++    cap._wait_for_it(_fair(cap, wind_from_deg=90.0))
++    assert not [x for x in orders if "get under way" in x]
++    cap._wait_for_it(_fair(cap))
++    assert [x for x in orders if "get under way" in x]
++    cap._enter("on passage")
++    assert cap.legs[cap.leg_i] is leg
++
++
++def test_the_players_hand_and_carry_on_leave_him_waiting_unless_she_has_been_moved():
++    w, cap = in_the_road("brest")
++    w.run(120)
++    legs, at = list(cap.legs), cap.leg_i
++    w.submit("hoist the colours")  # the player's hand: he stands aside
++    assert cap.aside
++    cap.carry_on()
++    w.run(120)
++    assert cap.state == "at anchor" and not cap.intent.done
++    assert (cap.legs, cap.leg_i) == (legs, at)
++    cap._waits["at"] = Position(48.40, -4.90)  # as if she had been weighed and brought up here
++    w.submit("sound the well")
++    assert cap.aside
++    cap.carry_on()
++    assert cap._waits is None and not cap.legs
++    w.run(120)
++    assert cap.state == "in port"  # told to lie there by another hand: in port, as she was
++
++
++def test_a_new_errand_ends_the_wait():
++    _, cap = in_the_road("brest")
++    assert cap._waits
++    cap.set_intent("bound for Falmouth")
++    assert cap._waits is None
++
++
++def test_a_commander_who_waits_in_the_road_is_not_in_port_to_his_squadron():
++    from types import SimpleNamespace
++
++    from freesail.world.squadrons import Squadron
++
++    w, cap = in_the_road("brest")
++    w.run(120)
++    a_set = SimpleNamespace(knob=lambda key, other: other, stragglers=[], off_station_m={})
++
++    def in_port():
++        percept = Squadron._set_perception(a_set, w, cap, C.Perception.read(w))
++        return Squadron._stimulus(a_set, "commander in port", percept)
++
++    assert not in_port()
++    cap._waits = None
++    assert in_port()
++
++
++# -- the whole of it --------------------------------------------------------------------------
++
++
++@pytest.mark.slow
++def test_truth_7_1113_a_brig_that_missed_the_tide_at_brest_goes_up_on_the_next_days():
++    """A merchant brig bound for Brest from the Iroise in the afternoon anchors in the road of
++    Bertheaume, eight miles short, the tide run out. She lies there the night, not in port, goes
++    up the Goulet on the next day's flood, and her voyage is done in the Bay of Brest. She had
++    lain in the road for good, in port by her captain's book."""
++    start = datetime(1805, 6, 12, 14, 0)
++    more = {"ship_heading_deg": 90.0, "ship_speed_kn": 4.0, "intent": "bound for Brest"}
++    w = _off(BRIG, (48.25, -5.0), start, **more)
++    port, cap = w.ports.ports["brest"], w.captain
++    lay = weighed = None
++    while w.clock.tick < 30 * 3600 and not cap.intent.done:
++        w.run(60)
++        assert not w.ship.extra.get("aground")
++        if w.at_anchor and lay is None:
++            lay = w.clock.ship_time
++        if lay and weighed is None and not w.at_anchor:
++            weighed = w.clock.ship_time
++    assert lay and lay.day == 12 and weighed and weighed.day == 13 and 6 <= weighed.hour <= 18
++    off = bearing_and_distance(w.position, port.anchorage.position)[1]
++    assert cap.intent.done and off < 0.6 * units.NAUTICAL_MILE

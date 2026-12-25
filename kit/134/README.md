@@ -14,12 +14,21 @@ The scripts only read a tree and print, or write a result beside themselves. The
 | `win313.py SHIP HOUR WIND FROM TO` | The whole log of a stretch of the St Malo case, with way, heading, water under her and the work in hand. |
 | `e330.py OUT SCENARIO HOURS` | The reach's day: every hull that passes over a danger's own ground at any water, with the least distance and the water over it, every grounding, and the digest and places each hour. |
 | `out344.py`, `ports344.sh` | A schooner sailed out of a port's berth. |
+| `heldday.py` | A day of `prize-home` with a made-up model at the prize's captain's station that only stands by: when she is told, and when she strikes. |
+| `anch.py`, `read359.py` | From a day's log: who gave each order to anchor, and where. |
 
 `days/w1_*.json` are the 49 shipped scenarios for a day at bb4a20b8 (faults 282 and 315). `days/g6_*.json` are 35 of them with the planner's guards at c19868ac.
 
+
 ## Counts by geometry, no ship sailed
 
+`count359.py`, `count359b.py` (at which ports the depth alone would let go the anchor, and how far short), `twomarks.py` (ports whose road has two marks), `covered2.py` (dangers the tide can cover, by their distance from the coast).
+
 `marks344b.py` (a port's marks out), `road312.py` (outer roads against the reach of the anchorage), `ways330c.py` (ports' ways over a danger), `berths330.py`, `roads344.py`, `audit330.py` (which dangers a lead cast at intervals would tell of; the roads farthest from their anchorage), `pilot330.py` (where each port's pilot lays her off a danger, by three rules).
+
+## Searches
+
+`deadseed.py` (tests that take a seed and do not use it, or write it where nothing reads it), `fidcount.py` (how many ships a day has at each detail).
 
 ## Trials
 
@@ -29,14 +38,16 @@ The scripts only read a tree and print, or write a result beside themselves. The
 
 Each name ends with the commit it applies to.
 
-| Patch | State |
+| Patch | State on 25 December |
 |---|---|
-| `fault330_and_354_reach_c1c9e62d.patch` | The reach of a rock, built with its tests, and a beacon on a rock seen no farther than the rock. Not run whole; not named. |
-| `fault313_anchor_first_0ff0e0e1.patch` | The order to anchor goes before the casts and the bracing, with its tests. Its pins are being measured; not named. |
-| `pilot_berth_and_fault347_on_the_reach.patch` | The pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on top of the patch above. Not named. |
-| `fault312_trial_58e508f7.patch` | A captain waits in an outer road for the tide. A trial, for the design page. |
+| `fault312_waits_for_the_tide_on_c1c9e62d.patch` | A captain whom the tide stops in the outer road waits there and weighs when it serves. Built as ruled; its slow truth, the four Brest days and its report are still to do. |
+| `faults316_and_364_noon_on_c1de01f6.patch` | Two commits: a run since noon is not run on over a ship's sleep; a ship asleep at noon works her noon then. Tests pass; the count of days is still to do. |
+| `fault360_the_books_lead_on_c1c9e62d.patch` | The book's lead begins where the captain's own casts stop: nine ports. Waits for the reach. |
+| `pilot_berth_and_fault347_on_bb1a8c82.patch` | Two commits: the pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on the reach. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
+
+The reach (330, 354) and the anchor before the lead (313) are no longer here: they are on branches of their own, `claude/pkg-134-reach` and `claude/pkg-134-anchor`.
 
 ## Drafts
 

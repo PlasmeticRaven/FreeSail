@@ -1,0 +1,119 @@
+# How a captain comes to his anchor
+
+A design note by package 134's builder, 25 December 2026, for the lead and the owner. It covers carried faults 357 and 359, with 313 (built) and easy sail (not built) beside them, because all four are one subject. Nothing here is built except 313.
+
+## In brief
+
+- **Today most captains let go their anchor by the depth of water, not by the place.** At 67 of the 127 ports that can happen more than half a mile short of the berth.
+- **A captain refused his berth gives no further order,** and she drives on until she strikes.
+- **Proposed:** he anchors where the anchorage is, with room reckoned from the way she has on; the lead is his guard and not his signal; the pilot's charge is done at the berth and not before; and a captain refused comes in again, or anchors where he may.
+- **Two commits, and neither needs easy sail.** Easy sail on the way in is a third thing, separate, and the owner's to want or not.
+
+## 1. What happens today
+
+**He lets go by the depth alone (359).** Nine captains' books hold the same sentence: "at a sounding, if the distance to the anchorage is under 1.8 miles and the depth of water is under so many fathoms and the speed is over 2 knots then come to an anchor". The fathoms are the anchorage's own depth and two more. Nothing in it asks whether she has come to the berth. Where the way in is no deeper than the berth, she lets go on the way in.
+
+- At Dartmouth a frigate lets go between the two castles, 1,206 m short.
+- At Falmouth she lets go abreast of the Black Rock, over a mile short of Carrick Road, and swings on to it. That is carried fault 243, and it has no other cause. The evidence: at the four seeds of `prize-home` where she strikes (of 34 sailed) her log has the anchor ordered "by standing order 'the anchorage'", between 17:19 and 17:44, in seven or eight fathoms. She was 223 to 278 m from the Black Rock and over a mile short of Carrick Road, with 34 to 41 fathoms of cable to veer. She struck by swinging, with no sail on her, between 16 and 106 minutes later.
+
+**He has a second and better way (his plan).** At the last leg he orders the anchor when he is within half a mile of the mark, by his account. The sentence goes before it.
+
+**Refused, he does nothing (357).** His plan ends when he gives the order, whether or not the anchor goes down. If the water is too little for her, or the anchoring fails, he has no leg left and no order to give.
+
+**The pilot calls his charge done** when she is brought up within two miles of any of the port's places, and names the nearest as the place where she lies.
+
+## 2. The count
+
+By the chart of the trunk c1c9e62d, at low water, along each port's marks from the sea to the anchorage.
+
+| The sentence is true | Ports of 127 |
+|---|---:|
+| somewhere more than half a mile from the berth | 67 |
+| somewhere more than a mile from it | 53 |
+| over a quarter or more of the way between 1.8 miles and half a mile | 53 |
+| over half or more of it | 42 |
+| over nine tenths or more of it | 19 |
+| nowhere at all | 11 |
+
+**The chart session counted it another way** and found the same: at half tide, along the ways in of the 96 ports that have one, the water is under the sentence's figure more than a quarter of a mile short of the berth at 64, and more than half a mile short at 50 (`ports-short.txt`, on `claude/charts-kit`).
+
+It needs a cast at such a place as well. So 67 is where it can happen and 42 where it is likely.
+
+- **Falmouth's figure is fourteen fathoms,** not the twelve of a silent file: its port file gives no depth, but the chart's Carrick Road has twelve, and two are added. Only three ports have no depth anywhere and take the twelve: Oporto, Royan and Setubal.
+- **At three ports the sentence is never read,** because the anchorage's name has a comma in it: Cartagena, Oristano and Palma. There the captain already anchors by his plan.
+
+**In the 49 shipped days.** Of the 49, thirteen have a ship at full detail that comes to rest near a port in the hours sailed (six to twenty-four). The sentence gave the order in two, and in both it was wrong:
+
+| Day | What the sentence did |
+|---|---|
+| `prize-home` | The player's Amazon lets go by it off Falmouth, 2,742 m from Carrick Road |
+| `dispatches-falmouth` | The Sherbourne is going **out**. She has weighed at Plymouth for the sea, and eight minutes after she is under way the sentence brings her to an anchor again, 1,242 m from the anchorage. Her order to get under way is put by, and she lies there for the rest of the day. The sentence does not ask which way a ship is bound |
+
+In the other eleven the captain's own order brought her to, or a sleeping ship's plan did: `biscay-south`, `captive`, `channel-east`, `gate-5b-passage`, `gate-5b-passage-schooner`, `leak`, `lugger-roscoff`, `merchant-schooner-plymouth`, `smack-falmouth`, `strait` and `the-channel-observed`.@@SCH
+
+## 3. St Malo: why two ships still ran over
+
+Two of the chart reader's eleven were lost at St Malo even with 313's mend. Neither was the sentence's doing at first: both had the captain's own order, within his half mile. It came too late, for two reasons.
+
+**The road of St Malo has two marks in the staged step (ffb07a4a).** The port's file puts the anchorage in the middle of the channel. The chart's own feature of that name, `st-malo-road`, was left where it was, 483 m to the eastward. The captain measures to the chart's name. No other port has the two a cable apart. This is carried fault 363, and it is settled: the chart session makes one mark of the two, at every port, with a test that holds them together. The other guard, that a captain measures to the mark in his own plan, is in the first commit below.
+
+**Half a mile is too little with the tide under her.** From the order to the anchor going down the brig ran 670 m at 5.6 knots over the ground. The 74 ran some 900 m at 6 knots and still had not rounded to. That is four to five minutes of her way.
+
+The two ships, sailed again with the chart's mark laid where the port's is:
+
+| Ship, hour, wind | As the stage was | With 313 | With 313 and the mark in its place |
+|---|---|---|---|
+| merchant brig, 03:00, NW | lost | lost | **at anchor, 385 m from the mark** |
+| 74, 14:00, N | lost | lost | lost |
+
+The 74 is fault 357 whole. She ran by her berth in rounding to, could not get back to the water she had chosen, and gave it up. For 29 minutes nobody gave an order. Then the sentence gave her three more to anchor, in six fathoms, in five and a half, and at last where she struck. At low water there would have been half a fathom at the first of those places and none at the second.
+
+**The chart session sailed a frigate there too,** at 14:00 with a north wind and the mark in its place: refused at 12,140 seconds, the anchoring given up at 12,740, no order from her captain for the next fifty minutes and more, and aground at 16,750, 987 m past the berth. That is 357 with nothing else in it.
+
+## 4. The first commit: he anchors at the anchorage (359)
+
+1. **The sentence is struck from the nine books.** The order is given in one place, the captain's last leg in. So a ship going out is never brought to by it.
+2. **He gives it by the room she needs:** what she runs over the ground in five minutes, never less than a quarter of a mile nor more than a mile, measured along the marks to the mark in his own plan, which is the port's, and not to a name on the chart (363's second guard). A ship going fast orders sooner. If the mark comes abeam he gives it at once.
+3. **The lead is a guard, both ways.** Within that room, if the last cast and the master's tide give too little water for her at low water, or more than her cable serves, he does not let go there. He stands on while he is short of the mark, and otherwise does as in the second commit.
+4. **The pilot's charge is done at the berth.** He asks for his boat when she lies within half a mile of the anchorage, or in the mooring. Brought up short of that, he says so and by how much, stays aboard, and will take her up when the tide serves. If she has not weighed by the end of the next tide that serves, he asks for his boat and says that she lies short of the road by her captain's choice.
+
+## 5. The second commit: he acts again when he is refused (357)
+
+1. **His plan ends when she is brought up,** not when he gives the order.
+2. **He says so,** with the reason: "There is not water for her here at low water. We haul off and come in again."
+3. **He stands off** to the last mark he passed coming in, by the pilot if the pilot has the conn, and comes in again with more room.
+4. **Refused a second time,** he anchors at the first place on the way out where the water serves her, and says that it is not the berth. If there is none within the marks he goes to the outer road.
+5. **Two tries, then the road.** He does not go round for ever.
+
+## 6. What is one change, and what is separable
+
+| | What it moves | Needs |
+|---|---|---|
+| **313,** the anchor before the lead (built) | An anchoring ordered with a cast in hand: up to four minutes sooner | nothing |
+| **St Malo's mark** (the chart's data) | St Malo alone | nothing |
+| **359,** the place and not the depth | Every arrival, at any port, of a ship in full detail with a captain of the game's. She lies nearer her berth, and later | nothing; it is safest with 357, because at the 67 ports he goes farther in than he did |
+| The pilot's charge | His words, and when he leaves her, at a ship brought up short | 359, or he would stay aboard at half the ports |
+| **357,** he acts again | An anchoring refused or failed, at a berth, in the outer road for the tide, or as far in as the wind serves | nothing; it is the only one of these that saves the 74 |
+| **Easy sail** on the way in (313's half 2) | The speed of every arrival, some minutes longer | nothing, and nothing needs it |
+
+**So 359 with the pilot's words is one change, and 357 is a second.** They can be made and judged one after the other. I would not ship 359 long without 357.
+
+**Not changed by any of these:** a ship in far detail, who lies at her berth as the plan has it; a player's own order, which if refused stays refused with its reason; and the wait in the outer road for the tide, which is carried fault 312 and has its own page.
+
+## 7. Is easy sail wanted as well?
+
+**Not for these faults.** Easy sail gives her less way to lose. The room reckoned from her speed gives the same by ordering sooner: five minutes is 860 m for the brig, who ran 670, and 930 m for the 74, who ran some 900.
+
+What it would add is a margin where the reckoning is wrong (a gust, a stream that turns), and the look of the thing: a ship coming in under topsails. One limit is known from the prize, who has it already: by the wind she must keep her courses, or she cannot lie her course. It stays the owner's question on its own merits.
+
+## 8. Trials before either is named
+
+- Dartmouth's frigate and merchant brig, and the four Amazons of `prize-home` at seeds 3, 53, 1805 and 9001.
+- St Malo's eleven, with the chart's mark mended. If the 74 is still lost after 357, easy sail comes back with figures.
+- One port of each kind: a berth deeper than its way in, a berth shoaler than it, a bar, and a mooring.
+- The shipped days that anchor, old beside new, and every pinned truth with an arrival in it, counted.
+
+## 9. To be ruled
+
+1. **The pilot at a ship brought up short:** he stays until the end of the next tide that serves (proposed), or goes at once and says that she lies short.
+2. **After two refusals:** the first good water on the way out (proposed), or always the outer road.
