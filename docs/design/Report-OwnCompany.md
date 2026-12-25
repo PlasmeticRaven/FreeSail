@@ -1,9 +1,12 @@
 # Report: a ship makes no first hail to one of her own company
 
-The builder's account, on `claude/pkg-90-own-company`, from the trunk at 7105a7b1 (nudge 566). Built to
-the lead's rulings of nudges 565 and 571. The code is **ddbaaf54**, two commits: f66ae91f, no first hail to
-one of her own company; and ddbaaf54, whose company a ship is of. Above them 2d1290d8 is tests alone (2.1). **NOT YET NAMED: the count of what
-moves is not whole.** Sections 1 to 5 were written on the first commit; section 6 is the second. "Observed" is what was run on this machine, under Python 3.11.18.
+The builder's account, on `claude/pkg-90-own-company`, from the trunk. Built to the lead's rulings of nudges
+565, 571 and 573. "Observed" is what was run on this machine, under Python 3.11.18.
+
+**THE HASH IS NAMED: c310afa5** (25 December 2026, 09:05 UTC). **One count is still running as it is named:** 36
+files on the owner's PC (section 7). Its code is two commits, f66ae91f (no first hail to one of her own
+company) and ddbaaf54 (whose company a ship is of); above them tests alone (2d1290d8), the trunk at
+cb663cd6 merged in, and papers. Sections 1 to 5 were written on the first commit; section 6 is the second.
 
 ## 1. What is served, old beside new (written 25 December 2026, 06:47 UTC)
 
@@ -77,9 +80,9 @@ both trees). I have not looked for the cause.
 |---|---|
 | The six shipped scenes with a company (`tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`), three hours each, every hull's whole log and every ship's last place | **the same as the trunk to the last line, on f66ae91f and again on ddbaaf54** (4,757 lines) |
 | Why, by reading | only a cruiser's book and a revenue cutter's have words for a first hail: a convoy's merchants never made one. And in `squadron` and `blockade` the player is not of the company |
-| Fifteen files near it, here, `test_friend_and_foe_136` (the private signal), `test_lookout` and `test_ships_in_sight` (`_making_ready`) among them | running on ddbaaf54. (On f66ae91f I stopped them, to run them on the second commit: about 150 had passed, and the one above had failed) |
-| The whole suite, in the cloud (51743820741, on ddbaaf54) | waiting in the queue. It has the old assertion, and will fail there |
-| The list below, on the owner's PC, on ddbaaf54 | running, by the ships session |
+| Fifteen files near it, here, `test_friend_and_foe_136` (the private signal), `test_lookout` and `test_ships_in_sight` (`_making_ready`) among them | on ddbaaf54: **1,560 passed and one failed, which is 2.1's.** Nothing else is moved |
+| The whole suite, in the cloud (51743820741, on ddbaaf54) | **stopped by me** (nudge 585) before any slow shard was read. The whole run is the stage's |
+| The list below, on the owner's PC, on ddbaaf54 | running, by the ships session: 280 done, none failed but the pace floor of truth 51, which that machine fails under load |
 
 **If the owner's PC is free before the cloud is, these are the files,** each `tests/test_<name>.py`, with
 the slow tests, on **ddbaaf54**. They are all that make a squadron, a convoy, a prize or a ship under
@@ -166,3 +169,24 @@ the piece, each by play:
 | The Medusa and a merchant under the Active, who is under her; then the Medusa put under us | strangers |
 | A ring of two, a ring of three, and a ship under herself; a stranger beside them | passes: it followed nothing. It is there for the piece itself |
 | A captured escort's merchant and the captor | passes, as it must |
+
+## 7. The naming: which checks ran, and which did not
+
+| Check | On | Result |
+|---|---|---|
+| Fifteen files near it whole, with the slow tests, here | ddbaaf54, the whole of its code | 1,560 passed; one failed, the assertion of 2.1, since turned round by the lead's leave |
+| Its own and its changed tests (`test_own_company`, `test_brains`), and the slow lists', whole, here | **c310afa5** | **31 passed**, none failed |
+| The six shipped scenes with a company, three hours each, against the trunk | ddbaaf54 | the same to the last line |
+| Joined with the hails' first hash (718f36cb), here and not pushed: six files of the two | the join | 195 passed, none failed |
+| The lint and the format | **c310afa5** | clean |
+| 36 files on the owner's PC, `test_known_truths` and so the pinned days among them | ddbaaf54 | **STILL RUNNING:** 280 tests done, none failed but a pace floor |
+| The cloud's whole suite | | **not run:** stopped. The stage's whole run stands for it |
+| The cloud's push check (51755233254) | **c310afa5** | **has not run:** it waits in the queue. None has ended red |
+
+**What moves, as far as it is counted: one pinned line** (2.1), passed by the lead (nudge 574). No figure is
+written, and no pinned day is known to be moved; the 36 files and the stage's whole run have the last
+word on the days.
+
+**It touches** `world/hail.py`, `world/ships.py`, `world/brains.py` and `world/signalling.py`; the primer's page 23 and
+`Design-Signals.md`. **Its own tests:** `tests/test_own_company.py`, sixteen, new; and in `tests/test_brains.py` one
+assertion turned round and one scene, for two nations, added. It joins the hails' first hash without a conflict.
