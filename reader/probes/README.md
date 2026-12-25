@@ -18,5 +18,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p13` | verdicts 13 and 13b: a leaving for good in a save | `b.py`, saves of saves by both roads; `f.py`, a load run on; `t.py`, a leaving that fails at each place |
 | `p14` | verdict 14: St Malo again | `seeds.py`, a region peopled under many seeds; `prom.py`, a merchantman met near; `ret.py`, is a far ship ever on the land |
 | `p15` | verdicts 15 and 15b: the views from her deck | `lib.py`, a picture drawn from a request; `meas.py`, where a ship should be in it; `foc.py`, a picture with her and without her; `dn.py` and `cmp.py`, two stages compared |
+| `p16` | verdict 16: Dartmouth | `base.py`, a world in a line; `watch.py`, one captain's sail with the pilot's words; `near.py`, a ship met near; `far.py`, far ships and the land |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
