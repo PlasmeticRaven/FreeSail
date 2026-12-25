@@ -218,6 +218,8 @@ SCANS_READ = (  # one each: a period chart's scan, read and not copied (CC BY-NC
 LICENCES_NAMED = {
     **{f"data/{name}.yaml": 1 for name in SCANS_READ},
     "data/charts/unverified-checks.yaml": 13,
+    # the note on the scans, named: Collins's of 1693, which the Archive offers under no licence
+    "data/charts/overrides/channel-mid/dartmouth-torbay.yaml": 1,
     "data/tides/constituents.yaml": 11,
     "data/tides/streams.yaml": 1,
     "data/weather/climatology.yaml": 3,

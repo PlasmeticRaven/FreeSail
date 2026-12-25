@@ -81,6 +81,15 @@ features:
   source: 'Tofiño 1787, ''Entrada en el puerto de Iviza'', pp. 181 to 182: steer for the middle of the mouth, leaving Isla Grosa and Botafuego to starboard and Punta Ratyada and the Isla Negra to port, and in 7 or 8 brazas, which is the best, let go, the best bower to the SW, keeping nearer Isla Plana than the city, so as to give the end of a cable or hawser to it in hard easterly winds; in winter, when the N and NW blow hard, back the NE anchor, for they drag easily; the entry not to be attempted by night without much practice; Purdy 1826, p. 33, the same in English (''7 or 6 1/2 fathoms'')'
   says: Anchored in the harbour of Iviza in seven brazas, nearer Isla Plana than the town, the best bower to the south-west and a hawser ready for the island.
   fix: FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms)
+- id: ivica-harbour-offing
+  kind: road
+  name: off the mouth of Ivica harbour
+  lat_deg: 38.895
+  lon_deg: 1.465
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/ivica.yaml), and named in no pilot read; 45 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 181-182 (the entry by the Freus, the harbour, the anchoring); Purdy 1826 pp. 32-35; Vargas Ponce 1787 pp. 1-20"
+  says: "Off the mouth of Ivica harbour, three-quarters of a mile south-east of the Isla Grossa: where a ship waits for the pilot. Twenty-four fathoms."
 - id: isla-grosa-ivica
   kind: island
   name: the Isla Grossa
@@ -378,6 +387,15 @@ features:
   source: 'Tofiño 1787, ''Fondeadero para Navios'', p. 185: if not entering Porto Pi go on toward the city till abreast of the Lazareto, where every class may anchor in 10, 8 and 6 1/2 brazas, the least for ships of the line, the Cathedral NE 3/4 E and the Lazareto in one with the castle of Belver N 69° W; from there toward the Lazareto the ordinary berth of frigates, xebecs and smaller, the ground shoaling evenly to 4 1/2 brazas a cable off, all good holding; p. 186: moor NW and SE, for the SW sends in much sea and reigns much in winter, the S also; p. 187: the whole bay 30, 25, 20 brazas sand; Purdy 1826, p. 37 (''in 9, 7, and 6, fathoms, the shallowest water that will suit ships of war'')'
   says: Anchored in Palma road before the Lazaretto in eight brazas, the cathedral north-east three-quarters east and the Lazaretto in one with Belver; moored north-west and south-east.
   fix: the meeting of Tofiño's two bearings, from the modern positions of the cathedral and of Belver (computed, flat-earth); 8 brazas (7.3 fathoms), the middle of his three; the shore here is the modern port's, to be checked; moved 251 m to the nearest water of the tiles holding half the pilot's depth (6.7 m)
+- id: palma-bay-road
+  kind: road
+  name: the bay of Palma
+  lat_deg: 39.53
+  lon_deg: 2.63
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/palma.yaml), and named in no pilot read; 21 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 184-188 (the bay of Palma, Porto Pí, the anchorage off the Lazareto, the Cuervo Marino, the mooring); Vargas Ponce 1787 pp. 23-39; Purdy 1826 pp. 37-38"
+  says: "The bay of Palma, a mile and three-quarters south of the road of Palma, before the Lazaretto: where a ship waits for the pilot. Eleven fathoms."
 - id: cuervo-marino-shoal
   kind: rock
   name: the shoal of the Cuervo Marino
@@ -964,6 +982,15 @@ features:
   source: 'Purdy 1826, pp. 325 to 326 (notes of 1816): do not anchor nearer the Mole than a mile and a half, though the bay is clear all over, or they will stop all communication and set guard-boats between you and the shore; the best marks the Northernmost land N.W. by N., the Lighthouse N.W. 1/2 W., the River''s mouth South, Cape Matifou East, in 22 or 24 fathoms, sandy bottom, about 2 1/2 miles from the Mole-head. Michelot 1715, p. 90: the best anchorage ESE of the town within a small half league in 18 and 20 fathoms, oozy ground, a little farther out 25 and 30; open to all the sea winds, NNE, N and NW raise a great sea. Tofiño 1787, p. 153: anchor anywhere in the bay in what water you will; leave it when E by N to NW winds set in with bad looks; in winter a ship anywhere in the bay is near her loss unless with three good cables spliced'
   says: 'Algier road, two miles and a half from the mole-head in twenty-two or twenty-four fathoms, sand: no nearer than a mile and a half, and put to sea before a northerly gale.'
   fix: Purdy's 2 1/2 miles from the lighthouse on N.W. 1/2 W. magnetic (about N 72° W true at 21° W variation, JUDGEMENT); the river's mouth falls south of it as he says
+- id: algiers-bay-road
+  kind: road
+  name: the bay of Algiers
+  lat_deg: 36.79
+  lon_deg: 3.13
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/algiers.yaml), and named in no pilot read; 62 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 152-153 (the mole and lantern, the city, the bay, the ground, the winds); Michelot 1709, 1715 p. 90; Purdy 1826 pp. 324-327; Bérard 1837 pp. 93-95"
+  says: "The bay of Algiers, two miles and three-quarters east of the lighthouse of Algier: where a ship waits to stand in to the road. Thirty-four fathoms."
 - id: algiers-bottom
   kind: bottom
   name: the bottom of Algier Bay

@@ -1547,10 +1547,13 @@ def mark_routes(driver: Driver) -> APIRouter:
 # the pilot's standard, drawn by the server's painter; today's until the owner's word on the
 # default view (nudge 206), as the page's WebGL view is a tester's key until then.
 PICTURE_WEBGL = "webgl"
-PICTURES = ("plain", PICTURE_WEBGL)
+PICTURE_ORBIT = "orbit"  # the pilot: the same from the page's orbit (the owner, V-g61)
+PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
 PICTURE_HELP = (
     "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
-    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9)"
+    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9) "
+    "or orbit (the new view's from the page's orbit, its height and distance fixed; and from her "
+    "own deck, or focused on a thing in sight, where the model asks it)"
 )
 
 
@@ -1589,7 +1592,10 @@ def create_app(
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
-    app = FastAPI(title="FreeSail", lifespan=lifespan)
+    # none of FastAPI's own pages of the routes (carried fault 358): `/docs` and `/redoc` run a
+    # script from the web at the game's address, where it could read the page's mark and give
+    # orders. With no `openapi_url` it adds none of them
+    app = FastAPI(title="FreeSail", lifespan=lifespan, openapi_url=None)
     app.state.driver = driver
     guard = guard_app(app, Guard(hosts))
     options: dict[str, Any] = {"game": game, "lockstep": driver.lockstep, "say": say}
@@ -1610,9 +1616,10 @@ def create_app(
     # package 42: the chart and the ship's view for a tool, drawn by the server's own painter
     # from the asking station's own ship (package 135, step 2)
     from freesail.agents import pictures
-    from freesail.ui.painter import Painter
+    from freesail.ui.painter import ORBIT, Painter
 
-    painter = Painter(canvas, gl=picture == PICTURE_WEBGL)
+    gl = picture in (PICTURE_WEBGL, PICTURE_ORBIT)
+    painter = Painter(canvas, gl=gl, orbit=ORBIT if picture == PICTURE_ORBIT else None)
     pictures.set_painter(driver.world, painter)
     app.state.painter = painter
 
