@@ -300,15 +300,17 @@ def _the_x_our_prize(tmp_path):
     return w, hull, desk, man, h
 
 
-def _by_every_road(w, tmp_path) -> list:
-    """The game saved now, and opened by its checkpoint and by both roads of a replay."""
+def _by_every_road(w, tmp_path, whole: bool = True) -> list:
+    """The game saved now, and opened by its checkpoint and by both roads of a replay. `whole`: with
+    the log it had, which the transcripts have not where a seat went down with a ship that is gone
+    (carried fault 249 (b))."""
     data = json.loads(json.dumps(w.save()))
     replay.write_checkpoint(w, tmp_path / "x.json")
     copies = [replay.read_checkpoint(tmp_path / "x.json")[1]]
     for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
         copy = replay.replay(data, ship_factory, road=road)
         assert not copy.__dict__.get("replay_partings"), road
-        for hid, there in w.hulls.items():
+        for hid, there in w.hulls.items() if whole else ():
             assert copy.hulls[hid].log.digest() == there.log.digest(), (road, hid)
         copies.append(copy)
     return copies
@@ -400,3 +402,66 @@ def test_a_prize_retaken_while_her_captain_is_aboard_us_makes_him_no_prisoner(tm
     assert not man.confined_to and man.home == str(w.own.id) and man.hull == str(w.own.id)
     assert not h.agent.released and "without a post in her" in h.station.brief
     assert hull.stations.holder("captain") is not man
+
+
+@pytest.mark.slow
+def test_a_book_is_its_writers_when_the_prize_master_is_home_and_when_he_has_our_watch_again(
+    tmp_path,
+):
+    """The journals' reader on de02c661 (nudge 557). Our officer has a prize, and TWO has our watch,
+    bound to nobody. The prize is burnt: her master is home, and is bound to our watch again, which
+    TWO holds still. TWO's `read_journal` gave the master's notes and none of TWO's own; loaded by
+    the acts TWO wrote in his book; and let go and taken again, each wrote in the other's. A seat
+    reads and writes its own, whoever is bound to the station's name."""
+    from freesail.agents import tools
+
+    watch = "officer of the watch"
+    w, hull, desk, man, h = _the_x_our_prize(tmp_path)
+
+    def writes(harness, who, n) -> None:
+        for k in range(n):
+            harness.door_act("journal", f"{who} note {k}", "")
+            w.run(30)
+
+    def reads(harness) -> list[int]:
+        got = tools.read_journal(harness.world, harness.station.name, count=200)
+        texts = [e["text"] for e in got["entries"]]
+        return [sum(t.startswith(who) for t in texts) for who in ("ONE", "TWO")]
+
+    def book(world, station=watch) -> list[int]:
+        entries = world.own.agent_journals[station].entries
+        return [sum(e.text.startswith(who) for e in entries) for who in ("ONE", "TWO")]
+
+    writes(h, "ONE", 3)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    two = w.own.agents[watch]
+    writes(two, "TWO", 2)
+    assert w.submit("burn the prize").kind == "prize.burnt" and h.agent.released
+    w.run(30)
+    assert w.stations.holder(watch) is man and w.own.agents[watch] is two
+    writes(two, "TWO", 2)
+    # what is shown of the station, or kept for it, points its name at no other book
+    w.submit(f"show the journal of the {watch}")
+    assert reads(two) == [0, 4] and book(w) == [0, 4]
+    for copy in _by_every_road(w, tmp_path, whole=False):
+        assert reads(copy.own.agents[watch]) == [0, 4]
+
+    # TWO lets go, and he who is bound to it, and has a book of his own, takes the watch again
+    two.door_act("stand_down", "to rest", "its own word")
+    w.run(5)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    one = w.own.agents[watch]
+    writes(one, "ONE", 2)
+    assert reads(one) == book(w) == [5, 0]
+    path = tmp_path / "again.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and reads(copy.own.agents[watch]) == [5, 0]
+    by_acts = replay.replay(replay.load_file(path), ship_factory, road=replay.BY_ACTS)
+    assert reads(by_acts.own.agents[watch]) == [5, 0]
+    # the transcripts have not the seat that went down with the prize (carried fault 249 (b)), nor
+    # the book it began: a game opened by them says that the station's notes differ
+    replay.checkpoint_path(path).unlink()
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_TRANSCRIPT
+    assert f"{watch}'s notes differ" in " ".join(report.words), report.words

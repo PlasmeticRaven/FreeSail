@@ -199,7 +199,13 @@ from freesail.agents.agent import (
     voyage_words,
 )
 from freesail.agents.fake import Transcript
-from freesail.agents.journal import HANDOVER_KIND, WORD_PASSED_KIND, Journal, journal_of
+from freesail.agents.journal import (
+    HANDOVER_KIND,
+    WORD_PASSED_KIND,
+    Journal,
+    has_a_book,
+    holders_journal,
+)
 from freesail.agents.model import (
     DATA,
     MODEL,
@@ -803,7 +809,7 @@ class Harness:
         # the person's (45c); one made at a replay's beginning has none till it is seated
         # (`start`), for the station may be another's until then
         self.journal: Journal = (
-            journal_of(world, station.name) if start_at is None else Journal(station.name)
+            holders_journal(world, station.name) if start_at is None else Journal(station.name)
         )
         self.turns: list[Turn] = []
         self.transcript: list[dict[str, Any]] = []
@@ -912,7 +918,7 @@ class Harness:
         self.agent.station = station
         self._home = home
         hull.agents[station.name] = self
-        self.journal = journal_of(hull, station.name)
+        self.journal = holders_journal(hull, station.name)
         log = hull.log
         self._seen_log = self._sample_seen = len(log)
         self._latest = self._horizon = (len(log), {})
@@ -1055,7 +1061,7 @@ class Harness:
         if self._start_at is not None:
             # built at a replay's beginning and seated now: the journal of who holds the
             # station now, and not of who held it then (the lead's reader's second must)
-            self.journal = journal_of(world, self.station.name)
+            self.journal = holders_journal(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -4414,9 +4420,10 @@ class Harness:
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
-    def write_in_the_holders_journal(self) -> bool:
+    def write_in_the_holders_journal(self, taken: bool = False) -> bool:
         """The journal of whoever has the station now, where it writes in another person's;
-        whether it changed. What was written before stays where it was written."""
+        whether it changed. What was written before stays where it was written. `taken`: the
+        station is being taken again now."""
         from freesail.core.note_books import journal_key
         from freesail.world.hulls import world_of
 
@@ -4425,8 +4432,11 @@ class Harness:
         # checkpoint was never told (the lead's reader's fifth must)
         persons = getattr(world_of(self.world), "person_journals", None) or {}
         if not any(was is book for book in persons.values()):
-            return False
-        self.journal = journal_of(self.world, self.station.name)
+            # nobody's, and the station's: it stays, but for a man with a book of his own who takes
+            # it (the prize master home again, at the watch another has had: nudge 557)
+            if not taken or not has_a_book(self.world, self.station.name):
+                return False
+        self.journal = holders_journal(self.world, self.station.name)
         if self.journal is was:
             return False
         key = journal_key(self.world, self.journal)
@@ -4441,7 +4451,7 @@ class Harness:
         last note left at the station goes into the new man's brief, for that seating, and
         nothing else of the other's journal."""
         was = self.journal
-        if not self.write_in_the_holders_journal():
+        if not self.write_in_the_holders_journal(taken=True):
             return
         note, self._left_note = self._left_note, None
         if note is None:

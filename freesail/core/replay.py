@@ -858,11 +858,11 @@ def replay(
         # a harness driven by its acts was seated again by them: it goes on in the journal of
         # whoever has its station now (`Harness._take_up_the_holders_journal`)
         from freesail.agents.harness import harnesses_of
-        from freesail.agents.journal import journal_of
+        from freesail.agents.journal import holders_journal
 
         for _hull, h in harnesses_of(world):
             if h.journal.person is not None and not h.agent.released:
-                h.journal = journal_of(h.world, h.station.name)
+                h.journal = holders_journal(h.world, h.station.name)
     if check_to is not None:
         world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;
@@ -1933,7 +1933,7 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
     second pass): its ship, its name, the first tick it differs at, how many entries
     differ and how many the play's holds; a journal under a name the replay has and the save
     has not, as one of none. A journal is one person's, shared by the stations he holds and
-    pointed at by a station's name only from his coming there (`journal_of`): at a load to
+    pointed at by a station's name only from his coming there (`holders_journal`): at a load to
     a tick, a difference under one name is let be where the play's journal is one of the
     replay's under another and the replay's is one of the play's under another, each cut at
     the tick, so that a load to a tick before he came is not told one. A load to a tick
@@ -1998,7 +1998,7 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
                     "differ": differ,
                     "of": len(played),
                     # the journal itself: one person's is one object under each of his
-                    # stations' names (`journal_of`); two people's alike are two (the gate's
+                    # stations' names (`holders_journal`); two people's alike are two (the gate's
                     # reader: keyed on what they held, two stations alike were said as one)
                     "_journal": id(j) if j is not None else ("none", hid, str(name)),
                 }
@@ -2027,7 +2027,7 @@ def _home_journal(pairs: list[tuple[str, dict[str, Any], Any]], key: str) -> Any
 
     So a visitor's key under which the replay keeps nothing, or an empty journal, is
     compared with his own journal at home, which in play is the same journal under both
-    names (`journal_of`): where the replay never took him aboard, his notes are said to
+    names (`holders_journal`): where the replay never took him aboard, his notes are said to
     differ only as his own journal differs, and the visit itself is a parting of the log,
     which the log's checks say."""
     if ", of the " not in key or ", aboard the " not in key:

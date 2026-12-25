@@ -52,7 +52,7 @@ from freesail.agents.agent import (
     station_name,
 )
 from freesail.agents.harness import Harness, _with_leave
-from freesail.agents.journal import Journal, journal_of
+from freesail.agents.journal import Journal, holders_journal
 from freesail.core.events import Event, Severity
 from freesail.orders.errors import OrderError
 from freesail.world.knowledge import SEAT_ACTOR_SUFFIX
@@ -197,7 +197,7 @@ class PlayerSeat:
         self.agent = AgentState(self.station, session_kind=SESSION_PLAY)
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
-        self.journal: Journal = journal_of(world, name)  # the person's (package 45c)
+        self.journal: Journal = holders_journal(world, name)  # the person's (package 45c)
         self.model_name = "the player"
         self.door = str(door or "console")
         set_seat(world, self)
@@ -229,7 +229,7 @@ class PlayerSeat:
         self.agent.station = station
         self._home = home
         set_seat(hull, self)
-        self.journal = journal_of(hull, station.name)
+        self.journal = holders_journal(hull, station.name)
         name = hull_name(hull)
         where = f"a visitor aboard the {name}" if home else f"home in the {name}"
         self.note(f"Aboard the {name}, {where}: {station.title}.", kind="agent.stationed")

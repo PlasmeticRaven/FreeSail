@@ -115,16 +115,39 @@ def _claim(journal: Journal, person: Any) -> None:
         journal.person = person
 
 
+def _seats_own(world: Any, station: str) -> Journal | None:
+    """The book of the seat that has the station now, a model's or the player's; None where nobody
+    sits there. A BOOK IS ITS WRITER'S (the lead's rule, nudge 557): a man who comes home to a
+    post another has had since is bound to it again, and his own book is not hers who sits there."""
+    seat = getattr(world, "player_seat", None)
+    for h in ((getattr(world, "agents", None) or {}).get(station), seat):
+        if h is None or h.station.name != station or h.agent.released:
+            continue
+        if getattr(h, "started", True):
+            return getattr(h, "journal", None)
+    return None
+
+
 def journal_of(world: Any, station: str) -> Journal:
-    """The journal a station writes in and reads back (package 45c, the owner's word of
-    2026-10-15 and his note 21 of gate m6a-2): the journal of the person who holds the
-    station, so that a person moved to another station, or two stations of one kind held
-    by two people, keep their own; a station bound to nobody named keeps one of its own
-    name, as before, and not the book of a man who has gone from her company to another ship's
-    (two models wrote in one: a prize's captain, and whoever had the watch he left; the lead's
-    nudge 544). Kept on the World by station name (`World.agent_journals`, which the
-    save and `show the officer's journal` read) and by person (`World.person_journals`),
-    the two names one object, re-pointed when the station's holder changes."""
+    """The journal of a station, for whatever writes in it or shows it: the book of the seat that
+    has it now, and where nobody sits there, its holder's (`holders_journal`)."""
+    own = _seats_own(world, station)
+    if own is not None:
+        world.agent_journals[station] = own
+        return own
+    return holders_journal(world, station)
+
+
+def holders_journal(world: Any, station: str) -> Journal:
+    """The journal a seat has as it is taken, which is its writer's from then on (package 45c, the
+    owner's word of 2026-10-15 and his note 21 of gate m6a-2): the journal of the person who holds
+    the station, so that a person moved to another station, or two stations of one kind held by two
+    people, keep their own; a station bound to nobody named keeps one of its own name, and not the
+    book of a man who has gone from her company to another ship's (two models wrote in one: a
+    prize's captain, and whoever had the watch he left; the lead's nudge 544). Kept on the World by
+    station name (`World.agent_journals`, which the save and `show the officer's journal` read) and
+    by person (`World.person_journals`), the two names one object, re-pointed when the station's
+    holder changes."""
     journals = world.agent_journals
     person = _holder(world, station)
     if not str(getattr(person, "name", "") or ""):
@@ -145,6 +168,13 @@ def journal_of(world: Any, station: str) -> Journal:
     _claim(journal, person)
     journals[station] = journal
     return journal
+
+
+def has_a_book(world: Any, station: str) -> bool:
+    """Whether whoever is bound to the station has a journal of his own already."""
+    person = _holder(world, station)
+    by_person = getattr(world, "person_journals", None) or {}
+    return bool(getattr(person, "name", "")) and _book(by_person, person)[1] is not None
 
 
 def _of_one_gone(world: Any, journal: Journal) -> bool:
@@ -181,7 +211,7 @@ def person_journal(world: Any, person: Any) -> Journal:
         except Exception:  # a people's build that cannot run binds nobody
             holder = None
         if holder is person or (key == name and holder is not None and holder.name == name):
-            return journal_of(world, station)  # his station's, now his by name
+            return holders_journal(world, station)  # his station's, now his by name
     journal = Journal(name, _hull_id(world))
     _claim(journal, person)
     by_person[key] = journal
@@ -191,6 +221,8 @@ def person_journal(world: Any, person: Any) -> Journal:
 def journal_seen(world: Any, station: str) -> Journal | None:
     """The station's journal as `journal_of` finds it, or None when there is none yet; a
     read, which makes none."""
+    if (own := _seats_own(world, station)) is not None:
+        return own
     person = _holder(world, station)
     by_person = getattr(world, "person_journals", None) or {}
     if str(getattr(person, "name", "") or ""):
