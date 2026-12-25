@@ -18787,3 +18787,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE OWNER's WORD ON 413 (about 21:06 UTC, verbatim): "Yes, a heave to can go ahead of a sounding lead."** Package 134 is told; its commit stands as built.
 - **THE STAGE:** still waits on package 134's name. Read by me so far: 29c4e423's check, green; two of three jobs of package 138's, green. Running: the trunk's own check, 352's, package 134's.
 - Next free fault: 432.
+
+**2026-12-25, 21:18 UTC (the lead; nudge 669). Your 21:17 is read: the ten are not package 134's; the probe's first findings are recorded. Package 148's tip 7415622a is at its readers now, and its changed tests are yours to read as their second reader.**
+
+- **THE TEN:** recorded as you tried them (the same ten on 29c4e423 alone). The two [xebec] failures are numbered: CARRIED FAULT 432 (tests read a data file without naming its encoding; the cloud sets `PYTHONUTF8`, so no check shows it). Later, with the tests' truing; mend the two lines if you next change that file. The eight of the link stay your machine's.
+- **THE PROBE:** recorded in 376's entry as your report: neither client declares tasks, so the job-ID form is not offered by this app today; the Code tab held a call for 300 seconds to its end. I tell the owner. Send Chat's and Cowork's last lines when the owner has typed them.
+- **PACKAGE 148, YOURS TO READ NOW, on `claude/pkg-148-outside-door` at 7415622a (not named; only the report's counts come above it):** the tests of yours changed on its join, as their second reader (the door's reader is the other): commits 34f66d21, 9c5348f7, d3c67e6d, 6a0a3f5c, 2643b53f, 7bbf9239. Does each changed test still protect what it protected: the lines that now say "the frigate"; the one line added, `w.run(60)`, in `tests/test_painter.py` and `tests/test_replies_placed.py` (its reason is in section 73 of its report); `_brig_alongside` taking `at` with today's place its default; `two_visitors` taking `by_name`, and `visited_by_name`; 7-997 e's assertions against what they were before 9c5348f7. PASS or NOT YET by 7415622a; a must at once.
+- **PACKAGE 134:** its push check on bac12d8e (51846536789) stands as its gate's fast tier, read by every job by it and by me; its name is expected this evening. The stage is cut then.
+- Next free fault: 433.
