@@ -1267,9 +1267,9 @@ def _is_kings_ship(world: Any) -> bool:
 class Leg:
     """One leg of the plan: a mark to shape a course for, in the words the order takes
     (a feature of the chart by its name, or a position pricked on it), its position, its
-    kind (`to` a mark at sea, `road` a port's outer road where the tide is waited for,
-    `anchorage` the port's anchorage where she comes to) and how near by account counts
-    as reached."""
+    kind (`to` a mark at sea, `channel` a mark of a port's channel on the way out, `road` a
+    port's outer road where the tide is waited for, `anchorage` the port's anchorage where
+    she comes to) and how near by account counts as reached."""
 
     words: str
     position: Position
@@ -1450,8 +1450,14 @@ class Planner:
         cables, never shaped for from the anchorage: the merchant book's "clear of the
         road"); arriving (`from_sea`), the outer road is where the tide is waited for
         (`road`); the inner track (`in`) ends at the anchorage (`anchorage`), its marks
-        reached within four cables or passed."""
+        reached within four cables or passed. Where the port's file says how near the marks
+        of its channel are to be passed (`track_notes`, `reached_nm`; carried faults 287 and
+        344), the inner track's are reached at that, and so are the way out's short of the
+        outer road (`channel`); or, where the track has no outer road or begins at it, those
+        short of her mark at sea, the last. Without it each of those counts as reached within
+        two miles, so that one near her berth is passed before she has moved."""
         tracks = getattr(port, "tracks", None) or {}
+        near = ((getattr(port, "track_notes", None) or {}).get(which) or {}).get("reached_nm")
         out: list[Leg] = []
         for words in tracks.get(which) or []:
             m = _mark(self.world, str(words))
@@ -1465,8 +1471,13 @@ class Planner:
             elif m[0] == port.anchorage.name or said == port.anchorage.feature_id:
                 kind, reached = "anchorage", 0.5
             elif which == "in":
-                reached = 0.4
+                reached = 0.4 if near is None else near
             out.append(Leg(m[0], m[1], kind, reached, port=port.id))
+        if which == "to_sea" and near is not None:
+            road = next((i for i, leg in enumerate(out) if leg.kind == "out"), None)
+            for leg in out[:road] if road else out[:-1]:
+                if leg.kind != "out":
+                    leg.kind, leg.reached_nm = "channel", near
         return out
 
     # -- the sea route -----------------------------------------------------------------
@@ -4349,12 +4360,48 @@ class Captain(Judgement):
         if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
             self._leg_reached(leg, p)
             return
+        if "ship.under_way" in kinds and leg.kind == "channel":
+            self._shape_leg()
+            return
         if "lookout.land_ahead" in kinds and leg.kind != "out":
             self._shape_leg(why="land ahead")
+            return
+        if self._business.get("stands_on") and not self._foul_for(leg):
+            self._shape_leg()
+            return
+        if self._off_the_channel(p, leg):
+            self._shape_leg(why="the mark bears off the line she was laid on")
             return
         relay = self._stream_changed(p, events, leg)
         if relay:
             self._shape_leg(why=relay)
+
+    def _foul_for(self, leg: Leg) -> bool:
+        """Whether the line from where she is by the account to the leg's mark passes a
+        charted danger within a cable of its foul ground."""
+        chart, nav = (getattr(self.world, k, None) for k in ("chart", "navigation"))
+        here = nav.account_now() if nav is not None else None
+        if chart is None or here is None:
+            return False
+        return bool(chart.line_passes(here, leg.position, units.CABLE))
+
+    def _off_the_channel(self, p: Perception, leg: Leg) -> bool:
+        """On her way out by the marks of a port's channel (carried fault 344): whether the
+        mark bears, by the account, a point or more from the line she was laid on for it. In
+        a mile of water the hour of the book's "the leg" is too long to hold a course that a
+        pilot's marks, a fix or half an hour lying aback has put out."""
+        laid = self._business.get("laid")
+        if leg.kind != "channel" or not isinstance(laid, dict) or laid.get("line_deg") is None:
+            return False
+        if p.manoeuvre not in ("none", "") or p.tick - int(laid.get("tick", p.tick)) < 60:
+            return False
+        nav = getattr(self.world, "navigation", None)
+        here = nav.account_now() if nav is not None else None
+        if here is None:
+            return False
+        bearing, _ = bearing_and_distance(here, leg.position)
+        off = abs(units.wrap_pi(math.radians(bearing - float(laid["line_deg"]))))
+        return off >= units.POINT
 
     def _stream_changed(self, p: Perception, events: list[Any], leg: Leg) -> str:
         """Why the leg is to be laid again for the stream (package 58b, item 1), or "": the
@@ -4498,7 +4545,9 @@ class Captain(Judgement):
         the leg's own direction, from the mark before it."""
         if leg.kind == "via":
             pass  # a mark sailed by (package 45) is left on its hand, however far off
-        elif leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0:
+        elif leg.kind != "channel" and (
+            leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0
+        ):
             return False
         nav = getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
@@ -4564,6 +4613,10 @@ class Captain(Judgement):
             )
         self._advance()
         if self.leg_i < len(self.legs):
+            after = self.legs[self.leg_i]
+            if leg.kind == "channel" and after.kind == "out" and self._foul_for(after):
+                self._business["stands_on"] = True  # till the line to the road is clear
+                return
             self._shape_leg()
         else:
             what = self.intent.words if self.intent else "nothing more"
@@ -4659,11 +4712,16 @@ class Captain(Judgement):
             return
         leg = self.legs[self.leg_i]
         self.leg_shaped_tick = self.world.clock.tick
+        self._business.pop("stands_on", None)
         p = Perception.read(self.world)
         if p.pilot_conn:
             # the pilot has her (package 45), on any leg (45c: the owner's merchantman,
             # given to the pilot in the Goulet, was taken back from him by the captain's
             # course for the anchorage at his state's change, and stood out for the Iroise)
+            return
+        if leg.kind == "channel" and self._weighing(p):
+            # the pilot's cast and course out stand until she is under way (carried fault
+            # 344): a course given sooner breaks into her casting. Shaped at `ship.under_way`
             return
         if self._inner_leg():
             # the entry judged leg by leg (package 45, item 3a): the legs he can reach
@@ -4689,6 +4747,10 @@ class Captain(Judgement):
                 "line_deg": shaped.get("line_deg"),
                 "allowing": dict(shaped.get("allowing") or {}),
             }
+
+    def _weighing(self, p: Perception) -> bool:
+        """Whether her hands are still at getting her under way."""
+        return any("getting under way" in w for w in p.work_in_hand)
 
     def _distance_by_account(self, leg: Leg) -> float | None:
         found = self.world.readings.value("distance_to", leg.words)
