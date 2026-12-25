@@ -17,13 +17,20 @@ could go to another sail of her kind on her bearing. Held here:
 4. **The verbs that take a sail's name** are the table's (`orders.sails.SAIL_VERBS`) and no
    others: every phrase of the vocabulary not in it is answered alike whatever the ships on the
    sea are called, and every verb in it finds her by her name.
-5. **A standing order** is judged by the words that stand where its orders take a sail's name,
-   and by the whole of them: a mark, a person or an errand with a ship's name in it is no guess;
-   and a key goes into the book as a name only where no other sail is called so.
+5. **A standing order** that names a sail by a name or an id the deck has not had is entered as
+   typed, as one naming no ship is (carried fault 175: it was refused here before, which told
+   the two apart), and each of its orders is asked the door's question when it fires (9, below);
+   a mark, a person or an errand with a ship's name in it stops no standing order; and a key
+   goes into the book as a name only where the deck has had it and no other sail is called so.
 6. **No answer tells a stranger's name or id**, whatever is ordered of her by her key or by the
    lookout's words: the order's answer at each door, the log, the readings.
 7. **What a person says is served as he said it**: a true id among his words and a nonsense word
    are served alike, so that the serving cannot be used to try ids.
+8. **A name is read at the door as the lookout reads it** (carried fault 355).
+9. **A standing order's firing is asked the door's question**, of her own deck, whoever entered it;
+   a book the game's own captain loads for a state is not asked.
+10. **A guess is answered, and written, as a name of no ship is**: the answer, the log and the
+    journal, at each door (carried fault 175).
 """
 
 from __future__ import annotations
@@ -870,6 +877,29 @@ def test_a_standing_order_fires_on_a_name_the_deck_has():
     w.run(400)
     kinds = [k for k, _t in _of_the_book(w)]
     assert "helm.set" in kinds and "order.rejected" not in kinds, _of_the_book(w)
+
+
+def test_each_order_of_a_firing_is_asked_in_its_turn_and_the_rest_are_given():
+    """The local reader of this mend: no test held a second order in one firing, and a firing
+    that asked the door of a rule's first order only passed them all. `set the jib; make out the
+    Fly`, the Fly in sight and not named: the jib's order is given and the Fly's refused, at
+    each firing; and so with her id where her name stood, which no deck is ever given."""
+    w = _sea(("Fly",), NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    for rule, last in (("x", "make out the Fly"), ("y", f"chase {fly.id}")):
+        line = f'standing order "{rule}": every 3 minutes then set the jib; {last}'
+        assert _at_the_page(w, line).kind == "standing.given"
+    w.run(400)
+    for rule, last in (("x", "make out the Fly"), ("y", f"chase {fly.id}")):
+        actor = f"standing order '{rule}'"
+        mine = [e for e in w.log.all() if e.actor == actor]
+        given = [e.data.get("order") for e in mine if e.kind == "order.accepted"]
+        refused = [e.data.get("order") for e in mine if e.kind == "order.rejected"]
+        assert "set the jib" in given and last not in given, (rule, given)
+        # (the jib once set, the game itself refuses to set her again: that is the jib's)
+        assert last in refused and set(refused) <= {last, "set the jib"}, (rule, refused)
+    assert not w.log.of_kind("lookout.made_out") and not w.log.of_kind("helm.set")
+    assert not sail_keys.name_known(w, fly)
 
 
 def test_a_firing_refused_at_the_door_is_said_as_the_games_own_refusal_is_once_a_watch():

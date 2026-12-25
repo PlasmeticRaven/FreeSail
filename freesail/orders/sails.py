@@ -28,7 +28,7 @@ from freesail.orders.errors import OrderError
 from freesail.orders.grammar import Order
 from freesail.orders.prompt import world_of
 
-__all__ = ["SAIL_VERBS", "named", "takes_a_mark", "takes_a_stranger", "words_of"]
+__all__ = ["SAIL_VERBS", "named", "takes_a_stranger", "words_of"]
 
 
 def _said(order: Order) -> str:
@@ -278,8 +278,6 @@ _FINDERS: dict[str, tuple[Callable[..., list[str]], Callable[..., list[str]]]] =
     "take command of": (_command_words, _command),
     "transfer": (_command_words, _command),
 }
-# the verbs that take a mark of the chart, or a town, as they take a sail
-_MARKS = ("take a bearing of", "take a fix", "the bearing of", "send the boat")
 # the verbs that are given of a stranger, and refuse a ship surely ours by her name
 # (`Lookout.ours_so_called`)
 _STRANGERS = ("engage", "give chase", "lay her aboard")
@@ -345,12 +343,6 @@ def takes_a_stranger(ship: Any, text: str) -> bool:
     """Whether the order is given of a stranger, and never of a ship surely ours by her name:
     engage her, chase her, lay her aboard."""
     return _read(ship, text)[0] in _STRANGERS
-
-
-def takes_a_mark(ship: Any, text: str) -> bool:
-    """Whether the order takes a mark of the chart where it takes a sail ('take a bearing of the
-    Lizard', 'send the boat to Falmouth', whatever ship is called so)."""
-    return _read(ship, text)[0] in _MARKS
 
 
 def named(ship: Any, text: str) -> list[str]:
