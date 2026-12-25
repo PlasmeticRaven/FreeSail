@@ -1410,10 +1410,11 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
     for words in (
         "licences: emodnet_dtm_2024, gebco_2025 (allowed)",
         # package 39a's five marks of Morlaix and package 39b's ten of the Raz de Sein
-        # (package 147's step 2b-ii added four at the Isle of Bas: 222 before)
-        "features within the bounds: 227 of 227",
+        # (package 147's step 2b-ii added four at the Isle of Bas: 222 before; and two outer
+        # roads, Morlaix's and St Mary's, carried fault 369: 227 before)
+        "features within the bounds: 229 of 229",
         "ids unique across the manifest's regions: yes",
-        "sources in the references' form: 227 of 227",
+        "sources in the references' form: 229 of 229",
         # (five since the Dart is drawn once, in the middle Channel's file: six before, package 147)
         "harbour patches with their datum stated: 5 of 5",
         "passes its checks",

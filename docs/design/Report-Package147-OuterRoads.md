@@ -1,0 +1,60 @@
+# Sixteen outer roads that the chart had no mark for (package 147; carried fault 369)
+
+Found by the chart session on 25 December 2026, beside carried fault 363; the lead's ruling the same day, 04:22: mended by a name the chart has where the road is a place it already marks, and by a mark of its own where it is not.
+
+## What was wrong
+
+A port's file gives its outer road, where a ship waits for the pilot or her tide. At 111 ports of 127 it names a mark of the chart; at sixteen it gave a name and a place alone, and the chart had not the name. So whoever asked
+the chart for it had no answer:
+
+- **The captains' order for pilot water,** "every 5 minutes, if the distance to the outer road is under 14 miles and the land is in sight then take a bearing of the land; take a fix", was never carried out there. Five kinds of captain have it: the merchant,
+  the Indiaman, the packet, the privateer and the prize-master.
+- **A captain could not be told to blockade the port:** "the port of Cartagena has no blockade station or outer road on the chart".
+
+## The sixteen
+
+None is a place the chart marks already: the nearest mark is from 580 m to 2.8 km off. Each has a mark of its own now, of the kind `road`, at the port's own place and by the port's own name, and the port's file names it.
+
+| port | the outer road | on the chart |
+|---|---|---|
+| Algiers | the bay of Algiers | 62 m |
+| Almería | the bay of Almería off the Point of Torrejón | 47 m |
+| Cartagena | within the Podadera | 27 m |
+| Ceuta | off the Almina | 54 m |
+| Gibraltar | the mouth of the bay off Europa | **277 m** |
+| Ivica | off the mouth of Ivica harbour | 45 m |
+| Málaga | off the mole of Málaga | 33 m |
+| Morlaix | the offing of Morlaix bay | 12 m |
+| Oran | the bay of Oran | 48 m |
+| Palma | the bay of Palma | 21 m |
+| St Helier | the offing of St Aubin's Bay | 14 m |
+| St Mary's | the mouth of St Mary's Sound | 10 m |
+| Syracuse | off the mouth of the Great Harbour | 51 m |
+| Tangier | the mouth of Tangier Bay | 25 m |
+| Tarifa | off the Isle of Tarifa | **122 m** |
+| Trapani | off the Colombara | 19 m |
+
+- **The places are judgement,** each pricked by its block's builder and named in no pilot read; every mark says so. None is moved. The sentence of each gives its distance and bearing from a mark near it, worked out, its depth, and what it is for, and nothing more.
+- **Two are too deep to lie in.** At Gibraltar and Tarifa a ship waits under sail, and the mark's sentence says there is "no place to let go an anchor". *The map draws an anchor for every `road`, and so for those two.* A kind of its own, an offing, drawn without
+  one, would take a line in each of six places of the game's code; it is not built.
+
+**No older name is answered differently.** Every name and by-name the whole chart and each region's chart answers to (4,696 of them) finds the same mark as before; the sixteen add 32 of their own.
+
+## The truth
+
+**7-1121:** every port's outer road and anchorage is found by the captain's own reader of places, by the words his book is filled with, within a cable. And 7-1117, which let an outer road go that had no mark, lets none go now.
+
+## The days sailed
+
+**No shipped day moves.** The thirteen that pass these ports were sailed on the step's base (`bb2d3129`) and on the step, and every line of every log is the same: Bona, Mahon, the Strait, Morocco, Tarragona and the Faro; the Channel's eastern day, the
+smack for Falmouth, the Plymouth schooner, the lugger for Roscoff, and the merchant brig, cutter and ship. Each has one or more of the sixteen among its ports, and in none did a captain come to take the order's bearing there.
+
+## What was run
+
+On this tree, 25 December: 725 fast tests (ports, chart, the chart's audit, waters, credits, heights, coast, coast in sight, nations, ordnance, scenarios, tide, the range audit, laid afloat, islands, lookout, squadrons, captains, places, via, the map view,
+the view's payload), of which one failed, a count that this step moves: the western Channel's file holds 229 features for 227, Morlaix's road and St Mary's. It is moved by design and passes. The 16 slow tests of the squadrons, scenarios, ports and charts, and 62
+known truths, slow with fast, of the passages and ports of these regions: all passed. *Not run here:* the rest of the known truths, the captains' trials, the browser, Windows.
+
+## Seen beside it, and not mended
+
+Five ports are not found by their own names where an order asks the ports for one: the Mole of Girgenti, the Gulf of Palmas, the Road of Hyères, the Goletta and the Havre ("'the Havre' is no port of the chart to blockade"). It is the game's reader of names, and reported to the lead.

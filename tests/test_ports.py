@@ -2858,7 +2858,7 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
     (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
     other by the name, it lies within a cable, and the two give one depth; and where the file gives
     a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
-    An outer road whose name the chart has is held the same way."""
+    Each outer road is held the same way (sixteen had no mark: carried fault 369, and 7-1121)."""
     import yaml
 
     from freesail.world.chart import load_chart
@@ -2872,10 +2872,9 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
         written = yaml.safe_load(port_files()[key].read_text(encoding="utf-8"))
         for spot, word in ((port.anchorage, "anchorage"), (port.outer_road, "outer_road")):
             named = chart.feature(spot.feature_id) if spot.feature_id else None
-            assert named is not None or spot is port.outer_road, (key, spot.name)
-            mark = chart.find_feature(named.name if named is not None else spot.name)
-            if mark is None:
-                continue  # an outer road that is no mark of the chart's: a point off a head
+            assert named is not None, (key, spot.name)
+            mark = chart.find_feature(named.name)
+            assert mark is not None, (key, spot.name)
             apart = bearing_and_distance(spot.position, mark.position)[1]
             assert apart < units.CABLE, (key, spot.name, mark.id, round(apart))
             own = written[word]
@@ -2886,3 +2885,26 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
             if spot.depth_m is not None and mark.depth_fathoms is not None:
                 there = float(mark.depth_fathoms) * units.FATHOM
                 assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
+
+
+def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():
+    """A captain's book asks "the distance to" the port's outer road by its name: for the bearing
+    of the land in pilot water, fourteen miles off. At sixteen ports of 127 the road was a place
+    pricked in the port's file, with a name that the chart had not ("the mouth of the bay off
+    Europa"), so the question had no answer and the order was never carried out (carried fault
+    369). Asked here of the reader itself, by the words each captain's book is filled with."""
+    from types import SimpleNamespace
+
+    from freesail.world.captains import Captain
+    from freesail.world.geo import bearing_and_distance
+
+    world = _track_world()
+    words = Captain._spot_words
+    ports = world.dealings.ports
+    assert len(ports) > 120
+    for key, port in ports.items():
+        for spot in (port.outer_road, port.anchorage):
+            found = world.navigation.place_of(words(SimpleNamespace(world=world), spot))
+            assert found is not None, (key, spot.name)
+            apart = bearing_and_distance(found[0], spot.position)[1]
+            assert apart < units.CABLE, (key, spot.name, found[1], round(apart))

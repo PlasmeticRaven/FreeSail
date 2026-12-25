@@ -28,6 +28,7 @@ source: "Tofiño 1787 pp. 184-188 (the bay of Palma, Porto Pí, the anchorage of
 datum: unverified
 
 outer_road:
+  feature: palma-bay-road
   name: the bay of Palma
   lat_deg: 39.5300
   lon_deg: 2.6300

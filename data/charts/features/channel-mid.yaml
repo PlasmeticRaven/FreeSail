@@ -988,6 +988,17 @@ features:
     source: "Faden 1793, 'Isle of Jersey', p. 35: the best road in the whole island, but dangerous on account of the numerous rocks round the entrance; with northerly winds anchor about a league without the bay in 15 and 20 fathoms"
     says: "The road of St Aubin, off the sands between Noirmont and Castle Elizabeth; with a northerly wind a ship lies a league without in fifteen or twenty fathoms."
 
+  - id: st-aubins-bay-offing
+    kind: road
+    name: the offing of St Aubin's Bay
+    lat_deg: 49.15
+    lon_deg: -2.14
+    height_m: 0
+    depth_fathoms: 10
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-helier.yaml), and named in no pilot read; 14 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    source: "Faden 1793, 'Isle of Jersey', pp. 35 to 36; White 1835, 'Coast of France', pp. 62 to 80"
+    says: "The offing of St Aubin's Bay, a mile south of the road of St Aubin: where a ship waits for the pilot. Ten fathoms."
+
   - id: st-aubins-fort
     kind: castle
     name: St Aubin's fort
