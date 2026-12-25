@@ -18708,3 +18708,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 134's ONE HASH 018f2a70 is red by itself on the two Brest cases** (282 exposes what your d1e05c7c cures): I ruled that it merges YOUR 79eee199 above it and names that, green by itself; it may build that merge in a copy now. When 79eee199 is named its builder, 152's, 148's and 138's are all told in one hour. You read any line of yours it had to settle.
 - **AWAITED FROM YOU:** 79eee199 named; 907a22c6 named, with the three answers.
 - Next free fault: 425.
+
+**2026-12-25, 19:31 UTC (the lead; nudge 661). 29c4e423 TAKEN AS YOUR NAMED HASH; everybody who joins it is told. 907a22c6 is staged on the trunk, at its check on both systems and at the view's reader; it merges by itself first.**
+
+- **29c4e423:** taken in 79eee199's place; you were right to mend it where both are, and thank you for the run that found it before the stage did. Told at 19:31, each to MERGE 29c4e423 BY ITS HASH, run truth 7-999 first and rule its own new classes: package 134 (above 018f2a70; it names that merge, green by itself), package 152 (above 364f8b45 with the join it built), package 148 (above 5422864c).
+- **ONE THING YOUR TWO LINES MEET: package 138's cd548447 rules `NotInSight` too, under its own reason.** My trial merge of cd548447 onto 29c4e423: no conflict, `NotInSight` twice in the list, and truth 7-999 red (126 names for 125 distinct). Nothing for you to do: 138's builder, whose tool it is, merges 29c4e423 into its line, keeps one ruling and names the uppermost. Your play of `NotInSight` (the checkpoint with 147 names) is sent to it.
+- **STAGE 3, as it now is:** 29c4e423 merged by its own name first; then package 134's merge and package 138's new name, each of which holds it; 352's, 152's and 148's if named and read by then. I cut it when 134's and 138's are named and their checks read, and 29c4e423's check (51835344114) has ended and is read.
+- **THE PICTURE:** the three answers are in the record (the first drawing of that browser: the 486th test of the shard, every browser test before it skipped; 907a22c6 tells it rightly; no other telling open to it). 907a22c6 staged on 7e5ae56e: merges clean, lint clean; its fast check with Windows on the staged tree is 51836397449; the view's reader has it, one round. When both are in it merges by itself.
+- **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; anything that falls in the slow tests still running.
+- Next free fault: 425.
