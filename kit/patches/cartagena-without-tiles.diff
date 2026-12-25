@@ -1,0 +1,1632 @@
+# Cartagena (carried fault 99): the branch 'carta' over 2d32b1c8f, tiles, heights and coast left out: build them (tools/build_charts.py --region mediterranean-west)
+diff --git a/data/charts/features/mediterranean-west.index.json b/data/charts/features/mediterranean-west.index.json
+index 3b23e039c..35411de4c 100644
+--- a/data/charts/features/mediterranean-west.index.json
++++ b/data/charts/features/mediterranean-west.index.json
+@@ -149,7 +149,9 @@
+ "podadera-fort",
+ "navidad-fort",
+ "la-losa",
++"santa-ana-shoal",
+ "espalmador-grande",
++"cartagena-bay",
+ "escombrera-island",
+ "escombrera-shoal",
+ "escombrera-bay",
+diff --git a/data/charts/features/mediterranean-west.yaml b/data/charts/features/mediterranean-west.yaml
+index 1091e7844..f982823d9 100644
+--- a/data/charts/features/mediterranean-west.yaml
++++ b/data/charts/features/mediterranean-west.yaml
+@@ -534,22 +534,22 @@ features:
+   kind: place
+   name: the Royal Arsenal of Cartagena
+   modern: Arsenal de Cartagena
+-  lat_deg: 37.596
+-  lon_deg: -0.992
++  lat_deg: 37.59959
++  lon_deg: -0.99018
+   height_m: 5
+   source: 'Tofiño 1787, p. 77: the Espalmador grande the ordinary anchorage of the ships of war for its shelter and its nearness to the Arsenal, which is in the NW angle of the port; pp. 82 to 83: the canal of the Espalmador chico leads to the Darsena, 6 to 6 1/2 brazas; Purdy 1826, p. 17: ''the arsenal is spacious, and protected by forty guns towards the water'''
+   says: The King's arsenal in the north-west corner of Cartagena, forty guns to the water.
+-  fix: the modern chart's arsenal; height JUDGEMENT
++  fix: 'the arsenal''s ground between the dock and the city on Tofiño''s plan of 1788, by its fit; height JUDGEMENT. It stood in the dock''s southern edge, 37.596 N 0.992 W'
+ - id: galeras-castle
+   kind: castle
+   name: the fort of Galeras
+   modern: Castillo de Galeras
+-  lat_deg: 37.5925
+-  lon_deg: -0.999
++  lat_deg: 37.58985
++  lon_deg: -0.99446
+   height_m: 200
+   source: 'Smyth 1854, ''The Author''s Maritime Positions'', p. 431: ''Cartagena, fort Galeras ... 37° 35'' 28'''', 0° 58'' 17'''' W, height 655''; Tofiño 1787 names the hill forts of the entrance (Podadera, Navidad, Santa Florentina, Santa Ana, Trinca Botijas) but not Galeras in the pages read; standing in 1805 FROM MEMORY (built in the 1770s)'
+   says: The fort of Galeras on its hill over the west side of Cartagena, six hundred and fifty feet up.
+-  fix: the modern chart's castle (Smyth's position 0.6 mile E of it); Smyth's 655 feet (200 m)
++  fix: 'the castle''s place today (Wikidata, CC0), 56 m from where Tofiño''s plan of 1788 has it by its fit; the land''s height model has 200.7 m of ground there, and Smyth 655 feet (200 m). It stood 500 m to the N W, 37.5925 N 0.999 W, on 52 m of ground (carried fault 99)'
+ - id: podadera-fort
+   kind: castle
+   name: the fort of the Podadera
+@@ -564,36 +564,60 @@ features:
+   kind: castle
+   name: Fort Navidad
+   modern: Fuerte de Navidad, Cartagena
+-  lat_deg: 37.5873
+-  lon_deg: -0.9845
++  lat_deg: 37.58558
++  lon_deg: -0.98568
+   height_m: 15
+   source: 'Tofiño 1787, p. 77: the fort of the Navidad NE of the Podadera on the same face of the point, which with the battery of Santa Florentina opposite makes the narrowest of the entrance, about 325 toesas; Purdy 1826, p. 17: ''little more than one-third of a mile broad'''
+   says: Fort Navidad on the west side of Cartagena's narrows, Santa Florentina opposite, a third of a mile between.
+-  fix: the modern chart's Fuerte de Navidad; height JUDGEMENT
++  fix: 'the fort''s place today (Wikidata, CC0), 17 m from where Tofiño''s plan of 1788 has it by its fit; height JUDGEMENT. It stood 215 m to the N E, 37.5873 N 0.9845 W, in what the plan has as the harbour''s water (carried fault 99)'
+ - id: la-losa
+   kind: rock
+   name: the Laxa, or harbour shoal of Cartagena
+   modern: La Losa, Cartagena harbour
+-  lat_deg: 37.5878
+-  lon_deg: -0.9791
++  lat_deg: 37.58914
++  lon_deg: -0.98342
+   height_m: 0
+   extent_m: 15
+-  dries_m: -0.6
+-  source: 'Tofiño 1787, ''La Laxa y sus Marcas'', pp. 80 to 81: about NE 1/4 N 160 toesas from the point of Navidad a rock shoal called by the people the Losa, with 3 palmos of water over a circumference of 27 brazas and steep-to to 6 1/2; with any fresh wind from seaward the sea breaks on it; on it the Cabildo''s white tower with the clock is on with the tower of the Molinete (San Christobal''s chapel); its cross-mark the N edge of the powder magazine on with the S edge of its guard-house; Purdy 1826, p. 17: ''a small reef, over which the depth is only 2 feet, and steep-to all round'''
++  dries_m: -0.4
++  source: 'Tofiño 1788, the plan of Cartagena (B, ''Laxa del Puerto'', 2 pies its least); Tofiño 1787, ''La Laxa y sus Marcas'', pp. 80 to 81: about NE 1/4 N 160 toesas from the point of Navidad a rock shoal called by the people the Losa, with 3 palmos of water over a circumference of 27 brazas and steep-to to 6 1/2; with any fresh wind from seaward the sea breaks on it; on it the Cabildo''s white tower with the clock is on with the tower of the Molinete (San Christobal''s chapel); its cross-mark the N edge of the powder magazine on with the S edge of its guard-house; Purdy 1826, p. 17: ''a small reef, over which the depth is only 2 feet, and steep-to all round'''
+   says: 'The Laxa inside Cartagena''s narrows, three palms on it and steep-to; it breaks with a fresh wind from seaward: open the Cabildo tower of the Molinete.'
+-  fix: Tofiño's bearing and distance (312 m) from the modern place of the point of Navidad; 3 palmos (0.6 m); 27 brazas round (about 15 m across); moved 361 m to the shoalest head of the tiles within 400 m (+1.6 m against the datum)
++  fix: 'where the plan draws it, by its fit (17 to 25 m at the mouth): 440 m from the point of Navidad, where the book has 160 toesas, 312 m; the light on the modern mole''s head stands there. 3 palmos (0.6 m) at a low water 0.2 m over the datum; 27 brazas round (about 15 m across). It stood 410 m to the E S E, 37.5878 N 0.9791 W, moved to the shoalest head of a grid that held the modern port (carried faults 99 and 340)'
++- id: santa-ana-shoal
++  kind: rock
++  name: the shoal under Santa Ana castle
++  modern: the shoal off the point of Santa Ana, Cartagena
++  lat_deg: 37.58241
++  lon_deg: -0.97961
++  height_m: 0
++  extent_m: 25
++  dries_m: -2.9
++  source: 'Tofiño 1788, the plan of Cartagena (D, 11 pies over it); Tofiño 1787, ''Otros baxos'', p. 81: abreast of the castle of Santa Ana, some 30 varas off, a shoal of stone with very little water over it, as long as the whole front of the castle and steep-to on every side; there is a passage for ships between it and the shore, but it is not prudent to try it'
++  says: 'The shoal close under Santa Ana castle, stone, as long as the castle''s front and steep-to: do not pass near that point.'
++  fix: 'where the plan draws it, by its fit; 11 pies (3.1 m) at a low water 0.2 m over the datum; its length on the plan some 50 m'
+ - id: espalmador-grande
+   kind: anchorage
+   name: the Grand Espalmador, or Great Careenage
+   modern: the Espalmador, Cartagena harbour
+-  lat_deg: 37.591
+-  lon_deg: -0.9852
++  lat_deg: 37.58810
++  lon_deg: -0.98680
+   height_m: 0
+   depth_fathoms: 5.9
+   bottom: lama (mud)
+   source: 'Tofiño 1787, p. 77: N of Fort Navidad within the port the Espalmador grande, a bay 260 toesas wide and 200 deep to the W, 6 to 5 brazas, the ordinary anchorage of the ships of war; p. 81: leave the Laxa a cable to starboard and drop the single anchor half a cable off the shore in 6 1/2 brazas mud, moored NE-SW; p. 82: in winter ships always moor here, but only three ships of the line can swing in it, up to ten moored in four; Purdy 1826, pp. 17 to 18: ''6 fathoms, bottom of mud'''
+   says: 'The Grand Espalmador within Fort Navidad, six and a half brazas mud, moored north-east and south-west: the winter berth of the King''s ships.'
+-  fix: half a cable off the W shore N of Navidad by Tofiño; 6 1/2 brazas (5.9 fathoms); moved 200 m to the nearest water of the tiles holding half the pilot's depth (5.4 m)
++  fix: 'in the mouth of the cove on Tofiño''s plan of 1788, by its fit, 136 m off the point of the Navidad''s shore, where the plan has 5 1/2 to 6 brazas; the depth his book''s, 6 1/2 brazas (5.9 fathoms). It stood 350 m to the N N E, 37.591 N 0.9852 W, moved to the nearest water of a grid that held the modern port, and within a cable and a half of the Laxa (carried fault 99)'
++- id: cartagena-bay
++  kind: anchorage
++  name: the Bay of Cartagena
++  modern: the middle of Cartagena harbour
++  lat_deg: 37.59115
++  lon_deg: -0.97910
++  height_m: 0
++  depth_fathoms: 5.9
++  bottom: lama (mud)
++  source: 'Tofiño 1787, ''Entrada en el Puerto'', pp. 82 to 83: to anchor in the Bay with any wind take the middle of the mouth and steer straight for the Cueva de los Estudiantes, at its head to the E of Santa Lucía, holding on until the Laxa is passed and left to larboard, and anchor in 6 1/2 brazas mud, moored NW-SE or NE-SW; from the shoal''s edge by the arsenal to the castle of Santa Ana many ships can lie swinging; in summer it is the custom to anchor there, for the health of the crews, the Espalmadores being close under the hills; in winter it is not safe; Tofiño 1788, the plan of Cartagena, 6 1/2 to 7 brazas there'
++  says: 'The Bay of Cartagena, past the Laxa and leaving it to larboard, six and a half brazas mud: room for many ships to swing, and the summer road.'
++  fix: 'on the plan by its fit, 285 m E of the line on which the Laxa lies from the mouth, where a ship of any size swings clear; 6 1/2 brazas (5.9 fathoms)'
+ - id: escombrera-island
+   kind: island
+   name: the little isle Escombrera
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 6a30676bd..8ed96de44 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -5,9 +5,9 @@
+ # FULL build by this tool (its code, the features, the overrides, the marks' ground, the
+ # tide's table and the sources' fetches); a heights build leaves it.
+ format: 1
+-built: '2026-12-23'
++built: '2026-12-24'
+ tool: tools/build_charts.py
+-build_hash: 5dd7fc5e30898beb
++build_hash: bd4e1f86875990a7
+ levels:
+   '0':
+     cell_sec: 150.0
+@@ -8772,8 +8772,8 @@ regions:
+         south_sec: 133728
+         west_sec: -4416
+         min_depth_m: -0.0
+-        bytes: 281486
+-        sha256: 18c64bb15493ea89a3edff62f24fc4ff44b76bf2f5a0423344184b8ad8771f8a
++        bytes: 281475
++        sha256: 1b8824d4ea1126a15dda5c91350db0d02ac3040d3d6a9550dab94b4cc2fe13ea
+       - name: 133728_-2880
+         south_sec: 133728
+         west_sec: -2880
+@@ -8844,8 +8844,8 @@ regions:
+         south_sec: 135264
+         west_sec: -4416
+         min_depth_m: 0.0
+-        bytes: 97316
+-        sha256: 36715c6ea8ff77dcb8c74730676457d878c82f7add7e5df9e3a0b3587727a1f6
++        bytes: 97664
++        sha256: 51db5295dd3046073b39594741306ef97f2385a36fb92c73792ca856223ba10f
+       - name: 135264_-2880
+         south_sec: 135264
+         west_sec: -2880
+@@ -9428,9 +9428,9 @@ regions:
+         south_sec: 135008
+         west_sec: -3648
+         min_depth_m: 0.0
+-        bytes: 78361
++        bytes: 78396
+         harbour: cartagena
+-        sha256: a3bc030eff2df7abc49fa5b923c8b12318a278701c28fc0f29adef4baacddfaf
++        sha256: c5c9507b2360724ba3ffe0fb5aba290ff389ae8ecb46a25fa894c5311a898c83
+       - name: 135008_-3392
+         south_sec: 135008
+         west_sec: -3392
+@@ -9449,9 +9449,9 @@ regions:
+         south_sec: 135264
+         west_sec: -3648
+         min_depth_m: 0.0
+-        bytes: 61033
++        bytes: 63527
+         harbour: cartagena
+-        sha256: b85a425e8b65ea4046f14ca8472a325978b5b8ccfdb054964ebb32448aa3dba9
++        sha256: b7545c7a50369f65a273f72691e28eab2eaab9aa3df42744db4c40d0fa2a4f5d
+       - name: 135264_-3392
+         south_sec: 135264
+         west_sec: -3392
+@@ -9504,7 +9504,107 @@ regions:
+     coast: coast/mediterranean-west.geojson
+     features: features/mediterranean-west.yaml
+     index: features/mediterranean-west.index.json
+-    overrides: []
++    overrides:
++    - file: overrides/mediterranean-west/cartagena.yaml
++      sheet: Tofiño 1788, 'Plano de la Ciudad, Puerto, y Arsenal de Cartagena' (Real Academia de la Historia,
++        registro 29082)
++      source: Tofiño 1788, the plan of Cartagena, its soundings, its shore and its dock; Tofiño 1787,
++        'Ciudad de Cartagena y su Puerto', pp. 76 to 90
++      units: brazas
++      datum: the sheet states none, in a sea with next to no tide; read as low water of springs, JUDGEMENT
++      datum_above_chart_datum_m: 0.2
++      datum_above_sure: JUDGEMENT
++      control_points:
++      - name: the castle of Galeras
++        sheet_px:
++        - 1665
++        - 3045
++        lat_deg: 37.58985
++        lon_deg: -0.99446
++        residual_m: 56
++        source: Wikidata, CC0
++      - name: the castle of the Moors
++        sheet_px:
++        - 1070
++        - 1050
++        lat_deg: 37.60113
++        lon_deg: -0.97362
++        residual_m: 30
++        source: Wikidata, CC0
++      - name: the castle of the Concepción
++        sheet_px:
++        - 930
++        - 1740
++        lat_deg: 37.60026
++        lon_deg: -0.98204
++        residual_m: 25
++        source: Wikidata, CC0
++      - name: the royal hospital
++        sheet_px:
++        - 1037
++        - 1510
++        lat_deg: 37.59959
++        lon_deg: -0.97897
++        residual_m: 28
++        source: Wikidata, CC0
++      - name: the church of Santa María de Gracia
++        sheet_px:
++        - 740
++        - 1985
++        lat_deg: 37.60087
++        lon_deg: -0.98584
++        residual_m: 22
++        source: Wikidata, CC0
++      - name: the battery of Santa Florentina
++        sheet_px:
++        - 2691
++        - 1982
++        lat_deg: 37.58325
++        lon_deg: -0.9781
++        residual_m: 25
++        source: Wikidata, CC0
++      - name: the castle of Santa Ana
++        sheet_px:
++        - 2816
++        - 2032
++        lat_deg: 37.58206
++        lon_deg: -0.97827
++        residual_m: 17
++        source: Wikidata, CC0
++      - name: the battery of Trincabotijas
++        sheet_px:
++        - 3300
++        - 1950
++        lat_deg: 37.57787
++        lon_deg: -0.97527
++        residual_m: 28
++        source: Wikidata, CC0
++      - name: the fort of the Navidad
++        sheet_px:
++        - 2260
++        - 2505
++        lat_deg: 37.58558
++        lon_deg: -0.98568
++        residual_m: 19
++        source: Wikidata, CC0
++      - name: the fort of the Podadera
++        sheet_px:
++        - 2545
++        - 2915
++        lat_deg: 37.58178
++        lon_deg: -0.98933
++        residual_m: 19
++        source: Wikidata, CC0
++      - name: the isle of Escombreras
++        sheet_px:
++        - 5385
++        - 2068
++        lat_deg: 37.55944
++        lon_deg: -0.96861
++        residual_m: 50
++        source: Wikidata, CC0
++      patches: 0
++      sounded: 1
+     harbours:
+       malaga:
+         south: 36.62
+@@ -9527,9 +9627,9 @@ regions:
+         west: -0.74
+         east: -0.6
+     fill_to_chart_datum: true
+-    feature_count: 107
++    feature_count: 109
+     features_by_kind:
+-      anchorage: 34
++      anchorage: 35
+       castle: 9
+       church: 1
+       headland: 17
+@@ -9538,7 +9638,7 @@ regions:
+       ledge: 1
+       light: 1
+       place: 1
+-      rock: 9
++      rock: 10
+       shoal: 3
+       tower: 2
+       town: 7
+@@ -9557,9 +9657,9 @@ regions:
+           figures:
+             1s:
+               points: 145945
+-              held: 82476
+-              intertidal: 1036
+-              at_floor: 1782
++              held: 82214
++              intertidal: 441
++              at_floor: 1505
+               highest_m: 483.3
+               raise_m:
+               - 0.33
+@@ -9569,25 +9669,25 @@ regions:
+               - 0.55
+             '2':
+               cells: 16128
+-              held: 9104
+-              intertidal: 131
+-              at_floor: 99
++              held: 9082
++              intertidal: 51
++              at_floor: 80
+               highest_m: 478.8
+             pins:
+               pilot:
+                 cells: 16393
+-                land: 9372
++                land: 9287
+                 highest_m: 474
+-                disagree: 496
+-                chart_sea_model_land: 205
+-                chart_land_model_sea: 291
++                disagree: 429
++                chart_sea_model_land: 214
++                chart_land_model_sea: 215
+               chart:
+                 cells: 16128
+-                land: 9220
++                land: 9119
+                 highest_m: 478.4
+-                disagree: 483
+-                chart_sea_model_land: 247
+-                chart_land_model_sea: 236
++                disagree: 416
++                chart_sea_model_land: 264
++                chart_land_model_sea: 152
+             works:
+             - id: escombreras-tanks
+               samples: 6643
+@@ -9660,9 +9760,9 @@ regions:
+         - name: 135264_-3904
+           south_sec: 135264
+           west_sec: -3904
+-          held: 61011
+-          bytes: 75955
+-          sha256: 86b5a9b7df6df68f26f3a2dc9f995b5c586ac8b72cf91d91767c19d9635b74b8
++          held: 60749
++          bytes: 75999
++          sha256: d80170f5f61a9ef5e6374032eb4defea4cee81b0ce7d4a2571a0b353b106417a
+         '2':
+         - name: 133728_-4416
+           south_sec: 133728
+@@ -9673,9 +9773,9 @@ regions:
+         - name: 135264_-4416
+           south_sec: 135264
+           west_sec: -4416
+-          held: 8238
+-          bytes: 15129
+-          sha256: 32ff1622a73c5475d10fbf5505f17bf0662ec083bc8fa64b837d5bc993eca238
++          held: 8216
++          bytes: 15146
++          sha256: 344ae06b3d8b70a77258b589da6c5753988d2b414e26eb94e42a5877c70beeaa
+   balearics:
+     title: The Balearics, and Barbary from Mostaganem to Algiers
+     bounds:
+@@ -19054,12 +19154,6 @@ sources:
+       sha256: 69c4dbf90f95a63b4e531d7c0b26fc2191339337e99938491bbeb2b644f2eb9c
+       bytes: 193316251
+       file: gebco_2025_s31.90_n51.10_w-32.10_e-0.90_ascii.zip
+-    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 34.35, ''north'':
+-        40.8, ''west'': -5.3, ''east'': 0.3})'
+-      retrieved: '2026-10-30'
+-      sha256: c6d37a1b95253bd6aba409bf1497809895542b30fa58e74e356bd668c9aadd89
+-      bytes: 9776375
+-      file: gebco_2025_s34.35_n40.80_w-5.30_e0.30_ascii.zip
+     - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 34.35, ''north'':
+         40.8, ''west'': -0.6, ''east'': 5.0})'
+       retrieved: '2026-10-30'
+@@ -19183,6 +19277,12 @@ sources:
+       sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
+       bytes: 2702066
+       file: gebco_2025_s48.05_n51.40_w-3.80_e-0.60_ascii.zip
++    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 34.35, ''north'':
++        40.8, ''west'': -5.3, ''east'': 0.3})'
++      retrieved: '2026-12-24'
++      sha256: 3e01b4c312e33d6a32d541c709ad8d8318cfa515c71317f5908fc9b4ef56714c
++      bytes: 9776375
++      file: gebco_2025_s34.35_n40.80_w-5.30_e0.30_ascii.zip
+     - url: https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/ice_surface_elevation/geotiff/gebco_2025_geotiff.zip
+       retrieved: '2026-11-14'
+       sha256: 55d6c08b99a859cdf97dff07a2d41a2be5e52fec518606156450abf056a8e8eb
+@@ -19223,16 +19323,6 @@ sources:
+       sha256: e29680eeec93019816ff98a46d137f658288cdf71015928a3ded46a526f78c92
+       bytes: 111365244
+       file: emodnet_dtm2024_elevation_max_36.20_40.25_-31.60_-24.15.nc
+-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(34.45):(40.7)%5D%5B(-5.2):(0.2)%5D
+-      retrieved: '2026-10-30'
+-      sha256: daf3691b308d7bfae5d6e331105b733869b97ff88b0b965e3ef727b3bc5df87a
+-      bytes: 124555424
+-      file: emodnet_dtm2024_elevation_34.45_40.70_-5.20_0.20.nc
+-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(34.45):(40.7)%5D%5B(-5.2):(0.2)%5D
+-      retrieved: '2026-10-30'
+-      sha256: d7c394b5d1fdb83d530f250098a1ba5f57b0075665ea724a7e2ea42d1dd664d2
+-      bytes: 124555064
+-      file: emodnet_dtm2024_elevation_max_34.45_40.70_-5.20_0.20.nc
+     - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(34.45):(40.7)%5D%5B(-0.5):(4.9)%5D
+       retrieved: '2026-10-30'
+       sha256: 54aebf4fae5b408311af64699d971c1f1b9b2f9b4350ce246c6f40b48b0951c0
+@@ -19423,6 +19513,16 @@ sources:
+       sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
+       bytes: 34912184
+       file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
++    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(34.45):(40.7)%5D%5B(-5.2):(0.2)%5D
++      retrieved: '2026-12-24'
++      sha256: abc0691a7bdfd217a7dba10274510a588c150e4147f084f6571e2addfa379316
++      bytes: 124555424
++      file: emodnet_dtm2024_elevation_34.45_40.70_-5.20_0.20.nc
++    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(34.45):(40.7)%5D%5B(-5.2):(0.2)%5D
++      retrieved: '2026-12-24'
++      sha256: 8ac8a1e0300e1b1e2b4a9892da3126f005e7d627f4950c2787e15776be15764e
++      bytes: 124555064
++      file: emodnet_dtm2024_elevation_max_34.45_40.70_-5.20_0.20.nc
+     status: fetched
+   shom_homonim:
+     name: SHOM MNT bathymétrique de façade Atlantique (projet HOMONIM), 100 m
+@@ -19569,7 +19669,7 @@ sources:
+       sha256: 29c5876ddf2b21b1d161d9a78851c32cbb7ae74830fa9c804fe06aaabc44cc99
+       bytes: 1028512
+       file: Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
+-    status: fetched in an earlier build
++    status: fetched
+   ticon:
+     name: 'TICON: TIdal CONstants based on GESLA sea-level records'
+     licence: CC-BY-4.0
+diff --git a/data/charts/overrides/mediterranean-west/cartagena.yaml b/data/charts/overrides/mediterranean-west/cartagena.yaml
+new file mode 100644
+index 000000000..7be29f2bc
+--- /dev/null
++++ b/data/charts/overrides/mediterranean-west/cartagena.yaml
+@@ -0,0 +1,220 @@
++# Cartagena, the harbour and the arsenal's dock, as Tofiño drew them (carried fault 99).
++# Read by hand off a scan by one reader; the points are places on the sheet, not a tracing of the image.
++#
++# What was wrong. The modern port's two breakwaters, joined by the grid into one wall, shut the
++# harbour's mouth to every keel, and its quays and docks stand where the harbour lay: of 322 soundings of the sheet's
++# within the harbour, 155 fell on the grid's land. The grid's cells there are EMODnet's, a hundred
++# metres wide, and its west and east shores stood 150 to 250 m from the sheet's.
++#
++# The sheet. Vicente Tofiño de San Miguel, "Plano de la Ciudad, Puerto, y Arsenal de Cartagena", 1788:
++# the shore, the dock, the forts, both sunken rocks and some 350 soundings laid by angles, a scale of
++# a thousand Castilian varas. "Los numeros de la Sonda son brazas de a 6 pies de Castilla." The scan is
++# the Real Academia de la Historia's (Biblioteca Digital, registro 29082, signatura C-060-036), under the
++# Public Domain Mark 1.0; the terms in docs/references/licences/scans-read.md.
++#
++# The fit. A similarity by least squares on eleven places that stand today (Wikidata's coordinates,
++# CC0): the scale 1.054 m a pixel (the engraved bar gives 1.052), the sheet turned 71.2 degrees. The
++# points lie 17 to 56 m off, those at the mouth 17 to 25. Two more were tried and left out, the old
++# cathedral (120 m) and San Diego (79 m), inside the city.
++#
++# The check on it. Tofiño 1787, 'Ciudad de Cartagena y su Puerto', p. 77: the narrows between the fort of the
++# Navidad and the battery of Santa Florentina 325 toesas, which is 633 m; the fitted sheet has 630.
++# Seaward of the mouth, where nothing has been built, twelve of his fourteen soundings lie within 4 m of
++# the grid's, in 13 to 34 m; the two that do not stand close under the castle of Santa Ana.
++#
++# What is not taken. The dry docks and slips of the arsenal, and the foul ground he marks with crosses
++# close under the shore: each cell has the sounding nearest to it, no rock between.
++
++region: mediterranean-west
++name: cartagena
++sheet: "Tofiño 1788, 'Plano de la Ciudad, Puerto, y Arsenal de Cartagena' (Real Academia de la Historia, registro 29082)"
++source: "Tofiño 1788, the plan of Cartagena, its soundings, its shore and its dock; Tofiño 1787, 'Ciudad de Cartagena y su Puerto', pp. 76 to 90"
++units: brazas
++datum: "the sheet states none, in a sea with next to no tide; read as low water of springs, JUDGEMENT"
++# The nearest gauge is Almería's: the mean level 0.29 m over the lowest astronomical tide, springs
++# ranging 0.27 m (data/tides/constituents.yaml), so low water of springs stands 0.15 m over the datum
++# there. The tide dies away to the east; 0.2 m is taken here.
++datum_above_chart_datum_m: 0.2
++datum_above_sure: JUDGEMENT   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
++control_points:
++  - {name: "the castle of Galeras", sheet_px: [1665, 3045], lat_deg: 37.58985, lon_deg: -0.99446, residual_m: 56, source: "Wikidata"}
++  - {name: "the castle of the Moors", sheet_px: [1070, 1050], lat_deg: 37.60113, lon_deg: -0.97362, residual_m: 30, source: "Wikidata"}
++  - {name: "the castle of the Concepción", sheet_px: [930, 1740], lat_deg: 37.60026, lon_deg: -0.98204, residual_m: 25, source: "Wikidata"}
++  - {name: "the royal hospital", sheet_px: [1037, 1510], lat_deg: 37.59959, lon_deg: -0.97897, residual_m: 28, source: "Wikidata"}
++  - {name: "the church of Santa María de Gracia", sheet_px: [740, 1985], lat_deg: 37.60087, lon_deg: -0.98584, residual_m: 22, source: "Wikidata"}
++  - {name: "the battery of Santa Florentina", sheet_px: [2691, 1982], lat_deg: 37.58325, lon_deg: -0.97810, residual_m: 25, source: "Wikidata"}
++  - {name: "the castle of Santa Ana", sheet_px: [2816, 2032], lat_deg: 37.58206, lon_deg: -0.97827, residual_m: 17, source: "Wikidata"}
++  - {name: "the battery of Trincabotijas", sheet_px: [3300, 1950], lat_deg: 37.57787, lon_deg: -0.97527, residual_m: 28, source: "Wikidata"}
++  - {name: "the fort of the Navidad", sheet_px: [2260, 2505], lat_deg: 37.58558, lon_deg: -0.98568, residual_m: 19, source: "Wikidata"}
++  - {name: "the fort of the Podadera", sheet_px: [2545, 2915], lat_deg: 37.58178, lon_deg: -0.98933, residual_m: 19, source: "Wikidata"}
++  - {name: "the isle of Escombreras", sheet_px: [5385, 2068], lat_deg: 37.55944, lon_deg: -0.96861, residual_m: 50, source: "Wikidata"}
++# The harbour whole (tools/build_charts.py, `load_sounded`). `shore` runs along the sheet's low-water
++# line from the arsenal's corner by the city, Santa Lucía and the east side to the castle of Santa Ana, over the mouth
++# to the Podadera, and by the Navidad and the Espalmador grande round the dock. `soundings`: [lat, lon, brazas].
++sounded:
++  - id: cartagena-harbour
++    name: "the harbour of Cartagena, the mouth to the city, and the arsenal's dock"
++    shore: [[37.59659, -0.98986], [37.59689, -0.98878], [37.59705, -0.98863], [37.59753, -0.98658],
++      [37.59730, -0.98645], [37.59760, -0.98634], [37.59788, -0.98600], [37.59804, -0.98553],
++      [37.59756, -0.98538], [37.59759, -0.98518], [37.59831, -0.98507], [37.59816, -0.98469],
++      [37.59815, -0.98432], [37.59808, -0.98392], [37.59810, -0.98345], [37.59820, -0.98308],
++      [37.59830, -0.98249], [37.59839, -0.98185], [37.59829, -0.98175], [37.59824, -0.98120],
++      [37.59825, -0.98067], [37.59839, -0.98032], [37.59857, -0.97986], [37.59872, -0.97956],
++      [37.59849, -0.97915], [37.59859, -0.97898], [37.59896, -0.97898], [37.59921, -0.97805],
++      [37.59931, -0.97748], [37.59943, -0.97737], [37.59981, -0.97757], [37.60001, -0.97730],
++      [37.60012, -0.97696], [37.60020, -0.97660], [37.60017, -0.97627], [37.60002, -0.97600],
++      [37.59958, -0.97578], [37.59946, -0.97552], [37.59933, -0.97528], [37.59912, -0.97502],
++      [37.59886, -0.97472], [37.59881, -0.97446], [37.59850, -0.97420], [37.59829, -0.97416],
++      [37.59830, -0.97389], [37.59847, -0.97372], [37.59847, -0.97337], [37.59836, -0.97308],
++      [37.59823, -0.97291], [37.59816, -0.97268], [37.59798, -0.97242], [37.59780, -0.97250],
++      [37.59751, -0.97229], [37.59727, -0.97226], [37.59710, -0.97242], [37.59695, -0.97264],
++      [37.59683, -0.97298], [37.59661, -0.97316], [37.59640, -0.97330], [37.59585, -0.97309],
++      [37.59581, -0.97282], [37.59565, -0.97268], [37.59553, -0.97289], [37.59528, -0.97291],
++      [37.59509, -0.97266], [37.59514, -0.97222], [37.59515, -0.97198], [37.59529, -0.97184],
++      [37.59558, -0.97157], [37.59554, -0.97113], [37.59537, -0.97093], [37.59510, -0.97080],
++      [37.59457, -0.97062], [37.59416, -0.97128], [37.59405, -0.97119], [37.59356, -0.97067],
++      [37.59385, -0.97020], [37.59357, -0.97017], [37.59298, -0.97006], [37.59284, -0.97021],
++      [37.59246, -0.97035], [37.59211, -0.97044], [37.59181, -0.97040], [37.59155, -0.97067],
++      [37.59147, -0.97103], [37.59145, -0.97141], [37.59154, -0.97169], [37.59142, -0.97196],
++      [37.59121, -0.97218], [37.59107, -0.97275], [37.59082, -0.97313], [37.59094, -0.97340],
++      [37.59077, -0.97381], [37.59060, -0.97396], [37.59036, -0.97391], [37.59006, -0.97421],
++      [37.58984, -0.97436], [37.58963, -0.97462], [37.58942, -0.97481], [37.58914, -0.97497],
++      [37.58881, -0.97509], [37.58855, -0.97550], [37.58825, -0.97571], [37.58792, -0.97579],
++      [37.58770, -0.97549], [37.58737, -0.97576], [37.58698, -0.97596], [37.58668, -0.97616],
++      [37.58638, -0.97635], [37.58613, -0.97655], [37.58591, -0.97693], [37.58557, -0.97723],
++      [37.58529, -0.97737], [37.58507, -0.97768], [37.58502, -0.97742], [37.58480, -0.97732],
++      [37.58458, -0.97766], [37.58418, -0.97776], [37.58395, -0.97811], [37.58378, -0.97839],
++      [37.58341, -0.97827], [37.58306, -0.97840], [37.58281, -0.97840], [37.58267, -0.97810],
++      [37.58288, -0.97780], [37.58275, -0.97770], [37.58259, -0.97795], [37.58240, -0.97850],
++      [37.58215, -0.97853], [37.58153, -0.98925], [37.58174, -0.98880], [37.58230, -0.98892],
++      [37.58255, -0.98859], [37.58270, -0.98849], [37.58303, -0.98867], [37.58348, -0.98844],
++      [37.58363, -0.98787], [37.58384, -0.98765], [37.58391, -0.98716], [37.58408, -0.98700],
++      [37.58451, -0.98702], [37.58481, -0.98672], [37.58510, -0.98618], [37.58532, -0.98611],
++      [37.58549, -0.98586], [37.58540, -0.98563], [37.58551, -0.98541], [37.58594, -0.98535],
++      [37.58614, -0.98544], [37.58633, -0.98576], [37.58670, -0.98603], [37.58698, -0.98647],
++      [37.58675, -0.98676], [37.58657, -0.98716], [37.58684, -0.98759], [37.58684, -0.98791],
++      [37.58675, -0.98850], [37.58688, -0.98895], [37.58698, -0.98916], [37.58737, -0.98933],
++      [37.58766, -0.98940], [37.58787, -0.98936], [37.58812, -0.98915], [37.58841, -0.98900],
++      [37.58883, -0.98910], [37.58920, -0.98910], [37.58955, -0.98897], [37.58948, -0.98866],
++      [37.58969, -0.98857], [37.58986, -0.98829], [37.59022, -0.98812], [37.59018, -0.98786],
++      [37.59051, -0.98797], [37.59078, -0.98768], [37.59106, -0.98734], [37.59132, -0.98721],
++      [37.59166, -0.98720], [37.59190, -0.98723], [37.59223, -0.98729], [37.59255, -0.98762],
++      [37.59281, -0.98781], [37.59299, -0.98809], [37.59307, -0.98836], [37.59330, -0.98855],
++      [37.59361, -0.98855], [37.59378, -0.98846], [37.59386, -0.98822], [37.59415, -0.98842],
++      [37.59452, -0.98870], [37.59491, -0.98910], [37.59518, -0.98946], [37.59534, -0.98971],
++      [37.59552, -0.98953], [37.59567, -0.98957], [37.59586, -0.98948], [37.59530, -0.99297],
++      [37.59545, -0.99303], [37.59564, -0.99309], [37.59725, -0.99362], [37.59789, -0.99384],
++      [37.59947, -0.99438], [37.59988, -0.99449], [37.60014, -0.99332], [37.60034, -0.99239],
++      [37.60062, -0.99113], [37.60035, -0.99103], [37.59829, -0.99033], [37.59662, -0.98975]]
++    frame: [[37.58215, -0.97853], [37.58271, -0.97737], [37.58186, -0.97448], [37.58339, -0.97072],
++      [37.58987, -0.96719], [37.59766, -0.96990], [37.60335, -0.97298], [37.60510, -0.98131],
++      [37.60249, -0.99281], [37.60050, -0.99827], [37.59510, -0.99784], [37.58956, -0.99421],
++      [37.58525, -0.99160], [37.58153, -0.98925]]
++    soundings: [[37.59777, -0.97396, 0.83], [37.59730, -0.97374, 1.33], [37.59675, -0.97356, 1],
++      [37.59566, -0.97300, 1.5], [37.59530, -0.97303, 2.83], [37.59497, -0.97274, 2],
++      [37.59446, -0.97213, 1.67], [37.59401, -0.97149, 0.67], [37.59354, -0.97101, 0.33],
++      [37.59343, -0.97160, 1], [37.59423, -0.97261, 3.17], [37.59394, -0.97248, 3],
++      [37.59330, -0.97241, 2.5], [37.59865, -0.97482, 0.5], [37.59833, -0.97474, 1.5],
++      [37.59590, -0.97357, 2.67], [37.59903, -0.97549, 1.5], [37.59834, -0.97517, 1.83],
++      [37.59645, -0.97429, 2.17], [37.59955, -0.97609, 0.67], [37.59824, -0.97562, 2],
++      [37.59761, -0.97544, 2], [37.59693, -0.97484, 2], [37.59531, -0.97437, 3],
++      [37.59441, -0.97370, 4.67], [37.59399, -0.97364, 4.33], [37.59352, -0.97362, 4.67],
++      [37.59275, -0.97359, 4.5], [37.59952, -0.97670, 1.33], [37.59903, -0.97635, 2],
++      [37.59864, -0.97609, 2.17], [37.59822, -0.97606, 1.83], [37.59938, -0.97696, 1.33],
++      [37.59916, -0.97719, 1], [37.59839, -0.97696, 1.5], [37.59809, -0.97675, 1.83],
++      [37.59755, -0.97652, 2.33], [37.59679, -0.97625, 2.5], [37.59599, -0.97595, 2.67],
++      [37.59520, -0.97559, 3.5], [37.59449, -0.97526, 3.83], [37.59373, -0.97493, 4.5],
++      [37.59292, -0.97457, 4.67], [37.59812, -0.97766, 1.17], [37.59815, -0.97843, 1.83],
++      [37.59758, -0.97816, 2.33], [37.59690, -0.97788, 2.67], [37.59587, -0.97745, 3.17],
++      [37.59458, -0.97690, 4.17], [37.59349, -0.97644, 5], [37.59237, -0.97594, 5.5],
++      [37.59808, -0.97924, 1.5], [37.59752, -0.97922, 2.33], [37.59676, -0.97891, 3.17],
++      [37.59592, -0.97860, 3.83], [37.59490, -0.97825, 4.33], [37.59407, -0.97790, 5],
++      [37.59315, -0.97747, 5.5], [37.59226, -0.97713, 6.17], [37.59793, -0.98020, 1.33],
++      [37.59733, -0.98037, 2.17], [37.59655, -0.98003, 2.83], [37.59589, -0.97977, 3.67],
++      [37.59499, -0.97942, 4.33], [37.59416, -0.97901, 5], [37.59335, -0.97867, 5.5],
++      [37.59742, -0.98167, 1.83], [37.59667, -0.98118, 2.83], [37.59567, -0.98080, 3.67],
++      [37.59475, -0.98041, 4.33], [37.59396, -0.98013, 4.83], [37.59322, -0.97980, 5.5],
++      [37.59244, -0.97950, 6.17], [37.59153, -0.97914, 6.67], [37.59772, -0.98217, 1],
++      [37.59724, -0.98252, 1.83], [37.59656, -0.98226, 2.67], [37.59590, -0.98203, 3],
++      [37.59501, -0.98174, 3.83], [37.59397, -0.98140, 4.5], [37.59318, -0.98107, 5.33],
++      [37.59216, -0.98076, 6.33], [37.59129, -0.98054, 7], [37.59764, -0.98328, 0.83],
++      [37.59757, -0.98421, 1], [37.59705, -0.98402, 2], [37.59636, -0.98371, 2.67],
++      [37.59576, -0.98350, 3.17], [37.59509, -0.98326, 3.5], [37.59450, -0.98310, 4],
++      [37.59370, -0.98281, 4.5], [37.59315, -0.98263, 4.67], [37.59246, -0.98237, 5.33],
++      [37.59177, -0.98212, 5.83], [37.59090, -0.98184, 7], [37.59678, -0.98478, 2],
++      [37.59561, -0.98453, 4], [37.59510, -0.98440, 3], [37.59440, -0.98422, 3.17],
++      [37.59380, -0.98397, 3.83], [37.59301, -0.98372, 4.5], [37.59202, -0.98334, 5.17],
++      [37.59110, -0.98307, 5.83], [37.59026, -0.98279, 6.5], [37.59706, -0.98558, 1.5],
++      [37.59726, -0.98587, 1.17], [37.59648, -0.98550, 1.67], [37.59595, -0.98524, 2.5],
++      [37.59548, -0.98507, 4.17], [37.59496, -0.98489, 2.67], [37.59444, -0.98476, 3],
++      [37.59394, -0.98458, 3.17], [37.59351, -0.98450, 3.67], [37.59296, -0.98438, 4.17],
++      [37.59225, -0.98421, 4.67], [37.59146, -0.98397, 5.33], [37.59076, -0.98381, 5.5],
++      [37.59011, -0.98359, 6.5], [37.59718, -0.98642, 1.5], [37.59629, -0.98612, 1.33],
++      [37.59566, -0.98595, 3], [37.59497, -0.98548, 2.5], [37.59432, -0.98542, 2.83],
++      [37.59384, -0.98526, 3], [37.59336, -0.98490, 3.17], [37.59296, -0.98503, 3.5],
++      [37.59327, -0.98534, 3.17], [37.59222, -0.98485, 3.5], [37.59162, -0.98442, 4.5],
++      [37.59700, -0.98709, 1.5], [37.59607, -0.98666, 1.33], [37.59535, -0.98632, 3.67],
++      [37.59482, -0.98626, 3.5], [37.59420, -0.98588, 3], [37.59323, -0.98573, 3],
++      [37.59287, -0.98565, 4], [37.59721, -0.98755, 1.5], [37.59377, -0.98602, 4],
++      [37.59261, -0.98552, 5.17], [37.59210, -0.98525, 5.17], [37.59150, -0.98502, 4.5],
++      [37.59107, -0.98470, 5.17], [37.59041, -0.98449, 5.83], [37.59594, -0.98711, 3.17],
++      [37.59523, -0.98684, 4.5], [37.59468, -0.98674, 4.33], [37.59402, -0.98633, 5.17],
++      [37.59353, -0.98630, 5.17], [37.59304, -0.98602, 5.17], [37.59189, -0.98565, 5.33],
++      [37.59128, -0.98537, 5.83], [37.59052, -0.98525, 5.33], [37.59671, -0.98788, 3.67],
++      [37.59585, -0.98745, 5], [37.59515, -0.98722, 5.67], [37.59384, -0.98680, 5.33],
++      [37.59453, -0.98727, 5.17], [37.59340, -0.98675, 5.17], [37.59285, -0.98650, 5.33],
++      [37.59236, -0.98634, 5.33], [37.59171, -0.98615, 5.33], [37.59099, -0.98595, 5.67],
++      [37.59569, -0.98792, 5.17], [37.59501, -0.98769, 5.5], [37.59372, -0.98723, 5.33],
++      [37.59326, -0.98716, 5.5], [37.59272, -0.98704, 5], [37.59221, -0.98687, 4],
++      [37.59019, -0.98599, 5.33], [37.59637, -0.98848, 4.67], [37.59562, -0.98845, 5],
++      [37.59440, -0.98777, 5], [37.59669, -0.98894, 2.83], [37.59621, -0.98909, 5],
++      [37.59479, -0.98839, 4], [37.59150, -0.98671, 4.5], [37.59083, -0.98649, 5.33],
++      [37.59359, -0.98768, 4], [37.59312, -0.98748, 4], [37.59426, -0.98816, 2],
++      [37.59658, -0.98947, 2.83], [37.59531, -0.98887, 4.67], [37.59074, -0.98705, 4.33],
++      [37.59010, -0.98671, 5.5], [37.58932, -0.98666, 5.33], [37.59644, -0.98975, 5],
++      [37.59606, -0.98956, 5.83], [37.59026, -0.98732, 5], [37.58967, -0.98745, 5.17],
++      [37.58902, -0.98742, 5.33], [37.59593, -0.99037, 5], [37.59127, -0.97547, 5.83],
++      [37.59028, -0.97508, 5.33], [37.58952, -0.97496, 3], [37.59118, -0.97670, 6.67],
++      [37.59036, -0.97645, 6.83], [37.58946, -0.97613, 6.5], [37.58874, -0.97586, 4.5],
++      [37.59132, -0.97781, 6.5], [37.59046, -0.97748, 7.17], [37.58948, -0.97710, 7.67],
++      [37.58845, -0.97671, 7.33], [37.58746, -0.97630, 4.67], [37.59085, -0.97890, 7],
++      [37.59007, -0.97865, 7.5], [37.58931, -0.97824, 8], [37.58828, -0.97786, 8.33],
++      [37.58747, -0.97747, 8.33], [37.58682, -0.97713, 6.33], [37.59033, -0.98027, 7.17],
++      [37.58934, -0.97993, 7.67], [37.58834, -0.97961, 8], [37.58725, -0.97925, 8.33],
++      [37.58603, -0.97876, 9], [37.58502, -0.97843, 7.5], [37.58387, -0.97863, 4.5],
++      [37.59000, -0.98155, 7.33], [37.58882, -0.98115, 8], [37.58763, -0.98070, 8.33],
++      [37.58661, -0.98043, 9], [37.58571, -0.98016, 9.5], [37.58492, -0.97966, 10],
++      [37.58408, -0.97937, 9.83], [37.58299, -0.97864, 5], [37.58946, -0.98255, 6.5],
++      [37.58877, -0.98235, 7.33], [37.58794, -0.98208, 8], [37.58451, -0.98033, 9.83],
++      [37.58698, -0.98187, 8.5], [37.58615, -0.98167, 9], [37.58489, -0.98116, 9.5],
++      [37.58255, -0.97913, 5.5], [37.58232, -0.97914, 7], [37.58277, -0.98019, 10.33],
++      [37.58232, -0.98005, 10], [37.58881, -0.98334, 5.5], [37.58821, -0.98326, 7.33],
++      [37.58743, -0.98311, 7.83], [37.58689, -0.98294, 8.33], [37.58527, -0.98206, 9.5],
++      [37.58620, -0.98285, 9], [37.58565, -0.98299, 9], [37.58941, -0.98437, 6.17],
++      [37.58881, -0.98432, 6], [37.58817, -0.98430, 7], [37.58694, -0.98416, 8.5],
++      [37.58753, -0.98430, 7.33], [37.58610, -0.98398, 8], [37.58372, -0.98199, 11.67],
++      [37.58431, -0.98292, 11.33], [37.58937, -0.98511, 5.83], [37.58863, -0.98506, 6],
++      [37.58792, -0.98504, 6.17], [37.58681, -0.98499, 7.5], [37.58636, -0.98506, 5],
++      [37.58482, -0.98408, 10.67], [37.58929, -0.98596, 5.33], [37.58861, -0.98593, 5.33],
++      [37.58785, -0.98581, 6.17], [37.58859, -0.98658, 5.17], [37.58806, -0.98658, 5.67],
++      [37.58746, -0.98648, 5.5], [37.58229, -0.98414, 13], [37.58826, -0.98741, 5.67],
++      [37.58774, -0.98748, 5.83], [37.58275, -0.98507, 12.33], [37.58322, -0.98600, 10.83],
++      [37.58472, -0.98640, 5], [37.58373, -0.98693, 4.5], [37.58317, -0.98796, 5],
++      [37.58161, -0.98861, 10], [37.58539, -0.98511, 4.83], [37.60042, -0.99121, 4],
++      [37.59959, -0.99092, 5], [37.59888, -0.99071, 5], [37.59768, -0.99027, 5],
++      [37.59979, -0.99131, 4.5], [37.59922, -0.99106, 5.33], [37.59848, -0.99080, 5.33],
++      [37.59792, -0.99061, 5.17], [37.59735, -0.99038, 5], [37.59671, -0.99012, 5.17],
++      [37.60039, -0.99191, 6], [37.59960, -0.99201, 4.83], [37.59909, -0.99164, 5.5],
++      [37.59840, -0.99141, 5.17], [37.59780, -0.99121, 5.17], [37.59721, -0.99094, 5.5],
++      [37.59660, -0.99069, 5.17], [37.60023, -0.99246, 5.5], [37.59950, -0.99269, 5],
++      [37.59894, -0.99226, 5.33], [37.59828, -0.99197, 5.17], [37.59768, -0.99175, 5.17],
++      [37.59714, -0.99153, 5], [37.59647, -0.99125, 5.17], [37.59581, -0.99105, 4.67],
++      [37.60004, -0.99325, 4.5], [37.59938, -0.99306, 4.33], [37.59888, -0.99283, 5],
++      [37.59821, -0.99258, 5], [37.59761, -0.99236, 5], [37.59696, -0.99201, 4.83],
++      [37.59635, -0.99189, 5.17], [37.59976, -0.99355, 4], [37.59990, -0.99392, 4.5],
++      [37.59925, -0.99365, 4.5], [37.59878, -0.99339, 5], [37.59803, -0.99319, 4.83],
++      [37.59745, -0.99290, 5.17], [37.59693, -0.99266, 5], [37.59564, -0.99195, 5.17],
++      [37.59625, -0.99255, 5.33], [37.59952, -0.99408, 4], [37.59979, -0.99434, 4.33],
++      [37.59912, -0.99412, 4.33], [37.59866, -0.99391, 4.5], [37.59828, -0.99377, 4],
++      [37.59763, -0.99353, 4], [37.59685, -0.99323, 5], [37.59549, -0.99290, 3],
++      [37.59590, -0.98935, 2.83]]
+diff --git a/data/ports/cartagena.yaml b/data/ports/cartagena.yaml
+index 61efadcb4..9c51fe1f7 100644
+--- a/data/ports/cartagena.yaml
++++ b/data/ports/cartagena.yaml
+@@ -14,12 +14,15 @@
+ # quadrant, regular in summer from ten in the morning to sunset. Purdy 1826, pp. 17 to 19;
+ # Smyth 1854, p. 6 and the table (the mole-light later).
+ #
+-# The datum: UNVERIFIED. No period sheet is patched at Cartagena in this package (Tofiño's
+-# plan as Heather engraved it, and Roux's plate 5, read and not transcribed, CC BY-NC-SA).
+-# The chart's depths are EMODnet's at the lowest astronomical tide; the arsenal's basin of
+-# the 1750s is in the grid as the harbour's water, and the modern port of Escombreras is the
+-# grid's land over the bay east of the mouth, which 1805 had as water (the anchorage of
+-# Escombrera is laid outside it).
++# The chart. The harbour, its shore and the arsenal's dock are Tofiño's plan of 1788, laid whole over
++# the modern port (data/charts/overrides/mediterranean-west/cartagena.yaml; carried fault 99): two
++# modern breakwaters had shut the mouth to every keel. The modern port of Escombreras is still the
++# grid's land over the bay east of the mouth, which 1805 had as water (the anchorage of Escombrera
++# is laid outside it).
++#
++# The roads. Ships anchor in the Bay, past the Laxa, on a straight line in from the mouth, and moor in the
++# Espalmador grande (Tofiño 1787, pp. 81 to 83: the Bay in summer, the Espalmador always in winter, and
++# "ordinario fondeadero" of the King's ships). Old: the one mark for both, 37.5910 N 0.9852 W.
+ #
+ # The stance. Cartagena is Spain's, the King of Spain's arsenal of the Mediterranean: a yard,
+ # as Ferrol's. Hostile to a King's ship from December 1804 by the nations table, open to a
+@@ -29,30 +32,32 @@ id: cartagena
+ name: Cartagena
+ nation: spain
+ source: "Tofiño 1787 pp. 76-90 (the harbour, the narrows, the Espalmador, the entry from Capes Palos and Tiñoso, the winds); Purdy 1826 pp. 17-19"
+-datum: unverified
++datum: "the plan of 1788 states none, in a sea with next to no tide; read as low water of springs, 0.2 m above the chart's datum, JUDGEMENT (the override cartagena)"
+ 
+ outer_road:
+   name: within the Podadera
+   lat_deg: 37.5800
+   lon_deg: -0.9840
+ anchorage:
+-  feature: espalmador-grande
+-  name: the Espalmador grande
+-  lat_deg: 37.5910
+-  lon_deg: -0.9852
++  feature: cartagena-bay
++  name: the Bay of Cartagena
++  lat_deg: 37.59115
++  lon_deg: -0.97910
+ mooring:
+   feature: espalmador-grande
+   name: the Espalmador grande, by the arsenal
+-  lat_deg: 37.5910
+-  lon_deg: -0.9852
++  lat_deg: 37.58810
++  lon_deg: -0.98680
+   depth_fathoms: 5
+   bottom: mud
+-  deep_draught_ft: 22    # judgement: five and six brazas
++  deep_draught_ft: 26    # every ship of the King's: three ships of the line swing there and ten lie moored
++                         # (Tofiño 1787, p. 82); the chart holds a three-decker's 26 feet with half a metre
++                         # under her (old: 22, a judgement on the five and six brazas)
+ shore:
+   feature: cartagena
+   name: the quay of Cartagena
+-  lat_deg: 37.6000
+-  lon_deg: -0.9860
++  lat_deg: 37.5979       # the mole before the city's gate on Tofiño's plan (32); old: 37.6000 N 0.9860 W, inland
++  lon_deg: -0.9852
+ 
+ pilot:
+   station: espalmador-grande
+@@ -68,11 +73,11 @@ pilot:
+   skill: 0.9
+   fee_pounds: 3                  # judgement; unverified
+   cast: starboard
+-  course_out_deg: 180            # out through the narrows to the south (judgement)
++  course_out_deg: 199            # out of the Bay between the Laxa and Santa Ana, to the outer road (Tofiño 1787, p. 84)
+   words:
+-    channel: "From Cape Palos with an easterly, being past the Hormigas, close the coast to the south of the islet of Escombrera and a cable and a half from it go west-south-west till Santa Ana bears north a quarter east, which clears the shoal two hundred toesas west of the islet; then luff for Trinca Botijas and fetch the Podadera. With a westerly, beat to the middle of the mouth and run in half a musket shot off the Podadera, the coast being clean."
++    channel: "From Cape Palos with an easterly, being past the Hormigas, close the coast to the south of the islet of Escombrera and a cable and a half from it go west-south-west till Santa Ana bears north a quarter east, which clears the shoal two hundred toesas west of the islet; then luff for Trinca Botijas and fetch the Podadera. With a westerly, beat to the middle of the mouth and run in half a musket shot off the Podadera, the coast being clean as far as the Navidad. Beware the Laxa within, the harbour's own shoal, with two feet over it: for the Bay keep the middle of the mouth and leave it to larboard; for the Espalmador leave it a cable to starboard, close round the Navidad."
+     marks: "The islet of Escombrera at the mouth; the forts of the Podadera and the Navidad on the west side, the battery of Santa Florentina and the castle of Santa Ana on the east; the city on the north of the harbour, the castle of the Galeras on its hill to the west."
+-    anchorage: "Anchor within the Podadera in eight to ten brazas and warp in; the King's ships lie in the Espalmador grande, north of the Navidad, in five and six brazas, the best sheltered and near the arsenal."
++    anchorage: "Anchor in the Bay, past the Laxa, in six brazas and a half, mud: well enough in summer, when the winds are light. In winter the ships lie always in the Espalmador grande, north of the Navidad, in five and six brazas, the best sheltered and near the arsenal; three of the line may swing there and ten lie moored. With the wind off the land, anchor under the coast between the Podadera and the Navidad and warp in."
+     tide: "There is no tide to speak of. Off Cape Palos the water runs fast to the south-east, and close to Cape Tiñoso it draws into the bay of La Subida. In summer the birazones blow from the south-west from ten in the morning to sunset."
+ 
+ tide:
+diff --git a/data/tides/streams.yaml b/data/tides/streams.yaml
+index f3dcbffdf..bffb1dcdb 100644
+--- a/data/tides/streams.yaml
++++ b/data/tides/streams.yaml
+@@ -1124,6 +1124,25 @@ areas:
+   # period's constant current beside it where a pilot gives one (package 39f's `current:`).
+   # First-match: the coasts' bands before the open sea; the block's open area after them
+   # all. Far from every recorded passage's water (some 900 miles from the Channel's).
++  # Carried fault 99, the same as Torbay's and the Dart's: Cartagena's harbour lay in the open sea's area,
++  # and its half knot to the eastward ran through both the harbour's shores and set a ship coming in on
++  # Santa Ana's shoal. THE EDGE is a line half a mile seaward of the narrows, a step and no taper.
++  - id: cartagena-harbour
++    chart: mediterranean-west
++    name: the harbour of Cartagena
++    polygon: [[37.5775, -0.9960], [37.5775, -0.9690], [37.6020, -0.9690], [37.6020, -0.9960]]
++    axis_deg: 0
++    spring_kn: 0.0
++    neap_kn: 0.0
++    phase_h: 0.0
++    source: "JUDGEMENT: Tofiño 1787, 'Entrada en el Puerto de Cartagena', pp. 78 to 84, tells the way in and out, the winds and every danger, and names no current within the mouth; he has them off Cape Palos and into the bay of La Subida (p. 79); a harbour 800 toesas deep behind narrows of 325, with next to no tide (Smyth 1854, p. 177: about sixteen inches)"
++    book:
++      set: N
++      spring_kn: 0.0
++      neap_kn: 0.0
++      strongest_h: 0.0
++      judgement: [set, rates, hour]
++      source: "JUDGEMENT throughout: no stream within the harbour (Tofiño 1787, pp. 78 to 84, names none); the set is the form's"
+   - id: cape-palos-offing
+     chart: mediterranean-west
+     name: the offing of Cape Palos and the Hormigas
+diff --git a/docs/design/Report-Package147-Cartagena.md b/docs/design/Report-Package147-Cartagena.md
+new file mode 100644
+index 000000000..b5ab7d49d
+--- /dev/null
++++ b/docs/design/Report-Package147-Cartagena.md
+@@ -0,0 +1,133 @@
++# Cartagena's harbour opened (package 147, carried fault 99)
++
++The owner's note 19 of 24 December 2026: "It doesn't seem possible to get out of the inner Cartagena harbor, even in a tartane, as the harbor
++shoal extends to cover basically the whole mouth, and does not seem to be deep enough to traverse, at least on the 12th and 13th of March 1805."
++The owner's word on it, the same day: "As for the modern breakwaters, we should certainly have them fixed, and we should look for the period sheets
++or a textual source for them, either already held or not, and you may have them fixed to make the harbors accessible as the period sources would
++indicate."
++
++**The owner was right, and it was no shoal of the harbour's.** The modern port's two breakwaters, run together by the grid into one wall, stood
++right across the mouth, 930 m long and drying to 0.4 m. The tide of those two days rose to 0.5 m at the most, and a tartane draws 2.4. No ship
++could pass on any day of the year. It was known, and held shut by a ruling of 13 November 2026 for want of a sheet.
++
++## The sheet, and what was taken from it
++
++**Vicente Tofiño de San Miguel, "Plano de la Ciudad, Puerto, y Arsenal de Cartagena", 1788,** at about 1:6,200: the scan of the Real Academia de
++la Historia (Biblioteca Digital, registro 29082), under the Public Domain Mark 1.0. The figures are read by hand; no image is kept.
++
++- **Its soundings,** 322 of them within the harbour, in brazas of six Castilian feet (1.67 m). Each cell of the harbour stands at the sounding nearest to it.
++- **Its shore,** the arsenal's dock with it. Of the 322 soundings 155 fell on the modern grid's land.
++- **Both sunken rocks:** the Laxa of the harbour (2 feet of water) and the one under the castle of Santa Ana (11 feet).
++- **Not taken:** the dry docks and slips, and the foul ground he marks with crosses close under the shore.
++
++**The pilot is his own book,** the *Derrotero* of 1787, pp. 76 to 90, held already. From it: the narrows, 325 toesas between the fort of the
++Navidad and the battery of Santa Florentina; the way in by the west shore or by the middle; the Laxa, 3 palmos over it, left to larboard for
++the Bay and a cable to starboard for the Espalmador; the Bay for the summer, "6 1/2 brazas lama"; the Espalmador grande "always" in winter,
++three ships of the line swinging or ten moored; the way out. The game's pilot now says these things.
++
++**How far the sheet is trusted.** It is laid by eleven places that stand today (Wikidata's coordinates, CC0): they lie 17 to 56 m off, those at the mouth 17
++to 25. Two more were tried and left out, inside the city. The scale comes to 1.054 m a pixel, where the engraved bar gives 1.052. The narrows come to 630 m, where
++his book has 633. Seaward of the mouth, where nothing has been built, twelve of his fourteen soundings lie within 4 m of the grid's, in 13 to 34 m.
++
++**JUDGEMENT:** the datum. The plan states none; it is read as low water of springs, 0.2 m above the chart's, in a sea with next to no tide.
++
++## The depths, old beside new
++
++At the chart's datum, in metres; a minus stands dry.
++
++| place | before | now |
++|---|---|---|
++| the outer road, 37.5800 N 0.9840 W | 27.5 | 27.5 |
++| off the Podadera | 20.7 | 20.4 |
++| the middle of the mouth | 20.2 | 15.7 |
++| the narrows from side to side, the least | 14.5 | 7.3 |
++| where the wall stood, 37.5872 N: west, middle, east | −0.3, −0.4, −0.4 | 12.2, 13.7, 11.3 |
++| between the Navidad's point and the Laxa | −0.2 | 12.1 |
++| **the outer road to the Bay, the least** | **−0.4** | **11.1** |
++| **the outer road to the Espalmador, the least** | **−0.4** | **7.9** |
++| the old mark for road and mooring, 37.5910 N 0.9852 W | 8.6 | 9.2 |
++| the Bay, the road now, 37.5912 N 0.9791 W | 11.2 | 11.1 |
++| the Espalmador, the mooring now, 37.5881 N 0.9868 W | −0.4 | 9.3 |
++| the harbour's middle | 8.5 | 9.0 |
++| the modern inner quay, 37.5945 N | −0.4 | 6.3 |
++| off the city's mole | 1.8 | 3.1 |
++
++A tartane and a seventy-four are sailed in to the Bay and out again by helm orders alone, with never less than 3 m under them (7-1115). A
++tartane, a merchant brig, a frigate, a 74 and a three-decker float all round their circles in the Bay and in the Espalmador at the lowest of the tide (7-1114).
++
++## The marks that moved
++
++| mark | it stood | it stands | why |
++|---|---|---|---|
++| the Laxa | 37.5878 N 0.9791 W | 37.58914 N 0.98342 W, 410 m to the W N W | it had been moved to the "shoalest head" of a grid that held the modern port. The light on the modern mole's head stands there today. *The book gives 312 m from the Navidad's point and the plan 440:* the plan is taken |
++| the shoal under Santa Ana | | 37.58241 N 0.97961 W | new |
++| the fort of the Navidad | 37.5873 N 0.9845 W | 37.58558 N 0.98568 W | it stood in the harbour's water, 215 m out |
++| the castle of Galeras | 37.5925 N 0.999 W | 37.58985 N 0.99446 W | it stood on 52 m of ground, 500 m from its hill; the land model has 200.7 m there now, and Smyth 655 feet, 200 m |
++| the arsenal | 37.596 N 0.992 W | 37.59959 N 0.99018 W | on the ground between the dock and the city |
++| the road; the mooring; the landing | 37.5910 N 0.9852 W for both; 37.6000 N 0.9860 W | the Bay; the Espalmador; the mole, 37.5979 N 0.9852 W | the road is on a straight line in from the mouth. The mooring takes 26 feet, for ships of the line lay there; 22 before, a judgement |
++
++**The harbour has a slack water of its own,** as Torbay and the Dart have: the open sea's half knot to the eastward ran through both its shores
++and set a ship coming in on Santa Ana's shoal.
++
++## The land the owner saw
++
++The owner has seen Cartagena's heights and found them solid, and Mount Agustin with them. **Nothing seen is lost.**
++
++- The heights are built from the same land model as before; only cells of the harbour's own shore change, where a quay is water now or water was a hill's foot.
++- **From three miles off, no bearing of the skyline changes.** From the outer road, 8 of 180 bearings stand higher than before and none lower.
++- The coast drawn on the map loses the modern moles and quays and has Tofiño's shore. The land model agrees with it better than with the modern
++  one: they part in 429 cells of the box, for 496.
++- The castle of Galeras stands on its hill's top now, and stood below it.
++
++*What is still the modern port:* Escombreras, on the bay east of the mouth, which is outside the plan. Its anchorage is laid clear of it.
++
++## What the opening does
++
++- **The ways refused by the land guard:** Cartagena's in and out are off truth 7-563's list (Genoa, Oran and St Malo remain on this tree), and her two entries
++  and the drowned fort of the Navidad off the audit's. The full sweep finds nothing new.
++- **The western Mediterranean's traffic,** peopled under eight seeds with a ship off the port: 38 merchantmen before, none of them naming Cartagena; 41 now,
++  two of them bound for her. No seed has fewer than before.
++- **No pinned day and no shipped day begins there.** `mahon.yaml` names the port in its list and goes nowhere near it. The tests that stand a ship
++  off Cartagena are the view's, and their figures are old beside new in the tests.
++- **Only four tiles move:** 2/133728_-4416, 2/135264_-4416, 3/135008_-3648 and 3/135264_-3648. The region was built again from sources fetched again, and every other
++  tile came out byte for byte the same.
++
++## A game saved there before
++
++Three games were played in a tartane on the old chart, saved, and loaded on this one, each both ways the loader has (from its checkpoint, and
++by replaying its orders). It refuses none, and says that the game was written by another build.
++
++- **Outside the mouth, under way:** she sails on. This is how the owner's own two saves are said to begin; they are not in the repository, and the lead may try them.
++- **Fast on the wall or by it:** where she lies more than a cable from the Laxa's new place she is afloat at the next second.
++- **Fast within a cable of the Laxa's new place:** she stays fast, though the chart has 10 m there, for a charted rock strikes at a cable today (carried fault 330).
++- **A ship at the old road, 37.5910 N 0.9852 W, has the Laxa 260 m to the S E by S of her now.** She must stand out to the W S W before she turns south, along the Navidad's shore, as
++  Tofiño's pilot does from the Espalmador. Steering south at once, she strikes. With fault 330's rule, a rock of 15 m by its source, she would not.
++
++## How it is built, for the ports that follow
++
++A harbour can now be laid whole from its sheet (`sounded:` in its override: a shore, the soundings, and a frame round the ground the sheet draws).
++Genoa, Oran, Civita Vecchia and the rest may use it as it is; `docs/dev/ChartBlocks.md` has the rule and the order of work.
++
++## The tests
++
++- **7-1112, b:** the rule on a made harbour: a cell at its nearest sounding, the modern land gone, the frame's water made land, and nothing beyond the frame touched; a sounding outside its shore refused.
++- **7-1113:** the 322 soundings read back from the tiles; water over 9 m where the wall stood, and over 11 on the way in.
++- **7-1113b:** the forts, the arsenal and the town on land; both rocks in water and more than a cable off the way; the narrows 325 toesas.
++- **7-1114, 7-1115:** above.
++- **7-563 and the audit's list:** above. Moved with them, old beside new: the pins of the heights, the coast's rings and the credits' count.
++
++**Planted, each in a throwaway copy, and what found it.**
++
++| planted | found by |
++|---|---|
++| the modern port's four tiles again | 7-1113, 7-1113b, 7-1114, and 7-1115 (all four sails) |
++| the Laxa where it was | 7-1113b, 7-1115 (all four) |
++| the Navidad's fort where it was | 7-1113b |
++| the open sea's stream through the harbour | 7-1115 (both of the 74's) |
++| the road at the old mark | 7-1113, 7-1113b, 7-1114 |
++| the frame's water left as the grid has it | 7-1112 |
++| the farthest sounding taken for the nearest | 7-1112 |
++| a sounding ashore let by | 7-1112b |
++| the sheet's low water taken off and not added | 7-1112b (two of its cases) |
++
++@@RUNS@@
+diff --git a/docs/dev/ChartBlocks.md b/docs/dev/ChartBlocks.md
+index 07298b0f1..8d2c5f845 100644
+--- a/docs/dev/ChartBlocks.md
++++ b/docs/dev/ChartBlocks.md
+@@ -375,8 +375,8 @@ the tool refusing to build on a failure:
+ 
+ ## A harbour's waters, its ways and its ground (package 147, as built)
+ 
+-A harbour's patch has three things beside its polygons, wanted where the grids are too coarse
+-for a river or have drowned the hills.
++A harbour's patch has these things beside its polygons, wanted where the grids are too coarse
++for a river, have drowned the hills, or have the modern port where the period had water.
+ 
+ - **The waters, named first** (`tools/chart_waters.yaml`; the audit's check (j)): each river,
+   pool and sound a ship may want, with a point in it, a point in the water outside it, the
+@@ -391,6 +391,19 @@ for a river or have drowned the hills.
+   bed's bank is laid in the channel of a way before it. A river outside every harbour's patch
+   is cut in the region's 3" cells, with no bed (the Aulne, the Dart). Truth 7-1017c reads
+   every way back from the tiles at its own soundings.
++- **A harbour laid whole** (`sounded:` in its override; Cartagena is the first): for a port whose
++  modern moles, quays and docks lie over the period's water, where polygons one by one would never
++  end. It has three parts. `shore` is a ring along the sheet's low-water line and across the mouth;
++  `soundings` are `[lat, lon, depth]`, every one the sheet has within that ring, in the file's units;
++  `frame` is a ring round the land the sheet draws about the harbour. A cell within the shore stands
++  at the sounding nearest to it, whatever the modern port has made of it. A cell of the frame outside
++  the shore is land: as high as the grid has it, or at the world's highest tide and a decimetre where
++  the grid has water. Beyond the frame and seaward of the mouth the grid stands, so end the ring where
++  the two agree, and say in the file how well. The build refuses a sounding outside its shore, for it
++  is a point misread or a shore misdrawn. Lay the sheet by places that stand today and check it by a
++  length its own pilot gives in words. Then the marks, the roads, the landing, the harbour's slack
++  water (the open sea's stream runs through a harbour that was shut) and the heights are looked at
++  each in its turn.
+ - **The ground** (`data/charts/ground/<region>.yaml`, written by `tools/marks_ground.py`, never
+   by hand but for each entry's terms): what the chart holds as water and the period had as
+   land. A body holding a mark, a trim of a polygon drawn over a hillside, an island by its
+diff --git a/docs/references/licences/scans-read.md b/docs/references/licences/scans-read.md
+index ca55cba05..c92f5c053 100644
+--- a/docs/references/licences/scans-read.md
++++ b/docs/references/licences/scans-read.md
+@@ -13,6 +13,7 @@ on Bellin's sheet of 1773, as 27 points.
+ | Bellin, *5e carte particulière des costes de Bretagne*, 1773 (12066.036) | the David Rumsey Map Collection's, at the Internet Archive: item `dr_5e-carte-particuliere-des-costes-de-bretagne-12066036` | "Images may be downloaded and used following Creative Commons CC BY-NC-SA 3.0 license. Image credit should be given to 'David Rumsey Map Collection, David Rumsey Map Center, Stanford Libraries.' Please contact the David Rumsey Map Collection for commercial use." |
+ | Bellin, *Petit Atlas Maritime*, 1764, *Carte de la Baye et Port de Plimouth* (6903.359) | the same collection's: item `dr_carte-de-la-baye-et-port-de-plimouth-engraved-by-croisey-sculp-6903359` | the same words |
+ | Bellin, the same, *Carte de l'entrée des rivières de Morlaix ... et Isle de Bas* (6903.538) | the same collection's: item `dr_carte-de-ientree-des-rivieres-de-morlaix-de-st-paul-de-leon-et-isle-de-ba-6903538` | the same words |
++| Vicente Tofiño de San Miguel, *Plano de la Ciudad, Puerto, y Arsenal de Cartagena*, 1788 | the Real Academia de la Historia's, in its Biblioteca Digital: registro 29082, signatura C-060-036 | the Public Domain Mark 1.0: free of known restrictions under copyright. No credit is asked for; it is named here all the same (read 24 December 2026) |
+ 
+ **The David Rumsey Map Collection's own page** (`https://www.davidrumsey.com/about/copyright-and-permissions`)
+ says besides that its images "may be reproduced or transmitted and used without charge for personal use
+diff --git a/docs/references/licences/shown-and-carried.md b/docs/references/licences/shown-and-carried.md
+index 433e8602d..0ca8cbdeb 100644
+--- a/docs/references/licences/shown-and-carried.md
++++ b/docs/references/licences/shown-and-carried.md
+@@ -74,7 +74,7 @@ rests on it. A test (`tests/test_credits.py`) holds both against the data itself
+ | **Figaro Nautisme** | Not read; Le Figaro's bar a substantial extraction | Part of 1 stream, its springs. `data/tides/streams.yaml`: `the-fromveur` |
+ | **The Government of Jersey** | Not clear: they allow copies for research, private study and use within an organisation | St Helier's mean sea level in `data/tides/constituents.yaml`, marked UNVERIFIED there |
+ | **The Musée de la Pêche, Concarneau** | None found | The sardine fishing of south Brittany, in `data/fishing/biscay-north.yaml` and `data/fishing/channel-west.yaml` |
+-| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, in `data/tides/constituents.yaml`, and the datum of the chart's patch of the bay of Cadiz, in `data/charts/overrides/portugal/cadiz-bay.yaml`. The notes of seven ports quote them: `data/ports/alicante.yaml`, `data/ports/barcelona.yaml`, `data/ports/cabras.yaml`, `data/ports/cadiz.yaml`, `data/ports/santa-cruz-de-tenerife.yaml`, `data/ports/tarragona.yaml`, `data/ports/valencia.yaml` |
++| **Puertos del Estado** | Restrict reuse (`puertos-del-estado.md`) | The mean sea levels of most of the Spanish gauges, in `data/tides/constituents.yaml`, and the datum of the chart's patch of the bay of Cadiz, in `data/charts/overrides/portugal/cadiz-bay.yaml`. The datum of Cartagena's harbour is a judgement that starts from their level at Almería (`data/charts/overrides/mediterranean-west/cartagena.yaml`). The notes of seven ports quote them: `data/ports/alicante.yaml`, `data/ports/barcelona.yaml`, `data/ports/cabras.yaml`, `data/ports/cadiz.yaml`, `data/ports/santa-cruz-de-tenerife.yaml`, `data/ports/tarragona.yaml`, `data/ports/valencia.yaml` |
+ | **Météo-France's sheet for Ouessant-Stiff** | Two texts that contradict each other (`meteo-france-fiches.md`) | The days of gusts at Ushant, in `data/weather/climatology.yaml` |
+ | **EPSG's record 10393** | Allow it, but not "for profit" | The Portuguese chart datum below the Cascais datum: one gauge in `data/tides/constituents.yaml`, `data/ports/lisbon.yaml` and `data/ports/setubal.yaml` |
+ | **The Armorique park's report** | Allow a quotation; not clear that they cover the report | 1 stream. `data/tides/streams.yaml`: `rade-de-brest` |
+diff --git a/tests/test_chart.py b/tests/test_chart.py
+index e6c597549..402108ce5 100644
+--- a/tests/test_chart.py
++++ b/tests/test_chart.py
+@@ -2334,18 +2334,19 @@ def test_the_mediterranean_wests_two_regions_pass_their_checks_and_keep_their_se
+     stays the Strait's ("3 kept"); `balearics` abuts it at 0.05 E, the column that meets both
+     bounds `mediterranean-west`'s, built first ("14 kept"); every tile written, each region
+     under the 40 MB; its harbour patches its own; every feature within its bounds and citing
+-    its source; no override, no sheet having been read with its datum."""
++    its source; no sheet read with its datum but one, Tofiño's plan of Cartagena (1788; carried
++    fault 99)."""
+     tool = build_tool()
+-    for region, kept, patches in (
+-        (MEDW, 3, {"malaga", "almeria", "cartagena", "oran"}),
+-        (BALEARICS, 14, {"palma", "port-mahon", "ivica", "algiers"}),
++    for region, kept, patches, sheets in (
++        (MEDW, 3, {"malaga", "almeria", "cartagena", "oran"}, ["cartagena.yaml"]),
++        (BALEARICS, 14, {"palma", "port-mahon", "ivica", "algiers"}, []),
+     ):
+         assert tool.main(["--check", region]) == 0
+         out = capsys.readouterr().out
+         for words in (
+             "licences: emodnet_dtm_2024, gebco_2025 (allowed)",
+             "ids unique across the manifest's regions: yes",
+-            "harbour patches with their datum stated: 0 of 0",
++            f"harbour patches with their datum stated: {len(sheets)} of {len(sheets)}",
+             "the fetch box covers the tiles whole: yes",
+             f"tiles another region lists: {kept} kept",
+             "passes its checks",
+@@ -2356,7 +2357,8 @@ def test_the_mediterranean_wests_two_regions_pass_their_checks_and_keep_their_se
+         assert f"features within the bounds: {len(features)} of {len(features)}" in out
+         assert f"sources in the references' form: {len(features)} of {len(features)}" in out
+         entry = manifest["regions"][region]
+-        assert entry["fill_to_chart_datum"] is True and entry["overrides"] == []
++        assert entry["fill_to_chart_datum"] is True
++        assert [o["file"].split("/")[-1] for o in entry["overrides"]] == sheets
+         assert set(entry["harbours"]) == patches
+         size = 0
+         for level in ("2", "3"):
+diff --git a/tests/test_chart_waters.py b/tests/test_chart_waters.py
+index 14582f490..ca555333d 100644
+--- a/tests/test_chart_waters.py
++++ b/tests/test_chart_waters.py
+@@ -1234,3 +1234,208 @@ def test_truth_7_1101b_kingswear_castle_is_in_one_with_the_blackstone_from_the_h
+     rock, keep = (bearing_and_distance(home, x)[0] for x in (black, castle))
+     assert keep - rock == pytest.approx(0.0, abs=3.0)
+     assert (keep + 21.5) % 360.0 == pytest.approx(33.75, abs=3.0)
++
++
++# -- 7-1112: a harbour as its sheet sounds it ------------------------------------------------------
++
++
++def _sounded_harbour(bc, shore, soundings, frame):
++    rows = np.array(soundings, dtype=float)
++    return bc.Sounded(
++        "harbour", "sheet", "a harbour", np.array(shore), rows[:, :2], rows[:, 2], np.array(frame)
++    )
++
++
++def test_truth_7_1112_a_sounded_harbour_has_its_sheets_shore_and_the_nearest_sounding(monkeypatch):
++    """A harbour whose shore the modern port has moved is laid whole from its sheet (carried fault
++    99). Within the sheet's shore each cell stands at the sounding nearest it, whatever is built
++    there; in the frame about it modern water is land, just over the highest tide, and land is as
++    high as it was; beyond the frame, and seaward of the mouth, nothing moves."""
++    bc, bh = _tool("build_charts"), importlib.import_module("build_heights")
++    cell = 0.5 / 3600
++    lats = 40.0 + (np.arange(60) + 0.5) * cell
++    lons = 1.0 + (np.arange(60) + 0.5) * cell
++    x = lambda i: 1.0 + i * cell  # noqa: E731
++    y = lambda i: 40.0 + i * cell  # noqa: E731
++    shore = [(y(10), x(20)), (y(40), x(20)), (y(40), x(40)), (y(10), x(40))]
++    frame = [(y(10), x(10)), (y(50), x(10)), (y(50), x(50)), (y(10), x(50))]
++    soundings = [(y(15), x(30), -9.0), (y(35), x(24), -5.0), (y(35), x(36), 0.5)]
++    ground = np.full((60, 60), 12.0)  # the modern port's made ground
++    ground[:, 30:33] = -20.0  # its dredged channel, through the quay and out to sea
++    ground[:10] = -15.0  # the sea before the mouth
++    ground[45, 12] = 0.2  # a flat the tide covers
++    tide = 0.7
++    monkeypatch.setattr(
++        bh,
++        "highest_tide_grid",
++        lambda _box: SimpleNamespace(sample=lambda a, b: np.full((len(a), len(b)), tide)),
++    )
++    out, written = bc.apply_sounded(
++        ground,
++        lats,
++        lons,
++        [_sounded_harbour(bc, shore, soundings, frame)],
++        np.zeros(ground.shape, dtype=bool),
++        lambda _line: None,
++    )
++    inside = out[10:40, 20:40]
++    assert set(np.unique(inside)) == {-9.0, -5.0, 0.5}
++    assert (inside[:14] == -9.0).all()  # the seaward half, by the sounding there
++    assert (inside[18:, :9] == -5.0).all() and (inside[18:, 11:] == 0.5).all()
++    assert (out[40:50, 30:33] == pytest.approx(tide + 0.1)) and out[45, 12] == tide + 0.1
++    assert out[45, 20] == 12.0  # land as high as it was
++    assert np.array_equal(out[:10], ground[:10]) and np.array_equal(out[50:], ground[50:])
++    assert np.array_equal(written, out != ground)
++
++
++@pytest.mark.parametrize(
++    ("spoilt", "said"),
++    [
++        ({"soundings": [[40.5, 1.5, 3], [40.5, 2.5, 3]]}, "outside its shore"),
++        ({"soundings": []}, "wants a shore"),
++        ({"frame": [[40.0, 1.0], [41.0, 1.0]]}, "wants a shore"),
++    ],
++    ids=["a sounding ashore", "no sounding", "no frame"],
++)
++def test_truth_7_1112b_a_sounded_harbour_is_refused_where_its_file_is_wrong(
++    tmp_path, monkeypatch, spoilt, said
++):
++    """A sounding misread or given in the wrong order lands ashore: the build stops and says so."""
++    import yaml
++
++    bc = _tool("build_charts")
++    ring = [[40.0, 1.0], [41.0, 1.0], [41.0, 2.0], [40.0, 2.0]]
++    good = {"id": "harbour", "shore": ring, "frame": ring, "soundings": [[40.5, 1.5, 3]]}
++    folder = tmp_path / "overrides" / "made"
++    folder.mkdir(parents=True)
++    monkeypatch.setattr(bc, "CHARTS_DIR", tmp_path)
++    sheet = folder / "a-sheet.yaml"
++    head = {"units": "brazas", "datum_above_chart_datum_m": 0.2}
++    sheet.write_text(yaml.safe_dump({**head, "sounded": [good]}), encoding="utf-8")
++    (laid,) = bc.load_sounded("made")
++    assert laid.elevation_m[0] == pytest.approx(0.2 - 3 * 1.67181)
++    sheet.write_text(yaml.safe_dump({**head, "sounded": [{**good, **spoilt}]}), encoding="utf-8")
++    with pytest.raises(SystemExit, match=said):
++        bc.load_sounded("made")
++
++
++# -- 7-1113: Cartagena as Tofiño drew it -----------------------------------------------------------
++
++
++@pytest.fixture(scope="module")
++def cartagena():
++    return load_chart("mediterranean-west")
++
++
++def test_truth_7_1113_cartagenas_harbour_is_open_and_stands_at_tofinos_soundings(cartagena):
++    """Two modern breakwaters, run together by the grid, shut the mouth to every keel, and the owner
++    could not sail a tartane out (carried fault 99). Tofiño's plan of 1788 has 9 to 11 brazas from
++    Fort Navidad to Santa Florentina. The chart reads his soundings back, all 322; and where the
++    wall stood, right across, there is water for the largest ship."""
++    import yaml
++
++    text = (ROOT / "data/charts/overrides/mediterranean-west/cartagena.yaml").read_text("utf-8")
++    sheet = yaml.safe_load(text)
++    (harbour,) = sheet["sounded"]
++    off = [
++        cartagena.depth_at(Position(lat, lon)) - (d * 1.67181 - 0.2)
++        for lat, lon, d in harbour["soundings"]
++    ]
++    assert len(off) == 322
++    assert np.median(np.abs(off)) < 0.1 and np.quantile(np.abs(off), 0.95) < 1.7
++    # the wall lay along 37.5870 to 37.5874 N, from 0.9856 to 0.9750 W, drying to 0.4 m
++    west, east = Position(37.5872, -0.9838), Position(37.5872, -0.9775)
++    assert cartagena.least_depth_along(west, east)[0] > 9.0
++    # and the way in lies open from the outer road to the Bay
++    from freesail.world.ports import load_port, port_files
++
++    port = load_port(port_files()["cartagena"], cartagena)
++    road, bay = port.outer_road.position, port.anchorage.position
++    assert cartagena.least_depth_along(road, bay)[0] > 11.0
++
++
++def test_truth_7_1113b_cartagenas_marks_stand_where_the_plan_has_them(cartagena):
++    """The forts, the arsenal and the town on land, 215 m of water no longer between Fort Navidad
++    and its rock; the Laxa and Santa Ana's shoal in the harbour's water, each off the way in by more
++    than a cable; and his narrows, 325 toesas from the Navidad's shore to Santa Florentina's."""
++    from freesail.world.geo import bearing_and_distance
++    from freesail.world.ports import load_port, port_files
++
++    marks = cartagena.features
++    for mark in ("navidad-fort", "podadera-fort", "cartagena-arsenal", "cartagena"):
++        assert cartagena.depth_at(marks[mark].position) < -0.6, mark
++    port = load_port(port_files()["cartagena"], cartagena)
++    road, bay = port.outer_road.position, port.anchorage.position
++    for mark in ("la-losa", "santa-ana-shoal"):
++        here = marks[mark].position
++        assert cartagena.depth_at(here) > 5.0, mark
++        toward, run = bearing_and_distance(road, bay)
++        bears, away = bearing_and_distance(road, here)
++        assert 0.0 < away * math.cos(math.radians(bears - toward)) < run
++        assert abs(away * math.sin(math.radians(bears - toward))) > 1.4 * 185.2, mark
++    navidad, florentina = Position(37.58546, -0.98537), Position(37.58388, -0.97851)
++    assert bearing_and_distance(navidad, florentina)[1] == pytest.approx(325 * 1.949, abs=15.0)
++
++
++@pytest.mark.parametrize("spot", ["anchorage", "mooring"])
++def test_truth_7_1114_every_ship_of_the_line_swings_clear_at_cartagena(cartagena, spot):
++    """In the Bay, "6 1/2 brazas lama", where many ships lie swinging, and in the Espalmador grande,
++    where three of the line can (Tofiño 1787, pp. 82 and 83): each hull floats over her whole circle
++    at the lowest of the tide, the three-decker with them."""
++    from freesail.world.ports import load_port, port_files
++    from freesail.world.regimes import figures_of_file, floats_on_her_circle
++    from freesail.world.tide import load_tide
++
++    port, tide = load_port(port_files()["cartagena"], cartagena), load_tide()
++    here = getattr(port, spot).position
++    for ship in ("tartane", "merchant-brig", "frigate-36", "seventy-four", "three-decker"):
++        figures = figures_of_file(f"data/ships/{ship}.yaml")
++        assert floats_on_her_circle(cartagena, tide, here, figures), (ship, spot)
++
++
++@pytest.mark.parametrize("out", [False, True], ids=["in", "out"])
++@pytest.mark.parametrize("ship", ["tartane", "seventy-four"])
++def test_truth_7_1115_a_ship_sails_into_cartagena_and_out(ship, out):
++    """The owner's tartane, 13 March 1805, and a ship of the line, by helm orders alone: between the
++    forts, the Laxa left to larboard going in, to the Bay; and out again. Neither could pass on any
++    day of the year before."""
++    from datetime import datetime
++
++    from freesail.api.session import make_world
++    from freesail.core.world import Scenario
++    from freesail.world.geo import bearing_and_distance
++
++    sea, bay = Position(37.5760, -0.9853), Position(37.59115, -0.97910)
++    start, end = (bay, sea) if out else (sea, bay)
++    toward = bearing_and_distance(start, end)[0]
++    world = make_world(
++        7,
++        str(ROOT / "data" / "ships" / f"{ship}.yaml"),
++        Scenario(
++            start_time=datetime(1805, 3, 13, 12, 0),
++            wind_from_deg=330.0 if out else 240.0,
++            wind_speed_kn=10.0,
++            gustiness=0.0,
++            variability=0.0,
++            ship_heading_deg=toward,
++            ship_speed_kn=3.0,
++            position={"lat_deg": start.lat_deg, "lon_deg": start.lon_deg},
++            chart="atlantic-east",
++            ports=["cartagena"],
++            nation="spain",
++        ),
++    )
++    assert world.submit("set plain sail").kind != "order.rejected"
++    draught = float(world.ship.hull.spec.draught_m)
++    least = math.inf
++    for _ in range(400):
++        toward, away = bearing_and_distance(world.position, end)
++        if away < 150.0:
++            break
++        assert world.submit(f"steer {round(toward) % 360:03d}").kind != "order.rejected"
++        world.run(15)
++        assert not world.ground.aground, (ship, world.position)
++        under = world.tide_height_m + world.chart.depth_at(world.position) - draught
++        least = min(least, under)
++    assert away < 150.0, (ship, world.position)
++    assert least > 3.0, round(least, 2)
+diff --git a/tests/test_coast.py b/tests/test_coast.py
+index e5dbe3c43..127508159 100644
+--- a/tests/test_coast.py
++++ b/tests/test_coast.py
+@@ -215,7 +215,9 @@ LINES = {
+     "azores": {2: (437, 432), 3: (37, 31)},
+     "strait": {2: (103, 95), 3: (20, 14)},
+     "channel-east": {2: (377, 361), 3: (235, 215)},
+-    "mediterranean-west": {2: (494, 486), 3: (106, 101)},
++    # carried fault 99: Cartagena's harbour by Tofiño's plan, without its modern moles' lines (old:
++    # 3: (106, 101))
++    "mediterranean-west": {2: (494, 486), 3: (99, 94)},
+     "balearics": {2: (600, 587), 3: (112, 104)},
+     "gulf-of-lion": {2: (355, 343), 3: (75, 63)},
+     "ligurian-sea": {2: (858, 837), 3: (195, 181)},
+@@ -338,7 +340,7 @@ PATCH_LINES = {
+     "madeira/funchal": (4, 3),
+     "madeira/porto-santo": (14, 10),
+     "mediterranean-west/almeria": (1, 0),
+-    "mediterranean-west/cartagena": (25, 24),
++    "mediterranean-west/cartagena": (18, 17),  # carried fault 99; (25, 24) before
+     "mediterranean-west/malaga": (1, 0),
+     "mediterranean-west/oran": (79, 77),
+     "morocco-larache/larache": (47, 46),
+diff --git a/tests/test_credits.py b/tests/test_credits.py
+index 1959b0f7f..6b4426d21 100644
+--- a/tests/test_credits.py
++++ b/tests/test_credits.py
+@@ -212,12 +212,16 @@ SCANS_READ = (  # one each: a period chart's scan, read and not copied (CC BY-NC
+     *("charts/overrides/channel-mid/st-malo", "charts/overrides/channel-west/brest-iroise"),
+     *("charts/overrides/channel-west/roscoff", "charts/overrides/strait/gibraltar-algeciras"),
+     *("ports/alfaques", "ports/algiers", "ports/alicante", "ports/almeria", "ports/barcelona"),
+-    *("ports/cartagena", "ports/ivica", "ports/malaga", "ports/oran", "ports/palamos"),
++    *("ports/ivica", "ports/malaga", "ports/oran", "ports/palamos"),
+     *("ports/palma", "ports/port-mahon", "ports/rosas", "ports/tarragona"),
+ )
+ LICENCES_NAMED = {
+     **{f"data/{name}.yaml": 1 for name in SCANS_READ},
+     "data/charts/unverified-checks.yaml": 13,
++    # Tofiño's plan of 1788, whose scan is under the Public Domain Mark, and the places it is fitted
++    # by, Wikidata's under CC0: neither asks for a credit, and both are named with their terms
++    "data/charts/overrides/mediterranean-west/cartagena.yaml": 2,
++    "data/charts/features/mediterranean-west.yaml": 2,
+     # the note on the scans, named: Collins's of 1693, which the Archive offers under no licence
+     "data/charts/overrides/channel-mid/dartmouth-torbay.yaml": 1,
+     "data/tides/constituents.yaml": 11,
+diff --git a/tests/test_heights.py b/tests/test_heights.py
+index b58fd84a4..b912dd416 100644
+--- a/tests/test_heights.py
++++ b/tests/test_heights.py
+@@ -652,8 +652,10 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
+     number from held neighbours); and no height comes from a sample more than one cell from
+     the point (the reweighting returned one corner's full height from 114 m away)."""
+     layer = [x for x in chart.heights if x.key == "1s"][0]
+-    r0, r1 = int((37.575 + 90) * 3600), int((37.595 + 90) * 3600)
+-    c0, c1 = int((-1.000 + 180) * 3600), int((-0.965 + 180) * 3600)
++    # over the bay of Escombreras (the harbour before, whose modern quays, land between the tides,
++    # are Tofiño's water now: carried fault 99)
++    r0, r1 = int((37.560 + 90) * 3600), int((37.580 + 90) * 3600)
++    c0, c1 = int((-0.975 + 180) * 3600), int((-0.940 + 180) * 3600)
+     w = chart.land_heights_window("1s", r0, r1, c0, c1)
+     counts = {"water": 0, "none": 0, "built": 0}
+     for i in range(r1 - r0):
+@@ -675,7 +677,7 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
+     cb0, cb1 = int((BOX["west"] + 180) * 3600), int((BOX["east"] + 180) * 3600) + 1
+     whole = chart.land_heights_window("1s", rb0, rb1, cb0, cb1)
+     unheld = np.argwhere(whole.land & np.isnan(whole.heights))
+-    assert len(unheld) == f["1s"]["intertidal"] == 1036
++    assert len(unheld) == f["1s"]["intertidal"] == 441  # 1,036 before carried fault 99
+     # the fourth case (the lead's ruling of 21:00): the ground between the tides where a
+     # layer is built, told from land where none is by `built` and `heights_built_at`
+     assert whole.built.all()
+@@ -712,14 +714,16 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
+                     apart.append(abs(v - float(w2.heights[i, j])))
+             cases[k] = cases.get(k, 0) + 1
+     assert cases == {
+-        "water": 6908,
+-        "window a number, point a number": 9095,
+-        "window NaN, point a number": 21,
+-        "window a number, point NaN": 9,
+-        "window NaN, point NaN": 95,
++        # 6,908, 9,095, 21, 9 and 95 before carried fault 99
++        "water": 7009,
++        "window a number, point a number": 9069,
++        "window NaN, point a number": 13,
++        "window a number, point NaN": 6,
++        "window NaN, point NaN": 31,
+     }
+-    # figures as bands (the lead, 12 December: 0.5250 rounds either way on another machine)
+-    assert abs(float(np.median(apart)) - 0.53) <= 0.02 and abs(max(apart) - 10.6) <= 0.05
++    # figures as bands (the lead, 12 December: 0.5250 rounds either way on another machine);
++    # 0.53 and 10.6 before carried fault 99
++    assert abs(float(np.median(apart)) - 0.55) <= 0.02 and abs(max(apart) - 9.93) <= 0.05
+     # between the samples: a number only from a held sample within one cell of the point
+     rng = np.random.default_rng(968)
+     near = 0
+@@ -876,25 +880,27 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
+ def test_truth_7_958_cartagenas_pins_on_the_pilots_grid_and_the_charts(manifest):
+     """The method's Part 3, step 9, as the build measured them against the model (the
+     lead's ruling E: both grids). The pilot's grid, centres on whole multiples of 3": the
+-    highest land cell 474 m (the mean of nine, half up), 496 cells where the chart and the
+-    model disagree, 205 one way and 291 the other. The chart's level-2 grid, centres on odd
+-    multiples of 1.5": the highest 478.4 m, 483 cells, 247 and 236."""
++    highest land cell 474 m (the mean of nine, half up), 429 cells where the chart and the
++    model disagree, 214 one way and 215 the other. The chart's level-2 grid, centres on odd
++    multiples of 1.5": the highest 478.4 m, 416 cells, 264 and 152. (Before the harbour stood by
++    Tofiño's plan, carried fault 99: 496 cells, 205 and 291; 483, 247 and 236. The period's shore
++    lies nearer the model's land than the modern grid's did.)"""
+     f = manifest["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
+     assert f["pins"]["pilot"] == {
+         "cells": 16393,
+-        "land": 9372,
++        "land": 9287,
+         "highest_m": 474,
+-        "disagree": 496,
+-        "chart_sea_model_land": 205,
+-        "chart_land_model_sea": 291,
++        "disagree": 429,
++        "chart_sea_model_land": 214,
++        "chart_land_model_sea": 215,
+     }
+     assert f["pins"]["chart"] == {
+         "cells": 16128,
+-        "land": 9220,
++        "land": 9119,
+         "highest_m": 478.4,
+-        "disagree": 483,
+-        "chart_sea_model_land": 247,
+-        "chart_land_model_sea": 236,
++        "disagree": 416,
++        "chart_sea_model_land": 264,
++        "chart_land_model_sea": 152,
+     }
+ 
+ 
+@@ -1211,8 +1217,10 @@ def test_truth_7_964_a_ports_piece_holds_every_land_point_above_the_highest_tide
+     behind = Position(37.5966, -0.9963)
+     assert chart.elevation_at(behind) > 25.0
+     assert 6.0 < chart.land_height_at(behind) < 8.0
+-    assert (f["1s"]["held"], f["1s"]["intertidal"]) == (82476, 1036)
+-    assert (f["2"]["held"], f["2"]["intertidal"]) == (9104, 131)
++    # (82,476 and 1,036, 9,104 and 131, before the harbour stood by Tofiño's plan: the modern
++    # quays and moles were the land between the tides; carried fault 99)
++    assert (f["1s"]["held"], f["1s"]["intertidal"]) == (82214, 441)
++    assert (f["2"]["held"], f["2"]["intertidal"]) == (9082, 51)
+     one = [x for x in chart.heights if x.key == "1s"][0]
+     two = [x for x in chart.heights if x.key == "2"][0]
+     lv2 = [v for v in chart.levels if v.level == 2][0]
+@@ -1807,12 +1815,14 @@ WORKS_BY_VALUE = {
+     "escombreras-west-block": ("cartagena", {"area": (210, 5.716), "ring": (10972, 96.517)}, 7.685),
+     "cartagena-town-roofs": (
+         "cartagena",
+-        {"area": (6716, 11.838), "ring": (24678, 74.408), "except": (1286, 20.446)},
+-        13.09,
++        # (6716, 11.838), (24678, 74.408), (1286, 20.446) and 13.09 before carried fault 99: the
++        # modern quays are the harbour's water, and the old shore's ground beside it is held
++        {"area": (6380, 12.408), "ring": (24793, 74.271), "except": (1245, 20.985)},
++        13.197,
+     ),
+     "cartagena-north-roofs": (
+         "cartagena",
+-        {"area": (6820, 13.323), "ring": (18373, 63.09)},
++        {"area": (6820, 13.323), "ring": (18409, 63.084)},
+         14.412,
+     ),
+     # 2b-i: Pendennis's headland held, 373 of its samples in the exception (77 before, 26.808)
+@@ -1912,7 +1922,7 @@ TILES_BY_VALUE = {
+     "1s/134752_-3392": (4947, 91.89),
+     "1s/134752_-3904": (2829, 39.6),
+     "1s/135264_-3392": (13689, 80.03),
+-    "1s/135264_-3904": (61011, 78.46),
++    "1s/135264_-3904": (60749, 78.87),  # carried fault 99; (61011, 78.46) before
+     "1s/173664_-16192": (66912, 55.6),
+     "1s/173664_-16704": (116931, 53.66),
+     "1s/173664_-17216": (69767, 47.83),
+@@ -1954,7 +1964,7 @@ TILES_BY_VALUE = {
+     "1s/181344_-15168": (77082, 53.79),
+     "1s/181344_-15680": (34592, 48.46),
+     "2/133728_-4416": (866, 72.42),
+-    "2/135264_-4416": (8238, 78.97),
++    "2/135264_-4416": (8216, 79.25),  # carried fault 99; (8238, 78.97) before
+     "2/172128_-12096": (124416, 183.3),
+     "2/172128_-13632": (147456, 174.69),
+     "2/172128_-15168": (147441, 122.41),
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index 1fc480435..6edf37436 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -19461,10 +19461,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
+ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
+     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
+     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
+-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
+-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
+-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
+-    2026-11-13: they stay shut);
++    three and the way out by the track to sea for three: Genoa's and Oran's, whose harbours the
++    grid's modern moles close, and St Malo's, whose only way over the grid's water is the
++    Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
++    2026-11-13: they stay shut). Old: Cartagena's too, opened by Tofiño's plan of 1788 (package
++    147, carried fault 99; 7-1113, 7-1115);
+     every other port has a way in and out clear of the land, and every way in but Royan's
+     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
+     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
+@@ -19476,7 +19477,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
+     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
+     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
+     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
+-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
++    # old: 24 and 24; then these and Cartagena
++    assert ins == outs == {"genoa", "oran", "st-malo"}
+     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
+     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
+         assert pid not in ins | outs, pid
+diff --git a/tools/audit_chart_known.yaml b/tools/audit_chart_known.yaml
+index 1c662ee92..dde8f7b68 100644
+--- a/tools/audit_chart_known.yaml
++++ b/tools/audit_chart_known.yaml
+@@ -377,11 +377,6 @@ known:
+   reason: the harbour is ground in the grid higher than the file has it dry, and the nearest water that fits the file lies farther than six hundred metres (package 111's step 2a left it)
+   owner: package 39a
+   most: 1
+-- key: f-in:cartagena
+-  place: 37°35.1′N 0°59.3′W
+-  reason: 'the grid''s modern mole closes the harbour: no way in from the sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship in; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
+-  owner: package 79c
+-  most: 1
+ - key: f-in:genoa
+   place: 44°24.1′N 8°55.0′E
+   reason: 'the grid''s modern mole closes the harbour: no way in from the sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship in; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
+@@ -402,11 +397,6 @@ known:
+   reason: the outer road lies in an estuary and the port has no `tracks:`; no straight line to the open sea keeps off the land
+   owner: package 39c
+   most: 1
+-- key: f-out:cartagena
+-  place: 37°35.4′N 0°59.2′W
+-  reason: 'the grid''s modern mole closes the harbour: no way out to sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship out; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
+-  owner: package 79c
+-  most: 1
+ - key: f-out:genoa
+   place: 44°24.3′N 8°55.1′E
+   reason: 'the grid''s modern mole closes the harbour: no way out to sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship out; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
+@@ -652,8 +642,3 @@ known:
+   reason: 'the fort''s point stands at the highest tide and no higher within a cable of the mark (0.5 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+   owner: package 147
+   most: 1
+-- key: g-drowned:navidad-fort
+-  place: 37°35.2′N 0°59.1′W
+-  reason: 'the fort''s rock stands a decimetre under the highest tide in the grid (0.4 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+-  owner: package 147
+-  most: 1
+diff --git a/tools/build_charts.py b/tools/build_charts.py
+index 2615517cd..85dd821a9 100644
+--- a/tools/build_charts.py
++++ b/tools/build_charts.py
+@@ -2362,6 +2362,7 @@ def load_overrides(region: str) -> tuple[list[Patch], list[dict[str, Any]]]:
+                 "control_points": doc.get("control_points"),
+                 "patches": len(doc.get("patches") or []),
+                 **({"ways": len(doc["ways"])} if doc.get("ways") else {}),
++                **({"sounded": len(doc["sounded"])} if doc.get("sounded") else {}),
+             }
+         )
+     return patches, records
+@@ -2531,6 +2532,112 @@ def apply_ways(
+     return out, written
+ 
+ 
++@dataclass
++class Sounded:
++    """A harbour as its sheet draws it: the shore, the soundings, and the ground about it."""
++
++    id: str
++    override: str
++    name: str
++    shore: np.ndarray  # (n, 2) of (lat, lon): the sheet's low-water shore, closed over its mouth
++    at: np.ndarray  # (m, 2) of (lat, lon): where each sounding stands
++    elevation_m: np.ndarray  # each sounding's ground, relative to chart datum, positive up
++    frame: np.ndarray  # (k, 2) of (lat, lon): the ground the sheet is trusted over
++
++
++def load_sounded(region: str) -> list[Sounded]:
++    """Every override file's `sounded` (carried fault 99): a harbour whose shore the modern port has
++    moved, laid whole from its sheet. `shore` is a ring of [lat, lon] along the sheet's low-water
++    line and across the mouth, where the modern grid takes over; `soundings` are [lat, lon, depth],
++    in the file's units and above its low water as a patch's depth is; `frame` is a ring round the
++    land the sheet draws about the harbour. Every sounding lies within the shore."""
++    folder = CHARTS_DIR / "overrides" / region
++    out: list[Sounded] = []
++    for path in sorted(folder.glob("*.yaml")) if folder.exists() else []:
++        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
++        stated = doc.get("datum_above_chart_datum_m")
++        above = float(stated) if isinstance(stated, (int, float)) else 0.0
++        unit = UNIT_M[str(doc.get("units", "fathoms")).lower()]
++        for h in doc.get("sounded") or []:
++            shore, frame = (np.array(h[k], dtype=np.float64) for k in ("shore", "frame"))
++            rows = np.array(h["soundings"], dtype=np.float64)
++            if len(shore) < 3 or len(frame) < 3 or not len(rows):
++                raise SystemExit(f"{path}: {h.get('id')!r} wants a shore, a frame and soundings")
++            astray = [
++                [float(a), float(b)]
++                for a, b, _ in rows
++                if not point_in_polygon(np.array([a]), np.array([b]), shore)[0, 0]
++            ]
++            if astray:
++                raise SystemExit(f"{path}: {h['id']}: soundings outside its shore: {astray}")
++            out.append(
++                Sounded(
++                    str(h["id"]),
++                    path.stem,
++                    str(h.get("name", "")),
++                    shore,
++                    rows[:, :2],
++                    above - rows[:, 2] * unit,
++                    frame,
++                )
++            )
++    return out
++
++
++def apply_sounded(
++    elevation: np.ndarray,
++    lats: np.ndarray,
++    lons: np.ndarray,
++    harbours: list[Sounded],
++    written: np.ndarray,
++    log: Any,
++) -> tuple[np.ndarray, np.ndarray]:
++    """The sounded harbours over a block of cells. A cell within the sheet's shore takes the ground
++    of the sounding nearest to it (the ways' rule: the pieces parted at the midpoints between the
++    soundings), whatever the modern port has made of it. A cell of the frame outside the shore is
++    land, as the marks' ground is: at the world's highest tide and a decimetre, or as high as the
++    grid has it where that is more. Beyond the frame, and seaward of the mouth, the grid stands."""
++    out = elevation.copy()
++    for h in harbours:
++        ring = np.concatenate((h.shore, h.frame))
++        r0, r1 = np.searchsorted(lats, [ring[:, 0].min(), ring[:, 0].max()])
++        c0, c1 = np.searchsorted(lons, [ring[:, 1].min(), ring[:, 1].max()])
++        if r1 - r0 < 1 or c1 - c0 < 1:
++            continue
++        sl = (slice(int(r0), int(r1)), slice(int(c0), int(c1)))
++        la, lo = lats[sl[0]], lons[sl[1]]
++        water = point_in_polygon(la, lo, h.shore)
++        ground = point_in_polygon(la, lo, h.frame) & ~water
++        shrink = math.cos(math.radians(float(h.shore[:, 0].mean())))
++        rows, cols = np.nonzero(water)
++        sub = out[sl]
++        if len(rows):
++            y, x = la[rows][:, None], lo[cols][:, None] * shrink
++            nearest = np.argmin(
++                (y - h.at[None, :, 0]) ** 2 + (x - h.at[None, :, 1] * shrink) ** 2, axis=1
++            )
++            sub[rows, cols] = h.elevation_m[nearest]
++        made = 0
++        if ground.any():
++            import build_heights
++
++            box = {"south": la[0], "north": la[-1], "west": lo[0], "east": lo[-1]}
++            tide = np.asarray(
++                build_heights.highest_tide_grid({k: float(v) for k, v in box.items()}).sample(
++                    la, lo
++                ),
++                dtype=float,
++            )
++            floor = tide + GROUND_OVER_TIDE_M
++            low = ground & ~(sub >= floor)
++            sub[low] = floor[low]
++            ground, made = low, int(low.sum())
++        written[sl] |= water | ground
++        if len(rows) or made:
++            log(f"    the sounded harbour {h.id}: {len(rows)} cells of water, {made} made land")
++    return out, written
++
++
+ def load_beds(region: str) -> dict[str, dict[str, Any]]:
+     """The beds of the region's ways, by the way's id: the ground file's `waters`, level-3 runs."""
+     path = CHARTS_DIR / "ground" / f"{region}.yaml"
+@@ -3161,6 +3268,7 @@ class Build:
+             self._sweep_fill(unknown, under, lats, lons)
+         shoal = g_emod_max.sample(lats, lons)
+         elev, written = apply_patches(elev, lats, lons, patches, self.log)
++        elev, written = apply_sounded(elev, lats, lons, load_sounded(region), written, self.log)
+         if fine:
+             # before the ways: a river narrower than half a coarse cell is the most of none, and
+             # is cut through the harbours' ground as it is at every level

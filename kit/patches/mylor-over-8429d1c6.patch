@@ -1,0 +1,1575 @@
+From a915b3d301b58dc30cc2b542409354ecaf5164a8 Mon Sep 17 00:00:00 2001
+From: chart session <chart@localhost>
+Date: Wed, 23 Dec 2026 11:11:21 +0000
+Subject: [PATCH 1/5] Mylor Point on its own shore, and White's two leading
+ lines by it (carried fault 288)
+
+Mylor Point stood on the eastern shore of Carrick Road, 1.9 km from Penarrow Point, and its own
+words said the western; Collins's chart 18 (1693) draws it on the western. White's two leading
+lines into Falmouth (1835, p. 26) are laid by it: from the middle of each channel it bore 359 and
+10 true, for his 338 and 352; it bears 338 and 351 now. The lines' own bearings are put right
+too: the printed points had been taken as true.
+
+Four pinned days move, by this alone (each sailed with the rest of the step and without it): gate
+5b 7b442c5d05a008e5 -> 1e60a7479b7b0a4f, one line; the merchant's df9e0d2e3f011897 ->
+d8b73ece9e1d3b3a and truth 78's 9ab5c2beb3aca2a3 -> 60dcc243de63ffef, thirty-nine lines, the end
+the same; the intent's 22afe7363d153f4c -> b4f14722bae895b8, the branch that Windows sails.
+
+Left, and booked as carried fault 290: the chart has neither house of the two lines, so the map
+draws each to a headland. No tile of the chart moves. Truth 7-1100.
+
+---
+ data/charts/features/channel-west.yaml        | 19 ++++----
+ data/charts/manifest.yaml                     | 22 +++++----
+ docs/references/Charts.md                     |  3 +-
+ docs/references/licences/shown-and-carried.md |  2 +-
+ tests/test_chart_waters.py                    | 23 ++++++++++
+ tests/test_known_truths.py                    | 46 ++++++++++++++-----
+ tests/test_trials_144.py                      | 14 ++++--
+ tools/build_charts.py                         |  7 ++-
+ 8 files changed, 97 insertions(+), 39 deletions(-)
+
+diff --git a/data/charts/features/channel-west.yaml b/data/charts/features/channel-west.yaml
+index e5a3f01ce..3d609e05c 100644
+--- a/data/charts/features/channel-west.yaml
++++ b/data/charts/features/channel-west.yaml
+@@ -347,22 +347,24 @@ features:
+   - id: falmouth-eastern-channel
+     kind: transit
+     name: Killiganoon house on with Mylor Point
+-    modern: the eastern channel's leading line, N by E
+-    lat_deg: 50.1500
+-    lon_deg: -5.0260
++    modern: the eastern channel's leading line, N 1/4 E by the compass of 1835
++    lat_deg: 50.1424
++    lon_deg: -5.0250
+     marks: [mylor-point, st-anthony-head]
+-    bearing_deg: 11
++    bearing_deg: 338
++    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The second mark is not White's: the house is not among the chart's marks (carried fault 290)"
+     source: "White 1835, 'Coast of England', p. 26: Killiganoon House on with Milor Point bearing N 1/4 E carries a ship in mid-channel through Carrick Road"
+     says: "The leading mark for the eastern channel: Killiganoon house on with Mylor Point, bearing north a quarter east, carries a ship in mid-channel through Carrick Road."
+ 
+   - id: falmouth-western-channel
+     kind: transit
+     name: Feock house on with Mylor Point
+-    modern: the western channel's leading line, N by E half E
++    modern: the western channel's leading line, N by E half E by the compass of 1835
+     lat_deg: 50.1440
+     lon_deg: -5.0380
+     marks: [mylor-point, pendennis-point]
+-    bearing_deg: 17
++    bearing_deg: 352
++    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. The second mark is not White's: Feock House is not found (carried fault 290)"
+     source: "White 1835, 'Coast of England', p. 26: frigates not drawing more than 18 feet may pass between the Black Rock and Pendennis Point; Feock House on with Milor Point, N by E half E, carries a ship over Falmouth Bank in 5 fathoms at half-tide"
+     says: "Frigates drawing not more than eighteen feet may pass between the Black Rock and Pendennis Point, Feock house on with Mylor Point; at half-tide there is water for ships of the line."
+ 
+@@ -464,9 +466,10 @@ features:
+     kind: headland
+     name: Mylor Point
+     modern: Penarrow Point (Mylor)
+-    lat_deg: 50.18606
+-    lon_deg: -5.02659
++    lat_deg: 50.1742
++    lon_deg: -5.04545
+     height_m: 15
++    fix: "Penarrow Point by the land model, where its ground first stands over the tide; Collins 1693, chart 18, draws 'Miler' with its church and point on this shore, and a gazetteer of today (SW 827 349, good to some 50 m) has it 60 m off. It stood at 50.18606 N 5.02659 W, on the eastern shore, 1.9 km off (carried fault 288)"
+     source: "White 1835, 'Coast of England', p. 26 ('Milor Point'); Imray 1874, p. 89 ('Milor or Penarrow point')"
+     says: "Mylor or Penarrow Point, on the western shore of the Road, from which an extensive bank runs a long way up the river."
+ 
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 6a30676bd..68043fb00 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: 5dd7fc5e30898beb
++build_hash: 76ea6596ed46ec23
+ levels:
+   '0':
+     cell_sec: 150.0
+@@ -19670,11 +19670,12 @@ sources:
+     attribution: '© Historic England 2026. Contains Ordnance Survey data © Crown copyright and database
+       right 2026. The National Heritage List for England, used under the Open Government Licence v3.0,
+       https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the places of the castles
+-      of Dartmouth and Kingswear.'
++      of Dartmouth and Kingswear, and of Killiganoon House.'
+     datum: 'none: places alone (the National Grid)'
+     home: https://historicengland.org.uk/listing/the-list/
+     used_for:
+     - the places of two marks (data/charts/features/channel-mid.yaml)
++    - a leading line's bearing (data/charts/features/channel-west.yaml)
+     fetched: []
+     status: read by hand into the features (read 2026-12-23, the terms with them)
+   os_trig_archive:
+@@ -19762,14 +19763,15 @@ attribution: 'The chart''s data are not for navigation. GEBCO Compilation Group
+   Whewell (1833) and the works named in data/tides, out of copyright by their age. © Historic England
+   2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The National Heritage
+   List for England, used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
+-  the places of the castles of Dartmouth and Kingswear. Contains OS data © Crown copyright and database
+-  right 2026 (the triangulation archive), used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
+-  the heights of twenty-three pillars and stations, to check the land''s heights against. Institut national
+-  de l''information géographique et forestière (IGN), Fiches signalétiques des points géodésiques et des
+-  repères de nivellement, last updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte:
+-  the heights of eight sites, to check the land''s heights against. Institut national de l''information
+-  géographique et forestière (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr,
+-  Licence Ouverte 2.0: the height of the Île de Batz, to check the land''s heights against.'
++  the places of the castles of Dartmouth and Kingswear, and of Killiganoon House. Contains OS data © Crown
++  copyright and database right 2026 (the triangulation archive), used under the Open Government Licence
++  v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the heights of twenty-three
++  pillars and stations, to check the land''s heights against. Institut national de l''information géographique
++  et forestière (IGN), Fiches signalétiques des points géodésiques et des repères de nivellement, last
++  updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte: the heights of eight sites,
++  to check the land''s heights against. Institut national de l''information géographique et forestière
++  (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr, Licence Ouverte 2.0: the
++  height of the Île de Batz, to check the land''s heights against.'
+ notes:
+   checked_on: 2026-09-30
+   checked_from: the build machine's network, through its proxy (a browser was not to be had)
+diff --git a/docs/references/Charts.md b/docs/references/Charts.md
+index d6f7717f0..4b8a4d40a 100644
+--- a/docs/references/Charts.md
++++ b/docs/references/Charts.md
+@@ -62,7 +62,8 @@ Bellin's sheets are the David Rumsey Map Collection's, David Rumsey Map Center,
+ | Bellin, *5e carte particulière des costes de Bretagne*, 1773 | the Penfeld and the shore to the Moulin Blanc, Île Longue, the river of Châteaulin (the Aulne) | The soundings of the Penfeld (1 1/2, 3, 3, 3 brasses) and of the Aulne (10 to 5 1/2); the shoal shore of St Marc; the castle's foot in the water; Île Longue's outline and the water about it. |
+ | Bellin, *Petit Atlas Maritime*, 1764, t. IV no. 10, *Carte de la Baye et Port de Plimouth* (Rumsey 6903.359) | the display image, 1,294 by 1,536 pixels | Nothing of its own: it is Collins's sheet over again, in his fathoms and feet (the Swift Sure's "17 P."). |
+ | The same, t. V no. 51, *l'entrée des rivières de Morlaix ... et Isle de Bas* (Rumsey 6903.538) | the bay east of Roscoff and the channel of Bas, on the Archive's copy of 1,536 by 943 pixels; package 35b had read the sheet at full size on 2026-10-02 (its own row, below), and this step did not again | The shore of Bloscon clear water before its port; the Pierre Blanche, the Roche Piguet and the Grand Château aux Anglois at the channel's eastern end, their places by a fit of the whole sheet on seven points (residuals 160 to 350 m: "about there"); the soundings from the road eastward, 3, ½, ½, 2, 1 and 12 brasses. |
+-| The National Heritage List for England (Historic England), by its entries as search results and mirrors give them, 2026-12-23 | entries 1197563 and 1014610 (Dartmouth Castle, SX 88670 50332), 1108543 (Kingswear Castle, SX 8910 5027), 1218121 (the Boat Float at Dartmouth) | **Modern places for the period's marks,** where no sheet of the period gives one to better than a cable: two grid references, and the quay's date, 1585. The list is offered under the Open Government Licence v3.0 (`licences/ogl-3.0.md`): © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. |
++| The National Heritage List for England (Historic England), by its entries as search results and mirrors give them, 2026-12-23 | entries 1197563 and 1014610 (Dartmouth Castle, SX 88670 50332), 1108543 (Kingswear Castle, SX 8910 5027), 1218121 (the Boat Float at Dartmouth), 1159125 (Killiganoon House, SW 80724 40560, about 1750) | **Modern places for the period's marks,** where no sheet of the period gives one to better than a cable: three grid references, and two dates, the quay's, 1585, and the house's. The list is offered under the Open Government Licence v3.0 (`licences/ogl-3.0.md`): © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. |
++| A gazetteer of British place names (`britishplacenames.uk`), 2026-12-23 | Penarrow Point, SW 827 349 | One place, good to some 50 m, of today: Mylor Point's. Collins's chart 18 draws it on the same shore. |
+ 
+ ## The period charts and pilots in the hand-made files
+ 
+diff --git a/docs/references/licences/shown-and-carried.md b/docs/references/licences/shown-and-carried.md
+index 433e8602d..48b53394c 100644
+--- a/docs/references/licences/shown-and-carried.md
++++ b/docs/references/licences/shown-and-carried.md
+@@ -26,7 +26,7 @@ Copernicus licence gives no right to a logo, and none is used).
+ | **Copernicus DEM GLO-30** (`copernicus-dem-glo-30.md`) | Article 6(a)/(b): "inform the General Public of the source" by the notice, for adapted data "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". No manner is set. 6(d): no impression of endorsement. | 6(c): the liability sentence, "in a licence or any legal warning or notice covering their distribution". 6(e): whoever passes the data on is bound by the same. Article 7's indemnity binds the user. | Yes. The notice and the liability sentence stand in the attribution (the credits section), with the licence named (COP-DEM-GLO-30-F) and the change said, in the manifest and in `data/charts/heights/LICENCE.md` beside the tiles, which is the notice the data go out under in the repository and in every download. |
+ | **TICON** (CC BY 4.0; `cc-by-4.0.txt`), the tide's constants in `data/tides/constituents.yaml`, which give the highest tide the heights are held above and the raise to the chart's datum | As for EMODnet: the creators and their citation, the licence named with its URI, and the change (the gauges' constants interpolated between them). | The same notices, retained; no added terms. | Yes. Its attribution, the licence and the change, stands in the attribution (the manifest's source `ticon`). |
+ | **Shom, Références Altimétriques Maritimes (RAM)**, 2025 edition (Licence Ouverte 2.0; `licence-ouverte-2.0.md`), the French gauges' mean levels in the same file | "Mentionner la paternité de l'Information": its source, the Shom and the RAM, and **the date of its last update**. The Shom's own record of the RAM sets the form: "Shom, 2025. Références Altimétriques Maritimes, https://dx.doi.org/10.17183/MAREE_COURANTS_RAM". | The same mention; no suggestion of the Shom's endorsement. | Yes. The attribution gives the Shom's citation word for word, the edition, the licence, the change and the date (the manifest's source `shom_ram`). The date is the record's own, its revision of 6 June 2024 (`MAREE_COURANTS_RAM` in the Shom's catalogue at services.data.shom.fr, read 2026-12-22). The 2025 edition's description of its contents, dated July 2025, says the edition brought minor changes and the DOI. |
+-| **Historic England, the National Heritage List for England** (OGL v3.0; `ogl-3.0.md`): the places of two castles in `data/charts/features/channel-mid.yaml` | The provider's own statement, by its open data terms: "© Historic England [year]. Contains Ordnance Survey data © Crown copyright and database right [year]", and a link to the licence where possible. | The same statement; no suggestion of official status or endorsement. | Yes. The statement, with the licence's address, stands in the attribution (the manifest's source `historic_england_nhle`). |
++| **Historic England, the National Heritage List for England** (OGL v3.0; `ogl-3.0.md`): the places of two castles in `data/charts/features/channel-mid.yaml`, and of the house a leading line's bearing is taken to in `channel-west.yaml` | The provider's own statement, by its open data terms: "© Historic England [year]. Contains Ordnance Survey data © Crown copyright and database right [year]", and a link to the licence where possible. | The same statement; no suggestion of official status or endorsement. | Yes. The statement, with the licence's address, stands in the attribution (the manifest's source `historic_england_nhle`). |
+ | **Ordnance Survey, the triangulation archive** (OGL v3.0; `ogl-3.0.md`): twenty-three heights in `tests/test_heights.py`, which the land's heights are checked against | The provider's own statement where it gives one, and a link to the licence where possible. The Ordnance Survey's: "Contains OS data © Crown copyright [and database right] [year]". The licence's rights end without it. | The same statement; no suggestion of official status or endorsement. | Yes. The statement, with the licence's address, stands in the attribution (the manifest's source `os_trig_archive`). |
+ | **IGN, the geodetic sheets** (Licence Ouverte, the first version; `licence-ouverte-1.0.md`): eight heights in the same file | The source, at the least the producer's name, and **the date of its last update**. | The same mention; no suggestion of IGN's endorsement. | Yes. The attribution names IGN, its record's title and that record's last update, 30 November 2026 (the manifest's source `ign_geodesy`). The sheet itself names no licence; its record does (`docs/references/Charts.md`, "The named heights"). |
+ | **IGN, RGE ALTI** (Licence Ouverte 2.0; `licence-ouverte-2.0.md`): one height in the same file | The source and **the date of its last update**. | As above. | Yes. The attribution names IGN, RGE ALTI and its last update, 1 October 2026 (the manifest's source `ign_rge_alti`). |
+diff --git a/tests/test_chart_waters.py b/tests/test_chart_waters.py
+index 14582f490..969860e72 100644
+--- a/tests/test_chart_waters.py
++++ b/tests/test_chart_waters.py
+@@ -26,6 +26,7 @@ passed.
+ - 7-1097: the Dart in its own bed, at Collins's soundings, with Kingswear's hill where the river
+   ran and both castles on their rocks (b); a brig and a frigate swing clear at the anchorage at the
+   lowest tide (7-1098), and sail in and out at low water (7-1099).
++- 7-1100: Mylor Point on its own shore, and White's two leading lines into Falmouth by it.
+ - 7-1101: the two rocks before Dartmouth lie by Imray's bearings and distances; 7-1102: the open
+   Channel's stream does not run through the river, and runs as it did outside the Range.
+ """
+@@ -1234,3 +1235,25 @@ def test_truth_7_1101b_kingswear_castle_is_in_one_with_the_blackstone_from_the_h
+     rock, keep = (bearing_and_distance(home, x)[0] for x in (black, castle))
+     assert keep - rock == pytest.approx(0.0, abs=3.0)
+     assert (keep + 21.5) % 360.0 == pytest.approx(33.75, abs=3.0)
++
++
++# -- 7-1100: Mylor Point on its own shore ----------------------------------------------------------
++
++
++def test_truth_7_1100_mylor_point_is_on_the_western_shore_and_whites_lines_lead_by_it(cw):
++    """Mylor Point stood on the eastern shore of Carrick Road, 1.9 km from its place, and the two
++    leading lines into Falmouth are laid by it (carried fault 288). White 1835, p. 26: by the
++    eastern channel it bears north a quarter east, by the western north by east a half east; by the
++    compass of his day, some 25 degrees west, 338 and 352 true. Each from its channel's middle."""
++    from freesail.world.geo import bearing_and_distance
++
++    point, road = cw.features["mylor-point"], cw.features["carrick-road"]
++    assert point.lon_deg < road.lon_deg - 0.005
++    height = cw.land_height_at(point.position)
++    assert height is not None and height > 0.0
++    for line, true in (("falmouth-eastern-channel", 338.0), ("falmouth-western-channel", 352.0)):
++        lead = cw.features[line]
++        assert lead.bearing_deg == true and lead.marks[0] == "mylor-point"
++        bears = bearing_and_distance(lead.position, point.position)[0]
++        assert abs((bears - true + 180.0) % 360.0 - 180.0) <= 3.0, (line, round(bears, 1))
++        assert cw.depth_at(lead.position) > 5.0
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index 200bb20d2..f9002e90e 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -3099,7 +3099,10 @@ GATE_5B_DIGEST = (
+     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+     # tree: the chart's day line for line, the colours added; 76a5c595792e1a8f on the chart's step,
+     # 462777cb2aaf14fe on step 9
+-    "7b442c5d05a008e5"
++    # package 147, Mylor Point on its own shore (carried fault 288): one line, the lookout's of the
++    # point, N by W and four leagues, at 51300 for 51720; the other 756 and her end the same: was
++    # 7b442c5d05a008e5
++    "1e60a7479b7b0a4f"
+ )
+ # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
+ # Lizard and its lights at one look, the account a cable and a half out after the
+@@ -4649,7 +4652,12 @@ GATE_5C_MERCHANT_DIGEST = (
+     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+     # same: was 3238f4ed0f59a9d2
+-    "df9e0d2e3f011897"
++    # package 147, Mylor Point on its own shore (carried fault 288): from her anchorage in Carrick
++    # Road the point bears NW by N, eight cables, for N by E, a mile, so her fixes are by it and
++    # Pendennis Point where they were by it and the town, and the account is kept at 10800 and
++    # 16200 where it moved a cable; 39 lines out and 39 in of 3,157, fifteen of them other words,
++    # none after 86400, and her end the same to the bit: was df9e0d2e3f011897
++    "d8b73ece9e1d3b3a"
+ )
+ 
+ 
+@@ -5101,8 +5109,9 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
+     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
+     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
+     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
+-    # by the mark east of Bertheaume's fort (110340 before)
+-    (110460, "in port"),
++    # by the mark east of Bertheaume's fort (110340 before); package 147, Mylor Point on its own
++    # shore: 110640, as on Windows
++    (110640, "in port"),
+ ]
+ # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
+ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+@@ -5143,13 +5152,16 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
+ # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
+ # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
+ # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
+-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
++# package 147, Mylor Point on its own shore: 110603 (110430 before), Windows' own figure
++GATE_6A_INTENT_ANCHORED_TICKS = [57, 110603]
+ # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
+ # package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
+-GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
++# package 147, Mylor Point on its own shore: 111525 (111355 before), Windows' own figure
++GATE_6A_INTENT_BROUGHT_UP_TICK = 111525
+ # the boat for the prices (111780 at 68, 105360 at 43b)
+ # package 147, step 4: 111420 (111300 before)
+-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
++# package 147, Mylor Point on its own shore: 111600 (111420 before), Windows' own figure
++GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111600
+ # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
+ GATE_6A_INTENT_SOLD_TICK = None
+ # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
+@@ -5171,7 +5183,8 @@ GATE_6A_INTENT_SOLD_TICK = None
+ # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
+ # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
+ # down at sunset (54277) and hoisted at sunrise (82776)
+-GATE_6A_INTENT_LINES = 2104
++# package 147, Mylor Point on its own shore: 2,125 (2,104 before), as Windows'
++GATE_6A_INTENT_LINES = 2125
+ # measured on the merged tree: the judgement a sentence of its own after a shaped course's
+ # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
+ # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
+@@ -5229,7 +5242,13 @@ GATE_6A_INTENT_DIGEST = (
+     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
+     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+     # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+-    "22afe7363d153f4c"
++    # package 147, Mylor Point on its own shore (carried fault 288): her first fixes as
++    # GATE_5C_MERCHANT_DIGEST's, and one by three other marks as she clears the harbour, so that
++    # her account and her first courses part by a little and she comes to the road of Bertheaume
++    # three minutes later: 433 lines out and 454 in, 2,104 lines and now 2,125; her states, her
++    # tin, her pilots and her noons at the same ticks to there. It is the branch that Windows has
++    # had since step 4 (the ticks below as its own pins have them): was 22afe7363d153f4c
++    "b4f14722bae895b8"
+ )
+ 
+ 
+@@ -5338,8 +5357,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
+             GATE_6A_INTENT_ANCHORED_TICKS,
+             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+         ),
+-        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
+-        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
++        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
++        # Mylor Point on its own shore: 110280 on Linux too
++        "the pilot waits": ([e.tick for e in waits], [110280], [110280]),
+         "brought up": (
+             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
+             [GATE_6A_INTENT_BROUGHT_UP_TICK],
+@@ -5538,7 +5558,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
+     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
+     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+-    "9ab5c2beb3aca2a3"
++    # package 147, Mylor Point on its own shore (carried fault 288): the same 39 lines as
++    # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
++    "60dcc243de63ffef"
+ )
+ 
+ 
+diff --git a/tests/test_trials_144.py b/tests/test_trials_144.py
+index 981b8b567..fc8706ae4 100644
+--- a/tests/test_trials_144.py
++++ b/tests/test_trials_144.py
+@@ -2344,11 +2344,14 @@ PINS: dict[tuple[str, str], Any] = {
+         _figure("her nearest to Ushant", "least_nm", 3.07, 2),
+     ),
+     ("long-passage", "rules"): _pins(
+-        # a figure, baseline 8.9 miles to go after about 186 hours (band 8.7 to 9.1): a long
+-        # run's last digits are the machine's; not finished and grounded thrice stay exact
+-        # (8.7 on Linux since package 90's X-9, in the band)
++        # a figure, baseline 15.5 miles to go after about 186 hours (band 15.2 to 15.8): a long
++        # run's last digits are the machine's; not finished and her groundings stay exact
++        # (8.9 till package 147 stood Mylor Point on its own shore, 8.7 on Linux since package
++        # 90's X-9: her fixes as she leaves Falmouth part by a little, and off Lisbon a week
++        # later she strikes 17 minutes sooner, comes off, and strikes twice more). WINDOWS'
++        # FIGURE IS NOT READ SINCE.
+         lambda r: not r["finished"],
+-        _row_figure("miles_to_go", 8.9, 1),
++        _row_figure("miles_to_go", 15.5, 1),
+         # Package 128, step 3: grounded thrice on Linux, once on Windows (the first at
+         # 641,349, 178 h 09 m), as whole-suite run 50209785101 read it there: the one test
+         # red on Windows in that run, the first time this passage was sailed on Windows
+@@ -2361,7 +2364,8 @@ PINS: dict[tuple[str, str], Any] = {
+         # runs part from there. She first strikes at 640,564 for 640,585, both at five knots
+         # and a half, in one fathom for two, and bilges there (646,278) where she came off and
+         # struck twice more. Windows' one is from before X-9; it is not sailed there since.
+-        _grounded_by_system(linux=1, windows=1),
++        # Package 147, Mylor Point on its own shore: three on Linux again.
++        _grounded_by_system(linux=3, windows=1),
+     ),
+     ("stranger-consort", "rules"): _pins(
+         _limit,
+diff --git a/tools/build_charts.py b/tools/build_charts.py
+index 2615517cd..623884249 100644
+--- a/tools/build_charts.py
++++ b/tools/build_charts.py
+@@ -354,11 +354,14 @@ SOURCES: dict[str, dict[str, Any]] = {
+             "database right 2026. The National Heritage List for England, used under the Open "
+             "Government Licence v3.0, "
+             "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the "
+-            "places of the castles of Dartmouth and Kingswear."
++            "places of the castles of Dartmouth and Kingswear, and of Killiganoon House."
+         ),
+         "datum": "none: places alone (the National Grid)",
+         "home": "https://historicengland.org.uk/listing/the-list/",
+-        "used_for": ["the places of two marks (data/charts/features/channel-mid.yaml)"],
++        "used_for": [
++            "the places of two marks (data/charts/features/channel-mid.yaml)",
++            "a leading line's bearing (data/charts/features/channel-west.yaml)",
++        ],
+         "held": "read by hand into the features (read 2026-12-23, the terms with them)",
+     },
+     # package 147 (the second reading of step 4): the surveyed heights the land's heights are
+-- 
+2.43.0
+
+
+From f66cb0bae703094819b71c635be538daef4e2bfe Mon Sep 17 00:00:00 2001
+From: chart session <chart@localhost>
+Date: Thu, 24 Dec 2026 23:28:00 +0000
+Subject: [PATCH 2/5] The Black Rock's mark at Falmouth on the rock itself, and
+ its own size (the chart's reader's sixth verdict)
+
+The mark stood 369 m south of the rock, in 9 m of water, and the keel strikes by the mark. It stands
+now where the six-inch Ordnance sheet (second edition, out of copyright) has the rock's beacon,
+50.14536 N 5.03324 W: over the chart's own shoal, and 7 m from the harbour authority's figure. The
+patch's list of control points had the rock at a third place, 616 m to the south-east; put right,
+and nothing was fitted by it.
+
+Four pinned days name the rock, and their digests move by those lines alone: gate 5b's passage
+(three lines of 757), the merchant's and the fake captain's (seven of 3,157 and 3,169) and the
+schooner's on an intent (five of 2,125): the rock made out, a fix that names it, the warnings of it.
+No ship's end changes. Of the shipped days the report has the rest: The dispatches strands at five
+seeds of eleven where she did at four (carried fault 287's boards).
+
+Its SIZE goes with its place, from the same sheet, which draws it some 60 m long: 40 m each way,
+for 100 by nobody's word (the lead's ruling, 25 December 2026, 01:01 UTC). The keel is struck a cable
+off whatever the size, until the rule for the rocks' reach lands (carried fault 330), so no day moves
+by it; the two words beside it, who gives it and in what words, are that rule's and the pass's.
+
+Truth 7-1104. No tile moves.
+
+---
+ data/charts/features/channel-west.yaml        | 11 +++++---
+ data/charts/manifest.yaml                     |  2 +-
+ .../channel-west/falmouth-helford.yaml        |  2 +-
+ docs/references/Charts.md                     |  1 +
+ docs/references/licences/shown-and-carried.md |  1 +
+ tests/test_chart_waters.py                    | 27 +++++++++++++++++++
+ tests/test_known_truths.py                    | 20 +++++++++++---
+ tests/test_ports.py                           | 11 ++++----
+ 8 files changed, 60 insertions(+), 15 deletions(-)
+
+diff --git a/data/charts/features/channel-west.yaml b/data/charts/features/channel-west.yaml
+index 3d609e05c..44e417dc6 100644
+--- a/data/charts/features/channel-west.yaml
++++ b/data/charts/features/channel-west.yaml
+@@ -336,12 +336,15 @@ features:
+     kind: drying
+     name: the Black Rock
+     modern: Black Rock (Falmouth)
+-    lat_deg: 50.14205
+-    lon_deg: -5.03364
++    lat_deg: 50.14536
++    lon_deg: -5.03324
+     height_m: 2
+     dries_m: 3  # showing at half-tide: judgement, the mean level above the datum
+-    extent_m: 100
+-    source: "White 1835, 'Coast of England', p. 26; Imray 1874, p. 89: nearly in the middle of the entrance, appears at half-tide; a perch with a ball on it (later)"
++    extent_m: 40
++    extent_by: source  # was 100, by nobody's word: the rock's half length and ten metres
++    extent_words: "the rock some 60 m long"
++    fix: "the beacon on the rock, as the six-inch Ordnance sheet draws it (second edition, out of copyright by its age; read by eye in the National Library of Scotland's scan, 2026-12-23): the rock some 60 m long, north-west and south-east. The chart's own shoal is there, 3.2 m of water 110 m to the north, and the harbour authority's figure for the beacon, as a reader had it, lies 7 m off. It stood at 50.14205 N 5.03364 W, 369 m to the south, in 9 m of water (the chart's reader's sixth verdict)"
++    source: "White 1835, 'Coast of England', p. 26; Imray 1874, p. 89: nearly in the middle of the entrance, appears at half-tide; a perch with a ball on it (later); the six-inch Ordnance sheet, second edition: the rock some 60 m long"
+     says: "The Black Rock, nearly in the middle of the entrance and almost opposite Pendennis castle, showing at half-tide; the eastern channel is the better."
+ 
+   - id: falmouth-eastern-channel
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 68043fb00..6f1b05042 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: 76ea6596ed46ec23
++build_hash: ed11d0de5b9aabac
+ levels:
+   '0':
+     cell_sec: 150.0
+diff --git a/data/charts/overrides/channel-west/falmouth-helford.yaml b/data/charts/overrides/channel-west/falmouth-helford.yaml
+index debe7a8ed..e11d02521 100644
+--- a/data/charts/overrides/channel-west/falmouth-helford.yaml
++++ b/data/charts/overrides/channel-west/falmouth-helford.yaml
+@@ -29,7 +29,7 @@ datum_above_sure: FROM MEMORY   # how sure the height above is (package 147, ste
+ control_points:
+   - {name: "Pendennis Point", lat_deg: 50.1425, lon_deg: -5.0440, note: "rock head, unmoved"}
+   - {name: "St Anthony's Head", lat_deg: 50.1415, lon_deg: -5.0157, note: "rock head, unmoved"}
+-  - {name: "the Black Rock", lat_deg: 50.1402, lon_deg: -5.0302, note: "drying rock, unmoved"}
++  - {name: "the Black Rock", lat_deg: 50.1454, lon_deg: -5.0332, note: "drying rock, unmoved; it was listed 616 m to the south-east, and nothing was fitted by it"}
+   - {name: "St Mawes castle", lat_deg: 50.1560, lon_deg: -5.0240, note: "castle, unmoved"}
+   - {name: "Trefusis Point", lat_deg: 50.1660, lon_deg: -5.0450, note: "point, unmoved"}
+   - {name: "Rosemullion Head", lat_deg: 50.1080, lon_deg: -5.0780, note: "rock head, unmoved"}
+diff --git a/docs/references/Charts.md b/docs/references/Charts.md
+index 4b8a4d40a..763c34c16 100644
+--- a/docs/references/Charts.md
++++ b/docs/references/Charts.md
+@@ -63,6 +63,7 @@ Bellin's sheets are the David Rumsey Map Collection's, David Rumsey Map Center,
+ | Bellin, *Petit Atlas Maritime*, 1764, t. IV no. 10, *Carte de la Baye et Port de Plimouth* (Rumsey 6903.359) | the display image, 1,294 by 1,536 pixels | Nothing of its own: it is Collins's sheet over again, in his fathoms and feet (the Swift Sure's "17 P."). |
+ | The same, t. V no. 51, *l'entrée des rivières de Morlaix ... et Isle de Bas* (Rumsey 6903.538) | the bay east of Roscoff and the channel of Bas, on the Archive's copy of 1,536 by 943 pixels; package 35b had read the sheet at full size on 2026-10-02 (its own row, below), and this step did not again | The shore of Bloscon clear water before its port; the Pierre Blanche, the Roche Piguet and the Grand Château aux Anglois at the channel's eastern end, their places by a fit of the whole sheet on seven points (residuals 160 to 350 m: "about there"); the soundings from the road eastward, 3, ½, ½, 2, 1 and 12 brasses. |
+ | The National Heritage List for England (Historic England), by its entries as search results and mirrors give them, 2026-12-23 | entries 1197563 and 1014610 (Dartmouth Castle, SX 88670 50332), 1108543 (Kingswear Castle, SX 8910 5027), 1218121 (the Boat Float at Dartmouth), 1159125 (Killiganoon House, SW 80724 40560, about 1750) | **Modern places for the period's marks,** where no sheet of the period gives one to better than a cable: three grid references, and two dates, the quay's, 1585, and the house's. The list is offered under the Open Government Licence v3.0 (`licences/ogl-3.0.md`): © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. |
++| The Ordnance Survey's six-inch map of Cornwall, second edition, in the National Library of Scotland's scan (its georeferenced tiles, `os/6inchsecond`, level 16), read by eye 2026-12-23 | the entrance of Falmouth harbour | The Black Rock and its beacon, 50.14536 N 5.03324 W, good to some 10 m: the rock's place, which no sheet of the period read here gives as well. Out of copyright by its age; the scan's terms are in `licences/shown-and-carried.md`. |
+ | A gazetteer of British place names (`britishplacenames.uk`), 2026-12-23 | Penarrow Point, SW 827 349 | One place, good to some 50 m, of today: Mylor Point's. Collins's chart 18 draws it on the same shore. |
+ 
+ ## The period charts and pilots in the hand-made files
+diff --git a/docs/references/licences/shown-and-carried.md b/docs/references/licences/shown-and-carried.md
+index 48b53394c..5e36732f9 100644
+--- a/docs/references/licences/shown-and-carried.md
++++ b/docs/references/licences/shown-and-carried.md
+@@ -92,6 +92,7 @@ read these three rows.
+ | the Internet Archive, for the scans of period works | unclear for a game: access is "for scholarship and research purposes only" (`scans-read.md`) | the period charts and pilots read there, all out of copyright by their age; which, is in `docs/references/Charts.md` and `scans-read.md` |
+ | of these, the Archive's own scan of Greenvile Collins, *Great Britain's Coasting Pilot*, 1693 (`bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693`) | unclear, as the row above: the item names no licence and no rights holder | the soundings of eleven rivers and pools at Falmouth and Plymouth, the flat under Pendennis, the foreshore of the Royal William Yard (`data/charts/overrides/channel-west/falmouth-helford.yaml` and `plymouth-cawsand.yaml`), the soundings of the Dart (`data/charts/overrides/channel-mid/dartmouth-torbay.yaml`), and fifteen of the named waters' bands (`tools/chart_waters.yaml`) |
+ | the David Rumsey Map Collection's scans of Bellin, at the Internet Archive and on the collection's own pages: 1764 (Rumsey 6903.538, the Isle of Bas; 6903.359, Plymouth; 6903.572, the Charente) and 1773 (12066.036, the coast about Brest) | open for a use that is not commercial: CC BY-NC-SA 3.0, the credit asked for; "contact ... for commercial use" (`scans-read.md`, which has the collection's other, wider words) | the depths of Roscoff's patches, the marks of the channel of Bas and their names (`roscoff.yaml`, `features/channel-west.yaml`); the Penfeld, the Aulne, the shore of St Marc and Île Longue's outline, 27 points read off by hand (`brest-iroise.yaml`, `data/charts/ground/channel-west.yaml`); the road of Aix's three depths (`overrides/biscay-north/aix-basque-roads.yaml`); of Plymouth's, nothing |
++| the National Library of Scotland's scan of the Ordnance Survey's six-inch map, second edition (Cornwall) | the map is out of copyright by its age; the scan's terms not read: the library's own page of them refuses an automatic reader. By a search's account it offers most scans of such maps under CC BY, and says so on each sheet's own record, which was not seen | one place, the Black Rock's (`features/channel-west.yaml`), measured by eye; no picture of the scan is carried |
+ 
+ What would take the place of eOceanic's levels and of Puertos del Estado's from open sources is
+ worked out in `docs/design/Report-Package147.md`, "Fault 179's measure".
+diff --git a/tests/test_chart_waters.py b/tests/test_chart_waters.py
+index 969860e72..cee951556 100644
+--- a/tests/test_chart_waters.py
++++ b/tests/test_chart_waters.py
+@@ -1257,3 +1257,30 @@ def test_truth_7_1100_mylor_point_is_on_the_western_shore_and_whites_lines_lead_
+         bears = bearing_and_distance(lead.position, point.position)[0]
+         assert abs((bears - true + 180.0) % 360.0 - 180.0) <= 3.0, (line, round(bears, 1))
+         assert cw.depth_at(lead.position) > 5.0
++
++
++def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
++    """The mark at Falmouth stood 369 m south of the rock, in 9 m of water, and a ship strikes by
++    the mark: a brig ran over the rock's own place and was stove a cable and a half beyond it (the
++    chart's reader's sixth verdict). It stands where the six-inch Ordnance sheet has the beacon, on
++    the shoalest water of the entrance; and both of White's leading lines pass it clear. The same
++    sheet draws it some 60 m long, and its size on file is that and no wider (it was 100 m each way,
++    by nobody's word)."""
++    from freesail.world.geo import bearing_and_distance
++
++    rock = cw.features["black-rock-falmouth"]
++    assert cw.depth_at(rock.position) < 5.0
++    assert 30.0 <= rock.extent_m <= 50.0  # half its length, and a ship's breadth of doubt
++    entrance = [
++        Position(50.1400 + 0.0001 * i, -5.0400 + 0.00015 * j)
++        for i in range(101)
++        for j in range(101)
++    ]
++    shoalest = min(entrance, key=cw.depth_at)
++    assert cw.depth_at(shoalest) < 3.5
++    assert bearing_and_distance(rock.position, shoalest)[1] < 150.0
++    for line in ("falmouth-eastern-channel", "falmouth-western-channel"):
++        lead = cw.features[line]
++        to_rock, off = bearing_and_distance(lead.position, rock.position)
++        clear = abs(off * math.sin(math.radians(to_rock - lead.bearing_deg)))
++        assert clear > 1.5 * 185.2, (line, round(clear))
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index f9002e90e..bf9a04ded 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -3102,7 +3102,10 @@ GATE_5B_DIGEST = (
+     # package 147, Mylor Point on its own shore (carried fault 288): one line, the lookout's of the
+     # point, N by W and four leagues, at 51300 for 51720; the other 756 and her end the same: was
+     # 7b442c5d05a008e5
+-    "1e60a7479b7b0a4f"
++    # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m north of where it stood:
++    # three lines, the course shaped by it, and the rock made out and closing two minutes later; the
++    # other 754 and her end the same: was 1e60a7479b7b0a4f
++    "583c6d84645ab647"
+ )
+ # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
+ # Lizard and its lights at one look, the account a cable and a half out after the
+@@ -4657,7 +4660,11 @@ GATE_5C_MERCHANT_DIGEST = (
+     # Pendennis Point where they were by it and the town, and the account is kept at 10800 and
+     # 16200 where it moved a cable; 39 lines out and 39 in of 3,157, fifteen of them other words,
+     # none after 86400, and her end the same to the bit: was df9e0d2e3f011897
+-    "d8b73ece9e1d3b3a"
++    # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m nearer her road: seven
++    # lines, the rock made out from the Road at nine cables for a mile, two fixes that name it
++    # before Pendennis Point, and the lookout's and the pilot's warnings of it on her way out;
++    # her end the same to the bit: was d8b73ece9e1d3b3a
++    "d287e4f45ca535cd"
+ )
+ 
+ 
+@@ -5248,7 +5255,10 @@ GATE_6A_INTENT_DIGEST = (
+     # three minutes later: 433 lines out and 454 in, 2,104 lines and now 2,125; her states, her
+     # tin, her pilots and her noons at the same ticks to there. It is the branch that Windows has
+     # had since step 4 (the ticks below as its own pins have them): was 22afe7363d153f4c
+-    "b4f14722bae895b8"
++    # package 147, the Black Rock's mark on the rock itself (7-1104): five lines, the rock made out
++    # from the Road and warned of on her way out, as GATE_5C_MERCHANT_DIGEST's; every other line,
++    # her ticks and her end the same: was b4f14722bae895b8
++    "6fbc7d5b2376ab93"
+ )
+ 
+ 
+@@ -5560,7 +5570,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
+     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+     # package 147, Mylor Point on its own shore (carried fault 288): the same 39 lines as
+     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
+-    "60dcc243de63ffef"
++    # package 147, the Black Rock's mark on the rock itself (7-1104): the same seven lines as
++    # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 60dcc243de63ffef
++    "6d058d9a61ec18c4"
+ )
+ 
+ 
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index 53557cefb..54792f156 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -1693,10 +1693,11 @@ def test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise(
+ 
+ def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes():
+     """Package 134 (carried fault 96): standing in, the pilot's warning is his "let go": a
+-    book that comes to an anchor at it lets go before the Rock (in nine fathoms at 743 s,
+-    warned at 420 s seven cables off) and never takes the ground, where without it she
+-    strikes at 841 s. This is the line's bare form; the merchant passage's own line carries
+-    three guards more (the distance to her road, her head and her way), and is truth 7-838."""
++    book that comes to an anchor at it lets go before the Rock (in eight fathoms at 743 s,
++    warned at 420 s seven cables off; in nine before the Rock's mark stood on the rock, 7-1104)
++    and never takes the ground, where without it she strikes at 841 s. This is the line's bare
++    form; the merchant passage's own line carries three guards more (the distance to her road,
++    her head and her way), and is truth 7-838."""
+     w = _the_rock_by_her_book(
+         'standing order "let go at his warning": at the pilot\'s warning then come to an anchor'
+     )
+@@ -1706,7 +1707,7 @@ def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_str
+     )
+     anchored = events(w, "ship.anchored")
+     assert [e.tick for e in anchored] == [743]
+-    assert anchored[0].text.startswith("The best bower let go in nine fathoms;")
++    assert anchored[0].text.startswith("The best bower let go in eight fathoms;")
+     assert not events(w, "ship.aground")
+ 
+ 
+-- 
+2.43.0
+
+
+From dd2e5cbbd9c2beea452dcfda0b980d664ea39e2e Mon Sep 17 00:00:00 2001
+From: chart session <chart@localhost>
+Date: Thu, 24 Dec 2026 21:04:33 +0000
+Subject: [PATCH 3/5] White's two leading lines at Falmouth drawn to their own
+ houses, on the map alone (carried fault 290)
+
+Each line's second mark was a headland, St Anthony's Head and Pendennis Point, so the map drew it
+away from its channel, and a captain could take its bearing with the wrong two marks in one. A
+transit may have a far mark that is none of the chart's (`far`: a name and a place). The map draws
+the line from it, over the near mark, to the line's own point in the channel; no feature is added,
+so no lookout raises it; and a captain who asks the line's bearing is told that the house is not
+made out from the ship. No book, standing order, pilot or captain of the game asks a transit's
+bearing (searched), so no day is changed by the answer.
+
+Killiganoon house stands by the register of listed buildings. Feock house is a JUDGEMENT, on White's
+own bearing at Feock, for no source read names it.
+
+With it three small things of step 0's readers that wait for a commit which moves the fingerprint:
+the harbours' rule says what a cell half land and half water is; the two marks' lines name the land
+model they stand by; and a test cites the report, and not a fault of another kind.
+
+Truths 7-1103 and 7-1103b. No tile moves; the manifest's fingerprint does, ed11d0de5b9aabac to
+90673ed90f3548a1.
+
+---
+ client/map.js                                 | 26 +++++++---
+ data/charts/features/channel-west.yaml        | 14 +++---
+ data/charts/manifest.yaml                     |  4 +-
+ docs/references/licences/shown-and-carried.md |  5 ++
+ freesail/api/queries.py                       |  1 +
+ freesail/world/chart.py                       |  7 +++
+ freesail/world/reckoning.py                   | 13 +++--
+ tests/test_chart_build.py                     |  3 +-
+ tests/test_chart_waters.py                    | 48 +++++++++++++++++++
+ tests/test_map_view.py                        | 36 ++++++++++++++
+ tools/build_charts.py                         |  9 ++--
+ 11 files changed, 144 insertions(+), 22 deletions(-)
+
+diff --git a/client/map.js b/client/map.js
+index 239a7ed0d..fa2af08f4 100644
+--- a/client/map.js
++++ b/client/map.js
+@@ -293,6 +293,7 @@
+     zoomAbout: zoomAbout,
+     panBy: panBy,
+     namesShown: namesShown,
++    leadingLine: leadingLine,
+     gridStep: gridStep,
+     stepWords: stepWords,
+   };
+@@ -863,6 +864,18 @@
+     return true;
+   }
+ 
++  /** A leading line's points as the map draws it, [latitude, longitude] each: its two marks; or,
++   *  where the far one is no mark of the chart's (`far`: a house over the shore), from that house
++   *  over the near mark to the line's own point, which lies in the channel it leads through.
++   *  Nothing for a line whose marks this chart has not. */
++  function leadingLine(f, byId) {
++    var near = f.marks && byId[f.marks[0]], other = f.far || (f.marks && byId[f.marks[1]]);
++    if (f.kind !== "transit" || !near || !other) return [];
++    return (f.far ? [other, near, f] : [near, other]).map(function (p) {
++      return [p.lat_deg, p.lon_deg];
++    });
++  }
++
+   Map.prototype.drawChart = function (ctx, frame, toPx, scale, cw, ch, year, inkColour, landColour, v) {
+     var chart = this.chart;
+     if (!chart || !frame.geo) return;
+@@ -912,16 +925,17 @@
+       if (f.lat_deg < lo.lat || f.lat_deg > hi.lat || f.lon_deg < lo.lon || f.lon_deg > hi.lon) return;
+       var sym = SYMBOL[f.kind] || "point";
+       if (sym === "none") {
+-        if (f.kind === "transit" && f.marks && f.marks.length === 2 && byId[f.marks[0]] && byId[f.marks[1]]) {
+-          var a = byId[f.marks[0]], b = byId[f.marks[1]];
+-          var pa = toPx.apply(null, frame.of(a.lat_deg, a.lon_deg));
+-          var pb = toPx.apply(null, frame.of(b.lat_deg, b.lon_deg));
++        var line = leadingLine(f, byId);
++        if (line.length) {
+           ctx.save();
+           ctx.setLineDash([4, 4]);
+           ctx.strokeStyle = inkColour;
+           ctx.beginPath();
+-          ctx.moveTo(pa[0], pa[1]);
+-          ctx.lineTo(pb[0], pb[1]);
++          line.forEach(function (p, i) {
++            var at = toPx.apply(null, frame.of(p[0], p[1]));
++            if (i) ctx.lineTo(at[0], at[1]);
++            else ctx.moveTo(at[0], at[1]);
++          });
+           ctx.stroke();
+           ctx.restore();
+         }
+diff --git a/data/charts/features/channel-west.yaml b/data/charts/features/channel-west.yaml
+index 44e417dc6..e78f3cd6d 100644
+--- a/data/charts/features/channel-west.yaml
++++ b/data/charts/features/channel-west.yaml
+@@ -353,9 +353,10 @@ features:
+     modern: the eastern channel's leading line, N 1/4 E by the compass of 1835
+     lat_deg: 50.1424
+     lon_deg: -5.0250
+-    marks: [mylor-point, st-anthony-head]
++    marks: [mylor-point]
++    far: {name: Killiganoon house, lat_deg: 50.22430, lon_deg: -5.07550}
+     bearing_deg: 338
+-    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The second mark is not White's: the house is not among the chart's marks (carried fault 290)"
++    fix: "the true bearing of the line, from Mylor Point to Killiganoon House (SW 80724 40560 by the register of listed buildings, list entry 1159125, a house of about 1750), and a point of it between the Black Rock and St Anthony's Head; with 25 degrees of westerly variation it is White's N 1/4 E. It said 11, the printed point misread as N by E and as true. The house is on the map alone, by the register's place, a house of today's list for the period's: no lookout raises it, five miles and more up the Road (carried fault 290; the line ran to St Anthony's Head before)"
+     source: "White 1835, 'Coast of England', p. 26: Killiganoon House on with Milor Point bearing N 1/4 E carries a ship in mid-channel through Carrick Road"
+     says: "The leading mark for the eastern channel: Killiganoon house on with Mylor Point, bearing north a quarter east, carries a ship in mid-channel through Carrick Road."
+ 
+@@ -365,9 +366,10 @@ features:
+     modern: the western channel's leading line, N by E half E by the compass of 1835
+     lat_deg: 50.1440
+     lon_deg: -5.0380
+-    marks: [mylor-point, pendennis-point]
++    marks: [mylor-point]
++    far: {name: Feock house, lat_deg: 50.2030, lon_deg: -5.0518}
+     bearing_deg: 352
+-    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. The second mark is not White's: Feock House is not found (carried fault 290)"
++    fix: "the true bearing: White's N by E 1/2 E with 25 degrees of westerly variation; from this point Mylor Point bears 351. It said 17, the printed point taken as true. JUDGEMENT: the house is laid at Feock on White's own bearing, 3.2 km from Mylor Point at 352 (N by E 1/2 E is 16.9 by compass, less 25), for no source read names it: not the six-inch Ordnance sheet (second edition), nor the register of listed buildings by the names of its 89 entries in the parish, nor four searches of the web, 2026-12-23. By that sheet two buildings stand nearest the line: Porthgwidden, the great house by the shore, at 349 and 3.1 km, and Feock church at 355 and 3.5. The line drawn is his bearing, whichever house it was. It is on the map alone, and no lookout raises it (carried fault 290; the line ran to Pendennis Point before)"
+     source: "White 1835, 'Coast of England', p. 26: frigates not drawing more than 18 feet may pass between the Black Rock and Pendennis Point; Feock House on with Milor Point, N by E half E, carries a ship over Falmouth Bank in 5 fathoms at half-tide"
+     says: "Frigates drawing not more than eighteen feet may pass between the Black Rock and Pendennis Point, Feock house on with Mylor Point; at half-tide there is water for ships of the line."
+ 
+@@ -997,7 +999,7 @@ features:
+     lat_deg: 50.1165
+     lon_deg: -5.4783
+     height_m: 60
+-    fix: "its top by the land model; it stood at 50.11758 N 5.47468 W, in the water 285 m east-north-east of it (package 147, the step after the gate)"
++    fix: "its top by the land model (Copernicus GLO-30, as the heights layer is); it stood at 50.11758 N 5.47468 W, in the water 285 m east-north-east of it (package 147, the step after the gate)"
+     source: "Imray 1874, 'Plymouth to Land's End', p. 96 ('Mount St. Michael')"
+     says: "St Michael's Mount, the castled rock in the head of Mount's Bay, joined to Marazion at low water."
+ 
+@@ -2148,7 +2150,7 @@ features:
+     lat_deg: 48.1701
+     lon_deg: -4.5528
+     height_m: 90
+-    fix: "the headland's head by the land model; it stood at 48.16703 N 4.55611 W, in the water 425 m south-west of it (package 147, the step after the gate)"
++    fix: "the headland's head by the land model (Copernicus GLO-30, as the heights layer is); it stood at 48.16703 N 4.55611 W, in the water 425 m south-west of it (package 147, the step after the gate)"
+     source: "Faden 1793, 'Le Bec de la Chevre', pp. 58 to 59: two leagues SE 1/4 S of the Pezeaux, forked, with little banks of rocks a good quarter of a league into the sea; the bay of Dinan between"
+     says: "The She-goat's Bill, two leagues south-east of the Pezeaux, forked into two points with banks of rocks a quarter of a league off them; the bay of Dinan between."
+ 
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 6f1b05042..ebe546837 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -5,9 +5,9 @@
+ # FULL build by this tool (its code, the features, the overrides, the marks' ground, the
+ # tide's table and the sources' fetches); a heights build leaves it.
+ format: 1
+-built: '2026-12-23'
++built: '2026-12-24'
+ tool: tools/build_charts.py
+-build_hash: ed11d0de5b9aabac
++build_hash: 90673ed90f3548a1
+ levels:
+   '0':
+     cell_sec: 150.0
+diff --git a/docs/references/licences/shown-and-carried.md b/docs/references/licences/shown-and-carried.md
+index 5e36732f9..92d108c07 100644
+--- a/docs/references/licences/shown-and-carried.md
++++ b/docs/references/licences/shown-and-carried.md
+@@ -94,6 +94,11 @@ read these three rows.
+ | the David Rumsey Map Collection's scans of Bellin, at the Internet Archive and on the collection's own pages: 1764 (Rumsey 6903.538, the Isle of Bas; 6903.359, Plymouth; 6903.572, the Charente) and 1773 (12066.036, the coast about Brest) | open for a use that is not commercial: CC BY-NC-SA 3.0, the credit asked for; "contact ... for commercial use" (`scans-read.md`, which has the collection's other, wider words) | the depths of Roscoff's patches, the marks of the channel of Bas and their names (`roscoff.yaml`, `features/channel-west.yaml`); the Penfeld, the Aulne, the shore of St Marc and Île Longue's outline, 27 points read off by hand (`brest-iroise.yaml`, `data/charts/ground/channel-west.yaml`); the road of Aix's three depths (`overrides/biscay-north/aix-basque-roads.yaml`); of Plymouth's, nothing |
+ | the National Library of Scotland's scan of the Ordnance Survey's six-inch map, second edition (Cornwall) | the map is out of copyright by its age; the scan's terms not read: the library's own page of them refuses an automatic reader. By a search's account it offers most scans of such maps under CC BY, and says so on each sheet's own record, which was not seen | one place, the Black Rock's (`features/channel-west.yaml`), measured by eye; no picture of the scan is carried |
+ 
++**One place that rests on no source:** Feock house, the far mark of Falmouth's western leading line
++(`features/channel-west.yaml`, `falmouth-western-channel`). It is laid by judgement at Feock, on
++the bearing White prints, for no source read names it. The six-inch Ordnance sheet was read by eye as a
++check, in the scan of the last row above; it has no such house, and nothing of it is taken for this place.
++
+ What would take the place of eOceanic's levels and of Puertos del Estado's from open sources is
+ worked out in `docs/design/Report-Package147.md`, "Fault 179's measure".
+ 
+diff --git a/freesail/api/queries.py b/freesail/api/queries.py
+index fd3367bcc..cd104398b 100644
+--- a/freesail/api/queries.py
++++ b/freesail/api/queries.py
+@@ -132,6 +132,7 @@ def chart_block(world: World) -> dict[str, Any] | None:
+                 "lon_deg": f.lon_deg,
+                 **({"lit": dict(f.lit)} if f.lit else {}),
+                 **({"marks": list(f.marks), "bearing_deg": f.bearing_deg} if f.marks else {}),
++                **({"far": dict(f.far)} if f.far else {}),
+             }
+             for f in chart.features.values()
+         ],
+diff --git a/freesail/world/chart.py b/freesail/world/chart.py
+index 760808d57..a1d38040f 100644
+--- a/freesail/world/chart.py
++++ b/freesail/world/chart.py
+@@ -345,6 +345,10 @@ class Feature:
+     view: str = ""
+     marks: tuple[str, ...] = ()  # a transit's two marks
+     bearing_deg: float | None = None  # a transit's bearing
++    # a transit's far mark where that is none of the chart's (a house over the shore): its name and
++    # its place, for the line on the map alone (carried fault 290). It is no feature, so no lookout
++    # raises it; `marks` then names the near mark and no other
++    far: dict[str, Any] | None = None
+     bottom: str = ""  # a bottom note's ground
+     depth_fathoms: float | None = None  # a bank's or an anchorage's depth as the pilot gives it
+     # A danger's head above the chart's datum, metres (package 34, spec M5 §16, §18): the
+@@ -436,6 +440,7 @@ class Feature:
+             view=str(d.get("view", "")),
+             marks=tuple(str(m) for m in (d.get("marks") or ())),
+             bearing_deg=None if d.get("bearing_deg") is None else float(d["bearing_deg"]),
++            far=dict(d["far"]) if d.get("far") else None,
+             bottom=str(d.get("bottom", "")),
+             depth_fathoms=None if d.get("depth_fathoms") is None else float(d["depth_fathoms"]),
+             dries_m=None if d.get("dries_m") is None else float(d["dries_m"]),
+@@ -460,6 +465,8 @@ class Feature:
+         if self.marks:
+             out["marks"] = list(self.marks)
+             out["bearing_deg"] = self.bearing_deg
++        if self.far:
++            out["far"] = dict(self.far)
+         if self.bottom:
+             out["bottom"] = self.bottom
+         if self.depth_fathoms is not None:
+diff --git a/freesail/world/reckoning.py b/freesail/world/reckoning.py
+index f1d6bf4c3..6769b6157 100644
+--- a/freesail/world/reckoning.py
++++ b/freesail/world/reckoning.py
+@@ -3684,10 +3684,11 @@ class Navigation:
+         lookout = self.world.lookout
+         found = lookout.find(name)
+         if found is None:
+-            if self._transit_named(name) is not None:
++            line = self._transit_named(name)
++            if line is not None:
++                then = "" if line.far else ": take a bearing of it when its marks are in one"
+                 raise OrderError(
+-                    f"{_head(name)} is a transit, a line of its own and no mark for a fix: "
+-                    f"take a bearing of it when its marks are in one."
++                    f"{_head(name)} is a transit, a line of its own and no mark for a fix{then}."
+                 )
+             found = lookout.find(name, self.world)  # a sail in the lookout's words for her
+         if found is None:
+@@ -3720,6 +3721,12 @@ class Navigation:
+         world = self.world
+         chart = world.chart
+         marks = [chart.feature(m) for m in transit.marks]
++        if transit.far:
++            # its far mark is on the map alone (carried fault 290): no lookout raises it
++            raise OrderError(
++                f"{_head(transit.far['name'])} is not made out from the ship, so its line with "
++                f"{marks[0].name} cannot be taken; take a bearing of {marks[0].name}."
++            )
+         seen = {s.feature.id for s in world.lookout.sightings}
+         if any(m is None for m in marks) or not all(m.id in seen for m in marks):
+             raise OrderError(f"The marks of {transit.name} are not both in sight.")
+diff --git a/tests/test_chart_build.py b/tests/test_chart_build.py
+index 0427a5b4e..df7a1fa29 100644
+--- a/tests/test_chart_build.py
++++ b/tests/test_chart_build.py
+@@ -11,7 +11,8 @@ breakages there, seventeen passed.
+   an islet outside every harbour, an outline, a shore that keeps off the sheet's patch, and the
+   river's bed; and each of the tool's stops.
+ - 7-1108: the same region under the harbours' rule (`coarse_of_harbours`, step 0): where the rule
+-  stands in the build. Of three breakages there none was found before (carried fault 287).
++  stands in the build. Of three breakages there none was found before (the harbours' report,
++  docs/design/Report-Package147-Harbours.md).
+ """
+ 
+ from __future__ import annotations
+diff --git a/tests/test_chart_waters.py b/tests/test_chart_waters.py
+index cee951556..a2c4a838a 100644
+--- a/tests/test_chart_waters.py
++++ b/tests/test_chart_waters.py
+@@ -1284,3 +1284,51 @@ def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
+         to_rock, off = bearing_and_distance(lead.position, rock.position)
+         clear = abs(off * math.sin(math.radians(to_rock - lead.bearing_deg)))
+         assert clear > 1.5 * 185.2, (line, round(clear))
++
++
++def test_truth_7_1103_the_two_lines_have_their_own_houses_and_no_lookout_raises_them(cw):
++    """Each of White's two lines had a headland for its second mark, so the map drew it out of the
++    channel and a captain could "take" it with the wrong two in one (carried fault 290). Each has
++    its house's own place now, on the map alone: the house, Mylor Point and the line's own point in
++    the channel lie in one within two degrees; the house is no feature, so no lookout names it; and
++    a captain who asks the line's bearing is told so, his account unmoved."""
++    from datetime import datetime
++
++    from freesail.api.queries import chart_block
++    from freesail.api.session import make_world
++    from freesail.core.world import Scenario
++    from freesail.world.geo import bearing_and_distance
++
++    world = make_world(
++        7,
++        str(ROOT / "data" / "ships" / "frigate-36.yaml"),
++        Scenario(
++            start_time=datetime(1805, 6, 12, 10, 0),
++            position={"lat_deg": 50.1600, "lon_deg": -5.0330},
++            chart="atlantic-east",
++        ),
++    )
++    world.run(60)
++    point = cw.features["mylor-point"]
++    assert world.lookout.find(point.name) is not None
++    served = {f["id"]: f for f in chart_block(world)["features"]}
++    account = world.navigation.reckoning.position
++    for line, house in (
++        ("falmouth-eastern-channel", "Killiganoon house"),
++        ("falmouth-western-channel", "Feock house"),
++    ):
++        lead = cw.features[line]
++        assert lead.marks == ("mylor-point",) and lead.far["name"] == house
++        far = Position(lead.far["lat_deg"], lead.far["lon_deg"])
++        for a, b in ((lead.position, point.position), (point.position, far)):
++            off = bearing_and_distance(a, b)[0] - lead.bearing_deg
++            assert abs((off + 180.0) % 360.0 - 180.0) <= 2.0, (line, round(off, 1))
++        assert cw.land_height_at(far) > 0.0
++        assert served[line]["far"] == lead.far and served[line]["marks"] == ["mylor-point"]
++        assert not [f for f in cw.features.values() if f.kind != "transit" and house in f.name]
++        assert world.lookout.find(house) is None
++        said = world.submit(f"take a bearing of {lead.name}")
++        assert said.kind == "order.rejected"
++        assert f"{house} is not made out from the ship" in said.text
++        assert "take a bearing of Mylor Point" in said.text
++    assert world.navigation.reckoning.position == account
+diff --git a/tests/test_map_view.py b/tests/test_map_view.py
+index 1aaafe2aa..5cc3f1082 100644
+--- a/tests/test_map_view.py
++++ b/tests/test_map_view.py
+@@ -310,3 +310,39 @@ def test_the_library_pane_renders_the_models_markdown(tmp_path):
+     assert "<script>" not in out["hostile"] and "&lt;script&gt;" in out["hostile"]
+     assert "javascript" not in out["hostile"] and "<code>&lt;b&gt;</code>" in out["hostile"]
+     assert out["args"] == {"topic": "primer 3", "section": "reefing", "find": ""}
++
++
++@needs_node
++def test_truth_7_1103b_a_leading_line_is_drawn_from_its_house_into_the_channel(tmp_path):
++    """The map's line is through its two marks; and where the far one is a house that is none of the
++    chart's (carried fault 290), from the house over the near mark to the line's own point, which
++    lies in the channel. Drawn between the house and the near mark it would lie ashore. A line whose
++    near mark this chart has not is not drawn."""
++    at = {
++        "point": {"lat_deg": 50.17, "lon_deg": -5.04},
++        "head": {"lat_deg": 50.14, "lon_deg": -5.01},
++    }
++    own = {"kind": "transit", "lat_deg": 50.142, "lon_deg": -5.025}
++    house = {"name": "the house", "lat_deg": 50.22, "lon_deg": -5.07}
++    out = run_js(
++        tmp_path,
++        MAP,
++        {
++            "at": at,
++            "lines": [
++                {**own, "marks": ["point", "head"]},
++                {**own, "marks": ["point"], "far": house},
++                {**own, "marks": ["elsewhere"], "far": house},
++                {**own, "marks": ["point"]},
++                {**own, "kind": "rock"},
++            ],
++        },
++        "return d.lines.map(function (f) { return M.view.leadingLine(f, d.at); });",
++    )
++    assert out == [
++        [[50.17, -5.04], [50.14, -5.01]],
++        [[50.22, -5.07], [50.17, -5.04], [50.142, -5.025]],
++        [],
++        [],
++        [],
++    ]
+diff --git a/tools/build_charts.py b/tools/build_charts.py
+index 623884249..113509680 100644
+--- a/tools/build_charts.py
++++ b/tools/build_charts.py
+@@ -2666,10 +2666,11 @@ def coarse_of_fine(
+ ) -> tuple[np.ndarray, np.ndarray]:
+     """Level 2's block with the harbours' ground in it (package 147, the harbours' rule): a cell
+     that lies whole on a harbour patch is what most of the ground under it is, the median of the
+-    patch's cells there, land or water, and never a sounding of its own. `fine` is each patch's
+-    block (its south and west corner in seconds, its elevations). Returns the new block and the
+-    cells so taken. A patch had been cut and raised at level 3 alone, so from beyond two kilometres,
+-    where the view reads level 2, its hills sank and its rivers were filled.
++    patch's cells there, land or water, and never a sounding of its own. (Where half of it is land
++    and half water it stands midway between the two middle heights, which is neither's.) `fine` is
++    each patch's block (its south and west corner in seconds, its elevations). Returns the new block
++    and the cells so taken. A patch had been cut and raised at level 3 alone, so from beyond two
++    kilometres, where the view reads level 2, its hills sank and its rivers were filled.
+ 
+     And no piece of land is lost for being small: one that stands over the highest tide and is
+     the most of no cell keeps the cell that holds the most of it, at its own height there, if it
+-- 
+2.43.0
+
+
+From 3c2fdf69b77c00c9801f569ca0dc09bb4c2ca59b Mon Sep 17 00:00:00 2001
+From: chart session <chart@localhost>
+Date: Fri, 25 Dec 2026 01:03:02 +0000
+Subject: [PATCH 4/5] Falmouth's report: Mylor Point, the Black Rock and
+ White's two lines
+
+What each of the three commits under it does, old beside new; the twelve shipped days and the pinned
+ones; "The dispatches" at eleven seeds and "The prize home" at three, with the rule for the rocks'
+reach beside them; Carrick Road's anchorage measured (carried fault 305).
+
+---
+ docs/design/Report-Package147-Falmouth.md | 171 ++++++++++++++++++++++
+ 1 file changed, 171 insertions(+)
+ create mode 100644 docs/design/Report-Package147-Falmouth.md
+
+diff --git a/docs/design/Report-Package147-Falmouth.md b/docs/design/Report-Package147-Falmouth.md
+new file mode 100644
+index 000000000..1e641d789
+--- /dev/null
++++ b/docs/design/Report-Package147-Falmouth.md
+@@ -0,0 +1,171 @@
++# Falmouth's marks: Mylor Point, the Black Rock, and White's two lines (package 147, after Dartmouth)
++
++Carried faults 288 and 290; 287 and 305 are measured here and stay open. The lead's rulings: 23 December 2026, 08:51 (Mylor Point), 11:58 (fault 290), 14:28 (the Black Rock's mark in
++Mylor's step; fault 305 to be answered by a run) and 14:43 (each named alone); 24 December, 22:36, 23:01 and 23:30 (the mark waits; the rock's stays; the course out goes in). 25 December, 00:44 and 01:01 (the step
++is held until the rule for the rocks' reach goes in with it or just before it; the rock's size goes in with its place). Three commits, and no tile moves in any of them. A fourth, the pilot's course out,
++stands on them and can be left off; its account comes with it.
++
++## Mylor Point
++
++It stood at 50.1861 N 5.0266 W, on the eastern shore of Carrick Road; its own words said the western. Penarrow Point, its name
++today, is on the western, at 50.1742 N 5.0446 W by a gazetteer, 1.9 km away. **The period's own sheet agrees:** Collins's chart 18 (leaf 68) draws
++"Miler", its church and its point on the western shore, across 16 and 17 fathoms from St Mawes Bank. Killiganoon House is not on
++it, for the house is of about 1750.
++
++**White's two leading lines** (1835, p. 26) are laid by it. The game's figures, and the printed ones turned to true by the 25
++degrees of westerly variation of his day:
++
++| | White, true | our Mylor Point bore, from the channel's middle | the figure the chart gave |
++|---|---|---|---|
++| the eastern channel: Killiganoon House on with Mylor Point, N 1/4 E | 338 | 359 before, **338** now | 11 before, 338 now |
++| the western: Feock House on with Mylor Point, N by E 1/2 E | 352 | 10 before, **351** now | 17 before, 352 now |
++
++*Does anything in the game lead a ship by either?* The pilot says the eastern line in his words. A captain told to sail to a
++leading line steers for the line's own point on the chart: the eastern's was 50.1500 N 5.0260 W and is 50.1424 N 5.0250 W, in the
++channel's middle between the Black Rock and St Anthony's Head. No rule of a captain's sends a ship by either unasked. The map draws
++each as a broken line between two marks, and a captain may take a bearing of one.
++
++**There a fault is left by this commit (carried fault 290), and mended by the third:** the chart has neither house, and each line's second mark is another thing,
++St Anthony's Head and Pendennis Point. So the map's line runs from Mylor Point to a headland, and the bearing answers only when those
++two are in one. A house added would be a new thing for every lookout off Falmouth to raise, and would move the days that begin there.
++
++Mylor Point's own place is Penarrow Point's by the land model, where the ground first stands over the tide; the gazetteer is the
++check, 60 m off, and Collins's sheet says which shore.
++
++Killiganoon House is placed by the register of listed buildings, Historic England's: **a modern place for the period's mark,** and said so.
++
++**Pinned days: four move, by Mylor Point alone.** Each was sailed on the tree with the rocks, the slack water and the river and without
++Mylor's move, and gives step 0's digest to the bit; with the move, the new one.
++
++| day | digest | what the lookout and the master do |
++|---|---|---|
++| gate 5b's passage | 7b442c5d05a008e5 → 1e60a7479b7b0a4f | one line of 757: the point raised at 51300, for 51720; her end the same |
++| the merchant's passage (truth 77 too) | df9e0d2e3f011897 → d8b73ece9e1d3b3a | 39 lines of 3,157: from her anchorage the point bears NW by N, eight cables, for N by E, a mile, and her fixes are by it and Pendennis Point; her end the same to the bit |
++| the same, the fake captain's (truth 78) | 9ab5c2beb3aca2a3 → 60dcc243de63ffef | the same 39 lines, of 3,169; her end the same |
++| the schooner on an intent alone | 22afe7363d153f4c → b4f14722bae895b8 | her first fixes the same way, and her courses part by a little: in the road of Bertheaume three minutes later (110603, for 110430), 2,125 lines for 2,104. *It is the branch that Windows has sailed since step 4,* by its own pins |
++
++**The shipped days,** twelve hours of each at seed 7, by Mylor Point alone:
++
++| day | before | now |
++|---|---|---|
++| `prize-home` | c1eaf5414c1dee46 | d09b961cace4ddc6: she raises the point at 13,740 s for 14,520, and does not close it; her end the same |
++| `merchant-ship` | 057c284bbb528138 | 064287b684503cba: one sighting, Mylor Point for Nare Point; her end the same |
++| `merchant-brig`, `merchant-cutter` | be0aa0571a55ac0f; d27b355030f0efb5 | adbbf22a607a8ca1; 36a698c28c7f9187: where the point and Pendennis bear from her berth, and no more |
++| `smack-falmouth` | 08bdf8d6768db3bc | 961998ca3749220d: the same two bearings, and a trader seen a minute sooner; 26 lines out and 13 in; her own end the same |
++| `dispatches-falmouth` | 4781992491ceea22 | dd669b33343c4145: *her day parts.* Her master fixes by the point from its new place, her account differs by a cable or two, and so do her courses. She comes to Plymouth in both: brought up at 30,603 s for 30,827, in six fathoms for seven, 230 m away |
++| `merchant-schooner-plymouth`, `lugger-roscoff`, `the-channel-observed`, `channel-east`, `spithead`, `blockade` | | the same, every line |
++
++## The Black Rock
++
++Its mark stood at 50.14205 N 5.03364 W, 369 m south of the rock, in 9 m of water; it is older than the harbours' rule, and the chart's
++reader found it. The keel strikes by the mark, so a ship struck where no rock was, and could sail over the rock itself. It stands at
++50.14536 N 5.03324 W now, where the six-inch Ordnance sheet (second edition, out of copyright) has the rock's beacon: over the chart's own
++shoal, and 7 m from the harbour authority's figure. The patch's list of control points had it at a third place, 616 m to the south-east; that
++is put right too, and nothing was fitted by it.
++
++**Its size goes with its place.** The same sheet draws the rock some 60 m long. The file had 100 m each way, by nobody's word, and has 40 now: half its length, and ten metres. No day
++moves by it: the keel is struck a cable off any charted rock, whatever its size, until the rule for the reach lands. Beside it stand who gives it and in what words (`extent_by`, `extent_words`), which that rule and the
++pass over the dangers read; nothing on this chart reads them yet.
++
++**The pinned days** name the rock, and move by those lines alone. No ship's end changes, and fault 290's commit, after it, moves none.
++
++| day | by Mylor Point | with the rock's mark on the rock | the lines |
++|---|---|---|---|
++| gate 5b's passage | 1e60a7479b7b0a4f | 583c6d84645ab647 | 3 of 757: a course shaped by it, and the rock made out and closing two minutes later |
++| the merchant's passage | d8b73ece9e1d3b3a | d287e4f45ca535cd | 7 of 3,157: from the Road the rock is nine cables off for a mile, two fixes name it before Pendennis Point, and the lookout's and the pilot's warnings of it going out |
++| the same, the fake captain's | 60dcc243de63ffef | 6d058d9a61ec18c4 | the same 7, of 3,169 |
++| the schooner on an intent alone | b4f14722bae895b8 | 6fbc7d5b2376ab93 | 5 of 2,125, the same matter; her ticks the same |
++
++**The shipped days,** twelve hours at seed 7, the whole step beside the chart before it (the "before" of the table above):
++
++| day | with the whole step | what the rock's place does |
++|---|---|---|
++| `merchant-ship`, `merchant-brig`, `merchant-cutter` | e9c6be299662ba81; f05a4bb629b1e335; f3812b149250e649 | the rock made out a cable nearer; the ends the same |
++| `smack-falmouth` | dad2582df31b1e1f | *a ship of the world's is saved.* The Danish brig in the Road, which on the harbours' step (step 0) went on the rock's false place at 14,224 s, stands out to sea; the smack's own end is the same |
++| `dispatches-falmouth` | 764b33c03b8c8960 | she comes to Plymouth in both, 224 seconds sooner, and to a berth 230 m off; but see the seeds, below |
++| `prize-home` | 713e14649e387dc0 | *two things, one good and one bad.* **The frigate:** her pilot turns her clear of the rock, and she lets go 290 m to the north-east, in seven fathoms; the pilot's charge is done and he leaves her. Before, she let go within a cable of the land, dragged, lay with her sails aback, and kept him aboard. **Her prize,** the brig *Deux Frères*, who follows her in: *before, she took the ground on Falmouth Bank at 31,500 s and lay there all day. Now she strikes the Black Rock at 31,200 s and goes down at 34,077.* She struck 130 m from the mark, on the cable the keel is struck at off any charted rock today (carried fault 330) |
++| the other six | | the same, every line |
++
++**"The dispatches" under eleven seeds, three hours each** (she begins under way in the harbour, and has no track given her; carried fault 287):
++
++| | ashore at seeds | of them on the Black Rock |
++|---|---|---|
++| the chart before this step | 2, 4, 5, 8 | 5, in 9 m of water, where no rock is |
++| this step | 2, 4, 6, 8, 11 | 6 and 11, 163 and 152 m from the mark |
++
++Seeds 1, 3, 7, 9 and 42 are safe on both. *Why it goes in all the same:* a danger in the wrong place is a fault of the chart, whatever a captain does by it (the lead's
++ruling, 24 December). The three strikes at the rock, the prize's and these two, are all more than 125 m from its mark: the keel is struck a cable off any
++charted rock today (carried fault 330).
++
++**"The prize home" under three seeds, twelve hours each,** and what the rule for the rocks' reach that is being built makes of it (carried fault 330: a rock whose size a source gives is
++struck at that size, here 40 m; tried in a scratch copy, on this chart):
++
++| seed | the chart before this step | this step | this step, with the reach's rule |
++|---|---|---|---|
++| 7 | the frigate at anchor; the prize aground on Falmouth Bank at 31,500 s, there to the end | the prize on the Black Rock's cable at 31,200 s, 130 m from its mark, and sunk at 34,077 | *she passes the rock, 129 m from its mark at 31,150 s, and 89 m clear.* Aground under St Mawes Castle at 31,580 s, there to the end, not sunk |
++| 11 | the frigate at anchor all day, her end 120 m from the true rock and unharmed, for the game had it elsewhere; the prize still at sea at the end | **the frigate,** let go some 200 m from the rock, swings her stern on to its cable at 27,057 s and takes the ground; the prize ashore under Pendennis by 33,000 s | the frigate at anchor all day, unharmed, 174 m from the rock; the prize ashore west of Pendennis by 31,200 s |
++| 42 | *the prize strikes the rock's false place at 34,800 s, where no rock is, and is sunk at 37,543* | the prize ashore west of Pendennis by 31,200 s, not sunk | the same as this step |
++
++- **The rock in its place, struck a cable off, costs a frigate at one seed of three and a prize at another; in its false place it cost a prize at a third.** With the rule, neither the frigate
++  nor any prize is hurt by it at any of the three.
++- **Why the size goes in here.** With the 100 m that stood on file, taken as judged, the rule gives 125 m, and the prize at seed 7 clears it by four: luck, and not the rule's doing. (Every line of the three days is the
++  same with either size.)
++- *The prize goes ashore somewhere at every seed but one,* on every chart: she follows the frigate in without looking for ground. That is carried fault 221, and no rock's.
++
++## Carrick Road's anchorage: the place, and not her swing (carried fault 305)
++
++The chart's reader rode a 74 at the anchorage over a spring's low water, and she lay aground 2.9 hours. The lead asked which it is, by a run.
++**It is the anchorage's own place.** A ship let go at the mark, 14 hours, the wind at 12 knots:
++
++| ship | let go at | wind | the most she lay from her anchor, to her far end | the circle the game's rule allows her there | least water under her | aground |
++|---|---|---|---|---|---|---|
++| 74 | the anchorage's mark | W | 158 m | 180 m | 0.4 m | 196 minutes |
++| 74 | the berth the rule would choose, 194 m to the west | W | 218 m | 225 m | 11.5 m | none |
++| 74 | the same | E | 216 m | 225 m | 2.7 m | none |
++| frigate | the anchorage's mark | W | 144 m | | 0.4 m | none |
++
++*(The water is under her middle; she took the ground by the stern.)*
++
++- **Her swing is within what the anchoring allows for.** Nothing in the anchor's figures wants mending here (carried faults 40 and 92 are not met).
++- **The mark stands on the eastern wall of the channel.** On its parallel the water over 12 m runs from 450 m west of the mark to the
++  mark itself, and 75 m east of it there are 4.2 m. The mark has 13 m at the datum, seven fathoms, where its own note says twelve.
++- **By the game's own rule no ship from the frigate up floats all round there:** at the lowest of the tide the frigate wants 0.9 m, the 74 2.8,
++  the three-decker 4.3. A ship *laid* there is moved to a berth that floats her (carried fault 38's mend); one that *sails* in lets go at the mark.
++- **Proposed, and not built:** the mark in the channel's middle, 50.1631 N 5.0377 W, 225 m west, in 28.6 m at the datum, fifteen fathoms and a half,
++  where Imray has 7 to 17; a 74 has 3.2 m under her there all round at the lowest of the tide. It would move every day that begins or ends in the
++  Road, so it wants a hash of its own, and the lead's word.
++
++## White's two lines drawn to their houses (carried fault 290)
++
++A line may have a far mark that is none of the chart's (`far`: a name and a place). The map draws it from the house, over Mylor Point, to the line's own point in the
++channel. The house is no feature, so no lookout raises it and no day moves; and a captain who asks the line's bearing is told that the house is not made out
++from the ship, and to take one of Mylor Point.
++
++- **Who asks such a bearing?** By a search of the books, the standing orders, the pilots' words and the captains' code: nobody but a typed order. So the
++  answer changes no day.
++- **Killiganoon House** stands by the register of listed buildings (list entry 1159125, SW 80724 40560), a house of about 1750.
++- **Feock House is a JUDGEMENT:** 50.2030 N 5.0518 W, at Feock, on the bearing White prints. No source read names it: not the six-inch Ordnance sheet, nor the
++  register by the names of its 89 entries in the parish, nor four searches of the web. The line drawn is his bearing, whichever house it was. It is said in
++  the line's own note and in `docs/references/licences/shown-and-carried.md`.
++- **The manifest's fingerprint moves,** ed11d0de5b9aabac to 90673ed90f3548a1, and no tile. (By Mylor Point it is 76ea6596ed46ec23, and by the rock's mark and size ed11d0de5b9aabac.)
++
++*With it, three small things that step 0's readers asked, and that waited for a commit which moves the fingerprint:* the harbours' rule says in its own words what
++a cell half land and half water is; the lines of St Michael's Mount and the Bec de la Chèvre name the land model they stand by; and a test cites the report.
++
++## The tests
++
++- **7-1100:** Mylor Point on the western shore, and White's two lines by it.
++- **7-1104:** the Black Rock's mark on the chart's own shoal, by the beacon, and its size half its length and no wider than 50 m.
++- **7-1103, 7-1103b:** the two lines drawn from their houses, and a house that no lookout raises.
++
++| planted, each in a throwaway copy | found by |
++|---|---|
++| Mylor Point on the eastern shore | 7-1100 |
++| either leading line's bearing as it was | 7-1100 |
++| the Black Rock's mark where it was; or two cables north of the rock; or its size at 100 m again | 7-1104 |
++| the eastern line drawn to St Anthony's Head again; its house 400 m to the east; the house a feature that a lookout may raise | 7-1103 |
++| the page not given the house; the line's bearing answered by the near mark alone | 7-1103 |
++| the map's line from the house to the near mark, all of it ashore | 7-1103b |
++
++**Runs, on this machine, slow tests with the fast.** The three commits by themselves: `test_ports`, the pinned days of `test_known_truths` that read these waters, and this step's truths, 95 passed. With the
++pilot's course on them, and `test_captains`, `test_chart_build`, `test_chart_waters`, `test_credits` and `test_map_view` besides: 317 passed. None failed and none was skipped. *Not run here:* the browser's tests, and Windows.
+-- 
+2.43.0
+
+
+From 85c5cc46d15ea8cf9457c6a911f75ada0615c810 Mon Sep 17 00:00:00 2001
+From: chart session <chart@localhost>
+Date: Thu, 24 Dec 2026 23:11:00 +0000
+Subject: [PATCH 5/5] Falmouth's pilot's course out by White's leading line,
+ with his word on St Mawes Bank
+
+The course out of Carrick Road was 169, S by E, with no source. White's line for the eastern channel,
+"N. 1/4 E." by the compass (1835, p. 26), turned about and to true, is 158, S S E. Sailed from the
+Road's mark at a spring, a schooner, a frigate, a 74 and a three-decker, the wind west and N N W: at
+half ebb, the tide a ship leaves on, 8 of 8 go on the Black Rock's cable by the old course and 1 of 8
+by the new. Two cases are left worse, and the port's notes name them: a ship of the line at slack
+water in a west wind, on the edge of St Mawes Bank, and any ship on the flood. The cause is the
+Road's mark, on the channel's eastern wall (carried fault 305). So the pilot says, in his words for
+the channel: "Go out with the ebb; and in a ship of the line come no nearer St Mawes Bank than eight
+or nine fathoms, for its edge is steep" (White, the same page).
+
+No shipped day is worse in twelve hours, and none sails otherwise. Of the pinned days three have the
+pilot's one line (gate 5b's passage, the merchant's and the fake captain's), and one parts: gate
+6a's schooner on an intent alone, who weighs by the port's course, and comes to the same road off
+Brest at 111873 for 110603. HER WINDOWS FIGURES ARE STILL THOSE OF BEFORE, to be read from a run
+there: test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants names them all at once.
+
+Truths 7-1110 and 7-1110b. No tile moves.
+
+---
+ data/ports/falmouth.yaml                  | 15 ++++--
+ docs/design/Report-Package147-Falmouth.md | 45 ++++++++++++++++
+ tests/test_captain_trials.py              |  5 +-
+ tests/test_chart_waters.py                | 60 +++++++++++++++++++++
+ tests/test_known_truths.py                | 66 ++++++++++++++++-------
+ tests/test_ports.py                       | 10 ++--
+ 6 files changed, 172 insertions(+), 29 deletions(-)
+
+diff --git a/data/ports/falmouth.yaml b/data/ports/falmouth.yaml
+index 1002da5db..48e40d31c 100644
+--- a/data/ports/falmouth.yaml
++++ b/data/ports/falmouth.yaml
+@@ -80,9 +80,18 @@ pilot:
+   skill: 0.9                     # a branch pilot's knowledge of his own harbour: judgement
+   fee_pounds: 5                  # the pilotage into Falmouth for a frigate: from memory of the Trinity House rates; unverified
+   cast: starboard                # the tack to cast on when getting under way from the Road: the head paying off to the eastward, the wind westerly (judgement)
+-  course_out_deg: 169            # the pilot's course out of the Road by the eastern channel, S by E, to the outer road
++  course_out_deg: 158            # the pilot's course out of the Road by the eastern channel, S S E: White's leading line,
++                                 # "N. 1/4 E." by the compass (1835, p. 26), turned about and to true by 25 degrees of
++                                 # westerly variation. Old: 169, S by E, on which the ebb, the tide a ship leaves on, set
++                                 # every ship tried over the Black Rock.
++                                 # IT IS A COURSE FOR THE EBB (package 147, sailed from the Road's mark at a spring): at
++                                 # half ebb a schooner, a frigate, a 74 and a three-decker clear St Mawes Bank and the
++                                 # rock. TWO CASES IT LEAVES WORSE than S by E: a ship of the line at slack water with the
++                                 # wind west, who makes leeway on to the bank's edge; and any ship on the flood, which
++                                 # sets her on it. The cause is the Road's mark, on the channel's eastern wall (carried
++                                 # fault 305), and it is to go to the channel's middle
+   words:
+-    channel: "Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms."
++    channel: "Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms. Go out with the ebb; and in a ship of the line come no nearer St Mawes Bank than eight or nine fathoms, for its edge is steep."
+     marks: "Killiganoon house on with Mylor Point, north a quarter east, carries you in mid-channel through Carrick Road; St Keverne church open east of Pendennis Point leads into St Just Pool. Moored in the Road, keep the hawse open to the southward, for southerly winds throw in much sea."
+     anchorage: "Carrick Road, between St Mawes and Falmouth banks, seven to seventeen fathoms, the usual anchorage for ships of war; a small vessel may lie off the town in three fathoms, the packets' quay under Pendennis."
+     tide: "The flood runs in from low water to high and the ebb sets out south-south-west a mile from the entrance, then south-west; a ship takes the Road on the flood and leaves on the ebb."
+@@ -150,7 +159,7 @@ closed_to: []                    # nations the port is closed to without war (a
+ # The port's tracks (spec M6 §4; package 40), for the rules-based captain's planner: the
+ # marks a ship takes leaving and entering, each a feature of the chart by its id or a
+ # position pricked on it, in the directions' words. `to_sea`: from the Road by the eastern
+-# channel to the outer road (the pilot's course out, S by E), then a point off the
++# channel to the outer road (the pilot's course out, S S E), then a point off the
+ # Manacles' meridian and a point six miles south-east of the Lizard, the merchant
+ # passage's own marks (data/scenarios/merchant-passage.orders: "from the outer road a
+ # course a little east of south to a point off the Manacles' meridian ... then
+diff --git a/docs/design/Report-Package147-Falmouth.md b/docs/design/Report-Package147-Falmouth.md
+index 1e641d789..7d5bd10d6 100644
+--- a/docs/design/Report-Package147-Falmouth.md
++++ b/docs/design/Report-Package147-Falmouth.md
+@@ -112,6 +112,51 @@ struck at that size, here 40 m; tried in a scratch copy, on this chart):
+   same with either size.)
+ - *The prize goes ashore somewhere at every seed but one,* on every chart: she follows the frigate in without looking for ground. That is carried fault 221, and no rock's.
+ 
++## The pilot's course out, by White's line (truth 7-1110)
++
++The course the port's file gives a ship who weighs from Carrick Road was 169, S by E, with no source. White's leading line for the eastern
++channel is Killiganoon House on with Mylor Point, "N. 1/4 E." by the compass (1835, p. 26); turned about, and to true by 25 degrees of
++westerly variation, it is **158, S S E.** The ports' own rule steers by it whoever has no order of his own: a rules captain, and a pilot
++asked how to go out.
++
++**Sailed by helm orders** from the Road's mark at a spring, the wind west and N N W, 11 knots; a schooner, a frigate, a 74 and a three-decker:
++
++| tide | ashore on 158 | ashore on 169 |
++|---|---|---|
++| half ebb | 1 of 8: the schooner in the west wind, 176 m from the Black Rock | **8 of 8,** on the rock's cable, 136 to 213 m from it |
++| slack, high water | the 74 and the three-decker in the west wind, on St Mawes Bank | the schooner in the west wind |
++| slack, low water | the same two | none |
++| half flood | 7 of 7, on the bank | 4 of 7 |
++
++- **It is right for the tide a ship leaves on.** The ebb sets across the entrance toward the rock.
++- **It leaves two cases worse,** and the port's file says so in its notes: a ship of the line at slack water in a west wind, who makes leeway on to the bank's
++  steep edge; and any ship who goes out on the flood. A rules captain weighs on the ebb and by day alone; a player may not.
++- **The condition is in the pilot's mouth:** "Go out with the ebb; and in a ship of the line come no nearer St Mawes Bank than eight or nine fathoms, for its edge is
++  steep" (White: "nor St. Mawes Bank within 9 or 8 fathoms"). He says it when he comes aboard, and when he is asked for the channel. *He does not say it when a ship
++  weighs on the flood, nor when he is asked how to go out:* then he gives the tack, the course, the hour of high water and when the flood serves *to come in*. That is the
++  engine's, and reported to the lead.
++- **The cause of both cases is the Road's mark,** on the channel's eastern wall (carried fault 305, below). From the channel's middle the same course takes a frigate, a 74 and a
++  three-decker clear at both slacks with 3 m or more under them.
++
++**The days.** Of the twelve shipped days, twelve hours each, none is worse, and none sails otherwise: `prize-home` has one line changed, the pilot's words (713e14649e387dc0 to
++eb89a708d45263b0). Of the pinned days three have that one line, and one day parts:
++
++| day | digest | |
++|---|---|---|
++| gate 5b's passage | 583c6d84645ab647 → 13b6633a5a0c88cf | the pilot's words |
++| the merchant's passage | d287e4f45ca535cd → b87019c784fc7797 | the pilot's words; she steers out by her own orders |
++| the same, the fake captain's | 6d058d9a61ec18c4 → d4336422b3cbeaae | the pilot's words |
++| the schooner on an intent alone | 6fbc7d5b2376ab93 → 3e5c12e44879c71d | she stands out S S E, clears the outer road a minute later (19,980 s for 19,920), and her courses part by a little. She has the pilot of Brest at 110,400 for 108,480, and lets go in the same road, Bertheaume's, at 111,873 for 110,603, in twelve fathoms and a half for ten and a half, where he waits for the flood as before. 2,180 lines for 2,125 |
++
++**On Windows** the schooner's own hours move with it, and cannot be read here: the test names every one of them at once when it is run there.
++
++**The tests:** 7-1110, the course is White's line turned about, and his word on the bank is in the pilot's mouth; 7-1110b, a frigate and a 74 go out by it at half ebb and touch nothing.
++
++| planted, each in a throwaway copy | found by |
++|---|---|
++| the course S by E again | 7-1110; and the two tests of the pilot's cutter in `tests/test_ports.py`, by the course he gives |
++| the pilot silent on the bank | 7-1110 |
++
+ ## Carrick Road's anchorage: the place, and not her swing (carried fault 305)
+ 
+ The chart's reader rode a 74 at the anchorage over a spring's low water, and she lay aground 2.9 hours. The lead asked which it is, by a run.
+diff --git a/tests/test_captain_trials.py b/tests/test_captain_trials.py
+index 8121bd922..6331c7a87 100644
+--- a/tests/test_captain_trials.py
++++ b/tests/test_captain_trials.py
+@@ -737,7 +737,10 @@ TRIAL_TRADE_THICK_DIGEST = (
+     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+     # joined tree: step 9's day with the veer at 12918 in the ships' words; every other line and
+     # figure the same. a3e04f3c6228d31d on the ships' side, 874691eb314a7cdd on step 9
+-    "4603ff694a4b1e21"
++    # package 147, Falmouth's course out: the pilot's words alone (11340), "Go out with the ebb; and
++    # in a ship of the line come no nearer St Mawes Bank than eight or nine fathoms": every other
++    # line, tick and state the same: was 4603ff694a4b1e21
++    "5ea83366d0de3d6d"
+ )
+ 
+ 
+diff --git a/tests/test_chart_waters.py b/tests/test_chart_waters.py
+index a2c4a838a..52d89ae9d 100644
+--- a/tests/test_chart_waters.py
++++ b/tests/test_chart_waters.py
+@@ -1286,6 +1286,66 @@ def test_truth_7_1104_the_black_rocks_mark_stands_on_the_rock(cw):
+         assert clear > 1.5 * 185.2, (line, round(clear))
+ 
+ 
++def test_truth_7_1110_the_pilots_course_out_of_falmouth_is_whites_line_turned_about(cw):
++    """The course out of Carrick Road was S by E, and the ebb, the tide a ship leaves on, set her
++    over the Black Rock. It is White's leading line for the eastern channel turned about (1835,
++    p. 26: "Killiganoon House on with Milor Point bearing N. 1/4 E. ... will carry a ship in the
++    mid-channel"), and his word on the bank to the east of it is in the pilot's mouth."""
++    from freesail.world.geo import destination, off_the_line_m
++    from freesail.world.ports import load_port, port_files
++
++    port = load_port(port_files()["falmouth"], cw)
++    line = cw.features["falmouth-eastern-channel"]
++    out, road = port.pilot.course_out_deg, port.anchorage.position
++    assert out == (line.bearing_deg + 180.0) % 360.0
++    rock = cw.features["black-rock-falmouth"].position
++    assert off_the_line_m(road, destination(road, out, 3500.0), rock) > 3.0 * 185.2
++    assert off_the_line_m(road, destination(road, 169.0, 3500.0), rock) < 2.0 * 185.2
++    said = port.pilot.words["channel"]
++    assert "Go out with the ebb" in said and "St Mawes Bank than eight or nine fathoms" in said
++
++
++@pytest.mark.parametrize("ship", ["frigate-36", "seventy-four"])
++def test_truth_7_1110b_a_ship_goes_out_of_carrick_road_on_the_ebb_by_the_pilots_course(ship):
++    """At half ebb of a spring, the wind west: she clears St Mawes Bank and the rock both."""
++    from datetime import datetime
++
++    from freesail.api.session import make_world
++    from freesail.core.world import Scenario
++    from freesail.world.geo import bearing_and_distance
++    from freesail.world.ports import load_port, port_files
++
++    port = load_port(port_files()["falmouth"], load_chart("channel-west"))
++    road = port.anchorage.position
++    world = make_world(
++        7,
++        str(ROOT / "data" / "ships" / f"{ship}.yaml"),
++        Scenario(
++            start_time=datetime(1805, 6, 28, 8, 30),
++            wind_from_deg=270.0,
++            wind_speed_kn=11.0,
++            gustiness=0.0,
++            variability=0.0,
++            ship_heading_deg=port.pilot.course_out_deg,
++            ship_speed_kn=2.0,
++            position={"lat_deg": road.lat_deg, "lon_deg": road.lon_deg},
++            chart="channel-west",
++            ports=["falmouth"],
++            nation="britain",
++        ),
++    )
++    before = world.tide_height_m
++    assert world.submit("set plain sail").kind != "order.rejected"
++    assert world.submit("steer south-south-east").kind != "order.rejected"
++    for _ in range(60):
++        world.run(30)
++        assert not world.ground.aground, world.position
++        if bearing_and_distance(road, world.position)[1] > 3600.0:
++            break
++    assert bearing_and_distance(road, world.position)[1] > 3600.0
++    assert 2.0 < world.tide_height_m < before < 4.0
++
++
+ def test_truth_7_1103_the_two_lines_have_their_own_houses_and_no_lookout_raises_them(cw):
+     """Each of White's two lines had a headland for its second mark, so the map drew it out of the
+     channel and a captain could "take" it with the wrong two in one (carried fault 290). Each has
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index bf9a04ded..7d81b6883 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -3105,7 +3105,9 @@ GATE_5B_DIGEST = (
+     # package 147, the Black Rock's mark on the rock itself (7-1104), 369 m north of where it stood:
+     # three lines, the course shaped by it, and the rock made out and closing two minutes later; the
+     # other 754 and her end the same: was 1e60a7479b7b0a4f
+-    "583c6d84645ab647"
++    # package 147, the pilot of Falmouth's words (7-1110): one line, his directions as he comes
++    # aboard, with White's on the ebb and St Mawes Bank at their end: was 583c6d84645ab647
++    "13b6633a5a0c88cf"
+ )
+ # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
+ # Lizard and its lights at one look, the account a cable and a half out after the
+@@ -4664,7 +4666,9 @@ GATE_5C_MERCHANT_DIGEST = (
+     # lines, the rock made out from the Road at nine cables for a mile, two fixes that name it
+     # before Pendennis Point, and the lookout's and the pilot's warnings of it on her way out;
+     # her end the same to the bit: was d8b73ece9e1d3b3a
+-    "d287e4f45ca535cd"
++    # package 147, the pilot of Falmouth's words (7-1110): one line, as GATE_5B_DIGEST's; this
++    # passage steers out by its own orders, and no other line moves: was d287e4f45ca535cd
++    "b87019c784fc7797"
+ )
+ 
+ 
+@@ -5111,17 +5115,21 @@ GATE_6A_INTENT_AWEIGH_TICK = 17037
+ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by name
+     (300, "in port"),
+     (17040, "on passage"),
+-    (23340, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
+-    (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
++    # package 147, the pilot's course out of Falmouth (7-1110): 23400 and 28140, of 23340 and 28020
++    (23400, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
++    (28140, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
+     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
+     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
+     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
+     # by the mark east of Bertheaume's fort (110340 before); package 147, Mylor Point on its own
+-    # shore: 110640, as on Windows
+-    (110640, "in port"),
++    # shore: 110640, as on Windows; the pilot's course out of Falmouth (7-1110): 111900. She
++    # stands out S S E and not S by E, clears the outer road a minute later, and every course after
++    # it parts by a little; she has Le Floch half an hour later, and lets go in the same road, in
++    # twelve fathoms and a half for ten and a half, where he brings her up to wait, as before
++    (111900, "in port"),
+ ]
+ # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
+-GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
++GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 110400]  # 108480 before 7-1110; 101820 at 68
+ # Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
+ # (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
+ # day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
+@@ -5135,7 +5143,16 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+ # brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
+ # for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
+ # which has not the step, and all six of the new on package 135's step 9, which has.
+-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
++# The pilot's course out of Falmouth (package 147, 7-1110) moves every one of them after she weighs.
++# WINDOWS' FIGURES BELOW ARE STILL THOSE OF BEFORE IT, to be read from a run there: this test names
++# all that part at once.
++GATE_6A_INTENT_STATES_WINDOWS = [
++    (300, "in port"),
++    (17040, "on passage"),
++    (23340, "beating"),
++    (28020, "on passage"),
++    (110640, "in port"),
++]
+ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
+ # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
+ # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
+@@ -5153,22 +5170,25 @@ GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136
+ # package 68: Le Floch put off at the anchor in the Bay ([19920] at 43b to 56, Le Floch
+ # aboard; [19920, 121020] at 45c)
+ # package 58b: Le Floch aboard at the end, waiting to take her in ([19920, 114900] at 68)
+-GATE_6A_INTENT_PILOT_LEFT_TICKS = [19920]
++GATE_6A_INTENT_PILOT_LEFT_TICKS = [19980]  # 19920 before 7-1110
+ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
+ # Carrick Road; the Bay of Brest (Bertheaume 104295 at 43b to 56; the Bay 111370 at 45c)
+ # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
+ # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
+ # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
+ # package 147, Mylor Point on its own shore: 110603 (110430 before), Windows' own figure
+-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110603]
++# package 147, the pilot's course out of Falmouth (7-1110): 111873
++GATE_6A_INTENT_ANCHORED_TICKS = [57, 111873]
+ # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
+ # package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
+ # package 147, Mylor Point on its own shore: 111525 (111355 before), Windows' own figure
+-GATE_6A_INTENT_BROUGHT_UP_TICK = 111525
++# package 147, the pilot's course out of Falmouth (7-1110): 112856
++GATE_6A_INTENT_BROUGHT_UP_TICK = 112856
+ # the boat for the prices (111780 at 68, 105360 at 43b)
+ # package 147, step 4: 111420 (111300 before)
+ # package 147, Mylor Point on its own shore: 111600 (111420 before), Windows' own figure
+-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111600
++# package 147, the pilot's course out of Falmouth (7-1110): 112920
++GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 112920
+ # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
+ GATE_6A_INTENT_SOLD_TICK = None
+ # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
+@@ -5191,7 +5211,8 @@ GATE_6A_INTENT_SOLD_TICK = None
+ # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
+ # down at sunset (54277) and hoisted at sunrise (82776)
+ # package 147, Mylor Point on its own shore: 2,125 (2,104 before), as Windows'
+-GATE_6A_INTENT_LINES = 2125
++# package 147, the pilot's course out of Falmouth (7-1110): 2,180 (2,125 before)
++GATE_6A_INTENT_LINES = 2180
+ # measured on the merged tree: the judgement a sentence of its own after a shaped course's
+ # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
+ # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
+@@ -5258,7 +5279,10 @@ GATE_6A_INTENT_DIGEST = (
+     # package 147, the Black Rock's mark on the rock itself (7-1104): five lines, the rock made out
+     # from the Road and warned of on her way out, as GATE_5C_MERCHANT_DIGEST's; every other line,
+     # her ticks and her end the same: was b4f14722bae895b8
+-    "6fbc7d5b2376ab93"
++    # package 147, the pilot's course out of Falmouth (7-1110): she stands out S S E for S by E, and
++    # her day parts from there: 1,718 lines out and 1,773 in, her ticks as above, in the same road
++    # of Bertheaume at the end: was 6fbc7d5b2376ab93
++    "3e5c12e44879c71d"
+ )
+ 
+ 
+@@ -5368,8 +5392,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
+             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+         ),
+         # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
+-        # Mylor Point on its own shore: 110280 on Linux too
+-        "the pilot waits": ([e.tick for e in waits], [110280], [110280]),
++        # Mylor Point on its own shore: 110280 on Linux too; the pilot's course out of Falmouth
++        # (7-1110): his cutter waits for her to shorten sail, 110280, and he for the flood, 111540
++        "the pilot waits": ([e.tick for e in waits], [110280, 111540], [110280]),
+         "brought up": (
+             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
+             [GATE_6A_INTENT_BROUGHT_UP_TICK],
+@@ -5409,8 +5434,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
+     # package 68: in the Bay again, let go in thirteen and a half (the figure as the
+     # pilot's berth writes it)
+     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
+-    assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
+-    assert "wait for the flood to slacken" in waits[0].text
++    # package 147, the pilot's course out of Falmouth (7-1110): in twelve and a half, the same road
++    assert "in twelve fathoms and a half" in [e for e in log if e.kind == "ship.anchored"][1].text
++    assert "wait for the flood to slacken" in waits[-1].text
+     assert not [e for e in log if e.kind == "ship.aground"]
+     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
+     # having come home twenty fathoms, before she is brought up (no dragging before 68)
+@@ -5572,7 +5598,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
+     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 9ab5c2beb3aca2a3
+     # package 147, the Black Rock's mark on the rock itself (7-1104): the same seven lines as
+     # GATE_5C_MERCHANT_DIGEST's, of 3,169, and her end the same: was 60dcc243de63ffef
+-    "6d058d9a61ec18c4"
++    # package 147, the pilot of Falmouth's words (7-1110): one line, as GATE_5B_DIGEST's: was
++    # 6d058d9a61ec18c4
++    "d4336422b3cbeaae"
+ )
+ 
+ 
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index 54792f156..e48a59aaa 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -522,7 +522,7 @@ def test_the_pilot_comes_off_in_his_cutter_hails_boards_and_is_a_person_aboard()
+     assert said.startswith(f"{pilot.name} of Falmouth aboard; ")
+     assert "high water" in said.lower()
+     assert (
+-        w.readings["pilot"]["cast"] == "starboard" and w.readings["pilot"]["course_out_deg"] == 169
++        w.readings["pilot"]["cast"] == "starboard" and w.readings["pilot"]["course_out_deg"] == 158
+     )
+     assert w.readings["port"]["pilot"]["name"] == pilot.name
+     # his words are the port file's, by the question
+@@ -578,11 +578,9 @@ def test_the_pilot_leaves_outward_bound_in_the_cutter_and_takes_his_fee_from_the
+     assert e.kind == "order.accepted"
+     under_way = run_until(w, "ship.under_way", 90)
+     assert under_way.data["tack"] == "starboard"  # the port's cast
+-    # the pilot's course out is S by E; with the wind at SW it lies too near the wind to
+-    # be laid, and she is kept full and by, the log saying why
+-    assert under_way.text.endswith(
+-        "full and by (S by E (169°) lying too near the wind to be laid)."
+-    )
++    # the pilot's course out is S S E (S by E before truth 7-1110); with the wind at SW it lies
++    # too near the wind to be laid, and she is kept full and by, the log saying why
++    assert under_way.text.endswith("full and by (SSE (158°) lying too near the wind to be laid).")
+     assert under_way.data["course_deg"] is None and not under_way.data["pilot_course"]
+     left = run_until(w, "port.pilot_left", 150)
+     hail = [e for e in events(w, "port.pilot_hail") if "come off for the pilot" in e.text]
+-- 
+2.43.0
+
