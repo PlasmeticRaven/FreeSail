@@ -3516,3 +3516,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
   MEASURING 566d7311: a347 PASS no must (verdict backed up) -> COMBINED STAGE.
   COMBINED STAGE (after St Malo), ALL READ: c1de01f6, 01020938, edf500e8, 8429d1c6 (Dartmouth), 566d7311.
   LOCAL READERS RUNNING: a30e (join), af7a (prize). FREE: aefd, a3e6, a80e, a347, ac31.
+- 03:58 (25 Dec): DOOR's READER V23 (b1464406) on the pilots 76163b37: PASS, no must, no should; ONE MAY (where more are in sight than drawn, the words say "They lie ..." of only those drawn: "The nearest lie" would be true). TO RECORD in 284 and SEND with the view reader's V19 in ONE nudge (546). Door's reader FREE: next = 148's b074ef51 when named.
+- 04:05 (25 Dec): 134's FOUR PAGES MERGED on the trunk at 7000b33b (docs only; 33cc2aa4 by hash; tree = staged e4575e60; no check started). TRUNK docs tip moved; CODE still be8fab3c.
+  PRIZE NAMED AGAIN 76922d3c (code be842a78): STAGED wtPrize2 992f0d8f tree 4b096a6f, claude/trial-3 at 3a4c3124. Officer's cloud reader told to MOVE UP (fired 04:03; V28 covers both); local af7a told to move up (queued to it). 313 above it = efa2c0d2 (not named).
+  CARRIED FAULT 367 written (a covered rock near the coast is watched for by nobody; for the owner with the audit). NEXT FREE FAULT 368 (the last nudge's line still says 367: the next rec script asserts '367' and writes 368).
+  DOOR's V23 recorded in 284; its may to go with the view reader's V19 in nudge 546.
+  134 told (fired 04:05; the 04:04 trigger DISABLED for a loose sentence on push checks): it may NAME a tip for its READERS on its own gate while its push check waits; I MERGE NOTHING whose push check I have not read green.
+  FREE LOCAL: aefd, a3e6, a80e, a347, ac31. RUNNING: a30e (join), af7a (prize).
