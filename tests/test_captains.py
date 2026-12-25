@@ -555,15 +555,17 @@ def test_fault_170_a_ship_over_the_land_is_sailed_to_the_water_her_passage_begin
 
 def test_fault_170_with_no_way_found_a_ship_near_her_port_goes_in_as_she_always_did():
     """The Mole of Girgenti's mark is on the chart's dry land, and there is no way to it by
-    water alone. Within `NEAR_HER_PORT_NM` she goes in by the plan as it is laid (the lead's
-    ruling of 22 December: a corner of the land crossed far off is a lesser harm than a ship
-    who never comes in); from farther out she stands off as any ship with no way."""
+    water alone. She is sent to the mark, as the chart has it: by the name, which is the port's
+    too, she goes to the port and its road (carried fault 341's mend). Within
+    `NEAR_HER_PORT_NM` she goes in by the plan as it is laid (the lead's ruling of 22 December:
+    a corner of the land crossed far off is a lesser harm than a ship who never comes in); from
+    farther out she stands off as any ship with no way."""
     from freesail.world.brains import NEAR_HER_PORT_NM
 
     w, v = _brig_at("sicily", ("girgenti",), Position(37.18, 13.412))
     port = w.dealings.ports["girgenti"]
     assert _nm(v.position, port.outer_road.position) < NEAR_HER_PORT_NM
-    v.brain.set_intent(f"bound for {port.name}")
+    v.brain.set_intent("bound for girgenti-mole")
     assert v.brain._plan() == "" and v.brain.led and not v.cycle, v.plan
     assert land_crossing(w, v.position, v.plan)
     v.position = Position(36.7, 13.4)
