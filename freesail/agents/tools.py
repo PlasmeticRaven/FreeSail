@@ -2145,6 +2145,9 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         and harness is not None
         and harness.station.domain is not None
         and not harness.agent.has_deck
+        # nor does a reading want the deck, for a model as for the player at the same seat (carried
+        # fault 353): answered by the asker's place
+        and not (name == "submit_order" and reading_order(world, str(args.get("text", ""))))
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
         sentence = (

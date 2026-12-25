@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -4109,3 +4110,157 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
     seat.route("stand down the officer")
     assert seat.agent.released
     assert other.readings["officers_reckoning"] is None
+
+
+# -- carried fault 353: a question wants no deck ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "asked, answer",
+    [
+        ("where am i", "Where am i: aboard the Amazon, on the quarterdeck."),
+        ("Where am I?", "Where am i: aboard the Amazon, on the quarterdeck."),
+        ("my keeping", "My keeping: You keep nothing, and nothing lies here."),
+        ("the wind", "The wind: 14 knots, from W"),
+        ("what is in sight", "What is in sight: "),
+        ("reckoning", "The reckoning: "),  # without its article, which the parser does not read
+    ],
+)
+def test_an_officer_without_the_deck_is_answered_a_question_put_as_an_order(asked, answer):
+    """`where am i` was refused a model at the officer's station, in his own ship, until the deck
+    was given him ("until then no order is given"), where the player at the same seat, a master
+    and a visitor were answered. It moves nothing: he is answered in the same words, has no deck
+    by it, and an order is refused him as before."""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    h = seat_officer(w, [Reply()])
+    w.run(1)
+    without = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+    assert without.startswith(answer), without
+    assert not h.agent.has_deck
+    assert not [e for e in w.log if e.kind == "agent.refused"]
+    for order in ("set the royals", "heave to", "where the wind is, steer"):
+        refused = str(tools_mod.call(w, OFFICER, "submit_order", {"text": order}))
+        assert "has not the deck" in refused, (order, refused)
+    w.submit("you have the deck")
+    assert str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked})) == without
+
+
+def test_a_question_asked_below_is_answered_with_where_it_is_to_be_had():
+    """What he may know where he stands is as it was: from the gunroom, the wind is on deck."""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    seat_officer(w, [Reply()])
+    w.run(1)
+    tools_mod.call(w, OFFICER, "submit_order", {"text": "go to the gunroom"})
+    w.run(120)
+    said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": "where am i"}))
+    assert "in the gunroom" in said, said
+    said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": "the true wind"}))
+    assert "to be had on deck" in said and "you are in the gunroom" in said, said
+
+
+# the reader's must on the first mend: a sail, a yard or a mast asked for by its name alone told an
+# officer below what only the deck can see. A model is answered as the player at the same seat is.
+SAILS_AND_SPARS = (
+    "the fore topsail",
+    "fore topsail",
+    "the topsails",
+    "the courses",
+    "the sails",
+    "the main yard",
+    "what is the main topmast",
+)
+ROOMS = {
+    "the booms": "The booms hold 12 spare spars",
+    "the sail room": "The sail room holds 21 sails.",
+    "the boatswain's store": "The boatswain's store holds 600 fathoms of spare cordage.",
+    "the ground tackle": "The best bower, 47 cwt, ",
+}
+
+
+@pytest.mark.parametrize("where", ("on deck", "in the gunroom", "asleep in the gunroom"))
+def test_an_officer_without_the_deck_is_told_no_sail_by_its_name(where):
+    """The captain has the sails set and taken in while he is there: he is told of none of them,
+    one or all, nor of a yard nor a mast's strain; and nothing of their state is in what he is
+    told instead. (The words he may use from the deck, `what is in sight`, are the test above.)"""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    seat_officer(w, [Reply()])
+    w.run(1)
+    if where != "on deck":
+        tools_mod.call(w, OFFICER, "submit_order", {"text": "go to the gunroom"})
+        w.run(120)
+    for order in (None, "take in the fore topsail"):
+        if order is not None:
+            assert w.submit(order).kind != "order.rejected"
+            w.run(30)
+        if where == "asleep in the gunroom":
+            w.needs.take_in_hand(w.stations.holder(OFFICER)).asleep = "below"
+        for asked in SAILS_AND_SPARS:
+            said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+            assert said.startswith("The officer of the watch has not the deck"), (asked, said)
+            assert not re.search(r"sheeted|loosed|furled|gear|rating", said), (asked, said)
+
+
+def test_an_officer_without_the_deck_is_told_what_is_in_the_rooms_as_the_player_is():
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    h = seat_officer(w, [Reply()])
+    w.run(1)
+    for asked, answer in ROOMS.items():
+        said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+        assert said.startswith(answer), (asked, said)
+    assert not h.agent.has_deck
+
+
+@pytest.mark.parametrize("place", ("the quarterdeck", "the gunroom"))
+def test_a_model_and_the_player_without_the_deck_are_answered_and_refused_the_same(place):
+    """At one seat, in one ship, each asked in his turn: the questions of the tests above, the
+    sails, the rooms, an order, and words that are neither. One answer for both."""
+    from freesail.agents.seat import seat_player
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    asked = [
+        *("where am i", "my keeping", "the wind", "the true wind", "what is in sight"),
+        *("reckoning", "the reckoning", "the depth", "my letters", "the time"),
+        *SAILS_AND_SPARS,
+        *ROOMS,
+        *("set the royals", "heave to", "sound the well", "distance to", "a comet"),
+    ]
+
+    def answers(who: str) -> dict[str, str]:
+        w = hove_to_world()
+        if who == "a model":
+            seat_officer(w, [Reply()])
+        else:
+            seat = seat_player(w, "officer", door="console")
+        w.run(1)
+
+        def ask(text: str) -> str:
+            if who == "a model":
+                return str(tools_mod.call(w, OFFICER, "submit_order", {"text": text}))
+            return str(seat.submit(text).text)
+
+        if place != "the quarterdeck":
+            ask(f"go to {place}")
+            w.run(120)
+        said = {text: ask(text) for text in asked}
+        # refused for want of the deck in each one's own form of the sentence
+        return {k: "no deck" if "has not the deck" in v else v for k, v in said.items()}
+
+    model, player = answers("a model"), answers("the player")
+    assert model == player
+    assert {k for k, v in model.items() if v == "no deck"} == {
+        *SAILS_AND_SPARS,
+        *("set the royals", "heave to", "sound the well", "a comet"),
+    }
