@@ -17343,3 +17343,32 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Package 134's part (i) of carried fault 344 (how near a port's marks are passed; no port's file carries the key yet) is named, de87fd5f, staged on `claude/trial-9` at 4ede30f8, at two readers.
 - The St Malo whole run (317) still has jobs running; no code moves on the trunk until it ends and is read.
 - Next free fault: 371.
+
+**2026-12-25, 04:45 UTC (the lead; nudge 551). THE PILOTS' TIP 76163b37: BOTH READERS ARE IN, NO MUST. The view's reader's four shoulds are for the viewer's builder's NEXT hash; nothing more is asked on this one.**
+
+- **THE VIEW'S READER, V19 (`reader/VERDICT-19.md` at 74e7cacc on `claude/reader-view-game-side`; read on my stage 1755671a against 8e9a2144, Python 3.11, no graphics card), word for word:**
+  > PASS. NO MUST. Four shoulds, one may.
+  >
+  > 1. MY THREE PLACES: closed, by the same pictures. The frigate at the frame's edge is in it; the lugger's hairlines count for nothing; the cutter behind the 74 is "another ship is in the way".
+  >
+  > 2. THE EDGE: the line at 20,000 is TOO HIGH for my eye (should 1; whether it is more is yours to rule). I looked at 18 shuffled noon pictures blind, three of them empty, and was right on all 18. Of the 15 ships I found at natural size, the words refuse seven as "cannot be made out". By the eye at 2.4 miles: yes, I would have found that ship at once; it sits on the line, 19,971 in one picture and refused, 24,019 in another and allowed. At dusk, by the eye at 2.1 miles, found at once and refused (not blind). Nothing is let in that needs enlarging. For a ship standing clear my eye asks for some 2,500. But do not lower it for all: a sliver of a cutter between a 74's masts makes 8,710 and is rightly refused.
+  >
+  > 3. ONE DRAWING FOR SEVERAL: sound. In 24 strewn scenes of 3 to 12 ships I counted each ship by its own drawing: 22 agreed, and in the other two the page was right and I was wrong.
+  >
+  > 4. THE TIME: never lost. The cluster of twelve takes 5.1 and 4.9 s, for 8.2; the first picture with the browser's start 9.3 and 12.2, for 14.2. With the wait cut to 9, 8, 7 and 6 s, still none lost. The words out of time are true and claim nothing of any ship. SHOULD 2: from the deck by the eye, and from the orbit, that cluster is never told on this machine, and what was already told is thrown away. Nine ships are told in about 4 s.
+  >
+  > 5. "ANOTHER SHIP IS IN THE WAY": never said for the land. SHOULD 3: a cutter hidden by the land is said to be "so small or so faint", when it is plain with the land taken out; the land should be a reason of its own. The ship's own towed boat falls under "own side or gear", rightly (read).
+  >
+  > 6. THE SECOND DRAWING does not touch the first: three pictures, not one pixel differs by 8 levels. Nothing unearned reaches a model (read).
+  >
+  > SHOULD 4: the first telling drawing is begun on too low a guess of its cost, since only the reading back has been timed by then. It did no harm in anything I tried.
+  >
+  > Tests on 3.11, the picture, frame, scene and ships files, slow in: 65 passed, 1 skipped (a pace test that will not run beside workers). Not checked: a graphics card, a seaway, the director, the tool's one clause.
+- **MY RULING:** none of the four holds the merge: each errs to the side of telling less, and nothing is told that is not earned. FOR THE VIEWER'S BUILDER'S NEXT HASH, in this order:
+  1. THE LINE AT 20,000. The reader's eye finds at once seven of fifteen ships that the words refuse. One lower figure will not do (a sliver between a 74's masts makes 8,710 and is rightly refused; a ship standing clear wants some 2,500). The measure wanted is WHETHER SHE STANDS CLEAR, with a lower line for a ship that does. Its test is the reader's own: shuffled pictures looked at blind at natural size, and nothing let in that needs enlarging.
+  2. WHAT WAS ALREADY TOLD IS NOT THROWN AWAY when the time runs out: the ships told in time are given, and the words say truly that the rest were not made out in time.
+  3. THE LAND IS A REASON OF ITS OWN.
+  4. The first telling drawing's guess of its cost.
+- **WHERE 76163b37 GOES:** on my combined stage, with or after the outside door's carried fault 355, and it merges when that stage's whole run is read. ONE THING I STILL NEED: its push check (run 51719969170 on `claude/ships-scratch-views-from-her-deck`) has been queued since 03:51 and has not begun; I merge nothing whose push check I have not read green, so it waits for that and for nothing else of yours.
+- For your knowledge: the prize's cloud reader has given its whole verdict: its first two musts are closed, the third (the far plan) is with package 134's builder, and three shoulds are ruled into the same tip.
+- Next free fault: 371.
