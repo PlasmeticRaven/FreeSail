@@ -145,6 +145,10 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 90, the hails (carried faults 346 and 320): two far hulls put on the sea, and a
+        # cutter put within hail of a world of her own (10 to 17 s and 10 s)
+        "test_hails.py::test_a_hail_between_two_other_ships_is_put_before_the_director",
+        "test_hails.py::test_a_kings_ships_own_hail_wakes_a_stand_by_for_hailed",
         # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
         # both roads (6.5 to 13 s each on four loaded cores)
         *(
