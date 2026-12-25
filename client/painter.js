@@ -168,14 +168,153 @@
     return (across - half) / d < herHalf / E && (across + half) / d > -herHalf / E;
   }
 
+  // The pilot of the orbit's picture (`--picture orbit`; the owner, V-g61: "Let's try piloting giving
+  // the model the new picture, in orbit ideally, with a fixed height and zoom for now"): the same
+  // scene from the orbit's eye, `req.orbit` {tilt_deg, zoom, px: [w, h]}, with the sea to the horizon
+  // and its waves. What of the ships in sight is in its frame is counted, and the place to stand
+  // which takes in the most of them, both said to the model in words (`Picture.about`).
+
+  /** Whether the middle of a ship in sight `o` (from `Scene.compose`) is within the frame of the
+   *  orbit's camera `cam` (`ShipGL.orbitOf`), `aspect` its width over its height. */
+  function inFrame(o, cam, aspect) {
+    var v = [o.at[0] - cam.eye[0], o.at[1] - cam.eye[1], (o.at[2] || 0) + 10 - cam.eye[2]];
+    var on = function (a) {
+      return v[0] * a[0] + v[1] * a[1] + v[2] * a[2];
+    };
+    var f = on(cam.F), k = Math.tan(cam.fov / 2);
+    return f > 0 && Math.abs(on(cam.R)) < f * k * aspect && Math.abs(on(cam.U)) < f * k;
+  }
+
+  // A ship is in the picture where something of her is drawn there, and not only where she lies
+  // within the camera's angle (the view's reader on 89744bb3: a frame full of the ship's own
+  // planking was captioned "looking at a frigate"). She leaves a mark where the picture without her
+  // differs by MARK_LEVELS of 255 or more in MARK_PX of its pixels (judgement: fewer or fainter
+  // than that the reader, looking for her, could not find).
+  var MARK_LEVELS = 8, MARK_PX = 40;
+
+  /** The box `o`, a ship in sight, takes of a picture `w` by `h` seen by `cam`: [x0, y0, x1, y1] in
+   *  whole pixels, a little room about her; null where none of her is before the eye. */
+  function boxOf(o, cam, w, h) {
+    var k = Math.tan(cam.fov / 2), c = Math.cos(o.heel || 0), s = Math.sin(o.heel || 0);
+    var ct = Math.cos(o.heading || 0), st = Math.sin(o.heading || 0), box = null;
+    (o.skeleton.frame || []).forEach(function (p) {
+      var y = p[1] * c + p[2] * s, z = p[2] * c - p[1] * s;
+      var v = [p[0] * ct - y * st + o.at[0] - cam.eye[0], p[0] * st + y * ct + o.at[1] - cam.eye[1], z + (o.at[2] || 0) - cam.eye[2]];
+      var on = function (a) { return v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; };
+      var f = on(cam.F);
+      if (!(f > 0)) return;
+      var x = w / 2 + (on(cam.R) / f / k) * (h / 2), up = h / 2 - (on(cam.U) / f / k) * (h / 2);
+      box = box ? [Math.min(box[0], x), Math.min(box[1], up), Math.max(box[2], x), Math.max(box[3], up)] : [x, up, x, up];
+    });
+    if (!box) return null;
+    box = [Math.max(0, Math.floor(box[0]) - 4), Math.max(0, Math.floor(box[1]) - 4), Math.min(w, Math.ceil(box[2]) + 4), Math.min(h, Math.ceil(box[3]) + 4)];
+    return box[2] > box[0] && box[3] > box[1] ? box : null;
+  }
+
+  function overlap(a, b) {
+    return !!a && !!b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  }
+
+  /** What becomes of each ship within the camera's angle: {seen, hidden (by the ship she is looked
+   *  at from), far (too far to leave a mark)}, each a list. `drawnWith(others, bare)` gives the
+   *  picture's pixels with these ships in it, `bare` without the ship whose picture it is. */
+  function whatIsSeen(others, cam, w, h, drawnWith) {
+    var out = { seen: [], hidden: [], far: [] };
+    var within = others.filter(function (o) { return inFrame(o, cam, w / h); });
+    if (!within.length) return out;
+    var boxes = others.map(function (o) { return boxOf(o, cam, w, h); });
+    var all = drawnWith(others), none = null, bare = null;
+    function marks(a, b, box) {
+      var n = 0;
+      if (!box) return false;
+      for (var y = box[1]; y < box[3]; y++) {
+        for (var i = 4 * (y * w + box[0]), e = 4 * (y * w + box[2]); i < e; i += 4) {
+          if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) >= MARK_LEVELS) n += 1;
+        }
+      }
+      return n >= MARK_PX;
+    }
+    within.forEach(function (o) {
+      var i = others.indexOf(o), without = others.filter(function (s) { return s !== o; });
+      var alone = !boxes.some(function (b, j) { return j !== i && overlap(b, boxes[i]); });
+      if (alone && !none) none = drawnWith([]);
+      if (marks(all, alone ? none : drawnWith(without), boxes[i])) {
+        out.seen.push(o);
+        return;
+      }
+      bare = bare || drawnWith([], true);
+      out[marks(drawnWith([o], true), bare, boxes[i]) ? "hidden" : "far"].push(o);
+    });
+    return out;
+  }
+
+  /** What of the ships in sight the orbit's picture has: {of, shown, hidden, far, best (the place to
+   *  stand, in whole degrees from the bow, that takes in the most of those near enough to be made
+   *  out, the nearest to where she is seen from), best_shown}. */
+  function framedShips(others, seen, skeleton, rad, heel, eye, aspect) {
+    var near = others.filter(function (o) { return seen.far.indexOf(o) < 0; });
+    function shown(at) {
+      var cam = root.ShipGL.orbitOf(skeleton, at, heel, eye, 0);
+      return near.filter(function (o) {
+        return inFrame(o, cam, aspect);
+      }).length;
+    }
+    var here = seen.seen.length, best = rad, most = Math.max(here, shown(rad));
+    for (var i = 5; i <= 180; i += 5) {
+      [i, -i].forEach(function (d) {
+        var n = shown(rad + U.rad(d));
+        if (n > most) {
+          most = n;
+          best = rad + U.rad(d);
+        }
+      });
+    }
+    var deg = (((Math.round((best * 180) / Math.PI) % 360) + 360) % 360);
+    if (best === rad) most = here;
+    return { of: others.length, shown: here, hidden: seen.hidden.length, far: seen.far.length, best: deg, best_shown: most };
+  }
+
+  /** Where the eye on her deck looks (`req.aim`): `ShipGL.deckOf`'s {at, turn, rise, glass}. With a
+   *  target the eye goes to her rail on its side, up on the poop for one abaft the beam, and looks
+   *  at half its height. */
+  function deckLook(aim, drawing) {
+    var turn = U.rad(aim.turn_deg || 0), rise = 0, t = aim.target;
+    var stand = P.deckStand(drawing, !!t && Math.cos(turn) < 0), at = stand.at;
+    if (t) {
+      at = [at[0], Math.sin(turn) * Math.max(stand.half - RAIL_IN_M, 0), at[2]];
+      // it lies so from her middle, and is looked at from where the eye stands
+      var x = t.dist_m * Math.cos(turn) - at[0], y = t.dist_m * Math.sin(turn) - at[1];
+      turn = Math.atan2(y, x);
+      rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
+    }
+    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0 };
+  }
+  var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
+
+  /** What of the ships in sight is in the picture from her deck: {of, shown, hidden, far, elsewhere
+   *  (how each that is not that way lies, in whole degrees from the bow, the nearest first)}. */
+  function deckShips(others, seen, cam, aspect) {
+    var away = others.filter(function (o) { return !inFrame(o, cam, aspect); });
+    return {
+      of: others.length,
+      shown: seen.seen.length,
+      hidden: seen.hidden.length,
+      far: seen.far.length,
+      elsewhere: away.map(function (o) { return Math.round(U.deg(U.wrap2pi(Math.atan2(o.at[1], o.at[0])))) % 360; }),
+    };
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
     var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot, drawing = req.ship;
     if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
     var t0 = now(), t = snap.tick, ss = PICTURE_SS;
-    var w = SHIP_PX[0], h = SHIP_PX[1], hv = h - CAPTION_BAND_PX;
-    var rad = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
+    var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
+    // from her deck (`req.aim`, a pilot: `ship_view`'s from_deck and focused_on)
+    var aim = req.aim || null, deck = aim && aim.deck ? deckLook(aim, drawing) : null;
+    var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
+    var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
     var scene = Sc.make({
       ship: function () {
         return drawing;
@@ -191,13 +330,14 @@
     var lit = scene.nightFrame(snap, skeleton, t);
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
     var mesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true });
-    var made = scene.compose(snap, skeleton, t, { live: false, heaving: false });
+    var made = scene.compose(snap, skeleton, t, { live: false, heaving: !!o });
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
     var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
     var gc = document.createElement("canvas");
     gc.width = w * ss;
     gc.height = hv * ss;
-    var drawn = G.render(gc, skeleton, rad, snap.ship.heel + (made.sea ? made.sea.roll : 0), {
+    var heel = snap.ship.heel + (made.sea ? made.sea.roll : 0);
+    var how = {
       mesh: mesh,
       pxRatio: ss,
       light: sun,
@@ -212,20 +352,26 @@
       cloth: scene.clothIn(snap, t),
       others: made.others,
       coast: coast,
-      eye: Sc.SCENE_EYE_M,
+      eye: o ? 0 : Sc.SCENE_EYE_M,
+      orbit: eye,
+      deck: deck,
+      heave: o && made.sea ? made.sea.heave : 0,
+      waves: o && made.sea ? made.sea.waves : null,
       hull: ALL_ON.hull,
       aback: true,
       preserve: true,
       finish: true,
-    });
+    };
+    var drawn = G.render(gc, skeleton, rad, heel, how);
     if (!drawn) return null;
     var herHalf = Math.max((drawn.bounds.maxX - drawn.bounds.minX) / 2, 10);
-    var between = made.others.some(function (o) {
-      return lyingBetween(o, rad, herHalf);
+    // from the orbit's eye, above her rail and near her, none is said to lie between
+    var between = !o && made.others.some(function (s) {
+      return lyingBetween(s, rad, herHalf);
     });
     var caption = [
       drawing.name,
-      "viewed from " + (req.facing_words || facingWords(rad)),
+      deck ? aim.words : "viewed from " + (req.facing_words || facingWords(rad)),
       req.from_boat ? "" : "heel " + U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
       between ? BETWEEN_WORDS : "",
     ]
@@ -253,6 +399,31 @@
     ctx.fillRect(0, CAPTION_BAND_PX, w, hv);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(gc, 0, CAPTION_BAND_PX, w, hv);
+    var framed = o ? shipsInIt() : null;
+
+    /** Who of the ships in sight is in the picture just drawn. */
+    function shipsInIt() {
+      var heave = made.sea ? made.sea.heave : 0;
+      var cam = deck ? G.deckOf(deck, heel, heave, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
+      var fresh = true, small = document.createElement("canvas");
+      small.width = w;
+      small.height = hv;
+      var on = small.getContext("2d", { willReadFrequently: true });
+      var seen = whatIsSeen(made.others, cam, w, hv, function (others, bare) {
+        if (!fresh || bare || others !== made.others) {
+          fresh = false;
+          var but = { others: others, mesh: bare ? G.meshOf({ figures: [] }, { hull: ALL_ON.hull }) : mesh };
+          G.render(gc, skeleton, rad, heel, Object.assign({}, how, but, bare ? { cloth: null, lanterns: null } : {}));
+        }
+        on.fillStyle = drawn.light ? drawn.light.sky : "#dfe7ea";
+        on.fillRect(0, 0, w, hv);
+        on.imageSmoothingQuality = "high";
+        on.drawImage(gc, 0, 0, w, hv);
+        return on.getImageData(0, 0, w, hv).data;
+      });
+      return deck ? deckShips(made.others, seen, cam, w / hv) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
+    }
+
     var ms = now() - t0;
     var top = lit.reduce(function (a, p) {
       return Math.max(a, p[2]);
@@ -267,6 +438,8 @@
         drawn: true,
         ships: made.others.length,
         between: between,
+        orbit: drawn.orbit || null,
+        in_frame: framed,
         coast: !!coast,
         flashes: made.flashes.length,
         lamps: made.night.lamps.length,
@@ -335,10 +508,16 @@
       }
     }
     return made.then(function (got) {
-      var c = fitted(got.canvas, req.max_px);
+      var c = fitted(got.canvas, req.max_px), png = c.toDataURL("image/png");
+      // a picture past the bound the server keeps is drawn smaller, not lost: a rough sea to the
+      // horizon packs badly (the orbit's and the deck's pilot)
+      for (var px = Math.max(c.width, c.height) * 0.85; req.orbit && req.max_bytes && png.length * 0.75 > req.max_bytes && px > 400; px *= 0.85) {
+        c = fitted(got.canvas, px);
+        png = c.toDataURL("image/png");
+      }
       var rk = snap.reckoning;
       return {
-        png: c.toDataURL("image/png"),
+        png: png,
         width: c.width,
         height: c.height,
         span: got.span,
