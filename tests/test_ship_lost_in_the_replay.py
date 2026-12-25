@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from freesail.agents import Harness, Reply, SamplingPolicy, repl
-from freesail.agents.agent import captain
+from freesail.agents.agent import captain, officer
 from freesail.agents.fake import Fake, call
 from freesail.agents.harness import harnesses_of, seating
 from freesail.agents.remote import make_station
@@ -458,6 +458,67 @@ def test_truth_7_998_a_ship_lost_with_anothers_number_is_not_said_to_be_her(
     assert not _said(report), report.words
     assert any("the X was not there in the replay" in ln for ln in report.words), report.words
     assert not any("since" in b for b in got.save().get("left_out") or [])
+
+
+def _visiting(home: bool) -> tuple[World, int, int]:
+    """Our officer of the watch goes aboard the X, and home again or not: the game, and a tick at
+    which he is aboard her."""
+    w, _vessel, brig = _brig_alongside()
+    every = SamplingPolicy.in_lockstep(30, "urgent")
+
+    def notes(last: Any, turns: Any) -> Reply:
+        if "tool_results" in last:
+            return Reply()
+        return Reply(calls=(call("journal", note="All as it was."),))
+
+    h = Harness(w, officer(every, world=w), Fake([notes], loop=True))
+    h.model_name, h.door, h.save_fn = "our officer", "runner", lambda *_: None
+    h.start()
+    him = w.stations.holder("officer of the watch")
+    assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+    while h not in brig.agents.values():
+        w.run(1)
+        assert w.clock.tick < 4000
+    aboard = w.clock.tick
+    w.run(200)
+    if home:
+        h.model = Fake(
+            [Reply(calls=(call("submit_order", text="come aboard"),)), Reply()], loop=False
+        )
+        while h in brig.agents.values():
+            w.run(1)
+            assert w.clock.tick < 8000
+        h.model = Fake([notes], loop=True)
+    w.run(200)
+    return w, aboard, w.clock.tick
+
+
+@pytest.fixture(scope="module")
+def came_home() -> tuple[dict[str, Any], int]:
+    w, aboard, _end = _visiting(home=True)
+    return _saved(w), aboard
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_a_visitor_lost_with_her_leaves_his_own_ships_station_empty_and_no_other(
+    road, came_home, tmp_path, monkeypatch
+):
+    """The second reader's: a visitor's notes are written down under his station at home, and the X
+    was said to have an officer of the watch; and that ours was empty was not said."""
+    d, aboard = came_home
+    _sinks(monkeypatch, at=aboard + 30)
+    got, report = _loaded(d, tmp_path, road)
+    assert not [h for _x, h in harnesses_of(got) if h.started and not h.agent.released]
+    (said,) = _said(report)
+    assert "left empty (" not in said and "officer of the watch's station aboard her" not in said
+    assert (
+        "The Amazon's officer of the watch's station is empty too, which was held to the save's "
+        "end in the game as it was played. To take the game up"
+    ) in said
+    (offered,) = re.findall(r"load it with --until (\d+)", said)
+    before, report = _loaded(d, tmp_path, road, int(offered))
+    assert not _said(report)
+    assert [h.model_name for _x, h in harnesses_of(before)] == ["our officer"]
 
 
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):

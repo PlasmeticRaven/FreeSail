@@ -2020,7 +2020,12 @@ def _not_there_words(
     if lost:  # the stations something was done at after that, or that are held at the save's end
         held = [r for r in block.get("agents") or [] if str(r.get("state") or "") != "released"]
         at_the_end = [str((r.get("station") or {}).get("name") or "") for r in held]
-        after = {str(a.get("station") or "") for a in acts if tick < int(a["tick"]) <= until}
+        # (a note is written down under the station its writer has at home, a visitor's too)
+        after = {
+            str(a.get("station") or "")
+            for a in acts
+            if tick < int(a["tick"]) <= until and "note" not in a
+        }
         seated = [s for s in seated if s in at_the_end]
         seated += [s for s in sorted(after) if s not in seated]
         hers = [e for e in hers if int(e.get("tick") or 0) > tick]
@@ -2217,6 +2222,36 @@ def parting_words(
     return out + [ln for _t, ln in sorted(more, key=lambda m: m[0])]
 
 
+def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str]) -> str:
+    """The stations of ships that are there, held from before the tick `until` to the save's end in
+    the game as it was played, and held by nobody in the replay that lost a ship: their men may
+    have been aboard her."""
+    from freesail.agents.harness import harnesses_of
+
+    held = {str(h.ident) for _hull, h in harnesses_of(world) if h.started and not h.agent.released}
+    blocks = [("", data), *((str(b.get("id") or ""), b) for b in data.get("hulls") or [])]
+    empty = []
+    for ship, block in blocks:
+        if ship in lost or (ship and ship not in (world.__dict__.get("hulls") or {})):
+            continue
+        for r in block.get("agents") or []:
+            name = str((r.get("station") or {}).get("name") or "")
+            ident = str(r.get("ident") or f"{ship or left_out.FIRST}/{name}")
+            if str(r.get("state") or "") == "released" or int(r.get("stationed_tick") or 0) > until:
+                continue
+            if ident not in held:
+                hull = world.hulls[ship] if ship else world.first_hull
+                empty.append(f"{_ship_name(world, ship, hull)}'s {name}'s")
+    if not empty:
+        return ""
+    named = empty[0] if len(empty) == 1 else f"{', '.join(empty[:-1])} and {empty[-1]}"
+    many = len(empty) > 1
+    return (
+        f"{_cap(named)} {'stations are' if many else 'station is'} empty too, which "
+        f"{'were' if many else 'was'} held to the save's end in the game as it was played"
+    )
+
+
 def _parting_words(
     data: dict[str, Any],
     world: Any,
@@ -2275,7 +2310,7 @@ def _parting_words(
         f["why"] = _not_there_words(data, world, ship, t, until, lost)
         there = int(f.get("there", max(0, t - 1)))
         if lost and (before_tick is None or there < before_tick):
-            f["why"] += f". To take the game up while she was there, load it with --until {there}"
+            f["offer"] = f". To take the game up while she was there, load it with --until {there}"
         gone.append(f)
     notes = journal_notes(data, world, until)
     reached: list[tuple[int | None, str, Any]] = []
@@ -2288,6 +2323,11 @@ def _parting_words(
         reached.append((checked_to, hid, hull))
         if where is not None:
             parts.append((where, hid, hull))
+    lost_ones = [f for f in gone if f.get("his") is not None]
+    if lost_ones and (empty := _empty_at_home(data, world, until, {str(f["ship"]) for f in gone})):
+        lost_ones[0]["why"] += f". {empty}"
+    for f in gone:
+        f["why"] += f.pop("offer", "")
     said = {str(f["ship"]) for f in gone} | {*(world.__dict__.get("hulls") or {})}
     missing = _missing_hulls(data, logs, said) if reach >= end else []
     out: list[str] = []
