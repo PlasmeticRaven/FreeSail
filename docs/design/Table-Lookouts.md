@@ -35,9 +35,10 @@ weather; where the weather shuts in nearer than that, nothing changes.
   slung 1.9 m under the head. I would leave them as they are: 0.07 of a mile is not worth a day
   moved.
 - **The smack: judgement.** Mast and topmast are one stick, and the shrouds end at the hounds.
-- **The tartanes: judgement, and the least sure.** Above the great yard the mast is 8 m of bare pole.
-  But Lescallier (p. 377) has her shrouds hung from the head of the mast, and says that a galley's
-  mast of the same kind had a cage behind its head, a sort of top. He gives the tartane none.
+- **The tartanes: judgement, and the least sure.** Above the great yard the mast is 8 m of bare
+  pole. But Lescallier (p. 377) has her shrouds hung from the head of the mast, and says that a
+  galley's mast of the same kind had a cage behind its head, a sort of top. He gives the tartane
+  none.
 
 **That a lookout did go to the very top is on record.** The French order of 1802 (Audibert
 Ramatuelle, article 118) has the man with the best sight at the end of the masts in fine weather. If
@@ -75,5 +76,5 @@ file that is about 23 m, against the 30 m of today.
 **The question for the owner:** may the game's lookout on these three come down to the hounds, and
 see a mile or two less in clear weather? If the tartanes seem too much, the smack can be done alone.
 
-**Named and not asked for:** the game's lookout stands at one height in all weathers, where the order
-of 1802 brings the man down in bad.
+**Named and not asked for:** the game's lookout stands at one height in all weathers, where the
+order of 1802 brings the man down in bad.
