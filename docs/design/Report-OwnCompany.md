@@ -128,12 +128,13 @@ being of one company; nothing waiting for an answer; the answer to our hail, fro
 a captain's own hail left alone; and two of the game's captains meeting. **On the trunk eight fail, and
 the ninth passes, as it should:** it is the one that is left alone. Here all nine pass.
 
-## 5. Found, older, and left alone
+## 5. Found, older, and left alone: carried fault 375, and I had it wrong
 
-When two of the game's captains speak, each is meant to read the other's nation in the answer. The words
-are cut apart at every apostrophe (`brains.speak`), and "His Majesty's" has one: so the ship that is
-hailed by a King's ship learns nothing of her nation (observed: what the hailed captain knows is
-empty). It is not given to me.
+I wrote that the ship hailed by a King's ship learns nothing of her nation. **That is not the rule of it.**
+Played since over 49 pairs of ships: it goes by the hailed ship's **own answer**. If that holds an apostrophe
+("His Majesty's sloop", or "On the King's service", which a cruiser of any nation says), she learns nothing
+of the ship that hailed her; else she learns it rightly. A mend would change no spoken line, only what
+is learned of it. It is held for a later gate (nudge 580).
 
 ## 6. Whose company a ship is of: the second commit, ddbaaf54 (nudge 571)
 
