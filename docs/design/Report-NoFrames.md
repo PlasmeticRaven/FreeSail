@@ -54,7 +54,7 @@ It reads what the servers send. That a browser obeys it is shown by the trial ab
 
 ## What was not
 
-- **Firefox and Safari:** only Chromium is here. By their makers' word both have long known the phrase.
+- **Firefox and Safari:** only Chromium is here. [Can I Use's table](https://caniuse.com/mdn-http_headers_content-security-policy_frame-ancestors) has the phrase whole in Firefox from 58, in Safari from 10 and in Chrome from 40. Internet Explorer never knew it.
 - **The question Chrome and Edge now put** before an outside site may open a page on the player's machine. The phrase doesn't lean on it.
 - **Two answers that aren't the game's to give** don't carry the phrase: the server program's own "Invalid HTTP request received." to what isn't http at all, and its empty 403 to a socket refused. Neither has anything of the game in it.
 - **A program that shows web pages inside a frame of its own,** as some editors' built-in previews do, will show nothing of the game. A browser is not affected. I know of nobody who plays so.
