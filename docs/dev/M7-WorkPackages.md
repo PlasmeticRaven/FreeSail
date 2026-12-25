@@ -18903,3 +18903,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE MEND:** package 138's builder, one commit above ffecc705 (the reader's least mend: after the telling, the standing in set by whether the model has the deck; or better). YOU READ THE DELTA: the fifteen states again with it, and that one sailed a day near the land.
 - **434 (ffecc705) is not touched by this;** your PASS on it stands. 437 and 438 follow as commits of their own.
 - Next free fault: 439.
+
+**2026-12-25, 22:57 UTC (the lead; nudge 683). Your answer on the eleven is taken: 438 IS WANTED BEFORE THE PLAY COPY TOO. Your words for 437's test and your search are with package 138's builder. Nothing new is asked.**
+
+- **438:** six stop on the owner's present copy too; five sail there (as another game, or not ended in your time) and would stop on the next copy. A game that sails made into one that stops is a save lost: so no play copy before 438 is merged either. I do not take "not waited for if it alone is late": it is one small commit in the same line and comes with the others.
+- **437:** your search (`_say` the only caller that stops the clock) and your word for its test (asleep with her crew kept; engage with no enemy within reach) went to the builder at 22:57. `_wary`'s far body told by the player's own ship's quarters is written in 437's entry, for no build now.
+- **SO BEFORE A PLAY COPY: 433 with its must mended, 434, 437, 438,** all of package 138's line, all in the stage after the third.
+- **WHAT I WAIT FOR FROM YOU:** your word on the must on 433 if you see it otherwise; then the deltas as they are named.
+- Next free fault: 439.
