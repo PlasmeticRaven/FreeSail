@@ -171,6 +171,21 @@ and 50.3491 N 3.5725 W. *Part of the cause is in the planner, by reading and at 
 reached from two miles off, and nine of the ten here lie nearer than that to the anchorage, so he shapes for the next, and the next, a
 minute apart. The pilot's own conn goes by the marks (truth 7-1099). The lead has entered it as **carried fault 344, which this step leaves open:** its cure is the engine's, and not the chart's.
 
+## A captain lets go short of the anchorage (carried fault 359)
+
+The view's reader sailed two ships in with the pilot aboard and the flood under them, the wind south, 12 knots. At 14:00 a frigate let go in the entrance, 1,206 m short of the anchorage, and a merchant brig 629 m short;
+at 11:00 the frigate stopped in the Range and the brig 252 m short. On the old chart the same ships at the same hours took the ground. **The figure is true and stays:** a captain's own book has him come
+to an anchor at the first sounding, within 1.8 miles of the anchorage, that is under the depth the port's file gives and two fathoms more, and with ten fathoms on file for five the mouth and the Range answer to it.
+The rule is the engine's, and so is the cure.
+
+- **It is not Dartmouth's alone.** Where a file gives no depth the order takes twelve fathoms. Of the 96 ports with a way in, 63 have less water than the order's figure on that way more than a quarter of a mile short of
+  the anchorage, at half tide; 40 of the 63 have no depth on file. Falmouth is one.
+- **The swing at the anchorage is clear all round.** At the lowest the tide can be a frigate's circle there is 154 m, by the game's own rule, and the least water in it leaves 8.2 m under her keel; a 74's is 164 m, with 6.4 m,
+  and a three-decker's 174 m, with 4.9 m. Out to 175 m no water is under 12 m at the datum; at 185 m there are 6.5 m, and at 200 m the shore. On the western Channel's coarser chart the frigate has 3.8 m, the 74 1.2, and the three-decker touches, by 1.1.
+  So a frigate that touches as she swings has let go somewhere else in the river.
+- **"Dartmouth harbour, abreast of Kingswear"** is the port's file's name for the anchorage, and true of that place alone. The pilot's sentence, "she is brought up in ..., and his charge is done", is the game's, and it
+  puts in the name of the nearest of the port's places, wherever she has let go within 2.0 miles of it (`Dealings._put_off_at_anchor`).
+
 ## The tests
 
 - **7-1097:** the Dart has Collins's water in its own bed. **7-1097b:** Kingswear's hill stands where the river ran, and each castle
