@@ -4109,3 +4109,44 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
     seat.route("stand down the officer")
     assert seat.agent.released
     assert other.readings["officers_reckoning"] is None
+
+
+@pytest.mark.parametrize("ship", ["cutter", "merchant-brig"])
+def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(ship):
+    """Carried fault 368, asked by one who has sailed the Amazon: "that the officer be told when the
+    hands are too few before the yards stop rather than after". The answer to his order said that the yards were bracing; the log had it a second later, and most of it in lines
+    that wake nobody. It is judged at the order as the work's own manning judges it: what it says
+    comes true, and it says so whenever it does."""
+    from freesail.agents import tools
+    from tests.test_knowledge import _officer_seated
+
+    w = make_world(7, f"data/ships/{ship}.yaml")
+    his = _officer_seated(w).station.name
+    w.run(300)
+    w.submit("you have the deck")
+    seen = set()
+    for order, wait in (
+        ("sound the well", 60),
+        ("set the topgallants", 3),
+        ("set the mainsail", 3),
+        ("brace the yards square", 3),
+        ("take in the jib", 600),
+        ("brace the yards sharp up", 3),
+        ("furl the mainsail", 3),
+        ("set the jib", 300),
+    ):
+        at, given = len(w.log), w.ship.extra["evolutions"].orders_given()
+        crew = [s.at for s in w.ship.extra["crew"].sailors]
+        w.ship.extra["evolutions"].hands_for(w.ship, given)
+        assert crew == [s.at for s in w.ship.extra["crew"].sailors]  # asked, and nobody taken
+        answer = str(tools.call(w, his, "submit_order", {"text": order}))
+        assert "evolution.waiting" not in [e.kind for e in list(w.log)[at:]]  # told before the log
+        w.run(2)
+        lines = list(w.log)[at:]
+        waits = [e for e in lines if e.kind == "evolution.waiting" and "ands enough" in e.text]
+        called = any(e.kind == "crew.all_hands" for e in lines)
+        if not called and "not carried out" not in answer:
+            assert ("Not hands enough on deck" in answer) is bool(waits), (order, answer, lines)
+            seen.add(bool(waits))
+        w.run(wait)
+    assert seen == {True, False}
