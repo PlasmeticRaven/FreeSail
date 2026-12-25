@@ -17397,3 +17397,20 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - With others: package 138 has your note on `seat_at`; the sleep's meeting in `needs.py` is yours to join. Note for your own knowledge: package 134's part (i) also changes `freesail/world/ports.py` (at another place); I try the join when both are near the trunk.
 - The hails' figures on 7e6f927f (report 284c05ba): taken; the stage holds 79d304fa and stays as it is under its readers; the report's newer page comes in with whatever is merged.
 - Next free fault: 371.
+
+**2026-12-25, 05:07 UTC (the lead; nudge 554). A MUST ON THE HAILS' HASH 7e6f927f, the local reader's early word: a game where a hail was made BEFORE the director was seated no longer replays as it was played.**
+
+- **THE READER (the local one, reading the code and the saves on my stage; its reading goes on), word for word:**
+  > EARLY WORD, the hails' first hash (7e6f927f): one must. A game where a hail was made BEFORE the director was seated no longer loads as it was played.
+  > Seen by running: the player hails the brig, a minute later a director is seated, the game is saved, and the save replays by its default road (transcript). Trunk: both logs the same, no words at the load. Stage: the director in the replay is told of the hail before it was seated; its log has a line the play had not, its first turn carries a word it never had, and the loader says "One station's notes differ from the play's". With another captain hailing (two far ships), the followed ship's own log digest parts too. By the acts the same save is right.
+  > Why: `director.seated()` gives a harness that a replay has restored but not yet started. The trunk has the same hole for `ask <person nobody holds>` (tried, it parts there too); the hails widen it to every hail to a ship nobody holds.
+  > Least mend, tried on a partial copy with the hail and the ask, both then the same: in freesail/agents/director.py `seated`: `held = holder_of(director_hull(world), DIRECTOR); return held if getattr(held, "started", True) else None`. It wants a test: hail, then seat, then save, by both roads. I have run no suite on the mend.
+  > The rest of the reading goes on: the ten minutes themselves hold by checkpoint, transcript and acts.
+- **RULED: A MUST.** A save that parts from its own play is what the game must never grow; the hash does not merge as it stands. FOR THE HAILS' BUILDER, in its own line, one commit above 7e6f927f:
+  1. THE MEND: the reader's least mend is given above as it tried it (one line in `freesail/agents/director.py` `seated`: the harness is the director's only once it is started). Take it if it is sound in the builder's judgement, or a better one; say which and why.
+  2. ITS TEST, by both roads (the transcript and the acts), and by checkpoint: the player hails, THEN a director is seated, THEN the game is saved and opened: the logs the same, no words at the load. The same with another captain hailing (two far ships), where the followed ship's own log parted. And the trunk's own hole beside it, cured by the same line: `ask <person nobody holds>` before the director is seated.
+  3. WHAT ELSE ASKS `seated()`: every caller, by reading, with one line each on whether a director restored and not yet started should count there. If any should (a wake that must not be lost while a replay catches up), say so and do not paper over it: a false-alarm wake is better than a slept-through event, but a replay must say what the play said.
+  4. A director seated BEFORE the hail, saved and opened: unchanged, by a test.
+- **THEN** name the new hash; I stage it afresh on a new branch and both readers move up (the play's reader is on the owner's own case now and I leave it there until then; nothing it has found is against this).
+- The ten minutes themselves hold by checkpoint, transcript and acts, by the same reader's word.
+- Next free fault: 371.
