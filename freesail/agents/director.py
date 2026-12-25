@@ -2311,7 +2311,9 @@ def _ship_in_words(ship: Any) -> str:
     return f"the {name.removeprefix('the ') or 'ship'}" + (f" ({what})" if what else "")
 
 
-def hail_passed(hull: Any, vessel: Any, said: str, answer: str | None, who: str) -> None:
+def hail_passed(
+    hull: Any, vessel: Any, said: str, answer: str | None = None, who: str = ""
+) -> None:
     """A hail by the trumpet from `hull` to another ship, put to the director where one is seated
     (carried fault 346; the rule taken by the lead, nudges 516 and 520): **where nobody holds her
     captain, her book answers for him, and the director is told and may speak for him.**
@@ -2337,6 +2339,7 @@ def hail_passed(hull: Any, vessel: Any, said: str, answer: str | None, who: str)
     if world_orders.captain_not_the_directors(root, vessel) is not None:
         hail_between(root, hull, vessel, said, who)
         return
+    who = who or _ship_in_words(hull)
     where, at = _ship_in_words(vessel), root.clock.ship_time.strftime("%H:%M")
     text = f"At {at} {who} hails {where}, whose captain nobody holds: '{said}'."
     if answer:

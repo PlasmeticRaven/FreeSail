@@ -173,6 +173,7 @@ REFUSED = (
     "the player's hail",
     "when the captain hails a ship",
     "an officer hails a ship",
+    "the officer of the watch hails a ship",
     "a hail made",
     "a hail is made",
     "a hail heard",
@@ -713,6 +714,7 @@ def test_a_dry_run_says_what_her_captains_words_would_do_and_does_nothing(ships)
         ("our hail is answered", "a hail answered", "a hail answered"),
         ("she answers the hail", "a hail answered", "a hail answered"),
         ("a ship within hail", "a sail within hail", "a sail within hail"),
+        ("a ship in hailing distance", "a sail within hail", "a sail within hail"),
         ("the lookout hails the deck", "a hail from the masthead", "a hail from the masthead"),
         ("the pilot hails", "the pilot's hail", "the pilot's hail"),
         # no hail, or more than a hail: not read as one, and refused as before

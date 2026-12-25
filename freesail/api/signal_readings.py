@@ -49,7 +49,7 @@ _NOT_A_HAIL_ALONE = re.compile(
 _HAIL_MEANT = (
     (re.compile(r"\bpilot"), "the pilot's hail"),
     (re.compile(r"\b(?:masthead|lookout)\b"), "a hail from the masthead"),
-    (re.compile(r"\bwithin hail\b"), "a sail within hail"),
+    (re.compile(r"\bwithin hail\b|\bhailing distance\b"), "a sail within hail"),
     (re.compile(r"\b(?:answer|answers|answered|reply|replies|replied)\b"), "a hail answered"),
     (re.compile(r"^hailed$|\bwe are hailed\b|\bhails? (?:us|me|our ship|this ship)\b"), "hailed"),
     (re.compile(r"\bhail(?:s|ed|ing)?\b|\bspoken\b|\bspeaks?\b.*\b(?:ship|sail)\b"), ANY_HAIL),
@@ -62,7 +62,7 @@ def hail_meant(words: str, above: bool) -> str | None:
     thing. `above` is the director's, bound to no ship: to it 'hailed' is any hail too, for it is
     never hailed itself (carried fault 346: told that it stood by for a hail, it listened for one
     made to the player's ship alone, and slept through the captain's own)."""
-    said = " ".join(str(words).lower().split())
+    said = " ".join(str(words).lower().split()).replace("officer of the watch", "officer")
     if _NOT_A_HAIL_ALONE.search(said) or not re.search(r"\bhail|\bspoken\b", said):
         return None
     meant = next((event for pattern, event in _HAIL_MEANT if pattern.search(said)), None)

@@ -1102,10 +1102,10 @@ def _hail_near(cap: Any, body: Any, tick: int) -> bool:
         f"Hailed {who} by the trumpet: '{said}'.",
         data={"id": body.id, "words": said, "questions": H.questions_in(said), "doubt": True},
     )
-    from freesail.agents.director import _ship_in_words, hail_passed
+    from freesail.agents.director import hail_passed
 
     answer = H.deliver(world, body, said, tick, doubt=True)
-    hail_passed(world, body, said, answer, _ship_in_words(world))
+    hail_passed(world, body, said, answer)
     return answer is not None
 
 
