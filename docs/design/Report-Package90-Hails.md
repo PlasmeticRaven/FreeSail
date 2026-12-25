@@ -314,3 +314,69 @@ when I stopped it at its fifty minutes. In them:
 
 It left out `test_known_truths.py`, where most pinned days are. The cloud's whole suite on the hash
 itself answers for those, and a wider count was dropped for it.
+
+## 3. The first hash as it now stands (25 December 2026, 01:21 UTC): 4dd33e5d, NOT YET NAMED; the cloud's queue is long
+
+It is entry 2's build with the ships session's point on the standing orders, one more pair of wordings
+("the officer of the watch hails a ship"; "hailing distance" is within hail), a test of the reading
+that a talk is of two ships, and the trunk at nudge 523. The four readings of 2.1 stand as passed.
+
+**A standing order fires at a hail heard, and not at the ship's own.** `at a hail` and `at a sail
+spoken` leave out every hail made from the ship, whoever gave it: one condition in
+`freesail/standing/runtime.py`, where the book reads her log, which is hers alone. This takes the
+place of the first point of 2.3. `at hailed` is as it was, and `at a hail` is as it was but for one
+thing: it also hears two other ships hail one another across the water, where her lookout has both in
+sight. Nothing that fired before has stopped. Harness.md and chapter 11 of the primer say so.
+
+**The sixteen hails, counted by the ships session** (S1 to S4 are ships with a seated captain, all
+hailing the one ship nobody holds): S1 05:45:30; S2 05:50:22; S3 05:55:17, 06:05:38, 06:05:42; S2
+06:34:19, 06:34:28, 06:36:36, 06:36:40; S3 06:45:07 twice, 06:45:20, 06:45:25; S4 06:49:27; S3
+06:50:03; S4 07:09:23. By the rule, 8 of the 16 wake a director at 5 minutes, 8 at 10, 7 at 15, 6 at
+20 and 6 at 30. I worked the 8 at ten minutes again by hand from those times and it is right. Ten
+stands.
+
+**The planted faults: 27, each caught.** Each is one rule taken out in a copy of the tree, with
+`tests/test_hails.py` run on it. The first 24 were run on 62cf57cd, whose rules are these; the last
+three on this build.
+
+| The rule taken out | Tests that fail | One of them |
+|---|---|---|
+| who holds her: the stations list again | 2 | `test_a_ship_whose_station_is_let_go_or_paused_answers_a_hail` |
+| a station's own hail not left out | 1 | `test_an_officers_own_hail_does_not_end_his_own_stand_by` |
+| the ten minutes run on from every hail | 1 | `test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost` |
+| a reply to its own words does not wake | 1 | `test_a_hail_that_answers_the_directors_own_words_wakes_it` |
+| the hail of doubt not told | 1 | `test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other` |
+| the rule of reach not asked | 1 | `test_nobody_speaks_as_a_captain_somebody_holds_nor_beyond_hail` |
+| the director not told of an order | 9 | `test_a_hail_to_a_ship_nobody_holds_is_a_word_whatever_the_director_stands_by_for` |
+| what is armed not said | 1 | `test_the_stand_by_says_what_it_listens_for` |
+| the time not said | 3 | `test_a_hail_to_a_ship_nobody_holds_is_a_word_whatever_the_director_stands_by_for` |
+| the player's own ship not excepted | 1 | `test_every_hail_from_the_players_own_ship_wakes` |
+| the exchange out of sight not told | 1 | `test_two_rules_captains_out_of_sight_wake_a_director_that_stands_by_for_hails` |
+| an answer costs an act | 2 | `test_a_hail_that_answers_the_directors_own_words_wakes_it` |
+| a hail is hail.heard alone | 12 | `test_a_director_standing_by_for_a_hail_is_woken_whoever_hails_and_whatever_ship` |
+| every further hail wakes | 2 | `test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost` |
+| a stand-by for hails not excepted | 1 | `test_a_second_hail_wakes_a_director_that_stands_by_for_hails_or_has_a_word_waiting` |
+| a held ship put to the director too | 3 | `test_a_hail_to_a_ship_somebody_holds_wakes_only_a_director_that_stands_by_for_one` |
+| its own words wake it (in flight) | 1 | `test_the_hail_the_word_and_the_answer_are_the_same_by_every_road_of_a_load` |
+| heard at any distance | 1 | `test_nobody_speaks_as_a_captain_somebody_holds_nor_beyond_hail` |
+| the natural wordings not read | 20 | `test_a_natural_wording_for_a_hail_is_taken` |
+| a quieted hail is lost | 1 | `test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost` |
+| a word that waits not joined | 1 | `test_a_second_hail_wakes_a_director_that_stands_by_for_hails_or_has_a_word_waiting` |
+| a hail to a held ship told to no stand-by | 1 | `test_a_hail_from_another_ship_to_one_somebody_holds_wakes_only_a_stand_by_for_hails` |
+| say as her captain not read | 7 | `test_a_hail_that_answers_the_directors_own_words_wakes_it` |
+| answered to the player and not to who hailed | 1 | `test_a_hail_that_answers_the_directors_own_words_wakes_it` |
+| a standing order fires at the ship's own hail | 2 | `test_a_standing_order_fires_at_a_hail_heard_and_not_at_the_ships_own` |
+| an officer of the watch who hails is refused | 1 | `test_a_natural_wording_for_a_hail_is_taken` |
+| the ten minutes are of the ship hailed alone | 1 | `test_another_captains_hail_to_the_same_ship_is_another_talk` |
+
+**The runs.**
+
+- Here, on this build: `tests/test_hails.py` whole, 90 passed. The nearest files with their slow tests are going
+  now.
+- **The cloud's whole suite waits for a runner,** behind some sixteen runs, the lead's among them, the
+  oldest of which had waited forty minutes when I looked. I have one run in the queue and have
+  cancelled those before it.
+- **So, for the owner's machine, if you will: the whole suite with its slow tests on the hash above.**
+  If less must do, these are the files that sail or replay days with ships about, and that I do not
+  run here:
+  `test_known_truths`, `test_captain_trials`, `test_crews`, `test_squadrons`, `test_between_hulls`, `test_far_action`, `test_far_last_list`, `test_brains`, `test_captains`, `test_prizes`, `test_captive`, `test_observer`, `test_regatta`, `test_wardroom_doors`, `test_checkpoint`, `test_replay`, `test_weigh_signals_checkpoint`, `test_ship_changed`, `test_consort_leaving_saved`, `test_flags`, `test_ships_in_sight`, `test_trials_144`, `test_health`, `test_primer`.
