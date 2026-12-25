@@ -22,6 +22,12 @@
 # the invasion flotilla lay here (from memory; noted, not modelled). The grid's shore west
 # of the town is the modern port's (Port Ouest), land in the tiles where the Splinter's
 # sands and the shore of Mardick were in 1805. Prices JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Faden has two berths, east of
+# the town "almost close to the jetties" in 9 or 10 fathoms, clay mixed with sand, and west of it
+# in 6, 7 or 8. The mark stood in neither, in 4.0. The eastern is dry or shoal on this chart by
+# the modern port, so it is the western, 840 m west-north-west, in 6.8, and its figure is seven,
+# for eight. The ground is the eastern berth's, since he names none for the western.
 
 id: dunkirk
 name: Dunkirk
@@ -32,15 +38,15 @@ datum: unverified   # no period sheet read; SHOM's RAM BMVE 0.60 m for a patch
 outer_road:
   feature: dunkirk-road
   name: the road of Dunkirk
-  lat_deg: 51.0619
-  lon_deg: 2.3691
-  depth_fathoms: 8
+  lat_deg: 51.06360
+  lon_deg: 2.35740
+  depth_fathoms: 7
 anchorage:
   feature: dunkirk-road
   name: the road of Dunkirk
-  lat_deg: 51.0619
-  lon_deg: 2.3691
-  depth_fathoms: 8
+  lat_deg: 51.06360
+  lon_deg: 2.35740
+  depth_fathoms: 7
 mooring:
   name: the harbour between the jetties
   lat_deg: 51.0430     # within the jetties' mouth (judgement)

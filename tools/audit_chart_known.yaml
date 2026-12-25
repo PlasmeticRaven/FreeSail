@@ -438,11 +438,6 @@ known:
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least ground drying 3.3 m on the leg to the port of Genoa: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): the spot inside modern works the grid encloses: the deepest way from the anchorage to open water dries 0.1 m (named to the lead, not moved)'
   owner: package 79d
   most: 2
-- key: f-shallow:la-goletta
-  place: 36°51.9′N 10°21.5′E
-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.9 m on the leg to the road of Tunis: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): none of the three: the grid has a way of 6.2 m from the road to 36 57 N 10 24 E that the track does not take (named to the lead, not redrawn)'
-  owner: package 104
-  most: 2
 - key: f-shallow:morlaix
   place: 48°40.5′N 3°53.3′W
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs, the least 2.8 m past the Taureau on the leg to 48 40.62 N 3 53.49 W: a tide-port''s river (Faden 1793 p. 44, ''they are all tide-ports''), its track re-laid off the castle''s rock by package 147''s step 4 when GEBCO''s fill was raised to the datum (the lead''s ruling of 2026-12-18, 23:18; it held 3.0 m before, on a line over the rock''s unraised fill), the track''s own data saying the tide and the least (`track_notes`): a merchant brig of 3.5 m keeps 0.2 m at 1805''s lowest tide'

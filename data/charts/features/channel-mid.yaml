@@ -672,13 +672,14 @@ features:
     kind: anchorage
     name: Braye Road
     modern: Braye Harbour (before the breakwater)
-    lat_deg: 49.7285
-    lon_deg: -2.1945
+    lat_deg: 49.72910
+    lon_deg: -2.19190
     height_m: 0
     depth_fathoms: 6
     bottom: "fine clean sand"
     source: "White 1835, 'Alderney', p. 120: the Road of Braye lies before the lower town, a fine sandy bottom with 5 to 10 fathoms, seldom used but as preparatory to entering the pier, not safe in winter for the ground-swell; p. 121: tail clear with 80 fathoms of cable; the pier 408 feet long, both harbours dry at low water neaps"
     says: "Braye Road before the little town of Alderney, five to ten fathoms on clean sand: a place to wait for the tide into the pier, not to lie in, for the ground-swell comes in without warning."
+    fix: 'moved 200 m east-north-east, into 7.2 fathoms, White''s five to ten (3.6 before) (package 147, the depth sweep)'
 
   - id: braye
     kind: town

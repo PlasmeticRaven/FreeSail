@@ -208,9 +208,9 @@ features:
     kind: anchorage
     name: St Paul's Bay
     modern: 'St Paul''s Bay'
-    lat_deg: 35.9486
-    lon_deg: 14.4080
-    fix: 'moved 180 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 35.95430
+    lon_deg: 14.40190
+    fix: 'moved 180 m to the grid''s water of about the pilot''s depth; then 840 m north-west, off the other shore, abreast the little harbour that Purdy has on the starboard hand going in, in 9.1 fathoms, his ten to six; which harbour he means is by judgement, the chart having none: Mistra, 35.9575 N 14.3915 E (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 8
     bottom: soft mud and clay

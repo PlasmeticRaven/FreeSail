@@ -14047,7 +14047,7 @@ def test_truth_7_278_the_masters_tide_in_the_block_is_norie_1805s():
     for (lat, lon), name in (
         (SPITHEAD, "Spithead"),
         ((51.2200, 1.4400), "the Downs"),
-        ((51.0619, 2.3691), "Dunkirk"),
+        ((51.0636, 2.3574), "Dunkirk"),
     ):
         w = _east_at(lat, lon, datetime(1805, 6, 12, 12, 0))
         words = w.navigation.tide_by_almanac()["words"]
@@ -14924,7 +14924,9 @@ LIGURIAN_PORTS = [
     "san-fiorenzo",
     "maddalena",
 ]
-AGINCOURT_SOUND = (41.1870, 9.3790)  # features/ligurian-sea.yaml's `agincourt-sound`
+# the middle of Agincourt Sound: features/ligurian-sea.yaml's `agincourt-sound` till package 147's
+# depth sweep, whose mark for one ship's anchorage lies 480 m to the west-north-west
+AGINCOURT_SOUND = (41.1870, 9.3790)
 
 
 def test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester():
@@ -18830,7 +18832,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
             (37.42, 9.95),
             (37.40, 10.45),
             (36.95, 10.40),
-            (36.826, 10.34),
+            (36.8138, 10.3407),
         ],
     }
     for name, legs in passages.items():
@@ -18886,7 +18888,7 @@ def test_truth_7_514_the_road_of_tunis_is_soft_mud_open_to_the_north_east():
     twenty knots for six hours."""
     from freesail.world.geo import bearing_and_distance
 
-    road = (36.826, 10.34)  # features/tunis-coast.yaml's `tunis-road`
+    road = (36.8138, 10.3407)  # features/tunis-coast.yaml's `tunis-road`
     w = _barb_at(
         *road,
         datetime(1805, 6, 20, 12, 0),
