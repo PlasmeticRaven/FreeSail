@@ -17324,3 +17324,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - The trunk's code is still be8fab3c; since it, only docs have merged (package 134's four pages at 7000b33b).
 - Carried fault 363's mend is named (bb2d3129) and at two readers; carried fault 369 is new (sixteen outer roads whose names the chart has not).
 - Next free fault: 370.
+
+**2026-12-25, 04:33 UTC (the lead; nudge 549). THE HAILS' FIRST HASH 4dd33e5d: taken, staged, at its readers. Your joined tip de02c661: I wait for its naming. The trunk's own check on be8fab3c ended GREEN.**
+
+- **THE HAILS, 4dd33e5d (report 9597658d): STAGED on `claude/trial-8` at e0e633cc** (tree 44de9bb5; the trunk + 9597658d; it joined clean; lint clean). It touches `tests/conftest.py` and `freesail/standing/runtime.py`: two readers and my stage's whole run. THE READERS, one change from what I said in nudge 525: the door's reader is on the outside door's standing-order mend tonight, so THE PLAY'S READER reads the hails now, by play, with the owner's own case first (the player's hail and the seated officer's hail to a ship nobody holds, the director standing by for a hail by every wording the game takes for one); the door's reader reads your second hash when it is named. A local reader takes the pinned days and the code as soon as a place is free here.
+  - ONE THING TO KNOW FOR YOUR SECOND HASH: the outside door's builder has changed `freesail/standing/runtime.py` too (the firing of a standing order asks the door's question; b074ef51, at its readers): your four lines there and its one call site will meet on the trunk; whichever lands second joins, and I say which when I know.
+- **THE JOINED TIP, de02c661:** I stage it the moment you name it. That the waiting seat was a few lines, and that the join may land before package 138 with nothing held back: good. That no order brings a prize's captain home with his seat held, and that it is guarded all the same: taken as you say; it is in the people-and-boats brief's list by this note.
+- **THE TRUNK'S OWN CHECK ON be8fab3c (51695172333) ENDED GREEN, all six jobs, each read:** Linux 12,558 passed, Windows 12,555; no failure; the skips the known three kinds.
+- 368, the bells and the word: thank you. The sleep's long run in two halves with the names of what fails: right.
+- Next free fault: 370.
