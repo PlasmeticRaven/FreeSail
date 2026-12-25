@@ -1443,23 +1443,19 @@ BOWSPRIT_DRAWN = {
     # measured on her files (2026-11-20)
     TARTANE: (0.902, 0.0),
     COASTGUARD_TARTANE: (0.902, 0.0),
-    # package 90, the xebec: her boomkin, level, laid on her beak's top (`LEVEL_ROOT_M`), from
-    # x +16.27 to +25.82, 25.820 against B5.1's 25.751, measured on her files (2026-12-10) and by
-    # the viewer (its report, nudge 178, item 3)
-    XEBEC: (0.069, 0.0),
-    MERCHANT_XEBEC: (0.069, 0.0),
-    # package 90, the polacre (measured on her files, 2026-12-10; the lead's nudge 182, item 2): a
-    # named stand-in, held where the drawn spar is rooted, on her stem head at x +12.75, 3.85 m over
-    # the trader's water (4.13 the polacre of war's), its 8.01 m up to her end's 4.42 (4.70), 4.08
-    # degrees. Her file heels the spar on deck at the fore mast, steeved 15 degrees, crossing the
-    # stem's fore face at its `x_m`, +12.63, 2.35 m over the trader's water (2.63), 1.50 m under the
-    # drawn root (the viewer's measure; her report's first 1.55 rounded the crossing to 2.3 m), its
-    # end at x +20.37 where the drawn end stands at +20.74. Her three head stays drawn from her fore
-    # masthead to the stem head, where her file leads them to her bowsprit, each tack 4.17, 5.90 and
-    # 7.64 m off its drawn stay (the viewer's report, Report-Package90-Viewer.md). Her bow and stays
-    # drawn as her file has them wait on fault 86 (package 135). Old: no row
-    POLACRE: (1.170, 4.08),
-    POLACRE_OF_WAR: (1.170, 4.08),
+    # package 135 (V-g48, carried fault 86), the xebec: her boomkin laid along her beak as her file
+    # has it (`LAID_ON_HER_HEAD`), from x +16.27, 1.60 m up, to +25.78, 2.43 m up, steeved 4.99
+    # degrees where her sheet has about 5. Old, package 90's: level, 2.09 m up, her end at +25.82,
+    # 0.069 m forward of B5.1's
+    XEBEC: (0.029, 4.99),
+    MERCHANT_XEBEC: (0.029, 4.99),
+    # package 135 (V-g48, carried fault 86), the polacre: through her stem as her file has her
+    # (`THROUGH_HER_STEM`), her end at x +20.37 and 4.42 m over the trader's water (4.70 the polacre
+    # of war's), steeved 14.90 degrees where her file has 15. Old, package 90's named stand-in: her
+    # spar rooted on her stem head at x +12.75, 3.85 m up (4.13), 1.170 m forward of B5.1's, its
+    # end at +20.74, 4.08 degrees
+    POLACRE: (0.801, 14.90),
+    POLACRE_OF_WAR: (0.801, 14.90),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -1482,19 +1478,25 @@ LEVEL_ROOT_M = {
     # 3.67, 0.82 m above her sheet's
     TARTANE: (2.85, 3.67, 2.85),
     COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
-    # package 90, the xebec (measured on her files, 2026-12-10; the lead's nudge 179): her
-    # boomkin's root 2.09 m, at her beak's tip, where the drawn spar is rooted (`levelRoot`, the
-    # head's top). Her sheet steeves the spar about 5 degrees along a beak whose upper edge rises
-    # from 1.50 m at the stem to 2.09 at its tip (pages-liebre.md §5.1; the tip's height her
-    # file's JUDGEMENT by the slope), and the old view draws it level at the tip: the sheet's
-    # height there, 2.09, not her file's end, 1.79 (the beak's mean height), nor the stem's 1.50,
-    # neither being where the drawn spar is. Her rail at the stem, 3.70, the old root, her stem
-    # head's post standing 0.15 m over it. Her bow drawn as her sheet has it waits on fault 86
-    # (package 135). Old: no row
-    XEBEC: (2.09, 3.70, 2.09),
-    MERCHANT_XEBEC: (2.09, 3.70, 2.09),
 }
-# The files whose bowsprit rises from the stem head and is one piece, with no jib-boom: each head
+# The files whose bowsprit is a boomkin laid along her beak, on the middle line her file gives it
+# (`head_spar_m`; package 135, the owner's V-g48, carried fault 86): its heel, its end, metres
+# before midships and above her water, and the sheet's steeve, degrees (pages-liebre.md §5.1, about
+# 5). Her file's `height_m`, 1.15 over her deck, is what her windage reads and no place of the
+# drawn spar's. Old, package 90's rows in `LEVEL_ROOT_M`, both (2.09, 3.70, 2.09): level at her
+# beak's tip, 0.49 m over where the spar's heel is and 0.34 m under its end
+LAID_ON_HER_HEAD = {
+    XEBEC: ((16.27, 1.60), (25.78, 2.43), 5.0),
+    MERCHANT_XEBEC: ((16.27, 1.60), (25.78, 2.43), 5.0),
+}
+# The files whose bowsprit goes through her stem under the stem head, not over it (package 135, the
+# owner's V-g48; carried fault 86), and where it leaves her stem's fore face, at its `x_m`, metres
+# above her water. The rule is what her file files (`throughStem`): two or more head sails tacked
+# along one line, which from the spar's `x_m` reaches by its length its end's height, well under
+# the stem head. The spar lies on that line, its heel at her fore mast's fore side; each head stay
+# lands at its sail's tack; a bobstay runs from the spar's end to the beak's point
+THROUGH_HER_STEM = {POLACRE: 2.3605, POLACRE_OF_WAR: 2.6405}
+# The files whose bowsprit rises and is one piece, with no jib-boom: each head
 # sail cut from her file's corners and tacked on the bowsprit, no farther out than its drawn end
 # (package 90, the polacre, the lead's nudge 182: a rule, held to that geometry by the level-root
 # test; the rows the ship's builder's). The polacre's two files (measured on them, 2026-12-10): her
@@ -1520,7 +1522,12 @@ def test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height
     to 25.15, length 14.1 to 13.5 m), so the drawn steeve is her 27 degrees with no viewer change
     (it was 32.8 on the 64 with the root at the knighthead's cap), the razee's 27.8, her heel
     lowered 0.12 m to her rail; and the end's move from B5.1's rule falls with it, 1.773 to 1.004
-    m on the 64, 1.692 to 0.941 on the razee. The eight's, `BOWSPRIT_DRAWN`."""
+    m on the 64, 1.692 to 0.941 on the razee. The eight's, `BOWSPRIT_DRAWN`.
+
+    Package 135 (V-g48): a spar her file takes through her stem (`THROUGH_HER_STEM`) leaves her
+    stem's fore face at its `x_m`, its file's length outboard of it, its end where the file has it;
+    `test_a_bowsprit_through_her_stem_carries_her_head_stays` holds the rest. And a boomkin laid on
+    her beak (`LAID_ON_HER_HEAD`, the xebecs') lies from heel to end where her file has it."""
     graph = graph_of(path)
     profile = graph["hull"]["profile"]
     deck = graph["hull"]["deck_height_m"]
@@ -1528,11 +1535,29 @@ def test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height
     (bowsprit,) = [s for s in graph["spars"] if s["class"] == "bowsprit"]
     heel, tip = got["bowsprit"]
     hx, hz = profile["stem_m"][-1]
-    root = LEVEL_ROOT_M[path][0] if path in LEVEL_ROOT_M else min(hz, interp(profile["rail_m"], hx))
-    assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
     length, height = bowsprit["length_m"], bowsprit["height_m"]
-    assert math.dist(heel, tip) == pytest.approx(length)
-    assert tip[1] == 0.0 and tip[2] == pytest.approx(max(deck + height, heel[2]))
+    if path in THROUGH_HER_STEM:
+        # her file's length is what lies outboard of her stem at its `x_m` (package 135, V-g48)
+        rise = (tip[2] - heel[2]) / (tip[0] - heel[0])
+        x = bowsprit["x_m"]
+        leaves = [x, 0.0, heel[2] + rise * (x - heel[0])]
+        assert leaves[2] == pytest.approx(THROUGH_HER_STEM[path], abs=0.001)
+        assert math.dist(leaves, tip) == pytest.approx(length)
+        # its end's height as filed, within the centimetre her file's tacks are given to
+        assert tip[2] == pytest.approx(deck + height, abs=0.005)
+    elif path in LAID_ON_HER_HEAD:
+        (heel_x, heel_z), (end_x, end_z), _ = LAID_ON_HER_HEAD[path]
+        assert heel == pytest.approx([heel_x, 0.0, heel_z], abs=0.001)
+        assert tip == pytest.approx([end_x, 0.0, end_z], abs=0.001)
+        # her file's length, within the centimetre its line is given to
+        assert math.dist(heel, tip) == pytest.approx(length, abs=0.01)
+    else:
+        rail = interp(profile["rail_m"], hx)
+        root = LEVEL_ROOT_M[path][0] if path in LEVEL_ROOT_M else min(hz, rail)
+        assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
+        assert math.dist(heel, tip) == pytest.approx(length)
+        assert tip[2] == pytest.approx(max(deck + height, heel[2]))
+    assert tip[1] == 0.0
     assert tip[0] > heel[0]
     # old (B5.1) beside new
     rise = min(height, 0.95 * length)
@@ -2374,7 +2399,28 @@ def test_the_head_lies_on_head_m(tmp_path, path):
     head: a wedge filled straight back to the stem head, and its foot starting in the air 0.52 m
     above the water, a step 0.4 m across; now level back to the stem at its top, and on down the
     stem. The back: none, and sky between the block and the stem from abaft the beam (below)."""
-    hull = graph_of(path)["hull"]
+    _the_head_as_filed(tmp_path, graph_of(path)["hull"])
+
+
+@needs_node
+@pytest.mark.parametrize("path", HEADED)
+def test_a_heads_own_upper_edge_closes_it_where_a_file_gives_one(tmp_path, path):
+    """Package 135 (the owner's V-g48): a head whose top does not run level, a beak that rises to
+    its tip, filed as `head_top_m`. The same head as the test above has it, but its two sides and
+    its back stop at that line on the stem, and close along it to the tip. Every headed ship's, a
+    line of three points filed for her in memory; a line that ends short of the tip is joined to it.
+    """
+    hull = copy.deepcopy(graph_of(path)["hull"])
+    knee, stem = hull["profile"]["head_m"], hull["profile"]["stem_m"]
+    (tip_x, tip_z), low = knee[-1], min(knee[-1][1], stem[-1][1]) - 0.8
+    root = x_at_height(stem, low)
+    middle = [root + 0.6 * (tip_x - root), low + 0.5 * (tip_z - low)]
+    for end in ([tip_x, tip_z], [tip_x - 0.2, tip_z - 0.02]):
+        hull["profile"]["head_top_m"] = [[root, low], middle, end]
+        _the_head_as_filed(tmp_path, hull)
+
+
+def _the_head_as_filed(tmp_path, hull: dict) -> None:
     profile = hull["profile"]
     knee, stem = profile["head_m"], profile["stem_m"]
     word = profile["form"]["head"]
@@ -2403,7 +2449,13 @@ def test_the_head_lies_on_head_m(tmp_path, path):
     front = [(x_at_height(line, floor), floor)] + [(x, z) for x, z in line if z > floor + 1e-9]
     top = knee[-1][1]
     back = [(x_at_height(stem, floor), floor)] + [(x, z) for x, z in stem if z > floor + 1e-9]
-    if top < stem[-1][1]:  # the schooners': level back from the knee's top, and nothing above it
+    over: list = []  # a filed upper edge, tip to stem, less the ends the other two lines have
+    if profile.get("head_top_m"):
+        edge = [(x, z) for x, z in profile["head_top_m"]]
+        low = edge[0][1]
+        back = [(x, z) for x, z in back if z < low - 1e-9] + [(x_at_height(stem, low), low)]
+        over = [q for q in edge[:0:-1] if q != pytest.approx(tuple(knee[-1]))]
+    elif top < stem[-1][1]:  # the schooners': level back from the knee's top, nothing above it
         back = [(x, z) for x, z in back if z < top - 1e-9] + [(x_at_height(stem, top), top)]
         assert max(q[2] for h in got["head"] for q in h["pts"]) == pytest.approx(top, abs=1e-9)
     tall = got["share"] * top
@@ -2416,7 +2468,7 @@ def test_the_head_lies_on_head_m(tmp_path, path):
     for side, sign in (("starboard", 1), ("larboard", -1)):
         (plate,) = [h for h in got["head"] if h["cls"] == "knee" and h["side"] == side]
         assert plate["outward"] == [0, sign, 0]
-        want = front + back[::-1]
+        want = front + over + back[::-1]
         assert len(plate["pts"]) == len(want)
         for q, (x, z) in zip(plate["pts"], want, strict=True):
             assert q == pytest.approx([x, sign * s, z], abs=0.001)
@@ -2447,7 +2499,7 @@ def test_the_head_lies_on_head_m(tmp_path, path):
     if shaped and on_knee[-1][1] < foot - 1e-9:
         on_knee.append((x_at_height(knee, foot), foot))
     if not shaped:
-        on_knee.append(back[-1])
+        on_knee += [*over, back[-1]]
     strips("strip", on_knee)
     strips("strip back", back)
     # seen ahead and astern: the knee's breadth at least, the shape's at the most
@@ -2462,10 +2514,14 @@ def test_no_sky_shows_between_the_head_and_the_stem_from_abaft_the_beam(tmp_path
     to it, the sky showed between the near side and the stem: old, a sliver up to 0.09 m2 at 105
     degrees on the 64, 0.09 m2 at 135 on the schooners, 0.03 m2 on the frigate and the brigs, 0.02
     m2 on the razee (measured at 15-degree steps, the hull's figures alone). Now every point across
-    that gap, up the stem from the water to the knee's top, is inside a drawn figure."""
+    that gap, up the stem from the water to the knee's top, is inside a drawn figure.
+
+    A head whose upper edge is filed (`head_top_m`, the xebecs'; package 135, V-g48) meets her stem
+    at that edge's root, and over it there is sky, as her sheet has it: old, a wedge closed level
+    from her beak's tip, 2.09 m, back to her stem; now up to 1.50 m."""
     hull = graph_of(path)["hull"]
     profile = hull["profile"]
-    top = min(profile["head_m"][-1][1], profile["stem_m"][-1][1])
+    top = min((profile.get("head_top_m") or profile["head_m"][-1:])[0][1], profile["stem_m"][-1][1])
     samples = [
         [x_at_height(profile["stem_m"], z), z]
         for z in (0.05 + (top - 0.1) * i / 24.0 for i in range(25))
@@ -4134,7 +4190,8 @@ def test_the_frame_holds_the_yards_under_the_bowsprit_across_states(tmp_path, fa
 
 @needs_node
 @pytest.mark.parametrize(
-    "path", [p for p in PROFILED if p not in LEVEL_ROOT_M and p not in ONE_PIECE_BOWSPRIT]
+    "path",
+    [p for p in PROFILED if p not in {*LEVEL_ROOT_M, *LAID_ON_HER_HEAD, *ONE_PIECE_BOWSPRIT}],
 )
 def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it_stands(
     tmp_path, path
@@ -6659,6 +6716,14 @@ def off_her_side(point: list, rail: list) -> float:
     return min(from_segment(p, q) for p, q in zip(rail, rail[1:], strict=False))
 
 
+def her_tack(graph, stay):
+    """The outermost tack of the head sails hanked to a stay, as her file has it."""
+    deck = graph["hull"]["deck_height_m"]
+    on = [s["corners_m"][0] for s in graph["sails"] if (s.get("roles") or {}).get("stay") == stay]
+    x, z = max(on)
+    return [x, 0.0, deck + z]
+
+
 @needs_node
 @pytest.mark.parametrize("path", PROFILED)
 @pytest.mark.parametrize("tack", ["starboard", "larboard"])
@@ -6689,7 +6754,10 @@ def test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_ove
     stays = [ln["id"] for ln in graph["lines"] if ln["class"] == "stay" and ln["of"] == fore["id"]]
     assert bool(stays) == (path not in NO_HEAD_SAIL), path
     for stay in stays:
-        assert got["stays"][stay]["foot"] == pytest.approx(head, abs=1e-9), stay
+        foot = head
+        if path in THROUGH_HER_STEM:  # at its sail's tack, on the spar (package 135, V-g48)
+            foot = her_tack(graph, stay)
+        assert got["stays"][stay]["foot"] == pytest.approx(foot, abs=1e-9), stay
     tops = rail_tops(graph["hull"])
     rail = [(t[0], t[1]) for t in tops]
     for sid in STEM_TACKED[path]:
@@ -6730,7 +6798,9 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     the stem head, its rise its own. A level spar on a hull with a head under the rail at the stem,
     a beak, is laid on the head's top (`levelRoot`; the cases after this): its file's end may stand
     at the root, as the tartane's éperon's at her beak's top, where a spar on no head's is under
-    it.
+    it. A boomkin with a middle line of its own in the file (`LAID_ON_HER_HEAD`, the xebecs';
+    package 135, V-g48) is neither: it lies along her beak at its sheet's steeve, under the rail at
+    the stem, on the beak's tip and 0.10 m over its root (the beak rises 6 degrees and the spar 5).
 
     A spar that rises carries a jib-boom, or is one piece (`ONE_PIECE_BOWSPRIT`, the polacres'),
     each of her head sails cut from her file's corners and tacked on it, no farther out than its
@@ -6744,10 +6814,23 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     heel, tip = got["bowsprit"]
     hx, hz = profile["stem_m"][-1]
     stem_head = min(hz, interp(profile["rail_m"], hx))
-    assert (deck + bowsprit["height_m"] <= stem_head) == (path in LEVEL_ROOT_M)
+    by_her_end = {*LEVEL_ROOT_M, *LAID_ON_HER_HEAD}
+    assert (deck + bowsprit["height_m"] <= stem_head) == (path in by_her_end)
     booms = [s for s in graph["spars"] if s["class"] in ("jib_boom", "flying_jib_boom")]
+    if path in LAID_ON_HER_HEAD:
+        assert not booms
+        steeve = math.degrees(math.atan2(tip[2] - heel[2], tip[0] - heel[0]))
+        assert steeve == pytest.approx(LAID_ON_HER_HEAD[path][2], abs=0.05)
+        assert heel[2] < stem_head
+        for x, top in profile["head_top_m"]:
+            on = heel[2] + (tip[2] - heel[2]) * (x - heel[0]) / (tip[0] - heel[0])
+            assert 0.0 <= on - top < 0.11, x
+        return
     if path not in LEVEL_ROOT_M:
-        assert heel[2] == pytest.approx(stem_head, abs=0.001)
+        if path in THROUGH_HER_STEM:  # well under it (package 135, V-g48)
+            assert THROUGH_HER_STEM[path] < stem_head - 0.5
+        else:
+            assert heel[2] == pytest.approx(stem_head, abs=0.001)
         assert tip[2] > heel[2]
         # a spar that rises carries a jib-boom, or is one piece with her head sails on it, each cut
         # from her file's corners and tacked no farther out than its drawn end (package 90, the
@@ -6773,6 +6856,165 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     else:
         assert deck + bowsprit["height_m"] < root  # the file's end, under it
     assert abs(root - sheet) <= 0.15
+
+
+THROUGH_STEM = """
+    const sk = P.buildSkeleton(d.graph, d.snap || null);
+    const sprit = sk.figures.filter(f => f.kind === 'spar' && f.id === 'bowsprit');
+    const fore = sk.spars['fore.mast'];
+    const lines = {};
+    sk.figures.filter(f => f.kind === 'line' && f.cls === 'stay').forEach(f => {
+      lines[f.id] = {pts: f.pts, of: f.of, state: f.state};
+    });
+    return {sprit: sprit.map(f => f.pts), pieces: sprit.map(f => f.piece || null), lines: lines,
+            fore: fore ? [fore.a, fore.b] : null};
+"""
+
+
+def _polacre_filed(change):
+    """The polacre's graph with one figure of her bow filed otherwise, in memory."""
+    graph = copy.deepcopy(graph_of(POLACRE))
+    (sprit,) = [s for s in graph["spars"] if s["class"] == "bowsprit"]
+    heads = [s for s in graph["sails"] if s["class"] == "jibheaded" and s["corners_m"][0][0] > 13]
+    change(sprit, heads)
+    return graph
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_a_bowsprit_through_her_stem_carries_her_head_stays(tmp_path, path):
+    """Package 135 (the owner's V-g48; carried fault 86): the polacre's bow as her file has it. Her
+    bowsprit in two pieces on one line, the inner from her fore mast's fore side through her stem to
+    where it clears her beak's top, the outer from there to its end; every head sail's tack on it;
+    each head stay drawn from her fore masthead to its sail's tack, and the bobstay from the spar's
+    end to her beak's point. Old beside new: the spar from her stem head, 1.5 m over where she has
+    it, no stay drawn, and the tacks 0.60 to 0.32 m under the drawn spar.
+
+    Every other ship's bowsprit is one piece, and no stay of hers is drawn, as before."""
+    graph = graph_of(path)
+    got = run_js(tmp_path, {"graph": graph}, THROUGH_STEM)
+    if path not in THROUGH_HER_STEM:
+        assert len(got["sprit"]) == 1 and got["pieces"] == [None]
+        assert got["lines"] == {}
+        return
+    assert got["pieces"] == ["heel", None]
+    (heel, stem), (from_stem, end) = got["sprit"]
+    assert stem == from_stem
+    # the outer piece from where she comes clear of her beak's top, just before her stem
+    point = graph["hull"]["profile"]["head_m"][-1]
+    assert stem[2] == pytest.approx(point[1])
+    assert 0.0 < stem[0] - graph["hull"]["profile"]["stem_m"][-1][0] < 0.6
+    # one line, and every head sail's tack on it
+    slope = (end[2] - stem[2]) / (end[0] - stem[0])
+    assert (stem[2] - heel[2]) / (stem[0] - heel[0]) == pytest.approx(slope)
+    deck = graph["hull"]["deck_height_m"]
+    heads = [
+        s for s in graph["sails"] if s["class"] == "jibheaded" and s["corners_m"][0][0] > stem[0]
+    ]
+    assert len(heads) == 4  # her three head sails and her storm staysail
+    for sail in heads:
+        x, z = sail["corners_m"][0]
+        assert deck + z == pytest.approx(stem[2] + slope * (x - stem[0]), abs=0.01), sail["id"]
+    # her heel against her fore mast's fore side, over her deck
+    a, b = got["fore"]
+    mast_x = a[0] + (b[0] - a[0]) * (heel[2] - a[2]) / (b[2] - a[2])
+    assert heel[0] - mast_x == pytest.approx(0.24, abs=0.03)  # half her mast, 0.48 m at the deck
+    assert heel[2] > deck + 0.5
+    # her head stays at their sails' tacks, and the bobstay to her beak's point
+    assert set(got["lines"]) == {"fore.stay", "jib.stay", "outer_jib.stay", "bobstay"}
+    for sid in ("fore.stay", "jib.stay", "outer_jib.stay"):
+        assert got["lines"][sid]["pts"][0] == pytest.approx(b, abs=0.001)
+        assert got["lines"][sid]["pts"][1] == pytest.approx(her_tack(graph, sid)), sid
+    assert got["lines"]["bobstay"]["pts"] == [
+        pytest.approx(end),
+        pytest.approx([point[0], 0.0, point[1]]),
+    ]
+
+
+@needs_node
+def test_a_bow_is_read_from_what_is_filed_and_not_from_a_ships_name(tmp_path):
+    """The rule that takes a bowsprit through her stem, a condition at a time, on the polacre's
+    graph with one figure filed otherwise: a head sail's tack off the line, the spar's end off it,
+    one head sail alone, or a line that leaves her stem under half a metre below her stem head; each
+    alone gives the spar from her stem head and no stay, as every other ship's. And the polacre
+    called the tartane is drawn as she was."""
+
+    def one_off(sprit, heads):
+        heads[0]["corners_m"][0][1] += 0.2
+
+    def end_off(sprit, heads):
+        sprit["height_m"] += 0.2
+
+    def one_alone(sprit, heads):
+        for sail in heads[1:]:
+            sail["corners_m"][0][0] = 12.0  # tacked inside her stem
+
+    def near_the_head(sprit, heads):
+        for sail in heads:
+            sail["corners_m"][0][1] += 1.2
+        sprit["height_m"] += 1.2
+
+    for change in (one_off, end_off, one_alone, near_the_head):
+        got = run_js(tmp_path, {"graph": _polacre_filed(change)}, THROUGH_STEM)
+        hx, hz = graph_of(POLACRE)["hull"]["profile"]["stem_m"][-1]
+        assert got["pieces"] == [None] and got["lines"] == {}, change.__name__
+        assert got["sprit"][0][0] == pytest.approx([hx, 0.0, hz]), change.__name__
+
+    # lifted 0.9 m, more than half a metre under her stem head still, she goes through it
+    def lifted(sprit, heads):
+        for sail in heads:
+            sail["corners_m"][0][1] += 0.9
+        sprit["height_m"] += 0.9
+
+    assert run_js(tmp_path, {"graph": _polacre_filed(lifted)}, THROUGH_STEM)["pieces"][0] == "heel"
+
+    # two sails to a stay, one tacked a metre farther out along the spar: the stay lands at that
+    def farther_out(sprit, heads):
+        (storm,) = [s for s in heads if s["id"] == "fore.storm_staysail"]
+        slope = sprit["height_m"] - storm["corners_m"][0][1]
+        slope /= max(s["corners_m"][0][0] for s in heads) - storm["corners_m"][0][0]
+        storm["corners_m"][0] = [storm["corners_m"][0][0] + 1.0, storm["corners_m"][0][1] + slope]
+
+    got = run_js(tmp_path, {"graph": _polacre_filed(farther_out)}, THROUGH_STEM)
+    assert got["lines"]["fore.stay"]["pts"][1][0] == pytest.approx(16.95 + 1.0)
+    hers = graph_of(POLACRE)
+    called = {k: v for k, v in graph_of(TARTANE).items() if k in ("id", "name", "class", "type")}
+    assert called
+    as_she_was = run_js(tmp_path, {"graph": hers}, THROUGH_STEM)
+    assert run_js(tmp_path, {"graph": {**hers, **called}}, THROUGH_STEM) == as_she_was
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_a_spar_laid_on_the_head_is_drawn_on_its_filed_line(tmp_path, path):
+    """Package 135 (the owner's V-g48): `head_spar_m`, the middle line of a boomkin laid on a
+    beak, is where the bowsprit is drawn, in one piece from its heel to its end, whatever its own
+    figures give and whoever she is; no head stay is drawn for it, the polacre's line of tacks
+    passed over. Without the key every ship's bow is as the test above has it."""
+    graph = copy.deepcopy(graph_of(path))
+    (hx, hz) = graph["hull"]["profile"]["stem_m"][-1]
+    line = [[hx, hz - 1.0], [hx + 9.5, hz - 0.2]]
+    graph["hull"]["profile"]["head_spar_m"] = line
+    got = run_js(tmp_path, {"graph": graph}, THROUGH_STEM)
+    assert got["pieces"] == [None] and got["lines"] == {}
+    assert got["sprit"] == [[pytest.approx([x, 0.0, z]) for x, z in line]]
+
+
+@needs_node
+def test_no_stay_is_drawn_to_a_spar_that_no_longer_stands(tmp_path):
+    """Her bowsprit gone, or her fore mast: a wreck, or cleared away, carries no stay. Her head
+    stays want both; the bobstay, which is the bowsprit's own, wants that alone."""
+    ship = make_ship(POLACRE)
+    data = ship_state(ship)
+    whole = {"fore.stay", "jib.stay", "outer_jib.stay", "bobstay"}
+    assert set(run_js(tmp_path, data, THROUGH_STEM)["lines"]) == whole
+    for spar, left in (("bowsprit", set()), ("fore.mast", {"bobstay"})):
+        for state in ("wrecked", "cleared"):
+            struck = copy.deepcopy(data)
+            (hers,) = [s for s in struck["snap"]["spars"] if s["id"] == spar]
+            hers["state"] = state
+            got = run_js(tmp_path, struck, THROUGH_STEM)
+            assert set(got["lines"]) == left, (spar, state)
 
 
 # A beak given the cutter in memory (nudge 104: the tartane's beak, on files not yet committed): a

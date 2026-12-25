@@ -127,6 +127,12 @@
   var OVER_RAIL_M = 0.2;
   var LIFTS_FROM = 0.5;
   var LUFF_TAKEN_UP = 0.6;
+  // A bowsprit her head sails are tacked along (`throughStem`): how far off its line a tack or its
+  // filed end may stand and still be on it, and how far under her stem head it must leave her stem
+  // to be drawn there and not from the stem head (judgement: the polacres' leaves it 1.5 m under;
+  // the liners', whose tacks run so too, within 0.1 m of it, and stand as they stood)
+  var ON_SPRIT_M = 0.05;
+  var UNDER_STEM_HEAD_M = 0.5;
   // A lateen yard with no cut slopes up toward its after end this much (radians; judgement, the
   // figure the viewer always gave one). Package 90 (V1) makes a whole lateen's cut from it where
   // its file gives none (`lateenCorners`).
@@ -1212,6 +1218,63 @@
      *  struck topmast housed (package 37n). */
     function placeSpars(where) {
       var spars = {};
+      /** A bowsprit through her stem (carried fault 86; the owner's V-g48), as her file has it:
+       *  two or more of her head sails tacked along one line, which from the spar's filed place at
+       *  her stem (`x_m`) reaches by its filed length its end's filed height, and leaves her stem
+       *  well under the stem head. The spar lies on that line: {stem, clear, end, heel}, `clear`
+       *  where it comes out over her beak's top, its heel where the line comes to her fore mast's
+       *  fore side. Null for every other. */
+      function throughStem(spec, stemZ) {
+        var L = spec.length_m || 0, H = spec.height_m || 0, x0 = spec.x_m || 0;
+        var tacks = graph.sails
+          .filter(function (s) {
+            return s.corners_m && s.corners_m.length === 3 && s.corners_m[0][0] > x0;
+          })
+          .map(function (s) {
+            return s.corners_m[0];
+          })
+          .sort(function (p, q) {
+            return p[0] - q[0];
+          });
+        if (tacks.length < 2) return null;
+        var inner = tacks[0], outer = tacks[tacks.length - 1], run = outer[0] - inner[0];
+        if (run < 1) return null;
+        var slope = (outer[1] - inner[1]) / run;
+        function lineZ(x) {
+          return outer[1] + slope * (x - outer[0]);
+        }
+        var endX = x0 + L / Math.sqrt(1 + slope * slope);
+        var fair = tacks.every(function (t) {
+          return Math.abs(t[1] - lineZ(t[0])) <= ON_SPRIT_M;
+        });
+        if (!fair || Math.abs(lineZ(endX) - H) > ON_SPRIT_M) return null;
+        if (stemZ - (deck + lineZ(x0)) < UNDER_STEM_HEAD_M) return null;
+        var foremast = graph.spars
+          .filter(function (s) {
+            return s.class === "mast" && (s.x_m || 0) < x0;
+          })
+          .sort(function (p, q) {
+            return q.x_m - p.x_m;
+          })[0];
+        var hx = x0;
+        if (foremast) {
+          var m = resolve(foremast.id), half = LUG_LEE_OF_MAST_OF_BEAM * (hull.beam_m || 8);
+          // where the line meets the mast's fore side, the mast raked: x = m0 + ms (z - deck)
+          var m0 = m.xAt(deck) + half, ms = m.xAt(deck + 1) - m.xAt(deck);
+          hx = (m0 + ms * (outer[1] - slope * outer[0])) / (1 - ms * slope);
+        }
+        function on(x) {
+          return v(x, 0, deck + lineZ(x));
+        }
+        // the head is drawn with its top level back to the stem, at its last point's height
+        var knee = hull.profile && hull.profile.head_m, clearX = x0;
+        if (knee && knee.length && slope > 0) {
+          var top = knee[knee.length - 1];
+          clearX = Math.min(Math.max(x0 + (top[1] - deck - lineZ(x0)) / slope, x0), Math.max(top[0], x0));
+        }
+        return { stem: on(x0), clear: on(clearX), end: on(endX), heel: on(hx) };
+      }
+
       function resolve(id) {
         if (spars[id]) return spars[id];
         var spec = sparSpecs[id];
@@ -1273,6 +1336,21 @@
             dz = Math.min(Math.max(deck + H - heel[1], 0), L * 0.95);
           }
           r.b = v(r.a[0] + Math.sqrt(Math.max(L * L - dz * dz, 0)), 0, r.a[2] + dz);
+          // a spar laid on the head, a boomkin, as its file has its middle line (`head_spar_m`;
+          // package 135, V-g48: the xebec's, steeved 5 degrees along a beak that rises 6)
+          var laid = profile && profile.head_spar_m;
+          if (laid && laid.length >= 2) {
+            var last = laid[laid.length - 1];
+            r.a = v(laid[0][0], 0, laid[0][1]);
+            r.b = v(last[0], 0, last[1]);
+          }
+          var through = heel && !laid ? throughStem(spec, stemHead(profile)[1]) : null;
+          if (through) {
+            r.a = through.stem;
+            r.b = through.end;
+            r.inboard = through.heel;
+            r.clear = through.clear;
+          }
           r.tip = r.b;
         } else if (HEAD_CLASSES[spec.class]) {
           var rootP = parent && parent.tip ? parent.tip : v(hull.length_waterline_m / 2, 0, deck);
@@ -1635,6 +1713,14 @@
       });
     }
 
+    /** Where the outermost of the sails hanked to a stay is tacked, as her file has it. */
+    function outermostTack(stayId) {
+      return (sailsBySpar[stayId] || []).reduce(function (out, s) {
+        var t = s.corners_m && s.corners_m.length === 3 ? s.corners_m[0] : null;
+        return t && (!out || t[0] > out[0]) ? v(t[0], 0, deck + t[1]) : out;
+      }, null);
+    }
+
     graph.lines.forEach(function (ln) {
       if (ln.class !== "stay") return;
       var sp = spars[ln.of];
@@ -1660,8 +1746,13 @@
         var tops = mastChainTops(ahead); // lowest first
         land = level === 0 || !tops.length ? ahead.foot : tops[Math.min(level - 1, tops.length - 1)];
       }
+      // on a bowsprit through her stem each head stay lands at its own sail's tack, the outermost
+      // of the sails hanked to it, where her file has it on the spar
+      var tacked = idx <= 0 && headRig.length && headRig[0].inboard ? outermostTack(ln.id) : null;
+      if (tacked) land = tacked;
       stayFoot[ln.id] = { head: sp.head, foot: land };
       if (profile && land === stemFoot) stayFoot[ln.id].onStem = true;
+      if (tacked) stayFoot[ln.id].tacked = true;
     });
 
     /** How far up a stay landing on the stem head its sail's tack stands: on the stem head, or
@@ -1779,6 +1870,18 @@
         figures.push(foot);
         fig.pts = [cut, r.b];
         fig.sortAt = lerp(r.a, r.b, 0.5);
+      }
+      // a bowsprit through her stem: what lies in her and in her beak, down to her fore mast, is a
+      // piece of its own sorted at its own middle, so that her near bow is drawn over it
+      if (r.inboard) {
+        var within = {};
+        Object.keys(fig).forEach(function (key) {
+          within[key] = fig[key];
+        });
+        within.pts = [r.inboard, r.clear];
+        fig.pts = [r.clear, r.b];
+        within.piece = "heel";
+        figures.push(within);
       }
       figures.push(fig);
     });
@@ -2415,7 +2518,25 @@
 
     graph.lines.forEach(function (ln) {
       var state = (snapLines[ln.id] || {}).state || ln.state || "belayed";
-      if (ln.class === "brace") {
+      if (ln.class === "stay") {
+        // the stays of a bowsprit through her stem (`throughStem`): each head stay from its
+        // masthead to its sail's tack, and the bobstay from the spar's end to the beak's point
+        // (the owner's V-g48), while both stand. No other ship's standing rigging is drawn
+        var sprit = headRig[0], knee = profile && profile.head_m, foot = stayFoot[ln.id];
+        function stands(q) {
+          return q && !sentDown(q) && q.state !== "wrecked";
+        }
+        if (!sprit || !sprit.inboard || !stands(sprit) || !stands(spars[ln.of])) return;
+        var ends = null;
+        if (foot && foot.tacked) ends = [foot.head, foot.foot];
+        else if (ln.of === sprit.id && knee && knee.length) {
+          var point = knee[knee.length - 1];
+          ends = [sprit.b, v(point[0], 0, point[1])];
+        }
+        if (!ends) return;
+        if (state === "parted") ends[1] = add(ends[0], v(-1.5, 0, -2.5));
+        figures.push({ kind: "line", id: ln.id, cls: "stay", of: ln.of, state: state, pts: ends, busy: false });
+      } else if (ln.class === "brace") {
         var Y = spars[ln.of];
         if (!Y || !Y.arm || sentDown(Y) || Y.onDeck) return;
         var ss = sideSign(ln.side);
@@ -3660,7 +3781,8 @@
    *   the transom or the drawn face of a round stern; no opening (the ports are package 81's);
    * - each tier of `galleries_m`, a plain box (`gallery`) on each quarter at its extent and
    *   heights, standing GALLERY_OUT_M out from the side;
-   * - `head`: the knee between `head_m` and the stem, HEAD_SIDING_M each side of the middle line,
+   * - `head`: the knee between `head_m` and the stem, under `head_top_m` where a file has its upper
+   *   edge and level from its top where none has, HEAD_SIDING_M each side of the middle line,
    *   from the drawn depth to the head's top and back to the stem head, with a plain shape (class
    *   `figure`, `scroll` or `billet`) at its top as `form.head` says;
    * - the `bulkhead` across the bow under the head rule, where the rail ends abaft the stem head.
@@ -4179,7 +4301,16 @@
     var front = cutLine(under.concat(knee)), back = cutLine(stem);
     if (front.length < 2 || back.length < 1) return [];
     var kneeTop = knee[knee.length - 1][1];
-    if (kneeTop < back[back.length - 1][1] - 1e-9) {
+    // a head whose upper edge does not run level (a beak that rises to its tip): its own line
+    // from the stem to the tip, `head_top_m`, closes it (package 135, V-g48: the xebec's)
+    var top = profile.head_top_m && profile.head_top_m.length >= 2 ? profile.head_top_m : null;
+    if (top) {
+      back = back
+        .filter(function (p) {
+          return p[1] < top[0][1] - 1e-9;
+        })
+        .concat([[xAtHeight(stem, top[0][1]), top[0][1]]]);
+    } else if (kneeTop < back[back.length - 1][1] - 1e-9) {
       back = back
         .filter(function (p) {
           return p[1] < kneeTop - 1e-9;
@@ -4203,7 +4334,12 @@
         figs.push(f);
       });
     }
-    sides(front.concat(back.slice().reverse()), HEAD_SIDING_M, null);
+    // the upper edge from the tip back to the stem, less the ends the two other lines have
+    var tip = knee[knee.length - 1];
+    var over = !top ? [] : top.slice(1).reverse().filter(function (p) {
+      return Math.abs(p[0] - tip[0]) > 1e-9 || Math.abs(p[1] - tip[1]) > 1e-9;
+    });
+    sides(front.concat(over, back.slice().reverse()), HEAD_SIDING_M, null);
     var word = (profile.form || {}).head;
     var topZ = knee[knee.length - 1][1];
     var tall = FIGURE_SHARE * topZ;
@@ -4239,7 +4375,7 @@
       return p[1] <= foot + 1e-9;
     });
     if (shaped && edge[edge.length - 1][1] < foot - 1e-9) edge.push([xAtHeight(knee, foot), foot]);
-    if (!shaped) edge.push(back[back.length - 1]);
+    if (!shaped) edge = edge.concat(over, [back[back.length - 1]]);
     for (var k = 0; k + 1 < edge.length; k++) {
       var p = edge[k], q = edge[k + 1];
       var strip = [v(p[0], -HEAD_SIDING_M, p[1]), v(q[0], -HEAD_SIDING_M, q[1]), v(q[0], HEAD_SIDING_M, q[1]), v(p[0], HEAD_SIDING_M, p[1])];

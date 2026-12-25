@@ -50446,3 +50446,56 @@ the razee's quarter, 3.0 cm along an eye at 50° to it, and a whole layer more i
   `tests/test_ship_gl_ports.py`, which holds the ports over the band, passes unmoved.
 - **Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter,
   lies under her side's own strip in the new view.
+## Package 135: a bowsprit through her stem, as the polacre's file has it (V-g48, carried fault 86; 2026-12-22)
+
+The view stood every rising bowsprit on the stem head. The polacre's leaves her stem 1.5 m under
+it. Both views now draw what is filed, by a rule and not by a ship's name:
+
+- **The rule:** two or more head sails tacked along one line, which from the spar's filed place at
+  her stem reaches by its filed length its end's filed height, each within 5 cm, and leaves her
+  stem more than half a metre under the stem head.
+- **What it draws:** the spar on that line, its heel at her fore mast's fore side; each head stay at
+  its sail's tack; and the bobstay from the spar's end to the beak's point. The spar is cut where it
+  clears the beak's top, so that the plain view paints her bow and her beak over what lies in them.
+- **Whom it touches:** the two polacres. The other 22 files, drawn furled and with all sail set on
+  both tacks, whole and from four sides, are byte for byte what they were (96 cases, 8 moved).
+
+| Test | Case | Old | New |
+|---|---|---|---|
+| `test_the_bowsprit_stands_from_the_stem_head_...` | the polacre's heel | her stem head, (12.75, 3.85) | her fore mast, (10.48, 1.79); her stem at (12.63, 2.36) |
+| the same, `BOWSPRIT_DRAWN` | her end forward of B5.1's; her steeve | 1.170 m; 4.08° | 0.801 m; 14.90° (her file's 15) |
+| `test_a_level_bowsprit_is_rooted_...` | the height where she leaves her stem | the stem head's | 1.49 m under it, held at half a metre or more |
+| `test_a_stay_to_the_stem_lands_...` | her three head stays' feet | the stem head | their sails' tacks, at x 16.95, 18.66 and 20.37 |
+
+The polacre of war's heights are 0.28 m greater, her deck's; the rest is the same.
+
+- **New truths:** `test_a_bowsprit_through_her_stem_carries_her_head_stays`,
+  `test_a_bow_is_read_from_what_is_filed_and_not_from_a_ships_name` and
+  `test_no_stay_is_drawn_to_a_spar_that_no_longer_stands`.
+- **Planted, each caught:** each of the rule's three bounds let go; the heel left at her stem; the
+  stays to the stem head; the innermost of two tacks taken; stays to a wreck; the bobstay to her
+  stem; the heel's piece not drawn; the spar cut at her stem and not over her beak; every ship's
+  stays drawn.
+
+### The xebec's, with her two files (2026-12-23)
+
+Her file gives three lines where it gave one: `head_m` the beak's underside, `head_top_m` its upper
+edge, `head_spar_m` the boomkin's middle line (`docs/design/Build-Ships.md` §5.1). They are drawn
+only. Her boomkin's `height_m`, which her windage reads, stays 1.15.
+
+| Test | Old | New |
+|---|---|---|
+| `test_the_bowsprit_stands_from_the_stem_head_...`, her heel and end | level, 2.09 m up, from x 16.27 to 25.82 | from (16.27, 1.60) to (25.78, 2.43) |
+| the same, `BOWSPRIT_DRAWN` | 0.069 m forward of B5.1's; 0° | 0.029 m; 4.99° (her sheet's about 5) |
+| `test_a_level_bowsprit_is_rooted_...` | her rows in `LEVEL_ROOT_M`, (2.09, 3.70, 2.09) | rows of her own, `LAID_ON_HER_HEAD`: along her beak, on its tip and 0.10 m over its root |
+| `test_no_sky_shows_between_the_head_and_the_stem_...`, how far up her stem | to her beak's tip, 2.09 m | to where its upper edge meets her stem, 1.50 m; over it there is sky, as her sheet has it |
+| `test_what_is_served_of_another_ship_is_these_fields_to_the_last` | her head's line | the same, and the two new ones, which an eye sees as it sees her head |
+| `test_hull_form.py`, who reads a hull's shape | the first six keys, by count | every key of the schema but the form and the marks |
+
+- **What did not move:** 24 of the 26 ship files come out of the generator byte for byte, and what
+  is served of them is the same; the two xebecs' differ by the three lines and their marks alone.
+  Of the 26 drawings, in 1,040 poses with all sail set (both tacks, five sheets, either hand, full
+  and aback), 22 are the same to the last figure. The two polacres' and the two xebecs' differ in
+  their bows' pieces alone: no sail, mast, yard or gun.
+- **Her sailing:** both xebecs under plain sail and wearing for 45 minutes, a checkpoint and a
+  save of the tree before loaded and sailed on: the same logs and places, digest for digest.

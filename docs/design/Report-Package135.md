@@ -314,6 +314,104 @@ for this.
 
 One reader is asked, for the view alone. For the lead and the owner: which of (a) and (b) for the
 pendant, and whether the platform is to be built.
+# Package 135, the bows: the polacre's and the xebec's (V-g48, carried fault 86; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 4c4bbd82, on `pkg-135-bows`,
+one commit. It is the owner's ruling of 12 December (V-g48), and the fourth item of carried fault
+246. The reports below this one stand where this one does not speak.
+
+## In a line
+
+The polacre's bowsprit now comes out through her stem with her head stays set up to it, and the
+xebec has her long rising beak with the boomkin along it, in both views. No other ship is drawn
+otherwise, and no figure any ship sails or fights by has moved.
+
+![The bows of the polacre and the xebec, the trunk beside this branch, from the beam and from the
+bow, in the lit view and in the plain
+view](pictures/package135-bows/the-two-bows-before-and-after.webp)
+
+## 1. The polacre
+
+The view stood every rising bowsprit on the stem head. Hers leaves her stem 1.5 m under it. A
+bowsprit is now drawn through the stem where all of this is filed, whatever the ship is called:
+
+- two or more head sails are tacked along one line, each within 5 cm of it;
+- that line runs from the spar's place at her stem, by its length, to its end's height;
+- it leaves her stem more than half a metre under the stem head. Without this last the ships of the
+  line and the frigates would be caught too; theirs leaves within 0.1 m of it.
+
+Her spar's heel is at her fore mast, steeved 14.9° where her file has 15. Her three head stays land
+at their sails' tacks, and a bobstay runs from the spar's end to the beak's point. A stay to a spar
+that is wrecked or sent down is not drawn.
+
+## 2. The xebec
+
+Her file could not say what her bow is: it had one line for the head, and the view closed that level
+back to the stem. **Her two files now give three lines,** by the generator:
+
+| Line | Hers | Marked |
+|---|---|---|
+| `head_m`, the beak's underside | (16.62, 0.00) to (21.92, 2.09) | judged |
+| `head_top_m`, its upper edge | (16.29, 1.50) to (21.92, 2.09) | stand-in, as it was |
+| `head_spar_m`, the boomkin's middle line | (16.27, 1.60) to (25.78, 2.43) | judged |
+
+- **The underside is no source's.** Her slide draws the upper edge alone. The owner was told so with
+  the pictures, and it is now in her own report's list of judgements (section 2.3, item 18).
+- **The boomkin's `height_m` stays 1.15.** Her windage reads it.
+
+## 3. The two new keys, for the reading
+
+`head_top_m` and `head_spar_m` are **optional, and drawn only**. Every ship's load reads the schema,
+so each of these was tried:
+
+| What | Result |
+|---|---|
+| The generator's 26 ship files | 24 byte for byte; the two xebecs' differ by the three lines and their marks |
+| A file without the keys | loads as before, for every file (`test_hull_form.py`) |
+| A save and a checkpoint made before the keys, a xebec aboard | load, and sail on to the same log and place |
+| Both xebecs under plain sail and wearing, 45 minutes, on the trunk and here | the same log and place |
+| Who reads the keys | the schema, the form and the server, held by a test |
+
+- **That last test had a hole, mended here.** It took the first six of the schema's shape keys by
+  count, so new ones could have pushed old ones out of its sight. It takes the schema's own list
+  now.
+- **Another ship seen from a deck** is served the two keys, as she is served the line of her head.
+  They are what an eye sees of her. The list that holds what is served has them.
+
+## 4. What did not move
+
+All 26 files were drawn by the trunk and by this commit in 1,040 poses: both tacks, five sheets,
+either hand, full and aback. **22 are the same to the last figure.** The two polacres and the two
+xebecs differ in the pieces of their bows alone: no sail, mast, yard or gun.
+
+## 5. What was run
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser:
+
+| What | Result |
+|---|---|
+| `tests/test_view_geometry.py`, whole | 1,761 passed |
+| the lit view's files, the harbour, the page's keys and the pictures | 285 passed |
+| the browser's plans and ships in sight, whole | 32 passed |
+| 35 files: hull form, every ship's own, what is served, checkpoint | 2,771 passed, 1 failed |
+
+**The one failure is mine, and mended.** The list of what is served of another ship had not the two
+new keys. It has them now, and its file is among the 32 that passed on the finished tree. The other
+three runs were on the same code, before that list, the notes and the pictures were added. One test
+in the last row is expected to fail, as on the trunk.
+
+The rows of old tests that move are in the notes, old beside new. 22 faults were planted, one at a
+time, and each was caught. **Not run:** the whole suite, any other browser than Chromium, Windows,
+and the long days. Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 6. For its readers
+
+- **Two readings are asked,** one for the shared core: the schema, and what is served.
+- **No other ship's stays are drawn.** They are drawn where the file says where they land, and only
+  the polacres' does.
+- **Still open of carried fault 246:** the King's pendant through her main sail, and the platform
+  over her stern. The mizen yard's foot and the pale specks are mended on a hash of their own,
+  `pkg-135-xebec`.
 
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
