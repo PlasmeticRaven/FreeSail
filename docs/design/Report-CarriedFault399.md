@@ -78,3 +78,9 @@ Two commits above `4fb3889f` and its report, `0534493d` and `c92bbc9d`. **`c92bb
 **The boats' reader's should (nudge 619)** is no line of its own any more: our captain, whom nobody plays, a visitor in a second ship, keeps her because he is ours, by design. The player's own person is asked for beside the home, for the one whose home is another ship than the player's.
 
 **Run on `c92bbc9d`** with the slow tests, on Windows: the guards by name and fourteen files (`test_captive` and `test_prize_court` with the twelve above): **299 passed, none failed.**
+
+## The dead man: `d6b103b6` (nudges 624 and 629)
+
+One condition in `_has_one_of_ours`: a man of ours who is dead keeps no ship. Two cases of the test, at the voyage's end and at the region's edge, fail without it. The living master and a living officer keep her as before.
+
+**Run on `d6b103b6`** with the slow tests, on Windows: the crews, the business, the brains, between hulls and the captive, 104 passed; the guards, 14. Its check 51804167612 was green, and stands for `c92bbc9d`, whose own the push had cancelled. The play reader passed it. It is in the joined line as `a8fe9fc6`.

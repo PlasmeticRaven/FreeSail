@@ -48,3 +48,11 @@ Three commits of the readers' musts over `6a35dd52`, each `--no-ff`, with no con
 **`d046defb`.** Work that is behind other work calls nobody till its turn comes, so only what is behind no other is counted as calling all hands. The test is "heave to" then "wear ship", with the captain's leave, and the reefing pair in the frigate and the cutter; all three fail without it. Of 42 random orders in each of four ships, the 18 that waited wholly behind other work were all told so, and none was told so falsely.
 
 **Run on `f6d6fd3d`** with the slow tests: the guards by name, `test_officer`, `test_hands`, `test_evolutions`, `test_words_and_waits`, `test_captain`, `test_own_company`: none failed. On the join before the third commit: the hails and the stand-by's words, 150 passed; the far ships, 17 passed. `c60ee3da` by itself: `test_crews`, `test_brains`, `test_business`, `test_captains` and the guards, 124 passed.
+
+## The hands that come: `96c0f7c6` (nudges 613 to 615, 628)
+
+One commit above the further join. `d046defb` woke an officer when the hands came to his waiting order. In the situations a captain who trims by the glass had thirty-five turns where he had nineteen, and five of truth 7-923's had no clean end. The coming of the hands is written now, with whose order it was, and wakes nobody; the want of them wakes as before.
+
+**A save of `d046defb`.** Replayed, it does not part at the first waking that is no longer made: the loader takes it by its orders, "its stations as they played, each order and word at its moment", and says so.
+
+**Run on it:** all 28 situations of truth 7-923 by name; `test_officer`, `test_hands` and the rest that it reaches: 561 passed, 1 failed, this machine's. Its check 51801286763 was green. The view's reader passed it, with two points that are in the joined line as `6e2282ca`: a want met since is not told as a want, and the guide's clause on a sleeper.
