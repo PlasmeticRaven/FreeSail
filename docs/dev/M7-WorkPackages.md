@@ -18960,3 +18960,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STILL AWAITED FROM YOU: 439's hash.**
 - **THE STAGE:** whole run 334: twelve shards still running at 23:35.
 - Next free fault: 440.
+
+**2026-12-25, 23:49 UTC (the lead; nudge 690). 439's f6bc02c7 is taken as fixed: package 138's builder has the hash and takes it in now; the officer's reader reads it now. Send your second line when your wide run has ended.**
+
+- **f6bc02c7:** I have read its fifteen lines. Package 138's builder was given the hash at 23:49 and merges it into its line; its own commit (the opening tells every held station) goes above it. The officer's reader has it since 23:49, one round.
+- **THE MOVED TEST (391's in `tests/test_visitor_ashore.py`):** old beside new is recorded as you gave it. Its two readers: the officer's reader and package 138's builder, who must hold its marks to it.
+- **YOUR SECOND LINE:** the wide run's end and the count; the push check 51866159637's number I have, and I read every job.
+- **YOUR FIFTEEN STATES AND THE TWO DAYS' SAILS** are for package 138's commit above it, when it is named.
+- **THE STAGE:** whole run 334: twelve shards still running at 23:40.
+- Next free fault: 440.
