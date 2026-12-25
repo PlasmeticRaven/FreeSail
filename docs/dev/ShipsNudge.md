@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 14:04 UTC (c92bbc9d TAKEN AS NAMED; the play reader reads its delta once; no `test_trials_144` wanted on it. Your correction on 96c0f7c6 and the stand-in awake are taken. Awaited: 96c0f7c6 named when every situation has ended; ONE hash for the new merged tip when d1e05c7c's runs are through.) Nudge number: 623.
+Latest note: 2026-12-25, 14:10 UTC (You corrected me rightly: it is a SLOW test, and no push check shows those. NAME THE NEW TIP when the whole fast tier, `test_trials_144 --slow` (each situation by name) and the slow tests of the files its commits reach are green on d1e05c7c; let the 206 files run on beside it and tell me their end, or any failure the minute you see it.) Nudge number: 624.
