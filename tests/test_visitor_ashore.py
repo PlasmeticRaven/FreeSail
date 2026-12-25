@@ -1111,6 +1111,28 @@ def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_w
     assert "the deck yours" in order("how am I")
 
 
+@pytest.mark.parametrize("intent", [True, False], ids=["an intent", "none"])
+def test_her_people_are_told_who_commands_her_and_only_if_he_does(intent):
+    """The officer's reader on 6e2282ca (nudge 653): the line told a ship that the rules-based
+    captain commanded her, who had no intent and gave no order in the hour after."""
+    from freesail.agents.agent import captain as captain_station
+
+    w, lynx = at_falmouth()
+    if not intent:
+        lynx.captain.intent = None
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    stands_by = Reply(calls=[call("stand_by", until="eight bells")])
+    h = Harness(lynx, captain_station(policy, world=lynx), Fake([stands_by], loop=True))
+    h.start()
+    lynx.submit("send the boat to the Amazon with the captain", actor="the captain")
+    _run_until(w, lambda: h.visiting, 2.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    told = [e.text for e in lynx.log if e.kind == "agent.stopped"]
+    assert len(told) == 1 and lynx.captain.commands is intent
+    assert ("the rules-based captain commands her." in told[0]) is intent, told
+    assert ("the station may be taken again." in told[0]) is not intent, told
+
+
 @pytest.mark.parametrize("where", ["aboard us", "at home"])
 def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(where, tmp_path):
     """Carried fault 391, found by the hails' builder. A consort's captain, a model's, came aboard

@@ -1186,6 +1186,12 @@ class Harness:
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
             hers = hull_of(self.world, ship)
+            # of a captain with no intent it is not so: he gives her no order
+            then = (
+                "the rules-based captain commands her"
+                if cap.commands
+                else "the station may be taken again"
+            )
             with acts.aside(hers):
                 # the letting go's own, and no act of a station aboard her: journaled as one, the
                 # replay looked for the visitor there, and said that he had never come aboard us
@@ -1194,7 +1200,7 @@ class Harness:
                     Severity.NOTABLE,
                     "agent.stopped",
                     f"The captain's station of this ship was let go aboard the {aboard} "
-                    f"({self.agent.released_reason}); the rules-based captain commands her.",
+                    f"({self.agent.released_reason}); {then}.",
                 )
 
     def _mark_captains_turn(self) -> None:
