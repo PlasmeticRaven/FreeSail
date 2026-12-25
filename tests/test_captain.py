@@ -251,6 +251,22 @@ def test_one_who_stands_in_for_a_seated_captain_spends_nothing_of_his(how):
         assert "Bought 10 tons" in tools_mod.call(world, CAPTAIN, "submit_order", order)
 
 
+def test_what_the_captains_own_book_orders_is_done_while_another_stands_in():
+    """The bound of carried fault 381 (the lead's nudge 577): a line of the captain's own book is
+    his word given beforehand, and is done as it says; and nothing is bought beside it."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(60)
+    order = {"text": 'standing order "the tin": at brought up then buy 10 tons of tin'}
+    assert "entered in the book" in tools_mod.call(world, CAPTAIN, "submit_order", order)
+    h.pause("a test")
+    world.run(1200)
+    assert world.captain.stand_in
+    bought = [e for e in world.log if e.kind == "market.bargain"]
+    assert [e.actor for e in bought] == ["standing order 'the tin'"]
+    assert world.readings.value("purse")["pounds"] == 6000 - 1200
+
+
 @pytest.mark.slow
 def test_one_who_stands_in_does_not_sail_her_from_port_on_the_tide():
     """Carried fault 381: laden by her captain's own order, and he paused, she was got under way for
