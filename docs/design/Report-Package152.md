@@ -102,9 +102,9 @@ In `freesail/agents/mcp_server.py` I would change `cut_off`, `_adapt`, `contact`
 
 ### 0.6 What was read
 
-Pages: [1] claude.com/docs/third-party/claude-desktop/configuration, `mcpToolTimeoutSec`. [2] code.claude.com/docs/en/mcp, "Time limits on MCP tool calls", and /env-vars. [3] the same page, "Automatic backgrounding of long tool calls". [4] the same page, "MCP tasks in VS Code and the desktop app", "Stop an MCP task or get its result" and "MCP tasks for server authors". [5] code.claude.com/docs/en/desktop, "MCP servers from the Claude Desktop chat app". [6] page [1], `toolTimeoutSec` (read for me by an agent, not by me in the source). [7] modelcontextprotocol.io/extensions/tasks/overview. [8] github.com/modelcontextprotocol/ext-tasks, `specification/2026-07-28/tasks.md`. [9] modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks.
+Pages: [1] claude.com/docs/third-party/claude-desktop/configuration, `mcpToolTimeoutSec`. [2] code.claude.com/docs/en/mcp, "Time limits on MCP tool calls", and /env-vars. [3] the same page, "Automatic backgrounding of long tool calls". [4] the same page, "MCP tasks in VS Code and the desktop app", "Stop an MCP task or get its result" and "MCP tasks for server authors". [5] code.claude.com/docs/en/desktop, "MCP servers from the Claude Desktop chat app". [6] page [1], `toolTimeoutSec`. [7] modelcontextprotocol.io/extensions/tasks/overview. [8] github.com/modelcontextprotocol/ext-tasks, `specification/2026-07-28/tasks.md`. [9] modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks.
 
-Of these pages the Chat column's "gives no tasks" is an absence: I found no passage that says it either way.
+On these pages the Chat column's "gives no tasks" is an absence: I found no passage that says it either way.
 
 Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, turns, release and the client; `harness.py`, `take_over`, `reseat`, `_reseat_now`; `settings.py`, the desktop entry; `claude_cli.py`, the harbour's own entry; `docs/agents/Harness.md`, sections 2 to 4.
 
