@@ -26,6 +26,7 @@
 "algefna",
 "emperors-fort",
 "algiers-road",
+"algiers-bay-road",
 "algiers-bottom",
 "cape-matifou",
 "matifou-castle",
@@ -50,6 +51,7 @@
 "155,5": [
 "ivica-castle",
 "ivica-harbour-anchorage",
+"ivica-harbour-offing",
 "isla-grosa-ivica",
 "botafoc",
 "dados-shoal",
@@ -89,6 +91,7 @@
 "bellver-castle",
 "palma-cathedral",
 "palma-road",
+"palma-bay-road",
 "cuervo-marino-shoal",
 "palma-mole"
 ],

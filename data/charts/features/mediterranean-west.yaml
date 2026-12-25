@@ -218,6 +218,15 @@ features:
   source: 'Tofiño 1787, pp. 35 to 36: who would anchor in the road of Málaga do it E of the meridian of the mole in what brazas he will, for very near it there are eleven, riding at single anchor to make sail if the wind comes E or SE, to weather Torre Molinos or to shelter under the mole; with hard S and SW winds ships of the line should not run for the mole; within it ships moor in four parallel to it; Purdy 1826, p. 11: in the road, about a mile from the mole-head, 8 and 10 fathoms on muddy ground; the officer''s note, p. 12: best anchorage in 11 fathoms, the mole-head NE 1/2 E two-thirds of a mile, sandy bottom'
   says: Malaga road east of the mole's meridian in eleven brazas at single anchor, ready to slip for Torre Molinos or the mole if the wind comes east or south-east.
   fix: E of the mole's meridian, near it, by Tofiño; 11 brazas (10.1 fathoms)
+- id: malaga-offing
+  kind: road
+  name: off the mole of Málaga
+  lat_deg: 36.7
+  lon_deg: -4.395
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/malaga.yaml), and named in no pilot read; 33 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 34-36 (Málaga, the mole, the bank off the river, the road); Purdy 1826 pp. 11-12"
+  says: "Off the mole of Málaga, three-quarters of a mile south-east of Malaga road: where a ship waits to stand in to the road. Eighteen fathoms."
 - id: torre-del-mar-road
   kind: anchorage
   name: the road of Velez Malaga, called of Torre del Mar
@@ -332,6 +341,15 @@ features:
   source: 'Tofiño 1787, p. 48: the road runs from the Punta del Torrejon to the river''s point 2 miles E 12° S; to lie clear and sheltered from the E wind moor SSW of the bastion of the Santísima Trinidad (the city''s E angle) in 10 to 15 brazas sand 3/4 mile from the beach; more convenient for frigates and xebecs SW and WSW of it in 8 to 10, the smaller in 5 or 6 before the guard-house, with a line ashore; all the best of it sown with ballast stones thrown over by the loading ships, hurtful to the cables; good plentiful water at the city''s fountains; Purdy 1826, pp. 14 to 15'
   says: Almeria road south-south-west of the Trinity bastion in ten to fifteen brazas, sand; the ground strewn with ballast stones that chafe the cables.
   fix: 3/4 mile SSW of the old city's E angle by Tofiño; 12 1/2 brazas (11.4 fathoms)
+- id: almeria-bay-road
+  kind: road
+  name: the bay of Almería off the Point of Torrejón
+  lat_deg: 36.81
+  lon_deg: -2.475
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/almeria.yaml), and named in no pilot read; 47 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 47-48 (the road of Almería, the bastion of the Santísima Trinidad, the ballast stones, the water); Purdy 1826 pp. 14-15"
+  says: "The bay of Almería off the Point of Torrejón, a mile south-west of the road of Almeria: where a ship waits to stand in to the road. Twenty-six fathoms."
 - id: cape-de-gata
   kind: headland
   name: Cape de Gat
@@ -594,6 +612,15 @@ features:
   source: 'Tofiño 1787, p. 77: N of Fort Navidad within the port the Espalmador grande, a bay 260 toesas wide and 200 deep to the W, 6 to 5 brazas, the ordinary anchorage of the ships of war; p. 81: leave the Laxa a cable to starboard and drop the single anchor half a cable off the shore in 6 1/2 brazas mud, moored NE-SW; p. 82: in winter ships always moor here, but only three ships of the line can swing in it, up to ten moored in four; Purdy 1826, pp. 17 to 18: ''6 fathoms, bottom of mud'''
   says: 'The Grand Espalmador within Fort Navidad, six and a half brazas mud, moored north-east and south-west: the winter berth of the King''s ships.'
   fix: half a cable off the W shore N of Navidad by Tofiño; 6 1/2 brazas (5.9 fathoms); moved 200 m to the nearest water of the tiles holding half the pilot's depth (5.4 m)
+- id: cartagena-within-the-podadera
+  kind: road
+  name: within the Podadera
+  lat_deg: 37.58
+  lon_deg: -0.984
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/cartagena.yaml), and named in no pilot read; 27 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 76-90 (the harbour, the narrows, the Espalmador, the entry from Capes Palos and Tiñoso, the winds); Purdy 1826 pp. 17-19"
+  says: "Within the Podadera, in the mouth of Cartagena's harbour, a third of a mile south-east of the fort of the Podadera: where a ship waits for the pilot. Fifteen fathoms."
 - id: escombrera-island
   kind: island
   name: the little isle Escombrera
@@ -1027,6 +1054,15 @@ features:
   source: 'Tofiño 1787, pp. 147 to 148: south of the point the port of the same name, good for all classes of ship, moored NW and SE with the best bower that way, in 20 to 16 brazas sand and weed for ships, less, or with a hawser ashore, for xebecs; the SW wind they call the Polvorista blows very hard, coming down the gorge, so the anchors must be backed for they are apt to drag. Purdy 1826, ''Bay of Oran'', p. 323: Marsa Kibbeer, on the west side a good roadstead capable of holding a large fleet, 12 to 9 fathoms with good ground, sheltered from all winds. Bérard 1837, pp. 171 to 172: commonly anchored so as to shut Point Abuja in with the angle of the fort; with fresh westerly winds anchor after passing the fort''s point close and running 3 cables beyond it, for the bottom deepens fast to the E'
   says: 'Marsa Kibbeer road under the castle, twenty to sixteen brazas sand and weed: back the anchors against the Polvorista out of the gorge.'
   fix: 'south of the point, inside the line from Point Abuja to the fort''s angle; 20 to 16 brazas (18 to 15 fathoms), Purdy''s 12 to 9; JUDGEMENT; moved 944 m to the nearest water of the tiles holding half the pilot''s depth (14.6 m; beyond the rule''s 800 m: the first placing, from memory, fell on the land)'
+- id: oran-bay-road
+  kind: road
+  name: the bay of Oran
+  lat_deg: 35.74
+  lon_deg: -0.67
+  height_m: 0
+  fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/oran.yaml), and named in no pilot read; 48 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+  source: "Tofiño 1787 pp. 147-148 (Mers-el-Kebir's harbour, the Polvorista, Santa Cruz, the Blanquillo); Purdy 1826 p. 323; Bérard 1837 pp. 172-174"
+  says: "The bay of Oran, a mile and three-quarters east-north-east of the castle of Marsa Kibbeer: where a ship waits to stand in. Twenty-six fathoms."
 - id: oran
   kind: town
   name: Oran

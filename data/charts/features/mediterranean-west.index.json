@@ -35,6 +35,7 @@
 "mers-el-kebir-castle",
 "mers-el-kebir-linterna",
 "mers-el-kebir-road",
+"oran-bay-road",
 "oran",
 "santa-cruz-oran",
 "oran-road"
@@ -85,7 +86,8 @@
 "rio-gordo-bank",
 "malaga",
 "malaga-mole-light",
-"malaga-road"
+"malaga-road",
+"malaga-offing"
 ],
 "146,-19": [
 "sierra-de-mijas",
@@ -108,7 +110,8 @@
 ],
 "147,-10": [
 "almeria",
-"almeria-road"
+"almeria-road",
+"almeria-bay-road"
 ],
 "147,-11": [
 "roquetas-road"
@@ -150,6 +153,7 @@
 "navidad-fort",
 "la-losa",
 "espalmador-grande",
+"cartagena-within-the-podadera",
 "escombrera-island",
 "escombrera-shoal",
 "escombrera-bay",

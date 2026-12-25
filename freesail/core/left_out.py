@@ -63,6 +63,7 @@ AWAY = "_followed_away"  # on a replaying World: the ship followed in play that 
 LOST = "a ship of the save was lost in the replay, who lived on in play"  # and longer words too
 PLAYED = "_ships_as_played"  # on a replaying World: the save, for when each ship was gone in play
 SINCE = "_ships_lost_since"  # on a replaying World: each ship so lost, and the tick
+POSTS = "_posts_lost_with_her"  # and the stations lost with them that were theirs, by number
 LOOKED = "_ships_looked_over"  # and the tick at which the ships done with were last let go
 RECORD = "_his_as_recorded"  # on a replaying World: which ship the save's record has him in
 APART = "he was in a ship in play, and in another in the replay"  # and longer words too
@@ -75,6 +76,7 @@ HAND = (
     AWAY,
     PLAYED,
     SINCE,
+    POSTS,
     LOOKED,
     KEPT,
     HIS,
@@ -560,6 +562,7 @@ def _lost_here(game: Any, hull: Any) -> None:
         note_parting(game, tick, NOT_THERE, "", ship, sure=True)
         return
     game.__dict__.setdefault(SINCE, {})[ship] = tick
+    game.__dict__.setdefault(POSTS, []).extend(_posts_of(hull))
     if str(game.__dict__.get("followed") or "") == ship:
         game.__dict__[AWAY] = ship
     his = _the_players(game, ship)
@@ -570,6 +573,16 @@ def _lost_here(game: Any, hull: Any) -> None:
     for f in game.__dict__["replay_partings"]:
         if f["why"] == LOST and str(f["ship"]) == ship:
             f["there"], f["his"] = max(0, last), his
+
+
+def _posts_of(hull: Any) -> list[str]:
+    """The stations held aboard a lost ship whose post is hers, by their numbers: a prize's captain
+    is hers, though his seat is written down under the station he was first seated at, which is our
+    watch, and nobody has left that empty with her (`replay._empty_at_home`)."""
+    from freesail.world.movement import own_post
+
+    held = [h for h in (getattr(hull, "agents", None) or {}).values() if not h.agent.released]
+    return [str(h.ident) for h in held if str(own_post(h)[0]) == str(hull.id)]
 
 
 def _the_players(game: Any, ship: str) -> bool:
