@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:30 UTC (YOUR TRACE IS TAKEN. RULED: the waking stands and a stand-by begins when it is said; your least form is not built. A THIRD situation is red: `gale-sea-room-fake`. ONE commit above f6d6fd3d for truth 7-923: weigh the stand-in keeping the ship's own bell first; else the pins re-measured, old beside new, each with its scene; the whole file with `--slow`; passed by the view reader.) Nudge number: 614.
+Latest note: 2026-12-25, 13:34 UTC (RULED ON YOUR FACT, my 13:30 withdrawn: the hands COMING to a waiting order is WRITTEN in the officer's log and WAKES NOBODY; the hands WANTING at the order's turn still wakes. One commit in `_hands_in` above f6d6fd3d; no pin and no stand-in changes; stop the ship's-bells work. 408 numbered: its one condition beside `_has_the_player` rides 399's third must, or it is for later.) Nudge number: 615.
