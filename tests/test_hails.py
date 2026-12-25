@@ -840,3 +840,43 @@ def test_a_checkpoint_loaded_goes_on_as_the_game_did(ships, tmp_path):
         world.run(30)
     assert copy.log.digest() == w.log.digest()
     assert D.log_lines(copy) == D.log_lines(w)
+
+
+def _gone_visiting(w, v):
+    """The Nancy's captain, a model, sent aboard the frigate in his own boat, and there still: his
+    station gone with him as a visitor's."""
+    sent: list[int] = []
+
+    def act(_last, _turns):
+        if not sent:
+            sent.append(1)
+            order = f"send the boat to the {w.ship.name} with the captain"
+            return reply("", call("submit_order", text=order), call("stand_by", until="a glass"))
+        return stand_by("a glass")
+
+    h = seat_nancy(w, captain, act)
+    man = v.crew.people.captain
+    for _ in range(60):
+        w.run(60)
+        if man.hull == w.own.id:
+            break
+    assert man.hull == w.own.id and h.visiting and "captain" not in v.crew.agents
+    return h, man
+
+
+def test_a_ship_whose_captain_is_gone_visiting_is_answered_for_and_he_is_nobodys_to_speak_for(
+    ships,
+):
+    """His station is with him aboard the frigate, and a model holds it: his ship answers a hail
+    by whoever is aboard her, as before he left; and the director is not told that nobody holds
+    him, nor may it speak for him."""
+    w, v = scene(ships)
+    _, man = _gone_visiting(w, v)
+    dh = director_by(w, "a watch")
+    at = hail_from(w, "the player")
+    w.run(5)
+    answered = of_kind(w.log, "hail.answered", at)
+    assert answered and "The Nancy of Guernsey" in answered[0].text, "his ship is silent"
+    assert not woken(dh, at) and "whose captain nobody holds" not in json.dumps(data_turns(dh))
+    said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+    assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held by a")
