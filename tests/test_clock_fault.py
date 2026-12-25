@@ -695,6 +695,7 @@ def test_the_player_moved_in_the_broken_second_is_shown_where_he_was(seated, mon
     the captain at the prompt, whom the page follows there: the stopped game is of the second
     before, and has him aboard the frigate, as its save has."""
     from freesail.agents.seat import seat_player
+    from freesail.world.knowledge import players_hull_id
     from tests.test_between_hulls import _brig_alongside
 
     def begun() -> tuple[World, Any, Any]:
@@ -711,6 +712,7 @@ def test_the_player_moved_in_the_broken_second_is_shown_where_he_was(seated, mon
         if him.hull == brig.id:
             break
     at, went = w.clock.tick, w.followed
+    assert players_hull_id(w) == brig.id
     assert at > 100 and (went == brig.id) is (not seated)
     w, brig, him = begun()
     w.run(at - 1 - w.clock.tick)
@@ -733,7 +735,7 @@ def test_the_player_moved_in_the_broken_second_is_shown_where_he_was(seated, mon
     with monkeypatch.context() as m:
         m.setattr(World, "_second", in_it)
         tick_breaks(w)
-    assert shown() == was
+    assert shown() == was and w.save()["player_in"] == ours.id
     apart = set(_apart(before, w.save()))
     assert not [p for p in apart if not _listed(p)], apart
     path = replay.save_to_file(w, tmp_path / "game.json")

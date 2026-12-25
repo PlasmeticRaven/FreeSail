@@ -2785,13 +2785,15 @@ class World:
             return
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
-        kept, held = self.clock.tick, fault_mod.held_now(self)
+        from freesail.world.knowledge import players_hull_id
+
+        kept, held, his = self.clock.tick, fault_mod.held_now(self), players_hull_id(self)
         self.__dict__["_in_a_second"] = True
         due = _DUE[self] = []
         try:
             self._second()
         except BaseException as e:  # an interrupt leaves the second as much undone
-            fault_mod.stopped(self, e, kept, held)
+            fault_mod.stopped(self, e, kept, held, his)
             raise
         finally:
             self.__dict__.pop("_in_a_second", None)
@@ -3113,7 +3115,8 @@ class World:
         # 329); a save without it is from before
         from freesail.world.knowledge import players_hull_id
 
-        out["player_in"] = players_hull_id(self)
+        stopped = self.fault if self.fault is not None and self.fault.part_way else None
+        out["player_in"] = stopped.player_in if stopped is not None else players_hull_id(self)
         return out
 
     def _save(self) -> dict[str, Any]:

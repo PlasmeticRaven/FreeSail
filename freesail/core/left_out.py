@@ -376,11 +376,9 @@ def _lost_here(game: Any, hull: Any) -> None:
 
 def _the_players(game: Any, ship: str) -> bool:
     """Whether a ship is the player's own, or the one his person is in."""
-    from freesail.world.knowledge import players_person
+    from freesail.world.knowledge import players_hull_id
 
-    if str(getattr(game.players, "id", "") or "") == ship:
-        return True
-    return str(getattr(players_person(game), "hull", "") or "") == ship
+    return ship in (str(getattr(game.players, "id", "") or ""), players_hull_id(game))
 
 
 def looked_over(game: Any) -> None:

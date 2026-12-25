@@ -102,7 +102,9 @@ class Fault:
     the one that failed, the same where the world is whole (`part_way` false: a driver's own
     fault between two ticks). `hulls` are the ids of the hulls there were before the broken
     tick, and `lines` what it had written in the logs, taken out of them; `asks`, whether a save
-    of the stopped game loads only by a replay asked for (an older build's game)."""
+    of the stopped game loads only by a replay asked for (an older build's game); `player_in`, the
+    ship the player's person was in then (the save's `player_in`), whatever a boat did with him in
+    the broken second."""
 
     tick: int
     kept: int
@@ -113,6 +115,7 @@ class Fault:
     hulls: tuple[str, ...] = ()
     lines: tuple[str, ...] = ()
     asks: bool = False
+    player_in: str | None = None
 
 
 def error_words(fault: Fault) -> str:
@@ -180,9 +183,12 @@ def held_now(world: Any) -> Held:
     return hulls, aboard, world.__dict__.get("followed")
 
 
-def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
+def stopped(
+    world: Any, error: BaseException, kept: int, held: Held, player_in: str | None = None
+) -> Fault:
     """The World's tick raised: the clock stopped, and the broken second out of the record.
-    `kept` is the tick the clock stood at before it and `held` what the game had then. The
+    `kept` is the tick the clock stood at before it, `held` what the game had then, and `player_in`
+    the ship the player's person was in. The
     fault is on the World before anything else is done, so that it ticks no more whatever
     comes of the rest."""
     head, trace = _of(error)
@@ -217,6 +223,7 @@ def stopped(world: Any, error: BaseException, kept: int, held: Held) -> Fault:
         trace=trace,
         lines=tuple(lines),
         asks=_asks(world),
+        player_in=player_in,
     )
     world.__dict__["fault"] = fault
     return fault

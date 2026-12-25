@@ -21,6 +21,7 @@
   - *She was not lost in play,* or not until when: by the save's own word alone. Here the load stops, if his person is in her.
   - *The save cannot tell.* An older save of a short game, or one that ends less than half an hour after her last line, or one in which the player stayed in her: the bells go on in the ship that is followed, lost or not, so a log that goes on proves nothing. The load goes on.
 - *A ship he was in* that is not the first, and that the save shows was there in play: it stops where he was in her at the save's end too. Every save from now on says which ship his person is in at its end, or null where he has nobody (`player_in`). An older one does not: it loads, and the loader says that he was in her and that it cannot tell which ship he was in at the end.
+- *A game stopped by a fault in a second* says where he was at the last whole second, though a boat had carried him elsewhere in the broken one.
 - *A moment before the save's end:* the replay is asked where he is, since the save's word is of its end.
 - *The moment offered* for his own ship is ten minutes before she went down in the replay, or later than that where her log was the play's till later; and it is called no more than that.
 - *No moment is offered that the load would stop at:* where it stops for his ship, a consort lost after her is told of without one.
