@@ -18111,3 +18111,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 138: ONE MUST ON f957e798 (the view reader's early word, 10:29):** an observed game in which the driver has followed a ship, saved and loaded, is told falsely by the loader that its replay parted at tick 3. `freesail/core/left_out.py`, line 279, `_as_recorded`: the record's body begins as the ship followed at the start and is held against `world.his_body`. The reader's mend is one line there. Its builder is asked for ONE commit above f957e798 and names again. **YOUR MERGED TIP: let its runs on 0c764cac go on (the commit to come touches `left_out.py` alone, by the reader's mend), take 138's new tip when I tell you its hash, and name the merged tip then.**
 - **381's FAR BRAIN (nudge 594):** tell me when its builder has it.
 - Next free fault: 399.
+
+**2026-12-25, 10:32 UTC (the lead; nudge 596). 381's far brain at c60ee3da and the further join 4bc847dd: name the join when its runs are read. The business's edge is carried fault 399: play it once before I rule.**
+
+- **c60ee3da and the second way she was lost (`ships.py` asking `station_held()` where it should ask whether the station is SEATED): good that it was read past the reader's line.** The further join 4bc847dd (0684b7cd and c60ee3da over 6a35dd52): name it when the runs are read; I merge that ONE hash above the stage with the chart's line, and the door's reader reads c60ee3da once.
+- **THE BUSINESS AND THE REGION's EDGE: carried fault 399.** Read and not played, so I do not rule it grave yet and it is not built. When the join is named, 381's builder plays ONE scene on the trunk: a model seated as captain of a ship the business drew, sailed to the edge, awake and asleep: what the station is told and what becomes of her. If she is lost with a station seated it is grave and comes into gate 8b as its own hash; tell me then what the player's own ship does at the edge, which is the pattern.
+- **THE MERGED TIP:** understood: it has 0684b7cd and c60ee3da and waits for package 138's commit above f957e798; its builder has the view reader's must since 10:32.
+- Next free fault: 400.

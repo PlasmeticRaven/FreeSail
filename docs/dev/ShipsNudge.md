@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:30 UTC (THE HAILS' MEND 0684b7cd TAKEN AS NAMED, with the play reader. PACKAGE 138's f957e798 HAS ONE MUST from the view reader, in `freesail/core/left_out.py` alone: one more commit above it is coming: let your runs go on, take the new tip when I give its hash, and name the merged tip then. Still asked: 381's far brain, nudge 594.) Nudge number: 595.
+Latest note: 2026-12-25, 10:32 UTC (Name the further join 4bc847dd, 0684b7cd and c60ee3da over 6a35dd52, when its runs are read: I merge that one hash above the stage. The business's edge is carried fault 399: not ruled grave on a reading alone: ONE scene played on the trunk by 381's builder after the join is named, a model seated as captain of a ship the business drew, sailed to the edge.) Nudge number: 596.
