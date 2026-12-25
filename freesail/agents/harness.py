@@ -1128,6 +1128,7 @@ class Harness:
         his judgements stand in (package 40): seated while this station is held, the
         stand-in while its deck is lent to the book."""
         if not self._is_captains:
+            self._tell_his_own_ship()
             return
         cap = getattr(self.world, "captain", None)
         if cap is None:
@@ -1138,6 +1139,23 @@ class Harness:
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
+
+    def _tell_his_own_ship(self) -> None:
+        """A visiting captain's own ship told that his station in her is let go, or is held again:
+        he let it go aboard another, and she was marked as held for good, away and at home, with
+        nobody to command her (carried fault 391)."""
+        from freesail.agents.agent import CAPTAIN
+        from freesail.world.movement import hull_of, own_post
+
+        if not self.visiting:
+            return
+        ship, post = own_post(self)
+        cap = getattr(hull_of(self.world, ship), "captain", None)
+        if post.name != CAPTAIN or cap is None:
+            return
+        cap.seated = not self.agent.released
+        if not cap.seated:
+            cap.stand_in = cap.station_paused = False
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the

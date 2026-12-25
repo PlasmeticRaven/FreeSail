@@ -980,3 +980,58 @@ def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_w
     _run_until(w, lambda: str(him.hull) == lynx.id and not lynx.dealings.boat.away, 2.0)
     assert h.station.name == "captain" and h.agent.has_deck
     assert "the deck yours" in order("how am I")
+
+
+@pytest.mark.parametrize("where", ["aboard us", "at home"])
+def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(where, tmp_path):
+    """Carried fault 391, found by the hails' builder. A consort's captain, a model's, came aboard
+    us and let his station go there: his own ship was marked as held for good, away and at home, and
+    nobody commanded her. She is told of it, and the rules' captain takes her up at once, on her own
+    intent, and stands aside again for the next who has the station."""
+    from freesail.agents.agent import captain as captain_station
+
+    w, lynx = at_falmouth()
+    him, hers = lynx.people.captain, lynx.captain
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    bells = Reply(calls=[call("stand_by", until="eight bells")])
+    sent: list[int] = []
+
+    def comes(last, turns):  # his own order, in his own transcript
+        if sent:
+            return bells
+        sent.append(1)
+        words = "send the boat to the Amazon with the captain"
+        return Reply(calls=[call("submit_order", text=words)])
+
+    h = Harness(lynx, captain_station(policy, world=lynx), Fake([comes], loop=True))
+    h.start()
+    _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
+    assert h.visiting and hers.seated and not hers.commands
+    if where == "at home":
+        w.world_order(f"person: {him.name} comes aboard the Lynx")
+        assert not h.visiting and hers.seated
+    h.door_act("stand_down", "to rest", "its own word")
+    assert not hers.seated and hers.commands and hers.intent.destination == "brest"
+    before = len(lynx.log)
+    w.run(900)
+    by_rule = [e for e in list(lynx.log)[before:] if e.actor.startswith("captain's rule ")]
+    assert by_rule, "nobody commanded her"
+    if where == "aboard us":
+        w.world_order(f"person: {him.name} comes aboard the Lynx")
+        w.run(60)
+        assert not hers.seated and hers.commands
+    path = tmp_path / "let-go.json"
+    replay.save_to_file(w, path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    games = [replay.load_report(path, ship_factory)[0]]
+    games += [
+        replay.replay(data, ship_factory, road=road)
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    for g in games:
+        there = g.hulls[lynx.id]
+        assert there.captain.commands and there.log.digest() == lynx.log.digest()
+    # taken again, she is her captain's from his first order, as any captain's is
+    h.reseat(Fake([lambda last, turns: bells], loop=True), identity="another", door="mcp")
+    tools.call(lynx, "captain", "submit_order", {"text": "what is the time"})
+    assert hers.seated and not hers.commands
