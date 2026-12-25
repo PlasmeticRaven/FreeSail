@@ -300,6 +300,10 @@ TURN_WAIT = "turn_wait"
 STILL_AT = "which the hands are still at"
 # The mark under which hands are asked for and let go again, to tell if there are enough
 FORETOLD = "foretold"
+# The mark of work whose giver, a station's officer, was told that it waits for hands: who he is.
+# He is told when they come to it (`Runner._say_manned`), and it ends his stand-by.
+TOLD_FEW = "told_few"
+MANNED = "evolution.manned"
 WAITS_FOR_HANDS = ("which waits for hands", "which wait for hands")
 WAITS_ITS_TURN = ("which waits its turn", "which wait their turn")
 # Her coming to: the work a box given while it is in hand or waiting waits behind (`Runner.start`),
@@ -1425,6 +1429,7 @@ class Runner:
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
+        self._say_manned(ship, inst)
         if not ship.extra.get(YARDS_WORKED) and (
             inst.evo.id == "brace"
             or (inst.script is not None and any(y.id in inst.holds for y in working_yards(ship)))
@@ -2849,14 +2854,15 @@ class Runner:
         (`hands_for`)."""
         return self._counter
 
-    def hands_for(self, ship: Ship, since: int) -> str:
+    def hands_for(self, ship: Ship, since: int, station: str = "") -> str:
         """Whether there are the hands for the work given since `since` (`orders_given`), judged as
         they stand now, before any of it is manned: what is short of them, and what the watch is
         at, in words for whoever gave the order; "" where there are enough, where all hands are
         called for it, or where it waits behind other work, which its own line says. The log says
         it as the work comes to be manned, a second after; a station's officer reads the answer to
         his order, and had no word of it there (carried fault 368). Nothing is taken: the hands are
-        asked for as `_take_hands` asks, and let go."""
+        asked for as `_take_hands` asks, and let go. Work that waits is marked with the `station`
+        told so, who is told again when it is begun (`_say_manned`)."""
         crew = self._crew(ship)
         new = [
             i
@@ -2886,6 +2892,8 @@ class Runner:
             return ""  # all hands are called for it
         if few:
             why = self._waiting_line(ship, few[0], got[few[0].order]).partition("; ")[2]
+            for i in few if station else ():
+                i.params[TOLD_FEW] = station
             if len(few) == len(new):
                 return f"Not hands enough on deck for it yet: {why}"
             return f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}"
@@ -2895,6 +2903,24 @@ class Runner:
         others = self._other_work(short[0])
         at = f": {'the hands are' if crew.all_hands_called else 'the watch is'} {others}"
         return f"There are few hands to spare for it, and it will go slowly{at if others else ''}."
+
+    def _say_manned(self, ship: Ship, inst: Instance) -> None:
+        """The hands come to work whose giver was told that it waited for them (`hands_for`): a
+        line for him, which ends his stand-by whatever it is until (`AgentHarness._manned_in`),
+        so that he need not find it. Said once for an order, at the first of it."""
+        station = inst.params.pop(TOLD_FEW, None)
+        if not station:
+            return
+        for i in self.instances:
+            if i.given is not None and i.given == inst.given:
+                i.params.pop(TOLD_FEW, None)
+        ship.note(
+            "routine",
+            MANNED,
+            f"There are the hands now to {self._describe(inst)}, and they are at it.",
+            inst.subject_id,
+            {"evolution": inst.evo.id, "subject": inst.subject_id, "station": station},
+        )
 
     def _watch_too_few_for(self, inst: Instance, crew: Crew) -> str | None:
         """'the watch on deck has but two hands for it, and it waits for the watch to be relieved

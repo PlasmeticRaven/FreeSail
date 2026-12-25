@@ -2369,6 +2369,8 @@ class World:
         # on the ship while the order is carried out and no longer (`orders.crew.
         # whose_order`), so it is never in a save or a checkpoint
         extra = getattr(self.ship, "extra", None)
+        runner = extra.get("evolutions") if isinstance(extra, dict) else None
+        given = runner.orders_given() if runner is not None else 0
         if isinstance(extra, dict):
             extra[ORDER_ACTOR] = actor
         needs = getattr(self, "needs", None)
@@ -2434,6 +2436,10 @@ class World:
             return self.record(Severity.ROUTINE, kind, log_text, actor=actor, data=data)
         if not standing and not station:
             self.journal.append((self.clock.tick, actor, text))
+        if station and runner is not None:
+            # a station told that its order waits for hands is told when they come to it, in
+            # play and by whatever road the game is loaded (`Runner.hands_for`)
+            runner.hands_for(self.ship, given, actor.removeprefix("the "))
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay

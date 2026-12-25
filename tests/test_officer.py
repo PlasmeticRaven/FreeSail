@@ -4151,3 +4151,53 @@ def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(shi
             seen.add(bool(waits))
         w.run(wait)
     assert seen == {True, False}
+
+
+def test_the_hands_come_to_an_order_that_waited_for_them_and_the_officer_is_woken(tmp_path):
+    """Carried fault 368, the lead's question of nudge 555: an officer told "not hands enough on
+    deck for it yet" and standing by is woken when they come and the work is begun, whatever he
+    stands by for, and is not left to find it. A game saved while the work waits wakes him at the
+    same second by its checkpoint and by either road of a replay; an order that did not wait
+    wakes nobody."""
+    from freesail.agents.fake import Fake, call, reply
+    from freesail.core import replay
+    from freesail.evolutions.runner import MANNED
+    from tests.test_knowledge import _officer_seated
+
+    def order(text):
+        return call("submit_order", text=text)
+
+    w = make_world(7, "data/ships/cutter.yaml")
+    w.run(300)
+    stand = reply("", call("stand_by", until="eight bells"))
+    given = reply("", order("sound the well"), order("set the mainsail"))
+    more = reply("", order("set the topgallants"), order("brace the yards square"))
+    h = _officer_seated(w, [stand, given, more, stand], loop=False)
+    assert isinstance(h.model, Fake)
+
+    def lines(world):
+        return [
+            (e.tick, e.kind, e.text)
+            for e in world.log
+            if e.kind == MANNED or (e.kind == "agent.resumed" and "hands" in e.text)
+        ]
+
+    w.submit("you have the deck")
+    w.run(60)
+    assert not lines(w), lines(w)
+    data = json.loads(json.dumps(w.save()))
+    replay.write_checkpoint(w, tmp_path / "waits.json")
+    w.run(400)
+    told = lines(w)
+    assert [k for _, k, _ in told[:2]] == [MANNED, "agent.resumed"] and told[0][0] == told[1][0]
+    assert (
+        told[0][2].startswith("There are the hands now to ") and "in hand: There are" in told[1][2]
+    )
+    copies = [
+        replay.replay(data, ship_factory, road=road)
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    copies.append(replay.read_checkpoint(tmp_path / "waits.json")[1])
+    for copy in copies:
+        copy.run(400)
+        assert lines(copy)[:2] == told[:2]
