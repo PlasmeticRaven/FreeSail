@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-23, 07:30 UTC (fcd250ba and 62770663 staged, the mend with the view's reader; for the owner's play: carried fault 281, a model's final no at the consent question forgotten once another ship is followed; the pilots recorded.) Nudge number: 445.
+Latest note: 2026-12-25, 00:01 UTC (the views 64381aa2: taken and staged in their place on a NEW branch, `claude/trial-7` at 4ae8034a, both readers told; THE SLEEP: the door's reader's early word, THREE MUSTS for 418d9d91 to meet before it is named (a man asleep who is called is not woken; a rested model woken twice after a load by the acts; older saves by replay give the deck's orders from below); the post d0ee5acf: your rule taken; the owner's word on more cloud readers and scratch branches). Nudge number: 513.

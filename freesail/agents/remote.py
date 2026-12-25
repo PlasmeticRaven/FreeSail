@@ -623,16 +623,25 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
+        return self._save_the_game(world, reason)
+
+    def _save_the_game(self, world: Any, reason: str) -> str:
+        """The game saved under its own name, whichever ship the station that asks is of, and the
+        owner told once it is written; its path."""
         from freesail.core import replay as replay_mod
 
-        path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+        path = self.saves_dir / replay_mod.save_name(world)
         path.parent.mkdir(parents=True, exist_ok=True)
-        written = str(replay_mod.save_to_file(world, path))
-        self.say(
-            f"FreeSail: saved to {written} ({reason}); the log's digest is "
-            f"{world.log.digest()[:16]}."
-        )
-        return written
+
+        def told(whole: Any) -> None:
+            # the digest, so the owner can check a replay of the file against it (the
+            # console's `replay` prints the same sixteen characters)
+            self.say(
+                f"FreeSail: saved to {path} ({reason}); the log's digest is "
+                f"{whole.log.digest()[:16]}."
+            )
+
+        return str(replay_mod.save_to_file(world, path, then=told))
 
     # -- stationing ------------------------------------------------------------------
 
@@ -1090,18 +1099,8 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            from freesail.core import replay as replay_mod
-
-            path = self.saves_dir / f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            written = str(replay_mod.save_to_file(world, path))
+            written = self._save_the_game(world, reason)
             seat.saves.append(written)
-            # the digest, so the owner can check a replay of the file against it (the
-            # console's `replay` prints the same sixteen characters)
-            self.say(
-                f"FreeSail: saved to {written} ({reason}); the log's digest is "
-                f"{world.log.digest()[:16]}."
-            )
             return written
 
         return save

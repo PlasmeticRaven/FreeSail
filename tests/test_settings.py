@@ -228,10 +228,39 @@ def test_the_views_table_has_every_part_on_and_the_flat_light_by_default():
     """Every part the new view draws is on by default, as the owner played the pilot, and the
     hull's light is the pilot's flat one (nudge 205); the table names every part, built or not."""
     view = S.check_settings({})["view"]
-    assert {k for k in view if k != "hull_light"} == set(S.VIEW_PARTS)
+    assert {k for k in view if k not in ("hull_light", S.SHIPS_MOST)} == set(S.VIEW_PARTS)
+    assert view[S.SHIPS_MOST] is None  # as many as may be at full detail
     assert all(view[part] is True for part in S.VIEW_PARTS)
     assert view["hull_light"] == "flat"
     assert S.view_table({}) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+@pytest.mark.parametrize(
+    ("said", "kept"), [(None, None), ("", None), (0, 0), (4, 4), ("20", 20), (12.0, 12)]
+)
+def test_the_most_ships_the_view_draws_is_a_whole_number_or_left_empty(tmp_path, said, kept):
+    path = tmp_path / "settings.yaml"
+    S.save_settings({"view": {S.SHIPS_MOST: said}}, path)
+    assert S.load_settings(path)["view"][S.SHIPS_MOST] == kept
+
+
+def test_a_settings_file_from_before_the_most_ships_is_read_as_it_stands(tmp_path):
+    """Gate m8a's file, whose view has its parts and the hull's light and no more: read, the
+    rest of it kept, and the most ships as many as may be at full detail."""
+    path = tmp_path / "settings.yaml"
+    parts = {part: part != S.VIEW_PARTS[0] for part in S.VIEW_PARTS}
+    before = {"view": {**parts, "hull_light": S.HULL_LIGHTS[-1]}}
+    path.write_text(yaml.safe_dump(before), encoding="utf-8")
+    view = S.load_settings(path)["view"]
+    assert view == {**before["view"], S.SHIPS_MOST: None}
+
+
+@pytest.mark.parametrize("said", [-1, 2.5, "many", True, [4], float("inf")])
+def test_a_most_ships_that_is_no_whole_number_is_refused_in_words(tmp_path, said):
+    path = tmp_path / "settings.yaml"
+    with pytest.raises(S.SettingsError, match="The most ships the view draws is a whole number"):
+        S.save_settings({"view": {S.SHIPS_MOST: said}}, path)
+    assert not path.exists()
 
 
 def test_a_settings_file_without_the_views_table_reads_as_every_part_on(tmp_path):
