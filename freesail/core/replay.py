@@ -2259,7 +2259,9 @@ def _notes_words(
         differ, of = int(n["differ"]), int(n["of"])
         said = f"{differ} {'entry differs' if differ == 1 else 'entries differ'}"
         if of == 0:
-            return f"{said}, none written in play"
+            # not that none was written: the station's name may be another man's book by the
+            # save (the journals' reader on de02c661: said of seventeen notes that he had written)
+            return f"{said}, which the save's journal of the station has not"
         if differ > of:
             return f"{said}, where the play wrote {of}"
         return f"{said}, of {of} written in play"

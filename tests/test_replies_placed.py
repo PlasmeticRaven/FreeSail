@@ -670,7 +670,7 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
         "One station's notes differ from the play's; the log is not touched by it, and is the "
         "play's.",
         f"The Amazon's lookout: from Morning watch (04:00), tick {kept[0]['tick']}; "
-        f"{len(kept)} entries differ, none written in play.",
+        f"{len(kept)} entries differ, which the save's journal of the station has not.",
     ]
     # a visitor's notes, kept under his station's key, named as the game names him, each ship
     # once with her capital (the lead's addendum); five stations read at a glance, the fifth
