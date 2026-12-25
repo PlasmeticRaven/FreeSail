@@ -1250,6 +1250,7 @@ SILENT_KEPT = [
     "awake",
     "asleep, the rules' officer's watch",
     "asleep, a station at the officer's",
+    "asleep, gone below first, the rules' officer's watch",
     "a captain's station sent for and standing by",
 ]
 
@@ -1274,6 +1275,8 @@ def _kept(w, kept: str):
         w.run(60)
         cap = w.people.captain
         _behind(w, cap.needs, awake=40)
+        if "gone below first" in kept:
+            w.submit("go below")
         said = w.submit("sleep")
         assert said.text.startswith("You turn in below"), said.text
         return
