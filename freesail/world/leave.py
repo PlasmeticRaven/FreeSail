@@ -12,11 +12,13 @@ Four rules, each one a captain could be told in a line:
 2. A word gives leave for the orders in it, however he puts them, but for what three closed classes
    of words bar: a "no" of any kind ("do not", "you cannot", "let no one"), a verb that takes back
    ("cancel my order to tack ship"), and what waits for him ("when I give the word", "wait for my
-   word to"). They bar what they bear on, and not a sentence they stand in ("tack ship without
-   delay"). What he keeps to himself ("I shall tack ship at noon"), asks or doubts is none either.
+   word to", "only with the captain's leave"). They bar what they bear on, and not a sentence they
+   stand in ("tack ship without delay"). What he keeps to himself ("I shall tack ship at noon"),
+   asks or doubts is none either.
    Where it cannot be sure there is leave there is none, and he says it plainer.
-3. Leave ends when he forbids the thing, takes his word back ("belay that", "as you were"), or
-   gives an order that undoes it: by the vocabulary's own pairs (set and take in, heave to and
+3. His latest word governs. Leave ends when he forbids the thing, holds it for his word ("tack
+   ship, but not till I say"), takes his word back ("belay that", "as you were"), or gives an order
+   that undoes it: by the vocabulary's own pairs (set and take in, heave to and
    fill away), the yards braced another way, or another course by its name. A word with its own
    time to come ("at sunset"), or an "if", ends nothing; nor does one that goes with the first
    ("set the royals", "trim the royals").
@@ -134,19 +136,30 @@ _HIS_ORDER = re.compile(r"\b(?:orders?|leave|permission|word|command) (?:for you
 # "not before eight bells", which is the officer's own to judge
 _NOT_THIS = re.compile(r"(?i)\b((?:do not|don['\u2019]?t|never|by no means|on no account))\s*:\s*")
 _FIRST = re.compile(r"\b(?:before you|hold till|hold until)\b")  # "call me before you tack ship"
-# (c) What holds an order for the captain's word: no leave, and no end of any. "Till I come up" and
-# "when she is round" hold nothing; nor does an "only" after the order that is not of his word
+# (c) What holds an order for the captain's word, his own or "the captain's": no leave till he gives
+# it, and what he had given before is held with it, for his latest word governs. "Till I come up"
+# and "when she is round" hold nothing; nor does an "only" after the order that is not of his word
 # ("come up a quarter point only"), as captains have said it
+_THEN = "(?:when|whenever|once|if|as soon as|unless|after|the moment|till|until)"
 _HIS_WORD = (
     r"(?<!not )(?<!don t )wait\w* (?:for|till|until)"
     r"|(?:when|whenever|once|if|as soon as|unless|after|the moment) i"
-    r"|(?:till|until) i (?:say|tell|call|give|order)|not (?:before|till|until) i"
+    r"|(?:till|until) i (?:say|tell|call|give|order)|not (?:before|till|until) i|not without my"
+    rf"|{_THEN} the captain (?:says|gives|tells|orders|calls|bids)"
+    rf"|{_THEN} you (?:have|ve|hear|get|receive)(?: \w+){{0,2}} (?:me|my|the captain s)"
     r"|(?:on|at|by|with|for) my (?:\w+ )?(?:order|word|command|signal|mark|leave|say so|call)"
+    r"|(?:on|at|by|with) the captain s (?:\w+ )?(?:order|word|command|signal|mark|leave|call)"
     r"|(?:when|if|as|unless) (?:told|called|ordered|bid)|leave it to me|for me to"
 )
+# "Only at my bidding", "only after asking me"
+_OF_HIM = r"\bonly (?!then\b)(?:\w+ ){0,6}?(?:me|i \w+|(?:my|the captain(?: s)?) (?:\w+ )?\w+)$"
+_ONLY_HIS = re.compile(_OF_HIM)
 _BEFORE_HIS_WORD = re.compile(r"\bonly\b|\bwait\w*(?: to)?$")
 _AT_HIS_WORD = re.compile(rf"\b(?:{_HIS_WORD})\b")
-_HOLDS_THE_LAST = re.compile(rf"^(?:(?:but|and|only) )*(?:{_HIS_WORD})\b")
+_HOLDS_THE_LAST = re.compile(
+    rf"^(?:(?:but|and|only) )*(?:{_HIS_WORD})\b"
+    rf"|^(?:(?:but|and) )*(?=only (?:after|when|if|once|on|at|by|with)\b){_OF_HIM}"
+)
 # "If it comes to where you have to unmoor, you may": the order before is asked for
 _GRANTS_THE_LAST = re.compile(r"^(?:(?:then|yes|sir) )*you (?:may|can)(?: do (?:so|it|that))?$")
 # "...tack ship; no, don't"
@@ -200,9 +213,10 @@ _TOLD_OF = re.compile(
     r"|(?:order|orders|ordered) the (?:squadron|fleet|convoy)"
     r"|the (?:day|night|last time|first time) (?:we|i|you|she)"
     r"|(?:if|had) (?:we|i|you|she|they|he)(?! (?:please|like|will|can|could|would))"
-    r"|(?:too \w+|how|how long|when|failed|took .*|(?:was|were) (?:\w+|about)|to me"
+    r"|(?:too \w+|how|how long|when|failed|took .*|(?:was|were) (?:\w+|about)"
+    r"|(?<!leave it )to me"
     r"|an? (?:poor|bad|ill) \w+|in no \w+|^a signal) to)\b"
-    r"|^(?!.* you to$|(?:he|they) (?:is|are) to$)"
+    r"|^(?!.* you to$|(?:he|they) (?:is|are) to$|(?:that )?he has (?:my|the captain s) \w+ to$)"
     r"(?:they|he|she|the (?!(?:hands|people|watch|men|crew|guns|other|larboard|starboard"
     r"|officer|captain|lieutenant|master|mate|bosun|boatswain|gunner"
     r"|carpenter|helmsman|topmen|order|orders|signal|plan|ship|best|thing)\b)\w+)\b"
@@ -266,6 +280,7 @@ _ASKING = re.compile(
             rf"(?:the captain s|the|my|your) {_ORDERED} (?:is|are)(?: now)?"
             r" (?:to|for you to|that you)",
             r"(?:the captain s|my) compliments(?: and)?",
+            rf"(?:that )?he (?:may|is to|has (?:my|the captain s) {_ORDERED} to)",
             rf"(?:have|let) (?:them|her|him|us|{_WHO})(?: (?:to|now|all))*",
             rf"(?:get|set|send|put|tell|bid|order) (?:them|her|him|{_WHO})(?: all)? to",
             r"i d|keep(?: her| on)?(?: settled| steady)?|take her (?:in|out|round|over) (?:to|and)",
@@ -361,8 +376,12 @@ def _clauses(sentence: str) -> list[_Clause]:
             struck = BARS if forbidden or himself else HOLDS if held else ""
             out.append(_Clause(piece, struck, joint if at == 0 else ""))
         alone = _FORBID_ALONE.match(c) is not None or (alone and joint == ",")
-        # a "no" of the case he gives it for is not the order's: "if there is no wind to trim to"
-        his = _THE_CASE.sub(" ", _NO_FORBIDDING.sub(" ", c))
+        # a "no" of the case he gives it for is not the order's: "you may brace the yards if there
+        # is no wind to trim to". A case said first may have it after: "if it blows do not"
+        his = _NO_FORBIDDING.sub(" ", c)
+        case = _THE_CASE.search(his)
+        if case is not None and _asked(his[: case.start()].strip()) != ASKS:
+            his = his[: case.start()]
         forbidden = forbidden or _FORBID.search(his) is not None
         himself = himself or _HIMSELF.search(c) is not None
         held = held or _HOLDS_THE_REST.search(c) is not None
@@ -539,10 +558,9 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                 after = _norm(words).partition(text)[2].strip()
                 rest = " ".join(run[at + n : ends[used - 1]])
                 if how != BARS:
-                    how = c.struck or (HOLDS if _AT_HIS_WORD.search(rest) else how)
+                    how = c.struck or (HOLDS if _waits(rest) else how)
                 late = _NOT_YET.search(f"{' '.join(run[:at])} {rest}") is not None
-                if how != HOLDS:
-                    out.append(Heard(text, how == ASKS, late, after))
+                out.append(Heard(text, how == ASKS, late, after))
                 k, last = k + used, None
                 continue
             if took is None:
@@ -565,9 +583,6 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                 if asks and not _NOT_YET.search(f"{head} {rest}"):
                     if not _gear(ship, f"belay the {rest}"):
                         out.append(None)
-                k, last = k + used, None
-                continue
-            if how == HOLDS:
                 k, last = k + used, None
                 continue
             around = f"{head} {rest} {clauses[k - 1].words if k and c.joint == ',' else ''}"
@@ -620,7 +635,12 @@ def _no(words: str) -> bool:
 def barred(words: str) -> bool:
     """Whether his words hold one of the three classes that bar leave (`allow_by_name`)."""
     said = _norm(words)
-    return _no(said) or _AT_HIS_WORD.search(said) is not None
+    return _no(said) or _waits(said)
+
+
+def _waits(words: str) -> bool:
+    """Whether they hold an order for the captain's word."""
+    return _AT_HIS_WORD.search(words) is not None or _ONLY_HIS.search(words) is not None
 
 
 def _asked(head: str) -> str:
@@ -693,7 +713,7 @@ def _order_at(run: list[str], ends: list[int], read: Any, granted: bool = False)
             how = BARS  # "my order to tack ship is cancelled"
         elif how in (ASKS, TALK) and _SPOKEN_OF.match(rest):
             continue
-        elif how != BARS and _AT_HIS_WORD.search(rest):
+        elif how != BARS and _waits(rest):
             how = HOLDS
         return at, *found, how
     return None
@@ -976,9 +996,9 @@ def names_no_other(ship: Any, vocab: Any, given: Leave, order: Any) -> bool:
     return not asked & less and (not asked or not of or asked <= of)
 
 
-def without(ship: Any, vocab: Any, stands: list[Leave], verb: str) -> list[Leave]:
+def without(ship: Any, vocab: Any, stands: list[Leave], verb: str, said: str) -> list[Leave]:
     """What is left when he takes back an order by its name alone ("you may not set"), whatever
-    thing it was of."""
+    thing it was of, and whatever begins with his words: "you may not let go", of an anchor."""
 
     def of(x: Leave) -> str | None:
         return (
@@ -987,7 +1007,8 @@ def without(ship: Any, vocab: Any, stands: list[Leave], verb: str) -> list[Leave
             else getattr(_read(ship, vocab, x.text), "verb", None)
         )
 
-    return [x for x in stands if of(x) != verb]
+    name = f"{_plain(said)} "
+    return [x for x in stands if of(x) != verb and not f"{_plain(x.text)} ".startswith(name)]
 
 
 def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
