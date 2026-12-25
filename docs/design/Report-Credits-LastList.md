@@ -973,3 +973,9 @@ I had tried only "tick 60" before. This is tried on the trunk's code (`cb663cd6`
 **Whether that is grave is the lead's to say.** No save or purse is lost. A model asked for by nobody's intent does touch the plan's "conduct of a model's consent".
 
 **If it is wanted sooner, the frame can go alone, without the rest of the rule.** The server would send one phrase, `frame-ancestors 'none'`, with every answer. It is a change to `freesail/ui/guard.py` only, and stops nothing a page loads, so it needs neither the pilots nor the new wait in the browser tests. I tried it in a scratch copy of the trunk: the other site gets no page, and the server's, console's, harbour's and painter's tests pass (158, both tiers, in Chromium). It would be a small hash with one test, and one reader. **I've built nothing in the repository, and the rule stays held as ruled unless you say otherwise.**
+
+## 2026-12-25, 08:55 UTC, after nudge 584: carried fault 397 is built, on its own branch
+
+**The branch is `claude/pkg-90-no-frames`, the hash `5bcfb490`, one commit on the trunk at `b3df5807`. Its report is `docs/design/Report-NoFrames.md` on that branch, and what I write of it from now on goes there.** It is not named yet: its tests here and its check on both systems (2672) are running.
+
+Two things to know now. Nothing of the game's own shows one of its pages in a frame, so nothing needs the phrase widened. And the phrase is put around the web framework's whole stack, still in `guard.py` alone: the framework answers an unhandled error from outside the guard, and that answer would have gone without it.
