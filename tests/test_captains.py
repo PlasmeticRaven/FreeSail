@@ -272,12 +272,13 @@ def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
         # way to Morlaix's first mark from the Iroise. The leg to the first crosses the isle's
         # bank, which the search never tries (carried fault 170), so she is refused still. On
         # package 147's chart the first lies a cable off its old place, the second by St Matthew's
-        # (old: 48 22.4 N 4 51.6 W and 48 21.2 N 4 52.7 W), and they do not alternate
+        # (old: 48 22.4 N 4 51.6 W and 48 21.2 N 4 52.7 W; the second 4 48.0 W before the harbours'
+        # rule), and they do not alternate
         pytest.param(
             "channel-west",
             (48.0, -5.6),
             (48.75, -(3 + 52.8 / 60)),
-            ["48 22.3 N 4 51.6 W", "48 25.3 N 4 48.0 W"],
+            ["48 22.3 N 4 51.6 W", "48 25.3 N 4 47.9 W"],
             "crosses the land on the leg to 48 22.3 N 4 51.6 W",
             id="Beniguet, bound for Morlaix",
         ),
