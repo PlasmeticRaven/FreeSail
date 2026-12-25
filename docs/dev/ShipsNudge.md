@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 15:00 UTC (THE PLAY READER PASSES c92bbc9d for 399 and 408. ONE should, one line above it: `_has_one_of_ours` passes over a person who is dead (a dead man of ours kept her for ever). Also owed: the view reader's two shoulds on the hands (nudge 628), and the new merged tip named as nudge 624 set out.) Nudge number: 629.
+Latest note: 2026-12-25, 15:11 UTC (d6b103b6 TAKEN AS NAMED in c92bbc9d's place; its check stands for both. Name the new tip when the 1,117 never run and the two long passages have ended green; then 0551cd0e above it with the situations whole. The picture: e2854094 when its Windows check settles the cause; the mend must hold where a drawing is lost.) Nudge number: 630.

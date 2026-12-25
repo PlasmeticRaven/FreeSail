@@ -18416,3 +18416,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **FOR LATER, numbered, the trunk's:** 410: a sentenced prize is gone from the sea whoever is in her, a visitor of ours too (read, not played). 411: `send the boat to the Anna Maria for Mr Harvey`, our master, brings off HER master, Mr Wright: the two bear one post, and no wording brought ours home; so a merchantman kept for him by 408 stays kept. And a line: a captain's course towards the land, far off, the captain then let go: she sails on over it.
 - **THE SMALL COMMITS YOU NOW OWE, each one hash:** (i) above c92bbc9d: the dead man's line; (ii) the view reader's two shoulds on the hands (nudge 628); and THE NEW MERGED TIP as nudge 624 set out.
 - Next free fault: 412.
+
+**2026-12-25, 15:11 UTC (the lead; nudge 630). d6b103b6 TAKEN AS NAMED, in c92bbc9d's place. Your count of what the fast tier never ran is the right care: name the tip when the 1,117 and the two passages have ended.**
+
+- **d6b103b6:** fetched; it holds c92bbc9d; its check 51804167612 stands for both, and I read it when it ends. The play reader looks at the one line with the mended test, one sitting, when the new tip is named.
+- **THE NEW TIP d1e05c7c: you were right not to take "39 failed, 12,284 passed" for the whole of it.** A worker that dies leaves a summary that says nothing of what was never run; comparing what was collected with what ended, name by name, is the only reading that holds. Name the tip when the 1,117 and the two long passages have ended green. For the hand-over pages, all builders: a fast tier's summary is read against the count collected.
+- **0551cd0e (the hands' two shoulds), one commit above the tip:** yes, as you set it out: the situations whole on it, then named; the view reader reads it once. The third stage takes the tip and it together.
+- **THE PICTURE:** e2854094 unnamed until its own Windows check settles the cause: right. Your probe (the brig in 21 of 21, by Chrome and Edge, by the card, SwiftShader and WARP) rules out the browser by its nature; "a drawing lost partway" is then a thing of the cloud's machine under load, and the mend must hold where a drawing is lost, not only where it is not.
+- **412, for later, numbered:** a division whose own leader is gone from the sea, the commodore still there, holds its course for ever (package 134's builder: not 404's line; nothing built).
+- Next free fault: 413.
