@@ -69,6 +69,24 @@ def close_served(server: Any, thread: Any, seconds: float = 10.0) -> None:
     thread.join(timeout=seconds)
 
 
+# The pages FastAPI adds to an app by itself, of its routes: the first is what the rest read, and
+# `/docs` and `/redoc` run a script from the web (carried fault 358). Neither server has them.
+FRAMEWORK_PAGES = ("/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc")
+
+
+def framework_routes(app: Any) -> list[str]:
+    """The routes of an app that the web framework answers with its own code, and not the game's:
+    those above, or any a later version adds."""
+    of = {
+        r.path: getattr(getattr(r, "endpoint", None), "__module__", "")
+        for r in app.routes
+        if hasattr(r, "path")
+    }
+    return sorted(
+        path for path, module in of.items() if module.startswith(("fastapi", "starlette"))
+    )
+
+
 def mark_of(app: Any) -> str:
     return app.state.guard.token
 

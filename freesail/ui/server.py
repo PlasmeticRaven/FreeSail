@@ -1581,7 +1581,10 @@ def create_app(
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
-    app = FastAPI(title="FreeSail", lifespan=lifespan)
+    # none of FastAPI's own pages of the routes (carried fault 358): `/docs` and `/redoc` run a
+    # script from the web at the game's address, where it could read the page's mark and give
+    # orders. With no `openapi_url` it adds none of them
+    app = FastAPI(title="FreeSail", lifespan=lifespan, openapi_url=None)
     app.state.driver = driver
     guard = guard_app(app, Guard(hosts))
     options: dict[str, Any] = {"game": game, "lockstep": driver.lockstep, "say": say}
