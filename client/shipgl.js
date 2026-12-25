@@ -2378,6 +2378,59 @@
     return (canvas && canvas.__shipglFailed) || null;
   }
 
+  /** Whether `canvas` holds all that was drawn on it: its context is there yet, and no drawing was
+   *  refused for want of memory. Asked by writing a texel and reading it back, since nothing else
+   *  tells within the task that drew: with the browser's graphics process gone, `isContextLost()` is
+   *  still false, `getError()` still nothing and the event still to come, while every drawing does
+   *  nothing and the canvas is read as empty (nudge 626). A context once lost stays so for the task:
+   *  one that answers now was there for all that went before. */
+  function whole(canvas) {
+    var c = canvas && canvas.__shipgl;
+    if (!c || c.lost || c.gl.isContextLost()) return false;
+    var gl = c.gl, got = new Uint8Array(4), err;
+    c.proof = ((c.proof || 0) % 255) + 1; // another each time
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target(c, "proofOf", 1, 1).fbo);
+    gl.clearColor(c.proof / 255, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (var n = 0; n < 8 && (err = gl.getError()) !== gl.NO_ERROR; n++) {
+      if (err === gl.OUT_OF_MEMORY || err === gl.CONTEXT_LOST_WEBGL) return false;
+    }
+    return got[0] === c.proof && got[3] === 255;
+  }
+
+  /** What is drawn on `canvas`, read from its own context: {width, height, data}, four bytes a pixel
+   *  from the top row down, as a 2D canvas's are, each pixel the mean of `by` each way, rounded down
+   *  as the browser's own scaling is. For a drawing read to be told of, and never through `drawImage`:
+   *  a browser may give that the first copy it made of this canvas over and over within a task,
+   *  whatever is drawn after it (nudge 626: on a machine whose browser had drawn nothing before, six
+   *  drawings were read as one). */
+  function pixelsOf(canvas, by) {
+    var c = canvas.__shipgl, gl = c.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    var n = W * H * 4, all = c.pixels && c.pixels.length === n ? c.pixels : (c.pixels = new Uint8Array(n));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, all);
+    var w = Math.floor(W / by), h = Math.floor(H / by), wide = 4 * w, many = by * by;
+    var out = new Uint8ClampedArray(wide * h), row = new Uint32Array(wide);
+    for (var y = 0; y < h; y++) {
+      row.fill(0);
+      for (var v = 0; v < by; v++) {
+        var at = 4 * (H - 1 - y * by - v) * W;
+        for (var i = 0; i < wide; i += 4) {
+          for (var u = 0; u < by; u++, at += 4) {
+            row[i] += all[at];
+            row[i + 1] += all[at + 1];
+            row[i + 2] += all[at + 2];
+            row[i + 3] += all[at + 3];
+          }
+        }
+      }
+      for (var j = 0, to = y * wide; j < wide; j++, to++) out[to] = Math.floor(row[j] / many);
+    }
+    return { width: w, height: h, data: out };
+  }
+
   /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
   function depthTexture(gl, size) {
     var t = gl.createTexture();
@@ -3921,6 +3974,8 @@
     viewBox: viewBox,
     available: available,
     failed: failed,
+    whole: whole,
+    pixelsOf: pixelsOf,
     styleOf: styleOf,
     sunAt: sunAt,
     lightOf: lightOf,

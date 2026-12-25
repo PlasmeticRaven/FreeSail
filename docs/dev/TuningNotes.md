@@ -49569,6 +49569,38 @@ and of the merchant brig have no such line and are unmoved; the encounter has on
 a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
 has that one line more, at tick 57,697, and no other difference.
 
+## Package 135, a ship in a model's picture said not to be in it (2026-12-25, nudge 626)
+
+`test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig` was red twice on the cloud's
+Windows, each time as the first test on its machine to draw in a browser. The page tells who is in
+a picture by drawing it again without her and comparing the two. Drawn once more on such a
+machine, with all of it kept (a scratch branch's run, 25 December):
+
+| the first picture | the page's copies of its drawings | the WebGL itself | how strong her mark | told |
+|---|---|---|---|---|
+| on a machine whose browser had drawn nothing | six, all the first one to the byte | as drawn: the last without her own ship | 0 | "cannot be made out in it" |
+| the nine after it, a browser each | each as drawn | as drawn | 623,727 | in the picture |
+
+The brig is in both pictures, pixel for pixel the same. The browser gave `drawImage` the first
+copy it had made of the canvas again and again within the task. The page now reads the WebGL
+itself (`ShipGL.pixelsOf`), and that is the old reading to the byte in all 19 drawings of six
+pictures: no strength moves. It costs about 80 ms of a picture's 1.3 s.
+
+**A drawing lost on the way is another fault, found beside it.** With the browser's graphics
+process killed at a drawing (SIGKILL), and the same by its own `WEBGL_lose_context`:
+
+| lost | the picture | how strong her mark | what a model was told of her | now |
+|---|---|---|---|---|
+| never | whole | 623,727 | she is in the picture | the same |
+| as she is drawn | empty | 0 | she "cannot be made out in it, so small or so faint" | drawn again: 623,727 |
+| in the telling | whole | 3,178,849, the emptiness taken for her | she is in the picture | drawn again: 623,727 |
+
+**The test's floor for a picture moved.** It was a spread over 5.0 in the whole picture, which an
+empty view passed at 6.1, by the caption's band alone. It is now a spread over 5.0 in the view
+under the band: 0.0 for an empty one, and 16.4 to 77.5 for the test's seven. The brig is looked
+for in the picture itself too, 50 pixels of her or more against one drawn with no ship in sight:
+130 are hers.
+
 ## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
 
 The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build machine.
