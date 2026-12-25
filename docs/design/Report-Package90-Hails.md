@@ -818,3 +818,31 @@ now: that file whole with 22 others, every one that asks who holds a station; an
 (7.5). The cloud's whole suite on 4dd33e5d (51700971656): all six slow shards and the lint green.
 
 I name the first hash in entry 10, when these are read, and not before.
+
+### 9.1 The sleep under the second hash (06:47 UTC): played with 87dfbf87 itself, in a join kept here and not pushed
+
+**Who answers for a player asleep, whom the hail itself wakes?** The sleep's line wakes him as the urgent
+line is written, inside the same second.
+
+| How the hail comes | The second hash as it was, a900f253 | Now, **72a76348** |
+|---|---|---|
+| another ship's captain gives the order to hail | **nobody:** he is awake and on deck by the time my deck asks, so it is left to him | Mr Pearce, with her name, in that second |
+| a ship's own first hail, as she comes within hail | Mr Pearce | the same |
+| her next hail, he now on deck | left to him | the same |
+
+So it was half wrong, and it is mended: **who has the deck is asked as the hail comes, before its line is
+written.** The officer had the deck when she hailed, and he answers. The player is told "You wake, on the
+quarterdeck." as she hails, and then reads the answer. One scene holds it by both roads, with a stand-in for the
+sleep's line; the mend taken out, it fails. On 72a76348, without the sleep: `test_hails`,
+`test_seated_later` and `test_conftest_lists` whole, 131 passed.
+
+- **His own consort within hail:** with the sleep in, he is woken and carried up, as you say. The new hash
+  below ends it.
+- **Truth 7-897, as the sleep's line has it:** passes in the join.
+- **The join's own run** (`test_hails`, `test_seated_later`, `test_stays_below`, `test_friend_and_foe_136` and
+  the truths that name a hail): 226 passed, 3 failed. **The three are scenes of mine that expect the captain
+  to be sent for,** asleep below, asleep on deck, and asleep under French colours. He is not sent for now,
+  being awake and there. They fail at that line alone, and change when the sleep is passed and joined.
+
+**The ship that makes no first hail to her own company** is built as a hash of its own, from the trunk, on
+`claude/pkg-90-own-company`, f66ae91f. Its report is there, with what moves under a heading of its own.
