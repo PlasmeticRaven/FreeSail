@@ -859,7 +859,7 @@ Firefox and Safari: only Chromium is here. A game opened at an address like `[::
 
 ## 2026-12-25, after nudge 527: carried fault 358 mended alone, `01020938`; its checks are running
 
-**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages`,** made on the trunk at `8a577c83`. It is ready for its reader. **I name it when its check is green on both systems** (run 51704713223, checks 2588, started 02:03 UTC). The trunk has gained only notes since.
+**`010209385f6bb55ba6cb66016160fc061a03ab88` on `claude/pkg-90-framework-pages`,** made on the trunk at `8a577c83`. It is ready for its reader. **I name it when its check is green on both systems** (run 51704713223, checks 2588, asked for at 01:50 UTC and still queued at 02:21; I first wrote here that it started at 02:03, which was wrong). The trunk has gained only notes since.
 
 **What it does.** FastAPI adds its own pages only when an app has an `openapi_url`. Both apps are now made with none, in `freesail/ui/server.py` and `freesail/ui/console.py`: one setting in each, and a comment.
 
@@ -881,6 +881,11 @@ Firefox and Safari: only Chromium is here. A game opened at an address like `[::
 
 **The tests, one at each server** (`tests/test_server.py`, `tests/test_console.py`): each of the four answers as a page that is not there; no route of the app is answered by the framework's own code, whatever a later version may add; and the game's pages and doors answer. With either server put back as it was, its own test fails and the other passes. No test was changed.
 
-**Run here:** 196 passed in 3:26, none skipped: both tiers, with Chromium, of the server's, console's, agents', credits' (two files), painter's and downloads' tests. The doors', the harbour's, the guard's and the browser plans are running.
+**Linux is seen, here: 794 passed on `01020938`, none failed or skipped** (this container, Python 3.13, both tiers, with Chromium):
+
+- 196 in 3:26: the server's, console's, agents', credits' (two files), painter's and downloads' tests.
+- 598 in 22:23: the harbour's, the page keys', the clock's fault's, the pictures', the doors' (MCP, Claude's, the outside door, the wardroom's, the sail keys') and the browser plans, with the known truths on the guard, the pages and the doors.
+
+The cloud's check is still wanted for the rest of the quick tier, on both systems.
 
 **The frame:** thank you. `frame-ancestors 'none'` goes into the pages' rule, with a test that another address can't show the game, and my trial in its report. The rule waits for the pilots.
