@@ -235,6 +235,33 @@ def order(world: Any, text: str, actor: str, said: str | None, routine: bool) ->
         frames.pop()
 
 
+def with_its_person(h: Any) -> None:
+    """A station's move to the ship its person is in, made as it is taken again
+    (`movement.station_with_its_person`): an act of its own, which a replay makes again. What it
+    writes is the move's, and not journaled besides."""
+    from freesail.world.movement import station_with_its_person
+
+    was, name = h.world, h.station.name
+    with aside(was):
+        moved = station_with_its_person(h)
+    if moved:
+        record(was, name, "with_its_person", True)
+
+
+def seat_at(world: Any, station: str) -> Any:
+    """The seat an act was written for: the one at the station, else the one that was let go under
+    that name in this ship and has gone from her with its man since. In an older build it stayed
+    where it was, and whoever was seated there next left under that name, for good it may be (the
+    journals' reader on f8be637e; nudge 529). None for none."""
+    from freesail.agents.harness import harnesses_of, hull_id_of
+
+    here = (getattr(world, "agents", None) or {}).get(station)
+    if here is not None:
+        return here
+    at = (hull_id_of(world), station)
+    return next((h for _hull, h in harnesses_of(world) if h._let_go_at == at), None)
+
+
 def note(world: Any, station: str, entry: Any) -> None:
     """An entry in a station's journal, journaled when a station is acting."""
     if capturing(world):
@@ -269,6 +296,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                 # at the end of the outermost act (the state is journaled before each
                 # order besides, which is all an act in the middle could have read)
                 _sync(world)
+                if self.world is not world:
+                    _sync(self.world)  # it went to another hull meanwhile
 
     return acting
 
@@ -468,11 +497,12 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
                 None,
             )
         if journal is None:
-            journal = journal_of(world, station)
+            seat = None if station in agents else seat_at(world, station)
+            journal = journal_of(world, station) if seat is None else seat.journal
         journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
         return
     if "state" in entry:
-        h = world.agents.get(station)
+        h = seat_at(world, station)
         if h is not None:
             apply_state(h, entry["state"])
         return
@@ -485,6 +515,15 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         if kind in entry:
             applier(world, station, entry[kind])
             return
+
+
+def _with_its_person(world: Any, station: str, payload: Any) -> None:
+    """The station's move to its person's ship as it was taken again (`with_its_person`)."""
+    from freesail.world.movement import station_with_its_person
+
+    h = (getattr(world, "agents", None) or {}).get(station)
+    if h is not None:
+        station_with_its_person(h)
 
 
 def _working_told(world: Any, station: str, payload: Any) -> None:
@@ -514,6 +553,7 @@ def _world_order(world: Any, station: str, payload: Any) -> None:
 
 # Appliers for acts of other kinds (`record`), by kind: `fn(world, station, payload)`.
 APPLIERS: dict[str, Callable[[Any, str, Any], None]] = {
+    "with_its_person": _with_its_person,
     "working_told": _working_told,
     "world_order": _world_order,
 }

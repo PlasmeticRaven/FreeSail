@@ -564,6 +564,9 @@ def replay(
         # the stations take up the game where the replay leaves them, their record the
         # save's transcript as far as the replay went; each hull's by her block
         blocks = [("", data)] + [(str(b.get("id") or ""), b) for b in data.get("hulls") or []]
+        # by its identity, in whatever ship it is now: a prize's captain's is written in the block
+        # of the ship he was first seated in, by the station he had there, which another may hold
+        by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
             hull = world.hulls.get(hid) if hid else world
             if hull is None:
@@ -572,6 +575,8 @@ def replay(
                 str((r.get("station") or {}).get("name")): r for r in block.get("agents") or []
             }
             for name, h in (hull.__dict__.get("agents") if hid else hull.agents).items():
+                if h.ident in by_ident:
+                    records[name] = by_ident[h.ident]
                 kept = [
                     e
                     for e in (records.get(name) or {}).get("transcript") or []
@@ -2053,6 +2058,9 @@ def load_report(
                         "was saved, under this build's rules."
                     ]
                 report.words += followed_body_words(data, "checkpoint")
+                from freesail.world import movement
+
+                report.words += movement.in_no_boat_at_load(world)
                 return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
