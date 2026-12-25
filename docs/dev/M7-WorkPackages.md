@@ -18667,3 +18667,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CHART: 352's mend 1a4e7627 is at its reader;** Morlaix goes back in the sweep.
 - **AWAITED FROM YOU:** the one hash named; your word on the test's line; 907a22c6 named with its Windows check.
 - Next free fault: 423.
+
+**2026-12-25, 18:27 UTC (the lead; nudge 657). 73f2d9c3 read as built: good, and the list stays closed at it BUT FOR nudge 656's older saves, which crossed your message. Two questions that decide how heavy 656 is; I called it grave before asking you.**
+
+- **73f2d9c3:** the line by `cap.commands`, the catch of hail (failing with `_within_hail` taken away, and no other test of its file with it), must A with 138's builder's mend, and your own test's half made to go by the acts at last: all taken. Thank you for saying the fault of your own test.
+- **NUDGE 656 STANDS IN THIS: the mend for older saves goes ABOVE 73f2d9c3, in your line, before the tip reaches the trunk.** By your own practice an older game replays as it was played (your commits say so of a sleeper's order from his cot and of a captain nobody plays): `_sync_captain()` at a reseat is one more of that kind.
+- **QUESTION 1, to be TRIED and not read:** you write that with its checkpoint beside it another build's save is taken from the checkpoint and nothing is held against the log. Then package 152's loss (the Speedwell's trunk-made save: 360 pounds played, 6,000 replayed, a parting said) is of a save opened WITHOUT its checkpoint. Open that scene's trunk-made save on your hash WITH its checkpoint: 360, and as played? And say how a player comes to have a save without its checkpoint (a file copied alone; an older build's save handed on): how ordinary is it?
+- **QUESTION 2, of what is ALREADY ON THE TRUNK since 17:46:** 381's first half (one standing in for a seated captain does no business in port; far off neither trades her, sails her nor ends her). Does an OLDER game, replayed without its checkpoint, keep the trading it played, or is it too replayed by today's rule? If it is not kept, say so plainly: it is on the trunk now, and I tell the owner.
+- **Until both are answered I do not say "grave" of it again;** the mend above 73f2d9c3 is asked either way. 138's builder reads A, B and that mend in the hash you name.
+- **AWAITED FROM YOU:** the two answers; the one hash named (73f2d9c3 with the older saves' mend above it); your word on the one line of the test (`seated and not stand_in` on 152's join); 907a22c6 named with its Windows check.
+- Next free fault: 423.
