@@ -3872,3 +3872,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - JOURNALS' READER early word: MUST on 148's 8a4ad114 (sleeper woken by a line that is no order: awake in play, asleep in replay). RULED: the waking written as its own input, replay wakes at it. 148 told (fired 11:14): one commit above 8a4ad114, named again.
 - SHIPS (11:1x): the company's 36 files read whole (no pinned day moved). Nothing of the ships session is running on the owner's PC; the owner may restart the app (the PROBE trial goes with the restart: Chat first, nothing set); the ships session may be SILENT a while. Merged tip 7db4541c waits for 138's commit (~half an hour after its hash).
 - STAGE 2b's WHOLE RUN waits only for the door's reader's two delta readings (c60ee3da, d046defb).
+- 11:16: 152 (11:11): probe's check 51754909519 on b8bcc2a0 GREEN both systems by its reading (READ ITS SIX JOBS MYSELF before staging); step 2's tip 703bcd3c: fourteen files green; fast tier still running on its machine. Answer to 3.7 (YES: owner's window only, plain in-world words, nothing unearned) stamped 11:18 trig_01FkNfowzViDLdwrmRm3tVQx TO FIRE.
+
+== 25 Dec 11:22 UTC ==
+- Nudge 604 pushed. NEXT NUDGE 605. NEXT FREE FAULT 404.
+- TRUNK CHECK 51752828659 on f35ec208 READ: GREEN, six jobs: Linux 4,612 + 3,990 + 3,964; Windows 4,612 + 3,989 + 3,962; no FAILED; known skips only. OWNER TOLD (11:2x closing). DONE: remove it from the check-in text.
+- 11:18 fired 152 (3.7 answered yes). Run 331 at 11:18: 6 green, 8 running.
