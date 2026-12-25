@@ -42,6 +42,7 @@ from freesail.orders.errors import OrderError
 __all__ = [
     "HAIL_PATH",
     "answer_by_table",
+    "exchange",
     "exchange_words",
     "hail_order",
     "nation_in_words",
@@ -72,12 +73,20 @@ def questions_in(words: str) -> list[str]:
     return found or ["what ship"]
 
 
+# What a cruiser's book answers to "whither bound?", whatever her nation (`hail.yaml`): it says
+# nothing of whose ship she is where she has said that herself.
+_ON_SERVICE = "on the king's service"
+
+
 def nation_in_words(nations: Any, words: str) -> str | None:
     """The nation a hail's answer names ('His Majesty's cutter', 'the Nancy of Guernsey',
-    'the French national brig'), or None: the hearer's reading of a stranger's words."""
-    low = " ".join(str(words or "").lower().split())
-    if not low or nations is None:
+    'the French national brig'), or None: the hearer's reading of a stranger's words. By what
+    she calls herself: "The French national sloop Raven. On the King's service." is a Frenchman
+    (carried fault 375); "on the King's service" and no more is one of ours."""
+    said = " ".join(str(words or "").lower().split())
+    if not said or nations is None:
         return None
+    low = said.replace(_ON_SERVICE, " ")
     if "his majesty" in low or "king's" in low or "royal navy" in low:
         return "britain"
     if "catholic majesty" in low:
@@ -99,7 +108,7 @@ def nation_in_words(nations: Any, words: str) -> str | None:
     for nid, names in ports.items():
         if any(f"of {p.lower()}" in low for p in names):
             return str(nid)
-    return None
+    return "britain" if _ON_SERVICE in said else None
 
 
 # ---------------------------------------------------------------------------
@@ -839,15 +848,21 @@ def _make_sail(world: Any, vessel: Any, other_world: Any) -> None:
 # ---------------------------------------------------------------------------
 
 
-def exchange_words(world: Any, a: Any, b: Any) -> str:
-    """The standard exchange between two far captains within hail, written once: a's
-    hail and b's answer, and b's hail and a's answer, in the table's words."""
+def exchange(world: Any, a: Any, b: Any) -> tuple[str, str, str, str]:
+    """The standard exchange between two far captains within hail, in the table's words: a's
+    hail, b's answer, b's hail, and a's answer."""
     ra = str(getattr(getattr(a, "brain", None), "role", "") or "merchant")
     rb = str(getattr(getattr(b, "brain", None), "role", "") or "merchant")
     ha, hb = standard_hail(ra), standard_hail(rb)
     answer_b = answer_by_table(world, b, ha)
     answer_a = answer_by_table(world, a, hb)
-    return f"'{ha}' '{answer_b}' '{hb}' '{answer_a}'"
+    return ha, answer_b, hb, answer_a
+
+
+def exchange_words(said: tuple[str, str, str, str]) -> str:
+    """The exchange written once, as it is heard across the water. Not to be read back out of
+    this line: an answer may hold the mark it is quoted by ("His Majesty's"; carried fault 375)."""
+    return " ".join(f"'{words}'" for words in said)
 
 
 def _cap(words: str) -> str:

@@ -887,10 +887,9 @@ class FarCaptain(Judgement):
             from freesail.world import signalling
 
             nations = getattr(self.world, "nations", None)
-            words = H.exchange_words(self.world, self.vessel, other)
-            answers = [w for w in words.split("'") if w.strip()]
-            theirs = answers[1] if len(answers) > 1 else ""
-            mine = answers[3] if len(answers) > 3 else ""
+            said = H.exchange(self.world, self.vessel, other)
+            words = H.exchange_words(said)
+            _, theirs, _, mine = said
             n_theirs = H.nation_in_words(nations, theirs)
             n_mine = H.nation_in_words(nations, mine)
             if n_theirs and nations is not None:
