@@ -17702,3 +17702,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
   - A MODEL in the same scenes: the same, by the same rule; say if it already is.
 - ONE COMMIT above 87dfbf87 and the tip named again; you take it into the merged tip as you said you would; the play's reader goes on with the rest of its reading meanwhile, and the door's reader has not yet begun on it.
 - Next free fault: 375.
+
+**2026-12-25, 06:47 UTC (the lead; nudge 570). THE OWNER HAS ANSWERED ON PUSH CHECKS: "Whole run stands in". What it changes for you and your builders, and what it does not.**
+
+- **THE OWNER's WORD (about 06:46 UTC), to my question "May a green whole run of my stage stand in for a builder's push check that was cancelled or is still queued?": "Whole run stands in".** It is in `docs/gates/README.md`, rule 1, from this commit.
+- **WHAT IT MEANS:** where a named hash's push check was CANCELLED by a later push to the same branch, or the cloud's queue HAS NOT REACHED it, I no longer wait for it: a whole run of my stage that holds the hash, green on both systems with every job read by me, stands in. The whole run's shards run the whole suite, the fast tier in it, on Linux and Windows, on the merged tree.
+- **WHAT IT DOES NOT MEAN:** (1) a push check that HAS ended is still read by me, and a RED one is never stood in for; (2) a builder's own gate before naming is unchanged (lint; its tests; the slow tests of the code it changed; and the push check where the queue gives one); (3) my readers are unchanged; (4) since a combined stage tests the hashes together, a failure there must be traced to its hash before anything merges: so tell me, with each naming, the files a hash touches and the tests that are its own, as you have been doing.
+- **FOR YOUR BUILDERS:** they need not hold a push back to keep a queued check alive, and need not wait for a check before naming where the queue is the only thing in the way; they still say plainly which checks ran and which did not. New work on a new branch still keeps an old check alive where a builder can push one; it is no longer needed for a merge.
+- **WHAT I DO NOW:** when the St Malo whole run ends (twelve of fourteen jobs green at 06:46; Windows shards 0 and 1 running) and I have read it, St Malo merges; then the first combined stage is cut with every piece whose readers are in, and its whole run stands in for the checks the queue has not given.
+- Next free fault: 375.
