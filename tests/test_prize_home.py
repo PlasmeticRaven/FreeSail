@@ -1116,3 +1116,29 @@ def test_fault_221_let_go_far_off_with_an_order_over_his_head_he_does_not_keep_h
     _ordered(w, f'squadron "{sq.name}": detach Nancy')
     _asleep(w, brig)
     _her_way_in_from_mounts_bay(w, brig, captain)
+
+
+@pytest.mark.parametrize("road", ["detached", "dissolved", "released"])
+def test_fault_395_a_trader_asleep_in_company_parts_and_her_captain_takes_her_in(
+    off_falmouth, road
+):
+    """A merchantman with a whole company falls asleep at her station and is let go there: her
+    captain sleeps through it, and his voyage is laid from where she is as she parts. OLD
+    (590287e1): gone from the sea a second after, and her people with her."""
+    w, sq, brig, _captain = _a_merchant_let_go(off_falmouth)
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    w.run(180)
+    _asleep(w, brig)
+    w.run(120)
+    assert brig.plan == [("station", sq.id)] and not brig.crew.awake
+    if road == "detached":
+        _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    elif road == "dissolved":
+        _ordered(w, f'squadron "{sq.name}": dissolve')
+    else:
+        _ordered(w, 'ship "Nancy": under the orders of nobody')
+    w.run(1200)
+    assert brig in w.vessels.vessels and not brig.done and not brig.crew.awake
+    assert w.squadrons.of(brig.id) is None and brig.brain.state == "on passage"
+    marks = [leg[2] for leg in brig.plan if leg[0] == "to"]
+    assert marks and marks[-1] == "Carrick Road" and brig.speed_kn > 1.0
