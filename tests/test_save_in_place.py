@@ -16,12 +16,15 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from freesail.api.session import ship_factory
 from freesail.core import replay
+from freesail.core.world import World
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from tests.test_crews import hove_to_world
 
 ROOT = Path(__file__).resolve().parents[1]
 PASSAGE = "data/scenarios/gate-5b-passage.yaml"
@@ -751,3 +754,25 @@ def test_truth_7_998_the_old_files_permissions_are_kept(tmp_path):
     before = game.stat().st_mode
     replay.save_to_file(_game(5), game, checkpoint=False)
     assert game.stat().st_mode == before and game.read_text().startswith("{")
+
+
+def test_truth_7_998_a_save_that_fails_at_the_seconds_end_is_named(tmp_path, monkeypatch, capsys):
+    """Asked in the middle of a second it is written at the end of it, and where that failed whoever
+    ran the game was told of an error and not of what."""
+    w = hove_to_world()
+    path, whole = tmp_path / "the game.json", World._second
+
+    def asks(self: World) -> None:
+        whole(self)
+        if self.is_followed:
+            replay.save_to_file(self, path)
+
+    def no_room(*_a: Any, **_k: Any) -> Any:
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(World, "_second", asks)
+    monkeypatch.setattr(replay, "_saved", no_room)
+    w.run(1)
+    said = capsys.readouterr().err
+    assert f"Not done at the second's end: the save {path}: OSError: no space left" in said
+    assert w.fault is None and w.clock.tick == 1

@@ -374,7 +374,7 @@ def save_to_file(
             if then is not None:
                 then(game, said)
 
-    world_of(world).when_whole(write)
+    world_of(world).when_whole(write, f"the save {path}")
     return path
 
 

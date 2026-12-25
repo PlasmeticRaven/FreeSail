@@ -2811,22 +2811,25 @@ class World:
         finally:
             self.__dict__.pop("_in_a_second", None)
             _DUE.pop(self, None)
-            for do in due:
+            for do, what in due:
                 try:
                     do()
                 except Exception as e:  # noqa: BLE001 - a full disk stops no clock
                     said = f"{type(e).__name__}: {e}"
-                    print(f"Not done at the second's end: {said}", file=sys.stderr, flush=True)
+                    print(
+                        f"Not done at the second's end: {what}: {said}", file=sys.stderr, flush=True
+                    )
 
-    def when_whole(self, do: Callable[[], None]) -> None:
+    def when_whole(self, do: Callable[[], None], what: str) -> None:
         """`do` now, or at the end of the second where the World is in the middle of one: what
         reads the World whole is not done with one ship's second played and another's not (a
-        save asked by a model that leaves by its own reply, which is given within the tick)."""
+        save asked by a model that leaves by its own reply, which is given within the tick).
+        `what` it is, for whoever is told that it failed there."""
         due = _DUE.get(self)
         if due is None:
             do()
         else:
-            due.append(do)
+            due.append((do, what))
 
     def _refuse_if_stopped(self) -> None:
         """A driver's line that moves the game's eye, refused in words (a `ValueError`) while
@@ -3313,7 +3316,9 @@ from freesail.world.hulls import delegated as _delegated  # noqa: E402
 _CURRENT = threading.local()
 # What waits for a World's second to be whole (`World.when_whole`), while one is worked; beside the
 # World and not on it, so that a copy taken meanwhile holds none of it
-_DUE: weakref.WeakKeyDictionary[World, list[Callable[[], None]]] = weakref.WeakKeyDictionary()
+_DUE: weakref.WeakKeyDictionary[World, list[tuple[Callable[[], None], str]]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
 def _current_hulls(world: Any) -> list[Any]:
