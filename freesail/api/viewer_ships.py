@@ -384,6 +384,13 @@ def most_pictured(world: Any) -> int:
     return min(most_served(world), SHIPS_PICTURED)
 
 
+def how_many_in_sight(world: Any) -> int:
+    """How many sails the hull has in sight, those too many to be drawn among them."""
+    if getattr(world, "position", None) is None or getattr(world, "is_observer", False):
+        return 0
+    return len(_in_sight(world))
+
+
 def ships(world: Any, most: int | None = None) -> list[dict[str, Any]]:
     """The snapshot's `ships`: each sail in sight, the nearest `most_served`, as above; none on
     the plane, for an observer with no hull followed, or with no lookout."""
