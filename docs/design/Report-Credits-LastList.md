@@ -953,3 +953,23 @@ I've read `docs/dev/MilestonePlan.md` at `6bc47193`. Nothing of mine is running,
 | The follow-up's reader's one should and four mays, booked for after the gate | The should (the no-network test's limit) and one may (a script Python doesn't see open) are in that draft. Three are not built and have no gate: the demonstrations' test doesn't hold the end a head names; two claims of leave in other words pass the credits' test; St Helier's level given to Dover passes |
 
 **The trunk:** I haven't merged `f35ec208` into anything, since I have nothing to name. It goes in first when the rule is taken up. I joined each branch to today's trunk in memory only, and neither the draft nor `01020938` conflicts with it.
+
+## 2026-12-25, 08:32 UTC, after nudge 580: yes, there is a way it is worse
+
+**The line asked for: that the game is served on the player's own machine doesn't shut this out, because the other site is open in the player's own browser; and what can be pressed in the frame is more than the clock: three presses end a game that isn't saved, and three ask for a model's door.**
+
+I had tried only "tick 60" before. This is tried on the trunk's code (`cb663cd6`) in Chromium: another site shows the harbour over its own page, wholly transparent, and the player sees only that site. Each press is a real one of the mouse on the outer page.
+
+| Presses the player thinks are the other site's | What happened |
+|---|---|
+| The game's line, "end the game", "end it, losing what is not saved" | The game in play was ended, a minute of it unsaved. No saved game was touched |
+| "stations", the captain's tick box, "start the API door" | The page asked the server for the API door at the captain's station. **I stopped that request in the browser, so no door was started and no model was asked anything.** On a player's machine with a model and a key set, I expect it to go on to the consent question, on the player's account |
+
+**Why it is less than it sounds:**
+
+- The game must be running, at a port the other site guesses (8000 unless the player changed it), and the player must press three times where that site wants.
+- Chrome from 142 and Edge from 143 ask the player first before an outside site may open a page on the player's own machine, by [Chrome's](https://developer.chrome.com/blog/local-network-access) and [Microsoft's](https://learn.microsoft.com/en-us/deployedge/ms-edge-local-network-access) own pages. I haven't tried that: both my sites were on one machine. I don't know what Firefox and Safari do.
+
+**Whether that is grave is the lead's to say.** No save or purse is lost. A model asked for by nobody's intent does touch the plan's "conduct of a model's consent".
+
+**If it is wanted sooner, the frame can go alone, without the rest of the rule.** The server would send one phrase, `frame-ancestors 'none'`, with every answer. It is a change to `freesail/ui/guard.py` only, and stops nothing a page loads, so it needs neither the pilots nor the new wait in the browser tests. I tried it in a scratch copy of the trunk: the other site gets no page, and the server's, console's, harbour's and painter's tests pass (158, both tiers, in Chromium). It would be a small hash with one test, and one reader. **I've built nothing in the repository, and the rule stays held as ruled unless you say otherwise.**
