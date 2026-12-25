@@ -49569,6 +49569,23 @@ and of the merchant brig have no such line and are unmoved; the encounter has on
 a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
 has that one line more, at tick 57,697, and no other difference.
 
+## Package 135, a model's picture whose drawing was lost (2026-12-25, nudge 626)
+
+`test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig` failed once on the cloud's Windows, on
+26809f6c: the picture drawn, and the brig not in it. Measured on the build machine, with the
+browser's graphics process killed at a drawing (SIGKILL), and the same by the browser's own
+`WEBGL_lose_context`:
+
+| lost | the picture | how strong her mark | what a model was told of her | now |
+|---|---|---|---|---|
+| never | whole | 623,727 | she is in the picture | the same |
+| as she is drawn | empty | 0 | she "cannot be made out in it, so small or so faint" | drawn again: 623,727 |
+| in the telling | whole | 3,178,849, the emptiness taken for her | she is in the picture | drawn again: 623,727 |
+
+**The test's floor for a picture moved.** It was a spread over 5.0 in the whole picture, which an
+empty view passed at 6.1, by the caption's band alone. It is now a spread over 5.0 in the view under
+the band: 0.0 for an empty one, and 16.4 to 77.5 for the test's seven.
+
 ## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
 
 The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build machine.

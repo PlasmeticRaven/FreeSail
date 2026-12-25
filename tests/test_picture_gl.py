@@ -42,7 +42,7 @@ from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.pictures import SHIP, Seat  # noqa: E402
 from freesail.api.session import make_world  # noqa: E402
 from freesail.core.world import Scenario  # noqa: E402
-from freesail.ui.painter import ORBIT, Painter, _about  # noqa: E402, _about
+from freesail.ui.painter import ORBIT, Chromium, Painter, _about  # noqa: E402
 from freesail.world.geo import destination  # noqa: E402
 from freesail.world.signals import Hoist, player_locker  # noqa: E402
 from tests.test_brains import put  # noqa: E402
@@ -101,6 +101,11 @@ def painter():
 def _pixels(data: bytes) -> np.ndarray:
     img = PIL_Image.open(io.BytesIO(data))
     return np.asarray(img.convert("RGB"), dtype=np.float64)
+
+
+def _view(data: bytes, gl: dict[str, Any]) -> np.ndarray:
+    """How light each pixel of the view is, the caption's band above it left out."""
+    return _pixels(data)[gl["band_px"] + 2 :].mean(axis=2)
 
 
 # ---------------------------------------------------------------------------
@@ -572,26 +577,30 @@ def test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig(with_a_brig):
     p = Painter(gl=True, wait_s=60.0, orbit=ORBIT)
     try:
 
-        def drawn(facing: str = "", **aim: Any):
+        def drawn(facing: str = "", **aim: Any) -> tuple[int, tuple[Any, ...]]:
             pic = p.paint_for(w, _seat(w), SHIP, facing, "now", "", aim or None)
             assert not isinstance(pic, str), (pic, p.last_fault)
             gl = _drawn_or_skip(p.record(pic.id) or {})
             assert [pic.width, pic.height] == ORBIT["px"]
-            assert _pixels(pic.data).std() > 5.0
-            return pic, gl["in_frame"]["shown"]
+            # something in the view itself: the band's words alone gave an empty one a spread (6.1)
+            assert _view(pic.data, gl).std() > 5.0, gl
+            return gl["in_frame"]["shown"], (pic.about, gl["in_frame"], gl.get("lost"), aim)
 
-        over, there = drawn("220")
-        assert there == 1 and "is in the picture" in over.about
-        away, there = drawn("40")
-        assert there == 0 and "is not in the picture; from " in away.about
+        there, told = drawn("220")
+        assert there == 1 and "is in the picture" in told[0], told
+        there, told = drawn("40")
+        assert there == 0 and "is not in the picture; from " in told[0], told
         for aim in (
             {"deck": True, "focused_on": "the brig"},
             {"deck": True, "focused_on": "the brig", "glass": "high"},
             {"focused_on": "the brig"},
         ):
-            assert drawn("", **aim)[1] == 1, aim
-        assert drawn("40", deck=True)[1] == 1
-        assert drawn("220", deck=True)[1] == 0
+            there, told = drawn("", **aim)
+            assert there == 1, told
+        there, told = drawn("40", deck=True)
+        assert there == 1, told
+        there, told = drawn("220", deck=True)
+        assert there == 0, told
     finally:
         p.close()
 
@@ -615,6 +624,126 @@ def _sees(ship: str, others: list[tuple[str, float, float]]) -> Any:
         put(w, kind, "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
     w.run(60)
     return w
+
+
+# The page's WebGL taken away as the browser's graphics process takes it when it dies. Measured with
+# that process killed at a drawing (nudge 626): every drawing after it does nothing, the canvas is
+# read as empty, and until the task ends `isContextLost()` is false, `getError()` nothing and no
+# event come. `req.lose` is [the act it is lost at, after how many `finish`es, the how-manieth such
+# act, how many of the page's contexts are lost]; the act "memory" loses none, and has the card
+# refuse a drawing for want of memory.
+LOSING_JS = """() => {
+  const G = WebGL2RenderingContext.prototype, gone = new WeakSet();
+  let plan = null, finishes = 0, acts = 0;
+  const act = (what, gl) => {
+    if (!plan || plan[0] !== what || !plan[3] || gone.has(gl)) return;
+    if (finishes < plan[1] || ++acts !== plan[2]) return;
+    plan[3] -= 1; finishes = acts = 0;
+    gone.add(gl); gl.getExtension("WEBGL_lose_context").loseContext();
+  };
+  let last = null;
+  const before = (on, name, what) => {
+    const was = on[name];
+    on[name] = function (...a) {
+      if (on === G) last = this;
+      if (what && last) act(what, last);
+      const got = was.apply(this, a);
+      if (name === "finish") finishes += 1;
+      return got;
+    };
+  };
+  ["drawArrays", "drawArraysInstanced", "drawElements"].forEach((n) => before(G, n, "draw"));
+  before(G, "finish", "");
+  before(CanvasRenderingContext2D.prototype, "drawImage", "read");
+  before(HTMLCanvasElement.prototype, "toDataURL", "encode");
+  const lost = G.isContextLost, error = G.getError;
+  G.isContextLost = function () { return gone.has(this) ? false : lost.call(this); };
+  G.getError = function () {
+    if (plan && plan[0] === "memory" && plan[3]) { plan[3] -= 1; return this.OUT_OF_MEMORY; }
+    return gone.has(this) ? 0 : error.call(this);
+  };
+  const paint = window.FreeSailPainter.paint;
+  window.FreeSailPainter.paint = (req) => {
+    plan = req.lose; finishes = acts = 0; last = null;
+    return paint(req);
+  };
+}"""
+
+
+class _Losing(Chromium):
+    """The painter's own browser, its page losing its WebGL as `lose` says (`LOSING_JS`)."""
+
+    lose: tuple[str, int, int, int] | None = None
+
+    def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
+        return super().draw(request | {"lose": self.lose}, wait_s)
+
+    def _serve(self, page: Any) -> None:
+        page.evaluate(LOSING_JS)
+        super()._serve(page)
+
+
+@pytest.fixture(scope="module")
+def losing():
+    p = Painter(canvas=_Losing(), wait_s=60.0, gl=True, orbit=ORBIT)
+    yield p
+    p.close()
+
+
+@pytest.mark.parametrize(
+    "lose",
+    [
+        ("draw", 0, 5, 1),
+        ("read", 1, 2, 1),
+        ("draw", 1, 1, 1),
+        ("encode", 1, 1, 1),
+        ("memory", 0, 1, 1),
+    ],
+    ids=["as she is drawn", "before the telling", "in the telling", "before it is kept", "memory"],
+)
+def test_a_picture_whose_drawing_was_lost_is_drawn_again_and_not_told_of(with_a_brig, losing, lose):
+    """The trunk's check on Windows (nudge 626): the context lost as she was drawn gave a model an
+    empty sea, and "she lies that way and cannot be made out in it, so small or so faint" of a brig
+    seven cables off; and lost in the telling, a mark of the emptiness, that any ship was in it."""
+    w = with_a_brig
+    losing.canvas.lose = None
+    plain = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+    assert not isinstance(plain, str), (plain, losing.canvas.last_error)
+    was = _drawn_or_skip(losing.record(plain.id) or {})
+    losing.canvas.lose = lose
+    pic = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+    assert not isinstance(pic, str), (pic, losing.canvas.last_error)
+    gl = _drawn_or_skip(losing.record(pic.id) or {})
+    assert "lost" not in was and gl.get("lost") == 1, (was, gl)
+    assert gl["in_frame"] == was["in_frame"] and gl["in_frame"]["shown"] == 1, (was, gl)
+    assert pic.about == plain.about and "is in the picture" in pic.about
+    assert np.abs(_pixels(pic.data) - _pixels(plain.data)).max() <= 1.0  # a level, by the machine
+
+
+def test_a_picture_lost_past_mending_is_todays_or_from_her_deck_none(
+    with_a_brig, losing, monkeypatch
+):
+    """Lost twice, or with no time for another: today's picture, as where the browser gives no
+    WebGL2 (ruling 1), and no word of the ships in sight; from her deck, which today's does not
+    draw, none, in words."""
+    from freesail.ui import painter as module
+
+    w = with_a_brig
+    losing.canvas.lose = None
+    whole = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+    assert not isinstance(whole, str), (whole, losing.canvas.last_error)
+    _drawn_or_skip(losing.record(whole.id) or {})
+    for times, share in ((2, module.TELL_SHARE), (1, 0.0)):
+        losing.canvas.lose = ("draw", 0, 5, times)
+        monkeypatch.setattr(module, "TELL_SHARE", share)
+        pic = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+        assert not isinstance(pic, str), (pic, losing.canvas.last_error)
+        gl = (losing.record(pic.id) or {})["gl"]
+        assert gl == {"drawn": False, "why": "its context was lost", "lost": times}
+        assert pic.about == "" and _pixels(pic.data)[32:].mean(axis=2).std() > 5.0
+        told = losing.paint_for(w, _seat(w), SHIP, "", "now", "", {"deck": True})
+        assert isinstance(told, str) and "its page failed to draw this picture" in told, told
+        assert "its WebGL context was lost" in losing.canvas.last_error
 
 
 @pytest.fixture(scope="module")
