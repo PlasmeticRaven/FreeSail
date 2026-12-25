@@ -370,7 +370,11 @@ def named(ship: Any, text: str) -> list[str]:
         if not signal_orders.table_aboard(world, text, verb):
             return []
         return _id(signal_orders.sail_signalled(world, said))
-    spec = load_vocabulary().verbs.get(verb)
-    if spec is not None:
+    vocab = load_vocabulary()
+    spec = vocab.verbs.get(verb)
+    if spec is not None and verb not in vocab.readings:
+        # as the game has it (`orders.handle`): a reading asked is answered before the place's
+        # check, to a visitor aboard another ship as to anybody; read here as refused, his
+        # question by a name no deck of his had had was no guess, and was answered
         movement.check(ship, verb, spec.object)
     return _FINDERS[verb][1](ship, order)

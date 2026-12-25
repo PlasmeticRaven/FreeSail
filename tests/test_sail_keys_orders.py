@@ -1835,3 +1835,53 @@ def json_of_a_build_before(data: dict) -> dict:
     for entry in data["inputs"]:
         entry.pop("slept", None)
     return data
+
+
+def _a_visitor_asks(third: str, lines: tuple[str, ...]) -> tuple[Any, ...]:
+    """The Lynx's captain, a station held, gone aboard the player's frigate in his boat, a third
+    frigate called `third` lying by whose name no deck has had; each line given at his station's
+    door there: (the answers, the lines the log has since, the acts journaled since, the game)."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, tools
+    from freesail.agents.agent import captain as captain_station
+    from freesail.agents.model import Reply
+    from tests.test_visitor_ashore import _run_until, at_falmouth
+
+    w, lynx = at_falmouth()
+    made = w.world_order(
+        f'ship: a frigate "{third}" of Britain at 50 9.5 N 5 2.0 W, bound for Brest'
+    )
+    assert made.data.get("result") == "done", made.text
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    quiet = Fake([lambda last, turns: Reply()], loop=True)
+    h = Harness(lynx, captain_station(policy, world=lynx), quiet)
+    h.start()
+    lynx.submit("send the boat to the frigate with the captain", actor="the captain")
+    _run_until(w, lambda: h.visiting, 2.0)
+    assert h.world.ship is w.ship and third in {v.name for v in w.vessels.vessels}
+    logged, acts = len(w.log), len(w.station_acts)
+    answers = [
+        str(tools.call(h.world, h.station.name, "submit_order", {"text": line})) for line in lines
+    ]
+    kept = [{k: v for k, v in e.items()} for e in w.station_acts[acts:]]
+    return answers, [(e.kind, e.text) for e in list(w.log)[logged:]], kept, w
+
+
+def test_a_visitors_question_by_a_name_his_deck_has_not_had_is_answered_as_of_no_ship():
+    """Carried fault 175, met on the join with the ships' line (25 December): a visitor aboard
+    another ship asked `what is the bearing of the Fly`, a frigate lying by whose name no deck had
+    had, and was told her bearing, where a name of no ship was told `not in sight`. The door read
+    his question as refused him by his place, as an order of her deck is, so that the two readings
+    agreed and it was no guess; the game answers a question before that check
+    (`orders.sails.named` reads it so now). The same sea with the third ship called otherwise is
+    the measure: the answers, the log and the journal alike."""
+    lines = ("what is the bearing of the Fly", "give chase to the Fly")
+    there, log_there, acts_there, w = _a_visitor_asks("Fly", lines)
+    absent, log_absent, acts_absent, _w = _a_visitor_asks("Zyx", lines)
+    assert there == absent, (there, absent)
+    assert there[0] == "The bearing of the Fly: not in sight.", there[0]
+    assert "a visitor aboard another ship gives no order of her deck" in there[1], there[1]
+    assert log_there == log_absent
+    assert acts_there == acts_absent
+    # and she is there to be found: her own deck's captain is refused the name as a guess
+    _given, guess = sail_keys.door_order(w, lines[0], "the captain")
+    assert guess is not None and "Nothing in sight answers to 'fly'" in guess
