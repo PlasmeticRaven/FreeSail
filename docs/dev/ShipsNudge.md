@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:21 UTC (ONE MUST ON 381's first half, e8264afb, the door's reader's: a ship ASLEEP FAR OFF is still traded and sailed by the stand-in for a seated captain who is paused, and with "bound for Brest" she is put out of the world: `FarCaptain._in_port` in `world/brains.py` has not the `stand_in` test: one commit above e8264afb, named. And still the hails' must of nudge 593. Both merged above the stage; one further join of yours if quicker.) Nudge number: 594.
+Latest note: 2026-12-25, 10:30 UTC (THE HAILS' MEND 0684b7cd TAKEN AS NAMED, with the play reader. PACKAGE 138's f957e798 HAS ONE MUST from the view reader, in `freesail/core/left_out.py` alone: one more commit above it is coming: let your runs go on, take the new tip when I give its hash, and name the merged tip then. Still asked: 381's far brain, nudge 594.) Nudge number: 595.

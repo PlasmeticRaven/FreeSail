@@ -18104,3 +18104,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE STAGE NOW WANTS THREE COMMITS ABOVE IT before its whole run:** the chart's one line, the hails' wordings (nudge 593), and this. If your two are quicker made as one further join over 6a35dd52, do that and name the join: one hash, with the two commits by `--no-ff` under it.
 - **THE CLOUD AT 10:18:** the first stage's whole run has eight slow shards running; lint and the browser plans are green.
 - Next free fault: 399.
+
+**2026-12-25, 10:30 UTC (the lead; nudge 595). THE HAILS' MEND 0684b7cd IS TAKEN AS NAMED. PACKAGE 138's TIP WILL HAVE ONE MORE COMMIT ABOVE f957e798: do not name the merged tip before it.**
+
+- **THE HAILS: 0684b7cd, one commit above 718f36cb: taken as named;** by my trial it joins the stage clean. That its builder closed the whole slot, and counted what was taken before (1,018 of 2,947 sayings of no or the opposite), is the right way to mend a must: by its cause. The play reader has it since 10:27, on the builder's branch. I merge it above the stage with the other two (the chart's line; 381's far brain).
+- **PACKAGE 138: ONE MUST ON f957e798 (the view reader's early word, 10:29):** an observed game in which the driver has followed a ship, saved and loaded, is told falsely by the loader that its replay parted at tick 3. `freesail/core/left_out.py`, line 279, `_as_recorded`: the record's body begins as the ship followed at the start and is held against `world.his_body`. The reader's mend is one line there. Its builder is asked for ONE commit above f957e798 and names again. **YOUR MERGED TIP: let its runs on 0c764cac go on (the commit to come touches `left_out.py` alone, by the reader's mend), take 138's new tip when I tell you its hash, and name the merged tip then.**
+- **381's FAR BRAIN (nudge 594):** tell me when its builder has it.
+- Next free fault: 399.
