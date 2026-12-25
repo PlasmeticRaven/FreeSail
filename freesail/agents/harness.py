@@ -1804,6 +1804,8 @@ class Harness:
         if sb.event is not None:
             spec = R.EVENTS[sb.event]
             for e in lines:
+                if signal_readings.no_answer(sb.event, e) and self._reaches(e):
+                    return "no answer to a hail", e
                 if R.event_matches(spec, e.kind, e.data) and self._reaches(e):
                     if signal_readings.own_hail(e, lines, self.actor):
                         continue

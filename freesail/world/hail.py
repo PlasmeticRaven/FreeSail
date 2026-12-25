@@ -372,16 +372,19 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
                 send_for_the_captain(other_world, heard)
             if model_holds_her(other_world):
                 _remember(other_world, hailer, said, tick)
-                return None
-            if false:
+                answer = deck_answers(world, vessel, said, other_world, heard)
+                if answer is None:
+                    return None
+            elif false:
                 return ""  # her book makes no answer under colours not her own
-            answer = answer_by_table(world, vessel, said, other_world=other_world)
-            other_world.record(
-                Severity.NOTABLE,
-                "hail.answered",
-                f"Answered {hailer_words}'s hail: '{answer}'.",
-                data={"id": hailer, "words": said, "answer": answer, "own": True},
-            )
+            else:
+                answer = answer_by_table(world, vessel, said, other_world=other_world)
+                other_world.record(
+                    Severity.NOTABLE,
+                    "hail.answered",
+                    f"Answered {hailer_words}'s hail: '{answer}'.",
+                    data={"id": hailer, "words": said, "answer": answer, "own": True},
+                )
     else:
         if doubt and under_false_colours(vessel, None):
             _story_of(vessel, tick, f"hailed by {hailer_words}: '{said}'; made no answer")
@@ -417,7 +420,62 @@ def under_false_colours(vessel: Any, other_world: Any = None) -> bool:
     return bool(colours.shows and colours.nation and own and colours.nation != own)
 
 
-def officer_answers(world: Any, vessel: Any, said: str, other_world: Any) -> str:
+def somebody_has_her_deck(world: Any) -> bool:
+    """Whether a person somebody holds is awake on her deck to answer a hail: her captain (whose
+    station a model or the player holds: `model_holds_her`), or an officer of the watch whose
+    station is held. Below, asleep, out of her or in the boat, he is not (the lead's word, nudge
+    516: "the officer of the watch answers with the ship's name for a player asleep, below or out
+    of the ship"). A hull with no muster of her own (a boat) is her people's as before."""
+    from freesail.agents.watches import held_officers
+    from freesail.world import knowledge, reports
+
+    people = reports._people(world)
+    if people is None:
+        return True
+
+    def awake_on_deck(person: Any) -> bool:
+        if person is None or getattr(person, "dead", False):
+            return False
+        if not reports._aboard_here(world, person) or knowledge.is_asleep(world, person):
+            return False
+        return str(people.effective_place(person) or "deck") in reports._SEES_THE_DECK
+
+    if awake_on_deck(people.captain):
+        return True
+    stations = getattr(world, "stations", None)
+    return any(awake_on_deck(stations.holder(h.station.name)) for h in held_officers(world))
+
+
+def deck_answers(
+    world: Any, vessel: Any, said: str, other_world: Any, heard: str, record: Any = None
+) -> str | None:
+    """**The deck answers for a captain who is not awake on it** (carried fault 320; the lead's
+    word, nudge 516): a hail to a ship whose captain a model or the player holds, with none of
+    those they hold awake on her deck, is answered by her officer of the watch with her name and
+    no more (`hail.yaml`, `deck`): he heaves to for nobody, moves no sail, and tells neither
+    voyage nor cargo. None where the answer is left to a person: one somebody holds is awake on
+    her deck, or she shows colours not her own, and nobody but her captain gives a lie for her.
+    Her captain is sent for by the rules' officer, as for any urgent line of the deck; where the
+    officer's station is held too, and its holder is not on deck, by the deck itself."""
+    from freesail.world import reports
+
+    if somebody_has_her_deck(other_world):
+        return None
+    if reports._officer_held(other_world):
+        send_for_the_captain(other_world, heard)
+    if under_false_colours(vessel, other_world):
+        return None
+    return officer_answers(world, vessel, said, other_world, name_only=True, record=record)
+
+
+def officer_answers(
+    world: Any,
+    vessel: Any,
+    said: str,
+    other_world: Any,
+    name_only: bool = False,
+    record: Any = None,
+) -> str:
     """The hail of doubt answered from her deck by her officer of the watch, at once and truly,
     whoever commands her: her rules captain, a station seated at his place, or the player (the
     lead's word of 11 December, 14:28: "What ship is that?" is answered from the deck by whoever
@@ -426,12 +484,15 @@ def officer_answers(world: Any, vessel: Any, said: str, other_world: Any) -> str
     same (`send_for_the_captain`) and may say more. Only under her own colours or none: under
     colours not her own she makes no answer unless her captain gives one. The words are her
     book's for her true name (`answer_by_table`: no lie is told under her own colours). The
-    hailer reads them as any answer (`deliver`, `_read_answer`)."""
-    from freesail.world.reports import officer_words
+    hailer reads them as any answer (`deliver`, `_read_answer`). `name_only`: the words are her
+    name and no more, at a hail in no doubt (`deck_answers`). `record` writes the line where it is
+    not written on her log at once (`player_hailed`)."""
+    from freesail.world.reports import _officer_held, officer_words
 
-    answer = answer_by_table(world, vessel, said, other_world=other_world)
-    who = officer_words(other_world)
-    other_world.record(
+    answer = answer_by_table(world, vessel, said, other_world=other_world, name_only=name_only)
+    # the officer's station held, and its holder asleep or below: whoever has the deck
+    who = "the deck" if name_only and _officer_held(other_world) else officer_words(other_world)
+    (record or other_world.record)(
         Severity.NOTABLE,
         "hail.answered",
         f"{_cap(who)} answers the hail: '{answer}'.",
@@ -689,9 +750,12 @@ def _own_nation(world: Any) -> str:
 # ---------------------------------------------------------------------------
 
 
-def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None) -> str:
+def answer_by_table(
+    world: Any, vessel: Any, said: str, other_world: Any = None, name_only: bool = False
+) -> str:
     """What the hailed ship's rules captain says to the words, by the table: her role,
-    her nation and the colours she shows; a privateer under false colours lies."""
+    her nation and the colours she shows; a privateer under false colours lies. `name_only`: who
+    she is, whatever was asked, by the table's `deck` (`deck_answers`)."""
     table = _table()
     brain = getattr(vessel, "brain", None)
     role = str(getattr(brain, "role", "") or "")
@@ -723,12 +787,15 @@ def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None)
     )
     fills = _fills(world, vessel, role, shown if lying else str(vessel.nation), lying, other_world)
     hailer_world = world
-    questions = questions_in(said)
+    questions = ["what ship"] if name_only else questions_in(said)
     # the demand answered, and obeyed or run from, only when the words make it (2026-10-27:
     # every hail had her make all sail, "hailed to heave to; she will not")
     fills["heave_to"] = (
         _heave_to(world, vessel, role, other_world, hailer_world) if "heave to" in questions else ""
     )
+    if name_only:
+        deck = table.get("deck") or {}
+        answers = {"what ship": deck.get(role) or deck.get("merchant")}
     out: list[str] = []
     for q in questions:
         template = str((answers or {}).get(q) or "")
@@ -921,11 +988,91 @@ def _cap(words: str) -> str:
     return words[:1].upper() + words[1:]
 
 
-def player_hailed(world: Any, vessel: Any, said: str) -> None:
-    """A rules captain's hail of the player's ship within hail (43's line says it): the
-    words heard on deck for the stations, and kept for his answer (`say to her: ...`),
-    which her captain reads for his nation."""
-    extra = getattr(world.ship, "extra", None)
-    if extra is not None:
-        extra["hail_pending"] = {"from": vessel.id, "words": said, "tick": int(world.clock.tick)}
-    _stations_hear(world, f"{_cap(_words_for(world, vessel))}, within hail, hails us: '{said}'")
+def player_hailed(world: Any, vessel: Any, said: str) -> list[tuple[Any, ...]]:
+    """A rules captain's hail of the player's ship as he comes within hail (43's line says it):
+    **a hail as any other** (carried fault 320): heard on her deck, urgent, so that whoever stands
+    by for one is woken, and kept for her captain's answer (`say to her: ...`), which the hailer
+    reads for his nation; answered by whoever has her deck (`deck_answers`), and by her book where
+    her rules captain commands her. Returns the lines of her log, after the sail's."""
+    tick = int(world.clock.tick)
+    own = _own_id(world)
+    heard = f"{_cap(_words_for(world, vessel))}, within hail, hails us: '{said}'"
+    _remember(world, str(vessel.id), said, tick)
+    _stations_hear(world, heard)
+    lines: list[tuple[Any, ...]] = []
+
+    def record(severity: Any, kind: str, text: str, data: dict[str, Any]) -> None:
+        lines.append((severity, kind, text, data))
+
+    record(
+        Severity.URGENT,
+        "hail.heard",
+        heard + ".",
+        data={"id": vessel.id, "words": said, "questions": questions_in(said)},
+    )
+    body = world.vessels.get(own) or world.vessels.player_shadow(world)
+    answer = None
+    if body is None:
+        return lines
+    if model_holds_her(world):
+        answer = deck_answers(world, body, said, world, heard, record)
+    elif not under_false_colours(body, world):
+        answer = answer_by_table(world, body, said, other_world=world)
+        who = _words_for(world, vessel)
+        record(
+            Severity.NOTABLE,
+            "hail.answered",
+            f"Answered {who}'s hail: '{answer}'.",
+            data={"id": vessel.id, "words": said, "answer": answer, "own": True},
+        )
+    if answer:
+        _read_hailer(world, vessel, own, answer)
+    return lines
+
+
+# ---------------------------------------------------------------------------
+# The hailer who gets no answer
+# ---------------------------------------------------------------------------
+
+
+def unanswered_minute(world: Any) -> None:
+    """Once a minute, every hull: a hail made from her five minutes ago (`signalling.HAIL_WAIT_S`,
+    the wait of a hail of doubt) that nobody has answered is said so on her log (`hail.unanswered`,
+    notable; carried fault 320), which ends a stand-by for an answer (`signal_readings.no_answer`).
+    Read from her own log and kept nowhere: an answer is a line of hers (`hail.answered`), or the
+    other ship's hail (`hail.heard`). Once in the five minutes for one ship, however often she is
+    hailed; and never of a hail of doubt, whose silence has a verdict of its own."""
+    from freesail.world.signalling import HAIL_WAIT_S
+
+    for hull in list((getattr(world, "hulls", None) or {}).values()):
+        log = getattr(hull, "log", None)
+        if not log:
+            continue
+        due = int(world.clock.tick) - HAIL_WAIT_S
+        made: dict[str, Any] = {}
+        answered: set[str] = set()
+        for i in range(len(log) - 1, -1, -1):
+            e = log[i]
+            if e.tick <= due - 60:
+                break
+            if not e.kind.startswith("hail."):
+                continue
+            data = e.data or {}
+            vid = str(data.get("id") or "")
+            if e.kind == "hail.made":
+                if e.actor == "sim" and e.tick <= due and not data.get("doubt"):
+                    made.setdefault(vid, e)
+            elif e.kind in ("hail.heard", "hail.unanswered") or not data.get("own"):
+                if vid not in made:  # after the last hail that is due
+                    answered.add(vid)
+        for vid, e in made.items():
+            if vid in answered:
+                continue
+            vessel = world.vessels.get(vid)
+            who = "the ship hailed" if vessel is None else _words_for(hull, vessel)
+            hull.record(
+                Severity.NOTABLE,
+                "hail.unanswered",
+                f"{_cap(who)} makes no answer to our hail.",
+                data={"id": vid, "words": str((e.data or {}).get("words") or "")},
+            )

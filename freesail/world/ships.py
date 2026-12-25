@@ -2180,6 +2180,9 @@ class Vessels:
         lines.extend(self._spoke_lines)
         self._spoke_lines = []
         self._deliver_to_hulls(world)
+        from freesail.world.hail import unanswered_minute
+
+        unanswered_minute(world)  # a hail nobody has answered in its five minutes, said so
         lines.extend(self._promote_and_hail(world))
         if any(v.brain is not None for v in self.vessels) or self.crewed_ids:
             # the crewed promotion by the range and the cap (package 43; `world.crews`),
@@ -2472,18 +2475,21 @@ class Vessels:
                 v.hailed = True
                 v.spoken = True
                 words = v.what or v.name
-                hail = ""
+                hail, hailed = "", []
                 if brain is not None:
                     # her captain speaks the ship (package 43; the owner's note 19)
                     brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
+                    from freesail.world.hail import model_holds_her, player_hailed
+
+                    if v.crew is not None and model_holds_her(v.crew):
+                        said = ""  # her captain's station held: he hails when he will
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the
-                        # player's answer (`say to her: ...`), which her captain reads
-                        from freesail.world.hail import player_hailed
-
-                        player_hailed(world, v, said)
+                        # player's answer (`say to her: ...`), which her captain reads; a line
+                        # of her log as any hail is (carried fault 320)
+                        hailed = player_hailed(world, v, said)
                 if v.letter is not None:
                     v.alongside = True
                     lines.append(
@@ -2508,6 +2514,7 @@ class Vessels:
                             {"id": v.id, "letter": False},
                         )
                     )
+                lines.extend(hailed)
             elif nm > HAIL_NM * 2.0:
                 v.hailed = False
         return lines

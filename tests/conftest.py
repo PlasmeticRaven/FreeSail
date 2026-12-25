@@ -150,6 +150,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_hails.py::test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other",
         "test_hails.py::test_the_hail_the_word_and_the_answer_are_the_same_by_every_road_of_a_load",
         "test_hails.py::test_two_rules_captains_out_of_sight_wake_a_director_that_stands_by_for_hails",
+        # and fault 320's: two ships played and replayed by both roads
+        "test_hails.py::test_the_silence_the_decks_answer_and_a_first_hail_are_the_same_by_every_road_of_a_load",
         # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
         # both roads (6.5 to 13 s each on four loaded cores)
         *(

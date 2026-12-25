@@ -1008,6 +1008,21 @@ where none has (*A merchant brig, within hail, hails us: 'From Guernsey, sir.'*)
 hail costs none of the day's acts; a further word is an act. A captain a model or the player
 holds is refused him, by the rule of reach.
 
+**Who answers a hail, and who is told (carried fault 320).** A ship nobody holds answers by her
+book. Where a model or the player holds her captain, the answer is his while he is awake on her
+deck, and nobody speaks for him; so it is for a held officer of the watch awake there. With none of
+them on deck awake (asleep, below, ashore, aboard another ship) her officer of the watch answers at
+once with her name and no more, as he does a hail of doubt (*Mr Pearce answers the hail: 'His
+Majesty's ship Amazon. And what ship is that?'*): neither voyage nor cargo, and no sail moved for
+it; her captain is called as for any urgent line, and `say to her: ...` says the rest. Under
+colours not her own nobody answers but her captain. A hail that nobody has answered in five minutes
+is said so on the log of the ship that made it (`hail.unanswered`, notable: *A frigate makes no
+answer to our hail.*), once in the five minutes for one ship, and ends a stand-by for `a hail
+answered`, `a hail` or `hailed` (*no answer to a hail*); a standing order's `at a hail answered`
+waits on. A King's ship or a cruiser that hails you as she comes within hail is a hail as any
+other: `hail.heard`, urgent, after the sail's own line, and answered as above. Her rules captain
+makes it: a ship whose captain a model holds makes no hail he did not give.
+
 **A hail and the director (carried fault 346).** A hail to a ship nobody holds is told to the
 director as a word, *a hail to the Nancy, whose captain nobody holds*, and wakes it whatever it
 stands by for, or joins a word that waits already; her book has answered, and it may say more. So

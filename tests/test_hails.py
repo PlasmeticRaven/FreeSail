@@ -12,9 +12,8 @@ from the functions that chose it.
 The rule (taken by the lead, nudge 516): "A hail is heard by everyone on the deck it reaches, and
 is answered by whoever has that deck and is awake there. Where a model or the player holds that
 person, nobody answers for him. Where nobody holds him, her book answers for him, and the director,
-if one is seated, is told and may speak for him." The rest of it (a deck whose captain is not awake
-on it, a hailer told that no answer came, and a King's ship's own first hail) writes new lines and
-is the second hash's, with its scenes (`docs/design/Report-Package90-Hails.md`).
+if one is seated, is told and may speak for him. A hailer who gets no answer in five minutes
+is told so." (`docs/design/Report-Package90-Hails.md`.)
 """
 
 from __future__ import annotations
@@ -262,7 +261,7 @@ def _let_go(w, v) -> Harness:
 
 def _paused(w) -> Harness:
     """The Nancy's captain's station held, and paused by the harness."""
-    h = seat_nancy(w, captain, once(stand_by("a watch")))
+    h = seat_nancy(w, captain, once(stand_by("a glass")))
     w.run(2)
     h.pause("the test")
     w.run(1)
@@ -545,7 +544,7 @@ def test_a_hail_from_another_ship_to_one_somebody_holds_wakes_only_a_stand_by_fo
     for until, wakes in (("a watch", False), ("a ship hails", True)):
         w = replay.read_checkpoint(two_far)[1]
         _, hails = _anna_talks(w)
-        seat(K.station_world(w, "Bess")[1], captain, once(stand_by("a watch")))
+        seat(K.station_world(w, "Bess")[1], captain, once(stand_by("a glass")))
         dh = director_by(w, until)
         assert bool(woken(dh, hails())) is wakes
         if wakes:
@@ -683,7 +682,7 @@ def test_her_captains_words_answer_the_ship_that_hailed_her_and_an_answer_costs_
 def test_nobody_speaks_as_a_captain_somebody_holds_nor_beyond_hail(ships):
     order = 'say as the captain of the Nancy: "Good day."'
     w, v = scene(ships)
-    h = seat_nancy(w, captain, once(stand_by("a watch")))
+    h = seat_nancy(w, captain, once(stand_by("a glass")))
     w.run(2)
     said = D.direct(w, order, by="the test")
     assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held by a")
@@ -840,3 +839,267 @@ def test_a_checkpoint_loaded_goes_on_as_the_game_did(ships, tmp_path):
         world.run(30)
     assert copy.log.digest() == w.log.digest()
     assert D.log_lines(copy) == D.log_lines(w)
+
+
+# -- 320: the deck answers, and the hailer is told -------------------------------------------------
+
+FROM_HER = "hail the frigate: "
+
+
+def hailed_by_nancy(w, words: str = "what ship is that?", until: str = "a hail answered"):
+    """The Nancy's captain, a model, hails the frigate and stands by for her answer: his harness,
+    and the tick of it."""
+    act = once(
+        reply("", call("submit_order", text=FROM_HER + words), call("stand_by", until=until))
+    )
+    h = seat_nancy(w, captain, act)
+    return h, of_kind(w.log, "hail.heard")[-1].tick
+
+
+def _player_asleep(w) -> None:
+    man = w.people.captain
+    _behind(w, w.needs.take_in_hand(man), awake=30)
+    assert "You turn in below" in w.submit("sleep").text
+
+
+def _player_below(w) -> None:
+    assert w.submit("go below").kind != "order.rejected"
+    w.run(60)
+    assert w.people.effective_place(w.people.captain) == "cabin"
+
+
+OURS = "His Majesty's ship Amazon. And what ship is that?"
+
+
+@pytest.mark.parametrize("away", (_player_asleep, _player_below))
+def test_the_officer_of_the_watch_answers_with_her_name_for_a_captain_not_on_deck(ships, away):
+    """Fault 320's own case: nobody at her deck stations but a player asleep, or below. The
+    officer answers in the same second, on her log as his and on the hailer's as hers; her
+    captain is called; and the captain may say more."""
+    w, v = scene(ships)
+    away(w)
+    h, at = hailed_by_nancy(w)
+    ours = of_kind(w.log, "hail.answered", at)
+    assert [e.text for e in ours] == [f"Mr Pearce answers the hail: '{OURS}'."]
+    hers = of_kind(v.crew.log, "hail.answered", at)
+    assert any(f"answers the hail: '{OURS}'" in e.text for e in hers)
+    w.run(5)
+    assert of_kind(w.log, "report.called", at)
+    assert w.ship.extra["hail_pending"]["from"] == v.id  # `say to her: ...`
+    w.run(420)
+    assert not of_kind(v.crew.log, "hail.unanswered")
+
+
+def test_the_officer_gives_her_name_and_nothing_more(ships):
+    """Asked whence, whither and to heave to, he says who she is; no sail is moved for him. And a
+    merchantman's mate tells a stranger neither her voyage nor her cargo."""
+    w, _ = scene(ships)
+    _player_asleep(w)
+    n = len(w.log)
+    hailed_by_nancy(w, "whence and whither bound? Heave to, I am sending a boat")
+    said = [e for e in list(w.log)[n:] if e.kind == "hail.answered"]
+    assert [e.data["answer"] for e in said] == [OURS]
+    assert not [e for e in list(w.log)[n:] if e.kind == "order.accepted"]
+    w, v = scene(ships)
+    _asleep(w, v)
+    e = w.submit("hail the brig: what ship is that, and what cargo?")
+    assert e.data["answer"] == "The Nancy of Guernsey."
+
+
+def test_a_person_awake_on_her_deck_is_left_to_answer_and_nobody_speaks_for_him(ships):
+    """The player on deck; and a model that holds the officer's station while the captain sleeps,
+    who is woken and answers with his own hail."""
+    w, _ = scene(ships)
+    _, at = hailed_by_nancy(w)
+    w.run(5)
+    assert not of_kind(w.log, "hail.answered", at)
+
+    def act(last, _turns):
+        if "hails us" in json.dumps(last, default=str) and not answered:
+            answered.append(1)
+            return reply("", call("submit_order", text="hail the brig: the Amazon, frigate"))
+        return stand_by("a watch")
+
+    answered: list[int] = []
+    w, v = scene(ships)
+    seat(w, officer, act)
+    _player_asleep(w)
+    _, at = hailed_by_nancy(w)
+    w.run(5)
+    assert not of_kind(w.log, "hail.answered", at)
+    assert "the Amazon, frigate" in of_kind(v.crew.log, "hail.heard", at)[-1].text
+
+
+def test_nobody_of_hers_awake_on_deck_the_officers_station_held_too(ships):
+    """The Nancy's captain and her officer both models, both asleep below: the deck answers, and
+    sends for her captain, whom no officer of the rules' is there to call."""
+    w, v = scene(ships)
+    h, _ = _asleep(w, v)
+    oh = seat_nancy(w, officer, once(stand_by("a watch")))
+    w.run(61)
+    mate = v.crew.stations.holder("officer of the watch")
+    v.crew.needs.sleep_below(mate)
+    assert mate.needs.asleep == "below" and oh.started
+    at = hail_from(w, "the player")
+    w.run(3)
+    assert of_kind(v.crew.log, "hail.answered", at)[0].text == (
+        "The deck answers the hail: 'The Nancy of Guernsey.'."
+    )
+    assert of_kind(v.crew.log, "report.called", at) and woken(h, at)
+
+
+def test_under_colours_not_her_own_nobody_answers_for_her_captain_and_the_hailer_is_told(ships):
+    w, v = scene(ships)
+    assert w.submit("hoist French colours").kind == "colours.changed"
+    _player_asleep(w)
+    _, at = hailed_by_nancy(w)
+    w.run(5)
+    assert not of_kind(w.log, "hail.answered", at) and of_kind(w.log, "report.called", at)
+    w.run(400)
+    assert of_kind(v.crew.log, "hail.unanswered", at)
+
+
+def test_a_hailer_who_gets_no_answer_in_five_minutes_is_told_and_his_wait_is_ended(ships):
+    """The player awake on deck and silent. Told on the hailer's own log, once, in the minute after
+    the five; and his stand-by for an answer, which could never come, is ended by it."""
+    w, v = scene(ships)
+    h, at = hailed_by_nancy(w)
+    w.run(at + 299 - w.clock.tick)
+    assert not of_kind(v.crew.log, "hail.unanswered") and h.agent.standing_by
+    w.run(62)
+    told = of_kind(v.crew.log, "hail.unanswered")
+    assert [e.text for e in told] == ["A frigate makes no answer to our hail."]
+    assert told[0].severity.value == "notable" and at + 300 <= told[0].tick < at + 361
+    w.run(1)
+    assert "no answer to a hail" in woken(h, told[0].tick)[0]
+    w.run(600)
+    assert len(of_kind(v.crew.log, "hail.unanswered")) == 1
+
+
+def test_a_hail_answered_within_the_five_minutes_is_not_said_to_be_unanswered(ships):
+    w, v = scene(ships)
+    _, at = hailed_by_nancy(w)
+    w.run(200)
+    assert w.submit("say to her: the Amazon, sir, for Falmouth").kind.startswith("hail.")
+    w.run(400)
+    assert not of_kind(v.crew.log, "hail.unanswered")
+
+
+def test_a_player_who_hails_a_silent_ship_is_told_once_however_often_he_hails(ships):
+    """A model holds her, and is awake on her deck, and says nothing: three hails in as many
+    minutes, and one line for the five."""
+    w, _ = scene(ships)
+    seat_nancy(w, captain, once(stand_by("a glass")))
+    for _ in range(3):
+        w.submit(HAIL)
+        w.run(60)
+    w.run(360)
+    told = of_kind(w.log, "hail.unanswered")
+    assert len(told) == 1 and "makes no answer to our hail." in told[0].text
+
+
+def test_no_answer_fires_no_standing_order_for_an_answer(ships):
+    w, _ = scene(ships)
+    seat_nancy(w, captain, once(stand_by("a glass")))
+    e = w.submit('standing order "it": at a hail answered then heave the lead')
+    assert e.kind != "order.rejected", e.text
+    w.submit(HAIL)
+    w.run(420)
+    assert of_kind(w.log, "hail.unanswered")
+    assert not [e for e in w.log if e.actor == "standing order 'it'"]
+
+
+# -- a King's ship's own first hail ----------------------------------------------------------------
+
+
+def _a_cutter_closes(w, intent: str = "cruise off the Lizard within 5 miles") -> None:
+    e = w.world_order(
+        'ship: a cutter "Lark" of Britain at 49 30.2 N 5 30 W, cruising off the Lizard, '
+        f"intent: {intent}"
+    )
+    assert e.data.get("result") == "done", e.text
+
+
+def test_a_kings_ships_own_first_hail_is_a_hail_as_any_other():
+    """A cutter's rules captain hails as she comes within hail: on our log as a hail, urgent,
+    after the sail's own line; whoever stands by for "hailed" is woken; and it is kept for our
+    answer. The player on deck: nobody answers for him."""
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    dh = director_by(w, "hailed")
+    oh = seat(w, officer, once(stand_by("hailed")))
+    _a_cutter_closes(w)
+    w.run(65)
+    kinds = [e.kind for e in w.log if e.kind in ("sail.within_hail", "hail.heard")]
+    assert kinds == ["sail.within_hail", "hail.heard"]
+    heard = of_kind(w.log, "hail.heard")[0]
+    assert heard.severity.value == "urgent"
+    assert heard.text == "The cutter, within hail, hails us: 'What ship is that?'."
+    assert woken(dh, heard.tick) and woken(oh, heard.tick)
+    assert not of_kind(w.log, "hail.answered")
+    assert w.ship.extra["hail_pending"]["words"] == "What ship is that?"
+
+
+def test_a_kings_ships_first_hail_is_answered_by_whoever_has_our_deck():
+    """The player asleep, her officer; her rules captain commanding her, her book."""
+    w = hove_to_world()
+    _player_asleep(w)
+    _a_cutter_closes(w)
+    w.run(65)
+    assert [e.text for e in of_kind(w.log, "hail.answered")] == [
+        f"Mr Pearce answers the hail: '{OURS}'."
+    ]
+    w = hove_to_world()
+    assert w.world_order("captain: intent cruise off the Lizard within 10 miles").data["result"]
+    assert w.captain.commands
+    _a_cutter_closes(w)
+    w.run(65)
+    said = of_kind(w.log, "hail.answered")
+    assert len(said) == 1 and said[0].text == f"Answered the cutter's hail: '{OURS}'."
+
+
+def test_a_ship_whose_captain_a_model_holds_makes_no_hail_he_did_not_give():
+    """The first hail is her rules captain's: with a model at his station she comes within hail,
+    and is told of as before, and says nothing till he does."""
+    w = hove_to_world()
+    _a_cutter_closes(w)
+    seat(K.station_world(w, "Lark")[1], captain, once(stand_by("a glass")))
+    w.run(65)
+    within = of_kind(w.log, "sail.within_hail")
+    assert within and "She hails" not in within[0].text
+    assert not of_kind(w.log, "hail.heard") and "hail_pending" not in w.ship.extra
+
+
+def test_the_silence_the_decks_answer_and_a_first_hail_are_the_same_by_every_road_of_a_load():
+    """The Nancy's captain hails back a player who says nothing, is told so, and hails again with
+    the player below, whose officer answers; then a cutter's first hail: the same logs by the
+    transcripts and by the acts."""
+    w = hove_to_world()
+    for words in (CREWED, 'ship "Nancy": order heave to for a watch'):
+        assert w.world_order(words).data.get("result") == "done"
+    w.run(125)
+    v = w.vessels.find("Nancy")
+
+    def act(last, _turns):
+        why = str(last.get("reason") or "")
+        if "hails us" in why or "no answer to a hail" in why:
+            hail = call("submit_order", text="hail the frigate: what ship is that?")
+            return reply("", hail, call("stand_by", until="a hail answered"))
+        return stand_by("a glass")
+
+    seat_nancy(w, captain, act)
+    w.submit(HAIL)
+    w.run(120)
+    w.submit("go below")
+    w.run(260)
+    ours, hers = w.log, v.crew.log
+    assert len(of_kind(hers, "hail.unanswered")) == 1
+    assert [e.data["by"] for e in of_kind(ours, "hail.answered") if e.data.get("own")]
+    _a_cutter_closes(w)
+    w.run(130)
+    assert len(of_kind(ours, "hail.heard")) == 3
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        got = (copy.log.digest(), copy.vessels.find("Nancy").crew.log.digest())
+        assert got == (ours.digest(), hers.digest()), road

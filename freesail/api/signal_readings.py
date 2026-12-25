@@ -32,7 +32,7 @@ from typing import Any
 
 from freesail.api import readings as R
 
-__all__ = ["any_hail", "hail_armed", "hail_meant", "own_hail", "register"]
+__all__ = ["any_hail", "hail_armed", "hail_meant", "no_answer", "own_hail", "register"]
 
 
 # Any hail, made or heard: the event's words and its log lines. "a sail spoken" is the same thing
@@ -91,6 +91,13 @@ def own_hail(e: Any, lines: Any, actor: str) -> bool:
         and (x.data or {}).get("words") == data.get("words")
         for x in lines
     )
+
+
+def no_answer(event: str | None, e: Any) -> bool:
+    """Whether a line is the end of a wait for a hail's answer: none came in its five minutes
+    (carried fault 320). A stand-by for an answer, or for a hail (a held captain answers by his
+    own), is ended by it; no event of the dialect's, so that `at a hail answered` waits on."""
+    return e.kind == "hail.unanswered" and event in ("a hail answered", "hailed", ANY_HAIL)
 
 
 def hail_armed(events: Any, above: bool) -> str:
