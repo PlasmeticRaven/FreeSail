@@ -1,6 +1,6 @@
 # Report: the measuring scripts (package 90, the xebec's builder, 25 December 2026)
 
-**Read once, at 2245032e: pass with findings (the lead's nudge 527). Both musts, the four shoulds and the five mays are mended here; what changed is under "The reader's findings".** A folder, `tools/measuring/`, of six scripts, what they share and a page; one test file, `tests/test_measuring.py`. Built from the trunk at 4c87ac4f, by the lead's nudge 513, point 3. It touches no other file: no code of the game, no data, no test that was there.
+**Read twice: at 2245032e and at bdf6ba5c, each a pass with findings (the lead's nudges 527 and 536). All are mended here; what changed since the second is under "The second reading".** A folder, `tools/measuring/`, of six scripts, what they share and a page; one test file, `tests/test_measuring.py`. Built from the trunk at 4c87ac4f, by the lead's nudge 513, point 3. It touches no other file: no code of the game, no data, no test that was there.
 
 ## What is in it
 
@@ -19,7 +19,7 @@ The page, `tools/measuring/README.md`, says how to run a road, how another build
 
 - **They only read and print.** Nothing is written but by `two_trees.py --out FOLDER`.
 - **Linted with the rest:** `ruff check .` and `ruff format --check .` at the pinned 0.15.8, clean.
-- **Each has a small test in the fast tier,** run on a small road, its printing read. Twenty-five cases in about 20 seconds on one worker, the longest about five, most of that the chart's one load.
+- **Each has a small test in the fast tier,** run on a small road, its printing read. Twenty-seven cases in about 23 seconds on one worker, the longest about five, most of that the chart's one load.
 - **No path of any machine, and no save,** in them or beside them.
 
 ## Carried fault 233: the roads that show it
@@ -79,6 +79,24 @@ The page, `tools/measuring/README.md`, says how to run a road, how another build
 
 **Mine, twenty-seven:** all caught, one only at the second asking: the apostrophe of "the mainsail's place" read as an order's quote, for which a case was added. Among them each mend above: the verb not known, what is not read not printed, another checkout's game sailed, a script beside a game taken, the worst strain beside the first warning's words, `--beside` out of the count, two roads in one file, and a road not whole kept without a word.
 
+## The second reading
+
+| Finding | Done |
+|---|---|
+| **The must.** `astray.py` gathered what it did not try on its main road only, and no test would tell | **Gathered from every line said, in the copies too.** I looked for it elsewhere in the script: beside `reduce sail` in the copies, a refused order to lie to was silent as well, and one taken and given up. All three pass through one function, and it gathers there |
+| **The should.** The whole clause was printed, tried orders and all | **The untried order stands first,** then how often, then the first clause that quoted it |
+| May 1. A file `freesail.py` beside the script | refused, as the folder is |
+| May 2. A folder that holds a checkout passes for a tree | the game must be the tree's own |
+| May 3. One tree given twice is "the same" | refused in words |
+| May 4. "in 53 knots" on the 45-knot road | the wind at that second, and the wind asked for beside it |
+| May 5. The bare `pytest` from a second checkout | nothing: the guard doing right |
+
+- **How a test tells now:** on two roads the tests sail already, every quoted order is counted from the lines said, by the test's own reading, and the script's print must match it, order for order and number for number.
+- **The reader's cutter,** `astray.py cutter --knots 40 --times 2`: 47 refusals, and printed as not tried `reef the mainsail` 16 times, `take in the mainsail` and `fill away` 14 each, as the reader counted them. (Without the order dropped below: 10, 14 and 14.) The brig in 35 knots, her whole road: `fill away` 28 times, `take in the foresail` 8, and three more.
+- **One order dropped from `astray.py`'s own list,** which the new print showed up: "lie a-try on the starboard tack", which the game refuses every ship ("'lie a try' takes no tack"). It measured nothing. So "to lie to" is five sixths of what the reader saw: the brig's 22 on record are of 30 now and not of 36, and she is told how she lies 34 times as before.
+- **`midserve.py` says its limit:** an order taken, and given up when its turn comes, is no refusal, and what its line names is not followed.
+- **Planted again, all of them, and thirteen new:** the reader's eighteen and forty of mine, all caught. Two of the new were missed at first, `midserve.py` printing a tried order as untried and the last clause kept for the first, and a test was mended or added for each.
+
 ## Found by the mended script: a line of X-9's that does not serve
 
 **A must for X-9's line, I think; it is not mine to mend.** The xebecs' twelve roads were sailed again on the trunk at 4c87ac4f (both files, 20, 35 and 45 knots, steady at seed 7 and in gusts at seed 2): 942 roads named, 932 served, nothing quoted and not tried.
@@ -93,6 +111,7 @@ The page, `tools/measuring/README.md`, says how to run a road, how another build
 | `wear ship`, as `tack ship`'s refusal says | 68 off, +6.7 | 79, 0.0 | 68, -0.1 |
 | `take in the mizen`, then `scud`, as `box her off`'s refusal says at the same second | 165 off, +8.8 | 165, +8.8 | 165, +8.8 |
 
+- **She does come round first.** She wears, and then the foresail comes in and she lies under her mizen alone and loses her way (the second reader, by a road sailed without this folder). Carried fault 362.
 - **The cause, by reading:** `_wear_serves` asks whether she has whole lateens, headway, and the wear's own conditions. It doesn't ask what will stand when the hands are done, as `out_of_irons` does since 21d38e8c (`scripts.left_standing`).
 - **The nine roads,** each a command after `python tools/measuring/midserve.py`, five to ten seconds each. The failure is the line "brought head to wind, ... | N s into 'take in the foresail'"; the other roads each names serve. Mended, each should end with nothing under "not:".
 
@@ -134,7 +153,7 @@ Morlaix, Lisbon and Oporto are as written, and so are the tartane's two ports. I
 
 | What | Outcome |
 |---|---|
-| `tests/test_measuring.py` | 25 passed, none skipped |
-| with it `test_conftest_lists.py`, `test_downloads.py`, `test_pins.py`, `test_browser_skips.py` | 56 passed, none skipped |
+| `tests/test_measuring.py` | 27 passed, none skipped |
+| with it `test_conftest_lists.py`, `test_downloads.py`, `test_pins.py`, `test_browser_skips.py` | 58 passed, none skipped |
 | `test_chart_tools.py` and `test_laid_afloat.py`, at 2245032e | passed among 114; nothing they read has changed since |
 | the push check | runs on this branch's push; not waited for |

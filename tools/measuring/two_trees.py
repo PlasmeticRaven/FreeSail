@@ -55,7 +55,7 @@ def its_own_game(tree: Path) -> None:
     """Python must find the tree's `freesail` and no installed one, or a tree is measured against
     itself and every road is the same."""
     found, why = in_tree(tree, ["-c", "import freesail; print(freesail.__file__)"], 60)
-    if why or tree not in Path(found.strip()).resolve().parents:
+    if why or Path(found.strip()).resolve().parent.parent != tree:
         raise SystemExit(f"{tree} does not answer with its own game: {why or found.strip()}")
 
 
@@ -65,7 +65,7 @@ def the_script(given: str) -> str:
     script = (HERE / given).resolve()  # a path given whole stands as it is
     if not script.is_file():
         raise SystemExit(f"there is no script {script}")
-    if (script.parent / "freesail").exists():
+    if any((script.parent / name).exists() for name in ("freesail", "freesail.py")):
         raise SystemExit(f"{script} lies beside a game, and would run that game in both trees")
     return str(script)
 
@@ -94,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as e:
             p.error(f"a road that cannot be read: {road} ({e})")
     trees = {"old": args.old.resolve(), "new": args.new.resolve()}
+    if trees["old"] == trees["new"]:
+        p.error("the old tree and the new are one folder, and would be the same whatever they said")
     for tree in trees.values():
         its_own_game(tree)
     script = the_script(args.script)

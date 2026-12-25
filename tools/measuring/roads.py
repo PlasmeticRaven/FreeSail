@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 import re
-from collections.abc import Iterator
+from collections import Counter
+from collections.abc import Collection, Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -124,9 +125,12 @@ def hands_on(world: Any, sail_id: str | None = None) -> bool:
 
 def refused(result: Any) -> str:
     """Why an order was refused, in the game's words; "" where it was taken."""
-    if "reject" not in result.kind:
-        return ""
-    return result.text.partition("): ")[2] or result.text
+    return reason(result.text) if "reject" in result.kind else ""
+
+
+def reason(said: str) -> str:
+    """A refusal's line without the order it repeats: "Order not carried out ('heave to'): "."""
+    return said.partition("): ")[2] or said
 
 
 def must(world: Any, order: str) -> None:
@@ -201,7 +205,7 @@ def orders_named(why: str) -> list[tuple[tuple[str, ...], bool]]:
     "'take in the mizen' lets her pay off, then 'scud'" is one road of two orders.
 
     A road is known by the verb after it, and the game's words will grow verbs that are not here:
-    what is quoted and not read is `not_read`'s, and a script that follows roads prints it."""
+    what is quoted and not tried is `not_tried`'s, and a script that follows roads prints it."""
     out = []
     chain = re.search(r"((?:'[^']+'(?:, | and )?)+) lets? her pay off, then '([^']+)'", why)
     if chain is None:
@@ -217,18 +221,22 @@ def orders_named(why: str) -> list[tuple[tuple[str, ...], bool]]:
     return out
 
 
-def not_read(why: str) -> list[str]:
-    """What a refusal quotes that `orders_named` did not read, each in the clause that quotes it."""
-    read = {order for orders, _ in orders_named(why) for order in orders}
-    clauses = re.split(r"[;:.] ", why)
+def orders_read(why: str) -> set[str]:
+    return {order for orders, _ in orders_named(why) for order in orders}
+
+
+def not_tried(why: str, tried: Collection[str] = ()) -> list[tuple[str, str]]:
+    """What a refusal quotes that is not among the orders tried, each with the clause it is in."""
     return [
-        clause.strip()
-        for clause in clauses
-        if any(_lower(order) not in read for order in re.findall(QUOTED, clause))
+        (_lower(order), clause.strip())
+        for clause in re.split(r"[;:.] ", why)
+        for order in re.findall(QUOTED, clause)
+        if _lower(order) not in tried
     ]
 
 
-def print_not_read(clauses: list[str]) -> None:
-    """Each once, with how often it was said: an order named there was not tried."""
-    for clause in dict.fromkeys(clauses):
-        print(f"quoted and not tried (x{clauses.count(clause)}): {clause}")
+def print_not_tried(left: list[tuple[str, str]]) -> None:
+    """Each order once, with how often it was quoted and the first clause that quoted it."""
+    first = dict(reversed(left))
+    for order, times in Counter(order for order, _ in left).items():
+        print(f"quoted and not tried: '{order}' (x{times}), as in: {first[order]}")

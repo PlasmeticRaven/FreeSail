@@ -4,8 +4,9 @@ comes on? Found for the words "she lies to by ...", said from the record while a
 On the gale's road, `reduce sail` is given nine times. Each order its refusals name is given to a
 copy and followed. In each new state of her canvas every order to lie to is given to a copy, the
 wind comes on, and `reduce sail` is given three times more. It prints a digest of every line said,
-by which two trees' runs can be compared; how often she was on record and was told how she lies; and
-the head and way each named order left her with.
+by which two trees' runs can be compared; how often she was on record and was told how she lies;
+the head and way each named order left her with; and every order quoted and not tried, which is all
+that the copies were told: `midserve.py` is the script that follows those.
 
 A ship that no order lays to shows nothing of those words: the xebecs. Run the brig or the lugger
 beside her as the control, or "the same on both trees" says nothing.
@@ -18,6 +19,7 @@ beside her as the control, or "the same on both trees" says nothing.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Collection
 from typing import Any
 
 import roads
@@ -27,7 +29,6 @@ LIE_TO = (
     "heave to on the starboard tack",
     "heave to on the larboard tack",
     "lie a-try",
-    "lie a-try on the starboard tack",
     "back and fill",
 )
 TOLD = ("lies to by", "out of her lie")
@@ -44,11 +45,15 @@ def main(argv: list[str] | None = None) -> int:
     digest = hashlib.sha256()
     tally = {"to lie to": 0, "on record": 0, "refused": 0, "told how she lies": 0}
     named: dict[str, list[str]] = {}
-    unread: list[str] = []
+    left: list[tuple[str, str]] = []
     winds: list[int] = []
 
-    def heard(world: Any, since: int) -> None:
+    def heard(world: Any, since: int, tried: Collection[str] = ()) -> None:
+        """Every line said since: into the digest, and what the refusals quote that is not among
+        the orders tried. In a copy none is: what it is told there is counted and not followed."""
         for e in world.log.all()[since:]:
+            if e.kind in ("order.rejected", "evolution.failed"):
+                left.extend(roads.not_tried(roads.reason(e.text), tried))
             digest.update(f"{e.tick}|{e.kind}|{e.text}\n".encode())
             if args.lines:
                 print(f"{e.tick} {e.kind} {e.text}")
@@ -87,7 +92,6 @@ def main(argv: list[str] | None = None) -> int:
     for _ in range(args.times):
         since = len(world.log.all())
         why = reduce_sail(world)
-        unread += roads.not_read(why)
         for orders, _once in roads.orders_named(why):
             tried = roads.copy(world)
             n = len(tried.log.all())
@@ -101,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             seen.add(state)
             lie_to(world)
         world.run(args.every)
-        heard(world, since)
+        heard(world, since, roads.orders_read(why))
     print(f"every line said: {digest.hexdigest()[:16]}")
     print("; ".join(f"{k} {v}" for k, v in tally.items()))
     print(f"`reduce sail` given in {min(winds)} to {max(winds)} knots")
@@ -109,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"'{orders}', named {len(ends)} times:")
         for how in dict.fromkeys(ends):
             print(f"  {how} (x{ends.count(how)})")
-    roads.print_not_read(unread)
+    roads.print_not_tried(left)
     return 0
 
 

@@ -36,7 +36,7 @@ A gale's road takes from half a minute to five minutes; `berths.py` a few second
 
 An order there that she refuses stops the run and says so.
 
-**What a script did not read, it says.** `midserve.py` and `astray.py` know an order that a refusal names by the verb after it ("'scud' runs her", "'wear ship' brings her round"). The game will grow verbs they don't know. Whatever a refusal quotes that was not tried is printed at the end, "quoted and not tried", with its clause: read those lines before the tally.
+**What a script did not read, it says.** `midserve.py` and `astray.py` know an order that a refusal names by the verb after it ("'scud' runs her", "'wear ship' brings her round"). The game will grow verbs they don't know. Whatever a refusal quotes that was not tried is printed at the end, "quoted and not tried", the order first and then the clause it stood in: read those lines before the tally. `astray.py` tries only what the gale's road itself is told, and prints there all that its copies were told.
 
 ## Old beside new
 

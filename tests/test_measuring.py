@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -184,7 +185,28 @@ def test_midserve_prints_what_a_refusal_quoted_and_it_did_not_try(capsys, monkey
     assert midserve.main(road) == 0
     said = capsys.readouterr().out
     assert "2 roads named" in said and "| 'wear ship' |" not in said
-    assert said.endswith("quoted and not tried (x2): 'wear ship' coaxes her round\n")
+    assert "| 'scud' |" in said and said.count("quoted and not tried") == 1
+    assert said.endswith(
+        "quoted and not tried: 'wear ship' (x2), as in: 'wear ship' coaxes her round\n"
+    )
+
+
+def _quoted_and_not_tried(lines: str, tried: Counter) -> dict[str, int]:
+    """Every order quoted by a refusal in the lines said, or by what was taken and given up, so many
+    times; less those the road was told and tried."""
+    quoted = Counter()
+    for line in lines.splitlines():
+        if " order.rejected " in line or " evolution.failed " in line:
+            why = line.partition("): ")[2] or line
+            quoted.update(o[0].lower() + o[1:] for o in re.findall(r"'([A-Za-z][a-z ]+)'", why))
+    return dict(quoted - tried)
+
+
+def _printed_not_tried(end: str) -> dict[str, int]:
+    """The order first, how often, and a clause that quotes it."""
+    printed = re.findall(r"^quoted and not tried: '(.+?)' \(x(\d+)\), as in: .*'\1'", end, re.M)
+    assert len(printed) == end.count("quoted and not tried")
+    return {order: int(n) for order, n in printed}
 
 
 def test_astray_tells_a_ship_on_record_as_hove_to_from_one_that_never_is(capsys):
@@ -200,6 +222,8 @@ def test_astray_tells_a_ship_on_record_as_hove_to_from_one_that_never_is(capsys)
         assert re.fullmatch(r"[0-9a-f]{16}", digest)
         assert wind == "`reduce sail` given in 35 to 35 knots"
         tallies[ship] = {k: int(n) for k, _, n in (t.rpartition(" ") for t in tally.split("; "))}
+        assert _printed_not_tried(end) == _quoted_and_not_tried(lines[ship], Counter())
+    assert " evolution.failed Could not heave to: " in lines["xebec"]
     assert tallies["cutter"]["on record"] == lines["cutter"].count(" ship.hove_to ") > 0
     assert tallies["xebec"]["on record"] == lines["xebec"].count(" ship.hove_to ") == 0
     assert tallies["cutter"]["to lie to"] == tallies["xebec"]["to lie to"] > 0
@@ -207,11 +231,14 @@ def test_astray_tells_a_ship_on_record_as_hove_to_from_one_that_never_is(capsys)
 
 def test_astray_follows_each_order_its_refusals_name(capsys):
     """The lugger, her sails still going up, is told of a reef: it is tried, and she ends as she
-    does by hand."""
+    does by hand. What her copies are told, the same reef among it, is not tried: every order of
+    it is printed, with as many times as the lines said quote it."""
     road = ["lugger", *SHORT, "--orders", "heave to", "--times", "1", "--every", "30"]
-    assert astray.main([*road, "--follow", "60"]) == 0
-    said = capsys.readouterr().out
+    assert astray.main([*road, "--follow", "60", "--lines"]) == 0
+    lines, _, said = capsys.readouterr().out.partition("every line said: ")
     assert "'reef the mainsail', named 1 times:" in said
+    left = _quoted_and_not_tried(lines, Counter({"reef the mainsail": 1}))
+    assert _printed_not_tried(said) == left and left["scud"] > 0 and left["reef the mainsail"] > 0
     world = _in_the_gale("lugger", 60)
     assert "'reef the mainsail'" in world.submit("reduce sail").text
     world.submit("reef the mainsail")
@@ -247,7 +274,7 @@ def test_scud_warning_sails_the_road_and_tries_its_orders_from_the_first_warning
     road = ["xebec", *SHORT, "--times", "0", "--follow", "90", "--then", "scud", "take in the jib"]
     assert scud_warning.main([*road, "--words", "Order: "]) == 0
     said = capsys.readouterr().out.splitlines()
-    assert said[0].startswith("90 s after `scud`, in 35 knots: ")
+    assert said[0].startswith("90 s after `scud`, the wind 35 knots at that second, 35 asked for: ")
     assert said[1].startswith("warned 1 times;")
     assert "from the first, 1 s after `scud`, each for 90 s:" in said
     world = _in_the_gale("xebec", 60)
@@ -350,13 +377,29 @@ def test_two_trees_refuses_what_would_sail_one_game_for_both(two_games, tmp_path
     (tmp_path / "bare").mkdir()
     with pytest.raises(SystemExit, match="does not answer with its own game"):
         two_trees.main([str(tmp_path / "bare"), new, script, "--road", "none"])
-    beside = tmp_path / "new" / "say.py"
-    beside.write_text(Path(script).read_text())
-    with pytest.raises(SystemExit, match="lies beside a game"):
-        two_trees.main([old, new, str(beside), "--road", "word"])
+    (tmp_path / "file").mkdir()
+    (tmp_path / "file" / "freesail.py").write_text("WORD = 'abeam'\n")
+    for folder in ("new", "file"):
+        beside = tmp_path / folder / "say.py"
+        beside.write_text(Path(script).read_text())
+        with pytest.raises(SystemExit, match="lies beside a game"):
+            two_trees.main([old, new, str(beside), "--road", "word"])
+    with pytest.raises(SystemExit):
+        two_trees.main([new, new, script, "--road", "word"])
+    assert "are one folder" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         two_trees.main([old, new, script, "--road", "none", "--road", "'none"])
     assert "a road that cannot be read: 'none" in capsys.readouterr().err
+
+
+def test_a_folder_that_holds_a_checkout_is_not_a_tree(tmp_path, monkeypatch):
+    """The game must be the tree's own and not one that lies somewhere under it: a folder of
+    checkouts, one of them the installed, is no build."""
+    game = tmp_path / "checkout" / "freesail" / "__init__.py"
+    monkeypatch.setattr(two_trees, "in_tree", lambda *_: (f"{game}\n", ""))
+    two_trees.its_own_game((tmp_path / "checkout").resolve())
+    with pytest.raises(SystemExit, match="does not answer with its own game"):
+        two_trees.its_own_game(tmp_path.resolve())
 
 
 @pytest.mark.parametrize(
@@ -373,7 +416,7 @@ def test_two_trees_refuses_what_would_sail_one_game_for_both(two_games, tmp_path
             "mainsail for the small mainsail' shifts it; 'take in the fore lateen' takes it in.",
             [(("shift the mainsail for the small mainsail",), False)]
             + [(("take in the fore lateen",), False)],
-            ["'shorten sail' leaves it on her"],
+            [("shorten sail", "'shorten sail' leaves it on her")],
         ),
         (
             "out of her lie; 'set the foresail', 'reef the foresail' and then 'fill away' fills "
@@ -386,8 +429,11 @@ def test_two_trees_refuses_what_would_sail_one_game_for_both(two_games, tmp_path
             "jib is set, helps to keep her going.",
             [(("set the jib", "fill away"), False)],
             [
-                "'set the jib' and then 'fill away' serves her best, and 'set the staysail', once "
-                "the jib is set, helps to keep her going."
+                (
+                    "set the staysail",
+                    "'set the jib' and then 'fill away' serves her best, and 'set the staysail', "
+                    "once the jib is set, helps to keep her going.",
+                )
             ],
         ),
         (
@@ -411,4 +457,14 @@ def test_two_trees_refuses_what_would_sail_one_game_for_both(two_games, tmp_path
 )
 def test_the_orders_a_refusal_names_are_read_as_roads_and_the_rest_told(why, named, left):
     assert roads.orders_named(why) == named
-    assert roads.not_read(why) == left
+    assert roads.not_tried(why, roads.orders_read(why)) == left
+
+
+def test_what_was_not_tried_is_printed_an_order_to_a_line(capsys):
+    """In the turn they were first quoted, with how often, and the first clause that quoted each."""
+    left = [("scud", "one"), ("wear ship", "two"), ("scud", "three"), ("scud", "four")]
+    roads.print_not_tried(left)
+    assert capsys.readouterr().out.splitlines() == [
+        "quoted and not tried: 'scud' (x3), as in: one",
+        "quoted and not tried: 'wear ship' (x1), as in: two",
+    ]

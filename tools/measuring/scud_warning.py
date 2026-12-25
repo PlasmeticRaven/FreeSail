@@ -82,7 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         sides.append(side_of_her_stern(world))
         if first is None and warnings(world, since):
             first = (second, roads.copy(world))
-    print(f"{args.follow} s after `scud`, in {roads.wind_kn(world):.0f} knots: {roads.lies(world)}")
+    now = f"the wind {roads.wind_kn(world):.0f} knots at that second, {args.knots:.0f} asked for"
+    print(f"{args.follow} s after `scud`, {now}: {roads.lies(world)}")
     for line in summary(warnings(world, since), sides):
         print(line)
     if first is None:
