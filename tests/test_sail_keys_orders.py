@@ -1573,7 +1573,7 @@ def _sleeps(him: Any) -> bool:
     return bool(getattr(getattr(him, "needs", None), "asleep", ""))
 
 
-def _given(door: str, d: Any, console: Any, out: Any, line: str) -> str:
+def _typed(door: str, d: Any, console: Any, out: Any, line: str) -> str:
     if door == "the page's driver":
         return str(d.submit(line).text)
     before = len(out.getvalue())
@@ -1589,7 +1589,7 @@ def _on_twin_seas_asleep(door: str, seat: str | None, how: str, line: str) -> li
     for name in ("Fly", "Zyx"):
         w, d, console, out, him = _asleep_at_the_doors(name, seat, how)
         log, helm = len(w.log.all()), len(w.log.of_kind("helm.set"))
-        answer = _given(door, d, console, out, line)
+        answer = _typed(door, d, console, out, line)
         wrote = [(e.kind, e.text, e.actor) for e in w.log.all()[log:]]
         state = _whole(w).replace(b"Zyx", b"Fly").replace(b"zyx", b"fly")
         moved = len(w.log.of_kind("helm.set")) - helm
@@ -1637,7 +1637,7 @@ def test_wear_ship_from_his_cot_is_obeyed_and_the_door_wakes_nobody(door, how):
     assert him.needs.asleep and _whole(w) == before
     assert FROM_HIS_COT not in w.ship.extra and ORDER_ACTOR not in w.ship.extra
     log = len(w.log.all())
-    _given(door, d, console, out, "wear ship")
+    _typed(door, d, console, out, "wear ship")
     kinds = [e.kind for e in w.log.all()[log:]]
     assert "order.accepted" in kinds and "order.rejected" not in kinds, kinds
     assert not him.needs.asleep and him.where == "cabin"
@@ -1678,7 +1678,7 @@ def test_the_glass_from_below_is_answered_by_the_place_with_a_name_or_a_key(seat
                 d.submit("go below")
                 him = players_person(w)
             log = len(w.log.all())
-            answer = _given(door, d, console, out, line)
+            answer = _typed(door, d, console, out, line)
             wrote = [(e.kind, e.text, e.actor) for e in w.log.all()[log:]]
             state = _whole(w).replace(b"Zyx", b"Fly").replace(b"zyx", b"fly")
             told.append((answer, wrote, _sleeps(him), him.where, state))
@@ -1687,7 +1687,7 @@ def test_the_glass_from_below_is_answered_by_the_place_with_a_name_or_a_key(seat
             (brig,) = [v for v in w.vessels.vessels if v.name == name]
             key = sail_keys.key_of(w, brig.id)
             log = len(w.log.all())
-            keyed = _given(door, d, console, out, f"the glass on {key}")
+            keyed = _typed(door, d, console, out, f"the glass on {key}")
             assert "A sight of a sail is to be had on deck or aloft" in keyed, keyed
             assert "bearing" not in keyed and key in keyed
             assert [e.kind for e in w.log.all()[log:]] == ["agent.refused"]
