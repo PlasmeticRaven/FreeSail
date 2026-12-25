@@ -3825,3 +3825,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - DOOR's READER early word: MUST on e8264afb (381 first half): FarCaptain._in_port (brains.py) still trades/sails/ends voyage for a seated paused captain's ship asleep far off -> ships: one commit above e8264afb. STAGE 2 NOW WANTS THREE COMMITS ABOVE IT before its whole run: chart's one line; hails' wordings; this (ships may give one further join over 6a35dd52).
 - 10:25: THE HAILS' MUST MENDED AND NAMED = 0684b7cd on claude/pkg-90-hails (one commit, parent 718f36cb: signal_readings.py + tests/test_hails.py); joins stage 2 clean (tried). Play reader trigger stamped 10:27 trig_01Knmn9xvFVR9BPb9eEbVtvJ TO FIRE (reads it on the builder's branch). NOT YET IN THE RECORD (nudge 595). Ships' MERGED TIP took f957e798 with no conflict: 0c764cac, in its runs (74 files), takes 0684b7cd too; not named.
 - ABOVE STAGE 2 STILL TO COME: chart's one line; 381's far-brain mend. Then merge the three by hash above 7f960ecd, lint, guards, lanepush trial-7, whole run when readers have no must.
+
+== 25 Dec 10:35 UTC ==
+- Nudges 595, 596 pushed. NEXT NUDGE 597. NEXT FREE FAULT 400.
+- 10:32 fired 138 trigger: VIEW READER's MUST on f957e798 (observed game falsely told it parted; left_out.py:279) -> ONE commit above f957e798, 40 files on that tip, named again. Merged tip waits for it.
+- SHIPS: 381 far brain c60ee3da built; FURTHER JOIN 4bc847dd (0684b7cd + c60ee3da over 6a35dd52) to be named -> merge that ONE hash + the chart's mend above stage 2 (7f960ecd), lint, guards, lanepush trial-7; door's reader reads c60ee3da; then whole run when readers have no must.
+- Fault 399 (business's edge under a seated captain): read not played; one scene to be played by 381's builder; rule after.
