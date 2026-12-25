@@ -376,10 +376,7 @@ def replay_save(
     except replay_mod.ReplayStopped as e:
         raise SystemExit("\n".join(fault_mod.load_stopped(e.world, path, replay_anyway))) from None
     # where the replay parted from the play, said here as at every load (package 138)
-    try:
-        report.words += replay_mod.after_replay_words(data, report, world)
-    except replay_mod.ReplayRefused as refused:
-        raise SystemExit("\n".join(refused.report.words)) from None
+    report.words += replay_mod.after_replay_words(data, report, world)
     if out is not None:
         for line in report.words:
             print(line, file=out, flush=True)
@@ -431,14 +428,10 @@ def _station(args: argparse.Namespace, world: World | None = None) -> Station:
     return make_bound(make, name, policy, world)
 
 
-def _save_fn(path: str, beside: dict[str, Any] | None = None):
+def _save_fn(path: str):
     def save(world: World, reason: str) -> str:
-        def told(_whole: World, alone: str) -> None:
-            if alone:
-                # to whoever runs it, and not into what the model is served
-                print(f"Saved to {path}. {alone}", file=sys.stderr)
-
-        return str(replay_mod.save_to_file(world, path, then=told, beside=beside))
+        p = replay_mod.save_to_file(world, path)
+        return str(p)
 
     return save
 
@@ -745,13 +738,13 @@ def _consent_turn(args: argparse.Namespace) -> tuple[int | None, str, consent.Re
         if ok:
             return None, f"== {words} ==", conv.outcome
         state["done"] = words
-        replay_mod.put_in_place(
-            Path(args.save), (json.dumps({"consent": state}, indent=1) + "\n").encode("utf-8")
+        Path(args.save).write_text(
+            json.dumps({"consent": state}, indent=1) + "\n", encoding="utf-8", newline="\n"
         )
         _write_sample(args, f"{_since_last_reply(conv.turns)}\n\n== {words} ==")
         return EXIT_NO_CONSENT, "", None
-    replay_mod.put_in_place(
-        Path(args.save), (json.dumps({"consent": state}, indent=1) + "\n").encode("utf-8")
+    Path(args.save).write_text(
+        json.dumps({"consent": state}, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
     if conv.after_answer:
         _write_sample(
@@ -871,10 +864,11 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
         now = (wall or time.time)()
         paused_since = now if paused_since is None else float(paused_since)
         h.check_unattended(now=now, since=paused_since)
-    # when it was paused goes into the save as it is written, once (carried fault 162: a second
-    # writing in place left half a file where it was cut short, and a checkpoint not its own)
-    paused = {"repl": {"paused_since": paused_since}} if h.agent.paused else None
-    _save_fn(args.save, paused)(world, "the call's end")
+    replay_mod.save_to_file(world, args.save)
+    if h.agent.paused:
+        kept = json.loads(Path(args.save).read_text(encoding="utf-8"))
+        kept["repl"] = {"paused_since": paused_since}
+        Path(args.save).write_text(json.dumps(kept, indent=2), encoding="utf-8")
     text = _since_last_reply(h.turns)
     if before:
         text = f"{before}\n\n{text}"

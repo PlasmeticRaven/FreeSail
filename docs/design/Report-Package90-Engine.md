@@ -342,7 +342,7 @@ by the harness, every run the same.
 3. **A checkpoint while a `LateenChange` is in hand is refused** on loading
    (`CheckpointRefused`), as one while a `SetteeChange` is in hand always was: neither is
    admitted. By the plan's construction (no name added at A1b). A lateen hull's first scenario
-   would need it admitted. (Both admitted since: carried fault 204, `Report-CarriedFault204.md`.)
+   would need it admitted.
 4. **"The lateens" by itself** (`shift the lateens` with no occasion) rests on the hull's file
    naming the group (Eng §2.3 item 3a); the probes have none, and answer "There is no such part as
    the lateens". The practice and the clause read "the lateens" whatever the file.
