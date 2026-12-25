@@ -541,6 +541,9 @@ def test_fault_372_a_day_gone_by_with_no_sentence_is_set_again(off_falmouth):
     assert jobs[0].due_tick > w.clock.tick + 6 * 86400
     said = [e.text for e in prize.log if e.kind == "prize.court_sits"]
     assert len(said) == 2 and said[1].endswith("will sit on her in 7 days.")
+    rec["court_due"] = w.clock.tick  # by her book it is past; the port has the job in hand
+    w.run(120)
+    assert [j for j in prize.dealings.jobs if j.kind == "prize_court"] == jobs
     purse = w.purse.pounds
     jobs[0].due_tick = rec["court_due"] = w.clock.tick + 90
     w.run(120)

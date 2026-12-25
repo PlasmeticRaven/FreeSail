@@ -375,7 +375,15 @@ The second alone was not enough. From the eastward of the road, where no line in
 
 **What moves: no shipped day and no pinned figure.** The soonest a court sits is a week after she is brought in, and no shipped day, truth or test sails a prize so long. The tests of the sentence call it directly. A captor who waits a week is paid where before there was silence.
 
-**An older save in which the day had already come and gone:** her captor is never paid. Tried: made on 76922d3c with the day past, opened here and sailed on. Her day is set, the job is spent, and it is not set again; nothing is said. `the prizes` goes on naming her, "parted", and she lies in the road for good. A save in which the day is still to come is mended by the line.
+**Three things more of the court, from the two readers of 590287e1, ruled in by the lead on 25 December** (08:48 and 08:52 UTC):
+
+| What was lost | Now | The test, and what 590287e1 did |
+|---|---|---|
+| **A day come and gone with no sentence.** An older save may have it: made on 76922d3c with the day past, the job was spent, nothing was said, and she lay in the road for good. | Where her day is past, no sentence is on her and no job is left to pass one, the day is set again. Her log says once more that the court will sit on her in 7 days, and then her captor is paid. | `..._a_day_gone_by_with_no_sentence_is_set_again`: no court ever sat |
+| **A salvage come in asleep.** The court's day was set for a ship retaken, and she was gone from the sea within five minutes of it, so her recaptor was never paid. | She lies at her anchor for the court, as a prize does. Where the port is shut to her recaptor and no court sits, she is gone in as before, and lies there for nothing. | `..._a_ship_retaken_who_comes_in_asleep_lies_there_for_her_salvage`, and one for the shut port: gone |
+| **The reserved fourth.** For a prize of war taken by a King's ship the court keeps back a fourth for a later sentence. Asleep she was gone five minutes after the first. | She lies there till it is paid. It is one clause of the same condition. | `..._a_prize_of_war_asleep_lies_there_till_the_reserved_fourth_is_paid`: never paid |
+
+A ship retaken who has no hull of her own, only a place on the chart, is still gone when she comes in, as on the trunk: nobody has asked for more.
 
 ## 14. Saves with a prize whose station is held
 
@@ -402,7 +410,7 @@ These are the second reader's, and not mine. `prize-home` as shipped was sailed 
 
 **Not run by me:** the other known truths and the other 47 shipped days. None of them lets a prize go from a set, which is all that these three commits change. The branch's push check begins when this is pushed.
 
-## 16. What a captain asleep goes on believing (the cloud reader's must, 25 December)
+## 16. What a captain asleep goes on believing (the readers' must, 25 December)
 
 **The fault, new in a45bec40.** A merchant brig, no prize, was joined to the player's set and let go again off Falmouth. Her captain laid the last marks of the way in. Put to far detail, she went in by them, sold, traded out to Plymouth, sold there, and was bound for Falmouth again. Her far plan was then the two marks her captain had left from the first approach, "Falmouth outer road, Carrick Road": 36 miles across the land from Plymouth, 110 from Brest. The far plan asks her captain whether he was let go for this port. He slept, so nobody had told him that that voyage was over.
 
@@ -417,6 +425,32 @@ These are the second reader's, and not mine. `prize-home` as shipped was sailed 
 | That he was in no company, when she had been joined to a set again asleep | her far plan; and the rule that lets a ship go, which passed her over |
 
 **The mend closes the kind.** A voyage is given to a ship asleep in one place, `brains.FarCaptain.set_intent`: her cargo sold and another bought, her catch run home, her set lost, an order. That place now tells her captain (`Captain.told_asleep`), and he puts by what was the voyage's before, as he does awake at an order. Joined to a set asleep he is in company, with no marks and no leave to go in (`Captain.of_a_set_asleep`), and let go of it he is let go afresh. The port named again by an order, he is still let go for it, as he is awake. The reader's own mend was one line in the far plan. It would have closed the case, and left him the same marks to wake to.
+
+**Two more roads to the same fault** (the lead's own reader; the lead's ruling of 25 December, 08:30 UTC), both tried on 590287e1:
+
+- **F.** Let go with her marks into Falmouth laid, put to far detail, joined to the set again asleep, carried west round the Lizard in company, and detached asleep. Her captain's state was still "on passage", so the parting struck nothing of his. From off Mounts Bay she made for Falmouth's outer road, across the land.
+- **A.** Awake: her marks laid, joined again, an order over his head, detached. With an order over his head he has no state, and the parting left him his marks. Put to far detail then, she took the same line over the land.
+
+**The rule for all three roads:**
+
+1. **His marks serve her far body once, at the falling asleep itself** (`FarCaptain.fold_back`), and never after. Any plan laid later while she sleeps is laid from where she is then, by section 9's rule.
+2. **The company strikes them, whatever his state** (`Captain._strike_his_marks`): when he comes into it, and when he parts from it asleep, or with an order over his head or another at his station.
+
+There is one state in which the parting leaves them. Awake and on her own passage, as the leader of a set is, they are the marks he steers by, and she has been carried nowhere. Struck, he would lay the port's track again and might stand back for a mark he had passed (carried fault 370).
+
+| Test | On 590287e1 |
+|---|---|
+| Asleep, a plan laid a second time is laid from where she is, and his marks are none of it | his marks, every time |
+| F, unforced but for the four hours' sailing, done at a stroke: she kept the name of her passage, or had come into company (two cases) | the outer road from Mounts Bay, over the land |
+| A, the same: the order over his head before he has come into company, or after (two cases) | the same |
+
+**A ship retaken is a prize let go no more** (the same reader). Let go for Falmouth as a prize and then retaken, she was still taken no farther than the outer road. The word is struck where her own people are given their ship back (`prizes._give_intent`), and she goes in to the anchorage as any ship does. `test_fault_221_a_prize_let_go_and_retaken_is_a_prize_let_go_no_more` holds it.
+
+**A prize let go while she slept in company was gone from the sea.** Found by the builder on this branch and by no reader, in trying the roads out of a set. Where the rule itself lets her go (off her port, or her captor gone in), her station was struck and her own plan left for her brain to lay at its next minute. Her body moves before her brain judges again (every second near the player's ship, once a minute far off), and one with no plan is done with the sea. The player was told "Deux Frères parts company, Amazon being gone in: she makes for Falmouth alone", and she was nowhere. Her plan is now laid in the same minute (`Squadron.minute`), to the road and no farther. `test_fault_221_let_go_asleep_in_company_she_goes_in_and_is_not_lost_from_the_sea` sails her in by both ways. The trunk lets no prize go, so it never lost one so. The same hole is on the trunk for a ship detached by order, by signal or by her set's dissolving, and that is carried fault 395, which has a hash of its own.
+
+**What the prize of section 11 does by it: the same to the minute.** She was 73 minutes from let go to her anchor, and is so still: let go 04:03, put to far detail 04:56, at anchor 05:16. The four scenes of the tests (by day and by night, wind SSW and WSW) take 69, 73, 67 and 83 minutes, before and after.
+
+**What the once costs.** A ship let go close in, whose plan is laid again while she sleeps, has no marks of her captain's to go by. From where no line in is clear by a mile, as beating in from the eastward of Falmouth's road, she is sent about seven miles back. So it is with an order given to her there that lays her plan afresh, with a ship put to far detail while she is hove to, in chase or at an anchor, and with one who weighs asleep and has no plan put by. This is by reading the code and by the test's own case; no shipped day was seen to do it.
 
 **Woken after such a voyage.** The brig sold at Falmouth, sailed for Plymouth, and was woken seven or eight miles out. Before, she held the marks for Falmouth's outer road and Carrick Road, and was still making for them an hour later. Now she lays her way to Plymouth from where she is. The marks he wakes with were the trunk's fault too, for any ship that trades on asleep, whether she was ever let go or not; the same mend cures it.
 
@@ -436,6 +470,10 @@ The lead asked what 372's mend does where the player is the one taken. The shipp
 
 **The shipped day does not change by it.** The court sits on the seventh day, and the day is one. On the trunk, in four hours of the same scene, no court is asked for: the Amazon follows the Didon in and is in distress two miles from the road.
 
+### What the lead's reader found held (590287e1)
+
+These are the reader's runs and not mine. On the-channel-observed and dispatches-falmouth (24 hours), convoy (20), spithead (8) and convoy-six (5) the far ships are the trunk's byte for byte. 372's line planted out fails exactly its two tests. A save of 76922d3c with the prize let go and asleep opens both ways: by its checkpoint, the same to the last digit 20 hours on, with the old plan kept; and by replay, with the new plan, at her anchor within 55 minutes.
+
 ### Checked
 
-Eight breakages of the mend, one at a time, each caught: the marks kept, the word kept, the port weighed from kept, the port bound for kept, a set joined asleep not told, or told by half, the word struck off though the port is named again, and a captain told while he is awake. Nothing new is written in a save. What was run on this tip as a whole is in Report-CarriedFault313.md, whose commits stand on it.
+Eight breakages of the mend as first built, one at a time, each caught: the marks kept, the word kept, the port weighed from kept, the port bound for kept, a set joined asleep not told, or told by half, the word struck off though the port is named again, and a captain told while he is awake. Ten more of the rule for the three roads, each caught: the marks never carried into the falling asleep; kept for every plan after; all of his marks carried and not those before him alone; struck by coming into company not at all, or not asleep; struck by the parting not at all asleep, or in company, or out of his hands; struck by the parting in every state; and the striking itself left empty. Seven of the court's days and the ship retaken, each caught: the day never set again, set again before it is past, or set again though its job is in hand (this one was missed at first, and the test was made to see it); a salvage not waited for, or waited for where no court sits; the reserved fourth not waited for; and the word kept by a ship retaken. Nothing new is written in a save. What was run on this tip as a whole is in Report-CarriedFault313.md, whose commits stand on it.
