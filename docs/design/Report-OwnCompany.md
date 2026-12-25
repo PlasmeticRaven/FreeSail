@@ -2,7 +2,7 @@
 
 The builder's account, on `claude/pkg-90-own-company`, from the trunk at 7105a7b1 (nudge 566). Built to
 the lead's rulings of nudges 565 and 571. The code is **ddbaaf54**, two commits: f66ae91f, no first hail to
-one of her own company; and ddbaaf54, whose company a ship is of. **NOT YET NAMED: the count of what
+one of her own company; and ddbaaf54, whose company a ship is of. Above them 2d1290d8 is tests alone (2.1). **NOT YET NAMED: the count of what
 moves is not whole.** Sections 1 to 5 were written on the first commit; section 6 is the second. "Observed" is what was run on this machine, under Python 3.11.18.
 
 ## 1. What is served, old beside new (written 25 December 2026, 06:47 UTC)
@@ -28,11 +28,11 @@ player's or a model's. What is changed is only that a consort who answers it ask
 `ships._promote_and_hail`, one in `brains.speak`, and one word handed to `hail.answer_by_table`. It goes by
 orders and by squadron, and reads no name.
 
-## 2. What moves (as it stands at 07:01 UTC, 25 December)
+## 2. What moves (first written at 07:01 UTC, 25 December)
 
-**No figure has been written and no pin changed.**
+**No figure has been written. One pinned line is turned round, by the lead's leave (nudge 573): 2.1.**
 
-**2.1 Moved: one pinned line, and it is for the lead to pass.**
+**2.1 Moved: one pinned line.**
 `tests/test_brains.py::test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, its last
 assertion, that our log has a `sail.spoke` line. The trunk passes it; f66ae91f and after fail it. A French
 sloop takes a British schooner at 2,100 s and speaks her at 2,400 s, when she is his prize and under his orders:
@@ -44,17 +44,42 @@ sloop takes a British schooner at 2,100 s and speaks her at 2,400 s, when she is
 
 He asks his own prize what ship she is, five minutes after he took her: the thing that was ruled
 against. Everything before it in that test, the chase, the fight, the possession and their ticks, is
-unmoved. If it is passed, the assertion becomes its opposite: no such line, since she is his. **I have
-not changed it.**
+unmoved.
+
+**The lead's question: is there a case where a cruiser speaks a merchant she does not fight? Yes.** Sailed
+(07:12 UTC), in the same water, the merchant slowed as in that test, each up to three hours:
+
+| The cruiser, and the merchant under nobody's orders | What came |
+|---|---|
+| British, and a British merchant | **spoken within hail; the hail and the answers on our log at 2,280 s** |
+| French, and a French merchant | **the same, at 2,280 s** |
+| British, and an American or a Danish merchant | she closes her, gives her up at 4,440 s, and never speaks her |
+| French, and an American merchant | she hauls off at 2,880 s, and never speaks her |
+| British, and a French merchant | fought and taken; spoken only afterwards, his prize. No case was found of an enemy spoken before |
+
+The first two are now fixed in the same file, by
+`test_a_cruiser_comes_up_with_a_merchant_of_no_company_of_hers_and_is_heard_to_speak_her`, and the old
+assertion is its opposite:
+
+| | The old test, turned round | The new scene, two nations |
+|---|---|---|
+| This hash, 2d1290d8 | passes | passes |
+| The trunk's code | fails, on the captor's hail to his prize | passes: what it guards was there already |
+| This hash with a cruiser's speaking taken out | passes | **fails, both** |
+
+So no catch is given up. **Found by the way, on the trunk too, and left alone:** a cruiser does not speak a
+neutral merchant in three hours, though she closes her for more than one (observed for an American, on
+both trees). I have not looked for the cause.
 
 **2.2 Not moved, or not yet counted.**
 
 | What | Found |
 |---|---|
-| The six shipped scenes with a company (`tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`), three hours each, every hull's whole log and every ship's last place | on f66ae91f **the same as the trunk to the last line.** On ddbaaf54: sailing now |
+| The six shipped scenes with a company (`tender`, `squadron`, `convoy`, `convoy-six`, `blockade`, `prize-home`), three hours each, every hull's whole log and every ship's last place | **the same as the trunk to the last line, on f66ae91f and again on ddbaaf54** (4,757 lines) |
 | Why, by reading | only a cruiser's book and a revenue cutter's have words for a first hail: a convoy's merchants never made one. And in `squadron` and `blockade` the player is not of the company |
-| Fifteen files near it, here, `test_friend_and_foe_136` (the private signal), `test_lookout` and `test_ships_in_sight` (`_making_ready`) among them | on ddbaaf54, after the scenes. (On f66ae91f I stopped them, to run them on the second commit: about 150 had passed, and the one above had failed) |
-| The whole suite, in the cloud (51743820741, on ddbaaf54) | waiting in the queue |
+| Fifteen files near it, here, `test_friend_and_foe_136` (the private signal), `test_lookout` and `test_ships_in_sight` (`_making_ready`) among them | running on ddbaaf54. (On f66ae91f I stopped them, to run them on the second commit: about 150 had passed, and the one above had failed) |
+| The whole suite, in the cloud (51743820741, on ddbaaf54) | waiting in the queue. It has the old assertion, and will fail there |
+| The list below, on the owner's PC, on ddbaaf54 | running, by the ships session |
 
 **If the owner's PC is free before the cloud is, these are the files,** each `tests/test_<name>.py`, with
 the slow tests, on **ddbaaf54**. They are all that make a squadron, a convoy, a prize or a ship under
