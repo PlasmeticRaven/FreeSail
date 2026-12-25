@@ -4060,3 +4060,4 @@ Still open with the owner: readers' scope rule; gates' five decisions + M6/M7 cl
 NUDGE 668 pushed (c017a8181). NEXT NUDGE 669. NEXT FREE FAULT 432.
 Owner at Christmas dinner; told nothing is needed. CHECK-IN ARMED 21:45 (trig_013rX63WdBXDCXokNGoTmkZk).
 138's check 51840534764: jobs 160270128084 (5,002) and 160270128326 (4,307) READ GREEN; 160270128262 running. Logs in check-51840534764/.
+- 21:14 (25 Dec): 134 asked (21:11): may push check 51846536789 BE its gate's fast tier (its own run would end after midnight)? ANSWERED YES (trig_019cCo71Ehgq7qUQLN7UuWqD fired 21:14): same tests, same commit; read by job against 13,722 collected by it AND by me; names when check ended+read, situations 98, 323 slow of ships' files ended. Expect the name about 22:15-22:30. RECORD IN NUDGE 669 (a measure of the gate, mine: nothing given up; the gate's page asks a green push check of a builder).
