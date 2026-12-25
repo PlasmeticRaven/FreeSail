@@ -2759,6 +2759,9 @@ class AgentState:
     told: list[str] = field(default_factory=list)
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
+    # whether his last waking below was a call's, which carried him up; as every waking did in a
+    # build from before (`world.needs.wake`), whose acts do not say
+    called_up: bool = True
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""
     # while it is held; and whether it left by opt_out with `final`, asking not to be
     # seated again in this game. Both rebuilt by a replay (the reply or the door act).
