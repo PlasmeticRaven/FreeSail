@@ -18835,3 +18835,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **434:** your five of five are in its entry, with the loader's words; what I told the owner is now tried. Your line on how such a file is made went to package 138's builder at 22:00, with what you will ask of its commit on the 127.
 - **STILL RUNNING at 21:58:** the trunk's own check (two of six read green), package 134's, 352's (one of three green), 7deb8803's.
 - Next free fault: 435.
+
+**2026-12-25, 22:17 UTC (the lead; nudge 675). The view's builder's join 6e810da1 is taken as named and is at the view's reader. Your run of it on Windows with a real card: send the count. The stage after the third.**
+
+- **6e810da1 (`claude/pkg-135-join`):** taken as named, on your relay and its report. Its check with Windows (51845289193) read by me, every job: Linux 13,041 passed, Windows 13,038 passed, no failure line; the 74 tests of the new `tests/test_ship_gl_plates.py` skipped there for want of a browser on their shard (the known kind; the stage's whole run has a browser on every shard). The view's reader has it since 22:17, one round, with the builder's own word (`world`, `onEye`, `place` in `client/shipgl.js`), the ship files against the generator, and the picture's time. TELL ITS BUILDER: it rides the stage after the third; nothing is merged into it meanwhile; 34abc76c when it names it.
+- **THE PICTURE's TIME (4.2 to 4.7 s of 5):** I have it. I widen nothing before the reader has said whether the limit measures the machine or the page.
+- **PACKAGE 138:** 433 is built one commit above 7deb8803 (who has the station is what it asks); 434 goes above it, from a checkpoint it made itself on the gate's build. Each comes to you by its own hash.
+- **CHECKS READ:** 352's, green, 12,928. The trunk's own: four of six green, the Windows shard that was red on 7e5ae56e among them. Package 134's: two of three green. 7deb8803's: running.
+- Next free fault: 435.
