@@ -890,6 +890,51 @@ def test_the_officer_of_the_watch_answers_with_her_name_for_a_captain_not_on_dec
     assert not of_kind(v.crew.log, "hail.unanswered")
 
 
+def test_a_captain_ashore_hears_nothing_of_a_hail_and_his_officer_answers_it():
+    """The frigate at her anchor in Carrick Road and the player landed at Falmouth, hailed by a
+    cutter whose captain a model holds: Mr Pearce answers with her name; nobody is sent for, for
+    there is nobody aboard to send for; and of the hail and its answer the player's own play log
+    shows nothing, where he stands."""
+    from freesail.world import knowledge
+    from tests.test_brains import put
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD)
+    company = "in company with the ship"
+    station = "patrol off the Lizard within 5 miles"  # a captain of her own, for the seat
+    put(w, "cutter", "britain", "50 10.1 N 5 02 W", company, intent=station, name="Lark")
+    bid: list[int] = []
+
+    def act(_last, _turns):
+        if bid:
+            bid.pop()
+            hail = call("submit_order", text="hail the frigate: what ship is that?")
+            return reply("", hail, call("stand_by", until="a hail answered"))
+        return stand_by("a glass")
+
+    crew = K.station_world(w, "Lark")[1]
+    h = seat(crew, captain, act)
+    man = w.people.captain
+    assert w.submit("go ashore").kind != "order.rejected"
+    for _ in range(60):
+        w.run(60)
+        if man.where == "shore":
+            break
+    assert man.where == "shore" and not man.aboard
+    at = w.clock.tick
+    bid.append(1)
+    h.add_word("hail her now", "a word")
+    w.run(5)
+    lines = [e for e in w.log if e.tick >= at and e.kind.startswith(("hail.", "report."))]
+    assert [e.text for e in lines] == [
+        "A cutter, within hail, hails us: 'what ship is that?'.",
+        f"Mr Pearce answers the hail: '{OURS}'.",
+    ]
+    ashore, seat_of = knowledge.players_senses(w), knowledge.players_station(w)
+    assert not any(knowledge.hears(w, ashore, e, seat_of) for e in lines)
+    assert any(f"answers the hail: '{OURS}'" in e.text for e in of_kind(crew.log, "hail.answered"))
+
+
 def test_the_officer_gives_her_name_and_nothing_more(ships):
     """Asked whence, whither and to heave to, he says who she is; no sail is moved for him. And a
     merchantman's mate tells a stranger neither her voyage nor her cargo."""
