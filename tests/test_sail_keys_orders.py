@@ -101,6 +101,7 @@ def _sea(names: tuple[str, ...], nm: float) -> Any:
 def _at_the_page(w: Any, line: str) -> Any:
     """The order at a page's door, as the server gives it (`ui.server.Driver.submit`): the event
     the asker is answered with."""
+    sail_keys.heard(w, "captain")  # his order wakes a sleeping player before the door reads it
     given, guess = sail_keys.door_order(w, line)
     if guess is not None and sail_keys.by_a_key(line):
         return sail_keys.refused(w, line, guess)
