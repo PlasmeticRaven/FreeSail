@@ -2019,6 +2019,9 @@ def _not_there_words(
     given, followed = left_out.inputs_aboard(data, ship, until)
     acts = [a for a in data.get("station_acts") or [] if str(a.get("ship") or "") == ship]
     hers = [e for e in [*acts, *given] if tick <= int(e.get("tick") or 0) <= until]
+    there = left_out.lost_until(data, ship, tick) if lost else None
+    if there is not None and there < until:
+        until = int(there)  # what an earlier load left out after that was never to be done
     if lost:  # the stations something was done at after that, or that are held at the save's end
         held = [r for r in block.get("agents") or [] if str(r.get("state") or "") != "released"]
         at_the_end = [str((r.get("station") or {}).get("name") or "") for r in held]
@@ -2030,7 +2033,7 @@ def _not_there_words(
         }
         seated = [s for s in seated if s in at_the_end]
         seated += [s for s in sorted(after) if s not in seated]
-        hers = [e for e in hers if int(e.get("tick") or 0) > tick]
+        hers = [e for e in hers if tick < int(e.get("tick") or 0) <= until]
     seated += [str(e.get("station") or "") for e in hers if "seated" in e]
     n = sum("order" in e for e in hers)
     orders = f", {n} order{'' if n == 1 else 's'} among it" if n else ""
@@ -2042,7 +2045,6 @@ def _not_there_words(
         f"was done aboard her from then is left out{orders}"
     )
     if lost:
-        there = left_out.lost_until(data, ship, tick)
         till = "to the save's end"
         if there is not None and there != math.inf:
             till = f"till {stamp_at(data, int(there))}, tick {int(there)}"

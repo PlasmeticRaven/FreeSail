@@ -549,6 +549,23 @@ def test_truth_7_998_the_next_save_goes_by_the_acts_says_what_it_carries_and_is_
     assert not any("earlier load" in ln for ln in report.words)
 
 
+def test_truth_7_998_orders_an_earlier_load_left_out_are_not_counted_again(tmp_path, monkeypatch):
+    """A second save is replayed, and the X lost sooner in it: of her orders those are left out that
+    were given till she went in the game it is a save of, and none that was never given in it."""
+    w, _h = _with_a_watcher()
+    w.run(END - w.clock.tick)
+    _sinks(monkeypatch)
+    got, _report = _loaded(_saved(w), tmp_path, replay.BY_ACTS)
+    again = _saved(got)
+    _sinks(monkeypatch, at=100)
+    _sooner, report = _loaded(again, tmp_path, replay.BY_ACTS)
+    (said,) = _said(report)
+    hers = [e for e in again["station_acts"] if e.get("ship") == "ship-1" and "order" in e]
+    orders = [e["tick"] for e in hers if 120 < e["tick"] <= GONE]
+    assert len(orders) == 1 < len([e for e in hers if e["tick"] > 120])
+    assert "1 order among it" in said and f"tick {GONE} in the game as it was played" in said
+
+
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
     """The X is lost after the player's own ship, for whom the load stops: the X's own moment is
     not offered, with --replay-anyway or without."""
