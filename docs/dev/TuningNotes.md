@@ -50670,3 +50670,29 @@ only. Her boomkin's `height_m`, which her windage reads, stays 1.15.
   their bows' pieces alone: no sail, mast, yard or gun.
 - **Her sailing:** both xebecs under plain sail and wearing for 45 minutes, a checkpoint and a
   save of the tree before loaded and sailed on: the same logs and places, digest for digest.
+## Package 135: what runs past the orbit's eye is drawn (carried fault 284, 2026-12-23)
+
+**No pin moved.** At the wheel's nearest the orbit's eye stands among her spars and sails, and a
+face or a yard may run from before the eye to behind it. The shader held the depth of the part
+behind at the eye's own, so the graphics card found no straight line of depth across the face and
+let the whole of it go. `onEye` in `client/shipgl.js` now carries the depth straight through it.
+
+Measured by rays from the orbit's eye against her faces, her working sail set, from 144 eyes round
+each ship at 0.15 and 0.25 of the zoom, in the views where something runs past it. Seven files (the
+cutter, the lugger, the smack, the bilander, the brig, the tartane, a ship's cutter), 814,476
+points:
+
+| | the trunk | the pilots' mend, 73dc929d | as built |
+|---|---|---|---|
+| points where a face past the eye was let go | 17,598 | 0 | 0 |
+| points where a thing past the eye shows through what is before it | 3,347 | 156 | 4 |
+
+**Why not the pilots' mend as it stood.** A band, an outline or a yard is drawn a few centimetres
+nearer than it lies (`LAYER_M`), to keep it over its own face. The pilots' mend held that nudge at
+the near plane's for a point behind the eye, and along the rest of the yard it grew to a metre and
+more: the tartane's lateen yard and the brig's gaff showed through sails before them. A point behind
+the eye is now nudged none. The four points left are the lateen's and the lug's own cloth, 0.14 to
+0.20 m apart.
+
+**What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
+out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).

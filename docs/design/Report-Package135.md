@@ -482,6 +482,54 @@ stands: truth 7-284 on Python 3.13.
   wants its own.
 - **She keeps in line astern.** She does not yaw or sheer on her painter, nor roll across the sea.
 - **Carried fault 146,** said again as asked: truth 7-284 on Python 3.13.
+# Package 135: what runs past the orbit's eye is drawn (carried fault 284) (report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at f44d9cde, as nudge
+446 placed it. One reader: the view's. The reports below this one stand.
+
+## In a line
+
+With the wheel right in, a sail, a side or a yard that ran on past the eye was not drawn at all, and
+what lay beyond it was seen through it. It is drawn now, on every ship.
+
+![The seventy-four's sails with the eye close in: on the left the nearest sail wants a wedge and two
+lines are gone; on the right they are
+drawn](pictures/package135-eye/a-seventy-four-s-sail-past-the-eye-before-and-after.webp)
+
+## 1. What was asked, and what was found
+
+- **It is met in the trunk's own orbit,** which the fault had left open. With her working sail set
+  and the wheel at or near its nearest, it shows on 18 of the 26 ships' files.
+- **The pilots' mend (73dc929d) is right in the main, and I did not take it as it stands.** It draws
+  every face, but it lets a yard show through a sail as much as a metre and a half before it: the
+  tartane's lateen yard, the brig's gaff. One term of it is changed, and that is gone.
+- **For the owner's play copy,** which has the pilots' mend: the same few words of `onEye` would
+  take the yards back behind the sails.
+
+The measures and the reason are in `docs/dev/TuningNotes.md`, at its end.
+
+## 2. The tests
+
+`tests/test_ship_gl_eye.py`, three tests in about 25 seconds:
+
+- **every ship's file:** wherever a ray from the eye meets first a face that runs past it, that
+  face is drawn, or something nearer;
+- **a spar behind a board and past the eye,** built by hand, two ways: seen before the board and
+  never through it.
+
+Planted, each fails all three: the trunk's old depth, and the pilots' nudge.
+
+## 3. What was run
+
+On this commit's code, none failed and none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_ship_gl` and its files `_frame`, `_rounds`, `_scene`, `_ships`, `_cloth` and `_eye`; `test_seaway` | 141 |
+| `test_ship_gl_depth`, `_lateen`, `_ports`; the harbour, the page's keys, the pictures, `test_browser_skips`, `test_workflows` | 169 |
+
+**Not run:** the whole suite, Windows and the long days. Carried fault 146 stands (truth 7-284 on
+Python 3.13).
 
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 

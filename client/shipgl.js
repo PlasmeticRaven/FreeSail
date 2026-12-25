@@ -1572,12 +1572,13 @@
     // not at the ship's heave (`afloatOf`)
     "  if (up > 0.5 && uAfloat.w > 0.5) w.z = p.z + uAfloat.y + (p.x - uAfloat.x) * uAfloat.z;",
     "  w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
-    // the depth of a point `m` metres before the eye, times its `w` (m over uEye), nudged `by` metres
-    // nearer: a straight line in m through the eye and behind it, so that a face which runs from
-    // before the eye to behind it is cut at the near plane, and not let go whole (the deck underfoot;
-    // the owner's hotfix, 23 December). The nudge is held at the near plane's for a point behind it
-    "float onEye(float m, float by) { float n = uClip.x, f = uClip.y;",
-    "  return ((f + n) * m - 2.0 * n * f - 2.0 * n * f * by / max(m - by, n)) / ((f - n) * uEye); }",
+    // the depth of a point `m` metres before the eye, in the orbit or on her deck, times its `w`
+    // (m over uEye), nudged `by` metres nearer: a straight line in m through the eye and behind it,
+    // so that a face or a stroke that runs past the eye (the deck underfoot) is cut at the near
+    // plane and not let go whole (carried fault 284). A point behind the eye is nudged none: a nudge held there would grow along the rest,
+    // and a yard would show through a sail a metre before it
+    "float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+    "  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up) - uFrom; float d = dot(q, uToShip);",
     "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  if (uOrbit > 0.5) return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w,",
