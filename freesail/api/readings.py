@@ -4039,7 +4039,12 @@ def deck_words_for(world: Any, station: str | None) -> str:
     nobody's' (the captain ashore and no station with it). Read from the stations held
     (the harnesses and the player's seat, where the deck is kept) and the captain."""
     from freesail.agents.harness import _stations_held
+    from freesail.world.movement import visitor_at_prompt
 
+    # his who speaks there, but where he is a visitor aboard her (carried fault 365)
+    visiting = station == "captain" and visitor_at_prompt(getattr(world, "ship", None)) is not None
+    if visiting:
+        station = None
     held = _stations_held(world)
     for h in held:
         if getattr(h.agent, "deck", False) and getattr(h.station.domain, "deck", True):
@@ -4061,12 +4066,10 @@ def deck_words_for(world: Any, station: str | None) -> str:
         cap = None
     if cap is not None and not getattr(cap, "aboard", True):
         return "the deck nobody's"
+    if visiting and cap is not None:
+        return f"the deck {cap.name}'s"
     if station == "captain":
-        # his who speaks there, but where he is a visitor aboard her (carried fault 365)
-        from freesail.world.movement import visitor_at_prompt
-
-        hers = visitor_at_prompt(getattr(world, "ship", None)) is not None and cap is not None
-        return f"the deck {cap.name}'s" if hers else "the deck yours"
+        return "the deck yours"
     return "the deck the captain's"
 
 

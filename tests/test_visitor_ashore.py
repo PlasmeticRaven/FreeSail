@@ -888,3 +888,55 @@ def test_a_visitor_asleep_is_woken_by_the_ship_he_is_in_and_by_no_line_of_his_ow
     assert me.needs.asleep
     lynx.record("urgent", "land.close", "Breakers right ahead!")
     assert not me.needs.asleep and me.where == "quarterdeck" and str(me.hull) == lynx.id
+
+
+def test_a_visitor_aboard_a_ship_whose_captain_a_model_holds_eats_drinks_and_sleeps():
+    """The play's reader on de02c661 (nudge 568): "At the prompt you are the owner, not the captain,
+    while a model holds the captain's station": twelve hours aboard a consort, and the player came
+    home thirsty and hungry. A visitor is no holder of her captain's station, whoever has it."""
+    from freesail.agents.agent import captain as captain_station
+    from tests.test_people import _behind
+
+    w, lynx = at_falmouth()
+    me, hers = w.people.captain, lynx.people.captain
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    stands_by = Reply(calls=[call("stand_by", until="eight bells")])
+    model = Fake([lambda last, turns: stands_by], loop=True)
+    Harness(lynx, captain_station(policy, world=lynx), model).start()
+    # with the player elsewhere the prompt is hers still, whose captain a model is
+    assert "you are the owner" in lynx.submit("eat").text
+    w.submit("send the boat to the Lynx with the captain")
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    said = typed(w, "how am i").text
+    assert said.startswith("You: ") and "the deck yours" not in said, said
+    for line in ("eat", "drink"):
+        assert typed(w, line).kind == "needs.answer", line
+    _behind(w, me.needs, awake=20)
+    assert typed(w, "sleep").kind == "needs.answer" and me.needs.asleep == "below"
+    before = hers.where
+    # a word to her captain, who is the model, does not wake him; his night ends as any man's does
+    lynx.record("notable", "agent.told", "...", data={"station": "captain"})
+    assert me.needs.asleep
+    _run_until(w, lambda: not me.needs.asleep, 12.0)
+    assert me.needs.awake_h < 1.0 and hers.where == before and str(me.hull) == lynx.id
+
+
+def test_a_captains_leave_to_a_visiting_officer_is_none_there_or_at_home():
+    """The play's reader on de02c661 (nudge 568), the other side of a host's captain's word: Mr
+    Newton of the Lynx is aboard the Amazon, and her captain, the player, says "tell Mr Newton to
+    weigh". He "may weigh, by the captain's word", and home again he weighed the Lynx by it."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    w.world_order(f'ship "Lynx": order send the boat to the Amazon with {him.name}')
+    _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
+    assert h.visiting
+    for line in (f"tell {him.name} to weigh", f"tell the {h.station.name} to weigh"):
+        assert "may weigh" not in typed(w, line).text, line
+    for line in (f"{him.name}, you may weigh", f"{him.name}, you may not weigh"):
+        e = typed(w, line)
+        assert e.kind == "order.rejected" and f"{him.name} is a visitor here" in e.text, e.text
+    assert not h.agent.leaves and not h.grants()
+    w.world_order(f"person: {him.name} comes aboard the Lynx")
+    assert h.world is lynx and not h.visiting
+    said = order("weigh")
+    assert "By the officer of the watch" not in said and not lynx.ship.extra["evolutions"].instances

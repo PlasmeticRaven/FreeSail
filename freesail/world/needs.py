@@ -237,8 +237,10 @@ class NeedsKeeper:
             seen.add(id(p))
             out.append((p, h))
         seat = getattr(world, "player_seat", None)
-        if CAPTAIN not in held and (seat is None or seat.agent.released):
-            built = bool(getattr(people, "_built", True))
+        built = bool(getattr(people, "_built", True))
+        if (CAPTAIN not in held or built and _a_visitor_at_the_prompt(world)) and (
+            seat is None or seat.agent.released
+        ):
             if prompt is None:
                 prompt = bool(self.listeners)
                 if not prompt and built:
@@ -799,6 +801,8 @@ class NeedsKeeper:
             if holder is not None and getattr(holder, "model_name", "") != "the player":
                 continue  # a model's own harness wakes it
             mine = holder.station.name if holder is not None else "captain"
+            if holder is None and _a_visitor_at_the_prompt(self.world):
+                mine = ""  # a word to her captain is not to him
             if loud or data.get("to") == p.name or (words and data.get("station") == mine):
                 self.wake(p, holder, "", called=True)
 
@@ -855,6 +859,17 @@ def _at_the_prompt(world: Any) -> Any:
     from freesail.world.movement import person_of_actor
 
     return person_of_actor(world, "captain")
+
+
+def _a_visitor_at_the_prompt(world: Any) -> bool:
+    """Whether whoever speaks at this ship's prompt is a visitor of hers, and so no holder of her
+    captain's station, whoever has that: aboard a ship whose captain a model holds the player could
+    not eat, drink or sleep (the play's reader on de02c661, nudge 568)."""
+    from freesail.world.hearing import own_hull
+
+    person = _at_the_prompt(world)
+    home = str(getattr(person, "home", "") or "")
+    return bool(home) and home != own_hull(world)
 
 
 def _captain(people: Any) -> Any:

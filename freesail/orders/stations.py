@@ -1257,6 +1257,8 @@ def _deck(
 ) -> tuple[str, str, dict[str, Any]]:
     """The deck's sentences (package 37), carried out by the officer's harness, or by
     the player's seat at the station (package 40)."""
+    from freesail.world.movement import is_a_visitors
+
     deck = normalise(text).replace(" , ", ", ")
     if _HAND_OVER.match(deck):
         raise OrderError(
@@ -1287,6 +1289,14 @@ def _deck(
                 "(docs/agents/Harness.md), and then the captain gives the deck."
             )
         raise OrderError(f"There is no {target} at the station; nobody has been stationed there.")
+    if is_a_visitors(agent.station):
+        # "Mr Newton, you may weigh", of a visitor from another ship: his own weighed by it when he
+        # was home (the play's reader on de02c661, nudge 568; the rule of carried fault 343)
+        who = str(getattr(agent.station, "person", "") or f"the {target}")
+        raise OrderError(
+            f"{who} is a visitor here, of another ship's company: a captain gives leave to work a "
+            "ship to his own officers."
+        )
     if verb == "you have the deck":
         m = _GIVE_DECK.match(deck)
         assert m is not None
