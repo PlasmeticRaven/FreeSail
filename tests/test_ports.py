@@ -2849,3 +2849,40 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
     berth = port.anchorage if goes_in else port.outer_road
     off = bearing_and_distance(w.position, berth.position)[1] / units.NAUTICAL_MILE
     assert off < (0.5 if goes_in else 1.5), round(off, 2)
+
+
+def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_place():
+    """A captain measures his distance to the anchorage by the chart's mark of its name, and lets go
+    by the depth the port's file gives. St Malo's road was moved into the channel by the file alone,
+    and the mark of the same name stayed 483 m to the east: he ordered his anchor two minutes late
+    (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
+    other by the name, it lies within a cable, and the two give one depth; and where the file gives
+    a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
+    An outer road whose name the chart has is held the same way."""
+    import yaml
+
+    from freesail.world.chart import load_chart
+    from freesail.world.geo import Position, bearing_and_distance
+    from freesail.world.ports import load_port, port_files
+
+    chart = load_chart("atlantic-east")
+    ports = {k: load_port(path, chart) for k, path in port_files().items()}
+    assert len(ports) > 120
+    for key, port in ports.items():
+        written = yaml.safe_load(port_files()[key].read_text(encoding="utf-8"))
+        for spot, word in ((port.anchorage, "anchorage"), (port.outer_road, "outer_road")):
+            named = chart.feature(spot.feature_id) if spot.feature_id else None
+            assert named is not None or spot is port.outer_road, (key, spot.name)
+            mark = chart.find_feature(named.name if named is not None else spot.name)
+            if mark is None:
+                continue  # an outer road that is no mark of the chart's: a point off a head
+            apart = bearing_and_distance(spot.position, mark.position)[1]
+            assert apart < units.CABLE, (key, spot.name, mark.id, round(apart))
+            own = written[word]
+            if own.get("lat_deg") is not None:
+                place = Position(float(own["lat_deg"]), float(own["lon_deg"]))
+                apart = bearing_and_distance(place, mark.position)[1]
+                assert apart < units.CABLE, (key, spot.name, "by the file", round(apart))
+            if spot.depth_m is not None and mark.depth_fathoms is not None:
+                there = float(mark.depth_fathoms) * units.FATHOM
+                assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)

@@ -171,6 +171,11 @@ and 50.3491 N 3.5725 W. *Part of the cause is in the planner, by reading and at 
 reached from two miles off, and nine of the ten here lie nearer than that to the anchorage, so he shapes for the next, and the next, a
 minute apart. The pilot's own conn goes by the marks (truth 7-1099). The lead has entered it as **carried fault 344, which this step leaves open:** its cure is the engine's, and not the chart's.
 
+## Two sentences put right after the step
+
+- **The Homestone's own words** said "two hundred and twenty fathoms south of the Blackstone", which is White's; the chart lays it by Imray's four cables, and says that now.
+- **The pilot** promised "five fathoms and more"; he says "ten fathoms in the middle of the river and seven below the quay", which are Collins's.
+
 ## A captain lets go short of the anchorage (carried fault 359)
 
 The view's reader sailed two ships in with the pilot aboard and the flood under them, the wind south, 12 knots. At 14:00 a frigate let go in the entrance, 1,206 m short of the anchorage, and a merchant brig 629 m short;
@@ -178,8 +183,8 @@ at 11:00 the frigate stopped in the Range and the brig 252 m short. On the old c
 to an anchor at the first sounding, within 1.8 miles of the anchorage, that is under the depth the port's file gives and two fathoms more, and with ten fathoms on file for five the mouth and the Range answer to it.
 The rule is the engine's, and so is the cure.
 
-- **It is not Dartmouth's alone.** Where a file gives no depth the order takes twelve fathoms. Of the 96 ports with a way in, 63 have less water than the order's figure on that way more than a quarter of a mile short of
-  the anchorage, at half tide; 40 of the 63 have no depth on file. Falmouth is one.
+- **It is not Dartmouth's alone.** Where a file gives no depth the order takes the depth of the chart's mark: at Falmouth twelve fathoms, and so fourteen. Of the 96 ports with a way in, 64 have less water than the order's
+  figure on that way more than a quarter of a mile short of the anchorage, at half tide, and 50 more than half a mile.
 - **The swing at the anchorage is clear all round.** At the lowest the tide can be a frigate's circle there is 154 m, by the game's own rule, and the least water in it leaves 8.2 m under her keel; a 74's is 164 m, with 6.4 m,
   and a three-decker's 174 m, with 4.9 m. Out to 175 m no water is under 12 m at the datum; at 185 m there are 6.5 m, and at 200 m the shore. On the western Channel's coarser chart the frigate has 3.8 m, the 74 1.2, and the three-decker touches, by 1.1.
   So a frigate that touches as she swings has let go somewhere else in the river.
