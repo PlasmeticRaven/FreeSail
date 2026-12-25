@@ -62,7 +62,7 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
     # and the owner's case, played on for an hour after his own ship was lost (41 s)
     "test_ship_lost_in_the_replay.py": frozenset(
-        {"lived_on", "lost_her_and_went_on", "came_home", "visited_her"}
+        {"lived_on", "lost_her_and_went_on", "came_home", "visited_her", "watched_and_went"}
     ),
     # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
     # loaded to several moments
@@ -350,6 +350,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for t in (
                 "a_save_that_says_he_never_left_his_ship_governs_as_well",
                 "a_ship_he_followed_by_choice_is_his_view_and_not_his_place",
+                "he_is_held_to_the_save_in_a_ship_he_already_followed",
+                "at_the_very_second_of_the_parting_he_is_where_the_save_has_him",
                 "one_who_was_lost_in_play_too_and_later_is_said_with_when",
                 "one_who_was_lost_in_play_as_in_the_replay_is_not_spoken_of",
                 "what_the_player_ordered_aboard_her_is_not_done_aboard_his_own",
@@ -373,6 +375,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "orders_an_earlier_load_left_out_are_not_counted_again",
                 "a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_play_from",
                 "a_consort_just_lost_is_said_to_be",
+                "seated_as_an_officer_his_going_aboard_is_written_down_too",
                 "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[this build's]",
                 "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[played in part "
                 "under another]",

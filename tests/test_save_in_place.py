@@ -499,7 +499,7 @@ def test_truth_7_998_only_the_games_own_leavings_are_cleared(tmp_path):
         ".part",
         ".freesail-0123456789ab.part.txt",
         "freesail-0123456789ab.part",
-        ".freesail-0123456789AB.part",
+        ".freesail-0123456789CD.part",  # (its own digits: Windows has capitals alike)
         ".freesail-0123.part",
         ".0123456789ab.part",
         "game.old.json",
