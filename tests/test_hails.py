@@ -975,21 +975,30 @@ def test_the_officer_of_the_watch_answers_with_her_name_for_a_captain_not_on_dec
     assert not of_kind(v.crew.log, "hail.unanswered")
 
 
+@pytest.mark.parametrize("bed", ("from the deck", "gone below first"))
 @pytest.mark.parametrize("road", ("hailed by order", "a ship's first hail"))
-def test_the_officer_has_answered_before_the_line_that_wakes_the_captain(ships, road, monkeypatch):
-    """Who has her deck is asked as the hail comes. The player asleep below, and the hail's own
-    line wakes him and has him on the quarterdeck in that second (a stand-in for the sleep's mend,
-    which wakes a sleeper by any urgent line): her officer has answered with her name all the
-    same, by either road of a hail. The next hail finds him there, and is left to him."""
+def test_the_officer_has_answered_before_the_line_that_wakes_the_captain(
+    ships, road, bed, monkeypatch
+):
+    """Who has her deck is asked as the hail comes. The player asleep below, turned in from the
+    deck or gone below first and turned in from his cabin, and the hail's own line wakes him and
+    has him on the quarterdeck in that second (a stand-in for the sleep's mend, which wakes a
+    sleeper by any urgent line and calls him up from either bed): her officer has answered with
+    her name all the same, by either road of a hail. The next hail finds him there, and is left
+    to him."""
     w, v = scene(ships)
     man = w.people.captain
+    if bed == "gone below first":
+        _player_below(w)
     _player_asleep(w)
+    assert w.people.effective_place(man) == "cabin"
     record = w.record
 
     def wakes_him(severity, kind, *args, **kwargs):
         e = record(severity, kind, *args, **kwargs)
         if e.severity.value == "urgent" and man.needs.asleep:
             w.needs.wake(man, None, "")
+            man.where = "quarterdeck"
         return e
 
     monkeypatch.setattr(w, "record", wakes_him)
