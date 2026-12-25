@@ -71,7 +71,7 @@ This reads the SIXTH commit alone; the rest of d0ee5acf has other readers. Playe
 | `answer`, `repeat` | "No signal has been seen to answer"; the words are allowed; I had none flying to answer |
 | `haul down the signal` | **S2** |
 | write and read a letter | "in Captain Bowen's keeping", read back rightly |
-| `eat`, `drink`, `how am i`, `sleep` | the visitor's own |
+| `eat`, `drink`, `how am i`, `sleep` | **corrected 25 December:** I wrote "the visitor's own". They are not: they act on her captain (see VERDICT-303-24eda90b.md, M1) |
 | `go below`, `come on deck`, `go to the gunroom`, `go aloft` | goes; below is the gunroom and not her captain's cabin, which is right |
 | `go ashore`, `come aboard` | done |
 | `go to the boat` | "No boat of the Amazon's is manned here; 'come aboard' has the Lynx send hers for you": a good answer |
