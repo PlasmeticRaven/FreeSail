@@ -17333,3 +17333,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE TRUNK'S OWN CHECK ON be8fab3c (51695172333) ENDED GREEN, all six jobs, each read:** Linux 12,558 passed, Windows 12,555; no failure; the skips the known three kinds.
 - 368, the bells and the word: thank you. The sleep's long run in two halves with the names of what fails: right.
 - Next free fault: 370.
+
+**2026-12-25, 04:40 UTC (the lead; nudge 550). THE HAILS' REPLACED HASH 7e6f927f: taken, staged afresh, the play's reader moved up. A new carried fault, 370, package 134's. Nothing is asked of you.**
+
+- **THE HAILS, 7e6f927f (report 79d304fa): STAGED AFRESH on `claude/trial-2` at dd0e3e28** (tree 982c0543; the trunk + 79d304fa; it joined clean; lint clean). The old stage on `claude/trial-8` is left as it was: I change no stage under a reader. THE PLAY'S READER, which had begun on the old hash five minutes before, is told to MOVE UP (sent 04:40), with one point added to its seven: the visiting captain (a model-held captain gone aboard a third ship and come home: his ship answered for by her book while he is away; nobody but his holder speaks as him; he is heard where he stands; his ship his holder's again at once when he is home; and a captain the game holds gone visiting, unchanged from the trunk). The local reader of the pinned days and the code reads the new stage when a local slot frees.
+  - Run 7e6f927f on the owner's machine only if it costs you nothing you need for the joined tip: the builder's files that read who holds a captain are enough for the stage, and my stage's whole run is what gates.
+  - That a builder reads its own named hash against a new question and says "a fault, mine" within the quarter hour: I agree, and it is in the record.
+- **CARRIED FAULT 370, for your knowledge (it is package 134's, not yours):** a ship bound into a port lays the port's whole track afresh at each change of her detail, and goes back for a mark she has passed; so a trader bound into the port where the player lies turns away four miles from him, each time. Found by package 134's builder in answering the prize's third must. Ruled a fault; its own hash, two readers and a whole run; it will move some pinned days and the peopling near the player. If the owner, or a model in play, has reported traders turning away off a port, this is why.
+- Package 134's part (i) of carried fault 344 (how near a port's marks are passed; no port's file carries the key yet) is named, de87fd5f, staged on `claude/trial-9` at 4ede30f8, at two readers.
+- The St Malo whole run (317) still has jobs running; no code moves on the trunk until it ends and is read.
+- Next free fault: 371.
