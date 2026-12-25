@@ -1583,3 +1583,64 @@ def test_the_seats_own_journal_notes_a_guess_refused_as_a_name_of_no_ship_refuse
         journals.append([(e.tick, e.kind, e.text) for e in seat.journal.entries[before:]])
     assert journals[0] == journals[1]
     assert any(k == "agent.refused" and t.startswith("Refused: ") for _n, k, t in journals[0])
+
+
+WAKES_AND_IS_NO_ORDER = {
+    "a key the door refuses": ('standing order "x": at sunset then chase sail-00000000', None),
+    "an order his seat refuses": ("chase the Renard", "officer"),
+}
+
+
+@pytest.mark.parametrize("line", list(WAKES_AND_IS_NO_ORDER))
+@pytest.mark.parametrize("road", ["checkpoint", "replay"])
+def test_a_waking_by_a_line_that_is_no_order_in_the_end_is_among_the_inputs(tmp_path, line, road):
+    """The journals' reader of the one tip, its must: the door's hearing wakes a sleeping player
+    before it reads his line, and a replay wakes him only where an order reaches the game. A
+    line the door refuses by a key is written nowhere, and a line his own seat refuses is kept
+    as a driver's line: in play he was awake on the quarterdeck, and opened by a replay he lay
+    asleep below, the loader saying nothing; three hours on their hours awake differed by one.
+    The waking is an input now (a driver's line, `needs.woke`), written only where he was truly
+    woken: the reader's scene, the shipped encounter, asleep below, one such line, a minute
+    more, saved; opened by its checkpoint and by a replay he is where the play had him, the
+    digest is the play's, and three hours on the hours awake agree."""
+    from freesail.agents.seat import seat_player
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.ui.server import Driver
+    from freesail.world.knowledge import players_person
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    words, seat = WAKES_AND_IS_NO_ORDER[line]
+    sf = load_scenario("data/scenarios/encounter.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    heard: list[Any] = []
+    w.needs.listen(heard.append)
+    w.run(600)
+    if seat:
+        seat_player(w, seat, "browser")
+    d = Driver(w)
+    d.hold()
+    w.run(60)
+    cap = players_person(w)
+    w.run(3700)  # an hour awake, or he is too rested to sleep; nothing is set by hand here,
+    # for a replay has only what the inputs hold
+    d.submit("sleep")
+    assert cap.needs.asleep, w.people.state_words(cap)
+    woke = len(w.log.of_kind("needs.woke"))
+    d.submit(words)
+    assert not cap.needs.asleep and len(w.log.of_kind("needs.woke")) == woke + 1
+    d.submit(words)  # awake already: no line more (and still no order has reached the game,
+    # which would wake him in a replay and hide the fault)
+    assert len(w.log.of_kind("needs.woke")) == woke + 1
+    w.run(60)
+    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=road == "checkpoint")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.how == road and not any("parted" in said for said in report.words)
+    assert loaded.log.digest() == w.log.digest()
+    him = players_person(loaded)
+    assert (bool(him.needs.asleep), him.where) == (bool(cap.needs.asleep), cap.where)
+    w.run(3 * 3600)
+    loaded.run(3 * 3600)
+    assert him.needs.awake_h == pytest.approx(cap.needs.awake_h, abs=1e-9)
+    assert loaded.log.digest() == w.log.digest()

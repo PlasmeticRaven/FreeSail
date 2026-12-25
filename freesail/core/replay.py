@@ -741,6 +741,12 @@ def _give(world: World, entry: dict[str, Any]) -> None:
         # the observer's view moved (package 82, item 1), the line written by it
         world.look_at(str(data.get("words") or ""))
         return
+    if line["kind"] == "needs.woke":
+        # the player woken by a door's hearing of his order, before any order reached the game
+        # (`api.sail_keys.heard`; carried fault 175): woken again here, then the line
+        needs = getattr(world, "needs", None)
+        if needs is not None:
+            needs.heard_order(str(data.get("actor") or "captain"))
     world.record_driver(line["severity"], line["kind"], line["text"], data)
     if line["kind"] == "seat.taken":
         # the player seated at a station by a driver (package 40; `agents.seat`): seated

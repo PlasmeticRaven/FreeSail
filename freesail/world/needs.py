@@ -707,26 +707,30 @@ class NeedsKeeper:
                 agent.notices.append(text)
         return text
 
-    def heard_order(self, actor: str) -> None:
+    def heard_order(self, actor: str) -> bool:
         """An order given at the prompt or the player's seat: the player who gives it is
-        awake (`World.submit`). Cheap when nobody sleeps by his needs."""
+        awake (`World.submit`). Cheap when nobody sleeps by his needs. True where it woke
+        him (a door that hears the order before the game does keeps that among the inputs:
+        `api.sail_keys.heard`)."""
         station = str(actor or "").split(" (", 1)[0]
         if station != "captain" and not str(actor or "").endswith("(the player)"):
-            return
+            return False
         people = getattr(self.world, "people", None)
         if people is None or not getattr(people, "_built", False):
-            return
+            return False
         if not any(
             p.needs is not None and p.needs.by_hand and p.needs.asleep for p in people.people
         ):
-            return
+            return False
         try:
             p, holder = self.person_of(actor)
         except Exception:  # noqa: BLE001  (an order no person of the player's gives)
-            return
+            return False
         n = getattr(p, "needs", None)
         if n is not None and n.by_hand and n.asleep:
             self.wake(p, holder, "")
+            return True
+        return False
 
     def how(self, p: Any, holder: Any) -> str:
         """`how am I`: his needs in words and when he last ate, drank and slept."""

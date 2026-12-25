@@ -603,6 +603,11 @@ def _book_order(world: Any, ship: Any, line: str, actions: list[str]) -> tuple[s
     return given, None
 
 
+# The driver's line a door writes where its hearing of an order woke the player (`heard`).
+WOKE_KIND = "needs.woke"
+WOKE_WORDS = "Woken by an order of his own."
+
+
 def heard(world: Any, actor: str) -> None:
     """What the giving of an order changes before it is read, done before the door reads it:
     the player who gives an order is awake (`World.submit` tells the needs so, and they wake
@@ -614,9 +619,16 @@ def heard(world: Any, actor: str) -> None:
     the local reader's third must; the same on the trunk). It does not look at the order's
     words, so it is the same whatever ship is on the sea; the game's own hearing after it
     finds him awake and does nothing more."""
+    from freesail.core.events import Severity
+
     needs = getattr(world, "needs", None)
-    if needs is not None and hasattr(needs, "heard_order"):
-        needs.heard_order(actor)
+    if needs is not None and hasattr(needs, "heard_order") and needs.heard_order(actor):
+        # the waking came from outside the game (the door, before any order reached it), and
+        # what comes from outside is among the inputs or the replay is another game: a line
+        # typed that is no order in the end (the door's refusal of a key; a seat's own
+        # refusal) woke him in play and would wake nobody in a replay. Written only where he
+        # was truly woken; the replay wakes him at this line (`core.replay._give`).
+        world.record_driver(Severity.ROUTINE, WOKE_KIND, WOKE_WORDS, {"actor": str(actor)})
 
 
 def by_a_key(text: str) -> bool:
