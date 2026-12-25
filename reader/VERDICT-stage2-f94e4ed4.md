@@ -79,12 +79,12 @@ None.
 
 - **My must, played as before:** the brig comes within hail of herself at 10:05:40. `the enemy nears hail`, `the enemy inside hail`, `the merchant nears hail`, `the brig's near hail`, `the Nancy's inside hail`, `at hail`: each wakes the officer then. `the enemy leaves hail` is refused.
 - **My 1,430 wordings again:** none that says "within hail" is taken for a hail.
-- **A wider net, at the reader alone and not in play:** 138,728 sayings made of 44 ships and persons, 76 words of nearness, refusal and the opposite, and 16 endings. None that a person would say goes to the wrong event. Those with a "no" or an opposite in them that are taken have it in the place of a ship's name, as in "the never hails", and the builder's own two, `the lost hails` and `the last hails`.
+- **A wider net, at the reader alone and not in play:** 138,728 sayings made of 69 subjects, 98 words of nearness, refusal and the opposite, and 20 endings. None that a person would say goes to the wrong event. Those with a "no" or an opposite in them that are taken have it in the place of a ship's name, as in "the never hails", and the builder's own two, `the lost hails` and `the last hails`.
 - **The owner's case:** 296 of 296; the 74 wordings as before.
 
 ## SHOULD
 
-**S1. Some plain sayings of a hail, taken at 9760484f, are refused now.** Nobody sleeps by it: the station is told, with the list. The trunk refuses them too. Of 270 plain sayings these seem to me the ones a captain would say:
+**S1. Some plain sayings of a hail, taken at 9760484f, are refused now.** Nobody sleeps by it: the station is told, with the list. The trunk refuses them too. Of 269 plain sayings these seem to me the ones a captain would say:
 - `the brig Nancy hails us`, `Mr Pearce hails her`, `Captain Pope hails`
 - `we have been hailed`, `we're hailed`, `hailed by a ship`, `hailed again`
 - `two ships hail each other`, `strangers hail us`
