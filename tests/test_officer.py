@@ -4292,11 +4292,14 @@ def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(shi
         ("furl the mainsail", 3),
         ("set the jib", 300),
     ):
-        at, given = len(w.log), w.ship.extra["evolutions"].orders_given()
-        crew = [s.at for s in w.ship.extra["crew"].sailors]
-        w.ship.extra["evolutions"].hands_for(w.ship, given)
-        assert crew == [s.at for s in w.ship.extra["crew"].sailors]  # asked, and nobody taken
+        at, run = len(w.log), w.ship.extra["evolutions"]
+        given = run.orders_given()
         answer = str(tools.call(w, his, "submit_order", {"text": order}))
+        # asked once more of the same order, the words are the same, and nobody is taken by it
+        crew = [s.at for s in w.ship.extra["crew"].sailors]
+        again = run.hands_for(w.ship, given)
+        assert not again or answer.endswith(again), (answer, again)
+        assert crew == [s.at for s in w.ship.extra["crew"].sailors]
         assert "evolution.waiting" not in [e.kind for e in list(w.log)[at:]]  # told before the log
         w.run(2)
         lines = list(w.log)[at:]
