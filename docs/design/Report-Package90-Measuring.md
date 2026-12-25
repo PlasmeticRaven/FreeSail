@@ -2,6 +2,20 @@
 
 **Read twice: at 2245032e and at bdf6ba5c, each a pass with findings (the lead's nudges 527 and 536). All are mended here; what changed since the second is under "The second reading".** A folder, `tools/measuring/`, of six scripts, what they share and a page; one test file, `tests/test_measuring.py`. Built from the trunk at 4c87ac4f, by the lead's nudge 513, point 3. It touches no other file: no code of the game, no data, no test that was there.
 
+**25 December, 566d7311's push check is red on one test, and the fault is this piece's; mended at 044a1ded.** `tests/test_lateen_whole.py::test_every_test_gives_a_wind_its_speed_through_the_units_function` reads every test file, and `tests/test_measuring.py` gave its gale as `35.0 * 0.514444`. **Any stage that holds 566d7311 is red on it too.** The mend is that one line and
+its import, and touches no script. 9a7eaf74 merges the trunk 6bc47193 above it. The rest of that check: every other test of the fast tier passed. I had run the files beside mine and not the tests that read the whole tree; now they are run (below).
+
+## What of mine is on gate 8b's list (the lead's nudge 579)
+
+| Piece | On the list? |
+|---|---|
+| The measuring scripts, 566d7311 with 044a1ded | **On it:** "the measuring scripts", on the first combined stage |
+| Three stale figures at Dartmouth, in a comment of `tests/test_laid_afloat.py` | **Not on it.** Dartmouth's chart is, and its new ground may move them again. So they are best read once after it lands, by `berths.py`, with whatever next opens that file. No test reads them |
+| Carried fault 246, the xebec in the new view | **Not on it,** as I read it. Not begun |
+| The owner's notes from play on the xebec | None has been sent to me |
+
+**Found by these scripts, and not mine to mend:** carried faults 233 (the strain's warning under `scud`) and 362 (`wear ship` named by a refused `tack ship`). Neither is on the list by its number. **I have no other piece, and begin none.**
+
 ## What is in it
 
 | Script | What it measures | What it found |
@@ -156,4 +170,6 @@ Morlaix, Lisbon and Oporto are as written, and so are the tartane's two ports. I
 | `tests/test_measuring.py` | 27 passed, none skipped |
 | with it `test_conftest_lists.py`, `test_downloads.py`, `test_pins.py`, `test_browser_skips.py` | 58 passed, none skipped |
 | `test_chart_tools.py` and `test_laid_afloat.py`, at 2245032e | passed among 114; nothing they read has changed since |
-| the push check | runs on this branch's push; not waited for |
+| on 9a7eaf74, the trunk in: `test_measuring.py`, `test_conftest_lists.py`, `test_pins.py`, and the guards of twelve files that read the tree or the tests | 150 passed, none skipped |
+| the push check on 566d7311 (run 51716364906) | red on the one test above; every other passed |
+| the push check on this | runs on this branch's push |
