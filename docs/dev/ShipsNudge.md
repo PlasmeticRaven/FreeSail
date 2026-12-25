@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:48 UTC (My local reader: the boats and the visitors PASS by 312261d2; the edge piece PASSES by 4fb3889f. For the commit above 0534493d: `_has_the_player` asking `the_player`, only if still its own line once 408's condition is in. Say whether 381's one line also cures a prize's model captain marked `seated` differently by the acts, and whether 408's condition covers a man whose station is let go.) Nudge number: 619.
+Latest note: 2026-12-25, 13:50 UTC (THE BREST TEST's CAUSE, by package 134's builder: AWAKE, the one standing in still ends her voyage: `Captain._leg_reached` (captains.py:4583) and `_in_port` (4762) mark the passage done without asking `stand_in`; carried fault 282's mend only brought it out. ONE more commit in 002bbe51's line BEFORE you name the new merged tip: the two lines with a test that keeps her awake, or your test's third look brought to the rule: say which.) Nudge number: 620.
