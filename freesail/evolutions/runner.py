@@ -95,6 +95,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
+from freesail.core.slots import fill
 from freesail.crew import bill, hands
 from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
@@ -268,11 +269,6 @@ def _whole_lateen_on_the_mast(ship: Ship, sail: Sail) -> bool:
     return sail.lug_side != lee
 
 
-class _SafeDict(dict):
-    def __missing__(self, key: str) -> str:
-        return "{" + key + "}"
-
-
 # ---------------------------------------------------------------------------
 # A running (or waiting) evolution
 # ---------------------------------------------------------------------------
@@ -287,6 +283,12 @@ WAIT_SAID = "wait_said"
 # that samples on notable lines; a wait for its turn is neither danger nor news, and the work's
 # own first line says when it begins. A wait for hands keeps its severity (`_take_hands`).
 TURN_WAIT_SEVERITY = "routine"
+# The work that lets an anchor go: no cast and no bracing keeps it waiting (carried fault 313;
+# `Runner._let_be_for_the_anchor`, `Runner._work_gives_way_to_the_anchor`)
+ANCHORINGS = ("come_to_anchor", "let_go_anchor")
+# What such an order lets be: a cast of either lead, the log or a lunar, each of which holds the
+# ship. Named one by one, so that no other work that comes to hold her is ever dropped for it.
+CASTS = ("heave_lead", "heave_deep_sea_lead", "heave_log", "take_lunar")
 # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
 # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
 # for all at once" said twice with a turn-wait between is routine the second time, as before.
@@ -492,6 +494,20 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
 
 
+# What a step that cannot be read or applied may raise: its work ends, said, and the second goes
+# on. The last four are a crafted step's (the lead's reader's), and no file's of the game: a
+# name that is not there, a tree cut short, a figure without end, a tree without end.
+NOT_TO_BE_DONE = (
+    expr.ExpressionError,
+    TypeError,
+    ValueError,
+    AttributeError,
+    LookupError,
+    ArithmeticError,
+    RecursionError,
+)
+
+
 def _by_order(inst: Instance) -> float:
     return inst.order
 
@@ -637,7 +653,10 @@ class Runner:
             stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
         elif evo.id == "lie_a_try":
             stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
-        stopping = {id(i) for i in stopped}
+        # a cast (`CASTS`), in hand or waiting its turn, is let be for an anchor and is not in its
+        # way (carried fault 313)
+        let_be = [i for i in self.instances if evo.id in ANCHORINGS and i.evo.id in CASTS]
+        stopping = {id(i) for i in stopped + let_be}
         blockers = [
             other
             for other in self.instances
@@ -658,6 +677,7 @@ class Runner:
             # The subject is busy: the newcomer waits its turn. Its preconditions
             # are checked when it begins, since the earlier work may satisfy them.
             self._coming_to_stops_sail(ship, stopped, *coming_to)
+            self._let_be_for_the_anchor(ship, let_be)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             named = handed or blockers
@@ -732,6 +752,7 @@ class Runner:
             ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, sid)
             inst.lateen_wait_said = True
             return words
+        self._let_be_for_the_anchor(ship, let_be)
         self.instances.append(inst)
         if not self._begin(ship, inst):
             return inst.wait_line
@@ -1179,7 +1200,7 @@ class Runner:
             names["line"] = subject
 
         def wrecked(x: Any) -> bool:
-            if x is None:
+            if x is None or isinstance(x, str):  # nothing, or a word that names no part
                 return False
             if isinstance(x, Sail):
                 return x.wrecked or wrecked(ship.spar_chain(x))
@@ -1293,7 +1314,7 @@ class Runner:
         for cond in conditions:
             try:
                 ok = expr.evaluate(cond.tree, env)
-            except expr.ExpressionError as e:
+            except NOT_TO_BE_DONE as e:
                 return f"{inst.evo.id}: the check '{cond.text}' could not be read ({e})"
             if not ok:
                 inst.done_already = cond.done
@@ -1336,7 +1357,7 @@ class Runner:
             for obj_tree, _attr, _value in list(step.sets.values()) + list(step.ramp.values()):
                 try:
                     obj = expr.evaluate(obj_tree, env)
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     continue
                 pid = getattr(obj, "id", None)
                 if isinstance(pid, str):
@@ -1595,6 +1616,27 @@ class Runner:
             {"belayed": belayed},
         )
 
+    def _let_be_for_the_anchor(self, ship: Ship, work: list[Instance]) -> None:
+        """An order to anchor taken: the casts in its way (`start`) are belayed for good, and
+        said. She may run a quarter of a mile while a hand is found for the lead and the line
+        goes down, and the anchoring takes its own depth where it lets go. Carried fault 313: the
+        merchant brig bound in to St Malo waited 255 s so, her two hands for the cast waiting
+        behind eight yards, and went by the road; the owner, 25 December 2026: "the anchor order
+        should take precedence"."""
+        if not work:
+            return
+        doing = [self._doing(i) for i in sorted(work, key=_by_order)]
+        belayed = self.belay(ship, work)
+        # notable, as any work belayed is; and `for` ends the wait of a station that stands by
+        # for what the cast would have brought (`api.readings.let_be_for_the_anchor`)
+        ship.note(
+            "notable",
+            "work.belayed",
+            f"Belayed {_and(doing)}: the hands are wanted for the anchor.",
+            ship.name,
+            {"belayed": belayed, "for": "the anchor"},
+        )
+
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:
         """A tack or a wear ordered for a course, refused when its turn came: the course is held
@@ -1821,9 +1863,10 @@ class Runner:
                         return
                 for key, (obj_tree, attr, value_tree) in step.ramp.items():
                     obj = expr.evaluate(obj_tree, env)
+                    expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
-            except (expr.ExpressionError, TypeError, ValueError) as e:
+            except NOT_TO_BE_DONE as e:
                 self._fail(ship, inst, f"the step '{step.do}' could not be read ({e})")
                 return
             if step.duration_s <= 0:
@@ -1841,7 +1884,11 @@ class Runner:
         inst.progress = min(1.0, inst.progress + dt / pace)
         if inst.progress >= 1.0 - PROGRESS_EPSILON:
             inst.progress = 1.0
-        self._apply_ramp(ship, inst, inst.progress)
+        try:
+            self._apply_ramp(ship, inst, inst.progress)
+        except NOT_TO_BE_DONE as e:
+            self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
+            return
         if inst.progress >= 1.0:
             self._finish_step(ship, inst)
             if inst in self.instances:
@@ -1855,6 +1902,7 @@ class Runner:
         for key, (obj_tree, attr, _value) in step.ramp.items():
             obj = expr.evaluate(obj_tree, env)
             start, target = inst.ramp_start[key], inst.ramp_target[key]
+            expr.of_a_ship(obj, attr)
             setattr(obj, attr, start + (target - start) * fraction)
 
     def _finish_step(self, ship: Ship, inst: Instance) -> None:
@@ -1873,7 +1921,7 @@ class Runner:
                     yard_trim.set_sheet_angle(ship, obj, float(value))
                     continue
                 _assign(obj, attr, value)
-        except (expr.ExpressionError, TypeError, ValueError) as e:
+        except NOT_TO_BE_DONE as e:
             self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
             return
         if step.log:
@@ -2313,7 +2361,7 @@ class Runner:
             try:
                 if expr.evaluate(step.condition, env):
                     return True
-            except expr.ExpressionError:
+            except NOT_TO_BE_DONE:
                 return True
         return False
 
@@ -2435,6 +2483,18 @@ class Runner:
                 posts=True,
             )
             got = self._rob_the_guns(ship, inst, crew, want, got)
+        if got.outcome == hands.TOO_FEW and self._work_gives_way_to_the_anchor(
+            ship, inst, crew, got
+        ):
+            got = hands.request(
+                crew,
+                self._quarters_pool(ship, inst, want, self._pool(crew, inst)),
+                inst.inst_id,
+                want,
+                self._subject_mast(ship, inst),
+                aloft=self._aloft(inst),
+                posts=True,
+            )
         if (
             (got.outcome == hands.TOO_FEW or (got.outcome != hands.ENOUGH and _whole_party(inst)))
             and not inst.held_up
@@ -2573,6 +2633,34 @@ class Runner:
             self._hold(ship, crew, other, reason, {"for": inst.evo.id})
             other.wanted_at = now
         return True
+
+    def _work_gives_way_to_the_anchor(
+        self, ship: Ship, inst: Instance, crew: Crew, got: hands.Assignment
+    ) -> bool:
+        """`let go the anchor` with too few hands idle to begin has them from the bracing and the
+        sail work the watch are at: the last ordered held first, and no more of it than she wants
+        (`_hold`, said: "Belayed bracing the fore yard: hands to let go the anchor."). It is
+        taken up again where it stood when hands are free (`_try_resume`), as `come to an anchor`,
+        which calls all hands, has always had it (`_call_all_hands`). Carried fault 313: a
+        merchant brig's watch of seven braced her yards one after another, and the anchor waited
+        behind them. Nothing is held where all of it together would not be enough; all-hands work
+        is waited for, as by any work. True if any was held."""
+        if inst.evo.id != "let_go_anchor":
+            return False
+        at_work = [
+            i
+            for i in sorted(self.instances, key=_by_order, reverse=True)
+            if i.script is None and i.assignment is not None and not (i.paused or i.all_hands)
+        ]
+        idle = got.available
+        if idle + sum(i.assignment.got for i in at_work) < got.wanted * hands.SHORT_HANDED_SHARE:
+            return False
+        for other in at_work:
+            if idle >= got.wanted:
+                break
+            reason = f"hands to {self._describe(inst)}"
+            idle += self._hold(ship, crew, other, reason, {"for": inst.evo.id})
+        return bool(at_work)
 
     def _spar_work_waits(self, ship: Ship, inst: Instance, crew: Crew) -> bool:
         """Whether a spar's work held is still to wait before it has its hands again: while
@@ -3235,9 +3323,7 @@ class Runner:
         return "; 'wear ship' brings her round"
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
-        ctx = _SafeDict(self._format_context(inst))
-        ctx["reason"] = reason
-        return template.format_map(ctx)
+        return fill(template, self._format_context(inst) | {"reason": reason})
 
     @staticmethod
     def _parted_gear(ship: Ship, sail: Sail) -> str:
@@ -3344,7 +3430,7 @@ class Runner:
                     if expr.evaluate(s.condition, env):
                         taken.add(s.instead_of)
                         continue
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     pass
                 taken.add(s.do)
         later = sum(s.duration_s for s in rest if s.do not in taken)
@@ -3446,7 +3532,8 @@ def close_hauled_apparent_angle(ship: Ship) -> float:
 def _assign(obj: Any, attr: str, value: Any) -> None:
     """Set an attribute, converting the value to the type already there:
     text becomes the matching enum member, numbers stay numbers."""
-    if attr.startswith("_") or not hasattr(obj, attr):
+    expr.of_a_ship(obj, attr)
+    if not hasattr(obj, attr):
         raise expr.ExpressionError(f"{type(obj).__name__} has no attribute '{attr}' to set.")
     current = getattr(obj, attr)
     if isinstance(current, Enum) and not isinstance(value, Enum):

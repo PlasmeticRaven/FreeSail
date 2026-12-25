@@ -3328,6 +3328,28 @@ _event(EventSpec("a landfall", "lookout.sighting", lambda data: bool(data.get("l
 # `at a sounding then ...` and a stand-by for one wait for the bottom and not for every
 # heave of the lead off soundings)
 _event(EventSpec("a sounding", "sounding", lambda data: data.get("depth_m") is not None))
+
+# What each cast brings that can be stood by for: an event by its words, and the readings' rows
+# that no other work writes. An order to anchor takes the casts in its way off the hands for good
+# (`evolutions.runner.CASTS`; carried fault 313), and a wait for one of these has then nothing to
+# end it but eight bells. The log is not among them, for there is no such wait: it has no event,
+# and `the speed` is hers at any minute, hove or not.
+CAST_BRINGS: dict[str, tuple[str, ...]] = {
+    "heave_lead": ("a sounding", "depth", "ground"),
+    "heave_deep_sea_lead": ("a sounding", "depth", "ground"),
+    "take_lunar": ("a lunar", "longitude_by_lunar", "chronometer_error_by_lunar"),
+}
+
+
+def let_be_for_the_anchor(waited: tuple[str, ...], kind: str, data: dict[str, Any]) -> bool:
+    """Whether a line says that a cast was let be for an anchor which would have brought one of
+    the things waited for (`CAST_BRINGS`)."""
+    if kind != "work.belayed" or data.get("for") != "the anchor":
+        return False
+    casts = [str(work.get("evolution")) for work in data.get("belayed") or ()]
+    return any(thing in CAST_BRINGS.get(cast, ()) for cast in casts for thing in waited)
+
+
 _event(EventSpec("noon", "reckoning.noon"))
 # the manoeuvres' ends, for a passage's book (package 33a: `at filled away then steer N
 # by E`, after the fill-away has left the helm), by the evolutions' own kinds
@@ -3606,16 +3628,19 @@ def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
     if told:
         words += "; told: " + " ".join(told)
     # what the captain's word allows (package 37g): every named grant that stands, several
-    # of one order together, and his general authority; in force only with the deck
+    # of one order together, and his general authority, which is in force only with the deck
     grants = [] if a.released else list(a.all_grants())
     general = bool(a.general) and not a.released
     if general:
         said = f" ({a.general_words})" if a.general_words else ""
         words += f"; has the captain's general authority to work the ship{said}"
+        words += "" if a.deck else " (in force when he has the deck)"
     if grants:
         words += "; may also " + "; ".join(g.said() for g in grants)
-    if (general or grants) and not a.deck:
-        words += " (in force when he has the deck)"
+    # ...and what he was told to do that stands (`world.leave`), with the deck or without
+    leave = [] if a.released else _told_leave(world, a)
+    if leave:
+        words += "; by the captain's word may " + "; ".join(leave)
     return {
         "words": words,
         "person": st.person,
@@ -3624,9 +3649,21 @@ def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
         "since": a.deck_stamp if a.deck else None,
         "told": list(told),
         "allowances": [g.said() for g in grants],
+        "leave": leave,
         "general": general,
         "state": a.state,
     }
+
+
+def _told_leave(world: Any, agent: Any) -> list[str]:
+    """The orders that stand for a station by what the captain told it, but those he allowed it by
+    name, which are said as grants."""
+    from freesail.world import reports
+
+    ship = world.ship
+    if not hasattr(ship, "parts"):
+        return []
+    return [x.text for x in reports.leaves_of(ship, agent) if x.grant is None]
 
 
 def _no_officer_words(world: Any) -> str | None:
@@ -4024,7 +4061,12 @@ def deck_words_for(world: Any, station: str | None) -> str:
     nobody's' (the captain ashore and no station with it). Read from the stations held
     (the harnesses and the player's seat, where the deck is kept) and the captain."""
     from freesail.agents.harness import _stations_held
+    from freesail.world.movement import visitor_at_prompt
 
+    # his who speaks there, but where he is a visitor aboard her (carried fault 365)
+    visiting = station == "captain" and visitor_at_prompt(getattr(world, "ship", None)) is not None
+    if visiting:
+        station = None
     held = _stations_held(world)
     for h in held:
         if getattr(h.agent, "deck", False) and getattr(h.station.domain, "deck", True):
@@ -4046,6 +4088,8 @@ def deck_words_for(world: Any, station: str | None) -> str:
         cap = None
     if cap is not None and not getattr(cap, "aboard", True):
         return "the deck nobody's"
+    if visiting and cap is not None:
+        return f"the deck {cap.name}'s"
     if station == "captain":
         return "the deck yours"
     return "the deck the captain's"
@@ -4066,6 +4110,8 @@ def _line_who(world: Any, station: str | None, person: Any) -> str:
         role = str(getattr(person, "role", "") or "")
         rank = f"{role}{whose}" if role else f"a person{whose}"
         return f"{name}, {rank}, aboard the {hull_name(getattr(world, 'own', world))} as a visitor"
+    if name.lower() == station:  # his own voice, and no post: "Mr Pearce", not "the mr pearce"
+        return name
     return f"{name}, the {station}" if name else f"the {station}"
 
 

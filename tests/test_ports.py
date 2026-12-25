@@ -2851,6 +2851,53 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
     assert off < (0.5 if goes_in else 1.5), round(off, 2)
 
 
+def test_every_port_is_found_by_its_own_name_and_by_its_id_and_an_intent_reads_it_so():
+    """Carried fault 341: the article was struck off the words and not off the port's name,
+    so that `the Goletta, the road of Tunis` was the name of no port, and `the Road of
+    Hyeres` the chart's mark and not the port. Every port of the files, over the whole chart,
+    by its name and its id, however they are written, is itself and no other; and a voyage
+    written from its name, as the world's business writes one, is a voyage to the port."""
+    from freesail.world.captains import read_intent
+
+    w = make_world(
+        7,
+        SCHOONER,
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="atlantic-east",  # every region of the chart
+            ports=sorted(PT.port_files()),
+            nation="britain",
+        ),
+    )
+    ports = list(w.ports.ports.values())
+    assert len(ports) == len(PT.port_files())
+    for port, other in zip(ports, [*ports[1:], ports[0]], strict=True):
+        bare = port.name.removeprefix("the ")
+        for words in (port.name, port.name.upper(), bare, port.id, port.id.replace("-", " ")):
+            assert w.ports.find(words) is port, (port.id, words)
+        for words in (bare, port.id):
+            assert w.ports.find(f"  the {words}") is port, (port.id, words)
+        for form in ("bound for {}", "run home to {}", "carry this letter to {}"):
+            assert read_intent(w, form.format(port.name)).destination == port.id
+        intent = read_intent(w, f"trade 40 tons of tin from {port.name} to {other.name}")
+        assert (intent.origin, intent.destination) == (port.id, other.id)
+    for name, pid in {
+        "the Goletta, the road of Tunis": "la-goletta",
+        "the Road of Hyeres": "hyeres",
+        "the Mole of Girgenti": "girgenti",
+        "the Havre": "le-havre",
+        "the Gulf of Palmas": "gulf-of-palmas",
+        "Le Havre": "le-havre",
+        "Port-Mahon": "port-mahon",
+    }.items():
+        assert w.ports.find(name) is w.ports.ports[pid]
+    for nobody in ("", "the", "...", "Nowhere, of no chart", "the road"):
+        assert w.ports.find(nobody) is None
+
+
 # The three outer roads of 127 that the chart has no mark for: places to wait under sail.
 # Gibraltar's lies in 151 fathoms and Tarifa's in 67; Ceuta's in 30, with 151 a mile and a half off,
 # where a captain counts it reached. With a mark there one who comes by night or on the wrong tide
@@ -2967,3 +3014,54 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
     ]
     assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
     assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
+
+
+# The anchorages where a merchant brig does not float on her whole circle, each with the reason: a
+# cove or a basin that the chart has not the shape of; modern works on the period's water (carried
+# faults 99 and 339); rivers and harbours as shallow as that; and roads whose marks go with the
+# depth sweep (carried fault 359's share of the chart).
+SWINGS_FOUL = {
+    "arrecife": "a harbour within a ridge of rocks, where the chart has the modern port's land",
+    "djidjelli": "the modern moles",
+    "ustica": "a cove a tenth of a mile wide, which the chart has not",
+    "genoa": "the modern port",
+    "palermo": "the modern port",
+    "palma": "the modern port",
+    "oporto": "a river",
+    "paimboeuf": "a river that has silted",
+    "poole": "a shallow harbour",
+    "collo": "the depth sweep",
+    "morlaix": "the depth sweep",
+    "san-sebastian-de-la-gomera": "the depth sweep",
+    "santa-cruz-de-tenerife": "the depth sweep",
+}
+
+
+def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_named():
+    """A mark for an anchorage was put, by an old rule, in the nearest water of half its pilot's
+    depth: at sixteen ports within a ship's own swing of the shore, and at four (Bougie, Lisbon,
+    Palermo, Arrecife) a captain who started from his anchorage was aground in five minutes
+    (carried fault 352). So a merchant brig let go at the mark of each port's anchorage floats on
+    her whole circle at the lowest of the tide, by the rule that lays up a hull
+    (`regimes.floats_on_her_circle`); and the ports where she does not are named with the reason,
+    and no other is let go. The list is exact: a port that is mended is taken off."""
+    from freesail.world import regimes
+    from freesail.world.chart import load_chart
+    from freesail.world.ports import load_port, port_files
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml")
+    foul = {
+        key
+        for key, path in port_files().items()
+        if not regimes.floats_on_her_circle(
+            chart, tide, load_port(path, chart).anchorage.position, brig
+        )
+    }
+    assert foul == set(SWINGS_FOUL), (
+        "foul and not named:",
+        sorted(foul - set(SWINGS_FOUL)),
+        "named and clear, take it off:",
+        sorted(set(SWINGS_FOUL) - foul),
+    )

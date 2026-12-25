@@ -37,13 +37,18 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | The prize sent home, the prize court (221, 372), "gone in", a captain's leave to anchor (313) | package 134 | at its readers |
 | The anchoring guard at a deep road (374), with three marks | package 134 | being built |
 | The way out of a port (344, part i) | package 134 | built, to be named |
-| A real name not told from a made-up one (175), with the name by a visit | package 148 | built on the new road, to be named |
+| A real name not told from a made-up one (175). The name by a visit is MOVED OUT, 25 December (carried fault 430): it wants the name kept in the save for both decks, and goes with the people-and-boats package | package 148 | built on the new road and joined over the ships session's line; to be named; the stage after the third |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
+| The view's seven pieces joined (256, 260 part A, 254, 246 items 1, 4 and 5, 86, 253, 284) | the view's builder | NAMED 25 December: 6e810da1 on `claude/pkg-135-join`; its check with Windows green and read; at the view's reader since 22:17 UTC; the stage after the third |
 | The new view made the page's own | the view's builder | after its pieces above |
 | GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
 | GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | MERGED 25 December 17:46 UTC |
 | GRAVE, added 25 December: a ship the business drew is put out of the world at the region's edge with a captain seated in her (399) | ships session | to be built, its own hash |
 | GRAVE's kin, added 25 December: a convoy whose commodore comes in sails on for ever (404) | package 134 | to be built, above 395 |
+| GRAVE, added 25 December 20:09 UTC: a ship whose captain's seat an old checkpoint still marks as held has nobody at her helm, and can take the ground beside the player within a day (425) | package 138 | NAMED 7deb8803; BOTH READERS PASS (the ships session; the officer's reader, VERDICT-35), 25 December; the third stage takes it in place of f7c1300f if its check is green and read when that stage is cut, else the next |
+| GRAVE, added 25 December 21:38 UTC, 381 left standing in an old checkpoint: a captain seated again who had given no order is marked as not held, and the rules' captain spends her purse (433) | package 138 | to be built, one commit above 7deb8803, its own hash; the same two readers |
+| GRAVE, added 25 December 21:55 UTC: the checkpoints a play copy wrote as a model left its station cannot be read by any build, so on the next copy those saves go by their acts and may become another game (434) | package 138 | to be built, one commit of its own, its own hash; readers the ships session (on the owner's saves, read only) and the journals' reader; NO PLAY COPY before it, 425 and 433 are merged |
+| Added 25 December, a must on the view's own item: who is in a model's picture is told from the drawing itself, a fresh browser's first picture having been told wrongly (419); a drawing lost partway is drawn again | the view's builder | MERGED 25 December 20:48 UTC (the trunk's code at 10afb4b7) |
 | Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
 
 **It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.

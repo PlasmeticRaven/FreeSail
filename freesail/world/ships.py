@@ -820,6 +820,9 @@ class Vessel:
     # the plan's last mark reached under a held station (package 84, step 4): she lies to
     # there, and her World says so once (`CrewedWorld.far_tick`)
     mark_reached: str = ""
+    # the plan she lay with when her voyage was over and she was kept in the world for a station
+    # held in her (carried fault 399, `end_her_voyage`); None when another course is given her
+    kept_with: list[tuple[Any, ...]] | None = None
     # the brain on the far body (package 43; spec M6 §4, §19): a vessel given an `intent:`
     # carries a `captains.FarCaptain`, who judges once a minute from her truth and lays
     # her plan state by state; a vessel without one sails her goal's plan as before. Her
@@ -1056,10 +1059,10 @@ class Vessel:
 
     def tick(self, world: Any, dt: float) -> None:
         """Move along the plan for `dt` seconds, by the wind at her and the tide."""
-        if self.done:
+        if self.done or (self.voyage_over() and self.put_out()):
             return
         if not self.plan:
-            if self.captain_seated():
+            if self.station_held():
                 self.plan = [("lie_to", math.inf)]
             elif self.kept_hull():
                 # a hull with no far brain to plan for her (package 60, the design's §4.2: the
@@ -1067,8 +1070,7 @@ class Vessel:
                 # her anchor where she lies at one, and lies to where she does not
                 at_anchor = bool(getattr(self.crew, "at_anchor", False))
                 self.plan = [("anchor", "")] if at_anchor else [("lie_to", math.inf)]
-            else:
-                self.done = True
+            elif self.end_her_voyage(lies_to=True):
                 return
         leg = self.plan[0]
         kind = leg[0]
@@ -1256,18 +1258,84 @@ class Vessel:
                 self.ordered_mark = None
                 return
         if kind == "home" or (kind == "to" and not self.plan):
-            if self.captain_seated():
+            if not self.end_her_voyage(lies_to=True):
                 # a crewed hull whose captain's station is held (package 84, step 4; the
                 # design's §2.5), its holder paused or silent with the rest (carried fault 381):
                 # her voyage is that station's to end, not the sea's nor a stand-in's, so
                 # at the plan's last mark she lies to until a course is shaped or she is
                 # brought to an anchor; her World says so (`CrewedWorld.far_tick`)
-                self.plan = [("lie_to", math.inf)]
                 self.mark_reached = (
                     str(leg[2]) if len(leg) > 2 and leg[2] else "the plan's last mark"
                 )
-                return
+
+    def put_out(self) -> bool:
+        """Her business on the sea is over (gone in at her port, or away beyond the region), and she
+        is gone from the world: but never while somebody holds a station in her (carried fault 399:
+        a model captain steered his brig over the region's edge, and fourteen minutes on he was
+        stationed in a ship that was not there, and was told nothing). Then she stays, and is put
+        out when the last of them has let go. Whether she was."""
+        if not self.kept_by_a_station():
             self.done = True
+        return self.done
+
+    def end_her_voyage(self, lies_to: bool = False) -> bool:
+        """Her voyage is done, in her port or at her course's end, and she is put out of the world;
+        or she is kept for a station, at her anchor or lying to, and what her own captain was about
+        is over none the less: he does no more business by it (`Intent.over`), and she is put out
+        when the station is let go (`voyage_over`). It is not over where her captain's station is
+        the one held: that is his to say. Whether she was put out."""
+        if self.put_out():
+            return True
+        if lies_to:
+            self.plan = [("lie_to", math.inf)]
+        if not self.captain_seated():
+            intent = getattr(self.brain, "intent", None)
+            if intent is not None:
+                intent.over = True
+            self.kept_with = list(self.plan)
+        return False
+
+    def voyage_over(self) -> bool:
+        """Whether she lies where her voyage ended, kept for a station alone. Under way on another
+        course, whoever gave it her, she is on another voyage (the play's reader on 4fb3889f: a
+        captain took her out for Falmouth, and as he let go she was gone from the world)."""
+        if self.kept_with is not None and self.plan != self.kept_with:
+            self.kept_with = None
+        return self.kept_with is not None
+
+    def kept_by_a_station(self) -> bool:
+        """Whether anybody holds a station in her, her captain's or another, paused or not, or is a
+        visitor in her with his own; or the player is in her, at a seat or with none (the boats'
+        reader on 1d6a3639, nudge 610: seated as our officer and sent over by the boat, he was in
+        her when her voyage ended, and she was gone from the world with him), or a man of his."""
+        crew = getattr(self, "crew", None)
+        if crew is None:
+            return False
+        seat = getattr(crew, "player_seat", None)
+        agents = getattr(crew, "agents", None) or {}
+        return (
+            self.captain_seated()
+            or any(not h.agent.released for h in agents.values())
+            or (seat is not None and not seat.agent.released)
+            or self._has_one_of_ours()
+        )
+
+    def _has_one_of_ours(self) -> bool:
+        """Whether the player himself is aboard her, whichever ship he follows, or a man of his
+        ship's company, sent over with the boat (carried fault 408: our master was gone from the
+        world with a brig whose voyage had ended, "on the quarterdeck" to whoever asked, and no
+        order brought him home). The dead keep no ship."""
+        from freesail.world.knowledge import _root, players_person
+
+        root = _root(self.crew)
+        registry = getattr(root, "registry", None)
+        home = str(getattr(getattr(root, "players", None), "id", "") or "")
+        ours = [p for p in (registry.persons() if registry is not None else ()) if p.home == home]
+        return any(
+            str(getattr(p, "hull", None) or "") == str(self.id)
+            for p in (players_person(root), *ours)
+            if p is not None and not getattr(p, "dead", False)
+        )
 
     def kept_hull(self) -> bool:
         """Whether this body is a crewed hull's with no far brain (package 60): not a boat,
@@ -1972,6 +2040,7 @@ _FAR_LINES_SEEN_AT: dict[str, int] = {
     "regime.sortie": 2,
     "squadron.straggler": 1,
     "squadron.in_station": 1,
+    "squadron.aground": 1,
     "squadron.lost": 1,
     "squadron.parted": 1,
 }

@@ -273,6 +273,34 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 # ---------------------------------------------------------------------------
 
 
+def _save_in(
+    folder: Path, say: Callable[[str], None], world: Any, reason: str, seat: Seat | None = None
+) -> str:
+    """A station's game saved in the desk's folder under its own name, whichever ship the station
+    is of: the file, which is kept with the seat's (`Seat.saves`, for the words at the game's end).
+    Whoever runs the game is told once it is written, with the digest, so that a replay of the file
+    can be checked against it (the console's `replay` prints the same sixteen characters). Where
+    the disk will not take it they are told on the server's window and the path is let go: at the
+    end no file is named that is not there."""
+    from freesail.core import replay as replay_mod
+
+    path = folder / replay_mod.save_name(world)
+
+    def told(whole: Any, alone: str) -> None:
+        digest = whole.log.digest()[:16]
+        say(f"FreeSail: saved to {path} ({reason}); the log's digest is {digest}. {alone}".strip())
+
+    def failed(e: OSError) -> None:
+        say(f"FreeSail: the game could not be saved to {path} ({reason}): {e}.")
+        if seat is not None and str(path) in seat.saves:
+            seat.saves.remove(str(path))
+
+    written = str(replay_mod.save_to_file(world, path, then=told, failed=failed, folder=True))
+    if seat is not None:
+        seat.saves.append(written)
+    return written
+
+
 # What a model is told when it has left the consent conversation, and when it left it for
 # good: that its word was kept as final.
 # The last words of the gate's sentence for a yes on record (`consent.gate`)
@@ -390,6 +418,22 @@ class Seat:
         h = self.harness
         return h.world if h is not None else self.world
 
+    @property
+    def gone(self) -> bool:
+        """Whether its holder has gone from the ship it was asked for in, and has another's post
+        now, as a prize's captain has: held still, and no longer at that station, which nobody
+        holds, aboard her or on a visit from her. Another visitor has his own still, and whoever
+        has it has him."""
+        from freesail.world.movement import own_post
+
+        h = self.harness
+        if h is None or h.agent.released or h._home is None:
+            return False
+        if str(h._home[0]) != harness_mod.hull_id_of(self.world):
+            return False
+        ship, post = own_post(h)
+        return (str(ship), post.name) != (str(h._home[0]), h._home[1].name)
+
     def bump(self) -> None:
         with self.cond:
             self.version += 1
@@ -439,21 +483,32 @@ def seat_key(station: str, ship: str = "") -> str:
 def home_harness(world: Any, name: str) -> Any:
     """The harness whose own station is `name` on this hull (package 82b): one whose person
     is away from it as a visitor elsewhere, else the harness at that name here; None for
-    none. So a door stationing at its own station finds its harness wherever it is."""
+    none. So a door stationing at its own station finds its harness wherever it is. One who has
+    another ship's post now, a prize's captain, holds this one no longer (nudge 521)."""
+    from freesail.world.movement import is_a_visitors, own_post
+
     hid = harness_mod.hull_id_of(world)
     here = (getattr(world, "agents", None) or {}).get(name)
     away = None
     for _hull, h in harness_mod.harnesses_of(world):
-        home = getattr(h, "_home", None)
-        if home is None or str(home[0]) != hid:
+        if getattr(h, "_home", None) is None or not is_a_visitors(h.station):
             continue
-        if str(getattr(home[1], "name", home[1])) == name:
+        ship, post = own_post(h)
+        if str(ship) == hid and str(getattr(post, "name", post)) == name:
             away = h
             if not h.agent.released:
                 return h
     if here is not None and not here.agent.released:
         return here
     return here if here is not None else away
+
+
+def _how_let_go(name: str, ship: str) -> str:
+    """How a station that is held is let go, for whoever is refused it: `stand down` is said to a
+    station of the ship the player is in, and reaches no other's."""
+    if ship:
+        return "It is let go by its holder's own word, or when its door is stopped"
+    return f"Stand it down first ('stand down the {name}' in the game)"
 
 
 class Desk:
@@ -538,10 +593,10 @@ class Desk:
             parent = world = self.world()
             vessel_id = ""
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(parent, ship)
+                    vessel, world = ship_opened(parent, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -555,12 +610,12 @@ class Desk:
             decided = harness_mod.seating(world, station, model)
             if not decided.ok:
                 raise DeskError(409, decided.why)
-            for voyage, name, vessel, _model in self._harbour_mcp.values():
-                if voyage is parent and (name, vessel) == (station, vessel_id):
-                    raise DeskError(409, "A session is already starting or in play here.")
+            if self._launched_at(parent, station, vessel_id):
+                raise DeskError(409, "A session is already starting or in play here.")
             if any(
                 seat.world is world and seat.station == station and not seat.released
                 for seat in self.seats.values()
+                if not seat.gone
             ):
                 raise DeskError(409, "A model is already taking or holding this station.")
             key = _new_key()
@@ -584,10 +639,10 @@ class Desk:
         with self.lock:
             world = self.world()
             if ship:
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    _vessel, world = station_world(world, ship)
+                    _vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
             station, _make = station_factory(world, station)
@@ -610,6 +665,15 @@ class Desk:
         if held:
             raise DeskError(409, "This station is held by the player.")
 
+    def _launched_at(self, parent: World, station: str, vessel_id: str) -> bool:
+        """Whether a session of the harbour's is starting or in play at a station: not one whose
+        holder has gone from it into a prize (`Seat.gone`)."""
+        return any(
+            voyage is parent and (name, vessel) == (station, vessel_id)
+            for launch, (voyage, name, vessel, _model) in self._harbour_mcp.items()
+            if not ((seat := self.harbour_mcp_seat(launch)) is not None and seat.gone)
+        )
+
     def harbour_mcp_seat(self, launch: str) -> Seat | None:
         """Find the seat this specific child obtained, even after a new voyage starts."""
         return next((seat for seat in self.seats.values() if seat.harbour_mcp == launch), None)
@@ -623,25 +687,7 @@ class Desk:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
-        return self._save_the_game(world, reason)
-
-    def _save_the_game(self, world: Any, reason: str) -> str:
-        """The game saved under its own name, whichever ship the station that asks is of, and the
-        owner told once it is written; its path."""
-        from freesail.core import replay as replay_mod
-
-        path = self.saves_dir / replay_mod.save_name(world)
-        path.parent.mkdir(parents=True, exist_ok=True)
-
-        def told(whole: Any) -> None:
-            # the digest, so the owner can check a replay of the file against it (the
-            # console's `replay` prints the same sixteen characters)
-            self.say(
-                f"FreeSail: saved to {path} ({reason}); the log's digest is "
-                f"{whole.log.digest()[:16]}."
-            )
-
-        return str(replay_mod.save_to_file(world, path, then=told))
+        return _save_in(self.saves_dir, self.say, world, reason)
 
     # -- stationing ------------------------------------------------------------------
 
@@ -680,10 +726,10 @@ class Desk:
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
                 # promoted or in the far shape, found by her id or her name
-                from freesail.world.crews import station_world
+                from freesail.world.crews import ship_opened
 
                 try:
-                    vessel, world = station_world(world, ship)
+                    vessel, world = ship_opened(world, ship)
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
@@ -697,10 +743,7 @@ class Desk:
                 )
             if entry is not None and entry[1:] != (name, vessel_id, model_name):
                 raise DeskError(409, "This launch has no matching station in this game.")
-            if not launch and any(
-                voyage is parent and (station, vessel) == (name, vessel_id)
-                for voyage, station, vessel, _model in self._harbour_mcp.values()
-            ):
+            if not launch and self._launched_at(parent, name, vessel_id):
                 # a station the harbour has started a session for goes to nobody without
                 # that session's key, from the reservation until the session has ended
                 raise DeskError(409, HARBOUR_KEPT_WORDS.format(name=name))
@@ -745,6 +788,15 @@ class Desk:
             )
             key_name = seat_key(name, ship)
             seat = self.seat_at(name, ship)
+            if seat is None or seat.released:
+                # one who was asked elsewhere and has this post now, as a prize's captain has
+                here = home_harness(world, name)
+                holds = [s for s in self.seats.values() if here is not None and s.harness is here]
+                if holds and not holds[-1].released:
+                    seat = holds[-1]
+                    if seat.model_name == model_name:  # and answers here from now on
+                        seat.address, seat.station, seat.ship = key_name, name, ship
+                        seat.world = world
             if seat is not None and seat.parent is not None and seat.parent is not parent:
                 seat = None  # the game was replaced (the console's replay): a new seat
             stopped = self.stopped_words()
@@ -760,9 +812,8 @@ class Desk:
                     raise DeskError(
                         409,
                         f"The station of the {name} is held by {seat.who}; a station that "
-                        f"is held is taken by nobody else. Stand it down first ('stand "
-                        f"down the {name}' in the game), and then the same model or another "
-                        "may take it.",
+                        f"is held is taken by nobody else. {_how_let_go(name, ship)}, and "
+                        "then the same model or another may take it.",
                     )
                 return self._attach(seat, door, body) | (
                     {"reconnected": True} if reconnected else {}
@@ -782,8 +833,8 @@ class Desk:
                         409,
                         f"The {name} in this game is held by {existing.model_name} (the game "
                         "was loaded with the station held), and a station that is held is "
-                        f"taken by nobody else. Stand it down first ('stand down the {name}' "
-                        "in the game), and then another model may take it.",
+                        f"taken by nobody else. {_how_let_go(name, ship)}, and then "
+                        "another model may take it.",
                     )
             # the one rule every door asks (package 37g, items 13 and 14): an identity that
             # left this game for good is refused, at any station; one that left by its own
@@ -1099,9 +1150,7 @@ class Desk:
 
     def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
         def save(world: Any, reason: str) -> str:
-            written = self._save_the_game(world, reason)
-            seat.saves.append(written)
-            return written
+            return _save_in(self.saves_dir, self.say, world, reason, seat)
 
         return save
 
@@ -1809,11 +1858,24 @@ class Desk:
 
     def seat_at(self, name: str, ship: str = "") -> Seat | None:
         """The seat a door's address names (package 82b): of those asked at it, the one
-        not released, else the latest; None for none."""
-        address = seat_key(station_name(name), " ".join(str(ship or "").split()))
-        at = [s for s in self.seats.values() if s.address == address]
+        not released, else the latest; None for none. Not that of one who has gone from it into
+        a prize: his seat is hers, and this station is nobody's (the lead's nudge 530)."""
+        at = [s for s in self._asked_at(name, ship) if not s.gone]
         live = [s for s in at if not s.released]
         return (live or at or [None])[-1]
+
+    def seat_of_door(self, name: str, ship: str = "", of: str = "") -> Seat | None:
+        """The seat of a door that the harbour began, wherever its holder has gone: by the
+        director's seat it was begun `of`, else the one asked at its address. None where that is
+        not to be told, two being held that were asked at one: neither is let go for the other."""
+        at = self._asked_at(name, ship)
+        at = [s for s in at if of and s.director_seat == of] or at
+        live = [s for s in at if not s.released]
+        return None if len(live) > 1 else (live or at or [None])[-1]
+
+    def _asked_at(self, name: str, ship: str = "") -> list[Seat]:
+        address = seat_key(station_name(name), " ".join(str(ship or "").split()))
+        return [s for s in self.seats.values() if s.address == address]
 
     def _file(self, seat: Seat) -> None:
         """The seat filed under its key (package 82b: its harness's identity once it has

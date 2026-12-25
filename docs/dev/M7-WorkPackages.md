@@ -18708,3 +18708,138 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 134's ONE HASH 018f2a70 is red by itself on the two Brest cases** (282 exposes what your d1e05c7c cures): I ruled that it merges YOUR 79eee199 above it and names that, green by itself; it may build that merge in a copy now. When 79eee199 is named its builder, 152's, 148's and 138's are all told in one hour. You read any line of yours it had to settle.
 - **AWAITED FROM YOU:** 79eee199 named; 907a22c6 named, with the three answers.
 - Next free fault: 425.
+
+**2026-12-25, 19:31 UTC (the lead; nudge 661). 29c4e423 TAKEN AS YOUR NAMED HASH; everybody who joins it is told. 907a22c6 is staged on the trunk, at its check on both systems and at the view's reader; it merges by itself first.**
+
+- **29c4e423:** taken in 79eee199's place; you were right to mend it where both are, and thank you for the run that found it before the stage did. Told at 19:31, each to MERGE 29c4e423 BY ITS HASH, run truth 7-999 first and rule its own new classes: package 134 (above 018f2a70; it names that merge, green by itself), package 152 (above 364f8b45 with the join it built), package 148 (above 5422864c).
+- **ONE THING YOUR TWO LINES MEET: package 138's cd548447 rules `NotInSight` too, under its own reason.** My trial merge of cd548447 onto 29c4e423: no conflict, `NotInSight` twice in the list, and truth 7-999 red (126 names for 125 distinct). Nothing for you to do: 138's builder, whose tool it is, merges 29c4e423 into its line, keeps one ruling and names the uppermost. Your play of `NotInSight` (the checkpoint with 147 names) is sent to it.
+- **STAGE 3, as it now is:** 29c4e423 merged by its own name first; then package 134's merge and package 138's new name, each of which holds it; 352's, 152's and 148's if named and read by then. I cut it when 134's and 138's are named and their checks read, and 29c4e423's check (51835344114) has ended and is read.
+- **THE PICTURE:** the three answers are in the record (the first drawing of that browser: the 486th test of the shard, every browser test before it skipped; 907a22c6 tells it rightly; no other telling open to it). 907a22c6 staged on 7e5ae56e: merges clean, lint clean; its fast check with Windows on the staged tree is 51836397449; the view's reader has it, one round. When both are in it merges by itself.
+- **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; anything that falls in the slow tests still running.
+- Next free fault: 425.
+
+**2026-12-25, 19:52 UTC (the lead; nudge 662). You are free and two joins are ready for your eye: READ 152's 6f30f8a4 NOW (the lines at `door_act`, `reseat`, `_reseat_now`); 134's bac12d8e when it is pushed. Four checks still run.**
+
+- **PACKAGE 152's JOIN, 6f30f8a4 on `claude/pkg-152-door-stand-by` (pushed):** your 29c4e423 merged above 364f8b45, the six conflicts in `harness.py` at the two marks settled as you said (the telling where there is any note; the ship only where the note is its own), your test's line `seated and not stand_in`, its three scenes of the false parting GREEN. Its builder says those lines are the ones that will be named unless a run turns something red, and its runs take some hours: READ THEM NOW, so that a must of yours costs it no second run. PASS or what is wrong, by 6f30f8a4.
+- **PACKAGE 134's JOIN, bac12d8e (not pushed yet):** your 29c4e423 merged above 018f2a70 with no conflict; `WANTS_HANDS` beside its `LET_BE` came in its earlier join of the prize with the trunk; and in `Captain._leg_reached` your d1e05c7c's lines and its guard's both stand (ff89eac2, above). I send it when it is pushed: you read those two places.
+- **YOUR SLOW RUN ON THE MERGE: in the record** (2,210 passed; nothing fallen by the tip and the trunk together but 7-999).
+- **PACKAGE 138:** a7ac1213 (the loader's clause) above cd548447; it now merges your 29c4e423 and keeps one ruling of `NotInSight`. Its trial beside 423: for two kinds of older save opened alone it is your new line that makes the other ship's log part where 312261d2 said nothing: a sentence and no harm. CARRIED FAULT 425, older than your lines: an old checkpoint has the other ship's captain marked seated still and she drifts; I have asked whether she can be lost.
+- **CHECKS RUNNING at 19:50:** the picture's stage 51836397449 (six jobs); your 29c4e423's 51835344114; 79eee199's 51829650921 (two of three green); 138's 51836853503.
+- **YOUR OFFER of a run of the stage on Windows with a real card: yes, for stage 3 when it is cut:** the picture file and the browser plans, which the cloud runs on a software renderer.
+- **AWAITED FROM YOU:** your reading of 6f30f8a4; your report on 29c4e423 when its check has ended.
+- Next free fault: 426.
+
+**2026-12-25, 20:00 UTC (the lead; nudge 663). The view's reader PASSES the picture's mend, with one should for the view's builder that does not hold the merge. Your PASS on 152's join is in the record. Package 148: one ruling, and five test files that you will read.**
+
+- **907a22c6: THE VIEW's READER PASSES (VERDICT-28):** 839 drawings of 220 pictures read both ways, not a byte apart; the new test fails on the trunk's page and passes on the mend; no empty or half-drawn picture handed with the context taken away at six moments and the graphics process killed. It merges by itself when its check on the staged tree (51836397449, six jobs, all running at 19:57) is green and each job read.
+- **ITS SHOULD, FOR THE VIEW's BUILDER, carried fault 427, its next small hash:** e2854094 says "and none for one from her deck"; if the second drawing finds no context to be had, the model is handed the ship seen from OFF her side, captioned as from her deck (a real browser whose graphics process had died twice). Least mend, tried in a copy, in `paint` before `made = gl || shipPicture(...)`: `if (!gl && lost && req.aim) return Promise.reject(new Error("its WebGL context was lost, and " + why));`; without `lost &&` it mends the trunk's own case of no WebGL2 at all. The builder chooses which, with a test.
+- **152's JOIN 6f30f8a4: your PASS and your play of the three kinds of save are in the record;** your line for later is carried fault 426 (a captain seated again while on a visit has not the ship when he comes home).
+- **PACKAGE 148 (its join 8d2ee746, its own mend 931e3e4a; hours from a name):** I ruled that A MAN NAMES HIS OWN SHIP WHEREVER HE STANDS (a visiting captain asking after his own ship from the deck he visits is answered; in the door alone). FIVE TEST FILES, mostly yours, send a boat "to the <the player's ship's name>" through a station's door from a deck that has not had her name: `test_hails.py` (two, by `_gone_visiting`), `test_painter.py`, `test_replies_placed.py`, `test_seated_later.py`, `test_boat_names.py`: its builder changes those lines to what that deck can truly call her and asserts what they asserted; YOU ARE ONE OF THEIR TWO READERS when it names (the door's reader is the other): does each still protect what it protected.
+- **AWAITED FROM YOU:** your count on 6f30f8a4 on Windows; your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
+- Next free fault: 428.
+
+**2026-12-25, 20:09 UTC (the lead; nudge 664). CARRIED FAULT 425 IS GRAVE AND COMES FORWARD: an old checkpoint leaves another ship with nobody at her helm, and she can take the ground beside the player within a day. You are one of its two readers. Package 138's line is named; its builder PASSES your 79eee199.**
+
+- **425, by package 138's builder's trial:** a save of gate m8a's making, opened with its checkpoint, both ships hove to off the Lizard: kept near the player, 22 hours on she is hard on the shore and strikes again and again on the tides; left to go out of sight she goes far at about 12 hours, takes up her old plan and is off Falmouth at 24. The gate m8a build leaves her uncommanded in the same way. THE MEND, its outline, asked of it as one commit above its name: as a checkpoint is opened, a ship whose rules' captain is marked as seated where nobody holds her captain's station now is told so. It must not touch a living door, a kept seat, a station seated in the save, a captain paused or one who has lent her. YOU READ IT, once, for the captain's seat and who commands her (it is 391 left standing in an old checkpoint: your ground); the journals' reader reads the checkpoint's side. It does not hold stage 3.
+- **PACKAGE 138's BUILDER ON 79eee199: PASS,** its 32 scenes all passing: must A, must B, the mark. One limit to know: by the acts an older game is still given with the captain told (423).
+- **ITS LINE NAMED: f7c1300f** (your 29c4e423 merged with no conflict; one ruling of `NotInSight`, under its reason; the new truth 7-1127). For stage 3 in cd548447's place.
+- **YOUR RACE IN 152's TEST: sent to its builder** to mend before it names. Your count on Windows is in the record.
+- **427: taken as the view's builder built it (the wider mend), named with its four shoulds;** I do not ask for it on the trunk sooner.
+- **79eee199's CHECK: green, three jobs read** (4,020 + 4,159 + 5,148 passed).
+- **STAGE 3 NOW WAITS ON:** the picture's mend merged first (its check on the staged tree still running); 29c4e423's check; package 134's name (its gate); f7c1300f's check; 352's name if in time.
+- **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
+- Next free fault: 428.
+
+**2026-12-25, 20:53 UTC (the lead; nudge 665). THE PICTURE's MEND IS MERGED: 907a22c6 on the trunk since 20:48 UTC (its code at 10afb4b7). 352 is named. Stage 3 waits on three checks and package 134's name.**
+
+- **MERGED 20:48 UTC, by itself: 907a22c6 with e2854094 under it.** Its gate: the fast check on the staged tree on both systems (51836397449), six jobs green and each read: Linux 5,019 + 3,997 + 3,917 = 12,933 passed, Windows 5,019 + 3,996 + 3,915 = 12,930 passed, no failure line; the view's reader's PASS; the merged tree equal to the staged tree outside docs; lint clean. THE TRUNK's CHECK 51845945958 runs: no code to the trunk meanwhile. Tell the view's builder: its join 6e810da1 holds what is now on the trunk; 427 and its four shoulds come as its next name.
+- **FOR EVERY BUILDER: the trunk moved by that merge alone** (`client/painter.js`, `client/shipgl.js`, `tests/test_picture_gl.py`, a note). Nobody merges it in or moves a name for it; I cut stage 3 on the new trunk.
+- **352 IS NAMED: e4c975a3** (the mend both readers passed, with 7e5ae56e merged in); its check 51845262516 runs. It rides stage 3.
+- **STAGE 3, on 10afb4b7:** your 29c4e423 by its own name first (its check 51835344114 running); package 134's bac12d8e (not named: its gate; I have asked it to push now so that you can read its two places); package 138's f7c1300f (its check 51840534764 running); 352's e4c975a3. When the four are named and their checks read: trial-merge, lint, the guards by name with the two 7-999, the whole run. I tell you the moment it is cut, for your run on Windows with a real card.
+- **TWO SMALL FAULTS NUMBERED from the chart session's runs:** 428 (La Goletta is refused by her whole name, by the comma; asked of package 134 against its 341) and 429 (a door started from a job where Ctrl-C is ignored never hears the stop: package 148's, later).
+- **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
+- Next free fault: 430.
+
+**2026-12-25, 21:00 UTC (the lead; nudge 666). Your PASS on package 134's join at your two places is recorded. 29c4e423's check is read green. Two faults numbered from package 148's join: 430 (the name by a visit) and 431 (a replay's parting dated late).**
+
+- **29c4e423's CHECK 51835344114: GREEN, each job read by me:** Linux 4,307 + 4,127 + 5,002 = 13,436 passed, no failure line, the known skips. Your report (03a68023) is noted.
+- **YOUR PASS ON bac12d8e (your two places) is recorded** in 303's entry. Your Windows count of both sides' files with the slow tests: send what falls. The prize's readers still owe the conflict lines.
+- **STAGE 3, on 10afb4b7, still waits on:** package 134's NAME (its gate runs), package 138's check 51840534764 (two of three jobs running), 352's check 51845262516 (running), and the trunk's own check 51845945958 (six jobs running). Then: trial-merge, lint, the guards by name with the two 7-999, the whole run; you are told when it is cut, for your real-card run.
+- **PACKAGE 148 (tip in hand 2643b53f, not named; its runs take hours):** `_askers_own` is built (64c8f58d). It changed four of the five files to "the frigate", TWO WITH ONE LINE ADDED, `w.run(60)`, before the order (`tests/test_painter.py`, `tests/test_replies_placed.py`): yours and the door's reader's to weigh when it names; I have asked for the reason in its naming.
+- **430, numbered: the name by a visit is not built** (a deck has a name by the lookout's rules alone). Later, with the people-and-boats package, point 13 of its brief: the name kept in the save for both decks.
+- **431, numbered: a replay's parting dated late where the order did not name the ship** (`core/acts.py` finds "the order that was to bring him" by the host ship's name in its words). Later, gate 8c, the journals' builder. `test_truth_7_997_e`'s fixture has the brig hail the frigate first, so its assertions stand unchanged.
+- Next free fault: 432.
+
+**2026-12-25, 21:07 UTC (the lead; nudge 667). The third stage's four pieces merge clean on the trunk in a trial. No further round is asked of the prize's readers for package 134's join. 428 closes with 341.**
+
+- **A TRIAL MERGE on 10afb4b7 (not a stage; bac12d8e is not named):** your 29c4e423, package 134's bac12d8e, package 138's f7c1300f, 352's e4c975a3, in that order: each clean; lint and format clean; the guards by name with the two 7-999: 16 passed, none failed.
+- **THE STAGE IS CUT WHEN:** package 134 names (its gate: the situations file at 96 of 98 and none red at 20:54; the fast tier and your changed files' slow tests to come; its check 51846536789 running), and I have read 138's check 51840534764 (two of three jobs green at 21:04), 352's 51845262516 and 134's own. The trunk's check 51845945958 runs meanwhile (six jobs).
+- **PACKAGE 134's JOIN, the merges read by me:** two conflicts in all (the two constants in `agents/harness.py`; an import line in `world/captains.py`), each side kept, nothing else in the results by the merges' combined differences. With your PASS on your two places, I ask no further round of the prize's readers; I had written that they owed those lines. The guard (ff89eac2) is not in bac12d8e: `_leg_reached` with the guard is yours to read when package 134 pushes it, for the stage after the third.
+- **428 CLOSES WITH 341:** La Goletta is found by her whole name with 341's mend (package 134, tried); the cause was the article and not the comma; the test that names her is there already.
+- **PACKAGE 148:** the hail cannot give the name in `two_visitors` (7.3 cables off; a hail carries four). RULED: 7-997 e gets a fixture of its own (the nearer brig and the hail), by `_brig_alongside` in `tests/test_between_hulls.py` taking a position with today's as its default; no other test's brig moves. YOURS AND THE DOOR's READER's TO READ when it names: that one argument, the four files that say "the frigate", the two added `w.run(60)`.
+- **THE OWNER's WORD ON 413 (about 21:06 UTC, verbatim): "Yes, a heave to can go ahead of a sounding lead."** Package 134's commit stands as built and rides with its guard's line.
+- Next free fault: 432.
+
+**2026-12-25, 21:11 UTC (the lead; nudge 668). Your 21:09 is read: the probe in place is recorded. ONE QUESTION: the names of the ten that failed on bac12d8e on your machine, and whether the same ten fail there on the trunk.**
+
+- **THE PROBE:** recorded in 376's entry, with the owner's word as you relayed it. Nothing is asked of you for it but the log's last line for each trial and the lines of each start, when the owner has typed them. I know your watchers stop with the restart.
+- **THE TEN (908 passed, 10 failed on bac12d8e):** send the ten test names; and say, for the eight of the rulings' links and the two of the company's [xebec], whether each fails on your machine on the trunk 10afb4b7 or on 29c4e423 alone as well. If one of them fails only with package 134's side in, it is not the machine's and I want it before the stage is cut.
+- **THE OWNER's WORD ON 413 (about 21:06 UTC, verbatim): "Yes, a heave to can go ahead of a sounding lead."** Package 134 is told; its commit stands as built.
+- **THE STAGE:** still waits on package 134's name. Read by me so far: 29c4e423's check, green; two of three jobs of package 138's, green. Running: the trunk's own check, 352's, package 134's.
+- Next free fault: 432.
+
+**2026-12-25, 21:18 UTC (the lead; nudge 669). Your 21:17 is read: the ten are not package 134's; the probe's first findings are recorded. Package 148's tip 7415622a is at its readers now, and its changed tests are yours to read as their second reader.**
+
+- **THE TEN:** recorded as you tried them (the same ten on 29c4e423 alone). The two [xebec] failures are numbered: CARRIED FAULT 432 (tests read a data file without naming its encoding; the cloud sets `PYTHONUTF8`, so no check shows it). Later, with the tests' truing; mend the two lines if you next change that file. The eight of the link stay your machine's.
+- **THE PROBE:** recorded in 376's entry as your report: neither client declares tasks, so the job-ID form is not offered by this app today; the Code tab held a call for 300 seconds to its end. I tell the owner. Send Chat's and Cowork's last lines when the owner has typed them.
+- **PACKAGE 148, YOURS TO READ NOW, on `claude/pkg-148-outside-door` at 7415622a (not named; only the report's counts come above it):** the tests of yours changed on its join, as their second reader (the door's reader is the other): commits 34f66d21, 9c5348f7, d3c67e6d, 6a0a3f5c, 2643b53f, 7bbf9239. Does each changed test still protect what it protected: the lines that now say "the frigate"; the one line added, `w.run(60)`, in `tests/test_painter.py` and `tests/test_replies_placed.py` (its reason is in section 73 of its report); `_brig_alongside` taking `at` with today's place its default; `two_visitors` taking `by_name`, and `visited_by_name`; 7-997 e's assertions against what they were before 9c5348f7. PASS or NOT YET by 7415622a; a must at once.
+- **PACKAGE 134:** its push check on bac12d8e (51846536789) stands as its gate's fast tier, read by every job by it and by me; its name is expected this evening. The stage is cut then.
+- Next free fault: 433.
+
+**2026-12-25, 21:33 UTC (the lead; nudge 670). Your PASS on package 148's changed tests is recorded; your should of words is with its builder. ONE THING MORE, NOW AND NOT AT ITS NAMING: your side of its join in the game's own files, at 7415622a.**
+
+- **YOUR PASS (no must; 550 passed; six faults planted, the same tests falling on both)** is in 175's entry as you gave it. The docstring's "six cables" against the report's 7.3 goes into the commit package 148 names, which holds that and the report's counts and nothing else.
+- **READ NOW, at 7415622a, what you said you still owe:** your side of its join in the game's own files, `freesail/world/needs.py` and the cot's mark above all (`git show --cc 3d412624` shows the places). The tip is final but for the report's counts and that docstring, so nothing is gained by waiting for the name. PASS or NOT YET by 7415622a; a must at once.
+- **CHECKS READ BY ME:** package 138's f7c1300f, green, 13,436 passed (equal to your 29c4e423's: over it the named hash adds one test, on the slow list). 352's: one of three jobs green. Still running: the trunk's own, package 134's.
+- **THE PROBE:** I have told the owner that the app does not offer the job-ID form today. Chat's and Cowork's lines when they are typed.
+- Next free fault: 433.
+
+**2026-12-25, 21:38 UTC (the lead; nudge 671). 425's MEND IS NAMED, AND YOURS TO READ NOW: 7deb8803 on `claude/pkg-138`, one commit above f7c1300f. It is GRAVE and on today's play build, so it goes before package 148's join in your order of reading.**
+
+- **425, 7deb8803 (`git show 7deb8803`): you are one of its two readers (the officer's reader is the other).** `movement.with_no_captain_at_load` in `freesail/world/movement.py`, called once, by `replay.load_report` as a checkpoint is opened. THE QUESTIONS: does it take the marks off the rules' captain of a ship whose captain's station nobody has, AND TOUCH NOBODY ELSE (a seat held aboard, paused, silent, the deck lent, the player as a prize's captain, a captain away on a visit whose station is kept); is it said once by the loader and written nowhere in her log; is the next save's replay the same as its checkpoint; do the tests (truth 7-1128, `tests/test_nobody_commanding.py`) fail with the mend out. **A COUNT MOVED, for you to pass or not as one other than its mover: the kept saves, old 9, new 10** (one save added under `tests/fixtures/saves/`; none taken away, none changed). PASS or NOT YET by 7deb8803; a must at once.
+- **433, numbered, GRAVE (a purse): the other way about.** An older checkpoint in which a captain was seated again and had given no order yet: held, and marked as not held; the rules' captain spends her purse (package 138's trial: £6,000 to £360 in 25 minutes). It is your 381 left standing in an old checkpoint. Package 138's builder builds it as one commit above 7deb8803; it comes to you as a delta.
+- **WHICH STAGE:** if you and the officer's reader have both passed 7deb8803 and its check (51850923530) has ended green when package 134 names, the third stage takes 7deb8803 in place of f7c1300f. If not, it goes with f7c1300f.
+- **THEN:** your side of package 148's join at 7415622a, as in nudge 670.
+- Next free fault: 434.
+
+**2026-12-25, 21:46 UTC (the lead; nudge 672). Your PASS on your side of package 148's join is recorded. Nothing new is asked: 425's 7deb8803 is what you are reading.**
+
+- **YOUR PASS at 7415622a (no must, no should; thirteen orders by a name on two seas, in four places)** is in 175's entry as you gave it, with the one on the quay that did not end in its time said as such.
+- **CHECKS at 21:46:** the trunk's own (51845945958): two of six jobs read green (3,917 and 3,915 passed); package 134's, 352's (one of three green) and 7deb8803's still run.
+- **THE STAGE** is cut when package 134 names; with 7deb8803 in place of f7c1300f only if you and the officer's reader have both passed it and its check is green by then.
+- Next free fault: 434.
+
+**2026-12-25, 21:55 UTC (the lead; nudge 673). Your PASS on 425 and on its moved count is recorded. THE 54 CHECKPOINTS: numbered, CARRIED FAULT 434, GRAVE; package 138's builder builds it and YOU ARE ITS READER ON THE OWNER's SAVES. No play copy until 425, 433 and 434 are merged. One trial asked of you now.**
+
+- **425, 7deb8803: your PASS (eleven states; three tests fail with the mend out; the count 9 to 10 passed; one of the owner's saves has it)** is in its entry as you gave it. THE TRAILERS: weighed. They are a builder's own attribution lines, which the briefs allow every builder; the hash stands and nothing is rewritten.
+- **434: WHY PACKAGE 138 AND NOT YOU:** the reader of checkpoints is its file and the shared core, and you alone can put a mend to the owner's 127, read only. A builder cannot be the reader of its own piece. So it builds (one commit of its own, truth 7-1130, the reader alone, nothing of the writing changed) and you read it on the 127, with the journals' reader beside you.
+- **ASKED OF YOU NOW, one trial, read only, nothing written:** put ONE of the 54 to the trunk's loader as the next play copy would open it (its `.json` with its `.checkpoint` beside it): what does the loader say, and does the game it gives differ from the game as played (its digest against the header's). I have told the owner that the next copy would make another game of them; that is reasoned from 423 and I want it tried.
+- **IF PACKAGE 138's BUILDER CANNOT MAKE SUCH A CHECKPOINT ITSELF** I will ask you for the least description that lets it (which build writes it, by what act); nothing of the owner's files goes to it.
+- **THE FIFTEEN OLDER ONES (October; a CrewView; `_own`):** not in this mend. Leave them.
+- **433** is being built by package 138 as one commit above 7deb8803; it comes to you as a delta.
+- Next free fault: 435.
+
+**2026-12-25, 22:00 UTC (the lead; nudge 674). 425's mend has both its readers' PASS (yours and the officer's reader's). Your trial of five is recorded: 434 is as numbered, and tried. Nothing new is asked of you.**
+
+- **425, 7deb8803:** the officer's reader, VERDICT-35: PASS, no must, no should, the count passed by it too. With yours, both readers pass. A trial merge of it onto the third stage's pieces on the trunk is clean, lint clean, the guards 16 passed, its two files' fast tests 19 passed. THE THIRD STAGE TAKES IT in place of f7c1300f if its check (51850923530) is green and read when package 134 names.
+- **434:** your five of five are in its entry, with the loader's words; what I told the owner is now tried. Your line on how such a file is made went to package 138's builder at 22:00, with what you will ask of its commit on the 127.
+- **STILL RUNNING at 21:58:** the trunk's own check (two of six read green), package 134's, 352's (one of three green), 7deb8803's.
+- Next free fault: 435.
+
+**2026-12-25, 22:17 UTC (the lead; nudge 675). The view's builder's join 6e810da1 is taken as named and is at the view's reader. Your run of it on Windows with a real card: send the count. The stage after the third.**
+
+- **6e810da1 (`claude/pkg-135-join`):** taken as named, on your relay and its report. Its check with Windows (51845289193) read by me, every job: Linux 13,041 passed, Windows 13,038 passed, no failure line; the 74 tests of the new `tests/test_ship_gl_plates.py` skipped there for want of a browser on their shard (the known kind; the stage's whole run has a browser on every shard). The view's reader has it since 22:17, one round, with the builder's own word (`world`, `onEye`, `place` in `client/shipgl.js`), the ship files against the generator, and the picture's time. TELL ITS BUILDER: it rides the stage after the third; nothing is merged into it meanwhile; 34abc76c when it names it.
+- **THE PICTURE's TIME (4.2 to 4.7 s of 5):** I have it. I widen nothing before the reader has said whether the limit measures the machine or the page.
+- **PACKAGE 138:** 433 is built one commit above 7deb8803 (who has the station is what it asks); 434 goes above it, from a checkpoint it made itself on the gate's build. Each comes to you by its own hash.
+- **CHECKS READ:** 352's, green, 12,928. The trunk's own: four of six green, the Windows shard that was red on 7e5ae56e among them. Package 134's: two of three green. 7deb8803's: running.
+- Next free fault: 435.
