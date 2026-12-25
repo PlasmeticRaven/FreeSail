@@ -695,3 +695,90 @@ def test_with_our_colours_struck_a_true_name_and_a_nonsense_word_are_answered_al
         assert (no, as_little) == (None, None), form
         said = {w.submit(line).text.replace(line, "") for line in (true, word)}
         assert len(said) == 1 and "colours are struck" in said.pop(), form
+
+
+# ---------------------------------------------------------------------------
+# 8: a name is read at the door as the lookout reads it (carried fault 355)
+# ---------------------------------------------------------------------------
+
+# The Fly, written as a hand or a model might write her to get past a door that reads the
+# letters as they stand: with an accent, in capitals with one, in letters of another width,
+# with two letters joined in one, with an apostrophe in her, in another case. Each is the
+# Fly to the lookout (`world.geo.name_words`), and must be the Fly to the door.
+SPELT = ("Flŷ", "the Flý", "FLÝ", "Ｆｌｙ", "ﬂy", "F'ly", "F\u2019ly", "fLY", "the FLY")
+# with marks between her letters she is no name of the lookout's, and no ship's at all
+PARTED = ("F.l-y", "F l y", "F_l_y")
+ODD_FORMS = ("take a bearing of {}", "chase {}", "make out {}", "the glass on {}")
+
+
+def _at_the_station(w: Any, line: str) -> str:
+    """The order at a station's door, as a model's tool gives it (`agents.tools.call`)."""
+    from freesail.agents import tools
+    from freesail.agents.agent import CAPTAIN
+    from tests.test_director import seat_captain
+
+    if not w.__dict__.get("_a_captain_seated_by_this_test"):
+        seat_captain(w)
+        w.__dict__["_a_captain_seated_by_this_test"] = True
+    return str(tools.call(w, CAPTAIN, "submit_order", {"text": line}))
+
+
+@pytest.mark.parametrize("spelt", [*SPELT, *PARTED])
+def test_a_name_not_had_is_refused_however_it_is_spelt_and_as_a_name_of_no_ship(spelt):
+    """The door's reader, on the trunk: 'take a bearing of Flŷ' was answered with the bearing
+    of a sail whose name the deck had not had, and 'chase Flŷ' was carried out: the door
+    compared the letters as written, and the lookout took the accent off. With the Fly in
+    sight and not made out, each spelling of her, where an order takes a sail's name, is
+    refused at the page's door and at a station's, in the very words the same line is refused
+    in on a sea where no ship is called so; and nothing is done."""
+    a, b = _sea(WORDS, NEAR_NM), _sea(OTHERS, NEAR_NM)
+    done = len(a.log.of_kind("helm.set"))
+    for form in ODD_FORMS:
+        line = form.format(spelt)
+        ours, theirs = _at_the_page(a, line), b.submit(line)
+        assert ours.kind == theirs.kind == "order.rejected", (line, ours.kind, ours.text)
+        assert ours.text == theirs.text, line
+        assert _at_the_station(a, line) == _at_the_station(b, line), line
+    assert len(a.log.of_kind("helm.set")) == done and not a.log.of_kind("bearing.taken")
+
+
+@pytest.mark.parametrize("spelt", ["Fly", *SPELT])
+def test_a_name_had_is_answered_however_it_is_spelt(spelt):
+    """And a ship truly known is found by each of those spellings, as the lookout finds her:
+    the one reading serves the door's yes as its no."""
+    w = _sea(("Fly",), NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    _gives_her_name_as(w, fly, "Fly")
+    assert sail_keys.name_known(w, fly)
+    line = f"take a bearing of {spelt}"
+    assert sail_keys.door_order(w, line) == (line, None)
+    assert _at_the_page(w, line).kind == "bearing.taken", line
+    assert "bore" in _at_the_station(w, line), line
+
+
+@pytest.mark.parametrize("typed", ["Deux Frères", "Deux Freres", "DEUX FRÈRES", "deux freres"])
+def test_a_ship_whose_true_name_has_an_accent_is_read_alike_with_it_or_without(typed):
+    """The ships' files hold true names with accents (the Deux Frères, the Éclair). Not had,
+    such a name typed plain was no guess to the old door and found her; had, it answers typed
+    either way. Not had: refused as on a sea without her. Had: answered."""
+    a, b = _sea(("Deux Frères",), NEAR_NM), _sea(("Quorra",), NEAR_NM)
+    line = f"take a bearing of the {typed}"
+    ours, theirs = _at_the_page(a, line), b.submit(line)
+    assert ours.kind == theirs.kind == "order.rejected" and ours.text == theirs.text, ours.text
+    (hers,) = [v for v in a.vessels.vessels if v.name == "Deux Frères"]
+    _gives_her_name_as(a, hers, "Deux Frères")
+    assert _at_the_page(a, line).kind == "bearing.taken", line
+
+
+def test_the_door_reads_a_name_by_the_lookouts_own_reading():
+    """One reading for both, so that they cannot part: whatever the lookout takes for the same
+    name, the door takes for the same; and the door's reading is the lookout's, word for word,
+    over names with every kind of mark."""
+    from freesail.world import lookout
+    from freesail.world.geo import name_words
+
+    for name in (*SPELT, *PARTED, "Deux Frères", "St Anthony's", "Nuestra Señora del Carmen"):
+        assert sail_keys._norm(name) == " ".join(name_words(name)), name
+        assert sail_keys._norm(name).removeprefix("the ") == lookout._key(name), name
+    assert {sail_keys._norm(s).removeprefix("the ") for s in SPELT} == {"fly"}
+    assert all(sail_keys._norm(s) != "fly" for s in PARTED)
