@@ -3831,3 +3831,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 10:32 fired 138 trigger: VIEW READER's MUST on f957e798 (observed game falsely told it parted; left_out.py:279) -> ONE commit above f957e798, 40 files on that tip, named again. Merged tip waits for it.
 - SHIPS: 381 far brain c60ee3da built; FURTHER JOIN 4bc847dd (0684b7cd + c60ee3da over 6a35dd52) to be named -> merge that ONE hash + the chart's mend above stage 2 (7f960ecd), lint, guards, lanepush trial-7; door's reader reads c60ee3da; then whole run when readers have no must.
 - Fault 399 (business's edge under a seated captain): read not played; one scene to be played by 381's builder; rule after.
+
+== 25 Dec 10:39 UTC ==
+- Nudge 597 pushed. NEXT NUDGE 598. NEXT FREE FAULT 402. (400 = `the enemy is ...` condition nothing meets, later; 401 = reckoning compares grounds as text, later.)
+- PLAY READER verdict on stage 2: e128685a PASS; c310afa5 PASS (second reader = door's, still reading); stand_by end PASS; hails NOT YET only by the must -> reading 0684b7cd.
+- CHART NAMED 52b30ddd (one above d40faf3e; joins stage 2 and 0d43046d clean). Chart's reader told 10:38 (three commits). Chart hand-over page on claude/charts-kit 37231123: READ LATER.
+- ABOVE STAGE 2 (7f960ecd): merge 52b30ddd + ships' further join 4bc847dd (when NAMED) by hash; lint; guards.sh; lanepush trial-7; door's reader reads c60ee3da; whole run when readers have no must.
