@@ -1,3 +1,5 @@
+**THE HAILS, BY 0684b7cd: PASS,** with one should. It is one commit above 718f36cb, named at 10:27 for the must below; the end of this page has the reading.
+
 **The second combined stage, `claude/trial-7` at f94e4ed4 (tree 269f71d6). My three pieces:**
 
 - **(a) The hails: NOT YET on 718f36cb,** by one must: an officer can still be made to sleep through a sail within hail. **e128685a: PASS.**
@@ -68,3 +70,33 @@ None.
 
 - The six shipped scenes: its builder's account, read. A squadron or a convoy of a scenario at sea.
 - Carried fault 383 beyond a wait for a hail. A real model. The rest of the stage and of the suite.
+
+---
+
+# The must's mend: 0684b7cd, read at that hash
+
+**PASS.** I found no wording that makes an officer sleep through a sail within hail, or through a hail.
+
+- **My must, played as before:** the brig comes within hail of herself at 10:05:40. `the enemy nears hail`, `the enemy inside hail`, `the merchant nears hail`, `the brig's near hail`, `the Nancy's inside hail`, `at hail`: each wakes the officer then. `the enemy leaves hail` is refused.
+- **My 1,430 wordings again:** none that says "within hail" is taken for a hail.
+- **A wider net, at the reader alone and not in play:** 138,728 sayings made of 44 ships and persons, 76 words of nearness, refusal and the opposite, and 16 endings. None that a person would say goes to the wrong event. Those with a "no" or an opposite in them that are taken have it in the place of a ship's name, as in "the never hails", and the builder's own two, `the lost hails` and `the last hails`.
+- **The owner's case:** 296 of 296; the 74 wordings as before.
+
+## SHOULD
+
+**S1. Some plain sayings of a hail, taken at 9760484f, are refused now.** Nobody sleeps by it: the station is told, with the list. The trunk refuses them too. Of 270 plain sayings these seem to me the ones a captain would say:
+- `the brig Nancy hails us`, `Mr Pearce hails her`, `Captain Pope hails`
+- `we have been hailed`, `we're hailed`, `hailed by a ship`, `hailed again`
+- `two ships hail each other`, `strangers hail us`
+- `a ship hails us by trumpet`, `a ship hails again`, `a second hail`
+- `the ship astern hails`, `the next ship hails`, `a passing ship hails us`, `one of the convoy hails`
+
+**Least mend:** take a kind of ship with one name after it, `Mr` and `Captain` with one name, `have been hailed`, a bare `hailed by ...`, `each other`, and `by trumpet` or `again` at the end. If the rule is to stay as short as it is, `we have been hailed`, `hailed by a ship` and `the brig Nancy hails us` are the three I would have.
+
+## Tests
+
+`test_hails --slow` at 0684b7cd: 145 passed.
+
+## Not checked
+
+- 0684b7cd merged above the stage: read at its own hash, where a wait for a hail has not yet the eight bells of carried fault 383. The other seven of its builder's eight files.
