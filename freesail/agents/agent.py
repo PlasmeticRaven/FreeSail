@@ -46,7 +46,7 @@ from enum import Enum
 from typing import Any
 
 from freesail.api import readings as R
-from freesail.core.events import Severity, station_actor
+from freesail.core.events import STATION_ACTORS, Severity, station_actor
 
 __all__ = [
     "A_GLASS_S",
@@ -1226,16 +1226,16 @@ class Station:
     outline: str = ""
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        """A station read from a checkpoint is known for one as a station made is: in a game taken
-        up by a server just started the officer's own needs were refused as a standing order's
-        (the owner, 23 December), his lines rolled up at speed, and the director's read as a
-        man's. The stations' actors were the process's then and in no save; they are their own
-        World's now, and saved with it (`core.world.station_titles`), and only the director's
-        list is the process's still."""
+        """A station read from a checkpoint is known for one as a station made is: the lists of
+        their actors are the process's and in no save, so that in a game taken up by a server
+        just started the officer's own needs were refused as a standing order's (the owner, 23
+        December), his lines rolled up at speed, and the director's read as a man's."""
         self.__dict__.update(state)
         self.__post_init__()
 
     def __post_init__(self) -> None:
+        # the station's lines are kept as they are at any speed (package 29b)
+        STATION_ACTORS.add(station_actor(self.name))
         if self.name == DIRECTOR:
             # the director's lines are for the record only (spec M7b §6; package 50): no
             # station's sample and no play log carries them
