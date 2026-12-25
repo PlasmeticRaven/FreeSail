@@ -20,6 +20,7 @@ from freesail.core import replay
 from freesail.world import crews as K
 from freesail.world import movement as M
 from freesail.world.books import books_of
+from freesail.world.signals import locker_of
 from tests.test_between_hulls import _run_until
 from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
@@ -253,6 +254,68 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     h.stand_down("to rest", by="its own word")
     said = typed(w, "tell the officer to set the topsails").text
     assert said.startswith("Captain Bowen, a visitor of the Amazon") and "are kept" in said, said
+
+
+@pytest.mark.parametrize("who", ["a visitor", "her own captain"])
+def test_a_visitors_signal_is_to_his_own_ship_and_no_consort_of_hers_obeys_it(who):
+    """The play reader on d0ee5acf, and the lead's ruling (nudge 524): the player, a visitor in the
+    Lynx, made the signal to weigh, and the Swift, under the Lynx's orders, weighed."""
+    w, lynx = at_falmouth()
+    w.world_order('ship: a cutter "Swift" of Britain at 50 9.7 N 5 2.3 W, bound for Brest')
+    w.world_order('ship "Swift": intent bound for Brest')
+    K.station_world(w, "Swift")
+    swift = w.vessels.find("Swift")
+    assert w.world_order('ship "Swift": under the orders of the Lynx').data["result"] == "done"
+    w.run(300)
+    amazon = str(w.people.captain.home)
+    if who == "a visitor":
+        M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+        assert typed(w, "make the signal to weigh").kind != "order.rejected"
+        said = " ".join(e.text for e in lynx.log.all()[-6:])
+        assert "to the Amazon alone by her pennants" in said
+        assert [h.to for h in locker_of(lynx.ship).flying if h.book == "numerary"] == [amazon]
+    else:
+        assert lynx.submit("make the signal to weigh").kind != "order.rejected"
+    before = len(swift.crew.log.all())
+    w.run(600)
+    # she lies to no anchor, and says so where she would weigh
+    obeyed = [e.text for e in swift.crew.log.all()[before:] if "Could not weigh" in e.text]
+    assert bool(obeyed) is (who == "her own captain"), obeyed
+
+
+def test_a_visitor_hauls_down_his_own_signal_and_not_hers():
+    w, lynx = at_falmouth()
+    assert lynx.submit("make the signal to weigh").kind != "order.rejected"
+    w.run(120)
+    M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+    e = typed(w, "haul down the signal")
+    assert e.kind == "order.rejected" and "her own are her captain's" in e.text, e.text
+    typed(w, "make the signal to anchor")
+    w.run(120)
+
+    def made():
+        return [h.meaning for h in locker_of(lynx.ship).flying if h.book == "numerary"]
+
+    hers = made()[:1]
+    assert len(made()) == 2
+    assert typed(w, "haul down the signal").kind != "order.rejected"
+    assert made() == hers
+
+
+def test_a_file_of_orders_is_told_by_those_that_were_taken(tmp_path):
+    """ "Read 42 standing orders" was said to a visitor, and none was in her book."""
+    from freesail.ui.console import read_standing_orders
+
+    path = tmp_path / "two.orders"
+    path.write_text(
+        'standing order "a": every glass then trim the sails\n'
+        'standing order "b": every glass then heave the log\n',
+        encoding="utf-8",
+    )
+    w, lynx = at_falmouth()
+    assert read_standing_orders(w, str(path)) == 2
+    M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+    assert read_standing_orders(lynx, str(path)) == 0 and not lynx.standing.book.rules
 
 
 def test_her_own_captain_does_his_ships_business_from_the_quay():

@@ -351,10 +351,11 @@ CAPTIVE_STATION_VERBS = frozenset({"say", "ask", "tell"})
 CAPTIVE_LEAVING_VERBS = frozenset({"go ashore", "come aboard"})
 
 
-# What a visitor may do of the signals (`orders.signals`): hail, and make a signal and haul it down,
-# to reach his own ship. What a ship shows of herself, her colours, her private signal and her
-# lights, is her captain's to order; and so is a signal answered or repeated, which tells the fleet
-# that she has read an order and will obey it (the lead's ruling, nudge 520)
+# What a visitor may do of the signals (`orders.signals`): hail, and make a signal to his own ship
+# and haul it down. It is addressed to her by her pennants and to nobody else, so that no consort of
+# the ship he visits takes it for her captain's (`visitors_ship`; nudge 524). What a ship shows of
+# herself, her colours, her private signal and her lights, is her captain's to order; and so is a
+# signal answered or repeated, which tells the fleet that she has read an order and will obey it.
 VISITOR_SIGNALS = frozenset(
     {
         "hail",
@@ -394,13 +395,29 @@ def captive_at_prompt(ship: Any, leaving: bool = False) -> str | None:
 
 def _visitor_words(world: Any, here: Any, home_id: str) -> str:
     home = hull_of(world, home_id)
+    own = f"the {hull_name(home)}" if home is not None else "your own ship"
     return (
-        f"You are aboard the {hull_name(here)} as a visitor"
-        f"{', of the ' + hull_name(home) if home is not None else ''}: a visitor aboard "
-        "another ship gives no order of her deck, and none of his own ship's from there "
-        "(hail her, make a signal or send a letter); 'go to the boat' takes you off in "
-        "your own boat where she lies alongside, 'come aboard' sends hers for you."
+        f"You are a visitor aboard the {hull_name(here)}, and a visitor gives no order of her "
+        f"deck: ask {_her_captain(here)} for it ('tell the captain ...'). To {own} you may hail, "
+        "make a signal or send a letter; 'go to the boat' takes you off in your own boat where she "
+        "lies alongside, 'come aboard' sends hers for you."
     )
+
+
+def _her_captain(hull: Any) -> str:
+    captain = getattr(getattr(hull, "people", None), "captain", None)
+    return str(getattr(captain, "name", "") or "") or "her captain"
+
+
+def visitors_ship(ship: Any) -> str:
+    """The id of the ship a visitor is of, where the giver of the order is one, aboard this ship or
+    ashore from her: a signal he makes from her is to that ship. "" for one of her own."""
+    from freesail.orders.prompt import world_of
+
+    if visitor_at_prompt(ship) is None:
+        return ""
+    actor = (getattr(ship, "extra", None) or {}).get("order_actor") or "captain"
+    return str(getattr(person_of_actor(world_of(ship), actor), "home", "") or "")
 
 
 def visitor_at_prompt(ship: Any) -> str | None:
