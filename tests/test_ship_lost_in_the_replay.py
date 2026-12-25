@@ -27,6 +27,7 @@ from freesail.world.water import WaterState
 from tests.test_between_hulls import _brig_alongside
 from tests.test_clock_fault import ROADS
 from tests.test_crews import hove_to_world
+from tests.test_observer import observed_world
 
 ANOTHER = {"name": "another", "rules": "0000aaaa1111bbbb"}
 BRIG = (
@@ -1035,6 +1036,34 @@ def test_truth_7_998_the_first_ship_is_spoken_of_where_another_is_the_players():
     ((down, said),), stop = replay._ships_foundered(d, w, None)
     assert down == END and stop is None
     assert "the Amazon went down in the replay. In the game as it was played she was not" in said
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_an_observer_who_followed_a_ship_was_never_aboard_her(road, tmp_path):
+    """A world observed begins with nobody aboard a ship and none followed: a ship followed there
+    by a driver's word, and the view given back, are no going aboard and no parting, in this load
+    nor in the next save's, by either road; nor in a save from before his moves were written."""
+    w, _sf = observed_world()
+    w.run(5)
+    w.follow("Two Brothers")
+    hers = w.followed
+    w.run(5)
+    watching = _saved(w)
+    w.follow("nobody")
+    w.run(5)
+    assert hers and watching["his_moves"] == []
+
+    def quiet(save: dict[str, Any], followed: str | None, by: str) -> World:
+        got, report = _loaded(save, tmp_path, by)
+        assert got.followed == followed and not got.his_moves
+        assert not [ln for ln in report.words if "parted" in ln or "aboard" in ln], report.words
+        return got
+
+    again = _saved(quiet(watching, hers, road))
+    for by in ROADS:
+        quiet(again, hers, by)
+    quiet(_saved(w), None, road)
+    quiet({k: v for k, v in watching.items() if k != "his_moves"}, hers, road)
 
 
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
