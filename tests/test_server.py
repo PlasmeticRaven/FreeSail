@@ -1303,8 +1303,15 @@ def test_the_launcher_reads_every_flag_the_servers_own_start_reads():
     assert not dropped, f"the launcher takes and drops: {sorted(dropped)}"
 
 
-@pytest.mark.parametrize("given, webgl", [([], False), (["--picture", "webgl"], True)])
-def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given, webgl):
+@pytest.mark.parametrize(
+    "given, webgl, orbit",
+    [
+        ([], False, False),
+        (["--picture", "webgl"], True, False),
+        (["--picture", "orbit"], True, True),
+    ],
+)
+def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given, webgl, orbit):
     """A player starts the game with `python -m freesail --picture webgl`: the painter a model's
     picture is drawn by is told so, and today's picture stays the default (step 9)."""
     import uvicorn
@@ -1318,3 +1325,4 @@ def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given,
     assert launcher.main(["--no-browser", "--port", "0", *given]) == 0
     (app,) = ran
     assert app.state.painter.gl is webgl
+    assert bool(app.state.painter.orbit) is orbit
