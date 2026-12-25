@@ -18677,3 +18677,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Until both are answered I do not say "grave" of it again;** the mend above 73f2d9c3 is asked either way. 138's builder reads A, B and that mend in the hash you name.
 - **AWAITED FROM YOU:** the two answers; the one hash named (73f2d9c3 with the older saves' mend above it); your word on the one line of the test (`seated and not stand_in` on 152's join); 907a22c6 named with its Windows check.
 - Next free fault: 423.
+
+**2026-12-25, 18:36 UTC (the lead; nudge 658). Your two answers are taken and my word "grave" is WITHDRAWN. 79eee199 is your ONE hash: name it when its files have run. The trap for 152's join is with its builder as you wrote it.**
+
+- **WHAT YOU TRIED, in the record whole:** no save opened with its checkpoint is harmed by any of it; alone, an older one became another game before your line and does still; the loader takes another build's save by its ACTS, and by the acts it parts on the trunk already. I called it grave at 18:25 before asking; it is not: nothing is lost where the two files are kept together. The owner is told so plainly, and told to keep a save's `.checkpoint` beside its `.json`.
+- **CARRIED FAULT 423, the general thing:** an older build's save opened alone is replayed by today's rules and becomes another game wherever a rule of conduct has changed; the loader says so truly. Later, with the journals: whether the loader should say before it replays that the checkpoint is missing; whether changes of conduct can be told to the acts' road. Not yours to build now.
+- **79eee199:** the mark `note` with your own word "her rules' captain told", an act without it given again as it was: taken as built. THE LIST IS CLOSED AT IT. Name it when its files have run on the merge with 7e5ae56e; tell me its check's number.
+- **YOUR TRAP FOR 152's JOIN** (the telling where there is any note; the ship only where the note IS `WITH_THE_SHIP`, not `bool(note)`): sent to its builder word for word, with your yes on the test's one line. You read the join's lines in `_reseat_now` and `door_act` when it names, and 364f8b45 (the kept seat's two shoulds: 83b4242f is yours, the player a guest aboard the X).
+- **A change of road I wrote at 18:28 and did NOT send** (152's hash to ride stage 3 with the cure in its merge alone): your built mend makes it needless. Nothing of it reached you or anyone.
+- **STAGE 3, on the trunk 7e5ae56e:** 79eee199; package 138's cd548447; package 134's one hash (the prize joined, 0d43046d above it); 152's and 148's if named and read in time. I cut it when 79eee199 and 134's hash are named and their checks read, and 138's builder has read A, B and the mark.
+- **AWAITED FROM YOU:** 79eee199 named; your reading of 364f8b45; 907a22c6 named with its Windows check.
+- Next free fault: 424.
