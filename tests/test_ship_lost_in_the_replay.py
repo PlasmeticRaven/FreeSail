@@ -17,6 +17,7 @@ from freesail.agents import Harness, Reply, SamplingPolicy, repl
 from freesail.agents.agent import captain
 from freesail.agents.fake import Fake, call
 from freesail.agents.harness import harnesses_of, seating
+from freesail.agents.remote import make_station
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
@@ -246,15 +247,19 @@ def test_truth_7_998_the_ship_the_player_is_in_is_no_ship_to_go_on_without(
     assert got.clock.tick == aboard + 300 and len(_said(report)) == 1
 
 
-def _founders(m: Any, at: int = SUNK) -> None:
-    """The frigate goes down, by her own keeper of the water."""
+def _founders(m: Any, at: int = SUNK, odd: int = 0) -> None:
+    """The frigate goes down, by her own keeper of the water; with a line of no game but this one
+    in her log at the tick `odd`."""
     whole = World._second
 
     def goes_down(self: World) -> None:
         whole(self)
-        if self.is_followed and self.clock.tick == at:
+        if self.is_followed and self.clock.tick in (at, odd):
             with self.as_hull(self.first_hull):
-                self.water._founder(WaterState(), at)
+                if self.clock.tick == at:
+                    self.water._founder(WaterState(), at)
+                else:
+                    self.record("routine", "agent.spoke", "A word that was never said.")
 
     m.setattr(World, "_second", goes_down)
 
@@ -277,12 +282,22 @@ def test_truth_7_998_the_players_own_ship_lost_in_the_replay_stops_the_load(
         words = refused.value.report.words
         assert f"tick {SUNK}, the Amazon, your own ship, went down in the replay" in words[-1]
         assert any(ln.startswith("It was made on another system (No such system") for ln in words)
-        (offered,) = re.findall(r"Load it with --until (\d+)", words[-1])
+        (offered,) = re.findall(r"load it with --until (\d+)", words[-1])
         assert int(offered) < SUNK
+        assert "In the game as it was played she was not lost. You are in her" in words[-1]
+        assert not any("known to be one" in ln for ln in words)
         before, _report = _loaded(d, tmp_path, road, int(offered))
         assert not before.ship_lost and before.clock.tick == int(offered)
-        got, _report = _loaded(d, tmp_path, road, anyway=True)
+        got, report = _loaded(d, tmp_path, road, anyway=True)
         assert got.ship_lost and got.clock.tick == END
+        (said,) = [ln for ln in report.words if "went down in the replay" in ln]
+        assert "she was not lost" in said and "no game to go on" not in said
+        # a save from before it said so cannot tell, and nobody is refused his game for that
+        del d["first_ship_foundered"]
+        got, report = _loaded(d, tmp_path, road)
+        assert got.ship_lost and got.clock.tick == END
+        (said,) = [ln for ln in report.words if "went down in the replay" in ln]
+        assert "this save cannot tell" in said and f"--until {offered}" in said
 
 
 @pytest.mark.parametrize("road", ROADS)
@@ -297,13 +312,171 @@ def test_truth_7_998_the_players_own_ship_lost_in_play_as_well_loads_as_it_did(
     assert not any("went down in the replay" in ln for ln in report.words)
 
 
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save(
+    road, tmp_path, monkeypatch
+):
+    """Play lost her too, and later: loaded to the end there is nothing to stop for, and to a moment
+    at which play had her still it stops, and says when play lost her."""
+    then = SUNK + 100
+    with monkeypatch.context() as m:
+        _founders(m, at=then)
+        w, _h = _begun()
+        for at in (100, then - 20):
+            w.run(at - w.clock.tick)
+            w.submit("say all is well")
+        assert w.save()["first_ship_foundered"] is None
+        w.run(END - w.clock.tick)
+    d = _saved(w)
+    assert d["first_ship_foundered"] == then
+    _founders(monkeypatch)
+    got, report = _loaded(d, tmp_path, road)
+    (said,) = [ln for ln in report.words if "your own ship, went down" in ln]
+    at = f"{replay.stamp_at(d, then)}, tick {then}"
+    assert got.ship_lost and f"she was lost too, at {at}." in said
+    # the next save has it of the game played on, which is the replay's
+    assert got.save()["first_ship_foundered"] == SUNK
+    with pytest.raises(replay.ReplayRefused) as refused:
+        _loaded(d, tmp_path, road, to=then - 10)
+    assert f"she was not lost until {at}. You are in her" in refused.value.report.words[-1]
+
+
+@pytest.fixture(scope="module")
+def lost_her_and_went_on() -> tuple[dict[str, Any], int]:
+    """The owner's case: the player goes aboard the X, his own ship founders after, and he plays on
+    for an hour and more. The save, and when she was lost."""
+    w, _vessel, brig = _brig_alongside()
+    him = w.people.captain
+    assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+    for _ in range(3600):
+        w.run(1)
+        if him.hull == brig.id:
+            break
+    lost = w.clock.tick + 700
+    with pytest.MonkeyPatch.context() as m:
+        _founders(m, at=lost)
+        w.run(700 + 4000)
+    assert players_person(w) is him and him.hull == brig.id
+    return _saved(w), lost
+
+
+@pytest.mark.parametrize("told", [True, False], ids=["the save says", "by her log"])
+@pytest.mark.parametrize("later", [400, -300], ids=["later", "sooner"])
+def test_truth_7_998_his_own_ship_lost_in_both_and_he_aboard_another_goes_on(
+    told, later, lost_her_and_went_on, tmp_path, monkeypatch
+):
+    """Both games lost her, at two times, and had parted before either: the game he saved is the
+    one he went on with, and it opens, with every line true."""
+    d, lost = lost_her_and_went_on
+    d = dict(d)
+    if not told:
+        del d["first_ship_foundered"]
+    end, down = d["end_tick"], lost + later
+    _founders(monkeypatch, at=down, odd=lost - 650)
+    got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT)
+    assert got.clock.tick == end and got.first_hull.ship_lost
+    assert players_person(got).hull == "ship-1"
+    assert any(ln.startswith("Its replay parted from the game") for ln in report.words)
+    (said,) = [ln for ln in report.words if "went down in the replay" in ln]
+    assert said.startswith(f"At {replay.stamp_at(d, down)}, tick {down}, the Amazon, your own ship")
+    if told:
+        assert f"she was lost too, at {replay.stamp_at(d, lost)}, tick {lost}." in said
+    else:
+        (about,) = re.findall(r"she was lost too, by about .*, tick (\d+): her log", said)
+        assert lost <= int(about) < lost + 600
+    assert "there is no game" not in said
+    (offered,) = re.findall(r"load it with --until (\d+)", said)
+    before, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, int(offered))
+    assert not before.first_hull.ship_lost
+    assert not any("went down" in ln for ln in report.words)
+
+
+def _with_a_watcher() -> tuple[World, Harness]:
+    """`_begun`, and a watcher at his station on the player's ship to the end of it, as the owner's
+    game had: so another build's next save goes by the acts too."""
+    w, h = _begun()
+    x = h.world
+    for hull, station in ((w.first_hull, "watcher"), (x, "watcher")):
+        every = SamplingPolicy.in_lockstep(30, "urgent")
+        other = Harness(hull, make_station(hull, station, every), Fake([Reply()], loop=True))
+        other.model_name, other.door, other.save_fn = "a watcher", "runner", lambda *_: None
+        other.start()
+    return w, h
+
+
+def test_truth_7_998_what_was_done_aboard_her_before_she_was_lost_is_done_again_by_the_next_save(
+    tmp_path, monkeypatch
+):
+    w, _h = _with_a_watcher()
+    w.run(END - w.clock.tick)
+    d, xid = _saved(w), w.vessels.find("X").id
+    _sinks(monkeypatch)
+    got, report = _loaded(d, tmp_path, replay.BY_ACTS)
+    (said,) = _said(report)
+    assert "The stations aboard her are left empty (captain and watcher)" in said
+    again = _saved(got)
+    (block,) = again["left_out"]
+    assert block["since"] == GONE
+    there, _report = _loaded(d, tmp_path, replay.BY_ACTS, SUNK - 10)
+    twice, report = _loaded(again, tmp_path, replay.BY_ACTS, SUNK - 10)
+    assert not _said(report)
+    hers = twice.hulls[xid]
+    assert {n for n, h in hers.agents.items() if not h.agent.released} == {"captain", "watcher"}
+    assert hers.log.digest() == there.hulls[xid].log.digest()
+
+
+def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
+    """The X is lost after the player's own ship, for whom the load stops: the X's own moment is
+    not offered, with --replay-anyway or without."""
+    w, _h = _begun()
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    _founders(monkeypatch, at=70)
+    _sinks(monkeypatch, at=200)
+    with pytest.raises(replay.ReplayRefused) as refused:
+        _loaded(d, tmp_path, replay.BY_TRANSCRIPT)
+    words = refused.value.report.words
+    (hers,) = [ln for ln in words if "gone in the replay" in ln]
+    assert "--until" not in hers
+    offered = re.findall(r"--until (\d+)", " ".join(words))
+    assert offered and all(int(t) < 70 for t in offered)
+    for t in offered:
+        got, _report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, int(t))
+        assert not got.ship_lost
+    _got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, anyway=True)
+    (hers,) = _said(report)
+    assert "--until" not in hers
+    downs = [ln for ln in report.words if " in the replay" in ln and ln.startswith("At ")]
+    assert len(downs) == 2 and "went down" in downs[0]  # in the order they were lost
+
+
+def test_truth_7_998_a_boat_done_with_in_the_replay_of_an_older_save_is_not_passed_over():
+    """A save from before ships done with were written down cannot tell whether a boat of the first
+    ship's lived on in play: the loader says what it does know."""
+    w = hove_to_world()
+    w.ships_gone = [{"id": "the ship:launch", "name": "the Amazon's launch", "gone": 90}]
+    d = {"hulls": [{"id": "the ship:launch", "name": "the Amazon's launch"}]}
+    (said,) = replay._missing_hulls(d, w, set())
+    assert "a log of the Amazon's launch, crewed as a ship of her own" in said
+    assert "crewed her too, and was done with her before the end" in said
+    assert not replay._missing_hulls(d, w, {"the ship:launch"})
+
+
+def test_a_ships_name_with_its_own_article_is_given_no_second():
+    assert [replay._the(n) for n in ("La Reina", "the Amazon's launch", "Lark")] == [
+        "La Reina",
+        "the Amazon's launch",
+        "the Lark",
+    ]
+
+
 def test_truth_7_998_the_consoles_own_replay_and_the_terminals_stop_so_too(monkeypatch, tmp_path):
     """The two doors that replay without the loader: at the prompt the game in hand is kept."""
     w, _h = _begun()
     w.run(300 - w.clock.tick)
     path = tmp_path / "game.json"
     path.write_text(json.dumps(_saved(w)))
-    _founders(monkeypatch)
+    _founders(monkeypatch)  # (the save says that play did not lose her)
     c = Console(hove_to_world(), out=io.StringIO())
     in_hand = c.world
     c.handle_line(f"replay {path}")

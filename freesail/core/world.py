@@ -3177,6 +3177,10 @@ class World:
             **({"left_out": [dict(b) for b in self.left_out]} if self.left_out else {}),
             **({"leavings_kept": kept} if (kept := self.leavings_kept) else {}),
             **({"ships_gone": [dict(b) for b in self.ships_gone]} if self.ships_gone else {}),
+            # when the game's first ship foundered, or null: her hull is kept, and a load whose
+            # replay loses her has to know if play did (package 138, carried fault 329); a save
+            # without it is from before. None of a second that is out of the record
+            "first_ship_foundered": self._foundered(),
             # the log of each other hull with no block (package 138, its third pass: a ship
             # followed with no station aboard), for a load to check her replay's by
             **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),
@@ -3195,6 +3199,11 @@ class World:
             **log_checks(self.log, self.clock.tick, not self.__dict__.get("_in_a_second")),
             "system": system_stamp(),
         }
+
+    def _foundered(self) -> int | None:
+        """The tick the ship foundered at, or None (an observed world's point has no such thing)."""
+        down = (getattr(self.ship, "extra", None) or {}).get("foundered")
+        return int(down) if down is not None and down <= self.clock.tick else None
 
     def _agents_seated_on(self, hull_id: str) -> list[Any]:
         """The harnesses first seated on the hull (package 82: a harness lives where its

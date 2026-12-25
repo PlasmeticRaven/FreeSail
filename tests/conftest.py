@@ -60,7 +60,8 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
     # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
-    "test_ship_lost_in_the_replay.py": frozenset({"lived_on"}),
+    # and the owner's case, played on for an hour after his own ship was lost (41 s)
+    "test_ship_lost_in_the_replay.py": frozenset({"lived_on", "lost_her_and_went_on"}),
     # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
     # loaded to several moments
     "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),
@@ -341,7 +342,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "keeps_its_budget",
         # carried fault 329: a game of two ships played, and replayed with one of them lost (5 to
         # 33 s each under load); the captain's own leaving for good, by the transcripts, is left to
-        # the fast tier with the console's door
+        # the fast tier
         *(
             f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}[{road}]"
             for t in (
@@ -353,6 +354,16 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "the_players_own_ship_lost_in_play_as_well_loads_as_it_did",
             )
             for road in ("transcript", "acts")
+        ),
+        *(
+            f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}"
+            for t in (
+                "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[transcript]",
+                "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[acts]",
+                "what_was_done_aboard_her_before_she_was_lost_is_done_again_by_the_next_save",
+                "no_moment_is_offered_that_the_load_would_stop_at_too",
+                "the_consoles_own_replay_and_the_terminals_stop_so_too",
+            )
         ),
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
         "was_lost_is_held_to[acts]",
