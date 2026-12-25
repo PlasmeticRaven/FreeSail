@@ -66,6 +66,6 @@
 
 ## Two things from the reading of the owner's older saves (25 December 2026)
 
-**The loader's words of a save whose log was never marked.** It said first that the replay could not be checked against the game as it was played, and a few lines on that the log "was the play's until" a tick. Nothing showed that. Of such a save it now says that the log "is as replayed", as it did already where it knew of no parting (`core/replay.py`, `_parting_words`). A save with marks is told as it was.
+**The loader's words of a save whose log was never marked.** It said first that the replay could not be checked against the game as it was played, and a few lines on that the log "was the play's until" a tick. Nothing showed that. Of such a save it now says that the log "is as replayed", as it did already where it knew of no parting (`core/replay.py`, `_parting_words`). A save with marks is told as it was. Truth 7-1127 holds it.
 
 **Other men may be hurt.** A ship's people are now made at tick 0: the clock's guard asks in every second which ship the player is in, and that asks who the player is. Before, they were made when something first asked for one of them, which could be hours into a game. So a game first played on an older build may replay with other men hurt than an older build's replay of it had. In one of the owner's saves the save's own line has the captain killed: this build's replay agrees with it, and the older build's had the captain alive.
