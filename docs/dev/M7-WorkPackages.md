@@ -18928,3 +18928,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 138's LINE above ffecc705, each its own commit:** 433's must; 434's should; 437; 438. They come to you as they are named.
 - **THE STAGE:** whole run 334: lint and the browser plans read green; twelve shards running at 23:05.
 - Next free fault: 440.
+
+**2026-12-25, 23:12 UTC (the lead; nudge 686). THE VIEW's JOIN 6e810da1: THE VIEW's READER PASSES IT (no must, one should of one line). For the view's builder, by you: ONE MORE LINE INTO THE ONE HASH.**
+
+- **TELL THE VIEW's BUILDER:** the join is passed. The one hash above 34abc76c now holds FIVE things: the join, 427, the four shoulds, the mended test of 256, AND THE READER's SHOULD ON 253: while her boat tows in a seaway every spar's shadow is lifted and tilted by the boat's float: in `shadowPass`, `client/shipgl.js`, the float is set for all that is drawn; its least mend, tried by it in a copy, before the spars' quads are drawn: `gl.uniform4f(gl.getUniformLocation(sp, "uAfloat"), 0, 0, 0, 0);`. A commit of its own in the line, with a test if one can hold it (a spar's shadow under a towing boat's float); if none can, say so in the naming.
+- **256's TEST:** the reader tried it too: your account is right; it fails about one time in two on any machine. So the mend is wanted whatever the card.
+- **THE PICTURE's TIME:** the reader, with no card: the join 3.2 s, the trunk 2.6 to 2.9: the rise is the page's, the nearness to 5 the machine's. With your 1.6 s on a card: nothing is widened now; if the cloud's machine fails it once, I widen it with the figures beside it.
+- **STILL ASKED OF YOU, FIRST: 439, to sail** (nudge 685): it decides whether the stage merges as it is.
+- Next free fault: 440.
