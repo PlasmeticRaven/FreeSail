@@ -3891,3 +3891,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 == 25 Dec 11:51 UTC ==
 - JOURNALS' READER V32 whole on 148's 8a4ad114 (commit 6ba211b5): NOT YET by the one must (with 148); S1 (acts.give passing_over held by no test: replay BY_ACTS too) RULED INTO the same commit; test_door_follows ACCEPTED. 148 told (fired 11:50). NOT YET IN THE RECORD (nudge 606, with af7a's early word G on the prize).
 - RUN 331 at 11:47: NINE GREEN AND READ (logs in scratchpad/check-51755329085/): lint; browser plans 13 passed; Linux shard 0: 2,191; 1: 2,168; 2: 3,243; 4: 2,171; Windows 0: 2,186; 2: 3,243; 4: 2,170; no FAILED lines; skips = known (f5be9110; the trial's launcher is bash). xfailed counts per shard vary by dealing (St Malo's run total 24 across 12 shards: COMPARE THE TOTAL when all 12 are in); neither stage adds or removes an xfail/skip mark (grepped the diffs). STILL RUNNING: Linux 3, 5; Windows 1, 3, 5.
+
+== 25 Dec 11:54 UTC ==
+- Nudge 606 pushed. NEXT NUDGE 607. NEXT FREE FAULT 405.
+- 138 NAMED AGAIN = 289d1f9c (one commit above f957e798: left_out.py one statement, its test, one name on conftest's slow list). Ships told (nudge 606): take it, NAME THE MERGED TIP. View reader trigger stamped 11:55 trig_016LgfBFh3TA8PXgU5SM4PHF TO FIRE; 138 trigger trig_01JWeY2yEDLvpHHDezQZV3Wj TO FIRE.
+- LOCAL ac31 told 11:54: after wt138r, re-load on scratchpad/wt138s (79283e87 = trunk + 289d1f9c) every save where the loader spoke of a parting; verdict by 289d1f9c. DO NOT REMOVE wt138r, wt138s.
+- 11:50 fired 148 (V32: S1 in; test_door_follows accepted).
