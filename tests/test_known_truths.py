@@ -15036,7 +15036,7 @@ def test_truth_7_299_genoa_is_neutral_before_the_annexation_of_june_1805_and_hos
 
 # The Tyrrhenian's five (7-300 to 7-304), the region `tyrrhenian`
 TYRRHENIAN_PORTS = ["cagliari", "alghero", "civita-vecchia", "gaeta", "naples"]
-NAPLES_ROAD = (40.8289, 14.2638)  # features/tyrrhenian.yaml's `naples-road`
+NAPLES_ROAD = (40.8279, 14.2633)  # features/tyrrhenian.yaml's `naples-road`
 
 
 def test_truth_7_300_the_bay_of_naples_marks_are_seen_from_its_road_and_the_lantern_by_night():
@@ -18822,7 +18822,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
 
     chart = load_chart("atlantic-east")
     passages = {
-        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.138, 8.3198)],
+        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.1317, 8.3317)],
         "tunis": [
             (36.774, 3.12),
             (36.95, 3.30),

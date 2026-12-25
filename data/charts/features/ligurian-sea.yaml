@@ -1225,13 +1225,14 @@ features:
     kind: anchorage
     name: San Fiorenzo Anchorage
     modern: 'Rade de Fornali, Golfe de Saint-Florent'
-    lat_deg: 42.6875
-    lon_deg: 9.29
+    lat_deg: 42.68930
+    lon_deg: 9.29300
     height_m: 0
-    depth_fathoms: 10
+    depth_fathoms: 8
     bottom: ooze; sand and weed
     source: 'Purdy 1826, p. 82: ''abreast of which [Porto Forno], at the distance of nearly a mile, is good anchorage for ships of war, in from 12 to 14 fathoms of water, or at 3 or 4 cables'' length from the shore, in 9 or 10 fathoms of water, oazy ground: you will then have the town of St. Fiorenzo bearing about S.S.E.; Porto Forno, W.N.W.; and Point Mortella, N.N.W.''; Derrotero 1849, pp. 106 to 107: the anchorage of San Florencio at the foot of the Fornella tower, 2 or 3 cables from the land in 10 or 11 brazas, ''arena y yerbas'', ''el único bueno en todo tiempo''; Admiralty 1916, p. 195: large vessels in 6 to 7 fathoms 2 1/4 cables SE of Pointe de Fornali; Smyth 1854, p. 248: the Berwick, riding in San Fiorenzo Bay under refit, rolled all three masts over the side in the swell.'
-    says: 'At anchor in San Fiorenzo in ten fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
+    says: 'At anchor in San Fiorenzo in eight fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
+    fix: 'moved 320 m north-east, into eight fathoms (6.9 before), the town south-south-east and Mortella north-north-west by compass as Purdy has them; his nine or ten are not on the chart where his bearings meet, and its figure is eight (package 147, the depth sweep)'
 
   - id: san-fiorenzo
     kind: town

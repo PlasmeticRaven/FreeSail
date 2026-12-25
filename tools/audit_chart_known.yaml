@@ -348,16 +348,6 @@ known:
 # holds it now: check (j)'s Penfeld, whose best way in from the sea passes the mooring, and truth
 # 7-1011c, the river at the mooring's depth for a cable either way. No check asks the like of every
 # port's spots (that the water at a spot is no pool, and is joined to the sea): proposed to the lead.
-- key: f-depth:gaeta:anchorage
-  place: 41°13.2′N 13°35.3′E
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 79d
-  most: 1
-- key: f-depth:gaeta:outer_road
-  place: 41°13.2′N 13°35.3′E
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 79d
-  most: 1
 - key: f-depth:paimboeuf:anchorage
   place: 47°18.1′N 2°03.6′W
   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding

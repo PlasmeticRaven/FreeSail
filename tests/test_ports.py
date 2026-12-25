@@ -3022,7 +3022,7 @@ def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_name
 # The anchorages whose mark has less water than its own figure, by more than a fathom and more than
 # a quarter of the figure, each with the reason. Where the ground is wrong (modern works, a river
 # or a bay that has silted, a harbour that the grid has too shoal) to move the mark would only hide
-# it. The depth sweep's come off with their batches.
+# it.
 SHORT_OF_ITS_FIGURE = {
     "augusta": "the ground is to be drawn (carried fault 415)",
     "bona": "the ground is to be drawn (carried fault 415)",
@@ -3047,24 +3047,8 @@ SHORT_OF_ITS_FIGURE = {
     "mgarr": "seven and a half fathoms for ten, the very edge: the figure is to come down",
     "morlaix": "the mark waits for how a captain comes to an anchor (carried fault 418)",
     "rochefort": "the mark waits for how a captain comes to an anchor (carried fault 418)",
-    "almeria": "the depth sweep",
-    "angra": "the depth sweep",
-    "carloforte": "the depth sweep",
-    "gaeta": "the depth sweep",
-    "girgenti": "the depth sweep",
-    "horta": "the depth sweep",
     "la-rochelle": "the mark waits for how a captain comes to an anchor (carried fault 418)",
-    "lagos": "the depth sweep",
-    "le-palais": "the depth sweep",
-    "leghorn": "the depth sweep",
-    "licata": "the depth sweep",
-    "naples": "the depth sweep",
-    "reggio": "the depth sweep",
-    "san-fiorenzo": "the depth sweep",
-    "st-peter-port": "the depth sweep",
-    "tangier": "the depth sweep",
-    "tarifa": "the depth sweep",
-    "trapani": "the depth sweep",
+    "leghorn": "the mark waits for how a captain comes to an anchor (carried fault 418)",
 }
 
 

@@ -554,13 +554,13 @@ features:
     kind: anchorage
     name: the road of Palais
     modern: the anchorage off Le Palais
-    lat_deg: 47.3570
-    lon_deg: -3.1420
+    lat_deg: 47.36290
+    lon_deg: -3.13690
     height_m: 0
     depth_fathoms: 10
-    bottom: "sand and mud"
     source: "Faden 1793, 'Belle Isle', p. 72: a number of roads at this island, the most frequented on the northern side under the castle and a league to the east of it; the anchorage in 8, 10 or 15 fathoms according to the distance from the shore"
     says: "The road under the castle of Palais, in eight to fifteen fathoms as you are nearer or farther from the shore."
+    fix: 'moved 760 m north-north-east, into 9.4 fathoms, Faden''s 8, 10 or 15 by the distance from the shore (5.4 before); its ground, "sand and mud" till then, had no source, and is not given (package 147, the depth sweep)'
 
   - id: basse-palais
     kind: rock

@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-23'
 tool: tools/build_charts.py
-build_hash: 114fafc6eb7b9b54
+build_hash: db68750653b240e6
 levels:
   '0':
     cell_sec: 150.0

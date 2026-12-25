@@ -18,6 +18,12 @@
 #
 # No source on file names a pilot here: the boat and its people JUDGEMENT.
 # Prices FROM MEMORY or JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost, two fathoms of the depth. Smyth's station for a south-wester is nine fathoms of stiff clay
+# a mile and a quarter from the mole steps, and his road 7 to 10 between the bank and the
+# mole-head: at that distance the chart has seven, and the mark is there, 480 m south-south-east
+# of where it was, in 7.0 (5.4 before). No survey read says why; the shortfall may be the grid's.
 
 id: girgenti
 name: the Mole of Girgenti
@@ -28,20 +34,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: girgenti-road
   name: the road of Girgenti
-  lat_deg: 37.2725
-  lon_deg: 13.5245
-  depth_fathoms: 9
+  lat_deg: 37.26840
+  lon_deg: 13.52610
+  depth_fathoms: 7
 anchorage:
   feature: girgenti-road
   name: the road of Girgenti
-  lat_deg: 37.2725
-  lon_deg: 13.5245
+  lat_deg: 37.26840
+  lon_deg: 13.52610
 mooring:
   feature: girgenti-road
   name: the road of Girgenti, off the mole steps
-  lat_deg: 37.2725
-  lon_deg: 13.5245
-  depth_fathoms: 9
+  lat_deg: 37.26840
+  lon_deg: 13.52610
+  depth_fathoms: 7
   bottom: stiff clay
 shore:
   feature: girgenti-mole
@@ -67,7 +73,7 @@ pilot:
   words:
     channel: "The bank three miles south of the river carries three and a half fathoms on its head: clear it by the mole tower on with the upper light-house. Off the river di Naro a rock of four feet lies a mile and a quarter out. Carry sail till the moment of anchoring."
     marks: "Girgenti high on its ridge, every house seen; the temples on the slope below; the mole with its battery and light-house, the prison tower and the corn magazines of the caricatore. The convicts called galley slaves, two or three hundred of them, labour here at clearing the harbour of sand; they were once chained to the galleys' oars."
-    anchorage: "Between the bank and the mole-head in seven to ten fathoms of clean sand and clay, nine fathoms of stiff clay a mile and a quarter off the mole steps for a south-wester. Inside the mole two and a half to three fathoms, shoaling with the southerly winds' sand; send a hawser to the mole-head post. The first ship to load is filled before another is begun."
+    anchorage: "Between the bank and the mole-head in seven to ten fathoms of clean sand and clay, seven fathoms of stiff clay a mile and a quarter off the mole steps for a south-wester. Inside the mole two and a half to three fathoms, shoaling with the southerly winds' sand; send a hawser to the mole-head post. The first ship to load is filled before another is begun."
     tide: "No tide to reckon on: the currents of this coast rise a foot or two with the wind, a north-wester setting them strongly to the south-east."
 
 tide:

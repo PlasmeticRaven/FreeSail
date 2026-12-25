@@ -691,14 +691,14 @@ features:
     kind: anchorage
     name: the road of Reggio
     modern: 'off Reggio Calabria'
-    lat_deg: 38.1084
-    lon_deg: 15.6406
-    fix: 'moved 126 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 38.10860
+    lon_deg: 15.63930
+    fix: 'moved 126 m to the grid''s water of about the pilot''s depth; then 120 m west, into 15.5 fathoms, Norie''s 20 to 10, 680 m off the shore (8.3 before); his half a mile to three quarters cannot be kept, for the chart has 48 fathoms at half a mile (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 15
     bottom: sand
     source: 'Norie 1831, p. 110: anchor in 20 to 10 fathoms half a mile to three quarters off; Purdy 1826, p. 115: the anchorage close to the shore, the edge of the bank steep; half a league N E of Cape Pellaro 15 to 20 fathoms; the bottom JUDGEMENT'
-    says: 'The road of Reggio, ten to twenty fathoms half a mile off the shore, the bank steep.'
+    says: 'The road of Reggio, ten to twenty fathoms a third of a mile off the shore, the bank steep.'
 
   - id: punta-pellaro
     kind: headland
@@ -996,13 +996,14 @@ features:
     kind: anchorage
     name: the harbour of Trapani
     modern: 'the anchorage within the Colombaia'
-    lat_deg: 38.0060
-    lon_deg: 12.5000
+    lat_deg: 38.00630
+    lon_deg: 12.49680
     height_m: 0
     depth_fathoms: 9
     bottom: mud, uneven and patchy
     source: 'Smyth 1824, App. p. xxvi: ships of greater draught bring up near the Colombara in eight to ten fathoms, muddy bottom but uneven and patchy, moored S S E and N N W; vessels of two to three hundred tons lie at the quay above the pratique office with a fast under the walls and an anchor on the mud shoals; App. p. xxvii: the best berth for large ships opposite the light-house; the quarantine often stops a pilot; Lamberti 1844, p. 190: the road open to the S S W and S W'
     says: 'The harbour of Trapani, eight to ten fathoms of patchy mud near the Colombara; small ships lie at the quay with a fast under the walls.'
+    fix: 'moved 280 m west, into 8.7 fathoms, Smyth''s eight to ten (5.6 before), near the Colombara and west-south-west of its light; opposite the light, where he has the best berth for large ships, the chart has five, and the survey of 1913 eight or ten (package 147, the depth sweep)'
 
   - id: trapani-offing
     kind: road
@@ -1279,14 +1280,14 @@ features:
     kind: anchorage
     name: the road of Girgenti
     modern: 'off the mole, Porto Empedocle'
-    lat_deg: 37.2725
-    lon_deg: 13.5245
-    fix: 'moved 72 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 37.26840
+    lon_deg: 13.52610
+    fix: 'moved 72 m to the grid''s water of about the pilot''s depth; then 480 m south-south-east, to Smyth''s mile and a quarter from the mole steps, in seven fathoms (5.4 before); his nine are not on the chart at that distance, and its figure is seven (package 147, the depth sweep)'
     height_m: 0
-    depth_fathoms: 9
+    depth_fathoms: 7
     bottom: stiff clay
     source: 'Smyth 1824, App. p. xxii: between the bank and the mole-head very excellent anchorage for ships of every description in seven to ten fathoms, sand and clay, level and clean, open from W N W round southerly to S E but seldom to be feared; the station for a south-wester nine fathoms of stiff clay a mile and a quarter from the mole steps; inside the mole two and a half and three fathoms, shoaling with the southerly winds'' sand, the port small and generally crowded'
-    says: 'The road of Girgenti, nine fathoms of stiff clay a mile and a quarter off the mole steps; the mole within is small and crowded.'
+    says: 'The road of Girgenti, seven fathoms of stiff clay a mile and a quarter off the mole steps; the mole within is small and crowded.'
 
   - id: melville-shoal
     kind: shoal
@@ -1315,14 +1316,14 @@ features:
     kind: anchorage
     name: the road of Alicata
     modern: 'a mile south-west of Licata'
-    lat_deg: 37.0888
-    lon_deg: 13.9214
-    fix: 'moved 386 m to the grid''s water of about the pilot''s depth'
+    lat_deg: 37.08410
+    lon_deg: 13.91720
+    fix: 'moved 386 m to the grid''s water of about the pilot''s depth; then 640 m south-west, into 7.5 fathoms, Smyth''s seven to twelve (5.1 before), and its figure is 7 1/2; it is a mile and a half from the chart''s mark of the town and seven cables off the shore, where he has about a mile (package 147, the depth sweep)'
     height_m: 0
-    depth_fathoms: 8.5
+    depth_fathoms: 7.5
     bottom: mud
     source: 'Smyth 1824, App. p. xxi: about a mile S W of the town in seven to twelve fathoms, good clayey bottom, exposed in winter to all winds from east to west round southerly; buoy the cables in light winds; the berth eight and a half fathoms of mud a mile off (Purdy 1826, p. 155; the Memoir''s OCR reads 82)'
-    says: 'The road of Alicata, eight and a half fathoms of mud a mile off the town; open from east round south to west in winter.'
+    says: 'The road of Alicata, seven and a half fathoms of mud a mile and a half off the town; open from east round south to west in winter.'
 
   - id: terranova
     kind: town
