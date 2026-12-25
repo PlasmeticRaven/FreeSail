@@ -531,3 +531,32 @@ signals, the far hails), and their figures follow.
 one of hers in the second hash: his station there is a visitor's and not an officer's, and the captain
 that is asked after is her own. Played: a visiting captain awake on the frigate's quarterdeck and the
 player asleep below; a cutter hails, and Mr Pearce answers. It goes into the second hash as a scene.
+
+## 6. The figures (25 December 2026, 04:50 UTC); the second hash's new tip, a2105677
+
+**On 7e6f927f, the first hash as it is named now,** with the slow tests:
+
+| What was run | Passed | Failed |
+|---|---|---|
+| `tests/test_hails.py`, whole | 91 | 0 |
+| `test_friend_and_foe_136.py` (the hail of doubt), `test_between_hulls.py` (visitors), `test_aboard_another.py`, `test_signals.py`, `test_far_hail.py` | 132 | 0 |
+
+**On 4dd33e5d, which it replaces and from which it differs by one commit:** the cloud's push check is
+green (run 51700973418). The cloud's whole suite on it is running (51700971656), and I leave it to
+finish: a new one on this branch would cancel it.
+
+**The second hash is a2105677** on `claude/pkg-90-hails-2`, with 7e6f927f joined in. `tests/test_hails.py`
+whole: 109 passed. Two things came of the join:
+
+- **For a captain a model holds who is visiting, his own ship's officer answers with her name and no
+  more,** as the lead ruled for a captain out of the ship (4.2). In the first hash her book answers.
+- **A visitor aboard her has not her deck:** two scenes, a visiting captain awake on the frigate's
+  quarterdeck and one asleep aboard her, the player asleep below; a cutter hails, and Mr Pearce answers.
+
+It is not named: it leans on the sleep's mend.
+
+**Where it meets the outside door:** my lines in `freesail/standing/runtime.py` are in the FIRST hash
+(949342ef: a standing order's `at a hail` leaves out the ship's own), and not in the second.
+
+**Carried fault 353** is mended on `claude/pkg-90-where-am-i`, from the trunk, with its own report
+there. Its runs are going.
