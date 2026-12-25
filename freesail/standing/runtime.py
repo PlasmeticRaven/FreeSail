@@ -564,8 +564,11 @@ class Runtime:
         self.firing = rule
         try:
             for parts in given:
+                asked = self._asked_at_the_door(rule, parts.text, actor)
+                if asked is None:
+                    continue  # a guess at a sail the deck has not had: refused, and not given
                 done = world.submit(
-                    parts.text,
+                    asked,
                     actor=actor,
                     said=f"By standing order '{rule.name}': {said_as_done(ship, parts.text)}",
                     # a cadence's firing is the watch's routine work: a routine line
@@ -584,6 +587,39 @@ class Runtime:
             rule.fired += 1
             rule.last_fired_tick = tick
         self._firings.append(firing)
+
+    def _asked_at_the_door(self, rule: Rule, text: str, actor: str) -> str | None:
+        """A firing's order asked the door's question, as a typed order is asked it
+        (`api.sail_keys.door_order`; carried fault 175, the standing order's firing): the
+        words the game is given, or None where the order guesses at a sail by a name or an
+        id her deck has not had, which is then refused here as the game refuses a firing's
+        order (`World.submit`: the same line, actor and data, said once a watch for each
+        reason by `say_refused`) and never given. Before this a standing order was judged
+        when it was entered and never again: entered with no such ship on the sea, it found
+        her by her name when she came, which no typed order could.
+
+        The deck's own book alone is asked: the player's, a seated station's, a scenario's
+        file read as the captain's. A book loaded for a state of the game's own captain
+        (`load_book`, `Rule.book`) is the game's, and may know what the game knows."""
+        if rule.book:
+            return text
+        from freesail.api import sail_keys
+
+        world = self.world
+        said = " ".join(str(text).split())
+        asked, guess = sail_keys.door_order(world, said, actor)
+        if guess is None:
+            # the words as they stood, where the door changed nothing of them
+            return text if asked == said else asked
+        if self.say_refused(said, guess):
+            world.record(
+                Severity.ROUTINE,
+                "order.rejected",
+                f"{actor[0].upper()}{actor[1:]}: order not carried out ({said!r}): {guess}",
+                actor=actor,
+                data={"order": said, "reason": guess},
+            )
+        return None
 
     def _countermanded(self, rule: Rule, parts: ActionParts) -> bool:
         """The conflict rule. True when this order must not be given."""
