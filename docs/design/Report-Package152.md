@@ -12,14 +12,14 @@ Branch `claude/pkg-152-door-stand-by`. The brief is `docs/dev/briefs/Brief-Packa
 |---|---|---|
 | A held call is cut | at 180 seconds unless a setting says otherwise [1], which is the cut the evening's log showed | not by the app [1]; by the program under it after 30 minutes with no word of progress, or about 28 hours in all [2] |
 | A call that runs long | is waited for, and cut | after two minutes moves to the background, and the model "gets the result when the call ends" [3], with no tasks needed |
-| Tasks (the job-ID form) | nothing on the pages says Chat gives them to a server on the owner's machine | "can work", from the program's version 2.1.331 [4]; but a server listed in the app's own file `claude_desktop_config.json` "doesn't get tasks" [4] |
+| Tasks (the job-ID form) | given to connectors, which are reached over the internet (0.7); nothing on the pages says a server on the owner's machine gets them | "can work", from the program's version 2.1.331 [4]; but a server listed in the app's own file `claude_desktop_config.json` "doesn't get tasks" [4] |
 | Reads the entries the harbour writes | yes | yes: the app loads that file's servers into local Code sessions too [5] |
 
 So, if the pages are right:
 
 1. **The job-ID form cannot reach a model in Chat through the entry the harbour writes.** To be given tasks, the door has to be listed in `.mcp.json` or the program's own settings, and the model seated in the Code tab.
 2. **Hours may already be possible in the Code tab, with the bridge as it is and no tasks**, given a long `--wait`: the bridge sends a word of progress every fifteen seconds, which is what the 30-minute limit looks for, where the client asks for progress.
-3. **In Chat no setting gives hours.** The timeout key goes from 60 to 3,600 seconds [1], so an hour is the most, and the pages do not say that an ordinary install reads the key. Whether progress extends it is said only of the per-server form, and there it does not [6].
+3. **In Chat no setting gives a held call hours** (0.7 has the roads to a longer wait there). The timeout key goes from 60 to 3,600 seconds [1], so an hour is the most, and the pages do not say that an ordinary install reads the key. Whether progress extends it is said only of the per-server form, and there it does not [6].
 
 **A third place, Cowork,** the one beside Chat (added after the lead's answer of 08:06 UTC). For a server on the owner's own machine the pages treat it as they treat Chat: "In Cowork and Chat, a call can now run for up to 3 minutes by default" [10]. New Cowork sessions that run in the cloud do have tasks, but the pages speak there of connectors [4], and a door that is a program on the owner's machine is not one. So the Chat column stands for both until the trial says otherwise.
 
@@ -124,6 +124,40 @@ Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, t
 
 The rule on names is kept as the brief itself keeps it: a page's address is given because the brief asks for citations, and an address holds its maker's name.
 
+### 0.7 Chat first: the longest wait it can be given (added 25 December, 08:30 UTC)
+
+The owner's word through the lead: an hour is "far better than a minute and possibly sufficient if no other means is available", and it is for Chat "as much as the Code side, if not more". By the pages there are three roads, none of them tried:
+
+| Road | The longest wait | The model brought back by itself | What it costs |
+|---|---|---|---|
+| **A. The bridge as it is, held a little under the cut** (`--wait 170`) | under 3 minutes | it must call again each time | nothing; about a third as many wakes as at 50 seconds |
+| **B. The app's timeout key** | an hour at most | yes, the call simply returns | the app then counts the machine as managed, which changes more than the timeout (below) |
+| **C. The door as a connector, answering with tasks** | hours; the pages name a seven-day limit [4] | yes: "Claude picks up the result when the task is ready" [11] | the game must be reachable from the internet, over HTTPS on port 443 [12] |
+
+**B, the key.** `mcpToolTimeoutSec`, 60 to 3,600 seconds [1], is read from the app's managed configuration, on Windows the user policy key `HKCU\SOFTWARE\Policies\Claude`, as `REG_SZ`, at launch [13]. The two lines, **UNTRIED**, made up by me from that description (the pages give no command):
+
+```
+reg add "HKCU\SOFTWARE\Policies\Claude" /v mcpToolTimeoutSec /t REG_SZ /d 3600 /f
+reg delete "HKCU\SOFTWARE\Policies\Claude" /v mcpToolTimeoutSec /f
+```
+
+After either, the app is quit completely and opened again. What is to be known before anyone runs them:
+
+- **No page says that the ordinary app honours this key.**
+- **Setting one key changes other things.** A policy, "even one that leaves the local configuration in place" [14], makes the app refuse WSL sessions, may leave shell commands in Code sessions able to "reach no host", and limits file downloads from SSH hosts. The pages are written for the app deployed by a company, so how much of this an ordinary install does is not known; but a session of this project that works in the Code tab could lose its network. It should not be tried while one is at work there.
+- **It caps the Code tab at the same value**, where unset the app sets no limit [1].
+- If the machine has any value under `HKLM\SOFTWARE\Policies\Claude`, the user's key is ignored entirely [14]. Look there first.
+- If the key `HKCU\SOFTWARE\Policies\Claude` was not there before, the second line leaves it there, empty. To put things back as they were, it goes too; if it was there, it stays.
+- A held call that long also needs the client to ask for progress: local servers' calls "end after 30 minutes without progress" [1]. The probe's log says whether it asks (`"progress": true`). So B has to be shown with a wait of 55 minutes, not of 5.
+
+An hour "for servers that exchange files", with no key set, is not a road for us: file exchange is for remote servers listed by an administrator [15].
+
+**C, the connector.** This is the job-ID form the owner asked for, in Chat itself. The bridge would have to speak HTTP as well as stdio, with its own sign-in, and something would have to carry the owner's game to the internet. That is a door from the internet into a program on the owner's machine: a matter of safety, and larger than this package's steps. **I do not propose to build it now.** The task form of step 3 is the same in either case, so nothing built there would be lost.
+
+**What I recommend:** the probe first, in Chat and Cowork, with nothing set. If the cut is at 180 seconds there, road A is set at once, by a number in the owner's entry. Then the owner chooses between B's hour, with its side effects, and C's hours, with its exposure; or plays that one session from the Code tab, which by the pages asks for neither.
+
+Pages: [11] claude.com/changelog/background-mcp-tasks-come-to-claude-code-on-the-web; it speaks of new chats "in the unified Claude experience". [12] claude.com/docs/connectors/custom/remote-mcp. [13] claude.com/docs/third-party/claude-desktop/configuration-format. [14] claude.com/docs/third-party/claude-desktop/mdm. [15] page [1], `mcpFileUploadsEnabled`: "the `http` entries of `managedMcpServers`"; that these are the servers the hour is for is my reading.
+
 ## Step 1: the probe
 
 `tools/door_probe.py`, with `tests/test_door_probe.py` (25 tests). One file, needing Python 3.11 or later and nothing else; it can be copied by itself to wherever the ships session wants it. It writes `door_probe_log.txt` beside itself, which git ignores.
@@ -147,13 +181,13 @@ Then the app is quit completely and started again.
 
 ### 1.2 For the owner: what to type
 
-One at a time, each in a new conversation, and then **nothing typed for ten minutes**: whether the model comes back by itself is part of what is measured. The place where the evening was played comes first.
+One at a time, each in a new conversation, and then **nothing typed for ten minutes**: whether the model comes back by itself is part of what is measured. The Chat side comes first, by the owner's word, with Cowork beside it, where the evening may have been played.
 
 | Where | Type this |
 |---|---|
-| Cowork, a held call | Call the door-probe tool hold with minutes 5 and place cowork, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is. |
-| Cowork, a task | Call the door-probe tool wait_as_task with minutes 5 and place cowork, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is. |
-| Chat | The same two, with "place chat". |
+| Chat, a held call | Call the door-probe tool hold with minutes 5 and place chat, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is. |
+| Chat, a task | Call the door-probe tool wait_as_task with minutes 5 and place chat, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is. |
+| Cowork | The same two, with "place cowork". |
 | The Code tab, a local session | The same two, with "door-probe-project" for "door-probe" and "place code". |
 
 If a wait of 5 minutes goes well anywhere, the same with 120 shows whether hours do.
