@@ -28,7 +28,7 @@ There is no cull by number in the business (read). The ends that are not the bus
 
 All six fail with `put_out` as it was before (done, whoever is in her).
 
-**Run on `1d6a3639`** with the slow tests, on Windows: the guards by name and the files that put ships in the world and out of it (`test_crews`, `test_brains`, `test_business`, `test_consort_leaving_saved`, `test_far_action`, `test_far_hail`, `test_far_last_list`, `test_ships`, `test_squadrons`, `test_captains`, `test_between_hulls`, `test_prizes` and others): **266 passed, none failed.** Lint and format clean.
+**Run on `1d6a3639`** with the slow tests, on Windows: the guards by name and the files that put ships in the world and out of it (`test_crews`, `test_brains`, `test_business`, `test_consort_leaving_saved`, `test_far_action`, `test_far_hail`, `test_far_last_list`, `test_ships`, `test_squadrons`, `test_captains`, `test_between_hulls`, `test_prizes`): **266 passed, none failed.** Lint and format clean.
 
 ## Said, and not built
 
