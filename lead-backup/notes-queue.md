@@ -3787,3 +3787,11 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - CLOUD: 20 jobs running = the ceiling; 13 runs waiting at 09:35. Pace note triggers stamped 09:40 TO FIRE: 134 trig_01Ljv2XVkiMcij9Zqd1isgLG, 138 trig_01GzgBXxbQN2avne5QUmfLYz, 148 trig_01E3QW1pw7MquvVzU4rKwkQ4, 152 trig_01YSouTLhK5cbHZ7LLpRTGx2, chart trig_019RpbnEzdGZVHyQv1YSQYaT.
 - STAGE 2: cut it WITHOUT waiting for queued push checks (owner's "whole run stands in"); read any ENDED check first; run guards.sh on it; cut when stage 1 has merged; reader = the door's reader (free). Prize check 51744383165 on 590287e1 ended SUCCESS (jobs not read; hash superseded anyway).
 - Run 331: lint done, slow linux shards 0 and 1 running, rest queued (09:35). Trunk check: linux 0,1 success; windows 1,2 running; windows 0 + linux 2 queued.
+
+== 25 Dec 09:44 UTC ==
+- Nudge 591 pushed. NEXT NUDGE 592. NEXT FREE FAULT 399.
+- 09:40 fired the five pace notes (134, 138, 148, 152, chart).
+- TRIED STAGE 2 on 289fc2a6: CONFLICTS: 5f12af7f x d40faf3e (tests/test_ports.py) -> 134 asked to join (trigger stamped 09:45 trig_01V7eo2Qh1PAQ77ffSrtYixy TO FIRE); 82458458 x e887b72c (tests/test_officer.py); 718f36cb x bfa87320 (harness.py) -> ASKED SHIPS FOR ONE JOIN of its eight named hashes over f35ec208 (nudge 591), pushed with skip. wtComb2 REMOVED. Stage 2 = 289fc2a6 + d40faf3e + 134's join + ships' join; reader = the door's reader (free) (+ chart's reader for 369's two commits; two readers for c310afa5's mended test).
+- Ships told: stop checks with no job started (sleep, hails, company, 384+386); running ones finish. TELL THE OWNER this (stand-in used deliberately).
+- 82458458's check 51742912897 READ: 3,699 + 3,920 + 4,946 passed, no FAILED; 1 xfailed (trunk has xfail marks in test_agents, test_catalogue, test_known_truths: known).
+- Check-in for 10:15 TO ARM.
