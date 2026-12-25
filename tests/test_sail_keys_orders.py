@@ -1237,3 +1237,75 @@ def test_a_stations_guess_is_kept_as_that_stations_act_and_once():
     assert kept[WORDS][0] == kept[OTHERS][0]
     assert ours["line"]["actor"] == "the captain" and ours["line"]["text"] == kept[WORDS][0]
     assert theirs["order"]["order"] == "hail the Fly: what ship is that?"
+
+
+# ---------------------------------------------------------------------------
+# 11: the name of the ship a deck is under is had (carried fault 175, the giving)
+# ---------------------------------------------------------------------------
+
+
+def _deck_of(scene: str, name: str) -> tuple[Any, Any, Any, Any]:
+    """A shipped scene two minutes in, with the named ship a crewed hull: the game, her vessel,
+    her own deck, and the player's ship's vessel."""
+    from freesail.world import crews
+    from freesail.world.hulls import players_id, world_of
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(f"data/scenarios/{scene}.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(60)
+    root = world_of(w)
+    v = root.vessels.find(name)
+    if v.crew is None:
+        crews.promote(root, v)
+    w.run(60)
+    return w, v, v.crew, root.vessels.get(players_id(w))
+
+
+def _has_her_name(deck: Any, of: Any, her: Any) -> bool:
+    from freesail.world import lookout
+
+    return lookout.name_had(deck, her, str(of.id))
+
+
+@pytest.mark.parametrize("scene", ["convoy", "convoy-six"])
+def test_a_merchant_of_the_convoy_has_her_escorts_name(scene):
+    """The lead's ruling: a deck has the name of the ship whose orders it is under. In the
+    convoy's scene the merchants are under the Harpy's orders and of no set with her; the rule
+    gave the escort her merchants' names and not the merchants the escort's (only the door's
+    never asking of the player's ship let a merchant's captain order by it). In the convoy of
+    six they are of her set besides."""
+    w, nancy, deck, harpy = _deck_of(scene, "Nancy")
+    assert nancy.under_orders_of == harpy.id and harpy.name == "Harpy"
+    assert _has_her_name(deck, nancy, harpy)
+    assert _has_her_name(w, harpy, nancy)  # and the other way, as before
+
+
+def test_a_prize_has_her_captors_name_by_her_own_record_and_no_set():
+    """A prize knows the ship that took her by her own record as a prize, whether or not she was
+    put into her captor's set or under her orders."""
+    w, prize, deck, amazon = _deck_of("prize-home", "Deux Frères")
+    assert (prize.prize or {}).get("captor") == amazon.id
+    assert _has_her_name(deck, prize, amazon)
+    sets = w.squadrons
+    for s in sets.sets:  # out of every set, and under nobody's orders: the record alone
+        if prize.id in s.members:
+            s.members.remove(prize.id)
+    prize.under_orders_of, prize.squadron = "", ""
+    deck.lookout._sail_ident = {}  # and what her lookout made of the pendant while a consort
+    assert sets.of(prize.id) is None
+    assert _has_her_name(deck, prize, amazon)
+
+
+@pytest.mark.parametrize("name", ["Medusa", "Nimble", "Sparrow"])
+def test_a_squadron_that_is_not_hers_has_not_the_players_ships_name(name):
+    """The Channel squadron of `squadron.yaml` is the Medusa's, and the player's Amazon is a
+    frigate on her own station beside it, of no set of theirs and under nobody: none of its
+    three decks has her name by any rule, and nothing here gives it. Among themselves they
+    have each other's: the sloops their commodore's, by her orders and by the set."""
+    w, v, deck, amazon = _deck_of("squadron", name)
+    assert not _has_her_name(deck, v, amazon)
+    medusa = w.vessels.find("Medusa")
+    if name != "Medusa":
+        assert v.under_orders_of == medusa.id and _has_her_name(deck, v, medusa)

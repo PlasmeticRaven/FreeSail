@@ -2372,10 +2372,35 @@ def name_sure(world: Any, vessel: Any, own: str) -> bool:
         return True
     if _given_the_player(world, vessel, own) or _our_prize(vessel, own):
         return True
+    if _over_us(world, vessel, own):
+        return True
     try:
         return bool(_consort(world, vessel, own))
     except Exception:  # noqa: BLE001 - a world with no squadron to be a consort of
         return False
+
+
+def _over_us(world: Any, vessel: Any, own: str) -> bool:
+    """Whether she is the ship this deck is under: the ship whose orders the hull `own` is under
+    (a convoy's escort to her merchants, a commodore to the ships under her), or her captor,
+    by this hull's own record as a prize, whether or not she was put into her captor's set.
+    What any seaman aboard knows without being told (carried fault 175: the other way was
+    held already, a ship under OUR orders and a prize of OURS; this way it was not, and a
+    deck ordered the ship over it by her name only because the door never asked)."""
+    from freesail.world import prizes as P
+    from freesail.world.hulls import world_of
+
+    hers = str(getattr(vessel, "id", "") or "")
+    if not own or not hers or own == hers:
+        return False
+    sea = getattr(world_of(world) or world, "vessels", None)
+    ours = sea.get(own) if sea is not None and hasattr(sea, "get") else None
+    if ours is None:
+        return False
+    if str(getattr(ours, "under_orders_of", "") or "") == hers:
+        return True
+    rec = P.record_of(ours) if P.is_prize(ours) else None
+    return rec is not None and str(rec.get("captor") or "") == hers
 
 
 def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:
