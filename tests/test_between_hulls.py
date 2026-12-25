@@ -359,7 +359,16 @@ def test_a_prizes_captains_seat_is_the_prizes_and_the_watch_he_left_is_his_ships
     w.registry.rehome(man, w.own.id)
     M.put_aboard(w, man, w.own, "quarterdeck")
     assert w.own.agents["officer of the watch"] is other and other.world is w.own
-    assert h.world is w.own and h.station.name != "officer of the watch"
+    # ...and he is home without a post, and told so (nudge 546). By hand: no order of the game's
+    # brings a man home so with his seat still held (his prize burnt or retaken, it is let go)
+    assert h.world is w.own and h.station.name == man.name.lower()
+    assert "without a post in her" in h.station.brief and "visitor" not in h.station.brief
+    said = _order(w.own, h.station.name, "heave to")
+    assert "gives no order" in said and "another ship" not in said
+    # the watch let go is free: to a door that asks, though he is in her
+    other.stand_down("to rest", by="its own word")
+    assert home_harness(w.own, "officer of the watch") is other
+    assert _seated_anew(w.own, "officer of the watch") is other and not other.agent.released
 
 
 @pytest.mark.slow
@@ -413,6 +422,30 @@ def test_a_prize_master_and_our_watch_are_both_seated_by_every_road_of_a_load(he
         copy = replay.replay(data, ship_factory, road=road)
         assert seats(copy) == seats(w), road
         assert not copy.__dict__.get("replay_partings"), road
+        for hid, there in w.hulls.items():
+            assert copy.hulls[hid].log.digest() == there.log.digest(), (road, hid)
+
+
+@pytest.mark.slow
+def test_a_seat_not_taken_yet_goes_nowhere_with_the_man_who_will_have_it():
+    """The local reader on 24eda90b (nudge 546), older for a single seat. Our officer goes aboard
+    the X by the boat and comes home, and a model is seated at our watch after that. A load by the
+    transcripts makes the seat at the game's start, and it was carried aboard the X with him, for a
+    station he held: the X's log was another."""
+    w, b, hull = _brig_alongside()
+    man = w.stations.holder("officer of the watch")
+    assert w.submit(f"send the boat to the X with {man.name}").kind != "order.rejected"
+    _run_until(w, lambda: man.hull == b.id and not w.dealings.boat.away, 2.0)
+    assert w.submit(f"send the boat to the X for {man.name}").kind != "order.rejected"
+    _run_until(w, lambda: man.hull == w.own.id and not w.dealings.boat.away, 2.0)
+    h, him = _an_officer_of_ours(w)
+    assert him is man
+    w.run(330)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert not copy.__dict__.get("replay_partings"), road
+        assert [(n, a.ident) for n, a in copy.agents.items()] == [(h.station.name, h.ident)], road
         for hid, there in w.hulls.items():
             assert copy.hulls[hid].log.digest() == there.log.digest(), (road, hid)
 
