@@ -144,20 +144,16 @@ index 000000000..94c5c18ef
 +
 +**Not run:** the other 47 of the 49 days, and the whole suite. No port's file has the key, so nothing in them can meet the new code but its first question, whether the file has a figure.
 diff --git a/freesail/world/brains.py b/freesail/world/brains.py
-index bb6c21109..ac79c6a10 100644
+index cc367922f..bc31cbbe9 100644
 --- a/freesail/world/brains.py
 +++ b/freesail/world/brains.py
-@@ -616,9 +616,14 @@ class FarCaptain(Judgement):
-         if not let_go:
-             return []
-         planner = Planner(self.world)
--        legs = planner.joining_the_track(self.vessel.position, list(self._marks_he_had) or legs)
+@@ -620,9 +620,10 @@ class FarCaptain(Judgement):
+         planner, here, his = Planner(self.world), self.vessel.position, list(self._marks_he_had)
+         if his and not land_crossing(self.world, here, [("to", his[0].position)]):
+             legs = his
+-        legs = planner.joining_the_track(here, legs)
 +        hers = self._berth_figures()
-+        legs = planner.joining_the_track(
-+            self.vessel.position,
-+            list(self._marks_he_had) or legs,
-+            hers.draught_m if hers is not None else 0.0,
-+        )
++        legs = planner.joining_the_track(here, legs, hers.draught_m if hers is not None else 0.0)
          if let_go == PRIZE:
 -            legs = planner.no_farther_than_the_road(legs, self._berth_figures())
 +            legs = planner.no_farther_than_the_road(legs, hers)
@@ -165,7 +161,7 @@ index bb6c21109..ac79c6a10 100644
          return _plan_of_legs(legs) + road
  
 diff --git a/freesail/world/captains.py b/freesail/world/captains.py
-index 51906f8cd..9433a13bb 100644
+index 285d03f64..fabbc129a 100644
 --- a/freesail/world/captains.py
 +++ b/freesail/world/captains.py
 @@ -1276,9 +1276,9 @@ def _is_kings_ship(world: Any) -> bool:
@@ -211,7 +207,7 @@ index 51906f8cd..9433a13bb 100644
          return out
  
      # -- the sea route -----------------------------------------------------------------
-@@ -1510,26 +1521,54 @@ class Planner:
+@@ -1510,38 +1521,75 @@ class Planner:
                  return False
          return True
  
@@ -219,16 +215,25 @@ index 51906f8cd..9433a13bb 100644
 -        """The plan of a ship let go from her set within a port's approach (carried fault 221),
 -        taken up at the farthest mark in of the port's own track that she can join: one she is
 -        nearer than the mark before it is, by a line clear by a mile of the shore and the
--        dangers (`DANGER_BERTH_NM`), but for the last mile, the mark's own water. Laid whole,
--        the prize five miles off Falmouth went ten miles back for the first mark of its track.
--        The plan as it was where she is outside the track, or no line is clear."""
--        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
+-        dangers (`DANGER_BERTH_NM`), but for the first mile and the last, her own water and the
+-        mark's; and that crosses no land in those either. Where a point of land alone bars her
+-        from one, she is under it, and no line of hers is clear by a mile: the next mark out
+-        serves if the line to it crosses neither land nor danger. Laid whole, the prize five
+-        miles off Falmouth went ten miles back for the first mark of its track. The plan as it
+-        was where she is outside the track, or no line is clear. OLD (96c23cc1): nothing was
+-        asked of a line under two miles, and a ship off Rame Head was sent to Cawsand Bay over
+-        Penlee Point."""
 +    def joining_the_track(
 +        self, start: Position, legs: list[Leg], draught_m: float = 0.0
 +    ) -> list[Leg]:
 +        """A port's own track taken up where she is, and not at a mark behind her: at the
-+        farthest mark of it she can stand straight for (`fair_to`). One asking for the way in
-+        and the way out.
++        farthest mark of it she can stand straight for (`fair_to`), by a line that crosses no
++        land in her own water or the mark's either. One asking for the way in and the way out.
++
++        Where a point of land alone bars her from a mark, she is under it, and no line of hers is
++        clear by a mile: the next mark out serves if the line to it crosses neither land nor
++        danger and has the water. OLD (96c23cc1): nothing was asked of a line under two miles,
++        and a ship off Rame Head was sent to Cawsand Bay over Penlee Point.
 +
 +        In (carried fault 221; a ship let go from her set within a port's approach): only for
 +        a mark she is nearer than the mark before it is, since a ship still outside the track
@@ -238,20 +243,32 @@ index 51906f8cd..9433a13bb 100644
 +        it is the water that says whether a mark may be passed over, not how far she must
 +        turn at it: at Toulon and at Maddalena she turns through more than a right angle at
 +        a mark she cannot do without. The plan as it was where no line is clear."""
+         from freesail.world.ships import land_crossing
+ 
+-        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
 +        out = any(leg.kind == "channel" for leg in legs)
          road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+         barred = False
 -        for i in range(road, 0, -1):
 +        for i in range(len(legs) - 1 if out else road, 0, -1):
              mark, before = legs[i], legs[i - 1]
              if not (mark.port and before.port):
                  break
              off = bearing_and_distance(start, mark.position)[1]
--            if off < bearing_and_distance(before.position, mark.position)[1] and self.clear(
--                start, mark.position, berth, berth, own
--            ):
+-            if off >= bearing_and_distance(before.position, mark.position)[1]:
 +            if not out and off >= bearing_and_distance(before.position, mark.position)[1]:
-+                continue
+                 continue
+-            if self.clear(start, mark.position, berth, berth, own):
 +            if self.fair_to(start, mark, draught_m):
+                 if not land_crossing(self.world, start, [("to", mark.position)]):
+                     return legs[i:]
+                 barred = True
+-            elif barred and self.clear(start, mark.position, 0.0, 0.0):
++            elif (
++                barred
++                and self.clear(start, mark.position, 0.0, 0.0)
++                and self._water_to(start, mark, draught_m)
++            ):
                  return legs[i:]
          return legs
  
@@ -266,8 +283,13 @@ index 51906f8cd..9433a13bb 100644
 +            near, own = units.CABLE / units.NAUTICAL_MILE, units.CABLE
 +        else:
 +            near, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
-+        if not self.clear(start, leg.position, near, near, own):
-+            return False
++        return self.clear(start, leg.position, near, near, own) and self._water_to(
++            start, leg, draught_m
++        )
++
++    def _water_to(self, start: Position, leg: Leg, draught_m: float) -> bool:
++        """A fathom under her all along the line to a mark at the lowest tide, or no less water
++        than she lies in; True where her draught is not told, or there is no chart."""
 +        chart = getattr(self.world, "chart", None)
 +        if chart is None or draught_m <= 0.0:
 +            return True
@@ -278,7 +300,7 @@ index 51906f8cd..9433a13bb 100644
      def no_farther_than_the_road(
          self, legs: list[Leg], figures: BerthFigures | None = None
      ) -> list[Leg]:
-@@ -1719,7 +1758,7 @@ class Planner:
+@@ -1731,7 +1779,7 @@ class Planner:
          self.found_arrived = False
          port_from = self._port(departing) if departing else None
          if port_from is not None:
@@ -287,7 +309,7 @@ index 51906f8cd..9433a13bb 100644
          if intent.kind in ("station", "fish"):
              place = self._place(intent.destination)
              if place is not None:
-@@ -1775,6 +1814,22 @@ class Planner:
+@@ -1787,6 +1835,22 @@ class Planner:
              )
          return legs
  
@@ -310,7 +332,7 @@ index 51906f8cd..9433a13bb 100644
      def _anchorage_leg(self, port: Any) -> Leg:
          """The arrival's anchorage leg, as the port's inner track gives it (`_port_track`:
          reached within half a mile), or as the plan appends it where the track has none."""
-@@ -4523,13 +4578,50 @@ class Captain(Judgement):
+@@ -4547,13 +4611,50 @@ class Captain(Judgement):
          ):
              self._leg_reached(leg, p)
              return
@@ -361,7 +383,7 @@ index 51906f8cd..9433a13bb 100644
      def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
          """A prize let go, on her last leg to the port's road with a few hands (carried fault
          221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
-@@ -4708,7 +4800,9 @@ class Captain(Judgement):
+@@ -4732,7 +4833,9 @@ class Captain(Judgement):
          the leg's own direction, from the mark before it."""
          if leg.kind == "via":
              pass  # a mark sailed by (package 45) is left on its hand, however far off
@@ -372,7 +394,7 @@ index 51906f8cd..9433a13bb 100644
              return False
          nav = getattr(self.world, "navigation", None)
          here = nav.account_now() if nav is not None else None
-@@ -4843,6 +4937,11 @@ class Captain(Judgement):
+@@ -4867,6 +4970,11 @@ class Captain(Judgement):
              )
          self._advance()
          if self.leg_i < len(self.legs):
@@ -384,7 +406,7 @@ index 51906f8cd..9433a13bb 100644
              self._shape_leg()
          else:
              what = self.intent.words if self.intent else "nothing more"
-@@ -4909,7 +5008,8 @@ class Captain(Judgement):
+@@ -4933,7 +5041,8 @@ class Captain(Judgement):
              )
              self.legs = []
          if self._business.get("from_company"):
@@ -394,7 +416,7 @@ index 51906f8cd..9433a13bb 100644
              if self._business["from_company"] == PRIZE:
                  self.legs = planner.no_farther_than_the_road(self.legs, figures)
          self.leg_i = 0
-@@ -4942,12 +5042,17 @@ class Captain(Judgement):
+@@ -4966,12 +5075,17 @@ class Captain(Judgement):
              return
          leg = self.legs[self.leg_i]
          self.leg_shaped_tick = self.world.clock.tick
@@ -412,7 +434,7 @@ index 51906f8cd..9433a13bb 100644
          if self._inner_leg():
              # the entry judged leg by leg (package 45, item 3a): the legs he can reach
              self._entry_stop = self._entry_stop_for(p)
-@@ -4973,6 +5078,10 @@ class Captain(Judgement):
+@@ -4997,6 +5111,10 @@ class Captain(Judgement):
                  "allowing": dict(shaped.get("allowing") or {}),
              }
  
@@ -631,10 +653,10 @@ index 75a1fb41f..5f3cacdd7 100644
  
  PORT_STATES = ("open", "blockaded")
 diff --git a/tests/conftest.py b/tests/conftest.py
-index d0a9b8766..908a34dbd 100644
+index b0e9c4192..5cf5a9c22 100644
 --- a/tests/conftest.py
 +++ b/tests/conftest.py
-@@ -229,6 +229,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
+@@ -237,6 +237,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
              for w in ("225.0", "135.0", "0.0")
          ),
          "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",

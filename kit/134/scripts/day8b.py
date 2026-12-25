@@ -86,11 +86,28 @@ if hasattr(K.Captain, "_lie_short"):
 sf = load_scenario(f"data/scenarios/{scen}.yaml")
 w = make_scenario_world(sf, seed=None); W["w"] = w; begin(w, sf)
 PL = []; far = set()
+FALSE = {}
+def false_state():
+    """Fault 374's measure: a captain "at anchor" or "in port" by his state while nothing holds the ground."""
+    for h in list(w.hulls.values()):
+        cap = getattr(h, "captain", None); st = getattr(cap, "state", None)
+        if st not in ("at anchor", "in port") or getattr(h, "position", None) is None: continue
+        x = getattr(h.ship, "extra", None) or {}
+        if getattr(h, "at_anchor", False) or x.get("aground") or x.get("moored") or x.get("mooring"): continue
+        r = FALSE.setdefault(f"{getattr(h.ship, 'name', h.id)} | {st}", {"from": int(w.clock.tick), "minutes": 0, "way": 0.0})
+        r["minutes"] += 1; r["to"] = int(w.clock.tick); r["way"] = max(r["way"], round(abs(float(getattr(h.ship.dyn, "u", 0.0) or 0.0)), 2))
+    for v in w.vessels.vessels:
+        if getattr(getattr(v, "crew", None), "awake", False): continue
+        st = getattr(getattr(v, "brain", None), "state", None)
+        if st in ("at anchor", "in port") and v.speed_kn > 0.5:
+            r = FALSE.setdefault(f"{v.name} (far) | {st}", {"from": int(w.clock.tick), "minutes": 0, "way": 0.0})
+            r["minutes"] += 1; r["to"] = int(w.clock.tick); r["way"] = max(r["way"], round(v.speed_kn, 1))
 while w.clock.tick < hours * 3600:
-    w.run(300)
+    w.run(60); false_state()
+    if w.clock.tick % 300: continue
     for v in w.vessels.vessels:
         c = getattr(v, "crew", None)
         if c is None or not getattr(c, "awake", True): far.add(v.name)
     if w.clock.tick % 3600 == 0: PL.append([w.clock.tick, w.log.digest()[:16], sorted([v.name, round(v.position.lat_deg, 6), round(v.position.lon_deg, 6)] for v in w.vessels.vessels)])
-json.dump({"scen": scen, "events": EV, "counts": {" | ".join(k): n for k, n in SEEN.items()}, "places": PL, "far": sorted(far), "digest": w.log.digest(), "wall": round(time.time() - t0)}, open(out, "w"))
-print(scen, round(time.time() - t0), "s", w.log.digest()[:16], "far", len(far), "events", len(EV), json.dumps(EV, ensure_ascii=False)[:1500], flush=True)
+json.dump({"scen": scen, "events": EV, "counts": {" | ".join(k): n for k, n in SEEN.items()}, "places": PL, "false": FALSE, "far": sorted(far), "digest": w.log.digest(), "wall": round(time.time() - t0)}, open(out, "w"))
+print(scen, round(time.time() - t0), "s", w.log.digest()[:16], "far", len(far), "events", len(EV), "FALSE", json.dumps(FALSE, ensure_ascii=False), json.dumps(EV, ensure_ascii=False)[:1500], flush=True)

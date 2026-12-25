@@ -24,12 +24,15 @@ The scripts only read a tree and print, or write a result beside themselves. The
 
 | Script | What it does |
 |---|---|
-| `day8b.py OUT SCENARIO HOURS` | A shipped day with no orders, and each time one of 221, 372, 313, 395, 374 or "gone in" does anything written down. A day with nothing written is a day none of them moved. `D8B.sh` sails all 49. |
+| `day8c.py OUT SCENARIO HOURS` | A shipped day with no orders, and each time one of 221, 372, 313, 395, 374 or "gone in" does anything written down. A day with nothing written is a day none of them moved. `D8B.sh` sails all 49. `day8b.py` is the same without 404. |
 | `days395.py` | The same for the prize and 395 alone, before 313 and 374. |
 | `guards.sh TREE OUT` | The lead's list of tests that read the whole tree (`guards.txt`), by name. Before every naming. |
 | `roads374.py LIST`, `roads374.py PORT HULL HOURS [WIND or fair]` | Which marked roads have water beyond a cable within a mile and a half; and a captain who comes there by night. `R374v3.sh` sails the list, old beside new. |
 | `F344b.sh` | Falmouth in thirteen winds and fourteen ports in four, with a port's figure and without. |
-| `mut395.py`, `mut374b.py`, `mut221c.py` | Each part of a mend taken out in turn. |
+| `mut395.py`, `mut404.py`, `mut404b.py`, `mut374b.py`, `mut221c.py`, `mutG.py`, `mutS.py`, `mutJ.py` | Each part of a mend taken out in turn. `mut75.py` does it for package 75's three, by the old scene and the new. |
+| `brest_probe.py`, `brest_long.py` | A brig asleep at Brest under a paused captain, woken: where he thinks he is, who marks the voyage ended, and what becomes of her when his station is let go. |
+| `held404*.py`, `player404.py`, `leader_in.py`, `diss404.py` | A set whose leader is gone, by whoever holds each ship's captain's station. |
+| `join80.py`, `awake80.py`, `joinlen.py` | The line by which a ship joins a port's track, from ninety places round Plymouth's road and awake from eight. |
 
 ## Counts by geometry, no ship sailed
 
@@ -58,8 +61,8 @@ Each name ends with the commit it applies to.
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
 | `fault395_on_96c23cc1.patch` | A far ship out of her set is not lost from the sea. Here only until it is pushed on `claude/pkg-134-company395`. |
-| `fault374_guard_and_three_marks_on_395_and_52b30ddd.patch` | The captain without ground for his anchor, with the chart's three marks. Goes on 96c23cc1 with 395 and the chart session's 52b30ddd merged. |
-| `part1_344_on_374.patch` | Part (i) with its two readers' mends. Goes on the one above, with de87fd5f in it. |
+| `fault374_guard_and_three_marks.patch` | The captain without ground for his anchor, with the chart's three marks, its pins and pages. Goes on the prize's e377c46f with the trunk at 26809f6c, the chart session's 52b30ddd and 404's commit merged in, in that order. |
+| `part1_344_on_374.patch` | Part (i) with its two readers' mends, its one asking joined with 221's (the land under two miles, and the next mark out). Goes on the one above. Not yet run there. |
 
 The reach (330, 354) and the anchor before the lead (313) are no longer here: they are on branches of their own, `claude/pkg-134-reach` and `claude/pkg-134-anchor`.
 

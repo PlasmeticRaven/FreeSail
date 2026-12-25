@@ -144,6 +144,44 @@ index bc3194363..54214c850 100644
    name: off the Isle of Tarifa
    lat_deg: 35.9950
    lon_deg: -5.5850
+diff --git a/docs/design/Report-Package147-OuterRoads.md b/docs/design/Report-Package147-OuterRoads.md
+index b1a37b878..feab3d01b 100644
+--- a/docs/design/Report-Package147-OuterRoads.md
++++ b/docs/design/Report-Package147-OuterRoads.md
+@@ -2,6 +2,8 @@
+ 
+ Found by the chart session on 25 December 2026, beside carried fault 363; the lead's ruling the same day, 04:22: mended by a name the chart has where the road is a place it already marks, and by a mark of its own where it is not. **Ruled again at 06:38 and 07:38, on what the chart's reader sailed: the marks of Gibraltar, Tarifa and Ceuta wait for the engine's mend of carried fault 374, and go in with it; the other thirteen stay.**
+ 
++**25 December, later: the three are in.** Package 134 laid them back on this page's tip (52b30ddd) in the commit of carried fault 374, with the guard they waited for (`Report-CarriedFault374.md`). Where this page says that they wait, it speaks of the tree before that commit. None of the three states a ground, as no pilot read here names them; truth 7-1121 asks that of sixteen now.
++
+ ## What was wrong
+ 
+ A port's file gives its outer road, where a ship waits for the pilot or her tide. At 111 ports of 127 it names a mark of the chart; at sixteen it gave a name and a place alone, and the chart had not the name. So whoever asked
+diff --git a/docs/dev/TuningNotes.md b/docs/dev/TuningNotes.md
+index 7dc8ac425..27c77a512 100644
+--- a/docs/dev/TuningNotes.md
++++ b/docs/dev/TuningNotes.md
+@@ -49339,6 +49339,20 @@ The first five gain "Two minutes going astern and she has not paid off: 'box her
+ - **An order to take a sail in waits behind its own sheet's trim** (carried fault 108): in 35 kn the xebec's main is three minutes and a half in coming. Every ship's trims are concerned, not the watch's haul here, which gives way.
+ - **The refusal reads her sheets the other way too** (carried faults 36, 69 and 113): a ship by the wind with her sheets eased is still refused. Read by the head, as here, it would let her tack; it is the owner's settled word, and is left.
+ 
++## Package 134, carried fault 374: "at anchor" when the anchor holds her (2026-12-25)
++
++A captain who stopped short of his port took the state "at anchor" when he gave the order, and kept it whether the forecastle obeyed or refused. He takes it now at his first look after the anchor holds her. The report is `docs/design/Report-CarriedFault374.md`.
++
++| Pin | Before | After |
++|---|---|---|
++| `test_captain_trials.py`, the merchant for Falmouth in thick weather (slow): "at anchor" | 12,540, the order | 12,900, the anchor holding since 12,850 |
++| the same, "in port" | 12,900 | 12,960 |
++| the same, her anchor let go | 12,850 | 12,850 |
++| the same, lines and digest | 430, `4603ff694a4b1e21` | 434, `878db368ce836756` |
++
++The day line for line: the three lines of the state "at anchor" and its book move from 12,540 to 12,900, and the two of "in port" from 12,900 to 12,960. For those six minutes the book of his passage goes on, and that is the four new lines: at 12,660 "the leg" is held (she is a mile from the road by account) and the lead is ordered; at 12,661 the cast waits its turn; at 12,762 it is belayed, "she is coming to her anchor". Every other line is the same.
++
++@@PINSMORE
+ ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
+ 
+ **The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
 diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
 index 9a54bf4a6..d25dffcea 100644
 --- a/freesail/evolutions/scripts.py
@@ -166,12 +204,12 @@ index 9a54bf4a6..d25dffcea 100644
      """'no anchoring ground here: forty-four fathoms and a half, and the small bower's
      hundred and twenty fathoms of cable give less than three times the depth, the least
 diff --git a/freesail/world/brains.py b/freesail/world/brains.py
-index b22207e94..bb6c21109 100644
+index 2d1087c36..cc367922f 100644
 --- a/freesail/world/brains.py
 +++ b/freesail/world/brains.py
-@@ -618,7 +618,7 @@ class FarCaptain(Judgement):
-         planner = Planner(self.world)
-         legs = planner.joining_the_track(self.vessel.position, list(self._marks_he_had) or legs)
+@@ -622,7 +622,7 @@ class FarCaptain(Judgement):
+             legs = his
+         legs = planner.joining_the_track(here, legs)
          if let_go == PRIZE:
 -            legs = planner.no_farther_than_the_road(legs)
 +            legs = planner.no_farther_than_the_road(legs, self._berth_figures())
@@ -179,7 +217,7 @@ index b22207e94..bb6c21109 100644
          return _plan_of_legs(legs) + road
  
 diff --git a/freesail/world/captains.py b/freesail/world/captains.py
-index 678bc0c42..51906f8cd 100644
+index 202f7cd7a..285d03f64 100644
 --- a/freesail/world/captains.py
 +++ b/freesail/world/captains.py
 @@ -593,6 +593,11 @@ IN_PORT_NM = 2.0
@@ -194,7 +232,7 @@ index 678bc0c42..51906f8cd 100644
  # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
  # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
  # out of its bolt-ropes is replaced from the sail room when the wind is under
-@@ -1525,17 +1530,29 @@ class Planner:
+@@ -1537,17 +1542,29 @@ class Planner:
                  return legs[i:]
          return legs
  
@@ -227,7 +265,7 @@ index 678bc0c42..51906f8cd 100644
      def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
          """The marks between two points at sea: none when the straight line keeps clear;
          else the shortest way along the common tracks whose ends the line reaches clear,
-@@ -4408,6 +4425,14 @@ class Captain(Judgement):
+@@ -4432,6 +4449,14 @@ class Captain(Judgement):
          if self.leg_i >= len(self.legs):
              return
          leg = self.legs[self.leg_i]
@@ -242,7 +280,7 @@ index 678bc0c42..51906f8cd 100644
          for e in events:
              if e.kind == "helm.set" and (e.data or {}).get("verb") == "shape a course for":
                  # the leg as laid, the stream allowed then (package 58b, item 1), by his
-@@ -4459,9 +4484,7 @@ class Captain(Judgement):
+@@ -4483,9 +4508,7 @@ class Captain(Judgement):
                  return
              port = self._port_of(leg.port)
              where = port.name if port is not None else leg.words
@@ -253,7 +291,7 @@ index 678bc0c42..51906f8cd 100644
              return
          if p.pilot_conn and self._inner_leg():
              # the pilot conns her (package 45): no course of the captain's fights his, the
-@@ -4493,7 +4516,11 @@ class Captain(Judgement):
+@@ -4517,7 +4540,11 @@ class Captain(Judgement):
                  self._shape_leg(why="she is about")
              if dist is not None:
                  self._ease_in(leg, dist, p)
@@ -266,7 +304,7 @@ index 678bc0c42..51906f8cd 100644
              self._leg_reached(leg, p)
              return
          if "lookout.land_ahead" in kinds and leg.kind != "out":
-@@ -4601,11 +4628,11 @@ class Captain(Judgement):
+@@ -4625,11 +4652,11 @@ class Captain(Judgement):
              stream = "none"
          return f"the stream changed since the leg was laid: {stream} now"
  
@@ -281,7 +319,7 @@ index 678bc0c42..51906f8cd 100644
          if here is None or p.wind_from_deg is None:
              return True
          bearing, _ = bearing_and_distance(here, leg.position)
-@@ -4707,28 +4734,93 @@ class Captain(Judgement):
+@@ -4731,28 +4758,93 @@ class Captain(Judgement):
          near = WAY_PASSED_WITHIN_NM * units.NAUTICAL_MILE
          return dist <= near or off_the_line_m(start, leg.position, here) <= near
  
@@ -389,7 +427,7 @@ index 678bc0c42..51906f8cd 100644
              return
          if leg.kind == "anchorage":
              self._entry_stop = None
-@@ -4819,7 +4911,7 @@ class Captain(Judgement):
+@@ -4843,7 +4935,7 @@ class Captain(Judgement):
          if self._business.get("from_company"):
              self.legs = planner.joining_the_track(start, self.legs)
              if self._business["from_company"] == PRIZE:
@@ -398,6 +436,46 @@ index 678bc0c42..51906f8cd 100644
          self.leg_i = 0
          said = "; ".join(lg.words for lg in self.legs) or "no legs"
          self.world.record(
+diff --git a/tests/test_captain_trials.py b/tests/test_captain_trials.py
+index 8121bd922..3b0b6f49e 100644
+--- a/tests/test_captain_trials.py
++++ b/tests/test_captain_trials.py
+@@ -652,8 +652,10 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
+ TRIAL_TRADE_THICK_STATES = [
+     (300, "on passage"),
+     (300, "running for shelter"),
+-    (12540, "at anchor"),  # 14400 at 45 (17280 at package 37p)
+-    (12900, "in port"),  # 14820 at 45
++    # carried fault 374: "at anchor" when the anchor holds her, and not when he gives the order at
++    # 12540 (14400 at 45, 17280 at package 37p)
++    (12900, "at anchor"),
++    (12960, "in port"),  # 12900 before, the minute after the one above (14820 at 45)
+ ]
+ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
+ # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
+@@ -690,7 +692,9 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
+ # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
+ # again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
+ # and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
+-TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
++# carried fault 374: 434 for 430, his passage's book running six minutes longer: at 12660 "the
++# leg" held and the lead ordered, waiting its turn at 12661 and belayed for the anchor at 12762
++TRIAL_TRADE_THICK_LINES = 434  # 430 step 3 with the tide's patch (429 the trunk's, 432 step 3's)
+ # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
+ # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
+ # conn and the weather's sky, both this package's)
+@@ -737,7 +741,10 @@ TRIAL_TRADE_THICK_DIGEST = (
+     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+     # joined tree: step 9's day with the veer at 12918 in the ships' words; every other line and
+     # figure the same. a3e04f3c6228d31d on the ships' side, 874691eb314a7cdd on step 9
+-    "4603ff694a4b1e21"
++    # carried fault 374: his state and its books at 12900 and 12960 for 12540 and 12900, and the
++    # four lines of the book above; her anchor let go at the same tick, and every other line the
++    # same: was 4603ff694a4b1e21
++    "878db368ce836756"
+ )
+ 
+ 
 diff --git a/tests/test_ports.py b/tests/test_ports.py
 index 3c5b6cbea..448ba577e 100644
 --- a/tests/test_ports.py
@@ -489,10 +567,10 @@ index 3c5b6cbea..448ba577e 100644
 +    assert len(judged) == 16 and {f["kind"] for f in judged} == {"road"}
      assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
 diff --git a/tests/test_prize_home.py b/tests/test_prize_home.py
-index b0384aedc..acf3d9c83 100644
+index ec9228e68..0c5b782e0 100644
 --- a/tests/test_prize_home.py
 +++ b/tests/test_prize_home.py
-@@ -472,6 +472,24 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
+@@ -528,6 +528,24 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
      assert approach_plan(w, w.dealings.ports["falmouth"])[-2][2] == "Carrick Road"
  
  

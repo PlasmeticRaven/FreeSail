@@ -69,7 +69,19 @@ In the first three his state is tried at every minute, and is never "at anchor" 
 
 ## 7. The pins that moved
 
-@@PINS
+One trial, the schooner for Falmouth in thick weather (`trial-trade-thick`), for the lead's own reason: she was "at anchor" by his state from 12,540 and her anchor was let go at 12,850. To be passed by a reader.
+
+| | Before | After |
+|---|---|---|
+| "At anchor" | 12,540, when he gave the order | 12,900, his first look after the anchor held her |
+| "In port" | 12,900 | 12,960 |
+| Her anchor let go | 12,850 | 12,850 |
+| Lines of the log | 430 | 434 |
+| Digest | 4603ff694a4b1e21 | 878db368ce836756 |
+
+The four lines are the book of his passage, which goes on for those six minutes: "the leg" held and the lead ordered at 12,660, the cast waiting its turn, and the cast belayed at 12,762 for the anchor. Every other line is the same. Written in `docs/dev/TuningNotes.md`.
+
+@@PINSMORE
 
 ## 8. Not in this
 
