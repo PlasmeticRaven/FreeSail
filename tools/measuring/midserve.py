@@ -2,7 +2,7 @@
 of `midwork.py`, each order that may be refused is given; each road the refusal names is given to a
 copy, all at once, and again with the last order kept till the hands are done; and she is followed
 for 25 minutes. A line a road: how she lay at the end, her way the mean of the last five minutes,
-and whether it served.
+and whether it served. Last, what a refusal quoted that was not read as an order to try.
 
 Served, by this script's own judgement: every order of the road taken, and after it `scud` she is
 before the wind (135 degrees off or more), after any other she has half a knot of headway or more.
@@ -61,11 +61,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--follow", type=int, default=1500, help="seconds after the last order")
     args = p.parse_args(argv)
-    count, failed = 0, []
+    count, failed, unread = 0, [], []
     for state, taking_in, wait, world in roads.with_work_in_hand(args):
         named: dict[tuple[tuple[str, ...], bool], list[str]] = {}
         for order in args.orders:
             why = roads.refused(roads.copy(world).submit(order))
+            unread += roads.not_read(why)
             for road in roads.orders_named(why):
                 named.setdefault(road, []).append(order)
         for order in args.beside:
@@ -76,12 +77,13 @@ def main(argv: list[str] | None = None) -> int:
                 said = ", ".join(f"'{o}'" for o in orders) + (" in turn" if last_waits else "")
                 line = f"{state} | {wait} s into '{taking_in}' | {', '.join(by)} | {said} | {how}"
                 print(f"{line} | {'serves' if serves else 'DOES NOT SERVE'}", flush=True)
-                if "not named" not in by:
+                if by != ["not named"]:
                     count += 1
                     failed += [] if serves else [line]
     print(f"{count} roads named, {count - len(failed)} served")
     for line in failed:
         print(f"  not: {line}")
+    roads.print_not_read(unread)
     return 0
 
 

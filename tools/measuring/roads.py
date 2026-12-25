@@ -1,8 +1,8 @@
 """What the scripts beside this one share: a ship by the wind under plain sail, the wind come on, a
 copy of a world to try an order on, how she lies, and the orders a refusal names. It writes nothing.
 
-The game is the one Python finds: run from a tree's root with that root in PYTHONPATH, or the
-installed one answers (`two_trees.py` sees to it for both its trees)."""
+The ships are those of the folder a script is run in, and the game must be that folder's too:
+`its_own_game` refuses any other."""
 
 from __future__ import annotations
 
@@ -10,15 +10,30 @@ import argparse
 import re
 from collections.abc import Iterator
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
+import freesail
 from freesail import units
 from freesail.api.session import make_world
 from freesail.core import replay
 from freesail.core.world import Scenario
 
-# an order in a line's quotes
-QUOTED = r"'([A-Za-z][^']*)'"
+# an order in a line's quotes, and not the letters after an apostrophe ("its large one's place")
+QUOTED = r"(?<![A-Za-z])'([A-Za-z][^']*)'"
+# what the game says an order does, where it names one that serves
+NAMES_IT = "runs|shifts|takes|sets|reefs|lets|brings|braces|trims|gives|serves"
+
+
+def its_own_game() -> None:
+    """The install points at one checkout. Run from another without PYTHONPATH, a script would
+    sail that one's ships in the installed one's game, and say nothing of it."""
+    game = Path(freesail.__file__).resolve().parents[1]
+    if game != Path.cwd().resolve():
+        raise SystemExit(
+            f"the game Python finds is {game}'s and not this folder's: run from a checkout's root "
+            "with PYTHONPATH set to it"
+        )
 
 
 def parser(doc: str) -> argparse.ArgumentParser:
@@ -39,6 +54,7 @@ def parser(doc: str) -> argparse.ArgumentParser:
 def by_the_wind(ship: str, seed: int, gusts: float, settle: int) -> Any:
     """Her plain sail by the wind on the starboard tack in 15 knots, trimmed over the last ten
     minutes of `settle`."""
+    its_own_game()
     path = ship if ship.endswith(".yaml") else f"data/ships/{ship}.yaml"
     scenario = Scenario(
         wind_from_deg=0.0,
@@ -77,6 +93,10 @@ def off_and_way(world: Any) -> tuple[float, float]:
     d = world.ship.dyn
     off = units.wrap_pi(d.heading - world.wind.direction_from)
     return abs(units.rad_to_deg(off)), units.ms_to_knots(d.u)
+
+
+def wind_kn(world: Any) -> float:
+    return units.ms_to_knots(world.wind.speed)
 
 
 def called(world: Any, sail_id: str) -> str:
@@ -171,18 +191,44 @@ def add_work_in_hand(p: argparse.ArgumentParser) -> None:
     p.add_argument("--no-head-to-wind", dest="head_to_wind", action="store_false")
 
 
+def _lower(order: str) -> str:
+    return order[0].lower() + order[1:]
+
+
 def orders_named(why: str) -> list[tuple[tuple[str, ...], bool]]:
     """The roads a refusal names, each the orders in turn and whether the last waits for the work
     in hand ("'scud' runs her before the wind once the mizzen lateen is in"):
-    "'take in the mizen' lets her pay off, then 'scud'" is one road of two orders."""
+    "'take in the mizen' lets her pay off, then 'scud'" is one road of two orders.
+
+    A road is known by the verb after it, and the game's words will grow verbs that are not here:
+    what is quoted and not read is `not_read`'s, and a script that follows roads prints it."""
     out = []
     chain = re.search(r"((?:'[^']+'(?:, | and )?)+) lets? her pay off, then '([^']+)'", why)
     if chain is None:
-        chain = re.search(r"((?:'[^']+'(?:, | and then | and )?)+) (?:may fill|fills?) her", why)
+        chain = re.search(
+            r"((?:'[^']+'(?:, | and then | and )?)+) (?:may fill|fills?|serves?) her", why
+        )
     if chain is not None:
         orders = re.findall(QUOTED, chain[1]) + list(chain.groups()[1:])
-        out.append((tuple(o[0].lower() + o[1:] for o in orders), False))
+        out.append((tuple(map(_lower, orders)), False))
         why = why.replace(chain[0], "")
-    for m in re.finditer(QUOTED + r" (?:runs|shifts|takes|sets|reefs|lets)([^;.]*)", why):
-        out.append(((m[1][0].lower() + m[1][1:],), " once " in m[2]))
+    for m in re.finditer(QUOTED + rf" (?:{NAMES_IT})([^;.]*)", why):
+        out.append(((_lower(m[1]),), " once " in m[2]))
     return out
+
+
+def not_read(why: str) -> list[str]:
+    """What a refusal quotes that `orders_named` did not read, each in the clause that quotes it."""
+    read = {order for orders, _ in orders_named(why) for order in orders}
+    clauses = re.split(r"[;:.] ", why)
+    return [
+        clause.strip()
+        for clause in clauses
+        if any(_lower(order) not in read for order in re.findall(QUOTED, clause))
+    ]
+
+
+def print_not_read(clauses: list[str]) -> None:
+    """Each once, with how often it was said: an order named there was not tried."""
+    for clause in dict.fromkeys(clauses):
+        print(f"quoted and not tried (x{clauses.count(clause)}): {clause}")

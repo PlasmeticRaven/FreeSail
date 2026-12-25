@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     digest = hashlib.sha256()
     tally = {"to lie to": 0, "on record": 0, "refused": 0, "told how she lies": 0}
     named: dict[str, list[str]] = {}
+    unread: list[str] = []
+    winds: list[int] = []
 
     def heard(world: Any, since: int) -> None:
         for e in world.log.all()[since:]:
@@ -54,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         digest.update(f"{d.heading!r}{d.u!r}{d.v!r}".encode())
 
     def reduce_sail(world: Any) -> str:
+        winds.append(round(roads.wind_kn(world)))
         why = roads.refused(world.submit("reduce sail"))
         tally["refused"] += bool(why)
         tally["told how she lies"] += any(words in why for words in TOLD)
@@ -84,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     for _ in range(args.times):
         since = len(world.log.all())
         why = reduce_sail(world)
+        unread += roads.not_read(why)
         for orders, _once in roads.orders_named(why):
             tried = roads.copy(world)
             n = len(tried.log.all())
@@ -100,10 +104,12 @@ def main(argv: list[str] | None = None) -> int:
         heard(world, since)
     print(f"every line said: {digest.hexdigest()[:16]}")
     print("; ".join(f"{k} {v}" for k, v in tally.items()))
+    print(f"`reduce sail` given in {min(winds)} to {max(winds)} knots")
     for orders, ends in named.items():
         print(f"'{orders}', named {len(ends)} times:")
         for how in dict.fromkeys(ends):
             print(f"  {how} (x{ends.count(how)})")
+    roads.print_not_read(unread)
     return 0
 
 

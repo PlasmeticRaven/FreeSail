@@ -59,6 +59,17 @@ def its_own_game(tree: Path) -> None:
         raise SystemExit(f"{tree} does not answer with its own game: {why or found.strip()}")
 
 
+def the_script(given: str) -> str:
+    """Python looks for `freesail` beside the script before it looks in the tree: one that lies at
+    a tree's root would sail that tree's game for both."""
+    script = (HERE / given).resolve()  # a path given whole stands as it is
+    if not script.is_file():
+        raise SystemExit(f"there is no script {script}")
+    if (script.parent / "freesail").exists():
+        raise SystemExit(f"{script} lies beside a game, and would run that game in both trees")
+    return str(script)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -77,20 +88,29 @@ def main(argv: list[str] | None = None) -> int:
     roads = [line.strip() for line in [*args.road, *given] if line.strip()]
     if not roads:
         p.error("no road is given: --road or --roads")
+    for road in roads:
+        try:
+            shlex.split(road)
+        except ValueError as e:
+            p.error(f"a road that cannot be read: {road} ({e})")
     trees = {"old": args.old.resolve(), "new": args.new.resolve()}
     for tree in trees.values():
         its_own_game(tree)
-    script = str((HERE / args.script).resolve())  # a path given whole stands as it is
+    script = the_script(args.script)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
 
-    def sail(road: str) -> tuple[int, str]:
+    def sail(numbered: tuple[int, str]) -> tuple[int, str]:
+        number, road = numbered
         said = {}
         for side, tree in trees.items():
             said[side], why = in_tree(tree, [script, *shlex.split(road)], args.limit)
             if args.out:
-                name = re.sub(r"[^\w.-]+", "_", road).strip("_")
-                (args.out / f"{side}-{name}.txt").write_text(said[side], encoding="utf-8")
+                # the number keeps two roads apart whose names come out alike
+                name = re.sub(r"[^\w.-]+", "_", road).strip("_")[:80]
+                whole = f"\nNOT WHOLE: {why}\n" if why else ""
+                kept = args.out / f"{side}-{number:02d}-{name}.txt"
+                kept.write_text(said[side] + whole, encoding="utf-8")
             if why:
                 return 2, f"NOT WHOLE: {road} ({side}, {why})"
         if said["old"] == said["new"]:
@@ -107,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
 
     worst = 0
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        for ended, words in pool.map(sail, roads):
+        for ended, words in pool.map(sail, enumerate(roads, 1)):
             worst = max(worst, ended)
             print(words, flush=True)
     return worst

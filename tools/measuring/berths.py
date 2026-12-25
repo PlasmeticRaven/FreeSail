@@ -16,6 +16,8 @@ import argparse
 from pathlib import Path
 from types import SimpleNamespace
 
+import roads
+
 from freesail.world import regimes
 from freesail.world.chart import load_chart
 from freesail.world.geo import bearing_and_distance
@@ -37,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("ships", nargs="+", help="files of data/ships by their names, or paths")
     p.add_argument("--ports", nargs="+", default=PORTS)
     args = p.parse_args(argv)
+    roads.its_own_game()
     chart = load_chart("atlantic-east")
     world = SimpleNamespace(chart=chart, tide=load_tide())
     for ship in args.ships:

@@ -35,6 +35,28 @@ def side_of_her_stern(world: Any) -> float:
     return units.wrap_pi(world.ship.dyn.heading - world.wind.direction_from - math.pi)
 
 
+def summary(told: list[Any], sides: list[float]) -> list[str]:
+    """The warnings told and the wind's side of her stern each second, in lines: how many, how often
+    it crossed, the median gap between two warnings, and the most strain with its own warning."""
+    crossed = sum(a * b < 0 for a, b in zip(sides, sides[1:], strict=False))
+    out = [f"warned {len(told)} times; the wind crossed her stern {crossed} times"]
+    if not told:
+        return out
+    ticks = [e.tick for e in told]
+    gaps = sorted(b - a for a, b in zip(ticks, ticks[1:], strict=False))
+    if gaps:
+        out.append(f"one every {gaps[len(gaps) // 2]} s (the median)")
+    out.append(f"the first: {told[0].text}")
+
+    def strain(e: Any) -> float:
+        return float((e.data or {}).get("ratio", 0.0))
+
+    worst = max(told, key=strain)
+    if strain(worst):
+        out.append(f"the most strain, {strain(worst):.2f} of its rating: {worst.text}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     p = roads.parser(__doc__)
     p.add_argument("--words", default="lying on the mast", help="the warning's words to count")
@@ -60,26 +82,21 @@ def main(argv: list[str] | None = None) -> int:
         sides.append(side_of_her_stern(world))
         if first is None and warnings(world, since):
             first = (second, roads.copy(world))
-    told = warnings(world, since)
-    crossed = sum(a * b < 0 for a, b in zip(sides, sides[1:], strict=False))
-    print(f"before the wind for {args.follow} s: {roads.lies(world)}")
-    print(f"warned {len(told)} times; the wind crossed her stern {crossed} times")
+    print(f"{args.follow} s after `scud`, in {roads.wind_kn(world):.0f} knots: {roads.lies(world)}")
+    for line in summary(warnings(world, since), sides):
+        print(line)
     if first is None:
         return 0
-    ticks = [e.tick for e in told]
-    gaps = sorted(b - a for a, b in zip(ticks, ticks[1:], strict=False))
-    worst = max((e.data or {}).get("ratio", 0.0) for e in told)
-    print(
-        f"first after {first[0]} s, then every {gaps[len(gaps) // 2] if gaps else 0} s (the median)"
-    )
-    print(f"the most strain {worst:.2f} of its rating: {told[0].text}")
+    print(f"from the first, {first[0]} s after `scud`, each for {args.follow} s:")
     for order in args.then:
         tried = roads.copy(first[1])
         n = len(tried.log.all())
         why = roads.refused(tried.submit(order))
         tried.run(args.follow)
         answer = f"refused: {why}" if why else "taken"
-        print(f"'{order}': {answer} | warned {len(warnings(tried, n))} times | {roads.lies(tried)}")
+        print(
+            f"  '{order}': {answer} | warned {len(warnings(tried, n))} times | {roads.lies(tried)}"
+        )
     return 0
 
 
