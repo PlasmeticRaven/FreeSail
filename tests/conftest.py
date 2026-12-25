@@ -145,6 +145,21 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # nudge 555: a station seated later, saved and loaded by all three roads (8 to 20 s each)
+        "test_seated_later.py::test_a_seat_made_later_holds_nothing_before_it_in_play_or_at_a_load",
+        "test_seated_later.py::test_what_was_said_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_another_captains_hail_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_a_hail_made_with_the_director_seated_is_told_it_at_a_load_as_in_play",
+        "test_seated_later.py::test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with_him",
+        "test_seated_later.py::test_a_visitor_who_has_stood_down_leaves_his_ship_to_her_book_by_every_road_of_a_load",
+        # package 90, the hails (carried fault 346): a game played and replayed by both roads, a
+        # pair of ships put on the sea twice over, and nine minutes of three crewed ships
+        "test_hails.py::test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other",
+        "test_hails.py::test_a_standing_order_at_a_hail_hears_none_between_two_other_ships",
+        "test_hails.py::test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands",
+        "test_hails.py::test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in",
+        "test_hails.py::test_the_hail_the_word_and_the_answer_are_the_same_by_every_road_of_a_load",
+        "test_hails.py::test_two_rules_captains_out_of_sight_wake_a_director_that_stands_by_for_hails",
         # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
         # both roads (6.5 to 13 s each on four loaded cores)
         *(
@@ -229,25 +244,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
-        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
-        # ships at six seeds
-        *(
-            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
-            f"anchored_and_after[{seed}]"
-            for seed in (7, 11, 42, 101, 31, 9001)
-        ),
-        # ...and the prize let go while the Amazon stands out to sea (carried fault 221), two
-        # hours of the two of them, the first of it at full detail
-        *(
-            "test_prize_home.py::test_fault_221_let_go_while_her_captor_stands_out_to_sea_she_"
-            f"goes_in[{case}]"
-            for case in ("200.0-4", "200.0-22", "250.0-4", "250.0-22")
-        ),
-        *(
-            "test_prize_home.py::test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_"
-            f"and_rides_there[{case}]"
-            for case in ("4-200.0", "22-250.0")
-        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",

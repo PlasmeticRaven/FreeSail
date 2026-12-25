@@ -1307,3 +1307,30 @@ def test_every_sail_of_every_ship_is_held_by_her_masts(gl_harness, fname):
         seen[state] = len(got["sails"])
     print(f"\n{fname}: the sails judged by state {seen}")
     assert not gl_harness.errors
+
+
+def test_the_eye_on_deck_stands_on_a_deck_of_every_ship_and_in_no_mast(gl_harness):
+    """The view from her deck (the owner, 23 December: "at head height on the quarterdeck,
+    approximately where a wheel might be, or slightly abaft the middle of the ship"): abaft the
+    middle, a man's height over the deck there, clear of every mast; from the roundhouse, where she
+    has one, for what lies abaft."""
+    for fname in SHIP_FILES:
+        graph = _all_sails_set(fname, 90, "starboard", False)["graph"]
+        got = gl_harness.evaluate(
+            """(g) => [false, true].map((poop) => {
+                 const P = window.Projection, s = P.deckStand(g, poop);
+                 return {at: s.at, half: s.half, masts: g.spars.filter((m) => m.class === "mast")
+                   .map((m) => Math.abs(m.x_m - s.at[0]))};
+               })""",
+            graph,
+        )
+        length, beam = graph["hull"]["length_waterline_m"], graph["hull"]["beam_m"]
+        for stand in got:
+            x, y, z = stand["at"]
+            assert -0.55 * length < x < 0.05 * length and y == 0, (fname, stand)
+            # in an open boat on her bottom boards, a little under the water's level
+            least = -0.5 if fname.startswith("boat-") else 0.4
+            assert 1.65 + least < z < 1.65 + 0.15 * length + 2.0, (fname, stand)
+            assert 0.3 * beam / 2 < stand["half"] <= 1.1 * beam / 2, (fname, stand)
+            assert min(stand["masts"]) >= 1.5 - 1e-6, (fname, stand)
+        assert got[1]["at"][0] <= got[0]["at"][0] and got[1]["at"][2] >= got[0]["at"][2], fname

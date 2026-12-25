@@ -294,6 +294,16 @@ def build_world(
     return world
 
 
+def _waking_as_played(world: World, data: dict[str, Any]) -> None:
+    """The rule of a waking the game was played under (`World.wakes_below_from`, carried fault
+    314): a save with no mark of it is of a build where every waking carried a man up to where he
+    had turned in from, and the ticks it was played for keep that rule, in its replay and in the
+    saves of a game that goes on from it. Else the order he gave as he woke, which was carried out,
+    is refused in the replay from his berth."""
+    mark = data.get("wakes_below_from")
+    world.wakes_below_from = int(data["end_tick"]) + 1 if mark is None else int(mark or 0)
+
+
 def replay(
     data: dict[str, Any],
     ship_factory: ShipFactory | None = None,
@@ -326,6 +336,7 @@ def replay(
         world.world_order_door_from = int(data.get("world_order_door_from") or 0)
     else:
         world.world_order_door_from = int(data["end_tick"]) + 1
+    _waking_as_played(world, data)
     world.replayed_orders = {
         (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split())): str(
             o.get("result") or ""
@@ -668,7 +679,13 @@ def _give(world: World, entry: dict[str, Any]) -> None:
     (package 36: at its tick with its source, truth 72), or a driver's line to the log."""
     if "order" in entry:
         # another hull's order to her (package 84, step 8: the hull on each input)
-        acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
+        target = acts_mod.target_of(world, entry)
+        needs = getattr(target, "needs", None)
+        if entry.get("slept") and needs is not None:
+            needs.__dict__["as_slept"] = list(entry["slept"])  # `needs.NeedsKeeper.turn_in`
+        target.submit(str(entry["order"]), actor=str(entry["actor"]))
+        if needs is not None:
+            needs.__dict__.pop("as_slept", None)
         return
     if "world_order" in entry:
         world.world_order(
@@ -2018,6 +2035,7 @@ def load_report(
                 # checkpoint of a save without the mark keeps it for the ticks played, as
                 # one loaded by replay does, so that its next save replays them alike
                 world.world_order_door_from = int(data["end_tick"]) + 1
+            _waking_as_played(world, data)
         except Exception as e:  # noqa: BLE001  (an import error, a class reshaped, a bad file)
             header, world = {}, None
             said = " ".join(str(e).split()) or "no words"

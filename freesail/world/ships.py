@@ -1965,7 +1965,6 @@ _FAR_LINES_SEEN_AT: dict[str, int] = {
     "regime.sortie": 2,
     "squadron.straggler": 1,
     "squadron.in_station": 1,
-    "squadron.aground": 1,
     "squadron.lost": 1,
     "squadron.parted": 1,
 }
@@ -2365,6 +2364,15 @@ class Vessels:
         seen = getattr(lookout, "_sails_seen", {}) or {}
         wa, wb = seen.get(f"sail:{a.id}"), seen.get(f"sail:{b_id}")
         if not wa or not wb:
+            other = self.get(b_id)
+            if other is not None and world is not None:
+                # no line of the player's log; a director standing by for hails is told
+                # (carried fault 346)
+                from freesail.agents.director import hail_between
+                from freesail.world.hail import standard_hail
+
+                role = str(getattr(a.brain, "role", "") or "merchant")
+                hail_between(world, a, other, standard_hail(role))
             return
         brain = a.brain
         exchange = str(getattr(brain, "_exchange", "") or "") if brain is not None else ""
@@ -2469,6 +2477,10 @@ class Vessels:
                     # her captain speaks the ship (package 43; the owner's note 19)
                     brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
+                    from freesail.world.hail import of_one_company
+
+                    if said and of_one_company(world, v):
+                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the

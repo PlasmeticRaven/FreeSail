@@ -213,6 +213,7 @@ from freesail.agents.model import (
     opt_out_in,
 )
 from freesail.api import readings as R
+from freesail.api import signal_readings
 from freesail.core import acts
 from freesail.core.events import Event, Rollup, RollupView, Severity, for_the_record
 from freesail.orders.errors import OrderError
@@ -601,6 +602,10 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
+# The reasons a stand-by ends for the hands of an order (`_hands_in`): they come to one that waited
+# for them, or are not there for one whose turn has come
+WAITED_FOR_HANDS = "your order that waited for hands is in hand"
+WANTS_HANDS = "there are not the hands for your order"
 
 SaveFn = Callable[["World", str], Any]
 
@@ -671,6 +676,10 @@ class Harness:
     # by its tick and the count of journaled orders as it always was. A class default, so
     # that a checkpoint from before loads with it.
     _start_after_inputs: int | None = None
+    # The same count when the station was made, where an order came between its making and its
+    # first sample (nudge 555, `awaited`); None where it was made and seated at once, as every
+    # door does it. A class default too.
+    _made_after_inputs: int | None = None
 
     # Package 37g. Every attribute it adds has its plain default here, on the class, so
     # that a station held in a checkpoint of an earlier build loads with it (a checkpoint
@@ -780,6 +789,8 @@ class Harness:
         self._start_at = start_at
         self._start_after_orders = start_after_orders  # journal length at the start
         self._start_after_inputs = start_after_inputs  # the inputs' count at the start
+        if start_at is None:
+            self._made_after_inputs = len(getattr(world, "inputs", None) or ())
         self._seen_log = len(world.log)  # for the events policy and the stand-by watch
         self._sample_seen = len(world.log)  # for the sample's log lines
         # the roll-up (spec M4 §20, open item 8): the log as the captain reads it at the
@@ -987,6 +998,17 @@ class Harness:
         return self.agent.stationed_tick is not None
 
     @property
+    def awaited(self) -> bool:
+        """Whether a replay has made this station ahead of its time (`restore`), so that nobody
+        holds it yet: who holds a station is asked as of the moment of the act, in play and in a
+        replay alike (nudge 555). Nobody did in play till the station was made, which a door does
+        as it seats it."""
+        if self._start_at is None:
+            return False
+        made = self._made_after_inputs
+        return made is None or len(self.world.inputs) <= made
+
+    @property
     def floor(self) -> str:
         """Whose the floor is: "model" while a sample is open, else "game"."""
         return "model" if self._open is not None and not self.agent.released else "game"
@@ -1021,11 +1043,14 @@ class Harness:
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
         self._start_at = None
+        self._comes_up_by_his_own_word()
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
         self._start_seq = placed(world)["seq"]
         self._start_after_orders = len(world.journal)
         self._start_after_inputs = len(world.inputs)
+        if self._made_after_inputs == self._start_after_inputs:
+            self._made_after_inputs = None  # made and seated at once
         if self.first_model_name is None:
             # the first seating's identity and door, which a replay seats the station
             # under (package 37g: a later seating may be another model's)
@@ -1107,6 +1132,16 @@ class Harness:
         cap = getattr(self.world, "captain", None)
         if cap is not None:
             cap.station_turn_from = int(getattr(self._open, "tick", 0) or 0)
+
+    def _stands_in(self) -> str:
+        """For the line that says that the captain's deck passes to his book: that the rules-based
+        captain stands in, where he does, and what he does not do in his place (carried fault 381);
+        "" where nobody does."""
+        cap = getattr(self.world, "captain", None)
+        if not self._is_captains or cap is None or not cap.active:
+            return ""
+        said = "; the rules-based captain's judgements stand in, "
+        return said + "and neither trade nor sail her from port"
 
     def deck_back(self, why: str) -> str:
         """The captain's deck back from his book (package 40): on an order he gives, or
@@ -1622,6 +1657,9 @@ class Harness:
             danger = self._danger_in(new)
             if danger is not None:
                 return f"a notable event that speaks of danger: {danger.text}"
+        of_hands = self._hands_in(new) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
+        if of_hands is not None:
+            return f"{of_hands[0]}: {of_hands[1].text}"
         parts = _parts_of(sb)
         several = len(parts) > 1
         watches = self._stand_by_watch if isinstance(self._stand_by_watch, dict) else {}
@@ -1650,8 +1688,8 @@ class Harness:
         if getattr(sb, "bound", None) and any(
             e.kind == "clock.bell" and e.data.get("bells") == 8 for e in new
         ):
-            # a wait with the deck for an event ends at the next eight bells if the event
-            # has not come, and says so (package 37g, item 4)
+            # a wait for an event ends at the next eight bells if the event has not come, and
+            # says so (package 37g, item 4; without the deck too, carried fault 383)
             return f"{sb.bound}, and {sb.words} has not come"
         return None
 
@@ -1797,6 +1835,21 @@ class Harness:
                 return e  # and only where it reached him (package 65)
         return None
 
+    def _hands_in(self, lines: list[Event]) -> tuple[str, Event] | None:
+        """A line for whoever has this station that is of the hands for an order he gave at it
+        (carried fault 368): they come to one he was told waited for them, or are too few for one
+        whose turn has come (`Runner._say_manned`, `_told_now`). It ends the stand-by, whatever it
+        is until: the work stands, and the answer to the order said nothing of it, or no more."""
+        from freesail.evolutions.runner import MANNED
+
+        mine = [self.station.name, self.agent.seatings]
+        for e in reversed(lines):  # the latest: they may be wanting and come between two looks
+            if list((e.data or {}).get("told") or ()) == mine:
+                if not self._reaches(e):
+                    return None
+                return (WAITED_FOR_HANDS if e.kind == MANNED else WANTS_HANDS), e
+        return None
+
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
         """The line among `lines` a stand-by was waiting for, with the reason in words: an
         event the log says, or a line of the severity by anyone but the agent."""
@@ -1804,6 +1857,8 @@ class Harness:
             spec = R.EVENTS[sb.event]
             for e in lines:
                 if R.event_matches(spec, e.kind, e.data) and self._reaches(e):
+                    if signal_readings.own_hail(e, lines, self.actor):
+                        continue
                     return sb.words, e
             if sb.event == WORD_ON_DECK:
                 for e in lines:
@@ -1852,7 +1907,9 @@ class Harness:
         an urgent line always is."""
         start, watches = self._horizon
         world = self.world
-        lines = [world.log[i] for i in range(start, len(world.log))]
+        # the director's own acts echo no more here than at a tick (68): its words given for a
+        # captain nobody holds are an urgent line where they are heard (carried fault 346)
+        lines = [world.log[i] for i in range(start, len(world.log)) if not self._own_echo(i)]
         urgent = self._urgent_in(lines)
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
@@ -1863,6 +1920,10 @@ class Harness:
                     f"a notable event that speaks of danger: {danger.text} "
                     f"({_stamp(danger)}, {IN_FLIGHT})"
                 )
+        of_hands = self._hands_in(lines) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
+        if of_hands is not None:
+            why, e = of_hands
+            return f"{why}: {e.text} ({_stamp(e)}, {IN_FLIGHT})"
         from freesail.standing.rules import event_condition
 
         parts = _parts_of(sb)
@@ -1999,10 +2060,13 @@ class Harness:
             # package 65: what he slept through is read with a sleeper's senses by the
             # sample that wakes him (nothing but what woke him)
             self._slept = (self._wait_from[0], len(self.world.log))
-            # package 54: called, or rested; he wakes, and goes back where he turned in from
+            # package 54: called, and he goes back where he turned in from; or rested, and he
+            # wakes in his berth and comes up by his own word (carried fault 314)
             person, keeper = self._person_and_needs()
+            rested = reason == WOKE_RESTED
+            a.called_up = not rested
             if person is not None and keeper is not None:
-                keeper.wake(person, self, "rested" if reason == WOKE_RESTED else "")
+                keeper.wake(person, self, "rested" if rested else "", called=not rested)
         digest = self._stood_by_digest(reason.rstrip(".!"))
         a.state = STATIONED
         a.stand_by = None
@@ -3363,15 +3427,9 @@ class Harness:
             # and the rules-based captain's judgements stand in where the scenario gives
             # him an intent, until the captain gives an order again or is resumed
             self._sync_captain()
-            cap = getattr(self.world, "captain", None)
-            stands_in = bool(cap is not None and cap.active)
             self.note(f"The deck passed to my book: {seen}.", kind="agent.deck")
             if why == "silent":
-                tail = (
-                    "; the rules-based captain's judgements stand in"
-                    if stands_in
-                    else "; the standing orders hold the deck"
-                )
+                tail = self._stands_in() or "; the standing orders hold the deck"
                 self.world.record(
                     Severity.URGENT,
                     "agent.deck",
@@ -3434,7 +3492,7 @@ class Harness:
             world.record(
                 Severity.URGENT,
                 "agent.paused",
-                f"The {name} is paused ({reason}); the deck is {whose}. {ask}",
+                f"The {name} is paused ({reason}); the deck is {whose}{self._stands_in()}. {ask}",
                 actor=self.actor,
                 data=data,
             )
@@ -4093,14 +4151,11 @@ class Harness:
             a.deck = False
             a.deck_lost = "handed over"
             self._sync_captain()
-            cap = getattr(world, "captain", None)
-            stands_in = bool(cap is not None and cap.active)
             world.record(
                 Severity.NOTABLE,
                 "agent.deck",
                 "The captain lends the deck to his book and stays at the station"
-                + ("; the rules-based captain's judgements stand in" if stands_in else "")
-                + "; his next order takes it back.",
+                f"{self._stands_in()}; his next order takes it back.",
                 actor=self.actor,
                 data={"station": st.name, "deck": "handed over", "leaving": "deck"},
             )
@@ -4341,6 +4396,7 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
         a.no_return = False
@@ -4425,6 +4481,8 @@ class Harness:
                 if words not in R.EVENTS and article + said in R.EVENTS:
                     words = article + said
         world = self.world
+        if words == "hailed" or words not in R.EVENTS:
+            words = signal_readings.hail_meant(words, self._is_directors) or words
         if words in ASLEEP_WORDS:
             return StandBy(ASLEEP_BELOW)  # package 54: turned in below, until called
         if words in R.EVENTS:
@@ -4535,6 +4593,11 @@ class Harness:
                     return cannot
             if all(p.event != EIGHT_BELLS for p in sb.parts):
                 sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
+        elif not any(p.until_tick is not None or p.severity or _a_bell(p) for p in sb.parts):
+            # without the deck the same, but where he has said a time or a bell, which comes, or
+            # "an urgent event", which is a wait for whatever comes: an officer who waited for an
+            # event that did not come was waiting nine hours after (carried fault 383)
+            sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
         # taken while the game has the floor (a door's call out of turn, package 31c): the
         # wait the model is in goes on as a stand-by, its digest from the wait's start; a
         # stand-by it is in already is replaced, and the line says which (package 68, R-28)
@@ -4572,7 +4635,11 @@ class Harness:
         # then it is delivered at once, at the next tick, not skipped to the next of it
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        return f"Standing by until {words}{replaced}; you will be sampled then."
+        armed = signal_readings.hail_armed([p.event for p in sb.parts], self._is_directors)
+        # one with the deck has the bound in his brief
+        end = f", or at the next {sb.bound} if it has not come" if sb.bound else ""
+        end = "" if a.has_deck else end
+        return f"Standing by until {words}{armed}{replaced}; you will be sampled then{end}."
 
     # -- the needs (package 54; spec M7b §20) -------------------------------------------
 
@@ -4589,6 +4656,11 @@ class Harness:
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
             person = None
         return person, keeper
+
+    def _comes_up_by_his_own_word(self) -> None:
+        from freesail.world.movement import stays_below
+
+        stays_below(self._person_and_needs()[0])
 
     def _needs_showing(self) -> str | None:
         """What the sample carries as `needs`: the station's person's needs at a step that
@@ -4879,6 +4951,7 @@ class Harness:
             if a.stand_by.words in (ASLEEP_BELOW, ASLEEP_WHERE):
                 # package 66: his own order or word wakes him, as a call does (package 54)
                 person, keeper = self._person_and_needs()
+                a.called_up = False
                 if person is not None and keeper is not None:
                     keeper.wake(person, self, "")
             digest = self._stood_by_digest("your own word")
@@ -5169,6 +5242,10 @@ class Harness:
         a.grants, a.allowances = (), {}
         a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
+        if self._is_captains:
+            from freesail.world.movement import comes_up_by_himself
+
+            comes_up_by_himself(self.world, self._person_and_needs()[0])
         if left_by:
             # how this identity left, kept by identity (package 37g, items 13 and 14)
             a.leavings = (
@@ -5254,6 +5331,11 @@ class Harness:
                 "ident": self.ident,
             }
             | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
+            | (
+                {"made_after_inputs": self._made_after_inputs}
+                if self._made_after_inputs is not None
+                else {}
+            )
             | (
                 # package 138: each act from outside the loop's number among every station's
                 # replies and acts, in the transcript's order, by which a replay makes it there
@@ -5413,6 +5495,7 @@ def driven_station(world: World, seated: dict[str, Any]) -> Harness:
     )
     h.driven = True
     h._acts_complete = True
+    h._made_after_inputs = None  # made at its seating
     return h
 
 
@@ -5439,6 +5522,8 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
                 else int(record["stationed_after_inputs"])
             ),
         )
+        if record.get("made_after_inputs") is not None:
+            h._made_after_inputs = int(record["made_after_inputs"])
         # seated under the first seating's identity and door (package 37g); the reseats'
         # acts move them on as the replay reaches them. A save from before has one
         # identity throughout.
@@ -5504,6 +5589,12 @@ def place_words_of(world: Any, person: Any) -> str:
     people = getattr(world, "people", None)
     where = people.effective_place(person) if people is not None else person.where
     return place_words(where)
+
+
+def _a_bell(sb: StandBy) -> bool:
+    """Whether a stand-by is for a bell, which is struck whatever happens."""
+    spec = R.EVENTS.get(sb.event) if sb.event is not None else None
+    return spec is not None and spec.kind == "clock.bell"
 
 
 def _bells_to_come(now: Any) -> list[tuple[str, str]]:
@@ -5816,12 +5907,13 @@ def _parts_of(sb: StandBy) -> tuple[StandBy, ...]:
 
 def holder_of(world: Any, station: str) -> Any:
     """Who holds a station now: its harness, or the player's seat at it (`agents.seat`),
-    held and not released; None otherwise."""
+    held and not released; None otherwise. Now, in play and in a replay alike (nudge 555): a
+    harness that a replay has made ahead of its time (`Harness.awaited`) holds nothing."""
     from freesail.agents.agent import station_name
 
     name = station_name(station)
     held = (getattr(world, "agents", None) or {}).get(name)
-    if held is not None and not held.agent.released:
+    if held is not None and not held.awaited and not held.agent.released:
         return held
     seat = getattr(world, "player_seat", None)
     if seat is not None and seat.station.name == name and not seat.agent.released:

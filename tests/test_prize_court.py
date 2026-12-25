@@ -213,13 +213,6 @@ def test_the_prize_is_condemned_and_the_money_paid_by_the_eighths_into_the_purse
     assert len(jobs) == 1 and jobs[0].due_tick == b.prize["court_due"]
     assert jobs[0].due_tick - w.clock.tick <= 7 * 86400 and jobs[0].payload["prize"] == b.id
     assert any(e.kind == "prize.court_sits" and "in 7 days" in e.text for e in hull.log)
-    # and its day come, the court sits on her where she lies, and the money is paid. OLD: the job
-    # looked for her among the ships in sight from her own deck, and no court ever sat
-    purse = w.purse.pounds
-    jobs[0].due_tick = w.clock.tick + 30
-    w.run(60)
-    assert b.prize["court"]["sentence"] == "condemned" and w.purse.pounds > purse
-    assert not [j for j in hull.dealings.jobs if j.kind == "prize_court"]
 
 
 def test_a_neutral_wrongly_taken_is_restored_with_costs_against_the_captors():

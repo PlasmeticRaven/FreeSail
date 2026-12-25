@@ -7,7 +7,7 @@
 format: 1
 built: '2026-12-23'
 tool: tools/build_charts.py
-build_hash: 27cae244f993dbb1
+build_hash: 56efe641647cb76d
 levels:
   '0':
     cell_sec: 150.0
@@ -433,14 +433,14 @@ regions:
         south_sec: 179808
         west_sec: -13632
         min_depth_m: -1.4
-        bytes: 176598
-        sha256: 8265a8f14d1795946700de734a745b8acab08b30049337c26cb1f7e165962fcc
+        bytes: 176746
+        sha256: 60b88801bb0a201a88794af94ea3a081dd18ea48725d22d163017d6d41717641
       - name: 179808_-12096
         south_sec: 179808
         west_sec: -12096
         min_depth_m: 40.2
-        bytes: 159764
-        sha256: 0c324ee3094e9349407c3319ae2dc14e323ed01e741d6105b231b36aba77c396
+        bytes: 160965
+        sha256: e43f86d3aeaa62f7e4f4eef07f9d56d08068035bf7c891bd03f60c0e50bb45ea
       - name: 181344_-25920
         south_sec: 181344
         west_sec: -25920
@@ -493,14 +493,14 @@ regions:
         south_sec: 181344
         west_sec: -13632
         min_depth_m: -4.2
-        bytes: 142999
-        sha256: 8577ce86ab9f44093b5bfb33b4cceab74aebd53fa89b6132c8143f3a3f5194a7
+        bytes: 143420
+        sha256: b2e0ca5291daaafb0c4d90378307d0fb8acc3542b163e8b4d4f2db3db6e3390c
       - name: 181344_-12096
         south_sec: 181344
         west_sec: -12096
         min_depth_m: -1.5
-        bytes: 120583
-        sha256: 4be39bac4a50ef78fd42cb69aa500b72f1b8465e5507f74bc000e164a410339a
+        bytes: 120723
+        sha256: 6918647f2694eb1b70414d4681ba4fcfe7919959cc9d85210db740b5e53ce11d
       - name: 182880_-25920
         south_sec: 182880
         west_sec: -25920
@@ -1119,17 +1119,6 @@ regions:
         note: rocks, unmoved
       patches: 4
       ways: 2
-    - file: overrides/channel-west/dartmouth.yaml
-      sheet: no period sheet read, as overrides/channel-mid/dartmouth-torbay.yaml says; the channel's
-        depths from Imray 1874's directions
-      source: Imray 1874, 'Dartmouth', p. 69; White 1835, 'Coast of England', pp. 39 to 41
-      units: fathoms
-      datum: low water (Imray's 'at low water', taken as low water of spring tides; UNVERIFIED)
-      datum_above_chart_datum_m: 0.8
-      datum_above_sure: JUDGEMENT
-      control_points: null
-      patches: 0
-      ways: 1
     - file: overrides/channel-west/falmouth-helford.yaml
       sheet: Dummer 1698, 'The harbour of Falmouth' (RMG P/34A(37)), seen at the museum's display size
         for the shore's shape; Mackenzie's survey of 1774 to 1775 (UKHO Archive) not seen
@@ -1338,7 +1327,7 @@ regions:
         plymouth-shore: 19201
     fill_to_chart_datum: true
     coarse_of_harbours: true
-    feature_count: 227
+    feature_count: 229
     features_by_kind:
       anchorage: 20
       bank: 4
@@ -1355,6 +1344,7 @@ regions:
       mark: 1
       mill: 1
       place: 10
+      road: 2
       rock: 47
       shoal: 6
       tower: 1
@@ -1374,9 +1364,9 @@ regions:
           figures:
             '2':
               cells: 17280000
-              held: 3394349
-              intertidal: 82571
-              at_floor: 24882
+              held: 3394923
+              intertidal: 82083
+              at_floor: 24761
               highest_m: 618.9
             works: []
         falmouth:
@@ -1584,9 +1574,9 @@ regions:
           figures:
             1s:
               points: 623665
-              held: 308937
-              intertidal: 9110
-              at_floor: 12442
+              held: 312624
+              intertidal: 6029
+              at_floor: 11267
               highest_m: 205.6
               raise_m:
               - 2.99
@@ -1750,9 +1740,9 @@ regions:
         - name: 180832_-13120
           south_sec: 180832
           west_sec: -13120
-          held: 77651
-          bytes: 83153
-          sha256: 6dcb63d13a74f1b56bcfa019dc008597f67f3c921c29ffa28a992ccf764a467b
+          held: 77116
+          bytes: 83690
+          sha256: a458bf483e82871636a6c8e08bd9fbd821ed9589e3d07dafde0999519d00b333
         - name: 180832_-13632
           south_sec: 180832
           west_sec: -13632
@@ -1804,15 +1794,15 @@ regions:
         - name: 181344_-12608
           south_sec: 181344
           west_sec: -12608
-          held: 3169
-          bytes: 6619
-          sha256: 44b5aa5fad0ce7ce6b73cb5b6129ce0ea4988198ddf303036198161e5d357af4
+          held: 4380
+          bytes: 8392
+          sha256: 46be804bff6787e05848a48d4f13351b2dd35b153bf6e3caf8b7037b9d2dc844
         - name: 181344_-13120
           south_sec: 181344
           west_sec: -13120
-          held: 187821
-          bytes: 184497
-          sha256: 8cafd4bffcda2cf6b717c42d1c323ea58f91d3e8dc44d524f99b31762c085c67
+          held: 190832
+          bytes: 187478
+          sha256: 28387760e18670906a582155cb4e9e66336294f12137450dd21339ed0ebb576a
         - name: 181344_-13632
           south_sec: 181344
           west_sec: -13632
@@ -1943,9 +1933,9 @@ regions:
         - name: 179808_-13632
           south_sec: 179808
           west_sec: -13632
-          held: 39596
-          bytes: 57301
-          sha256: a01652416488e04f2985937b6b45193d8086af028e32abaac8327a0b4b1e501c
+          held: 39584
+          bytes: 57390
+          sha256: 5f23f25363b4ad2d5ce82484c70ba50407752acb0c9faa18366d71394dc77a75
         - name: 179808_-15168
           south_sec: 179808
           west_sec: -15168
@@ -1997,9 +1987,9 @@ regions:
         - name: 181344_-13632
           south_sec: 181344
           west_sec: -13632
-          held: 208892
-          bytes: 264635
-          sha256: 30868eb842ae86030efcaa44984e2ccde2f888521de1c1c07a9a51cbc41bebff
+          held: 209478
+          bytes: 265425
+          sha256: ace17f7c33902dbc65c9e0a3a10eb3ff7def68faa8003dc118ed0203b126a376
         - name: 181344_-15168
           south_sec: 181344
           west_sec: -15168
@@ -2282,58 +2272,58 @@ regions:
         south_sec: 180832
         west_sec: -12864
         min_depth_m: 9.3
-        bytes: 93805
+        bytes: 93585
         harbour: dartmouth-torbay
-        sha256: 2c573af876938cfb165e04e0768354015bf4df513c8e24f4a0e0e937937dbf76
+        sha256: 35fdf3ad6d20cedf071caddaa0981399dc74037956dfadeffc90a172b60bda1b
       - name: 180832_-12608
         south_sec: 180832
         west_sec: -12608
         min_depth_m: 38.4
-        bytes: 71340
+        bytes: 72926
         harbour: dartmouth-torbay
-        sha256: f7fd9ff4da49db4a6503ce6555ddc6791bfdc7035a854d9601b6144308d6580e
+        sha256: 7191dee54e49b6c78b41f71d519deeb5648638667ed18c398aca915a46e07fcd
       - name: 181088_-13120
         south_sec: 181088
         west_sec: -13120
         min_depth_m: 0.0
-        bytes: 64552
+        bytes: 66181
         harbour: dartmouth-torbay
-        sha256: 0043a6b510c7b73adaa50166e9deb25a83100de6afc5b7c96b3a904309b94397
+        sha256: f2178ea7afed08c29491b8c07eee2280ff366d95f7eeaac9106f452e3a805b10
       - name: 181088_-12864
         south_sec: 181088
         west_sec: -12864
         min_depth_m: 0.0
-        bytes: 85172
+        bytes: 86683
         harbour: dartmouth-torbay
-        sha256: 994760c2bfe1f59e3fa221c77fcd6117d50109df2ecb7d8de31118e3060029cf
+        sha256: 32692d9ded44ebd0fe58511df9e960a35f4ac33e4237adf6b84a5808e6102abf
       - name: 181088_-12608
         south_sec: 181088
         west_sec: -12608
         min_depth_m: 9.7
-        bytes: 76508
+        bytes: 76646
         harbour: dartmouth-torbay
-        sha256: 7f25840dedbef5d82b3ba556ff7ca843937d4d858c26db960f33c49fd7fcc4e9
+        sha256: 84c3bfc2d5ca613cce97902cc2bc5cd72f73df551464e812d81b050b457a61d4
       - name: 181344_-13120
         south_sec: 181344
         west_sec: -13120
         min_depth_m: 0.0
-        bytes: 52872
+        bytes: 54816
         harbour: dartmouth-torbay
-        sha256: 73846fd28b1fe06904675799255c310407c4c944dafea1c0ac69ed0ae68d4901
+        sha256: c30ac93a846d79f682e777ff1a3dcef597337a997108e74da54839ca45067c86
       - name: 181344_-12864
         south_sec: 181344
         west_sec: -12864
         min_depth_m: -2.9
-        bytes: 66111
+        bytes: 68360
         harbour: dartmouth-torbay
-        sha256: 5a8a99b61119aac5fcfbca3e78aee8ca552665fad972d1848a51521925994892
+        sha256: 76261657d523d3c0b8b1dfdb9dad73c3928b12ef18b32789578070cbc33f5e51
       - name: 181344_-12608
         south_sec: 181344
         west_sec: -12608
         min_depth_m: -3.2
-        bytes: 79410
+        bytes: 82587
         harbour: dartmouth-torbay
-        sha256: b6dffece95934350310f9d247929ab4166fd5e9ca9572f2cfc101d33ef62b5b9
+        sha256: be0ad0d99938d9bf103e69890c28db0fa85d987bd664b2fe510cad7185d46095
       - name: 181600_-13120
         south_sec: 181600
         west_sec: -13120
@@ -2345,16 +2335,16 @@ regions:
         south_sec: 181600
         west_sec: -12864
         min_depth_m: -2.1
-        bytes: 63892
+        bytes: 63845
         harbour: dartmouth-torbay
-        sha256: d732a6ecfa4dd908876410d3b5e836505db919a711c53f29a013b9f8306ff4d8
+        sha256: 269e72491fe52cc769035d774a84c6d211247f7d99e638d537da15b0f20da827
       - name: 181600_-12608
         south_sec: 181600
         west_sec: -12608
-        min_depth_m: 0.0
-        bytes: 67370
+        min_depth_m: 0.1
+        bytes: 71470
         harbour: dartmouth-torbay
-        sha256: cc2aa430140ff9f80bc851281576bbb8f92bfff10b119dc38ae557889dfab748
+        sha256: 12aa03d6b453ab5fe668dbc284184941cb6c3d12fbb6516fe9d8122639511162
       - name: 181600_-9024
         south_sec: 181600
         west_sec: -9024
@@ -2584,24 +2574,41 @@ regions:
     index: features/channel-mid.index.json
     overrides:
     - file: overrides/channel-mid/dartmouth-torbay.yaml
-      sheet: no period sheet read (Mackenzie's survey of the coast east of Plymouth not reached from this
-        machine); the channel's depths from Imray 1874's directions
-      source: Imray 1874, 'Dartmouth', p. 69; White 1835, 'Coast of England', pp. 39 to 41
+      sheet: Collins 1693, chart 15, 'Dartmouth'
+      source: Collins 1693, Great Britain's Coasting Pilot, chart 15, 'Dartmouth'; Imray 1874, 'Dartmouth',
+        p. 69; White 1835, 'Coast of England', pp. 39 to 41
       units: fathoms
-      datum: low water (Imray's 'at low water', taken as low water of spring tides; UNVERIFIED)
+      datum: 'low water of spring tides (Collins, of all his sheets: ''the depths of water are all put
+        down at low-water on spring tydes'')'
       datum_above_chart_datum_m: 0.8
       datum_above_sure: JUDGEMENT
       control_points:
-      - name: Dartmouth Castle and St Petrox church
-        lat_deg: 50.3423
-        lon_deg: -3.5637
-        note: the features file's position (the modern chart's, moved 120 m to the grid's land); the patch
-          is drawn on the grid, not georeferenced from a sheet
-      - name: Kingswear Castle
-        lat_deg: 50.3407
-        lon_deg: -3.5615
-        note: the features file's position
-      patches: 2
+      - name: Dartmouth Castle's point
+        lat_deg: 50.3416
+        lon_deg: -3.565
+        note: 144 m off by the fit
+      - name: the head of Warfleet cove
+        lat_deg: 50.343
+        lon_deg: -3.5735
+        note: 173 m off
+      - name: Kingswear Point
+        lat_deg: 50.3479
+        lon_deg: -3.5738
+        note: 107 m off
+      - name: the creek north of Kingswear, its south side
+        lat_deg: 50.3503
+        lon_deg: -3.5712
+        note: 125 m off
+      - name: the same creek, its north side
+        lat_deg: 50.3524
+        lon_deg: -3.5706
+        note: 108 m off
+      - name: the point south of Old Mill bay
+        lat_deg: 50.3604
+        lon_deg: -3.5796
+        note: 60 m off
+      patches: 0
+      ways: 3
     - file: overrides/channel-mid/st-malo.yaml
       sheet: Bellin 1764, 'St Malo et environs', Petit Atlas Maritime t. V no. 44 (David Rumsey 6903.531,
         Internet Archive dr_st-malo-et-environs-6903531), read at full resolution
@@ -2668,8 +2675,13 @@ regions:
         north: 48.7
         west: -2.12
         east: -1.98
+    ground:
+      file: ground/channel-mid.yaml
+      cells:
+        dartmouth-castle: 1000
+        dartmouth-shore: 28160
     fill_to_chart_datum: true
-    feature_count: 123
+    feature_count: 124
     features_by_kind:
       anchorage: 15
       bank: 4
@@ -2683,6 +2695,7 @@ regions:
       ledge: 10
       light: 10
       place: 7
+      road: 1
       rock: 13
       shoal: 1
       tower: 3
@@ -7329,7 +7342,7 @@ regions:
         east: -5.78
     fill_to_chart_datum: true
     skip_dry_tiles: true
-    feature_count: 100
+    feature_count: 101
     features_by_kind:
       anchorage: 15
       bank: 2
@@ -7343,6 +7356,7 @@ regions:
       light: 6
       mark: 2
       place: 1
+      road: 1
       rock: 9
       shoal: 1
       tower: 10
@@ -9516,7 +9530,7 @@ regions:
         west: -0.74
         east: -0.6
     fill_to_chart_datum: true
-    feature_count: 107
+    feature_count: 111
     features_by_kind:
       anchorage: 34
       castle: 9
@@ -9527,6 +9541,7 @@ regions:
       ledge: 1
       light: 1
       place: 1
+      road: 4
       rock: 9
       shoal: 3
       tower: 2
@@ -10796,7 +10811,7 @@ regions:
         west: 3.02
         east: 3.12
     fill_to_chart_datum: true
-    feature_count: 89
+    feature_count: 92
     features_by_kind:
       anchorage: 16
       bank: 1
@@ -10810,6 +10825,7 @@ regions:
       light: 2
       mark: 1
       place: 2
+      road: 3
       rock: 7
       shoal: 3
       tower: 4
@@ -16839,7 +16855,7 @@ regions:
         west: 12.59
         east: 12.63
     fill_to_chart_datum: true
-    feature_count: 123
+    feature_count: 125
     features_by_kind:
       anchorage: 33
       castle: 14
@@ -16849,6 +16865,7 @@ regions:
       ledge: 3
       light: 5
       mark: 1
+      road: 2
       rock: 2
       shoal: 8
       tower: 1
@@ -19145,11 +19162,6 @@ sources:
       sha256: a3c93eb8075796a2952319932b3fab3926143a6e0f1bb1e629cda5de4a9fc261
       bytes: 7287592
       file: gebco_2025_s31.40_n36.07_w-10.82_e-5.72_ascii.zip
-    - url: https://download.gebco.net/api/queue/download/GEBCO_18_Dec_2026_9e1180b52902
-      retrieved: '2026-12-18'
-      sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
-      bytes: 2702066
-      file: gebco_2025_s48.05_n51.40_w-3.80_e-0.60_ascii.zip
     - url: https://download.gebco.net/api/queue/download/GEBCO_18_Dec_2026_ed6459163eef
       retrieved: '2026-12-18'
       sha256: 007a12aa3020ed390141ce2fe3e68939e30475765dfe9dd9c6c992a1c61b31cb
@@ -19171,6 +19183,12 @@ sources:
       sha256: 9b2cc75bc098fe7cae5f0c52cb3bf2c039b5ad4557d9f9458d8a52892d8fd652
       bytes: 4874675
       file: gebco_2025_s47.65_n51.35_w-7.40_e-2.40_ascii.zip
+    - url: 'https://download.gebco.net/api/queue (gebco_2025_global, ascii, {''south'': 48.05, ''north'':
+        51.4, ''west'': -3.8, ''east'': -0.6})'
+      retrieved: '2026-12-18'
+      sha256: 59e70c3d7655c72ad853f9a8406d659956ed90de6cb08019381bc98931804d9a
+      bytes: 2702066
+      file: gebco_2025_s48.05_n51.40_w-3.80_e-0.60_ascii.zip
     - url: https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/ice_surface_elevation/geotiff/gebco_2025_geotiff.zip
       retrieved: '2026-11-14'
       sha256: 55d6c08b99a859cdf97dff07a2d41a2be5e52fec518606156450abf056a8e8eb
@@ -19361,16 +19379,6 @@ sources:
       sha256: f5b4fa506e96e1d8aa7cd25f9bf14fa5580ec3d6c5ff58e9cdaae402710738a0
       bytes: 80852256
       file: emodnet_dtm2024_elevation_max_31.50_35.97_-10.72_-5.82.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
-      retrieved: '2026-12-18'
-      sha256: a66ed778e9408347119c58507bcb978bebb535f8c3e47daf32a7f55d656e338d
-      bytes: 34912544
-      file: emodnet_dtm2024_elevation_48.15_51.30_-3.70_-0.70.nc
-    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
-      retrieved: '2026-12-18'
-      sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
-      bytes: 34912184
-      file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
     - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(45.6):(48.3)%5D%5B(-5.15):(-0.7)%5D
       retrieved: '2026-12-18'
       sha256: d23642b1f77beb49bd1247b1f74df0384704b4eab669ba9af41ffac523c136aa
@@ -19411,6 +19419,16 @@ sources:
       sha256: 81530f2b04a2b82f3f7258ed3ad1bd6196224c1e4064c9bdadd1dd2097fe3c62
       bytes: 62031992
       file: emodnet_dtm2024_elevation_max_47.75_51.25_-7.30_-2.50.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
+      retrieved: '2026-12-18'
+      sha256: a66ed778e9408347119c58507bcb978bebb535f8c3e47daf32a7f55d656e338d
+      bytes: 34912544
+      file: emodnet_dtm2024_elevation_48.15_51.30_-3.70_-0.70.nc
+    - url: https://erddap.emodnet.eu/erddap/griddap/bathymetry_dtm_2024.nc?elevation_max%5B(48.15):(51.3)%5D%5B(-3.7):(-0.7)%5D
+      retrieved: '2026-12-18'
+      sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
+      bytes: 34912184
+      file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
     status: fetched
   shom_homonim:
     name: SHOM MNT bathymétrique de façade Atlantique (projet HOMONIM), 100 m
@@ -19557,7 +19575,7 @@ sources:
       sha256: 29c5876ddf2b21b1d161d9a78851c32cbb7ae74830fa9c804fe06aaabc44cc99
       bytes: 1028512
       file: Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
-    status: fetched
+    status: fetched in an earlier build
   ticon:
     name: 'TICON: TIdal CONstants based on GESLA sea-level records'
     licence: CC-BY-4.0
@@ -19650,6 +19668,21 @@ sources:
     - the patches (data/charts/overrides)
     fetched: []
     status: transcribed by hand into data/charts/features and data/charts/overrides
+  historic_england_nhle:
+    name: Historic England, the National Heritage List for England
+    licence: OGL-3.0
+    licence_name: Open Government Licence v3.0
+    licence_text: docs/references/licences/ogl-3.0.md
+    attribution: '© Historic England 2026. Contains Ordnance Survey data © Crown copyright and database
+      right 2026. The National Heritage List for England, used under the Open Government Licence v3.0,
+      https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the places of the castles
+      of Dartmouth and Kingswear.'
+    datum: 'none: places alone (the National Grid)'
+    home: https://historicengland.org.uk/listing/the-list/
+    used_for:
+    - the places of two marks (data/charts/features/channel-mid.yaml)
+    fetched: []
+    status: read by hand into the features (read 2026-12-23, the terms with them)
   os_trig_archive:
     name: Ordnance Survey, the complete triangulation archive (CSV of 2015-09-17)
     licence: OGL-3.0
@@ -19732,15 +19765,17 @@ attribution: 'The chart''s data are not for navigation. GEBCO Compilation Group 
   it, as some islets, rocks and shoals were that those soundings do not show; its entry says which. Some
   heights are judged from this chart''s own land. No modern chart is distributed here. The master''s tide
   tables and the period''s words on the streams are taken from Steel (1794), Moore (1799), Bowditch (1802),
-  Whewell (1833) and the works named in data/tides, out of copyright by their age. Contains OS data ©
-  Crown copyright and database right 2026 (the triangulation archive), used under the Open Government
-  Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the heights
-  of twenty-three pillars and stations, to check the land''s heights against. Institut national de l''information
-  géographique et forestière (IGN), Fiches signalétiques des points géodésiques et des repères de nivellement,
-  last updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte: the heights of eight
-  sites, to check the land''s heights against. Institut national de l''information géographique et forestière
-  (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr, Licence Ouverte 2.0: the
-  height of the Île de Batz, to check the land''s heights against.'
+  Whewell (1833) and the works named in data/tides, out of copyright by their age. © Historic England
+  2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The National Heritage
+  List for England, used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
+  the places of the castles of Dartmouth and Kingswear. Contains OS data © Crown copyright and database
+  right 2026 (the triangulation archive), used under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/:
+  the heights of twenty-three pillars and stations, to check the land''s heights against. Institut national
+  de l''information géographique et forestière (IGN), Fiches signalétiques des points géodésiques et des
+  repères de nivellement, last updated 30 November 2026 by their record on data.gouv.fr, Licence Ouverte:
+  the heights of eight sites, to check the land''s heights against. Institut national de l''information
+  géographique et forestière (IGN), RGE ALTI, last updated 1 October 2026 by its record on data.gouv.fr,
+  Licence Ouverte 2.0: the height of the Île de Batz, to check the land''s heights against.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

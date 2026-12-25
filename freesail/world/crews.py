@@ -620,12 +620,6 @@ def _to_full(vessel: Any) -> None:
         rig_gear_drag(crew, crew.fishery)  # the trawl down on the body again (package 56)
     brain = vessel.brain
     if brain is not None:
-        if vessel.plan and vessel.plan[0][0] == "anchor" and brain.lies_for_the_court():
-            # a prize brought in asleep (carried fault 221): woken under her topsails with no
-            # anchor down, she was two hours under way off the road she had lain in
-            from freesail.world.command import laid_at_her_anchor
-
-            laid_at_her_anchor(crew)
         brain.fold_in(crew.captain)
     seated = any(not h.agent.released for h in crew.agents.values())
     crew.record(

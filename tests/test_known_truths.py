@@ -6587,7 +6587,12 @@ def test_truth_7b_104_a_player_without_food_or_sleep_reads_the_urgent_lines_and_
     )
     assert answers["drink"].text.startswith("You drink at the scuttle-butt")
     assert answers["sleep at night"].text.startswith("You turn in below, in the cabin.")
-    assert said[-1][1:] == ("notable", "You wake, rested, on the quarterdeck.")
+    # carried fault 314 (the owner, 24 December 2026): rested, he wakes where he slept. OLD: "You
+    # wake, rested, on the quarterdeck."
+    assert said[-1][1:] == (
+        "notable",
+        "You wake, rested, in the cabin. Say 'come on deck' when you will come up.",
+    )
     cap = world.people.captain
     assert world.needs.words(cap) == "" and not cap.needs.asleep
     # an unseated person's needs never show
@@ -10038,9 +10043,11 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     """Spec M7 §22 (the owner's requirement of 2026-10-17): the business's region is
     wherever the player's ship is; crossing the Channel's edge at 3° W her business
     becomes the mid-Channel's, that region is peopled once, and a convoy sailing beside
-    her is carried over whole. At seed 7 the schooner from six miles west of the edge
-    crosses within two hours before a westerly, and the business's regions entered read
-    the west then the mid-Channel."""
+    her is carried over whole. The schooner from six miles west of the edge crosses within
+    two hours before a westerly, and the business's regions entered read the west then the
+    mid-Channel, which is peopled with traders and with a convoy and her escort. Seed 1 and
+    not the file's 7 since package 147: ships bound to and from St Malo are drawn again, and
+    at 7 the draws end in traders alone."""
     from freesail.world.geo import Position, destination
 
     sc = Scenario(
@@ -10051,13 +10058,27 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(SEED, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -10072,6 +10093,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     crossed = None
     for _ in range(12):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             crossed = w.clock.tick
@@ -10079,6 +10101,8 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     assert crossed is not None and crossed <= 7200, (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before
+    # peopled, and not given the one ship of the hour's draw alone, which falls there too
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     assert all(not w.vessels.get(m).done for m in convoy.members)
 
 
@@ -13321,7 +13345,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
     # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
     # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
-    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on: her
+    # marks lie at a mile, and she runs past them, to 1.25 miles in this wind and 1.44 in a
+    # south-wester (the play's reader), so she is asked for within 1.5 (1.1 before)
     lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
     assert lugger.brain is None
     for ship in (raven, lugger):
@@ -13329,7 +13355,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
         assert not ship.struck and not ship.prize, (ship.name, ship.prize)
     beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
     assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
-    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
+    mile = units.NAUTICAL_MILE
+    assert all(bearing_and_distance(leg[1], beat)[1] < 1.1 * mile for leg in lugger.plan)
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.5 * mile
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
@@ -19461,10 +19489,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
 def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
-    2026-11-13: they stay shut);
+    three and the way out by the track to sea for three: Genoa's, Cartagena's and Oran's, whose
+    harbours the grid's modern moles close (the lead's rulings of 2026-11-13: they stay shut).
+    Old: St Malo's too, held shut because her only way over the grid's water was said to be the
+    Décollées; the grid has the Grande Porte, and her track goes by it (package 147, carried
+    fault 184; 7-1085);
     every other port has a way in and out clear of the land, and every way in but Royan's
     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
@@ -19476,7 +19505,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
+    # old: 24 and 24; then these and St Malo
+    assert ins == outs == {"genoa", "cartagena", "oran"}
     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
         assert pid not in ins | outs, pid
