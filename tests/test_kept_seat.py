@@ -1210,6 +1210,34 @@ def test_the_line_lets_go_our_captain_on_a_visit_and_not_the_captain_of_the_ship
     assert "There is no" not in theirs.serve("readings", {}) and theirs.phase == remote.STATION
 
 
+@pytest.mark.parametrize("door", ["alive", "killed", "closed"])
+def test_the_owner_a_visitor_aboard_a_ship_lets_her_captain_go_as_from_home(tmp_path, door):
+    """The ships session's should: the player's captain is a guest aboard the X, where his orders
+    are refused. The line is the owner's hand and no order, there as at home, for her captain
+    and for the officer left aboard our own ship."""
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    w, _brig, hull = _brig_alongside()
+    g, our_ship = Game(tmp_path, world=w), w.ship.name
+    theirs = _door(g, "captain", "X", "another-made-up-model")
+    ours = _door(g, "officer")
+    h, hers = w.own.agents[OFFICER], hull.agents["captain"]
+    him = w.own.people.captain
+    assert w.submit("send the boat to the merchant brig with the captain").kind != "order.rejected"
+    _run_until(w, lambda: him.hull == hull.id and w.ship.name == "X", 1.5)
+    if door == "closed":
+        theirs.close()
+    refused = w.submit("stand down the captain")
+    assert refused.kind == "order.rejected" and not hers.agent.released
+    desk = g.driver.desk
+    said = desk.owner_lets_go("stand down the captain of the X")
+    assert said == "The captain's station of the X is let go, at your word."
+    assert hers.agent.released and not h.agent.released
+    said = desk.owner_lets_go(f"stand down the {OFFICER} of the {our_ship}")
+    assert said == f"The {OFFICER}'s station of the {our_ship} is let go, at your word."
+    assert h.agent.released and ours is not None
+
+
 def test_the_line_lets_go_a_prizes_captain_by_the_post_he_has_in_her(tmp_path):
     """The ships session's second: our officer has the prize as her captain when his door
     closes, and another model has our watch."""

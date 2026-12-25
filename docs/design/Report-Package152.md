@@ -452,7 +452,7 @@ Played by the ships session on 109f645f joined with its tip. Our captain, a mode
 
 **Now** the post and the ship come from `movement.own_post`: "stand down the captain of the Amazon" lets ours go, and an officer who has a prize is let go as her captain. The notice, the half hour's end and the words after the line all name the same post. **Where two ships of one name answer, neither is let go:** the owner is told which there are, whose they are, whether kept or held, and a line for each, by her number. Three tests type back the line that the game itself gave, or gives for each. Three faults planted, all caught.
 
-A station whose post is in the ship the player's orders go to is let go by the line only while it is kept; otherwise the line is the order it always was.
+A station whose post is in the ship that hears the player's orders is let go by the line only while it is kept; otherwise the line is the order it always was. Where the player is a visitor aboard a ship, she hears no order of his, and there the line lets her stations go as it does from home (the ships session's should).
 
 **The false parting** (a must of package 138's builder, in the merged tip): a visiting captain's station let go is said to have parted from the play when the game is replayed. The kept seat reaches it by all three of its ends, played: the half hour, the owner's line, and a no on record. The test is `test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads`, and it is red until the ships session's mend is merged.
 

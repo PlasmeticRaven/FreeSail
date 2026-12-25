@@ -1270,8 +1270,14 @@ class Desk:
         return seat if self._is_kept(seat) or (self._keeps(seat) and not here) else None
 
     def _where_orders_go(self, harness: Any) -> bool:
-        """Whether a station's post is in the ship the player's orders go to."""
-        return self._post_of(harness)[0] == str(getattr(self.world().own, "id", ""))
+        """Whether a station's post is in the ship that hears the player's orders: a visitor
+        aboard her gives none, and there the line is the owner's hand as it is from home."""
+        from freesail.world.movement import visitor_at_prompt
+
+        world = self.world()
+        if self._post_of(harness)[0] != str(getattr(world.own, "id", "")):
+            return False
+        return visitor_at_prompt(world.ship) is None
 
     def owner_lets_go(self, text: str) -> str | None:
         """A line typed in the owner's own window (the page's order line, the console's prompt)
