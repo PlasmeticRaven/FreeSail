@@ -3966,3 +3966,8 @@ STAGE 3 ORDER ABOVE c3fe2e17: 138's rows commit; 4fb3889f (not 97cbabfb); then l
 [13:36] MY MISREADING: "the pumps are never manned" WRONG (clipped log line: 0 was "the pumps losing"); pumps manned seven times, first at 2010. CORRECT TO THE OWNER (in the 13:3x message).
 [13:36] Trace stopped (mine): chart clean (both cases pass at a333a48a); chart told 13:38. wtTrace removed.
 [13:36] SHIPS' ORDER: (a) _hands_in commit; (b) 399's third must 0534493d (+408's one condition or not), named -> play reader delta; (c) merged tip's commit (two musts + S1) -> 138 reads 1-2, officer's reader S1.
+
+[13:41 UTC 25 Dec] Docs tip b04fb376 (nudge 616). NEXT NUDGE 617. NEXT FREE FAULT 409.
+[13:41] A FAST TEST RED ON 312261d2 ALONE (found by 152; confirmed by me on wtComb3b; log comb3b-ashore-FAIL.log): tests/test_orders_places.py::test_the_player_ashore_is_out_of_hail_of_the_ship_and_cannot_send_her_boat (words changed by 88af0b49). NO CLOUD RUN EXISTS ON 312261d2: I CUT STAGE 3 ON A TIP WITH NO CHECK (my slip; told ships in 616; TELL THE OWNER). Into ships' commit above 312261d2 as a MENDED TEST: TWO READERS (officer's reader + play reader) for that one change.
+[13:41] 368's three commits ARE IN 312261d2 (ancestry checked): so the merged tip, 148's join and 152's join all need the _hands_in commit too. WHEN SHIPS NAMES: (a) _hands_in commit -> view reader; tell 148 and 152 its hash; (b) commit above 312261d2 -> 138 (musts 1-2), officer's reader (S1 + the mended test), play reader (the mended test); tell 148 and 152.
+[13:41] Trigger trig_01U3XniwpK65oHK3aXNtXTX6 to 152 DISABLED unfired (it wrongly said 368 is not in 312261d2); replaced by trig_01Xu1Qt3VwWqsQpa33DG6me3 (FIRE AT 13:43).
