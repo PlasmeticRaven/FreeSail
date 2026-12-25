@@ -43,7 +43,7 @@ before Plymouth's.
 | deep water about it at the chart's datum (over 5.6 m) | a channel 170 m wide | 185 m all round |
 | the mooring | 50.3525 N 3.5750 W | 50.3528 N 3.5748 W, above the quay, 3 fathoms, 14 ft at the most |
 | the quay | 50.3515 N 3.5785 W | 50.3516 N 3.5780 W, the Boat Float, whose south and west sides were the town's quay from 1585 |
-| the least water on the way in and out, at the datum | 3.1 m | 5.0 m, in the Range |
+| the least water on the way in and out, at the datum | 3.1 m | 7.3 m, at 50.3329 N 3.5363 W, between the open sea and the Range (this said 5.0, which the chart's reader could not find; 6.4 m within 50 m of the track) |
 | Dartmouth Castle | in the river's mouth | 156 m west, on its rock |
 | Kingswear Castle | in the river's mouth | 190 m north-east, on its rock |
 
@@ -91,7 +91,7 @@ the old chart and on the new, 1.6 and 1.5 miles off. Every assertion of the walk
 
 | day | before | now |
 |---|---|---|
-| `channel-east`, which begins in Torbay | 92e8a3a7b3679757 | ed627987ca7edab0: one line of 606, "The land is out of sight", at 2,100 s for 2,040; her end the same to the bit |
+| `channel-east`, which begins in Torbay | 92e8a3a7b3679757 | ed627987ca7edab0: one line of 606 by its words (and one more by the place under them, for Kingswear Old Castle has moved), "The land is out of sight", at 2,100 s for 2,040; her end the same to the bit |
 | `prize-home`, `merchant-schooner-plymouth`, `merchant-ship`, `lugger-roscoff`, `dispatches-falmouth`, `merchant-brig`, `merchant-cutter`, `smack-falmouth`, `the-channel-observed`, `spithead`, `blockade` | | the same, every line |
 
 She keeps the land a minute longer for the cliffs of Torbay, which stand higher.
@@ -171,7 +171,13 @@ and 50.3491 N 3.5725 W. *Part of the cause is in the planner, by reading and at 
 reached from two miles off, and nine of the ten here lie nearer than that to the anchorage, so he shapes for the next, and the next, a
 minute apart. The pilot's own conn goes by the marks (truth 7-1099). The lead has entered it as **carried fault 344, which this step leaves open:** its cure is the engine's, and not the chart's.
 
-## Two sentences put right after the step
+## Put right after the step, by its two readers
+
+- **Two truths.** 7-1118: the port's own tracks, each ten metres, in seven metres of water and more; with the old way out put back every other truth passed. 7-1119: Berry Head's end as it stands from Brixham road, and the
+  outer road's nearest shore; with Torbay's old cliffs put back only a checksum spoke. Both plants are found now, the cliffs by 7-1097 besides, for one tile holds a reach of the river too.
+- **Still to come, in a hash of its own:** Collins's 3 fathoms by the Kingswear shore, level with his anchor, which this report left out; and the Checkstone off Battery Point, "not more than a foot of water; it is
+  consequently very dangerous" (Imray 1874, p. 72), with the Castle ledge and the Old Castle rock. The rocks wait for the rule of the rocks' reach (carried fault 330): the way in passes some 100 m from Battery Point, by the reader's measure, and today's
+  cable would shut the harbour by it.
 
 - **The Homestone's own words** said "two hundred and twenty fathoms south of the Blackstone", which is White's; the chart lays it by Imray's four cables, and says that now.
 - **The pilot** promised "five fathoms and more"; he says "ten fathoms in the middle of the river and seven below the quay", which are Collins's.
