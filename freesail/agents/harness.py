@@ -1935,10 +1935,17 @@ class Harness:
         whatever it is until: the work stands, and the answer to the order said nothing of it. That
         the hands have come to one he was told waited is in his log for his next turn, and wakes
         nobody (nudge 615): there was nothing to do at it but stand by again, and a captain who
-        trimmed sails each glass had thirty-five turns for nineteen in eight hours."""
-        mine = [self.station.name, self.agent.seatings]
+        trimmed sails each glass had thirty-five turns for nineteen in eight hours. Nor does the
+        want of hands where they have come since, while his call was on its way: they are at it."""
+        mine, come = [self.station.name, self.agent.seatings], set()
         for e in reversed(lines):
-            if e.kind == "evolution.waiting" and list((e.data or {}).get("told") or ()) == mine:
+            data = e.data or {}
+            if list(data.get("told") or ()) != mine:
+                continue
+            work = (data.get("evolution"), data.get("subject"))
+            if e.kind == "evolution.manned":
+                come.add(work)
+            elif e.kind == "evolution.waiting" and work not in come:
                 return (WANTS_HANDS, e) if self._reaches(e) else None
         return None
 

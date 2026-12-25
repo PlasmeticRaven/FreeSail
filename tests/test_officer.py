@@ -4575,9 +4575,11 @@ def test_the_hands_of_an_order_are_said_once_and_the_answer_says_all_of_it_or_pa
     assert "for it yet" not in said[2]
 
 
-def test_hands_wanting_while_his_call_is_on_its_way_end_the_stand_by_he_asks_for(tmp_path):
+@pytest.mark.parametrize("come", [False, True], ids=["wanting still", "come since"])
+def test_hands_wanting_while_his_call_is_on_its_way_end_the_stand_by_he_asks_for(come, tmp_path):
     """The turn of his order comes without the hands for it while the model thinks, before its
-    stand-by reaches the game: it is not slept through."""
+    stand-by reaches the game: it is not slept through. Where they have come as well by then they
+    are at it, and he is not told that there are none (the view's reader on 96c0f7c6)."""
     from tests.test_door_follows import WEIGHTS, _desk
 
     w = make_world(7, "data/ships/cutter.yaml")
@@ -4600,10 +4602,17 @@ def test_hands_wanting_while_his_call_is_on_its_way_end_the_stand_by_he_asks_for
         w.run(1)
         if any(e.kind == "evolution.waiting" and (e.data or {}).get("told") for e in w.log):
             break
-    w.run(5)
+    at = w.clock.tick
+    for _ in range(900 if come else 5):
+        w.run(1)
+        if any(e.kind == "evolution.manned" and e.tick > at for e in w.log):
+            break
     assert not h.agent.standing_by
     reply("stand_by", until="eight bells")
     w.run(2)
+    if come:
+        assert h.agent.standing_by and h.agent.stand_by.words == "eight bells"
+        return
     said = [e.text for e in w.log if e.kind == "agent.resumed"][-1]
     assert HANDS_WANT in said and "while your call was on its way" in said, said
 
