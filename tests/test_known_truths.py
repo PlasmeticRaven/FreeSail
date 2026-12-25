@@ -6587,7 +6587,12 @@ def test_truth_7b_104_a_player_without_food_or_sleep_reads_the_urgent_lines_and_
     )
     assert answers["drink"].text.startswith("You drink at the scuttle-butt")
     assert answers["sleep at night"].text.startswith("You turn in below, in the cabin.")
-    assert said[-1][1:] == ("notable", "You wake, rested, on the quarterdeck.")
+    # carried fault 314 (the owner, 24 December 2026): rested, he wakes where he slept. OLD: "You
+    # wake, rested, on the quarterdeck."
+    assert said[-1][1:] == (
+        "notable",
+        "You wake, rested, in the cabin. Say 'come on deck' when you will come up.",
+    )
     cap = world.people.captain
     assert world.needs.words(cap) == "" and not cap.needs.asleep
     # an unseated person's needs never show

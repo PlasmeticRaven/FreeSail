@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -438,7 +439,8 @@ def test_an_order_in_the_domain_is_given_with_the_officers_actor_and_not_journal
         "By the officer of the watch: trimming sails.",
     ]
     assert all(e.severity is Severity.ROUTINE for e in accepted)
-    assert results(fake)[0] == "By the officer of the watch: setting the royals."
+    # the log's words, and whether there are the hands for it (carried fault 368)
+    assert results(fake)[0].startswith("By the officer of the watch: setting the royals. Not hands")
     assert len(world.journal) == before + 1  # `you have the deck` only: the captain's
     assert all(actor != "the officer of the watch" for _, actor, _ in world.journal)
     world.run(900)
@@ -2900,6 +2902,32 @@ def test_a_stand_by_with_the_deck_is_broken_by_danger_refused_what_cannot_end_an
     assert h2.agent.standing_by
 
 
+@pytest.mark.parametrize("until", ["a sighting", "a sighting, or tacked"])
+def test_a_wait_for_an_event_without_the_deck_ends_at_eight_bells_too(until):
+    """Carried fault 383: an officer without the deck, waiting for an event that did not come, was
+    waiting after nine hours. A false-alarm wake is better than a slept-through event: it ends at
+    the next eight bells, as with the deck, and says so, and he is told of it as he asks. A wait
+    for a bell or a time ends with that, and so has no other end; nor has one for anything urgent,
+    which waits for no one thing."""
+    world = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
+    h, _, _ = seated(world, [stand(until), "Awake.", stand("two bells"), "Again."], deck=False)
+    assert h.agent.standing_by and h.agent.stand_by.bound == "eight bells"
+    world.run(6000)
+    assert h.agent.standing_by  # 19:50
+    world.run(1200)
+    said = [x for x in lines(world, "agent.resumed") if "Eight bells" in x]
+    assert said == [
+        f"[officer of the watch] Eight bells, and {until} has not come; the officer of the watch "
+        "is sampled again."
+    ]
+    told = tools_mod.call(world, OFFICER, "stand_by", {"until": until})
+    assert told.endswith("sampled then, or at the next eight bells if it has not come."), told
+    for ends_itself in ("four bells", "an hour", "a sighting, or six bells", "an urgent event"):
+        told = tools_mod.call(world, OFFICER, "stand_by", {"until": ends_itself})
+        assert told.endswith("; you will be sampled then."), told
+        assert h.agent.stand_by.bound is None, ends_itself
+
+
 # The orders that brought every one of the 42 nudges and pauses of the detector in the
 # nine games of gate 5c's playtests (package 37g, item 5): the first 31 as the review's
 # reader lists them by tick (`docs/playtests/2026-10-05-gate-5c-review/evidence/
@@ -4109,3 +4137,434 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
     seat.route("stand down the officer")
     assert seat.agent.released
     assert other.readings["officers_reckoning"] is None
+
+
+# -- carried fault 353: a question wants no deck ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "asked, answer",
+    [
+        ("where am i", "Where am i: aboard the Amazon, on the quarterdeck."),
+        ("Where am I?", "Where am i: aboard the Amazon, on the quarterdeck."),
+        ("my keeping", "My keeping: You keep nothing, and nothing lies here."),
+        ("the wind", "The wind: 14 knots, from W"),
+        ("what is in sight", "What is in sight: "),
+        ("reckoning", "The reckoning: "),  # without its article, which the parser does not read
+    ],
+)
+def test_an_officer_without_the_deck_is_answered_a_question_put_as_an_order(asked, answer):
+    """`where am i` was refused a model at the officer's station, in his own ship, until the deck
+    was given him ("until then no order is given"), where the player at the same seat, a master
+    and a visitor were answered. It moves nothing: he is answered in the same words, has no deck
+    by it, and an order is refused him as before."""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    h = seat_officer(w, [Reply()])
+    w.run(1)
+    without = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+    assert without.startswith(answer), without
+    assert not h.agent.has_deck
+    assert not [e for e in w.log if e.kind == "agent.refused"]
+    for order in ("set the royals", "heave to", "where the wind is, steer"):
+        refused = str(tools_mod.call(w, OFFICER, "submit_order", {"text": order}))
+        assert "has not the deck" in refused, (order, refused)
+    w.submit("you have the deck")
+    assert str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked})) == without
+
+
+def test_a_question_asked_below_is_answered_with_where_it_is_to_be_had():
+    """What he may know where he stands is as it was: from the gunroom, the wind is on deck."""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    seat_officer(w, [Reply()])
+    w.run(1)
+    tools_mod.call(w, OFFICER, "submit_order", {"text": "go to the gunroom"})
+    w.run(120)
+    said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": "where am i"}))
+    assert "in the gunroom" in said, said
+    said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": "the true wind"}))
+    assert "to be had on deck" in said and "you are in the gunroom" in said, said
+
+
+# the reader's must on the first mend: a sail, a yard or a mast asked for by its name alone told an
+# officer below what only the deck can see. A model is answered as the player at the same seat is.
+SAILS_AND_SPARS = (
+    "the fore topsail",
+    "fore topsail",
+    "the topsails",
+    "the courses",
+    "the sails",
+    "the main yard",
+    "what is the main topmast",
+)
+ROOMS = {
+    "the booms": "The booms hold 12 spare spars",
+    "the sail room": "The sail room holds 21 sails.",
+    "the boatswain's store": "The boatswain's store holds 600 fathoms of spare cordage.",
+    "the ground tackle": "The best bower, 47 cwt, ",
+}
+
+
+@pytest.mark.parametrize("where", ("on deck", "in the gunroom", "asleep in the gunroom"))
+def test_an_officer_without_the_deck_is_told_no_sail_by_its_name(where):
+    """The captain has the sails set and taken in while he is there: he is told of none of them,
+    one or all, nor of a yard nor a mast's strain; and nothing of their state is in what he is
+    told instead. (The words he may use from the deck, `what is in sight`, are the test above.)"""
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    seat_officer(w, [Reply()])
+    w.run(1)
+    if where != "on deck":
+        tools_mod.call(w, OFFICER, "submit_order", {"text": "go to the gunroom"})
+        w.run(120)
+    for order in (None, "take in the fore topsail"):
+        if order is not None:
+            assert w.submit(order).kind != "order.rejected"
+            w.run(30)
+        if where == "asleep in the gunroom":
+            w.needs.take_in_hand(w.stations.holder(OFFICER)).asleep = "below"
+        for asked in SAILS_AND_SPARS:
+            said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+            assert said.startswith("The officer of the watch has not the deck"), (asked, said)
+            assert not re.search(r"sheeted|loosed|furled|gear|rating", said), (asked, said)
+
+
+def test_an_officer_without_the_deck_is_told_what_is_in_the_rooms_as_the_player_is():
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    w = hove_to_world()
+    h = seat_officer(w, [Reply()])
+    w.run(1)
+    for asked, answer in ROOMS.items():
+        said = str(tools_mod.call(w, OFFICER, "submit_order", {"text": asked}))
+        assert said.startswith(answer), (asked, said)
+    assert not h.agent.has_deck
+
+
+@pytest.mark.parametrize("place", ("the quarterdeck", "the gunroom"))
+def test_a_model_and_the_player_without_the_deck_are_answered_and_refused_the_same(place):
+    """At one seat, in one ship, each asked in his turn: the questions of the tests above, the
+    sails, the rooms, an order, and words that are neither. One answer for both."""
+    from freesail.agents.seat import seat_player
+    from tests.test_crews import hove_to_world
+    from tests.test_director import seat_officer
+
+    asked = [
+        *("where am i", "my keeping", "the wind", "the true wind", "what is in sight"),
+        *("reckoning", "the reckoning", "the depth", "my letters", "the time"),
+        *SAILS_AND_SPARS,
+        *ROOMS,
+        *("set the royals", "heave to", "sound the well", "distance to", "a comet"),
+    ]
+
+    def answers(who: str) -> dict[str, str]:
+        w = hove_to_world()
+        if who == "a model":
+            seat_officer(w, [Reply()])
+        else:
+            seat = seat_player(w, "officer", door="console")
+        w.run(1)
+
+        def ask(text: str) -> str:
+            if who == "a model":
+                return str(tools_mod.call(w, OFFICER, "submit_order", {"text": text}))
+            return str(seat.submit(text).text)
+
+        if place != "the quarterdeck":
+            ask(f"go to {place}")
+            w.run(120)
+        said = {text: ask(text) for text in asked}
+        # refused for want of the deck in each one's own form of the sentence
+        return {k: "no deck" if "has not the deck" in v else v for k, v in said.items()}
+
+    model, player = answers("a model"), answers("the player")
+    assert model == player
+    assert {k for k, v in model.items() if v == "no deck"} == {
+        *SAILS_AND_SPARS,
+        *("set the royals", "heave to", "sound the well", "a comet"),
+    }
+
+
+@pytest.mark.parametrize("ship", ["cutter", "merchant-brig"])
+def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(ship):
+    """Carried fault 368, asked by one who has sailed the Amazon: "that the officer be told when
+    the hands are too few before the yards stop rather than after". The answer to his order said
+    that the yards were bracing; the log had it a second later, and most of it in lines that wake
+    nobody. It is judged at the order as the work's own manning judges it: what it says comes true,
+    and it says so whenever it does."""
+    from freesail.agents import tools
+    from tests.test_knowledge import _officer_seated
+
+    w = make_world(7, f"data/ships/{ship}.yaml")
+    his = _officer_seated(w).station.name
+    w.run(300)
+    w.submit("you have the deck")
+    seen = set()
+    for order, wait in (
+        ("sound the well", 60),
+        ("set the topgallants", 3),
+        ("set the mainsail", 3),
+        ("brace the yards square", 3),
+        ("take in the jib", 600),
+        ("brace the yards sharp up", 3),
+        ("furl the mainsail", 3),
+        ("set the jib", 300),
+    ):
+        at, run = len(w.log), w.ship.extra["evolutions"]
+        given = run.orders_given()
+        answer = str(tools.call(w, his, "submit_order", {"text": order}))
+        # asked once more of the same order, the words are the same, and nobody is taken by it
+        crew = [s.at for s in w.ship.extra["crew"].sailors]
+        again = run.hands_for(w.ship, given)
+        assert not again or answer.endswith(again), (answer, again)
+        assert crew == [s.at for s in w.ship.extra["crew"].sailors]
+        assert "evolution.waiting" not in [e.kind for e in list(w.log)[at:]]  # told before the log
+        w.run(2)
+        lines = list(w.log)[at:]
+        waits = [e for e in lines if e.kind == "evolution.waiting" and "ands enough" in e.text]
+        called = any(e.kind == "crew.all_hands" for e in lines)
+        if not called and "not carried out" not in answer:
+            assert ("Not hands enough on deck" in answer) is bool(waits), (order, answer, lines)
+            seen.add(bool(waits))
+        w.run(wait)
+    assert seen == {True, False}
+
+
+def test_the_hands_come_to_an_order_that_waited_for_them_and_it_is_written(tmp_path):
+    """Carried fault 368, the lead's nudge 615: an officer told "not hands enough on deck for it
+    yet" has a line in his log when they come and the work is begun, and is not woken by it. A game
+    saved while the work waits has it at the same second by its checkpoint and by either road of a
+    replay; an order that did not wait has none."""
+    from freesail.agents.fake import Fake, call, reply
+    from freesail.core import replay
+    from freesail.evolutions.runner import MANNED
+    from tests.test_knowledge import _officer_seated
+
+    def order(text):
+        return call("submit_order", text=text)
+
+    w = make_world(7, "data/ships/cutter.yaml")
+    w.run(300)
+    stand = reply("", call("stand_by", until="eight bells"))
+    given = reply("", order("sound the well"), order("set the mainsail"))
+    more = reply("", order("set the topgallants"), order("brace the yards square"))
+    h = _officer_seated(w, [stand, given, more, stand], loop=False)
+    assert isinstance(h.model, Fake)
+
+    def lines(world):
+        return [
+            (e.tick, e.kind, e.text)
+            for e in world.log
+            if e.kind == MANNED or (e.kind == "agent.resumed" and "hands" in e.text)
+        ]
+
+    w.submit("you have the deck")
+    w.run(60)
+    assert not lines(w), lines(w)
+    data = json.loads(json.dumps(w.save()))
+    replay.write_checkpoint(w, tmp_path / "waits.json")
+    w.run(400)
+    told = lines(w)
+    assert told and {k for _, k, _ in told} == {MANNED}, told
+    assert told[0][2].startswith("There are the hands now to ")
+    copies = [
+        replay.replay(data, ship_factory, road=road)
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    copies.append(replay.read_checkpoint(tmp_path / "waits.json")[1])
+    for copy in copies:
+        copy.run(400)
+        assert lines(copy) == told
+
+
+@pytest.mark.parametrize("until", ["a glass", "eight bells", "ten minutes", "a sail sighted"])
+def test_the_hands_that_come_wake_nobody_whatever_he_stands_by_for(until):
+    """Nudge 615, by what it cost: a captain who trimmed sails each glass was told each time that
+    the hands were wanting, and woken some minutes on to hear that they had come, at which there is
+    nothing to do: thirty-five turns of a model's in eight hours for nineteen. He stands by still,
+    and has the line at his next turn."""
+    w, h, answers, woken = _hands_officer(("set the mainsail", "brace the yards square"))
+    assert "Not hands enough on deck for it yet" in answers[1]
+    w.run(2)  # the deck given him has had its turn
+    h.stand_by(until)
+    waits = h.agent.stand_by
+    assert waits.words.startswith(until)
+    for _ in range(590):
+        w.run(1)
+        if any(e.kind == "evolution.manned" for e in w.log):
+            break
+    w.run(2)
+    (come,) = [e for e in w.log if e.kind == "evolution.manned"]
+    assert h.agent.standing_by and h.agent.stand_by is waits and not woken()
+    w.record("urgent", "land.close", "Breakers right ahead!")
+    w.run(2)
+    served = [t.content for t in h.turns if isinstance(t.content, dict) and t.content.get("log")]
+    assert come.text in json.dumps(served[-1]["log"], ensure_ascii=False)
+
+
+def _hands_officer(orders, ship="cutter"):
+    """An officer with the deck who has given `orders` and stands by for eight bells, and what woke
+    him for the hands of an order since: (the world, his harness, the reasons with their ticks)."""
+    from freesail.agents import tools
+    from tests.test_knowledge import _officer_seated
+
+    w = make_world(7, f"data/ships/{ship}.yaml")
+    h = _officer_seated(w)
+    w.run(300)
+    w.submit("you have the deck")
+    answers = [str(tools.call(w, h.station.name, "submit_order", {"text": t})) for t in orders]
+    tools.call(w, h.station.name, "stand_by", {"until": "eight bells"})
+
+    def woken() -> list[tuple[int, str]]:
+        return [
+            (e.tick, e.text.split("] ", 1)[1].split(":")[0])
+            for e in w.log
+            if e.kind == "agent.resumed" and "hands" in e.text
+        ]
+
+    return w, h, answers, woken
+
+
+HANDS_WANT = "There are not the hands for your order"
+
+
+def test_an_order_behind_other_work_is_told_and_woken_for_when_its_turn_finds_no_hands():
+    """The door's reader on c8a82e03: work that waited behind other work was answered as begun, and
+    stood at its turn for want of hands, 89 of 184 orders, with its officer neither told nor woken.
+    The answer says that it waits its turn; and at its turn he is told."""
+    orders = "set the mainsail", "brace the yards square", "brace the yards sharp up"
+    w, h, answers, woken = _hands_officer(orders)
+    assert answers[0].endswith("setting the mainsail.")
+    assert "Not hands enough on deck for it yet: the watch is setting the mainsail." in answers[1]
+    assert answers[2].endswith("It waits its turn behind 'brace the square sail yard'."), answers[2]
+    w.run(900)
+    # the third's turn come without the hands for it; that they came to the second, and to it, is
+    # in the log
+    assert [x for _tick, x in woken()] == [HANDS_WANT], woken()
+    assert len([e for e in w.log if e.kind == "evolution.manned"]) == 2
+    turn = next(e for e in w.log if e.tick == woken()[0][0] and (e.data or {}).get("told"))
+    assert turn.kind == "evolution.waiting" and "Not hands enough on deck to brace" in turn.text
+
+
+@pytest.mark.parametrize(
+    "ship, first, then, behind",
+    [
+        ("frigate-36", "heave to", "wear ship", "heave to"),
+        ("frigate-36", "set the topsails", "reef the topsails", "set the fore topsail"),
+        ("cutter", "set the topsail", "reef the topsail", "set the topsail"),
+    ],
+)
+def test_an_order_for_all_hands_that_waits_its_turn_is_told_so(ship, first, then, behind):
+    """The door's reader on c0e2fecd (nudge 598): "wear ship" behind "heave to" was answered as
+    begun and no more, since all hands would be wanted for it; they were called 282 seconds later,
+    at its turn. What is behind other work calls nobody yet, and is told as waiting."""
+    from freesail.agents import tools
+
+    w, h, _answers, _woken = _hands_officer((), ship)
+    if first == "heave to":  # she has her topsails, and he has the captain's leave
+        w.submit("set the topsails")
+        w.run(1500)
+        w.submit(
+            "say to the officer of the watch: You may heave to and wear ship as you think fit."
+        )
+    answers = [
+        str(tools.call(w, h.station.name, "submit_order", {"text": text})) for text in (first, then)
+    ]
+    assert "waits its turn" not in answers[0], answers
+    assert answers[1].endswith(f"It waits its turn behind '{behind}'."), answers
+    at = w.clock.tick
+    w.run(60)
+    assert not [e for e in w.log if e.kind == "crew.all_hands" and e.tick > at + 1]
+
+
+def test_the_hands_of_an_order_are_for_him_who_gave_it_and_not_the_next_at_his_station():
+    """Both readers on c8a82e03: orders waited, the officer stood down, and another model, seated
+    there and standing by, was woken for them as its own. It ends with him: an order is of whoever
+    gave it, and the last of these comes to its turn without hands."""
+    orders = "set the mainsail", "brace the yards square", "brace the yards sharp up"
+    w, h, _answers, woken = _hands_officer(orders)
+    w.run(20)
+    h.door_act("stand_down", "to rest", "its own word")
+    h.reseat(Fake([Reply()], loop=True), identity="another", door="mcp")
+    assert h.agent.seatings == 2
+    w.submit("you have the deck")
+    w.run(5)
+    h.stand_by("eight bells")
+    w.run(900)
+    assert not woken() and not [e for e in w.log if e.kind == "evolution.manned"]
+    assert h.agent.stand_by.words == "eight bells"
+
+
+def test_the_hands_of_an_order_are_said_once_and_the_answer_says_all_of_it_or_part():
+    """Once for an order, whatever it is made of; and "for it yet" is said of all of it, and "in
+    turn" where there are the hands for some."""
+    w, h, answers, woken = _hands_officer(("set the mainsail", "brace the yards square"))
+    assert "for it yet" in answers[1] and "in turn" not in answers[1]
+    w.run(900)
+    yards = [e for e in w.log if e.kind == "yard.braced"]
+    assert len(yards) > 1 and not woken()
+    assert len([e for e in w.log if e.kind == "evolution.manned"]) == 1
+
+    from freesail.agents import tools
+
+    w = frigate_world()
+    w.submit("set plain sail")
+    h, _fake, _ = seated(w, [""])
+    w.run(600)
+    orders = "reef the topsails", "brace the main yards square", "brace the mizen yards square"
+    said = []
+    for order_ in orders:
+        said.append(str(tools.call(w, h.station.name, "submit_order", {"text": order_})))
+        w.run(5)
+    # the topsail yard is manned at once, and the three yards above and below it wait
+    assert "for all of it at once, and it is taken in turn" in said[2], said
+    assert "for it yet" not in said[2]
+
+
+def test_hands_wanting_while_his_call_is_on_its_way_end_the_stand_by_he_asks_for(tmp_path):
+    """The turn of his order comes without the hands for it while the model thinks, before its
+    stand-by reaches the game: it is not slept through."""
+    from tests.test_door_follows import WEIGHTS, _desk
+
+    w = make_world(7, "data/ships/cutter.yaml")
+    w.run(300)
+    desk = _desk(tmp_path, w)
+    name = "officer of the watch"
+    key = desk.station(name, {"model_name": WEIGHTS, "door": "api"})["key"]
+
+    def reply(tool, **args) -> dict:
+        return desk.reply(name, {"calls": [{"name": tool, "args": args}], "key": key, "ship": ""})
+
+    h = w.agents[name]
+    reply("stand_by", until="eight bells")
+    w.submit("you have the deck")
+    _until_sampled(w, h)
+    reply("submit_order", text="set the mainsail")
+    reply("submit_order", text="brace the yards square")
+    reply("submit_order", text="brace the yards sharp up")
+    for _ in range(900):
+        w.run(1)
+        if any(e.kind == "evolution.waiting" and (e.data or {}).get("told") for e in w.log):
+            break
+    w.run(5)
+    assert not h.agent.standing_by
+    reply("stand_by", until="eight bells")
+    w.run(2)
+    said = [e.text for e in w.log if e.kind == "agent.resumed"][-1]
+    assert HANDS_WANT in said and "while your call was on its way" in said, said
+
+
+def _until_sampled(w, h) -> None:
+    for _ in range(120):
+        if h.open_sample is not None and not h.agent.standing_by:
+            return
+        w.run(1)
+    raise AssertionError("no turn was opened")
