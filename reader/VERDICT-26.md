@@ -2,7 +2,7 @@ FAIL
 
 # The officer's own orders, named again at 535fc8af: the load
 
-Read and run on the stage 6f8fb896 (tree d1804cb4), Python 3.13 and not 3.11. The old saves are real ones, made on the trunk e4f77855 and the gate a945f8c2. No agent program was started and no model's API was called. My scripts are in `officer-26/`.
+Read and run on the stage 6f8fb896 (tree d1804cb4), Python 3.13; two test files again on 3.11. The old saves are real ones, made on the trunk e4f77855 and the gate a945f8c2. No agent program was started and no model's API was called. My scripts are in `officer-26/`.
 
 **One must.** It is older than the round, and it is on the replay road. My three musts of VERDICT-25 are closed, and so is its first should; the second is closed for a save that may be replayed, and not for one that may not. The new rule, "back to where the station was last taken again", is true to play.
 
@@ -95,12 +95,13 @@ What was TOLD to an earlier holder lapses unsaid at the load, though the older b
 - `test_knowledge.py`, fast tier: 141 passed.
 - `test_checkpoint.py`, fast tier: 14 passed.
 - `test_replay.py`, `test_officer.py`, `test_captain.py`, fast tier: 116 passed (2 slow ones left out, not run).
-- `test_knowledge.py` and `test_checkpoint.py`, slow tier: 36 tests, still running as this is pushed; the count follows in a second commit.
+- `test_knowledge.py` and `test_checkpoint.py`, slow tier: 36 passed.
+- On Python 3.11, with the project's pinned test tools: `test_knowledge.py` and `test_checkpoint.py`, fast tier, 155 passed.
 - `ruff check .`: all checks passed.
 
 ## NOT CHECKED
 
 - The words in `leave.py`, but for M3 and the seven rows: the other reader's.
-- Python 3.11, the browser, a game loaded through the page, the rest of the suite.
+- My scenes and plants on Python 3.11, the browser, a game loaded through the page, the rest of the suite.
 - A save old enough to be replayed by its transcript and not by its acts, for M1.
 - The kept saves outside the repository, which the builder counts 41 of.
