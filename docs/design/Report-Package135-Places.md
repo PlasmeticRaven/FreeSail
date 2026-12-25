@@ -100,7 +100,40 @@ no gun and no hand reads a top.
   time, each failed one of them.
 - `tests/test_ship_gl_frame.py`: the page's caption and its button. `tests/test_picture_gl.py`: the
   words from the top, her own canvas, and each station's own place.
-- **The runs on the whole change are in hand as this is written;** their ends are added below.
+
+**Run, slow tests with them, on a cloud machine with Linux and Python 3.13:**
+
+| What | Passed | Failed, and what of it |
+|---|---|---|
+| the drawing's geometry, the hulls, the payload, the ships in sight | 2,113 | 11: the lists above and the tops' own name in the drawing; mended, all pass |
+| the ships' own files, the lookout, the places, what a person knows | 518 | 16: the checkpoint's list, and the pickle's test; mended, all pass |
+| the other ship files, the parity rule | 2,078 | 1: the stand had no road declared on the station's side; declared, passes |
+| the checkpoints, the replays, the primer and its in-world rule, the new tests | 1,381 | none |
+| the people, the doors, the orders, the scenarios | 798 | 1: the cutter's list of places without tops; the test holds it now, passes |
+| the tools' words, the agents, the desk | 509 | none |
+| the whole view (`test_ship_gl*`) | 293 | 1 by the clock, below |
+| the pictures, the page, the harbour, the browser plans | 147 | 1 by the clock, below |
+| the known truths, their fast tier | 630 | 1: truth 7-284, carried fault 146 (this machine's Python) |
+| the walk that goes aloft in a browser (truth 7-448), truths 7-453 and 7-459, and the tests mended last | 88 | none |
+| 19 test files, those that read the whole tree among them, fast tier | 2,721 | none |
+
+**The two that failed by the clock** ran beside four and five other runs. Alone on the machine both
+pass. The picture of twelve ships stands close to its limit here, half the tool's wait of ten
+seconds, and it did before this work:
+
+| Tree | Six pictures, seconds | The two medians of three |
+|---|---|---|
+| the join, 7f56cdb0 | 4.02 to 5.16 | 5.04, 4.56 |
+| the four shoulds, c7050235 | 3.94 to 4.86 | 4.72, 4.37 |
+| the places | 4.20 to 4.64 | 4.43, 4.59 |
+
+**Not run by me:** the whole suite, Windows, and the slow tier of the known truths but for truths
+7-448, 7-453, 7-459 and 7-606.
+
+**Tried without building anything:** this branch merges with no conflict over the trunk at
+39535204b, the lead's first combined stage (289fc2a6) and package 138's tip (1976678f). Over the
+second stage (7f960ecd) one place meets, in `docs/dev/TuningNotes.md`: a blank line against the
+join's own section, and the section stays.
 
 ## What is not done
 
@@ -110,5 +143,6 @@ no gun and no hand reads a top.
   "eight of the 38 sent aloft as marksmen". It counts in a fight's figures
   (`combat/small_arms.py`), so I found it and left it for the lead.
 - The poop, the waist, the other tops and the time a climb takes are package 151's names and orders.
-- The lookout's lower places on ten ships are the next hash.
+- The lookout's lower places on ten ships wait for the owner's word
+  (`docs/design/Table-Lookouts.md`).
 - Carried fault 146 stands (truth 7-284 on Python 3.13).
