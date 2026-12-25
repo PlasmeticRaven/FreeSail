@@ -3928,3 +3928,5 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - CHART: 52b30ddd's check 51770629719 ended GREEN by its reading (READ ITS JOBS before stage 2b merges).
 - Officer's next hash PLACED: S2 in gate 8b after the merged tip lands (own hash, two readers); the other two gate 8d.
 - STAGE 3 NEEDS ABOVE IT before a whole run: 138's rows commit; 3f0a1d37 (399 + far brain's test) + 399's mend commit. STAGE 4: prize tip + its commit, 395 + 404, 148's join, 152's join, probe.
+- 12:23 fired 148, 134, view reader. RUN 331 at 12:23: THIRTEEN green and read (Windows shard 1 read now); ONLY Windows shard 3 running (Linux shard 3 took 2h17m; Windows 3 started ~10:54 -> may end ~13:15). Run 332 (stage 2b): 11 slow shards running, 1 queued.
+- 12:27: 12:25 check-in handled; NEXT CHECK-IN 13:00 (trig_01HRbxe2fpz3bBbQhPQfPdJV). xfailed totals: run 331 Linux 10 = St Malo's Linux 10; Windows so far 13 (St Malo's 14; shard 3 to come). READ: 5f12af7f's check 51756968915 and the chart's 52b30ddd check 51770629719 (see the lines after this in the terminal: recorded in nudge 610).
