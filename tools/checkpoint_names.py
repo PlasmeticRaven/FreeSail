@@ -779,6 +779,14 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.world.regimes.BerthFigures",
         "freesail.world.relations._PlayersShip",
     ),
+    "the captain's words as they are read: what stands is kept with the station as plain values "
+    "(`AgentState.leaves`), and what is remembered of a reading is the module's": (
+        "freesail.world.leave.Change",
+        "freesail.world.leave.Heard",
+        "freesail.world.leave.Leave",
+        "freesail.world.leave._Clause",
+        "freesail.world.leave._Remembered",
+    ),
     "a family's base, of which nothing in a game is itself one": (
         "freesail.evolutions.scripts.Script",
         "freesail.world.captains.Judgement",
