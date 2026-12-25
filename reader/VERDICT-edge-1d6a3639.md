@@ -36,13 +36,15 @@ Python 3.11.18, scripted stand-ins only. No file of the game was changed. All tr
 
 | Held by | far off | awake |
 |---|---|---|
-| a captain: `steer west`, `heave to`, a course that ends out there, paused, the deck lent | there | there |
-| an officer: a course west, a course that ends out there | there | there |
-| a visiting captain, with a station | there | there |
+| a captain: `steer west`, `heave to`, a course that ends out there | there | there |
+| a captain paused, or with the deck lent | there | in the world, but not past the edge: see below |
+| an officer: a course west, a course that ends out there | there | the same |
+| a visiting captain, with a station | there | the same |
 | nobody | gone, "left at the edge" | not kept awake |
 
+- Awake, with nobody's hand on the helm but the game's own, she turned back east before the edge, so those four did not try the rule.
 - On the parent, with a captain, an officer, a visitor and a paused captain just past the edge: each gone in the same minutes.
-- **She is where the game says.** The body on the sea and her hull give one position. After six hours out, `steer east` was taken and an hour later she was nine miles nearer.
+- **She is where the game says.** The body on the sea and her hull give one position. After six hours out, `steer east` was taken and an hour later she was six miles nearer.
 - **Let go for good:** out there and bound away, gone within one minute, the end recorded. Brought about and bound inside, she stays, which is right.
 - **Sailed there by orders alone:** the *Nossa Senhora da Conceição*, from 6.95 W, `steer west` by her own model. On the parent, gone at 7.03 W. Here at 7.10 W and sailing, and saved there: the checkpoint, the transcript and the acts are as played, in every ship's log and in her place.
 
@@ -66,6 +68,7 @@ Python 3.11.18, scripted stand-ins only. No file of the game was changed. All tr
 
 ## Not checked
 
+- A ship awake and past the edge with an officer, a visitor or a paused captain: read, since the rule asks nothing of whether she is awake.
 - The shipped scenarios' own days: I compared the business in a world of my own.
 - A fisherman's whole trip with an officer aboard: she came home and lay in port, and my time ran out before the officer let go.
 - A real model. The rest of the suite.
