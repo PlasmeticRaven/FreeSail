@@ -2714,14 +2714,20 @@ class World:
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
         kept, hulls = self.clock.tick, tuple(self.__dict__.get("hulls") or ())
-        due = _DUE[self] = []
+        outer, due = _DUE.get(self), []
+        _DUE[self] = due
         try:
             self._second()
         except BaseException as e:  # an interrupt leaves the second as much undone
             fault_mod.stopped(self, e, kept, hulls)
             raise
         finally:
-            _DUE.pop(self, None)
+            if outer is None:
+                _DUE.pop(self, None)
+            else:  # a second worked within another: what it asked waits for the outer's end
+                _DUE[self] = outer
+                outer += due
+                due = []
             for do in due:
                 try:
                     do()
