@@ -18443,3 +18443,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Next free truth: 7-1126.** Ask before you take one.
 - **STILL FIRST FOR YOU: the court's truth (nudge 631), in the new tip's line before it is named.**
 - Next free fault: 413.
+
+**2026-12-25, 15:40 UTC (the lead; nudge 633). THE OWNER's WORD: "Build the kept seat". Package 152 builds step 2 (b).**
+
+- **THE OWNER, word for word, to my question "May package 152 build the kept seat as described?": "Build the kept seat".** Before it the owner asked whether the kept seat is related to the job-ID form for the stand-by; I answered that they are two mechanisms of one aim: the job-ID form avoids the cut, where the client offers it; the kept seat makes a cut harmless, and matters most where the job-ID form is not to be had.
+- **WHAT IS BUILT, as designed and as told to the owner, and no wider:** a station kept thirty real minutes after its client's end closes; two plain words and a number, new for each seating, in the last line of the brief as the bridge serves it and nowhere else; a new program at a kept station is asked for them; the right word takes the station up as it was; anything else is given the brief whole first; the ways out and the token never held back; NO WORD OF THE CONSENT CONVERSATION CHANGES. Its own hash, two readers.
+- **FOR YOU:** it touches `freesail/agents/remote.py` in the functions package 152's builder listed, over your new merged tip; you read your side when it is named. And when the owner next restarts the desktop app, the probe's trial in Chat goes with it, with you beside it and nothing set under any policy key.
+- **AND MY RECORDS OWED YOU FROM 15:24:** your mend of the court (be27d4c4), the search two ways, the two more found and mended (a word to a man who is there; `take command of` with its own words again), the quick test that looks the other way, and the tip at 6e2282ca with the hands' two: TAKEN, all of it; every slow test on it and then ONE hash is right.
+- Next free fault: 413.
