@@ -57,6 +57,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - Run a planted fault's edit and check that it matched.
 - A field added to the save must be tried in an observed world (its ship is a mere point) and in a stopped game.
 - A fake model that answers its own tool results with another call never stops, and eats the memory.
+- A gate of chosen files misses the tests that read the code itself. `tests/test_extra_stores.py` failed in the cloud's push check for a store into a ship's `extra` that no chosen file would have shown: put it in every gate, and read the push check of a tip before the tip is named.
 - Git can join a trunk's test cleanly to code that no longer has what it uses. The gate finds it, and nothing else does.
 
 ## 6. Tests known to be flaky
