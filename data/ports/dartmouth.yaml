@@ -1,14 +1,12 @@
 # FreeSail: Dartmouth as a port (spec M6 §26, block 1; package 39a). The same form as
 # falmouth.yaml, on package 35's machinery (freesail/world/ports.py); the harbour is the
-# patch data/charts/overrides/channel-mid/dartmouth-torbay.yaml (the Dart in its own bed by the
-# land model, at the soundings of Collins's sheet of 1693: package 147, carried fault 266) and the
-# marks are features/channel-mid.yaml's.
+# patch data/charts/overrides/channel-mid/dartmouth-torbay.yaml (the Dart's channel at the
+# pilot's depths) and the marks are features/channel-mid.yaml's.
 #
 # Sources. White 1835, 'Coast of England', pp. 39 to 41: well adapted for trading vessels
 # in any number, the entrance narrow and not readily unfolding to a ship from the
 # southward; Stoke Fleming's square steeple marks it until Kingswear Old Castle and St
-# Petrox church come in sight; the Homestone 220 fathoms south of the Blackstone (Imray
-# has it four cables, twice as far, and the chart lays it by him: features/channel-mid.yaml) with as
+# Petrox church come in sight; the Homestone 220 fathoms south of the Blackstone with as
 # little as three feet, the ledges off Proward Point, the Checkstone off the Battery
 # Point; keep the Castle open east of the Blackstone, Kingswear Point in one with the
 # Castle, the westernmost house in Kingswear open of Petrox Point; anchor abreast of
@@ -19,8 +17,8 @@
 # 1874, 'Dartmouth', p. 69: the depths in mid-channel; high water full and change 6h 16m,
 # springs rising 14 feet 10 inches.
 #
-# The datum. The patch's depths are Collins's at low water of springs, that level's height above
-# the chart's UNVERIFIED (the override's head): `datum: unverified` below, as package 35b's
+# The datum. The patch's depths are Imray's at low water, the datum's height above the
+# chart's UNVERIFIED (the override's head): `datum: unverified` below, as package 35b's
 # ports said where no table was read.
 #
 # The market is the Newfoundland trade Dartmouth lived by and the Devon country's
@@ -30,15 +28,13 @@ id: dartmouth
 name: Dartmouth
 nation: britain
 source: "White 1835, 'Coast of England', pp. 39 to 41; Imray 1874, 'Dartmouth', p. 69"
-datum: unverified   # the Dart's depths at the sheet's low water; MLWS above LAT not read (the override)
+datum: unverified   # the Dart's depths at the pilot's low water; MLWS above LAT not read (the override)
 
 # The outer road is the Range outside the entrance, where a ship waits for the wind and
-# the tide and the pilot; the anchorage is the harbour abreast of Kingswear, in the middle of
-# the river; the mooring the shoaler water above the quay for a small vessel. Each spot names its
-# feature and repeats its position, for a world on channel-west's chart alone, which has not
-# these features. Old, on the side of Kingswear's hill (carried fault 266): the anchorage at
-# 50.3490 N 3.5712 W in 5 fathoms, the mooring at 50.3525 N 3.5750 W in 4, the quay at
-# 50.3515 N 3.5785 W.
+# the tide and the pilot; the anchorage is the harbour abreast of Kingswear; the mooring
+# the same water nearer the town for a small vessel. Each spot names its feature and
+# repeats its position, for a world on channel-west's chart alone, which has not these
+# features.
 outer_road:
   feature: the-range-dartmouth
   name: the Range
@@ -48,23 +44,20 @@ outer_road:
 anchorage:
   feature: dartmouth-harbour
   name: Dartmouth harbour, abreast of Kingswear
-  lat_deg: 50.3503
-  lon_deg: -3.5744
-  depth_fathoms: 10    # Collins 1693: 20 fathoms round Kingswear Point, 10, and his anchor in 7 below the quay
+  lat_deg: 50.3490
+  lon_deg: -3.5712
+  depth_fathoms: 5
 mooring:
   name: the pool off Dartmouth town
-  lat_deg: 50.3528     # above the quay, on Collins's row across the river: 1, 2, 3, 2, 1
-  lon_deg: -3.5748
-  depth_fathoms: 3
+  lat_deg: 50.3525     # the upper end of the patch's five fathoms, off the quays
+  lon_deg: -3.5750
+  depth_fathoms: 4
   bottom: mud
-  deep_draught_ft: 14  # 4.7 m at the chart's datum: 0.4 m under her at the lowest of the tide; a ship
-                       # of more draught lies lower down, abreast of Kingswear
+  deep_draught_ft: 14  # judgement: a ship of more draught lies lower down, abreast of Kingswear
 shore:
   name: the quay at Dartmouth
-  # the Boat Float: its south and west sides "were the main quay of Dartmouth from 1585" (the register of
-  # listed buildings, list entry 1218121); its place by its street, good to some 50 m
-  lat_deg: 50.3516
-  lon_deg: -3.5780
+  lat_deg: 50.3515
+  lon_deg: -3.5785
 
 pilot:
   station: the-range-dartmouth
@@ -79,7 +72,7 @@ pilot:
   words:
     channel: "The entrance is narrow and does not open till you are near it. Keep the Castle open to the eastward of the Blackstone to pass east of the Homestone, which has sometimes but three feet on it; give the Blackstone half a cable and steer for the harbour's mouth, keeping the westernmost house in Kingswear open of Petrox Point for the Checkstone; then keep the western shore aboard."
     marks: "The square steeple of Stoke Fleming church by its white house shows you where the harbour lies; then Kingswear Old Castle on the east side and St Petrox church and Dartmouth Castle on the west. Kingswear Point in one with the Castle keeps you off the ledges of Proward Point."
-    anchorage: "Anchor abreast of Kingswear or the town, ten fathoms in the middle of the river and seven below the quay; the Range outside, in five fathoms, is only to wait in, for a southerly wind sends in a sea that leaves nothing but to slip. No square-rigged vessel should come in or go out but with a leading wind: the flaws come off the high land very suddenly."
+    anchorage: "Anchor abreast of Kingswear or the town, five fathoms and more in the channel; the Range outside, in five fathoms, is only to wait in, for a southerly wind sends in a sea that leaves nothing but to slip. No square-rigged vessel should come in or go out but with a leading wind: the flaws come off the high land very suddenly."
     tide: "It is high water here about six o'clock at full and change, springs rising near fifteen feet. The flood runs along the shore from the Homestone to the Castle and crosses the harbour point to point; come in on the flood and go out on the ebb."
 
 tide:
@@ -123,15 +116,26 @@ crew_pool:
 
 closed_to: []
 
-# The port's tracks (spec M6 §4), for the rules-based captain's planner. Drawn again with the river
-# (package 147, carried fault 266): down the middle of it from the anchorage, round Kingswear Point,
-# between the castles and out by the Range, as the pilot has it inward: east of the Homestone, the
-# Blackstone left to larboard, then up between the castles. The places are the land model's, JUDGEMENT.
-# The tracks before went by the drowned side of Kingswear's hill, at 3.1 m at the least:
-#   to_sea: [50 20.80 N 3 34.08 W, 50 20.44 N 3 33.84 W, 50 20.14 N 3 33.14 W, 50 20.07 N 3 32.94 W, 50 19.48 N 3 28.33 W]
+# The port's tracks (spec M6 §4), for the rules-based captain's planner. Before package 111:
+# out by the Range to the offing south-east of the entrance, clear of the Homestone; in the
+# reverse.
+# Package 111, step 2b (the lead's ruling of 2026-11-13): the way in and out over the
+# grid's own water, JUDGEMENT (no source gives the channel's positions), the way the
+# game's land guard passes in and out; read against the pilot's channel: east of the
+# Homestone, the Blackstone a cable and a half off to larboard, then the western shore, as
+# the pilot has it.
+# Its least depth along the way, by the grid at its datum, the true least of its surface
+# along each leg (the chart session's tracks step; old: read every 2 m): 3.1 m, drawn
+# again (the lead's ruling of 2026-11-14) through water of 3 m and more on every leg.
+# The tracks of the step before, 2.9 m at that reading (20 m had read 3.0 m):
+#   to_sea: [50 20.80 N 3 34.08 W, 50 20.42 N 3 33.80 W, 50 20.14 N 3 33.14 W, 50 20.07 N 3 32.94 W, 50 19.48 N 3 28.33 W]
 #   from_sea: [50 19.48 N 3 28.33 W, the-range-dartmouth]
-#   in: [the-range-dartmouth, 50 20.32 N 3 33.65 W, 50 20.49 N 3 33.88 W, 50 20.90 N 3 34.19 W, dartmouth-harbour]
+#   in: [the-range-dartmouth, 50 20.35 N 3 33.68 W, 50 20.49 N 3 33.88 W, 50 20.90 N 3 34.19 W, dartmouth-harbour]
+# The tracks before, which the guard refused:
+#   to_sea: [the-range-dartmouth, 50 18 N 3 30 W]
+#   from_sea: [50 18 N 3 30 W, the-range-dartmouth]
+#   in: [dartmouth-harbour]
 tracks:
-  to_sea: [50 20.88 N 3 34.52 W, 50 20.77 N 3 34.45 W, 50 20.72 N 3 34.27 W, 50 20.70 N 3 34.10 W, 50 20.65 N 3 33.95 W, 50 20.52 N 3 33.82 W, 50 20.36 N 3 33.66 W, 50 20.09 N 3 33.40 W, 50 20.07 N 3 32.94 W, 50 19.48 N 3 28.33 W]
+  to_sea: [50 20.80 N 3 34.08 W, 50 20.44 N 3 33.84 W, 50 20.14 N 3 33.14 W, 50 20.07 N 3 32.94 W, 50 19.48 N 3 28.33 W]
   from_sea: [50 19.48 N 3 28.33 W, the-range-dartmouth]
-  in: [the-range-dartmouth, 50 20.09 N 3 33.40 W, 50 20.36 N 3 33.66 W, 50 20.52 N 3 33.82 W, 50 20.65 N 3 33.95 W, 50 20.70 N 3 34.10 W, 50 20.72 N 3 34.27 W, 50 20.77 N 3 34.45 W, 50 20.88 N 3 34.52 W, dartmouth-harbour]
+  in: [the-range-dartmouth, 50 20.32 N 3 33.65 W, 50 20.49 N 3 33.88 W, 50 20.90 N 3 34.19 W, dartmouth-harbour]

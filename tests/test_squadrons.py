@@ -608,28 +608,13 @@ def test_the_business_follows_the_players_ship_across_the_regions_edge_and_carri
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
-        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
-        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
-        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
-        # from the two alone. When that is mended, take Poole and Portsmouth out
-        ports=[
-            "falmouth",
-            "plymouth",
-            "brest",
-            "dartmouth",
-            "weymouth",
-            "poole",
-            "portsmouth",
-            "st-malo",
-        ],
+        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    # seed 1: at 7 the mid-Channel's draws end in traders alone since ships are made for St Malo
-    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(7, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -644,17 +629,12 @@ def test_the_business_follows_the_players_ship_across_the_regions_edge_and_carri
         v = w.vessels.get(m)
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     for _ in range(18):
-        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             break
     assert b.region == "channel-mid", (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before  # the mid-Channel peopled once on entering it
-    # and peopled it was, not given the one ship of the hour's draw, which falls there too: her
-    # traders, and a convoy with her escort (a region not peopled was found by the want of any
-    # trader while Weymouth and St Malo stood alone here, and by nothing with the two ports added)
-    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     for m in convoy.members:
         v = w.vessels.get(m)
         assert v is not None and not v.done, m

@@ -22,12 +22,6 @@
 # Palermo, Syracuse), the legs now read by the chart's own reader (`Chart.least_depth_along`);
 # and those of Porto Paolo and Santa Cruz de Tenerife, whose spots moved out of the grid's
 # modern port works to the roads their pilots give (the lead's ruling of 2026-11-14).
-#
-# Package 147, carried fault 184: check (k), the berths joined, came in with fifteen findings, none
-# of them new ground: each is where the grid's modern works or land stand between a berth and the
-# sea. St Malo's three went out with her track by the Grande Porte. Their reason said that the only
-# way the grid's water allows is the Décollées; it allows the Grande Porte, with 6.2 m, on this
-# chart and on the trunk's before it.
 
 known:
 - key: a-overlap:ligurian-sea+tyrrhenian
@@ -398,6 +392,11 @@ known:
   reason: 'the grid''s modern mole closes the harbour: no way in from the sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship in; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
   owner: package 79c
   most: 1
+- key: f-in:st-malo
+  place: 48°40.6′N 2°04.6′W
+  reason: 'a leg of its tracks crosses the grid''s land by the game''s guard (`land_crossing`): the business draws no ship in. The only way the grid''s water allows is along the coast from the bay of La Fresnaye, Faden''s fourth passage, the Décollées, "very difficult, and frequented by none but small vessels" (Faden 1793): not a way for every trader. The lead''s ruling of 2026-11-13: it stays shut'
+  owner: package 39a
+  most: 1
 - key: f-open:royan
   place: 45°33.1′N 1°02.9′W
   reason: the outer road lies in an estuary and the port has no `tracks:`; no straight line to the open sea keeps off the land
@@ -417,6 +416,11 @@ known:
   place: 35°43.8′N 0°41.6′W
   reason: 'the grid''s modern mole closes the harbour: no way out to sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship out; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
   owner: package 79c
+  most: 1
+- key: f-out:st-malo
+  place: 48°40.5′N 2°04.5′W
+  reason: 'a leg of its tracks crosses the grid''s land by the game''s guard (`land_crossing`): the business draws no ship out. The only way the grid''s water allows is along the coast from the bay of La Fresnaye, Faden''s fourth passage, the Décollées, "very difficult, and frequented by none but small vessels" (Faden 1793): not a way for every trader. The lead''s ruling of 2026-11-13: it stays shut'
+  owner: package 39a
   most: 1
 - key: f-shallow:bougie
   place: 36°45.3′N 5°06.2′E
@@ -478,6 +482,11 @@ known:
   reason: 'its tracks (package 111''s step 2b) cross water the grid charts under 3 m at its datum on 5 legs, the least 1.1 m (old 1.2 m, read every 2 m) on the leg to 38 25.97 N 9 03.72 W: the grid has no deeper way within the pilot''s sides, so the track stands, its least depth said in the port file (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a bar the pilots give too, the sands at the river''s mouth'
   owner: package 111
   most: 5
+- key: f-shallow:st-malo
+  place: 48°40.5′N 2°04.5′W
+  reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs (old 6, the doubled legs past the anchor cut from the plan as sailed), the least ground drying 8.7 m on the leg to 48 41 N 2 05 W: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a shoal the pilots give too, the shelves of sand and rock that dry at low water'
+  owner: package 39a
+  most: 4
 - key: f-shore-afloat:corunna
   place: 43°21.9′N 8°23.3′W
   reason: the landing given on the castle of San Antón, an islet the grid has as water; package 39c's rule has every spot of the block on a mark, so the spot stays until the castle's islet is given (package 111's step 2a left it)
@@ -647,93 +656,4 @@ known:
   place: 37°35.2′N 0°59.1′W
   reason: 'the fort''s rock stands a decimetre under the highest tide in the grid (0.4 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
   owner: package 147
-- key: k-shut:alfaques:anchorage
-  place: 40°36.4′N 0°41.7′E
-  reason: 'the haven''s mouth holds 5.5 m on the grid, where a ship of 5.9 m floats inside: the modern delta''s sands stand in the grid (the port file: no period sheet read); a ship of the frigate''s draught comes and goes; found by check (k), package 147'
-  owner: the lead's list
   most: 1
-  least_m: 5.5
-- key: k-shut:barcelona:mooring
-  place: 41°22.3′N 2°11.1′E
-  reason: 'the grid''s modern port lies over the period''s mole and its bar, and the way in holds 2.1 m, where Purdy''s bar of 1826 let in twelve feet: found by check (k), package 147; it wants the period''s mole cut from a sheet'
-  owner: the lead's list
-  most: 1
-  least_m: 2.1
-- key: k-shut:boulogne:mooring
-  place: 50°43.7′N 1°35.5′E
-  reason: 'the grid''s modern port stands dry (8.5 m) across the Liane''s mouth, and the highest tide leaves a ship of twelve feet no way in: found by check (k), package 147; it wants the period''s channel cut from a sheet'
-  owner: the lead's list
-  most: 1
-  least_m: -8.5
-- key: k-shut:cartagena:anchorage
-  place: 37°35.3′N 0°59.1′W
-  reason: 'the grid''s modern mole closes the harbour (see f-in:cartagena; the lead''s ruling of 2026-11-13: it stays shut)'
-  owner: package 79c
-  most: 1
-  least_m: -0.2
-- key: k-shut:catania:mooring
-  place: 37°30.0′N 15°06.0′E
-  reason: 'the port''s own track in holds 5.0 m over the grid''s sill, where the file lets in eighteen feet and says small ships lie within the mole: either that figure is too great for the mole or the sill is modern; found by check (k), package 147'
-  owner: the lead's list
-  most: 1
-  least_m: 5.0
-- key: k-shut:civita-vecchia:anchorage
-  place: 42°05.4′N 11°47.0′E
-  reason: 'the grid''s modern moles close the port (see f-shallow:civita-vecchia); the depth a ship is held to is the greater for the tide read there, 3.9 m, the eleven''s and not this sea''s (see the Tyrrhenian''s entries under (c))'
-  owner: package 111
-  most: 1
-  least_m: -0.44
-- key: k-shut:dunkirk:mooring
-  place: 51°02.6′N 2°22.0′E
-  reason: 'the grid''s modern ground stands dry (8.9 m) between the road and the harbour between the jetties, over the highest tide: no way in by water at all; found by check (k), package 147; it wants the period''s channel cut from a sheet'
-  owner: the lead's list
-  most: 1
-  least_m: -8.88
-- key: k-shut:genoa:anchorage
-  place: 44°24.3′N 8°55.0′E
-  reason: 'the grid''s modern mole closes the harbour (see f-in:genoa; the lead''s ruling of 2026-11-13: it stays shut)'
-  owner: package 79d
-  most: 1
-  least_m: -0.5
-- key: k-shut:genoa:mooring
-  place: 44°24.5′N 8°55.4′E
-  reason: 'the grid''s modern quays shoal the way from the mooring (0.6 m) within the harbour the modern mole closes (see f-in:genoa)'
-  owner: package 79d
-  most: 1
-  least_m: 0.6
-- key: k-shut:la-rochelle:mooring
-  place: 46°09.0′N 1°11.9′W
-  reason: 'the grid has no water to the harbour within the towers (see f-dry:la-rochelle:mooring): ground dry by 9.1 m on the best way, over the highest tide; found by check (k), package 147; it wants the harbour and its channel cut from a sheet'
-  owner: the lead's list
-  most: 1
-  least_m: -9.1
-- key: k-shut:morlaix:mooring
-  place: 48°34.8′N 3°49.7′W
-  reason: 'the grid''s land stands across the river between the anchorage and the town''s quays, six miles up (see f-dry:morlaix:mooring); found by check (k), package 147; it wants the river as a way, as step 2b-ii''s'
-  owner: the lead's list
-  most: 1
-  least_m: -41.7
-- key: k-shut:oran:anchorage
-  place: 35°43.8′N 0°41.6′W
-  reason: 'the grid''s modern mole closes the harbour (see f-in:oran; the lead''s ruling of 2026-11-13: it stays shut)'
-  owner: package 79c
-  most: 1
-  least_m: -0.5
-- key: k-shut:palermo:anchorage
-  place: 38°08.1′N 13°22.2′E
-  reason: 'the grid''s modern port works leave 5.3 m on the way to the mole harbour, where a ship of the line floats inside and Smyth has the mole-head in nine and ten fathoms; found by check (k), package 147'
-  owner: the lead's list
-  most: 1
-  least_m: 5.3
-- key: k-shut:palma:anchorage
-  place: 39°33.4′N 2°38.2′E
-  reason: 'the grid''s modern docks stand over Porto Pí and the road off the Lazareto (the port file''s head) and leave 3.5 m on the way out, where the file has the ships of the line lie; found by check (k), package 147'
-  owner: the lead's list
-  most: 1
-  least_m: 3.5
-- key: k-shut:syracuse:anchorage
-  place: 37°02.8′N 15°17.6′E
-  reason: 'the grid holds 5.0 m across the Great Harbour''s mouth, where Smyth runs in in nine to fifteen fathoms clear of the Plemmyrium shoal (3 1/4 fathoms, a third of the way across) and Nelson''s fleet lay within in 1798: a fault of the grid (JUDGEMENT); found by check (k), package 147'
-  owner: the lead's list
-  most: 1
-  least_m: 5.0

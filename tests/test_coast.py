@@ -311,9 +311,7 @@ PATCH_LINES = {
     "channel-east/poole": (40, 38),
     "channel-east/spithead": (69, 63),
     "channel-mid/alderney": (12, 12),
-    # (12 rings before package 147: two islets of the grid's in the Dart's mouth and four under
-    # Torbay's cliffs are gone or joined to the land, and four small ones are new)
-    "channel-mid/dartmouth-torbay": (13, 10),
+    "channel-mid/dartmouth-torbay": (13, 12),
     "channel-mid/guernsey": (116, 112),
     "channel-mid/jersey": (24, 21),
     "channel-mid/portland-weymouth": (12, 10),

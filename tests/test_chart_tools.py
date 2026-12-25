@@ -241,9 +241,7 @@ def _ways_amiss(region: str, spec: dict, bc, load, only=None) -> tuple[dict, dic
     """Every cell of the region's tiles whose centre lies in a way's channel, two metres within its
     side and thirty from the midpoint between two soundings, against the sounding nearest along the
     line: (the cells read, by way and sounding; the first cell amiss, by way). Not read: where two
-    ways' channels meet, and the marks' ground. (Every cell within a whole breadth of a second way
-    was left out before package 147's Dart, and the three ways of its mouth left each other's
-    soundings unread; a channel is written over by another's channel alone, never by its banks.)"""
+    ways meet, and the marks' ground."""
     ways = _ways_by_hand(region)
     listed = [r for e in bc.load_ground(region) for r in e["runs"] if e.get("level", 3) == 3]
     beds = bc.load_beds(region)
@@ -267,7 +265,7 @@ def _ways_amiss(region: str, spec: dict, bc, load, only=None) -> tuple[dict, dic
                 if rows.stop <= rows.start or cols.stop <= cols.start:
                     continue
                 far, along, _ = bc.off_the_way(line, lats[rows], lons[cols])
-                held[rows, cols] += far <= max(width / 2 + 5, cell * 45)
+                held[rows, cols] += far <= max(width, cell * 45)
                 bed = bc.bed_mask(beds.get(way.split(": ")[1]), lats[rows], lons[cols])
                 inside = far <= width / 2 - 2
                 found.append(
