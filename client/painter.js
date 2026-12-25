@@ -672,6 +672,10 @@
       span: "",
       ms: ms,
       caption: caption,
+      // asked once the picture is read (`paint`)
+      whole: function () {
+        return G.whole(gc);
+      },
       // what it drew besides her, for the owner and the tests (never handed to a model)
       gl: {
         drawn: true,
@@ -709,9 +713,10 @@
   /** The picture a request asks, drawn from its data alone: a promise of
    *  {png (a data URL), width, height, span, ms, record}. The record says what was drawn:
    *  the hull's id, the centre (by account on the chart, the plane's metres without one),
-   *  the span in words, and the pencil's marks on it (none: the map is never given any). */
-  function paint(req) {
-    var snap = req.snapshot;
+   *  the span in words, and the pencil's marks on it (none: the map is never given any).
+   *  `before`: what became of it already ({lost, gl}: `afterALoss`), or none. */
+  function paint(req, before) {
+    var snap = req.snapshot, began = Date.now(), lost = (before && before.lost) || 0;
     var made;
     if (req.view === "chart") {
       // the plane's track is the map's own; each hull keeps hers
@@ -729,7 +734,8 @@
     } else {
       // the model's picture by the WebGL where it is asked and can be drawn (step 9), else today's
       var gl = null, why = "";
-      if (req.gl) {
+      if (before && !before.gl) why = "its context was lost";
+      else if (req.gl) {
         try {
           gl = glPicture(req);
           if (!gl) why = "no WebGL2";
@@ -754,6 +760,8 @@
         c = fitted(got.canvas, px);
         png = c.toDataURL("image/png");
       }
+      if (got.whole && !got.whole()) return afterALoss(req, lost + 1, Date.now() - began);
+      if (got.gl && lost) got.gl.lost = lost;
       var rk = snap.reckoning;
       return {
         png: png,
@@ -773,6 +781,21 @@
           gl: got.gl || null,
         },
       };
+    });
+  }
+
+  /** The picture `req` asks, its WebGL context lost (the browser's graphics process gone, or its
+   *  card's) before it was read, for the `lost`th time, after `took` ms: what was drawn is empty in
+   *  whole or in part, and what was told of the ships in it is told of nothing (nudge 626: "she
+   *  cannot be made out in it", of a brig seven cables off, with an empty sea). Drawn anew once,
+   *  where another as long keeps to its share of the painter's time; else today's picture, as where
+   *  the view would not start (ruling 1), and for one from her deck or of a thing in sight none,
+   *  since today's is neither. In a task of its own, for the browser to hear of the loss. */
+  function afterALoss(req, lost, took) {
+    var again = lost < 2 && (!req.tell_by || Date.now() + took <= req.tell_by);
+    if (!again && req.aim) return Promise.reject(new Error("its WebGL context was lost"));
+    return new Promise(function (ok) { setTimeout(ok, 0); }).then(function () {
+      return paint(req, { lost: lost, gl: again });
     });
   }
 
