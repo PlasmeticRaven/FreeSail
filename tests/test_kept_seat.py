@@ -1057,3 +1057,58 @@ def test_a_client_that_cuts_a_call_and_starts_the_door_again(tmp_path, ends):
             p.p.wait()
         server.should_exit = True
         runner.join(timeout=10)
+
+
+@pytest.mark.parametrize("ends", ["its time", "the owner", "a no on record"])
+def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_path, ends):
+    """A captain of another ship is aboard us when his door closes; his station is kept, and let
+    go in the end. It is said in his own ship's log too, and the game replays as it was played,
+    with no parting."""
+    from tests.test_between_hulls import _brig_alongside, _run_until
+
+    w, brig, hull = _brig_alongside()
+    g = Game(tmp_path, world=w)
+    record = consent.Record(WEIGHTS, "t", "2026-09-26", consent.YES, answer="Yes.", drill="passed")
+    record.write(tmp_path / "consent")
+
+    def program() -> M.Bridge:
+        client = GameClient("http://localhost:8000", "captain", http=g.http, ship="X")
+        return M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+
+    b = program()
+    assert BRIEF in read_whole(b, b.serve("state", {}))
+    h, him = hull.agents["captain"], hull.people.captain
+    words = f"send the boat to the {w.ship.name} with the captain"
+    b.serve("submit_order", {"text": words})
+    _run_until(w, lambda: him.hull == w.own.id and h.visiting, 1.5)
+    b.close()
+    seat = g.driver.desk.seats[h.ident]
+    assert kept.is_kept(h) and h.visiting and not h.agent.released
+    w.run(120)
+    if ends == "its time":
+        g.driver.desk.time_is_up(seat, seat.kept_until)
+    elif ends == "the owner":
+        assert "at your word" in g.driver.desk.owner_lets_go("stand down the captain of the X")
+    else:
+        for old in (tmp_path / "consent").glob("*"):
+            old.unlink()
+        consent.Record(WEIGHTS, "t", "2026-10-24", consent.NO, answer="No.").write(
+            tmp_path / "consent"
+        )
+        assert program().serve("state", {}).startswith("No station is offered")
+    assert h.agent.released and not hull.captain.seated
+    assert len([e for e in hull.log if e.kind == "agent.stopped"]) == 1
+    w.run(120)
+    path = tmp_path / "let-go.json"
+    replay.save_to_file(w, path)
+    loaded, _report = replay.load_report(path, ship_factory)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    games = [loaded]
+    games += [
+        replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    for copy in games:
+        assert copy.log.digest() == w.log.digest()
+        assert copy.hulls[brig.id].log.digest() == hull.log.digest()
+        assert not replay.parting_words(data, copy, None)
