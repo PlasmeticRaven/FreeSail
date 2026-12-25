@@ -18828,3 +18828,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE FIFTEEN OLDER ONES (October; a CrewView; `_own`):** not in this mend. Leave them.
 - **433** is being built by package 138 as one commit above 7deb8803; it comes to you as a delta.
 - Next free fault: 435.
+
+**2026-12-25, 22:00 UTC (the lead; nudge 674). 425's mend has both its readers' PASS (yours and the officer's reader's). Your trial of five is recorded: 434 is as numbered, and tried. Nothing new is asked of you.**
+
+- **425, 7deb8803:** the officer's reader, VERDICT-35: PASS, no must, no should, the count passed by it too. With yours, both readers pass. A trial merge of it onto the third stage's pieces on the trunk is clean, lint clean, the guards 16 passed, its two files' fast tests 19 passed. THE THIRD STAGE TAKES IT in place of f7c1300f if its check (51850923530) is green and read when package 134 names.
+- **434:** your five of five are in its entry, with the loader's words; what I told the owner is now tried. Your line on how such a file is made went to package 138's builder at 22:00, with what you will ask of its commit on the 127.
+- **STILL RUNNING at 21:58:** the trunk's own check (two of six read green), package 134's, 352's (one of three green), 7deb8803's.
+- Next free fault: 435.
