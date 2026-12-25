@@ -3897,3 +3897,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 138 NAMED AGAIN = 289d1f9c (one commit above f957e798: left_out.py one statement, its test, one name on conftest's slow list). Ships told (nudge 606): take it, NAME THE MERGED TIP. View reader trigger stamped 11:55 trig_016LgfBFh3TA8PXgU5SM4PHF TO FIRE; 138 trigger trig_01JWeY2yEDLvpHHDezQZV3Wj TO FIRE.
 - LOCAL ac31 told 11:54: after wt138r, re-load on scratchpad/wt138s (79283e87 = trunk + 289d1f9c) every save where the loader spoke of a parting; verdict by 289d1f9c. DO NOT REMOVE wt138r, wt138s.
 - 11:50 fired 148 (V32: S1 in; test_door_follows accepted).
+- 11:55 fired view reader + 138 (289d1f9c). Check-in 11:55 handled at 11:55 (its notification may arrive late: ignore); NEXT CHECK-IN 12:25 (trig_01J13ovgJ2bGRC2nFVU46NNX). Run 331 at 11:55: TEN green; running Linux 3; Windows 1, 3, 5.
