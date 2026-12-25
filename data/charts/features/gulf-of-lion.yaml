@@ -1271,12 +1271,12 @@ features:
     kind: anchorage
     name: the road of Villa Franca
     modern: 'Rade de Villefranche, off the town'
-    lat_deg: 43.704
-    lon_deg: 7.3137
+    lat_deg: 43.70300
+    lon_deg: 7.31547
     height_m: 0
     depth_fathoms: 10
     bottom: fine clay; weed and mud
-    fix: moved 15 m to water of 18 m (the first placing read -48.8 m)
+    fix: 'moved 15 m to water of 18 m (the first placing read -48.8 m); then 180 m south-east, south-eastward of the town as Purdy has it, to the ten fathoms with room all round (package 147, carried fault 352: a ship swung there into the shoal, 15 m off)'
     source: 'Purdy 1826, p. 64: between the two points of the entrance 35 to 40 fathoms; course in N.E. by N.; the usual place of anchoring before the town, to the south-eastward of it, in from 18 to 15 fathoms, moored with a good scope to the southward and a hawser to one of the marble pillars; most exposed to South and S.S.W.; p. 65 (Smith): the best anchorage on the west side near the town, the farther north the better; the bottom of fine clay, the depths 8 and 10 fathoms; the tides never rise more than two or three feet; Derrotero 1849, p. 63: the general anchorage before the town, more than a cable east of its middle, bottom weed and mud (yerbas y lama), the holding excellent; south of the town the depth increases fast to 20 and 24 brazas; Admiralty 1916, p. 157: best anchorage off the town, the citadel and Fort Mont Alban in line'
     says: 'Villa Franca road, off the town on the west side of the bay, eight to ten fathoms on fine clay, a hawser to the marble pillars; a southerly wind sends in a great swell but scarce strains the cable.'
 
@@ -1413,14 +1413,14 @@ features:
     kind: anchorage
     name: the bay of Rosas
     modern: 'the bay of Roses, under the eastern shore NW of the Trinitat'
-    lat_deg: 42.2566
-    lon_deg: 3.1783
-    fix: 'moved 146 m to the grid''s water (the first placing read 1 m of land)'
+    lat_deg: 42.25368
+    lon_deg: 3.17506
+    fix: 'moved 146 m to the grid''s water (the first placing read 1 m of land); then 420 m south-west to half a mile south of the middle of the town, in nearly eight brazas, as Tofiño has it (package 147, carried fault 352: a ship swung there into the shoal)'
     height_m: 0
     depth_fathoms: 8
     bottom: loose mud
     source: 'Tofino 1787, pp. 135 to 136: the bay fit for any number of ships of every size, generally sheltered from all winds, the bottom loose mud clean of stones, near the shore sand with patches of long weed; to be quite safe from the SE come under the east coast in 8 or 9 brazas NW of the castle of the Santisima Trinidad, half a mile S of the middle of the Arrabal, and even to 7 brazas, all being clean; no wind is known here to do more harm than the N, the Tramontana, which though it comes over the land blows with much force, but being fair for getting under sail though the anchors drag, the harm it does can never be great; Purdy 1826, pp. 30 to 31: 7 or 8 fathoms under the eastern shore, the castle bearing S.S.E.; Michelot 1709, OCR l. 4072 to 4087: anchor all over the bay with any vessel and even a fleet'
-    says: 'The bay of Rosas, a great clear bay sheltered from nearly every wind: eight fathoms of loose mud under the eastern shore north-west of the Trinity castle. The tramontana comes down hard off the Pyrenees, but it blows off the land and raises no sea.'
+    says: 'The bay of Rosas, a great clear bay sheltered from nearly every wind: eight or nine brazas of loose mud under the eastern shore, half a mile south of the town and north-west of the Trinity castle. The tramontana comes down hard off the Pyrenees, but it blows off the land and raises no sea.'
 
   - id: cape-norfeo
     kind: headland
