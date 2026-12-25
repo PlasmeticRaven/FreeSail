@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 22:17 UTC (The view's builder's join 6e810da1 is taken as named; its check read by me, green on both systems; it is at the view's reader, one round; it rides the stage after the third. TELL ITS BUILDER: nothing is merged into it meanwhile; 34abc76c when it names it. Send your count on 6e810da1 on Windows with a real card. Package 138: 433 built above 7deb8803, 434 above it; each comes to you by its own hash. The stage is cut when package 134 names.) Nudge number: 675.
+Latest note: 2026-12-25, 22:20 UTC (THE TRUNK's CHECK IS GREEN on 10afb4b7, six jobs read. THE THIRD STAGE IS PREPARED, not pushed: 29c4e423, bac12d8e, 7deb8803 in place of f7c1300f, e4c975a3; each clean; lint clean; the guards by name: 16 passed, none failed. It waits only on package 134's name; then I push it to a scratch branch, start the whole run, and tell you at once for your run with a real card.) Nudge number: 676.
