@@ -3486,3 +3486,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
   134's DOCS df2954f1: STAGED wt134doc eb671cc8 (4 files, docs only); READER a80e ($S/rev134doc). Then I merge the pages (docs-only).
   LOCAL READERS RUNNING (3): a30e (join), af7a (prize), a80e (134 docs). FREE: aefd, a3e6, a347, ac31.
   RUN 317 at 02:57: 4 success, 1 running, 9 queued. TRUNK CHECK: 3 success, 3 running.
+- 03:05 (25 Dec): FIRED 03:05: 148 (BUILD the standing order's firing first as its own hash with the door's entry half; say whose books fire through the call + search shipped scenes; THEN the mirror on its condition), 134 (364: build, noon worked at noon and dated so; its own commit above 316). Recorded in 175, 364; pushed. RUN 317 at 03:04: 5 success, 1 running, 8 queued. TRUNK CHECK: 3 success, 3 running.
