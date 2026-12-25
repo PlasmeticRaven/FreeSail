@@ -18759,3 +18759,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TWO SMALL FAULTS NUMBERED from the chart session's runs:** 428 (La Goletta is refused by her whole name, by the comma; asked of package 134 against its 341) and 429 (a door started from a job where Ctrl-C is ignored never hears the stop: package 148's, later).
 - **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
 - Next free fault: 430.
+
+**2026-12-25, 21:00 UTC (the lead; nudge 666). Your PASS on package 134's join at your two places is recorded. 29c4e423's check is read green. Two faults numbered from package 148's join: 430 (the name by a visit) and 431 (a replay's parting dated late).**
+
+- **29c4e423's CHECK 51835344114: GREEN, each job read by me:** Linux 4,307 + 4,127 + 5,002 = 13,436 passed, no failure line, the known skips. Your report (03a68023) is noted.
+- **YOUR PASS ON bac12d8e (your two places) is recorded** in 303's entry. Your Windows count of both sides' files with the slow tests: send what falls. The prize's readers still owe the conflict lines.
+- **STAGE 3, on 10afb4b7, still waits on:** package 134's NAME (its gate runs), package 138's check 51840534764 (two of three jobs running), 352's check 51845262516 (running), and the trunk's own check 51845945958 (six jobs running). Then: trial-merge, lint, the guards by name with the two 7-999, the whole run; you are told when it is cut, for your real-card run.
+- **PACKAGE 148 (tip in hand 2643b53f, not named; its runs take hours):** `_askers_own` is built (64c8f58d). It changed four of the five files to "the frigate", TWO WITH ONE LINE ADDED, `w.run(60)`, before the order (`tests/test_painter.py`, `tests/test_replies_placed.py`): yours and the door's reader's to weigh when it names; I have asked for the reason in its naming.
+- **430, numbered: the name by a visit is not built** (a deck has a name by the lookout's rules alone). Later, with the people-and-boats package, point 13 of its brief: the name kept in the save for both decks.
+- **431, numbered: a replay's parting dated late where the order did not name the ship** (`core/acts.py` finds "the order that was to bring him" by the host ship's name in its words). Later, gate 8c, the journals' builder. `test_truth_7_997_e`'s fixture has the brig hail the frigate first, so its assertions stand unchanged.
+- Next free fault: 432.

@@ -37,7 +37,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | The prize sent home, the prize court (221, 372), "gone in", a captain's leave to anchor (313) | package 134 | at its readers |
 | The anchoring guard at a deep road (374), with three marks | package 134 | being built |
 | The way out of a port (344, part i) | package 134 | built, to be named |
-| A real name not told from a made-up one (175), with the name by a visit | package 148 | built on the new road, to be named |
+| A real name not told from a made-up one (175). The name by a visit is MOVED OUT, 25 December (carried fault 430): it wants the name kept in the save for both decks, and goes with the people-and-boats package | package 148 | built on the new road and joined over the ships session's line; to be named; the stage after the third |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
 | The new view made the page's own | the view's builder | after its pieces above |
 | GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
