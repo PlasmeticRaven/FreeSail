@@ -35,7 +35,8 @@ was matched by its order word alone and kept one to a word). `read_grant` reads 
 captain's words: the order, the thing they name where the order's own reader knows it (a
 place for a course shaped, an anchor by its name, a person sent for), which is checked
 when the officer gives the order, and his other words, kept as said for the officer to
-judge. Several grants of one order stand together. A grant that resolves by its first
+judge. Several grants of one order stand together, but that a course for one place ends one for
+another (`world.leave`). A grant that resolves by its first
 word to an order the officer may give already is refused, with the longer orders that
 begin with the same word named (`you may set the reckoning` granted the sail verb `set`),
 and so are two orders joined in one sentence (`you may tack or wear`).
@@ -141,7 +142,9 @@ _TAKE_DECK = re.compile(r"^(?:i have the deck|i'll take the deck|the captain has
 # `you may ...` to the officer, or to a station named before the comma (package 41:
 # 'master, you may heave to'; 'Mr Ellis, you may heave the lead'), as the deck's giving
 # names him
-_ALLOW = re.compile(r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>not )?(?P<rest>.+)$")
+_ALLOW = re.compile(
+    r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>(?:not|never|no longer|no more) )?(?P<rest>.+)$"
+)
 _HAND_OVER = re.compile(r"^hand over the deck\s*$")
 # the deck's conversation (package 41): `say <words>` (not `say to the <station>`, which
 # is `tell`), and the lookout's `hail <words>` (`hail the deck <words>`)
@@ -796,6 +799,11 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
             # package 45c (the owner's interview of 2026-10-15): the masthead answers from
             # what is in sight when nobody holds the station, as its own hails are made
             return _the_masthead_answers(ship, station, question, speaker, said_by)
+        if station == CAPTAIN and speaker is not None and _held(agents, station, seat) is None:
+            raise OrderError(
+                "Her captain here goes by his own orders, and answers no question; nobody else is "
+                "at the captain's station."
+            )
         agent = _manned(agents, station, seat)
         if speaker is not None and speaker["station"] == station:
             raise OrderError(f"The {station} asks itself nothing; ask another station.")
@@ -1136,12 +1144,29 @@ def _player_captain(ship: Any, station: str, agents: dict[str, Any], seat: Any) 
     from freesail.world.orders import held_stations
 
     world = world_of(ship)
-    if world is None:
-        return False
+    if world is None or not _the_players(world):
+        return False  # a consort's captain is the game's own, and no question reaches the player
     return any(
         name == CAPTAIN and who == "the player at the prompt"
         for name, _person, who in held_stations(world)
     )
+
+
+def _the_players(world: Any) -> bool:
+    """Whether the hull at hand is the one the player at the prompt commands."""
+    players = getattr(world, "players", None)
+    own = getattr(world, "own", world)
+    return players is None or players is own or players is world
+
+
+def captain_answers(world: Any) -> bool:
+    """Whether a question to the captain of the hull at hand reaches anyone: a model at his
+    station, the player seated there or at the prompt."""
+    from freesail.agents.harness import holder_of
+
+    if holder_of(world, CAPTAIN) is not None:
+        return True
+    return _player_captain(world.ship, CAPTAIN, getattr(world, "agents", None) or {}, None)
 
 
 def _to_the_player_captain(
@@ -1298,16 +1323,25 @@ def _deck(
     assert m is not None
     rest = m.group("rest").strip(" .")
     grant = read_grant(ship, None, rest, said=True, station=target)
+    from freesail.world import reports
+
+    held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
     if verb == "you may not":
-        return (
-            "agent.deck",
-            agent.disallow(grant.verb, grant=grant),
-            {"station": target, "disallowed": grant.verb, "thing": grant.thing},
-        )
-    _not_his_already(agent, grant, rest)
+        data = {"station": target, "disallowed": grant.verb, "thing": grant.thing}
+        if not any(g.verb == grant.verb for g in agent.grants()):
+            # leave he gave by telling him, and not by name, is ended by the same words
+            change = reports.keep_captains_word(ship, held, f"you may not {rest}")
+            if not (change.ended or change.less) and not grant.words:
+                # "you may not set": whatever he had told him to set
+                change = reports.disallow_by_name(ship, held, grant, rest) or change
+            if change.ended or change.less:
+                return "agent.deck", agent.told_no(rest, change), data
+        return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
+    if held.has_deck or not agent.station.has_authority:
+        _not_his_already(agent, grant, rest)
     return (
         "agent.deck",
-        agent.allow(grant.verb, grant.words, grant=grant),
+        agent.allow(grant.verb, grant.words, grant=grant, as_said=rest),
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
 
@@ -1439,6 +1473,18 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
             return None
         return f"person:{person.name}", f"send for {person.name}"
     return None
+
+
+def allowed_in(ship: Any, text: str) -> tuple[str, str, str] | None:
+    """(the station, "may" | "may not", his words) of a sentence that allows or forbids a station an
+    order by name; None of any other."""
+    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    if m is None:
+        return None
+    who = " ".join((m.group("who") or "").split())
+    station = _station_in(who, ship) if who else OFFICER
+    kind = "may not" if m.group("not") else "may"
+    return None if station is None else (station, kind, m.group("rest").strip(" ."))
 
 
 def read_grant(

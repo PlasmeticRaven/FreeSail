@@ -221,7 +221,11 @@ def test_every_door_says_who_gives_the_order(monkeypatch):
     w.run(60)
     line = f"chase the {v.name}"
     guess = f"Nothing in sight answers to {quoted_words(v.name)!r}"
-    on_deck = SimpleNamespace(agent=SimpleNamespace(released=False), order_actor="the master")
+    on_deck = SimpleNamespace(
+        agent=SimpleNamespace(released=False),
+        order_actor="the master",
+        station=SimpleNamespace(name="master"),
+    )
     d, out = Driver(w), StringIO()
     d.hold()
     monkeypatch.setattr(d, "emit_snapshot", lambda: None)  # the seat here is a name and no more
