@@ -1002,6 +1002,14 @@ def _hull_of_person(root: Any, person: Any) -> str:
     return str(hid or getattr(person, "home", "") or "")
 
 
+def players_hull_id(world: Any) -> str | None:
+    """The hull the player's person is in, or belongs to where he is in none; None where the
+    player has no person."""
+    root = _root(world)
+    person = players_person(root)
+    return (_hull_of_person(root, person) or None) if person is not None else None
+
+
 def players_senses(world: Any) -> Senses:
     """What the player perceives at the prompt (decision 59: as a model does, so that there
     are not two views of one world): his person's senses where he is, read in his hull's
