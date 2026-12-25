@@ -2590,12 +2590,22 @@ def _ships_foundered(
         down = next((int(e.tick) for e in hull.log.all() if e.kind == "ship.foundered"), None)
         if down is None:
             continue
-        _checked, where = log_parting(block, hull.log, until, until, end)
-        if where is None or down <= where[0]:
-            continue  # the play's log has it too
+        checked, where = log_parting(block, hull.log, until, until, end)
         lost, then = _lost_in_play(data, block, not hid, until)
+        told = not hid and "first_ship_foundered" in data
+        if told and then == down:
+            continue
+        if where is None:
+            # the play's log has it too; or it could be checked no further than some tick before
+            # she went down, and only the save's own word can tell
+            far = checked == WHOLE or (checked is not None and checked >= down)
+            if not told and (far or not marked(data)):
+                continue
+            where = (max(0, checked or 0), until)
+        elif down <= where[0] and not told:
+            continue
         at = f"{stamp_at(data, then)}, tick {then}" if then >= 0 else ""
-        if lost and (not hid and "first_ship_foundered" in data):
+        if lost and told:
             played = f"In the game as it was played she was lost too, at {at}."
         elif lost:
             played = (
@@ -2609,12 +2619,11 @@ def _ships_foundered(
         else:
             played = f"In the game as it was played she was not lost{f' until {at}' if at else ''}."
         # ten minutes before it, or later where her log was the play's till then
-        offered = max(0, down - 600, where[0])
+        offered = max(0, down - 600, where[0] if where[0] < down else 0)
         when = "the game's beginning" if not offered else stamp_at(data, offered)
         words = (
             f"At {stamp_at(data, down)}, tick {down}, {_ship_name(world, hid, hull)}"
-            f"{', your own ship,' if hull is own else ''} went down in the replay, which was "
-            f"another game by then than the one played. {played}"
+            f"{', your own ship,' if hull is own else ''} went down in the replay. {played}"
         )
         offer = (
             "To take the game up before she went down in the replay, load it with --until "

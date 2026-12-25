@@ -566,6 +566,36 @@ def test_truth_7_998_orders_an_earlier_load_left_out_are_not_counted_again(tmp_p
     assert "1 order among it" in said and f"tick {GONE} in the game as it was played" in said
 
 
+def test_truth_7_998_a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_play_from(
+    tmp_path, monkeypatch
+):
+    """No mark of her log lies between the loss and the moment: the save's own word is asked; and
+    where it has none the loader says that it cannot tell."""
+    w, _h = _begun()
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    _founders(monkeypatch)
+    for to in (SUNK, SUNK + 10):
+        with pytest.raises(replay.ReplayRefused, match="she was not lost. You are in her"):
+            _loaded(d, tmp_path, replay.BY_TRANSCRIPT, to)
+    del d["first_ship_foundered"]
+    got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, SUNK + 10)
+    assert got.ship_lost and any("this save cannot tell" in ln for ln in report.words)
+
+
+def test_truth_7_998_the_first_ship_is_spoken_of_where_another_is_the_players():
+    """He commands the X, and the first ship goes down in the replay alone: a line, and no stop."""
+    w, _h = _begun()
+    w.run(END - w.clock.tick)
+    w.__dict__["_players"] = w.vessels.find("X").id
+    d = _saved(w)
+    with w.as_hull(w.first_hull):
+        w.water._founder(WaterState(), END)
+    ((down, said),), stop = replay._ships_foundered(d, w, None)
+    assert down == END and stop is None
+    assert "the Amazon went down in the replay. In the game as it was played she was not" in said
+
+
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
     """The X is lost after the player's own ship, for whom the load stops: the X's own moment is
     not offered, with --replay-anyway or without."""
