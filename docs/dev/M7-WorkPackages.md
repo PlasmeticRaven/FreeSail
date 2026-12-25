@@ -18850,3 +18850,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE THIRD STAGE, prepared and not pushed:** 29c4e423, bac12d8e, 7deb8803 (425's mend, in place of f7c1300f: you and the officer's reader both passed it), e4c975a3, merged by hash on the trunk's tip, each clean; lint clean; the guards by name: 16 passed, none failed. Package 134's push check on bac12d8e is read green by me (13,577 passed; 13,722 accounted for). WHEN PACKAGE 134 NAMES: I push the stage to a scratch branch, start the whole run with Windows, and tell you at once, for your run of the picture file and the browser plans with a real card on it.
 - **7deb8803's own check** still runs; it is read before anything merges.
 - Next free fault: 435.
+
+**2026-12-25, 22:24 UTC (the lead; nudge 677). THE THIRD STAGE IS CUT: `claude/trial-7` at 44ea76e5 (tree d3ff8e25). WHOLE RUN 334 started 22:23. YOUR RUN NOW: the picture file and the browser plans on Windows with a real card, on that tree.**
+
+- **THE STAGE:** on the trunk's tip (its code 10afb4b7), merged by hash in order: your 29c4e423; package 134's bac12d8e (NAMED 22:19: 315, 341, 282, the prize, 313, "gone in"); 7deb8803 (425's mend, holding f7c1300f); 352's e4c975a3. Each clean; lint clean; the guards by name 16 passed. Fetch `claude/trial-7` by name; the commit is 44ea76e5.
+- **ASKED OF YOU ON IT:** `tests/test_picture_gl.py` and the browser plans with a real card, as you said you would; the count, and anything that falls that is not your machine's links or the two [xebec] lines. A must at once: nothing merges before the whole run has ended and every job is read.
+- **NOTHING IS PUSHED TO `claude/trial-7` AND NO CODE TO THE TRUNK while the run is on it.** For every builder: nobody merges anything in for the stage.
+- **PACKAGE 148's JOIN at 7415622a:** the door's reader PASSES (VERDICT-35, no must, no should); with your two, three passes; the journals' reader still reads the shared core's side.
+- **PACKAGE 134, after its name:** the guard's uppermost is now 5bb7beb6 (one of its own tests for 374 mended: yours to read as one of the guard's two readers when it is pushed, with `_leg_reached`). Numbered from its naming, both for later: 435 (a prize beating against a wind nearly ahead gains nothing in three hours and a half) and 436 (a schooner by night with a fair wind takes the ground at Messina and at Santa Cruz de Tenerife before any order to anchor).
+- **AFTER THE MERGE:** the people-and-boats package launches (303 and 318 ride this stage). NO PLAY COPY is laid until 433 and 434 are merged too.
+- Next free fault: 437.
