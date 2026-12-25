@@ -119,6 +119,15 @@ behind; Ceuta's road marked again); and all fourteen days the same to the line.
 a build, and so for its first six commits none of the new marks was in an index: each answered to its name and was not there. The six regions' indexes are written now by the tool's own `build_index`, with the manifest's counts of features. No other step's were behind. **7-1122** holds every region's
 index, and both counts, to its features file.
 
+**One mark then said too much, and the cloud's check found it.** St Mary's was the one of the thirteen that stated a ground, "sand", copied from the port's file, where it is judgement. Once it was in the index, the lead brought up "sand" about the mouth of the Sound, where it had brought up White's
+words for St Mary's Road, "loose sand, not very tenacious". The reckoning compares a cast's ground with the chart's by the words, so a cutter in the Sound found no water of her cast's ground within five miles, and her doubt was not widened (`test_reckoning.py`, the stray sounding of game 10). The mark states no ground now, like the other
+twelve, and 7-1121 holds all thirteen to that: no pilot read names these roads. The casts in the Sound are the same again as on the step's base. Through the index a `road` gives a ship its ground and nothing else, so nothing else can part by it.
+*No other ground is read differently by an added mark:* every mark that states a ground was set beside its old self by a script, as its region's index gives it, on the commits before and after St Malo's merge, 363 and this step (367 marks on each). St Malo's merge changes none. Of 363's, St Malo's road and
+Dartmouth's harbour moved, and of this step's, La Rochelle's harbour and Lorient's Pennemané road (below), each with its own word, "mud" or "sand", unchanged.
+
+*Run on this commit:* the reckoning's tests, fast and slow; the fast tests of the ports, chart, audit, tools, waters, coast and coast in sight, credits, heights, islands, ordnance, tide, range audit, squadrons, ships laid afloat, nations, boats in tow, sail's keys, tows, captains, places, via, scenarios, lookout, the map view and the
+view's payload, all passed; the mark's ground put back is found by 7-1121 and by the reckoning's test; and the six days whose ships of the world pass within ten miles of St Mary's are the same to the line.
+
 ## With it, what St Malo's two readers asked (carried fault 363)
 
 - **Two moorings stood apart from the mark of their own name, and both marks were wrong.** The harbour of La Rochelle was marked 180 m west of the Lanthorn Tower, which is the south-west corner of the walls: so outside them, and 524 m from the port's

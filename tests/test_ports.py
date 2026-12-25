@@ -2932,8 +2932,15 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
     pricked in the port's file, with a name that the chart had not ("off the mole of Malaga"), so
     the question had no answer and the order was never carried out (carried fault 369). Asked here
     of the reader itself, by the words each captain's book is filled with. At three there is no
-    answer still, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`)."""
+    answer still, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`).
+
+    The mark says no more of the place than is known. No pilot read names these roads, so none of
+    their marks states a ground: the lead brings up the words of the nearest mark that states one,
+    and St Mary's bare "sand", the port file's judgement, hid White's words for that ground from a
+    ship in the Sound, and her cast agreed with no water about her."""
     from types import SimpleNamespace
+
+    import yaml
 
     from freesail.world.captains import Captain
     from freesail.world.geo import bearing_and_distance
@@ -2951,3 +2958,12 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
             assert found is not None, (key, spot.name)
             apart = bearing_and_distance(found[0], spot.position)[1]
             assert apart < units.CABLE, (key, spot.name, found[1], round(apart))
+    folder = Path(__file__).resolve().parents[1] / "data/charts/features"
+    judged = [
+        f
+        for file in sorted(folder.glob("*.yaml"))
+        for f in yaml.safe_load(file.read_text(encoding="utf-8"))["features"]
+        if "named in no pilot read" in str(f.get("fix"))
+    ]
+    assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
+    assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
