@@ -2697,22 +2697,6 @@ def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the
         _track_notes({"in": {"least": 1.0}}, {"in": ["x"]}, "f.yaml")
 
 
-def test_a_track_note_of_how_near_its_marks_are_passed_is_one_a_captain_can_sail_by():
-    """Carried fault 287: `reached_nm`, in sea miles, is said of the way in and the way out, over
-    nothing and to the half mile within which a leg is one of the port's own water; anything
-    else is refused by the file's name and in words."""
-    from freesail.world.ports import _track_notes
-
-    tracks = {"in": ["x"], "to_sea": ["x"], "from_sea": ["x"]}
-    for which in ("in", "to_sea"):
-        assert _track_notes({which: {"reached_nm": 0.2}}, tracks, "f") == {
-            which: {"reached_nm": 0.2}
-        }
-    for which, near in (("from_sea", 0.2), ("in", 0.0), ("in", -0.2), ("to_sea", 0.6)):
-        with pytest.raises(ValueError, match="f.yaml: the .* reached_nm .* 0.5 mile"):
-            _track_notes({which: {"reached_nm": near}}, tracks, "f.yaml")
-
-
 def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
     """Package 147, step 4 (the lead's rulings of 2026-12-18, 23:18; the owner's word of 17
     December: "a road should only hold the draught that it really could"): the road of Bas

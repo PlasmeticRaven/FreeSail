@@ -2505,14 +2505,27 @@ class World:
         kind: str,
         text: str,
         data: dict[str, Any] | None = None,
+        actor: str = "driver",
     ) -> Event:
         """A line a driver writes into the log between ticks (a save, a file read, the
         compression eased on an alarm), with the actor "driver". Kept in `inputs`, so a
-        replay writes it again at the same point and the digests agree."""
+        replay writes it again at the same point and the digests agree.
+
+        With another `actor` it is a line a door writes for the one who asked (carried fault
+        175: the game's own answer to an order that guesses at a sail, as it answers a name
+        nothing answers to; `api.sail_keys.refused`), kept the same way under that actor:
+        the save's entry carries the actor, and its data in the stations' acts' own coding.
+        Where a station is acting, the line is its act and is kept as every line of its acts
+        is (`acts.line`), and not twice."""
         sev = severity if isinstance(severity, Severity) else Severity(severity)
+        if actor != "driver" and acts.capturing(self):
+            return self.record(sev, kind, text, actor=actor, data=dict(data or {}))
         line = {"severity": sev.value, "kind": kind, "text": text, "data": dict(data or {})}
+        if actor != "driver":
+            line["actor"] = actor
+            line["data"] = acts.encode(dict(data or {}))
         self.inputs.append({"tick": self.clock.tick, "line": line})
-        return self.record(sev, kind, text, actor="driver", data=dict(data or {}))
+        return self.record(sev, kind, text, actor=actor, data=dict(data or {}))
 
     def _after_order(self) -> None:
         """An order was carried out and logged: the agents may act on it now (a question

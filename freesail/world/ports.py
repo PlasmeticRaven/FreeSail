@@ -534,14 +534,8 @@ class Port:
     # What a track's own data says of it (`track_notes`, package 147, step 4): by the
     # track's name, the least depth at the chart's datum along it (`least_m`, which
     # `tests/test_ports.py` holds to the chart's) and the tide it is sailed on, in words
-    # (`tide`: a tide-port's river; a passage for the tide only). Those two are read by no
-    # planner yet (carried fault 149: the rules captains' reading of draught and tide, after
-    # the gate). And how near its marks are to be passed, in sea miles (`reached_nm`, carried
-    # fault 344): of `in`, the marks short of the anchorage (0.4 where the file says nothing);
-    # of `to_sea`, those short of the outer road (or, where the track has none or begins at it,
-    # short of the last, her mark at sea), which are then steered for one after another once
-    # she is under way: without it one near her berth is passed before she has moved
-    # (`captains.Planner._port_track`).
+    # (`tide`: a tide-port's river; a passage for the tide only). Read by no planner yet
+    # (carried fault 149: the rules captains' reading of draught and tide, after the gate).
     track_notes: dict[str, dict[str, Any]] = field(default_factory=dict)
     # The port's reach (package 45, Part B item 3c): at anchor within this many miles of
     # its roads or mooring she is in port and does her business by the boat (`reach_nm`
@@ -698,19 +692,13 @@ class UnreadableMark(ValueError):
     cannot read was skipped without a word, so a file described legs no ship sailed)."""
 
 
-TRACK_NOTE_KEYS = ("least_m", "tide", "reached_nm")
-# The tracks whose marks a file may say how near to pass, and the farthest it may say: an
-# inner leg is one reached within half a mile (`captains.Captain._inner_leg`)
-REACHED_TRACKS = ("in", "to_sea")
-REACHED_MOST_NM = 0.5
+TRACK_NOTE_KEYS = ("least_m", "tide")
 
 
 def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str, dict[str, Any]]:
     """A port file's `track_notes` (package 147, step 4): by a track the file has, its
-    `least_m` (a number, the least depth at the chart's datum along it), its `tide` (words)
-    and its `reached_nm` (a number, the sea miles within which its marks in the port's channel
-    are passed); a ValueError in words for a note of a track the file has not, a key not
-    these, or a `reached_nm` no captain could sail by."""
+    `least_m` (a number, the least depth at the chart's datum along it) and its `tide` (words);
+    a ValueError in words for a note of a track the file has not, or a key not these."""
     if raw is None:
         return {}
     if not isinstance(raw, dict):
@@ -731,14 +719,6 @@ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str
         entry: dict[str, Any] = {}
         if "least_m" in note:
             entry["least_m"] = float(note["least_m"])
-        if "reached_nm" in note:
-            near = float(note["reached_nm"])
-            if which not in REACHED_TRACKS or not 0.0 < near <= REACHED_MOST_NM:
-                raise ValueError(
-                    f"{where}: the '{which}' track's note has reached_nm {near:g}; it is said of "
-                    f"{' and '.join(REACHED_TRACKS)}, over nothing and to {REACHED_MOST_NM:g} mile"
-                )
-            entry["reached_nm"] = near
         if "tide" in note:
             entry["tide"] = " ".join(str(note["tide"]).split())
         out[which] = entry

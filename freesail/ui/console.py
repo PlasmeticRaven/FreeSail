@@ -916,7 +916,18 @@ class Console(FaultKeeper):
             actor = seat.order_actor if active else "captain"
             line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None:
-                self._print(sail_keys.refused(self.world, line, guess, actor).line())
+                # the game's own answer to a name nothing answers to (carried fault 175), by
+                # the road this order would have gone; a line of the log is printed as the
+                # log's lines are, and an answer for the asker alone is printed here
+                told = sail_keys.refused(
+                    self.world,
+                    line,
+                    guess,
+                    actor,
+                    give=(lambda w, said: w.player_seat.route(said)) if active else None,
+                )
+                if not sail_keys.in_the_log(self.world, told):
+                    self._print(told.line())
                 return True
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
