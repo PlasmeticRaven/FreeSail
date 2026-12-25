@@ -406,6 +406,14 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "consort[the consort followed-no digest of the save]",
         "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
         "consort[the consort followed-with its digest]",
+        # carried fault 438: a peopled sea begun, saved and sailed on; a boat ashore and home again
+        # (24, 11, 16 and 8 s)
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[in her region]",
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[come to another since]",
+        "test_gained_since_october.py::test_truth_7_1132_a_boat_away_is_her_ships_still",
+        "test_gained_since_october.py::test_truth_7_1132_a_game_of_today_is_given_nothing",
         # carried fault 437: a quarter of an hour of a consort asleep and signalled, and its replay
         # (14 s)
         "test_signal_to_a_sleeper.py::test_truth_7_1131_a_sleeping_consort_is_signalled_and_the_"
