@@ -48,6 +48,8 @@ Each word for word, with its day. Where two speak of one thing the later wins.
 12. **"Moved to the grid's water of half the pilot's depth"** in a mark's `fix` means the nearest wet cell, not the pilot's place: sixty anchorages stand in less water than their figure (`Report-Package147-ShoalRoads.md`).
 13. **Leave nothing out in silence:** say with each hash which slow files were not run. A whole class of them begins at Falmouth.
 14. **A features file changed without a build wants three things written, not one:** the region's index and the manifest's counts (`kit/f359/index.py ROOT write`), then the fingerprint (`kit/f359/hashof.py`). Without the index a mark answers to its name and is not found by place; days "the same to the line" were sailed so, and a local reader found it.
+15. **A mark's `bottom:` is what the lead brings up for three miles about it,** if no other mark that states one is nearer, and the reckoning compares it with the chart's by the words: "sand" is not "loose sand". A mark states a ground only by its source's words, never by the port's file. `kit/f359/grounds.py ROOT OLD NEW` lists every
+    ground that a step added, moved or changed, and what the lead would then say; `tests/test_reckoning.py` belongs in the list of any step that touches one. St Mary's "sand" was found by the cloud, after the hash was named.
 
 ## 4. How an old sheet becomes a harbour
 
@@ -58,7 +60,7 @@ The scripts for each are on `claude/charts-kit`, with a page.
 
 ## 5. The state of the work
 
-*As it stood on 25 December 2026, 10:04 UTC. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
+*As it stood on 25 December 2026, 10:30 UTC. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
 
 **In gate 8b, all three done but for their readers and their stage:**
 
@@ -66,9 +68,9 @@ The scripts for each are on `claude/charts-kit`, with a page.
 |---|---|---|---|
 | St Malo (184, 134) | ffb07a4a | merged, trunk f35ec208 | done |
 | Dartmouth and Berry Head (266), St Malo's one place (363) | bb2d3129 | `claude/charts-harbours` | on the first combined stage; its own check red by carried fault 348 alone |
-| the outer roads (369), thirteen marks | d40faf3e | `claude/charts-st-malo` (it carries the two above) | named; on the second combined stage; check 51755515184: tell the lead its end |
+| the outer roads (369), thirteen marks | 52b30ddd | `claude/charts-st-malo` (it carries the two above) | named; d40faf3e, one commit below, is on the second combined stage and the lead merges this one above it; check 51770629719: tell the lead its end |
 
-Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, in the engine's builder's hash: agreed with it, by 2981e981's bytes, with the index and the fingerprint written again.
+Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, in the engine's builder's hash: agreed with it, by 2981e981's bytes, over 52b30ddd, with the index and the fingerprint written again. None of the three may state a ground, and 7-1121 then counts sixteen judged marks for thirteen.
 
 **Beside the gates, in this order. Both of the first two wait for the engine's rule of the rocks' reach (330; bb1a8c82 when last seen, not yet named), and for nothing else:**
 
