@@ -256,3 +256,64 @@ Now it does, by the same few lines (`Harness._has_the_ship`, taken out of `start
 Three tests, `tests/test_captain.py`. All three fail on the trunk: two at the ship, the third because there is no mark there to take away.
 
 **An officer seated again loses nothing of this kind.** The officer does lose the deck, and with it the captain's grants, allowances and general authority, and a question or word not yet answered (0.3). But nobody commands beside an officer: the deck goes back to the captain, whose it is to give, and the officer is told so. That is the seating's rule (package 37), and what makes it a loss is that a cut is taken for a leaving, which is step 2 (b). The master, the lookout, the watcher and the passenger have no deck to lose.
+
+### What the game holds to before any cut is learned, and when it forgets
+
+**Before a cut is learned** the bridge holds each call for the `--wait` it was started with: 50 seconds by default and in every entry the harbour writes, four hours for a session the harbour starts itself. Nothing is guessed about a client that has cut nothing. Its first cut shortens the wait for the rest of that one program, as before this package.
+
+**A learned limit is forgotten when the game ends.** It is in the game's memory and in no save, so a game started again, or loaded, begins with the `--wait` once more. A new program, a new seating or a new chat does not make the game forget. The sessions the harbour starts itself are left out of all this, since their client's own limit is set above the bridge's.
+
+## Step 3: the task form, designed and not built
+
+It waits for the probe's trial in Chat. If no place the owner plays from gives tasks to a server on the owner's machine, there is nobody to build it for yet.
+
+### 3.1 The rule
+
+**There is one wait, and two ways to carry what it brings.** A `say` or a `stand_by` runs exactly as it does today, on a worker, through `_hand_back` and `_wait`. Only the last step differs: the result is returned by the call, or kept as a task's result until the client asks for it.
+
+- **Who is given a task:** a call to `say` or `stand_by` whose own request declares `io.modelcontextprotocol/tasks`, on revision 2026-07-28. It is looked at on each call and never remembered.
+- **When:** only once the wait has really begun. A call that ends sooner (the brief comes first, a part of a long result, a stand-by refused in words, a turn that was already open) is answered plainly, as to anybody. So a task always means "you are waiting".
+- **Every other client** sees no difference at all, and no other tool is ever a task.
+
+### 3.2 The model is free while it waits
+
+Today a call that acts, sent beside a held one, waits for the bridge until the held one ends. With a task that could be hours. **The game already knows what to do with such a call:** an order, an answer or words of the model's own sent during a stand-by end it, open the model's turn, and run in it (`Desk._own_act`, package 66). It is only the bridge that keeps the call from getting there. So a wait carried as a task gives up the bridge between its polls, two seconds at most.
+
+| Sent while a task waits | What happens to it | What becomes of the task |
+|---|---|---|
+| a read, a note in the journal, `shelve` | answered at once, as today | goes on |
+| an order, an answer | run in the turn it opens, as the game does now | ends: "your stand-by ended at your own order; its turn is the one that order opened" |
+| `say` | as today, and its own wait begins (a task of its own) | ends, with the same kind of sentence |
+| `stand_by` for something else | replaces the wait (package 68) | ends: "replaced by your later stand_by" |
+| `stand_by` for the same thing | continues the wait, and is a task of its own | ends: "continued by your later stand_by" |
+| `stand_down`, `opt_out`, the token | taken at once | ends with the leaving's words |
+| `hand_over` | taken at once | goes on |
+
+An ended task is `completed` with a sentence, never `failed`: nothing went wrong. **The sentence brings no sample**, since the turn has gone to the call that opened it, and a model must not be shown one turn twice.
+
+### 3.3 Nothing is lost, and nothing is given twice
+
+- **Delivered** means that a `tasks/get` was answered with the result in it. The same question asked again gets the same answer, as the protocol wants.
+- **A result is ready and the client has not yet fetched it, and the model sends another call.** Today the undelivered result is given first and the call is not run. With a task the client is about to fetch it (ten seconds at the most between its questions), and giving it as well would show the model its turn twice. So the call is not run, and its answer says that the stand-by's result is on its way and is to be read first. If the client has not asked after the task for three of its intervals, it is taken as gone: the result goes to the call in hand, as a cut call's does today, and a later `tasks/get` is told so in words.
+- **`tasks/cancel`** is today's cut call. The task is `cancelled`, and what the wait then brings goes to the next call. It teaches nothing about a time limit, so `holds.Cuts` is not told.
+- **Kept for** the longest wait and an hour more (`ttlMs`, five hours). After that it is dropped, unless it holds an undelivered turn; that is kept for the next call, whatever the clock says.
+- **The program ends:** a task lives in the bridge, and ends with it. A `tasks/get` from a new program is told "unknown task", and what the model missed comes with its next call through the seating, better or worse as step 2 (b) is decided. By the pages the client then says that the outcome is unknown.
+
+### 3.4 What the result is
+
+Today's words in today's shape, with whatever was added to the open turn, and a result longer than one may be begins with its part 1 as any does. The bridge's ceiling stays at four hours: the task then ends "Still waiting ...", with what was logged, and the model asks again. While it waits, `statusMessage` carries what the progress notification says today, for the player to read.
+
+The token scan does not change. The call that becomes a task has been scanned whole before the wait begins, and `tasks/get`, `tasks/cancel` and `tasks/update` carry nothing of the model's but a task's name. They are scanned for the token all the same, since the rule is every argument at every door.
+
+### 3.5 Where it would be
+
+One class for the tasks, in a file of its own, with the library's `Extension`: `intercept_tool_call` for the two tools, and `tasks/get`, `tasks/update` and `tasks/cancel`. In `mcp_server.py`: `_wait` (the bridge given up between polls, and a word when the wait has begun), `_beside_or_in_line`, and `build_server`. Nothing in the game: `remote.py`, `harness.py` and `tools.py` are not touched. It asks nothing of the library that 2.2.0 has not, and nothing in it knows whether the client is on the same machine, so it would serve a connector unchanged (0.7, road C).
+
+### 3.6 What the tests would hold
+
+A stand-in client that declares tasks and one that does not, over stdio with a real game: the wait as a task to its end; each row of the table in 3.2; a result fetched twice; a client that stops asking; a cancel; the token in each `tasks/` method; a way out beside a waiting task; and every existing test of a held call unchanged, which is what shows that no client of today works worse.
+
+### 3.7 To be decided when the trial is in
+
+1. **If a place wakes the model for a held call but gives no tasks** (the Code tab may, for an entry in the app's own file), step 3 brings that place nothing, and step 4's paragraph is what it needs.
+2. **If a task ends and the model is not woken,** the owner must be told that the captain is wanted. The bridge can know it: the result was fetched and no call came. I would have the game's window say so after a minute, and I ask the lead first, since it is a line the player sees.
