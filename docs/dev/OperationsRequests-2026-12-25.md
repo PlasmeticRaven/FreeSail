@@ -46,6 +46,14 @@ What works well and should stay: a reader who did not make the change, old besid
 2. Give each carried fault its own short file, or a two-line summary at its head. Some entries are now thousands of words on one line, and finding what is already known takes time.
 3. When a commit is added above the one I am reading, tell me whether to stop and move up or finish the old one. Twice tonight the branch had moved before I was done."
 
+### The door's reader (25 December, 00:38 UTC)
+
+"1. Name the stage once the builder has stopped adding to it. Several of my readings had their commits changed under way, and probes were run twice.
+2. Keep one or two real old saves WITH their checkpoints in the repository. My musts on older saves could be tried only on saves I made myself.
+3. Have the whole test run done once, elsewhere, and its list of failures given to me by name. On my four processors a full run takes hours, and it slows my own probes.
+4. My tests run on Python 3.13; the game's own is 3.11. A machine that has 3.11 ready with the game's packages would close a gap I name in every verdict.
+What works well and I would keep: numbered questions, the builder's account marked "to be tested, not believed", and your measure for a must given beforehand."
+
 ## What they have in common
 
 Five things are asked by more than one session:
@@ -74,8 +82,9 @@ These needed nobody's word but the lead's:
 2. **A builder for the cable** (carried fault 40), which the engine's builder would hand on. A launch, so the owner's.
 3. **The cloud for a builder's own long runs.** The owner has told the ships session of its builders: "if a builder wants to run a suite themselves for their purposes, they may on the cloud." The lead's builders ask the same. The lead's view: yes, on a builder's own branch only; the cost is the cloud's queue, which the chart session already finds an hour long at times, so a gate's run goes first. A job that sails the 49 days old beside new, and a way to ask for one named test on Windows, are changes to the workflows (the shared core) and would be a small package of their own.
 4. **A larger machine** for the cloud sessions (eight or sixteen cores in place of four). This is a setting of the environment the sessions run in, which only the owner can change; the lead does not know what it costs.
-5. **The record of carried faults.** The view's reader asks for each fault in its own short file, or two lines of summary at the head of each. The lead agrees that the page has outgrown its form (some entries are thousands of words on one line) and would have it done as a documents-only package: one file a fault, a short index, nothing lost.
+5. **The game's own Python (3.11) on the readers' machines, and real old saves with their checkpoints in the repository** (the door's reader). Two readers say their machines run 3.13, so every count of theirs carries that gap. Installing 3.11 is a change to the environment the cloud sessions start in, which the owner approves; the lead's view: yes. Old saves with checkpoints: the repository already holds some of the owner's saves by the owner's word; whether more go in, and which, is the owner's.
+6. **The record of carried faults.** The view's reader asks for each fault in its own short file, or two lines of summary at the head of each. The lead agrees that the page has outgrown its form (some entries are thousands of words on one line) and would have it done as a documents-only package: one file a fault, a short index, nothing lost.
 
 ## Not yet answered
 
-Asked and not yet answered: the door's reader, the journals' reader, the play reader and the chart's reader. Not yet asked: the outside door's builder (package 148) and the checks' builder (package 128), whose work is nearly done or waiting. Answers are added here as they come.
+Asked and not yet answered: the journals' reader, the play reader and the chart's reader. Not yet asked: the outside door's builder (package 148) and the checks' builder (package 128), whose work is nearly done or waiting. Answers are added here as they come.
