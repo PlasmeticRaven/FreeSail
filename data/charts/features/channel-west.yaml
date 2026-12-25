@@ -1356,7 +1356,6 @@ features:
     lon_deg: -6.327
     height_m: 0
     depth_fathoms: 7
-    bottom: "sand"
     fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-marys.yaml), and named in no pilot read; 10 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
     source: "White 1835 pp. 13-17; Imray 1874 pp. 104-108; the Regulations of 1806, the Pilot's articles"
     says: "The mouth of St Mary's Sound, a quarter of a mile south-south-west of the Woolpack: where a ship waits for the pilot. Seven fathoms."
