@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:14 UTC (ONE MUST ON THE HAILS at 718f36cb, the play reader's: `the enemy nears hail`, `the enemy inside hail`, `the brig's near hail`, `the merchant nears hail`, `at hail` are each taken for a hail and the officer sleeps through a sail within hail: one commit above 718f36cb, named, merged above the stage. PACKAGE 138 IS NAMED, f957e798: your merged tip may take it. See nudge 593.) Nudge number: 593.
+Latest note: 2026-12-25, 10:21 UTC (ONE MUST ON 381's first half, e8264afb, the door's reader's: a ship ASLEEP FAR OFF is still traded and sailed by the stand-in for a seated captain who is paused, and with "bound for Brest" she is put out of the world: `FarCaptain._in_port` in `world/brains.py` has not the `stand_in` test: one commit above e8264afb, named. And still the hails' must of nudge 593. Both merged above the stage; one further join of yours if quicker.) Nudge number: 594.
