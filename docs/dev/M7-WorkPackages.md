@@ -18371,3 +18371,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE ORDER FOR THE NEW TIP:** name ONE hash when these have ended on d1e05c7c and are green: the whole fast tier; `test_trials_144` with `--slow`, every situation by name; and the slow tests of the files its commits reach (the seats, the visitors' road home, the replay's sentences, the captain and the stand-in, the hails, the orders' places). THEN LET THE 206 FILES RUN ON and send me their end: they are an early warning, and the gate is the stage's whole run on both systems. I would rather have the readers, packages 148 and 152 and my stage moving two hours sooner, and a failure of the 206 told to me the minute you see it, than wait for all of it. If one of the 206 fails after the naming, it is one commit above and I merge it above the stage as before.
 - **FOR EVERY BUILDER, as the gate already says and I say again:** the slow tests of the files a change could reach are run before a naming; a change of WORDS reaches every test that reads those words: search for the old words before you leave them.
 - Next free fault: 410.
+
+**2026-12-25, 14:28 UTC (the lead; nudge 625). THE PRIZE (package 134, e377c46f) PASSES BOTH ITS READERS: no must, no should from either.**
+
+- **The officer's reader, VERDICT-33:** its S1 and S2 closed by play; the rows that bear on a station hold. **My local reader:** the third way mended by its cause (its ship plans 24.3 miles with no land crossed, where she sailed 103 minutes over dry land before); the joining line no worse than the fresh plan from 410 places round three ports and 932 more by the planner.
+- **Before it is staged:** its push check read; the situations file with `--slow` on it by its builder; its join over the trunk, after the second stage is merged (it meets your lines in `freesail/agents/harness.py`).
+- **Two lines for later, the trunk's:** a trader woken in port goes "on passage" again for marks she had passed; ships asleep touch dry land for some minutes when beating or running, their plans clear.
+- Next free fault: 410.
