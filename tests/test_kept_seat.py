@@ -1292,3 +1292,17 @@ def test_where_two_ships_of_one_name_answer_none_is_let_go(tmp_path):
     assert desk.owner_lets_go(theirs) == "The watcher's station of the X is let go, at your word."
     assert h.agent.released and not ours.agent.released
     assert w.submit(own).kind != "order.rejected" and ours.agent.released
+
+
+def test_the_line_for_our_own_ship_by_her_id_is_a_plain_one(tmp_path):
+    """The door's reader's: with our station the kept one, the line was "of the the ship"."""
+    g, b, h, word = _far(tmp_path)
+    _far_bridge(g).serve("take_up", {"word": word})
+    g.world.own.ship.name = "X"
+    ours = _door(g, "watcher", name="another-made-up-model")
+    ours.close()
+    said = g.driver.desk.owner_lets_go("stand down the watcher of the X")
+    assert "the the" not in said and "'stand down the watcher of the ship'" in said
+    said = g.driver.desk.owner_lets_go("stand down the watcher of the ship")
+    assert said == "The watcher's station of the X is let go, at your word."
+    assert g.world.own.agents["watcher"].agent.released and not h.agent.released

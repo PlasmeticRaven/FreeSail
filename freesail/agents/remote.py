@@ -1257,7 +1257,8 @@ class Desk:
     def _line_to_let_go(harness: Any, by_id: bool = False) -> str:
         """The owner's line for a station, on any ship: with her name always, or her id."""
         ship, post, name = Desk._post_of(harness)
-        return f"stand down the {post} of the {ship if by_id else name}"
+        hers = ship if by_id else name
+        return f"stand down the {post} of {'' if hers.startswith('the ') else 'the '}{hers}"
 
     def _reached_by_the_line(self, harness: Any) -> Seat | None:
         """The seat of a station that the owner's line lets go: one that is kept, or one held
@@ -1330,7 +1331,11 @@ class Desk:
             here = self._where_orders_go(h)
             seat = self._reached_by_the_line(h)
             line = f"stand down the {post}" if here and seat is None else ""
-            hers = "the ship you are in" if here else f"the {name} numbered {ship}"
+            hers = f"the {name} numbered {ship}"
+            if ship.startswith("the "):  # (the game's own first ship, whose id is "the ship")
+                hers = f"your own {name}"
+            if here:
+                hers = "the ship you are in"
             each.append(
                 f"the {post} of {hers}, "
                 f"{'kept for' if seat is not None and self._is_kept(seat) else 'held by'} "
