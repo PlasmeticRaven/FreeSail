@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:42 UTC (`/docs` and `/redoc`, carried fault 358: mended NOW, alone, by THE POLACRE'S BUILDER, its own small hash on the trunk with a test at each server; frames from another site refused in the pages' rule: yes. THE MEASURING SCRIPTS, FOR THE DOCUMENTS' BUILDER: two small musts (a refused order's road silently skipped; the tests pass while scripts print wrong figures: 13 of 18 planted faults missed), the verdict on `claude/trial-6`. The join 80f8fb2d and the signals' count: taken). Nudge number: 527.
+Latest note: 2026-12-25, 01:43 UTC (THE OFFICER, 535fc8af: the cloud reader's early word, ONE MUST, older than the round: BY REPLAY a leave that a model captain took back in his ANSWER still stands (by checkpoint it now lapses, rightly); `acts.give` writes the answer's line again and nothing hears it; one commit more, with a test by replay, and the load's reason in words put right with it). Nudge number: 528.
