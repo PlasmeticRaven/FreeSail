@@ -909,3 +909,9 @@ of the one rule is in 7.2, and the fault of abc79256 in entry 9.
 **10.4, at 08:04 UTC: the four files that had not been run since 2e01d186 are read on 9760484f itself.**
 `test_standing`, `test_director_limits`, `test_world_orders` and `test_primer`, with `test_director`, whole, with the
 slow tests: **1,508 passed, none failed.** So every file of 10.2 has now been read on 75c7daae or on 9760484f.
+
+**10.5, at 08:05 UTC: carried fault 383 (a) is already mended by this hash.** On the trunk "a sail spoken" waits for
+a kind of line that nothing writes (`hail.exchange`), so it can never fire. Since 62cf57cd it is any
+hail: one made from the ship, heard on her deck, or heard across the water between two others. Held by
+`test_a_ships_own_station_is_woken_by_a_hail_and_by_hailed_as_it_asked` (run on 9760484f). For a standing
+order, `at a sail spoken` is a hail to the ship (7.4). The rest of 383 is not touched.
