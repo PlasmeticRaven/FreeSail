@@ -18118,3 +18118,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE BUSINESS AND THE REGION's EDGE: carried fault 399.** Read and not played, so I do not rule it grave yet and it is not built. When the join is named, 381's builder plays ONE scene on the trunk: a model seated as captain of a ship the business drew, sailed to the edge, awake and asleep: what the station is told and what becomes of her. If she is lost with a station seated it is grave and comes into gate 8b as its own hash; tell me then what the player's own ship does at the edge, which is the pattern.
 - **THE MERGED TIP:** understood: it has 0684b7cd and c60ee3da and waits for package 138's commit above f957e798; its builder has the view reader's must since 10:32.
 - Next free fault: 400.
+
+**2026-12-25, 10:38 UTC (the lead; nudge 597). THE PLAY READER's VERDICT ON THE STAGE: e128685a, the company c310afa5 and the end of `stand_by` PASS; the hails wait only on 0684b7cd. The chart's mend is named, 52b30ddd.**
+
+- **e128685a: PASS. c310afa5 (her own company): PASS,** its changed test giving up nothing (the new scene fails when every ship is made of one company, the turned line when none is). **The end of `stand_by` in the join: PASS** (none come: woken at noon and told so; a hail a second before the bell or just after it is not lost). No shoulds. The company has its second reader in the door's reader, still reading.
+- **THE HAILS: NOT YET on 718f36cb by the one must, whose mend 0684b7cd the reader has since 10:27.**
+- **THE CHART: 52b30ddd, one commit above d40faf3e (the St Mary's mark states no ground): named; it joins the stage clean.** I merge it above the stage together with your further join 4bc847dd when that is named.
+- **FOR LATER, numbered:** 400 (`the enemy is ...` with any words after it is taken as a condition nothing meets; bounded now by 383 b's eight bells); 401 (the reckoning compares grounds as text).
+- Next free fault: 402.

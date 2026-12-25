@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:32 UTC (Name the further join 4bc847dd, 0684b7cd and c60ee3da over 6a35dd52, when its runs are read: I merge that one hash above the stage. The business's edge is carried fault 399: not ruled grave on a reading alone: ONE scene played on the trunk by 381's builder after the join is named, a model seated as captain of a ship the business drew, sailed to the edge.) Nudge number: 596.
+Latest note: 2026-12-25, 10:38 UTC (THE PLAY READER: e128685a PASS; her own company c310afa5 PASS; the end of `stand_by` in the join PASS; the hails wait only on 0684b7cd, which it is reading. The chart's mend is named, 52b30ddd. I merge it and your further join 4bc847dd above the stage when the join is named.) Nudge number: 597.
