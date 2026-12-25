@@ -86,6 +86,45 @@ distance between the two, and the water is the same to 0.7 mm in a sea of 1.07 m
 **One thing seen there and not mended, older than this:** for the quarter of a second the page takes
 to fetch the new ship's drawing, it draws the last ship's hull at the new one's heel (three pictures
 in the run logged). It is the page's, and small, and I have left it.
+# Package 135, the lugs and the settee clear of their raked masts (carried fault 253; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on `pkg-135-lugs`,
+one commit and this report's words. It is the owner's ruling of 5 December (V-l, built on package
+90's branch at 69c257d0), brought onto today's view. The reports below this one stand where this one
+does not speak.
+
+## In a line
+
+The lugger's lugs and the bilander's settee now hang clear beside their raked masts, in both views.
+Their yards swing as they did, and no other ship's drawing moves at all.
+
+![The lugger with her sheets eased 45 degrees, the trunk on the left and this branch on the right:
+the WebGL view from her starboard bow and from nearly ahead, the plain view from the same bow and
+from leeward](pictures/package135-lugs/the-luggers-lugs-before-and-after.webp)
+
+## 1. What was wrong, and what was built
+
+A lug swung about an upright line through its slings. A mast raked aft stands forward of that line
+below the slings, so the cloth there came through the mast to windward. The cloth and its yard now
+swing together about the mast's own raked line (`lugCut` in `client/projection.js`, one function).
+
+**The WebGL view had been hiding this,** by bending the main and mizen lugs round their masts at
+every sheet from 20 to 88 degrees. It now has none to bend.
+
+## 2. What moves, and the polacre
+
+Every ship file was drawn by the trunk and by this commit in 1,040 poses: both tacks, five sheets,
+each lug on either hand, aback and not.
+
+- **24 of the 26 files do not move, to the last digit.** Both polacres are among them, so the fore
+  clew of V-g55 is where the owner passed it.
+- **The lugger:** her lugs, lug topsails and taille-vent, with their yards and gear.
+- **The bilander:** her settee, with its yard and gear.
+
+**V-g53 holds.** Each yard swings by the whole of its sheet's angle, to 0.01 degrees, and a new test
+holds it for every lug and settee. One thing to know: as the swing is about a raked line, it looks a
+little less from above. With the sheets at 52 degrees the fore yard stands at 51, the main at 50 and
+the mizen at 47.
 
 ## 3. What was run
 
@@ -131,6 +170,28 @@ Windows and the long days. Carried fault 146 stands: truth 7-284 on Python 3.13,
 - **A model seated on another ship** has the sea in its picture too, since its picture is made from
   the same snapshot. Its words of the sea stay empty, as ruled.
 - **Not built:** carried fault 267, that those ships' guns and hulls do not feel the sea.
+| `test_view_geometry`, whole | 1,703 |
+| `test_ship_gl` and its files `_lateen`, `_ports`, `_cloth`, `_depth`, `_ships`, `_frame`, `_rounds`, `_scene` | 205 |
+| `test_harbour`, `test_page_keys`, `test_pictures`, `test_picture_gl`, `test_in_world` | 192 |
+
+Lint is clean. **Not run:** the whole suite, any other browser than Chromium, Windows, and the long
+days, since no file of the game's own is changed. Carried fault 146 stands: truth 7-284 on Python
+3.13, not run for this.
+
+## 4. For its reader
+
+- **No reader's verdict on V-l is known to me.** Please read it as new.
+- **The first commit's message calls this carried fault 254,** by my mistake: it is the second half
+  of 253. The message is pushed and stands.
+- **Its joining:** the code and its tests went onto today's trunk with no conflict. The one conflict
+  was in the notes, where the boat's passages came with it and were left out.
+- **A new browser test,** `test_a_lug_swings_with_its_sheet_and_hangs_clear_of_its_mast`. Ten plants
+  each fail (the notes have the list).
+- **Left in the plain view:** from leeward the lugger's fore mast, and at some sheets her main, is
+  still painted over its lug. That is the painter's order, as before, and not the sail's place.
+- **Not built, for the lead and the owner:** the lugger's fixed frame does not hold her lugs. Her
+  topsails stand 5 to 8% above it, as before, and with her sheets eased past 50 degrees her lugs now
+  reach up to 21% past its sides, where they reached 7%. The mend would rescale her in every state.
 
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
