@@ -2477,6 +2477,10 @@ class Vessels:
                     # her captain speaks the ship (package 43; the owner's note 19)
                     brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
+                    from freesail.world.hail import of_one_company
+
+                    if said and of_one_company(world, v):
+                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the

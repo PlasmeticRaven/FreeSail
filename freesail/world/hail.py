@@ -347,6 +347,7 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
     hailer_words = _hailer_words(world, vessel)
     heard = f"{_cap(hailer_words)}, within hail, hails us: '{said}'"
     _read_hailer(world, vessel, hailer, said)
+    known = of_one_company(world, vessel)
     crew = getattr(vessel, "crew", None)
     full = crew is not None and getattr(crew, "shape", "") == "full"
     held = crew is not None and not full and model_holds_her(crew)
@@ -375,7 +376,7 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
                 return None
             if false:
                 return ""  # her book makes no answer under colours not her own
-            answer = answer_by_table(world, vessel, said, other_world=other_world)
+            answer = answer_by_table(world, vessel, said, other_world=other_world, known=known)
             other_world.record(
                 Severity.NOTABLE,
                 "hail.answered",
@@ -386,7 +387,7 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
         if doubt and under_false_colours(vessel, None):
             _story_of(vessel, tick, f"hailed by {hailer_words}: '{said}'; made no answer")
             return ""
-        answer = answer_by_table(world, vessel, said, other_world=None)
+        answer = answer_by_table(world, vessel, said, other_world=None, known=known)
         story = list(getattr(vessel, "story", ()) or ())
         story.append((tick, f"hailed by {hailer_words}: '{said}'; answered '{answer}'"))
         vessel.story = tuple(story[-20:])
@@ -731,9 +732,27 @@ def _own_nation(world: Any) -> str:
 # ---------------------------------------------------------------------------
 
 
-def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None) -> str:
+def of_one_company(world: Any, vessel: Any) -> bool:
+    """Whether another ship is of this ship's own company (`signalling.one_company`: under one
+    another's orders, under one commander's, or of one squadron or convoy). They know each other:
+    neither asks the other what ship she is, of herself or in answer (the lead's ruling, nudge
+    565)."""
+    from freesail.world.signalling import one_company
+
+    root = getattr(world, "parent", None) or world
+    return one_company(root, world, _own_id(world), str(vessel.id), vessel)
+
+
+# A question at the end of an answer, asked back of the hailer: "And what ship is that?"
+_ASKED_BACK = re.compile(r"(?<=[.!])\s+[^.!?]*\?$")
+
+
+def answer_by_table(
+    world: Any, vessel: Any, said: str, other_world: Any = None, known: bool = False
+) -> str:
     """What the hailed ship's rules captain says to the words, by the table: her role,
-    her nation and the colours she shows; a privateer under false colours lies."""
+    her nation and the colours she shows; a privateer under false colours lies. `known`: the
+    hailer is of her own company, and she asks nothing back (`of_one_company`)."""
     table = _table()
     brain = getattr(vessel, "brain", None)
     role = str(getattr(brain, "role", "") or "")
@@ -780,6 +799,8 @@ def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None)
             words = template.format(**fills)
         except (KeyError, IndexError):
             words = template
+        if known:
+            words = _ASKED_BACK.sub("", words)
         out.append(words[:1].upper() + words[1:])  # each answer a sentence of its own
     return " ".join(out) if out else fills.get("name", "a ship")
 
