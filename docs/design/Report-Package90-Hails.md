@@ -497,3 +497,37 @@ The three are the same within one part in a thousand, and the second within one 
 **Not run here on the second hash yet:** the rest of the 24 nearest files of entry 3 (the officer, the
 agents, the director, knowledge and their like), which come after the days; the primer's own tests; and
 no whole suite.
+
+## 5. A FAULT IN THE NAMED HASH, mine (25 December 2026, 04:35 UTC): 4dd33e5d is to be replaced by 7e6f927f
+
+Found by asking the ships session's question about visitors of my own code.
+
+**What is wrong in 4dd33e5d.** When the captain of another ship, held by a model, is aboard a third as
+a visitor, his station goes with him, and the mark that says "a model holds her captain" stays on his
+own ship. The hail of doubt has read that mark since package 136; I made every hail read it, and did
+not ask what it says of a captain who is away. So, by 4dd33e5d:
+
+- **his ship answers no hail at all while he is visiting.** On the trunk her book answers. In the
+  squadron's game five captains were visiting at once;
+- **the director is told that "nobody holds" him,** and `say as the captain of ...` lets it speak for
+  a man whom a model holds. On the trunk that order was refused, by not being read.
+
+**The mend, 7e6f927f:** a ship is not held while her captain is aboard another, so her book answers, as on
+the trunk; and he is his holder's wherever he is, so the director is not told otherwise and is
+refused by the rule of reach. Two places: `hail.gone_visiting`, read by `hail.model_holds_her`; and
+`world.orders.captain_not_the_directors`. No word served is new.
+
+**Shown by a scene played on both:** the Nancy's captain sent aboard the frigate in his own boat, and
+the player hails the Nancy. It fails on 4dd33e5d ("his ship is silent") and passes on 7e6f927f.
+Each of the two places taken out, it fails. `tests/test_hails.py` whole: 91 passed.
+
+**What of the runs on 4dd33e5d?** They stand for all but these two places. The files that read who
+holds a captain are being run again on 7e6f927f now (the hail of doubt, visitors between hulls, the
+signals, the far hails), and their figures follow.
+
+**To the readers of the first hash:** the difference is one commit, and it is the whole of it.
+
+**The question that was asked.** A visitor awake on her deck, or asleep aboard her, is not taken for
+one of hers in the second hash: his station there is a visitor's and not an officer's, and the captain
+that is asked after is her own. Played: a visiting captain awake on the frigate's quarterdeck and the
+player asleep below; a cutter hails, and Mr Pearce answers. It goes into the second hash as a scene.
