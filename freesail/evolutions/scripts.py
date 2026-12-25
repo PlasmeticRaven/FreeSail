@@ -52,7 +52,6 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
-from freesail.core.slots import fill
 from freesail.evolutions import trim as yard_trim
 from freesail.physics import hull as hull_params
 from freesail.ship import parts
@@ -827,7 +826,7 @@ class SetteeChange:
             self.ship.note(
                 "routine",
                 "evolution.step",
-                fill(words, {"sail": self.names(), "side": self.side, "mast": self.masts()}),
+                words.format(sail=self.names(), side=self.side, mast=self.masts()),
                 self.ship.name,
             )
         self.done = True
@@ -1119,8 +1118,9 @@ class LateenChange:
     the change done when the longest is; one after another, **the main first** (the longest yard
     first), where they do not, each by its party's numbers term over them (`party_term`), a
     lateen waiting its turn drawing where it lies. `SetteeChange` has one timer and counts no
-    hands. Built only when a lateen is to be shifted; a checkpoint taken meanwhile holds it (carried
-    fault 204). A lateen taken in or carried away meanwhile is let be."""
+    hands. A plain class, built only when a lateen is to be shifted, so that no checkpoint of the
+    game's own holds one (truth 7-606's census). A lateen taken in or carried away meanwhile is
+    let be."""
 
     def __init__(self, ship: Ship, ids: list[str], side: str):
         self.ship = ship
