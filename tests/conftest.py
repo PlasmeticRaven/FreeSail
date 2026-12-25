@@ -349,6 +349,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
             f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}[{road}]"
             for t in (
                 "a_save_that_says_he_never_left_his_ship_governs_as_well",
+                "an_observer_who_followed_a_ship_was_never_aboard_her",
                 "a_ship_he_followed_by_choice_is_his_view_and_not_his_place",
                 "he_is_held_to_the_save_in_a_ship_he_already_followed",
                 "at_the_very_second_of_the_parting_he_is_where_the_save_has_him",

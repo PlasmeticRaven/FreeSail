@@ -275,8 +275,9 @@ def _as_recorded(world: Any, at: int, last: bool = False) -> None:
     moves, tick = (d.get(PLAYED) or {}).get("his_moves"), int(world.clock.tick)
     if moves is None:
         return  # a save from before it
-    begun = d.get("followed")
-    rec = d.setdefault(RECORD, {"next": 0, "ship": begun, "body": begun, "apart": None})
+    rec = d.setdefault(
+        RECORD, {"next": 0, "ship": d.get("followed"), "body": world.his_body, "apart": None}
+    )
     again = False
     while rec["next"] < len(moves):
         m = moves[rec["next"]]
