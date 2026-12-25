@@ -18749,3 +18749,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 3 NOW WAITS ON:** the picture's mend merged first (its check on the staged tree still running); 29c4e423's check; package 134's name (its gate); f7c1300f's check; 352's name if in time.
 - **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
 - Next free fault: 428.
+
+**2026-12-25, 20:53 UTC (the lead; nudge 665). THE PICTURE's MEND IS MERGED: 907a22c6 on the trunk since 20:48 UTC (its code at 10afb4b7). 352 is named. Stage 3 waits on three checks and package 134's name.**
+
+- **MERGED 20:48 UTC, by itself: 907a22c6 with e2854094 under it.** Its gate: the fast check on the staged tree on both systems (51836397449), six jobs green and each read: Linux 5,019 + 3,997 + 3,917 = 12,933 passed, Windows 5,019 + 3,996 + 3,915 = 12,930 passed, no failure line; the view's reader's PASS; the merged tree equal to the staged tree outside docs; lint clean. THE TRUNK's CHECK 51845945958 runs: no code to the trunk meanwhile. Tell the view's builder: its join 6e810da1 holds what is now on the trunk; 427 and its four shoulds come as its next name.
+- **FOR EVERY BUILDER: the trunk moved by that merge alone** (`client/painter.js`, `client/shipgl.js`, `tests/test_picture_gl.py`, a note). Nobody merges it in or moves a name for it; I cut stage 3 on the new trunk.
+- **352 IS NAMED: e4c975a3** (the mend both readers passed, with 7e5ae56e merged in); its check 51845262516 runs. It rides stage 3.
+- **STAGE 3, on 10afb4b7:** your 29c4e423 by its own name first (its check 51835344114 running); package 134's bac12d8e (not named: its gate; I have asked it to push now so that you can read its two places); package 138's f7c1300f (its check 51840534764 running); 352's e4c975a3. When the four are named and their checks read: trial-merge, lint, the guards by name with the two 7-999, the whole run. I tell you the moment it is cut, for your run on Windows with a real card.
+- **TWO SMALL FAULTS NUMBERED from the chart session's runs:** 428 (La Goletta is refused by her whole name, by the comma; asked of package 134 against its 341) and 429 (a door started from a job where Ctrl-C is ignored never hears the stop: package 148's, later).
+- **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; your reading of 134's join when it is pushed.
+- Next free fault: 430.
