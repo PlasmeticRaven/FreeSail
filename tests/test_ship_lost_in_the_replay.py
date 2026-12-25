@@ -521,6 +521,34 @@ def test_truth_7_998_a_visitor_lost_with_her_leaves_his_own_ships_station_empty_
     assert [h.model_name for _x, h in harnesses_of(before)] == ["our officer"]
 
 
+def test_truth_7_998_the_next_save_goes_by_the_acts_says_what_it_carries_and_is_the_same_game(
+    tmp_path, monkeypatch
+):
+    """By the transcripts what a lost ship's people had done before she went was in nothing that was
+    played back, and the next save was another game from its first minute."""
+    w, _h = _with_a_watcher()
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    _sinks(monkeypatch)
+    got, _report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT)
+    again = _saved(got)
+    assert replay.road_of(d) == replay.BY_TRANSCRIPT and replay.road_of(again) == replay.BY_ACTS
+    path = tmp_path / "again.json"
+    for _load in range(2):
+        path.write_text(json.dumps(again))
+        twice, report = replay.load_report(path, ship_factory)
+        assert report.road == replay.BY_ACTS and twice.log.digest() == got.log.digest()
+        (carried,) = [ln for ln in report.words if "earlier load" in ln]
+        at = f"{replay.stamp_at(d, GONE)}, tick {GONE}"
+        assert carried.startswith(f"The X was lost at {at}, as an earlier load")
+        assert not _said(report) and not any("parted" in ln for ln in report.words)
+        again = _saved(twice)
+    there, report = replay.load_report(path, ship_factory, until_tick=SUNK - 10)
+    x = there.vessels.find("X").crew
+    assert not x.agents["captain"].agent.released
+    assert not any("earlier load" in ln for ln in report.words)
+
+
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
     """The X is lost after the player's own ship, for whom the load stops: the X's own moment is
     not offered, with --replay-anyway or without."""

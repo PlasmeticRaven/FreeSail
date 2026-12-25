@@ -453,7 +453,9 @@ def road_of(data: dict[str, Any], road: str | None = None) -> str:
         return road
     if not agent_records(data) or not acts_whole(data):
         return BY_TRANSCRIPT
-    if not replies_placed(data):
+    if not replies_placed(data) or any("since" in b for b in data.get("left_out") or []):
+        # (a ship lost in an earlier load's replay: what was done aboard her before that is in no
+        # transcript the save plays back, and is among its stations' acts)
         return BY_ACTS
     own = same_build(stamp_of(data)) and all(same_build(b) for b in played_under(data))
     return BY_TRANSCRIPT if own else BY_ACTS
@@ -2219,7 +2221,9 @@ def parting_words(
         if not any(f["why"] in ln for ln in out):
             t = int(f["tick"])
             more.append((t, f"At {stamp_at(data, t)}, tick {t}, {f['why']}."))
-    return out + [ln for _t, ln in sorted(more, key=lambda m: m[0])]
+    end = int(data["end_tick"])
+    carried = _carried_words(data, end if until_tick is None else min(int(until_tick), end))
+    return out + [ln for _t, ln in sorted(more, key=lambda m: m[0])] + carried
 
 
 def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str]) -> str:
@@ -2250,6 +2254,19 @@ def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str])
         f"{_cap(named)} {'stations are' if many else 'station is'} empty too, which "
         f"{'were' if many else 'was'} held to the save's end in the game as it was played"
     )
+
+
+def _carried_words(data: dict[str, Any], until: int) -> list[str]:
+    """What the loader says of each ship an earlier load's replay lost (`left_out`'s `since`), her
+    part carried in the save and not played."""
+    return [
+        f"{_cap(_the(str(b.get('name') or 'a ship')) if b.get('name') else 'a ship')} was lost at "
+        f"{stamp_at(data, int(b['since']))}, tick {int(b['since'])}, as an earlier load of this "
+        "game replayed it, who lived on in the game as it was first played. What was done aboard "
+        "her there after that is kept in the save, and is not played."
+        for b in data.get("left_out") or []
+        if "since" in b and int(b["since"]) <= until
+    ]
 
 
 def _parting_words(
