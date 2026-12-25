@@ -440,6 +440,13 @@ def replies_placed(data: dict[str, Any]) -> bool:
     return bool(data.get("replies_placed"))
 
 
+def lost_a_ship(data: dict[str, Any]) -> bool:
+    """Whether an earlier load's replay lost a ship of the save's game (`left_out`'s `since`): what
+    was done aboard her before that is in no transcript the save plays back, and is among its
+    stations' acts, though no station be left held in it."""
+    return any("since" in b for b in data.get("left_out") or [])
+
+
 def road_of(data: dict[str, Any], road: str | None = None) -> str:
     """The road a replay of the save takes: as asked; else by its transcript when its
     stations' acts are not whole in it, or when it is this build's own game and keeps each
@@ -451,11 +458,11 @@ def road_of(data: dict[str, Any], road: str | None = None) -> str:
         if road == BY_ACTS and agent_records(data) and not acts_whole(data):
             raise ValueError("this save's stations' acts are not in it (a save from before 42)")
         return road
+    if lost_a_ship(data) and acts_whole(data):
+        return BY_ACTS
     if not agent_records(data) or not acts_whole(data):
         return BY_TRANSCRIPT
-    if not replies_placed(data) or any("since" in b for b in data.get("left_out") or []):
-        # (a ship lost in an earlier load's replay: what was done aboard her before that is in no
-        # transcript the save plays back, and is among its stations' acts)
+    if not replies_placed(data):
         return BY_ACTS
     own = same_build(stamp_of(data)) and all(same_build(b) for b in played_under(data))
     return BY_TRANSCRIPT if own else BY_ACTS
@@ -2319,6 +2326,24 @@ def _where_he_is_words(data: dict[str, Any], world: Any, until: int) -> list[str
     return [said]
 
 
+def _sunk_words(data: dict[str, Any], world: Any, until: int) -> list[str]:
+    """What the loader says of a ship who is lost in the replay at the moment loaded and is not yet
+    let go, which is done once a minute, where the save shows that she lived on in play."""
+    out = []
+    for v in world.vessels.vessels:
+        if v.crew is None or not v.done or v.crew is world.first_hull:
+            continue
+        gone = sum(str(g["id"]) == str(v.id) for g in world.ships_gone or [])
+        there = left_out.lost_until(data, str(v.id), until, gone)
+        if there is not None and min(there, int(data["end_tick"])) - until >= 60:
+            out.append(
+                f"{_cap(_ship_name(world, str(v.id), v.crew))} is lost in the replay at the moment "
+                "loaded, and will be gone within the minute; she lived on in the game as it was "
+                "played. Load it with an earlier --until to have her."
+            )
+    return out
+
+
 def _carried_words(data: dict[str, Any], until: int) -> list[str]:
     """What the loader says of each ship an earlier load's replay lost (`left_out`'s `since`), her
     part carried in the save and not played."""
@@ -2754,6 +2779,10 @@ def after_replay_words(
     if no_game and not report.anyway:
         report.how = "refused"
         opened = f"Not loaded: {report.path}." if report.path else "Not loaded."
+        # (nothing is handed over by a load that stops)
+        parting = [
+            ln.replace("The game is handed over at", "The moment asked is") for ln in parting
+        ]
         report.words = [opened, *parting, no_game]
         raise ReplayRefused(report)
     if any(w.startswith("Its replay parted") for w in parting):
@@ -2818,7 +2847,7 @@ def check_replay(
     # game replayed by its acts and saved again keeps none, its harnesses driven by the acts
     # (carried fault 148: such a save of another build's game, its stations' transcripts
     # empty, was replayed by them, and its stations said and did nothing)
-    acts = bool(agent_records(data)) and acts_whole(data)
+    acts = (bool(agent_records(data)) or lost_a_ship(data)) and acts_whole(data)
     road = AS_THEY_PLAYED if acts else ""
     if same_build(stamp):
         replayed = [wrote, f"It is replayed from its orders under this build's rules{road}."]
@@ -2998,7 +3027,7 @@ def load_report(
     # last, the log compared and the words of it said: what it writes is no part of the play
     until = int(data["end_tick"]) if until_tick is None else int(until_tick)
     report.words += left_out.held_to(world, data, until)
-    report.words += _where_he_is_words(data, world, until)
+    report.words += _where_he_is_words(data, world, until) + _sunk_words(data, world, until)
     return world, report
 
 

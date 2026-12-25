@@ -545,16 +545,74 @@ def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
         assert f"From {at}, when you called your boat, you are aboard the Amazon" in his
         assert "This save does not say when you were home" in his
     assert "carried out" in his and f"{len(AT_HOME)} orders." in his
-    # the next save is of the game handed over, by either road, and has him where he is
+
+
+@pytest.mark.parametrize("age", ["now", "older"])
+def test_truth_7_998_the_save_after_that_visit_is_the_same_game_at_its_next_loads(
+    age, visited_her, tmp_path, monkeypatch
+):
+    """By either road, and at the load after that; and it has him where he is."""
+    d, aboard, _home = visited_her
+    if age == "older":
+        new = ("his_moves", "player_in", "first_ship_foundered")
+        d = {k: v for k, v in d.items() if k not in new}
+    _sinks(monkeypatch, at=aboard + 50)
+    got, _report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT)
     got.submit("say all is well")
     got.run(5)
     saved = _saved(got)
     assert saved["player_in"] == "the ship" and saved["his_moves"][-1]["ship"] == "the ship"
     for by in ROADS:
         again, report = _loaded(saved, tmp_path, by)
-        assert again.first_hull.log.digest() == log.digest(), by
+        assert again.first_hull.log.digest() == got.first_hull.log.digest(), by
         assert players_person(again).hull == again.followed == "the ship"
-        assert not any("You were aboard" in ln for ln in report.words)
+        assert not any("You were aboard" in ln or "parted" in ln for ln in report.words)
+    third, report = _loaded(_saved(again), tmp_path, ROADS[0])
+    assert third.first_hull.log.digest() == got.first_hull.log.digest()
+    assert not any("parted" in ln for ln in report.words)
+
+
+@pytest.mark.parametrize("part", ["this build's", "played in part under another"])
+def test_truth_7_998_with_no_station_left_in_it_the_next_save_goes_by_the_acts_too(
+    part, tmp_path, monkeypatch
+):
+    """The second reader's: her captain's the only station, and gone with her, the next save went by
+    the transcripts, which had nothing of what he did before, and was another game."""
+    w, _h = _begun()
+    w.run(END - w.clock.tick)
+    _sinks(monkeypatch)
+    got, _report = _loaded(_saved(w), tmp_path, replay.BY_TRANSCRIPT)
+    saved = _saved(got)
+    assert not replay.agent_records(saved)
+    if part != "this build's":
+        saved["builds"] = [dict(ANOTHER), saved["build"]]
+    path = tmp_path / "again.json"
+    path.write_text(json.dumps(saved))
+    again, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS
+    assert not any("parted" in ln for ln in report.words)
+    assert again.log.digest() == got.log.digest()
+    hers = [a for a in saved["station_acts"] if a.get("ship") == "ship-1" and a["tick"] < SUNK]
+    kept = [a for a in _saved(again)["station_acts"] if a.get("ship") == "ship-1"]
+    assert hers and [a for a in kept if a["tick"] < SUNK] == hers
+
+
+def test_truth_7_998_a_consort_just_lost_is_said_to_be(tmp_path, monkeypatch):
+    """Loaded to a moment between her loss and her being let go, she is handed over sunk; and where
+    the save cannot tell that she lived on, or she is lost in play as well, nothing is said."""
+    w, _h = _begun()
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    _sinks(monkeypatch)
+    _got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, SUNK + 5)
+    assert any("The X is lost in the replay at the moment loaded" in ln for ln in report.words)
+    for to in (SUNK - 1, GONE):
+        _got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, to)
+        assert not any("at the moment loaded" in ln for ln in report.words)
+    w, _h = _begun()
+    w.run(SUNK + 5 - w.clock.tick)
+    _got, report = _loaded(_saved(w), tmp_path, replay.BY_TRANSCRIPT)
+    assert not any("lost in the replay" in ln for ln in report.words)
 
 
 @pytest.mark.parametrize("road", ROADS)
@@ -695,8 +753,10 @@ def test_truth_7_998_a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_pl
     d = _saved(w)
     _founders(monkeypatch)
     for to in (SUNK, SUNK + 10):
-        with pytest.raises(replay.ReplayRefused, match="she was not lost. You are in her"):
+        with pytest.raises(replay.ReplayRefused, match="she was not lost. You are in her") as stop:
             _loaded(d, tmp_path, replay.BY_TRANSCRIPT, to)
+        assert not any("handed over" in ln for ln in stop.value.report.words)
+        assert any("The moment asked is" in ln for ln in stop.value.report.words)
     del d["first_ship_foundered"]
     got, report = _loaded(d, tmp_path, replay.BY_TRANSCRIPT, SUNK + 10)
     assert got.ship_lost and any("this save cannot tell" in ln for ln in report.words)

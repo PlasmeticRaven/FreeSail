@@ -370,6 +370,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "the_next_save_goes_by_the_acts_says_what_it_carries_and_is_the_same_game",
                 "orders_an_earlier_load_left_out_are_not_counted_again",
                 "a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_play_from",
+                "a_consort_just_lost_is_said_to_be",
+                "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[this build's]",
+                "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[played in part "
+                "under another]",
             )
         ),
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
