@@ -2,7 +2,7 @@
 
 *Gate 8b, by itself, by the lead's nudge 584. The builder of the pages' rule. Branch `claude/pkg-90-no-frames`.*
 
-**The hash: `5bcfb490c188a10e734be1723b69e26ed4369e6f`, one commit on the trunk at `b3df5807`. NOT YET NAMED: its tests here and its check on both systems are running.** Whatever stands above it on this branch is this report alone.
+**The hash: `5bcfb490c188a10e734be1723b69e26ed4369e6f`, one commit on the trunk at `b3df5807`. READY FOR ITS READER; not yet named, for one thing alone: its check on both systems waits in the cloud's queue.** Everything else asked for is here and green. Whatever stands above it on this branch is this report alone.
 
 ## What it claims, for its reader
 
@@ -50,7 +50,10 @@ It reads what the servers send. That a browser obeys it is shown by the trial ab
 - **Both servers started from the command line** and asked over a real connection: the phrase is on every answer I asked for, 8 at the game's server and 3 at the console's doors, a 404 and a refusal at each.
 - **The cloud's versions of the web framework** (FastAPI 0.168.4, Starlette 1.11.2, uvicorn 0.58.0) beside the ones here (0.167.0, 1.7.0, 0.54.0): the new test with the quick tests of the server and the console, 72 passed.
 - Lint and format are clean.
-- **Running:** the tests of what touches either server, both tiers, with Chromium; and check 2672 (run 51758556228), asked for on both systems at 08:53 UTC. Their counts come here.
+- **704 passed on `5bcfb490`, none failed and none skipped** (this container, Linux, Python 3.13, both tiers, with Chromium; ended 09:08 UTC):
+  - 667 in 9:34, 64 of them slow: the new test; the server's, the console's, the harbour's, the painter's, the credits' (two files) and the downloads' tests; the pictures' (two files), the page keys', the clock's fault's and the browser probe's (two files); the doors' (the agents', MCP, Claude's, the wardroom's, the sail keys' two files); and the ship's view's frame.
+  - 37 in 4:12: the known truths on the guard, the pages, the doors, the harbour, the browser and the servers.
+- **Still to come:** check 2672 (run 51758556228) on `5bcfb490`, asked for on both systems at 08:53 UTC. At 09:08 none of its six jobs had begun, and the cloud was full. **So nothing of this has run on Windows yet.** The new test alone takes five seconds here, if it can be run sooner on the owner's PC: `tests/test_no_frames.py`.
 
 ## What was not
 
