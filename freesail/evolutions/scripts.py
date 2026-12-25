@@ -4519,7 +4519,10 @@ def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
     so in 35. With headway, and for every other ship, the words as before. A hull with no head
     yards to brace abox is told what lets her pay off (`lets_her_pay_off`): both xebecs, their fore
     lateens in, were named `box her off`, which they are refused. So are the polacres, no
-    all-lateen hull, which were told "she would not come round" and nothing more, going astern."""
+    all-lateen hull, which were told "she would not come round" and nothing more, going astern. A
+    tartane under her great lateen with no head sail set (`lies_for_want_of_her_jib`) is told to set
+    her jib, or with none to set no order: her topsail in too, `box her off` served in none of the
+    states sailed (docs/dev/TuningNotes.md, "The tartanes under their great lateen")."""
     if not has_whole_lateen(ship) or ship.dyn.u >= units.knots_to_ms(1.5):
         return ""
     if not (all_lateen(ship) and head_and_after_yards(ship)[0]):
@@ -4544,7 +4547,10 @@ def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
             "full and fills her"
         )
     ship.extra.pop(LATEEN_LEFT_ABACK, None)
-    return f", nor pay off. {LATEEN_BOX_OFF}"
+    if not lies_for_want_of_her_jib(ship):
+        return f", nor pay off. {LATEEN_BOX_OFF}"
+    jib = jib_to_set(ship)
+    return f", nor pay off. 'Set {jib}' {WAY_OUT_PAYS_OFF}" if jib else ", nor pay off"
 
 
 # A wear given up at her limit come round and not come to, from abaft her new beam
@@ -4912,10 +4918,10 @@ def no_head_yards_words(ship: Ship) -> str:
         return NO_HEAD_YARDS
     if abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) >= ON_HER_QUARTER:
         return NO_HEAD_YARDS
-    out = out_of_irons(ship)[2:]
-    if out.startswith("'wear ship'"):
+    out = out_of_irons(ship)
+    if out == WEAR_FILLS_HER:
         return LATEEN_NO_HEAD_YARDS
-    return f"{NO_HEAD_YARDS} {_opening(out)}."
+    return f"{NO_HEAD_YARDS} {_opening(out[2:])}." if out else NO_HEAD_YARDS
 
 
 def _opening(out: str) -> str:
@@ -4936,10 +4942,37 @@ def out_of_irons(ship: Ship) -> str:
     the wind shifted seven points ahead in 10, 16 and 25 kn, each state of their canvas. The xebecs
     `wear ship` filled in all 8 met with the fore lateen standing, and in 12 of 18 without it; the
     lugger it left in irons 7 times of 9, her fore lug standing in one. In each of the 27 without
-    that lateen the sails abaft taken in, `scud` ran her."""
+    that lateen the sails abaft taken in, `scud` ran her. A tartane under her great lateen with no
+    head sail set (`lies_for_want_of_her_jib`) is to have her jib set before she wears; and with
+    none that can be set, "", no order is named (the same notes, "The tartanes under their great
+    lateen")."""
     lateen = any(sl.cls == "lateen" and bears_her_off(ship, sl) for sl in left_standing(ship))
     out = lets_her_pay_off(ship) if abaft_her_foremast(ship) and not lateen else ""
-    return f"; {out}" if out else WEAR_FILLS_HER
+    if out:
+        return f"; {out}"
+    if not lies_for_want_of_her_jib(ship):
+        return WEAR_FILLS_HER
+    jib = jib_to_set(ship)
+    return f"{WEAR_FILLS_HER} once {jib} is set" if jib else ""
+
+
+def lies_for_want_of_her_jib(ship: Ship) -> bool:
+    """Whether, when the hands are done (`left_standing`), a tartane will stand under her great
+    lateen with no head sail before it. That lateen, on her main, which is her foremost mast, stands
+    near the turn of her hull and bears her off no better than a sail abaft."""
+    foremost = max((sp for sp in ship.spars.values() if sp.cls == "mast"), key=lambda m: m.x_m)
+    left = left_standing(ship)
+    great = any(is_whole_lateen(sl) and ship.mast_of(sl) is foremost for sl in left)
+    head = any(sl.x_m > foremost.x_m for sl in left)
+    return foremost.id == "main.mast" and great and not head
+
+
+def jib_to_set(ship: Ship) -> str:
+    """Her first head sail that can be set, as an order names it ("the jib"); "" for none."""
+    from freesail.orders.resolve import display_name  # local import to avoid a cycle
+
+    can = head_sails_carried(ship)
+    return f"the {display_name(ship, can[0].id)}" if can else ""
 
 
 def brings_her_round(ship: Ship) -> str:

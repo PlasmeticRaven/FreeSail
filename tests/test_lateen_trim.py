@@ -553,7 +553,7 @@ def _done_as_told(w, told: str) -> None:
         _hands_done(w)
         assert w.submit(f"set the {once[1]}").kind == "order.accepted"
         _hands_done(w)
-        for _ in range(900):
+        for _ in range(900 if "she has way on her" in told else 0):
             if units.ms_to_knots(w.ship.dyn.u) >= 0.6:
                 break
             run(w, 1)
@@ -836,6 +836,11 @@ CLOSE_MAY_FILL = (
     "'trim for close hauled' and then 'full and by' may fill her, but are not sure to."
 )
 BOX_FILLS = "Two minutes going astern and she has not paid off: 'box her off' fills her."
+JIB_THEN_WEAR = WEAR_FILLS[:-1] + " once the jib is set."
+WEAR_THEN_JIB = (
+    "Could not wear: she would not come round, nor pay off. 'Set the jib' pays her head off and "
+    "fills her."
+)
 IN_FIRST = (
     "Two minutes going astern and she has not paid off; 'take in the mizzen lateen' and "
     "'take in the main lateen' let her pay off, then 'scud'."
@@ -1001,6 +1006,56 @@ def test_188_told_by_the_watch_and_worn_she_is_told_again_when_she_next_lies_ast
     assert _told_astern(w, 1200) == [CLOSE_FILLS]
 
 
+@pytest.mark.parametrize(
+    "name, kn, taken_in, kept",
+    [
+        ("tartane", 7.0, "jib, topsail", ""),
+        ("coastguard-tartane", 15.0, "jib, topsail, mizen", "full and by"),
+        pytest.param("tartane", 20.0, "jib, topsail, mizen", "", marks=pytest.mark.slow),
+        pytest.param("tartane", 27.0, "jib, topsail", "", marks=pytest.mark.slow),
+        pytest.param("coastguard-tartane", 10.0, "jib, topsail", "", marks=pytest.mark.slow),
+        pytest.param("coastguard-tartane", 27.0, "jib, topsail", "", marks=pytest.mark.slow),
+    ],
+)
+def test_362_a_tartane_astern_under_her_great_lateen_is_told_of_her_jib_and_it_serves_her(
+    name, kn, taken_in, kept
+):
+    """Her jib and topsail in, she lies going astern under her great lateen, which bears her off no
+    better than a sail abaft. Old: "'wear ship' fills her", which failed there, and then "'Box her
+    off' pays her head off and fills her", which failed too. Done as she is told now, by either
+    line, she has way on her ten minutes after."""
+    w = _short_of_way(name, kn, taken_in, "", 0, irons=True)
+    if kept:
+        w.submit(kept)
+    assert _told_astern(w, 1500) == [JIB_THEN_WEAR]
+    worn = trial_copy(w, raising=True)
+    _done_as_told(w, JIB_THEN_WEAR)
+    start = worn.clock.tick
+    assert worn.submit("wear ship").kind == "order.accepted"
+    for _ in range(1500):
+        run(worn, 1)
+        if given_up := [e.text for e in worn.log if e.tick > start and "Could not" in e.text]:
+            break
+    assert given_up == [WEAR_THEN_JIB]
+    assert worn.submit("set the jib").kind == "order.accepted"
+    run(worn, 600)
+    assert units.ms_to_knots(worn.ship.dyn.u) > 0.5
+
+
+def test_362_a_tartane_with_no_jib_that_can_be_set_is_named_no_order_there():
+    """Nor is `wear ship` said to fill her where `box her off` is refused her, her yard gone."""
+    for lost in (SailState.UNBENT, SailState.BLOWN_OUT):
+        w, _memo, said = _two_minutes_astern("tartane", "main.lateen", "mizzen.lateen")
+        for head_sail in scripts.head_sails_carried(w.ship):  # the storm jib is bent here too
+            head_sail.state = lost
+        assert said() == []
+        assert scripts.lateen_wear_given_up(w.ship) == ", nor pay off"
+        assert scripts.no_head_yards_words(w.ship) == scripts.NO_HEAD_YARDS
+        w.ship.sails["jib"].state = SailState.FURLED
+        words = f"{scripts.NO_HEAD_YARDS} 'Wear ship' fills her once the jib is set."
+        assert scripts.no_head_yards_words(w.ship) == words
+
+
 def _two_minutes_astern(name: str, *sails: str, mode: HelmMode = HelmMode.HEADING):
     """Her file under these sails, at the second that makes it two minutes going astern a knot, and
     what the line about it says then (`scripts._tell_her_astern`, asked alone, so that each thing
@@ -1082,6 +1137,10 @@ def test_188_she_is_told_from_half_a_knot_and_once_and_the_watchs_own_count_stan
         ("xebec", ("main.lateen", "mizzen.lateen"), HelmMode.HEADING, IN_FIRST),
         ("xebec", ("fore.lateen", "main.lateen"), HelmMode.FULL_AND_BY, WEAR_FILLS),
         ("tartane", TARTANE_SAILS, HelmMode.FULL_AND_BY, WEAR_FILLS),
+        ("tartane", ("main.lateen", "main.topsail"), HelmMode.HEADING, JIB_THEN_WEAR),
+        ("tartane", ("main.lateen", "mizzen.lateen"), HelmMode.HEADING, JIB_THEN_WEAR),
+        ("tartane", ("main.lateen", "mizzen.lateen"), HelmMode.FULL_AND_BY, JIB_THEN_WEAR),
+        ("coastguard-tartane", ("main.lateen",), HelmMode.HEADING, JIB_THEN_WEAR),
         ("polacre", ("fore.lateen", "main.topsail"), HelmMode.HEADING, WEAR_FILLS),
         ("polacre", ("fore.lateen", "main.topsail"), HelmMode.FULL_AND_BY, TRIM_FILLS),
         ("polacre", ("main.topsail", "jib"), HelmMode.HEADING, WEAR_FILLS),
