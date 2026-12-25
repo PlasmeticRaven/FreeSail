@@ -19,10 +19,11 @@ source: "Smyth 1824 pp. xv-xvi, 162-170; Purdy 1826 pp. 142-144"
 datum: unverified   # no period sheet read with its datum; the modern shore is the grid's
 
 outer_road:
+  feature: syracuse-offing
   name: off the mouth of the Great Harbour
   lat_deg: 37.0500
   lon_deg: 15.3100
-  depth_fathoms: 20
+  depth_fathoms: 28
 anchorage:
   feature: syracuse-harbour
   name: the Great Harbour of Syracuse
