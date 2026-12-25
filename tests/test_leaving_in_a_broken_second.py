@@ -431,3 +431,42 @@ def test_truth_7_998_one_fault_in_the_leaving_itself_does_not_lose_it(way, at, m
         else:
             assert rule.ok and rule.ask_again is (way == "by the token")
         assert game.log.digest() == w.log.digest()
+
+
+@pytest.mark.parametrize("at", ["its journal", "the log"])
+@pytest.mark.parametrize("way", ["for good", "a stand-down", "for good, after a release"])
+def test_truth_7_998_a_leaving_by_a_door_is_saved_whatever_its_words_meet(
+    way, at, monkeypatch, tmp_path
+):
+    """The view's reader's: made between two seconds, as a model's own leaving by its door is, one
+    whose note failed was in no save till the game's next, and had no line in the log."""
+    w = frigate_world()
+    h = _held(w, "second officer", every=30)
+    w.run(29)
+    h.save_fn = lambda world, why: _save_in(tmp_path, lambda _said: None, world, why)
+    act = ("leave", "Enough.", "the opt_out tool")
+    if way == "a stand-down":
+        act = ("stand_down", "Enough.", "the door")
+    if way == "for good, after a release":
+        h.door_act("stand_down", "the driver stopped", "the door")
+        act = ("left_after", *act[1:])
+    held_by, name = (h, "note") if at == "its journal" else (w, "record")
+    for older in tmp_path.iterdir():
+        older.unlink()
+
+    def fails(*_a: Any, **_k: Any) -> Any:
+        raise OSError(FAILS)
+
+    lines = len(w.log.all())
+    with monkeypatch.context() as m:
+        m.setattr(held_by, name, fails)
+        with pytest.raises(OSError, match=FAILS):
+            h.door_act(*act, final=way != "a stand-down")
+    assert h.agent.released and w.fault is None
+    if at == "its journal":
+        assert [e.kind.split(".")[0] for e in w.log.all()[lines:]] == ["agent"]
+    (path,) = tmp_path.glob("*.json")
+    for road in ROADS:
+        game = replay.replay(replay.load_file(path), ship_factory, road=road)
+        assert game.agents["second officer"].agent.released, road
+        assert seating(game, "captain", h.model_name).ok is (way == "a stand-down"), road
