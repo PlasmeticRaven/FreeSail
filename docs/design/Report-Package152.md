@@ -460,6 +460,8 @@ A station whose post is in the ship the player's orders go to is let go by the l
 
 A model had opted out at one station, and the owner's entry carried `--ask-again`. The question was put on the flag's account, and the answer was then not written beside the leaving. So the model's yes met a failure of the game, nobody was seated, and the next program was asked the same question again, at every start. **It is older than the kept seat:** where the station was closed first and the model left elsewhere after it, the join (7b0066f5) fails in the same way, and the trunk has the same road. The wider rule of seating brought it to two orders more. Now the answer is kept beside the leaving whichever of the two had the question put, as the terminal's door does already. Tested: left there and then closed here, closed here and then left there, left here, and a station held meanwhile; each with the flag and without. Each is asked once, seated, and its next program is asked for the word. What a save holds of it is the act that was always written for an answer ("asked"), in no new form.
 
+Six cases of the kept seat's file were red on Windows, by a slash alone: the refusal of a no names the record's file, and the test put one folder's name for the other with a forward slash. It takes either slash now. The assertion of the words is unchanged: the two answers are the same, word for word.
+
 The half hour's clock does nothing now for a seat that is no longer among the desk's (the journals' reader's should): a stranger's yes takes a held station on the same seating.
 
 ## The second join: the ships session's new merged tip (6e2282ca)

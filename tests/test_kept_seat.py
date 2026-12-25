@@ -180,6 +180,12 @@ def _comes(s: Seated, bar: str, gives: str, was: Any = None) -> tuple[M.Bridge, 
     return b, read_whole(b, b.serve("take_up", {} if gives == "nothing" else word))
 
 
+def _of_the_old_folder(told: str) -> str:
+    """The words with the test's one folder for its other, whichever slash the system writes:
+    the refusal of a no names the record's file. Nothing else of them is touched."""
+    return re.sub(r"([\\/]+)new([\\/]+)", r"\1old\2", told)
+
+
 @pytest.mark.parametrize(
     "gives", ["nothing", "a wrong word", "the right word", "the right word, asked for before it"]
 )
@@ -204,7 +210,7 @@ def test_no_word_seats_a_model_past_its_own_consent(tmp_path, bar, gives):
     assert kept.is_kept(s.h)
     b, first = _comes(s, bar, gives)
     # (but for the test's own folder, which the refusal of a no names)
-    assert first.replace("/new/", "/old/") == met
+    assert _of_the_old_folder(first) == met
     assert s.h.agent.released and s.h.agent.seatings == 1 and not kept.is_kept(s.h)
     assert "is kept until" not in " ".join(s.desk.lines())
     assert any("station is kept no longer, and is let go" in w for w in s.g.said)
@@ -259,7 +265,7 @@ def test_a_living_doors_station_is_given_to_no_stranger_past_consent(tmp_path, b
     holder = s.seat
     was: list[Any] = []
     b, first = _comes(s, bar, gives, lambda: was.append(s.as_it_is()))
-    assert first.replace("/new/", "/old/") == met
+    assert _of_the_old_folder(first) == met
     a = s.h.agent
     assert [s.as_it_is()] == was and not a.released and a.seatings == 1 and a.has_deck
     assert holder in s.desk.seats.values() and holder.phase == remote.STATION
