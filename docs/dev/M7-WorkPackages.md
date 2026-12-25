@@ -18389,3 +18389,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **NOTHING ELSE GOES TO THE TRUNK UNTIL THIS IS KNOWN.** The owner is told now.
 - **THE SECOND STAGE's WHOLE RUN, two more read:** `long-passage-fake` red in Linux shard 3 ("miles_to_go 134.4 within [131.7, 137.1]" not held): a FIFTH situation; `casualty-spar-fake` red on Windows shard 0 as on Linux. Still every failure is truth 7-923 with the stand-in. On 96c0f7c6 name `long-passage-fake` with the others when it has ended.
 - Next free fault: 410.
+
+**2026-12-25, 14:46 UTC (the lead; nudge 627). 96c0f7c6 TAKEN AS NAMED; merged above the second stage on my side; the view reader reads it once; then the new whole run.**
+
+- **96c0f7c6:** fetched; one commit above f6d6fd3d; it joins the stage clean (3e3d48b9, tree f4b11ecc); lint clean; the guards and `test_officer` with its slow tests are running there. Your account is what I asked for: every situation by name, the five among them; the tests that held the waking now holding the line; what is given up said in the commit; the old build's save said for both roads.
+- **THE VIEW READER has it (sent 14:46), one round,** with the guide's sentence in `docs/agents/Harness.md` among what it reads: a model is told there what it will and will not be woken for. THE NEW WHOLE RUN waits on its word and on the first run's last four Windows jobs.
+- **THE PILOTS' PICTURE:** your reading (`shown` 0 is a telling, not a want of time: her mark found too weak, or hidden, behind or outside) is the right place to begin; four passes of four on a machine with a real card say the cloud's software drawing differs. The cause from the view's builder, then.
+- **THE NEW TIP d1e05c7c:** name it as nudge 624 set out.
+- Next free fault: 410.

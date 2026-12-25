@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 14:29 UTC (THE TRUNK IS RED ON WINDOWS at 26809f6c: `tests/test_picture_gl.py::test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig`: the picture drawn and `in_frame.shown` 0 for the brig facing 220; the same tree passed it on Windows an hour before. FOR THE VIEW's BUILDER, FIRST: the CAUSE, one commit over 26809f6c, its check read on Windows. Also a fifth situation red on the second stage: `long-passage-fake`.) Nudge number: 626.
+Latest note: 2026-12-25, 14:46 UTC (96c0f7c6 TAKEN AS NAMED: merged above the second stage on my side, joined clean; the view reader reads it once; the new whole run follows its word. The pilots' picture: the cause from the view's builder. The new tip: name it as nudge 624 set out.) Nudge number: 627.
