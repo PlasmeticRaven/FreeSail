@@ -3456,3 +3456,15 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
   COMBINED STAGE AFTER ST MALO, READY NOW: c1de01f6 (315+341), 01020938 (358). WAITING ON READERS: Dartmouth 8429d1c6; 148's tip (348 second reading; 355 second; shoulds commit); measuring (one commit).
   RUN 317 at 02:34: lint, browser, windows shard 2 = success; linux 0 and 3 running; 9 queued. TRUNK CHECK: 3 success, 1 running, 2 queued.
   TO TELL THE OWNER (not yet): 138 ruling (C for older saves); 175 due; queue slow.
+- 02:44 (25 Dec): NUDGE 537 PUSHED. NEXT NUDGE 538. NEXT FREE FAULT 365 (363 St Malo's two road marks; 364 noon said on waking).
+  THE JOIN NAMED 24eda90b: STAGED wtJoin2 a7f3bbd2 tree 69041d6d, claude/trial-9 at 9acc5a0e. READERS: local a30e ($S/revJoin2), journals' (V27, after its V26; trig fired 02:42), play (fired 02:42). Then WHOLE RUN on trial-9. CONFLICTS (merge-tree): join x officer in acts.py + replay.py; join x 138 in acts.py; join x pilots clean. PROPOSED to ships (537): ONE joined tip officer+join when both read, one reading of the joining, ONE whole run.
+  LOOKOUTS: TEN hulls; the SHIPS SESSION asks the owner itself; I DO NOT ASK; record the answer when sent.
+  V22 (door's reader, pilots 8e9a2144): PASS WITH FINDINGS no must; PILOTS MERGE WITH OR AFTER 355. V16 (view, Dartmouth): must = 359 (ruled not holding); 2 shoulds to chart. 348: BOTH READERS PASS -> combined stage.
+  ST MALO: 134 found two road marks (fault 363); RULED: merges as staged; mend a small hash next (chart or 134, they settle). 
+  NO BUILDER WHOLE RUNS from now (told 134, 138, chart): my stage's run gates. Asked 134 to cancel 318, 138 to cancel 325.
+  134: prize e04a1ae2 + 313 bb391418 to be named -> stage bb391418 once, one whole run for both. Rulings page df2954f1 (docs; 5 files on claude/pkg-134-design): ONE READER WHEN A SLOT FREES, then merge. Fault 364 asked: which sleep; line at its own time.
+  138: must ruled (fired 02:35); join note sent (fired 02:43); no whole run of its own.
+  148: 175 design note owed; shoulds commit owed.
+  LOCAL READERS RUNNING (3): aefd (officer words, $S/revoff10), a30e (join, $S/revJoin2), a3e6 (355 second, $S/rev355b). WAITING: reader for 134's docs pages; a347 for measuring's next commit; ac31 for 138's next tip.
+  FIRED 02:44: chart (363 + Dartmouth V16 + Falmouth 14), 134 (answers).
+  CHECK-IN: trig_01N6uMog4mqB1B51ZjMqubws fires 03:12.
