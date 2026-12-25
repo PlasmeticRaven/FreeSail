@@ -24,8 +24,8 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | Subject | Whose | State on 25 December |
 |---|---|---|
 | The chart: St Malo | chart session | merged |
-| The chart: Dartmouth and Berry Head; the outer roads (thirteen marks) | chart session | on a stage; the outer roads at their readers |
-| The door's long results and accents (carried faults 348, 355); the web pages (358); the measuring scripts; the pilots in the picture | packages 148, 134, the view's builder | on the first combined stage, in its whole run |
+| The chart: Dartmouth and Berry Head; the outer roads (thirteen marks) | chart session | Dartmouth and Berry Head MERGED 25 December 13:12 UTC; the outer roads on the second combined stage, readers passed, in its whole run |
+| The door's long results and accents (carried faults 348, 355); the web pages (358); the measuring scripts; the pilots in the picture | packages 148, 134, the view's builder | MERGED 25 December 13:12 UTC (the trunk's code at 26809f6c) |
 | The save governs where the player is (329, 307) | package 138 | at its readers |
 | The sleep and the berth (314, 346) | ships session | at its readers |
 | The boats, the seats and the officer's leave (303, 318, 296) | ships session | to be named |
