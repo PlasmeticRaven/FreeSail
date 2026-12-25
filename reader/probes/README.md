@@ -20,5 +20,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p15` | verdicts 15 and 15b: the views from her deck | `lib.py`, a picture drawn from a request; `meas.py`, where a ship should be in it; `foc.py`, a picture with her and without her; `dn.py` and `cmp.py`, two stages compared |
 | `p16` | verdict 16: Dartmouth | `base.py`, a world in a line; `watch.py`, one captain's sail with the pilot's words; `near.py`, a ship met near; `far.py`, far ships and the land |
 | `p17` | verdict 17: who is in the picture | `edge.py`, what is said against what is drawn; `more.py many`, twelve ships and the time; `beh.py`, a ship behind a ship (each wants `p15` on its path) |
+| `p18` | verdict 18: a load to an earlier moment, and a fault in a leaving | `hour.py`, a game of every kind of act loaded early and run on an hour, held to the same game left alone; `ck.py`, by checkpoint and across builds; `doors.py`, every door asked; `note.py` and `lasting.py`, a leaving whose writing fails |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
