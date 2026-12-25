@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 02:04 UTC (THE OFFICER: 6793141e taken, NOT staged alone; the local reader's verdict on the words of 535fc8af: TWO MUSTS (a holding back not honoured in "but not till the captain says"; plain grants refused and an older leave ended by "until ...") with ONE small mend on `claude/trial-6`; MY RULING: "until I say" after an order is how long it lasts, and is leave; one more commit, then name the tip once). Nudge number: 531.
+Latest note: 2026-12-25, 02:09 UTC (THE VIEW PILOTS 8e9a2144: taken, staged on `claude/trial-4` at 843457a5, both readers set, the edge of your 40 pixels to be tried. THE OFFICER, for the commit you are making: the cloud reader's whole verdict: a real `agent.said` line has its words in its text; and one should ruled in: a save that cannot be replayed is opened by its checkpoint with no leave standing, and says so, where a fault in the hearing would have shut it). Nudge number: 532.
