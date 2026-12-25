@@ -1,0 +1,375 @@
+"""A visitor ashore from another ship is himself still (carried fault 303, the play's reader on
+67f16a90): by his own orders alone, which is all that a player or a model has.
+
+The boats carry the right man since that fault's mend, and it uncovered the next: a player who said
+`go ashore` aboard the ship he visited was taken, on the quay, for her captain, who got her under
+way at the player's word; `come aboard` said that he was aboard already. A model at a visitor's
+station was told that nobody was named there, and had no word that would bring him off."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from freesail.agents import Fake, Harness, SamplingPolicy, call, tools
+from freesail.agents.agent import officer as officer_station
+from freesail.agents.model import Reply
+from freesail.api.session import ship_factory
+from freesail.core import replay
+from freesail.world import crews as K
+from freesail.world import movement as M
+from tests.test_between_hulls import _run_until
+from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+
+def at_falmouth():
+    """The player's frigate and the Lynx, another, at anchor in Carrick Road."""
+    w = at_anchor_in(CARRICK_ROAD, cargo={"purse_pounds": 10.0})
+    e = w.world_order('ship: a frigate "Lynx" of Britain at 50 9.8 N 5 2.2 W, bound for Brest')
+    assert e.data.get("result") == "done", e.text
+    w.world_order('ship "Lynx": intent bound for Brest')
+    K.station_world(w, "Lynx")
+    lynx = w.vessels.find("Lynx").crew
+    for words in ("furl all sail", "let go the best bower"):
+        assert lynx.submit(words).kind != "order.rejected"
+    _run_until(w, lambda: lynx.dealings.anchored, 0.5)
+    assert lynx.dealings.in_port().id == "falmouth"
+    return w, lynx
+
+
+def typed(w, words: str):
+    """A line typed at the page, by the page's own road (`ui.server.Driver.submit`)."""
+    from freesail.ui.server import Driver
+
+    d = Driver(w)
+    d.hold()
+    d.emit_snapshot = lambda *a, **k: None
+    return d.submit(words)
+
+
+@pytest.fixture
+def player_on_the_quay():
+    w, lynx = at_falmouth()
+    me = w.people.captain
+    # (by the World: at the page a ship whose name the deck has not had is not to be named)
+    assert w.submit("send the boat to the Lynx with the captain").kind != "order.rejected"
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    assert w.followed == lynx.id and "a visitor" in typed(w, "where am i").text
+    assert typed(w, "go ashore").kind != "order.rejected"
+    _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
+    return w, lynx, me
+
+
+def test_the_player_ashore_from_a_ship_visited_gives_her_no_order(player_on_the_quay):
+    w, lynx, me = player_on_the_quay
+    hers = lynx.people.captain
+    assert str(hers.hull) == lynx.id
+    assert "ashore at Falmouth" in typed(w, "where am i").text
+    for words in ("set the royals", "weigh", "beat to quarters"):
+        e = typed(w, words)
+        assert e.kind == "order.rejected" and "You are ashore at Falmouth" in e.text, e.text
+    was = hers.where
+    typed(w, "go to the cabin")
+    assert hers.where == was
+    assert typed(w, "come aboard").kind != "order.rejected"
+    _run_until(w, lambda: me.aboard and not lynx.dealings.boat.away, 3.0)
+    assert str(me.hull) == lynx.id and str(hers.hull) == lynx.id
+    assert "a visitor" in typed(w, "where am i").text
+
+
+def test_the_player_is_himself_in_the_boat_on_the_way(player_on_the_quay):
+    w, lynx, me = player_on_the_quay
+    typed(w, "come aboard")
+    _run_until(w, lambda: me.where == "boat", 3.0)
+    assert "boat" in typed(w, "where am i").text
+    e = typed(w, "set the royals")
+    assert e.kind == "order.rejected" and "You are in the boat" in e.text, e.text
+
+
+@pytest.mark.parametrize("road", ["checkpoint", "replay"])
+def test_saved_on_the_quay_he_is_himself_when_it_is_opened(player_on_the_quay, road, tmp_path):
+    w, lynx, _me = player_on_the_quay
+    path = replay.save_to_file(w, tmp_path / "quay.json")
+    if road == "replay":
+        path.with_suffix(".checkpoint").unlink()
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == road
+    assert "ashore at Falmouth" in typed(copy, "where am i").text
+    assert "You are ashore at Falmouth" in typed(copy, "weigh").text
+    assert typed(copy, "come aboard").kind != "order.rejected"
+
+
+def test_the_ship_he_visited_gone_his_own_ships_boat_brings_him_off(player_on_the_quay):
+    w, lynx, me = player_on_the_quay
+    lynx.dealings.in_port = lambda *a, **k: None  # she has sailed, and his own lies there still
+    assert typed(w, "come aboard").kind != "order.rejected"
+    _run_until(w, lambda: me.aboard, 3.0)
+    assert str(me.hull) == str(me.home)
+    # and his prompt with him: she that had sailed took his orders at sea (both readers, a2ecafd4)
+    assert "aboard the Amazon" in typed(w, "where am i").text
+    hers = lynx.people.captain.where
+    assert typed(w, "go below").kind != "order.rejected" and me.where == "cabin"
+    assert lynx.people.captain.where == hers
+    typed(w, "come on deck")
+    assert me.where == "quarterdeck" and typed(w, "heave the log").kind != "order.rejected"
+    assert "heave the log" in w.own.log.of_kind("order.accepted")[-1].text
+
+
+def test_her_boat_lost_his_own_ships_brings_him_off(player_on_the_quay):
+    """The chart's reader's should on a2ecafd4: `come aboard` asked the one ship only."""
+    w, lynx, me = player_on_the_quay
+    lynx.dealings.boat.lost = "stove"
+    assert typed(w, "come aboard").kind != "order.rejected"
+    _run_until(w, lambda: me.aboard, 3.0)
+    assert str(me.hull) == str(me.home) and "aboard the Amazon" in typed(w, "where am i").text
+
+
+def test_a_model_home_by_its_own_ships_boat_has_its_own_station():
+    """The same road for a model: it was aboard its own ship, and its station in the other."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    w.dealings.in_port = lambda *a, **k: None  # the ship visited has sailed
+    order("come aboard")
+    _run_until(w, lambda: him.aboard, 3.0)
+    assert str(him.hull) == lynx.id and not h.visiting and lynx.agents[h.station.name] is h
+    assert order("where am i") == "Where am i: aboard the Lynx, on the deck."
+    order("go to the quarterdeck")
+    assert him.where == "quarterdeck"
+
+
+def _her_officer(hull):
+    """A model at a hull's officer's station: (the harness, its person, its orders' road)."""
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(
+        hull,
+        officer_station(policy, world=hull),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.start()
+
+    def order(text: str) -> str:
+        return str(tools.call(h.world, h.station.name, "submit_order", {"text": text}))
+
+    return h, hull.stations.holder(h.station.name), order
+
+
+# What was her captain's word from a visitor's mouth, and done (carried fault 343, and what the
+# search it asked for found beside it)
+HER_CAPTAINS = (
+    'standing order "w": every glass then weigh',
+    "standing orders",
+    "belay all standing orders",
+    "you may tack ship",
+    "you may not set the royals",
+    "I have the deck",
+    "you have the deck",
+    "stand down the officer",
+    "resume the officer",
+    "dress ship",
+    "hoist the colours",
+    "haul down the colours",
+    "show the private signal",
+    "captain: carry on",
+)
+
+
+@pytest.mark.parametrize("ashore", [False, True], ids=["aboard her", "on the quay"])
+def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashore):
+    """The lead's ruling: nothing in normal play gives anyone another ship's captain's voice. A
+    visitor was refused "weigh", and wrote it in her book, and she weighed at the half-hour; he took
+    the deck from her officer, gave him leave, and stood him down."""
+    w, lynx = at_falmouth()
+    h, _him, _order = _her_officer(lynx)
+    me = w.people.captain
+    w.submit("send the boat to the Lynx with the captain")
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    if ashore:
+        typed(w, "go ashore")
+        _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
+    had = (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+    for line in HER_CAPTAINS:
+        e = typed(w, line)
+        assert e.kind == "order.rejected", (line, e.text)
+        assert "visitor" in e.text or "ashore at" in e.text, (line, e.text)
+    assert had == (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+    if ashore:
+        return
+    # he speaks to her officer in his own name, and it is no leave; and hails and signals as ever
+    said = typed(w, "tell the officer to set the royals").text
+    assert said.startswith("Captain Bowen, a visitor of the Amazon, on the quarterdeck, to the")
+    assert not tools.told_order(lynx, h.station.name, "set the royals")
+    assert typed(w, "make the signal to chase").kind != "order.rejected"
+    # he in his own ship, and her own captain at her own prompt, as before
+    M.put_aboard(w, me, M.hull_of(w, me.home), "quarterdeck")
+    assert typed(w, 'standing order "w": every glass then trim the sails').kind == "standing.given"
+    assert lynx.submit("tell the officer to set the royals").kind != "order.rejected"
+    assert tools.told_order(lynx, h.station.name, "set the royals")
+
+
+def test_a_man_an_older_build_left_in_no_boat_is_aboard_his_ship_when_the_save_is_opened(tmp_path):
+    """The chart's reader's second should: the old fault left him "in the boat" with no boat that
+    had him, and every word was refused him. The load puts him aboard his own ship, and says so; a
+    man whom a boat has is left in her."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    me.aboard, me.where = False, "boat"
+    path = tmp_path / "adrift.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(str(path), ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert any("Captain Bowen was in no boat and no ship" in x for x in report.words), report.words
+    assert copy.people.captain.aboard and str(copy.people.captain.hull) == str(copy.own.id)
+    assert "aboard the Amazon" in typed(copy, "where am i").text
+    M.by_waterman(copy, copy.people.captain)
+    assert not M.in_no_boat_at_load(copy)
+
+
+def test_a_model_visiting_goes_ashore_and_comes_off_by_its_own_orders():
+    w, lynx = at_falmouth()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(
+        lynx,
+        officer_station(policy, world=lynx),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.start()
+    him = lynx.stations.holder(h.station.name)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    assert h.visiting
+
+    def order(text: str) -> str:
+        return str(tools.call(h.world, h.station.name, "submit_order", {"text": text}))
+
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    assert "ashore at Falmouth" in order("where am i")
+    said = order("come aboard")
+    assert "Nobody is named" not in said, said
+    _run_until(w, lambda: him.aboard and not w.dealings.boat.away, 3.0)
+    assert str(him.hull) == str(w.own.id) and "aboard the" in order("where am i")
+    order("come aboard")
+    _run_until(w, lambda: str(him.hull) == lynx.id, 3.0)
+    assert not h.visiting and lynx.agents[h.station.name] is h
+
+
+def test_a_ship_followed_from_the_quay_has_not_her_captains_voice(player_on_the_quay):
+    """The lead's ruling, 24 December: the prompt is the player's own person's wherever he is, and
+    to follow a ship is to look at her."""
+    w, _lynx, me = player_on_the_quay
+    e = w.world_order('ship: a brig "Fly" of Britain at 50 8 N 5 2 W, bound for Brest')
+    assert e.data.get("result") == "done", e.text
+    w.world_order('ship "Fly": intent bound for Brest')
+    K.station_world(w, "Fly")
+    w.follow("Fly")
+    assert "ashore at Falmouth" in typed(w, "where am i").text
+    assert "You are ashore at Falmouth" in typed(w, "set the courses").text
+    assert typed(w, "come aboard").kind != "order.rejected"
+    _run_until(w, lambda: me.aboard, 3.0)
+    assert str(me.hull) == _lynx.id  # the ship he came ashore from, which lies there still
+
+
+@pytest.mark.parametrize("which", ["landing", "fetching", "a waterman"])
+def test_a_list_of_a_build_from_before_that_names_no_ship_finds_the_one_adrift(which):
+    """The chart's reader's first should: saved with a visitor on the way to the shore or off it by
+    a build that kept no ships in the boat's lists, it took the host's captain off his deck and left
+    the visitor in no ship."""
+    w, lynx = at_falmouth()
+    him, mine = lynx.people.captain, w.people.captain
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    out = M.go_ashore if which == "landing" else M.by_waterman
+    out(w, him)
+    if which == "fetching":
+        _run_until(w, lambda: him.where == "shore", 3.0)
+        M.come_aboard(w, him)
+    boat = w.dealings.boat
+    boat.people_of = boat.landing_of = boat.fetching_of = ()
+    for job in w.dealings.jobs:
+        job.payload.pop("of", None)
+    ends = (lambda: him.aboard) if which == "fetching" else (lambda: him.where == "shore")
+    _run_until(w, lambda: ends() and not w.dealings.boat.away, 3.0)
+    assert str(mine.hull) == str(w.own.id) and mine.where != "shore"
+
+
+def test_no_line_of_normal_play_follows_a_ship():
+    """The other road to a captain's voice (nudge 494): the drivers' `follow` is a trial's tool,
+    taken with its own switch or in an observed world. At the page and as an order it is refused.
+    (The director's world order `follow` moves the drivers' eye, as it did.)"""
+    w, lynx = at_falmouth()
+    for line in ('follow "Lynx"', "follow the frigate"):
+        try:
+            typed(w, line)
+        except Exception:  # noqa: BLE001  (refused by the driver itself)
+            pass
+        assert w.followed != lynx.id, line
+    assert w.submit('follow "Lynx"').kind == "order.rejected" and w.followed != lynx.id
+
+
+# ---------------------------------------------------------------------------
+# A station let go, and its man home from the shore (the code reader on f8be637e; nudge 509)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("build", ["this one", "one of before"])
+def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monkeypatch, tmp_path):
+    """The director's `person:` from the shore put a man aboard without his station, which was moved
+    as it was taken again; a game loaded by its acts did not make that move: both ships' logs
+    parted, his seat was let go in the other ship, and "Mr Newton, you have the deck" was lost. He
+    comes home by the one road now; and the move at the seating, which a game of before still wants,
+    is an act of the station's own ("one of before": nothing follows him as he comes)."""
+    if build == "one of before":
+        monkeypatch.setattr(M, "_what_he_let_go_follows", lambda *a: None)
+    w, lynx = at_falmouth()
+    gone: list[int] = []
+
+    def ashore(last, turns):
+        # his own orders, in his own transcript: ashore as soon as he is aboard the other
+        if gone or "a visitor" not in str(last):
+            return Reply()
+        gone.append(1)
+        return Reply(calls=[call("submit_order", text="go ashore")])
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(lynx, officer_station(policy, world=lynx), Fake([ashore], loop=True))
+    h.start()
+    him, name = lynx.stations.holder(h.station.name), h.station.name
+    w.world_order(f'ship "Lynx": order send the boat to the Amazon with {him.name}')
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    e = w.world_order(f"person: {him.name} comes aboard the Lynx")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert str(him.hull) == lynx.id
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
+    w.run(60)
+    assert h.world is lynx and not h.visiting and lynx.agents[name] is h
+    w.world_order(f'ship "Lynx": order {him.name}, you have the deck')
+    w.run(60)
+    path = tmp_path / "home.json"
+    replay.save_to_file(w, path)
+    games = {"checkpoint": replay.load_report(path, ship_factory)[0]}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        games[road] = replay.replay(data, ship_factory, road=road)
+    for road, g in games.items():
+        there = g.hulls[lynx.id]
+        assert g.log.digest() == w.log.digest(), road
+        assert there.log.digest() == lynx.log.digest(), road
+        assert not there.agents[name].visiting, road
+        assert there.agents[name].agent.has_deck is h.agent.has_deck, road
+
+
+def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
+    """The other road from the shore, by the function alone: no order of a man let go sends it."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    h.stand_down("to rest", by="its own word")
+    lynx.dealings.fetch_person(him)
+    _run_until(w, lambda: him.aboard, 3.0)
+    assert h.world is lynx and not h.visiting and h.agent.released

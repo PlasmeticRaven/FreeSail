@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-24, 19:59 UTC (the code's reader's closed verdict on 4ac9d4d1 is on `claude/trial-6` at 8e427bdc, `lead-backup/verdict-officer-4ac9d4d1-code.md`: eight shoulds; RULED MUSTS by (iii): "forbids you to", "nobody is to", "no one is to", "do not: X" give no leave; a long word is to be bounded; nudge 480 stands: the trunk's code moved to 4e4f8b9b, the owner's gate notes, notes 6 and 14). Nudge number: 481.
+Latest note: 2026-12-24, 20:30 UTC (AHEAD OF EVERYTHING: THE ADMIRAL's STATION in the owner's running game: a new fault 318, a station stood down while its holder is a visitor cannot be seated again rightly once he is home; read `lead-backup/triage-ADMIRAL.md` on `claude/trial-6` at a7fe9e6f; try it on a copy of the owner's latest save on the build he plays, find the surest way round for his hands, then the smallest mend as its own commit; 314's build after). Nudge number: 485.

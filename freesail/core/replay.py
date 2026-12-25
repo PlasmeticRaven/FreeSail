@@ -2053,6 +2053,9 @@ def load_report(
                         "was saved, under this build's rules."
                     ]
                 report.words += followed_body_words(data, "checkpoint")
+                from freesail.world import movement
+
+                report.words += movement.in_no_boat_at_load(world)
                 return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")

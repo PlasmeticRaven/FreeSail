@@ -76,6 +76,7 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
             # collision found by package 85's reading: refused at the prompt as the
             # director's)
             _refuse_a_captive(ship)
+            _refuse_a_visitor(ship)
             return _carry_on(ship)
         # a world order at the captain's prompt (spec M5 §26, truth 71; package 36): the
         # channel is the scenario's and the director's, never the captain's grammar's;
@@ -83,12 +84,14 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(load_vocabulary().world_order_refusal or world_channel.REFUSAL)
     if standing.recognises(text):
         _refuse_a_captive(ship)
+        _refuse_a_visitor(ship)
         return standing.handle(ship, text)
     book = standing.bare_book_sentence(ship, text)
     if book is not None:
         # `belay "blind lead"`: a standing order by its name, without the words
         # 'standing order' (package 33c)
         _refuse_a_captive(ship)
+        _refuse_a_visitor(ship)
         return standing.handle(ship, book)
     from freesail.orders import signals as signal_orders
 
@@ -113,6 +116,8 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
 
         if station_verb not in CAPTIVE_STATION_VERBS:
             _refuse_a_captive(ship)
+            if station_verb != "hail":
+                _refuse_a_visitor(ship)
         return stations.handle(ship, text)
     from freesail.world import books
 
@@ -504,6 +509,15 @@ def _set_by_its_own_order(ship: Ship) -> str:
             place = f"in the place of {errors.join_names(names, 'and')}"
         out.append(f"; the {part_name(ship, sail.id)} is set by its own order, {place}")
     return "".join(out)
+
+
+def _refuse_a_visitor(ship: Any) -> None:
+    """...and a visitor's, for what of these is her captain's alone (carried fault 343)."""
+    from freesail.world.movement import visitor_at_prompt
+
+    said = visitor_at_prompt(ship)
+    if said:
+        raise OrderError(said)
 
 
 def _refuse_a_captive(ship: Any) -> None:

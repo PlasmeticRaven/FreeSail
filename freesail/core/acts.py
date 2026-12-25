@@ -235,6 +235,19 @@ def order(world: Any, text: str, actor: str, said: str | None, routine: bool) ->
         frames.pop()
 
 
+def with_its_person(h: Any) -> None:
+    """A station's move to the ship its person is in, made as it is taken again
+    (`movement.station_with_its_person`): an act of its own, which a replay makes again. What it
+    writes is the move's, and not journaled besides."""
+    from freesail.world.movement import station_with_its_person
+
+    was, name = h.world, h.station.name
+    with aside(was):
+        moved = station_with_its_person(h)
+    if moved:
+        record(was, name, "with_its_person", True)
+
+
 def note(world: Any, station: str, entry: Any) -> None:
     """An entry in a station's journal, journaled when a station is acting."""
     if capturing(world):
@@ -269,6 +282,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                 # at the end of the outermost act (the state is journaled before each
                 # order besides, which is all an act in the middle could have read)
                 _sync(world)
+                if self.world is not world:
+                    _sync(self.world)  # it went to another hull meanwhile
 
     return acting
 
@@ -487,6 +502,15 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
             return
 
 
+def _with_its_person(world: Any, station: str, payload: Any) -> None:
+    """The station's move to its person's ship as it was taken again (`with_its_person`)."""
+    from freesail.world.movement import station_with_its_person
+
+    h = (getattr(world, "agents", None) or {}).get(station)
+    if h is not None:
+        station_with_its_person(h)
+
+
 def _working_told(world: Any, station: str, payload: Any) -> None:
     """The master's working told to the station (package 41): the navigation's working
     marked told, as the station's sample marked it in play."""
@@ -514,6 +538,7 @@ def _world_order(world: Any, station: str, payload: Any) -> None:
 
 # Appliers for acts of other kinds (`record`), by kind: `fn(world, station, payload)`.
 APPLIERS: dict[str, Callable[[Any, str, Any], None]] = {
+    "with_its_person": _with_its_person,
     "working_told": _working_told,
     "world_order": _world_order,
 }

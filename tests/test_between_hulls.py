@@ -156,6 +156,260 @@ def test_the_moves_replay_by_both_roads_to_the_same_digests_with_the_harness_sea
         assert not ch.agents["captain"].visiting, road
 
 
+def _let_go_abroad(role: str = "captain"):
+    """The brig's man seated, sent aboard the frigate, and his station let go there."""
+    from freesail.agents.agent import officer as officer_station
+
+    w, b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = (
+        captain_station(policy, 3600, world=hull)
+        if role == "captain"
+        else officer_station(policy, world=hull)
+    )
+    h = Harness(hull, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.model_name, h.door = "the first", "runner"
+    h.start()
+    man = hull.stations.holder(h.station.name)
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    assert h.visiting and h.world is w.own
+    h.stand_down("to mend my seat", by="its own word")
+    assert h.agent.released
+    return w, b, hull, h, man
+
+
+def _seated_anew(hull, name: str, identity: str = "another"):
+    """As the harbour's desk takes a station again (`remote.Desk._take_station`)."""
+    from freesail.agents.remote import home_harness
+
+    h = home_harness(hull, name)
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity=identity, door="mcp")
+    return h
+
+
+@pytest.mark.parametrize("role", ["captain", "officer of the watch"])
+def test_a_station_let_go_abroad_is_taken_again_at_home_when_its_man_is_home(role):
+    """Carried fault 318, the owner's squadron of 23 December: the San Josef's captain stood down
+    while he was a visitor in the Bellerophon and was brought home by a boat; a model seated at his
+    station was given the visitor's, with nobody at it: `where am i` "no people are kept", `come on
+    deck` "Nobody is named". Any station's, not a captain's alone."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad(role)
+    voice = h.station.name
+    M.put_aboard(w, man, hull, "quarterdeck")
+    # let go, it comes home with him as a held one does, and is nobody's till it is taken
+    assert man.hull == b.id and hull.agents[role] is h and h.agent.released
+    again = _seated_anew(hull, role)
+    assert again is h and not h.visiting and h.world is hull and hull.agents[role] is h
+    assert h.station.name == role and hull.stations.holder(role) is man
+    assert voice not in w.own.agents and not w.own.stations.aboard(voice)
+    assert "a visitor" not in M.where_am_i(hull, man)
+    said = str(tools.call(hull, role, "submit_order", {"text": "go below"}))
+    assert "Nobody is named" not in said and man.where not in M.DECK_PLACES, said
+    assert any(e.kind == "agent.stationed" and f"The {role} takes" in e.text for e in hull.log)
+    # let go once more, at home, and taken again: his own as before
+    h.stand_down("enough", by="its own word")
+    assert _seated_anew(hull, role, "a third") is h and hull.agents[role] is h
+
+
+def test_a_station_let_go_abroad_is_a_visitors_while_its_man_is_abroad():
+    """...and while he is there still, a visitor's: `come aboard` takes him home, and his station
+    is whole."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad()
+    again = _seated_anew(hull, "captain")
+    assert again is h and h.visiting and h.world is w.own and h.agent.seatings == 2
+    tools.call(w.own, h.station.name, "submit_order", {"text": "come aboard"})
+    _run_until(w, lambda: man.hull == b.id, 1.5)
+    assert not h.visiting and hull.agents["captain"] is h
+
+
+def _a_third_ship(w):
+    e = w.world_order(
+        'ship: a merchant brig "Third" of Britain at 49 30.3 N 5 29 W, bound for Falmouth'
+    )
+    assert e.data.get("result") == "done", e.text
+    assert w.world_order('ship "Third": intent bound for Falmouth').data.get("result") == "done"
+    w.run(61)
+    third = w.vessels.find("Third").crew
+    assert third is not None and third.shape == "full"
+    return third
+
+
+@pytest.mark.parametrize("role", ["captain", "officer of the watch"])
+def test_a_station_let_go_abroad_goes_on_with_its_man_to_a_third_ship(role):
+    """The journals' reader on f8be637e: let go in one ship, and the man sent on to a third, it
+    stayed listed in the first, and whoever took it was seated there with nobody at it. The owner's
+    squadron sends its captains from ship to ship."""
+    from freesail.agents import tools
+
+    w, b, hull, h, man = _let_go_abroad(role)
+    voice = h.station.name
+    third = _a_third_ship(w)
+    M.put_aboard(w, man, third, "quarterdeck")
+    assert h.agent.released and h.world is third and h.visiting
+    assert voice not in w.own.agents and not w.own.stations.aboard(voice)
+    assert _seated_anew(hull, role) is h and h.world is third
+    said = str(tools.call(third, h.station.name, "submit_order", {"text": "where am i"}))
+    assert "aboard the Third" in said and "a visitor" in said, said
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert not h.visiting and hull.agents[role] is h and h.station.name == role
+    assert not third.agents
+
+
+def test_a_station_gone_on_to_a_third_ship_replays_by_both_roads():
+    w, b, hull = _brig_alongside()
+    third = _a_third_ship(w)
+    stage, act = _stages(w.ship.name)
+    h = _seat(hull, act)
+    man = hull.people.captain
+    _run_until(w, lambda: man.hull == w.own.id, 1.5)
+    h.door_act("stand_down", "to mend my seat", "its own word")
+    e = w.world_order(f"person: {man.name} comes aboard the Third")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert _seated_anew(hull, "captain") is h and h.world is third and h.visiting
+    w.run(60)
+    e = w.world_order(f"person: {man.name} comes aboard the X")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert hull.agents["captain"] is h and not h.visiting
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        for mine, its in ((w, copy), (hull, copy.hulls[b.id]), (third, copy.hulls[third.id])):
+            assert its.log.digest() == mine.log.digest(), road
+        assert not copy.hulls[b.id].agents["captain"].visiting, road
+
+
+def test_a_station_let_go_at_home_goes_abroad_with_its_man():
+    """...and one he let go in his own ship before he went visiting."""
+    from freesail.agents import tools
+
+    w, b, hull = _brig_alongside()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = captain_station(policy, 3600, world=hull)
+    h = Harness(hull, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.start()
+    man = hull.stations.holder(h.station.name)
+    h.stand_down("to rest", by="its own word")
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    again = _seated_anew(hull, "captain")
+    said = str(tools.call(again.world, again.station.name, "submit_order", {"text": "where am i"}))
+    assert "Nobody is named" not in said and "a visitor, of the X" in said, said
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert hull.agents["captain"] is h and not h.visiting
+
+
+def _our_officer_let_go(w):
+    from freesail.agents.agent import officer as officer_station
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = officer_station(policy, world=w)
+    h = Harness(w, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.start()
+    man = w.stations.holder(h.station.name)
+    h.stand_down("to rest", by="its own word")
+    return h, man
+
+
+def _she_can_be_given_the_deck(w, h) -> None:
+    again = _seated_anew(w.own, "officer of the watch")
+    assert again is h and not h.visiting and w.own.agents["officer of the watch"] is h
+    assert w.submit("you have the deck").kind != "order.rejected" and h.agent.has_deck
+
+
+@pytest.mark.parametrize("before", [True, False], ids=["let go, then sent", "sent, then let go"])
+def test_the_watch_is_manned_in_her_when_her_officer_has_gone_into_a_prize(before):
+    """The code reader on efd4f2fb, and the lead's ruling: a station is its ship's post. Let go at
+    home, it left her with the man who had held it, who was another ship's now, and whoever took the
+    Amazon's watch was put in the prize as a passenger."""
+    w, b, hull = _brig_alongside()
+    if before:
+        h, man = _our_officer_let_go(w)
+    else:
+        man = w.stations.holder("officer of the watch")
+    w.registry.rehome(man, b.id)  # as a prize master is made hers (`prizes._put_master`)
+    M.put_aboard(w, man, hull, "quarterdeck")
+    if not before:
+        h, _ = _our_officer_let_go(w)
+    assert h.world is w.own or h.world is w
+    _she_can_be_given_the_deck(w, h)
+    assert not [n for n in hull.agents if "officer of the watch" in n]
+
+
+def test_a_post_another_man_is_bound_to_is_his_and_not_the_visitors():
+    w, b, hull = _brig_alongside()
+    h, man = _our_officer_let_go(w)
+    M.put_aboard(w, man, hull, "quarterdeck")
+    assert h.visiting and h.world is hull  # on a visit, and the post is his still
+    other = next(p for p in w.people.people if p is not man and p is not w.people.captain)
+    w.stations.bind("officer of the watch", other)
+    _she_can_be_given_the_deck(w, h)
+    assert w.stations.holder("officer of the watch") is other
+
+
+def test_the_owners_hand_fetches_home_one_of_ours_from_another_ship():
+    """The journals' reader's third may: "comes aboard the Amazon" said that he was aboard already,
+    he being in another ship. It is the way round that was given for a station let go abroad."""
+    w, b, hull = _brig_alongside()
+    ours = w.stations.holder("officer of the watch")
+    M.put_aboard(w, ours, hull, "quarterdeck")
+    e = w.world_order(f'person: "{ours.name}" comes aboard the {w.ship.name}')
+    assert e.data.get("result") == "done" and str(ours.hull) == str(w.own.id), e.text
+    again = w.world_order(f'person: "{ours.name}" comes aboard the {w.ship.name}')
+    assert "aboard already" in again.text
+
+
+def test_a_station_taken_again_while_its_man_is_in_the_boat_is_his_when_she_lands_him():
+    w, b, hull, h, man = _let_go_abroad()
+    w.submit(f"send the boat to the X with {man.name}")
+    _run_until(w, lambda: man.where == "boat", 0.5)
+    again = _seated_anew(hull, "captain")
+    assert again is h and h.visiting
+    _run_until(w, lambda: man.hull == b.id, 1.5)
+    assert not h.visiting and hull.agents["captain"] is h
+
+
+def test_a_station_let_go_abroad_in_a_save_of_before_is_taken_again_at_home(tmp_path):
+    """The owner's own: saved with the visitor's station let go and left abroad, its man home."""
+    w, b, hull, h, man = _let_go_abroad()
+    man.hull, man.where = b.id, "quarterdeck"  # as the build before brought him home, alone
+    assert h.world is w.own and "captain" not in hull.agents
+    w.run(60)
+    saved = replay.save_to_file(w, tmp_path / "before.json")
+    copy, report = replay.load_report(saved, ship_factory)
+    assert report.how == "checkpoint"
+    there = copy.hulls[b.id]
+    again = _seated_anew(there, "captain")
+    assert there.agents["captain"] is again and not again.visiting
+
+
+def test_a_station_let_go_abroad_and_taken_again_at_home_replays_by_both_roads():
+    """...and with nothing done but by orders and the doors, both roads come to the same logs."""
+    w, b, hull = _brig_alongside()
+    stage, act = _stages(w.ship.name)
+    h = _seat(hull, act)
+    man = hull.people.captain
+    _run_until(w, lambda: man.hull == w.own.id, 1.5)
+    h.door_act("stand_down", "to mend my seat", "its own word")
+    e = w.world_order(f"person: {man.name} comes aboard the X")
+    assert e.data.get("result") == "done", e.text
+    w.run(60)
+    assert man.hull == b.id and hull.agents["captain"] is h and not h.visiting
+    assert _seated_anew(hull, "captain") is h
+    w.run(120)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        there = copy.hulls[b.id]
+        assert copy.log.digest() == w.log.digest(), road
+        assert there.log.digest() == hull.log.digest(), road
+        assert not there.agents["captain"].visiting, road
+
+
 def test_a_captive_put_aboard_the_captor_stands_his_station_down_by_the_handovers_rule():
     """The hook package 74 calls: `seat="stands down"`."""
     w, b, hull = _brig_alongside()
