@@ -1111,6 +1111,28 @@ def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_w
     assert "the deck yours" in order("how am I")
 
 
+@pytest.mark.parametrize("intent", [True, False], ids=["an intent", "none"])
+def test_her_people_are_told_who_commands_her_and_only_if_he_does(intent):
+    """The officer's reader on 6e2282ca (nudge 653): the line told a ship that the rules-based
+    captain commanded her, who had no intent and gave no order in the hour after."""
+    from freesail.agents.agent import captain as captain_station
+
+    w, lynx = at_falmouth()
+    if not intent:
+        lynx.captain.intent = None
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    stands_by = Reply(calls=[call("stand_by", until="eight bells")])
+    h = Harness(lynx, captain_station(policy, world=lynx), Fake([stands_by], loop=True))
+    h.start()
+    lynx.submit("send the boat to the Amazon with the captain", actor="the captain")
+    _run_until(w, lambda: h.visiting, 2.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    told = [e.text for e in lynx.log if e.kind == "agent.stopped"]
+    assert len(told) == 1 and lynx.captain.commands is intent
+    assert ("the rules-based captain commands her." in told[0]) is intent, told
+    assert ("the station may be taken again." in told[0]) is not intent, told
+
+
 @pytest.mark.parametrize("where", ["aboard us", "at home"])
 def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(where, tmp_path):
     """Carried fault 391, found by the hails' builder. A consort's captain, a model's, came aboard
@@ -1163,6 +1185,15 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
         replay.replay(data, ship_factory, road=road)
         for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
     ]
+    # and by a save of another build, whose replay is held against what was played: her line is the
+    # letting go's, and no act of a station she never had (138's builder on 312900f8)
+    data["build"] = {"name": "another", "rules": "0" * 16}
+    data["builds"] = [data["build"]]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    replay.checkpoint_path(path).unlink(missing_ok=True)
+    game, report = replay.load_report(path, ship_factory, replay_anyway=True)
+    assert not report.same_build and not [x for x in report.words if "never aboard" in x], report
+    games.append(game)
     for g in games:
         there = g.hulls[lynx.id]
         assert there.captain.commands and there.log.digest() == lynx.log.digest()

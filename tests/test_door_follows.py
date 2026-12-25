@@ -338,19 +338,27 @@ def test_a_prizes_rules_captain_is_told_that_a_model_has_his_station_by_every_ro
 
 
 @pytest.mark.slow
+@pytest.mark.parametrize("since", ["nobody since", "another since"])
 @pytest.mark.parametrize("road", [replay.BY_TRANSCRIPT, replay.BY_ACTS])
 def test_a_prize_lost_in_a_replay_with_her_captain_leaves_no_station_of_ours_empty(
-    road, tmp_path, monkeypatch
+    road, since, tmp_path, monkeypatch
 ):
     """Package 138's reader on 312261d2. Our officer went into the prize with his seat, and the
     replay lost her: "The Amazon's officer of the watch's station is empty too, which was held to
     the save's end in the game as it was played". Nobody had held our watch from his going on: the
-    post was the prize's, though the save seats him by the station he was first at."""
+    post was the prize's, though the save seats him by the station he was first at. Nor was it said
+    truly where another had our watch since (its builder on 312900f8): by the acts he is given the
+    lost captain's number, and the save's number for him was held by nobody."""
     from freesail.core.world import World
 
-    w, hull, _d, man, h = _the_x_our_prize(tmp_path)
+    w, hull, desk, man, h = _the_x_our_prize(tmp_path)
+    watch = "officer of the watch"
     taken = w.clock.tick
-    w.run(300)
+    w.run(120)
+    if since == "another since":  # after the tick the replay loses her at
+        desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+        assert w.own.agents[watch] is not h
+    w.run(180)
     data = json.loads(json.dumps(w.save()))
     whole = World._second
 
@@ -363,12 +371,15 @@ def test_a_prize_lost_in_a_replay_with_her_captain_leaves_no_station_of_ours_emp
     path = tmp_path / "lost.json"
     path.write_text(json.dumps(data))
     if road == replay.BY_ACTS:
-        build = dict(data["build"]) | {"code": "another"}
+        build = {"name": "another", "rules": "0" * 16}  # told by its rules (`same_build`)
         path.write_text(json.dumps(data | {"build": build, "builds": [build]}))
     got, report = replay.load_report(path, ship_factory, True)
     said = " ".join(report.words)
+    assert ("by its stations' acts" in said) is (road == replay.BY_ACTS), said
     assert got.vessels.find("X") is None and "gone in the replay" in said, said
     assert "officer of the watch's station is empty" not in said, said
+    his = got.own.agents.get(watch)
+    assert (his is not None and not his.agent.released) is (since == "another since")
 
 
 @pytest.mark.slow

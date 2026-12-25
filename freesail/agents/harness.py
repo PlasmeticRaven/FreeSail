@@ -401,8 +401,12 @@ HANDOVER_KEEP_TURNS = 6
 # came first at a high compression is retired); the driver measures the minutes on its own
 # clock and reports them through `check_unattended`.
 WELFARE_UNATTENDED_REAL_S = 600
-# What the act of a captain seated again carries (package 152; `Harness.door_act`)
+# What the act of a captain seated again carries (`Harness.door_act`): that he has the ship from
+# his seating (package 152), which holds that her rules' captain is told of it; or, in a game played
+# before that, only the telling (carried fault 381; nudge 656). An act with neither is of an older
+# game still, in which her rules' captain was not told, and did her business
 WITH_THE_SHIP = "with the ship"
+HER_CAPTAIN_TOLD = "her rules' captain told"
 
 # Routine lines a sample carries at most, the most recent kept; notable and urgent lines
 # are all kept (judgement: a glass at sea is some tens of routine lines, and `read_log`
@@ -1191,12 +1195,23 @@ class Harness:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
-            hull_of(self.world, ship).record(
-                Severity.NOTABLE,
-                "agent.stopped",
-                f"The captain's station of this ship was let go aboard the {aboard} "
-                f"({self.agent.released_reason}); the rules-based captain commands her.",
+            hers = hull_of(self.world, ship)
+            # of a captain with no intent it is not so: he gives her no order
+            then = (
+                "the rules-based captain commands her"
+                if cap.commands
+                else "the station may be taken again"
             )
+            with acts.aside(hers):
+                # the letting go's own, and no act of a station aboard her: journaled as one, the
+                # replay looked for the visitor there, and said that he had never come aboard us
+                # (138's builder on 312900f8)
+                hers.record(
+                    Severity.NOTABLE,
+                    "agent.stopped",
+                    f"The captain's station of this ship was let go aboard the {aboard} "
+                    f"({self.agent.released_reason}); {then}.",
+                )
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the
@@ -3726,10 +3741,12 @@ class Harness:
         identity that held it, which is made on a released station like a reseat; its
         leaving is kept as a withdrawal (`heard_after_release`).
 
-        Package 152: "reseat" at the captain's station carries `note` (`WITH_THE_SHIP`),
-        that he has the ship from his seating as at the first (carried fault 388). It is in
-        the entry, so that a save from before it, whose captains seated again had her only
-        from their first order, is replayed as it was played."""
+        "reseat" at a captain's station carries `note`: `WITH_THE_SHIP`, that he has the ship
+        from his seating as at the first (package 152; carried fault 388), which is what is
+        written now; or `HER_CAPTAIN_TOLD`, of a game played before that, whose captain seated
+        again had her only from his first order. An entry with neither is of an older game, in
+        which her rules' captain was not told that he was there and went on as if nobody were.
+        Each is replayed as it was played."""
         if self.agent.released and act not in ACTS_ON_A_RELEASED_STATION:
             return None
         world = self.world
@@ -3755,13 +3772,13 @@ class Harness:
         if note and act == "shelve":
             entry["note"] = note  # package 45c: recorded only when given
         if note and act == "reseat":
-            entry["note"] = note  # package 152: a captain seated again has the ship
+            entry["note"] = note
         self.transcript.append(entry)
         if act == "reseat":
             # a released station seated again (package 37; 37g: by the same identity or
             # another): `reason` is the identity, `by` the door's key; the model is the
             # caller's to set
-            return self._reseat_now(reason, by, ship=bool(note))
+            return self._reseat_now(reason, by, told=bool(note), ship=note == WITH_THE_SHIP)
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
@@ -4573,7 +4590,7 @@ class Harness:
                     note = (e.stamp, e.by, e.text)
         self._handed_on = note
 
-    def _reseat_now(self, identity: str, by: str, ship: bool = False) -> None:
+    def _reseat_now(self, identity: str, by: str, told: bool = False, ship: bool = False) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
@@ -4653,8 +4670,10 @@ class Harness:
         self._sample_seen = len(world.log)
         # her rules' captain is told that his station is held again, as at the first seating: he
         # was not, and traded and sailed her beside whoever had it till the first order (carried
-        # fault 381), but for a replay by the acts, which lays the marks on with each
-        self._sync_captain()
+        # fault 381), but for a replay by the acts, which lays the marks on with each. In a game
+        # played before he was told, his buying is part of the game, and a replay of it buys
+        if told:
+            self._sync_captain()
         self._refresh_station()
         self.resend_brief()
         self._wait_from = (len(world.log), world.clock.stamp())

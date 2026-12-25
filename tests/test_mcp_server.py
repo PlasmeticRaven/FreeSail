@@ -3232,11 +3232,40 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     asks them, and the one slot was written over: the first result's unread parts were
     lost while the model was told nothing was. Two and three together: each is served to
     its last part before the next one's first, a call whose result is kept behind
-    another's is told so, and nothing of any is lost."""
+    another's is told so, and nothing of any is lost.
+
+    The calls are side by side by the test's own doing, not by the runner's speed
+    (carried fault 348: on a slow runner the second call reached the bridge after the
+    first had been served, was rightly answered with the first's next part, and the
+    test took that for a fault). Every call of the batch is held at the game until every
+    one of them has had its try at the bridge: none is served before all have come. (They
+    do not stand in line: `library` is a tool the bridge answers beside a call that holds
+    it, so any of them may be the one served first, and the test asks only that one is.)"""
     monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)  # so that three pages here are long
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
     b = g.bridge(wait=0.3, slice_s=0.1)
+    # every library call of the batch waits at the game until every call of the batch has
+    # had its try at the bridge (the first reader of this mend: with the first call alone
+    # held, the second of three was answered beside it and could be served before the
+    # third had come)
+    all_came, tried, base = threading.Event(), set(), []
+    reply, passed = b.game.reply, b.passed
+
+    def passed_and_count(ticket):
+        passed(ticket)
+        if base and ticket is not None and ticket > base[0]:
+            tried.add(ticket)
+            if len(tried) >= together:
+                all_came.set()
+
+    def reply_held_until_all_have_come(r, *a, **k):
+        if base and any(c.name == "library" for c in r.calls):
+            assert all_came.wait(BARRIER_S), "a call of the batch never came to the bridge"
+        return reply(r, *a, **k)
+
+    monkeypatch.setattr(b, "passed", passed_and_count)
+    monkeypatch.setattr(b.game, "reply", reply_held_until_all_have_come)
     asked = [
         {"topic": "tools", "section": "all"},
         {"topic": "catalogue"},
@@ -3251,8 +3280,13 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
         at_once: list[str] = [""] * together
 
         async def ask(i: int) -> None:
-            at_once[i] = text(await c.call_tool("library", asked[i]))
+            try:
+                at_once[i] = text(await c.call_tool("library", asked[i]))
+            except BaseException:
+                all_came.set()  # a call that failed: the held ones go, the test fails now
+                raise
 
+        base.append(b._arrivals)  # the batch's calls are those that arrive from here
         async with anyio.create_task_group() as tg:
             for i in range(together):
                 tg.start_soon(ask, i)
@@ -3267,8 +3301,10 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     at_once, rest, after = session(b, script, parts=True)
     began = [x for x in at_once if part_of(x) is not None]
     kept = [x for x in at_once if part_of(x) is None]
-    assert len(began) == 1 and part_of(began[0])[0] == 1  # one is being read
-    assert len(kept) == together - 1
+    # one is being read (should it ever be otherwise, the failure says what each was)
+    each = "\n".join(f"[{i}] {x[:160]!r}" for i, x in enumerate(at_once))  # (not cut short)
+    assert len(began) == 1 and part_of(began[0])[0] == 1, each
+    assert len(kept) == together - 1, each
     for words in kept:
         assert words.startswith("The result of library is ready and is kept whole, in ")
         assert "Nothing of either is lost" in words
@@ -3286,6 +3322,56 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     )
     assert "true_wind_speed" not in after and "Sample" not in after  # `state`, run at last
     assert all(len(p) <= 6_000 for run in runs for p in run)
+
+
+def test_a_long_call_that_comes_just_after_another_was_served_brings_its_next_part(
+    tmp_path, monkeypatch
+):
+    """The other case, which carried fault 348 showed to happen: the second long call
+    reaches the bridge when the first has already been served its first part. It is
+    answered with the first result's next part and told it was not run, as any call made
+    with parts unread; the first result comes whole; nothing of the second was run or
+    kept, and asked for again when the parts are read, it comes whole too."""
+    monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    b = g.bridge(wait=0.3, slice_s=0.1)
+
+    async def script(c):
+        first = [text(await c.call_tool("state", {}))]
+        while part_of(first[-1])[0] < part_of(first[-1])[1]:
+            first.append(text(await c.call_tool("state", {})))
+        tools_page = [text(await c.call_tool("library", {"topic": "tools", "section": "all"}))]
+        second = text(await c.call_tool("library", {"topic": "primer", "section": "all"}))
+        tools_page.append(second)
+        while part_of(tools_page[-1])[0] < part_of(tools_page[-1])[1]:
+            tools_page.append(text(await c.call_tool("state", {})))
+        primer = [text(await c.call_tool("library", {"topic": "primer", "section": "all"}))]
+        while part_of(primer[-1])[0] < part_of(primer[-1])[1]:
+            primer.append(text(await c.call_tool("state", {})))
+        return tools_page, second, primer
+
+    tools_page, second, primer = session(b, script, parts=True)
+    n = part_of(tools_page[0])[1]
+    assert n >= 3 and part_of(second)[:3] == (2, n, "library")
+    assert (
+        "(your call to library was not run: the parts of a result come first)"
+        in (second.split("\n")[0])
+    )
+    assert put_together(tools_page).startswith("the tools, opened ")
+    assert (
+        tools_page[-1]
+        .split("\n")[-1]
+        .endswith("the result is whole now, and calls are run again. ==")
+    )  # nothing was kept behind it: the second call was not run
+    assert put_together(primer).startswith("the primer")
+    library_calls = [
+        c["args"].get("topic")
+        for e in g.harness.transcript
+        for c in e.get("reply", {}).get("calls", [])
+        if c["name"] == "library"
+    ]
+    assert library_calls == ["tools", "primer"]  # the primer was asked of the game once
 
 
 def captain_bridge(tmp_path) -> tuple[Game, M.Bridge]:

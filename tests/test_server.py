@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from own_page import PageClient, receive_json
+from own_page import FRAMEWORK_PAGES, PageClient, framework_routes, receive_json
 
 from freesail.api import queries
 from freesail.api.session import make_world
@@ -225,6 +225,20 @@ def test_index_serves_the_client(client):
     assert "projection.js" in r.text
     for name in ("app.js", "projection.js", "shipview.js", "log.js", "map.js", "style.css"):
         assert client.get(f"/client/{name}").status_code == 200, name
+
+
+def test_the_game_s_server_has_none_of_the_web_framework_s_own_pages(client):
+    """Carried fault 358: a script from the web ran at `/docs`, on the game's own address, where it
+    read the page's mark and gave an order. Each of the framework's pages answers as a page that is
+    not there; the game's own pages, readings and doors answer."""
+    assert framework_routes(client.app) == []
+    nothing = client.get("/no-such-page")
+    assert nothing.status_code == 404
+    for path in FRAMEWORK_PAGES:
+        r = client.get(path)
+        assert (r.status_code, r.text) == (404, nothing.text), path
+    for path in ("/", "/harbour", "/client/library.html", "/api/state", "/api/agents"):
+        assert client.get(path).status_code == 200, path
 
 
 # A web address as a client's file could write one: with its scheme, or from the two strokes on
@@ -1289,8 +1303,15 @@ def test_the_launcher_reads_every_flag_the_servers_own_start_reads():
     assert not dropped, f"the launcher takes and drops: {sorted(dropped)}"
 
 
-@pytest.mark.parametrize("given, webgl", [([], False), (["--picture", "webgl"], True)])
-def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given, webgl):
+@pytest.mark.parametrize(
+    "given, webgl, orbit",
+    [
+        ([], False, False),
+        (["--picture", "webgl"], True, False),
+        (["--picture", "orbit"], True, True),
+    ],
+)
+def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given, webgl, orbit):
     """A player starts the game with `python -m freesail --picture webgl`: the painter a model's
     picture is drawn by is told so, and today's picture stays the default (step 9)."""
     import uvicorn
@@ -1304,3 +1325,4 @@ def test_the_launchers_picture_reaches_the_painter(tmp_path, monkeypatch, given,
     assert launcher.main(["--no-browser", "--port", "0", *given]) == 0
     (app,) = ran
     assert app.state.painter.gl is webgl
+    assert bool(app.state.painter.orbit) is orbit

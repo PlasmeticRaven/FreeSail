@@ -468,6 +468,24 @@ The half hour's clock does nothing now for a seat that is no longer among the de
 
 Merged by its hash above 109f645f, which the readers have, as 64515f27. No conflict: `harness.py`, `docs/agents/Harness.md` and `tests/test_captain.py` were changed on both sides and joined by themselves. Read beside one another in `harness.py`: their `_sync_captain` in `_reseat_now` tells the rules' captain that the station is held again, and ours gives a captain seated again the ship; and their mend of `core/left_out.py` does not touch the leavings that `harness.seating` reads. What was run on it is in the messages to the lead, and the numbers are written here when the step is named.
 
+## The third join: 29c4e423, with the trunk of stage 2 in it
+
+The ships session's named hash (79eee199 merged with the trunk 7e5ae56e), merged by its hash above 364f8b45. The test of the visiting captain's station, red until this merge, is green in its three cases.
+
+**What crossed, found by the run on 64515f27.** The ships session's line tells a ship's rules' captain that the station is held again; this line gives a captain seated again the ship. An older game had neither. So the act of seating a captain again carries one of two words, or none, and each kind of game is replayed as it was played:
+
+| The act's `note` | The game was played | Replayed |
+|---|---|---|
+| none | before either | the rules' captain goes on commanding, and trading, beside him |
+| "her rules' captain told" (`HER_CAPTAIN_TOLD`) | on the ships session's hash | he is stood in for till his first order; the ship is not given him |
+| "with the ship" (`WITH_THE_SHIP`) | from this package on | he has her from his seating |
+
+Six conflicts, all in `harness.py` at that act and settled so; the trunk brought no other. Played with a real save of each kind, the Speedwell at Falmouth for 1,500 ticks. The two with a word are the same game by transcript, by acts and by checkpoint, with no parting. The one without is as played by its transcript, and parts by its acts, as it does on the trunk.
+
+**Two tests changed.** `test_a_save_from_before_replays_its_captains_seated_again_as_they_were` holds both older kinds now, where it held the first. In the ships session's `test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him` one line reads "seated and not stood in for", by that session's yes: he has the ship. That nothing is bought beside him stands as it did.
+
+**Truth 7-999** asks for a ruling on every class: the package's two, `holds.Cuts` and `holds.Hold`, are left off by name. The desk's seat was left off already.
+
 ### Carried fault 414, tried and placed for later
 
 What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
