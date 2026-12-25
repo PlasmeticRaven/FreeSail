@@ -943,6 +943,12 @@ class Desk:
                 ask_again=ask_again or opted_out,
             )
             told = ""
+            if decided.ask_again:
+                # the answer is kept beside the leaving, whether the question is put for the
+                # leaving or because the owner asks again: a yes that was not kept seated nobody
+                # (`Harness.reseat`), and the question came back at every start
+                seat.left_at = decided.left_at
+                seat.left_harness = decided.left_harness
             if opted_out:
                 why = (
                     f"an instance of {model_name} left this game by opting out (at the "
@@ -950,8 +956,6 @@ class Desk:
                     "before it is seated"
                 )
                 told = consent.again_words(decided.asked_why)
-                seat.left_at = decided.left_at
-                seat.left_harness = decided.left_harness
             elif kind == consent.CONSENT_KIND:
                 told = consent.why_again(model_name, self.records_dir, door, ask_again)
             if kind and self.on_record_only:
@@ -1336,6 +1340,8 @@ class Desk:
         with self.lock:
             if seat.kept_until != until or seat.harness is None:
                 return
+            if not any(s is seat for s in self.seats.values()):
+                return  # another's now, by the consent question, on the same seating
             # (left meanwhile, or taken again since by a road that is not this desk's: the time
             # is the kept seating's, and puts nobody else out)
             if not self._is_kept(seat):

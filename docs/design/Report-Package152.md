@@ -456,6 +456,12 @@ A station whose post is in the ship the player's orders go to is let go by the l
 
 **The false parting** (a must of package 138's builder, in the merged tip): a visiting captain's station let go is said to have parted from the play when the game is replayed. The kept seat reaches it by all three of its ends, played: the half hour, the owner's line, and a no on record. The test is `test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads`, and it is red until the ships session's mend is merged.
 
+## A yes that seats, and is kept (a must of the door's reader)
+
+A model had opted out at one station, and the owner's entry carried `--ask-again`. The question was put on the flag's account, and the answer was then not written beside the leaving. So the model's yes met a failure of the game, nobody was seated, and the next program was asked the same question again, at every start. **It is older than the kept seat:** where the station was closed first and the model left elsewhere after it, the join (7b0066f5) fails in the same way, and the trunk has the same road. The wider rule of seating brought it to two orders more. Now the answer is kept beside the leaving whichever of the two had the question put, as the terminal's door does already. Tested: left there and then closed here, closed here and then left there, left here, and a station held meanwhile; each with the flag and without. Each is asked once, seated, and its next program is asked for the word. What a save holds of it is the act that was always written for an answer ("asked"), in no new form.
+
+The half hour's clock does nothing now for a seat that is no longer among the desk's (the journals' reader's should): a stranger's yes takes a held station on the same seating.
+
 ## The second join: the ships session's new merged tip (6e2282ca)
 
 Merged by its hash above 109f645f, which the readers have, as 64515f27. No conflict: `harness.py`, `docs/agents/Harness.md` and `tests/test_captain.py` were changed on both sides and joined by themselves. Read beside one another in `harness.py`: their `_sync_captain` in `_reseat_now` tells the rules' captain that the station is held again, and ours gives a captain seated again the ship; and their mend of `core/left_out.py` does not touch the leavings that `harness.seating` reads. What was run on it is in the messages to the lead, and the numbers are written here when the step is named.

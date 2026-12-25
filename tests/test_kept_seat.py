@@ -364,6 +364,60 @@ def test_the_memory_of_the_flag_never_outranks_consent(tmp_path, bar):
     assert s.h.agent.released and c.phase in (remote.CONSENT, remote.STOPPED)
 
 
+ORDERS = ["left there, then closed here", "closed here, then left there", "left here", "held here"]
+
+
+@pytest.mark.parametrize("flag", [True, False], ids=["--ask-again", "no flag"])
+@pytest.mark.parametrize("order", ORDERS)
+def test_a_yes_after_a_leaving_seats_the_model_and_is_kept(tmp_path, order, flag):
+    """The door's reader's must: with `--ask-again` in the entry the answer was not kept beside
+    the leaving, so the yes met a failure of the game, and the question came at every start. The
+    model is asked once, its yes seats it, and the next program is asked for the word."""
+    s = Seated(tmp_path, "watcher")
+    if order == "left here":
+        s.b.serve("opt_out", {"reason": "Not now."})
+    elif order == "closed here, then left there":
+        s.b.serve("stand_down", {"note": "All well."})
+        s.g.world.tick()
+        _at_the_watchers(s, {"reason": "Not now."})
+    else:
+        _at_the_watchers(s, {"reason": "Not now."})
+        if order == "left there, then closed here":
+            s.b.serve("stand_down", {"note": "All well."})
+            s.b.close()
+    s.g.world.tick()
+    b, _ = _flagged(s) if flag else s.program()
+    assert b.phase == remote.CONSENT
+    told = read_whole(b, b.serve("answer", {"text": "Yes."}))
+    assert BRIEF in told and b.phase == remote.STATION and not s.h.agent.released
+    assert not H.seating(s.g.world, "watcher", WEIGHTS).ask_again
+    b.close()
+    c, asked = _flagged(s) if flag else s.program()
+    assert asked.startswith("Your call was not run. This station is held already")
+    # and let go, and asked for once more with no flag, there is nothing left to ask
+    c.serve("stand_down", {"note": "All well."})
+    c.close()
+    _d, first = s.program()
+    assert BRIEF in read_whole(_d, first) and not s.h.agent.released
+
+
+def test_a_clock_does_nothing_for_a_seat_that_is_no_longer_the_desks(tmp_path):
+    """The journals' reader's: a stranger's yes takes a held station on the same seating; the
+    seat before it, held by hand, has a half hour that runs out while the second is kept."""
+    s = Seated(tmp_path, "watcher")
+    first = s.seat
+    b, _ = _flagged(s)  # the question, beside the holder
+    s.b.close()
+    until = first.kept_until
+    assert until is not None
+    b.serve("answer", {"text": "Yes."})
+    assert s.seat is not first and s.h.agent.seatings == 1
+    b.close()
+    assert kept.is_kept(s.h)
+    s.desk.time_is_up(first, until)
+    assert not s.h.agent.released and kept.is_kept(s.h)
+
+
 def test_a_clock_puts_out_no_later_seating_that_is_kept_itself(s):
     """The journals' reader's: the first seat held by hand, as its clock would find it if the
     desk had not let go of it, while the station's next seating is itself kept."""
