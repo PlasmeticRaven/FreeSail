@@ -189,3 +189,35 @@ Following the word above, word for word:
     I have never sailed in real life, and my boating experience is minimal, but I have navigated regularly around a rock while coming in to dock and leaving, and the way in which it was avoided was 1. Knowing it was there, and it's rough dimensions (it did not show above water, and it was a "sheet" or two of rock more than a single pointed spire that you might imagine) 2. The rock marker above water, a stick, showing the center point of the rock 3. While close and in certain lighting conditions, seeing the rock below the water surface.
 
 Recorded under carried fault 330. The lead reads three things in it: the game's words should give a hidden rock's rough dimensions and shape; a mark on a rock, where the period had one, should be in the chart and seen; and a rock under water may be seen when close, in the right light.
+
+## The owner on the lookout and on hazardous waters as they are in life (24 December, about 23:36 UTC)
+
+Asked whether the lookout should make out a sunken rock by the colour of the water, word for word:
+
+    For the lookout, I think we can work within the currently existing system with this, with little substantive change needed. What I am comfortable with is the legitimate and non-abridged dangers of navigating shallow and hazardous waters, and I'd prefer to avoid numerous abstractions to assist it. Rather, we should seek to treat it as it is in real life. How does a ship navigate uncertain and possibly hazardous waters in real life? I believe we have most of the features already, and probably most of it already implemented in terms of navigating. We probably just have problems of tuning and certain features being missed or unevenly implemented for it. For example, how often in reality does the lookout give the good way in shallow water, by seeing what is below? Many a ship has been lost in real life from poor navigation, and we needn't build a world where no ship is lost. We just do not want a ship to be lost to an unfair and excessive situation, rather, where they might be in real life.
+
+The lead's question is withdrawn: no new lookout feature. Recorded under carried fault 330 with what it changes in the lead's ruling of 23:19.
+
+## The owner on what lies under the water, in the view (24 December, about 23:39 UTC)
+
+Word for word:
+
+    Agreed, basically, we needn't come up with a complex system for judging lookout view beneath the water. We could consider rendering beneath the water in different lighting conditions, so that the view might be used to judge if the conditions allow it, but it needn't be a hard requirement.
+
+Carried as a possible later idea for the view's builder (under carried fault 330): not a requirement, and nothing is built on it now.
+
+## The owner on the deck view following where a person stands (24 December, about 23:40 UTC)
+
+Word for word:
+
+    While we're noting things for the view, an expansion that I think fits and is a good example for further ideas: the position of a person defines the view they get when using the deck view. This would allow moving around to be connected to what a person sees in the view, as well as allowing someone to climb to the tops and get a real view from up high, unobstructed, or from the masthead, or the varying decks, and, eventually, when interiors may be rendered, the interior views. For now, we could build for the external positions as they are all fairly realizable now. This may require some additions of deck names for specificity on a vessel, like the poop deck, or forecastle, but worth doing I think. This should extend to both the player view on deck and model pictures when requested.
+
+Taken by the lead as the owner's word to build it for the external positions, as an expansion of the deck-view pilot, placed after the pilots are named and merged. Put to the ships session in nudge 510.
+
+## The owner's question on how the sessions work (24 December, about 23:45 UTC)
+
+To the lead, word for word:
+
+    Hey, I've sent a message to the ship session for them to take a look at their current session allocation now that package 90 is wrapping up, and to consider any operational changes they or their working sessions may want for the continuing work. If you or any subordinate session has any requests for the same, you may relay them to me, and ask any of your working sessions the same, if they are longer term ones especially, like the chart session.
+
+Passed to the chart session, to package 134's and package 138's builders and to the standing readers; their answers go to the owner word for word, with the lead's own.

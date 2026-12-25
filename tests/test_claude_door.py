@@ -1356,7 +1356,9 @@ def test_a_session_once_refused_is_never_admitted_by_a_later_report(started):
     launch, asked = s.door().harbour_mcp, s.hold_the_stop()
     s.go()
     lines = s.read_out()
-    assert asked.is_set() and not s.admitted.is_set()
+    # (the stop is asked for on a thread of its own: waited for as an event, within a
+    # bound, and not looked for at once; the same race as carried fault 311)
+    assert asked.wait(LINE_WAIT_S) and not s.admitted.is_set()
     assert len([x for x in lines if x.startswith("== The seat is refused")]) == 1
     assert not any("admitted to the game" in x for x in lines)
     assert len([x for x in lines if x.startswith("The program's first report")]) == 1
