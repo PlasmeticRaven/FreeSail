@@ -846,3 +846,62 @@ sleep's line; the mend taken out, it fails. On 72a76348, without the sleep: `tes
 
 **The ship that makes no first hail to her own company** is built as a hash of its own, from the trunk, on
 `claude/pkg-90-own-company`, f66ae91f. Its report is there, with what moves under a heading of its own.
+
+## 10. THE FIRST HASH IS NAMED: 9760484f (25 December 2026, 07:36 UTC), in the place of 7e6f927f
+
+**9760484f on `claude/pkg-90-hails` mends carried fault 346.** It replaces every hash named or offered before
+it: 4dd33e5d, 7e6f927f, 2e01d186, abc79256 and 75c7daae. Above 75c7daae it is one commit of code, the local
+reader's two shoulds.
+
+### 10.1 The two shoulds
+
+**S1, a "no" read as its opposite.** It was wider than the reader's three wordings: a sail that leaves
+hailing distance, a hail refused, ignored or failed, the hails at an end, were all taken for a hail.
+Words that deny are now refused, as on the trunk. The 74 wordings of the play's reader are read word for
+word as before (tried, each at both kinds of station).
+
+| `stand_by(until=...)` | 75c7daae | 9760484f, and the trunk |
+|---|---|---|
+| "out of hailing distance", "she leaves hailing distance" | "Standing by until a sail within hail" | refused, and told so |
+| "beyond hail", "out of hail", "a hail unanswered", "a hail is refused", "the hails stop" | "Standing by until a hail" | refused, and told so |
+
+**S2, the ten minutes.** The scene of three hails goes on: the hail that begins a new talk wakes the
+director, one nine minutes after it is only heard, and one ten minutes after it wakes it again. With
+the count kept from the first hail alone, it fails.
+
+### 10.2 Which checks ran, and which did not
+
+| Check | On | Result |
+|---|---|---|
+| The 23 files that ask who holds a station, or are woken by a hail, whole, with the slow tests, here | 75c7daae | **849 passed**, none failed, one expected failure older than this work |
+| The six files that read a stand-by's words (`test_hails`, `test_seated_later`, `test_stand_by_words_and_action_flow`, `test_signals`, `test_readings`, `test_conftest_lists`), whole, here | **9760484f** | **202 passed**, none failed |
+| `test_standing`, `test_director_limits`, `test_world_orders`, `test_primer`, with six others, here | 2e01d186 | 1,695 passed, one failed: the scene mended in abc79256. These four have **not** been run again since |
+| The lint and the format | **9760484f** | clean |
+| The cloud's whole suite (51700971656) | 4dd33e5d | all six slow shards and the lint green |
+| The cloud's whole suite (51740158694) | the code of 75c7daae | **not finished:** five of its six slow shards are running |
+| The cloud's push check | 4dd33e5d | green |
+| The cloud's push check | **9760484f** | **has not run:** it waits in the queue. Those of the hashes between were cancelled by later pushes |
+
+**No check on this branch has ended red,** and no job of a cancelled one (looked at, every run of the
+branch). For the push check of 9760484f, the owner's word is that a whole run stands in.
+
+**No pinned day or word is moved, by what has been run:** no older test is changed by this hash, and no
+figure. The pinned days themselves were last run whole on 4dd33e5d; the run on 75c7daae has them too.
+
+### 10.3 What it touches
+
+- **The game:** `agents/agent.py`, `agents/director.py`, `agents/harness.py`, `api/signal_readings.py`,
+  `orders/signals.py`, `orders/stations.py`, `standing/runtime.py`, and `hail.py`, `movement.py`, `orders.py`,
+  `ships.py`, `signalling.py` in `world/`.
+- **The papers:** `docs/agents/Harness.md`, the primer's pages 11, 20 and 23, and this report.
+- **Its own tests:** `tests/test_hails.py`, 105, and `tests/test_seated_later.py`, 12, both new. In
+  `tests/conftest.py`, 14 lines in the lists of slow tests, and none taken out.
+- **A save:** one number more, `made_after_inputs`, written only for a station given an order between its making
+  and its first sample, which no door of the game does.
+
+**Where it meets the others** (each joined by git, not pushed, no test run on a join): the trunk at 2c59b478,
+the joined tip at 7f56cdb0 and the outside door at eae7ab29, no conflict; package 138 at f6477b38, one, in
+`tests/conftest.py`: two lists put in at the same place. Keep both.
+
+**To its readers:** what was served, old beside new, is in entries 2, 3 and 7.4, with S1 above; every caller
+of the one rule is in 7.2, and the fault of abc79256 in entry 9.
