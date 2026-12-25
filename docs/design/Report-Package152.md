@@ -322,3 +322,24 @@ A stand-in client that declares tasks and one that does not, over stdio with a r
    - **It tells nothing the player has not earned.** What ended the wait is left out where the player's own station would not know it. The simplest way to keep this is never to say what it was, and I would build it so.
 
    How the game knows: the bridge has been given a turn (or the client has fetched the task that holds it), and no call has come for a minute. That is as true of a held call as of a task, so it serves a place that gives no tasks too.
+
+## The join of step 2 with the ships session's merged tip (312261d2)
+
+**One conflict of text,** in `harness.py`, at the end of `reseat` and the head of `_reseat_now`. Both sides' lines stand whole: mine adds an argument (the captain has the ship), theirs the station's going home with its person and the journal of whoever has it now.
+
+**One meeting the text did not show.** I had asked whether the station was a captain's before the act, and with theirs the act itself may bring a captain's station home (a save from before carried fault 318, whose station stayed in the ship where he let it go). So the mark goes by the post he has at home (`movement.own_post`), and the ship is given only where he is at his own station when seated. A test has both cases. On the desk's side nothing met.
+
+**Their guard found two classes of mine ruled on by nobody.** `holds.Hold` and `holds.Cuts` are the desk's own and in no world, and are left off by name with the desk's other classes (`tools/checkpoint_names.py`).
+
+**The mark against package 138's acts: saves made by each build, replayed here by each road.** The same small game (a captain stood down and another seated) was saved by the trunk (92c2adec), by the merged tip, by my own tip before the join, and by the join:
+
+| Saved by | The mark | By its transcripts | By its acts |
+|---|---|---|---|
+| the trunk | no | as played | the log as played; the deck and who commands as played (1) |
+| the merged tip | no | as played | the same (1) |
+| step 2 before the join | yes | as played | as played |
+| the join | yes | as played | as played |
+
+"As played" is the log's digest the same, and the deck and the rules' captain as they were at the save.
+
+(1) By its acts, a captain seated again without the deck comes back marked as held and stood in for, where in play he was marked as not held. The rules' captain commands her either way. **The merged tip does this by itself, without a line of mine** (`core/acts.py` tells the captain afresh when it sets a station's state), so it is reported and not changed.

@@ -151,7 +151,15 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.core.world", "'tide_state'"): (WORLD, "boarding"),
     ("freesail.core.world", "'water'"): (WORLD, "boarding"),
     ("freesail.core.world", "'water_depth_m'"): (WORLD, "boarding"),
+    ("freesail.core.world", "FROM_HIS_COT"): (
+        GONE,
+        "core.world World._submit_awake takes it out in its finally, the order carried out",
+    ),
     ("freesail.core.world", "ORDER_ACTOR"): (
+        GONE,
+        "core.world World._submit_awake takes it out in its finally, the order carried out",
+    ),
+    ("freesail.core.world", "ORDER_BY_STATION"): (
         GONE,
         "core.world World._submit_awake takes it out in its finally, the order carried out",
     ),

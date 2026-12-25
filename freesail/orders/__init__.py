@@ -68,6 +68,7 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
     from freesail.standing import grammar as standing
     from freesail.world import orders as world_channel
 
+    _refuse_by_who_and_where(ship, text)
     if world_channel.recognises(text):
         if " ".join(text.lower().split()).rstrip(".") in ("captain: carry on", "captain, carry on"):
             # the player's own hand given back (decision 41): `captain: carry on` is the
@@ -504,6 +505,71 @@ def _set_by_its_own_order(ship: Ship) -> str:
             place = f"in the place of {errors.join_names(names, 'and')}"
         out.append(f"; the {part_name(ship, sail.id)} is set by its own order, {place}")
     return "".join(out)
+
+
+def _refuse_by_who_and_where(ship: Any, text: str) -> None:
+    """The one place where a visitor's words, aboard another ship or ashore from her, are looked at,
+    and her own captain's to her people from the shore, before any reader has them (carried fault
+    343; the lead's ruling of 24 December 2026: nothing in normal play gives anyone another ship's
+    captain's voice). What a visitor may say is listed (`movement.visitors_own`), and all else is
+    her captain's and is refused, whichever reader takes it: when each reader asked for itself, one
+    that did not was a way round (her book, drafted and posted by a visitor, weighed her anchor).
+    Of what nobody aboard can hear, a man has what he may do himself where he stands, listed too
+    (`movement.his_own_from_afar`), and every other order is refused as an order of hers. Words no
+    reader takes go on to be told so."""
+    from freesail.world import movement
+
+    if movement.captive_at_prompt(ship):
+        return  # a captive is no visitor: he is refused as one, by each reader and `check`
+    refusal, ashore = movement.visitor_at_prompt(ship), movement.out_of_hearing(ship)
+    if refusal is None and ashore is None:
+        return
+    verb, of = _whose_order(ship, text)
+    if refusal is not None and verb and not movement.visitors_own(verb, of):
+        raise OrderError(refusal)
+    if ashore is None or not verb:
+        return
+    if refusal is not None and of == "station":
+        raise OrderError(ashore)  # a visitor speaks to her stations as none of her company does
+    if not movement.his_own_from_afar(ship, verb, of):
+        movement.check(ship, verb, of)  # in the words of the thing itself, where it has any
+        raise OrderError(ashore)
+
+
+def _whose_order(ship: Any, text: str) -> tuple[str, str]:
+    """The order in the words and what reads it, as `handle` would come to them: (its verb, the
+    vocabulary's object of it, or "standing", "signals", "station", "book" or "the captain"); two
+    empty words where nothing reads them, or where they are the world's channel's."""
+    from freesail.orders import signals, stations
+    from freesail.standing import grammar as standing
+    from freesail.world import books
+    from freesail.world import orders as world_channel
+
+    if world_channel.recognises(text):
+        said = " ".join(text.lower().split()).rstrip(".")
+        return ("carry on", "the captain") if said.endswith("carry on") else ("", "")
+    if said := standing.recognises(text):
+        return said, "standing"
+    if standing.bare_book_sentence(ship, text) is not None:
+        return "standing order", "standing"
+    for reads, of in (
+        (lambda: signals.recognises(text, ship), "signals"),
+        (lambda: stations.recognises(text, ship), "station"),
+        (lambda: books.recognises(text), "book"),
+    ):
+        verb = reads()
+        if verb:
+            return verb, of
+    vocab = load_vocabulary()
+    try:
+        order = parse(ship, text, vocab)
+    except OrderError:
+        stores = _stores_order(text)
+        return (stores.verb, "port") if stores is not None else ("", "")
+    spec = vocab.verbs.get(order.verb)
+    if order.verb in vocab.readings:
+        return order.verb, "query"
+    return order.verb, spec.object if spec is not None else ""
 
 
 def _refuse_a_captive(ship: Any) -> None:
