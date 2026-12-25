@@ -3780,3 +3780,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Door's reader is free: next the hails? (a347 local still on the hails' delta at 9760484f) and 148's new road when named.
 - Guards full list running on wtComb1b (task bn3i1626g -> scratchpad/guards-comb1b-full.log).
 - 09:2x: THE SLEEP = 6b2ca14d (one commit above ca08150a: movement.py three lines + tests/test_stays_below.py; S2 in + S3's one test; S1 LEFT for later, not of S2's root -> GIVE IT FAULT 398 in nudge 590: when a coming-up falls due nobody asks if the captain sleeps or is in the surgeon's hands, people.py; mend seen: put it off to the next change of the watch). NOT YET IN THE RECORD. Merged tip now dbbfd78e (not named). Frame 5bcfb490 on Windows: 692 through, one failure 7-808 (machine's); to be named. Door's reader brought V26 up to ca08150a (PASS w/ findings, commit 3b9f3976); it is FREE: give it STAGE 2 to read.
+
+== 25 Dec 09:39 UTC ==
+- Nudge 590 pushed (docs tip 28f34e0b). NEXT NUDGE 591. NEXT FREE FAULT 399. Fault 398 = captain nobody plays brought on deck asleep (later, 8d).
+- THE SLEEP = 6b2ca14d (check 51763876571 queued).
+- CLOUD: 20 jobs running = the ceiling; 13 runs waiting at 09:35. Pace note triggers stamped 09:40 TO FIRE: 134 trig_01Ljv2XVkiMcij9Zqd1isgLG, 138 trig_01GzgBXxbQN2avne5QUmfLYz, 148 trig_01E3QW1pw7MquvVzU4rKwkQ4, 152 trig_01YSouTLhK5cbHZ7LLpRTGx2, chart trig_019RpbnEzdGZVHyQv1YSQYaT.
+- STAGE 2: cut it WITHOUT waiting for queued push checks (owner's "whole run stands in"); read any ENDED check first; run guards.sh on it; cut when stage 1 has merged; reader = the door's reader (free). Prize check 51744383165 on 590287e1 ended SUCCESS (jobs not read; hash superseded anyway).
+- Run 331: lint done, slow linux shards 0 and 1 running, rest queued (09:35). Trunk check: linux 0,1 success; windows 1,2 running; windows 0 + linux 2 queued.
