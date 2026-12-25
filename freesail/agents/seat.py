@@ -164,6 +164,7 @@ class PlayerSeat:
     _deck_was: Any = None  # the harness's field the borrowed methods write
 
     _home: tuple[str, Any] | None = None  # (the hull's id, his station) while he visits
+    no_post: bool = False  # a prize's captain's whose prize is gone (the harness's)
 
     def __init__(self, world: World, station: str = OFFICER, door: str = "console"):
         world = seat_world(world)

@@ -394,13 +394,17 @@ class Seat:
     def gone(self) -> bool:
         """Whether its holder has gone from the ship it was asked for in, and has another's post
         now, as a prize's captain has: held still, and no longer at that station, which nobody
-        holds. A visitor has his own still, and whoever has it has him."""
-        from freesail.world.movement import is_a_visitors
+        holds, aboard her or on a visit from her. Another visitor has his own still, and whoever
+        has it has him."""
+        from freesail.world.movement import own_post
 
         h = self.harness
-        if h is None or h.agent.released or h._home is None or is_a_visitors(h.station):
+        if h is None or h.agent.released or h._home is None:
             return False
-        return str(h._home[0]) == harness_mod.hull_id_of(self.world)
+        if str(h._home[0]) != harness_mod.hull_id_of(self.world):
+            return False
+        ship, post = own_post(h)
+        return (str(ship), post.name) != (str(h._home[0]), h._home[1].name)
 
     def bump(self) -> None:
         with self.cond:
@@ -453,16 +457,16 @@ def home_harness(world: Any, name: str) -> Any:
     is away from it as a visitor elsewhere, else the harness at that name here; None for
     none. So a door stationing at its own station finds its harness wherever it is. One who has
     another ship's post now, a prize's captain, holds this one no longer (nudge 521)."""
-    from freesail.world.movement import is_a_visitors
+    from freesail.world.movement import is_a_visitors, own_post
 
     hid = harness_mod.hull_id_of(world)
     here = (getattr(world, "agents", None) or {}).get(name)
     away = None
     for _hull, h in harness_mod.harnesses_of(world):
-        home = getattr(h, "_home", None)
-        if home is None or str(home[0]) != hid or not is_a_visitors(h.station):
+        if getattr(h, "_home", None) is None or not is_a_visitors(h.station):
             continue
-        if str(getattr(home[1], "name", home[1])) == name:
+        ship, post = own_post(h)
+        if str(ship) == hid and str(getattr(post, "name", post)) == name:
             away = h
             if not h.agent.released:
                 return h

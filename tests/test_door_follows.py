@@ -267,3 +267,136 @@ def test_a_prizes_captain_and_our_watch_have_each_a_book_and_every_act_by_every_
         again = json.loads(json.dumps(g.save()))
         assert all(r["acts"] for r in replay.agent_records(again)), road
         assert books(replay.replay(again, ship_factory, road=replay.BY_ACTS)) == books(g), road
+
+
+def _the_x_our_prize(tmp_path):
+    """The brig X, two cables off, struck and taken by the game's own orders, and a model seated by
+    the desk at our watch sent into her as prize master: the world, her hull, the desk, him and his
+    harness."""
+    from tests.test_prizes import _frigate
+
+    watch = "officer of the watch"
+    w = _frigate(7)
+    w.submit("set plain sail")
+    w.submit("heave to")
+    lat, lon = w.position.lat_deg + 0.2 / 60, abs(w.position.lon_deg)
+    at = f"{int(lat)} {lat % 1 * 60:.2f} N {int(lon)} {lon % 1 * 60:.2f} W"
+    w.world_order(f'ship: a merchant brig "X" of France at {at}, bound for Brest')
+    w.world_order('ship "X": intent bound for Brest')
+    w.run(61)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(120)
+    w.world_order('ship "X": order strike the colours')
+    w.run(5)
+    w.world_order(f"person: Mr Ward comes aboard as {watch}")
+    desk = _desk(tmp_path, w)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    man, h = w.stations.holder(watch), w.own.agents[watch]
+    assert man.name == "Mr Ward"
+    w.run(10)
+    assert w.submit("take possession of her").kind == "prize.taken"
+    hull = w.vessels.find("X").crew
+    assert hull.agents["captain"] is h and man.home == man.hull == str(hull.id)
+    return w, hull, desk, man, h
+
+
+def _by_every_road(w, tmp_path) -> list:
+    """The game saved now, and opened by its checkpoint and by both roads of a replay."""
+    data = json.loads(json.dumps(w.save()))
+    replay.write_checkpoint(w, tmp_path / "x.json")
+    copies = [replay.read_checkpoint(tmp_path / "x.json")[1]]
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert not copy.__dict__.get("replay_partings"), road
+        for hid, there in w.hulls.items():
+            assert copy.hulls[hid].log.digest() == there.log.digest(), (road, hid)
+        copies.append(copy)
+    return copies
+
+
+def _fetched(w, man, h) -> None:
+    assert w.submit("send the boat to the X for Mr Ward").kind != "order.rejected"
+    _run_until(w, lambda: man.hull == str(w.own.id) and not w.dealings.boat.away, 1.5)
+    assert h.world is w.own and not h.agent.released
+
+
+@pytest.mark.slow
+def test_a_prizes_captain_fetched_aboard_us_is_hers_there_and_back_and_not_our_watch(tmp_path):
+    """The lead's must of nudge 556, by the game's own orders and the desk. Our officer has the X as
+    her captain, and is fetched aboard us by our boat: he stood as "the officer of the watch, of the
+    X", our watch was held by him, and sent back he was her officer, with nobody her captain. A
+    STATION IS ITS SHIP'S POST: he is her captain, on a visit, and her captain when he is back; and
+    so in a game saved while he is aboard us."""
+    watch = "officer of the watch"
+    w, hull, desk, man, h = _the_x_our_prize(tmp_path)
+    _fetched(w, man, h)
+    his = f"captain, of the X, aboard the {w.ship.name}"
+    assert h.station.name == his.lower()
+    rows = {d["ident"]: d["station"] for d in desk.stations() if "ident" in d}
+    assert rows[h.ident] == his
+    # her captain's station is his, and nobody is seated over him; our watch is nobody's
+    assert home_harness(hull, "captain") is h and home_harness(w.own, watch) is None
+    with pytest.raises(DeskError):
+        desk.station("captain", {"model_name": "another-model", "door": "api", "ship": "X"})
+    copies = _by_every_road(w, tmp_path)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    other = w.own.agents[watch]
+    assert other is not h and home_harness(hull, "captain") is h
+
+    for world in (w, *copies):
+        there = world.hulls[hull.id]
+        ward = there.stations.holder("captain")
+        assert ward.name == "Mr Ward" and ward.hull == str(world.own.id)
+        assert world.submit("send the boat to the X with Mr Ward").kind != "order.rejected"
+        _run_until(world, lambda g=world, m=ward: m.hull == hull.id, 1.5)  # noqa: B023
+        seat = there.agents["captain"]
+        assert seat.ident == h.ident and not seat.agent.released
+        assert "yours to command" in seat.station.brief and seat.station.name == "captain"
+        assert [n for n in world.own.agents] == ([watch] if world is w else [])
+
+
+@pytest.mark.slow
+def test_a_prize_burnt_while_her_captain_is_aboard_us_leaves_him_ours_and_without_a_post(tmp_path):
+    """The lead's must of nudge 559, by the reader's three orders. Her captain was of a ship that
+    was gone: "no people are kept: the ship is not in a world", a visitor's brief, and our watch
+    kept by him from every door. When a prize ends, by any end, her master is ours again wherever
+    he is, and his seat with him; it is told that it has no post, and our watch is nobody's."""
+    from freesail.agents import tools
+
+    watch = "officer of the watch"
+    w, hull, desk, man, h = _the_x_our_prize(tmp_path)
+    _fetched(w, man, h)
+    assert w.submit("burn the prize").kind == "prize.burnt"
+    w.run(90)
+    assert str(hull.id) not in w.hulls and man.home == str(w.own.id) and not man.confined_to
+    assert h.world is w.own and not h.agent.released and not h.agent.has_deck
+    assert "without a post in her" in h.station.brief
+    assert all("X" not in d["station"] for d in desk.stations())
+    seats = [(n, a.ident, a.station.brief) for n, a in w.own.agents.items()]
+    for copy in _by_every_road(w, tmp_path):
+        assert [(n, a.ident, a.station.brief) for n, a in copy.own.agents.items()] == seats
+        assert home_harness(copy.own, watch) is None
+
+    def ask(text) -> str:
+        return str(tools.call(w, h.station.name, "submit_order", {"text": text}))
+
+    assert f"aboard the {w.ship.name}, on the" in ask("where am i")
+    assert "visitor" not in ask("where am i")
+    assert "You are aboard already" in ask("come aboard")
+    assert home_harness(w.own, watch) is None
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    assert w.own.agents[watch] is not h and not h.agent.released
+
+
+@pytest.mark.slow
+def test_a_prize_retaken_while_her_captain_is_aboard_us_makes_him_no_prisoner(tmp_path):
+    """...and the same line for the retaking: he was confined "a prisoner" in our own cabin."""
+    from freesail.world import prizes
+
+    w, hull, _desk_, man, h = _the_x_our_prize(tmp_path)
+    _fetched(w, man, h)
+    prize = w.vessels.find("X")
+    prizes.retake(w, prize, by="her own people", how="retaken")
+    assert not man.confined_to and man.home == str(w.own.id) and man.hull == str(w.own.id)
+    assert not h.agent.released and "without a post in her" in h.station.brief
+    assert hull.stations.holder("captain") is not man

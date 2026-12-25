@@ -722,6 +722,9 @@ class Harness:
     # so that a checkpoint from before loads with them.
     seated_on: str | None = None
     _home: tuple[str, Any] | None = None
+    # a prize's captain whose prize is gone, or a man home whose post another holds: he has none in
+    # his own ship until he takes one (`movement.seat_of_a_prize_gone`)
+    no_post: bool = False
     # where the station was let go, (the hull's id, its name there), when it has gone from there
     # with its man since: the acts of an older build are written under that name still
     # (`acts.seat_at`, carried fault 318)
@@ -2328,13 +2331,13 @@ class Harness:
             # a visitor in the host's boat on his way home (the lead's nudge 258): his voice
             # finds nobody aboard her, so he is read by his own station at home, which stands
             # bound to him (package 82), and his senses are the boat's and not her deck's
-            from freesail.world.movement import hull_of
+            from freesail.world.movement import hull_of, own_post
 
-            home = hull_of(self.world, self._home[0])
-            home_stations = getattr(home, "stations", None)
+            ship, post = own_post(self)
+            home_stations = getattr(hull_of(self.world, ship), "stations", None)
             if home_stations is not None:
                 try:
-                    person = home_stations.holder(self._home[1].name)
+                    person = home_stations.holder(post.name)
                 except Exception:  # noqa: BLE001  (as above)
                     person = None
         return person
@@ -6092,12 +6095,11 @@ def visitor_words(world: Any, h: Any, host: str) -> str | None:
     """A visitor's station for the drivers and the desk (package 82b): his own station, his
     ship and his host ('officer of the watch, of the Raven, aboard the Amazon'); None for a
     harness at home, and for one who has another ship's post, as a prize's captain has."""
-    from freesail.world.movement import is_a_visitors
+    from freesail.world.movement import is_a_visitors, own_post
 
-    home = getattr(h, "_home", None)
-    if not isinstance(home, tuple) or not is_a_visitors(h.station):
+    if not isinstance(getattr(h, "_home", None), tuple) or not is_a_visitors(h.station):
         return None
-    hid, station = home
+    hid, station = own_post(h)
     hulls = getattr(world, "hulls", None) or {}
     ship = hulls.get(hid)
     of = str(getattr(getattr(ship, "ship", None), "name", "") or hid)

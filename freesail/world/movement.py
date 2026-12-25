@@ -1252,6 +1252,26 @@ def visiting_station(hull: Any, person: Any, policy: Any = None, home_station: A
     return dataclasses.replace(station, brief=brief, domain=VISITOR_DOMAIN)
 
 
+def seat_of_a_prize_gone(world: Any, person: Any) -> None:
+    """The seat of a prize's captain whose prize is gone while he is out of her, he being of his
+    own ship again: no post of the prize's, which is none now, nor the one he left to take her,
+    which is nobody's (the lead's nudge 559). In his own ship he is told that he has none
+    (`station_without_a_post`), and in another he is a visitor by his own name."""
+    held = [x for x in (harness_of(world, person), seat_of_person(world, person)) if x is not None]
+    for hull, seat in held:
+        if getattr(seat, "_home", None) is None or not is_a_visitors(seat.station):
+            continue
+        was_name = str(seat.station.name)
+        seat.no_post = True
+        policy = getattr(seat, "policy", None)
+        if str(hull.id) == str(person.home):
+            station = station_without_a_post(hull, person, policy)
+        else:
+            station = visiting_station(hull, person, policy, own_post(seat, person)[1])
+        seat.move_to(hull, station, seat._home)
+        _unbind_visit(hull, person, f"{person.name} is a prize's captain no longer", was_name)
+
+
 def station_without_a_post(hull: Any, person: Any, policy: Any = None) -> Any:
     """The station of a man aboard his own ship whose post in her another holds: his voice there,
     by his own name (package 67's), and no post of hers, nor a visitor's."""
@@ -1315,7 +1335,7 @@ VISITOR_BRIEF = (
 # ...and one who is aboard his own again, and has no post in her
 WITHOUT_A_POST_BRIEF = (
     "You are {person}, aboard your own ship and without a post in her: the station you left, as "
-    "you were given another ship's, is held by another. You read every reading and every query "
+    "you were given another ship's, is yours no longer. You read every reading and every query "
     "of her ('where am I' says where you stand), speak and ask by the deck's conversation, keep "
     "your journal, stand by until an event or a bell, and leave. No order of her deck is yours "
     "to give until you have a post in her: a station that nobody holds is had by asking for it "
@@ -1328,6 +1348,37 @@ def is_a_visitors(station: Any) -> bool:
     from freesail.agents.agent import VISITOR_DOMAIN
 
     return getattr(station, "domain", None) == VISITOR_DOMAIN
+
+
+def own_post(seat: Any, person: Any = None) -> tuple[str, Any]:
+    """(the ship's id, the station) of the post a seat's man has in his own ship: a harness's, or
+    the player's seat's. A STATION IS ITS SHIP'S POST (the lead's nudges 511, 530 and 556): one
+    who visits keeps the post he came from (`_home`); one who went into a prize as her captain is
+    hers from then on, and it is HER post he keeps on a visit, to our ship as to any other, though
+    `_home` has the station he was first seated at, by which a save seats him (`Harness.save`). A
+    prize's captain whose prize is gone has none (`no_post`): his own name in his ship."""
+    import dataclasses
+
+    from freesail.agents.agent import captain as captain_station
+    from freesail.world.seats import _voice_name
+
+    home = getattr(seat, "_home", None)
+    if home is None or not is_a_visitors(seat.station):
+        here = str(getattr(seat.world, "id", "") or "")
+        return here, seat.station
+    if person is None:
+        named = str(getattr(seat.station, "person", "") or "")
+        registry = getattr(seat.world, "registry", None)
+        everyone = registry.persons() if registry is not None else ()
+        person = next((p for p in everyone if p.name == named), None)
+    if getattr(seat, "no_post", False) and person is not None:
+        return str(home[0]), dataclasses.replace(home[1], name=_voice_name(person))
+    his = hull_of(seat.world, str(getattr(person, "home", "") or ""))
+    if his is not None and str(his.id) != str(home[0]):
+        stations = getattr(his, "stations", None)
+        if stations is not None and stations.holder("captain") is person:
+            return str(his.id), captain_station(getattr(seat, "policy", None), world=his)
+    return home
 
 
 def station_with_its_person(harness: Any) -> bool:
@@ -1347,7 +1398,7 @@ def station_with_its_person(harness: Any) -> bool:
         return False
     was = harness.world
     here = str(getattr(was, "id", "") or "")
-    home_id, own = getattr(harness, "_home", None) or (here, harness.station)
+    home_id, own = own_post(harness)
     registry = getattr(was, "registry", None)
     named = str(getattr(harness.station, "person", "") or "")
     everyone = registry.persons() if registry is not None else ()
@@ -1368,7 +1419,9 @@ def station_with_its_person(harness: Any) -> bool:
     station = own if at_home else visiting_station(hull, person, harness.policy, own)
     if station.name in (getattr(hull, "agents", None) or {}):
         return False
-    harness.move_to(hull, station, None if at_home else (home_id, own))
+    # what he was seated as is kept while he has another ship's post, for the save (`own_post`)
+    seated_as = getattr(harness, "_home", None) or (home_id, own)
+    harness.move_to(hull, station, None if at_home and seated_as[0] == home_id else seated_as)
     harness._let_go_at = (here, was_name)
     if not his:
         why = f"the {own.name} is the {hull_name(post)}'s"
@@ -1456,13 +1509,15 @@ def put_aboard(
             was_name = str(getattr(h.station, "name", "") or "")
             if hid == home_id and h.visiting:
                 # home again: his own station his, the voice he held unbound where he was
-                own_id, own_station = h._home
-                if (getattr(hull, "agents", None) or {}).get(own_station.name, h) is h:
-                    h.move_to(hull, own_station, None)
+                own_id, own_station = own_post(h, person)
+                taken = (getattr(hull, "agents", None) or {}).get(own_station.name, h) is not h
+                h.no_post = h.no_post or taken
+                if not h.no_post:
+                    h.move_to(hull, own_station, None if own_id == h._home[0] else h._home)
                 else:
                     # another has his post, and he has none: it is free to whoever asks for it
                     # when it is let go (the lead's nudges 530 and 546). No order brings a man
-                    # home so with his seat still held: a prize burnt or retaken stands it down
+                    # home so with his seat still held but from a prize that is gone
                     h.move_to(hull, station_without_a_post(hull, person, h.policy), h._home)
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != own_id:
                     _unbind_visit(
@@ -1473,10 +1528,10 @@ def put_aboard(
                     )
             elif hid != home_id:
                 # a visitor: his voice in her, his own station kept for his return
-                home = h._home or (str(getattr(from_hull, "id", "") or ""), h.station)
-                station = visiting_station(hull, person, h.policy, home[1])
-                h.move_to(hull, station, home)
-                if from_hull is not None and str(getattr(from_hull, "id", "")) != home[0]:
+                post = own_post(h, person)
+                station = visiting_station(hull, person, h.policy, post[1])
+                h.move_to(hull, station, h._home or post)
+                if from_hull is not None and str(getattr(from_hull, "id", "")) != post[0]:
                     _unbind_visit(
                         from_hull,
                         person,
@@ -1495,8 +1550,8 @@ def put_aboard(
             home_id = str(getattr(person, "home", "") or "")
             was_name = str(getattr(s.station, "name", "") or "")
             if hid == home_id and s.visiting:
-                own_id, own_station = s._home
-                s.move_to(hull, own_station, None)
+                own_id, own_station = own_post(s, person)
+                s.move_to(hull, own_station, None if own_id == s._home[0] else s._home)
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != own_id:
                     _unbind_visit(
                         from_hull,
@@ -1505,9 +1560,10 @@ def put_aboard(
                         was_name,
                     )
             elif hid != home_id:
-                home = s._home or (str(getattr(from_hull, "id", "") or ""), s.station)
-                s.move_to(hull, visiting_station(hull, person, home_station=home[1]), home)
-                if from_hull is not None and str(getattr(from_hull, "id", "")) != home[0]:
+                post = own_post(s, person)
+                station = visiting_station(hull, person, home_station=post[1])
+                s.move_to(hull, station, s._home or post)
+                if from_hull is not None and str(getattr(from_hull, "id", "")) != post[0]:
                     _unbind_visit(
                         from_hull,
                         person,
@@ -1639,10 +1695,11 @@ def where_am_i(world: Any, person: Any) -> str:
         of = f", of the {hull_name(home)}" if home is not None else ""
         # his station there, by its own name, his ship's and hers (package 82b, item 2)
         held = harness_of(world, person) or seat_of_person(world, person)
-        home_at = getattr(held[1], "_home", None) if held is not None else None
         station = ""
-        if isinstance(home_at, tuple):
-            station = f", standing as the {visitor_words(home_at[1], home or home_id, here)}"
+        if held is not None and isinstance(getattr(held[1], "_home", None), tuple):
+            if not getattr(held[1], "no_post", False):
+                post = own_post(held[1], person)[1]
+                station = f", standing as the {visitor_words(post, home or home_id, here)}"
         return f"aboard the {hull_name(here)}, {words}, a visitor{of}{station}"
     if here is not None:
         return f"aboard the {hull_name(here)}, {words}"
