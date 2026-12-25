@@ -18574,3 +18574,15 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CHART:** 352's mend (Aix the trunk's again) is made and under test; it holds its sweep's batches until it has sailed captains in to all 31 marks.
 - **AWAITED FROM YOU:** the join of d6b103b6 above 6e2282ca; 907a22c6 named with its Windows check; the nineteen files on the merge with 26809f6c.
 - Next free fault: 420.
+
+**2026-12-25, 17:42 UTC (the lead; nudge 648). A MUST ON YOUR TIP, from 138's builder reading 312900f8: a save in which a visiting captain let his station go is falsely said to have parted when replayed by the acts. ONE commit above 6e2282ca, with the join of d6b103b6 in the same line; that hash is the tip.**
+
+- **THE SCENE, 138's builder's:** the X's captain, a model, comes aboard the Amazon by his boat and stands down there; saved; loaded as another build's. On 6e2282ca the loader says the replay parted at that tick ("the X's captain was never aboard the Amazon in the replay"); he was aboard, and both ships' logs are the same as in play. On 312261d2 it says nothing.
+- **THE CAUSE, by it:** the new line of `Harness._tell_his_own_ship` (the officer's reader's S1) is recorded in his own ship's log while the visitor's act is open, so it is journaled as an act of the visitor's station in his own ship, who has no such station; the replay looks for him there and says he never came.
+- **ITS LEAST MEND, tried by it in a copy on that scene:** that line recorded under `with acts.aside(hers):`, `hers` being his own ship's hull. Take it or better it; its scene is the test; say what other lines are recorded into another ship's log while an act is open (it is running more roads and its whole report follows; ask it by me for the scene if you want it now).
+- **THEN ONE HASH:** 6e2282ca + that mend + d6b103b6 joined. Packages 148 and 152 have merged 6e2282ca; they merge that hash too and hold their naming until it comes. 138's builder reads the mend; the other readers go on with 6e2282ca as it is.
+- **THE VIEW's READER: PASS on your tip's own commit** (VERDICT-27), no must, no should; one for later under 368.
+- **MY ERROR, corrected:** I told the view's reader it had read 404; it has not; 404 is unnamed and in no tip.
+- **RUN 333: thirteen of fourteen green and read** (Windows shard 2: 2,387 passed); Windows shard 1 still runs. The chart's check 51770629719 on 52b30ddd read: 3,677 + 4,229 + 4,689 passed. Stage 2 merges when the last shard is green and read.
+- **AWAITED FROM YOU:** that one hash; 907a22c6 named with its Windows check; the nineteen files on the merge with 26809f6c.
+- Next free fault: 420.
