@@ -3691,3 +3691,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - LOOKOUTS' heights list (view's builder; seven pinned days of the topsail schooner): HELD until the owner answers the ships session on the corrected table.
 - 138: test_truth_7_998 cannot pass on Windows (case-insensitive names) -> 138's builder mends -> tip named AGAIN (expect red Windows shards on any stage with 017aca30).
 - MILESTONE PAGE: TO WRITE NOW from STATUS.md -> docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md (for the owner's agreement).
+
+== 25 Dec 07:58 UTC ==
+- MILESTONE PAGE PUSHED: docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md (trunk docs tip d565e11e). FIVE DECISIONS ASKED OF THE OWNER (section 6): close-out plan; old unplayed steps; gates 8b/8c/8d; the rule for new findings in 8b; the 26 waiting in sittings of nine. AWAIT THE OWNER.
+- PACKAGE 152 (session_01XooV47iBJZyF6TC42Vohiy, Opus 5.6) launched 07:50:58; told at 07:58 of the ships session's reading on the owner's PC (timeout key NOT set; app logs 'Era probe verdict: legacy' at each door start; the evening's calls came by ANOTHER LANE of the app that starts its own door per conversation and cuts at 180 s). Probe to be two-guised + lane-telling.
+- THE SLEEP named 896f9194 -> stage $S/wtSleep3 8de7f628 tree f293c1b4 on claude/trial-4 33a2b383 (parent ce323430); play reader + door's reader told (07:58). Merged tip holds it.
+- 369: local a80e PASS no must, S1 (features' indexes not rebuilt in six regions) ruled INTO the Ceuta commit + a truth holding index to file (NUMBER TO GIVE: next free truth 7-1122) + the check table; chart told 07:58. a80e FREE.
+- 385 (book sets sail at anchor): ships says NO FAULT by design (package 37f, UNDER_WAY_ONLY); I AGREE -> close 385 with that reason in the next record. 384+386 built 4b7a4aa3. c0e2fecd follows 368.
+- Triggers stamped 07:58 TO FIRE: trig_01LGt1M8avBuGFLgMfoiuER1 (play reader), trig_01KkSAyqxTzBtnBvPdyvD386 (door's reader), trig_01GmiH7RJgupq2gayfNpKgSC (chart), trig_01Y3SDDeHwSw7EHAUQKpEo17 (152).
+- LOCAL running: af7a (prize delta), a347 (hails delta). Free slot: ONE -> ac31 older saves on 138's tip ($S/wt138q) NOT YET SENT (138's tip will be named again for the Windows test; send ac31 anyway? the saves' reading does not turn on that test: SEND when I next act).
+- Run 317: 13/14; Windows shard 1 running since 05:30.
