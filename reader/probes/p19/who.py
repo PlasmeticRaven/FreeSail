@@ -1,0 +1,21 @@
+# one drawing for several ships: each ship's mark by a drawing of her own over the WHOLE frame, against what the page says
+from lib import *
+import random
+from freesail.ui.painter import _about
+def solid(D):
+    m=D>=8; b=m[:-1,:-1]&m[1:,:-1]&m[:-1,1:]&m[1:,1:]; k=np.zeros_like(m); k[:-1,:-1]|=b; k[1:,:-1]|=b; k[:-1,1:]|=b; k[1:,1:]|=b; return float((D**2*(m&k)).sum())
+w=world(pos=(37.0,-0.5)); w.crewed_settings={"cap":12}; kinds=["frigate","seventy-four","merchant brig","cutter"]
+for i in range(12): put(w,kinds[i%4],"britain",at(w,90+25+2.2*i,900+230*i),"patrolling off Cartagena within 5 miles",name="S%d"%i)
+w.run(61); pic,base=ask(w,"38",deck=True); rnd=random.Random(int(sys.argv[1])); bad=0
+for n in range(int(sys.argv[2])+1):
+    r=copy.deepcopy(base); gl=n%3; half=(8,1.5,.8)[gl]; r["aim"]["glass"]=gl; mid=math.degrees(0)+38
+    ss=r["snapshot"]["ships"]; k=rnd.choice((4,8,12)); r["snapshot"]["ships"]=ss=ss[:k]
+    r["aim"]["turn_deg"]=mid
+    for s in ss:
+        b=math.radians(mid+rnd.uniform(-half,half)); d=rnd.uniform(*((250,2500),(900,6000),(2000,9000))[gl]); s["at"]=[d*math.cos(b),d*math.sin(b)]+s["at"][2:]; s["heading"]=rnd.uniform(0,6.28)
+        if "range_m" in s: s["range_m"]=d
+    if n!=int(sys.argv[2]) and True: continue
+    g=draw(r); print(g["record"]["gl"]["in_frame"]); save(g,"who_%s_%d"%(sys.argv[1],n))
+    for s in ss:
+        D=np.abs(g["img"][30:]-draw(without(r,s["key"]))["img"][30:]).max(2); ys,xs=np.nonzero(D>=8); print(s["key"],[k for k in s if k in ("kind","rig","file","hull")],"bearing %.2f dist %.0f"%(math.degrees(math.atan2(s["at"][1],s["at"][0])),math.hypot(*s["at"][:2])),"heading %.0f"%math.degrees(s["heading"]),"mark %.0f"%solid(D),"at x",(xs.min(),xs.max()) if len(xs) else None,"y",(ys.min(),ys.max()) if len(ys) else None,flush=True)
+    break
