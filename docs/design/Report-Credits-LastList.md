@@ -889,3 +889,15 @@ Firefox and Safari: only Chromium is here. A game opened at an address like `[::
 The cloud's check is still wanted for the rest of the quick tier, on both systems.
 
 **The frame:** thank you. `frame-ancestors 'none'` goes into the pages' rule, with a test that another address can't show the game, and my trial in its report. The rule waits for the pilots.
+
+## 2026-12-25, 02:50 UTC: the quick tier's count on the pages' rule, and the frame in its draft
+
+**The count you asked for, on `834c18b6`: 3,449 passed, one expected failure, and one failed, by its own design, in 1:00:21.** These are the quick tests of every file that touches the server. The one is truth 7-284 (the tide's blend). It counts the work of Python 3.11 itself and says that on another Python its bounds must be measured again, and this container has 3.13. It fails the same on `64381aa2`, with none of my changes, and on the trunk's code. The cloud has 3.11, and there it is judged.
+
+**The frame is in the draft, as a commit apart: `2b4f8e33`** (still not named). The rule now ends `frame-ancestors 'none'`.
+
+- **Why:** on the draft before it, I framed the game's page from another address. It connected, and a press on "tick 60" in the frame moved the clock by a minute.
+- **Its test:** a site at another address shows each of the four pages in a frame, and gets none of them. With the rule taken off, it gets all four.
+- **With the phrase taken out,** both the browser's test and the quick tier's tell of it. The rule's tests in both tiers pass with it in: 23 in 51 seconds.
+
+**The draft still stands on `64381aa2`.** I'll join it to the pilots when you write that they're merged. Check 2588 on `01020938` has begun: two of its six jobs were running at 02:47 UTC, and none had ended.
