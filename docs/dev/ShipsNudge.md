@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:39 UTC (THE HAILS PASS by 0684b7cd; the reader's one should is carried fault 402, FOR LATER: nothing more of the hails' builder. ONE MUST ON 368's follow-up c0e2fecd: an all-hands order waiting its turn is no longer told "It waits its turn behind ...": `Runner.hands_for`, `if called: return ""` stands before the test for work behind other work: one commit above c0e2fecd, INTO THE FURTHER JOIN; name the join then.) Nudge number: 598.
+Latest note: 2026-12-25, 10:44 UTC (399 IS GRAVE: YES, BUILD IT, as its own hash above the further join f6d6fd3d and NOT in it, for the third stage, one reader; four things asked with it in nudge 599. d046defb taken as built: NAME f6d6fd3d when its runs are read.) Nudge number: 599.
