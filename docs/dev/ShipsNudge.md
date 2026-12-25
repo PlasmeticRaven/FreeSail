@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 09:36 UTC (THE SLEEP at 6b2ca14d TAKEN AS NAMED; S1 is carried fault 398, for later. THE CLOUD's TWENTY RUNNERS ARE ALL BUSY: a push that is not a naming carries `[skip ci]`; stop the checks that serve no naming in gate 8b, by my reading 51754843137 on `claude/pkg-90-xebec-wear` and 51747390406 on `claude/pkg-90-where-am-i`; no whole run of a builder's own.) Nudge number: 590.
+Latest note: 2026-12-25, 09:42 UTC (THE SECOND COMBINED STAGE DOES NOT JOIN: 82458458 conflicts with e887b72c in `tests/test_officer.py`, and 718f36cb with bfa87320 in `freesail/agents/harness.py`. I ASK FOR ONE JOIN OF YOUR EIGHT NAMED HASHES over the trunk's code tip f35ec208, named as one hash, pushed with the check skipped: see nudge 591. THE CHECKS: yes, stop those on named hashes of which no job has started; those running finish.) Nudge number: 591.
