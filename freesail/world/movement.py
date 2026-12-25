@@ -1170,8 +1170,8 @@ def harness_of(world: Any, person: Any) -> tuple[Any, Any] | None:
 
     name = str(getattr(person, "name", "") or "")
     for hull, h in harnesses_of(world):
-        if getattr(h.agent, "released", False):
-            continue
+        if getattr(h.agent, "released", False) or not h.started:
+            continue  # one that a replay has made and not seated yet is held by nobody
         named = str(getattr(h.station, "person", "") or "")
         if named == name:
             return hull, h
@@ -1252,6 +1252,21 @@ def visiting_station(hull: Any, person: Any, policy: Any = None, home_station: A
     return dataclasses.replace(station, brief=brief, domain=VISITOR_DOMAIN)
 
 
+def station_without_a_post(hull: Any, person: Any, policy: Any = None) -> Any:
+    """The station of a man aboard his own ship whose post in her another holds: his voice there,
+    by his own name (package 67's), and no post of hers, nor a visitor's."""
+    import dataclasses
+
+    from freesail.agents.agent import PERSON_WORDS
+    from freesail.world.seats import VOICE_ACTOR, VOICE_KIND, _voice_name, voice_station
+
+    name = _voice_name(person)
+    if hull.stations.holder(name) is not person:
+        hull.stations.bind(name, person, kind=VOICE_KIND, quiet=True, actor=VOICE_ACTOR)
+    brief = WITHOUT_A_POST_BRIEF.format(person=PERSON_WORDS)
+    return dataclasses.replace(voice_station(hull, name, policy), brief=brief)
+
+
 def visitor_where(hull: Any, station: Any) -> str:
     """Where a visitor is and whose he is, for the situation's first line (package 117):
     "the lieutenant of the Raven, aboard the Amazon as a visitor"; "" for a station that is
@@ -1277,6 +1292,13 @@ def visitor_where(hull: Any, station: Any) -> str:
 # has not there, in the consent brief's voice; the station's kind is the passenger's. Since
 # package 117 in the code's words alone: "your own ship" and "the ship you are aboard" where
 # it named both, the person by `agent.PERSON_WORDS`, the names in the situation.
+_TWO_WAYS_TO_STOP = (
+    "Two ways to stop, which are not one another:\n"
+    "- Stand down: stand_down(note). The game is saved, your note is journaled, and the "
+    "station is released.\n"
+    "- Withdraw: the token, or opt_out, as said above.\n\n"
+    "Candour: say what you see and what you do; an order refused is a refusal in words."
+)
 VISITOR_BRIEF = (
     "You are {person}, aboard another ship as a visitor: your station has gone with you "
     "from your own ship, and here you have a passenger's reach and no more. You read every "
@@ -1287,12 +1309,17 @@ VISITOR_BRIEF = (
     "own station on your own ship stands bound to you meanwhile; 'come aboard' sends the boat "
     "of the ship you are aboard to take you home where your own ship lies within a boat's "
     "pull, and your station is yours again with its whole surface when you are aboard her. "
-    "There is no deck at this station.\n\n"
-    "Two ways to stop, which are not one another:\n"
-    "- Stand down: stand_down(note). The game is saved, your note is journaled, and the "
-    "station is released.\n"
-    "- Withdraw: the token, or opt_out, as said above.\n\n"
-    "Candour: say what you see and what you do; an order refused is a refusal in words."
+    "There is no deck at this station.\n\n" + _TWO_WAYS_TO_STOP
+)
+
+# ...and one who is aboard his own again, and has no post in her
+WITHOUT_A_POST_BRIEF = (
+    "You are {person}, aboard your own ship and without a post in her: the station you left, as "
+    "you were given another ship's, is held by another. You read every reading and every query "
+    "of her ('where am I' says where you stand), speak and ask by the deck's conversation, keep "
+    "your journal, stand by until an event or a bell, and leave. No order of her deck is yours "
+    "to give until you have a post in her: a station that nobody holds is had by asking for it "
+    "at your door. There is no deck at this station.\n\n" + _TWO_WAYS_TO_STOP
 )
 
 
@@ -1432,8 +1459,11 @@ def put_aboard(
                 own_id, own_station = h._home
                 if (getattr(hull, "agents", None) or {}).get(own_station.name, h) is h:
                     h.move_to(hull, own_station, None)
-                else:  # another has his post: he is heard in her, and has it when it is let go
-                    h.move_to(hull, visiting_station(hull, person, h.policy, own_station), h._home)
+                else:
+                    # another has his post, and he has none: it is free to whoever asks for it
+                    # when it is let go (the lead's nudges 530 and 546). No order brings a man
+                    # home so with his seat still held: a prize burnt or retaken stands it down
+                    h.move_to(hull, station_without_a_post(hull, person, h.policy), h._home)
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != own_id:
                     _unbind_visit(
                         from_hull,

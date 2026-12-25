@@ -547,9 +547,17 @@ def replay(
     if road == BY_TRANSCRIPT:
         # a recorded entry of the replayed span never given: the replay parted before it
         # (package 138); the playbacks let go of the replay's hand
-        for h in every_agent():
+        for h in list(every_agent()):
             m = getattr(h, "model", None)
             if not isinstance(m, Playback):
+                continue
+            if h._waits_as:
+                # one that waits its turn at a station (`harness.restore`), and of no tick yet: in
+                # no game handed over here, or it would come of itself and put out whoever has been
+                # given the station (the journals' reader on 24eda90b, nudge 547)
+                h.world.agents.pop(h._waits_as, None)
+                if end >= int(data["end_tick"]):
+                    note_parting(world, end, "it was never seated", m.station, m.ship)
                 continue
             e = m.peek()
             if e is not None and int(e.get("tick") or 0) <= end and not h.agent.released:

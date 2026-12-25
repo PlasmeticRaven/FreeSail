@@ -153,6 +153,8 @@ def test_a_prizes_captain_and_our_watch_are_each_had_by_the_door_that_asks(held,
         hers = ask("captain", ship="X")
         assert hull.agents["captain"] is h and not h.agent.released
         assert desk._seat("captain", hers["key"], "X").harness is h
+    # the desk's list names his post, and not the one he left
+    assert "captain of X" in [d["station"] for d in desk.stations()]
     # our watch is asked for by the same model: it is given a seat of its own
     second = ask(watch)
     other = w.own.agents[watch]

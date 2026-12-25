@@ -6091,9 +6091,11 @@ def _a_model_speaking(speaker: dict[str, str] | None) -> bool:
 def visitor_words(world: Any, h: Any, host: str) -> str | None:
     """A visitor's station for the drivers and the desk (package 82b): his own station, his
     ship and his host ('officer of the watch, of the Raven, aboard the Amazon'); None for a
-    harness at home."""
+    harness at home, and for one who has another ship's post, as a prize's captain has."""
+    from freesail.world.movement import is_a_visitors
+
     home = getattr(h, "_home", None)
-    if not isinstance(home, tuple):
+    if not isinstance(home, tuple) or not is_a_visitors(h.station):
         return None
     hid, station = home
     hulls = getattr(world, "hulls", None) or {}
