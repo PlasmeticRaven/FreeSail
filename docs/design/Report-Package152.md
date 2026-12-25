@@ -360,15 +360,22 @@ The brief whole, and the word is new after it. There is one try, at about three 
 
 ### What it does beside the design, each because the design needs it
 
-- **A kept station does not hold the clock.** A model's open turn slows the clock to real time, or stops it in lockstep. With nobody at the other end that would have been half an hour.
-- **The ten minutes of an unanswered pause do not shorten the thirty.** At a fast clock a silent station is paused within minutes, and would have been let go at ten.
+- **A kept station does not hold the clock.** The scene: a passage at 60x, the captain's client shut as a squall opens the captain's turn. A model's open turn slows the clock to real time (or stops it in lockstep), and with nobody at the other end the player would have sailed the next half hour at 1x, waiting for a program that is gone.
+- **The ten minutes of an unanswered pause do not shorten the thirty.** The scene: the same passage. An hour of the ship's silence is a minute of the player's; the station is nudged, and a minute later paused, and nobody answers the pause. Ten minutes on, the harness would have let the station go, and a captain who came back after a quarter of an hour, well inside the thirty, would have found it gone.
 - **A bridge that does not say it can be asked is treated as before in everything:** let go as its door closes, given the brief whole. So an older bridge, or any other program at the API, meets nothing new.
-- **One tool more,** `take_up`, in the list of a bridge a chat client starts. The sessions the harbour starts and the director's bridge do not have it.
+- **One tool more,** `take_up`, in the list of a bridge a chat client starts. The scene: a captain comes back and has the word. With no tool that asks for it, the word would have to go in some other tool's argument (a `say`, an order), where a model that misread would put it in the journal or the log, which is where it must never be. The sessions the harbour starts and the director's bridge do not have it.
+
+### The owner lets any kept station go at once
+
+The lead's condition of 16:08: the owner's hand over every station is not given up. As first built, a kept station on another ship could not be let go early.
+
+**The line:** `stand down the captain of the Palinure`, typed in the owner's own window (the page's order line, or the console's prompt). It serves a kept station on any ship, our own included, and it is the line that the notice and the refusals give. It ends the keeping in that second as the half hour's end would, says so in the window, and whoever comes after it is given the brief whole, with the right word or without.
+
+**It is the driver's line and no order,** as `follow` is: not journaled, not an input. What is done to the station is recorded with the station, so a replay does it again. It is heard only while that very station is kept; any other time the line goes where it always did, and so does the short form, `stand down the captain`, which is the order it always was. A model's order in the same words does not reach it.
 
 ### What is not mended, or is a little worse
 
 - **A new chat that shares the running program of an old one** is asked nothing, and is told nothing of the brief unless the owner attaches it. The bridge cannot see that the chat changed. It is so on the trunk.
-- **A station on another ship** cannot be let go early by the owner: no order of the player's reaches it, and stopping its door, which did it before, now begins the half hour. The refusal says so ("a chat client's, 30 minutes after"). The model can still leave at once.
 - **A session the harbour is asked to start** at a kept station is refused until the station is let go, and the refusal says how.
 - **A model that comes back to a station paused for its silence** finds it paused, and the captain is asked, as today.
 - **A director's seat** through a chat client is as it was, carried fault 389 with it: within five minutes it is taken for the same conversation. It was to be left untouched.
@@ -379,19 +386,24 @@ The half hour is the desk's and not the game's. A game loaded from a save made m
 
 ### Tests that changed their meaning, old beside new
 
-| Test | It held | It holds now |
-|---|---|---|
-| the client going away (`test_mcp_server.py`) | the station released with a save | gone; `test_kept_seat.py`: kept with a save, then let go after its time with the reason |
-| a quick reconnect after a held call | within five minutes, no brief | gone; the word decides, not the time |
-| a bridge restarted for the same model | the brief at the first call | asked at the first call, the brief at the second |
-| a key refused; a late call of an earlier seating | the second program's first call seats it | its second does |
-| the bridge over stdio, at its end | the station released | kept, and the page's line says until when |
-| the tools listed | ending in `say` | ending in `say`, `take_up` |
+| Test | It held | It holds now | What it protected, and whether it still does |
+|---|---|---|---|
+| the client going away (`test_mcp_server.py`; gone) | the station released with a save | `test_kept_seat.py`: kept with a save, then let go after its time with the reason | That a client that goes loses nobody's game and leaves no station held for ever. It does: the save is at once, the letting go after the half hour. |
+| a quick reconnect after a held call (gone) | within five minutes, no brief | the word decides, not the time | That a cut call does not cost the model its brief again. It does, for a model that holds it, however long after within the half hour. It no longer lets anybody off the brief for being quick, and that is right: a new chat was let off too (carried fault 389). |
+| a bridge restarted for the same model | the brief at the first call | asked at the first call, the brief at the second | That a new program at a held station is given the brief, on one seating, and that another model is refused. It does, one call later. |
+| a call whose key is refused | the second program's first call seats it | its second does | That the older program is refused, stops, and does not take the seat back. It does, word for word. |
+| a late call of an earlier seating | the second program's first call seats it | its second does | That it changes nothing of the seating after it. It does. |
+| the bridge over stdio, at its end | the station released | kept, and the page's line says until when | That the real program's end reaches the game and the game is saved. It does. |
+| the tools listed (two places) | ending in `say` | ending in `say`, `take_up` | That the list is this and nothing else. It does. |
+
+One more is only read further: a cut call to a tool the bridge does not list is kept whole, now to its last line, which is the word.
 
 ### What was tried
 
-30 tests in `tests/test_kept_seat.py`; two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
+35 tests in `tests/test_kept_seat.py` (30 at first; five came with the owner's line and the player's seat); two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
 
 ### The harness's page, old beside new
 
 `docs/agents/Harness.md`: the paragraph "A quick reconnect is a cut call" is replaced by "A station is kept for its model when its door closes"; "When Claude Desktop closes" said that the station is released, and says that it is kept for half an hour; "A new chat" said that it "uses the same bridge", and says that it may, and that no word is asked there; the count of tools ("thirteen") is gone. The old words whole are in the commit.
+
+**The player's own seat** is none of the desk's: no word is made for it, no time runs, and no door's closing touches it (a test, at the page and at the prompt). Found beside it and the same on the trunk, reported and not built: a model that comes through a chat client's door is seated at the station the player sits at, where a session the harbour starts is refused.

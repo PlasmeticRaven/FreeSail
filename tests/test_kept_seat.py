@@ -9,6 +9,7 @@ against a game on a local port. No real client and no model."""
 
 from __future__ import annotations
 
+import io
 import json
 import queue
 import re
@@ -31,9 +32,10 @@ from freesail.agents import harness as H  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import A_GLASS_S  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.agents.seat import seat_player  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
-from freesail.ui.console import Pace  # noqa: E402
+from freesail.ui.console import Console, Pace  # noqa: E402
 
 BRIEF = "This is a message from the harness of FreeSail"
 WORD = re.compile(r"The word of this seating is: ([a-z]+ [a-z]+ \d{3})\.")
@@ -224,7 +226,10 @@ def test_after_its_time_the_station_is_let_go_and_the_owner_told(s):
     s.b.close()
     until = s.seat.kept_until
     assert 1790 < until - time.monotonic() <= kept.KEPT_S == 30 * 60
-    assert "'stand down the officer of the watch' lets it go now" in s.desk.lines()[0]
+    ship = s.g.world.ship.name
+    assert (
+        f"'stand down the officer of the watch of the {ship}' lets it go now" in (s.desk.lines()[0])
+    )
     assert any("The station is kept until" in w for w in s.g.said)
     s.desk.time_is_up(s.seat, until - 1)  # an earlier closing's clock: not this one's
     assert not s.h.agent.released
@@ -264,6 +269,94 @@ def test_the_captains_word_lets_a_kept_station_go_at_once(s):
     assert not kept.is_kept(s.h)
     s.time_runs_out()  # its clock runs out on a station already let go: nothing is done to it
     assert not s.h.agent.released
+
+
+def _far(tmp_path: Path) -> tuple[Game, M.Bridge, Any, str]:
+    """A watcher on another ship near ours, through a door of its own, its door closed."""
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _brig, hull = _brig_alongside()
+    g = Game(tmp_path, world=w)
+    consent.Record(WEIGHTS, "t", "2026-09-26", consent.YES, answer="Yes.").write(
+        tmp_path / "consent"
+    )
+    b = _far_bridge(g)
+    word = WORD.search(read_whole(b, b.serve("state", {})))[1]
+    b.close()
+    return g, b, hull.agents["watcher"], word
+
+
+def _far_bridge(g: Game) -> M.Bridge:
+    client = GameClient("http://localhost:8000", "watcher", http=g.http, ship="X")
+    return M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+
+
+@pytest.mark.parametrize("window", ["the page", "the prompt"])
+def test_the_owner_lets_a_kept_station_go_at_once_on_another_ship(tmp_path, window):
+    """The lead, 25 December: the owner's hand over every station is not given up. No order of
+    the player's reaches it; the line typed in the owner's own window does, in that second, and
+    who comes after with the right word is given the brief whole like anybody else."""
+    g, _b, h, word = _far(tmp_path)
+    desk, line = g.driver.desk, "stand down the watcher of the X"
+    assert kept.is_kept(h) and any(f"'{line}' lets it go now" in row for row in desk.lines())
+    inputs = len(g.world.inputs)
+    # the short form is an order, to the ship the player is in, as before
+    g.world.submit("stand down the watcher")
+    assert kept.is_kept(h) and not h.agent.released
+    before = len(g.world.inputs)
+    if window == "the page":
+        told = g.http.post("/api/order", json={"text": "Stand down watcher of the x."}).json()
+        assert told["kind"] == "query.station_let_go"
+        assert told["text"] == "The watcher's station of the X is let go, at your word."
+    else:
+        out = io.StringIO()
+        con = Console(g.world, out=out)
+        con.desk = desk
+        assert con.handle_line(line)
+        assert "The watcher's station of the X is let go, at your word." in out.getvalue()
+    assert before == inputs + 1 == len(g.world.inputs)  # it is no input of the game's
+    assert h.agent.released and "stood down by the owner" in h.agent.released_reason
+    assert not kept.is_kept(h) and any("is let go, at your word" in w for w in g.said)
+    c = _far_bridge(g)
+    first = read_whole(c, c.serve("take_up", {"word": word}))
+    assert BRIEF in first and M.AS_IT_WAS_WORDS not in first and h.agent.seatings == 2
+    # and typed again, with nothing kept, it is no line of the driver's
+    assert desk.owner_lets_go(line) is None
+
+
+def test_no_model_lets_a_kept_station_go_by_the_owners_line(tmp_path):
+    g, _b, h, _word = _far(tmp_path)
+    own = g.bridge(wait=0.0)
+    read_whole(own, own.serve("state", {}))
+    own.serve("submit_order", {"text": "stand down the watcher of the X"})
+    assert kept.is_kept(h) and not h.agent.released
+
+
+@pytest.mark.parametrize("door", ["browser", "console"])
+def test_the_players_own_seat_is_never_kept_nor_asked_for_a_word(tmp_path, door):
+    """The seat the owner sits in, at the page or the prompt, is the player's and none of the
+    desk's: no word is made for it, no time runs, no door's closing touches it, and its orders
+    are given as before."""
+    g = Game(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        tmp_path / "consent"
+    )
+    seat = seat_player(g.world, "officer", door=door)
+    desk = g.driver.desk
+    b = g.bridge(wait=0.0)  # a model at another station, whose door closes
+    read_whole(b, b.serve("state", {}))
+    b.close()
+    assert [x.station for x in desk.seats.values()] == ["watcher"]  # the player's is none of them
+    assert kept.is_kept(g.world.agents["watcher"]) and not kept.is_kept(seat)
+    assert [row.count("is kept until") for row in desk.lines()] == [1]
+    desk.time_is_up(desk.seat_at("watcher"), desk.seat_at("watcher").kept_until)
+    assert not seat.agent.released and g.world.player_seat is seat
+    ship = g.world.ship.name
+    assert desk.owner_lets_go(f"stand down the officer of the watch of the {ship}") is None
+    assert g.driver.submit("you have the deck").kind == "agent.deck" and seat.agent.has_deck
+    assert g.driver.submit("set the royals").kind == "order.accepted"
+    assert g.driver.submit("stand down the officer").kind == "agent.stand_down"
+    assert seat.agent.released
 
 
 def test_another_model_is_refused_a_kept_station_and_told_how_it_is_let_go(s):

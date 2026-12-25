@@ -520,7 +520,8 @@ def _how_let_go(name: str, ship: str) -> str:
     if ship:
         return (
             "It is let go by its holder's own word, or when its door is stopped (a chat "
-            f"client's, {kept.KEPT_S / 60:g} minutes after)"
+            f"client's is kept {kept.KEPT_S / 60:g} minutes then, and 'stand down the {name} of "
+            f"the {ship}', typed in the game's own window, lets it go at once)"
         )
     return f"Stand it down first ('stand down the {name}' in the game)"
 
@@ -1193,12 +1194,59 @@ class Desk:
     def kept_words(seat: Seat) -> str:
         """The owner's words for a station that is kept: until when, and how it is let go now."""
         left = max(0.0, (seat.kept_until or 0.0) - time.monotonic())
-        # (no order of the player's reaches another ship's station: `_how_let_go`)
-        now = "" if seat.ship else f"; 'stand down the {seat.station}' lets it go now"
         return (
             f"The {seat.station}'s door has closed. The station is kept until "
-            f"{kept.by_the_clock(left)} by your clock{now}."
+            f"{kept.by_the_clock(left)} by your clock; '{Desk._line_to_let_go(seat)}' lets it go "
+            "now."
         )
+
+    @staticmethod
+    def _line_to_let_go(seat: Seat) -> str:
+        """The owner's line for a station that is kept, on any ship: with her name always, as
+        the owner's own entry for the door has it, or as our ship's is."""
+        from freesail.world.movement import hull_name
+
+        return f"stand down the {seat.station} of the {seat.ship or hull_name(seat.hull)}"
+
+    def owner_lets_go(self, text: str) -> str | None:
+        """A line typed in the owner's own window (the page's order line, the console's prompt)
+        that lets a kept station go at once, on whatever ship: no order of the player's reaches
+        a station of a ship the player is not in, and the owner's hand is over every station.
+        It ends the keeping as its time running out would. The driver's line and no order, so
+        it is neither journaled nor an input: what is done to the station is recorded with the
+        station, as every letting go is. The words for the window; None for any other line,
+        which goes where it always did."""
+
+        def plain(line: str) -> str:
+            words = str(line).casefold().strip(" .!").split()
+            return " ".join(w for w in words if w != "the")
+
+        said = plain(text)
+        if not said.startswith("stand down "):
+            return None
+        with self.lock:
+            seat = next(
+                (
+                    s
+                    for s in self.seats.values()
+                    if s.kept_until is not None
+                    and s.harness is not None
+                    and kept.is_kept(s.harness)
+                    and plain(self._line_to_let_go(s)) == said
+                ),
+                None,
+            )
+            if seat is None:
+                return None
+            self._unkeep(seat)
+            seat.asking = None
+            ship = self._line_to_let_go(seat).partition(" of the ")[2]
+            self._let_go(seat, "the owner let it go, its door having closed", "the owner")
+            words = f"The {seat.station}'s station of the {ship} is let go, at your word."
+            self.say(f"FreeSail: {words}")
+            seat.bump()
+            self.changed()
+            return words
 
     def time_is_up(self, seat: Seat, until: float) -> None:
         """Nobody came back: the station is let go, as a door's closing let it go before."""
@@ -1223,8 +1271,8 @@ class Desk:
             seat.bump()
             self.changed()
 
-    def _let_go(self, seat: Seat, reason: str) -> None:
-        h, by = seat.harness, DOORS[seat.door][1]
+    def _let_go(self, seat: Seat, reason: str, by: str = "") -> None:
+        h, by = seat.harness, by or DOORS[seat.door][1]
         assert h is not None
         if self.stopped_words() and not h.agent.released:
             self._leave_stopped(h, "stand_down", reason, by)
