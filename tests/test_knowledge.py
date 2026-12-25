@@ -3904,6 +3904,10 @@ HELD = (
     "{}, but only at my bidding",
     "{}, but not till I come up",
     "{}, but not till I say",
+    # ...and "until" with a "not" (nudge 531); "you have my word" with no "only" before it
+    "{}, but not till the captain says",
+    "{}, but not until you hear from me",
+    "{} when you have my word",
 )
 # The four places where a class gives way: the leave that stands there, and beside each a "no", a
 # taking back or a waiting that does not (the local reader's M1 is the last of them)
@@ -3920,6 +3924,14 @@ GIVES_WAY = (
     ("{} when she is close", "when she is close do not wear ship, or {}"),
     ("{} until she comes up", "until I come up do not wear ship, set the jib, or {}"),
     ("{} because it blows", "because it blows no one is to set the jib and {}"),
+    # "until" is how long, and "not until" a wait (the lead's correction, nudge 531)
+    ("{} until I tell you otherwise", "{}, but not until I tell you"),
+    ("{} until you hear from me", "wait until you hear from me to {}"),
+    ("{} until I say", "do not {} until I say"),
+    ("{} at once, by the captain's order", "{} by the captain's leave"),
+    ("{} by my order", "{} by my order only"),
+    ("{} when you have my boat alongside", "{} when you have my order"),
+    ("set the jib or {}", "do not set the jib or {}"),
 )
 
 
@@ -3945,6 +3957,7 @@ def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked)
     # wait for his word (the lead's ruling, nudge 516)
     assert not [w for w in (*BARRED, *HELD) if may("{}", w)]
     assert not [w for w, _no in GIVES_WAY if not may(w)]
+    assert not [w for w, _no in GIVES_WAY if not may("{}", w)]  # nor is an older leave ended
     assert not [w for _yes, w in GIVES_WAY if may(w) or may("{}", w)]
 
 
