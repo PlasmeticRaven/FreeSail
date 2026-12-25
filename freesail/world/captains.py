@@ -2905,6 +2905,15 @@ class Captain(Judgement):
             and getattr(self, "over_head_until", None) is None
         )
 
+    @property
+    def held(self) -> bool:
+        """Whether her captain's station is held by another than these rules: a model with the
+        deck, or the player's own hand on her. What her captain should judge is then left to
+        whoever holds it, and he is told of it (carried fault 221)."""
+        return self.active and (
+            (self.seated and not self.stand_in) or bool(getattr(self, "aside", False))
+        )
+
     def book_words(self) -> str:
         if self.state is not None:
             return f"his book '{self.state}'"
@@ -2984,13 +2993,24 @@ class Captain(Judgement):
         let_go = self._business.get("from_company") if same_port else None
         self._business = {"from_company": let_go} if let_go else {}
 
-    def leave_company(self) -> None:
+    def leave_company(self, why: str = "") -> None:
         """She is of her set no more (carried fault 221): the book of `in company` struck, and
         her own passage laid from where she is at his next judgement. Untold of it, she kept
         her station on her late leader by the last order of her book, and followed the
-        leader ashore, whatever order had parted them."""
+        leader ashore, whatever order had parted them. Where his station is held (`held`)
+        nothing of hers is struck: the holder is told, and the rest is the holder's to order."""
         if self.state != "in company":
             return
+        if self.held:
+            told = "We are of the company no more" + (f": {why}" if why else "")
+            self.world.record(
+                Severity.URGENT,
+                "prize.parted" if self.role == PRIZE else "ship.parted",
+                f"{told}. The order to keep our station stands till our captain ends it.",
+            )
+            self._business["parted"] = True  # hers to act on when she is his again (`tick`)
+            return
+        self._business.pop("parted", None)
         self._leave(self.state)
         self.state = None
         getattr(self.world.ship, "extra", {}).pop("station", None)
@@ -3157,6 +3177,12 @@ class Captain(Judgement):
         self._seen_log = len(world.log)
         p = Perception.read(world)
         self._read_trend(p)
+        if self._business.get("parted") and self.state == "in company":
+            # parted from her set while another held his station, and his again (`leave_company`)
+            if getattr(getattr(world, "vessel", None), "squadron", ""):
+                del self._business["parted"]  # of a set again, or of another
+            else:
+                self.leave_company()
         if self.state is None:
             self._enter(self._first_state(p))
         self._transitions(p)
