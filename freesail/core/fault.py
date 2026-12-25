@@ -279,17 +279,14 @@ def _there(h: Any, its_world: Any, station: Any, home: Any, journal: Any, _state
 
 def _seat_put_back(hull: Any, placed: Placed | None) -> None:
     """The player's seat on this hull as it was, or none (`PlayerSeat.move_to`)."""
+    from freesail.agents.seat import set_seat
+
     seat = placed[0] if placed is not None else None
     if placed is not None:
         _there(*placed)
     if hull.__dict__.get("player_seat") is seat:
         return
-    hull.player_seat = seat
-    extra = getattr(getattr(hull, "ship", None), "extra", None)
-    if isinstance(extra, dict):
-        extra.pop("player_seat", None)
-        if seat is not None:
-            extra["player_seat"] = seat
+    set_seat(hull, seat)
 
 
 def _asks(world: Any) -> bool:
