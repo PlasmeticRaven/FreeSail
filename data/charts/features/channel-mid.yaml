@@ -1351,7 +1351,7 @@ features:
     bottom: "sand"
     fix: "the anchorage of the port's own file (data/ports/st-malo.yaml), in the middle of the channel by Faden's 6 or 7 fathoms and White's marks for the best of it; Bellin's anchor and his soundings of 4 1/2 and 5 stand beside it. It stood at 48.64560 N 2.03702 W, 483 m to the east and at the edge of the strand, and a captain, who measures his distance to the mark of this name, ordered his anchor two minutes late (package 147, carried fault 363)"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 44, the Rade de Ranse with its anchors and the soundings 4 1/2 and 5 (brasses, unverified); White 1835, 'Coast of France', p. 86: the best anchorage between the Brutart and the Pierres de Rance and the town, never less than 30 feet; Faden 1793, p. 40: anchor under the city in 6 or 7 fathoms; ships under the town left dry on the sand, sheltered from all winds"
-    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
+    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water, and three a cable and a half to the east-north-east, where Bellin has four brasses and a half; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
 
   - id: pierre-de-rance
     kind: rock

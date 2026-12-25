@@ -320,11 +320,12 @@ features:
     kind: anchorage
     name: the road of Pennemané
     modern: the anchorage off Pen-Mané, Locmiquélic
-    lat_deg: 47.7333
-    lon_deg: -3.3476
+    lat_deg: 47.73483
+    lon_deg: -3.35093
     height_m: 0
     depth_fathoms: 4
     bottom: "mud"
+    fix: "the mooring of the port's own file (data/ports/lorient.yaml), on its sounding of four fathoms. It stood at 47.7333 N 3.3476 W, 301 m to the south-east, where the chart has 0.6 m (package 147, after carried fault 363)"
     source: "Faden 1793, d'Après de Mannevillette's instructions, p. 69: proceed for the road of Pennemané, leaving the rock Paugarne or Quintrec on the starboard hand; a ship drawing above 21 feet cannot make for this road but at high water spring tides"
     says: "The road of Pennemané above St Michael's island, the anchorage for L'Orient's ships, which a ship of more than twenty-one feet reaches only at high water springs."
 
@@ -1004,13 +1005,13 @@ features:
     kind: bottom
     name: the harbour of La Rochelle
     modern: le Vieux-Port, La Rochelle
-    lat_deg: 46.1554
-    lon_deg: -1.1594
+    lat_deg: 46.1570
+    lon_deg: -1.1530
     height_m: 0
     bottom: "mud"
     source: "Faden 1793, 'Pertuis d'Antioche', p. 81: it is dry every tide, both within the Digue and in the harbour of La Rochelle; the road of Chef de Bois muddy ground (p. 79); the harbour's mud judgement from the road's"
     says: "The harbour of La Rochelle between its towers, dry at every tide on mud."
-    fix: "the harbour's mouth by the towers, where the modern grid has the ground at 2.5 m above the datum"
+    fix: "within the towers, the mooring of the port's own file (data/ports/la-rochelle.yaml); the modern grid has ground there, 9 m above the datum. It stood at 46.1554 N 1.1594 W, 524 m to the west-south-west and outside the walls, for the Lanthorn Tower at their south-west corner is 180 m east of that (package 147, after carried fault 363)"
 
   - id: la-lanterne
     kind: tower

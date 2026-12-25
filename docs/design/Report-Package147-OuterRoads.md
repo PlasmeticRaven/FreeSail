@@ -55,6 +55,19 @@ On this tree, 25 December: 725 fast tests (ports, chart, the chart's audit, wate
 the view's payload), of which one failed, a count that this step moves: the western Channel's file holds 229 features for 227, Morlaix's road and St Mary's. It is moved by design and passes. The 16 slow tests of the squadrons, scenarios, ports and charts, and 62
 known truths, slow with fast, of the passages and ports of these regions: all passed. *Not run here:* the rest of the known truths, the captains' trials, the browser, Windows.
 
+## With it, what St Malo's two readers asked (carried fault 363)
+
+- **Two moorings stood apart from the mark of their own name, and both marks were wrong.** The harbour of La Rochelle was marked 180 m west of the Lanthorn Tower, which is the south-west corner of the walls: so outside them, and 524 m from the port's
+  mooring within the towers. Lorient's road of Pennemané was marked in 0.6 m, 301 m from the mooring, which has 7.5 m, its four fathoms. Each mark stands at the mooring now, and the port's file names it.
+- **Truth 7-1117 holds the moorings too,** wherever the chart has the mooring's name (70 of 127), and says what it passes over: 57 moorings whose name is a quay's or a creek's of the port's own; 17 anchorages and outer roads where the file or the mark gives no
+  depth to compare, eleven of them in this step; and a mooring's own depth, for four give a berth's (Algiers 20 fathoms for 23, Almería 8 for 11.4, Cartagena 5 for 5.9, Málaga 9 for 10.1).
+- **St Malo's road says its shoal again:** "three [fathoms] a cable and a half to the east-north-east, where Bellin has four brasses and a half". A captain rounds to beside it, and may be refused his berth there.
+- **Cádiz has 3.7 fathoms on file and 6.8 on the chart,** and both are Tofiño's: within the shoals she anchors "in four to seven brazas, ooze, by her draught"; the file has his least, and the place his most. *Not moved:* it is one of many, below.
+
+**The figures and the water.** At 76 of the 127 anchorages the chart's water at its datum parts from the figure by more than a fathom and more than a quarter of it. Seventeen have more water, like Cádiz. **Fifty-nine have less:** Falmouth 7.1 fathoms for 12, Bona 7 for 14,
+Lisbon 7.2 for 13.7, Naples 11.2 for 16. Several marks say why themselves: "moved to the grid's water of half the pilot's depth". A captain's standing order lets go at the figure and two fathoms, so where the road is shoaler than its figure it must fire early
+(carried fault 359). No truth holds a figure to the water yet, for it would fail at those; the roads are to be read again against their pilots.
+
 ## Seen beside it, and not mended
 
 Five ports are not found by their own names where an order asks the ports for one: the Mole of Girgenti, the Gulf of Palmas, the Road of Hyères, the Goletta and the Havre ("'the Havre' is no port of the chart to blockade"). It is the game's reader of names, and reported to the lead.
