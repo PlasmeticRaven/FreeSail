@@ -60,7 +60,7 @@ The scripts for each are on `claude/charts-kit`, with a page.
 
 ## 5. The state of the work
 
-*As it stood on 25 December 2026, 13:20 UTC; the trunk's code is 26809f6c, and the next join is over it. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
+*As it stood on 25 December 2026, 15:56 UTC; the trunk's code is 26809f6c, and the next join is over it. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
 
 **In gate 8b, all three done; the last waits for its stage:**
 
@@ -82,14 +82,15 @@ Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, 
 2. **Mylor Point** (288, 290) and Falmouth's course out (158). `kit/patches/mylor-over-8429d1c6.patch`, five commits; the older tip on `claude/charts` lacks its last pins and is not to be staged. It cannot go in before the reach: a test's shoal lies 78 m from the Black Rock's true place, inside the old rule's cable. All 229 slow tests that begin at Falmouth are in;
    the pins of the long passage and of the merchant in thick weather are in the patch. Owed: Windows' figures for the long passage and for the schooner on an intent, which the lead runs and sends; the report's last figures.
 3. **Dartmouth's rocks** (366): the Checkstone, the Castle ledge and the Old Castle rock by Imray's marks, the Range's own mark, the way in drawn west of the ledge, Collins's three fathoms. Everything read so far: `kit/f359/366-notes.md`.
-4. **The marks too near the shore** (352), sixteen, with Aix's road, which stands 1,180 m outside its own patch: `kit/f352/decide.md`. The five marks whose bottom is "unstated" go with it, and two small things of a reader's: no test holds a mark's sentence to its figure; St Mary's says seven fathoms for 5.7.
+4. **The marks too near the shore** (352): **built, 7bc346cc on `claude/charts-harbours`, not named.** Fourteen marks moved; its report is `docs/design/Report-Package147-NearRoads.md` there. To name it when the outer roads are merged: the trunk merged into it (that commit without `[skip ci]`), the index and the fingerprint read, the guards. Its mended tests
+   want two readers. Arrecife, Djidjelli and Ustica are left for their ground to be drawn, with 339 and 377. The tools are in `kit/f352/`: `find.py` and `circle.py` hold a place to the engine's own rule for a hull's whole circle, which is the measure to use, and not a ring of 100 or 150 metres; `swing.py` lets a ship go there in eight winds.
 5. **The depth sweep** (the chart's share of 359): `docs/design/Report-Package147-ShoalRoads.md` on `claude/charts-kit`. Each of its 37 marks is read against its pilot's bearings before it moves.
 
 **Then, each by the lead's word:** the hollow islets (377, `kit/f359/hollow-notes.md`) with the harbours under modern works (339: Genoa, Civita Vecchia, Palermo, Palma, Barcelona, Oran); Cartagena (99), whose harbour is written and tested on an old base, `kit/patches/cartagena-without-tiles.diff` over 2d32b1c8, its truths to be numbered afresh and its tiles built; the
 Road's mark at Falmouth (305) and the figure for a mark reached (344), **held: no `reached_nm` in any port's file until the lead says so**; the Strait's heights, a plan only.
 
 **Before naming anything:** the trunk merged; `kit/f359/index.py ROOT check`; `kit/f359/hashof.py ROOT WORK`; lint and format; the guards that read the whole tree (`kit/guards.txt`, forty seconds); the step's own tests, plants and days; and the naming says what it touches, what is its own, and what was not run. A push that is not a naming carries
-`[skip ci]`; the commit that is named never carries it, though the report above it may. Ask the lead for the next free truth's number (7-1122 is used).
+`[skip ci]`; the commit that is named never carries it, though the report above it may. Ask the lead for the next free truth's number (7-1125 is used).
 
 **Known red and not ours:** `test_harbour.py`'s stopped door, now and then on a loaded machine; the captains' gale trial under the reach, by one stored field.
 
