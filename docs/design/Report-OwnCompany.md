@@ -64,7 +64,7 @@ another's orders, or pin whole days, and are not among the fifteen running here:
 `concepcion`, `crews`, `director`, `director_limits`, `far_action`, `far_last_list`, `fight`,
 `flags`, `handling_133`, `harbour`, `mcp_server`, `mends_75`, `nations`, `neufchatel`, `ports`,
 `practice`, `prize_court`, `prizes`, `probes_90`, `range_audit`, `replies_placed`, `ship_changed`,
-`the_ship_herself`, `trials_144`, `captive`, `captain_trials`, `lookout`, `regatta`, `observer`,
+`the_ship_herself`, `trials_144`, `captive`, `captain_trials`, `regatta`, `observer`,
 `replay`, `checkpoint`, `consort_leaving_saved`.
 
 `known_truths` first: the pinned days are there. A failure counts as moved by this hash only if the trunk
