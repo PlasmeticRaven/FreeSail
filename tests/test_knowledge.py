@@ -3350,6 +3350,43 @@ def test_a_fault_in_the_hearing_shuts_no_save(monkeypatch, tmp_path):
     assert "what the captain had told her officers could not be read" in " ".join(report.words)
 
 
+def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(monkeypatch, tmp_path):
+    """The load's reader's second should on 535fc8af, ruled in (nudge 532): an older package's game,
+    which this build may not replay, was shut by such a fault. It opens, with no leave standing."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit("you may tack ship")
+    w.submit(f"tell the {his} to set the royals")
+    w.run(60)
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+
+    def broken(world):
+        raise KeyError("a leave of no kind")
+
+    def refused(data, path="", replay_anyway=False, why=""):
+        raise replay.ReplayRefused(replay.LoadReport(str(path), "refused", {}, False))
+
+    monkeypatch.setattr(reports, "heard_at_load", broken)
+    monkeypatch.setattr(replay, "check_replay", refused)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and copy.log.digest() == w.log.digest()
+    said = " ".join(report.words)
+    assert "What the captain had told her officers could not be read" in said
+    assert f"No leave the captain had given the {his} stands" in said
+    assert not tools.told_order(copy, his, "tack ship")
+    assert not tools.told_order(copy, his, "set the royals")
+    # the officer is told as well, and what he is told from here is heard
+    assert any("No leave the captain had given" in n for n in copy.agents[his].agent.notices)
+    copy.submit(f"tell the {his} to set the royals")
+    assert tools.told_order(copy, his, "set the royals")
+    assert not tools.told_order(copy, his, "tack ship")
+
+
 def test_an_older_saves_word_the_log_does_not_show_is_no_leave():
     w = world_at()
     s = _officer_seated(w)

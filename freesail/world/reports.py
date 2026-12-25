@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import re
 import weakref
+from collections.abc import Iterator
 from typing import Any
 
 from freesail.core.events import Severity
@@ -982,33 +983,58 @@ def heard_at_load(world: Any) -> list[str]:
     he spoke has his words heard again there and then, and what lapses by it is said, to the player
     and to the station."""
     out = []
+    for ship, h in _officers_held(world):
+        a = h.agent
+        if a.leaves is not None:
+            continue
+        lapsed, taken_again = _heard_again(ship, a)
+        if lapsed:
+            why = (
+                "It was given before the station was last taken again, and ended with the one "
+                "who had it then"
+                if taken_again
+                else "The save is an older build's, and does not show whether he took it back since"
+            )
+            said = (
+                f"Leave the captain had given the {h.station.name} has lapsed: "
+                f"{'; '.join(lapsed)}. {why}. It is to be asked for again."
+            )
+            out.append(said)
+            a.notices.append(said)
+    return out
+
+
+def no_leave_at_load(world: Any) -> list[str]:
+    """For a checkpoint whose stations' words cannot be heard again, of a game that this build may
+    not replay: no leave of the captain's stands, and each is told so. A load is never lost to a
+    fault in the hearing (the lead's nudge 532)."""
+    out = []
+    for _ship, h in _officers_held(world):
+        a = h.agent
+        a.bidden, a.leaves, a.ordered, a.heard_upto = [], [], [], 0
+        a.allowances = {}
+        a.__dict__.pop("grants", None)
+        said = (
+            f"No leave the captain had given the {h.station.name} stands: it could not be read "
+            "from this save. It is to be asked for again."
+        )
+        out.append(said)
+        a.notices.append(said)
+    return out
+
+
+def _officers_held(world: Any) -> Iterator[tuple[Any, Any]]:
+    """Every station held, a model's or the player's seat, that gives a ship's orders by the
+    captain's leave: (the ship it is in, its harness). One let go is nobody's, and what he allowed
+    ended as it was left."""
+    seat = getattr(world, "player_seat", None)
     for hull in (getattr(world, "hulls", None) or {}).values():
         ship = getattr(hull, "ship", None)
         held = [*(hull.__dict__.get("agents") or {}).values()]
-        if getattr(world, "player_seat", None) is not None and world.player_seat.world is hull:
-            held.append(world.player_seat)
-        for h in held:
-            a = h.agent
-            if not hasattr(ship, "parts") or not _gives_orders(a) or a.leaves is not None:
-                continue
-            if a.released:
-                continue  # nobody's, and what he allowed ended as it was left
-            lapsed, taken_again = _heard_again(ship, a)
-            if lapsed:
-                why = (
-                    "It was given before the station was last taken again, and ended with the one "
-                    "who had it then"
-                    if taken_again
-                    else "The save is an older build's, and does not show whether he took it back "
-                    "since"
-                )
-                said = (
-                    f"Leave the captain had given the {h.station.name} has lapsed: "
-                    f"{'; '.join(lapsed)}. {why}. It is to be asked for again."
-                )
-                out.append(said)
-                a.notices.append(said)
-    return out
+        if seat is not None and seat.world is hull:
+            held.append(seat)
+        if hasattr(ship, "parts"):
+            yield from ((ship, h) for h in held if _gives_orders(h.agent) and not h.agent.released)
 
 
 def _heard_again(ship: Any, agent: Any) -> tuple[list[str], bool]:

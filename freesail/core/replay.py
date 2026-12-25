@@ -2088,7 +2088,16 @@ def load_report(
                 if isinstance(heard, list):
                     report.words += heard
                     return world, report
-                why = heard  # no save is shut by it: the game is replayed
+                # no save is shut by it: the game is replayed; and one that this build may not
+                # replay is opened as it was saved, with no leave standing
+                why = heard
+                try:
+                    check_replay(data, path, replay_anyway, why)
+                except ReplayRefused:
+                    from freesail.world.reports import no_leave_at_load
+
+                    report.words += [f"{why[0].upper()}{why[1:]}.", *no_leave_at_load(world)]
+                    return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
     # a load to a tick checks its log on to the save's next mark (package 138, its third
