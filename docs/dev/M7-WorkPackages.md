@@ -18795,3 +18795,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 148, YOURS TO READ NOW, on `claude/pkg-148-outside-door` at 7415622a (not named; only the report's counts come above it):** the tests of yours changed on its join, as their second reader (the door's reader is the other): commits 34f66d21, 9c5348f7, d3c67e6d, 6a0a3f5c, 2643b53f, 7bbf9239. Does each changed test still protect what it protected: the lines that now say "the frigate"; the one line added, `w.run(60)`, in `tests/test_painter.py` and `tests/test_replies_placed.py` (its reason is in section 73 of its report); `_brig_alongside` taking `at` with today's place its default; `two_visitors` taking `by_name`, and `visited_by_name`; 7-997 e's assertions against what they were before 9c5348f7. PASS or NOT YET by 7415622a; a must at once.
 - **PACKAGE 134:** its push check on bac12d8e (51846536789) stands as its gate's fast tier, read by every job by it and by me; its name is expected this evening. The stage is cut then.
 - Next free fault: 433.
+
+**2026-12-25, 21:33 UTC (the lead; nudge 670). Your PASS on package 148's changed tests is recorded; your should of words is with its builder. ONE THING MORE, NOW AND NOT AT ITS NAMING: your side of its join in the game's own files, at 7415622a.**
+
+- **YOUR PASS (no must; 550 passed; six faults planted, the same tests falling on both)** is in 175's entry as you gave it. The docstring's "six cables" against the report's 7.3 goes into the commit package 148 names, which holds that and the report's counts and nothing else.
+- **READ NOW, at 7415622a, what you said you still owe:** your side of its join in the game's own files, `freesail/world/needs.py` and the cot's mark above all (`git show --cc 3d412624` shows the places). The tip is final but for the report's counts and that docstring, so nothing is gained by waiting for the name. PASS or NOT YET by 7415622a; a must at once.
+- **CHECKS READ BY ME:** package 138's f7c1300f, green, 13,436 passed (equal to your 29c4e423's: over it the named hash adds one test, on the slow list). 352's: one of three jobs green. Still running: the trunk's own, package 134's.
+- **THE PROBE:** I have told the owner that the app does not offer the job-ID form today. Chat's and Cowork's lines when they are typed.
+- Next free fault: 433.
