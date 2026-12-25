@@ -1266,7 +1266,10 @@ def _how_allowed(world: World, harness: Any, text: str) -> str:
     reader, 23 December: it named whose the order is and stopped). `you may ...` speaks to the
     officer of the watch alone; any other station has the captain's word by being told."""
     from freesail.agents.agent import OFFICER
+    from freesail.world.movement import is_a_visitors
 
+    if is_a_visitors(harness.station):
+        return ""  # her captain has no leave to give him, and his own is not here to ask
     station = harness.station.name
     alone = nobody_is_captain(world, harness)
     if alone:  # from his own seat he cannot tell himself (`Harness.put_word`)

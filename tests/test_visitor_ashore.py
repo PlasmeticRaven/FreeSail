@@ -940,3 +940,43 @@ def test_a_captains_leave_to_a_visiting_officer_is_none_there_or_at_home():
     assert h.world is lynx and not h.visiting
     said = order("weigh")
     assert "By the officer of the watch" not in said and not lynx.ship.extra["evolutions"].instances
+
+
+def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_with_his_deck():
+    """The play's reader on de02c661 (nudge 568). A model captain aboard our ship as a visitor was
+    told that he "has the deck: a man does not turn in on watch", handed over what is no deck of
+    hers, and came home to "the deck your book's". And a visitor refused an order of hers was told
+    of a leave that nobody there can give him."""
+    from freesail.agents.agent import captain as captain_station
+    from tests.test_people import _behind
+
+    w, lynx = at_falmouth()
+    him = lynx.people.captain
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    bells = Reply(calls=[call("stand_by", until="eight bells")])
+    model = Fake([lambda last, turns: bells], loop=True)
+    h = Harness(lynx, captain_station(policy, world=lynx), model)
+    h.start()
+
+    def order(text) -> str:
+        return str(tools.call(h.world, h.station.name, "submit_order", {"text": text}))
+
+    assert h.agent.has_deck
+    order("send the boat to the Amazon with the captain")
+    _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
+    said = order("set the jib")
+    assert "a visitor aboard another ship" in said and "allows it" not in said, said
+    _behind(w, him.needs, awake=20)
+    until = {"until": "asleep below until called"}
+    said = str(tools.call(w, h.station.name, "stand_by", until))
+    assert said.startswith("Turned in below") and him.needs.asleep == "below", said
+    # a notable line of danger is the deck's business, and he sleeps on; an urgent one wakes him
+    w.record("notable", "land.closing", "The land closing.")
+    w.run(5)
+    assert him.needs.asleep
+    _run_until(w, lambda: not him.needs.asleep, 12.0)
+    order("come on deck")
+    order("come aboard")
+    _run_until(w, lambda: str(him.hull) == lynx.id and not lynx.dealings.boat.away, 2.0)
+    assert h.station.name == "captain" and h.agent.has_deck
+    assert "the deck yours" in order("how am I")

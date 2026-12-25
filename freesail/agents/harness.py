@@ -1682,9 +1682,9 @@ class Harness:
             woke = self._wakes_in(new)
             if woke is not None:
                 return f"woken: {woke.text}"
-        if self.agent.has_deck:
+        if self.agent.has_deck and sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE):
             # a station with the deck is woken by a notable line that speaks of danger
-            # (package 37g, item 4)
+            # (package 37g, item 4), but a sleeper, who has no watch: a visitor, or her captain
             danger = self._danger_in(new)
             if danger is not None:
                 return f"a notable event that speaks of danger: {danger.text}"
@@ -4758,6 +4758,8 @@ class Harness:
         turns in below and the station stands by until he is called (a word, a question),
         an urgent line, or he wakes rested. Refused with the deck below the captain's: a
         man does not turn in on watch."""
+        from freesail.world.movement import is_a_visitors
+
         world = self.world
         a = self.agent
         person, keeper = self._person_and_needs()
@@ -4766,7 +4768,9 @@ class Harness:
                 f"The {self.station.name}'s station holds no person to turn in; stand by for "
                 "an event, a bell or an interval instead."
             )
-        if a.has_deck and not self._is_captains:
+        # a visitor's deck is in his own ship, and he keeps no watch here (the play's reader on
+        # de02c661, nudge 568: told to hand it over, he came home without it)
+        if a.has_deck and not self._is_captains and not is_a_visitors(self.station):
             return (
                 f"The {self.station.name} has the deck: a man does not turn in on watch. Hand "
                 "the deck over first (hand_over), then stand by asleep below."
