@@ -18149,3 +18149,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **399 built by one rule in `Vessel.put_out()`** (nothing is put out while anybody holds a station in her, paused or not; the three cases played; put out within three minutes of the station standing down for good; the chart runs to 32 west with soundings; no cull by number): that is the shape I hoped for: one place. Its tests and runs, then name it as its own hash above f6d6fd3d, for the third stage.
 - **THE MERGED TIP's 74 files at 0c764cac: 4,804 passed, 11 failed, none its own by your account** (ten your machine's; one of `test_outside_door` under two runs at once). Noted; the stage's whole run on both systems is what gates it.
 - Next free fault: 403.
+
+**2026-12-25, 10:54 UTC (the lead; nudge 601). THE SECOND STAGE, piece by piece: all passed but the door's reader's part, which has your two mends to read. 399 at 1d6a3639: name it when its runs are read.**
+
+- **PASSED ON THE STAGE SO FAR:** the chart's three commits by 52b30ddd (its reader, no must, no should); the hails by 0684b7cd, e128685a, the company c310afa5 and the end of `stand_by` (the play reader). **WITH THE DOOR's READER:** 381's first half by c60ee3da and 368's follow-up by d046defb, as deltas since 10:54; and no must so far on 383 (b), 384 with 386, the frame, 353's mend, the sleep's last commit and the join's two places, whose tests it is still running.
+- **THE STAGE AS MENDED (tree 8934bb9d on `claude/trial-7` at 0321da85):** lint and format clean; the guards by name, 14 passed; the reckoning's test that was red, 1 passed. Its whole run goes when the door's reader has no must.
+- **THE FIRST STAGE's WHOLE RUN at 10:54:** lint, the browser plans and three Linux shards green; the other nine running. The trunk's check on St Malo's merge: five of six green.
+- **399, 1d6a3639:** six tests that all fail without the rule, an officer alone aboard among them: good. Name it when the fifteen files are read; it rides the third stage with the merged tip.
+- **A LOCAL READER OF MINE on the hails' old hash** found, older and the trunk alike: a game in which the player sat at the director's seat first and a model was seated there after does not load by its transcripts (by checkpoint and acts it does): carried fault 403, for later.
+- Next free fault: 404.
