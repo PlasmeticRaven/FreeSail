@@ -398,7 +398,8 @@ def test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_and_rides_there(
 def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass(off_falmouth):
     """Beating in, two miles and three quarters east of the road, no line in is clear by a mile
     of the land: the track joined by that rule alone began seven miles back. Bound since for
-    another port, or a ship never let go, her far plan is the port's track as it always was."""
+    another port, or a ship never let go, her far plan is the port's track as it always was.
+    OLD (590287e1): his marks were hers in every plan laid while she slept."""
     w, prize, _sq = _let_go(off_falmouth)
     brain, road = prize.vessel.brain, w.dealings.ports["falmouth"].outer_road.position
     brain.intent = prize.captain.intent
@@ -407,18 +408,21 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
     prize.captain.legs = whole
     prize.captain.leg_i = [leg.kind for leg in whole].index("road")
 
-    def marks():
-        brain._plan()
+    def marks(laid=lambda: brain.fold_back(prize.captain)):  # put to sleep
+        laid()
         return [leg[2] for leg in prize.vessel.plan if leg[0] == "to"]
 
     assert marks() == ["Falmouth outer road"] and prize.vessel.plan[-1] == ("anchor", "falmouth")
+    # that once: a plan laid again while she sleeps is laid from where she is then, and his
+    # marks, which he still has when he is woken, are none of it
+    assert marks(brain._plan)[0] == "50 00 N 4 57 W" and prize.captain.legs == whole
     prize.captain._business["from_company"] = True  # a consort let go: in to the anchorage
     assert marks() == ["Falmouth outer road", "Carrick Road"]
     del prize.captain._business["from_company"]
     assert marks()[0] != "Falmouth outer road" and marks()[-1] == "Carrick Road"
     prize.captain._business["from_company"] = C.PRIZE
     brain.set_intent("bound for Plymouth")
-    assert marks()[-1] == "the anchorage in the Sound"  # and not at Plymouth's outer road
+    assert marks(brain._plan)[-1] == "the anchorage in the Sound"  # and not at its outer road
     # asleep before he had laid his passage, there is no mark he was making for, but the rule
     brain.intent, prize.captain.legs, prize.captain.leg_i = prize.captain.intent, [], 0
     prize.vessel.position = destination(road, 165.0, 1.7 * units.NAUTICAL_MILE)
@@ -753,30 +757,38 @@ def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_
     assert prize.captain.legs and "in company" not in prize.standing.books_loaded()
 
 
-def _a_merchant_let_go_and_asleep(off_falmouth, lading):
-    """A merchant brig in no one's charge, joined to the player's company off Falmouth, detached
-    by order and put to far detail while she makes for her port: (the world, her, her captain)."""
+def _a_merchant_let_go(off_falmouth, lading="Plymouth"):
+    """A merchant brig in no one's charge, joined to the player's company off Falmouth and
+    detached by order, making for her port: (the world, the set, her, her captain)."""
     w, _prize, sq = _read(off_falmouth)
     at = destination(w.players.position, 120.0, 900.0)
     lat, lon = (f"{int(abs(x))} {abs(x) % 1 * 60:.2f}" for x in (at.lat_deg, at.lon_deg))
-    for order in (
-        f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for Falmouth',
-        f'ship "Nancy": intent trade 60 tons of wine from {lading} to Falmouth',
-        f'squadron "{sq.name}": join Nancy',
-        None,
-        f'squadron "{sq.name}": detach Nancy',
-    ):
-        if order is None:
-            w.run(180)
-            continue
-        e = w.world_order(order, "the test")
-        assert e.data["result"] == "done", e.text
+    _ordered(w, f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for Falmouth')
+    _ordered(w, f'ship "Nancy": intent trade 60 tons of wine from {lading} to Falmouth')
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    w.run(180)
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
     w.run(300)
     brig = w.vessels.find("Nancy")
     captain = brig.crew.captain
     assert captain.let_go_for("falmouth") and captain.legs and captain.state == "on passage"
-    w.scenario.crewed = {"range_nm": -2.0}
+    return w, sq, brig, captain
+
+
+def _ordered(w, order):
+    e = w.world_order(order, "the test")
+    assert e.data["result"] == "done", e.text
+
+
+def _asleep(w, brig):
+    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
     demote(w, brig)
+    assert not brig.crew.awake
+
+
+def _a_merchant_let_go_and_asleep(off_falmouth, lading):
+    w, _sq, brig, captain = _a_merchant_let_go(off_falmouth, lading)
+    _asleep(w, brig)
     return w, brig, captain
 
 
@@ -865,3 +877,68 @@ def test_fault_221_what_she_takes_up_asleep_is_told_to_her_captain(off_falmouth)
     w.run(180)
     assert brig.crew.awake and captain.legs[-1].words == "the anchorage in the Sound"
     assert "Falmouth outer road" not in [leg.words for leg in captain.legs]
+
+
+def _carried_west(w, brig):
+    """The set's four hours to the westward, and hers with it, at a stroke: from off Falmouth to
+    off Mounts Bay, with the Lizard between."""
+    for hull in (w.players, brig.crew):
+        hull._position = destination(hull.position, 250.0, 22 * units.NAUTICAL_MILE)
+    brig.position = brig.crew.position
+    w.run(120)
+
+
+def _her_way_in_from_mounts_bay(w, brig, captain):
+    """Her far plan laid where she is now: Falmouth's track from its first mark, as any ship's
+    from there, clear of the land; and he has no mark left of the passage he laid before."""
+    assert not brig.squadron and captain.legs == [] and captain.let_go_for("falmouth")
+    assert not brig.crew.awake and brig.position.lon_deg < -5.4
+    brig.brain._plan()
+    at = [leg[1:3] for leg in brig.plan if leg[0] == "to"]
+    assert [m[1] for m in at][:2] == ["49 52 N 5 06 W", "50 00 N 4 57 W"]
+    assert at[-1][1] == "Carrick Road"
+    planner, way = C.Planner(w), [brig.position, *(m[0] for m in at[:-1])]
+    assert all(planner.clear(a, b, 0.0, 0.0) for a, b in itertools.pairwise(way))
+
+
+@pytest.mark.parametrize("judged_afresh", [False, True])
+def test_fault_221_joined_again_asleep_and_let_go_far_off_she_does_not_make_for_her_old_marks(
+    off_falmouth, judged_afresh
+):
+    """Asleep on her way into Falmouth she is of a set again, is carried round the Lizard and is
+    detached there, asleep still: whether she had kept the name of her passage or had come into
+    company. OLD (590287e1): his state was not `in company`, so nothing of his was struck, and
+    from Mounts Bay she made for Falmouth's outer road across the land."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    _asleep(w, brig)
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    if judged_afresh:
+        brig.brain.state = None  # as when she weighs, or has done with a chase
+    _carried_west(w, brig)
+    assert (brig.brain.state == "in company") is judged_afresh
+    assert (captain.state == "in company" and captain.legs == []) is judged_afresh
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    _her_way_in_from_mounts_bay(w, brig, captain)
+
+
+@pytest.mark.parametrize("in_company_first", [False, True])
+def test_fault_221_let_go_far_off_with_an_order_over_his_head_he_does_not_keep_his_old_marks(
+    off_falmouth, in_company_first
+):
+    """The same awake: of a set again, an order over his head before he has judged it or after,
+    carried off, detached, and put to sleep. OLD (590287e1): no state of his to strike, so the
+    marks he had laid off Falmouth stood, and were her far plan from Mounts Bay."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    his = list(captain.legs)
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    captain.leave_company("the test")  # awake and on her own passage: the marks he steers by
+    assert his and captain.legs == his
+    if in_company_first:
+        w.run(120)
+        assert captain.state == "in company" and captain.legs == []
+    _ordered(w, 'ship "Nancy": order make sail')
+    assert captain.state is None and captain.over_head_until is not None
+    _carried_west(w, brig)
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+    _asleep(w, brig)
+    _her_way_in_from_mounts_bay(w, brig, captain)

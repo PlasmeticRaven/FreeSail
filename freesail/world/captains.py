@@ -3011,8 +3011,13 @@ class Captain(Judgement):
         would be awake, the marks of her own passage and the word that he was let go to make it
         given up for her station, so that he is let go afresh from where the set has taken her."""
         self.state = "in company"
-        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._strike_his_marks()
         self._business.pop("from_company", None)
+
+    def _strike_his_marks(self) -> None:
+        """The marks of her own passage put by when she comes into company or parts from it (the
+        set takes her where it goes): his next plan is laid from where she is then."""
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
 
     def let_go_for(self, port: str) -> Any:
         """Whether he was let go from his set to find his own way into this port (carried
@@ -3029,10 +3034,16 @@ class Captain(Judgement):
         nothing of hers is struck: the holder is told, and the rest is the holder's to order.
         A model whose door is silent is told too, and reads it when it looks again; and so is
         she whose captain stands aside, or has an order over his head, his book struck already:
-        her passage is his to lay from where she is when he has her again."""
+        her passage is his to lay from where she is when he has her again. The marks he had
+        laid before are struck in any state but one, awake and on her own passage, where they are
+        the marks he steers by: asleep his state is what it was when he fell asleep, and she was
+        carried on by the set from there."""
         out_of_his_hands = self.state is None and (
             self.held or getattr(self, "over_head_until", None) is not None
         )
+        crew = getattr(getattr(self.world, "vessel", None), "crew", None)
+        if out_of_his_hands or not getattr(crew, "awake", True):
+            self._strike_his_marks()
         if self.state != "in company" and not out_of_his_hands:
             return
         if self.held or self.seated or out_of_his_hands:
@@ -3049,7 +3060,7 @@ class Captain(Judgement):
         if self.state is not None:
             self._leave(self.state)
             self.state = None
-            self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+            self._strike_his_marks()
         getattr(self.world.ship, "extra", {}).pop("station", None)
         self._business["from_company"] = PRIZE if self.role == PRIZE else True
 
@@ -3337,6 +3348,8 @@ class Captain(Judgement):
             self._leave(old)
         self.state = state
         self._state_entered = world.clock.tick
+        if state == "in company":
+            self._strike_his_marks()
         lines = self._book_lines(state)
         runtime = getattr(world, "standing", None)
         loaded = []
