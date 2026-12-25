@@ -1388,12 +1388,15 @@ def test_an_old_ship_at_her_anchor_with_a_station_held_in_her_rides_at_it():
 
 
 @pytest.mark.parametrize("where", ["her voyage's end", "the edge"])
-@pytest.mark.parametrize("who", ["seated as our officer", "our captain, who looks at his own ship"])
-def test_a_ship_the_player_is_in_is_not_put_out_with_him(who, where):
+@pytest.mark.parametrize(
+    "who", ["seated as our officer", "our captain, who looks at his own ship", "our master"]
+)
+def test_a_ship_the_player_or_a_man_of_his_is_in_is_not_put_out_with_him(who, where):
     """The boats' reader on 1d6a3639 (nudge 610). The player, our officer of the watch, was sent
     over with the boat; she sailed home, and at her voyage's end she was put out of the world with
     him in her, and his seat gone. A model on the same visit was kept. He may be in her with no seat
-    as well, while the page follows his own ship and she sleeps far off."""
+    as well, while the page follows his own ship and she sleeps far off. Nor with a man of ours
+    who holds no station (carried fault 408); and she goes when he has left her."""
     from freesail.agents.seat import seat_player
     from freesail.world.business import Position
 
@@ -1413,7 +1416,7 @@ def test_a_ship_the_player_is_in_is_not_put_out_with_him(who, where):
     if seated:
         him = w.stations.holder(seat_player(w, "officer", door="browser").station.name)
     else:
-        him = w.people.captain
+        him = w.people.find("the master") if who == "our master" else w.people.captain
     assert w.submit(f"send the boat to the {v.name} with {him.name}").kind == "order.accepted"
     for _ in range(120):
         w.run(30)
@@ -1438,3 +1441,7 @@ def test_a_ship_the_player_is_in_is_not_put_out_with_him(who, where):
     assert str(him.hull) == v.id
     if where == "her voyage's end":
         assert v.brain.intent.done
+    if who == "our master":
+        him.hull = w.players.id  # home again
+        w.run(120)
+        assert v.done and v not in w.vessels.vessels

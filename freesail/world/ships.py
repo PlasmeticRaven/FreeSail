@@ -1307,7 +1307,7 @@ class Vessel:
         """Whether anybody holds a station in her, her captain's or another, paused or not, or is a
         visitor in her with his own; or the player is in her, at a seat or with none (the boats'
         reader on 1d6a3639, nudge 610: seated as our officer and sent over by the boat, he was in
-        her when her voyage ended, and she was gone from the world with him)."""
+        her when her voyage ended, and she was gone from the world with him), or a man of his."""
         crew = getattr(self, "crew", None)
         if crew is None:
             return False
@@ -1317,15 +1317,24 @@ class Vessel:
             self.captain_seated()
             or any(not h.agent.released for h in agents.values())
             or (seat is not None and not seat.agent.released)
-            or self._has_the_player()
+            or self._has_one_of_ours()
         )
 
-    def _has_the_player(self) -> bool:
-        """Whether the player himself is aboard her, whichever ship he follows."""
-        from freesail.world.knowledge import players_person
+    def _has_one_of_ours(self) -> bool:
+        """Whether the player himself is aboard her, whichever ship he follows, or a man of his
+        ship's company, sent over with the boat (carried fault 408: our master was gone from the
+        world with a brig whose voyage had ended, "on the quarterdeck" to whoever asked, and no
+        order brought him home)."""
+        from freesail.world.knowledge import _root, players_person
 
-        person = players_person(self.crew)
-        return person is not None and str(getattr(person, "hull", None) or "") == str(self.id)
+        root = _root(self.crew)
+        registry = getattr(root, "registry", None)
+        home = str(getattr(getattr(root, "players", None), "id", "") or "")
+        ours = [p for p in (registry.persons() if registry is not None else ()) if p.home == home]
+        return any(
+            p is not None and str(getattr(p, "hull", None) or "") == str(self.id)
+            for p in (players_person(root), *ours)
+        )
 
     def kept_hull(self) -> bool:
         """Whether this body is a crewed hull's with no far brain (package 60): not a boat,
