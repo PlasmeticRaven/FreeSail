@@ -615,15 +615,27 @@ def _to_full(vessel: Any) -> None:
     if _sail_state_of(crew) != vessel.sail_state:
         _set_sail(crew, vessel.sail_state)
     if crew.navigation is not None and crew.position is not None:
-        crew.navigation.reckoning.set_position(
-            crew.position, crew.clock.tick, sigma_nm=PROMOTION_ACCOUNT_SIGMA_NM
-        )
+        # her log-board from before she slept laid down first, as the captain's own setting
+        # and the pilot's fix lay it down, and her next begun at her waking (carried fault
+        # 282: left so, all the hours she slept were run on at her last logged speed in her
+        # first second awake). The second is for a board empty at her sleep, worked in that
+        # same second, as at her noon: `bring_up` has nothing to lay down then
+        reckoning = crew.navigation.reckoning
+        crew.navigation.bring_up()
+        reckoning.set_position(crew.position, crew.clock.tick, sigma_nm=PROMOTION_ACCOUNT_SIGMA_NM)
+        reckoning.last_step_tick = crew.clock.tick
     if getattr(crew, "fishery", None) is not None:
         from freesail.world.fishing import rig_gear_drag
 
         rig_gear_drag(crew, crew.fishery)  # the trawl down on the body again (package 56)
     brain = vessel.brain
     if brain is not None:
+        if vessel.plan and vessel.plan[0][0] == "anchor" and brain.lies_for_the_court():
+            # a prize brought in asleep (carried fault 221): woken under her topsails with no
+            # anchor down, she was two hours under way off the road she had lain in
+            from freesail.world.command import laid_at_her_anchor
+
+            laid_at_her_anchor(crew)
         brain.fold_in(crew.captain)
     seated = any(not h.agent.released for h in crew.agents.values())
     crew.record(
