@@ -19,6 +19,7 @@ The audit the lead ruled on 24 December 2026 in place of new features (carried f
 | A boat ahead to sound | No such order | **Missing** |
 | The lookout | Calls a danger ahead ten minutes off, and again at four, by day | Right as it is |
 | ... by night | Sees no danger at all | Right as a rule. The land is still called |
+| A covered rock, with land in sight and no pilot | Nobody watches for it. What keeps her off is the line he laid | **Missing** (the end of section 6) |
 
 **Three that I would put first,** in this order:
 
@@ -99,9 +100,9 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 
 ## 6. The lookout and the warnings
 
-**By day** he sees a danger that shows at three miles. He calls it ten minutes before she would be on it, and again at four, if it lies within a point of her course. A captain on passage or beating shapes his course again at the first call. In company his book puts her about; so does a King's ship's or a commodore's on her station. No beating book has an order for the call. What puts her about when beating is the order for the nearness of the land, or the captain's own rule for a danger ahead by the chart, once in ten minutes and not in pilot water. Four minutes is time for any ship to bear away or haul her wind.
+**By day** he sees a danger that shows at three miles. He calls it ten minutes before she would be on it, and again at four, if it lies within a point of her course. A captain on passage or beating shapes his course again at the first call. In company his book puts her about; so does a King's ship's or a commodore's on her station. No beating book has an order for the call. What puts her about when beating is the order for the nearness of the land, or the captain's own rule for a danger ahead by the chart, once in ten minutes, and not in pilot water nor with land in sight. Four minutes is time for any ship to bear away or haul her wind.
 
-**By night, in thick weather, or with the rock covered,** he sees nothing. By the lead's ruling he is not to. Out of pilot water the captain's own rule by the chart, just named, still guards him then.
+**By night, in thick weather, or with the rock covered,** he sees nothing. By the lead's ruling he is not to. Out of pilot water, with no pilot and no land in sight, the captain's own rule by the chart, just named, still guards him then. With land in sight it does not (see the end of this section).
 
 **In time, noise, or an epitaph?**
 
@@ -118,3 +119,7 @@ The boat ahead is a new order and a new evolution. I would leave it for a packag
 On the trunk the warnings are true of a circle a cable wide, and so is the strike. When the reach is merged and the strike is the rock's own size, the same words would be noise for a ship that passes it well. That is why that build changes the words in the same commit.
 
 *One thing found:* a captain does nothing with the master's "the line crosses ...". He asks for the course, hears that it crosses a rock, and steers it. That is fault 287's first line. Its boards are to go to the owner on a page before any of them is built.
+
+*A second thing found: a covered rock near the coast is watched for by nobody, by day or by night.* The lookout cannot see it. The captain's own rule by the chart stands down as soon as land is in sight. The pilot would name it, but he comes aboard only for a port. Yet that is where such rocks are: of the 155 charted dangers that the tide can cover, 153 lie within five miles of a coast and 147 within three (the chart's own reckoning). What keeps her off is that a captain lays his line clear of them when he shapes his course, and that his reckoning is at its best with the land in sight. If she is set off that line, or is working to windward across it, no one tells him. In life, as I understand it, the master had the rock on his chart and took its bearing from the land.
+
+*Verdict: missing.* The least mend is to let the captain's rule read the chart for dangers with land in sight as well. It would put ships about on a coast more often than now, so it wants a count of the shipped days before it is proposed. For the owner with the rest.
