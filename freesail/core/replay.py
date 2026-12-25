@@ -96,6 +96,8 @@ def save_to_file(
     path: str | Path,
     checkpoint: bool = True,
     then: Callable[[World], None] | None = None,
+    failed: Callable[[OSError], None] | None = None,
+    folder: bool = False,
 ) -> Path:
     """Write the save (the journal, the definition) and, beside it, the checkpoint (the
     shortcut); a checkpoint that cannot be taken (a rule holding something that will not
@@ -107,23 +109,38 @@ def save_to_file(
     with the followed hull current, as the drivers' own save is, for the log's digest is hers.
 
     Asked in the middle of a second, by a model that leaves by its own reply, it is written when
-    the second is whole (`World.when_whole`): a consort's part of it is played within the
-    followed ship's, and a checkpoint taken there would be of half a second. `then` is called
-    with the World once it is written, for the words of it."""
+    the second is whole (`World.when_whole`): a consort's part of it is played within the followed
+    ship's, and a checkpoint taken there would be of half a second. `folder`: the place it goes to
+    is made for it where there is none, which the disk may refuse as well. `then` is called with
+    the World once it is written, for the words of it. A disk that will not take it is raised to
+    the caller, who is still there to hear it, where it is written at once; at the second's end it
+    is `failed` that is told, and nothing of it is in the game: a log that knew of a disk would
+    not be the log its own replay writes."""
     from freesail.world.hulls import world_of
 
     world = world_of(world)
     path = Path(path)
 
+    heard = True  # whether the caller is still here
+
     def write() -> None:
         d = world.__dict__
         followed = (d.get("hulls") or {}).get(d.get("followed")) or d.get("_own")
         with world.as_hull(followed) if followed is not None else contextlib.nullcontext():
-            _write_save(world, path, checkpoint)
+            try:
+                if folder:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                _write_save(world, path, checkpoint)
+            except OSError as e:
+                if heard or failed is None:
+                    raise
+                failed(e)
+                return
             if then is not None:
                 then(world)
 
     world.when_whole(write)
+    heard = False
     return path
 
 
@@ -530,9 +547,17 @@ def replay(
     if road == BY_TRANSCRIPT:
         # a recorded entry of the replayed span never given: the replay parted before it
         # (package 138); the playbacks let go of the replay's hand
-        for h in every_agent():
+        for h in list(every_agent()):
             m = getattr(h, "model", None)
             if not isinstance(m, Playback):
+                continue
+            if h._waits_as:
+                # one that waits its turn at a station (`harness.restore`), and of no tick yet: in
+                # no game handed over here, or it would come of itself and put out whoever has been
+                # given the station (the journals' reader on 24eda90b, nudge 547)
+                h.world.agents.pop(h._waits_as, None)
+                if end >= int(data["end_tick"]):
+                    note_parting(world, end, "it was never seated", m.station, m.ship)
                 continue
             e = m.peek()
             if e is not None and int(e.get("tick") or 0) <= end and not h.agent.released:
@@ -564,6 +589,9 @@ def replay(
         # the stations take up the game where the replay leaves them, their record the
         # save's transcript as far as the replay went; each hull's by her block
         blocks = [("", data)] + [(str(b.get("id") or ""), b) for b in data.get("hulls") or []]
+        # by its identity, in whatever ship it is now: a prize's captain's is written in the block
+        # of the ship he was first seated in, by the station he had there, which another may hold
+        by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
             hull = world.hulls.get(hid) if hid else world
             if hull is None:
@@ -572,6 +600,8 @@ def replay(
                 str((r.get("station") or {}).get("name")): r for r in block.get("agents") or []
             }
             for name, h in (hull.__dict__.get("agents") if hid else hull.agents).items():
+                if h.ident in by_ident:
+                    records[name] = by_ident[h.ident]
                 kept = [
                     e
                     for e in (records.get(name) or {}).get("transcript") or []
@@ -829,7 +859,7 @@ def _new(cls: type) -> Any:
 # What a checkpoint may name (package 115, part B; the cold review's 5.4): an exact list of
 # the classes and functions the game's own checkpoints hold (`core/checkpoint_names.py`,
 # written from the census of `tools/checkpoint_names.py` and held to it by
-# `tests/test_checkpoint_names.py`), and nothing else: no module admitted by its name, so
+# `tests/test_known_truths.py`, truth 7-606), and nothing else: no module admitted by its name, so
 # nothing a module of the game has itself imported, and no dotted name walked from one.
 # The cause it mends: the loader admitted any name in any module beginning `freesail.`
 # and `numpy`, and `builtins.getattr`, and so whatever those modules import (a hand-made
@@ -1984,6 +2014,20 @@ def check_replay(
     raise ReplayRefused(report)
 
 
+def _heard_again(world: World) -> list[str] | str:
+    """What an older checkpoint's stations had leave for, heard again (`reports.heard_at_load`):
+    what is to be said of it; or why it could not be done, for the replay's words."""
+    from freesail.world import reports
+
+    try:
+        return reports.heard_at_load(world)
+    except Exception as e:  # noqa: BLE001  (a fault in the hearing shuts no save)
+        said = " ".join(str(e).split()) or "no words"
+        return (
+            f"what the captain had told her officers could not be read ({type(e).__name__}: {said})"
+        )
+
+
 def load_report(
     path: str | Path,
     ship_factory: ShipFactory | None = None,
@@ -2053,7 +2097,21 @@ def load_report(
                         "was saved, under this build's rules."
                     ]
                 report.words += followed_body_words(data, "checkpoint")
-                return world, report
+                from freesail.world import movement, reports
+
+                heard = _heard_again(world)
+                if not isinstance(heard, list):
+                    # no save is shut by it: the game is replayed; and one that this build may not
+                    # replay is opened as it was saved, with no leave standing
+                    why = heard
+                    try:
+                        check_replay(data, path, replay_anyway, why)
+                    except ReplayRefused:
+                        heard = [f"{why[0].upper()}{why[1:]}.", *reports.no_leave_at_load(world)]
+                if isinstance(heard, list):
+                    # his words first, as each stood in the save; then who was left in no boat
+                    report.words += heard + movement.in_no_boat_at_load(world)
+                    return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
     # a load to a tick checks its log on to the save's next mark (package 138, its third

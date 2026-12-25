@@ -51,7 +51,7 @@ from freesail.agents.agent import (
     make_bound,
     station_name,
 )
-from freesail.agents.harness import Harness
+from freesail.agents.harness import Harness, _with_leave
 from freesail.agents.journal import Journal, journal_of
 from freesail.core.events import Event, Severity
 from freesail.orders.errors import OrderError
@@ -293,6 +293,7 @@ class PlayerSeat:
     allow = Harness.allow
     disallow = Harness.disallow
     allow_general = Harness.allow_general
+    told_no = Harness.told_no
     disallow_general = Harness.disallow_general
     grants = Harness.grants
     granted_words = Harness.granted_words
@@ -308,8 +309,11 @@ class PlayerSeat:
         speaker: dict[str, str] | None = None,
     ) -> str:
         """`tell the officer ...`: the words are the player's to read in the log; kept
-        with what he was told, as the reading says them. `speaker` (package 41) is
-        another station telling him."""
+        with what he was told, as the reading says them, and the captain's by themselves
+        besides, for they alone are leave to do a thing. `speaker` (package 41) is another
+        station telling him."""
+        from freesail.world import reports
+
         a = self.agent
         words = " ".join(str(words).split())
         if not words:
@@ -320,14 +324,16 @@ class PlayerSeat:
             )
         if speaker is not None:
             who = f"{speaker['words'][:1].upper()}{speaker['words'][1:]}"
+            change = reports.keep_captains_word(self.world.ship, a, words, speaker)
             a.told.append(f"{who}, {speaker['place']}: {words}")
             self.note(f"Told by {speaker['words']}: {words}", kind="agent.told")
-            return f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+            line = f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+            return _with_leave(line, change, self.station.name)
+        change = reports.keep_captains_word(self.world.ship, a, words)
         a.told.append(words)
         self.note(f"Told by {by or officer}: {words}", kind="agent.told")
-        if by:
-            return f"By {by}: {officer} to the {self.station.name}: {words}"
-        return f"The captain to the {self.station.name}: {words}"
+        head = f"By {by}: {officer}" if by else "The captain"
+        return _with_leave(f"{head} to the {self.station.name}: {words}", change, self.station.name)
 
     def put_question(
         self,
@@ -428,7 +434,7 @@ class PlayerSeat:
         a.question = None
         a.deck, a.deck_tick, a.deck_stamp = False, None, ""
         a.deck_lost, self._deck_was = "", None
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         self.note(f"Stood down by {by}: {reason}.", kind="agent.stopped")
         extra = getattr(self.world.ship, "extra", None)
@@ -527,8 +533,8 @@ class PlayerSeat:
             # station with no deck at all
             # (the master's, the lookout's, a passenger's) is judged by its domain alone
             why = (
-                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}); an "
-                f"order waits for 'you have the deck'. {text!r} not carried out."
+                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}): "
+                f"{tools.no_deck_words(self.world, self, text)}. {text!r} not carried out."
             )
             return self._refused(text, why)
         text, why, _how = tools.judge(self.world, st.name, text, danger)
