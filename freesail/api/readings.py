@@ -4046,7 +4046,11 @@ def deck_words_for(world: Any, station: str | None) -> str:
     if cap is not None and not getattr(cap, "aboard", True):
         return "the deck nobody's"
     if station == "captain":
-        return "the deck yours"
+        # his who speaks there, but where he is a visitor aboard her (carried fault 365)
+        from freesail.world.movement import visitor_at_prompt
+
+        hers = visitor_at_prompt(getattr(world, "ship", None)) is not None and cap is not None
+        return f"the deck {cap.name}'s" if hers else "the deck yours"
     return "the deck the captain's"
 
 

@@ -703,3 +703,60 @@ def test_a_seat_held_is_alive_at_home_when_the_director_brings_its_man_off_the_s
     assert str(him.hull) == lynx.id and not h.visiting and lynx.agents[h.station.name] is h
     assert "no people are kept" not in order("where am i")
     assert "You are on the quarterdeck already" in order("go to the quarterdeck")
+
+
+@pytest.mark.parametrize("where", ["aboard her", "on the quay from her"])
+def test_a_visitor_eats_and_sleeps_in_his_own_body_and_not_in_her_captains(where):
+    """Carried fault 365, the play's reader on 24eda90b: the player, a visitor aboard the Lynx,
+    typed `sleep`, and Captain Pope went to the cabin; `eat` fed Captain Pope; and the same from the
+    quay."""
+    from tests.test_people import _behind
+
+    w, lynx = at_falmouth()
+    me, hers = w.people.captain, lynx.people.captain
+    M.put_aboard(w, me, lynx, "quarterdeck")
+    if where == "on the quay from her":
+        typed(w, "go ashore")
+        _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
+    assert typed(w, "how am i").kind != "order.rejected"
+    _behind(w, me.needs, awake=20)
+    before = hers.where
+    said = typed(w, "how am i").text
+    assert f"the deck {hers.name}'s" in said and "the deck yours" not in said, said
+    for line in ("eat", "drink", "sleep"):
+        assert typed(w, line).kind != "order.rejected", line
+    w.run(5)
+    mine = me.needs
+    assert mine.by_hand and mine.asleep == "below" and mine.ate and mine.drank
+    assert hers.where == before
+    assert not getattr(getattr(hers, "needs", None), "by_hand", False)
+    # at home again his own ship keeps them, and the other has no hand in it
+    typed(w, "say good morning")  # his next order wakes him
+    M.put_aboard(w, me, w.players, "quarterdeck")
+    w.run(5)
+    assert me.needs.by_hand and not me.needs.asleep
+
+
+def test_a_visiting_model_sleeps_and_his_own_ship_does_not_wake_him():
+    """...and by the same rule: his own ship's routine, which had him no longer among its stations,
+    let him go each second and so woke him, as the ship he was in took him in hand."""
+    from tests.test_people import _behind
+
+    w, lynx = at_falmouth()
+    glass = Reply(calls=[call("stand_by", until="a glass")])
+    sleep = Reply(calls=[call("stand_by", until="asleep below until called")])
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(w.own, officer_station(policy, world=w.own), Fake([glass, glass], when_done=sleep))
+    h.start()
+    him = w.stations.holder(h.station.name)
+    M.put_aboard(w, him, lynx, "quarterdeck")
+    w.run(120)
+    assert him.needs.by_hand
+    _behind(w, him.needs, awake=20)
+    _run_until(w, lambda: him.needs.asleep, 1.0)
+    assert h.visiting and him.needs.by_hand and him.needs.asleep == "below"
+    was = him.needs.awake_h
+    for _ in range(3):
+        w.run(61)
+        assert him.needs.by_hand and him.needs.asleep == "below"
+    assert him.needs.awake_h < was
