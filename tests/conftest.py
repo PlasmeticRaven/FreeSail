@@ -248,6 +248,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
             f"and_rides_there[{case}]"
             for case in ("4-200.0", "22-250.0")
         ),
+        # ...and a merchant let go of a set, asleep: three voyages sailed and sold, by the
+        # minute (48 s and 69 s)
+        *(
+            "test_prize_home.py::test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_"
+            f"home_by_the_tracks[{case}]"
+            for case in ("Plymouth-100", "Brest-300")
+        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",

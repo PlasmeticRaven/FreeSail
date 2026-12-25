@@ -401,3 +401,41 @@ These are the second reader's, and not mine. `prize-home` as shipped was sailed 
 **My own gate on this tip:** lint clean, and 1,586 tests passed, none failed, with the slow ones in: `test_prize_home`, `test_prizes`, `test_prize_court`, `test_prize_scenarios`, `test_squadrons`, `test_crews`, `test_brains`, `test_far_action`, `test_captains`, `test_captain_rules`, `test_water`, `test_business`, `test_court`, `test_captive`, `test_ports`, `test_primer`, `test_knowledge` and `test_company_moved`.
 
 **Not run by me:** the other known truths and the other 47 shipped days. None of them lets a prize go from a set, which is all that these three commits change. The branch's push check begins when this is pushed.
+
+## 16. What a captain asleep goes on believing (the cloud reader's must, 25 December)
+
+**The fault, new in a45bec40.** A merchant brig, no prize, was joined to the player's set and let go again off Falmouth. Her captain laid the last marks of the way in. Put to far detail, she went in by them, sold, traded out to Plymouth, sold there, and was bound for Falmouth again. Her far plan was then the two marks her captain had left from the first approach, "Falmouth outer road, Carrick Road": 36 miles across the land from Plymouth, 110 from Brest. The far plan asks her captain whether he was let go for this port. He slept, so nobody had told him that that voyage was over.
+
+**What else was stale on him.** Everything he had of the voyage he fell asleep on:
+
+| What he kept | Who trusted it |
+|---|---|
+| The marks he had laid, and how far along them he was | her far plan; and he himself, when he was woken |
+| Where he was bound | the question whether he was let go for this port, which compared the port's name alone |
+| The word that he was let go from a set | her far plan; and he, when he was woken |
+| The port he had weighed from, and the mark he was to anchor at | he, when he was woken |
+| That he was in no company, when she had been joined to a set again asleep | her far plan; and the rule that lets a ship go, which passed her over |
+
+**The mend closes the kind.** A voyage is given to a ship asleep in one place, `brains.FarCaptain.set_intent`: her cargo sold and another bought, her catch run home, her set lost, an order. That place now tells her captain (`Captain.told_asleep`), and he puts by what was the voyage's before, as he does awake at an order. Joined to a set asleep he is in company, with no marks and no leave to go in (`Captain.of_a_set_asleep`), and let go of it he is let go afresh. The port named again by an order, he is still let go for it, as he is awake. The reader's own mend was one line in the far plan. It would have closed the case, and left him the same marks to wake to.
+
+**Woken after such a voyage.** The brig sold at Falmouth, sailed for Plymouth, and was woken seven or eight miles out. Before, she held the marks for Falmouth's outer road and Carrick Road, and was still making for them an hour later. Now she lays her way to Plymouth from where she is. The marks he wakes with were the trunk's fault too, for any ship that trades on asleep, whether she was ever let go or not; the same mend cures it.
+
+**The round, and nothing forced.** `test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_home_by_the_tracks`: her own brain sells, buys and sails, and only the sea's minutes are given her. In to Falmouth, out to her port of lading, and in to Falmouth again, from Plymouth and from Brest. Each plan since is what any trader from there is given, and no line of it crosses the land but in a port's own water. On 590287e1's behaviour both rounds fail, by those two marks.
+
+**Beating, she is still over the land.** On the way home from Plymouth, with the wind south-west, her body asleep stands across Cornwall for some three hours on one tack. A brig never let go, sailed beside her, does the same to the minute. It is how any far ship beats, and the trunk's: her plan's lines are clear, and her boards between them are looked at by nobody.
+
+### The prize court and the player's own ship (`captive`)
+
+The lead asked what 372's mend does where the player is the one taken. The shipped `captive` was begun four miles off Brest's road, and the court's day brought forward.
+
+- The Amazon comes to an anchor in the road of Bertheaume. Her people are landed prisoners, and it is written in her own log that "le Conseil des prises at Brest will sit on her in 7 days".
+- On the day she is condemned, "a ship of Britain at war with the captors at the taking". She lies at her anchor after it, and nothing more is done to her.
+- The player, a prisoner aboard the Didon, reads the Didon's log, and so is told of the money: £14,355 by the eighths, into the Didon's purse, the captor's. Nothing is taken from the player or paid to the player.
+- One word of it is false: "the head money £0 (a merchantman)", of a frigate with 264 people landed. It is how the court speaks of any prize whose people were not counted at the taking, and the trunk's.
+- A save made after it opens as it was.
+
+**The shipped day does not change by it.** The court sits on the seventh day, and the day is one. On the trunk, in four hours of the same scene, no court is asked for: the Amazon follows the Didon in and is in distress two miles from the road.
+
+### Checked
+
+Eight breakages of the mend, one at a time, each caught: the marks kept, the word kept, the port weighed from kept, the port bound for kept, a set joined asleep not told, or told by half, the word struck off though the port is named again, and a captain told while he is awake. Nothing new is written in a save. What was run on this tip as a whole is in Report-CarriedFault313.md, whose commits stand on it.

@@ -5,6 +5,7 @@ from her set is told so, and her loss is told to the player as the loss of his p
 
 from __future__ import annotations
 
+import itertools
 import math
 from types import SimpleNamespace
 
@@ -15,9 +16,10 @@ from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
 from freesail.agents.remote import make_station
 from freesail.core import replay
 from freesail.ship.parts import SailState
+from freesail.world import brains as B
 from freesail.world import captains as C
 from freesail.world import squadrons as Q
-from freesail.world.crews import demote
+from freesail.world.crews import demote, mirror_far
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 from freesail.world.ships import approach_plan
@@ -749,3 +751,117 @@ def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_
     w.run(300)
     assert prize.captain.state in ("on passage", "beating")
     assert prize.captain.legs and "in company" not in prize.standing.books_loaded()
+
+
+def _a_merchant_let_go_and_asleep(off_falmouth, lading):
+    """A merchant brig in no one's charge, joined to the player's company off Falmouth, detached
+    by order and put to far detail while she makes for her port: (the world, her, her captain)."""
+    w, _prize, sq = _read(off_falmouth)
+    at = destination(w.players.position, 120.0, 900.0)
+    lat, lon = (f"{int(abs(x))} {abs(x) % 1 * 60:.2f}" for x in (at.lat_deg, at.lon_deg))
+    for order in (
+        f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for Falmouth',
+        f'ship "Nancy": intent trade 60 tons of wine from {lading} to Falmouth',
+        f'squadron "{sq.name}": join Nancy',
+        None,
+        f'squadron "{sq.name}": detach Nancy',
+    ):
+        if order is None:
+            w.run(180)
+            continue
+        e = w.world_order(order, "the test")
+        assert e.data["result"] == "done", e.text
+    w.run(300)
+    brig = w.vessels.find("Nancy")
+    captain = brig.crew.captain
+    assert captain.let_go_for("falmouth") and captain.legs and captain.state == "on passage"
+    w.scenario.crewed = {"range_nm": -2.0}
+    demote(w, brig)
+    return w, brig, captain
+
+
+def _left_to_herself(w, brig, hours, seen):
+    """The sea's minutes for her alone (`ships.Vessels.tick`), the rest of the sea at a stand:
+    her brain judges, her body moves, and nothing is ordered. `seen` is called every minute,
+    and ends it."""
+    for _ in range(int(hours * 60)):
+        w.clock.tick += 60
+        brig.brain.tick()
+        brig.tick(w, 60.0)
+        mirror_far(brig.crew)
+        if seen():
+            return
+    raise AssertionError(f"{hours} hours, and not there: {brig.brain.intent.words}")
+
+
+@pytest.mark.parametrize("lading, hours", [("Plymouth", 100), ("Brest", 300)])
+def test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_home_by_the_tracks(
+    off_falmouth, lading, hours
+):
+    """Left to herself asleep she goes in to Falmouth by the marks her captain had laid, sells,
+    trades out to her port of lading and is bound for Falmouth again: each plan since is what any
+    trader from there is given, no line of it across the land but in a port's own water, and she
+    comes in. OLD (a45bec40 to 590287e1): home again by "Falmouth outer road, Carrick Road", the
+    last two marks of the voyage before the last: 36 miles across the land from Plymouth, 110
+    from Brest."""
+    w, brig, captain = _a_merchant_let_go_and_asleep(off_falmouth, lading)
+    brain, planner, voyages = brig.brain, C.Planner(w), []
+
+    def marks():
+        return [leg[1:3] for leg in brig.plan if leg[0] == "to"]
+
+    assert [m[1] for m in marks()] == [leg.words for leg in captain.legs[captain.leg_i :]]
+
+    def seen():
+        if not voyages or voyages[-1][0] is not brain.intent:
+            voyages.append((brain.intent, captain.let_go_for(brain.intent.destination)))
+            if len(voyages) > 1:  # sold, bought, and under way
+                any_traders = planner.legs_for(
+                    brain.intent, brig.position, brain._departing, brain._berth_figures()
+                )
+                assert [m[1] for m in marks()] == [
+                    leg[2] for leg in B._plan_of_legs(any_traders) if leg[0] == "to"
+                ]
+                at = [m[0] for m in marks()]
+                assert bearing_and_distance(brig.position, at[0])[1] < 12 * units.NAUTICAL_MILE
+                assert all(planner.clear(a, b, 0.0, 0.0) for a, b in itertools.pairwise(at[:-1]))
+        return len(voyages) == 3 and brain.state == "in port" and brig.plan[0][0] == "anchor"
+
+    _left_to_herself(w, brig, hours, seen)
+    assert [v[0].destination for v in voyages] == ["falmouth", lading.lower(), "falmouth"]
+    assert [v[1] for v in voyages] == [True, None, None]
+    berth = w.ports.ports["falmouth"].anchorage.position
+    assert bearing_and_distance(brig.position, berth)[1] < units.NAUTICAL_MILE
+
+
+def test_fault_221_what_she_takes_up_asleep_is_told_to_her_captain(off_falmouth):
+    """The marks he had laid, the port he weighed from and the word that he was let go are of
+    the voyage he was on: on another they are put by, and he lays his own when he is woken; the
+    port named again, by an order to her, he is still let go to make his way into it. Of a set
+    again, he is in company, and let go of it he is let go afresh. OLD (590287e1): kept all of
+    it, and woken bound for Plymouth he stood back for Falmouth's outer road."""
+    w, brig, captain = _a_merchant_let_go_and_asleep(off_falmouth, "Plymouth")
+    brain, sq = brig.brain, w.squadrons.commanded_by(w.players.id)
+    captain._departing = "plymouth"
+    brain.set_intent("bound for Falmouth")
+    assert captain.intent is brain.intent and captain.legs == []
+    assert captain.let_go_for("falmouth")
+    w.world_order(f'squadron "{sq.name}": join Nancy', "the test")
+    brain.state = None  # judged afresh, as when she weighs or has done with a chase
+    w.run(60)
+    assert brain.state == captain.state == "in company"
+    assert not captain.let_go_for("falmouth")
+    sq.leave(w, str(brig.id), "the test")
+    assert captain.let_go_for("falmouth") and captain.state is None
+    brain.set_intent("trade 60 tons of tin from Falmouth to Plymouth")
+    brain._plan()
+    assert captain.intent is brain.intent and captain._departing == ""
+    assert not captain.let_go_for("plymouth")
+    brain.set_intent("trade 60 tons of wine from Plymouth to Falmouth")
+    assert not captain.let_go_for("falmouth")
+    brain.set_intent("trade 60 tons of tin from Falmouth to Plymouth")
+    brain._plan()
+    w.scenario.crewed = {"range_nm": 200.0}
+    w.run(180)
+    assert brig.crew.awake and captain.legs[-1].words == "the anchorage in the Sound"
+    assert "Falmouth outer road" not in [leg.words for leg in captain.legs]

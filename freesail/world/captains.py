@@ -2993,6 +2993,27 @@ class Captain(Judgement):
         let_go = self._business.get("from_company") if same_port else None
         self._business = {"from_company": let_go} if let_go else {}
 
+    def told_asleep(self, intent: Intent, words: str) -> None:
+        """A voyage her far brain took up while her hull slept (`brains.FarCaptain.set_intent`:
+        her cargo sold and another bought, her catch run home, her set lost), told to him as an
+        order gives it to him awake: the marks he had laid, the port he had weighed from and his
+        business were the voyage's before, and are put by. Told of none of it, he kept them: let
+        go of a set off Falmouth, a merchant who sold there, traded out and was bound for Falmouth
+        again was sent from Plymouth by his two last marks, across the land."""
+        was = self.intent.destination if self.intent is not None else ""
+        self.intent, self.intent_words = intent, words
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._departing, self._entry_stop, self._waiting_at_road = "", None, False
+        self._begin_again(same_port=intent.destination == was)
+
+    def of_a_set_asleep(self) -> None:
+        """Joined to a set while her hull slept (`brains.FarCaptain._enter`): in company, as he
+        would be awake, the marks of her own passage and the word that he was let go to make it
+        given up for her station, so that he is let go afresh from where the set has taken her."""
+        self.state = "in company"
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._business.pop("from_company", None)
+
     def let_go_for(self, port: str) -> Any:
         """Whether he was let go from his set to find his own way into this port (carried
         fault 221), and `PRIZE` for a prize: his to know awake, and her far brain's to ask

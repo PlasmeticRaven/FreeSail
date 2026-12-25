@@ -451,7 +451,16 @@ class FarCaptain(Judgement):
         self.planned = False
         self.vessel.saved_plan = None
         self.state = None
+        near = self._captain_asleep()
+        if near is not None and near.intent_words != self.intent_words:  # told of it by nobody
+            near.told_asleep(self.intent, self.intent_words)
         return f"the captain's intent: {self.intent.words}"
+
+    def _captain_asleep(self) -> Captain | None:
+        """Her hull's captain while she sleeps at far detail, whose passage is this brain's to
+        make; None for a ship awake, whose captain makes it, and for one never crewed."""
+        crew = getattr(self.vessel, "crew", None)
+        return None if crew is None or getattr(crew, "awake", True) else crew.captain
 
     # -- the tick ---------------------------------------------------------------------
 
@@ -528,6 +537,9 @@ class FarCaptain(Judgement):
         self.state = state
         self._state_entered = self.world.clock.tick
         self.history.append((self.world.clock.tick, state))
+        near = self._captain_asleep()
+        if state == "in company" and near is not None:
+            near.of_a_set_asleep()
         if state in _PLAN_STATES and state != "in company" and not self.planned:
             self._plan()
         resolve_state(self.vessel, state, self)
