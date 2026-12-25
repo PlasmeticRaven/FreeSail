@@ -7301,9 +7301,9 @@ She does only what the words say, and is read ten minutes after, and at 25. **On
 | `test_lateen_trim.py`, the tests of these faults, the fast ones | `e044a3a0` | 109 passed |
 | the same file, the tartanes' and the going-astern tests, with the slow ones | `e044a3a0` | 96 passed |
 | lint and format, whole tree | `e044a3a0` | clean |
-| the push check (2660) | `e044a3a0` | queued |
+| the push check (2660) | `e044a3a0` | stopped unfinished at 09:39 UTC, to free the runners (nudge 590); it says nothing of this code |
 
-**Left, before it could be named:** the nineteen files again on the last code; the trunk merged in (it merges without a conflict today; not done); a reader.
+**Left, before it could be named:** the nineteen files again on the last code; a push check on the named hash; the trunk merged in (it merges without a conflict today; not done); a reader.
 
 **What days move:** none that I know of, by reading and not by sailing. The new words are said only to a ship of whole lateens, and no shipped scenario or captain's trial carries one.
 
