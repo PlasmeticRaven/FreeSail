@@ -461,6 +461,13 @@ def test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost(two_far
         "hails the Bess (a cutter), whose captain nobody holds: 'what ship" in x for x in heard
     )
     w.run(first + D.TALK_S - w.clock.tick)  # ten minutes from the hail that woke it: a new talk
+    again = hails()
+    assert woken(dh, again)
+    # and the ten minutes begin again from that one: the next of the new talk is only heard
+    _stands_by_again(w, dh)
+    w.run(again + D.TALK_S - 60 - w.clock.tick)
+    assert not woken(dh, hails())
+    w.run(again + D.TALK_S - w.clock.tick)
     assert woken(dh, hails())
 
 
@@ -773,6 +780,15 @@ def test_a_dry_run_says_what_her_captains_words_would_do_and_does_nothing(ships)
         ("a hail and a strain warning", None, None),
         ("a hail before eight bells", None, None),
         ("a comet in the sky", None, None),
+        # the opposite of a hail (the local reader's first should)
+        ("out of hailing distance", None, None),
+        ("out of hail", None, None),
+        ("beyond hail", None, None),
+        ("she leaves hailing distance", None, None),
+        ("a hail unanswered", None, None),
+        ("a hail goes unanswered", None, None),
+        ("a hail is refused", None, None),
+        ("the hails stop", None, None),
     ],
 )
 def test_what_a_stand_by_that_speaks_of_a_hail_means(words, at_a_ship, above):
@@ -793,6 +809,17 @@ def test_the_stand_by_says_what_it_listens_for(ships):
         (oh, "a sail sighted", "until a sail sighted"),
     ):
         assert f"Standing by {said}" in h.stand_by(until)
+
+
+def test_a_stand_by_for_the_opposite_of_a_hail_is_refused_and_said_so(ships):
+    """Refused as on the trunk, at the director's station and at the ship's own: neither is left
+    asleep for an event it did not ask for."""
+    w, _ = scene(ships)
+    for h in (director_by(w, "a watch"), seat(w, officer, once(stand_by("a watch")))):
+        for until in ("out of hailing distance", "the brig is beyond hail", "a hail unanswered"):
+            said = h.stand_by(until)
+            assert "Standing by" not in said, said
+            assert h.agent.stand_by.words == "a watch"
 
 
 def test_a_ships_own_station_is_woken_by_a_hail_and_by_hailed_as_it_asked(ships):
