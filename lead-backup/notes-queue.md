@@ -3809,3 +3809,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 == 25 Dec 10:12 UTC ==
 - CHART SESSION (10:06, reached 10:10): d40faf3e IS RED on its own push check 51755515184 shard 2: tests/test_reckoning.py::test_a_cast_that_does_not_agree_within_the_doubt_keeps_the_account_and_widens_it_once (St Mary's mark's `bottom: sand` now indexed). MEND coming: ONE commit above d40faf3e (the mark states no ground). STAGE 2 (f94e4ed4) HOLDS d40faf3e: NO WHOLE RUN on it until the mend is merged ABOVE the stage (new commit on trial-7; readers keep f94e4ed4; delta = one line of data; chart's reader reads three commits). Triggers stamped 10:13 TO FIRE: chart trig_01BZJYga8pEe983RM4yorQbh, chart's reader trig_01MBKt669vca6DHSkwxnaUwf.
 - Lesson for the owner: a piece's own check caught a red the stage's whole run would have found hours later: keep checks on NAMED hashes running (as ruled); the stand-in is for congestion only.
+
+== 25 Dec 10:17 UTC ==
+- Nudge 593 pushed. NEXT NUDGE 594. NEXT FREE FAULT 399.
+- 138 NAMED f957e798 (comes in by the ships' MERGED TIP; conflicts with stage 2 in replay.py, world.py, conftest.py). View reader reads its three commits (trigger stamped 10:18 trig_01Y5PZer9ZMaquFKR1inMFwf TO FIRE); 138 told (trig_01R4kFtHBCVUbkMxCw7DhmYZ TO FIRE): run the 40 files on f957e798.
+- LOCAL READER ac31 RESUMED 10:16: older saves (owner's) through scratchpad/wt138r (fae628dd = trunk + f957e798) -> scratchpad/revSaves138/VERDICT.md. DO NOT REMOVE wt138r until its verdict is in. Local readers out: ac31, a347 (hails delta, old).
+- 134's join 0d43046d (5f12af7f + d40faf3e) pushed with skip: STAGE 3. NOTE d40faf3e is red -> chart's mend above it must also be on the stage.
+- PLAY READER early word: MUST on 718f36cb (wordings `the enemy nears hail`, `at hail` etc. slept through) -> hails' builder via nudge 593: one commit above 718f36cb, merged ABOVE stage 2.
+- STAGE 2 (f94e4ed4 on trial-7) NEEDS ABOVE IT before its whole run: the chart's mend (one commit above d40faf3e) + the hails' mend. Then whole run.
+- 10:15 check-in due: re-arm for ~10:50.
