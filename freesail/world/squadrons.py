@@ -652,6 +652,10 @@ class Squadron:
                 brain = getattr(body, "brain", None)
                 if brain is not None:
                     brain.planned, brain.state = False, None
+                    if not getattr(getattr(body, "crew", None), "awake", True):
+                        # her body moves before her brain judges again, and a far ship with
+                        # no plan is done with the sea: her own is laid now
+                        brain._plan()
                 continue
             if _aground(body):
                 lines += self._aground_lines(world, m)

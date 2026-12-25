@@ -566,6 +566,29 @@ def test_fault_372_a_prize_of_war_asleep_lies_there_till_the_reserved_fourth_is_
     assert prize.vessel.done and prize.vessel not in w.vessels.vessels
 
 
+@pytest.mark.parametrize("what", ["off her port", "her captor in"])
+def test_fault_221_let_go_asleep_in_company_she_goes_in_and_is_not_lost_from_the_sea(
+    off_falmouth, what
+):
+    """The prize asleep at her station when the rule lets her go: her passage is laid in that
+    minute, to the road and no farther, and she rides there. OLD (590287e1): she had no plan for
+    a second, and a far ship with none is done with the sea; the player was told that she parted
+    company to go in, and she was nowhere."""
+    w, prize, sq = _read(off_falmouth)
+    _asleep(w, prize.vessel)
+    w.run(120)
+    port, vessel = w.dealings.ports["falmouth"], prize.vessel
+    assert vessel.brain.state == prize.captain.state == "in company"
+    vessel.position = destination(port.outer_road.position, 165.0, 1.5 * units.NAUTICAL_MILE)
+    captor = port.anchorage.position if what == "her captor in" else vessel.position
+    w.players._position = destination(captor, 90.0, 400.0)
+    w.run(120)
+    assert not vessel.squadron and vessel in w.vessels.vessels and not vessel.done
+    assert [leg[2] for leg in vessel.plan if leg[0] == "to"] == ["Falmouth outer road"]
+    w.run(1800)
+    assert not prize.awake and _rides_in_the_road(w, prize)
+
+
 def _retaken(w, prize):
     """The prize, taken when she was bound for Falmouth, retaken by the player's ship, who is
     of her own nation again for it."""
