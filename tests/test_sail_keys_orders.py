@@ -782,3 +782,23 @@ def test_the_door_reads_a_name_by_the_lookouts_own_reading():
         assert sail_keys._norm(name).removeprefix("the ") == lookout._key(name), name
     assert {sail_keys._norm(s).removeprefix("the ") for s in SPELT} == {"fly"}
     assert all(sail_keys._norm(s) != "fly" for s in PARTED)
+
+
+@pytest.mark.parametrize("spelt", ["Flŷ", "F'ly", "Ｆｌｙ"])
+def test_the_typed_prompt_refuses_a_name_not_had_however_it_is_spelt(spelt):
+    """The typed prompt's own door (`ui.console`): the same guess typed there is refused in the
+    words the line is refused in on a sea where no ship is called so, printed to the one who
+    typed it; nothing is done and nothing of it goes into the log."""
+    import io
+
+    from freesail.ui.console import Console
+
+    a, b = _sea(WORDS, NEAR_NM), _sea(OTHERS, NEAR_NM)
+    done, logged = len(a.log.of_kind("helm.set")), len(a.log.of_kind("order.rejected"))
+    for form in ODD_FORMS:
+        line = form.format(spelt)
+        out = io.StringIO()
+        Console(a, out=out).handle_line(line)
+        assert b.submit(line).text in out.getvalue(), (line, out.getvalue())
+    assert len(a.log.of_kind("helm.set")) == done and not a.log.of_kind("bearing.taken")
+    assert len(a.log.of_kind("order.rejected")) == logged
