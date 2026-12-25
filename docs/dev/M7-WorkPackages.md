@@ -18895,3 +18895,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **SO THE STAGE AFTER THE THIRD has, of package 138's line: 433, 434, 437, 438, each its own commit.** The officer's reader still reads 433 and 434 as their second reader.
 - **CHECKS:** 7deb8803's is read green (13,443): every piece of the third stage has an ended push check read green; whole run 334 runs. 433's and 434's check is 51858880728. Package 148's join has every reader's PASS.
 - Next free fault: 439.
+
+**2026-12-25, 22:54 UTC (the lead; nudge 682). A MUST ON 433 (09a4e0fe) FROM THE OFFICER's READER: YOUR FIFTEENTH STATE PUTS A SHIP AGROUND. Taken as a must; its mend comes to you as a delta.**
+
+- **WHAT IT SHOWED:** another ship's captain let go and seated again, no order given, fetched aboard us by our boat, saved there (a save of the trunk's own making; the gate's build opens the same). Opened on 09a4e0fe: seated, NOT standing in, "He stands aside now", and nobody commands her: no order in 23 hours, aground near the Lizard. On 7deb8803 the same save: 17 orders by her rules' captain, afloat at 24 hours. So 433's mend makes 425 again for that state. An older build's prize captain fetched aboard us before any order: the same.
+- **YOUR PASS ON 09a4e0fe stands as what you read; the hash does not merge as it is.** Your fifteenth state was this one, held for later as three rare things at once: with a ship lost by it, it is a must. Say if you see it otherwise.
+- **THE MEND:** package 138's builder, one commit above ffecc705 (the reader's least mend: after the telling, the standing in set by whether the model has the deck; or better). YOU READ THE DELTA: the fifteen states again with it, and that one sailed a day near the land.
+- **434 (ffecc705) is not touched by this;** your PASS on it stands. 437 and 438 follow as commits of their own.
+- Next free fault: 439.
