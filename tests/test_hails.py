@@ -789,11 +789,79 @@ def test_a_dry_run_says_what_her_captains_words_would_do_and_does_nothing(ships)
         ("a hail goes unanswered", None, None),
         ("a hail is refused", None, None),
         ("the hails stop", None, None),
+        # a sail near enough to be spoken, which was read as a hail (the play's reader's should)
+        ("near enough to hail", "a sail within hail", "a sail within hail"),
+        ("close enough to hail", "a sail within hail", "a sail within hail"),
+        ("when she can be hailed", "a sail within hail", "a sail within hail"),
+        ("when we can hail her", "a sail within hail", "a sail within hail"),
+        ("a ship in hail", "a sail within hail", "a sail within hail"),
+        ("hailing range", "a sail within hail", "a sail within hail"),
+        # and words that no list of opposites had
+        ("a hail missed", None, None),
+        ("a hail declined", None, None),
+        ("a hail withdrawn", None, None),
+        ("the hail dies away", None, None),
+        ("too distant to hail", None, None),
+        ("the brig draws away from hail", None, None),
+        ("the brig stops hailing", None, None),
+        ("a hail of shot", None, None),
     ],
 )
 def test_what_a_stand_by_that_speaks_of_a_hail_means(words, at_a_ship, above):
     assert SR.hail_meant(words, above=False) == at_a_ship
     assert SR.hail_meant(words, above=True) == above
+
+
+SAYINGS = {
+    "a hail": (
+        *("a hail", "any hail", "the next hail", "my hail", "the captain's hail", "hailing"),
+        *("a hail made", "a hail is heard", "a hail comes", "a hail by trumpet"),
+        *("a hail from the Nancy", "a hail to another ship", "a hail between two ships"),
+        *("a ship hails", "someone hails", "the Nancy hails", "a merchant brig hails another"),
+        *("the captain of the Nancy hails", "the player's ship hails", "a ship is hailing"),
+        *("the player hails a ship", "the officer of the watch hails the Nancy"),
+        *("a ship is hailed", "the Nancy is hailed by the player", "a ship is spoken"),
+    ),
+    "hailed": ("hailed", "we are hailed", "a ship hails us", "the Nancy hails our ship"),
+    "a hail answered": (
+        *("a hail answered", "our hail is answered", "an answer to our hail"),
+        *("she answers the hail", "the Nancy replies to our hail"),
+    ),
+    "a sail within hail": (
+        *("a sail within hail", "within hail", "the brig comes within hail of us"),
+        *("at hailing distance", "a ship in hailing distance", "she is near enough to hail"),
+        *("she can be hailed", "we can hail her", "near enough to hail another"),
+    ),
+    "a hail from the masthead": ("the lookout hails the deck", "a hail from the masthead"),
+    "the pilot's hail": ("the pilot hails", "the pilot's hail"),
+}
+
+
+@pytest.mark.parametrize("event", SAYINGS)
+def test_a_hail_is_stood_by_for_in_a_whole_saying_and_one_word_more_is_refused(event):
+    """The one rule of it: what is not the whole of a saying is not read as one, whatever the
+    word is, for it may turn the saying round. So no list of such words is kept."""
+    for said in SAYINGS[event]:
+        for lead in ("", "when "):
+            assert SR.hail_meant(lead + said, above=False) == event, lead + said
+        for more in ("missed", "no more", "too late", "zyx", "and a shower", "within the hour"):
+            assert SR.hail_meant(f"{said} {more}", above=False) is None, f"{said} {more}"
+
+
+@pytest.mark.parametrize("until", ("near enough to hail", "she can be hailed", "a ship in hail"))
+def test_an_officer_who_asks_for_a_sail_near_enough_to_hail_is_woken_as_she_comes(until):
+    """Played: taken for a hail, the words left him asleep as a cutter came within hail of him."""
+    w = hove_to_world()
+    oh = seat(w, officer, once(stand_by(until)))
+    e = w.world_order(
+        'ship: a cutter "Lark" of Britain at 49 30.2 N 5 30 W, bound for Falmouth, '
+        "intent: bound for Falmouth"
+    )
+    assert e.data.get("result") == "done", e.text
+    w.run(65)
+    within = of_kind(w.log, "sail.within_hail")
+    assert within and not of_kind(w.log, "hail.made")
+    assert woken(oh, within[0].tick)
 
 
 def test_the_stand_by_says_what_it_listens_for(ships):

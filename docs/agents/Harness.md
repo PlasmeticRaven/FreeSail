@@ -976,9 +976,11 @@ answered`, `the private signal made`, `the private signal made to us` (or `chall
 package 136), `the private signal answered`, `the private signal right`, `the private signal
 wrong`, `hailed` (a hail to this ship), `a hail` or `a sail spoken` (any hail: made from this
 ship, heard on her deck, or heard across the water between two others), `a hail answered`, `a
-light seen`, `a gun heard`. A stand-by takes a hail in any natural words (`a ship hails`, `we are
-hailed`, `when the captain hails a ship`) and its answer says what it listens for: *Standing by
-until a hail (any hail: made from this ship, or heard on her deck)*. A station's own hail does not
+light seen`, `a gun heard`. A stand-by takes a hail in any plain saying of one (`a ship hails`, `we
+are hailed`, `when the captain hails a ship`; `near enough to hail` is a sail within hail), and its
+answer says what it listens for: *Standing by until a hail (any hail: made from this ship, or heard
+on her deck)*. Any other words with a hail in them are refused with the list of the events, for a
+word more may mean the opposite (`a hail missed`). A station's own hail does not
 end its own stand-by. For a standing order `at a hail` is a hail to the ship: her own fires none of
 hers, and a hail between two other ships is not heard by her.
 

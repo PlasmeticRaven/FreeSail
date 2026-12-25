@@ -40,42 +40,109 @@ __all__ = ["any_hail", "hail_armed", "hail_meant", "own_hail", "register"]
 ANY_HAIL = "a hail"
 _ANY_HAIL_KINDS = {"kind": "hail.heard", "also": ("hail.made", "sail.spoke")}
 
-# A stand-by's words that speak of a hail, and what each kind of them means, the first that
-# answers. What bounds the wait, or denies it, is not read as a hail alone: it is refused, as
-# before, rather than taken for less than it says.
-_NOT_A_HAIL_ALONE = re.compile(
-    r"[,;:\d]|\b(?:and|or|if|no|not|nor|never|unless|without|except|before|after|within the|bells?|"
-    r"minutes?|hours?|glass|glasses|watch|squalls?|showers?|storms?)\b"
+# A stand-by for a hail is one of a few **whole sayings**, and any other words that have a hail in
+# them are refused with the list of events: a word more may turn a saying round ("a hail missed",
+# "too distant to hail"), and there is no end to such words. A saying is made of who hails or is
+# hailed, the hail, to whom, and what is done with it. Who is a pronoun, or a ship or a person of
+# her; after `the`, `a` or `our`, any one word, so that a ship may be named ("the Nancy").
+_KIND = (
+    r"(?:(?:other|strange|merchant|enemy|british|french|spanish|dutch|danish|american|[a-z]+'s) )?"
 )
-# Words that say the opposite: a sail out of hail, a hail that nobody answers, the hails at an end.
-# Refused too, for the nearest event would be the one that is not waited for.
-_NO_HAIL = re.compile(
-    r"\b(?:out of|outside|beyond|past|clear of|far|lost?|los(?:e|es|ing)|leav(?:e|es|ing)|left|"
-    r"unanswered|unheard|(?:refus|ignor|ceas)(?:e|es|ed|ing)|fail(?:s|ed|ing)?|"
-    r"stop(?:s|ped|ping)?|end(?:s|ed|ing)?|opens|done|silent|silence)\b|\b(?:is|are|be) over\b"
+_ONE = (
+    r"(?:ship|sail|vessel|stranger|boat|brig|sloop|schooner|frigate|cutter|lugger|consort|prize|"
+    r"merchantman|man of war|captain|officer|other)"
 )
-_HAIL_MEANT = (
-    (re.compile(r"\bpilot"), "the pilot's hail"),
-    (re.compile(r"\b(?:masthead|lookout)\b"), "a hail from the masthead"),
-    (re.compile(r"\bwithin hail\b|\bhailing distance\b"), "a sail within hail"),
-    (re.compile(r"\b(?:answer|answers|answered|reply|replies|replied)\b"), "a hail answered"),
-    (re.compile(r"^hailed$|\bwe are hailed\b|\bhails? (?:us|me|our ship|this ship)\b"), "hailed"),
-    (re.compile(r"\bhail(?:s|ed|ing)?\b|\bspoken\b|\bspeaks?\b.*\b(?:ship|sail)\b"), ANY_HAIL),
+_WHO = (
+    r"(?:she|he|we|they|i|somebody|someone|anybody|anyone|another|"
+    rf"(?:any|another|one|some|this|that|my|her|his) {_KIND}{_ONE}|"
+    rf"(?:a|an|the|our) {_KIND}(?:man of war|[a-z-]+)(?: of (?:the|a) [a-z-]+)?)"
+)
+_TO_US = r"(?:us|me|our ship|this ship)"
+_WHOM = rf"(?:{_TO_US}|her|him|them|{_WHO})"
+_A_HAIL = (
+    r"(?:(?:a|an|any|another|the|one|some|our|my|her|his|(?:the )?[a-z]+'s) )?"
+    r"(?:(?:next|first|new) )?(?:hails?|hailing)"
+)
+_HAILS = r"(?:hails?|hailed|(?:is|are) hailing|ha(?:s|ve) hailed)"
+_DISTANCE = r"(?:hail|hailing distance|hailing range)"
+_COMES = r"(?:is|are|comes?|gets?|draws?|closes?|lies|passes)"
+_HAIL_MEANT = tuple(
+    (re.compile("|".join(rf"(?:{saying})" for saying in sayings)), event)
+    for sayings, event in (
+        (
+            (
+                rf"(?:the|a) pilot(?:'s (?:boat|cutter))? {_HAILS}(?: {_WHOM})?",
+                r"(?:(?:the|a) )?pilot(?:'s)? hail",
+                r"(?:a|the) hail (?:from|by|of) (?:the|a) pilot",
+            ),
+            "the pilot's hail",
+        ),
+        (
+            (
+                rf"the (?:masthead|lookout) {_HAILS}(?: the deck| {_TO_US})?",
+                r"(?:the )?(?:masthead|lookout)(?:'s)? hail",
+                r"(?:a|the) hail (?:from|by|of) the (?:masthead|lookout)",
+            ),
+            "a hail from the masthead",
+        ),
+        (
+            (
+                rf"(?:{_WHO} (?:{_COMES} )?)?(?:within|in|into|at|to) (?:easy )?{_DISTANCE}"
+                rf"(?: of {_WHOM})?",
+                r"hailing (?:distance|range)",
+                rf"(?:{_WHO} (?:{_COMES} )?)?(?:close|near) enough "
+                rf"(?:to hail(?: {_WHOM})?|to be hailed|for a hail)",
+                rf"{_WHO} can (?:be hailed|hail(?: {_WHOM})?)",
+            ),
+            "a sail within hail",
+        ),
+        (
+            (
+                rf"{_A_HAIL} (?:(?:is|has been) )?answered(?: by {_WHO})?",
+                rf"(?:an|any|the|her|his) (?:answer|reply) to {_A_HAIL}",
+                rf"{_WHO} (?:answers?|repl(?:y|ies) to) {_A_HAIL}",
+            ),
+            "a hail answered",
+        ),
+        (
+            (
+                r"hailed",
+                rf"(?:we are|{_TO_US} (?:is|are)|i am) hailed(?: by {_WHO})?",
+                rf"{_WHO} {_HAILS} {_TO_US}",
+                rf"{_A_HAIL} to {_TO_US}",
+            ),
+            "hailed",
+        ),
+        (
+            (
+                rf"(?:there is |{_WHO} (?:hears?|makes?|gives?) )?{_A_HAIL}"
+                r"(?: (?:is |has been )?(?:made|given|heard|received)| comes)?"
+                rf"(?: (?:from|by|to|of) {_WHOM}| between (?:(?:two )?other |two )?(?:ships|sail)"
+                r"| by (?:the )?trumpet| across the water)*",
+                rf"{_WHO} {_HAILS}(?: {_WHOM})?",
+                rf"(?:{_WHO} )?(?:is|are|has been) hailed(?: by {_WHO})?",
+                rf"(?:{_WHO} )?(?:(?:is|has been) )?spoken(?: by {_WHO})?",
+            ),
+            ANY_HAIL,
+        ),
+    )
 )
 
 
 def hail_meant(words: str, above: bool) -> str | None:
     """The event a stand-by means by words that speak of a hail ('a ship hails', 'we are hailed',
-    'when the captain hails a ship'), or None for words that speak of none, or of more than one
-    thing. `above` is the director's, bound to no ship: to it 'hailed' is any hail too, for it is
-    never hailed itself (carried fault 346: told that it stood by for a hail, it listened for one
-    made to the player's ship alone, and slept through the captain's own)."""
-    said = " ".join(str(words).lower().split()).replace("officer of the watch", "officer")
-    if _NOT_A_HAIL_ALONE.search(said) or _NO_HAIL.search(said):
-        return None
+    'when the captain hails a ship', 'near enough to hail'), or None: for words that speak of
+    none, and for any that are not the whole of one of the sayings (`_HAIL_MEANT`), which are
+    refused rather than taken for less than they say, or for the opposite. `above` is the
+    director's, bound to no ship: to it 'hailed' is any hail too, for it is never hailed itself
+    (carried fault 346: told that it stood by for a hail, it listened for one made to the
+    player's ship alone, and slept through the captain's own)."""
+    said = " ".join(str(words).lower().replace("\u2019", "'").split())
+    said = said.replace("officer of the watch", "officer")
     if not re.search(r"\bhail|\bspoken\b", said):
         return None
-    meant = next((event for pattern, event in _HAIL_MEANT if pattern.search(said)), None)
+    said = re.sub(r"^(?:when|whenever|once|as soon as|on|at) ", "", said)
+    meant = next((event for sayings, event in _HAIL_MEANT if sayings.fullmatch(said)), None)
     return ANY_HAIL if above and meant == "hailed" else meant
 
 
