@@ -447,22 +447,66 @@ def visitor_at_prompt(ship: Any) -> str | None:
     )
 
 
-def unheard_from_the_shore(ship: Any) -> str | None:
-    """A visitor ashore, who speaks to the people of the ship he came from: nobody aboard hears him
-    (his words were logged as her captain's, on her quarterdeck). None for anybody aboard."""
+def out_of_hearing(ship: Any) -> str | None:
+    """Of whoever speaks at the prompt from the shore, or in the boat on the way: that nobody aboard
+    the ship he speaks to can hear him (his words were logged as her captain's, on her quarterdeck).
+    None for one aboard, or in her boat at her side; and none for the player's own hand, where a
+    model has her captain's station and it is he that is ashore."""
     from freesail.orders.prompt import world_of
+    from freesail.world import knowledge
     from freesail.world.hearing import own_hull
 
     world = world_of(ship)
     actor = (getattr(ship, "extra", None) or {}).get("order_actor") or "captain"
     person = person_of_actor(world, actor)
-    if person is None or person.aboard:
+    if person is None or person.aboard or _in_the_boat_at_the_side(world, person):
+        return None
+    if actor == "captain" and knowledge.players_person(world) is None:
         return None
     return (
         f"You are {where_words(world, person)}, too far off for anybody aboard the "
-        f"{hull_name(hull_of(world, own_hull(world)))} to hear you. 'come aboard' brings a boat "
-        "for you, and 'hire a waterman' takes you off in his."
+        f"{hull_name(hull_of(world, own_hull(world)))} to hear you, and her orders are given "
+        "aboard. 'come aboard' brings a boat for you, and 'hire a waterman' takes you off in his."
     )
+
+
+# What is said to her people, or kept by them, and wants one who is there to say it (the lead's
+# nudges 522 and 540): a word to a station, a leave, the deck given or taken; a standing order set,
+# changed or belayed, and a sheet posted, which are orders of her deck given later: "every glass
+# then weigh", entered from the quay, sailed her without her captain. A draft is his own paper; what
+# stands he may read; and to stop or resume a model's seat is the player's hand, no captain's word
+SAID_TO_HER_PEOPLE = {
+    "station": frozenset(
+        {
+            "ask",
+            "tell",
+            "you have the deck",
+            "i have the deck",
+            "you may",
+            "you may not",
+            "you may work the ship",
+            "you may not work the ship",
+        }
+    ),
+    "standing": frozenset(
+        {
+            "standing order",
+            "belay standing order",
+            "resume standing order",
+            "strike standing order",
+            "belay all standing orders",
+        }
+    ),
+    "book": frozenset({"post the book"}),
+}
+
+
+def wants_her_people(verb: str, of: str, visiting: bool) -> bool:
+    """Whether an order is one that her people must hear, or keep, to do it. A visitor speaks to her
+    stations as one of her company does not: all of it is unheard from the shore."""
+    if visiting and of == "station":
+        return True
+    return verb in SAID_TO_HER_PEOPLE.get(of, ())
 
 
 def hand_on_her(world: Any, actor: str | None) -> bool:

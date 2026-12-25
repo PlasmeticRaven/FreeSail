@@ -68,7 +68,7 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
     from freesail.standing import grammar as standing
     from freesail.world import orders as world_channel
 
-    _refuse_a_visitor(ship, text)
+    _refuse_by_who_and_where(ship, text)
     if world_channel.recognises(text):
         if " ".join(text.lower().split()).rstrip(".") in ("captain: carry on", "captain, carry on"):
             # the player's own hand given back (decision 41): `captain: carry on` is the
@@ -507,23 +507,27 @@ def _set_by_its_own_order(ship: Ship) -> str:
     return "".join(out)
 
 
-def _refuse_a_visitor(ship: Any, text: str) -> None:
+def _refuse_by_who_and_where(ship: Any, text: str) -> None:
     """The one place where a visitor's words, aboard another ship or ashore from her, are looked at,
-    before any reader has them (carried fault 343; the lead's ruling of 24 December 2026: nothing in
-    normal play gives anyone another ship's captain's voice). What he may say is listed
-    (`movement.visitors_own`), and all else is her captain's and is refused, whichever reader takes
-    it: when each reader asked for itself, one that did not was a way round (her book, drafted and
-    posted by a visitor, weighed her anchor). Words no reader takes go on to be told so."""
+    and her own captain's to her people from the shore, before any reader has them (carried fault
+    343; the lead's ruling of 24 December 2026: nothing in normal play gives anyone another ship's
+    captain's voice). What a visitor may say is listed (`movement.visitors_own`), and all else is
+    her captain's and is refused, whichever reader takes it: when each reader asked for itself, one
+    that did not was a way round (her book, drafted and posted by a visitor, weighed her anchor).
+    What nobody aboard can hear is refused by where he is (`movement.wants_her_people`). Words no
+    reader takes go on to be told so."""
     from freesail.world import movement
 
-    refusal = movement.visitor_at_prompt(ship)
-    if refusal is None or movement.captive_at_prompt(ship):
+    if movement.captive_at_prompt(ship):
         return  # a captive is no visitor: he is refused as one, by each reader and `check`
+    refusal, ashore = movement.visitor_at_prompt(ship), movement.out_of_hearing(ship)
+    if refusal is None and ashore is None:
+        return
     verb, of = _whose_order(ship, text)
-    if verb and not movement.visitors_own(verb, of):
+    if refusal is not None and verb and not movement.visitors_own(verb, of):
         raise OrderError(refusal)
-    if of == "station" and (unheard := movement.unheard_from_the_shore(ship)):
-        raise OrderError(unheard)
+    if ashore is not None and movement.wants_her_people(verb, of, refusal is not None):
+        raise OrderError(ashore)
 
 
 def _whose_order(ship: Any, text: str) -> tuple[str, str]:
@@ -538,7 +542,9 @@ def _whose_order(ship: Any, text: str) -> tuple[str, str]:
     if world_channel.recognises(text):
         said = " ".join(text.lower().split()).rstrip(".")
         return ("carry on", "the captain") if said.endswith("carry on") else ("", "")
-    if standing.recognises(text) or standing.bare_book_sentence(ship, text) is not None:
+    if said := standing.recognises(text):
+        return said, "standing"
+    if standing.bare_book_sentence(ship, text) is not None:
         return "standing order", "standing"
     for reads, of in (
         (lambda: signals.recognises(text, ship), "signals"),

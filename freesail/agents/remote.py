@@ -398,7 +398,7 @@ class Seat:
         from freesail.world.movement import is_a_visitors
 
         h = self.harness
-        if h is None or h._home is None or is_a_visitors(h.station):
+        if h is None or h.agent.released or h._home is None or is_a_visitors(h.station):
             return False
         return str(h._home[0]) == harness_mod.hull_id_of(self.world)
 

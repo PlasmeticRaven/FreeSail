@@ -392,6 +392,45 @@ def test_her_own_captain_gives_no_order_of_her_deck_from_the_quay():
         assert e.kind == "order.rejected" and "You are ashore at Falmouth" in e.text, e.text
 
 
+@pytest.mark.parametrize("brings", ["come aboard", "hire a waterman"])
+def test_from_the_quay_her_captain_leaves_no_order_for_later_and_tells_her_people_nothing(brings):
+    """The play's reader on 24eda90b (nudge 540): `weigh` was refused him there, and "every glass
+    then weigh" was entered in her book, and she sailed without him. The same of a sheet posted, and
+    of every word to her people: "you may weigh", "I have the deck"."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    assert (
+        typed(w, 'standing order "keep": every glass then heave the lead').kind == "standing.given"
+    )
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == "shore" and not w.dealings.boat.away, 3.0)
+    for line in (
+        'standing order "w": every glass then weigh',
+        'belay standing order "keep"',
+        'resume standing order "keep"',
+        'strike standing order "keep"',
+        "belay all standing orders",
+        'post the book "n"',
+        "tell the officer of the watch to weigh",
+        "ask the officer of the watch how she lies",
+        "you may weigh",
+        "you may work the ship",
+        "you have the deck",
+        "I have the deck",
+    ):
+        e = typed(w, line)
+        assert e.kind == "order.rejected" and "her orders are given aboard" in e.text, e.text
+    # what he entered aboard stands and is done, and he may read it, and draft what he will
+    assert '"keep"' in typed(w, "standing orders").text
+    assert typed(w, 'draft a book "n": every glass then weigh').kind == "book.drafted"
+    w.run(1860)
+    assert "never fired" not in typed(w, "standing orders").text
+    # ...and either road brings him off, to give her orders again
+    assert typed(w, brings).kind != "order.rejected"
+    _run_until(w, lambda: me.aboard, 3.0)
+    assert typed(w, 'strike standing order "keep"').kind == "standing.struck"
+
+
 def test_a_visiting_model_posts_no_sheet_and_its_questions_are_its_own():
     """The chart's reader on f88509f7: a visiting model whom its own captain had told "to weigh"
     could post a sheet in the other ship's book; and a visitor's question reached a model as her
