@@ -87,7 +87,7 @@ A captain who says any of these after "tack ship" means "not yet". The builder d
 - `test_knowledge.py`, fast tier: 126 passed.
 - `test_checkpoint.py`, fast tier: 14 passed; slow tier: 9 passed.
 - `test_replay.py`, `test_officer.py`, `test_captain.py`, fast tier: 116 passed (2 slow ones left out, not run).
-- `test_knowledge.py`, slow tier (27 tests): still running as this is pushed; the count follows in a second commit.
+- `test_knowledge.py`, slow tier (27 tests): 27 passed.
 - `ruff check .`: all checks passed.
 
 ## NOT CHECKED
