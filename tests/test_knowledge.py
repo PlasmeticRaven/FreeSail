@@ -2570,8 +2570,8 @@ TOLD_IN_TURN = (
     (("if she closes our course ahead, luff",), "luff", True),
     (("I shall take in the royals; set the topgallants",), "take in the royals", False),
     (("tack ship", "I shall tack ship myself"), "tack ship", False),
-    # held for his word, it gives none and ends none (nudge 501)
-    (("tack ship", "tack ship when I give the word"), "tack ship", True),
+    # held for his word, it gives none, and holds what he had given before (nudge 516)
+    (("tack ship", "tack ship when I give the word"), "tack ship", False),
     # a word that forbids its own clause forbids no other; and other ways of taking back
     (("cease firing and tack ship",), "tack ship", True),
     (("cease firing then steer north",), "steer north", True),
@@ -3179,6 +3179,20 @@ def test_an_older_save_hears_what_a_standing_order_said_for_the_captain(
         assert tools.told_order(g, s.station.name, "wear ship") is (before == "you may wear ship")
 
 
+def test_an_older_save_hears_a_line_of_the_captains_book():
+    """...and what the captain's own book says for him, which speaks as a standing order does."""
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit("you may tack ship")
+    w.run(2)
+    e = w.submit(f"tell the {s.station.name} belay that", actor="captain's rule 'the deck'")
+    assert e.kind == "agent.told", e.text
+    assert not any("belay that" in str(i.get("order")) for i in w.inputs)
+    _of_an_older_build(w, s.agent, s.agent.told, ["tack ship"])
+    assert reports.heard_at_load(w) == []
+    assert not tools.told_order(w, s.station.name, "tack ship")
+
+
 @pytest.mark.parametrize("kind", ["agent.said", "agent.answered"])
 def test_an_older_save_hears_the_captains_answer_to_his_officer(kind):
     """What else is in no list of the World's inputs: the answer of a model captain, or of the
@@ -3274,6 +3288,41 @@ def test_a_word_that_runs_on_does_not_hold_the_game(said):
     took = perf_counter() - began
     assert f"after the first {leave._MOST_WORDS} words was not read for orders" in e.text
     assert took < 5.0, took  # some tenths on a quiet machine
+
+
+def test_a_forbidding_after_a_case_is_heard_and_so_is_he_may():
+    """The local reader's musts on 0d08a853, as it played them (nudge 516): told "while I am below
+    do not set the royals, or heave to", the officer might heave to; and "he may heave to" was
+    nothing, and the log said nothing of it."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    e = w.submit(f"tell the {his} while I am below do not set the royals, or heave to")
+    assert not tools.told_order(w, his, "heave to"), e.text
+    for words in ("he may heave to", "that he may heave to", "he has my leave to heave to"):
+        w.submit("you may not heave to")
+        e = w.submit(f"tell the {his} {words}")
+        assert "may heave to" in e.text and tools.told_order(w, his, "heave to"), e.text
+    w.submit(f"tell the {his} he may not heave to")
+    assert not tools.told_order(w, his, "heave to")
+    for words in ("only with the captain's leave", "only after you have my word"):
+        w.submit(f"you may heave to {words}")
+        assert not tools.told_order(w, his, "heave to"), words
+
+
+@pytest.mark.parametrize(
+    "gave, back", [("you may let go the best bower", "let go"), ("you may set the royals", "set")]
+)
+def test_an_order_taken_back_by_its_name_alone_is_taken_back_of_whatever_thing(gave, back):
+    """`you may not let go` after `you may let go the best bower` took nothing back."""
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit(gave)
+    allowed = gave.removeprefix("you may ")
+    assert tools.told_order(w, s.station.name, allowed)
+    e = w.submit(f"you may not {back}")
+    assert "taken back" in e.text, e.text
+    assert not tools.told_order(w, s.station.name, allowed)
 
 
 def test_a_thing_allowed_by_name_is_that_thing_and_no_other():
@@ -3524,7 +3573,6 @@ NO_ORDER = (
     "the enemy had to {}",
     "you were right to {}",
     "I will tell you when to {}",
-    "leave it to me to {}",
     "the frigate to windward is to {}",
     "the admiral ordered the squadron to {}",
     "the day we {} I shall dance a jig",
@@ -3585,6 +3633,11 @@ PLAINLY = (
     "the officer has leave to {}",
     "the mate has my order to {}",
     "he is to {}",
+    "he may {}",
+    "that he may {}",
+    "he has my leave to {}",
+    "that he has my leave to {}",
+    "he has the captain's leave to {}",
     "they are to {}",
     "the captain orders you to {}",
     "the captain wants you to {}",
@@ -3699,6 +3752,39 @@ HELD = (
     "{} only on my order",
     "{} when I tell you",
     "{}, but only at my signal",
+    # by the captain's name, and said after "only" in other ways (the local reader's, nudge 516)
+    "{} only with the captain's leave",
+    "{} only after you have my word",
+    "{} only when you have my word",
+    "{} only when you hear from me",
+    "{} only at my bidding",
+    "{} only after asking me",
+    "{} only when the captain says so",
+    "{} only if the captain says so",
+    "{} only on the captain's word",
+    "{} when the captain gives the word",
+    "{} on the captain's order",
+    "{}, but not without my leave",
+    "{}, but only after you have my word",
+    "{}, but only at my bidding",
+    "{}, but not till I come up",
+    "{}, but not till I say",
+)
+# The four places where a class gives way: the leave that stands there, and beside each a "no", a
+# taking back or a waiting that does not (the local reader's M1 is the last of them)
+GIVES_WAY = (
+    ("{} only if the wind backs", "{} only if I send word"),
+    ("{} only", "only never {}"),
+    ("do not wait for me, {}", "do not wait for me to {}"),
+    ("do not wait, {}", "do not wait, and do not {}"),
+    ("{} without delay", "{} not without my word"),
+    ("{} with no delay", "without my leave you are not to {}"),
+    ("you may {} if there is no wind to trim to", "if there is no wind do not {}"),
+    ("you may {} while there is no sail near", "while I am below do not set the jib, or {}"),
+    ("you may {} if nobody hails", "if it blows do not set the jib, or {}"),
+    ("{} when she is close", "when she is close do not wear ship, or {}"),
+    ("{} until she comes up", "until I come up do not wear ship, set the jib, or {}"),
+    ("{} because it blows", "because it blows no one is to set the jib and {}"),
 )
 
 
@@ -3720,8 +3806,11 @@ def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked)
 
     assert not [w for w in PLAINLY if not may(w)]
     assert not [w for w in (*BARRED, *HELD) if may(w)]
-    assert not [w for w in BARRED if may("{}", w)]
-    assert not [w for w in HELD if not may("{}", w)]
+    # ...and his latest word governs: what he had given before is ended by a "no", and held by a
+    # wait for his word (the lead's ruling, nudge 516)
+    assert not [w for w in (*BARRED, *HELD) if may("{}", w)]
+    assert not [w for w, _no in GIVES_WAY if not may(w)]
+    assert not [w for _yes, w in GIVES_WAY if may(w) or may("{}", w)]
 
 
 @pytest.mark.parametrize("asked", ["set the royals", "tack ship", "steer west", "heave to"])

@@ -1191,7 +1191,7 @@ def disallow_by_name(ship: Any, agent: Any, grant: Any, said: str, gone: Any = (
     words = {x.n for x in before if x.grant is not None and x.grant in gone}
     left = [x for x in before if x.n not in words]
     if hasattr(ship, "parts") and not (grant.key or grant.words):
-        left = leave.without(ship, load_vocabulary(), left, grant.verb)
+        left = leave.without(ship, load_vocabulary(), left, grant.verb, said)
     _keep(agent, left)
     change = keep_captains_word(ship, agent, f"you may not {said}")
     now = {x.text for x in _kept(agent)}
