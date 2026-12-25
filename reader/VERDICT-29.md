@@ -100,7 +100,7 @@ For the rest it does as it says: every order short of hands is told as before, a
 
 ### The mend, d046defb: PASS
 
-My four pairs are told again, "tack ship" behind the braces too. The random orders in six ships: all 44 that waited, and all 41 of a second seed, are told; none told twice, none falsely: whatever was said to wait did wait, and whatever was told nothing was begun at once. Those short of hands are told as before. `test_officer` whole: 87 passed.
+My four pairs are told again, "tack ship" behind the braces too. The random orders in six ships: the 44 of my early word are all told, and so are the 40 of a second seed; 7 more waited their turn and then fell short, and were told both times; none told twice, none falsely: whatever was said to wait did wait, and whatever was told nothing was begun at once. Those short of hands are told as before. `test_officer` whole: 87 passed.
 
 **e887b72c: PASS.** 225 questions put by a model and by the player at the officer's seat without the deck, on deck and below: the same answers but for five that name who holds the station. No sail's, yard's or mast's state is told. Asleep, the model is told that it is asleep; the player's own word wakes the player.
 
@@ -111,7 +111,7 @@ My four pairs are told again, "tack ship" behind the braces too. The random orde
 
 ## What ran
 
-On the stage, the slow too: `test_no_frames`, `test_a_captains_notes`, `test_own_company`, `test_brains`, `test_officer`, `test_captain`, `test_stays_below`: **208 passed**. Twelve plants, all caught. On the mends: `test_crews` and `test_captain` on c60ee3da and `test_officer` on d046defb, whole, none failed; one more plant, not caught, the should above.
+On the stage, the slow too: `test_no_frames`, `test_a_captains_notes`, `test_own_company`, `test_brains`, `test_officer`, `test_captain`, `test_stays_below`: **208 passed**. Twelve plants, all caught. On the mends: `test_crews` and `test_captain` on c60ee3da, whole, 54 passed; `test_officer` on d046defb, whole, 87 passed; one more plant, not caught, the should above.
 
 ## Not under reading, seen and left
 
