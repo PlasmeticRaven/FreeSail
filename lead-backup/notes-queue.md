@@ -3805,3 +3805,7 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 134's 5f12af7f NOT on stage 2 (conflict with d40faf3e; join asked) -> stage 3 with 138's tip, the prize, 395, 148's tip, the merged tip, 152.
 - Ended checks read before the cut: 51742912897, 51758711725, 51747390406 all green, no FAILED lines.
 - I AM USING THE PROPOSED READERS' SCOPE (three bins, no mays, one round) ON STAGE 2's READINGS before the owner's formal word: TELL THE OWNER PLAINLY.
+
+== 25 Dec 10:12 UTC ==
+- CHART SESSION (10:06, reached 10:10): d40faf3e IS RED on its own push check 51755515184 shard 2: tests/test_reckoning.py::test_a_cast_that_does_not_agree_within_the_doubt_keeps_the_account_and_widens_it_once (St Mary's mark's `bottom: sand` now indexed). MEND coming: ONE commit above d40faf3e (the mark states no ground). STAGE 2 (f94e4ed4) HOLDS d40faf3e: NO WHOLE RUN on it until the mend is merged ABOVE the stage (new commit on trial-7; readers keep f94e4ed4; delta = one line of data; chart's reader reads three commits). Triggers stamped 10:13 TO FIRE: chart trig_01BZJYga8pEe983RM4yorQbh, chart's reader trig_01MBKt669vca6DHSkwxnaUwf.
+- Lesson for the owner: a piece's own check caught a red the stage's whole run would have found hours later: keep checks on NAMED hashes running (as ruled); the stand-in is for congestion only.
