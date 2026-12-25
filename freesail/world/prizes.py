@@ -600,7 +600,10 @@ def _give_intent(world: Any, vessel: Any, words: str, role: str) -> None:
     if brain is None and str(getattr(vessel, "id", "")) == players_id(world):
         brain = None  # the player's ship is awake always: no far brain for her (60: his now)
     elif brain is None:
-        brain = FarCaptain(_root(world), vessel, words, role=role)
+        # words no form reads ("keep company with the Hasard") are a free intent here as they
+        # are below: read strictly, a prize with no captain of her own stopped the game at the
+        # second she was taken (carried fault 315)
+        brain = FarCaptain(_root(world), vessel, words, role=role, free=True)
         vessel.brain = brain
         vessel.intent_words = brain.intent_words
     elif brain is not None:
