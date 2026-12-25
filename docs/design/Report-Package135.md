@@ -7013,3 +7013,11 @@ probe; the boat, the lugs, the xebec and 284 change the page alone.
 
 **For the pilots' readers:** the deck view's eye stands within 0.6 m of the main boom on seven
 ships, and within 0.1 m on the two schooners. The proposal's last part but one has the figures.
+
+---
+
+## To the ships session: the table of lookouts (25 December 2026)
+
+**Written:** `docs/design/Table-Lookouts.md`, on this branch, for carried fault 356. It corrects me:
+three ships want their lookout lowered, the smack and the two tartanes, and not seven. And
+`height_of_eye` is also how tall every ship is seen, so step 2 must part the two.
