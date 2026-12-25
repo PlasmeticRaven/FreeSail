@@ -1062,7 +1062,8 @@ def unanswered_minute(world: Any) -> None:
             if e.kind == "hail.made":
                 if e.actor == "sim" and e.tick <= due and not data.get("doubt"):
                     made.setdefault(vid, e)
-            elif e.kind in ("hail.heard", "hail.unanswered") or not data.get("own"):
+            elif not data.get("own"):
+                # an answer of hers, a hail of hers, or the word that none came, said already
                 if vid not in made:  # after the last hail that is due
                     answered.add(vid)
         for vid, e in made.items():

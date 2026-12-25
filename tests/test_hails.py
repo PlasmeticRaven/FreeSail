@@ -868,10 +868,19 @@ def _player_below(w) -> None:
     assert w.people.effective_place(w.people.captain) == "cabin"
 
 
+def _player_asleep_on_deck(w) -> None:
+    """So long without sleep that he drops where he stands, on his own quarterdeck."""
+    man = w.people.captain
+    _behind(w, w.needs.take_in_hand(man), awake=60)
+    w.run(61)
+    assert man.needs.asleep == "where he is"
+    assert w.people.effective_place(man) == "quarterdeck"
+
+
 OURS = "His Majesty's ship Amazon. And what ship is that?"
 
 
-@pytest.mark.parametrize("away", (_player_asleep, _player_below))
+@pytest.mark.parametrize("away", (_player_asleep, _player_below, _player_asleep_on_deck))
 def test_the_officer_of_the_watch_answers_with_her_name_for_a_captain_not_on_deck(ships, away):
     """Fault 320's own case: nobody at her deck stations but a player asleep, or below. The
     officer answers in the same second, on her log as his and on the hailer's as hers; her
