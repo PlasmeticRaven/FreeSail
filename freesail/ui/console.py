@@ -914,6 +914,8 @@ class Console(FaultKeeper):
             seat = getattr(self.world, "player_seat", None)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
+            # his order wakes a sleeping player before the door reads it (`sail_keys.heard`)
+            sail_keys.heard(self.world, actor)
             line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None and sail_keys.by_a_key(line):
                 self._print(sail_keys.refused(self.world, line, guess, actor).line())

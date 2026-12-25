@@ -1508,3 +1508,54 @@ def test_a_stations_guess_kept_in_its_act_replays_to_the_game_played(tmp_path):
     assert loaded.log.digest() == w.log.digest()
     again = [e.text for e in loaded.log.of_kind("order.rejected") if "chase the Renard" in e.text]
     assert again == refused and refused
+
+
+ASLEEP_ORDERS = ("chase the {}", "give chase to the {}", "lay her aboard: the {}")
+
+
+@pytest.mark.parametrize("door", ["the page's driver", "the typed prompt"])
+@pytest.mark.parametrize("seat", [None, "officer"], ids=["the captain", "seated at the officer's"])
+def test_a_sleeping_players_guess_is_not_carried_out(door, seat):
+    """The local reader of the mirror, its third must, older than the mirror: the player asleep
+    in the cabin, the Fly half a mile off and her name not had: `chase the Fly`, `give chase
+    to the Fly` and `lay her aboard: the Fly` were OBEYED, where a made-up name was refused.
+    The door read the order while he still lay below, where both its readings were refused for
+    the place alike, and took it for no guess; the game then woke him and found her. His order
+    wakes him before the door reads it now: on a sea with the Fly and on the same sea without,
+    each order is answered alike, the log is alike, the helm is not touched, and he is awake."""
+    import io
+
+    from freesail.agents.seat import seat_player
+    from freesail.ui.console import Console
+    from freesail.ui.server import Driver
+    from freesail.world.knowledge import players_person
+
+    for form in ASLEEP_ORDERS:
+        told = []
+        for w in _twin_seas(NEAR_NM):
+            heard: list[Any] = []
+            w.needs.listen(heard.append)  # a driver listening: the player is at the prompt
+            w.run(60)
+            if seat:
+                seat_player(w, seat, "browser")
+            d, out = Driver(w), io.StringIO()
+            d.hold()
+            console = Console(w, out=out)
+            w.run(60)
+            cap = players_person(w)  # the captain, or the officer whose seat the player has
+            cap.needs.awake_h, cap.needs.at = 40, w.clock.tick
+            d.submit("sleep")
+            assert cap.needs.asleep, (seat, w.people.state_words(cap))
+            log, helm = len(w.log.all()), len(w.log.of_kind("helm.set"))
+            line = form.format("Fly")
+            if door == "the page's driver":
+                answer = d.submit(line).text
+            else:
+                before = len(out.getvalue())
+                console.handle_line(line)
+                answer = out.getvalue()[before:]
+            wrote = [(e.kind, e.text, e.actor) for e in w.log.all()[log:]]
+            told.append((answer, wrote, bool(cap.needs.asleep), cap.where))
+            assert len(w.log.of_kind("helm.set")) == helm, (line, wrote)
+        assert told[0] == told[1], form
+        assert not told[0][2], "he gave an order and is still asleep"

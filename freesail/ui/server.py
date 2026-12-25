@@ -715,6 +715,8 @@ class Driver(FaultKeeper):
             # order takes a sail's name (`door_order`)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
+            # his order wakes a sleeping player before the door reads it (`sail_keys.heard`)
+            sail_keys.heard(self.world, actor)
             given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None and sail_keys.by_a_key(text):
                 # the door's own word about a key, in the game's shape: to the asker alone

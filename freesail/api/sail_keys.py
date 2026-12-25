@@ -603,6 +603,22 @@ def _book_order(world: Any, ship: Any, line: str, actions: list[str]) -> tuple[s
     return given, None
 
 
+def heard(world: Any, actor: str) -> None:
+    """What the giving of an order changes before it is read, done before the door reads it:
+    the player who gives an order is awake (`World.submit` tells the needs so, and they wake
+    him and put him back where he turned in from). The door's question and the game's answer
+    are then asked of one state. Before this the door read the order while he still lay in the
+    cabin, where every order is refused for the place alike, took the line for no guess, and
+    the game then woke him, stood him on the quarterdeck and found the ship by a name the deck
+    had not had: `chase the Fly` from a sleeping player was carried out (carried fault 175,
+    the local reader's third must; the same on the trunk). It does not look at the order's
+    words, so it is the same whatever ship is on the sea; the game's own hearing after it
+    finds him awake and does nothing more."""
+    needs = getattr(world, "needs", None)
+    if needs is not None and hasattr(needs, "heard_order"):
+        needs.heard_order(actor)
+
+
 def by_a_key(text: str) -> bool:
     """Whether the order names a sail by a key the door served: its refusal is then the door's
     own word about the key (`refused`), which no sea without her has."""
