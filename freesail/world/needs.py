@@ -698,7 +698,8 @@ class NeedsKeeper:
         """He wakes: called, by his own order, or rested. Called, he goes back where he turned
         in from: the call carries him up. Rested, or by his own order, he wakes in his berth, and
         comes up by his own word (the owner, 24 December 2026, carried fault 314). Returns the
-        words, told to the player."""
+        words, told to the player. In the ticks a game played under an older build, every waking
+        carries him up, as it did there (`_before_314`)."""
         n = needs_of(p)
         if not n.asleep:
             return ""
@@ -706,7 +707,7 @@ class NeedsKeeper:
         n.asleep = ""
         back = n.turned_in_from
         n.turned_in_from = ""
-        if called and back and back != _place(self.world, p):
+        if (called or self._before_314()) and back and back != _place(self.world, p):
             p.where = back
         rested = "rested, " if why == "rested" or n.awake_h <= 0.0 else ""
         here = _place(self.world, p)
@@ -721,6 +722,14 @@ class NeedsKeeper:
             if agent is not None:
                 agent.notices.append(text)
         return text
+
+    def _before_314(self) -> bool:
+        """Whether this tick was played under a build from before carried fault 314's mend, by the
+        mark in the save (`World.wakes_below_from`): a replay of it wakes people as the play did."""
+        from freesail.agents.harness import game_of
+
+        world = game_of(self.world)
+        return int(world.clock.tick) < int(getattr(world, "wakes_below_from", 0) or 0)
 
     def _any_asleep(self) -> bool:
         people = getattr(self.world, "people", None)
@@ -747,9 +756,8 @@ class NeedsKeeper:
         n = getattr(p, "needs", None)
         if n is None or not n.by_hand or not n.asleep:
             return False
-        below = n.asleep == "below"
         self.wake(p, holder, "")
-        return below
+        return bool(PLACES.get(_place(self.world, p), PLACES["deck"]).below)
 
     def roused(self, e: Event) -> None:
         """A line of the log that would wake a model asleep below wakes a player, and carries him up
@@ -764,6 +772,8 @@ class NeedsKeeper:
         loud = e.severity is Severity.URGENT or reach_of(e.kind) == "wakes"
         if not (loud or words or e.kind == REPORT_CALLED) or not self._any_asleep():
             return
+        if self._before_314():
+            return  # he slept through it, and his next order woke him
         for p, holder in self.stationed(prompt=True):
             n = getattr(p, "needs", None)
             if n is None or not n.by_hand or not n.asleep:

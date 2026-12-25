@@ -391,6 +391,10 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     _set(h, decode(encoded))
     if driven:
         h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
+        if "agent.stand_by" in encoded:
+            # his stand-by ended or was taken anew in play: what this world left due for the one
+            # before it (he woke rested, an urgent need) was read there, and would end the next
+            h._stand_by_due = None
     sync = getattr(h, "_sync_captain", None)
     if callable(sync):
         sync()

@@ -378,3 +378,120 @@ def test_a_captain_nobody_plays_any_more_comes_on_deck_by_himself():
     mine.where = "cabin"
     M.comes_up_by_himself(w.own, mine)
     assert mine.pending is None
+
+
+# ---------------------------------------------------------------------------
+# The door's reader on 07af3106 (the lead's nudge 513)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("listening", [True, False], ids=["the page listens", "nobody listens"])
+def test_the_officers_book_sends_for_the_player_and_his_first_order_is_obeyed(listening):
+    """M1, in the reader's words: "Mr Pearce sends for the captain: land close ahead!"; ten minutes
+    on the captain was asleep still, and "wear ship" was refused him from his cabin."""
+    from freesail.world import reports
+
+    w, me, told = _player_asleep("frigate-36")
+    if not listening:
+        w.needs.listeners.clear()
+    assert reports.send_for_the_captain(w, "land close ahead!", "land.close")
+    assert "sends for the captain: land close ahead" in w.log.all()[-1].text
+    assert not me.needs.asleep and me.where == "quarterdeck"
+    e = w.submit("wear ship")
+    assert "go on deck" not in e.text and "cabin" not in e.text, e.text
+
+
+def test_a_model_that_woke_rested_is_not_woken_again_by_the_load(monkeypatch):
+    """M2: by its stations' acts a game loaded had the waking still due, and the first look after
+    the load ended whatever the station stood by for."""
+    w, h, him = _officer_asleep()
+    _until(w, lambda: not him.needs.asleep)
+    w.run(90)
+    assert h.agent.standing_by and h.agent.stand_by.words == "a glass"
+    data = json.loads(json.dumps(w.save()))
+    copy = replay.replay(data, ship_factory, road=replay.BY_ACTS)
+    g = copy.agents[h.station.name]
+    assert g._stand_by_due is None
+    assert g.agent.standing_by and g.agent.stand_by.words == "a glass"
+    before = len([e for e in copy.log if e.kind == "agent.resumed"])
+    copy.run(60)
+    assert len([e for e in copy.log if e.kind == "agent.resumed"]) == before
+    assert g.agent.standing_by
+
+
+def _of_a_build_before(data: dict) -> dict:
+    """A save of a build from before the mark: what it did not write, taken out."""
+    data = json.loads(json.dumps(data))
+    assert data.pop("wakes_below_from") is not None
+    for entry in data["inputs"]:
+        entry.pop("slept", None)
+    return data
+
+
+def test_an_older_save_of_a_player_woken_by_his_order_replays_as_it_was_played():
+    """M3: every waking carried him up in the older build, and the orders he gave then were carried
+    out; replayed under this one's rule they were refused him from his cabin."""
+    from freesail.world.needs import NeedsKeeper
+
+    w = at_sea("topsail-schooner", 13)
+    w.wakes_below_from = 10**9  # played under the rule before
+    w.run(3900)  # awake an hour and more, so that he may turn in
+    me = w.people.captain
+    assert w.submit("sleep").kind == "needs.answer" and me.where == "cabin"
+    w.record("urgent", "land.close", "Breakers right ahead!")
+    assert me.needs.asleep, "the older build let a player sleep through it"
+    w.run(300)
+    assert w.submit("set the jib").kind != "order.rejected" and me.where == "quarterdeck"
+    assert w.submit("take in the jib").kind != "order.rejected"
+    w.run(300)
+    data = _of_a_build_before(w.save())
+    copy = replay.replay(data, ship_factory)
+    him = copy.people.captain
+    assert copy.wakes_below_from == data["end_tick"] + 1 and NeedsKeeper._before_314(copy.needs)
+    assert him.where == "quarterdeck" and not him.needs.asleep
+    assert [e.text for e in copy.log if e.kind == "order.rejected"] == []
+    # ...and from there it goes on under this build's rule, and saves both
+    copy.run(3900)
+    assert copy.submit("sleep").kind == "needs.answer"
+    copy.submit("set the jib")
+    assert him.where == "cabin"
+    again = replay.replay(json.loads(json.dumps(copy.save())), ship_factory)
+    assert again.wakes_below_from == data["end_tick"] + 1
+    assert again.people.captain.where == "cabin"
+
+
+@pytest.mark.parametrize("road", [replay.BY_TRANSCRIPT, replay.BY_ACTS])
+def test_an_older_save_of_a_model_that_woke_rested_replays_as_it_was_played(road, monkeypatch):
+    """M3 for a model: it woke rested on the quarterdeck, and gave its orders from there."""
+    from freesail.core.world import World
+
+    monkeypatch.setattr(World, "wakes_below_from", 10**9)
+    w, h, him = _officer_asleep()
+    _until(w, lambda: not him.needs.asleep)
+    w.run(120)
+    assert him.where == "quarterdeck"
+    data = _of_a_build_before(w.save())
+    monkeypatch.undo()
+    for block in data["agents"] + data["station_acts"]:
+        _without(block, "called_up")
+    copy = replay.replay(data, ship_factory, road=road)
+    assert copy.stations.holder(h.station.name).where == "quarterdeck"
+    assert copy.log.digest() == w.log.digest()
+
+
+def _without(d, word: str) -> None:
+    for k in [k for k in d if str(k).endswith(word)] if isinstance(d, dict) else ():
+        d.pop(k)
+    for v in d.values() if isinstance(d, dict) else d if isinstance(d, list) else ():
+        _without(v, word)
+
+
+def test_an_older_save_opened_by_its_checkpoint_keeps_the_mark_for_what_was_played(tmp_path):
+    w = at_sea("topsail-schooner", 13)
+    w.run(120)
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+    path.write_text(json.dumps(_of_a_build_before(w.save())), encoding="utf-8")
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert copy.wakes_below_from == w.clock.tick + 1 == copy.save()["wakes_below_from"]

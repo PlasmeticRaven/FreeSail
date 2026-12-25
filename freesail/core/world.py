@@ -589,6 +589,10 @@ class World:
     # and replayed without a word. None as the class default: a checkpoint from before
     # the stamp loads with it and is given [None, this build].
     played_under: list[Any] | None = None
+    # The tick from which one who wakes by himself, or by his own order, wakes in his berth and
+    # comes up by his own word (carried fault 314): nought, but in a game begun under a build
+    # where every waking carried him up (`core.replay._waking_as_played`, `NeedsKeeper.wake`).
+    wakes_below_from: int = 0
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -3084,6 +3088,8 @@ class World:
             # one keeps that door for the ticks it was played under
             "world_order_door": 2,
             "world_order_door_from": int(self.__dict__.get("world_order_door_from") or 0),
+            # the tick from which one who wakes by himself wakes in his berth (carried fault 314)
+            "wakes_below_from": int(self.wakes_below_from),
             # the player's pencil on the chart (package 37n), for the chart alone; a replay
             # makes none of it, and the door that draws the chart takes it up from here
             "chart_marks": [dict(m) for m in self.chart_marks],
