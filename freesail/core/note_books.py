@@ -28,7 +28,7 @@ from collections import Counter
 from itertools import islice
 from typing import Any
 
-from freesail.agents.journal import Journal, journal_of
+from freesail.agents.journal import Journal, holders_journal
 from freesail.world.hulls import world_of
 
 DIRECTOR = "director"  # the log every station's prose stands in as well
@@ -96,7 +96,7 @@ def journal_of_note(world: Any, entry: dict[str, Any], old: OldNotes | None, at:
     if d.get("of") is not None:
         return journal_by_key(world, (str(d["of"]), station), station)
     if old is None:
-        return journal_of(world, station)
+        return holders_journal(world, station)
     return old.journal(world, entry, at)
 
 
@@ -336,7 +336,7 @@ class OldNotes:
         for hid, name in sorted(names, key=lambda n: (n[0] != ship, n)):
             hull = acts.hull_by_act_id(world, hid)
             if hull is not None and _visitor(name) is None:
-                yield journal_of(hull, name)
+                yield holders_journal(hull, name)
         if which is None and not closed_by and at not in self.unsure:
             aboard = {
                 id(j): j
@@ -344,7 +344,7 @@ class OldNotes:
                 if (j := getattr(h, "journal", None)) is not None and j.station == station
             }
             if len(aboard) < 2:
-                yield next(iter(aboard.values()), None) or journal_of(world, station)
+                yield next(iter(aboard.values()), None) or holders_journal(world, station)
 
 
 def _anothers_now(world: Any, ship: str, name: str, journal: Any) -> bool:
@@ -393,7 +393,7 @@ def _held_by(world: Any, ship: str, name: str, station: str) -> Any:
     if hull is not None:
         journal = (hull.__dict__.get("agent_journals") or {}).get(name)
         if journal is None and name == station:
-            journal = journal_of(hull, station)
+            journal = holders_journal(hull, station)
         if journal is not None and journal.station == station:
             return journal
     return None

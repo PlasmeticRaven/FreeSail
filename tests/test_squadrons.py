@@ -282,6 +282,13 @@ def test_the_commodores_book_signals_a_straggler_and_she_makes_sail():
     assert any("ships astern to make more sail" in words for _, words in harpy.story)
     w.run(600)
     assert any("made sail" in words for _, words in nancy.story), nancy.story
+    # ...and no other of the convoy: the signal is made to her by her pennants (nudge 526). They all
+    # made sail at it, and drew away from the ship that was to come up
+    others = [v for v in w.vessels.active() if v.id not in (nancy.id, harpy.id)]
+    assert len(others) >= 2
+    made = [v.name for v in others if any("by the Harpy's signal" in words for _, words in v.story)]
+    assert not made, made
+    assert not [v.name for v in others if any(h.book == "answer" for h in v.signals.flying)]
     w.run(11400)
     assert nancy.id not in sq.stragglers and "rule:straggler" not in sq.made
     assert off_station_m(w, sq)[nancy.id] <= Q.STATION_TOLERANCE_M
@@ -608,13 +615,28 @@ def test_the_business_follows_the_players_ship_across_the_regions_edge_and_carri
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(7, "data/ships/topsail-schooner.yaml", sc)
+    # seed 1: at 7 the mid-Channel's draws end in traders alone since ships are made for St Malo
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -629,12 +651,17 @@ def test_the_business_follows_the_players_ship_across_the_regions_edge_and_carri
         v = w.vessels.get(m)
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     for _ in range(18):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             break
     assert b.region == "channel-mid", (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before  # the mid-Channel peopled once on entering it
+    # and peopled it was, not given the one ship of the hour's draw, which falls there too: her
+    # traders, and a convoy with her escort (a region not peopled was found by the want of any
+    # trader while Weymouth and St Malo stood alone here, and by nothing with the two ports added)
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     for m in convoy.members:
         v = w.vessels.get(m)
         assert v is not None and not v.done, m

@@ -665,6 +665,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ui.console.Pace",
         "freesail.ui.guard.Guard",
         "freesail.ui.guard.PageGuard",
+        "freesail.ui.guard.Unframed",
         "freesail.ui.harbour.Door",
         "freesail.ui.harbour.Harbour",
         "freesail.ui.harbour._Job",
@@ -681,6 +682,10 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.pictures.Picture",
         "freesail.agents.pictures.Seat",
         "freesail.agents.pictures.SeatPainter",
+    ),
+    "a name asked of a picture, marked in the call's own copy of what was asked and let go with "
+    "the call: the transcript has the words as asked, and the refusal is in plain words": (
+        "freesail.agents.pictures.NotInSight",
     ),
     "the library's and the tools' tables, built from the code": (
         "freesail.agents.tools.Page",
@@ -772,12 +777,21 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.standing.grammar._Match",
         "freesail.world.captains.Planner",
         "freesail.world.crews._FarBody",
+        "freesail.world.orders.HerCaptain",
         "freesail.world.orders.Judged",
         "freesail.world.orders.WorldOrder",
         "freesail.world.ordnance.Ask",
         "freesail.world.ordnance.Part",
         "freesail.world.regimes.BerthFigures",
         "freesail.world.relations._PlayersShip",
+    ),
+    "the captain's words as they are read: what stands is kept with the station as plain values "
+    "(`AgentState.leaves`), and what is remembered of a reading is the module's": (
+        "freesail.world.leave.Change",
+        "freesail.world.leave.Heard",
+        "freesail.world.leave.Leave",
+        "freesail.world.leave._Clause",
+        "freesail.world.leave._Remembered",
     ),
     "a family's base, of which nothing in a game is itself one": (
         "freesail.evolutions.scripts.Script",

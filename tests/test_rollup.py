@@ -486,3 +486,21 @@ def test_a_stations_own_words_are_never_rolled_up():
     assert not kept(world.record("routine", "agent.said", "Aye.", actor="the second lieutenant"))
     Harness(world, second, Fake([Reply()], loop=True), save=None)
     assert kept(world.record("routine", "agent.said", "Aye, sir.", actor="the second lieutenant"))
+
+
+def test_the_players_own_lines_at_a_station_are_kept_as_a_models_there_are():
+    """The player at the officer's station is logged as "the officer of the watch (the player)":
+    a routine line of his went into the hour's roll-up at speed, where a model's was shown (the
+    play reader, 23 December, with carried fault 295). A hand of no station's is rolled up."""
+    from freesail.agents.seat import seat_actor, seat_player
+    from freesail.core.events import kept
+    from tests.test_officer import chart_world
+
+    world = chart_world()
+    his = seat_player(world, "officer of the watch").station.name
+
+    def line(actor: str):
+        return world.record("routine", "query.reading", "The wind: SW.", actor=actor)
+
+    assert kept(line(f"the {his}")) and kept(line(seat_actor(his)))
+    assert not kept(line("sim")) and not kept(line("the sailmaker (the player)"))

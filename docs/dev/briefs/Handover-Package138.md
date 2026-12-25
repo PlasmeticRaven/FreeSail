@@ -1,15 +1,15 @@
 # Hand-over: package 138, from the first builder's session to a fresh one
 
-25 December 2026. The lead checks it before the first session stops. It is true of the tip 289d1f9c, and is one commit of words above it.
+25 December 2026. The lead checks it before the first session stops. It is true of the commit a7ac1213.
 
 Read first: `Brief-Package138.md` (this folder), then the reports named here. The register of faults is `docs/dev/CarriedForward-M7.md` (the lead's: do not edit it), and the trunk's copy is newer than this branch's. Read on the trunk too `docs/dev/MilestonePlan.md`, which says what is built now and what waits for a later gate.
 
 ## 1. Where the work stands
 
-- **The branch** is `claude/pkg-138`. **The tip that is named is 289d1f9c**: the trunk's be8fab3c, and this package's line above it. The lead took it on 25 December at 11:55 UTC.
+- **The branch** is `claude/pkg-138`. **The commit that is named is a7ac1213**: one commit of words above cd548447 (two classes ruled on), which is over the ships session's joined line 312261d2 with 76163b37 and 5bcfb490. This package's own last tip, 289d1f9c, is in it.
 - **The branch's head is not the tip.** The head is a merge that takes the branch on to the tip, and its message says which hash is named. Its files are the tip's to the byte, but for this page. The lead merges the named hash and never the head.
-- **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --quiet <tip> HEAD` (this page apart); push.
-- **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked. They keep cd548447 so too: two classes ruled on for the lead's third combined stage, over the ships session's 312261d2 and two other pieces. That one is merged by the lead, by its hash.
+- **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --stat <tip> HEAD` shows this page and nothing else; push. Look at it before the push and not after: where something was kept by a merge that changes no file (`-s ours`), git takes its files as dealt with, and a tip built above it merges without them. The head is then set to the tip's files by hand: `git read-tree -u --reset <tip>`, this page put back, and a commit that says so.
+- **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked.
 - **What is awaited:** the ships session's merged tip, 312261d2, has 289d1f9c in it and was read on 25 December. Two faults of the joining were found, and theirs to mend in one commit above it: a player brought off the shore by their own ship's boat without their seat (`Dealings._voice_elsewhere`), and a false sentence of a prize's captain lost with her in the replay (`replay._empty_at_home`). The lead gives that commit's hash, and this package reads it once: the player home with seat and record by the checkpoint and both replays and at the next save's load; the false sentence gone, and a watch that was held to the save's end still said.
 - **What the line carries:** carried faults 252, 264, 300, 302, 329, 342, 345 and 307. Each has its `docs/design/Report-CarriedFault<number>.md`, but 300 and 342, which are told in their neighbours' and in their commits.
 

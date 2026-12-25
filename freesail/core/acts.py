@@ -260,6 +260,33 @@ def order(world: Any, text: str, actor: str, said: str | None, routine: bool) ->
     return e
 
 
+def with_its_person(h: Any) -> None:
+    """A station's move to the ship its person is in, made as it is taken again
+    (`movement.station_with_its_person`): an act of its own, which a replay makes again. What it
+    writes is the move's, and not journaled besides."""
+    from freesail.world.movement import station_with_its_person
+
+    was, name = h.world, h.station.name
+    with aside(was):
+        moved = station_with_its_person(h)
+    if moved:
+        record(was, name, "with_its_person", True)
+
+
+def seat_at(world: Any, station: str) -> Any:
+    """The seat an act was written for: the one at the station, else the one that was let go under
+    that name in this ship and has gone from her with its man since. In an older build it stayed
+    where it was, and whoever was seated there next left under that name, for good it may be (the
+    journals' reader on f8be637e; nudge 529). None for none."""
+    from freesail.agents.harness import harnesses_of, hull_id_of
+
+    here = (getattr(world, "agents", None) or {}).get(station)
+    if here is not None:
+        return here
+    at = (hull_id_of(world), station)
+    return next((h for _hull, h in harnesses_of(world) if h._let_go_at == at), None)
+
+
 # An order's event where it is refused (`World.submit`).
 REFUSED = "order.rejected"
 
@@ -270,10 +297,14 @@ def _held_station(world: Any, station: str) -> bool:
     alone, since every ship has a captain and an officer of the watch. A harness aboard her
     whose own station at home has the name is its holder too, come or gone in that act."""
     agents = getattr(world, "agents", None) or {}
-    if station in agents:
+    if seat_at(world, station) is not None:  # one let go here and gone with its man besides
         return True
     return any(
-        (home := getattr(h, "_home", None)) is not None and home[1].name == station
+        (home := getattr(h, "_home", None)) is not None
+        and home[1].name == station
+        # come home let go, in the act of being taken again, which is written under the visitor's
+        # name he had (`with_its_person`)
+        or (getattr(h, "_let_go_at", None) or ("", ""))[1] == station
         for h in agents.values()
     )
 
@@ -485,6 +516,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
             return None
+        if self._waits_as and fn.__name__ == "start":
+            self._take_its_turn()  # at its station, before its first act is written there
         if self._start_at is not None and fn.__name__ != "start":
             # made at a replay's beginning and not yet seated: its first act is its seating
             # (`start`). What it did before was put down as that, and a game loaded and saved
@@ -506,6 +539,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                 # at the end of the outermost act (the state is journaled before each
                 # order besides, which is all an act in the middle could have read)
                 _sync(world)
+                if self.world is not world:
+                    _sync(self.world)  # it went to another hull meanwhile
 
     return acting
 
@@ -624,7 +659,10 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     takes him out of his sleep, his needs wake him as the play's `_resume_from_stand_by`
     did, so that he grows tired again and falls asleep where he did; what the waking tells
     him was told in play to a sample before the act."""
+    from freesail.agents.harness import ASLEEP_BELOW
+
     driven = bool(getattr(h, "driven", False))
+    seatings = getattr(getattr(h, "agent", None), "seatings", 0)
     asleep = _asleep(h)
     journaled = (getattr(h, "__dict__", None) or {}).get("_journaled") if driven else None
     if journaled is not None:
@@ -632,20 +670,49 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     _set(h, decode(encoded))
     if driven:
         h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
+        _leave_ended(h, encoded, seatings)
+        if "agent.stand_by" in encoded:
+            # his stand-by ended or was taken anew in play: what this world left due for the one
+            # before it (he woke rested, an urgent need) was read there, and would end the next
+            h._stand_by_due = None
     sync = getattr(h, "_sync_captain", None)
     if callable(sync):
         sync()
-    if asleep and driven and not _asleep(h):
+    if driven and asleep != _asleep(h):
         person_and_needs = getattr(h, "_person_and_needs", None)
         person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
-        if person is not None and keeper is not None:
+        if person is None or keeper is None:
+            pass
+        elif not asleep:
+            # he turned in below by his stand-by (`Harness._turn_in`): below he is, and wakes there
+            if h.agent.stand_by.words == ASLEEP_BELOW:
+                keeper.sleep_below(person)
+        else:
             notices = list(h.agent.notices)
-            keeper.wake(person, h, "")
+            keeper.wake(person, h, "", called=bool(getattr(h.agent, "called_up", True)))
             h.agent.notices[:] = notices
+
+
+def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
+    """The leave of a station that was left, or taken by another, in an act of a build that kept it
+    otherwise: ended here as there (`AgentState.end_leave`)."""
+    if "agent.leaves" in encoded:
+        return
+    left = encoded.get("agent.state") == "released"
+    if left or getattr(h.agent, "seatings", 0) != seatings:
+        h.agent.end_leave()
+
+
+# The captain's leave as a build from before `world.leave` kept it. He gives it again in a replay,
+# by the orders that gave it, and what stood is worked out from them; the old list laid over it
+# had an order he took back stand again
+_THE_OLD_LEAVE = ("agent.grants", "agent.allowances")
 
 
 def _set(h: Any, state: dict[str, Any]) -> None:
     for k, v in state.items():
+        if k in _THE_OLD_LEAVE:
+            continue
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
         else:
@@ -715,6 +782,8 @@ def give(
             subject=d.get("subject"),
             data=decode(d.get("data") or {}),
         )
+        if d["kind"] == "agent.said":
+            _answer_heard(world, decode(d.get("data") or {}), d["text"])
         return
     if "order" in entry:
         d = entry["order"]
@@ -734,7 +803,7 @@ def give(
         journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
         return
     if "state" in entry:
-        h = world.agents.get(station)
+        h = seat_at(world, station)
         if h is not None:
             was = getattr(h, "_writes_in", None)
             apply_state(h, entry["state"])
@@ -757,6 +826,33 @@ def give(
         if kind in entry:
             applier(world, station, entry[kind])
             return
+
+
+def _with_its_person(world: Any, station: str, payload: Any) -> None:
+    """The station's move to its person's ship as it was taken again (`with_its_person`)."""
+    from freesail.world.movement import station_with_its_person
+
+    h = (getattr(world, "agents", None) or {}).get(station)
+    if h is not None:
+        station_with_its_person(h)
+
+
+def _answer_heard(world: Any, data: dict[str, Any], text: str) -> None:
+    """The captain's answer to what a station asked is his word to it like any other
+    (`harness.deliver_answer`), heard in the replay where the line of it stands: a save of a build
+    that kept no leave of it has none in its acts, and one taken back in an answer stood (the load's
+    reader on 535fc8af, nudge 528). One of this build has it in that station's own acts besides."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+    from freesail.world import reports
+
+    asker = str(data.get("to") or "")
+    if data.get("station") != CAPTAIN or not data.get("question") or not asker:
+        return
+    held = holder_of(world, asker)
+    if held is not None:
+        words = re.sub(r"^\[[^\]]*\]\s*", "", str(text))
+        reports.keep_captains_word(held.world.ship, held.agent, words, {"station": CAPTAIN})
 
 
 def _working_told(world: Any, station: str, payload: Any) -> None:
@@ -786,6 +882,7 @@ def _world_order(world: Any, station: str, payload: Any) -> None:
 
 # Appliers for acts of other kinds (`record`), by kind: `fn(world, station, payload)`.
 APPLIERS: dict[str, Callable[[Any, str, Any], None]] = {
+    "with_its_person": _with_its_person,
     "working_told": _working_told,
     "world_order": _world_order,
 }

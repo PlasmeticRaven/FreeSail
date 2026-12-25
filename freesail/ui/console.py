@@ -79,6 +79,7 @@ from typing import Any
 
 from freesail import units
 from freesail.agents.seat import seat_player
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -144,7 +145,8 @@ def read_standing_orders_path(line: str) -> str | None:
 def read_standing_orders(world: World, path: str) -> int:
     """Give every standing order in a file to the world (spec M4 §3, §6). Each line is
     submitted as the captain's order, so each is journaled and replays; the log says what
-    became of it. Returns how many were given. Shared by the console and the server."""
+    became of it. Returns how many were taken, and not those refused (a visitor's, all of them:
+    nudge 524). Shared by the console and the server."""
     from freesail.standing.book import fit_to_rig, read_orders_file
 
     if not path:
@@ -157,9 +159,7 @@ def read_standing_orders(world: World, path: str) -> int:
         lines, fitted = fit_to_rig(ship, lines)
         if fitted:
             world.record_driver(Severity.ROUTINE, "book.fitted", fitted, {"file": str(path)})
-    for text in lines:
-        world.submit(text)
-    return len(lines)
+    return sum(world.submit(text).kind != "order.rejected" for text in lines)
 
 
 # The starter book (package 33c, decision 30): a choice, never a requirement for
@@ -917,7 +917,9 @@ class Console(FaultKeeper):
             seat = getattr(self.world, "player_seat", None)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            line, guess = sail_keys.door_order(self.world, line, actor)
+            guess = None
+            if not (active and glass_from_below(self.world, seat.station.name, line)):
+                line, guess = sail_keys.door_order(self.world, line, actor)
             if guess is not None:
                 self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True

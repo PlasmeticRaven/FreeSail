@@ -21,7 +21,10 @@ carried fault 302). The world's own
 state is what the broken second left, and no checkpoint is made of it
 (`replay.write_checkpoint`).
 
-Two things of the broken second do reach the disk, and are left there:
+One thing of the broken second does reach the disk, and is left there: **a few figures in the
+save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for whoever reads the file. A load
+makes them again from the record; the one it takes from the file is the count of a Python order
+whose own file is not there (`standing.restore_absent`), which it lists and does not run.
 
 - **A few figures in the save of the stopped game** (`OF_THE_BROKEN_SECOND`), written for
   whoever reads the file. A load makes them again from the record; the one it takes from the
@@ -156,14 +159,16 @@ def _of(error: BaseException) -> tuple[str, str]:
 
 
 # The hulls by id; of each that has any, its stations and the player's seat in their places (the
-# harness, its world, its station, its home while it visits, its journal, its state as its last act
-# left it) and its journals by station; and the hull followed. A few references and no copies.
+# harness, its world, its station, its home while it visits, its journal, whether he has no post and
+# where he let his station go, its state as its last act left it) and its journals by station; and
+# the hull followed. A few references and no copies.
 Placed = tuple[Any, ...]
 Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[str, Any]]], Any]
 
 
 def _placed(h: Any) -> Placed:
-    return h, h.world, h.station, h._home, h.journal, getattr(h, "_acts_last", None)
+    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at")}
+    return h, h.world, h.station, h._home, h.journal, marks, getattr(h, "_acts_last", None)
 
 
 def held_now(world: Any) -> Held:
@@ -271,9 +276,14 @@ def _put_back(world: Any, hulls: dict[str, Any], aboard: dict[str, Any], followe
         world.followed = followed
 
 
-def _there(h: Any, its_world: Any, station: Any, home: Any, journal: Any, _state: Any) -> str:
+def _there(
+    h: Any, its_world: Any, station: Any, home: Any, journal: Any, marks: Any, _state: Any
+) -> str:
     h.world, h.station, h.agent.station, h._home = its_world, station, station, home
     h.journal = journal
+    for name, was in marks.items():
+        if getattr(h, name, None) != was:
+            setattr(h, name, was)
     return str(station.name)
 
 

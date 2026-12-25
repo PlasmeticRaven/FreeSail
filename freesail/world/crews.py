@@ -715,6 +715,7 @@ def release_done(world: World) -> None:
     """A vessel gone from the sea (`done`) gives up her World (package 84, step 5): her
     persons and the things they keep out of the one registry, as the drop did before."""
     from freesail.core import left_out
+    from freesail.world.prizes import master_ours_again
 
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
     for v in world.vessels.vessels:
@@ -725,6 +726,7 @@ def release_done(world: World) -> None:
             # the game's first hull is never given up (package 60, the design's §4.2): she
             # keeps the sea and the save's first block; her body done, her hull stays
             continue
+        master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()

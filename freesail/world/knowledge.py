@@ -38,6 +38,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from freesail.core.events import PLAYER_SUFFIX
 from freesail.world.hulls import is_observer
 from freesail.world.places import PLACES, earshot, place_words
 
@@ -1069,7 +1070,7 @@ def players_senses(world: Any) -> Senses:
 # his own (a refusal by the station's authority, an answer he gave). What is done in the
 # world out of his sight is not shown him by this, and is not reported of itself.
 OWN_FAMILIES: tuple[str, ...] = ("query.", "order.")
-SEAT_ACTOR_SUFFIX = " (the player)"  # `agents.seat.seat_actor`'s: "the master (the player)"
+SEAT_ACTOR_SUFFIX = PLAYER_SUFFIX  # `agents.seat.seat_actor`'s: "the master (the player)"
 
 
 # The owner's world order typed at his prompt (package 98, the lead's addition (d) of

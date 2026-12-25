@@ -175,6 +175,9 @@ ROLLUP_PERIOD_S = 3600
 # would read as lost).
 KEPT_ACTORS = frozenset({"captain", "driver"})
 
+# What the player's actor at a station has after the station's (`agents.seat.seat_actor`)
+PLAYER_SUFFIX = " (the player)"
+
 
 def station_actor(name: str) -> str:
     """The actor a station's lines carry in the log: 'the watcher'."""

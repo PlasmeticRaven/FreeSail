@@ -232,25 +232,45 @@ class NeedsKeeper:
                 p = stations.holder(name) if stations is not None else None
             except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
                 p = None
-            if p is None or id(p) in seen:
+            if p is None or id(p) in seen or not self.minds(p):
                 continue
             seen.add(id(p))
             out.append((p, h))
         seat = getattr(world, "player_seat", None)
-        if CAPTAIN not in held and (seat is None or seat.agent.released):
-            built = bool(getattr(people, "_built", True))
+        built = bool(getattr(people, "_built", True))
+        if (CAPTAIN not in held or built and _a_visitor_at_the_prompt(world)) and (
+            seat is None or seat.agent.released
+        ):
             if prompt is None:
                 prompt = bool(self.listeners)
                 if not prompt and built:
                     # an order of his own needs took him in hand: his while he holds it
-                    cap = _captain(people)
+                    cap = _at_the_prompt(world)
                     n = getattr(cap, "needs", None) if cap is not None else None
                     prompt = n is not None and n.by_hand
             if prompt:
-                cap = _captain(people)
-                if cap is not None and id(cap) not in seen:
+                cap = _at_the_prompt(world)
+                if cap is not None and id(cap) not in seen and self.minds(cap):
                     out.append((cap, None))
         return out
+
+    def minds(self, person: Any) -> bool:
+        """Whether this ship's routine is the one that keeps his needs: whichever ship he is aboard,
+        his own or one he visits. Ashore or in a boat, the ship the player's prompt is with for the
+        player's person, and his own for any other. Two kept one man (carried fault 365): his own
+        let him go each second, and woke him, as the ship he was a visitor in took him in hand."""
+        from freesail.world import knowledge
+        from freesail.world.hearing import own_hull
+        from freesail.world.movement import hull_of, is_boat_hull
+
+        here, world = own_hull(self.world), self.world
+        home = str(getattr(person, "home", "") or here)
+        if getattr(person, "aboard", True):
+            hid = str(getattr(person, "hull", "") or here)
+            return here == (home if is_boat_hull(hull_of(world, hid)) else hid)
+        if person is knowledge.players_person(world):
+            return bool(getattr(world, "is_followed", True))
+        return here == home
 
     def holder_of(self, person: Any) -> tuple[bool, Any]:
         """(whether the person is stationed, what holds him)."""
@@ -413,7 +433,7 @@ class NeedsKeeper:
         ids = {id(p) for p, _ in stationed}
         for p in list(getattr(people, "people", None) or []):
             n = getattr(p, "needs", None)
-            if n is not None and n.by_hand and id(p) not in ids:
+            if n is not None and n.by_hand and id(p) not in ids and self.minds(p):
                 self.let_go(p)
         for p, holder in stationed:
             self.take_in_hand(p)
@@ -629,6 +649,12 @@ class NeedsKeeper:
         from freesail.orders.errors import OrderError
 
         n = self.take_in_hand(p)
+        slept = self.__dict__.pop("as_slept", None)
+        if slept:
+            # a replay has no page listening, so his needs were the routine's till now, and by night
+            # he was refused as rested: they are as they were when he turned in (`World.submit`)
+            n.ate, n.drank, n.awake_h = slept
+            n.at = self.world.clock.tick
         self._settle(n)
         if n.asleep == "below":
             raise OrderError("You are asleep below already.")
@@ -641,6 +667,9 @@ class NeedsKeeper:
                 "You have the deck: a man does not turn in on watch. Give it back to the "
                 "captain first."
             )
+        entry = self.world.inputs[-1] if getattr(self.world, "inputs", None) else None
+        if holder is None and isinstance(entry, dict) and entry.get("actor") == "captain":
+            entry["slept"] = [n.ate, n.drank, n.awake_h]  # for the replay of it
         where = _place(self.world, p)
         aboard = getattr(p, "aboard", True) and PLACES.get(where, PLACES["deck"]).aboard
         n.turned_in_from = "" if n.asleep else where
@@ -649,7 +678,8 @@ class NeedsKeeper:
             p.where = self._berth(p)
         return (
             f"You turn in below, {place_words(_place(self.world, p))}. Your next order wakes "
-            "you, and so does an urgent line; you wake of yourself when you are rested."
+            "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
+            "below until you come on deck."
         )
 
     def too_rested(self, p: Any) -> str:
@@ -684,9 +714,14 @@ class NeedsKeeper:
             return "cabin"
         return self.table.berth(p.role)
 
-    def wake(self, p: Any, holder: Any, why: str) -> str:
-        """He wakes: called, by his own order, or rested. Called back from his berth, he
-        goes back where he turned in from. Returns the words, told to the player."""
+    def wake(self, p: Any, holder: Any, why: str, called: bool = False) -> str:
+        """He wakes: called, by his own order, or rested. Called, he is carried up by the call,
+        wherever he turned in from: back to the deck he left, or to the quarterdeck where he had
+        gone below first, as a man goes to bed (the lead's nudge 569: called in danger, he was
+        refused the helm from his cabin). Rested, or by his own order, he wakes in his berth, and
+        comes up by his own word (the owner, 24 December 2026, carried fault 314). Returns the
+        words, told to the player. In the ticks a game played under an older build, every waking
+        takes him back where he turned in from, as it did there (`_before_314`)."""
         n = needs_of(p)
         if not n.asleep:
             return ""
@@ -694,10 +729,29 @@ class NeedsKeeper:
         n.asleep = ""
         back = n.turned_in_from
         n.turned_in_from = ""
-        if back and back != _place(self.world, p):
-            p.where = back
+        was = _place(self.world, p)
+
+        def below(place: str) -> bool:
+            return bool(PLACES.get(place, PLACES["deck"]).below)
+
+        up = back if called or self._before_314() else ""
+        if called and not self._before_314() and below(up or was):
+            # ashore, or held a prisoner, there is no deck of his for a call to take him to; and
+            # nobody is taken out of the surgeon's hands (the lead's nudge 576: a captain carried up
+            # with his wound undressed collapsed of it half an hour after)
+            free = (
+                getattr(p, "aboard", True)
+                and not getattr(p, "confined_to", "")
+                and not self._with_the_surgeon(p, was)
+            )
+            up = "quarterdeck" if free else up
+        if up and up != was:
+            p.where = up
         rested = "rested, " if why == "rested" or n.awake_h <= 0.0 else ""
-        text = f"You wake, {rested}{place_words(_place(self.world, p))}."
+        here = _place(self.world, p)
+        text = f"You wake, {rested}{place_words(here)}."
+        if PLACES.get(here, PLACES["deck"]).below:
+            text += " Say 'come on deck' when you will come up."
         player = holder is None or getattr(holder, "model_name", "") == "the player"
         if player:
             self._tell(p, holder, text, Severity.NOTABLE, [])
@@ -707,26 +761,79 @@ class NeedsKeeper:
                 agent.notices.append(text)
         return text
 
-    def heard_order(self, actor: str) -> None:
-        """An order given at the prompt or the player's seat: the player who gives it is
-        awake (`World.submit`). Cheap when nobody sleeps by his needs."""
-        station = str(actor or "").split(" (", 1)[0]
-        if station != "captain" and not str(actor or "").endswith("(the player)"):
-            return
+    def _with_the_surgeon(self, p: Any, where: str) -> bool:
+        """Whether he lies below to be dressed or cured: in the cockpit or the sick berth, and his
+        wound undressed yet, or sick. Dressed, he may come up."""
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        body = crew.by_id.get(getattr(p, "sailor_id", None)) if crew is not None else None
+        if body is None or where not in ("cockpit", "sick_berth"):
+            return False
+        return body.hurt == "sick" or (body.hurt == "wounded" and not body.dressed)
+
+    def _before_314(self) -> bool:
+        """Whether this tick was played under a build from before carried fault 314's mend, by the
+        mark in the save (`World.wakes_below_from`): a replay of it wakes people as the play did."""
+        from freesail.agents.harness import game_of
+
+        world = game_of(self.world)
+        return int(world.clock.tick) < int(getattr(world, "wakes_below_from", 0) or 0)
+
+    def _any_asleep(self) -> bool:
+        """Whether anybody sleeps by his own needs: one of her people, or the player a visitor."""
         people = getattr(self.world, "people", None)
         if people is None or not getattr(people, "_built", False):
-            return
-        if not any(
-            p.needs is not None and p.needs.by_hand and p.needs.asleep for p in people.people
-        ):
-            return
+            return False
+        mine = (getattr(p, "needs", None) for p in (*people.people, _at_the_prompt(self.world)))
+        return any(n is not None and n.by_hand and n.asleep for n in mine)
+
+    def heard_order(self, actor: str) -> bool:
+        """An order given at the prompt or the player's seat: the player who gives it is
+        awake (`World.submit`). Cheap when nobody sleeps by his needs. Whether it woke him
+        below: such an order of the deck is given from his cot, and is obeyed
+        (`movement.check`)."""
+        station = str(actor or "").split(" (", 1)[0]
+        if station != "captain" and not str(actor or "").endswith("(the player)"):
+            return False
+        if not self._any_asleep():
+            return False
         try:
             p, holder = self.person_of(actor)
         except Exception:  # noqa: BLE001  (an order no person of the player's gives)
-            return
+            return False
         n = getattr(p, "needs", None)
-        if n is not None and n.by_hand and n.asleep:
-            self.wake(p, holder, "")
+        if n is None or not n.by_hand or not n.asleep:
+            return False
+        self.wake(p, holder, "")
+        if self._before_314():
+            return False  # as it was played: from his cabin, where he had gone first, refused
+        return bool(PLACES.get(_place(self.world, p), PLACES["deck"]).below)
+
+    def roused(self, e: Event) -> None:
+        """A line of the log that would wake a model asleep below wakes a player, and carries him up
+        (the lead's ruling of 24 December 2026; the owner's word, "a false-alarm wake is better than
+        a slept-through event"): an urgent one, one that wakes the ship, the officer's call for him,
+        and a word or a question to him. It is the log's own line, which a replay makes alike."""
+        from freesail.world.knowledge import reach_of
+        from freesail.world.reports import REPORT_CALLED
+
+        data = e.data or {}
+        words = e.kind in ("agent.told", "agent.asked")
+        loud = e.severity is Severity.URGENT or reach_of(e.kind) == "wakes"
+        if not (loud or words or e.kind == REPORT_CALLED) or not self._any_asleep():
+            return
+        if self._before_314():
+            return  # he slept through it, and his next order woke him
+        for p, holder in self.stationed(prompt=True):
+            n = getattr(p, "needs", None)
+            if n is None or not n.by_hand or not n.asleep:
+                continue
+            if holder is not None and getattr(holder, "model_name", "") != "the player":
+                continue  # a model's own harness wakes it
+            mine = holder.station.name if holder is not None else "captain"
+            if holder is None and _a_visitor_at_the_prompt(self.world):
+                mine = ""  # a word to her captain is not to him
+            if loud or data.get("to") == p.name or (words and data.get("station") == mine):
+                self.wake(p, holder, "", called=True)
 
     def how(self, p: Any, holder: Any) -> str:
         """`how am I`: his needs in words and when he last ate, drank and slept."""
@@ -772,6 +879,26 @@ class NeedsKeeper:
             return station_line(self.world, station, p, since)
         except Exception:  # noqa: BLE001  (never an answer lost to the line)
             return ""
+
+
+def _at_the_prompt(world: Any) -> Any:
+    """Whose needs the player's are at this ship's prompt: her captain's, or his own where he is a
+    visitor aboard her or ashore from her, as with every other order of his (carried fault 365: his
+    `eat` fed her captain, and his `sleep` put her captain to bed)."""
+    from freesail.world.movement import person_of_actor
+
+    return person_of_actor(world, "captain")
+
+
+def _a_visitor_at_the_prompt(world: Any) -> bool:
+    """Whether whoever speaks at this ship's prompt is a visitor of hers, and so no holder of her
+    captain's station, whoever has that: aboard a ship whose captain a model holds the player could
+    not eat, drink or sleep (the play's reader on de02c661, nudge 568)."""
+    from freesail.world.hearing import own_hull
+
+    person = _at_the_prompt(world)
+    home = str(getattr(person, "home", "") or "")
+    return bool(home) and home != own_hull(world)
 
 
 def _captain(people: Any) -> Any:
