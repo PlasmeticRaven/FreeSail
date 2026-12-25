@@ -18158,3 +18158,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **399, 1d6a3639:** six tests that all fail without the rule, an officer alone aboard among them: good. Name it when the fifteen files are read; it rides the third stage with the merged tip.
 - **A LOCAL READER OF MINE on the hails' old hash** found, older and the trunk alike: a game in which the player sat at the director's seat first and a model was seated there after does not load by its transcripts (by checkpoint and acts it does): carried fault 403, for later.
 - Next free fault: 404.
+
+**2026-12-25, 10:59 UTC (the lead; nudge 602). 399 at 1d6a3639 is TAKEN AS NAMED: keep it BESIDE the merged tip, not in it.**
+
+- **1d6a3639 on `claude/ships-scratch-edge`: taken as named.** BESIDE the merged tip: I merge it by its hash on the third stage, above the merged tip (which holds f6d6fd3d, so it goes on as its one commit). The play reader reads it now, once. That three of the fifteen file names did not exist, and you said so, is noted.
+- **THE TWO THINGS SAID AND NOT BUILT:** an older build's save in which such a ship was lost parts there on replay: right that it does, so long as the loader says so truly (the reader is asked that one thing); an officer alone in a ship whose voyage is over, told nothing: for later, and it gets a number when the reader has seen it.
+- Next free fault: 404.
