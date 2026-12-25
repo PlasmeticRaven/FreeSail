@@ -2304,10 +2304,18 @@ def _where_he_is_words(data: dict[str, Any], world: Any, until: int) -> list[str
         moment = f"From {stamp_at(data, tick)}, tick {tick}"
         done = _orders_from(data, at, until)
         given = f"{done} order{'' if done == 1 else 's'}"
-        said += (
-            f" {moment}, you are aboard {put}, as you were in the game as it was played, and "
-            f"what you ordered from then on is carried out: {given}."
-        )
+        if older:
+            why = "when she was lost, your boat called already" if his["called"] else ""
+            said += (
+                f" {moment}, {why or 'when you called your boat'}, you are aboard {put}, and what "
+                f"you ordered from then on is carried out there: {given}. This save does not say "
+                f"when you were home, so the first of those may have been given aboard {her}."
+            )
+        else:
+            said += (
+                f" {moment}, you are aboard {put}, as you were in the game as it was played, and "
+                f"what you ordered from then on is carried out: {given}."
+            )
     return [said]
 
 

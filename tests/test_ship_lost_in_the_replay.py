@@ -513,7 +513,7 @@ def _done_at_home(w: World, since: int) -> list[str]:
 
 
 @pytest.mark.parametrize("road", ROADS)
-@pytest.mark.parametrize("age", ["now"])
+@pytest.mark.parametrize("age", ["now", "older"])
 def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
     age, road, visited_her, tmp_path, monkeypatch
 ):

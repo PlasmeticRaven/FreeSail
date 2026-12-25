@@ -31,7 +31,9 @@
 
 - *He is put in the ship he went to,* as the replay comes to it. What he ordered in the lost ship, or in a boat that is not there, is left out; what he ordered from then on is carried out. The loader says how many of each, from when, and in which ship. Where nothing puts him in another he is handed over in his own.
 - *Saves to come say where he went.* The game writes down each change of the ship followed that comes of his body going into another, a boat of his own too: `his_moves`, each with its tick, its place among the inputs, and the ship. (A driver's `follow` is an input, and is not among them.)
-- *An older save does not:* what he ordered after she was lost is left out, and said.
+- *An older save does not,* and is guessed at: his orders up to and with his own "come aboard", given since he went aboard her, are left out, and those after it are carried out in his own ship. Where he had said it before she was lost, it is from the loss. The loader says that the save does not say when he was home. Where he never said it all are left out, with their number, and it says that some may have been given in another ship.
+- *What the guess gets wrong.* He says "come aboard" and waits for the boat, in my scene from tick 1,204 to 2,120, some fifteen minutes. An order given in the lost ship in that time is carried out in his own. And a coming home by no such order of his is not known, so that what he ordered at home is left out.
+- *Not built:* to let the replay's own boat bring him, and take that second for his coming home. His order to be fetched is given aboard a ship that is not there, and his boat has no ship to pull for. It is more than a few lines.
 
 **What `his_moves` is, for whoever reads the save's form.**
 

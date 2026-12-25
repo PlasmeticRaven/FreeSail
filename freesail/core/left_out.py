@@ -182,6 +182,8 @@ def aboard_one_away(world: Any, entry: dict[str, Any], at: int) -> bool:
         return False
     if (his := world.__dict__.get(HIS)) is not None and his["ship"] == away:
         his["left"] += "order" in entry
+        if _coming_home(entry):
+            his["coming"] = at
     return True
 
 
@@ -196,10 +198,18 @@ def _lost_with_him(world: Any) -> str | None:
     return str(followed) if lost else None
 
 
+def _coming_home(entry: dict[str, Any]) -> bool:
+    """Whether an input is the player's order that sends his own ship's boat for him."""
+    said = " ".join(str(entry.get("order") or "").lower().split()).rstrip(".")
+    return said == "come aboard" and not entry.get("ship")
+
+
 def where_he_went(world: Any, at: int) -> None:
     """The player's person, whom a replay lost a ship under, put in the one he went to in play as
-    the replay comes to it (`at`, how many inputs are given), by the save's word (`his_moves`).
-    Where he went to a ship that is not there either he waits for the next."""
+    the replay comes to it (`at`, how many inputs are given): by the save's word (`his_moves`).
+    One from before it does not say when he left her: his own order to be fetched is what
+    there is, and he is put in his own ship once it is passed. Where he went to a ship that is
+    not there either he waits for the next."""
     if (lost := _lost_with_him(world)) is None:
         _as_recorded(world, at)
         return
@@ -212,22 +222,28 @@ def where_he_went(world: Any, at: int) -> None:
         ]
         if not went or max(follows_by_choice, default=-1) >= int(went[-1]["after_inputs"]):
             return  # her he only followed, by a driver's word, and is in another
-        his = world.__dict__[HIS] = _his(lost, tick, world)
+        his = world.__dict__[HIS] = _his(lost, tick, at, world)
     moves = data.get("his_moves")
     if moves is None:
-        return  # one from before it does not say when he left her
+        if his["coming"] is not None and his["coming"] < at:
+            _put_in(world, _his_own(world), at)
+        return
     gone = [m for m in moves if (int(m["tick"]), int(m["after_inputs"])) <= (tick, at)]
     hull = (world.__dict__.get("hulls") or {}).get(str(gone[-1]["ship"])) if gone else None
     if hull is not None:
         _put_in(world, hull, at)
 
 
-def _his(lost: str, tick: int, world: Any) -> dict[str, Any]:
+def _his(lost: str, tick: int, at: int, world: Any) -> dict[str, Any]:
     """What is kept of it for the loader's words: the ship, the tick, how many of his orders were
-    left out, and where he was put and when."""
+    left out, where he was put and when; and his order to be fetched, given since he went
+    aboard her."""
+    since = [int(m["after_inputs"]) for m in world.his_moves or [] if m["ship"] == lost][-1]
+    said = [i for i in range(since, min(at, len(world.inputs))) if _coming_home(world.inputs[i])]
+    coming = said[-1] if said else None
     now = lost in (world.__dict__.get(SINCE) or {})  # and by no earlier load
-    out = {"ship": lost, "tick": tick, "left": 0, "put": None, "at": None}
-    return out | {"now": now}
+    out = {"ship": lost, "tick": tick, "left": 0, "coming": coming, "put": None, "at": None}
+    return out | {"now": now, "called": coming is not None}  # `called`, before she was lost
 
 
 def _as_recorded(world: Any, at: int) -> None:
