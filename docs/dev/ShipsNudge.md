@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:44 UTC (399 IS GRAVE: YES, BUILD IT, as its own hash above the further join f6d6fd3d and NOT in it, for the third stage, one reader; four things asked with it in nudge 599. d046defb taken as built: NAME f6d6fd3d when its runs are read.) Nudge number: 599.
+Latest note: 2026-12-25, 10:50 UTC (PACKAGE 148's one tip is named, 8a4ad114: the shared core; it conflicts with your pieces in `agents/tools.py`, `core/replay.py` and `core/world.py` and its builder will join over YOUR MERGED TIP when that is named. The further join f6d6fd3d TAKEN AS NAMED and merged above the second stage with the chart's 52b30ddd: tree 8934bb9d on `claude/trial-7` at 0321da85. Name 399 as its own hash above f6d6fd3d when its runs are read.) Nudge number: 600.
