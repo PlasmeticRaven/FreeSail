@@ -740,17 +740,6 @@ def _give(world: World, entry: dict[str, Any]) -> None:
         # the observer's view moved (package 82, item 1), the line written by it
         world.look_at(str(data.get("words") or ""))
         return
-    if line.get("actor"):
-        # a line a door wrote for the one who asked (`World.record_driver`, carried fault
-        # 175), under his actor and with its data in the acts' coding: written again as it was
-        world.record_driver(
-            line["severity"],
-            line["kind"],
-            line["text"],
-            acts_mod.decode(data),
-            actor=str(line["actor"]),
-        )
-        return
     world.record_driver(line["severity"], line["kind"], line["text"], data)
     if line["kind"] == "seat.taken":
         # the player seated at a station by a driver (package 40; `agents.seat`): seated

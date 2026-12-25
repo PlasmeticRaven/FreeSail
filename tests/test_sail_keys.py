@@ -234,8 +234,8 @@ def test_a_sail_lost_and_raised_again_comes_with_a_new_key():
 
 def test_a_vessels_id_sent_back_is_refused_as_any_unknown_name_and_her_key_is_taken():
     """Test 5: 'chase' given at the page and by a station: her id and her name (not made out)
-    are refused word for word as a name nothing answers to, and written in the log as that
-    refusal is and no otherwise; her key gives chase."""
+    are refused word for word as a name nothing answers to, and kept out of the log; her key
+    gives chase."""
     w, v = _with_a_cutter(6.0)
     w.run(120)
     seat_captain(w)
@@ -253,16 +253,7 @@ def test_a_vessels_id_sent_back_is_refused_as_any_unknown_name_and_her_key_is_ta
         unknown = said("chase ship-99")[0].replace("ship-99", guess).replace("'ship 99'", "")
         assert page == station
         assert page.replace(repr(" ".join(guess.lower().replace("-", " ").split())), "") == unknown
-    # in the log as the refusal of a name nothing answers to is (carried fault 175: kept out of
-    # the log, the guess was told from a made-up word by the log itself): the asker's own
-    # words refused, and nothing else that names her
-    told = [e for e in w.log[lines:] if v.id in e.text or "Renard" in e.text]
-    assert told and all(
-        e.kind == "order.rejected" and e.data["order"] in (f"chase {v.id}", "chase Renard")
-        for e in told
-    )
-    made_up = [e for e in w.log[lines:] if e.data.get("order") == "chase ship-99"]
-    assert len(told) == len(made_up)
+    assert not [e for e in w.log[lines:] if v.id in e.text or "Renard" in e.text]
     page, station = said(f"chase {sail_keys.key_of(w, v.id)}")
     assert page.startswith("Gave chase to a cutter") and station.startswith("Gave chase")
 

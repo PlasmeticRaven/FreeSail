@@ -247,27 +247,23 @@ DRAFTS = (
 
 @pytest.mark.parametrize("draft", DRAFTS)
 def test_a_drafted_sheet_is_judged_as_the_standing_orders_it_is(draft):
-    """A key of no sail, and a key of a sail the deck knows by no name, are refused in a sheet
-    as in a standing order, and nothing is written. A NAME or an id the deck has not had is no
-    longer refused here (carried fault 175): the sheet is drafted as typed, as one naming no
-    ship is, in the same words, and its orders are judged when they fire."""
     w = _sea(("Quorra",), NEAR_NM)
     (v,) = [x for x in w.vessels.vessels if x.name == "Quorra"]
     key = sail_keys.key_of(w, v.id)
     log, journal = len(w.log), len(w.journal)
-    e = _at_the_page(w, draft.format("chase sail-00000000"))
-    assert e.kind == "order.rejected" and "Nothing in sight answers to" in e.text, e.text
+    for words in (
+        "chase the Quorra",
+        "make out the Quorra",
+        f"chase {v.id}",
+        "chase sail-00000000",
+    ):
+        e = _at_the_page(w, draft.format(words))
+        assert e.kind == "order.rejected" and "Nothing in sight answers to" in e.text, e.text
     e = _at_the_page(w, draft.format(f"chase {key}"))
     assert "A standing order cannot name a sail the deck knows by no name" in e.text, e.text
     assert "Quorra" not in e.text
     assert (len(w.log), len(w.journal)) == (log, journal)
     assert "There is no book 'n'" in _at_the_page(w, 'post the book "n"').text
-    # a name not had, and her id: drafted as typed, in the words a name of no ship is drafted in
-    for words in ("chase the Quorra", "make out the Quorra", f"chase {v.id}"):
-        a, b = _sea(("Quorra",), NEAR_NM), _sea(("Zuleka",), NEAR_NM)
-        ours, theirs = _at_the_page(a, draft.format(words)), _at_the_page(b, draft.format(words))
-        assert ours.kind == theirs.kind == "book.drafted", (ours.text, theirs.text)
-        assert ours.text == theirs.text, words
     # a name had, by her key or as typed, is drafted and posted as the name
     _gives_her_name_as(w, v, "Quorra")
     assert _at_the_page(w, draft.format(f"chase {key}")).kind == "book.drafted"
