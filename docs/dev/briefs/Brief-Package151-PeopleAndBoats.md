@@ -56,6 +56,8 @@ By reading, its account, not tried by the lead. Each is placed in a step; your f
 
 10. **What carried fault 318's readers left for this package (step 1).** From the journals' reader's twenty-third verdict (tried): where a visitor's own station is held by another in the meantime, the old voice stays in the host's list, a dead seat if asked for by name, and while held it keeps his station refused to all; the player's own seat let go abroad leaves the old voice and the old let-go seat in the other ship; a man who comes off from the shore does not pass through `put_aboard`, so his let-go station stays listed in the old host until it is taken again. Not tried by anyone: a man killed, taken, or his ship lost, while his station is let go abroad; a director's order for such a station.
 
+11. **The one record of where a person is will also be what the deck view looks from (step 1; the view itself is the ships session's).** The owner, 24 December, word for word in `docs/playtests/2026-12-24-owner-gate-notes/README.md`: the position of a person defines the view he gets in the deck view: the decks by name (the quarterdeck, the waist, the forecastle, the poop where a vessel has one), the tops, the masthead; interiors later. So step 1's record names a person's place finely enough for that (which deck, which top), and says how he comes there by his own word; the ships session proposes the view and the ships' files' part. Fit the two; build neither twice.
+
 Step 6 is the ships session's to place; the boat astern (carried fault 253) comes before it.
 
 ## The squadron's game is the test
