@@ -34,3 +34,19 @@ All six fail with `put_out` as it was before (done, whoever is in her).
 
 - A game saved under an older build in which a ship was lost so is replayed under this rule with the ship kept, so its log parts there.
 - An officer alone in a ship whose voyage is done lies in port with her until he lets go; nobody tells him that her voyage is over.
+
+## The play reader's must, and its should: `97cbabfb` (nudge 609)
+
+One commit above `3f0a1d37` (the far brain's test of nudge 607, which stands above `1d6a3639`).
+
+**The must.** A trader ended her voyage in port with a model officer aboard, no cargo there worth the carrying and no home port in the world. Kept for him, she sold her cargo again every minute: 197 times in some three hours, by the reader. The test of `1d6a3639` had put in the place of the sale one that sells nothing.
+
+**The rule.** A voyage over is over once. `Vessel.end_her_voyage()` puts her out, or, where she is kept for a station, marks her captain's intent as over (`Intent.over`). By an intent so marked no more business is done in port, and she is put out as soon as the last station in her is let go. Another intent is another voyage, and has no such mark. Where it is her captain's own station that is held, nothing is marked: the voyage is his to end.
+
+**The should, by the same rule.** An officer's ship whose course ended at sea inside the region lay to for ever once he had let go. She is put out then, as she would have been without him.
+
+**Found beside it, and put right.** An old ship with no far brain rides at the anchor she lies at (package 60). `c60ee3da` had put the held station first, so that she was hove to off her anchor where her captain was paused; `1d6a3639` had made it so for any station.
+
+**The tests.** The voyage done in port with the real sale, in a world whose only port is Brest: sold once, then woken, asleep again, and let go. The course ended at sea: let go; and given another intent first. The old ship at her anchor. With the mark never read, 800 tons are sold in twenty minutes, and three of the five fail; the old ship's fails with the order of `1d6a3639`.
+
+**Run on `97cbabfb`** with the slow tests, on Windows: the guards by name and the twelve files above: **271 passed, none failed.**
