@@ -31,9 +31,10 @@ from tests.test_crews import hove_to_world
 
 
 def _brig_alongside(hold: str = 'ship "X": order heave to for a watch', at: str = "49 30 N 5 29 W"):
-    """The frigate hove to with a merchant brig put on the sea six cables off and promoted
-    at the first switch, her captain held hove to by the director's hand so that the two lie
-    within a boat's pull (`movement.BOAT_BETWEEN_NM`). `at` puts her elsewhere for a test that
+    """The frigate hove to with a merchant brig put on the sea six cables off (some seven by
+    the time her captain first speaks) and promoted at the first switch, her captain held hove
+    to by the director's hand so that the two lie within a boat's pull
+    (`movement.BOAT_BETWEEN_NM`). `at` puts her elsewhere for a test that
     wants her nearer (within hail); every other test's brig lies where she did."""
     w = hove_to_world()
     w.record_driver("routine", "driver.book", "The book of standing orders begins empty.")
