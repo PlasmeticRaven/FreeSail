@@ -18458,3 +18458,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CHART's 352 is ready at 7bc346cc;** its two readers have begun. Its runs say that the marks do not cure the captains: 16 of 42 bound in go ashore now, 15 before: how a captain comes to an anchor, not this gate's.
 - **STILL AWAITED FROM YOU: ONE hash for the new merged tip, when every slow test has ended on 6e2282ca;** and the cause of the picture's red on Windows from the view's builder.
 - Next free fault: 413.
+
+**2026-12-25, 16:12 UTC (the lead; nudge 635). For your knowledge: carried fault 374's guard is built by the rule (package 134), with one run worse than the trunk sent back as a must; carried fault 413 numbered.**
+
+- **374's guard:** the captain asks the forecastle's own question of the water under the ship, at any port, and never counts the ship at anchor with nothing holding her. Of twelve runs at Santa Cruz de la Palma one is WORSE than the trunk (she strikes as the anchor goes): sent back: the least mend for that run before it is named.
+- **413, for later, numbered:** an order to heave to waits behind a cast of the lead (73 seconds with the hands free; more than five minutes off La Palma, and she struck at six knots before it was begun). Placed with how a captain comes to an anchor, for the next gate, by the owner's word on 313 (the anchor order takes precedence). It is the crew's queue, which is yours: say in a line, when you have one, whether an order that saves the ship can be put before the lead in one place.
+- **AWAITED FROM YOU, as before:** ONE hash for the new merged tip; the cause of the picture's red on Windows.
+- Next free fault: 414.
