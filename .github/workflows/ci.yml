@@ -1,5 +1,5 @@
-# A SCRATCH BRANCH'S OWN (nudge 643's leave): this file's jobs are replaced by one, the picture's
-# test file alone, twenty times, on one Windows machine. Never named, merged nowhere.
+# A SCRATCH BRANCH'S OWN (nudge 643's leave): this file's jobs are replaced by one, the pilots'
+# test alone, once, on four fresh Windows machines (nudge 644). Never named, merged nowhere.
 name: checks
 
 # The checks on a push of code. Kept cheap on purpose (2026-09-28: the first form of this
@@ -85,40 +85,26 @@ permissions:
 
 jobs:
   picture:
-    name: the picture's file, twenty times (windows-latest)
+    name: "the pilots' picture, ${{ matrix.how }}"
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { how: "busy-1", busy: 3 }
+          - { how: "busy-2", busy: 3 }
+          - { how: "busy-3", busy: 3 }
+          - { how: "quiet", busy: 0 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
-      # no browser is installed, as in the fast tier's shards; three other programs at work, as the
-      # shard's other workers are; from the eleventh time what Windows keeps of drawn shaders is
-      # put away before each, to see whether that is what the first one lacks
-      - name: Twenty times
+      # no browser is installed, as in the fast tier's shards, and none has drawn before
+      - name: The pilots' test, once
         shell: bash
-        env:
-          DEBUG: "pw:browser*"
         run: |
-          mkdir -p out
-          for b in 1 2 3; do python -c "while True: pass" & done
-          red=0
-          for n in $(seq 1 20); do
-            if [ $n -gt 10 ]; then rm -rf "$LOCALAPPDATA/D3DSCache" || true; fi
-            ls "$LOCALAPPDATA/D3DSCache" 2>/dev/null | wc -l
-            PROBE_OUT=out/$n python -m pytest -p no:xdist -p no:cacheprovider -o addopts= -q -s \
-              tests/test_picture_gl.py -k pilots > out/$n.txt 2>&1 || red=$((red + 1))
-            echo "== $n: $(grep -E 'passed|failed' out/$n.txt | tail -1)"
-            grep -E "^PROBE picture 0|^PROBE   says" out/$n.txt | cut -c1-900 | head -2
-            if [ $n -gt 3 ] && grep -q " passed" out/$n.txt; then rm -rf out/$n; fi
-          done
-          kill $(jobs -p) 2>/dev/null || true
-          echo "red: $red of 20"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: picture-twenty-times
-          path: out
-          if-no-files-found: warn
+          for b in $(seq 1 ${{ matrix.busy }}); do python -c "while True: pass" & done
+          python -m pytest -p no:xdist -p no:cacheprovider -o addopts= -q -s tests/test_picture_gl.py -k pilots

@@ -2400,6 +2400,44 @@
     return got[0] === c.proof && got[3] === 255;
   }
 
+  /** What is drawn on `canvas`, read from its own context: {width, height, data}, four bytes a pixel
+   *  from the top row down, as a 2D canvas's are, each pixel the mean of `by` each way, rounded down
+   *  as the browser's own scaling is. For a drawing read to be told of, and never through `drawImage`:
+   *  a browser may give that the first copy it made of this canvas over and over within a task,
+   *  whatever is drawn after it (nudge 626: on a machine whose browser had drawn nothing before, six
+   *  drawings were read as one). */
+  function pixelsOf(canvas, by) {
+    var c = canvas.__shipgl, gl = c.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    var n = W * H * 4, all = c.pixels && c.pixels.length === n ? c.pixels : (c.pixels = new Uint8Array(n));
+    // the probe's: the old way of reading, before this one, to be laid beside it
+    var k = c.old || (c.old = document.createElement("canvas")), kx, was;
+    if (!c.oldx) { k.width = W / by; k.height = H / by; c.oldx = k.getContext("2d", { willReadFrequently: true }); }
+    kx = c.oldx; kx.imageSmoothingQuality = "high"; kx.drawImage(canvas, 0, 0, W / by, H / by);
+    was = kx.getImageData(0, 0, W / by, H / by).data;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, all);
+    var w = Math.floor(W / by), h = Math.floor(H / by), wide = 4 * w, many = by * by;
+    var out = new Uint8ClampedArray(wide * h), row = new Uint32Array(wide);
+    for (var y = 0; y < h; y++) {
+      row.fill(0);
+      for (var v = 0; v < by; v++) {
+        var at = 4 * (H - 1 - y * by - v) * W;
+        for (var i = 0; i < wide; i += 4) {
+          for (var u = 0; u < by; u++, at += 4) {
+            row[i] += all[at];
+            row[i + 1] += all[at + 1];
+            row[i + 2] += all[at + 2];
+            row[i + 3] += all[at + 3];
+          }
+        }
+      }
+      for (var j = 0, to = y * wide; j < wide; j++, to++) out[to] = Math.floor(row[j] / many);
+    }
+    var unlike = 0; for (var z = 0; z < out.length; z++) if (out[z] !== was[z]) unlike++;
+    (root.__copies = root.__copies || []).push(unlike);
+    return { width: w, height: h, data: out };
+  }
+
   /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
   function depthTexture(gl, size) {
     var t = gl.createTexture();
@@ -3944,6 +3982,7 @@
     available: available,
     failed: failed,
     whole: whole,
+    pixelsOf: pixelsOf,
     styleOf: styleOf,
     sunAt: sunAt,
     lightOf: lightOf,
