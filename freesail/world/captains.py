@@ -597,6 +597,11 @@ IN_PORT_NM = 2.0
 # by with a little in hand for the stream (Fincham's "seldom within six points").
 ENTRY_POINTS = 6.0
 
+# Where he must stop and there is no ground for her cable (carried fault 374): he stands on till
+# he is come up with the road, and lying to there he looks again every glass
+AT_THE_ROAD_NM = 0.25
+LIES_TO_GLASS_S = 1800
+
 # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
 # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
 # out of its bolt-ropes is replaced from the sail room when the wind is under
@@ -1573,16 +1578,28 @@ class Planner:
                 return legs[i:]
         return legs
 
-    def no_farther_than_the_road(self, legs: list[Leg]) -> list[Leg]:
+    def no_farther_than_the_road(
+        self, legs: list[Leg], figures: BerthFigures | None = None
+    ) -> list[Leg]:
         """The plan ended in the port's outer road, for a prize let go with a few hands
         (carried fault 221): eight men were five minutes bringing her to off Falmouth's
         entrance, and she drove upon the Black Rock in it. She lies in the road, and within half
         a mile of it, for a pilot and hands to take her farther. A port with no outer road on
-        its track is made as by anyone."""
+        its track is made as by anyone, and so is one whose road is too deep for her cable (the
+        mouth of Gibraltar Bay, carried fault 374)."""
         for i, leg in enumerate(legs):
-            if leg.kind == "road":
+            if leg.kind == "road" and self._ground_at(leg.position, figures):
                 return [*legs[:i], replace(leg, reached_nm=0.5)]
         return legs
+
+    def _ground_at(self, mark: Position, figures: BerthFigures | None) -> bool:
+        """Whether the water at a mark on the chart is within her cable, by the forecastle's
+        rule of scope (`scripts.cannot_anchor`); True where either is not known."""
+        from freesail.physics.anchor import SHORT_SCOPE_PER_DEPTH
+
+        chart = getattr(self.world, "chart", None)
+        depth = chart.depth_at(mark) if chart is not None and figures is not None else None
+        return depth is None or depth <= figures.cable_m / SHORT_SCOPE_PER_DEPTH
 
     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
         """The marks between two points at sea: none when the straight line keeps clear;
@@ -4466,7 +4483,21 @@ class Captain(Judgement):
         if self.leg_i >= len(self.legs):
             return
         leg = self.legs[self.leg_i]
+        if self._lies_to(leg, p):
+            return
+        if self._waiting_at_road:
+            if p.anchor_down:
+                self._enter("at anchor")
+            if p.anchor_down or p.anchoring:
+                return
+            self._waiting_at_road = False  # it came to nothing: he looks again
         for e in events:
+            if e.kind == "order.accepted":
+                order = (e.data or {}).get("order")
+                if order in ("take the pilot", "hail the pilot"):
+                    self._business["for_the_pilot"] = True
+                elif order == "heave to":  # another's, or his own
+                    self._business.pop("for_the_pilot", None)
             if e.kind == "helm.set" and (e.data or {}).get("verb") == "shape a course for":
                 # the leg as laid, the stream allowed then (package 58b, item 1), by his
                 # rule or his book's hourly "the leg"
@@ -4517,15 +4548,17 @@ class Captain(Judgement):
                 return
             port = self._port_of(leg.port)
             where = port.name if port is not None else leg.words
-            self._waiting_at_road = True
-            self.give("come to an anchor", why=f"the wind does not serve to enter {where}")
-            self._enter("at anchor")
+            self._lie_short(f"the wind does not serve to enter {where}", p)
             return
         if p.pilot_conn and self._inner_leg():
             # the pilot conns her (package 45): no course of the captain's fights his, the
             # legs advance by account for the anchor
             dist = self._distance_by_account(leg)
-            if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
+            if (
+                dist is not None
+                and (dist <= leg.reached_nm or self._passed(leg))
+                and not self._stands_on(leg, dist, p)
+            ):
                 self._leg_reached(leg, p)
             return
         if self._business.get("conn_given") and not p.pilot_conn and not p.pilot_aboard:
@@ -4552,8 +4585,13 @@ class Captain(Judgement):
             if dist is not None:
                 self._ease_in(leg, dist, p)
         if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
-            self._leg_reached(leg, p)
-            return
+            if not self._stands_on(leg, dist, p):
+                self._leg_reached(leg, p)
+                return
+            if p.manoeuvre == "hove to" and p.pilot_aboard and self._business.get("for_the_pilot"):
+                # hove to for the pilot, and he is aboard: nobody else fills her away here
+                self.give("fill away", why=f"the pilot aboard, to stand on for {leg.words}")
+                return
         if "lookout.land_ahead" in kinds and leg.kind != "out":
             self._shape_leg(why="land ahead")
             return
@@ -4659,11 +4697,11 @@ class Captain(Judgement):
             stream = "none"
         return f"the stream changed since the leg was laid: {stream} now"
 
-    def _leg_serves(self, leg: Leg, p: Perception) -> bool:
+    def _leg_serves(self, leg: Leg, p: Perception, start: Position | None = None) -> bool:
         """Whether a leg of the inner track lies no nearer the wind than `ENTRY_POINTS`
-        (package 45, Part B item 3a), from the account to its mark."""
+        (package 45, Part B item 3a), from the account, or the place given, to its mark."""
         nav = getattr(self.world, "navigation", None)
-        here = nav.account_now() if nav is not None else None
+        here = start or (nav.account_now() if nav is not None else None)
         if here is None or p.wind_from_deg is None:
             return True
         bearing, _ = bearing_and_distance(here, leg.position)
@@ -4765,30 +4803,104 @@ class Captain(Judgement):
         near = WAY_PASSED_WITHIN_NM * units.NAUTICAL_MILE
         return dist <= near or off_the_line_m(start, leg.position, here) <= near
 
-    def _leg_reached(self, leg: Leg, p: Perception) -> None:
-        world = self.world
+    def _stops_at(self, leg: Leg, p: Perception) -> str:
+        """Why he goes no farther than this mark, short of the anchorage: his few hands, the
+        tide or the wind; "" where he goes on."""
         if leg.kind == "road":
             if self.leg_i == len(self.legs) - 1:
-                self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
-                self._advance()
-                return
+                return f"in {leg.words}, and no farther without hands"
             port = self._port_of(leg.port)
             if port is not None and not self._tide_serves(port, p, "enter"):
-                self._waiting_at_road = True
-                self.give("come to an anchor", why=f"the tide does not serve to enter {port.name}")
-                self._enter("at anchor")
-                return
-        stop_here = self._entry_stop is not None and self.leg_i == self._entry_stop
-        if stop_here and leg.kind != "anchorage":
+                return f"the tide does not serve to enter {port.name}"
+        if self._entry_stop == self.leg_i and leg.kind != "anchorage":
             # as far in as the wind serves (package 45, item 3a): the next leg lies too
             # near the wind, and this is the last anchorage he can reach
-            self._entry_stop = None
+            return f"at {leg.words}; the wind does not serve farther in"
+        return ""
+
+    def _no_ground(self) -> str | None:
+        """Why he could not anchor where she is, by the forecastle's own answer, or None."""
+        from freesail.evolutions.scripts import no_anchoring_here
+
+        return no_anchoring_here(self.world.ship)
+
+    def _stands_on(self, leg: Leg, dist_nm: float, p: Perception) -> bool:
+        """A road counts as reached a mile and a half off, and the anchorage half a mile. Where
+        he must stop at the road, or the wind is foul for the way in beyond it, or it is the
+        anchorage, and the water is too deep for her cable, he stands on for it, till she is
+        over ground that serves or is come up with the place itself (carried fault 374)."""
+        if leg.kind not in ("road", "anchorage") or dist_nm <= AT_THE_ROAD_NM:
+            return False
+        if self._no_ground() is None:
+            return False
+        if leg.kind == "anchorage":
+            return True
+        beyond = next((x for x in self.legs[self.leg_i + 1 :] if x.position != leg.position), None)
+        foul = beyond is not None and not self._leg_serves(beyond, p, leg.position)
+        return foul or bool(self._stops_at(leg, p))
+
+    def _lie_short(self, why: str, p: Perception) -> bool:
+        """Stopped short of the port: he comes to an anchor (True). Where the forecastle would
+        refuse it (no bottom, or too deep for her cable), he lies to (`_lies_to`): never "at
+        anchor" while she sails (carried fault 374)."""
+        no = self._no_ground()
+        if no is None:
+            # his state is "at anchor" when it holds her (`_passage`), and not before: till then
+            # she is under way, and a ship put to sleep is so asleep too
             self._waiting_at_road = True
-            why = f"at {leg.words}; the wind does not serve farther in"
             self.give("come to an anchor", why=why)
-            self._enter("at anchor")
+            return True
+        self._business["lies_to_till"] = p.tick + LIES_TO_GLASS_S
+        if p.manoeuvre not in ("hove to", "heaving to"):
+            self.give("heave to", why=f"{why}, and {no}")
+        return False
+
+    def _lies_to(self, leg: Leg, p: Perception) -> bool:
+        """Whether he lies to yet where she could not anchor (`_lie_short`). He fills away as
+        soon as the water serves; and every glass, if what stopped him is past, or if she has
+        driven off the place, to stand for it again."""
+        till = self._business.get("lies_to_till")
+        if till is None:
+            return False
+        turning = ("heaving to", "filling away")
+        if p.manoeuvre in turning or any(t in w for w in p.work_in_hand for t in turning):
+            return True
+        if p.manoeuvre != "hove to":
+            self._business.pop("lies_to_till", None)
+            return False
+        if self._no_ground() is not None:
+            if p.tick < till:
+                return True
+            stopped = self._stops_at(leg, p) if leg.kind == "road" else not self._leg_serves(leg, p)
+            road = leg if leg.kind == "road" else self.legs[max(self.leg_i - 1, 0)]
+            if leg.kind == "anchorage" and not stopped:
+                stopped, road = True, leg  # the wind serves: it is the ground that he wants
+            if stopped and road.kind in ("road", "anchorage"):
+                dist = self._distance_by_account(road)
+                if dist is not None and dist > AT_THE_ROAD_NM:
+                    if road is not leg:  # the wind foul for the first leg in: back to the road
+                        self.leg_i -= 1
+                        self._reload_leg_book()
+                    stopped = False
+            if stopped:
+                self._business["lies_to_till"] = p.tick + LIES_TO_GLASS_S
+                return True
+        self.give("fill away", why="to look again")
+        return True
+
+    def _leg_reached(self, leg: Leg, p: Perception) -> None:
+        world = self.world
+        why = self._stops_at(leg, p)
+        if why:
+            if self._lie_short(why, p):
+                self._entry_stop = None
+                if self.leg_i == len(self.legs) - 1:
+                    self._advance()  # a prize in the road (carried fault 221): her voyage's end
             return
         if leg.kind == "anchorage":
+            if self._no_ground() is not None:
+                self._lie_short(f"at {leg.words}", p)
+                return
             self._entry_stop = None
             self.give("come to an anchor", why=f"at {leg.words}")
             self._advance()
@@ -4879,7 +4991,7 @@ class Captain(Judgement):
         if self._business.get("from_company"):
             self.legs = planner.joining_the_track(start, self.legs)
             if self._business["from_company"] == PRIZE:
-                self.legs = planner.no_farther_than_the_road(self.legs)
+                self.legs = planner.no_farther_than_the_road(self.legs, figures)
         self.leg_i = 0
         said = "; ".join(lg.words for lg in self.legs) or "no legs"
         self.world.record(

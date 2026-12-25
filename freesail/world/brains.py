@@ -622,7 +622,7 @@ class FarCaptain(Judgement):
             legs = his
         legs = planner.joining_the_track(here, legs)
         if let_go == PRIZE:
-            legs = planner.no_farther_than_the_road(legs)
+            legs = planner.no_farther_than_the_road(legs, self._berth_figures())
         road = [("anchor", leg.port) for leg in legs[-1:] if leg.kind == "road"]
         return _plan_of_legs(legs) + road
 

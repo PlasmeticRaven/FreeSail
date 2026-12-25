@@ -2,6 +2,8 @@
 
 Found by the chart session on 25 December 2026, beside carried fault 363; the lead's ruling the same day, 04:22: mended by a name the chart has where the road is a place it already marks, and by a mark of its own where it is not. **Ruled again at 06:38 and 07:38, on what the chart's reader sailed: the marks of Gibraltar, Tarifa and Ceuta wait for the engine's mend of carried fault 374, and go in with it; the other thirteen stay.**
 
+**25 December, later: the three are in.** Package 134 laid them back on this page's tip (52b30ddd) in the commit of carried fault 374, with the guard they waited for (`Report-CarriedFault374.md`). Where this page says that they wait, it speaks of the tree before that commit. None of the three states a ground, as no pilot read here names them; truth 7-1121 asks that of sixteen now.
+
 ## What was wrong
 
 A port's file gives its outer road, where a ship waits for the pilot or her tide. At 111 ports of 127 it names a mark of the chart; at sixteen it gave a name and a place alone, and the chart had not the name. So whoever asked

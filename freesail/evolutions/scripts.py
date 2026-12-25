@@ -12735,6 +12735,16 @@ def cannot_anchor(
     return _too_deep(ground_tackle(ship), anchor, depth_m, where)
 
 
+def no_anchoring_here(ship: Ship) -> str | None:
+    """Why the anchor she would let go cannot be let go where she is, or None
+    (`cannot_anchor`): what a captain asks before he orders it (carried fault 374)."""
+    from freesail.ship.parts import ground_tackle
+
+    tackle = ground_tackle(ship)
+    anchor = tackle.by_words(None) if tackle is not None else None
+    return cannot_anchor(ship, anchor, _water_depth(ship))
+
+
 def _too_deep(tackle: Any, anchor: Any, depth_m: float, where: str) -> str | None:
     """'no anchoring ground here: forty-four fathoms and a half, and the small bower's
     hundred and twenty fathoms of cable give less than three times the depth, the least

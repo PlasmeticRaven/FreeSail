@@ -19,9 +19,11 @@
 "the-acho",
 "almina-light",
 "ceuta-road",
+"ceuta-off-the-almina",
 "santa-catalina-ceuta"
 ],
 "143,-23": [
+"tarifa-offing",
 "cape-malabata",
 "alcazar-point"
 ],
@@ -63,6 +65,7 @@
 "gibraltar-road",
 "new-mole",
 "new-mole-anchorage",
+"gibraltar-bay-mouth",
 "europa-point",
 "europa-light",
 "devils-tower",

@@ -652,8 +652,10 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
 TRIAL_TRADE_THICK_STATES = [
     (300, "on passage"),
     (300, "running for shelter"),
-    (12540, "at anchor"),  # 14400 at 45 (17280 at package 37p)
-    (12900, "in port"),  # 14820 at 45
+    # carried fault 374: "at anchor" when the anchor holds her, and not when he gives the order at
+    # 12540 (14400 at 45, 17280 at package 37p)
+    (12900, "at anchor"),
+    (12960, "in port"),  # 12900 before, the minute after the one above (14820 at 45)
 ]
 TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
@@ -690,7 +692,9 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
 # again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
 # and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
-TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
+# carried fault 374: 434 for 430, his passage's book running six minutes longer: at 12660 "the
+# leg" held and the lead ordered, waiting its turn at 12661 and belayed for the anchor at 12762
+TRIAL_TRADE_THICK_LINES = 434  # 430 step 3 with the tide's patch (429 the trunk's, 432 step 3's)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -737,7 +741,10 @@ TRIAL_TRADE_THICK_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the veer at 12918 in the ships' words; every other line and
     # figure the same. a3e04f3c6228d31d on the ships' side, 874691eb314a7cdd on step 9
-    "4603ff694a4b1e21"
+    # carried fault 374: his state and its books at 12900 and 12960 for 12540 and 12900, and the
+    # four lines of the book above; her anchor let go at the same tick, and every other line the
+    # same: was 4603ff694a4b1e21
+    "878db368ce836756"
 )
 
 

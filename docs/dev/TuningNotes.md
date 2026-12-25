@@ -49348,6 +49348,19 @@ The first five gain "Two minutes going astern and she has not paid off: 'box her
 - **The days that move:** squadron, encounter, convoy-six and dispatches-falmouth, of the 49 shipped scenarios. In the other 45 no ship is woken a second time.
 - **The pins:** none moved. Truths 7-240, 7-320, 7-321, 7-360, 7-385, 7-400 and 7-484 wake a ship a second time and pass as they are written.
 
+## Package 134, carried fault 374: "at anchor" when the anchor holds her (2026-12-25)
+
+A captain who stopped short of his port took the state "at anchor" when he gave the order, and kept it whether the forecastle obeyed or refused. He takes it now at his first look after the anchor holds her. The report is `docs/design/Report-CarriedFault374.md`.
+
+| Pin | Before | After |
+|---|---|---|
+| `test_captain_trials.py`, the merchant for Falmouth in thick weather (slow): "at anchor" | 12,540, the order | 12,900, the anchor holding since 12,850 |
+| the same, "in port" | 12,900 | 12,960 |
+| the same, her anchor let go | 12,850 | 12,850 |
+| the same, lines and digest | 430, `4603ff694a4b1e21` | 434, `878db368ce836756` |
+
+The day line for line: the three lines of the state "at anchor" and its book move from 12,540 to 12,900, and the two of "in port" from 12,900 to 12,960. For those six minutes the book of his passage goes on, and that is the four new lines: at 12,660 "the leg" is held (she is a mile from the road by account) and the lead is ordered; at 12,661 the cast waits its turn; at 12,762 it is belayed, "she is coming to her anchor". Every other line is the same.
+
 ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
 **The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.

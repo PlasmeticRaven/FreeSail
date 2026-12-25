@@ -151,6 +151,20 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 374: a captain sailed in to a road or an anchorage over deep water, till
+        # his anchor holds her (10 to 36 s each on four loaded cores); the others of the file are
+        # fast
+        "test_road_too_deep.py::test_fault_374_he_stands_on_over_deep_water_to_the_road_and_"
+        "anchors_there",
+        "test_road_too_deep.py::test_fault_374_come_up_with_a_road_that_has_no_ground_he_lies_"
+        "to_and_looks_again",
+        "test_road_too_deep.py::test_fault_374_the_wind_foul_beyond_the_road_he_stands_off_and_"
+        "on_at_it",
+        "test_road_too_deep.py::test_fault_374_put_to_sleep_as_she_stands_on_she_is_not_laid_at_"
+        "an_anchor_there",
+        "test_road_too_deep.py::test_fault_374_anchored_short_and_out_of_the_ports_reach_he_"
+        "waits_for_the_flood",
+        "test_road_too_deep.py::test_fault_374_at_the_anchorage_itself_he_asks_too",
         # carried fault 404: a convoy sailed in to the Start after her commodore, and a merchantman
         # of it crewed near the player (12 to 25 s each on four loaded cores)
         "test_company_left_asleep.py::test_fault_404_a_convoy_comes_in_after_her_commodore_and"

@@ -528,6 +528,24 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
     assert approach_plan(w, w.dealings.ports["falmouth"])[-2][2] == "Carrick Road"
 
 
+def test_fault_374_awake_and_asleep_a_prize_is_taken_past_a_road_too_deep_for_her(
+    off_falmouth, monkeypatch
+):
+    """With Falmouth's outer road as if it were beyond her cable, both of her captains take her
+    on to the anchorage, and each has her cable to judge it by (Gibraltar's is so;
+    `tests/test_road_too_deep.py`)."""
+    monkeypatch.setattr(C.Planner, "_ground_at", lambda self, mark, figures: figures is None)
+    w, prize, sq = _read(off_falmouth)
+    sq.leave(w, prize.id, "to make her own way into Falmouth")
+    w.run(300)
+    assert prize.captain.let_go_for("falmouth") == C.PRIZE
+    assert prize.captain.legs[-1].kind == "anchorage"
+    brain = prize.vessel.brain
+    brain.intent = prize.captain.intent
+    brain._plan()
+    assert [x[2] for x in prize.vessel.plan if x[0] == "to"][-1] == "Carrick Road"
+
+
 def test_fault_221_he_is_told_that_she_parts_company_when_his_deck_can_see_it(
     off_falmouth, monkeypatch
 ):
