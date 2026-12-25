@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 15:15 UTC (A MUST FOR THE NEW TIP, BEFORE IT IS NAMED: on 312261d2 the player at the court martial cannot speak: `say to the court: ...` is refused by the place as an order to the ship (88af0b49); `tests/test_known_truths.py::test_truth_7_364_the_court_martial_is_the_directors_proceeding_at_the_ports_place` is RED, a slow test. The mend; a search of every word said ashore that is not an order to the ship; the known truths, the court's and the ports' files with their slow tests green. Keep the 206 files running.) Nudge number: 631.
+Latest note: 2026-12-25, 15:24 UTC (STILL FIRST: the court's truth 7-364, red on 312261d2 (nudge 631): the mend and the search in the new tip's line before it is named. For your knowledge: the chart's 352 is built; truths 7-1123 to 7-1125 are the chart's; next free truth 7-1126.) Nudge number: 632.
