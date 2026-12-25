@@ -38,6 +38,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from freesail.core.events import PLAYER_SUFFIX
 from freesail.world.hulls import is_observer
 from freesail.world.places import PLACES, earshot, place_words
 
@@ -1002,6 +1003,25 @@ def _hull_of_person(root: Any, person: Any) -> str:
     return str(hid or getattr(person, "home", "") or "")
 
 
+def the_player(world: Any) -> Any:
+    """The player's person, or None where there is none, his seat looked for in every hull: it goes
+    with him aboard another ship, which may not be the one followed (`players_person` reads the
+    followed one's)."""
+    root = _root(world)
+    for hull in (getattr(root, "hulls", None) or {}).values():
+        seat = hull.__dict__.get("player_seat")
+        if seat is not None and not seat.agent.released:
+            return _seat_person(root, seat)
+    return players_person(root)
+
+
+def players_hull_id(world: Any) -> str | None:
+    """The hull the player's person is in, or belongs to where he is in none; None where the
+    player has no person."""
+    root, person = _root(world), the_player(world)
+    return (_hull_of_person(root, person) or None) if person is not None else None
+
+
 def players_senses(world: Any) -> Senses:
     """What the player perceives at the prompt (decision 59: as a model does, so that there
     are not two views of one world): his person's senses where he is, read in his hull's
@@ -1050,7 +1070,7 @@ def players_senses(world: Any) -> Senses:
 # his own (a refusal by the station's authority, an answer he gave). What is done in the
 # world out of his sight is not shown him by this, and is not reported of itself.
 OWN_FAMILIES: tuple[str, ...] = ("query.", "order.")
-SEAT_ACTOR_SUFFIX = " (the player)"  # `agents.seat.seat_actor`'s: "the master (the player)"
+SEAT_ACTOR_SUFFIX = PLAYER_SUFFIX  # `agents.seat.seat_actor`'s: "the master (the player)"
 
 
 # The owner's world order typed at his prompt (package 98, the lead's addition (d) of
