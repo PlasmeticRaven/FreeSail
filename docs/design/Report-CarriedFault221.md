@@ -136,7 +136,7 @@ The lead's reader sailed `prize-home` as shipped at fifteen seeds of its own. At
 
 **What is new:**
 1. **A league from the road, by her account, she is brought to an easy sail, once** (`Captain._ease_in`, `EASY_SAIL_NM`): royals and topgallants off her, and with the wind abeam or abaft it her courses and staysails too, so that she comes in under topsails and jib. *By the wind she keeps her courses.* Without them, in a trial at 101, she could not lie her course.
-2. **The order to anchor puts off a cast in hand or waiting** (`Captain._put_off_the_lead`), and all hands are called to the anchor in the same second. **The lead goes on** until then, and after.
+2. **The order to anchor puts off a cast in hand or waiting** (`Captain._put_off_the_lead`), and all hands are called to the anchor in the same second. **The lead goes on** until then, and after. *This is the captain's own order only.* His book can give the order to anchor by itself, at a sounding within 1.8 miles of the anchorage in water shoal enough ('the anchorage', `data/captains/prize-master.yaml`), and that road does not put off a cast.
 
 Both are for a prize let go from her set, on her last leg to the road. No other ship is touched. *Tried and dropped:* keeping the hands from every small task in the last mile and a half. The stream set her past the road, her course not corrected for it.
 
@@ -148,10 +148,52 @@ Both are for a prize let go from her set, on her last leg to the road. No other 
 
 ### Measured: `prize-home` as shipped, no order given, to midnight
 
-SEEDTABLE
+Thirty-four seeds: the reader's fifteen, my nine and ten more. The trunk is a945f8c2.
 
-**The player's own Amazon** takes the ground at some seeds on both trees. She anchors within her swing of the Black Rock by a line of her captain's own book. That is carried fault 243, older than this, and is not mended here. AMAZONS
+| The prize ends | Trunk | This branch |
+|---|---|---|
+| At anchor | none | **34** |
+| Aground | 32 | none |
+| of those, lost | 4 (seeds 4, 8, 12, 42) | none |
+| Still under way at midnight | 2 (77, 88) | none |
 
-FORTYNINE
+She anchors between 17:03 and 17:49, within half a mile of the road's mark (0.06 to 0.43), in 14 to 16 metres.
 
-TRUTHS
+| The player's own Amazon | Trunk | This branch |
+|---|---|---|
+| At anchor | 29 | 30 |
+| Aground after anchoring, some half a mile inside the road | 5 (3, 10, 17, 53, 9001) | 4 (3, 53, 1805, 9001) |
+
+**The player's own Amazon** takes the ground at some seeds on both trees. She anchors within her swing of the Black Rock by a line of her captain's own book. That is carried fault 243, older than this, and is not mended here. The line lets go by the depth alone, wherever the anchorage lies: that is carried fault 359, and its mend is in this package's order of work.
+
+**On this hash, four of the 34:**
+
+| Seed | Anchor let go | Cable | From the Black Rock then | Struck | The rock's water by the chart |
+|---|---|---|---|---|---|
+| 9001 | 17:44, eight fathoms | 41 fathoms | 223 m | 18:00, no way on her | one fathom |
+| 1805 | 17:21, eight fathoms | 39 | 243 m | 18:16, half a knot | one fathom |
+| 53 | 17:19, seven fathoms | 34 | 278 m | 19:05, half a knot | half a fathom |
+| 3 | 17:29, seven fathoms | 36 | 257 m | 19:10, half a knot | half a fathom |
+
+- **Where:** at the entrance of Falmouth, by 50 08.6 N 5 02.2 W, about 0.6 mile inside the outer road and over a mile short of Carrick Road, where she was bound.
+- **Why:** her captain's standing order 'the anchorage' says to come to an anchor at the first cast in water shoal enough, with Carrick Road under 1.8 miles off by account. That is reached abreast of the rock. She lets go some 250 metres from it with 70 metres of cable out and her own length beyond that. The ebb lays her towards it, the tide falls, and she takes the ground aft, upright and all but still. No sail and no way is on her.
+- The order is a line of the King's ship's book for making her port (`data/captains/kings-ship.yaml`), the same word for word on the trunk. This package does not change it.
+
+**Another shipped scenario is mended by it: `captive`.** There the player's Amazon is the prize, sailed by the Didon's prize master while the player is a prisoner in the Didon. On the trunk she keeps her station in the dark, stands on with the land reported ahead at eight cables, and strikes at 02:12, 12.2 hours in, at six knots. On this branch she does not take the ground in the day.
+
+**`prize-home` for a day at its own seed:** on the trunk the prize, the Bom Jesus and the player's Amazon all take the ground, at 8.72, 16.67 and 23.88 hours. On this branch the Bom Jesus alone does, at the same minute.
+
+**The 49 shipped scenarios,** six hours each, 27359ff9 beside the trunk it stood on (a945f8c2), ship for ship and hour by hour: 47 are the same whole. In the other two the player's log is the same, and every ship's place; only the prize's own log is longer, as in section 5's trial and by the same count: `prize-home` (the Deux Frères, 1,118 lines to 1,187) and `captive` (the player's Amazon, 1,702 to 1,762). What is new in this section moves no ship in those six hours.
+
+**The push check, and one failure to say.** On 27359ff9 the second Linux shard failed on one test, `tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`: 1,825, 2,234 and 1,600 ms against its budget of 1,500. It times the painter, which this package does not touch, so I take it for the runner's pace. On c2181301, this package's code with the trunk of 23 December (edcc8e5c) merged in, every job of the check is green, that test among them; but that merge brought changes to the painter too (the ships in view), so the green alone does not prove it.
+
+**The truths,** `tests/test_known_truths.py` whole with its slow tests on c2181301: 908 passed, 8 failed as they are marked to, 7 failed. The seven are all floors of pace, timed on a machine with other work on it: the passage of gate 5b, the merchant passage's start with the dozen ships, the day under systems, the gate's day with the region loaded, the frigate under the starter routines, the convoy of six at far detail, and the far rounds. They were not timed again on a quiet machine, and are left to the stage's run.
+
+**On the trunk of 25 December** (0ff0e0e1, whose last code is be8fab3c, merged in at e04a1ae2 with no conflict). What it brought: the outside door, the settings, the harbour's page, the saving of a game, and the chart's step 0. This package's code reads none of the first four. It does read the chart, and `prize-home` ends beside the Black Rock, so it was measured again:
+
+- **Lint and format** clean.
+- **The tests of the files the code is in,** slow ones too (`test_prize_home`, `test_prizes`, `test_prize_scenarios`, `test_squadrons`, `test_water`): all 63 pass.
+- **Truth 7-1105** is among them: `prize-home` as shipped to 20:00 at six seeds.
+- **The four seeds at which the player's Amazon struck** (3, 53, 1805 and 9001), sailed again. The prize comes to an anchor of her own at all four, between 17:06 and 17:38, never aground. The Amazon still strikes at three of them, at 19:06, 18:02 and 18:01, in the same place and for the same reason. At seed 3 she lets go at 17:38, eight minutes later than before, and lies clear.
+- **The push check** on e04a1ae2: all three Linux shards green, 4,657, 3,879 and 4,033 passed and none failed. One failed as it is marked to, and 142 were skipped.
+- **Not run again on the merge:** the other truths, and the 49 days. A whole run in the cloud is still to come. It is asked for on 313's branch (`bb391418`), which stands on this hash.
