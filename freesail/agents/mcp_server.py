@@ -1908,6 +1908,8 @@ class Bridge:
             elif self.phase == STATION and name == TAKE_UP and not token:
                 # (never sent to the game as a call: what is in it is in no transcript)
                 text, brought = NOTHING_ASKED_WORDS, False
+            elif self.phase == CONSENT and name == TAKE_UP and not token:
+                text, brought = self._take_up_at_consent(), True
             else:
                 text, brought = self._one(Reply(calls=(ToolCall(name, args),), raw=raw)), True
         except GameError as e:
@@ -1944,6 +1946,22 @@ class Bridge:
             return {"ask_anew": True, "words": self.contact(self.client)}
         self._take(a)
         return a
+
+    def _take_up_at_consent(self) -> str:
+        """`take_up` called in the consent conversation, which has no such tool: the game's
+        answer to any call it has not (`_one`), the word sent nowhere, since that conversation's
+        record is a file."""
+        a = self.game.take_up("")
+        self._take(a)
+        words = str(a.get("words") or "")
+        if a.get("out_of_turn"):
+            return words
+        if a.get("released") and a.get("phase") != CONSENT:
+            self.phase = STOPPED
+            self.stopped_words = f"No station is offered in this session: {words}"
+            return self._outcome(a)
+        came = self._consent_result({**a, "words": ""})
+        return "\n\n".join(x for x in (came, words) if x)
 
     def _for_the_word(self, name: str, args: dict[str, Any]) -> str:
         """A call of a program that follows another at a station still held (package 152): the

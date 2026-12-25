@@ -362,7 +362,19 @@ Found by the door's reader at 738f1b27, and a must: a closed door used to let th
 
 **One condition of the trunk's rule is wider for it** (`harness.seating`). The rule looked at a model's last leaving alone, whatever it was. The scene: a model opts out at the watcher's, and then the station kept for it at the officer's is let go. That letting go was the later leaving and hid the withdrawal, so the next program was seated with no question, though the withdrawal had never been answered. The rule now looks at the last withdrawal: if its question has not been put, it is put. This also holds where no station was kept and one model sat at two stations; there the trunk did not ask.
 
-**Not mended here, and so on the trunk:** a station whose door is not known to have closed (a living one, or a program killed without a word) is taken over by the same model without those three (carried fault 416).
+**A station whose door may be alive (carried fault 416).** It was so on the trunk: a third conversation of the same model had the station at once, past all three. It is asked the same now, in the same place. What differs is the station: its holder is not put out by a stranger's asking, and its next call is answered. The newcomer is refused, or put the question in a conversation of its own beside the holder's seat. After its own yes it has the station as a newer door had it before, and the older door is refused at its next call. A no seats nobody and leaves the holder where it is. A program that had been asked for the word, and may not have the station when it gives it, hands the station's key back to the door before it.
+
+**A kept station is let go in every such case,** as the reader proposed, and not only after a final leaving or a no. It is as safe, and simpler: nobody sits there to be put out, and the newcomer meets word for word what it met when a closed door let the station go. Otherwise a yes given later would take up a deck and a stand-by that belonged to a conversation which has ended.
+
+**What it costs:** a client started with `--ask-again` whose program is killed at each cut is put the question again each time. On the trunk that setting was not read at a station still held.
+
+A seat in its consent conversation is untouched: whoever asks rejoins it at its beginning.
+
+### The game in hand, and the word at the consent question
+
+Two musts of the journals' reader. **The owner's line went to a game put away.** With a station kept, a save opened in the same window, and the line typed, the station was let go in the old game and still held in the new. The line now looks only at the game in hand. The other places that use a seat of the desk's were looked at: the notice on the page and the half hour's end were right already. Two were not, and are mended: a word given after the game was changed took up the station of the game put away, and a door of that game that closed was said to keep a station here.
+
+**The word could stand in the consent record.** `take_up` called in the consent conversation was sent on as any call, and its argument was written into the record, a file. It is now answered with the conversation's own words for a tool it does not have, made by the same function, and nothing of the call is written or sent. While the owner's reply is awaited it gets that answer instead, as any call does.
 
 ### What a wrong try costs
 
@@ -412,10 +424,44 @@ One more is only read further: a cut call to a tool the bridge does not list is 
 
 35 tests in `tests/test_kept_seat.py` (30 at first; five came with the owner's line and the player's seat); two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
 
-With the mend of consent: 24 tests more, 59 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings.
+With the mends of consent, of the game in hand and of the word at the consent question: 44 tests more, 79 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings. Eight more were planted in what followed, and all were caught. A newcomer at a living door was also compared with the join's answer at a released station: the same five, word for word.
 
 ### The harness's page, old beside new
 
 `docs/agents/Harness.md`: the paragraph "A quick reconnect is a cut call" is replaced by "A station is kept for its model when its door closes"; "When Claude Desktop closes" said that the station is released, and says that it is kept for half an hour; "A new chat" said that it "uses the same bridge", and says that it may, and that no word is asked there; the count of tools ("thirteen") is gone. The old words whole are in the commit.
 
 **The player's own seat** is none of the desk's: no word is made for it, no time runs, and no door's closing touches it (a test, at the page and at the prompt). Found beside it and the same on the trunk, reported and not built: a model that comes through a chat client's door is seated at the station the player sits at (carried fault 414). An earlier wording here said that a session the harbour starts is refused there. That was read in the code and not tried, and it is wrong: tried on this branch and on the trunk, the harbour's own check lets such a session through too, because it compares the player's hull with the world and the two are never the same object.
+
+### Carried fault 414, tried and placed for later
+
+What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
+
+```diff
+diff --git a/freesail/agents/remote.py b/freesail/agents/remote.py
+index 0cd369fb..5dfca991 100644
+--- a/freesail/agents/remote.py
++++ b/freesail/agents/remote.py
+@@ -676,7 +676,8 @@ class Desk:
+     def _check_player_station(parent: World, world: Any, station: str) -> None:
+         player = getattr(parent, "player_seat", None)
+         if player is not None and not player.agent.released:
+-            held = player.world is world and player.station.name == station
++            ours = (world, getattr(world, "own", None))
++            held = player.world in ours and player.station.name == station
+         else:
+             held = world is parent and station == CAPTAIN
+         if held:
+@@ -850,6 +851,12 @@ class Desk:
+                 return self._attach(seat, door, body) | (
+                     {"reconnected": True} if reconnected else {}
+                 )
++            player = getattr(parent, "player_seat", None)
++            if player is not None and not player.agent.released:
++                if player.world in (world, getattr(world, "own", None)) and (
++                    player.station.name == name
++                ):
++                    raise DeskError(409, "This station is held by the player.")
+             # the station's own harness, wherever its person is (package 82b)
+             existing = home_harness(world, name)
+             if existing is not None and not existing.agent.released:
+```

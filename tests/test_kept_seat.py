@@ -31,6 +31,7 @@ from freesail.agents import OPT_OUT_TOKEN, Fake, consent, kept, remote  # noqa: 
 from freesail.agents import harness as H  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import A_GLASS_S  # noqa: E402
+from freesail.agents.model import Reply  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.agents.seat import seat_player  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
@@ -150,8 +151,9 @@ BARS: dict[str, tuple[Any, str]] = {
 }
 
 
-def _comes(s: Seated, bar: str, gives: str) -> tuple[M.Bridge, str]:
-    """A new program of the same model after the door closed, and what it is answered."""
+def _comes(s: Seated, bar: str, gives: str, was: Any = None) -> tuple[M.Bridge, str]:
+    """A new program of the same model, and what it is answered; `was` is called once whatever
+    stands in its way is there."""
     client = GameClient("http://localhost:8000", "officer", http=s.g.http)
     again = bar == "the owner asks again"
     b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None, ask_again=again)
@@ -160,6 +162,8 @@ def _comes(s: Seated, bar: str, gives: str) -> tuple[M.Bridge, str]:
         BARS[bar][0](s)
     else:
         BARS[bar][0](s)
+    if was is not None:
+        was()
     word = {"word": "amber apple 100"} if gives == "a wrong word" else {"word": s.word}
     return b, read_whole(b, b.serve("take_up", {} if gives == "nothing" else word))
 
@@ -222,6 +226,171 @@ def test_a_kept_station_let_go_does_not_hide_that_its_model_left_elsewhere(s, ho
     b, first = s.program()
     assert "left this game by its own word" in read_whole(b, first)
     assert s.h.agent.released and b.phase == remote.CONSENT
+
+
+@pytest.mark.parametrize("gives", ["nothing", "the right word, asked for before it"])
+@pytest.mark.parametrize("bar", list(BARS))
+def test_a_living_doors_station_is_given_to_no_stranger_past_consent(tmp_path, bar, gives):
+    """Carried fault 416: a third conversation of the same model asks for a station whose door
+    is alive. Whatever stands in the way of a released station is met there, in the same words;
+    and whoever holds it is not put out by a stranger's asking."""
+    if bar == "the owner asks again":
+        gives = "nothing"
+    (tmp_path / "old").mkdir()
+    old = Seated(tmp_path / "old")
+    old.seat.takes_up = False
+    old.b.close()
+    _b, met = _comes(old, bar, "nothing")
+
+    (tmp_path / "new").mkdir()
+    s = Seated(tmp_path / "new")
+    holder = s.seat
+    was: list[Any] = []
+    b, first = _comes(s, bar, gives, lambda: was.append(s.as_it_is()))
+    assert first.replace("/new/", "/old/") == met
+    a = s.h.agent
+    assert [s.as_it_is()] == was and not a.released and a.seatings == 1 and a.has_deck
+    assert holder in s.desk.seats.values() and holder.phase == remote.STATION
+    # the holder's next call is answered, as if nobody had asked
+    assert "There is no station" not in s.b.serve("readings", {}) and s.b.phase == remote.STATION
+    if b.phase == remote.CONSENT:
+        # a second stranger comes to the same question, and a no to it seats neither
+        c, again = s.program()
+        assert again.replace("to state was", "to take_up was") == first
+        c.serve("answer", {"text": "No."})
+        assert c.phase == remote.STOPPED and not a.released
+        assert s.b.serve("readings", {}) and s.b.phase == remote.STATION
+
+
+def test_a_yes_to_the_question_put_at_a_held_station_has_it_as_a_newer_door_does(s):
+    """After its own yes the newer conversation has the station, as it had it at once before:
+    the older door is refused at its next call, and the station's life goes on."""
+    _at_the_watchers(s, {"reason": "Not now."})
+    b, first = s.program()
+    assert b.phase == remote.CONSENT
+    told = read_whole(b, b.serve("answer", {"text": "Yes."}))
+    assert BRIEF in told and b.phase == remote.STATION
+    assert not s.h.agent.released and s.h.agent.seatings == 1 and s.h.agent.has_deck
+    assert "is held by" in s.b.serve("readings", {}) and s.b.phase == remote.STOPPED
+    c, asked = s.program()  # and it is not asked again
+    assert asked.startswith("Your call was not run. This station is held already")
+
+
+@pytest.mark.parametrize("ended", ["let go", "killed"])
+def test_a_cut_call_comes_back_with_nothing_said_many_times_running(s, ended):
+    was, said = s.as_it_is(), len(s.g.said)
+    b = s.b
+    for _ in range(12):
+        if ended == "let go":
+            b.close()
+        b, _asked = s.program()
+        assert b.serve("take_up", {"word": s.word}).startswith(M.AS_IT_WAS_WORDS)
+    assert s.as_it_is() == was
+    assert not any("consent" in w or "kept no longer" in w for w in s.g.said[said:])
+
+
+def test_a_seat_in_its_consent_conversation_is_rejoined_at_its_beginning(tmp_path):
+    g = Game(tmp_path)
+    b = g.bridge(wait=0.0)
+    first = read_whole(b, b.serve("state", {}))
+    c = g.bridge(wait=0.0)
+    assert read_whole(c, c.serve("state", {})) == first and c.phase == remote.CONSENT
+    assert len(g.driver.desk.seats) == 1
+
+
+def _another_game(s: Seated, tmp_path: Path) -> Any:
+    """The game opened again from its save, in the same window, in the first one's place."""
+    (path,) = (tmp_path / "saves").glob("*.json")
+    old, new = s.g.world, replay.replay(replay.load_file(path), ship_factory)
+    s.g.driver.world = s.g.world = new
+    assert s.desk.world() is new and not new.agents[OFFICER].agent.released
+    return old
+
+
+@pytest.mark.parametrize("window", ["the page", "the prompt"])
+def test_the_owners_line_is_for_the_game_in_hand(s, tmp_path, window):
+    """The journals' reader's scene: a station kept, then a save opened in the same window. The
+    line lets go the station of the game in hand, and not that of the game put away."""
+    s.b.close()
+    line = s.desk._line_to_let_go(s.seat)
+    old = _another_game(s, tmp_path)
+    assert not any("is kept until" in w for w in s.desk.lines())
+    if window == "the page":
+        told = s.g.http.post("/api/order", json={"text": line}).json()["text"]
+    else:
+        out = io.StringIO()
+        con = Console(s.g.world, out=out)
+        con.desk = s.desk
+        con.handle_line(line)
+        told = out.getvalue()
+    assert "at your word" not in told
+    assert s.g.world.agents[OFFICER].agent.released
+    assert not old.agents[OFFICER].agent.released
+
+
+def test_the_word_and_the_doors_closing_are_of_the_game_in_hand(s, tmp_path):
+    """The other places that take a seat of the desk's: a word given after the game was changed
+    takes up nothing of the game put away, and a door of that game that closes is not said to
+    keep a station here."""
+    s.b.close()
+    b, _ = s.program()
+    old = _another_game(s, tmp_path)
+    before = len(old.agents[OFFICER].transcript)
+    told = read_whole(b, b.serve("take_up", {"word": s.word}))
+    assert BRIEF in told and M.AS_IT_WAS_WORDS not in told
+    assert s.seat.harness is s.g.world.agents[OFFICER]
+    assert len(old.agents[OFFICER].transcript) == before
+
+
+def test_a_door_of_a_game_put_away_keeps_no_station(s, tmp_path):
+    s.g.world.agents[OFFICER].save_fn(s.g.world, "a save")
+    _another_game(s, tmp_path)
+    said = len(s.g.said)
+    s.b.close()
+    assert not any("is kept until" in w for w in s.g.said[said:])
+
+
+def _all_files(tmp_path: Path) -> str:
+    files = [p for p in tmp_path.rglob("*") if p.is_file()]
+    return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in files)
+
+
+def test_the_word_given_in_the_consent_conversation_is_in_no_file(s, tmp_path):
+    """The journals' reader's scene: the station left by opt_out, the question put to a new
+    program, and `take_up` called there with the word of the brief its model still holds. It is
+    answered as any tool that conversation has not, and nothing of the call is written."""
+    s.b.serve("opt_out", {"reason": "Enough."})
+    s.b.close()
+    b, _ = s.program()
+    assert b.phase == remote.CONSENT
+    b.serve("take_up", {"word": s.word})  # (the first call: the question comes first)
+    turns = len(s.seat.stream())
+    told = b.serve("take_up", {"word": s.word})
+    assert len(s.seat.stream()) == turns
+    assert told == b.serve("furl", {"sail": "x"}).replace("'furl'", "'take_up'")
+    assert told.startswith("There is no tool named 'take_up' in this conversation; the tools here")
+    b.serve("answer", {"text": "Yes."})
+    s.g.world.save()
+    whole = _all_files(tmp_path)
+    assert "furl" in whole and "take_up" not in whole and s.word not in whole
+
+
+def test_the_word_given_while_the_owner_has_the_next_word_at_consent(tmp_path):
+    """While the owner's reply is awaited it is answered as any call is then; and what the owner
+    has said by the next call comes with that call's answer, whichever tool it is."""
+    g = Game(tmp_path)
+    b = g.bridge(wait=0.0)
+    read_whole(b, b.serve("state", {}))
+    b.game.reply(Reply(text="What ship is she?"))
+    seat = g.driver.desk.seat_at("watcher")
+    assert seat.conv.waiting == consent.OWNER_TURN
+    told = b.serve("take_up", {"word": "amber apple 100"})
+    assert told == b.serve("furl", {}) and told.startswith("The owner has the next word")
+    b.game.owner("She is a frigate.")
+    told = b.serve("take_up", {"word": "amber apple 100"})
+    assert "She is a frigate." in told and "no tool named 'take_up' in this conversation" in told
+    b.serve("answer", {"text": "Yes."})
+    assert "amber" not in _all_files(tmp_path)
 
 
 @pytest.mark.parametrize("ended", ["the program let go", "the program killed"])
