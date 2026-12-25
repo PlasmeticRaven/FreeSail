@@ -820,6 +820,7 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, words, speaker)
+        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         held = _held(agents, station, seat)
         if (held is None or not held.started or held.agent.released) and not by:
             # the captain's own word is kept (a station a replay has yet to seat is held by
@@ -837,7 +838,6 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 )
             return kept
         agent = _manned(agents, station, seat)
-        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         return (
             "agent.told",
             agent.put_word(words, by=by, officer=officer, speaker=speaker),

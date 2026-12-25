@@ -359,6 +359,9 @@ VISITOR_SIGNALS = frozenset(
         "haul down the signal",
     }
 )
+# ...of her stations, speak to them in his own name (`orders.stations`); and of her books, read them
+VISITOR_STATION_VERBS = frozenset({"say", "ask", "tell", "hail"})
+VISITOR_BOOK_VERBS = frozenset({"the books", "show the book"})
 
 
 def _captives_own(verb: str, obj: str) -> bool:
@@ -417,9 +420,27 @@ def visitor_at_prompt(ship: Any) -> str | None:
         return _visitor_words(world, hers, home_id)
     home = hull_of(world, home_id)
     return (
-        f"The {hull_name(hers)} is another captain's: you are ashore from her as a visitor"
-        f"{', of the ' + hull_name(home) if home is not None else ''}, and give no order of her "
-        "deck. 'come aboard' brings a boat for you."
+        f"You are {where_words(world, person)}, a visitor"
+        f"{' of the ' + hull_name(home) if home is not None else ''}: the {hull_name(hers)} is "
+        "another captain's, and you give no order in her. 'come aboard' brings a boat for you."
+    )
+
+
+def unheard_from_the_shore(ship: Any) -> str | None:
+    """A visitor ashore, who speaks to the people of the ship he came from: nobody aboard hears him
+    (his words were logged as her captain's, on her quarterdeck). None for anybody aboard."""
+    from freesail.orders.prompt import world_of
+    from freesail.world.hearing import own_hull
+
+    world = world_of(ship)
+    actor = (getattr(ship, "extra", None) or {}).get("order_actor") or "captain"
+    person = person_of_actor(world, actor)
+    if person is None or person.aboard:
+        return None
+    return (
+        f"You are {where_words(world, person)}: nobody aboard the "
+        f"{hull_name(hull_of(world, own_hull(world)))} hears you from there. 'come aboard' brings "
+        "a boat for you."
     )
 
 
@@ -452,7 +473,15 @@ def hand_on_her(world: Any, actor: str | None) -> bool:
     return str(here.id) == home_id
 
 
-def _visitors_own(verb: str, obj: str) -> bool:
+def visitors_own(verb: str, obj: str) -> bool:
+    """Whether an order is a visitor's own to give, by its verb and what it is of (the vocabulary's
+    object, or the reader's name: `orders._whose_order`)."""
+    if obj == SIGNALS:
+        return verb in VISITOR_SIGNALS
+    if obj == "station":
+        return verb in VISITOR_STATION_VERBS
+    if obj == "book":
+        return verb in VISITOR_BOOK_VERBS
     return obj in VISITOR_OBJECTS or verb in VISITOR_VERBS
 
 
@@ -506,8 +535,7 @@ def check(ship: Any, verb: str, obj: str) -> None:
         and not is_boat_hull(here)  # his own ship's boat is his to command
         and home_id
         and str(here.id) != home_id
-        and not _visitors_own(verb, obj)
-        and not (obj == SIGNALS and verb in VISITOR_SIGNALS)  # his own hail and signal (package 98)
+        and not visitors_own(verb, obj)
     ):
         # a visitor aboard another ship (decision 62; package 65, step 4): a passenger's
         # reach, as a seated visitor's domain gives it (`agent.VISITOR_DOMAIN`)

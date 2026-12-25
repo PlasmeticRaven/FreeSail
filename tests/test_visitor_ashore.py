@@ -19,6 +19,7 @@ from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world import crews as K
 from freesail.world import movement as M
+from freesail.world.books import books_of
 from tests.test_between_hulls import _run_until
 from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
@@ -174,6 +175,17 @@ HER_CAPTAINS = (
     "haul down the colours",
     "show the private signal",
     "captain: carry on",
+    # her book, by another door (two readers of the sixth, nudge 517)
+    'draft a book "n": standing order "w": every glass then weigh',
+    'draft a book "n": mind the wind',
+    'post the book "n"',
+    'give the book "n" to the boat',
+    "short allowance",
+    "take in twenty tons of water",
+    "heave the lead",
+    "set the reckoning to 50 N 5 W",
+    "cut the boat adrift",
+    "weigh",
 )
 
 
@@ -185,18 +197,30 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     w, lynx = at_falmouth()
     h, _him, _order = _her_officer(lynx)
     me = w.people.captain
+    lynx.submit('draft a book "n": standing order "z": every glass then weigh')
     w.submit("send the boat to the Lynx with the captain")
     _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
     if ashore:
         typed(w, "go ashore")
         _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
-    had = (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+
+    def had_she():
+        books = [(b.title, b.mark) for b in books_of(lynx).items]
+        return (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules), books)
+
+    had = had_she()
     for line in HER_CAPTAINS:
         e = typed(w, line)
         assert e.kind == "order.rejected", (line, e.text)
         assert "visitor" in e.text or "ashore at" in e.text, (line, e.text)
-    assert had == (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+    assert had == had_she()
+    assert typed(w, "the books").kind == "query.books" and typed(w, "how am i").text
     if ashore:
+        for line in ("say good day", "tell the officer to weigh", "ask the officer how she heads"):
+            e = typed(w, line)
+            assert e.kind == "order.rejected" and "nobody aboard the Lynx hears you" in e.text
+        assert typed(w, "go to the market").kind != "order.rejected"
+        assert typed(w, "come aboard").kind != "order.rejected"
         return
     # he speaks to her officer in his own name, and it is no leave; and hails and signals as ever
     said = typed(w, "tell the officer to set the royals").text
@@ -208,6 +232,11 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     assert typed(w, 'standing order "w": every glass then trim the sails').kind == "standing.given"
     assert lynx.submit("tell the officer to set the royals").kind != "order.rejected"
     assert tools.told_order(lynx, h.station.name, "set the royals")
+    # a visitor's word to her officer with nobody at the station is kept in his own name too
+    M.put_aboard(w, me, lynx, "quarterdeck")
+    h.stand_down("to rest", by="its own word")
+    said = typed(w, "tell the officer to set the topsails").text
+    assert said.startswith("Captain Bowen, a visitor of the Amazon") and "are kept" in said, said
 
 
 def test_a_man_an_older_build_left_in_no_boat_is_aboard_his_ship_when_the_save_is_opened(tmp_path):

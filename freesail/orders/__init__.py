@@ -68,6 +68,7 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
     from freesail.standing import grammar as standing
     from freesail.world import orders as world_channel
 
+    _refuse_a_visitor(ship, text)
     if world_channel.recognises(text):
         if " ".join(text.lower().split()).rstrip(".") in ("captain: carry on", "captain, carry on"):
             # the player's own hand given back (decision 41): `captain: carry on` is the
@@ -76,7 +77,6 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
             # collision found by package 85's reading: refused at the prompt as the
             # director's)
             _refuse_a_captive(ship)
-            _refuse_a_visitor(ship)
             return _carry_on(ship)
         # a world order at the captain's prompt (spec M5 §26, truth 71; package 36): the
         # channel is the scenario's and the director's, never the captain's grammar's;
@@ -84,14 +84,12 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(load_vocabulary().world_order_refusal or world_channel.REFUSAL)
     if standing.recognises(text):
         _refuse_a_captive(ship)
-        _refuse_a_visitor(ship)
         return standing.handle(ship, text)
     book = standing.bare_book_sentence(ship, text)
     if book is not None:
         # `belay "blind lead"`: a standing order by its name, without the words
         # 'standing order' (package 33c)
         _refuse_a_captive(ship)
-        _refuse_a_visitor(ship)
         return standing.handle(ship, book)
     from freesail.orders import signals as signal_orders
 
@@ -116,8 +114,6 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
 
         if station_verb not in CAPTIVE_STATION_VERBS:
             _refuse_a_captive(ship)
-            if station_verb != "hail":
-                _refuse_a_visitor(ship)
         return stations.handle(ship, text)
     from freesail.world import books
 
@@ -511,13 +507,57 @@ def _set_by_its_own_order(ship: Ship) -> str:
     return "".join(out)
 
 
-def _refuse_a_visitor(ship: Any) -> None:
-    """...and a visitor's, for what of these is her captain's alone (carried fault 343)."""
-    from freesail.world.movement import visitor_at_prompt
+def _refuse_a_visitor(ship: Any, text: str) -> None:
+    """The one place where a visitor's words, aboard another ship or ashore from her, are looked at,
+    before any reader has them (carried fault 343; the lead's ruling of 24 December 2026: nothing in
+    normal play gives anyone another ship's captain's voice). What he may say is listed
+    (`movement.visitors_own`), and all else is her captain's and is refused, whichever reader takes
+    it: when each reader asked for itself, one that did not was a way round (her book, drafted and
+    posted by a visitor, weighed her anchor). Words no reader takes go on to be told so."""
+    from freesail.world import movement
 
-    said = visitor_at_prompt(ship)
-    if said:
-        raise OrderError(said)
+    refusal = movement.visitor_at_prompt(ship)
+    if refusal is None:
+        return
+    verb, of = _whose_order(ship, text)
+    if verb and not movement.visitors_own(verb, of):
+        raise OrderError(refusal)
+    if of == "station" and (unheard := movement.unheard_from_the_shore(ship)):
+        raise OrderError(unheard)
+
+
+def _whose_order(ship: Any, text: str) -> tuple[str, str]:
+    """The order in the words and what reads it, as `handle` would come to them: (its verb, the
+    vocabulary's object of it, or "standing", "signals", "station", "book" or "the captain"); two
+    empty words where nothing reads them, or where they are the world's channel's."""
+    from freesail.orders import signals, stations
+    from freesail.standing import grammar as standing
+    from freesail.world import books
+    from freesail.world import orders as world_channel
+
+    if world_channel.recognises(text):
+        said = " ".join(text.lower().split()).rstrip(".")
+        return ("carry on", "the captain") if said.endswith("carry on") else ("", "")
+    if standing.recognises(text) or standing.bare_book_sentence(ship, text) is not None:
+        return "standing order", "standing"
+    for reads, of in (
+        (lambda: signals.recognises(text, ship), "signals"),
+        (lambda: stations.recognises(text, ship), "station"),
+        (lambda: books.recognises(text), "book"),
+    ):
+        verb = reads()
+        if verb:
+            return verb, of
+    vocab = load_vocabulary()
+    try:
+        order = parse(ship, text, vocab)
+    except OrderError:
+        stores = _stores_order(text)
+        return (stores.verb, "port") if stores is not None else ("", "")
+    spec = vocab.verbs.get(order.verb)
+    if order.verb in vocab.readings:
+        return order.verb, "query"
+    return order.verb, spec.object if spec is not None else ""
 
 
 def _refuse_a_captive(ship: Any) -> None:
