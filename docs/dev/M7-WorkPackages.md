@@ -18515,3 +18515,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHEN THE MEND's HASH COMES you read your side of `remote.py`:** the cut call's road silent; the holder not put out by a stranger's asking; a killed door's seat.
 - **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094.
 - Next free fault: 417.
+
+**2026-12-25, 16:50 UTC (the lead; nudge 642). The kept seat: the consent's must is mended at 89a1a2cc and taken; the trunk's seating rule is widened with it; 416 goes by the builder's road (a); what is still owed is one list, one more commit. Whole run 333: nine of fourteen green and read.**
+
+- **89a1a2cc (package 152; code one commit above 738f1b27): a kept station is asked for as a released one,** with the functions that were there, twice; where one is in the way the keeping ends and the caller goes by the old road. TAKEN as built.
+- **`harness.seating`, YOURS TO READ BY NAME:** it looked at a model's LAST leaving alone; a later letting-go hid an earlier withdrawal. It now looks at the last WITHDRAWAL and puts the question if it was never put. It asks more often than the trunk, never less, and it reaches the trunk's living case (one model at two stations, none kept). I have read the diff and taken it; say if it crosses anything of yours.
+- **416: THE BUILDER's ROAD (a), reversing my 16:34:** the three asked for ANY held seat a program of the same model asks for (kept, alive, or killed); where not clear the station is let go as for a kept one. Leaving the holder seated wants new words in a consent road: that is carried fault 417, later, with the owner's words.
+- **ONE MORE COMMIT from the builder** with 416, the journals' reader's two musts and the clock's seating, the door's reader's second must and its shoulds, truth 7-988's sentence. Then the two readers read the delta and you read `remote.py` and `harness.seating`.
+- **WHOLE RUN 333 on stage 2 (tree f4b11ecc) at 16:48:** nine of fourteen gating jobs green and each read: lint; the browser plans; all six Linux shards (3,146 + 2,250 + 2,387 + 2,246 + 2,326 + 2,201 passed); Windows shard 0 (3,141). No failure line; the skips are the known kinds. Windows 1 to 5 still run.
+- **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094 and what its Windows check shows.
+- Next free fault: 418.
