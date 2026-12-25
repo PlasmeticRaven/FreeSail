@@ -298,8 +298,6 @@ TURN_WAIT = "turn_wait"
 # canvas is reefed was told "'Fill away' will follow 'reef the foresail', which the hands are still
 # at." while the foresail's reef waited for the hands at her main topsail.
 STILL_AT = "which the hands are still at"
-# The mark under which hands are asked for and let go again, to tell if there are enough
-FORETOLD = "foretold"
 # The mark of work that a station's officer gave: his station, which of its seatings, and whether he
 # has been told that it waits for hands (`Runner.hands_for`, `_told_now`, `_say_manned`)
 ASKED_BY = "asked_by"
@@ -2832,22 +2830,25 @@ class Runner:
         relieved, or all hands. Before, it named the other work, and when that work was done the
         wait went on with nothing said (the smack's `set the topsail` by her larboard watch of
         two, taken up at the next watch's relief)."""
+        why = self._why_it_waits(inst, self._crew(ship), got.available)
+        return f"Not hands enough on deck to {self._describe(inst)}; {why}."
+
+    def _why_it_waits(self, inst: Instance, crew: Crew | None, spare: int | None = None) -> str:
+        """The second half of `_waiting_line`: 'the watch is setting the mainsail'."""
         others = self._other_work(inst)
-        crew = self._crew(ship)
         few = self._watch_too_few_for(inst, crew) if crew is not None else None
         if few is not None:
-            return f"Not hands enough on deck to {self._describe(inst)}; {few}."
+            return few
         if others:
             called = crew is not None and crew.all_hands_called
-            rest = f"{'the hands are' if called else 'the watch is'} {others}"
-        else:
-            spare = got.available
-            rest = (
-                "there are none to spare"
-                if spare == 0
-                else f"there are but {number_words(spare)} to spare"
-            )
-        return f"Not hands enough on deck to {self._describe(inst)}; {rest}."
+            return f"{'the hands are' if called else 'the watch is'} {others}"
+        if spare is None:
+            return "there are not enough to spare"
+        return (
+            "there are none to spare"
+            if spare == 0
+            else f"there are but {number_words(spare)} to spare"
+        )
 
     def orders_given(self) -> int:
         """How many pieces of work have been begun or queued: what is given after goes by it
@@ -2855,13 +2856,13 @@ class Runner:
         return self._counter
 
     def hands_for(self, ship: Ship, since: int, by: tuple[str, int] | None = None) -> str:
-        """Whether there are the hands for the work given since `since` (`orders_given`), judged as
-        they stand now, before any of it is manned: what is short of them, and what the watch is
-        at, in words for whoever gave the order; that it waits its turn behind other work, whose
-        hands are nobody's to foretell; "" where there are enough, or where all hands are called
-        for it. The log says it as the work comes to be manned; a station's officer reads the answer
-        to his order, and had no word of it there (carried fault 368). Nothing is taken: the hands
-        are asked for as `_take_hands` asks, and let go.
+        """What the manning found of the work given since `since` (`orders_given`), in words for
+        whoever gave the order: that there are not the hands for it, and what the watch is at; that
+        it waits its turn behind other work, whose hands are nobody's to foretell; "" where it has
+        its hands, or where all hands are called for it. The log says it a second after; a station's
+        officer reads the answer to his order, and had no word of it there (carried fault 368). It
+        is read from the work itself, which has asked for its hands as it was given (`_take_hands`),
+        and judged by nothing of its own (the view's reader on c8a82e03).
 
         `by`, the station that gave it and which of its seatings: he is told, and his stand-by
         ended, if there are not the hands for it when its turn comes and he has not had it in the
@@ -2870,48 +2871,33 @@ class Runner:
         given = [i for i in self.instances if i.order > since and i.want is not None]
         if crew is None or not given:
             return ""
+        called = any(self._want(i).all_hands or i.held_up for i in given)
+        few = [i for i in given if i.waiting and i.waiting_for == WAITING_FOR_HANDS]
         for i in given if by is not None else ():
-            i.params[ASKED_BY] = [*by, False]
-        ahead = {
-            i.order: [
-                o for o in self.instances if o.order < i.order and self._in_the_way(ship, i, o)
-            ]
-            for i in given
-        }
-        new = [i for i in given if not ahead[i.order]]
-        behind = [o for i in given for o in ahead[i.order] if o.order <= since]
-        waits = f"waits its turn behind '{self._describe(behind[0])}'." if behind else ""
-        if not new:
-            return f"It {waits}" if waits else ""
-        if any(i.want.all_hands for i in new):
-            return ""
-        got = {i.order: i.assignment for i in new if i.assignment is not None}  # manned at once
-        try:
-            for i in sorted((i for i in new if i.order not in got), key=lambda i: i.order):
-                got[i.order] = hands.request(
-                    crew,
-                    self._quarters_pool(ship, i, i.want, self._pool(crew, i)),
-                    FORETOLD,
-                    i.want,
-                    self._subject_mast(ship, i),
-                    aloft=self._aloft(i),
-                    posts=True,
-                )
-        finally:
-            hands.release(crew, FORETOLD)
-        few = [i for i in new if got[i.order].outcome == hands.TOO_FEW]
-        if few and self._watch_too_few(ship, few[0], crew, few[0].want):
-            return ""  # all hands are called for it
+            i.params[ASKED_BY] = [*by, bool(few) and not called]
+        if called:
+            return ""  # all hands are called for it, and the call says it
         if few:
-            why = self._waiting_line(ship, few[0], got[few[0].order]).partition("; ")[2]
-            for i in given if by is not None else ():
-                i.params[ASKED_BY][2] = True
+            # in the words its own line has, but where that is a group's and says nothing of it
+            own = (i.wait_line.partition(f" to {self._describe(i)}; ")[2] for i in few)
+            why = next(filter(None, own), "").rstrip(".") or self._why_it_waits(few[0], crew)
             if len(few) == len(given):
-                return f"Not hands enough on deck for it yet: {why}"
-            return f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}"
-        if waits:
-            return f"Part of it {waits}"
-        short = [i for i in new if got[i.order].outcome == hands.SHORT]
+                return f"Not hands enough on deck for it yet: {why}."
+            return (
+                f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}."
+            )
+        behind = [
+            o
+            for i in given
+            if i.waiting
+            for o in self.instances
+            if o.order <= since and self._in_the_way(ship, i, o)
+        ]
+        if behind:
+            waits = f"waits its turn behind '{self._describe(behind[0])}'."
+            return f"{'It' if all(i.waiting for i in given) else 'Part of it'} {waits}"
+        got = [i for i in given if i.assignment is not None]
+        short = [i for i in got if i.assignment.outcome == hands.SHORT]
         if not short:
             return ""
         others = self._other_work(short[0])
