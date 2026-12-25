@@ -76,7 +76,7 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
     # the pages' own rule against loads from elsewhere: each page opened under it, and each way of
-    # loading from elsewhere tried in each, in Chromium (some 80 s in all)
+    # loading from elsewhere tried in each, in Chromium (some 40 s in all)
     "test_page_loads.py": frozenset({"browser"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(

@@ -231,10 +231,36 @@ def test_no_page_loads_a_thing_from_elsewhere_however_it_is_asked(which, browser
 def test_every_one_of_those_ways_asks_when_the_rule_is_put_by(browser, ruled_game):
     never = []
     for n, way in enumerate(WAYS):
-        with Opened(browser, ruled_game, ruled_game + "/harbour", rule=False) as p:
+        with Opened(browser, ruled_game, f"{ruled_game}/client/{PAINTER}", rule=False) as p:
             if not any(ELSEWHERE in url for url in _tried(p, way, n)):
                 never.append(way)
     assert never == []
+
+
+# what is written in a page, and by its running or its colour would show that it was let
+WRITTEN_IN = {
+    "a script": "add('script', {textContent: 'window.ran = 1'})",
+    "a script in its own address": "add('script', {src: 'data:text/javascript,window.ran = 1'})",
+    "a script of the page's making": "add('script', {src: URL.createObjectURL("
+    "new Blob(['window.ran = 1'], {type: 'text/javascript'}))})",
+    "a doing in a tag": "put('<b onclick=\"window.ran = 1\">x</b>').firstChild.click()",
+    "words run": "setTimeout('window.ran = 1', 0)",
+    "a style": "add('style', {textContent: 'body { outline-width: 77px }'})",
+    "a style in a tag": "document.body.setAttribute('style', 'outline-width: 77px')",
+}
+SHOWS = "[window.ran || 0, getComputedStyle(document.body).outlineWidth === '77px']"
+
+
+@pytest.mark.parametrize("rule", [True, False], ids=["the rule", "the rule put by"])
+def test_nothing_written_in_a_page_runs_or_styles_it(rule, browser, ruled_game):
+    let = []
+    for way, words in WRITTEN_IN.items():
+        with Opened(browser, ruled_game, f"{ruled_game}/client/{PAINTER}", rule=rule) as p:
+            p.page.evaluate(TRY.replace("WAY", f"(async () => {{ {words} }})()"), [way, ""])
+            p.page.wait_for_timeout(100)
+            if p.page.evaluate(SHOWS) != [0, False]:
+                let.append(way)
+    assert let == ([] if rule else list(WRITTEN_IN))
 
 
 def test_a_page_opened_from_the_disk_runs_nothing_but_the_painter_s(browser):
