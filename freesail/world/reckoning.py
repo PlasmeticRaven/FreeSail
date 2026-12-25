@@ -4709,16 +4709,17 @@ class Navigation:
             passes = chart.line_passes(r.position, target, DANGER_PASS_NM * units.NAUTICAL_MILE)
             if feature is not None:
                 passes = [p for p in passes if p[0].id != feature.id]
-            crossed = [f.name for f, _off, crosses in passes if crosses]
+            # a line crosses a danger where it would put a keel on it (`Feature.strikes_within`,
+            # carried fault 330); past that it passes it, however near
+            crossed = [f.name for f, off, _berth in passes if off <= f.strikes_within]
             # package 37j: how near, to the cable, from the account as it stands (it was
             # "within a mile" for all)
-            from freesail.world.geo import distance_words
+            from freesail.world.geo import passing_words
 
             near = [
-                f"{f.name} within "
-                f"{distance_words(max(units.CABLE, off - float(getattr(f, 'extent_m', 0.0))))}"
-                for f, off, crosses in passes
-                if not crosses
+                f"{f.name} within {passing_words(off - float(getattr(f, 'extent_m', 0.0)))}"
+                for f, off, _berth in passes
+                if off > f.strikes_within
             ]
             if crossed:
                 said.append(f"the line crosses {_and(crossed)}")

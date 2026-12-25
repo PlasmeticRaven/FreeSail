@@ -1419,12 +1419,14 @@ class Lookout:
         course and speed are her true motion since the last look, a minute ago (the eye's
         judgement of a bearing that does not change and a distance that does); nothing at
         anchor, aground or without way, and nothing beyond what he can see of the
-        shore."""
+        shore. He is called by a danger's berth (`Feature.berth`), and tells her by its reach
+        (`Feature.strikes_within`, carried fault 330): that she will be on it when her keel
+        will be, and that she will pass close by it when it will not."""
         tick = int(world.clock.tick)
         was = self._looked_from
         self._looked_from = (tick, pos.lat_deg, pos.lon_deg)
-        hit: tuple[float, float, Sighting | None] | None = None
-        speed = 0.0
+        hit: tuple[float, float, Sighting | None, bool] | None = None
+        speed = course = 0.0
         if (
             was is not None
             and 0 < tick - was[0] <= LAND_AHEAD_LOOK_GAP_S
@@ -1446,7 +1448,7 @@ class Lookout:
                 self._ahead_notable = self._ahead_urgent = False
             return []
         self._ahead_clear = 0
-        distance_m, bearing_rad, danger = hit
+        distance_m, bearing_rad, danger, dry = hit
         minutes = distance_m / speed / 60.0
         urgent = minutes < LAND_AHEAD_URGENT_MIN
         if urgent and not self._ahead_urgent:
@@ -1456,6 +1458,12 @@ class Lookout:
             urgent = False
         else:
             return []
+        clear = False
+        if danger is not None and not dry:
+            reach = danger.feature.strikes_within
+            clear = self._goes_clear(world, danger, course, heading, reach)
+            distance_m = max(0.0, danger.distance_m - reach)
+            minutes = distance_m / speed / 60.0
         # by estimation, with the eye's error of the sighting it is (the danger's own,
         # the shore's for the land)
         ep = self._episodes.get(danger.feature.id if danger is not None else SHORE_ID)
@@ -1474,7 +1482,8 @@ class Lookout:
             else:
                 place = f"close {where}"
             soon = "within the minute" if minutes < 1.0 else f"in {_minutes_words(int(minutes))}"
-            text = f"{name} {place}, {estimate}! She will be on {them} {soon}."
+            will = f"pass close by {them}" if clear else f"be on {them} {soon}"
+            text = f"{name} {place}, {estimate}! She will {will}."
         else:
             if where == "right ahead":
                 place = "right ahead"
@@ -1483,7 +1492,9 @@ class Lookout:
             else:
                 place = where
             into = (
-                "she is standing into danger"
+                f"she will pass close by {them}"
+                if clear
+                else "she is standing into danger"
                 if danger is not None
                 else ("she is standing into it" if forward else "she is setting down on it")
             )
@@ -1498,28 +1509,44 @@ class Lookout:
             "estimate": estimate,
             "minutes": round(minutes, 1),
             "urgent": urgent,
+            "clear": clear,
         }
         severity = Severity.URGENT if urgent else Severity.NOTABLE
         return [(severity, "lookout.land_ahead", text, data)]
 
+    @staticmethod
+    def _goes_clear(
+        world: Any, danger: Sighting, course: float, heading: float, reach_m: float
+    ) -> bool:
+        """Whether she passes a danger clear, standing on as she goes: her course made good
+        keeps her whole breadth, and her length as she lies across it, outside its reach."""
+        hull = getattr(world.ship, "hull", None)
+        spec = getattr(hull, "spec", None)
+        length = float(getattr(spec, "length_waterline_m", 0.0) or 0.0)
+        beam = float(getattr(spec, "beam_m", 0.0) or 0.0)
+        drift = heading - course
+        swath = 0.5 * (length * abs(math.sin(drift)) + beam * abs(math.cos(drift)))
+        off = danger.distance_m * abs(math.sin(math.radians(danger.bearing_deg) - course))
+        return off > reach_m + swath
+
     def _first_ahead(
         self, pos: Position, course: float, reach_m: float, tide_m: float, found: list[Sighting]
-    ) -> tuple[float, float, Sighting | None] | None:
+    ) -> tuple[float, float, Sighting | None, bool] | None:
         """The nearest thing she is standing into within `reach_m`: (its distance in
-        metres, its bearing in radians, the danger's sighting or None for the land). The
+        metres, its bearing in radians, the danger's sighting or None for the land, and
+        whether it is dry ground of the chart's own surface). The
         charted dangers in sight within a point of her course, and the first dry ground
         at the tide's present height along her course and a point on either side. A
-        danger is as near as its edge and as wide as it lies (its extent on the chart, a
-        cable at the least, as the grounding takes it: a ship strikes a ledge's edge
-        well before she is up with its mark). An island the grid lacks (package 94) is
-        seen as land and stood into as a danger is, by its extent, the tiles having water
-        there."""
+        danger is as near and as wide as its berth (`Feature.berth`: its size, and a cable at
+        the least), so that he calls in time for her to go clear of it. An island the grid
+        lacks (package 94) is seen as land and stood into as a danger is, the tiles having
+        water there."""
         spread = units.points_to_rad(LAND_AHEAD_POINTS)
-        best: tuple[float, float, Sighting | None] | None = None
+        best: tuple[float, float, Sighting | None, bool] | None = None
         for s in found:
             if s.seen_as != "danger" and not getattr(s.feature, "is_ground", False):
                 continue
-            extent = max(float(s.feature.extent_m), units.CABLE)
+            extent = s.feature.berth
             edge = max(0.0, s.distance_m - extent)
             if edge > reach_m:
                 continue
@@ -1528,7 +1555,7 @@ class Lookout:
             if abs(units.wrap_pi(bearing - course)) <= spread + wide and (
                 best is None or edge < best[0]
             ):
-                best = (edge, bearing, s)
+                best = (edge, bearing, s, False)
         dangers = [
             s for s in found if s.seen_as == "danger" or getattr(s.feature, "is_ground", False)
         ]
@@ -1544,10 +1571,10 @@ class Lookout:
             named = None
             for s in dangers:
                 dx, dy = hit.offset_to(s.feature.position)
-                if math.hypot(dx, dy) <= max(float(s.feature.extent_m), units.CABLE):
+                if math.hypot(dx, dy) <= s.feature.berth:
                     named = s
                     break
-            best = (d, bearing, named)
+            best = (d, bearing, named, True)
         return best
 
     def _dry_ground_along(

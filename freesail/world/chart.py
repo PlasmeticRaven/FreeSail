@@ -238,6 +238,21 @@ ISLAND_KIND = "island"
 BOTTOM_NOTE_KINDS = frozenset({"bottom", "anchorage", "road"})
 
 _GROUND_SEARCH_KINDS = DANGER_KINDS | {ISLAND_KIND}
+
+# How far a danger reaches (carried fault 330; the owner's words of 24 December 2026: a rock
+# represents "its own size if known", and a more conservative one "if unsure"). Who gives its
+# `extent_m` is the file's to say (`extent_by`): `source`, a source or the pilotage that passes
+# it; `judged`, a reading of the chart by eye, which is how a file that does not say is taken.
+# A judged rock strikes at a quarter more than its size; one that never shows at low water of
+# springs, which nobody can judge by eye from a deck, at half a cable more (the least berth
+# the pilots give a danger in the open sea); neither at more than a cable, unless its own size
+# is more. One figure a danger, whatever the hour's tide (`Feature.strikes_within`).
+EXTENT_BY = ("source", "judged")
+JUDGED_MARGIN = 0.25
+SUNKEN_MARGIN_M = 0.5 * units.CABLE
+# The run of a fast ship, sixteen knots, in the minute for which the list of the dangers about
+# her is kept (`ground.Ground.tick`): the list holds those she could come to within it.
+DANGERS_RUN_M = 500.0
 _HAZARD_SEARCH_KINDS = HAZARD_KINDS | {ISLAND_KIND}
 
 
@@ -338,7 +353,8 @@ class Feature:
     lon_deg: float
     modern: str = ""
     height_m: float | None = None
-    extent_m: float = 0.0
+    extent_m: float = 0.0  # the radius of a danger's foul ground, or of an isle
+    extent_by: str = ""  # who gives a danger its `extent_m` (`EXTENT_BY`)
     lit: dict[str, Any] | None = None  # {"from": year, "until": year|None, "range_nm", ...}
     source: str = ""
     says: str = ""
@@ -390,6 +406,38 @@ class Feature:
             return float(self.height_m)
         return 0.0
 
+    @property
+    def shows(self) -> bool:
+        """Whether a danger shows itself at low water of springs: it stands above the water,
+        or dries, or is awash there, by its file. One whose file does not say is not taken to
+        show."""
+        if self.kind == ISLAND_KIND:
+            return True
+        if self.dries_m is not None:
+            return float(self.dries_m) >= 0.0
+        return self.height_m is not None and float(self.height_m) > 0.0
+
+    @property
+    def berth(self) -> float:
+        """The berth of a danger, metres from its mark: its size, and a cable at the least.
+        What a careful man gives it and what the warnings are reckoned by, never the keel."""
+        return max(float(self.extent_m), units.CABLE)
+
+    @property
+    def strikes_within(self) -> float:
+        """How near a danger's mark a keel strikes it, metres (carried fault 330): its own
+        size where a source gives it; of a size judged by eye, a quarter more for a rock that
+        shows itself at low water of springs and half a cable more for one that never does,
+        and no more than a cable unless the size is; a cable where its file gives no size, and
+        a cable at the least for a shoal or a bank. Never more than its `berth`."""
+        size = float(self.extent_m)
+        if size <= 0.0 or not self.is_ground:
+            return self.berth
+        if self.extent_by == "source":
+            return size
+        more = JUDGED_MARGIN * size if self.shows else SUNKEN_MARGIN_M
+        return min(size + more, self.berth)
+
     def covered(self, tide_m: float) -> bool:
         """Whether the tide covers this danger now, so that the lookout does not see it:
         a rock with a height stands above the water at any tide (the Manacles' one head
@@ -421,6 +469,14 @@ class Feature:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Feature:
+        by, size = str(d.get("extent_by", "") or ""), float(d.get("extent_m", 0.0) or 0.0)
+        if by and (by not in EXTENT_BY or size <= 0.0):
+            why = (
+                "it gives no extent_m"
+                if by in EXTENT_BY
+                else f"it is said to be by {' or '.join(EXTENT_BY)}"
+            )
+            raise ChartError(f"the feature '{d['id']}' has extent_by '{by}': {why}")
         return cls(
             id=str(d["id"]),
             kind=str(d["kind"]),
@@ -429,7 +485,8 @@ class Feature:
             lon_deg=float(d["lon_deg"]),
             modern=str(d.get("modern", "")),
             height_m=None if d.get("height_m") is None else float(d["height_m"]),
-            extent_m=float(d.get("extent_m", 0.0) or 0.0),
+            extent_m=size,
+            extent_by=by,
             lit=dict(d["lit"]) if d.get("lit") else None,
             source=str(d.get("source", "")),
             says=str(d.get("says", "")),
@@ -1942,8 +1999,8 @@ class Chart:
         """Whether the keel touches a charted danger (package 34, spec M5 §18): a rock, a
         ledge or a drying rock whose head (`Feature.dries_m` above the datum, the datum
         itself when the pilot gives no figure) has less water over it than she draws,
-        within its extent (a cable at the least: the chart's rocks are points) of her
-        bow, her stern or her middle. The tiles blur a rock to its cell, so the dangers
+        within its reach (`Feature.strikes_within`) of her bow, of her stern, or of the line
+        of her keel between them. The tiles blur a rock to its cell, so the dangers
         are read by name as the pilots give them. `dangers` is the list already found
         about her (the World keeps it a minute at a time); else the index is searched."""
         if draught_m <= 0.0:
@@ -1953,8 +2010,7 @@ class Chart:
         if not dangers:
             return None
         half = 0.5 * length_m
-        hx, hy = math.sin(heading_rad) * half, math.cos(heading_rad) * half
-        places = (("forward", hx, hy), ("aft", -hx, -hy), ("amidships", 0.0, 0.0))
+        ux, uy = math.sin(heading_rad), math.cos(heading_rad)
         for f in dangers:
             head = f.head_above_datum_m()
             if head is None:
@@ -1963,23 +2019,24 @@ class Chart:
             if water >= draught_m:
                 continue  # covered deep enough for her
             fx, fy = pos.offset_to(f.position)
-            reach = max(float(f.extent_m), units.CABLE)
-            for where, px, py in places:
-                if math.hypot(fx - px, fy - py) <= reach:
+            along = min(max(fx * ux + fy * uy, -half), half)  # the keel's nearest to it
+            reach = f.strikes_within
+            for where, d in (("forward", half), ("aft", -half), ("amidships", along)):
+                if math.hypot(fx - d * ux, fy - d * uy) <= reach:
                     what = "island" if f.kind == ISLAND_KIND else "rock"
                     return Grounding(water, draught_m, where, f"{f.name} ({what})")
         return None
 
-    def dangers_about(self, pos: Position, length_m: float) -> list[Feature]:
-        """The charted dangers within reach of her (the longest extent and her length),
-        an island the grid lacks among them (package 94)."""
+    def dangers_about(self, pos: Position, length_m: float, run_m: float = 0.0) -> list[Feature]:
+        """The charted dangers within reach of her (each one's berth and her length, and
+        `run_m`, how far she may run before the list is made again), an island the grid lacks
+        among them (package 94)."""
         reach = 2000.0 + length_m
         return [
             f
             for f in self.nearby(pos, reach, _GROUND_SEARCH_KINDS)
             if f.is_ground
-            and bearing_and_distance(pos, f.position)[1]
-            <= max(float(f.extent_m), units.CABLE) + length_m
+            and bearing_and_distance(pos, f.position)[1] <= f.berth + length_m + run_m
         ]
 
     def contour_point(
@@ -2289,7 +2346,8 @@ class Chart:
         A light at night by its luminous range in the weather (`luminous_range_nm`); the
         land on a moonlit night at `MOONLIT_LAND_NM` (package 33b); a danger only while
         the tide leaves its head above the water (package 34: the Black Rock shows at
-        half tide, the Penwin is awash at low water and covered after). `extra` are
+        half tide, the Penwin is awash at low water and covered after); a beacon that stands
+        on a danger no farther than the danger, at any tide (carried fault 354). `extra` are
         features of the world beside the chart's (a point of interest, package 45c)."""
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
         eye_nm = horizon_nm(height_of_eye_m)
@@ -2323,7 +2381,7 @@ class Chart:
                 rng = float((f.lit or {}).get("range_nm") or 0.0)
                 luminous = luminous_range_nm(rng, vis_nm) if rng else vis_nm
                 limit = min(luminous, horizon_nm(height_of_eye_m, f.height))
-            elif seen_as == "danger":
+            elif seen_as == "danger" or (f.kind == "beacon" and self.on_a_danger(f)):
                 limit = min(limit, DANGER_SEEN_NM)
             else:
                 limit = land_seen_nm(limit, daylight, moonlit)
@@ -2331,6 +2389,21 @@ class Chart:
                 out.append(Sighting(f, bearing, distance, seen_as))
         out.sort(key=lambda s: s.distance_m)
         return out
+
+    def on_a_danger(self, f: Feature) -> bool:
+        """Whether a mark stands on a charted danger, within its berth: the pole on a rock,
+        the mast on a ledge (carried fault 354). It is a spar and no tower: a foot thick, it is
+        a hair to the eye three miles off (judgement), where its bare height above the water
+        would have it seen at twelve."""
+        known = getattr(self, "_on_a_danger", None)
+        if known is None:
+            known = self._on_a_danger = {}
+        if f.id not in known:
+            about = self.nearby(f.position, 2000.0, DANGER_KINDS)
+            known[f.id] = any(
+                bearing_and_distance(f.position, d.position)[1] <= d.berth for d in about
+            )
+        return known[f.id]
 
     # -- the chart in the captain's hands (package 33b; decision 30) --------------------
 
@@ -2377,10 +2450,10 @@ class Chart:
         self, a: Position, b: Position, within_m: float
     ) -> list[tuple[Feature, float, bool]]:
         """The charted dangers the straight line from `a` to `b` passes within
-        `within_m` of (plus the danger's own extent), nearest the line first, each with
-        its distance from the line in metres and whether the line crosses it (within its
-        extent, or a cable of a point danger). The flat approximation at the mean
-        latitude, as the lookout's ranges are."""
+        `within_m` of (plus the danger's own berth), nearest the line first, each with its
+        distance from the line in metres and whether the line crosses it (within its berth,
+        `Feature.berth`, which is not where the keel strikes). The flat approximation at the
+        mean latitude, as the lookout's ranges are."""
         dx, dy = a.offset_to(b)
         length = math.hypot(dx, dy)
         if length < 1.0:
@@ -2398,9 +2471,8 @@ class Chart:
             if along < 0.0 or along > length:
                 continue
             off = abs(fx * uy - fy * ux)
-            extent = max(float(f.extent_m), units.CABLE)
-            if off <= within_m + extent:
-                out.append((f, off, off <= extent))
+            if off <= within_m + f.berth:
+                out.append((f, off, off <= f.berth))
         out.sort(key=lambda t: t[1])
         return out
 

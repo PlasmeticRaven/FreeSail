@@ -1305,6 +1305,23 @@ def _ship_name(world: Any, hid: str, hull: Any) -> str:
     return kind if kind.startswith(("a ", "an ")) else "a sail"
 
 
+def lying_words(world: Any) -> list[str]:
+    """The loader's words for each ship of another build's checkpoint that lies aground where
+    this build has no ground for her (carried fault 330: a rock's reach was a cable whatever
+    its size, and is its own): she floats at the next look, and it is said why."""
+    out = []
+    for hid, hull in (world.__dict__.get("hulls") or {}).items():
+        ground = getattr(hull, "ground", None)
+        if ground is None or not ground.aground or ground.held():
+            continue
+        name = _ship_name(world, "" if hull is world.__dict__.get("_own") else str(hid), hull)
+        out.append(
+            f"{name[0].upper()}{name[1:]} lay aground when the game was saved, and this build "
+            "has no ground there to hold her: she floats as the game goes on."
+        )
+    return out
+
+
 def _placeholder(vessel: Any, name: str) -> bool:
     """Whether a vessel's name is the one `ships.vessel_from_spec` gives a ship made with
     none (her description and a number), not a name of hers."""
@@ -2052,6 +2069,7 @@ def load_report(
                         f"({build_words(build_stamp())}): the game goes on from where it "
                         "was saved, under this build's rules."
                     ]
+                    report.words += lying_words(world)
                 report.words += followed_body_words(data, "checkpoint")
                 return world, report
     report = check_replay(data, path, replay_anyway, why)

@@ -2110,7 +2110,7 @@ def ahead_words(
     (crossing `AHEAD_SHOAL_FM`, or by a third or more), and a sail in sight within two
     points of her head; in one line, nearest first. None without a chart or a position."""
     from freesail.world.chart import fathoms_words
-    from freesail.world.geo import destination, distance_words
+    from freesail.world.geo import destination, distance_words, passing_words
 
     chart = getattr(world, "chart", None)
     if chart is None or pos is None:
@@ -2145,13 +2145,13 @@ def ahead_words(
     for f, along, off, side in chart.dangers_ahead(
         pos, head_deg, reach, AHEAD_ABEAM_M, tide_m=0.0, wants_m=draught + 1.0
     ):
-        lies = (
-            "on her track"
-            if off <= units.CABLE
-            else (
-                f"{distance_words(off)} to {'starboard' if side > 0 else 'larboard'} of her track"
-            )
-        )
+        hand = "starboard" if side > 0 else "larboard"
+        if off <= f.strikes_within:
+            lies = "on her track"
+        elif off <= units.CABLE:
+            lies = f"within {passing_words(off)} of her track to {hand}"
+        else:
+            lies = f"{distance_words(off)} to {hand} of her track"
         items.append((along, f"{f.name} {lies}, in {distance_words(max(along, units.CABLE))}"))
     end = destination(pos, head_deg, reach)
     end_d = chart.depth_at(end) if land_at is None else None

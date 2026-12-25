@@ -41,6 +41,7 @@ __all__ = [
     "bearing_and_distance",
     "destination",
     "distance_words",
+    "passing_words",
     "estimate_words",
     "format_position",
     "horizon_nm",
@@ -279,6 +280,15 @@ def distance_words(distance_m: float) -> str:
     if half:
         words = f"{words} and a half" if whole else "half a league"
     return words
+
+
+def passing_words(distance_m: float) -> str:
+    """How near a thing is passed: "a quarter of a cable", "half a cable" or "a cable", each
+    the next above the truth, and past a cable the log's own words."""
+    for share, words in ((0.25, "a quarter of a cable"), (0.5, "half a cable")):
+        if distance_m <= share * units.CABLE + 0.5:  # and no nicer than half a metre
+            return words
+    return distance_words(max(distance_m, units.CABLE))
 
 
 def estimate_words(distance_m: float) -> str:

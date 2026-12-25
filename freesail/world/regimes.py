@@ -107,7 +107,7 @@ def put_in_ordinary(world: Any, vessel: Any, port: Any, sortie: str = "") -> Non
 #   (`least_over_circle`, the lead's nudge 139), against her draught at the lowest of the tide
 #   (`Chart.aground`'s test, her keel upright at her anchor; a place with no depth on the chart
 #   cannot touch, as there), and each charted danger whose head leaves less water over it than
-#   she wants within its reach (`Chart.danger_under`'s) of the circle.
+#   she wants within its berth (`Feature.berth`) of the circle.
 # - A berth is a place she can anchor in: her anchor's whole cable three times the depth at
 #   the highest of the tide (`scripts.cannot_anchor`'s rule, `SHORT_SCOPE_PER_DEPTH`); the search
 #   passes over a place too deep for it (the lead's nudge 139, item 6).
@@ -209,7 +209,7 @@ def _dangers_for(chart: Any, centre: Any, reach_m: float, low_m: float, need_m: 
         head = f.head_above_datum_m()
         if head is None or low_m - head >= need_m:
             continue
-        found.append((centre.offset_to(f.position), max(float(f.extent_m), units.CABLE)))
+        found.append((centre.offset_to(f.position), f.berth))
     return found
 
 
@@ -289,9 +289,8 @@ def on_her_circle(chart: Any, tide: Any, centre: Any, fig: BerthFigures) -> tupl
         head = f.head_above_datum_m()
         if head is None:
             continue
-        reach = max(float(f.extent_m), units.CABLE)
         fx, fy = centre.offset_to(f.position)
-        if math.hypot(fx, fy) <= r + reach and low - head - fig.draught_m < water:
+        if math.hypot(fx, fy) <= r + f.berth and low - head - fig.draught_m < water:
             water, where = low - head - fig.draught_m, f.position
     return water, where
 

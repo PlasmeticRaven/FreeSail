@@ -436,6 +436,7 @@ def _ask_point(chart, p):
         "level_at": chart.level_at(p),
         "nearby": [f.id for f in chart.nearby(p, 3000.0)],
         "nearest_shore": chart.nearest_shore(p, 3000.0),
+        "on_a_danger": [chart.on_a_danger(f) for f in chart.nearby(p, 3000.0)],
         "region_at": chart.region_at(p),
         "shoal_ahead": chart.shoal_ahead(p, 40.0, 3000.0, 6.0, 0.4),
         "tile_min_depth": chart.tile_min_depth(p),

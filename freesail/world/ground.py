@@ -51,6 +51,7 @@ from typing import Any
 from freesail import units
 from freesail.core.events import Severity
 from freesail.physics import strain
+from freesail.world.chart import DANGERS_RUN_M
 
 __all__ = [
     "GRIP_FRICTION_ROCK",
@@ -76,8 +77,9 @@ LEAK_SOFT_M_PER_H = 0.05
 LEAK_REFERENCE_KN = 4.0
 FOOT_M = 0.3048
 
-# The dangers about her are read from the chart's index once a minute and tested every
-# tick (the tiles' test is every tick as it was).
+# The dangers about her are read from the chart's index once a minute, as far off as she
+# could run in it (`chart.DANGERS_RUN_M`), and tested every tick (the tiles' test is every tick
+# as it was).
 DANGERS_REFRESH_S = 60
 # She is said to be off only with this much water under her keel beyond her draught
 # (judgement: a foot; without it a ship on the edge of a bank floats and strikes again
@@ -152,40 +154,44 @@ class Ground:
         chart = world.chart
         if pos is None or chart is None:
             return
-        ship = world.ship
-        tide_m = world.tide_height_m
-        length, draught = _length(ship), _draught(ship)
+        length, draught = _length(world.ship), _draught(world.ship)
         if world.clock.tick - self._dangers_tick >= DANGERS_REFRESH_S:
-            self._dangers = chart.dangers_about(pos, length)
+            self._dangers = chart.dangers_about(pos, length, run_m=DANGERS_RUN_M)
             self._dangers_tick = world.clock.tick
-        touched = chart.aground(pos, ship.heading, length, draught, _heel(ship), tide_m=tide_m)
-        rock = False
-        if touched is None and self._dangers:
-            touched = chart.danger_under(
-                pos, ship.heading, length, draught, tide_m, dangers=self._dangers
-            )
-            rock = touched is not None
+        touched, rock = self._touch(draught, self._dangers)
         plain = touched  # the touch at her own draught, for the grip
         if touched is None and self.grounded is not None:
             # off only with a foot under her: the test again at the deeper draught
-            touched = chart.aground(
-                pos, ship.heading, length, draught + AFLOAT_MARGIN_M, _heel(ship), tide_m=tide_m
-            )
-            if touched is None and self._dangers:
-                touched = chart.danger_under(
-                    pos,
-                    ship.heading,
-                    length,
-                    draught + AFLOAT_MARGIN_M,
-                    tide_m,
-                    dangers=self._dangers,
-                )
+            touched, _ = self._touch(draught + AFLOAT_MARGIN_M, self._dangers)
         if touched is not None and self.grounded is None:
             self._strike(touched, rock)
         elif touched is None and self.grounded is not None:
             self._afloat()
         elif touched is not None and self.grounded is not None:
             self._heave_off(plain)
+
+    def _touch(self, draught: float, dangers: list[Any]) -> tuple[Any, bool]:
+        """What a keel this deep touches where she lies, as she lies, at the tide in hand:
+        the ground, or a charted danger of the list; and whether it is a danger."""
+        world, ship = self.world, self.world.ship
+        pos, chart, tide_m = world.position, world.chart, world.tide_height_m
+        length = _length(ship)
+        touched = chart.aground(pos, ship.heading, length, draught, _heel(ship), tide_m=tide_m)
+        if touched is not None or not dangers:
+            return touched, False
+        touched = chart.danger_under(pos, ship.heading, length, draught, tide_m, dangers=dangers)
+        return touched, touched is not None
+
+    def held(self) -> bool:
+        """Whether a ship that lies aground is held there by the ground and the dangers as
+        this build has them (carried fault 330): False for one taken up from another build's
+        checkpoint on a ground that this one does not lay there, who floats at the next look."""
+        world = self.world
+        if world.position is None or world.chart is None:
+            return True
+        ship = world.ship
+        dangers = world.chart.dangers_about(world.position, _length(ship))
+        return self._touch(_draught(ship) + AFLOAT_MARGIN_M, dangers)[0] is not None
 
     # -- the strike -----------------------------------------------------------------------
 
