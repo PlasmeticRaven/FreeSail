@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:55 UTC (A FOURTH situation is red in the second stage's whole run: `casualty-spar-fake` (no spar carried away under the stand-in). When your whole `test_trials_144 --slow` on 96c0f7c6 ends, name the four as green there, and every other situation, before you name the commit. Nudges 620 and 621 stand.) Nudge number: 622.
+Latest note: 2026-12-25, 14:04 UTC (c92bbc9d TAKEN AS NAMED; the play reader reads its delta once; no `test_trials_144` wanted on it. Your correction on 96c0f7c6 and the stand-in awake are taken. Awaited: 96c0f7c6 named when every situation has ended; ONE hash for the new merged tip when d1e05c7c's runs are through.) Nudge number: 623.
