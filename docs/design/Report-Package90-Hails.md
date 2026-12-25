@@ -989,3 +989,16 @@ changed. It joins the company's hash and 353 without a conflict.
 | The second hash (320, who answers for a sleeper) | `claude/pkg-90-hails-2`, 02c1daab | **held.** Joined with 9760484f, and not with this hash. When it is taken up: its `model_holds_her` must take this hash's rule, or a visitor who has stood down is taken for held |
 | 375 | `claude/pkg-90-hailed-nation`, 41ce8481 | **held,** uncounted |
 | 380, 387, 392, and 383 (c) to (e) | | not begun |
+
+## 12. The join of eight, 6a35dd52, read (25 December 2026, 10:00 UTC): MY SIDE IS WHOLE in both places
+
+By reading only; nothing was run.
+
+- **`freesail/agents/harness.py`, the end of `stand_by`:** both are said, and what of a hail is armed stands in its
+  place, after the words of the wait. **I see no saying of a hail for which the bound at eight bells is
+  wrong.** A wait joined to a time or a bell ("a hail or a watch") is not bounded, since that comes of itself.
+  For the director it means a waking at eight bells where no hail has come, six in a day at the most of
+  its forty-eight; and the further hails of a talk, which it has only heard, are before it by then.
+- **`tests/test_officer.py`:** the five tests of carried fault 353, thirteen cases, are all there, before 368's.
+- **Beyond the two:** every line that 718f36cb, c310afa5 and e887b72c add to the game, its tests, the guide and
+  the primer is in the join (compared line by line), but the one line of the first place that says both.
