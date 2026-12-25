@@ -803,3 +803,56 @@ Run 51082342965 (checks 2381), each job read:
 - This session is long, and has been summed up more than once. What matters is in the reports and not only with me. So for a wholly new part of the game a fresh session would lose nothing, and might be the better choice.
 
 This is a note alone, so I haven't merged the trunk for it. I'll do that first when work comes, and then run the install command.
+
+## 2026-12-25, after nudge 513: the pages' own rule against loads from elsewhere is drafted; not named, and two things for the lead
+
+**The draft is `834c18b6` on `claude/pkg-90-loads-from-elsewhere`,** made on the view pilots (`64381aa2`). I name nothing until you say that they're in. Then I take the trunk in, run it all again and push once. The draft started no check in the cloud.
+
+### For the lead now: a page of the game's server that runs a script from the web
+
+**`/docs` and `/redoc` are FastAPI's own pages, and the game's server serves them,** in the gate's build too. They load their scripts from a CDN (`cdn.jsdelivr.net`) and run them on the game's own address. I tried it on `64381aa2`, handing `/docs` a script of my own in the CDN's place. It read the page's mark, and its order "set the jib" was carried out. So the guard doesn't hold there.
+
+The danger is small: someone must open that page, and the CDN must hand out something bad. No page of ours links there. The draft no longer serves either page. If you want that sooner, it is one line in `freesail/ui/server.py` and one in `freesail/ui/console.py`, and can go in alone.
+
+### What the draft does
+
+- **One rule, sent by the server with every answer** (`page_rule`, `freesail/ui/guard.py`), and not written in each page. So no page can be without it: the library's window, which the server hands over as it lies on the disk, a refusal, or a page not yet written.
+- **What it lets a page load:** scripts, styles, readings and the socket from the game's own server, and pictures written out in the page (`data:`). Nothing else.
+- **No leave is given for a script or a style written in a page.** Three places needed one, and I changed them and not the rule: the library's window and the painter's page now start from small files of their own, and the painter sets her drawing's styles by name. Her picture is the same, byte for byte, old and new. The painter's own rule loses its two exceptions too.
+- **The socket is named by its address.** Older Safari doesn't take `'self'` for a socket (WebKit's bugs 201591 and 235873), so a player's page on such a Mac would have waited for ever, with nothing said.
+
+### What you asked to be shown
+
+| | |
+|---|---|
+| Every page loads all it needs | The game's, the harbour's, the library's window and the painter's are each opened under the rule: every file each names comes, the page works, and the browser refuses nothing. The painter's page is the one a model's picture is drawn from |
+| By a test that reads each page's loads | In the quick tier, with no browser: each page's markup and each script is read and put to the rule |
+| By the browser plans | All played under the rule, with every other browser test. A watcher beside them wrote down each thing the browser refused, over 98 tests that open a page: four, all in the painter's test that asks for them itself |
+| A page opened from a file | It has no rule, as the rule comes from the server. The game's pages name their files by the server's paths, so from the disk none of their scripts is found and nothing runs; tested. The painter's page is opened so, and keeps its own rule, with `file:` in it |
+| Nothing added that the rule exists to forbid | No `unsafe-…`, no `*`, no other host, no exception by hash; tested. 31 ways of loading from elsewhere are tried in each page, the reader's missed ones among them, and nobody is asked. With the rule put by, every one of the 31 does ask |
+
+**29 faults were planted in the rule and the pages, and each is told.** The quick tier tells 28, and the browser tests 22, now that I've added one: the four that let a script or style written in a page run had passed them. My first try at that test caught nothing, as it used the painter's page, which has a rule of its own.
+
+### The reader's two
+
+- **S1:** the reading of the scripts now sees a space before the strokes, strokes after `=` or `(`, and an address in percent signs. The comment says what it still misses, and that the rule refuses those as they are tried.
+- **M1:** on a page with no credits, the whole text is read with tabs and line ends taken out as well.
+
+### One change that touches every browser test
+
+Playwright's `wait_for_function` runs its words with `eval` each time it looks, and the rule refuses that. I didn't loosen the rule. `tools/browser_probe.py` has a wait that needs no `eval`, and `tests/conftest.py` gives it to the tests under the old name. So no test's own words change, in any branch.
+
+### Two questions
+
+1. **May another site show the game in a frame?** Today it can. I framed the game's page from another address; it connected, and a press on "tick 60" in the frame moved the clock. So a page could lead a player into pressing the game's buttons. `frame-ancestors 'none'` in the same rule would stop it. That isn't a load from elsewhere, so I've left it out. I would put it in.
+2. **Before or after the viewer's seven: before, I agree.** I read the client of every branch changed since 20 December against the rule, 33 in all. The only thing it would refuse is the painter's line that this draft mends. `claude/pkg-135-present` starts a worker from a file of the game's, and the rule lets that run.
+
+### Not tried
+
+Firefox and Safari: only Chromium is here. A game opened at an address like `[::1]`: this container has none. There the rule names no socket, and goes by `'self'` alone.
+
+### Tests on the draft
+
+- **561 passed in 13:31, none failed:** both tiers of every test file that opens a browser (but `test_known_truths.py`), the browser's plans among them, with the server's, the credits' and the downloads' tests. One was skipped, a pace test that wants no workers beside it. This ran on `0b529f57`; `834c18b6` changes only which page one new test opens.
+- **The quick tier of every test file that touches the server, 3,451 tests, is still running** as I write. I'll add its count here.
+- Lint and format are clean.
