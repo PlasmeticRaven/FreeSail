@@ -1063,6 +1063,7 @@ class Harness:
             # station now, and not of who held it then (the lead's reader's second must)
             self.journal = holders_journal(world, self.station.name)
         self._start_at = None
+        self._comes_up_by_his_own_word()
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
         self._start_seq = placed(world)["seq"]
@@ -2064,10 +2065,13 @@ class Harness:
             # package 65: what he slept through is read with a sleeper's senses by the
             # sample that wakes him (nothing but what woke him)
             self._slept = (self._wait_from[0], len(self.world.log))
-            # package 54: called, or rested; he wakes, and goes back where he turned in from
+            # package 54: called, and he goes back where he turned in from; or rested, and he
+            # wakes in his berth and comes up by his own word (carried fault 314)
             person, keeper = self._person_and_needs()
+            rested = reason == WOKE_RESTED
+            a.called_up = not rested
             if person is not None and keeper is not None:
-                keeper.wake(person, self, "rested" if reason == WOKE_RESTED else "")
+                keeper.wake(person, self, "rested" if rested else "", called=not rested)
         digest = self._stood_by_digest(reason.rstrip(".!"))
         a.state = STATIONED
         a.stand_by = None
@@ -4477,6 +4481,7 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
         a.no_return = False
@@ -4725,6 +4730,11 @@ class Harness:
         except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
             person = None
         return person, keeper
+
+    def _comes_up_by_his_own_word(self) -> None:
+        from freesail.world.movement import stays_below
+
+        stays_below(self._person_and_needs()[0])
 
     def _needs_showing(self) -> str | None:
         """What the sample carries as `needs`: the station's person's needs at a step that
@@ -5016,6 +5026,7 @@ class Harness:
             if a.stand_by.words in (ASLEEP_BELOW, ASLEEP_WHERE):
                 # package 66: his own order or word wakes him, as a call does (package 54)
                 person, keeper = self._person_and_needs()
+                a.called_up = False
                 if person is not None and keeper is not None:
                     keeper.wake(person, self, "")
             digest = self._stood_by_digest("your own word")
@@ -5324,6 +5335,10 @@ class Harness:
         a.end_leave()
         a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
+        if self._is_captains:
+            from freesail.world.movement import comes_up_by_himself
+
+            comes_up_by_himself(self.world, self._person_and_needs()[0])
         if left_by:
             # how this identity left, kept by identity (package 37g, items 13 and 14)
             self._has_left(

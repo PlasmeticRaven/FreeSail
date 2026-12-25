@@ -866,3 +866,25 @@ def test_of_every_order_there_is_a_man_out_of_hearing_has_only_what_he_does_hims
     ):
         e = typed(w, line)
         assert e.kind == "order.rejected" and "You are " in e.text, (line, e.text)
+
+
+@pytest.mark.slow
+def test_a_visitor_asleep_is_woken_by_the_ship_he_is_in_and_by_no_line_of_his_own():
+    """Where the sleep's line meets the visitor's: an urgent line wakes a player asleep (carried
+    fault 314), and a visitor sleeps in his own body aboard the ship he visits (fault 365). It is
+    her deck's alarm that wakes him, and not his own ship's, whom he cannot hear."""
+    w, lynx = at_falmouth()
+    me = w.people.captain
+    w.submit("send the boat to the Lynx with the captain")
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    lynx.needs.listeners.append(lambda e: None)
+    typed(w, "how am I")
+    me.needs.awake_h = 20.0
+    assert typed(w, "sleep").kind == "needs.answer" and me.needs.asleep
+    assert str(w.players.id) == me.home != lynx.id
+    w.players.record("urgent", "land.close", "Breakers right ahead!")
+    assert me.needs.asleep
+    lynx.record("notable", "sail.sighted", "Sail ho!")
+    assert me.needs.asleep
+    lynx.record("urgent", "land.close", "Breakers right ahead!")
+    assert not me.needs.asleep and me.where == "quarterdeck" and str(me.hull) == lynx.id
