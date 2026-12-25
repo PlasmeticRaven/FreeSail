@@ -333,6 +333,10 @@ VISITOR_VERBS = frozenset(
         "go ashore",
         "take command of",
         "transfer",
+        # his way about the shore and off it, and his own words before a court
+        "hire a waterman",
+        "the places ashore",
+        "say to the court",
     }
 )
 VISITOR_OBJECTS = frozenset({"query", "needs", "free"})
@@ -347,15 +351,15 @@ CAPTIVE_STATION_VERBS = frozenset({"say", "ask", "tell"})
 CAPTIVE_LEAVING_VERBS = frozenset({"go ashore", "come aboard"})
 
 
-# What a visitor may do of the signals (`orders.signals`): hail and signal. What a ship shows of
-# herself, her colours, her private signal and her lights, is her captain's to order
+# What a visitor may do of the signals (`orders.signals`): hail, and make a signal and haul it down,
+# to reach his own ship. What a ship shows of herself, her colours, her private signal and her
+# lights, is her captain's to order; and so is a signal answered or repeated, which tells the fleet
+# that she has read an order and will obey it (the lead's ruling, nudge 520)
 VISITOR_SIGNALS = frozenset(
     {
         "hail",
         "make the signal",
         "make the telegraphic signal",
-        "answer the signal",
-        "repeat the signal",
         "haul down the signal",
     }
 )
@@ -438,9 +442,9 @@ def unheard_from_the_shore(ship: Any) -> str | None:
     if person is None or person.aboard:
         return None
     return (
-        f"You are {where_words(world, person)}: nobody aboard the "
-        f"{hull_name(hull_of(world, own_hull(world)))} hears you from there. 'come aboard' brings "
-        "a boat for you."
+        f"You are {where_words(world, person)}, too far off for anybody aboard the "
+        f"{hull_name(hull_of(world, own_hull(world)))} to hear you. 'come aboard' brings a boat "
+        "for you, and 'hire a waterman' takes you off in his."
     )
 
 
@@ -1206,6 +1210,13 @@ VISITOR_BRIEF = (
 )
 
 
+def is_a_visitors(station: Any) -> bool:
+    """Whether a station is a visitor's voice in a ship not his own, and no post of hers."""
+    from freesail.agents.agent import VISITOR_DOMAIN
+
+    return getattr(station, "domain", None) == VISITOR_DOMAIN
+
+
 def station_with_its_person(harness: Any) -> bool:
     """A station let go, by a stand-down or a client gone, put where it is to be taken again
     (carried fault 318). A STATION IS ITS SHIP'S POST (the lead's ruling of 24 December 2026, nudge
@@ -1214,8 +1225,13 @@ def station_with_its_person(harness: Any) -> bool:
     master, a man turned over) or another is bound to it, it is in his ship, for whoever holds it.
     Held, it goes with him; let go, it stayed where it was, and whoever was seated at it next had a
     visitor's voice with nobody at it, and every order was refused. Asked as he comes aboard
-    (`put_aboard`), and at a reseating for a save that has such a station already. False, and
-    nothing moved, where it is there already, he is in no ship, or a station of the name is held."""
+    (`put_aboard`), and at a reseating for a save that has such a station already. Which ship's post
+    a station is, is told by the station and not by where its holder came from (nudge 521): a
+    prize's captain's is the prize's, though her prize master had another ship's watch before, and
+    it stays in her. False, and nothing moved, where it is there already, he is in no ship, or a
+    station of the name is held."""
+    if getattr(harness, "_home", None) is not None and not is_a_visitors(harness.station):
+        return False
     was = harness.world
     here = str(getattr(was, "id", "") or "")
     home_id, own = getattr(harness, "_home", None) or (here, harness.station)
@@ -1328,7 +1344,10 @@ def put_aboard(
             if hid == home_id and h.visiting:
                 # home again: his own station his, the voice he held unbound where he was
                 own_id, own_station = h._home
-                h.move_to(hull, own_station, None)
+                if (getattr(hull, "agents", None) or {}).get(own_station.name, h) is h:
+                    h.move_to(hull, own_station, None)
+                else:  # another has his post: he is heard in her, and has it when it is let go
+                    h.move_to(hull, visiting_station(hull, person, h.policy, own_station), h._home)
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != own_id:
                     _unbind_visit(
                         from_hull,

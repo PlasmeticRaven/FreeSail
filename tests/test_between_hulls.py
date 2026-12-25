@@ -304,13 +304,7 @@ def test_a_station_let_go_at_home_goes_abroad_with_its_man():
 
 
 def _our_officer_let_go(w):
-    from freesail.agents.agent import officer as officer_station
-
-    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
-    made = officer_station(policy, world=w)
-    h = Harness(w, made, Fake([lambda last, turns: Reply()], loop=True))
-    h.start()
-    man = w.stations.holder(h.station.name)
+    h, man = _an_officer_of_ours(w)
     h.stand_down("to rest", by="its own word")
     return h, man
 
@@ -338,6 +332,50 @@ def test_the_watch_is_manned_in_her_when_her_officer_has_gone_into_a_prize(befor
     assert h.world is w.own or h.world is w
     _she_can_be_given_the_deck(w, h)
     assert not [n for n in hull.agents if "officer of the watch" in n]
+
+
+def test_a_prizes_captains_seat_is_the_prizes_and_the_watch_he_left_is_his_ships():
+    """The journals' reader on d0ee5acf, and the lead's ruling (nudge 521): which ship's post a
+    station is, is told by the station. The X's captain's seat, let go by our officer who had her as
+    prize master, was sent home to our watch, and a model that asked for the X's captain's was put
+    there; and the X's was refused to everybody else as held."""
+    from freesail.agents.remote import home_harness
+    from freesail.world import prizes
+
+    w, b, hull = _brig_alongside()
+    h, man = _an_officer_of_ours(w)
+    prizes._put_master(w, man, w.own, hull, {})
+    assert h.world is hull and h.station.name == "captain"
+    assert home_harness(hull, "captain") is h
+    assert home_harness(w.own, "officer of the watch") is None  # nobody holds our watch
+    h.stand_down("to rest", by="its own word")
+    again = _seated_anew(hull, "captain")
+    assert again is h and h.world is hull and hull.agents["captain"] is h
+    assert "aboard the X" in _order(hull, "captain", "where am i")
+    assert "not the deck" not in _order(hull, "captain", "heave to")
+    # our watch is manned in our ship meanwhile, and he turns nobody out of it as he comes home
+    other, _man = _an_officer_of_ours(w)
+    assert other is not h and w.own.agents["officer of the watch"] is other
+    w.registry.rehome(man, w.own.id)
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    assert w.own.agents["officer of the watch"] is other and other.world is w.own
+    assert h.world is w.own and h.station.name != "officer of the watch"
+
+
+def _an_officer_of_ours(w):
+    from freesail.agents.agent import officer as officer_station
+
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    made = officer_station(policy, world=w.own)
+    h = Harness(w.own, made, Fake([lambda last, turns: Reply()], loop=True))
+    h.start()
+    return h, w.stations.holder(h.station.name)
+
+
+def _order(hull, station: str, text: str) -> str:
+    from freesail.agents import tools
+
+    return str(tools.call(hull, station, "submit_order", {"text": text}))
 
 
 def test_a_post_another_man_is_bound_to_is_his_and_not_the_visitors():

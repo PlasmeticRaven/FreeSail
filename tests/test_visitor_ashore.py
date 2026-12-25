@@ -186,6 +186,9 @@ HER_CAPTAINS = (
     "set the reckoning to 50 N 5 W",
     "cut the boat adrift",
     "weigh",
+    # what tells the fleet that she has read an order (nudge 520)
+    "answer the signal",
+    "repeat the signal",
 )
 
 
@@ -218,8 +221,17 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     if ashore:
         for line in ("say good day", "tell the officer to weigh", "ask the officer how she heads"):
             e = typed(w, line)
-            assert e.kind == "order.rejected" and "nobody aboard the Lynx hears you" in e.text
-        assert typed(w, "go to the market").kind != "order.rejected"
+            assert (
+                e.kind == "order.rejected" and "too far off for anybody aboard the Lynx" in e.text
+            )
+        for line in (
+            "go to the market",
+            "the places ashore",
+            "go to the quay",
+            "where is the Lynx",
+        ):
+            assert typed(w, line).kind != "order.rejected", line
+        assert "visitor" not in typed(w, "hire a waterman").text  # her purse is empty, no more
         assert typed(w, "come aboard").kind != "order.rejected"
         return
     # he speaks to her officer in his own name, and it is no leave; and hails and signals as ever
@@ -237,6 +249,26 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     h.stand_down("to rest", by="its own word")
     said = typed(w, "tell the officer to set the topsails").text
     assert said.startswith("Captain Bowen, a visitor of the Amazon") and "are kept" in said, said
+
+
+def test_her_own_captain_does_his_ships_business_from_the_quay():
+    """The lead's question of the one place (nudge 520): what keeps a visitor from her book shuts no
+    chandler's door to her own captain."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == "shore" and not w.dealings.boat.away, 3.0)
+    for line, kind in (
+        ("take in twenty tons of water", "yard.demanded"),
+        ("go to the market", "person.moved"),
+        ("buy 1 ton of coal", ""),
+        ("short allowance", "stores.allowance"),
+        ('draft a book "n": mind the wind', "book.drafted"),
+        ("go to the quay", "person.moved"),
+        ("come aboard", ""),
+    ):
+        e = typed(w, line)
+        assert e.kind != "order.rejected" and kind in ("", e.kind), (line, e.kind, e.text)
 
 
 def test_a_man_an_older_build_left_in_no_boat_is_aboard_his_ship_when_the_save_is_opened(tmp_path):
