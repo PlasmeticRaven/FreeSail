@@ -1,0 +1,8 @@
+"""Orders in the shape of a question, and questions with an order's words, by an officer without the deck."""
+from q37 import *
+w,h=world("deck")
+for t in ["what is in sight","take a fix","take the fix","sound the well","the well","sound","heave the lead","cast the lead","the glass on her","put the glass on the brig","the glass","the lead","the depth","take the depth","take the soundings","take the reckoning","take the anchor","take the sail","take the prize","take the deck","the deck","quarters","beat to quarters","ahead","the boats","the set","the line","the boarders","boarders","take the boarders","the practice","the exercise","exercise the guns","the pumps","man the pumps","pumps","the colours","show me the colours","show the colours","show our colours","the lights","show the lights","light the lanterns","what flies","make the signal","the signal","the marines, fire by volley","the wind, heave to","where the wind is, steer","what is the wind and heave to","reef topsails?","shall we tack","the topsails, reef","the topsails and heave to","topsails","the fore topsail aback","wind","hand the fore topsail","belay","stay","helm","the helm","up helm","the watch","call the watch","the watch below","the hands on deck","all hands","anchor","the anchor","cable","the cable"]:
+    r,wr=os.pipe()
+    if os.fork()==0:
+        n=len(w.log); a=str(T.call(w,O,"submit_order",{"text":t})).replace("\n"," "); os.write(wr,f"{'Q' if T.question(w,t) else '.'} {t:34} {[e.kind for e in w.log.all()[n:]]} {a[:95]}\n".encode()); os._exit(0)
+    os.close(wr); os.wait(); print(os.read(r,9999).decode(),end="")
