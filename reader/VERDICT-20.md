@@ -1,7 +1,5 @@
 # The reader's twentieth verdict: staying below, and the berth (1aa389dcc)
 
-**DRAFT. The planted faults are still running; their counts come with the next commit.**
-
 Read and run on the stage f98edf2c (tree 6c107f6c), beside 7afeecb5, the trunk under it. OBSERVED unless I say READ or INFERRED. No real agent program was started.
 
 | | verdict | |
@@ -46,7 +44,10 @@ At 7afeecb5 all the roads agree. Cause (READ): now that the replay puts the slee
 So "absent, it reads as called, as every waking was" does not hold for a rested waking, or for a player's. In the replay the needs wake the person first, and as not called.
 
 - *What the loader says:* in both cases, that the replay parted, and where. Where no order follows, the person is simply in another place than was played, and it says nothing.
-- *The owner's own saves:* `freesail-seed7-tick80824` replays here to another log than on the trunk (981c7431a5a8, and aea08e46307e there), and the loader cannot say so: that save is from before its log was marked. No order was lost in it: the owner said "come on deck" after waking. By count that is the owner's habit in the five kept games with a `sleep` in them. The only orders between a sleep and the deck that might be lost are two of "take a fix", in the lugger's; I did not replay that one.
+- *The owner's own saves.* I replayed two on both builds. Both are from before the log was marked, so the loader cannot tell that anything differs, and says so in general words.
+  - `freesail-seed7-tick138464`: the log is the same, but **Mr Pearce, whose station a model holds, opens in the gunroom; on the trunk he is on the quarterdeck.** Nothing says so, and his first order of the deck would be refused.
+  - `freesail-seed7-tick80824`: another log (981c7431a5a8; on the trunk aea08e46307e). No order was lost: the owner said "come on deck" after waking.
+  - By count, that is the owner's habit in the five kept games with a `sleep` in them. The only orders between a sleep and the deck that might be lost are two of "take a fix", in the lugger's; I did not replay that one.
 
 *Least mend:* in the replay of a save from a build before this one, every waking carries up, as it did.
 
@@ -57,6 +58,7 @@ So "absent, it reads as called, as every waking was" does not hold for a rested 
 ## MAY
 
 1. The replay of an older save in which a small vessel's captain wrote, or was below at noon, also comes to another log, by the changed line. The loader says so where the save is marked. It should be named in the notes.
+2. `Agent.called_up` is read by the replay, and no test fails when it is not (below). For a rested waking it is never come to, since the needs wake the person first: that is M3's cause. M3's mend will want it tested.
 
 ## What you asked
 
@@ -74,7 +76,20 @@ So "absent, it reads as called, as every waking was" does not hold for a rested 
 
 ## Planted faults, in copies
 
-Still running; not yet in.
+Ten planted, seven caught, by the tests of `test_stays_below`, `test_people`, `test_letters` and `test_reckoning` that bear on it (45).
+
+| planted | |
+|---|---|
+| noon moves a played person | caught |
+| the replay leaves the sleeper on deck | caught |
+| a rested waking carries up | caught |
+| a small vessel's captain may not leave the writing | caught |
+| the master's place by the reckoning's old record | caught |
+| the reading `the master` by the old record | caught |
+| a master sent to the cabin is not brought up for noon | caught |
+| the replay takes every waking for a call (`acts.py:408`) | **not caught** |
+| a model's own word is not marked as no call (`harness.py:4885`) | **not caught** |
+| the reckoning brings its own record on deck when a writing is done | not caught, and I saw no harm: the room is what is read |
 
 ## Tests run on the stage
 
@@ -83,6 +98,6 @@ Eighteen files, whole, with the slow ones: `test_stays_below`, `test_letters`, `
 ## Not checked
 
 - The known truths, the captains' trials, the browser, and the rest of the fast tier.
-- The longest kept save (27 sleeps, and models that slept below): I counted its orders and did not replay it.
+- The longest kept save (27 sleeps, and models that slept below): I counted its orders and did not replay it. A third, tick120942, I had begun on the stage and did not wait for.
 - What a player sees on the page at a call; I asked the game, not the page.
 - A prisoner, or a hurt master, at noon: the master hurt in the cockpit is on the quarterdeck after it, as he read before.
