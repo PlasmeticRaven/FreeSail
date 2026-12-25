@@ -4113,10 +4113,11 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
 
 @pytest.mark.parametrize("ship", ["cutter", "merchant-brig"])
 def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(ship):
-    """Carried fault 368, asked by one who has sailed the Amazon: "that the officer be told when the
-    hands are too few before the yards stop rather than after". The answer to his order said that the yards were bracing; the log had it a second later, and most of it in lines
-    that wake nobody. It is judged at the order as the work's own manning judges it: what it says
-    comes true, and it says so whenever it does."""
+    """Carried fault 368, asked by one who has sailed the Amazon: "that the officer be told when
+    the hands are too few before the yards stop rather than after". The answer to his order said
+    that the yards were bracing; the log had it a second later, and most of it in lines that wake
+    nobody. It is judged at the order as the work's own manning judges it: what it says comes true,
+    and it says so whenever it does."""
     from freesail.agents import tools
     from tests.test_knowledge import _officer_seated
 
