@@ -400,16 +400,16 @@ def two_far(tmp_path_factory):
     return replay.write_checkpoint(w, tmp_path_factory.mktemp("two") / "far.ckpt")
 
 
-def _anna_talks(w) -> tuple:
-    """The Anna's captain a model who hails the Bess each time his own ship's officers of the
-    game bid him ('hail her' in a word), and does nothing else."""
+def _anna_talks(w, name: str = "Anna") -> tuple:
+    """Her captain a model who hails the Bess each time he is bid ('hail her' in a word), and does
+    nothing else; and the bidding, which gives the tick of the hail."""
 
     def act(last, _turns):
         if "hail her" in str(last.get("word") or ""):
             return reply("", call("submit_order", text="hail the Bess: what ship is that?"))
         return Reply()
 
-    _, hull = K.station_world(w, "Anna")
+    _, hull = K.station_world(w, name)
     h = seat(hull, captain, act)
 
     def made_by_her() -> list:  # the hail's own lines, and not the order's after them
@@ -462,6 +462,21 @@ def test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost(two_far
     )
     w.run(first + D.TALK_S - w.clock.tick)  # ten minutes from the hail that woke it: a new talk
     assert woken(dh, hails())
+
+
+def test_another_captains_hail_to_the_same_ship_is_another_talk(two_far):
+    """The ten minutes are of two ships: a second captain's first hail to the Bess wakes."""
+    w = replay.read_checkpoint(two_far)[1]
+    lark = 'ship: a cutter "Lark" of Britain at 49 45.2 N 5 30 W, bound for Falmouth'
+    for words in (lark, 'ship "Lark": intent bound for Falmouth'):
+        assert w.world_order(words).data.get("result") == "done"
+    w.run(61)
+    _, annas = _anna_talks(w)
+    _, larks = _anna_talks(w, "Lark")
+    dh = director_by(w, "a watch")
+    for hails, wakes in ((annas, True), (larks, True), (annas, False), (larks, False)):
+        assert bool(woken(dh, hails())) is wakes
+        _stands_by_again(w, dh)
 
 
 def test_a_second_hail_wakes_a_director_that_stands_by_for_hails_or_has_a_word_waiting(two_far):
