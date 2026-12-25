@@ -95,6 +95,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
+from freesail.core.slots import fill
 from freesail.crew import bill, hands
 from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
@@ -268,11 +269,6 @@ def _whole_lateen_on_the_mast(ship: Ship, sail: Sail) -> bool:
     return sail.lug_side != lee
 
 
-class _SafeDict(dict):
-    def __missing__(self, key: str) -> str:
-        return "{" + key + "}"
-
-
 # ---------------------------------------------------------------------------
 # A running (or waiting) evolution
 # ---------------------------------------------------------------------------
@@ -304,6 +300,10 @@ TURN_WAIT = "turn_wait"
 # canvas is reefed was told "'Fill away' will follow 'reef the foresail', which the hands are still
 # at." while the foresail's reef waited for the hands at her main topsail.
 STILL_AT = "which the hands are still at"
+# The mark of work that a station's officer gave: his station, which of its seatings, and whether he
+# has been told that it waits for hands (`Runner.hands_for`, `_told_now`, `_say_manned`)
+ASKED_BY = "asked_by"
+MANNED = "evolution.manned"
 WAITS_FOR_HANDS = ("which waits for hands", "which wait for hands")
 WAITS_ITS_TURN = ("which waits its turn", "which wait their turn")
 # Her coming to: the work a box given while it is in hand or waiting waits behind (`Runner.start`),
@@ -492,6 +492,20 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 # party wants beyond them"): the helm, the powder, the carpenter's crew and the surgeon's
 # mates (`crew/quarters.py`'s divisions, by a hand's `quarters`).
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
+
+
+# What a step that cannot be read or applied may raise: its work ends, said, and the second goes
+# on. The last four are a crafted step's (the lead's reader's), and no file's of the game: a
+# name that is not there, a tree cut short, a figure without end, a tree without end.
+NOT_TO_BE_DONE = (
+    expr.ExpressionError,
+    TypeError,
+    ValueError,
+    AttributeError,
+    LookupError,
+    ArithmeticError,
+    RecursionError,
+)
 
 
 def _by_order(inst: Instance) -> float:
@@ -1186,7 +1200,7 @@ class Runner:
             names["line"] = subject
 
         def wrecked(x: Any) -> bool:
-            if x is None:
+            if x is None or isinstance(x, str):  # nothing, or a word that names no part
                 return False
             if isinstance(x, Sail):
                 return x.wrecked or wrecked(ship.spar_chain(x))
@@ -1300,7 +1314,7 @@ class Runner:
         for cond in conditions:
             try:
                 ok = expr.evaluate(cond.tree, env)
-            except expr.ExpressionError as e:
+            except NOT_TO_BE_DONE as e:
                 return f"{inst.evo.id}: the check '{cond.text}' could not be read ({e})"
             if not ok:
                 inst.done_already = cond.done
@@ -1343,7 +1357,7 @@ class Runner:
             for obj_tree, _attr, _value in list(step.sets.values()) + list(step.ramp.values()):
                 try:
                     obj = expr.evaluate(obj_tree, env)
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     continue
                 pid = getattr(obj, "id", None)
                 if isinstance(pid, str):
@@ -1434,6 +1448,7 @@ class Runner:
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
+        self._say_manned(ship, inst)
         if not ship.extra.get(YARDS_WORKED) and (
             inst.evo.id == "brace"
             or (inst.script is not None and any(y.id in inst.holds for y in working_yards(ship)))
@@ -1612,12 +1627,14 @@ class Runner:
             return
         doing = [self._doing(i) for i in sorted(work, key=_by_order)]
         belayed = self.belay(ship, work)
+        # notable, as any work belayed is; and `for` ends the wait of a station that stands by
+        # for what the cast would have brought (`api.readings.let_be_for_the_anchor`)
         ship.note(
-            "routine",
+            "notable",
             "work.belayed",
             f"Belayed {_and(doing)}: the hands are wanted for the anchor.",
             ship.name,
-            {"belayed": belayed},
+            {"belayed": belayed, "for": "the anchor"},
         )
 
     @staticmethod
@@ -1846,9 +1863,10 @@ class Runner:
                         return
                 for key, (obj_tree, attr, value_tree) in step.ramp.items():
                     obj = expr.evaluate(obj_tree, env)
+                    expr.of_a_ship(obj, attr)
                     inst.ramp_start[key] = float(getattr(obj, attr))
                     inst.ramp_target[key] = float(expr.evaluate(value_tree, env))
-            except (expr.ExpressionError, TypeError, ValueError) as e:
+            except NOT_TO_BE_DONE as e:
                 self._fail(ship, inst, f"the step '{step.do}' could not be read ({e})")
                 return
             if step.duration_s <= 0:
@@ -1866,7 +1884,11 @@ class Runner:
         inst.progress = min(1.0, inst.progress + dt / pace)
         if inst.progress >= 1.0 - PROGRESS_EPSILON:
             inst.progress = 1.0
-        self._apply_ramp(ship, inst, inst.progress)
+        try:
+            self._apply_ramp(ship, inst, inst.progress)
+        except NOT_TO_BE_DONE as e:
+            self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
+            return
         if inst.progress >= 1.0:
             self._finish_step(ship, inst)
             if inst in self.instances:
@@ -1880,6 +1902,7 @@ class Runner:
         for key, (obj_tree, attr, _value) in step.ramp.items():
             obj = expr.evaluate(obj_tree, env)
             start, target = inst.ramp_start[key], inst.ramp_target[key]
+            expr.of_a_ship(obj, attr)
             setattr(obj, attr, start + (target - start) * fraction)
 
     def _finish_step(self, ship: Ship, inst: Instance) -> None:
@@ -1898,7 +1921,7 @@ class Runner:
                     yard_trim.set_sheet_angle(ship, obj, float(value))
                     continue
                 _assign(obj, attr, value)
-        except (expr.ExpressionError, TypeError, ValueError) as e:
+        except NOT_TO_BE_DONE as e:
             self._fail(ship, inst, f"the step '{step.do}' could not be applied ({e})")
             return
         if step.log:
@@ -2338,7 +2361,7 @@ class Runner:
             try:
                 if expr.evaluate(step.condition, env):
                     return True
-            except expr.ExpressionError:
+            except NOT_TO_BE_DONE:
                 return True
         return False
 
@@ -2527,7 +2550,7 @@ class Runner:
                     inst.wait_line = self._group_waiting_line(ship, inst, group)
                 else:
                     inst.wait_line = self._waiting_line(ship, inst, got)
-                data = self._hands_data(inst, got)
+                data = self._hands_data(inst, got) | self._told_now(ship, inst)
                 if not (canvas_work(inst.params) and self._at_its_order(inst)):
                     # a reef of a heave-to's lying-to canvas, or a sail it sets, waiting at the
                     # order waits its turn for hands inside it, as its line at the order says (the
@@ -2895,22 +2918,131 @@ class Runner:
         relieved, or all hands. Before, it named the other work, and when that work was done the
         wait went on with nothing said (the smack's `set the topsail` by her larboard watch of
         two, taken up at the next watch's relief)."""
+        why = self._why_it_waits(inst, self._crew(ship), got.available)
+        return f"Not hands enough on deck to {self._describe(inst)}; {why}."
+
+    def _why_it_waits(self, inst: Instance, crew: Crew | None, spare: int | None = None) -> str:
+        """The second half of `_waiting_line`: 'the watch is setting the mainsail'."""
         others = self._other_work(inst)
-        crew = self._crew(ship)
         few = self._watch_too_few_for(inst, crew) if crew is not None else None
         if few is not None:
-            return f"Not hands enough on deck to {self._describe(inst)}; {few}."
+            return few
         if others:
             called = crew is not None and crew.all_hands_called
-            rest = f"{'the hands are' if called else 'the watch is'} {others}"
-        else:
-            spare = got.available
-            rest = (
-                "there are none to spare"
-                if spare == 0
-                else f"there are but {number_words(spare)} to spare"
+            return f"{'the hands are' if called else 'the watch is'} {others}"
+        if spare is None:
+            return "there are not enough to spare"
+        return (
+            "there are none to spare"
+            if spare == 0
+            else f"there are but {number_words(spare)} to spare"
+        )
+
+    def orders_given(self) -> int:
+        """How many pieces of work have been begun or queued: what is given after goes by it
+        (`hands_for`)."""
+        return self._counter
+
+    def hands_for(self, ship: Ship, since: int, by: tuple[str, int] | None = None) -> str:
+        """What the manning found of the work given since `since` (`orders_given`), in words for
+        whoever gave the order: that there are not the hands for it, and what the watch is at; that
+        it waits its turn behind other work, whose hands are nobody's to foretell; "" where it has
+        its hands, or where all hands are called for it. The log says it a second after; a station's
+        officer reads the answer to his order, and had no word of it there (carried fault 368). It
+        is read from the work itself, which has asked for its hands as it was given (`_take_hands`),
+        and judged by nothing of its own (the view's reader on c8a82e03).
+
+        `by`, the station that gave it and which of its seatings: he is told, and his stand-by
+        ended, if there are not the hands for it when its turn comes and he has not had it in the
+        answer (`_told_now`). When it is begun his log says so (`_say_manned`)."""
+        crew = self._crew(ship)
+        given = [i for i in self.instances if i.order > since and i.want is not None]
+        if crew is None or not given:
+            return ""
+        # what is behind other work calls nobody till its turn comes, whatever hands it will want
+        ahead = {
+            i.order: [
+                o for o in self.instances if o.order < i.order and self._in_the_way(ship, i, o)
+            ]
+            for i in given
+            if i.waiting
+        }
+        called = any(self._want(i).all_hands or i.held_up for i in given if not ahead.get(i.order))
+        few = [i for i in given if i.waiting and i.waiting_for == WAITING_FOR_HANDS]
+        for i in given if by is not None else ():
+            i.params[ASKED_BY] = [*by, bool(few) and not called]
+        if called:
+            return ""  # all hands are called for it, and the call says it
+        if few:
+            # in the words its own line has, but where that is a group's and says nothing of it
+            own = (i.wait_line.partition(f" to {self._describe(i)}; ")[2] for i in few)
+            why = next(filter(None, own), "").rstrip(".") or self._why_it_waits(few[0], crew)
+            if len(few) == len(given):
+                return f"Not hands enough on deck for it yet: {why}."
+            return (
+                f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}."
             )
-        return f"Not hands enough on deck to {self._describe(inst)}; {rest}."
+        behind = [o for found in ahead.values() for o in found if o.order <= since]
+        if behind:
+            waits = f"waits its turn behind '{self._describe(behind[0])}'."
+            return f"{'It' if all(i.waiting for i in given) else 'Part of it'} {waits}"
+        got = [i for i in given if i.assignment is not None]
+        short = [i for i in got if i.assignment.outcome == hands.SHORT]
+        if not short:
+            return ""
+        others = self._other_work(short[0])
+        at = f": {'the hands are' if crew.all_hands_called else 'the watch is'} {others}"
+        return f"There are few hands to spare for it, and it will go slowly{at if others else ''}."
+
+    def _asker(self, ship: Ship, inst: Instance) -> list[Any] | None:
+        """Who is to be told of the work: the station that gave it, while he who had the station
+        then has it still. A mark of one who has left it is let go: his order is not the next
+        man's (the door's reader on c8a82e03)."""
+        by = inst.params.get(ASKED_BY)
+        if not by:
+            return None
+        h = (getattr(_world_of(ship), "agents", None) or {}).get(by[0])
+        if h is None or h.agent.released or h.agent.seatings != by[1]:
+            for i in self._of_one_order(inst):
+                i.params.pop(ASKED_BY, None)
+            return None
+        return by
+
+    def _of_one_order(self, inst: Instance) -> list[Instance]:
+        mine = [i for i in self.instances if i.given is not None and i.given == inst.given]
+        return mine if inst in mine else [*mine, inst]
+
+    def _told_now(self, ship: Ship, inst: Instance) -> dict[str, Any]:
+        """For the line of work whose turn has come with too few hands for it: whom it is for, where
+        he was not told so in the answer to his order; it ends his stand-by, whatever it is until
+        (`AgentHarness._hands_in`). Once for an order."""
+        by = self._asker(ship, inst)
+        if by is None or by[2]:
+            return {}
+        for i in self._of_one_order(inst):
+            if i.params.get(ASKED_BY):
+                i.params[ASKED_BY][2] = True
+        return {"told": by[:2]}
+
+    def _say_manned(self, ship: Ship, inst: Instance) -> None:
+        """The hands come to work whose giver was told that it waited for them (`hands_for`,
+        `_told_now`): a line for him, which he reads at his next turn and which wakes nobody
+        (`AgentHarness._hands_in`). Said once for an order, at the first of it."""
+        by = self._asker(ship, inst)
+        if by is None:
+            return
+        if not by[2]:  # manned as he expects
+            inst.params.pop(ASKED_BY, None)
+            return
+        for i in self._of_one_order(inst):
+            i.params.pop(ASKED_BY, None)
+        ship.note(
+            "routine",
+            MANNED,
+            f"There are the hands now to {self._describe(inst)}, and they are at it.",
+            inst.subject_id,
+            {"evolution": inst.evo.id, "subject": inst.subject_id, "told": by[:2]},
+        )
 
     def _watch_too_few_for(self, inst: Instance, crew: Crew) -> str | None:
         """'the watch on deck has but two hands for it, and it waits for the watch to be relieved
@@ -3191,9 +3323,7 @@ class Runner:
         return "; 'wear ship' brings her round"
 
     def _format(self, inst: Instance, template: str, reason: str = "") -> str:
-        ctx = _SafeDict(self._format_context(inst))
-        ctx["reason"] = reason
-        return template.format_map(ctx)
+        return fill(template, self._format_context(inst) | {"reason": reason})
 
     @staticmethod
     def _parted_gear(ship: Ship, sail: Sail) -> str:
@@ -3300,7 +3430,7 @@ class Runner:
                     if expr.evaluate(s.condition, env):
                         taken.add(s.instead_of)
                         continue
-                except expr.ExpressionError:
+                except NOT_TO_BE_DONE:
                     pass
                 taken.add(s.do)
         later = sum(s.duration_s for s in rest if s.do not in taken)
@@ -3402,7 +3532,8 @@ def close_hauled_apparent_angle(ship: Ship) -> float:
 def _assign(obj: Any, attr: str, value: Any) -> None:
     """Set an attribute, converting the value to the type already there:
     text becomes the matching enum member, numbers stay numbers."""
-    if attr.startswith("_") or not hasattr(obj, attr):
+    expr.of_a_ship(obj, attr)
+    if not hasattr(obj, attr):
         raise expr.ExpressionError(f"{type(obj).__name__} has no attribute '{attr}' to set.")
     current = getattr(obj, attr)
     if isinstance(current, Enum) and not isinstance(value, Enum):

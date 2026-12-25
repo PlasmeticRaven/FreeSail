@@ -58,6 +58,7 @@ from __future__ import annotations
 import functools
 import math
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -67,6 +68,7 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
+from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -99,7 +101,9 @@ __all__ = [
     "actor_for",
     "load_doctrine",
     "load_tracks",
+    "first_read",
     "plain_position",
+    "port_words",
     "read_intent",
     "role_for",
     "size_of_words",
@@ -727,6 +731,9 @@ class Intent:
     convoy: bool = False
     # package 72: a station that is a blockade of the port named (`blockade Brest`)
     blockade: str = ""
+    # carried fault 399: the voyage was over far off, and she was kept in the world for a station
+    # held in her (`ships.Vessel.end_her_voyage`); no more business is done by it
+    over: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return (
@@ -1083,6 +1090,35 @@ def read_intent(world: Any, words: str, free: bool = False) -> Intent:
         "the station off <place> within <n> miles', 'carry this letter to <place>', 'run "
         "home to <place>', 'bound for <place>' or 'convoy the trade from <A> to <B>'."
     )
+
+
+def port_words(port: Any, given: str = "") -> tuple[str, ...]:
+    """What a port may be called in an intent the world writes for a captain, the name first
+    and the id after it; the id alone where the port is not in this world's list."""
+    names = (str(port.name), str(port.id)) if port is not None else (str(given),)
+    return tuple(dict.fromkeys(n for n in names if n.strip()))
+
+
+def first_read(
+    world: Any, said: Iterable[str], destination: str = "", origin: str = ""
+) -> tuple[str, str]:
+    """The first of these words that a captain reads as an intent, for `destination` and from
+    `origin` where they are given, and "" after it; or "" and why the first of them was not.
+    The world's own business writes a voyage in words from a port's name, and gives it to a
+    captain in the tick, where words that no form reads, or a name the chart gives to
+    another place, are no one's to answer and stopped the game (carried fault 341): it asks
+    here first, and a voyage with no words is passed over with a line in her story."""
+    why = ""
+    for words in said:
+        try:
+            intent = read_intent(world, words)
+        except ValueError as e:
+            why = why or str(e)
+            continue
+        if destination in ("", intent.destination) and origin in ("", intent.origin):
+            return words, ""
+        why = why or f"'{words}' names another place to the chart"
+    return "", why or "it has no name"
 
 
 def _place_id(world: Any, words: str) -> str:
@@ -1509,19 +1545,31 @@ class Planner:
         """The plan of a ship let go from her set within a port's approach (carried fault 221),
         taken up at the farthest mark in of the port's own track that she can join: one she is
         nearer than the mark before it is, by a line clear by a mile of the shore and the
-        dangers (`DANGER_BERTH_NM`), but for the last mile, the mark's own water. Laid whole,
-        the prize five miles off Falmouth went ten miles back for the first mark of its track.
-        The plan as it was where she is outside the track, or no line is clear."""
+        dangers (`DANGER_BERTH_NM`), but for the first mile and the last, her own water and the
+        mark's; and that crosses no land in those either. Where a point of land alone bars her
+        from one, she is under it, and no line of hers is clear by a mile: the next mark out
+        serves if the line to it crosses neither land nor danger. Laid whole, the prize five
+        miles off Falmouth went ten miles back for the first mark of its track. The plan as it
+        was where she is outside the track, or no line is clear. OLD (96c23cc1): nothing was
+        asked of a line under two miles, and a ship off Rame Head was sent to Cawsand Bay over
+        Penlee Point."""
+        from freesail.world.ships import land_crossing
+
         berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
         road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+        barred = False
         for i in range(road, 0, -1):
             mark, before = legs[i], legs[i - 1]
             if not (mark.port and before.port):
                 break
             off = bearing_and_distance(start, mark.position)[1]
-            if off < bearing_and_distance(before.position, mark.position)[1] and self.clear(
-                start, mark.position, berth, berth, own
-            ):
+            if off >= bearing_and_distance(before.position, mark.position)[1]:
+                continue
+            if self.clear(start, mark.position, berth, berth, own):
+                if not land_crossing(self.world, start, [("to", mark.position)]):
+                    return legs[i:]
+                barred = True
+            elif barred and self.clear(start, mark.position, 0.0, 0.0):
                 return legs[i:]
         return legs
 
@@ -3019,6 +3067,18 @@ class Captain(Judgement):
         set takes her where it goes): his next plan is laid from where she is then."""
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
 
+    def marks_he_steers_by(self) -> tuple[Leg, ...]:
+        """The marks of his passage still to pass, while he is steering by them: she is his to
+        sail (`commands`) and he is on passage or beating. None where another has her (an order
+        over his head, the player's hand, a model at his station: his state may stand as it
+        was), where he has left his passage for a chase, a gale, a shelter or an anchor, where
+        she is aground, or before his first judgement: she goes another way then, and marks laid
+        for the old one may have the land before them. What is handed to her far body when she is
+        put to sleep (`brains.FarCaptain.fold_back`)."""
+        if not self.commands or self.state not in ("on passage", "beating"):
+            return ()
+        return tuple(self.legs[self.leg_i :])
+
     def let_go_for(self, port: str) -> Any:
         """Whether he was let go from his set to find his own way into this port (carried
         fault 221), and `PRIZE` for a prize: his to know awake, and her far brain's to ask
@@ -3390,10 +3450,8 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            try:
-                out.append(line.format_map(fills))
-            except (KeyError, IndexError, ValueError):
-                continue
+            if slots(line) <= set(fills):
+                out.append(fill(line, fills))
         return out
 
     def _pilot_has_conn(self) -> bool:
@@ -4734,8 +4792,10 @@ class Captain(Judgement):
             self._entry_stop = None
             self.give("come to an anchor", why=f"at {leg.words}")
             self._advance()
-            if self.intent is not None and self.intent.kind in ("passage", "home", "letter"):
-                # the voyage's end (package 40c): she is not sailed again on the tide
+            ends = self.intent is not None and self.intent.kind in ("passage", "home", "letter")
+            if ends and not self.stand_in:
+                # the voyage's end (package 40c): she is not sailed again on the tide. It is not
+                # for one standing in to end it (carried fault 381, `_in_port`)
                 self.intent.done = True
             return
         if leg.kind == "station":
@@ -4916,6 +4976,13 @@ class Captain(Judgement):
             return
         port = self._port_of(p.in_port)
         if port is None:
+            return
+        if self.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: the one
+            # standing in keeps her safe where she lies, and neither spends her purse, nor sells her
+            # hold, nor sails her from port, which nobody can give him back (carried fault 381: a
+            # captain paused at anchor had forty-two tons of copper ore bought within the second),
+            # nor ends her voyage, awake as asleep (`FarCaptain._in_port`)
             return
         if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
             # the voyage's end (package 40c): she is not sailed again on the tide

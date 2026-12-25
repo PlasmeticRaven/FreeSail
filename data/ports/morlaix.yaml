@@ -35,6 +35,7 @@ datum: unverified   # no harbour patch; the grid's depths stand
 # pilot and the flood; the anchorage the river within the entrance, Faden's; the mooring
 # the quays of the town, three leagues up, which dry.
 outer_road:
+  feature: morlaix-bay-offing
   name: the offing of Morlaix bay
   lat_deg: 48.7000
   lon_deg: -3.8800

@@ -126,6 +126,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -715,7 +716,9 @@ class Driver(FaultKeeper):
             # order takes a sail's name (`door_order`)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            given, guess = sail_keys.door_order(self.world, text, actor)
+            given, guess = text, None
+            if not (active and glass_from_below(self.world, seat.station.name, text)):
+                given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None:
                 # in the game's own words, actor and data, then the snapshot, as its refusal
                 told = sail_keys.refused(self.world, text, guess, actor)
@@ -880,13 +883,15 @@ class Driver(FaultKeeper):
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p = replay_mod.save_to_file(self.world, target)
+            p, alone = replay_mod.save_and_say(self.world, target)
         except OSError as e:
+            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}: {e.strerror or e}.",
-                data={"path": path},
+                f"Could not write {shown_place(target)}.",
+                # why, beside the line and not in it (below)
+                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -895,7 +900,10 @@ class Driver(FaultKeeper):
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
-            data={"path": str(p), "tick": self.world.clock.tick},
+            # what the page adds to the line for the player: the line itself is in the ship's
+            # log, and wakes the stations aboard
+            data={"path": str(p), "tick": self.world.clock.tick}
+            | ({"alone": alone} if alone else {}),
         )
         self._mark_kept("saved")
         return said
@@ -1539,10 +1547,13 @@ def mark_routes(driver: Driver) -> APIRouter:
 # the pilot's standard, drawn by the server's painter; today's until the owner's word on the
 # default view (nudge 206), as the page's WebGL view is a tester's key until then.
 PICTURE_WEBGL = "webgl"
-PICTURES = ("plain", PICTURE_WEBGL)
+PICTURE_ORBIT = "orbit"  # the pilot: the same from the page's orbit (the owner, V-g61)
+PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
 PICTURE_HELP = (
     "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
-    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9)"
+    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9) "
+    "or orbit (the new view's from the page's orbit, its height and distance fixed; and from her "
+    "own deck, or focused on a thing in sight, where the model asks it)"
 )
 
 
@@ -1581,7 +1592,10 @@ def create_app(
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
-    app = FastAPI(title="FreeSail", lifespan=lifespan)
+    # none of FastAPI's own pages of the routes (carried fault 358): `/docs` and `/redoc` run a
+    # script from the web at the game's address, where it could read the page's mark and give
+    # orders. With no `openapi_url` it adds none of them
+    app = FastAPI(title="FreeSail", lifespan=lifespan, openapi_url=None)
     app.state.driver = driver
     guard = guard_app(app, Guard(hosts))
     options: dict[str, Any] = {"game": game, "lockstep": driver.lockstep, "say": say}
@@ -1602,9 +1616,10 @@ def create_app(
     # package 42: the chart and the ship's view for a tool, drawn by the server's own painter
     # from the asking station's own ship (package 135, step 2)
     from freesail.agents import pictures
-    from freesail.ui.painter import Painter
+    from freesail.ui.painter import ORBIT, Painter
 
-    painter = Painter(canvas, gl=picture == PICTURE_WEBGL)
+    gl = picture in (PICTURE_WEBGL, PICTURE_ORBIT)
+    painter = Painter(canvas, gl=gl, orbit=ORBIT if picture == PICTURE_ORBIT else None)
     pictures.set_painter(driver.world, painter)
     app.state.painter = painter
 
@@ -2022,11 +2037,9 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
     if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import crewed_settings_of
+        from freesail.world.crews import set_crewed
 
-        world.crewed_settings = crewed_settings_of(
-            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
-        )
+        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)

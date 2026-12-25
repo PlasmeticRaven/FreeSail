@@ -24,7 +24,7 @@ from freesail.world import squadrons as Q
 from freesail.world.crews import demote, mirror_far
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-from freesail.world.ships import approach_plan
+from freesail.world.ships import approach_plan, land_crossing
 
 HOME = "data/scenarios/prize-home.yaml"
 PRIZE = "Deux Frères"
@@ -193,11 +193,13 @@ def test_fault_221_only_a_prize_is_let_go_and_only_off_her_port_or_her_leader_go
 def test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile_to_it(
     off_falmouth, monkeypatch, name, between
 ):
-    """A captor under way is gone in within two miles of a port's roads or its mooring, the
+    """A captor under way is off a port within two miles of its roads or its mooring, the
     game's own word for a ship in port, and not half-way between a road and an anchorage that
-    lie ten miles apart; and never in a port hostile to her. At an anchor she is gone in
-    wherever she lies. OLD (590287e1): anywhere as near the anchorage as the outer road is, 8.1
-    miles at Brest and 10.7 at Setubal, and a prize was let go miles outside her."""
+    lie ten miles apart; and never off a port hostile to her. She is gone in within the road,
+    and outside it, where she may be only passing, she is close off the port. At an anchor she
+    is gone in wherever she lies. OLD (590287e1): anywhere as near the anchorage as the outer
+    road is, 8.1 miles at Brest and 10.7 at Setubal, and a prize was let go miles outside her;
+    (96c23cc1) "gone in" at every one of these places."""
     w, _prize, sq = _read(off_falmouth)
     port = PT.load_port(f"data/ports/{name}.yaml", chart=w.chart)
     w.ports.ports.clear()
@@ -206,6 +208,7 @@ def test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile
     road, berth = port.outer_road.position, port.anchorage.position
     seaward, apart = bearing_and_distance(berth, road)
     where = "" if name == "brest" else f"is gone in to {port.name}"
+    outside = "" if name == "brest" else f"is close off {port.name}"
     assert (w.ports.stance(port, "britain") == "hostile") == (name == "brest")
 
     def said(at, times=1.0):
@@ -216,10 +219,12 @@ def test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile
     halfway = destination(berth, seaward, apart / 2.0)
     assert said(halfway) == (f"is gone in to {between}" if between else "")
     miles = units.NAUTICAL_MILE
-    assert said(destination(road, seaward, 1.9 * miles)) == where
+    assert said(destination(road, seaward, 0.4 * miles)) == where
+    assert said(destination(road, seaward, 0.6 * miles)) == outside
+    assert said(destination(road, seaward, 1.9 * miles)) == outside
     assert said(destination(road, seaward, 2.1 * miles)) == ""
     # a prize that is held is told of it again only when her captor has stood half as far off again
-    assert said(destination(road, seaward, 2.9 * miles), Q.WELL_OFF_TIMES) == where
+    assert said(destination(road, seaward, 2.9 * miles), Q.WELL_OFF_TIMES) == outside
     assert said(destination(road, seaward, 3.1 * miles), Q.WELL_OFF_TIMES) == ""
     with monkeypatch.context() as m:
         m.setattr(type(w.players), "at_anchor", True)
@@ -249,6 +254,57 @@ def test_fault_221_the_ports_track_is_joined_where_she_is_and_ends_in_the_road_f
     short = planner.no_farther_than_the_road(joined)
     assert [(leg.words, leg.reached_nm) for leg in short] == [("Falmouth outer road", 0.5)]
     assert Q.OWN_WAY_IN_NM == 6.0
+
+
+# Under Penlee Point and Rame Head: miles and bearing from Plymouth's outer road, which lies behind
+# them in Cawsand Bay.
+UNDER_PENLEE = [
+    (1.0, 150.0),
+    (1.0, 180.0),
+    (1.25, 150.0),
+    (1.25, 165.0),
+    (1.25, 180.0),
+    (1.25, 195.0),
+    (1.5, 150.0),
+    (1.5, 180.0),
+    (1.75, 180.0),
+    (1.75, 195.0),
+]
+
+
+def test_fault_221_the_ports_track_is_not_joined_across_the_land(off_falmouth):
+    """Under two miles from Plymouth's outer road and with Penlee Point between, she joins its
+    track by the mark before the road, and no line of her plan is over the land; nor does she take
+    the track whole, which is 23 to 26 miles from these places and 276 from one. OLD (96c23cc1):
+    a line under two miles was asked nothing, and from each of them she was to make for Cawsand
+    Bay straight."""
+    w, prize, _sq = _read(off_falmouth)
+    planner, intent = C.Planner(prize.world), C.read_intent(prize.world, "bound for Plymouth")
+    road = w.ports.ports["plymouth"].outer_road.position
+
+    def crosses(start, legs):
+        return land_crossing(w, start, [("to", leg.position, leg.words) for leg in legs])
+
+    def joined(miles, bearing):
+        at = destination(road, bearing, miles * units.NAUTICAL_MILE)
+        whole = planner.legs_for(intent, at, "")
+        i = next(i for i, leg in enumerate(whole) if leg.kind == "road")
+        return at, whole, i, planner.joining_the_track(at, whole)
+
+    for place in UNDER_PENLEE:
+        at, whole, i, legs = joined(*place)
+        assert crosses(at, whole[i:]), place
+        assert legs == whole[i - 1 :] and legs[0].words == "50 18.3 N 4 08.0 W", (place, legs)
+        assert not crosses(at, legs), place
+    # nearer in under the point, where no mark can be reached, the track is taken whole
+    at, whole, _i, legs = joined(0.75, 150.0)
+    assert legs == whole and not crosses(at, legs)
+    # with nothing between, the road itself
+    assert joined(1.25, 90.0)[3][0].kind == "road"
+    # and where no land bars her from a mark, but the shore is within a mile of every line, nothing
+    # is asked by the lesser berth: the track whole, as it was
+    at, whole, _i, legs = joined(1.75, 210.0)
+    assert legs == whole
 
 
 def _let_go(off_falmouth):
@@ -907,6 +963,46 @@ def test_fault_221_told_again_when_she_has_stood_well_off_and_comes_back(off_fal
     assert told(4.5) == ["prize.land_close"]
 
 
+def test_fault_221_a_captor_who_only_passes_a_port_is_not_said_to_be_gone_in(off_falmouth):
+    """The Amazon under way 1.8 miles outside Falmouth's road: aboard a prize whose station a
+    model holds it is said that she is close off Falmouth, once; that she is gone in, once,
+    when she is; and neither again as she comes out past the road. When she has stood well off,
+    or the prize is held afresh, it is said again. The player is told the same of a prize let
+    go. OLD (96c23cc1): "Amazon is gone in to Falmouth" of a ship who stood by it
+    and on out to sea, and "Amazon being gone in" to her own captain."""
+    w, prize, sq = _read(off_falmouth)
+    port, his, vid = w.dealings.ports["falmouth"], w.players.vessel, str(prize.id)
+    body = Q._body(w, vid)
+    outside = destination(port.outer_road.position, 160.0, 1.8 * units.NAUTICAL_MILE)
+    prize.captain.intent = C.read_intent(prize, "bound for Plymouth")
+    prize.navigation.set_reckoning(Position(49.70, -5.40))
+    his.position = outside
+    assert sq._own_way_in(w, vid, body) == (
+        "Amazon being close off Falmouth: she makes for Plymouth alone"
+    )
+    his.position = port.outer_road.position
+    assert sq._own_way_in(w, vid, body) == "Amazon being gone in: she makes for Plymouth alone"
+
+    h, was = _a_model_at_her_captains_station(prize), Position(49.70, -5.40)
+
+    def told(at):
+        his.position, n = at, len(prize.log)
+        sq.minute(w)
+        return [e.text for e in prize.log[n:] if e.kind == "prize.captor_in"]
+
+    bound = f", and we are bound for Plymouth. {ORDER}"
+    assert told(outside) == [f"Amazon is close off Falmouth{bound}"]
+    assert told(outside) == []
+    assert told(port.outer_road.position) == [f"Amazon is gone in to Falmouth{bound}"]
+    assert told(port.outer_road.position) == told(outside) == []
+    assert told(was) == [] and told(outside) == [f"Amazon is close off Falmouth{bound}"]
+    his.position = was
+    h.leave("the test is done", how="the test", final=True)
+    assert not prize.captain.held and sq.minute(w) is not None and vid in sq.members
+    prize.captain.aside = True
+    assert len(told(outside)) == 1
+
+
 def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_falmouth):
     """`squadron "...": detach` with a model at her captain's station: nothing of hers is struck
     and he is told. His station given up, her own captain lays her passage in. OLD (be8aa737):
@@ -931,21 +1027,21 @@ def test_fault_221_parted_by_an_order_while_a_model_commands_her_he_is_told(off_
     assert prize.captain.legs and "in company" not in prize.standing.books_loaded()
 
 
-def _a_merchant_let_go(off_falmouth, lading="Plymouth"):
+def _a_merchant_let_go(off_falmouth, lading="Plymouth", port="Falmouth"):
     """A merchant brig in no one's charge, joined to the player's company off Falmouth and
     detached by order, making for her port: (the world, the set, her, her captain)."""
     w, _prize, sq = _read(off_falmouth)
     at = destination(w.players.position, 120.0, 900.0)
     lat, lon = (f"{int(abs(x))} {abs(x) % 1 * 60:.2f}" for x in (at.lat_deg, at.lon_deg))
-    _ordered(w, f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for Falmouth')
-    _ordered(w, f'ship "Nancy": intent trade 60 tons of wine from {lading} to Falmouth')
+    _ordered(w, f'ship: a merchant brig "Nancy" of britain at {lat} N {lon} W, bound for {port}')
+    _ordered(w, f'ship "Nancy": intent trade 60 tons of wine from {lading} to {port}')
     _ordered(w, f'squadron "{sq.name}": join Nancy')
     w.run(180)
     _ordered(w, f'squadron "{sq.name}": detach Nancy')
     w.run(300)
     brig = w.vessels.find("Nancy")
     captain = brig.crew.captain
-    assert captain.let_go_for("falmouth") and captain.legs and captain.state == "on passage"
+    assert captain.let_go_for(port.lower()) and captain.legs and captain.state == "on passage"
     return w, sq, brig, captain
 
 
@@ -1066,9 +1162,14 @@ def _her_way_in_from_mounts_bay(w, brig, captain):
     """Her far plan laid where she is now: Falmouth's track from its first mark, as any ship's
     from there, clear of the land; and he has no mark left of the passage he laid before."""
     assert not brig.squadron and captain.legs == [] and captain.let_go_for("falmouth")
-    assert not brig.crew.awake and brig.position.lon_deg < -5.4
     brig.brain._plan()
-    at = [leg[1:3] for leg in brig.plan if leg[0] == "to"]
+    _laid_from_mounts_bay(w, brig, brig.plan)
+
+
+def _laid_from_mounts_bay(w, brig, plan):
+    """This plan of hers, asleep off Mounts Bay, is the way in round the Lizard."""
+    assert not brig.crew.awake and brig.position.lon_deg < -5.4
+    at = [leg[1:3] for leg in plan if leg[0] == "to"]
     assert [m[1] for m in at][:2] == ["49 52 N 5 06 W", "50 00 N 4 57 W"]
     assert at[-1][1] == "Carrick Road"
     planner, way = C.Planner(w), [brig.position, *(m[0] for m in at[:-1])]
@@ -1142,3 +1243,177 @@ def test_fault_395_a_trader_asleep_in_company_parts_and_her_captain_takes_her_in
     assert w.squadrons.of(brig.id) is None and brig.brain.state == "on passage"
     marks = [leg[2] for leg in brig.plan if leg[0] == "to"]
     assert marks and marks[-1] == "Carrick Road" and brig.speed_kn > 1.0
+
+
+def _told_to_steer_west(w, _sq, brig):
+    _ordered(w, 'ship "Nancy": order steer west')
+    assert brig.crew.captain.over_head_until is not None
+
+
+def _the_players_hand(_w, _sq, brig):
+    brig.crew.submit("steer west")
+    assert brig.crew.captain.aside
+
+
+def _her_command_given_up(_w, _sq, brig):
+    brig.crew.captain.give_up("Mr. Bush")
+    assert brig.crew.captain.aside
+
+
+def _a_model_has_her(_w, _sq, brig):
+    _a_model_at_her_captains_station(brig.crew)
+    assert brig.crew.captain.state == "on passage"
+
+
+def _of_a_set_again_and_let_go(w, sq, brig):
+    _ordered(w, f'squadron "{sq.name}": join Nancy')
+    w.run(120)
+    _ordered(w, f'squadron "{sq.name}": detach Nancy')
+
+
+def _in_the_state(state):
+    def put(_w, _sq, brig):
+        brig.crew.captain.state = state
+
+    return put
+
+
+OUT_OF_HIS_MARKS = {
+    "an order over his head": (_told_to_steer_west, None),
+    "the player's hand on her": (_the_players_hand, None),
+    "her command given up": (_her_command_given_up, None),
+    "a model at his station": (_a_model_has_her, "on passage"),
+    "let go and not yet judged": (_of_a_set_again_and_let_go, None),
+    **{
+        state: (_in_the_state(state), state)
+        for state in (
+            "in distress",
+            "keeping station",
+            "investigating a stranger",
+            "chasing",
+            "evading",
+            "engaging",
+            "taking possession",
+            "struck",
+            "hove to for weather",
+            "running for shelter",
+            "at anchor",
+            "in port",
+        )
+    },
+}
+
+
+@pytest.mark.parametrize("how", list(OUT_OF_HIS_MARKS))
+def test_fault_221_put_to_sleep_when_he_is_not_steering_by_his_marks_she_is_not_given_them(
+    off_falmouth, how
+):
+    """Let go, awake, his marks into Falmouth laid; then she goes another way than by them, his
+    own state or another's hand upon her, and is asleep off Mounts Bay, the Lizard between. Her
+    far plan, or the one she lays when she has done with it, is from where she is. OLD
+    (96c23cc1): whoever had her, his marks were her far plan, across the land; and with a model
+    at his station his state was "on passage" the while."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    put, state = OUT_OF_HIS_MARKS[how]
+    put(w, sq, brig)
+    for hull in (w.players, brig.crew):
+        hull._position = destination(hull.position, 250.0, 22 * units.NAUTICAL_MILE)
+    brig.position = brig.crew.position
+    assert captain.state == state and captain.marks_he_steers_by() == ()
+    assert captain.let_go_for("falmouth")
+    _asleep(w, brig)
+    if brig.brain.state != "on passage":
+        brig.brain._enter("on passage")
+    held = brig.brain.over_head
+    _laid_from_mounts_bay(w, brig, held["plan"] if held else brig.plan)
+
+
+GIVEN = {"on passage": True, "beating": True} | dict.fromkeys(
+    (
+        "an order over his head",
+        "the player's hand on her",
+        "her command given up",
+        "a model at his station",
+        "in distress",
+        "keeping station",
+    ),
+    False,
+)
+
+
+@pytest.mark.parametrize("how", list(GIVEN))
+def test_fault_221_put_to_sleep_steering_by_his_marks_and_not_else_she_is_given_them(
+    off_falmouth, how
+):
+    """At the outer road, past it by his own plan, with one mark left and no land before it.
+    Steering by it he is not sent back to the road; where another has her, or she works a
+    ground or lies aground, a plan is laid at once as well, but from where she is."""
+    w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    captain.leg_i = len(captain.legs) - 1
+    brig.crew._position = brig.position = captain.legs[-2].position
+    if GIVEN[how]:
+        captain.state = how
+        assert [leg.words for leg in captain.marks_he_steers_by()] == ["Carrick Road"]
+    else:
+        OUT_OF_HIS_MARKS[how][0](w, sq, brig)
+    _asleep(w, brig)
+    held = brig.brain.over_head
+    marks = [leg[2] for leg in (held["plan"] if held else brig.plan) if leg[0] == "to"]
+    assert marks == (["Carrick Road"] if GIVEN[how] else ["Falmouth outer road", "Carrick Road"])
+
+
+def test_fault_221_steering_by_his_marks_again_with_a_cape_between_she_is_not_given_them(
+    off_falmouth,
+):
+    """A chase has taken her round the Lizard, and he is on passage again, his old marks before
+    him as they were: awake his officers see the land; asleep the chart is asked."""
+    w, _sq, brig, captain = _a_merchant_let_go(off_falmouth)
+    captain._enter("chasing")
+    _carried_west(w, brig)
+    captain._enter("on passage")
+    assert [leg.words for leg in captain.marks_he_steers_by()][-1] == "Carrick Road"
+    _asleep(w, brig)
+    _laid_from_mounts_bay(w, brig, brig.plan)
+
+
+@pytest.mark.parametrize("miles, bearing", [(1.0, 150.0), (1.25, 180.0)])
+def test_fault_221_asleep_behind_penlee_point_she_comes_in_round_it(off_falmouth, miles, bearing):
+    """A trader let go for Plymouth and put to sleep under Penlee Point, on no marks of her
+    captain's, comes in to her berth, and no minute of her way is ashore. OLD (96c23cc1): over
+    the point to Cawsand Bay."""
+    w, sq, brig, _captain = _a_merchant_let_go(off_falmouth, "Falmouth", "Plymouth")
+    _told_to_steer_west(w, sq, brig)
+    port = w.ports.ports["plymouth"]
+    at = destination(port.outer_road.position, bearing, miles * units.NAUTICAL_MILE)
+    brig.crew._position = brig.position = at
+    _asleep(w, brig)
+
+    def seen():
+        depth = w.chart.depth_at(brig.position)
+        berthed = bearing_and_distance(brig.position, port.anchorage.position)[1]
+        if berthed < 0.5 * units.NAUTICAL_MILE:
+            return brig.brain.state == "in port"
+        assert depth is None or depth > 0, (brig.position, brig.brain.over_head)
+        return False
+
+    _left_to_herself(w, brig, 24, seen)
+
+
+def test_fault_221_ordered_to_the_westward_she_comes_in_round_the_lizard(off_falmouth):
+    """The same sailed: a trader let go, ordered to steer west over his head, asleep off Mounts
+    Bay, and left to herself. She comes in to her berth, and no minute of her way is ashore. OLD
+    (96c23cc1): across the Lizard."""
+    w, sq, brig, _captain = _a_merchant_let_go(off_falmouth)
+    _told_to_steer_west(w, sq, brig)
+    _carried_west(w, brig)
+    _asleep(w, brig)
+    berth = w.ports.ports["falmouth"].anchorage.position
+
+    def seen():
+        if bearing_and_distance(brig.position, berth)[1] < 2 * units.NAUTICAL_MILE:
+            return brig.brain.state == "in port"
+        depth = w.chart.depth_at(brig.position)
+        assert depth is None or depth > 0, (brig.position, brig.brain.over_head)
+        return False
+
+    _left_to_herself(w, brig, 48, seen)
