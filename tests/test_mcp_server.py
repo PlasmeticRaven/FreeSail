@@ -3191,7 +3191,11 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
         at_once: list[str] = [""] * together
 
         async def ask(i: int) -> None:
-            at_once[i] = text(await c.call_tool("library", asked[i]))
+            try:
+                at_once[i] = text(await c.call_tool("library", asked[i]))
+            except BaseException:
+                all_came.set()  # a call that failed: the held ones go, the test fails now
+                raise
 
         base.append(b._arrivals)  # the batch's calls are those that arrive from here
         async with anyio.create_task_group() as tg:
