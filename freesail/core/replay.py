@@ -3131,8 +3131,10 @@ def load_report(
                     except ReplayRefused:
                         heard = [f"{why[0].upper()}{why[1:]}.", *reports.no_leave_at_load(world)]
                 if isinstance(heard, list):
-                    # his words first, as each stood in the save; then who was left in no boat
+                    # his words first, as each stood in the save; then who was left in no boat, and
+                    # which ship with nobody to command her
                     report.words += heard + movement.in_no_boat_at_load(world)
+                    report.words += movement.with_no_captain_at_load(world)
                     return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
