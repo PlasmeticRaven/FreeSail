@@ -349,6 +349,15 @@ class Probe:
             variables=sorted(k[:80] for k in os.environ if k.upper().startswith(VARIABLES)),
             folder=folder_name(),
         )
+        # a wait of an earlier program that has no end yet: it may have been killed with it
+        # a moment ago, which only the want of its next beats can show, so the line for the
+        # owner is written again once they are missed
+        events = self.events()
+        ended = {e.get("call") for e in events if e["event"] == "end"}
+        if any(e["event"] == "call" and e["call"] not in ended for e in events):
+            again = threading.Timer((BEATS_MISSED + 1) * self.beat_s, self.write, ("looked again",))
+            again.daemon = True
+            again.start()
 
     # -- the log --------------------------------------------------------------------------
 

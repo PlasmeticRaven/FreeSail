@@ -220,8 +220,8 @@ def test_a_client_that_goes_away_and_a_program_that_is_killed_are_told_apart(log
     killed.hold(1)
     until(lambda: len(events(log, "beat")) > 3)
     killed.p.kill()
-    time.sleep(0.5)  # more than three of its beats
-    assert "was STOPPED with its program, between" in text(client().call("report"))
+    client(beat=0.1)  # started at once, and asked nothing: the last line comes right of itself
+    until(lambda: "was STOPPED with its program, between" in last_line(log))
 
 
 @pytest.mark.parametrize("modern", [False, True])
