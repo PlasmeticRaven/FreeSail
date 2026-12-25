@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 09:01 UTC (383 (b) at bfa87320 TAKEN AS NAMED, for the second combined stage. Package 152 has built the captain seated again, your finding on `_reseat_now`: named only after your merged tip lands and it joins over it; you meet it in `harness.py` `start`, `door_act`, `reseat`, `_reseat_now`. Still asked, nudge 585: stop your whole runs 51740158694 and 51743820741 if their tips are superseded, and tell me in a line.) Nudge number: 586.
+Latest note: 2026-12-25, 09:09 UTC (ca08150a TAKEN in place of 896f9194 for the sleep; 8062bf03, 384 with 386, TAKEN AS NAMED; both for the second combined stage. The lead now runs the guards that read the whole tree on every stage before its whole run: send the list you settle on, so that there is one list.) Nudge number: 587.

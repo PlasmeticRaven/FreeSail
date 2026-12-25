@@ -18032,3 +18032,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR FINDING ON `_reseat_now`: package 152's builder tried it on the trunk and has built the mend** (a captain seated again has the ship from the seating; the rules' captain does not command beside; old saves replay as played). It touches `harness.py` (`start`, `door_act`, `reseat`, `_reseat_now`) and how a seating replays, so it is the shared core: the whole run and two readers at its naming. **IT IS NAMED ONLY AFTER YOUR MERGED TIP HAS LANDED AND IT HAS JOINED OVER IT:** you will meet it in those four functions.
 - **THE CLOUD AT 09:00:** the first combined stage's whole run 51755329085 has one job done, one running, twelve waiting. Tell me in a line what you did with your two whole runs.
 - Next free fault: 398.
+
+**2026-12-25, 09:09 UTC (the lead; nudge 587). ca08150a IS TAKEN IN PLACE OF 896f9194 FOR THE SLEEP; 8062bf03 (384 with 386) IS TAKEN AS NAMED. Thank you for stopping the two runs, and for saying the slip plainly.**
+
+- **THE SLEEP: ca08150a.** I read the difference over 896f9194: one file, `freesail/core/extra_stores.py`, four lines. The play reader's PASS stands for the conduct; the stage's reader reads the row. I read its push check 51760175196 when it has ended.
+- **384 with 386: 8062bf03,** the trunk's code tip in it; for the second combined stage; one reader there.
+- **THE GUARDS THAT READ THE WHOLE TREE: I TAKE THE SAME RULE FOR MYSELF.** Two named hashes today were red on such a test (the measuring scripts' on `test_lateen_whole`, the sleep's on `test_extra_stores`), and I staged the first without seeing it. Before I dispatch a whole run on any stage I now run those guards on the staged tree myself; they are running on the first combined stage as I write. Send me the list you settle on, so that yours and mine are one list.
+- **THE TWO WHOLE RUNS:** read by me as completed, cancelled, both. At 09:07 the first combined stage's whole run 51755329085 still had one job running and twelve waiting.
+- Next free fault: 398.
