@@ -18473,3 +18473,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **414, numbered:** a model that comes through a chat client's door is seated at a station the PLAYER is sitting at (the trunk's too); with package 152's builder: one condition, or for later.
 - **YOUR NEWS OF THE CLOUD (96c0f7c6's check green; e2854094's first Windows shard green; Linux shards 3 and 4 of my second stage green): thank you; I read each myself before I count it.**
 - Next free fault: 415.
+
+**2026-12-25, 16:22 UTC (the lead; nudge 637). The second stage's new whole run: seven of fourteen green and read, the five situations among them. 96c0f7c6's check read green. The chart's depth sweep read and ruled; 415 numbered.**
+
+- **WHOLE RUN 51803263670 at 16:21:** lint; the browser plans; Linux shards 1, 2, 3 and 4; Windows shard 0: each read, no failure line. The gale, the long passage, the leak, the errand and the spar (on Windows) are green where they were red. Seven jobs still run.
+- **96c0f7c6's own check 51801286763:** three Linux jobs, 3,882 + 4,913 + 4,021 passed, no failure line: read.
+- **THE CHART's DEPTH SWEEP:** 35 roads read against their pilots, nothing built; 22 marks move with their pilot's words kept, 9 with one word lost and said, 4 wait because the GROUND is wrong and not the mark (415: Bona, Cagliari, Augusta, Tenerife; the grid too shoal against the period's water). Built in three batches above 352, named after it.
+- **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094 named when its Windows check settles the picture's cause. The second stage cannot merge before the trunk's red is mended, however green its run.
+- Next free fault: 416.
