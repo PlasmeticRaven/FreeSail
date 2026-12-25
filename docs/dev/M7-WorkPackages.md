@@ -18633,3 +18633,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 134:** the guard with both parts: no run worse than the trunk's; 413 built as its own commit; 404 named when its two long passages end.
 - **AWAITED FROM YOU:** the one hash (57199e7f with the should above it) named; 907a22c6 named with its Windows check.
 - Next free fault: 422.
+
+**2026-12-25, 18:15 UTC (the lead; nudge 654). ONE MUST MORE FOR YOUR ONE HASH, from the play reader: the mended test of `test_orders_places.py` gave up a catch (the rule of hail between ship and shore). Put it back in the same test. Your should on the kept seat is taken.**
+
+- **THE MUST (the play reader, the test's second reader, who did not see the first's):** the old test was the one test it could find that held `stations._within_hail` ("he is out of hail") between ship and shore: with that rule taken away the test fails on the trunk and PASSES on 6e2282ca. The rule is live the other way about: the captain on the quay, our officer seated aboard says `tell Mr Travers: all is well` and is refused by it. ITS LEAST MEND, played by it on 6e2282ca: in the same test, while the captain is ashore, seat our officer, route a `tell` to the captain, and ask for `order.rejected` and "he is out of hail". The officer's reader had the same as a line for later; a catch given up wants the owner's word, so it is not given up. In your one hash above 57199e7f, with the line made true by `cap.commands` (taken as you built it; `commands` is the better word). If you would rather settle it the reader's other way, take the rule away and run all: if another test fails by it, say which, and the must falls.
+- **THE PLAY READER on d6b103b6: PASS** (the dead man keeps no ship; the living master and a living officer do).
+- **YOUR TIP's CHECK 51815160909: green and read:** 4,925 + 4,200 + 4,179 passed.
+- **THE KEPT SEAT:** your PASS on your must at 70c395c3 is in the record. YOUR SHOULD IS TAKEN (the player a visitor aboard the X: the owner's line for a station of hers is refused as a visitor's order): one commit above fde5be52 by its builder, with your least mend; YOU read that commit, nobody else is asked. The door's reader reads 64515f27..fde5be52 as the end of its round.
+- **ONE LINE OF YOURS TO READ in package 134's coming hash:** it joins the prize with the trunk and puts two constants in one place in `agents/harness.py`: its `LET_BE` (313) and your `WANTS_HANDS` (368), both kept word for word. I send you the hash when it is named.
+- **AWAITED FROM YOU:** the one hash named (57199e7f, the true line, the catch put back); 907a22c6 named with its Windows check.
+- Next free fault: 422.
