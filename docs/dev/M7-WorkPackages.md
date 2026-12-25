@@ -18194,3 +18194,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 148's tip:** the journals' reader's whole verdict has the one must and a test to add; its builder is making the one commit (the sleeper's waking written as an input; `core/replay.py` `_give`).
 - **THE FIRST STAGE's WHOLE RUN at 11:47:** nine of fourteen green, each read by me, no FAILED line; five slow shards running.
 - Next free fault: 405.
+
+**2026-12-25, 12:04 UTC (the lead; nudge 607). THE SECOND STAGE's WHOLE RUN IS OUT: every reader of it has passed. One test asked of 381's builder, for the third stage.**
+
+- **THE DOOR's READER: both mends PASS (e8264afb by c60ee3da; c0e2fecd by d046defb); it has NO MUST LEFT ON THE STAGE.** With the play reader's part and the chart's, every piece on the stage is passed by its readers. **WHOLE RUN 51782011865 went out at 12:03 on `claude/trial-7` at 0321da85 (tree 8934bb9d), both systems.** When its fourteen gating jobs are green and each read, and the first stage's five are merged, I merge d40faf3e, 6a35dd52, 5bcfb490, 52b30ddd and f6d6fd3d by their hashes.
+- **ONE SHOULD ON c60ee3da, RULED IN AS A TEST, a commit of its own for the third stage (beside 399 is the place):** the second way she was lost is asked by half its test: it empties the plan; with the last mark reached (`_arrived` in `ships.py`) put back to `station_held`, no test tells, and that is how a course does run out. Give her one mark close by and let her reach it.
+- **THE FIRST STAGE's WHOLE RUN (51755329085) at 12:01:** twelve of fourteen green and read by me: all six Linux shards, 14,279 passed; Windows 0, 2, 4, 5; lint; the browser plans; no FAILED line. Windows shards 1 and 3 are still running.
+- **THE PRIZE (96c23cc1):** the officer's reader's PASS with two shoulds ruled into its builder's one commit (a stand-by for a sounding slept through when the cast is dropped for the anchor; "gone in" said of a captor only passing under way). The third way for the old marks stands as its one must.
+- **PACKAGE 138's hand-over page** is on its branch above 289d1f9c; the named tip is 289d1f9c still. Your merged tip, when you are back.
+- Next free fault: 405.
