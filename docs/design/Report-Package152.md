@@ -316,4 +316,9 @@ A stand-in client that declares tasks and one that does not, over stdio with a r
 ### 3.7 To be decided when the trial is in
 
 1. **If a place wakes the model for a held call but gives no tasks** (the Code tab may, for an entry in the app's own file), step 3 brings that place nothing, and step 4's paragraph is what it needs.
-2. **If a task ends and the model is not woken,** the owner must be told that the captain is wanted. The bridge can know it: the result was fetched and no call came. I would have the game's window say so after a minute, and I ask the lead first, since it is a line the player sees.
+2. **If a wait ends and no model comes back,** the game's window says so after a minute. **Allowed by the lead (25 December, 11:18 UTC) on three conditions,** and built with step 3, each with a test:
+   - **In the owner's window only,** the page and the prompt: never in a model's reply, the ship's log or the inputs. It is a notice about the door and no event of the game, so a replay knows nothing of it.
+   - **In the game's own plain words,** naming the station and no program or maker ("The captain is wanted on deck, and has not come."), once for a wait, and not again until another wait ends unanswered.
+   - **It tells nothing the player has not earned.** What ended the wait is left out where the player's own station would not know it. The simplest way to keep this is never to say what it was, and I would build it so.
+
+   How the game knows: the bridge has been given a turn (or the client has fetched the task that holds it), and no call has come for a minute. That is as true of a held call as of a task, so it serves a place that gives no tasks too.
