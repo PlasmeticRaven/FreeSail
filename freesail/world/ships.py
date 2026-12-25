@@ -1056,10 +1056,10 @@ class Vessel:
 
     def tick(self, world: Any, dt: float) -> None:
         """Move along the plan for `dt` seconds, by the wind at her and the tide."""
-        if self.done:
+        if self.done or (self.voyage_over() and self.put_out()):
             return
         if not self.plan:
-            if self.kept_by_a_station():
+            if self.station_held():
                 self.plan = [("lie_to", math.inf)]
             elif self.kept_hull():
                 # a hull with no far brain to plan for her (package 60, the design's §4.2: the
@@ -1067,8 +1067,9 @@ class Vessel:
                 # her anchor where she lies at one, and lies to where she does not
                 at_anchor = bool(getattr(self.crew, "at_anchor", False))
                 self.plan = [("anchor", "")] if at_anchor else [("lie_to", math.inf)]
+            elif not self.end_her_voyage():
+                self.plan = [("lie_to", math.inf)]
             else:
-                self.put_out()
                 return
         leg = self.plan[0]
         kind = leg[0]
@@ -1256,7 +1257,7 @@ class Vessel:
                 self.ordered_mark = None
                 return
         if kind == "home" or (kind == "to" and not self.plan):
-            if self.kept_by_a_station():
+            if not self.end_her_voyage():
                 # a crewed hull whose captain's station is held (package 84, step 4; the
                 # design's §2.5), its holder paused or silent with the rest (carried fault 381):
                 # her voyage is that station's to end, not the sea's nor a stand-in's, so
@@ -1266,8 +1267,6 @@ class Vessel:
                 self.mark_reached = (
                     str(leg[2]) if len(leg) > 2 and leg[2] else "the plan's last mark"
                 )
-                return
-            self.put_out()
 
     def put_out(self) -> bool:
         """Her business on the sea is over (gone in at her port, or away beyond the region), and she
@@ -1278,6 +1277,24 @@ class Vessel:
         if not self.kept_by_a_station():
             self.done = True
         return self.done
+
+    def end_her_voyage(self) -> bool:
+        """Her voyage is done, in her port or at her course's end, and she is put out of the world;
+        or she is kept for a station, and what her own captain was about is over none the less: he
+        does no more business by it, and she is put out when the station is let go
+        (`voyage_over`). It is not over where her captain's station is the one held: that is his to
+        say. Whether she was put out."""
+        if self.put_out():
+            return True
+        intent = getattr(self.brain, "intent", None)
+        if intent is not None and not self.captain_seated():
+            intent.over = True
+        return False
+
+    def voyage_over(self) -> bool:
+        """Whether she is kept for a station alone, the voyage she was on being over; another
+        intent is another voyage."""
+        return bool(getattr(getattr(self.brain, "intent", None), "over", False))
 
     def kept_by_a_station(self) -> bool:
         """Whether anybody holds a station in her, her captain's or another, paused or not, or is a

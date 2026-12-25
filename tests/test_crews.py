@@ -1279,28 +1279,72 @@ def test_a_ship_with_a_station_held_in_her_is_not_put_out_at_the_regions_edge(ho
     assert v.done and drawn.ended == "left at the edge" and v.id not in w.hulls
 
 
-@pytest.mark.parametrize(
-    "intent", ["bound for Brest", "trade 40 tons of tin from Falmouth to Brest"]
-)
-def test_a_voyage_done_under_an_officer_puts_no_ship_out_till_he_lets_go(intent, monkeypatch):
-    """The business's other road (nudge 599): a passage ended in her port, or a trader with no
-    cargo home, was gone from the sea with a model officer stationed in her."""
+def _with_an_officer(w, where, goal, intent):
+    """A merchant asleep far off at `where`, a model officer in her under the rules' captain."""
     from freesail.agents import Fake, Harness, SamplingPolicy, reply
     from freesail.agents.agent import officer as officer_station
-    from freesail.world import business
 
-    monkeypatch.setattr(business, "transact", lambda *_a: False)  # no cargo worth the carrying
-    w = hove_to_world()
-    at = w.ports.ports["brest"].anchorage.position
-    v = put(w, "merchant brig", "britain", at, "bound for Brest", intent, name="Nancy")
+    v = put(w, "merchant brig", "britain", where, goal, intent, name="Nancy")
     _, crew = K.station_world(w, "Nancy")
     policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
     h = Harness(crew, officer_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
     h.start()
+    return v, crew, h
+
+
+@pytest.mark.parametrize("intent", ["bound for Brest", "trade tin"])
+def test_a_voyage_done_under_an_officer_puts_no_ship_out_till_he_lets_go(intent):
+    """The business's other road (nudge 599): a passage ended in her port, or a trader with no
+    cargo home, was gone from the sea with a model officer stationed in her. Kept for him, the
+    trader sold her cargo again every minute (the play's reader on 1d6a3639): it is sold once."""
+    w = hove_to_world()
+    brest = w.ports.ports["brest"]
+    trade = intent == "trade tin"
+    words = "trade 40 tons of tin from Falmouth to Brest" if trade else intent
+    v, crew, h = _with_an_officer(w, brest.anchorage.position, "bound for Brest", words)
+    for other in [k for k in w.ports.ports if k != "brest"]:
+        del w.ports.ports[other]  # no market but this, and no cargo home
     w.run(180)
     v.brain._state_entered = -(10**6)  # her business done, and her wait out
-    w.run(300)
+    w.run(1200)
     assert v.brain.intent.done and not v.done and v in w.vessels.vessels
+    assert brest.market.net_sold.get("tin", 0.0) == (40.0 if trade else 0.0)
+    K.promote(w, v)  # woken and asleep again
+    w.run(300)
+    assert not v.done and brest.market.net_sold.get("tin", 0.0) == (40.0 if trade else 0.0)
     h.stand_down("enough", by="its own word")
     w.run(180)
     assert v.done and v not in w.vessels.vessels
+
+
+@pytest.mark.parametrize("then", ["let go", "a new intent"])
+def test_a_course_ended_at_sea_under_an_officer_is_the_end_of_her_when_he_lets_go(then):
+    """The same reader's should: inside the region she lay to for ever, the officer gone. With
+    another voyage given her in the meantime she makes it."""
+    w = hove_to_world()
+    v, crew, h = _with_an_officer(w, "49 10 N 6 20 W", "bound for Falmouth", "bound for Falmouth")
+    w.run(60)
+    v.plan = [("to", v.position.advanced(180.0, 0.2 * 1852.0), "the mark")]
+    w.run(1200)
+    assert not v.done and v.plan == [("lie_to", float("inf"))] and v.voyage_over()
+    if then == "a new intent":
+        w.world_order('ship "Nancy": intent bound for Plymouth')
+        w.run(60)
+        assert not v.voyage_over() and v.plan[0][0] == "to"
+    h.stand_down("enough", by="its own word")
+    w.run(180)
+    assert v.done is (then == "let go")
+
+
+def test_an_old_ship_at_her_anchor_with_a_station_held_in_her_rides_at_it():
+    """A hull with no far brain and no plan rides at the anchor she lies at (package 60), though a
+    man of hers is held, or her captain is paused: she was hove to there by carried fault 381."""
+    from types import SimpleNamespace as NS
+
+    w = hove_to_world()
+    v = put(w, "merchant brig", "britain", "49 10 N 6 20 W", "bound for Falmouth")
+    v.brain, v.plan = None, []
+    held = NS(agent=NS(released=False))
+    v.crew = NS(captain=NS(seated=True, stand_in=True), agents={"captain": held}, at_anchor=True)
+    v.tick(w, 60.0)
+    assert v.plan == [("anchor", "")] and not v.done

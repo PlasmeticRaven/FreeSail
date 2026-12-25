@@ -723,6 +723,9 @@ class Intent:
     convoy: bool = False
     # package 72: a station that is a blockade of the port named (`blockade Brest`)
     blockade: str = ""
+    # carried fault 399: the voyage was over far off, and she was kept in the world for a station
+    # held in her (`ships.Vessel.end_her_voyage`); no more business is done by it
+    over: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return (

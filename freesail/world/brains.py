@@ -945,12 +945,16 @@ class FarCaptain(Judgement):
             # as near (`Captain._in_port`), the one standing in neither trades nor sails her from
             # port, and ends no voyage of hers (carried fault 381; the door's reader, nudge 594)
             return
+        if self.vessel.voyage_over():
+            # she lies here for a station held in her alone, her business done: a trader so kept
+            # sold her cargo again every minute (the play's reader on 1d6a3639, nudge 609)
+            return
         port = p.in_port
         if self.intent.kind in ("passage", "home", "letter") and port == self.intent.destination:
             if self.role == "fisherman":
                 self._land_the_catch(port)
             self.intent.done = True
-            self.vessel.put_out()
+            self.vessel.end_her_voyage()
             return
         if self.intent.kind == "trade" and port == self.intent.destination:
             if self._ready_for_sea(p):
@@ -965,7 +969,7 @@ class FarCaptain(Judgement):
                     self._enter("on passage")
                     return
                 self.intent.done = True
-                self.vessel.put_out()
+                self.vessel.end_her_voyage()
             return
         if self._ready_for_sea(p):
             self._departing = port
