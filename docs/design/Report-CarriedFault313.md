@@ -32,7 +32,7 @@ Found by package 134's builder with the prize of carried fault 221, and met agai
 - boats, lines and nets handled, a signal made, the guns secured, yards and masts sent up or down, the rigging set up, damage under repair;
 - any work that has called all hands.
 
-**A thing found and not touched:** a cast keeps every other manoeuvre waiting in the same way. A ship told to tack with the lead ordered before it waits for the lead. That is kin to carried fault 147.
+**A cast keeps every other manoeuvre waiting in the same way,** but for heaving to, which goes before the lead since carried fault 413 (`Report-CarriedFault374.md`, section 3b). A ship told to tack with the lead ordered before it waits for the lead. That is kin to carried fault 147.
 
 ## 2. St Malo: the three ships
 
