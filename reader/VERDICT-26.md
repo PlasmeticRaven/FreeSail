@@ -1,8 +1,26 @@
-# The reader's twenty-sixth verdict: the sleeper woken (carried fault 314, 87dfbf87)
+# The reader's twenty-sixth verdict: the sleeper woken (carried fault 314, 896f9194)
 
-Read and played on the stage d99a00f7 (tree f8db8e28), beside 1aa389dc and the trunk 7afeecb5, on Python 3.11.18. OBSERVED unless I say READ or INFERRED. Every model was a stand-in, and no agent program was started.
+Read on Python 3.11.18 at two tips. The whole was read and played at 87dfbf87 (stage d99a00f7, tree f8db8e28), beside 1aa389dc and the trunk 7afeecb5. The two commits above it, 7b73af9c and 896f9194, were read and played on the stage 33a2b383 (tree f293c1b4). A line marked **[tip]** was seen at 896f9194. OBSERVED unless I say READ or INFERRED. Every model was a stand-in, and no agent program was started.
 
-**PASS WITH FINDINGS: no must, three shoulds, three mays.** My three musts and my should of the last reading are closed, each by the scene that found it.
+**PASS WITH FINDINGS: no must, three shoulds, four mays.** My three musts and my should of the last reading are closed, each by the scene that found it.
+
+## 0. The two questions on the last commit
+
+**Does `_before_314` keep the older rule for exactly the ticks an older save played?** For waking, yes. In those ticks:
+
+- every waking takes the sleeper back where they turned in from (`wake`);
+- a call does not rouse a player (`roused`);
+- no order is given from the cot (`heard_order`).
+
+From the next tick the new rule holds, and a later save replays both. Two things to know:
+
+- **One thing is not kept to those ticks: the captain nobody plays, who comes on deck unasked** (S2).
+- **The tick of the save itself counts as older**, and it must, since orders were given in it. So the first order after opening an older save, before the clock runs, goes by the old rule. *[tip]* A captain who had said "go below", then "sleep": "set the jib" is refused from the cabin at once, and obeyed one second later. A replay does the same.
+
+**Does any changed test give up what it protected?** No.
+
+- `test_friend_and_foe_136`: "asleep" and "sent for at the hail" became "not called, and on the quarterdeck", since the private signal has woken the captain first. A sleeper gone below first is added. That one who is only *below* is sent for at the hail is still asked (the kept "below" cases). What nothing there asks now is a sleeper sent for *at the hail*, which can no longer happen in that scene; the sending for a sleeper is asked in `test_stays_below`. The chosen tests: 20 passed *[tip]*.
+- `test_stays_below`: each changed test is the old one, asked twice, slept from the deck and from the cabin. 48 passed *[tip]*.
 
 ## 1. My musts of the last reading
 
@@ -53,28 +71,37 @@ I did not run the owner's third save (tick 80824).
 
 So the mark's three places (the save, the load by replay, the load by checkpoint) each have a test that tells.
 
+**In copies of the tip** (48 tests):
+
+| taken out | |
+|---|---|
+| in older ticks, an order from the cot obeyed | caught, 2 fail |
+| the surgeon's bar | caught |
+| the prisoner's bar | caught |
+| the bar for one not aboard | not caught; one ashore is left there without it, for the shore is not "below" |
+| in older ticks, a call takes the sleeper to the quarterdeck | **not caught**, see S3 |
+| one whose wound is dressed is held all the same | caught |
+
 ## SHOULD
 
-**S1. A captain nobody plays any more is brought on deck asleep, or from under the surgeon's hands.** `movement.comes_up_by_himself` asks only whether the captain's place is below.
+**S1. A captain nobody plays any more comes on deck asleep.** *[tip]* A consort's model captain turned in at twenty hours awake and was stood down. At the change of the watch: "Mr Bradley came on deck." The captain is on the quarterdeck and asleep, and was still so ten minutes later when I stopped looking. A sleeper is long asleep, so a model that leaves then is a common case. `movement.comes_up_by_himself` asks only whether the captain's place is below. I found no harm beyond the place and the line, for the rules command the ship wherever its captain is. The surgeon's hands are not asked either (READ), though your ruling keeps the wounded there when called. A captain with a grave wound did come up from the cockpit, but was dressed by the time I looked. *Least mend:* when it falls due, not while asleep and not while with the surgeon; wait for the next watch.
 
-- *Asleep.* A consort's model captain turned in at twenty hours awake and was stood down. At the change of the watch: "Mr Bradley came on deck", on the quarterdeck, and still asleep there ten minutes later when I stopped looking.
-- *Wounded.* The same captain, with a grave wound, collapsed and was carried to the cockpit, then was stood down. Three hours later: on the quarterdeck, still "wounded, grave", the log saying "Mr Bradley came on deck." I set the wound by hand and called the game's own `collapse`.
+**S2. The same coming on deck is played into older games.** *[tip]* A trunk save: a consort's model captain went below and was stood down; five hours were played. In play the captain stayed in the cabin until the day's work was done, tick 9000. Replayed by the transcript, the log has "Mr Bradley came on deck." at tick 7200, which the game never had. The older rule's mark is not asked here. By the acts I saw no such line, and by the checkpoint the played ticks are not played again. *Least mend:* `comes_up_by_himself` does nothing in ticks before `wakes_below_from`.
 
-A sleeping captain whose model leaves is a common case, since a sleeper is long asleep. I found no harm beyond the place and the line, for the rules command her wherever the captain is. *Least mend:* when it falls due, not while asleep and not from the cockpit; wait for the next watch.
-
-**S2. Go below, then sleep, and the alarm still leaves the captain in the cabin, where "wear ship" is refused.** The player says "go below", then "sleep". "Land close ahead!": "You wake, in the cabin. Say 'come on deck' when you will come up." Then "wear ship": "You are in the cabin; go on deck to give the helm an order." It follows the rule as written, since the call carries a sleeper back to where they turned in from. But it is the scene of my old M1 again for anyone who goes to bed in two orders. An order that itself wakes the captain is obeyed from the cot; the one after an alarm is not. The words do tell the way out, so I call it no must. *For the lead to rule:* a call carries the captain to the quarterdeck wherever they turned in; or the first order after a call is obeyed from the cot.
-
-**S3. Three of the plants above change play and have no test.** The seated person is the easy one: the urgent-line test asked again with `seat_player`. The other two were in my last reading's table. The scene is a model asleep below that speaks its own word (`door_act("speak", …)`): it wakes in the gunroom, but loaded by its acts, under either plant, it is on the quarterdeck and the game parts later. Without the plants it is the same by every road.
+**S3. Four plants change what the game does and have no test**: three at 87dfbf87, to which the last commits add none, and one at the tip. The one at the tip: a trunk save whose model officer went below first, slept and was called. The officer wakes in the gunroom, and the tip replays it so by both roads, the same log *[tip]*; the code is right, and only a test is wanting. The seated person is the easy one: the urgent-line test asked again with `seat_player`. The other two were in my last reading's table. The scene is a model asleep below that speaks its own word (`door_act("speak", ...)`): it wakes in the gunroom, but loaded by its acts, under either plant, it is on the quarterdeck and the game parts later. Without the plants it is the same by every road.
 
 ## MAY
 
-1. **A save of 1aa389dc without its checkpoint is read as an older one.** It has no mark, so whoever woke below is on the quarterdeck by both replays, and the player's later log parts. Only trial branches carry that build. A word in the report is enough, if nobody kept such a save.
+1. **A save of 1aa389dc without its checkpoint is read as an older one.** It has no mark, so whoever woke below is on the quarterdeck by both replays, and the player's later log parts. Only trial branches carry that build.
 2. A letter in any older save now makes its load say "another game's from the same beginning", because the line gained ", in the cabin". For a frigate it was the only difference I saw.
 3. A test for a station started, and not only taken again, while its captain is due on deck.
+4. One in the surgeon's hands who is called wakes in the cockpit, and "wear ship" is refused with "go on deck to give the helm an order" *[tip]*. That is as you ruled; the words send a wounded captain up.
+
+What I had written here as a should at 87dfbf87 (go below, sleep, an alarm, the next order refused) is mended: carried to the quarterdeck, and "wear ship" accepted *[tip]*.
 
 ## Not checked
 
-The owner's own case and the moved truth 7-897 (the play's reader has them); the owner's save at tick 80824; a whole suite; Windows; a captive or a visitor asleep in another ship. No consent file is touched. I ran `tests/test_stays_below.py` whole: 35 passed.
+The owner's own case and the moved truth 7-897 (the play's reader has them); the owner's save at tick 80824; a whole suite; Windows; a captive or a visitor asleep in another ship. No consent file is touched. `tests/test_stays_below.py` whole: 35 passed at 87dfbf87, 48 at the tip. Seen again at the tip: the first two scenes of the table, both of M3's, a trunk save's sleeping player by three roads, tick 138464, and a night slept twice by three roads. The rest of section 2 was not run again; the two commits touch only `needs.py`.
 
 ## The probes
 
@@ -280,4 +307,62 @@ for ship in ("topsail-schooner","frigate-36"):
 from a26 import *
 w=at_sea("frigate-36",16,0); w.run(2*3600); H,q=seat(w,officer,SL+[reply("",call("stand_by",until="four hours"))]*50,awake=0,inb=("urgent",)); w.run(300); print("asleep",q.needs.asleep,q.where)
 H.door_act("speak", "I am awake.", "its own word"); print("own word:",repr(q.needs.asleep),q.where,H.agent.called_up); w.run(60); roads(w,"own word",600)
+# ---- g26.py
+# older saves made on the trunk: (1) a consort's captain below, left by its model, five hours on; (2) the player asleep at the save, gone below first or from the deck, the first order given before the clock runs
+from p20 import *
+import json,pathlib
+from freesail.agents import Fake,Harness,SamplingPolicy,call,reply,tools
+from freesail.agents.agent import captain
+from tests.test_between_hulls import _brig_alongside
+d=pathlib.Path(sys.argv[2]); d.mkdir(exist_ok=True)
+hulls=lambda w:(w.vessels.find("X").crew,)
+if sys.argv[1]=="make":
+    w,_b,hull=_brig_alongside(); h=Harness(hull,captain(SamplingPolicy.in_lockstep(600,"notable","urgent"),3600,world=hull),Fake([reply("")]*300)); h.model_name,h.door="the fake","runner"; h.start(); print(str(tools.call(hull,"captain","submit_order",{"text":"go below"}))[:80]); w.run(60); h.stand_down("enough",by="its own word"); w.run(5*3600); him=hull.stations.holder("captain"); print("PLAYED",him.where,hull.log.digest()[:10],w.log.digest()[:10]); replay.save_to_file(w,d/"consort.json")
+    for lab in ("deck","cabin"):
+        w=at_sea("topsail-schooner",13); w.submit("how am i"); w.run(4*3600)
+        if lab=="cabin": w.submit("go below")
+        print(w.submit("sleep").text[:50]); w.run(180); replay.save_to_file(w,d/f"{lab}.json"); print("  trunk's own next order:",say(w,"set the jib"),w.people.captain.where)
+else:
+    data=json.load(open(d/"consort.json"))
+    for road in (replay.BY_ACTS,replay.BY_TRANSCRIPT):
+        w=replay.replay(json.loads(json.dumps(data)),ship_factory,road=road); hull=hulls(w)[0]; him=hull.stations.holder("captain"); print(road,him.where,hull.log.digest()[:10],w.log.digest()[:10],[(e.tick,e.text) for e in hull.log if e.kind=="person.came"])
+    for lab in ("deck","cabin"):
+        for t in (0,1,2):
+            w,r=replay.load_report(d/f"{lab}.json",ship_factory); w.run(t) if t else None; print(lab,r.how,"clock run",t,"s; mark",w.wakes_below_from-w.clock.tick,say(w,"set the jib"),"->",w.people.captain.where)
+# ---- g28.py
+from p20 import *
+import json,pathlib
+from freesail.agents import Fake,Harness,SamplingPolicy,call,reply
+from freesail.agents.agent import captain
+from tests.test_between_hulls import _brig_alongside
+p=pathlib.Path(sys.argv[2])
+f=lambda w:[(e.tick,e.kind,e.text) for e in w.vessels.find("X").crew.log]
+if sys.argv[1]=="make":
+    w,_b,hull=_brig_alongside(); h=Harness(hull,captain(SamplingPolicy.in_lockstep(60,"notable","urgent"),3600,world=hull),Fake([reply("",call("submit_order",text="go below")),reply("",call("stand_by",until="a glass"))]+[reply("")]*300)); h.model_name,h.door="the fake","runner"; h.start(); w.run(300); h.door_act("stand_down","enough","its own word"); w.run(5*3600); him=hull.stations.holder("captain"); print("PLAYED",him.where,him.place,h.agent.state,[x for x in f(w) if "agent." in x[1] or "person." in x[1] or "captain." in x[1]][-8:]); replay.save_to_file(w,p)
+else:
+    data=json.load(open(p)); w,r=replay.load_report(p,ship_factory); base=f(w); print("checkpoint",w.vessels.find("X").crew.stations.holder("captain").where)
+    for road in (replay.BY_ACTS,replay.BY_TRANSCRIPT):
+        g=replay.replay(json.loads(json.dumps(data)),ship_factory,road=road); L=f(g); print(road,"mark",g.wakes_below_from,g.vessels.find("X").crew.stations.holder("captain").where,"only played",[x for x in base if x not in L][:4],"only replay",[x for x in L if x not in base][:4])
+# ---- j26.py
+# an older save's sleepers, the first order and a call after the load; a model called in the replay of older ticks; sick, dressed, prisoner, by the three roads
+from a26 import *
+import random
+def body(w): return w.ship.extra["crew"].by_id[w.people.captain.sailor_id]
+def scene(kind):
+    w=at_sea("frigate-36",20); w.needs.listeners.append(lambda e:None); me=w.people.captain; w.submit("how am i"); w.run(3*3600)
+    if kind in("wounded","sick"):
+        b=body(w); w.health.hit(b,False,random.Random(1),w.clock.tick,how="a fall from the gangway"); b.wound="grave"; w.run(30); print(say(w,"go below to the surgeon"))
+    print(say(w,"sleep")[:90],me.where); w.run(60); w.record(Severity.URGENT,"land.close","Breakers right ahead!"); w.run(5); print(kind,"after the call:",me.where,repr(me.needs.asleep),say(w,"wear ship")); return w
+for k in ("well","wounded"):
+    w=scene(k)
+print("the last watch: is a dressed captain, asleep in the cockpit, carried up; and one asleep on deck where he stood")
+# ---- k26.py
+# an older save: a model that went below first, slept, and was called; made on the trunk, replayed at the tip
+from sv20 import *
+p=pathlib.Path(sys.argv[2])
+if sys.argv[1]=="make":
+    w=at_sea("frigate-36",16); w.run(3*3600); H,q=seat(w,officer,[o("go below")]+SL+["Aye."]+[""]*400,awake=0); w.run(300); print(q.where,repr(q.needs.asleep)); w.submit("tell the officer the wind is backing"); w.run(60); print("PLAYED",q.where,repr(q.needs.asleep),w.log.digest()[:10]); replay.save_to_file(w,p)
+else:
+    d=json.load(open(p))
+    for road in (replay.BY_ACTS,replay.BY_TRANSCRIPT): w=replay.replay(json.loads(json.dumps(d)),ship_factory,road=road); q=w.stations.holder("officer of the watch"); print(road,q.where,repr(q.needs.asleep),w.log.digest()[:10])
 ```
