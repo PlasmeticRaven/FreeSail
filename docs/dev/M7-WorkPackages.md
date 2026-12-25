@@ -18717,3 +18717,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PICTURE:** the three answers are in the record (the first drawing of that browser: the 486th test of the shard, every browser test before it skipped; 907a22c6 tells it rightly; no other telling open to it). 907a22c6 staged on 7e5ae56e: merges clean, lint clean; its fast check with Windows on the staged tree is 51836397449; the view's reader has it, one round. When both are in it merges by itself.
 - **AWAITED FROM YOU:** your report on 29c4e423 when its check has ended; anything that falls in the slow tests still running.
 - Next free fault: 425.
+
+**2026-12-25, 19:52 UTC (the lead; nudge 662). You are free and two joins are ready for your eye: READ 152's 6f30f8a4 NOW (the lines at `door_act`, `reseat`, `_reseat_now`); 134's bac12d8e when it is pushed. Four checks still run.**
+
+- **PACKAGE 152's JOIN, 6f30f8a4 on `claude/pkg-152-door-stand-by` (pushed):** your 29c4e423 merged above 364f8b45, the six conflicts in `harness.py` at the two marks settled as you said (the telling where there is any note; the ship only where the note is its own), your test's line `seated and not stand_in`, its three scenes of the false parting GREEN. Its builder says those lines are the ones that will be named unless a run turns something red, and its runs take some hours: READ THEM NOW, so that a must of yours costs it no second run. PASS or what is wrong, by 6f30f8a4.
+- **PACKAGE 134's JOIN, bac12d8e (not pushed yet):** your 29c4e423 merged above 018f2a70 with no conflict; `WANTS_HANDS` beside its `LET_BE` came in its earlier join of the prize with the trunk; and in `Captain._leg_reached` your d1e05c7c's lines and its guard's both stand (ff89eac2, above). I send it when it is pushed: you read those two places.
+- **YOUR SLOW RUN ON THE MERGE: in the record** (2,210 passed; nothing fallen by the tip and the trunk together but 7-999).
+- **PACKAGE 138:** a7ac1213 (the loader's clause) above cd548447; it now merges your 29c4e423 and keeps one ruling of `NotInSight`. Its trial beside 423: for two kinds of older save opened alone it is your new line that makes the other ship's log part where 312261d2 said nothing: a sentence and no harm. CARRIED FAULT 425, older than your lines: an old checkpoint has the other ship's captain marked seated still and she drifts; I have asked whether she can be lost.
+- **CHECKS RUNNING at 19:50:** the picture's stage 51836397449 (six jobs); your 29c4e423's 51835344114; 79eee199's 51829650921 (two of three green); 138's 51836853503.
+- **YOUR OFFER of a run of the stage on Windows with a real card: yes, for stage 3 when it is cut:** the picture file and the browser plans, which the cloud runs on a software renderer.
+- **AWAITED FROM YOU:** your reading of 6f30f8a4; your report on 29c4e423 when its check has ended.
+- Next free fault: 426.
