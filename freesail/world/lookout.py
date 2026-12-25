@@ -2381,25 +2381,26 @@ def name_sure(world: Any, vessel: Any, own: str) -> bool:
 
 
 def _over_us(world: Any, vessel: Any, own: str) -> bool:
-    """Whether she is the ship this deck is under: the ship whose orders the hull `own` is under
-    (a convoy's escort to her merchants, a commodore to the ships under her), or her captor,
-    by this hull's own record as a prize, whether or not she was put into her captor's set.
-    What any seaman aboard knows without being told (carried fault 175: the other way was
-    held already, a ship under OUR orders and a prize of OURS; this way it was not, and a
-    deck ordered the ship over it by her name only because the door never asked)."""
+    """Whether the deck of the hull `own` has her name as any seaman aboard has it without being
+    told (carried fault 175): she is **of one company with us**, asked in the one place the
+    hails ask it (`signalling.one_company`: under our orders, or we under hers, or both under
+    the same ship's, or of one squadron or convoy), or she is **our captor**, by this hull's own
+    record as a prize, whether or not it was put into her set. Before this the name was held one
+    way only (a ship under OUR orders, a prize of OURS, a ship of our set), and a deck ordered
+    the ship over it by her name only because the door never asked."""
     from freesail.world import prizes as P
     from freesail.world.hulls import world_of
+    from freesail.world.signalling import one_company
 
     hers = str(getattr(vessel, "id", "") or "")
     if not own or not hers or own == hers:
         return False
-    sea = getattr(world_of(world) or world, "vessels", None)
-    ours = sea.get(own) if sea is not None and hasattr(sea, "get") else None
-    if ours is None:
-        return False
-    if str(getattr(ours, "under_orders_of", "") or "") == hers:
+    root = world_of(world) or world
+    if one_company(root, world, own, hers, vessel):
         return True
-    rec = P.record_of(ours) if P.is_prize(ours) else None
+    sea = getattr(root, "vessels", None)
+    ours = sea.get(own) if sea is not None and hasattr(sea, "get") else None
+    rec = P.record_of(ours) if ours is not None and P.is_prize(ours) else None
     return rec is not None and str(rec.get("captor") or "") == hers
 
 

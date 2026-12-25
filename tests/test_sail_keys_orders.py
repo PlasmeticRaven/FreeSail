@@ -1309,3 +1309,14 @@ def test_a_squadron_that_is_not_hers_has_not_the_players_ships_name(name):
     medusa = w.vessels.find("Medusa")
     if name != "Medusa":
         assert v.under_orders_of == medusa.id and _has_her_name(deck, v, medusa)
+
+
+def test_two_ships_under_the_same_orders_have_each_others_names():
+    """Who is of one company is asked in one place, the hails' own (`signalling.one_company`): two
+    merchants of the convoy's scene, both under the Harpy's orders and of no set, are of one
+    company, and each deck has the other's name as it has the escort's."""
+    w, nancy, deck, harpy = _deck_of("convoy", "Nancy")
+    other = w.vessels.find("Providence")
+    assert nancy.under_orders_of == other.under_orders_of == harpy.id
+    assert w.squadrons is None or w.squadrons.of(nancy.id) is None
+    assert _has_her_name(deck, nancy, other) and _has_her_name(deck, nancy, harpy)
