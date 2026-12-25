@@ -17,18 +17,165 @@ The events, for `at` and a stand-by: `her colours change`, `she hoists her colou
 hauls down her colours` (`colours.changed` seen on another ship), `our colours changed`, `a
 signal made` (`signal.made`), `a signal seen`, `a signal read`, `a signal answered`, `the
 private signal made` (to us), `the private signal answered`, `the private signal right`,
-`the private signal wrong` (`signal.private_judged`), `hailed` (`hail.heard`), `a hail
-answered` (`hail.answered`), `a light seen` (the lookout's sighting of a light), `a gun
-heard` (a fog signal read).
+`the private signal wrong` (`signal.private_judged`), `hailed` (a hail to this ship,
+`hail.heard`), `a hail` (any hail: made from this ship, heard on her deck, or heard across the
+water between two others; for an `at`, a hail to her, as `hailed` is),
+`a hail answered` (`hail.answered`), `a light seen` (the lookout's sighting of a light), `a gun
+heard` (a fog signal read). A stand-by that speaks of a hail in any
+other words is read by `hail_meant` (carried fault 346).
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from freesail.api import readings as R
 
-__all__ = ["register"]
+__all__ = ["any_hail", "hail_armed", "hail_meant", "own_hail", "register"]
+
+
+# Any hail, made or heard: the event's words and its log lines. "a sail spoken" is the same thing
+# (it waited for a kind that nothing writes).
+ANY_HAIL = "a hail"
+_ANY_HAIL_KINDS = {"kind": "hail.heard", "also": ("hail.made", "sail.spoke")}
+
+# A stand-by for a hail is one of a few **whole sayings**, and any other words that have a hail in
+# them are refused with the list of events: a word more may turn a saying round ("a hail missed",
+# "too distant to hail"), and there is no end to such words. A saying is made of who hails or is
+# hailed, the hail, to whom, and what is done with it. Who is a pronoun, or a ship or a person of
+# her; after `the`, `a` or `our`, any one word, so that a ship may be named ("the Nancy").
+_KIND = (
+    r"(?:(?:other|strange|merchant|enemy|british|french|spanish|dutch|danish|american|[a-z]+'s) )?"
+)
+_ONE = (
+    r"(?:ship|sail|vessel|stranger|boat|brig|sloop|schooner|frigate|cutter|lugger|consort|prize|"
+    r"merchantman|man of war|captain|officer|other)"
+)
+_WHO = (
+    r"(?:she|he|we|they|i|somebody|someone|anybody|anyone|another|"
+    rf"(?:any|another|one|some|this|that|my|her|his) {_KIND}{_ONE}|"
+    rf"(?:a|an|the|our) {_KIND}(?:man of war|[a-z-]+)(?: of (?:the|a) [a-z-]+)?)"
+)
+_TO_US = r"(?:us|me|our ship|this ship)"
+_WHOM = rf"(?:{_TO_US}|her|him|them|{_WHO})"
+_A_HAIL = (
+    r"(?:(?:a|an|any|another|the|one|some|our|my|her|his|(?:the )?[a-z]+'s) )?"
+    r"(?:(?:next|first|new) )?(?:hails?|hailing)"
+)
+_HAILS = r"(?:hails?|hailed|(?:is|are) hailing|ha(?:s|ve) hailed)"
+_DISTANCE = r"(?:hail|hailing distance|hailing range)"
+_COMES = r"(?:is|are|comes?|gets?|draws?|closes?|lies|passes)"
+_HAIL_MEANT = tuple(
+    (re.compile("|".join(rf"(?:{saying})" for saying in sayings)), event)
+    for sayings, event in (
+        (
+            (
+                rf"(?:the|a) pilot(?:'s (?:boat|cutter))? {_HAILS}(?: {_WHOM})?",
+                r"(?:(?:the|a) )?pilot(?:'s)? hail",
+                r"(?:a|the) hail (?:from|by|of) (?:the|a) pilot",
+            ),
+            "the pilot's hail",
+        ),
+        (
+            (
+                rf"the (?:masthead|lookout) {_HAILS}(?: the deck| {_TO_US})?",
+                r"(?:the )?(?:masthead|lookout)(?:'s)? hail",
+                r"(?:a|the) hail (?:from|by|of) the (?:masthead|lookout)",
+            ),
+            "a hail from the masthead",
+        ),
+        (
+            (
+                rf"(?:{_WHO} (?:{_COMES} )?)?(?:within|in|into|at|to) (?:easy )?{_DISTANCE}"
+                rf"(?: of {_WHOM})?",
+                r"hailing (?:distance|range)",
+                rf"(?:{_WHO} (?:{_COMES} )?)?(?:close|near) enough "
+                rf"(?:to hail(?: {_WHOM})?|to be hailed|for a hail)",
+                rf"{_WHO} can (?:be hailed|hail(?: {_WHOM})?)",
+            ),
+            "a sail within hail",
+        ),
+        (
+            (
+                rf"{_A_HAIL} (?:(?:is|has been) )?answered(?: by {_WHO})?",
+                rf"(?:an|any|the|her|his) (?:answer|reply) to {_A_HAIL}",
+                rf"{_WHO} (?:answers?|repl(?:y|ies) to) {_A_HAIL}",
+            ),
+            "a hail answered",
+        ),
+        (
+            (
+                r"hailed",
+                rf"(?:we are|{_TO_US} (?:is|are)|i am) hailed(?: by {_WHO})?",
+                rf"{_WHO} {_HAILS} {_TO_US}",
+                rf"{_A_HAIL} to {_TO_US}",
+            ),
+            "hailed",
+        ),
+        (
+            (
+                rf"(?:there is |{_WHO} (?:hears?|makes?|gives?) )?{_A_HAIL}"
+                r"(?: (?:is |has been )?(?:made|given|heard|received)| comes)?"
+                rf"(?: (?:from|by|to|of) {_WHOM}| between (?:(?:two )?other |two )?(?:ships|sail)"
+                r"| by (?:the )?trumpet| across the water)*",
+                rf"{_WHO} {_HAILS}(?: {_WHOM})?",
+                rf"(?:{_WHO} )?(?:is|are|has been) hailed(?: by {_WHO})?",
+                rf"(?:{_WHO} )?(?:(?:is|has been) )?spoken(?: by {_WHO})?",
+            ),
+            ANY_HAIL,
+        ),
+    )
+)
+
+
+def hail_meant(words: str, above: bool) -> str | None:
+    """The event a stand-by means by words that speak of a hail ('a ship hails', 'we are hailed',
+    'when the captain hails a ship', 'near enough to hail'), or None: for words that speak of
+    none, and for any that are not the whole of one of the sayings (`_HAIL_MEANT`), which are
+    refused rather than taken for less than they say, or for the opposite. `above` is the
+    director's, bound to no ship: to it 'hailed' is any hail too, for it is never hailed itself
+    (carried fault 346: told that it stood by for a hail, it listened for one made to the
+    player's ship alone, and slept through the captain's own)."""
+    said = " ".join(str(words).lower().replace("\u2019", "'").split())
+    said = said.replace("officer of the watch", "officer")
+    if not re.search(r"\bhail|\bspoken\b", said):
+        return None
+    said = re.sub(r"^(?:when|whenever|once|as soon as|on|at) ", "", said)
+    meant = next((event for sayings, event in _HAIL_MEANT if sayings.fullmatch(said)), None)
+    return ANY_HAIL if above and meant == "hailed" else meant
+
+
+def any_hail(event: str | None) -> bool:
+    """Whether an event a stand-by waits for is any hail, made or heard."""
+    spec = R.EVENTS.get(event or "")
+    return spec is not None and "hail.made" in (spec.kind, *spec.also)
+
+
+def own_hail(e: Any, lines: Any, actor: str) -> bool:
+    """Whether a hail made is the actor's own order: the hail's line is the game's, and his
+    order's line after it at the same tick says it again. A station's own hail does not end its
+    own stand-by for a hail."""
+    if e.kind != "hail.made":
+        return False
+    data = e.data or {}
+    return any(
+        x.actor == actor
+        and x.tick == e.tick
+        and x.kind in ("hail.made", "hail.answered")
+        and (x.data or {}).get("id") == data.get("id")
+        and (x.data or {}).get("words") == data.get("words")
+        for x in lines
+    )
+
+
+def hail_armed(events: Any, above: bool) -> str:
+    """What a stand-by for a hail listens for, for the answer to it; "" where it names none."""
+    if any(any_hail(e) for e in events):
+        if above:
+            return " (any hail, by any ship to any other)"
+        return " (any hail: made from this ship, or heard on her deck)"
+    return " (a hail to this ship)" if "hailed" in events else ""
 
 
 def _locker(world: Any) -> Any:
@@ -243,10 +390,10 @@ def register() -> None:
             lambda d: d.get("verdict") in ("wrong", "none"),
         ),
         ev("hailed", "hail.heard"),
-        ev("a hail", "hail.heard"),
+        ev(ANY_HAIL, **_ANY_HAIL_KINDS),
         ev("a hail answered", "hail.answered"),
         ev("a light seen", "lookout.sighting", lambda d: d.get("seen_as") == "light"),
         ev("a gun heard", "signal.read", lambda d: (d.get("hoist") or {}).get("book") == "fog"),
-        ev("a sail spoken", "hail.exchange"),
+        ev("a sail spoken", **_ANY_HAIL_KINDS),
     ):
         R.EVENTS[spec.words] = spec

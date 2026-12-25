@@ -409,6 +409,9 @@ class Runtime:
                     if (
                         R.event_matches(spec, e.kind, e.data)
                         and e.actor != f"{ACTOR_PREFIX}'{rule.name}'"
+                        # `at a hail` is a hail to her (carried fault 346): not her own, which
+                        # is made in her log alone, nor two other ships' words to one another
+                        and e.kind not in ("hail.made", "sail.spoke")
                     ):
                         self._fire(rule, view)
             elif kind == "every":

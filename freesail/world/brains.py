@@ -911,7 +911,11 @@ class FarCaptain(Judgement):
                 )
             self._exchange = words
         if other_id != players_id(self.world) and hasattr(vessels, "spoke"):
-            vessels.spoke(self.vessel, other_id)
+            from freesail.world.signalling import one_company
+
+            me = self.vessel
+            if other is None or not one_company(self.world, me, str(me.id), other_id, other):
+                vessels.spoke(me, other_id)  # two of one company do not ask what ship she is
 
     def _weigh(self) -> bool:
         """Under way again from an anchorage: the plan taken up (`under way` fires next).
