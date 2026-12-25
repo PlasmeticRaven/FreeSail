@@ -153,6 +153,9 @@ def page_rule(host_header: str = "") -> str:
     page would have waited for the game for ever; a name the rule cannot carry (`[::1]`) goes by
     `'self'` alone.
 
+    And no other site may show a page of the game's in a frame of its own, where a player could be
+    led to press the game's buttons thinking them another's.
+
     **What it doesn't hold:** where a page goes (a link, `location`, a refresh), or a page opened
     from the disk and not from the server. The game's pages name their scripts by the server's
     paths, so that none runs there; the painter's, which is opened so, has a rule of its own
@@ -161,7 +164,8 @@ def page_rule(host_header: str = "") -> str:
     socket_ = f" ws://{host}" if re.fullmatch(r"[a-z0-9.-]+(?::[0-9]{1,5})?", host) else ""
     return (
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; "
-        f"connect-src 'self'{socket_}; form-action 'none'; base-uri 'none'"
+        f"connect-src 'self'{socket_}; form-action 'none'; base-uri 'none'; "
+        "frame-ancestors 'none'"
     )
 
 

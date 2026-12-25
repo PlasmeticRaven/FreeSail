@@ -614,7 +614,7 @@ def test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are
 
 THE_RULE = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'{}; "
-    "form-action 'none'; base-uri 'none'"
+    "form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
 )
 
 

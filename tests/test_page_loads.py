@@ -19,6 +19,7 @@ import re
 import socket
 import threading
 from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
@@ -142,12 +143,14 @@ def ruled_game(tmp_path_factory) -> Iterator[str]:
 
 
 class Opened:
-    """A page opened, with each address it asks for kept; those of `home` alone are let through."""
+    """A page opened, with each address it asks for kept; those of `home` alone are let through.
+    With no `rule`, what comes has the rule taken off it, and a page's own is not heeded."""
 
     def __init__(self, browser: Any, home: str, address: str, *, rule: bool = True):
         self.context = browser.new_context(bypass_csp=not rule)
         self.context.add_init_script(KEEP_REFUSALS)
-        self.home, self.asked, self.had, self.errors = home, [], {}, []
+        self.home, self.rule = home, rule
+        self.asked, self.had, self.errors = [], {}, []
         self.context.route("**/*", self._gate)
         self.page = self.context.new_page()
         self.page.on("websocket", lambda s: self.asked.append(s.url))
@@ -157,10 +160,14 @@ class Opened:
 
     def _gate(self, route: Any) -> None:
         self.asked.append(route.request.url)
-        if route.request.url.startswith(self.home):
-            route.continue_()
-        else:
+        if not route.request.url.startswith(self.home):
             route.abort()
+        elif self.rule or route.request.resource_type != "document":
+            route.continue_()
+        else:  # a frame is refused before there is a page to put the rule by in
+            came = route.fetch()
+            has = {k: v for k, v in came.headers.items() if k != "content-security-policy"}
+            route.fulfill(response=came, headers=has)
 
     def elsewhere(self) -> list[str]:
         own = (self.home, self.home.replace("http", "ws"), "data:")
@@ -262,6 +269,44 @@ def test_nothing_written_in_a_page_runs_or_styles_it(rule, browser, ruled_game):
             if p.page.evaluate(SHOWS) != [0, False]:
                 let.append(way)
     assert let == ([] if rule else list(WRITTEN_IN))
+
+
+@pytest.fixture
+def another_site() -> Iterator[str]:
+    """A site at another address, whose page shows in a frame what is asked of it after the `?`."""
+
+    class Framing(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(f'<iframe src="{self.path[2:]}"></iframe>'.encode())
+
+        def log_message(self, *_: Any) -> None:
+            pass
+
+    site = ThreadingHTTPServer(("127.0.0.1", 0), Framing)
+    threading.Thread(target=site.serve_forever, daemon=True).start()
+    try:
+        yield f"http://localhost:{site.server_port}"
+    finally:
+        site.shutdown()
+        site.server_close()
+
+
+@pytest.mark.parametrize("rule", [True, False], ids=["the rule", "the rule put by"])
+def test_no_other_site_shows_a_page_of_the_game_s_in_a_frame(
+    rule, browser, ruled_game, another_site
+):
+    """With no such rule the game's page was there in another site's frame, connected, and a press
+    on `tick 60` in the frame moved its clock."""
+    shown = []
+    for which, (address, _, _) in PAGES.items():
+        with Opened(browser, "http://", f"{another_site}/?{ruled_game}{address}", rule=rule) as p:
+            (frame,) = p.page.frames[1:]
+            if frame.title().startswith("FreeSail"):
+                shown.append(which)
+    assert shown == ([] if rule else list(PAGES))
 
 
 def test_a_page_opened_from_the_disk_runs_nothing_but_the_painter_s(browser):
