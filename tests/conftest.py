@@ -1119,6 +1119,17 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book",
         # package 79d: Agincourt Sound's six hours in a north-wester (20 s alone, 2026-10-29)
         "test_known_truths.py::test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester",
+        # carried fault 439: a captain aboard another ship, his own sailed for hours, and loaded by
+        # four roads (10 to 60 s, 2026-12-25)
+        *(
+            f"test_captain_away.py::test_fault_439_{t}"
+            for t in (
+                "away_her_rules_captain_sails_her_by_his_intent",
+                "hove_to_by_his_own_order_she_is_where_he_left_her",
+                "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
+                "taken_while_he_is_away_she_is_her_new_captains",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",
