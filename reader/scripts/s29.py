@@ -400,6 +400,88 @@ def burnt():
             finish(w,1)
         except Exception as e: print("==",how,type(e).__name__,e); traceback.print_exc(limit=-4,file=sys.stdout)
         finally: undo()
+def written(d):
+    """every note in a save that names its writer, by writer"""
+    out={}
+    def walk(o,path):
+        if isinstance(o,dict):
+            if "text" in o and "by" in o and "tick" in o and o.get("kind")=="note": out.setdefault(str(o["by"]).split(" (")[0],set()).add((o["tick"],path))
+            for k,v in o.items(): walk(v,path+"/"+str(k) if not str(k).isdigit() else path)
+        elif isinstance(o,list): [walk(v,path) for v in o]
+    walk({k:v for k,v in d.items() if "journal" in k or k in("hulls","people","persons","left_out")},"")
+    return {k:{p:sum(1 for t,q in v if q==p) for p in {q for _,q in v}} for k,v in out.items()}
+@scene
+def homebook():
+    """TWO has the watch a prize master left; the master home again: whose book is where, in play, in the save, by the three roads"""
+    from freesail.agents import tools
+    for how in ("held","let go","let go, and his station taken again by ONE after TWO"):
+        undo=strikes(700)
+        try:
+            w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+            w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60); t=again(w.first_hull,W,"TWO"); w.run(65)
+            if how!="held": letgo(h); w.run(30)
+            B=[(e.tick,e.by) for e in h.journal.entries]; print("==",how,"| before: ONE's book",len(B),sorted({b for _,b in B}),"TWO's",sorted({e.by for e in t.journal.entries}))
+            print("  ",w.submit("burn the prize").text[:110]); _run_until(w,lambda: str(man.hull)=="the ship",2.0); w.run(180); show(w,"home")
+            from freesail.agents.journal import journal_of, person_journal
+            j=w.first_hull.agent_journals.get(W); print("   the station's book now is", "TWO's" if j is t.journal else "the master's" if j is h.journal else "another","| his own by name whole:",[(e.tick,e.by) for e in person_journal(w,man).entries][:len(B)]==B,"| TWO's book holds",len(t.journal.entries),sorted({e.by for e in t.journal.entries}))
+            r=str(tools.call(t.world,t.station.name,"read_journal",{})); print("   TWO reads: ONE's in it","'ONE" in r,"TWO's in it","'TWO" in r)
+            d=json.loads(json.dumps(w.save())); print("   in the save:",written(d))
+            if how.startswith("let go,"): 
+                letgo(t); w.run(20); a=again(w.first_hull,W,"ONE"); w.run(120); r=str(tools.call(a.world,a.station.name,"read_journal",{})); print("   ONE again at the watch reads: ONE's",r.count("'ONE"),"TWO's",r.count("'TWO"),"book",sorted({e.by for e in a.journal.entries}),len(a.journal.entries)); d=json.loads(json.dumps(w.save())); print("   in the save:",written(d))
+            A=books(w)
+            for road in ("checkpoint",replay.BY_ACTS):
+                p=Path(tempfile.mkdtemp())/"c.json"; replay.save_to_file(w,p); g=replay.load_report(p,ship_factory)[0] if road=="checkpoint" else replay.replay(d,ship_factory,road=road); C_=books(g)
+                print("   ",road,{k:("same" if A.get(k)==C_.get(k) else ("DIFFERS",len(A.get(k,[])),len(C_.get(k,[])))) for k in set(A)|set(C_)}, written(json.loads(json.dumps(g.save())))==written(d))
+        except Exception as e: print("==",how,type(e).__name__,e); traceback.print_exc(limit=-4,file=sys.stdout)
+        finally: undo()
+@scene
+def rebound():
+    """on any build: a held watch bound to another man; whose book is read, written and saved"""
+    from freesail.agents import tools
+    w,b,x=_brig_alongside(); h=seat(w.first_hull,name="ONE"); w.run(240); o=next(p for p in w.people.people if p is not w.stations.holder(W) and p is not w.people.captain)
+    w.stations.bind(W,o); w.run(240); r=str(tools.call(h.world,W,"read_journal",{})); d=json.loads(json.dumps(w.save()))
+    print("bound to",w.stations.holder(W).name,"| ONE wrote",len(h.journal.entries),"| reads",r.count("'ONE"),"| in the save",len((d.get("agent_journals") or {}).get(W) or []))
+    letgo(h); w.run(10); a=again(w.first_hull,W,"TWO"); w.run(180); r=str(tools.call(a.world,W,"read_journal",{})); d=json.loads(json.dumps(w.save())); print("then TWO: reads ONE's",r.count("'ONE"),"TWO's",r.count("'TWO"),"in the save",len((d.get("agent_journals") or {}).get(W) or []))
+def heardplay():
+    w,b,x=_brig_alongside(); h=seat(w.first_hull,do=(),name="ONE"); w.run(120)
+    for o in ("you have the deck","tell the officer: set the royals when you think fit","you may tack ship","you may take in the royals","you may not tack ship","tell the officer: keep a good lookout"):
+        e=w.submit(o); print("  ",o,"->",e.kind,e.text[:110]); w.run(65)
+    letgo(h); w.run(20); w.submit("tell the officer: the word kept for whoever comes"); again(w.first_hull,W,"TWO"); w.run(65)
+    e=w.submit("you may set the studding sails"); w.run(130); return w
+def shape(w): 
+    return {"books":{str(k):v for k,v in books(w).items()},"named":{hu.ship.name+"/"+k:[(e.tick,e.kind,e.text[:60]) for e in j.entries] for hu in w.hulls.values() for k,j in hu.agent_journals.items() if j.entries},"transcripts":{str(k):len(a.transcript) for hu,a in harnesses_of(w) for k in [a.ident]}}
+@scene
+def heard_make():
+    w=heardplay(); o=Path(os.environ["OUT"]); replay.save_to_file(w,o/"heard.json"); (o/"heard.shape").write_text(json.dumps(shape(w)))
+@scene
+def heard_load():
+    o=Path(sys.argv[2]); A=json.loads((o/"heard.shape").read_text()); same=lambda a,b:{k:("same" if a[k]==b[k] else {q:(len(a[k].get(q,[])) if isinstance(a[k].get(q,[]),list) else a[k].get(q),len(b[k].get(q,[])) if isinstance(b[k].get(q,[]),list) else b[k].get(q)) for q in set(a[k])|set(b[k]) if a[k].get(q)!=b[k].get(q)}) for k in a}
+    J=lambda x:json.loads(json.dumps(x))
+    for road in ("checkpoint","replay"):
+        q=Path(tempfile.mkdtemp())/"h.json"; q.write_text((o/"heard.json").read_text())
+        if road=="checkpoint": q.with_suffix(".checkpoint").write_bytes((o/"heard.checkpoint").read_bytes())
+        g,r=replay.load_report(q,ship_factory); print("==",road,r.how,r.road,"| against play:",same(A,J(shape(g))),"| notices",[len(a.agent.notices) for _,a in harnesses_of(g)],"\n    ",[x[:330] for x in r.words]); L=[g.log.digest()]
+        prev=J(shape(g))
+        for n in (2,3):
+            q2=Path(tempfile.mkdtemp())/"h.json"; replay.save_to_file(g,q2)
+            for cp in (True,False):
+                if not cp: q2.with_suffix(".checkpoint").unlink()
+                g2,r2=replay.load_report(q2,ship_factory); print("   load",n,r2.how,r2.road,"against the one before:",same(prev,J(shape(g2))),"log",g2.log.digest()==g.log.digest(),"notices",[len(a.agent.notices) for _,a in harnesses_of(g2)],[x[:260] for x in r2.words if "journal: there" not in x and "another build" not in x][:3])
+                if cp: keep=g2
+            g=keep; prev=J(shape(g))
+@scene
+def keptword():
+    """in play: the prize master home, TWO at our watch lets go, a word is kept for the station; and one while TWO holds it"""
+    undo=strikes(700)
+    try:
+        w=french(); h=seat(w,officer); man=w.stations.holder(W); w.run(720-w.clock.tick); x=w.vessels.find("X").crew
+        w.submit("take possession of her"); _run_until(w,lambda: str(man.hull)==str(x.id),2.0); w.run(60); t=again(w.first_hull,W,"TWO"); w.run(65)
+        w.submit("burn the prize"); _run_until(w,lambda: str(man.hull)=="the ship",2.0); w.run(60)
+        for when in ("held","let go"):
+            if when=="let go": letgo(t); w.run(10)
+            e=w.submit("tell the officer: mind the glass"); w.run(5); d=json.loads(json.dumps(w.save())); print(when,e.kind,e.text[:90],"| the save's book of the watch:",written(d),"| TWO's own holds",len(t.journal.entries))
+        a=again(w.first_hull,W,"FIVE"); w.run(70); d=json.loads(json.dumps(w.save())); print("FIVE seated: the save's",written(d),"words still waiting: in FIVE's book",len(a.journal.kept_words()),"in the station's",len(w.first_hull.agent_journals[W].kept_words()),"| passed line in FIVE's book",[e.text[:80] for e in a.journal.entries if "kept" in e.text or "passed" in e.text][-1:],"FIVE heard it:", "mind the glass" in json.dumps(a.transcript))
+    finally: undo()
 if __name__=="__main__":
     if sys.argv[1]!="LOAD": S[sys.argv[1]]()
     else:
