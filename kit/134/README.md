@@ -12,13 +12,14 @@ The scripts only read a tree and print, or write a result beside themselves. The
 | `e341.py` | The same, with a watch on every port asked for by name (`find341.py`). |
 | `reach330.py`, `rule330.py` | What the reach of a rock says to a ship, by the old rule and the new. |
 | `win313.py SHIP HOUR WIND FROM TO` | The whole log of a stretch of the St Malo case, with way, heading, water under her and the work in hand. |
+| `e330.py OUT SCENARIO HOURS` | The reach's day: every hull that passes over a danger's own ground at any water, with the least distance and the water over it, every grounding, and the digest and places each hour. |
 | `out344.py`, `ports344.sh` | A schooner sailed out of a port's berth. |
 
 `days/w1_*.json` are the 49 shipped scenarios for a day at bb4a20b8 (faults 282 and 315). `days/g6_*.json` are 35 of them with the planner's guards at c19868ac.
 
 ## Counts by geometry, no ship sailed
 
-`marks344b.py` (a port's marks out), `road312.py` (outer roads against the reach of the anchorage), `ways330c.py` (ports' ways over a danger), `berths330.py`, `roads344.py`.
+`marks344b.py` (a port's marks out), `road312.py` (outer roads against the reach of the anchorage), `ways330c.py` (ports' ways over a danger), `berths330.py`, `roads344.py`, `audit330.py` (which dangers a lead cast at intervals would tell of; the roads farthest from their anchorage), `pilot330.py` (where each port's pilot lays her off a danger, by three rules).
 
 ## Trials
 
@@ -32,7 +33,8 @@ Each name ends with the commit it applies to.
 |---|---|
 | `fault330_and_354_reach_c1c9e62d.patch` | The reach of a rock, built with its tests, and a beacon on a rock seen no farther than the rock. Not run whole; not named. |
 | `fault313_anchor_first_0ff0e0e1.patch` | The order to anchor goes before the casts and the bracing, with its tests. Its pins are being measured; not named. |
-| `fault312_trial_58e508f7.patch` | A captain waits in an outer road for the tide. A trial of four lines. |
+| `pilot_berth_and_fault347_on_the_reach.patch` | The pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on top of the patch above. Not named. |
+| `fault312_trial_58e508f7.patch` | A captain waits in an outer road for the tide. A trial, for the design page. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
 

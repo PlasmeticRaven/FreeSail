@@ -1,28 +1,5 @@
-From 153c2654884c9d853da5794a87366656bced9ea7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 01:12:48 +0000
-Subject: [PATCH] WIP: a danger reaches as far as its own size (carried fault
- 330), and a pole on one is seen no farther (354)
-
-Not whole: the days, the audit and the report are still to come.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01XooV49FcwFtPVgUhnewowk
----
- freesail/api/readings.py    |   8 +-
- freesail/core/replay.py     |  18 ++
- freesail/world/chart.py     | 118 ++++++++---
- freesail/world/geo.py       |  10 +
- freesail/world/ground.py    |  56 +++---
- freesail/world/lookout.py   |  63 ++++--
- freesail/world/reckoning.py |  13 +-
- freesail/world/regimes.py   |   7 +-
- tests/test_rock_reach.py    | 377 ++++++++++++++++++++++++++++++++++++
- 9 files changed, 589 insertions(+), 81 deletions(-)
- create mode 100644 tests/test_rock_reach.py
-
 diff --git a/freesail/api/readings.py b/freesail/api/readings.py
-index b1096448d..669301f87 100644
+index b1096448d..c666c88cf 100644
 --- a/freesail/api/readings.py
 +++ b/freesail/api/readings.py
 @@ -2110,7 +2110,7 @@ def ahead_words(
@@ -34,19 +11,27 @@ index b1096448d..669301f87 100644
  
      chart = getattr(world, "chart", None)
      if chart is None or pos is None:
-@@ -2147,10 +2147,8 @@ def ahead_words(
+@@ -2145,13 +2145,13 @@ def ahead_words(
+     for f, along, off, side in chart.dangers_ahead(
+         pos, head_deg, reach, AHEAD_ABEAM_M, tide_m=0.0, wants_m=draught + 1.0
      ):
-         lies = (
-             "on her track"
+-        lies = (
+-            "on her track"
 -            if off <= units.CABLE
 -            else (
 -                f"{distance_words(off)} to {'starboard' if side > 0 else 'larboard'} of her track"
 -            )
-+            if off <= f.strikes_within
-+            else (f"{passing_words(off)} to {'starboard' if side > 0 else 'larboard'} of her track")
-         )
+-        )
++        hand = "starboard" if side > 0 else "larboard"
++        if off <= f.strikes_within:
++            lies = "on her track"
++        elif off <= units.CABLE:
++            lies = f"within {passing_words(off)} of her track to {hand}"
++        else:
++            lies = f"{distance_words(off)} to {hand} of her track"
          items.append((along, f"{f.name} {lies}, in {distance_words(max(along, units.CABLE))}"))
      end = destination(pos, head_deg, reach)
+     end_d = chart.depth_at(end) if land_at is None else None
 diff --git a/freesail/core/replay.py b/freesail/core/replay.py
 index d7a68618c..d2420a856 100644
 --- a/freesail/core/replay.py
@@ -306,7 +291,7 @@ index 760808d57..eaafc90a0 100644
          return out
  
 diff --git a/freesail/world/geo.py b/freesail/world/geo.py
-index 0ec1b9d1e..5fab2dc48 100644
+index 0ec1b9d1e..2b3ddcb68 100644
 --- a/freesail/world/geo.py
 +++ b/freesail/world/geo.py
 @@ -41,6 +41,7 @@ __all__ = [
@@ -325,7 +310,7 @@ index 0ec1b9d1e..5fab2dc48 100644
 +    """How near a thing is passed: "a quarter of a cable", "half a cable" or "a cable", each
 +    the next above the truth, and past a cable the log's own words."""
 +    for share, words in ((0.25, "a quarter of a cable"), (0.5, "half a cable")):
-+        if distance_m <= share * units.CABLE:
++        if distance_m <= share * units.CABLE + 0.5:  # and no nicer than half a metre
 +            return words
 +    return distance_words(max(distance_m, units.CABLE))
 +
@@ -630,10 +615,10 @@ index fb7735cb7..36b25c652 100644
  
 diff --git a/tests/test_rock_reach.py b/tests/test_rock_reach.py
 new file mode 100644
-index 000000000..f3fddf894
+index 000000000..de6b23336
 --- /dev/null
 +++ b/tests/test_rock_reach.py
-@@ -0,0 +1,377 @@
+@@ -0,0 +1,379 @@
 +"""How far a rock reaches (carried fault 330; the owner's words of 24 December 2026: "the rock
 +should only represent it's own size if known, and tending towards a more conservative size if
 +unsure"): where a danger strikes a keel, which is one figure of its own, and the berth it is
@@ -856,6 +841,8 @@ index 000000000..f3fddf894
 +    assert danger["crosses"]  # within its berth, which the planners read
 +    ahead = ahead_words(w, start, 0.0, units.knots_to_ms(4.0))["words"]
 +    assert ("the Black Rock on her track" in ahead) is strikes
++    near = "the Black Rock within half a cable of her track to larboard"
++    assert (near in ahead) is not strikes
 +    called = []
 +    for minute in range(1, 9):
 +        for _ in range(60):
@@ -1011,6 +998,3 @@ index 000000000..f3fddf894
 +    if farthest_nm == C.DANGER_SEEN_NM:
 +        assert "p" not in seen(farthest_nm + 0.1, 0.0)
 +    assert (rock.id in seen(1.5, 0.0), rock.id in seen(1.5, 4.0)) == (True, False)
--- 
-2.43.0
-

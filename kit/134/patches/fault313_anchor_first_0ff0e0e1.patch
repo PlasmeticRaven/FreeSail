@@ -1,31 +1,3 @@
-From 981e11df7ce3502843ca36d8b6aa7aa5222dd43b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 00:58:02 +0000
-Subject: [PATCH] An order to anchor goes before the casts and the bracing
- (carried fault 313)
-
-A merchant brig bound in to St Malo came to her berth and her captain ordered the anchor. A
-cast of the lead stood before it, waiting for two hands behind the braces of eight yards, and
-she ran by the road. The owner, 25 December 2026: "the anchor order should take precedence".
-
-In the runner, so that it covers the game's captains, the books' orders and the player's own:
-
-- An order to come to an anchor, or to let one go, belays the casts in its way, in hand or
-  waiting: either lead, the log, a lunar. One line says so. An order that is refused belays none.
-- "Let go the anchor" with too few hands idle to begin has them from the bracing and the sail
-  work in hand, the last ordered first and no more than it wants; that work is taken up again
-  where it stood. "Come to an anchor" always had them, by calling all hands.
-
-Tests in tests/test_anchor_first.py, truth 7-1110 among them.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01XooV49FcwFtPVgUhnewowk
----
- freesail/evolutions/runner.py |  73 +++++++++++++++-
- tests/test_anchor_first.py    | 152 ++++++++++++++++++++++++++++++++++
- 2 files changed, 224 insertions(+), 1 deletion(-)
- create mode 100644 tests/test_anchor_first.py
-
 diff --git a/freesail/evolutions/runner.py b/freesail/evolutions/runner.py
 index 06875fa70..257bd4344 100644
 --- a/freesail/evolutions/runner.py
@@ -310,6 +282,3 @@ index 000000000..2b7a97f2f
 +    assert [e for e in w.log if e.kind == "ship.brought_up"]
 +    assert not at_work(w)
 +    assert lines(w, "Belayed bracing the fore yard", "she is coming to her anchor")
--- 
-2.43.0
-
