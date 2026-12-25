@@ -163,7 +163,7 @@ def test_truth_7_998_of_one_lost_after_the_moment_loaded_nothing_false_is_said(
     assert not _said(report) and not any("never crewed" in ln for ln in report.words)
 
 
-def test_truth_7_998_a_log_that_was_never_marked_is_not_said_to_have_been_the_plays(
+def test_truth_7_1127_a_log_that_was_never_marked_is_not_said_to_have_been_the_plays(
     lived_on, tmp_path, monkeypatch
 ):
     """The lead's reader of older saves: told first that the replay could not be checked, for the

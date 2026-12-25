@@ -400,6 +400,9 @@ HANDOVER_KEEP_TURNS = 6
 # came first at a high compression is retired); the driver measures the minutes on its own
 # clock and reports them through `check_unattended`.
 WELFARE_UNATTENDED_REAL_S = 600
+# What the act of a captain seated again carries, from the build where her rules' captain is told of
+# it (`Harness.door_act`; nudge 656): in a save without it he was not, and did her business
+HER_CAPTAIN_TOLD = "her rules' captain told"
 
 # Routine lines a sample carries at most, the most recent kept; notable and urgent lines
 # are all kept (judgement: a glass at sea is some tens of routine lines, and `read_log`
@@ -616,9 +619,7 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# The reasons a stand-by ends for the hands of an order (`_hands_in`): they come to one that waited
-# for them, or are not there for one whose turn has come
-WAITED_FOR_HANDS = "your order that waited for hands is in hand"
+# The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
 WANTS_HANDS = "there are not the hands for your order"
 
 SaveFn = Callable[["World", str], Any]
@@ -938,6 +939,9 @@ class Harness:
         self._told = None  # the first sample there carries every reading of hers
         self._place_since = None
         self._own_lines = ()
+        # and her rules' captain is told that a model has his station, as at a seating: a prize's
+        # went on as if nobody held her till the prize master's first order (nudge 621)
+        self._sync_captain()
 
     # -- properties --------------------------------------------------------------------
 
@@ -1177,9 +1181,30 @@ class Harness:
         cap = getattr(hull_of(self.world, ship), "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
-        cap.seated = not self.agent.released
+        was, cap.seated = cap.seated, not self.agent.released
         if not cap.seated:
             cap.stand_in = cap.station_paused = False
+        if was and not cap.seated:
+            # and her people with her: his officer, with her deck, first heard of it by a later
+            # line (the officer's reader on 312261d2)
+            aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
+            hers = hull_of(self.world, ship)
+            # of a captain with no intent it is not so: he gives her no order
+            then = (
+                "the rules-based captain commands her"
+                if cap.commands
+                else "the station may be taken again"
+            )
+            with acts.aside(hers):
+                # the letting go's own, and no act of a station aboard her: journaled as one, the
+                # replay looked for the visitor there, and said that he had never come aboard us
+                # (138's builder on 312900f8)
+                hers.record(
+                    Severity.NOTABLE,
+                    "agent.stopped",
+                    f"The captain's station of this ship was let go aboard the {aboard} "
+                    f"({self.agent.released_reason}); {then}.",
+                )
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the
@@ -1919,18 +1944,23 @@ class Harness:
         return None
 
     def _hands_in(self, lines: list[Event]) -> tuple[str, Event] | None:
-        """A line for whoever has this station that is of the hands for an order he gave at it
-        (carried fault 368): they come to one he was told waited for them, or are too few for one
-        whose turn has come (`Runner._say_manned`, `_told_now`). It ends the stand-by, whatever it
-        is until: the work stands, and the answer to the order said nothing of it, or no more."""
-        from freesail.evolutions.runner import MANNED
-
-        mine = [self.station.name, self.agent.seatings]
-        for e in reversed(lines):  # the latest: they may be wanting and come between two looks
-            if list((e.data or {}).get("told") or ()) == mine:
-                if not self._reaches(e):
-                    return None
-                return (WAITED_FOR_HANDS if e.kind == MANNED else WANTS_HANDS), e
+        """The line for whoever has this station that there are not the hands for an order he gave
+        at it, whose turn has come (carried fault 368, `Runner._told_now`). It ends the stand-by,
+        whatever it is until: the work stands, and the answer to the order said nothing of it. That
+        the hands have come to one he was told waited is in his log for his next turn, and wakes
+        nobody (nudge 615): there was nothing to do at it but stand by again, and a captain who
+        trimmed sails each glass had thirty-five turns for nineteen in eight hours. Nor does the
+        want of hands where they have come since, while his call was on its way: they are at it."""
+        mine, come = [self.station.name, self.agent.seatings], set()
+        for e in reversed(lines):
+            data = e.data or {}
+            if list(data.get("told") or ()) != mine:
+                continue
+            work = (data.get("evolution"), data.get("subject"))
+            if e.kind == "evolution.manned":
+                come.add(work)
+            elif e.kind == "evolution.waiting" and work not in come:
+                return (WANTS_HANDS, e) if self._reaches(e) else None
         return None
 
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
@@ -3699,7 +3729,11 @@ class Harness:
         Package 117 adds "left_after" (`reason` the reason, `by` how, `final` as with
         "leave"): the token or `opt_out` sent at a station already released, by the
         identity that held it, which is made on a released station like a reseat; its
-        leaving is kept as a withdrawal (`heard_after_release`)."""
+        leaving is kept as a withdrawal (`heard_after_release`).
+
+        "reseat" at a captain's station carries `note` (`HER_CAPTAIN_TOLD`): an entry without
+        it is of an older game, in which her rules' captain was not told that he was there and
+        went on as if nobody were, and a replay of it does so again."""
         if self.agent.released and act not in ACTS_ON_A_RELEASED_STATION:
             return None
         world = self.world
@@ -3724,12 +3758,14 @@ class Harness:
             entry["final"] = True
         if note and act == "shelve":
             entry["note"] = note  # package 45c: recorded only when given
+        if note and act == "reseat":
+            entry["note"] = note
         self.transcript.append(entry)
         if act == "reseat":
             # a released station seated again (package 37; 37g: by the same identity or
             # another): `reason` is the identity, `by` the door's key; the model is the
             # caller's to set
-            return self._reseat_now(reason, by)
+            return self._reseat_now(reason, by, told=bool(note))
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
@@ -4489,7 +4525,11 @@ class Harness:
             self.save_fn = save
         if door_note is not None:
             self.door_note = door_note
-        self.door_act("reseat", identity, door)
+        from freesail.agents.agent import CAPTAIN
+        from freesail.world.movement import own_post
+
+        hers = own_post(self)[1].name == CAPTAIN
+        self.door_act("reseat", identity, door, note=HER_CAPTAIN_TOLD if hers else "")
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
@@ -4535,7 +4575,7 @@ class Harness:
                     note = (e.stamp, e.by, e.text)
         self._handed_on = note
 
-    def _reseat_now(self, identity: str, by: str) -> None:
+    def _reseat_now(self, identity: str, by: str, told: bool = False) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
@@ -4611,6 +4651,12 @@ class Harness:
         )
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
+        # her rules' captain is told that his station is held again, as at the first seating: he
+        # was not, and traded and sailed her beside whoever had it till the first order (carried
+        # fault 381), but for a replay by the acts, which lays the marks on with each. In a game
+        # played before he was told, his buying is part of the game, and a replay of it buys
+        if told:
+            self._sync_captain()
         self._refresh_station()
         self.resend_brief()
         self._wait_from = (len(world.log), world.clock.stamp())

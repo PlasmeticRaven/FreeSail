@@ -383,7 +383,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[transcript]",
                 "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[acts]",
                 "what_was_done_aboard_her_before_she_was_lost_is_done_again_by_the_next_save",
-                "a_log_that_was_never_marked_is_not_said_to_have_been_the_plays",
                 "no_moment_is_offered_that_the_load_would_stop_at_too",
                 "the_consoles_own_replay_and_the_terminals_stop_so_too",
                 "a_ship_lost_with_anothers_number_is_not_said_to_be_her[transcript]",
@@ -398,6 +397,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        "test_ship_lost_in_the_replay.py::test_truth_7_1127_a_log_that_was_never_marked_is_not_said_"
+        "to_have_been_the_plays",
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
         "was_lost_is_held_to[acts]",
         *(

@@ -27,6 +27,7 @@ source: "Tofiño 1787 pp. 34-36 (Málaga, the mole, the bank off the river, the 
 datum: unverified
 
 outer_road:
+  feature: malaga-offing
   name: off the mole of Málaga
   lat_deg: 36.7000
   lon_deg: -4.3950

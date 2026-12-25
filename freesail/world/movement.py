@@ -487,6 +487,7 @@ HIS_OWN_ANYWHERE: dict[str, frozenset[str] | None] = {
     # his voice, heard where he is; and the player's own hand on a model's seat, no captain's word
     "station": frozenset({"say", "stand down", "resume", "show the journal of"}),
     "driver": frozenset({"muster", "hold", "go", "time"}),  # ...and on the game's clock
+    "command": frozenset({"take command of"}),  # read aboard her, as the reader of it says
     "the captain": None,  # ...and on her rules captain
 }
 # his ship's business with the port, done ashore and in person (nudge 522)
@@ -505,6 +506,7 @@ HIS_OWN_ASHORE: dict[str, frozenset[str] | None] = {
         }
     ),
     "fishing": frozenset({"sell the catch"}),
+    "prize": frozenset({"say to the court"}),  # the accused's own words, ashore before it (74)
 }
 # the boat he is in, her own orders
 HIS_OWN_IN_THE_BOAT: dict[str, frozenset[str] | None] = {
