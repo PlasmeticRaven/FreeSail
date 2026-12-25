@@ -1324,7 +1324,7 @@ class Vessel:
         """Whether the player himself is aboard her, whichever ship he follows, or a man of his
         ship's company, sent over with the boat (carried fault 408: our master was gone from the
         world with a brig whose voyage had ended, "on the quarterdeck" to whoever asked, and no
-        order brought him home)."""
+        order brought him home). The dead keep no ship."""
         from freesail.world.knowledge import _root, players_person
 
         root = _root(self.crew)
@@ -1332,8 +1332,9 @@ class Vessel:
         home = str(getattr(getattr(root, "players", None), "id", "") or "")
         ours = [p for p in (registry.persons() if registry is not None else ()) if p.home == home]
         return any(
-            p is not None and str(getattr(p, "hull", None) or "") == str(self.id)
+            str(getattr(p, "hull", None) or "") == str(self.id)
             for p in (players_person(root), *ours)
+            if p is not None and not getattr(p, "dead", False)
         )
 
     def kept_hull(self) -> bool:
