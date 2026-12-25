@@ -92,9 +92,19 @@ VARIABLES = ("ANTHROPIC", "CLAUDE", "COWORK", "ELECTRON", "MCP")
 ANCESTORS_AT_MOST = 8
 FIRST_MESSAGES = 12  # how many of the client's first messages are written by their method
 
-MINUTES = {
+# The places of a desktop app a model may be seated from: a client may give one name from
+# all of them, so the sentence the owner types says which it is typed in
+PLACES = ("chat", "cowork", "code")
+WAIT = {
     "type": "object",
-    "properties": {"minutes": {"type": "number", "description": "how long to wait, in minutes"}},
+    "properties": {
+        "minutes": {"type": "number", "description": "how long to wait, in minutes"},
+        "place": {
+            "type": "string",
+            "enum": list(PLACES),
+            "description": "where in the app this conversation is, as the user says it",
+        },
+    },
     "required": ["minutes"],
 }
 TOOLS = [
@@ -102,13 +112,13 @@ TOOLS = [
         "name": "hold",
         "description": "Hold this one call open for the given minutes, then answer. It "
         "measures how long the client lets a call run. Call it once and wait for it.",
-        "inputSchema": MINUTES,
+        "inputSchema": WAIT,
     },
     {
         "name": "wait_as_task",
         "description": "Wait the given minutes as a background task, if this client "
         "declares MCP tasks; if it does not, answer at once saying so. Call it once.",
-        "inputSchema": MINUTES,
+        "inputSchema": WAIT,
     },
     {
         "name": "woken",
@@ -190,18 +200,18 @@ def _outcome(call: dict[str, Any], now: float) -> str:
 
 def verdict(events: list[dict[str, Any]], now: float) -> str:
     """What has been seen so far, in one line: for each client (its name, version,
-    revision and entry) the last of each kind of wait."""
+    revision and entry, and the place it was told) the last of each kind of wait."""
     calls: dict[str, dict[str, Any]] = {}
     clients: dict[tuple[str, ...], dict[str, Any]] = {}
+    connected: dict[tuple[str, ...], None] = {}
     for e in events:
         kind = e.get("event")
         if kind == "client":
-            who = (e["client"], e["revision"], e.get("entry", ""))
-            clients.setdefault(who, {})
+            connected.setdefault((e["client"], e["revision"], e.get("entry", "")))
         elif kind == "call":
             calls[e["call"]] = dict(e)
             who = (e["client"], e["revision"], e.get("entry", ""))
-            clients.setdefault(who, {})[e["tool"]] = e["call"]
+            clients.setdefault((*who, e.get("place", "")), {})[e["tool"]] = e["call"]
         elif kind in ("beat", "end", "woken", "silent") and e.get("call") in calls:
             call = calls[e["call"]]
             if kind == "beat":
@@ -211,11 +221,15 @@ def verdict(events: list[dict[str, Any]], now: float) -> str:
                 call.setdefault("after", e["after"])
             else:
                 call.setdefault(kind, e.get("after", True))
+    for who in connected:  # (one that has tried no wait is still said)
+        if not any(tried[:3] == who for tried in clients):
+            clients[(*who, "")] = {}
     if not clients:
         return "no client has spoken to the probe yet."
     parts = []
-    for (name, revision, entry), waits in clients.items():
-        head = f"{name}, revision {revision}" + (f", entry '{entry}'" if entry else "")
+    for (name, revision, entry, place), waits in clients.items():
+        head = f"{place}: {name}" if place else name
+        head += f", revision {revision}" + (f", entry '{entry}'" if entry else "")
         said = [_outcome(calls[waits[t]], now) for t in ("hold", "wait_as_task") if t in waits]
         parts.append(f"[{head}] {'; '.join(said) if said else 'connected, no wait tried yet'}.")
     return " ".join(parts)
@@ -521,6 +535,7 @@ class Probe:
             call=call,
             tool=name,
             minutes=minutes,
+            place=args.get("place") if args.get("place") in PLACES else "",
             client=self.client,
             revision=self.revision,
             entry=self.entry,

@@ -330,6 +330,18 @@ def test_the_first_messages_and_the_revision_asked_for_are_in_the_log(log, clien
     assert (opening["asked"], opening["answered"]) == ("2026-07-28", "2026-07-28")
 
 
+def test_the_places_of_one_app_are_told_apart_and_only_known_ones_are_kept(log, client):
+    c = client()
+    for place in ("chat", "cowork", SECRET):
+        c.call("wait_as_task", minutes=1, place=place)
+    c.call("hold", minutes=0.001, place="chat")
+    line = last_line(log)
+    assert line.count("[chat: stand-in 1") == line.count("[cowork: stand-in 1") == 1
+    assert "[stand-in 1, " in line and SECRET not in log.read_text()
+    chat = line.split("[chat: ")[1].split("[")[0]
+    assert "ran to its end" in chat and "no task could be given" in chat
+
+
 def test_a_revision_nobody_knows_is_refused_with_the_one_served(log):
     sent: list[dict[str, Any]] = []
     meta = {META + "protocolVersion": "2099-01-01"}

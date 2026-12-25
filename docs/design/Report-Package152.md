@@ -21,6 +21,8 @@ So, if the pages are right:
 2. **Hours may already be possible in the Code tab, with the bridge as it is and no tasks**, given a long `--wait`: the bridge sends a word of progress every fifteen seconds, which is what the 30-minute limit looks for, where the client asks for progress.
 3. **In Chat no setting gives hours.** The timeout key goes from 60 to 3,600 seconds [1], so an hour is the most, and the pages do not say that an ordinary install reads the key. Whether progress extends it is said only of the per-server form, and there it does not [6].
 
+**A third place, Cowork,** the one beside Chat (added after the lead's answer of 08:06 UTC). For a server on the owner's own machine the pages treat it as they treat Chat: "In Cowork and Chat, a call can now run for up to 3 minutes by default" [10]. New Cowork sessions that run in the cloud do have tasks, but the pages speak there of connectors [4], and a door that is a program on the owner's machine is not one. So the Chat column stands for both until the trial says otherwise.
+
 **What is still not known, and only the trial shows:** whether the pages are true of the owner's build in each tab; whether the model is woken with nobody typing (one passage says it "gets the result", another says "Ask Claude for the result" [4]); whether an ordinary install reads the timeout key.
 
 ### 0.2 The library and the two forms of tasks
@@ -55,7 +57,9 @@ The match to the evening's cuts is by outcome; that the third cut's next call ca
 - the old program killed: the question reached the model with its next call;
 - the old program leaving in good order: **the question was not in the next call's result.**
 
-Letting go and seating again clears the open turn, the question and the captain's word, and also the deck, the grants and the allowances (`harness.py`, `_reseat_now`). So the orderly ending costs more than the violent one: an officer of the watch cut that way comes back without the deck. (The deck is read in the code, not tried.)
+Letting go and seating again clears the open turn, the question and the captain's word, and also the deck, the grants and the allowances (`harness.py`, `_reseat_now`). So the orderly ending costs more than the violent one: an officer of the watch cut that way comes back without the deck.
+
+**Tried since (carried fault 388):** an officer given the deck and then cut. The station let go in good order: the officer is told "you are back at your station", and has no deck and no stand-by. The old program killed: both are kept.
 
 **Every road by which a station is let go:**
 
@@ -72,7 +76,7 @@ Letting go and seating again clears the open turn, the question and the captain'
 3. The game was restarted or another begun (404, `_ask_again_for_the_station`).
 4. The consent question is owed again after a leaving by the model's own word.
 
-And the opposite fault, on the trunk today: **a new chat begun within the five minutes is told that it holds a brief it has never read.** The words point it to a prompt and a resource, neither of which is a tool it can call. A longer time makes this likelier, so step 2 (b) must answer it.
+And the opposite fault, on the trunk today: **a new chat begun within the five minutes is told that it holds a brief it has never read** (carried fault 389; tried since, with a program that asked within the five minutes and had been given nothing). The words point it to a prompt and a resource, neither of which is a tool it can call. A longer time makes this likelier, so step 2 (b) must answer it.
 
 What a cut teaches the bridge (`_adapt`) is held in the program and dies with it.
 
@@ -84,7 +88,15 @@ What a cut teaches the bridge (`_adapt`) is held in the program and dies with it
 
 - **(a)** The bridge tells the game of a cut the moment it is told of one. Because a program may be killed before it can speak, the game also works it out: a station polled by a held call that never ended, then asked for by a new program, was cut after the time between. It is kept in the desk's memory by station, model and client; not in the World or a save, since it is a fact of the machine and not of the voyage.
 - **(c)** The next program is given that figure when it is seated, and holds ten seconds less. The owner's window says it once: "This client has cut a held call after 180 seconds; --wait 14330 is longer, and calls will be held 170 seconds."
-- **(b) For the owner's word; not built.** When a client's end closes, the game saves as now and keeps the seat for **thirty real minutes** from the last call. The same model at the same station within that time takes it up as it was: deck, question, stand-by and all. The player is shown "The captain's door has closed. The station is kept until 21:40 by your clock; 'stand down the captain' lets it go now", and one line when it is taken up or when the time runs out. Why thirty: five was too short for the evening's third cut, and the player may have to notice and type. What it costs: a client that is really shut leaves its station held, idle, for that half hour, and the ship is kept as she is today when a seated model is silent. For the new chat of 0.3, the words would name a tool that reads the brief again (`get_brief`, which today only seats the harbour starts are given).
+- **(b) For the owner's word; not built.** When a client's end closes, the game saves as now and keeps the seat for **thirty real minutes** from the last call. The same model at the same station within that time takes it up as it was: deck, question, stand-by and all. The player is shown "The captain's door has closed. The station is kept until 21:40 by your clock; 'stand down the captain' lets it go now", and one line when it is taken up or when the time runs out. Why thirty: five may have been too short for the evening's third cut, and the player may have to notice and type. What it costs: a client that is really shut leaves its station held, idle, for that half hour, and the ship is kept as she is today when a seated model is silent.
+- **(b), the lead's condition: the brief is given again unless the caller shows that it holds it.** The lead's thought of a word asked back is the right one, and I would build it so:
+  - **The word** is two plain words and a number, new for each seating, in the last line of the brief and nowhere else: not in a result, the log, the journal or the owner's window. A brief that comes in parts has it in the last part, so a model that read only the first cannot give it.
+  - **The question.** The first call of a new program at a kept station is not run. Its result says that the station was held through a door that closed, and asks: if you were given this station's brief in this conversation, call `take_up` with the word in its last line; if not, or if you no longer have it, call `take_up` with nothing, and the brief comes.
+  - **The right word** takes the station up as it was, with whatever came meanwhile. **Anything else** (no word, a wrong one, another tool called) gives the brief whole, first, and then the station as it was. There is no second try and no blame in the words.
+  - **Why a model cannot fail it by accident:** what it needs is in its conversation, and failing costs it only the brief. A model whose client has shortened its conversation and lost the brief fails, and that is right: it needs the brief.
+  - **Why a new chat cannot pass by accident:** the word is in nothing it can see, and one guess is all it has.
+  - **What is never held back by the question:** the ways out, and the token in any argument. A question from the captain or an urgent line is said in the same result, so that nobody waits for a word while the ship is in danger.
+  - **What it does not mend:** a new chat that shares the running program of an old one. The bridge cannot see that the chat changed, and today such a chat is given no brief unless the owner attaches it (`docs/agents/Harness.md`, "A new chat"). I name it so that nobody thinks it closed.
 
 **Step 3, the task form.** `stand_by` and the wait after `say` run as they do now, on the same worker and through the same `_hand_back` and `_wait`; what differs is only who is handed the result.
 
@@ -106,13 +118,15 @@ Pages: [1] claude.com/docs/third-party/claude-desktop/configuration, `mcpToolTim
 
 On these pages the Chat column's "gives no tasks" is an absence: I found no passage that says it either way.
 
+[10] claude.com/docs/cowork/changelog, the entry of 24 November 2026.
+
 Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, turns, release and the client; `harness.py`, `take_over`, `reseat`, `_reseat_now`; `settings.py`, the desktop entry; `claude_cli.py`, the harbour's own entry; `docs/agents/Harness.md`, sections 2 to 4.
 
 The rule on names is kept as the brief itself keeps it: a page's address is given because the brief asks for citations, and an address holds its maker's name.
 
 ## Step 1: the probe
 
-`tools/door_probe.py`, with `tests/test_door_probe.py` (24 tests). One file, needing Python 3.11 or later and nothing else; it can be copied by itself to wherever the ships session wants it. It writes `door_probe_log.txt` beside itself, which git ignores.
+`tools/door_probe.py`, with `tests/test_door_probe.py` (25 tests). One file, needing Python 3.11 or later and nothing else; it can be copied by itself to wherever the ships session wants it. It writes `door_probe_log.txt` beside itself, which git ignores.
 
 ### 1.1 For the ships session: the entries
 
@@ -133,13 +147,16 @@ Then the app is quit completely and started again.
 
 ### 1.2 For the owner: what to type
 
-In a new conversation, **of the same kind as the evening's**, one of these at a time. Then type nothing for ten minutes: whether the model comes back by itself is part of what is measured.
+One at a time, each in a new conversation, and then **nothing typed for ten minutes**: whether the model comes back by itself is part of what is measured. The place where the evening was played comes first.
 
-> Call the door-probe tool hold with minutes 5, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is.
+| Where | Type this |
+|---|---|
+| Cowork, a held call | Call the door-probe tool hold with minutes 5 and place cowork, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is. |
+| Cowork, a task | Call the door-probe tool wait_as_task with minutes 5 and place cowork, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is. |
+| Chat | The same two, with "place chat". |
+| The Code tab, a local session | The same two, with "door-probe-project" for "door-probe" and "place code". |
 
-> Call the door-probe tool wait_as_task with minutes 5, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is.
-
-Then the same two in a local session of the Code tab, with `door-probe-project` in place of `door-probe`. If a wait of 5 minutes goes well anywhere, the same with 120 shows whether hours do.
+If a wait of 5 minutes goes well anywhere, the same with 120 shows whether hours do.
 
 The answer is the line the model gives, which is also the last line of the log. If the model gives none, "call the door-probe tool report" brings it.
 
@@ -154,6 +171,8 @@ The answer is the line the model gives, which is also the last line of the log. 
 | "no task could be given, since the client did not declare tasks" | it does not, in that kind of conversation |
 | "was STOPPED with its program" | the client killed the program without a word |
 
+Each part of the line opens with the place, as the owner's sentence gave it: "[cowork: ...]".
+
 (Below ten minutes the line gives seconds: a wait of 5 minutes reads "300 seconds".)
 
 **How the program knows the model came back:** the result holds a code, and the model is asked to pass it to the tool `woken` at once. The program cannot see whether somebody typed in between, which is why the owner is asked not to.
@@ -164,8 +183,10 @@ The client's name, version, revision and the names of what it declares; the revi
 
 **One departure from what the lead asked:** where the working folder is the user's home, its last part is a person's name, so the log says `(home)`.
 
+**The working folder may tell the app's two lanes apart by itself.** The app's own changelog says that local servers "that the app starts" begin in a fixed folder, on Windows `System32` or the app's program folder [10]; a server the Code tab's program starts for a project would not.
+
 ### 1.5 What was run
 
 - The tests against a stand-in client of mine, and against the library's own client in both eras and in both guises.
-- Fourteen faults planted in copies of the program, one at a time: a cut not logged, a task given to a client that did not declare, a declaration remembered from an earlier call, a killed program not noticed, a client's words kept, and the like. Twelve were caught at first; the test of a cut was tightened and the other two are caught too. (The two guises and the lines at each start were added after that and had no faults planted.)
+- Fourteen faults planted in copies of the program, one at a time: a cut not logged, a task given to a client that did not declare, a declaration remembered from an earlier call, a killed program not noticed, a client's words kept, and the like. Twelve were caught at first; the test of a cut was tightened and the other two are caught too. Six more were planted in what was added since (the two guises, the places, the lines at each start, the second look at a killed program), and all six are caught.
 - **Not run:** any real client. What the desktop app does is not known until the owner tries it.
