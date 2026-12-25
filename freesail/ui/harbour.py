@@ -2590,7 +2590,7 @@ class Harbour:
         still waiting (no admission yet, a consent conversation) is stopped."""
         desk = self.driver.desk
         with self.driver.lock:
-            seat = desk.seat_at(door.station, door.ship) if desk is not None else None
+            seat = desk.seat_of_door(door.station, door.ship, door.seat) if desk else None
             released = bool(seat is not None and seat.released)
         if released:
             with contextlib.suppress(subprocess.TimeoutExpired):
@@ -2702,7 +2702,7 @@ class Harbour:
                 self._player_codex.discard(door.id)
                 desk.close_harbour_mcp(door.harbour_mcp)
                 return
-            seat = desk.seat_at(door.station, door.ship)
+            seat = desk.seat_of_door(door.station, door.ship, door.seat)
             if seat is None or seat.released:
                 return
             if door.kind == "codex":
