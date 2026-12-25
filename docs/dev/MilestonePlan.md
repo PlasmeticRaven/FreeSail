@@ -1,0 +1,69 @@
+# The milestone plan, in outline
+
+*The lead's page, begun 25 December 2026 at the owner's word that day: "This can also be probably alleviated with a clear milestone plan, at least in outline, focusing what is currently under development and as a reference point for each worker or reader." **PROPOSED until the owner has agreed the gates** (`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, which gives the reasons); kept current by the lead alone. Every brief to a builder or a reader names this page.*
+
+## How to use this page
+
+- **If you are a builder:** your work is under exactly one gate below. What is not under the gate now open is not yours to mend now, however near it lies: write one line of it to the lead and go on.
+- **If you are a reader:** a hash is read for what it claims and for what it makes worse than the trunk. A fault that is the same on the trunk is "for later": one line to the lead, who gives it a number and a gate. It does not hold the hash unless it is grave.
+- **Grave** means: a ship, a save or a purse lost; or the conduct of a model's consent.
+
+## Where we are
+
+| Milestone | State |
+|---|---|
+| 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is owed. |
+| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages owed; the list to be discharged into milestone 8's backlog. |
+| 8, "the ship and her people" | Open. Gate 8a passed, with notes, 24 December 2026. **Gate 8b is the gate now open.** |
+| After 8 | The world that moves and the career; then the player's first hours. Not begun; no work is taken from them now. |
+
+## Gate 8b: the trunk settled (OPEN NOW)
+
+Mending only. Its list was fixed on 25 December; nothing is added to it but a must on one of its own items, or a grave fault.
+
+| Subject | Whose | State on 25 December |
+|---|---|---|
+| The chart: St Malo | chart session | merged |
+| The chart: Dartmouth and Berry Head; the outer roads (thirteen marks) | chart session | on a stage; the outer roads at their readers |
+| The door's long results and accents (carried faults 348, 355); the web pages (358); the measuring scripts; the pilots in the picture | packages 148, 134, the view's builder | on the first combined stage, in its whole run |
+| The save governs where the player is (329, 307) | package 138 | at its readers |
+| The sleep and the berth (314, 346) | ships session | at its readers |
+| The boats, the seats and the officer's leave (303, 318, 296) | ships session | to be named |
+| The officer told when hands are too few (368) | ships session | one reader in |
+| The hails; no first hail to her own company (346) | ships session | at its readers; to be named |
+| The officer's questions without the deck (353) | ships session | named |
+| The stand-in captain and the purse (381), first half | ships session | named |
+| A wait without the deck has an end (383 b) | ships session | built |
+| The prize sent home, the prize court (221, 372), "gone in", a captain's leave to anchor (313) | package 134 | at its readers |
+| The anchoring guard at a deep road (374), with three marks | package 134 | being built |
+| The way out of a port (344, part i) | package 134 | built, to be named |
+| A real name not told from a made-up one (175), with the name by a visit | package 148 | built on the new road, to be named |
+| The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
+| The new view made the page's own | the view's builder | after its pieces above |
+| GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
+| GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | to be built, its own hash |
+| GRAVE, added 25 December: a ship the business drew is put out of the world at the region's edge with a captain seated in her (399) | ships session | to be built, its own hash |
+| GRAVE's kin, added 25 December: a convoy whose commodore comes in sails on for ever (404) | package 134 | to be built, above 395 |
+| Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
+
+**It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.
+
+**Not in gate 8b, though near it:** the anchor's cable; how a captain comes to an anchor (the design note: 357, 359, 367, 371); passage-finding for far ships; the wear in irons (382); the rest of the stand-by's `until` (383 a, c, d, e); the hollow islets (377) and the depth sweep; the second half of the stand-in captain (a reasonable intent); the lookouts' heights (waits for the owner); the hails' second hash (who answers a hail for a sleeper, 320); the engine's tack refused and `box her off` (362), stopped where it stands; the pages' own rule against loads and frames from elsewhere (after 8b, joined to the view then); the polacre's remaining points; people and boats (151); every carried fault not named above.
+
+## Gate 8c: the ship fights and is kept
+
+**In it:** the fight's and damage control's evolutions, fire and the magazine (77); the warrant officers' stations, the gunner first (87); a raking fire (132); a privateer's and a merchantman's own people (124); the log read back as it was shown (122); the fight's known faults, to be listed by number before it opens; people and boats (151); the anchor's cable.
+
+**It is passed when** the owner has fought an action through from sighting to prize, with a warrant officer's station seated, damage control used, a boat sent to take possession, and a model commanding the other ship.
+
+## Gate 8d: her people and her handling (closes milestone 8)
+
+**In it:** the crew made true (skill, fatigue, morale); fine control of the sails and the gybe (78b); a ship left and taken up again (the rest of package 60); succession (131); the cold; the review of the orders system; the tests' and the boundary's structural work finished.
+
+## Beside the gates
+
+The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut.
+
+## What is found on the way
+
+Every finding gets one of three answers from the lead, and its entry in `docs/dev/CarriedForward-M7.md` says which: **in this gate** (a must on one of its items, or grave); **a later gate**, named; or **struck**, by the owner.
