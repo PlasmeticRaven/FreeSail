@@ -10,7 +10,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - **The branch's head is not the tip.** The head is a merge that takes the branch on to the tip, and its message says which hash is named. Its files are the tip's to the byte, but for this page. The lead merges the named hash and never the head.
 - **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --quiet <tip> HEAD` (this page apart); push.
 - **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked. They keep cd548447 so too: two classes ruled on for the lead's third combined stage, over the ships session's 312261d2 and two other pieces. That one is merged by the lead, by its hash.
-- **What is awaited:** the ships session's merged tip, which joins this line with theirs. The lead gives its hash, and this package reads the joining (section 3).
+- **What is awaited:** the ships session's merged tip, 312261d2, has 289d1f9c in it and was read on 25 December. Two faults of the joining were found, and theirs to mend in one commit above it: a player brought off the shore by their own ship's boat without their seat (`Dealings._voice_elsewhere`), and a false sentence of a prize's captain lost with her in the replay (`replay._empty_at_home`). The lead gives that commit's hash, and this package reads it once: the player home with seat and record by the checkpoint and both replays and at the next save's load; the false sentence gone, and a watch that was held to the save's end still said.
 - **What the line carries:** carried faults 252, 264, 300, 302, 329, 342, 345 and 307. Each has its `docs/design/Report-CarriedFault<number>.md`, but 300 and 342, which are told in their neighbours' and in their commits.
 
 ## 2. The rules in force
@@ -31,7 +31,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - Seat and question no real model: every station in a test is the scripted fake's. The owner's saves are not given to you: the lead's reader loads them. Ask for that on the first build and not the last.
 - They/them for the owner and any reader; a ship is "she". The loader's words are plain; what is served in play is in period words.
 - In a test: the rule under test is not checked by the function that chose the answer; no wall clock, sleep or unbounded loop. The slow mark goes only in `tests/conftest.py`, past 5 s on four loaded cores.
-- A push that is not a naming carries `[skip ci]` in the message of its last commit.
+- The commit that is named carries no `[skip ci]` in its message; every other push has it, in the message of its last commit (the lead, 25 December, 13:19).
 - Fault numbers are the lead's to give. Truths 7-997, 7-998 and 7-999 are this package's.
 
 ## 3. Open faults, and what was tried
@@ -48,7 +48,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 | 216, 224, 226 (its try), 241, and a guard at each save | Not begun, or left as their reports say. | The lead's list. |
 | Recorded, not to be built now | A seat with no ship (with 216). Two ships of one name. A leaving by its own word and not for good, whose making again failed: shown at its station after a load by the transcripts, reached only by breaking the act by hand. | None. |
 
-**The meeting with the ships session's line** (carried fault 318 and what followed). Their session makes the join and names the merged tip; this package reads it. What to look for:
+**The meeting with the ships session's line** (carried fault 318 and what followed). Their session makes the join and names the merged tip; this package reads it. What was looked for, and is to be again if it is joined anew:
 
 - *The act `with_its_person`, in `core/acts.py`.* `give` passes over an act of a ship who is not there before anything else (`passed_over`); then `known`, `_held_station` and `_not_held` ask whether a harness holds the station aboard the act's own ship. The new act moves the station to another ship, so it must be given before the acts that follow it are asked that. `_held_station` asks their `seat_at` too.
 - *Who gives a station's line.* This line's rule holds, with their mend that the player's own lines at a station are not rolled up with a model's.
@@ -69,6 +69,11 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - `core/fault.py`: the clock's guard. A second that breaks is out of the record; a model's own leaving in it is kept.
 - What a save says of itself, new here: `left_out` (with `since`), `leavings_kept`, `ships_gone`, `first_ship_foundered`, `player_in`, `his_moves`. In an older save the player's coming home is a guess, by the order "come aboard" (Report-CarriedFault329).
 - A foundered ship's log goes on ringing the bells while she is the ship followed, and stands still when she is not: a log that goes on proves nothing.
+
+- Going back to an earlier build, tried on 25 December with saves made on 312261d2:
+  - *What was tried:* seven kinds of game (a plain one, one with stations, a visit, a station let go and taken home, a leaving for good, a hail, a ship lost in the replay), given to the trunk at f35ec208 and to `gate-m8a`. Both opened every one, with its checkpoint and without.
+  - *What the older build says:* that the checkpoint was written by another build and the game goes on under this one's rules; or, with no checkpoint, that it is replayed from its orders under this one's rules, and where the log parts, if it does.
+  - *The two limits:* a save the older build writes afterwards has nothing of what it does not know; and from this package on, a build refuses a save with a kind of order or act it does not know (`refuse_unknown`, carried fault 307).
 
 ## 5. Traps met
 
