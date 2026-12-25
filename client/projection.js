@@ -120,6 +120,13 @@
   var YARD_BEFORE_MAST_OF_BEAM = 0.05;
   var LUG_LEE_OF_MAST_OF_BEAM = 0.03;
   var ON_DECK_M = 0.6;
+  // A lateen yard's foot swung out over her rail (`overTheRail`) clears it by this much, metres, and
+  // begins to lift this far short of it, as a share of the way out to it from the yard's slings
+  // (judgement: a yard's own thickness, and 1.3 m within it on the xebecs' mizen); its sail's luff
+  // is taken up at the tack by no more than this share, so that its corner never closes on itself
+  var OVER_RAIL_M = 0.2;
+  var LIFTS_FROM = 0.5;
+  var LUFF_TAKEN_UP = 0.6;
   // A lateen yard with no cut slopes up toward its after end this much (radians; judgement, the
   // figure the viewer always gave one). Package 90 (V1) makes a whole lateen's cut from it where
   // its file gives none (`lateenCorners`).
@@ -741,6 +748,45 @@
       }
       return tied((lo + hi) / 2);
     }
+    /** A lateen yard's foot over her rail and not through her bulwark (carried fault 246: the
+     *  xebecs' mizen, whose foot stands inside a rail that is higher than it is). It is lifted about
+     *  the yard's slings, in the sail's own plane, before its sheet swings it, so that the yard
+     *  turns about its mast by its sheet's angle as it did. It lifts as the foot nears the rail, is
+     *  highest as it goes over, and sinks again as the yard lies across, as far as the yard clears
+     *  the rail by OVER_RAIL_M where it crosses it. Only a yard whose foot, hauled flat (`flatX`),
+     *  stands within her bulwarks comes to them so: the tartane's great yard's stands over her
+     *  stem-head, where they meet. `footAt(lift)` is the foot swung, so lifted. Returns
+     *  {lift, near, rail}: `near`, how near the foot is to going over, 0 to 1, and `rail`, her
+     *  rail's height there; or null where it never comes near, or stands over it. */
+    function overTheRail(sling, flatX, footAt) {
+      if (!profile) return null;
+      var rail = drawnRailAt(hull);
+      if (rail(flatX).hb <= Math.abs(sling[1])) return null;
+      function crossing(foot) { // where the yard comes to her rail: at its foot, while that is within
+        var side = foot[1] < 0 ? -1 : 1, q = foot, at = rail(foot[0]), far = (side * foot[1]) / at.hb;
+        for (var i = 0, a = 0, b = 1; far > 1 && i < 24; i++) { // without: down the yard to it
+          var m = (a + b) / 2;
+          q = add(sling, mul(sub(foot, sling), m));
+          at = rail(q[0]);
+          if (side * q[1] < at.hb) a = m;
+          else b = m;
+        }
+        return { far: far, top: at.z + OVER_RAIL_M, z: q[2] };
+      }
+      var flat = footAt(0), c = crossing(flat);
+      if (flat[2] >= c.top) return null;
+      var lo = 0, hi = Math.atan2(sling[2] - flat[2], Math.hypot(flat[0] - sling[0], flat[1] - sling[1]));
+      if (c.z >= c.top) hi = 0;
+      for (var k = 0; k < 24 && hi > 0; k++) {
+        var mid = (lo + hi) / 2, m = crossing(footAt(mid));
+        if (m.z >= m.top) hi = mid;
+        else lo = mid;
+      }
+      c = crossing(footAt(hi));
+      var near = Math.min(Math.max((c.far - LIFTS_FROM) / (1 - LIFTS_FROM), 0), 1);
+      near = near * near * (3 - 2 * near);
+      return near > 0 ? { lift: hi * near, near: near, rail: c.top - OVER_RAIL_M } : null;
+    }
     /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
      *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
      *  yard's height in its file's cut (Lescallier 1791 p. 379; tools/ships/lateen.py), a mast's
@@ -827,6 +873,11 @@
       }
       var carQ = [sx - (ux * L) / 3, sz - (uz * L) / 3];
       var penneQ = [sx + (ux * 2 * L) / 3, sz + (uz * 2 * L) / 3];
+      /** A point of the cut turned about its slings, its fore end up by `lift`. */
+      function raised(q, lift) {
+        var x = q[0] - sx, z = q[1] - sz, cl = Math.cos(lift), sl = Math.sin(lift);
+        return [sx + x * cl - z * sl, sz + x * sl + z * cl];
+      }
       // peaked: up the mast's raked line, a mast's half-diameter abaft it on the middle line
       var base = v(mx - lugLee, 0, deck + sz);
       var under = deck + ON_DECK_M - (base[2] - (axis[2] * L) / 3);
@@ -878,11 +929,30 @@
         }
       });
       var along = [-ca, sw * sa, 0];
+      var sling = v(mx, ss * lugLee, deck + sz), car = place(carQ), penne = place(penneQ);
+      var over = inPlane ? null : overTheRail(sling, mx + carQ[0] - sx, function (lift) {
+        return place(raised(carQ, lift));
+      });
+      if (over) {
+        // the yard and the head on it, lifted and swung; the tack goes with its throat, and is
+        // hauled up toward it as far as her rail; its clew stays where its sheet holds it
+        var luff = sub(pts[1], pts[0]);
+        if (over.lift > 0) {
+          car = place(raised(carQ, over.lift));
+          penne = place(raised(penneQ, over.lift));
+          pts[1] = place(raised(cut[1], over.lift));
+          pts[2] = place(raised(cut[2], over.lift));
+        }
+        var short = luff[2] > 1e-9 ? (over.rail - (pts[1][2] - luff[2])) / luff[2] : 0;
+        if (over.lift > 0 || short > 0) {
+          pts[0] = sub(pts[1], mul(luff, 1 - Math.min(Math.max(short, 0), LUFF_TAKEN_UP) * over.near));
+        }
+      }
       return {
         pts: pts,
-        sling: v(mx, ss * lugLee, deck + sz),
-        car: place(carQ),
-        penne: place(penneQ),
+        sling: sling,
+        car: car,
+        penne: penne,
         peaked: { sling: base, car: up(-L / 3), penne: up((2 * L) / 3), throat: up(-t * headL), peak: up((1 - t) * headL) },
         along: along,
         normal: cross(along, [0, 0, 1]),

@@ -50363,3 +50363,86 @@ words not to part them.
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
+
+## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
+
+Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
+where her bulwark is high, and from about 25° the yard's foot went through her planks. Both views
+now lift the foot over the rail as the yard comes to it and let it down again when it is hauled
+in. The yard turns about its slings in its own sail's plane, so that its swing stays her sheet's
+angle at every degree. Nothing of the swing is given up.
+
+| Measured at every whole degree of sheet, both tacks and both hands | Old | New |
+|---|---|---|
+| the yard at her rail, the good hand, the worst (61°) | 0.95 m under it | 0.19 m over at the least |
+| the same, the bad hand (41°) | 0.61 m under | 0.19 m over at the least |
+| the tack under her rail, outside her: bad hand, good hand | 1.81 m, 1.58 m | 0.79 m, 1.00 m |
+| the most the foot goes in a quarter of a degree | 1.5 cm | 2.6 cm |
+| the peak, at the most | | 1.4 m lower |
+| the car, at the most | | 0.7 m higher |
+
+- **Whom it touches:** a whole lateen whose foot, hauled flat, stands within her bulwarks. Of 4,368
+  poses (every whole lateen of every file, every degree, both tacks and hands, aback or not) the
+  two xebecs' mizen yard, `mizzen.lateen` and `mizzen.small_lateen` move, and nothing else.
+- **Judged:** the yard 0.2 m over her rail; the lift beginning at half the way to it; the tack taken
+  up with the foot as far as her rail, by 0.6 m at the most. The corner of the sail still hangs
+  a little under her rail outside her, as cloth may.
+- **New truth:** `test_a_lateen_yard_swings_over_her_rail_and_not_through_her_bulwark`, on every
+  ship with a whole lateen. No pin moved.
+- **Planted, each caught:** never lifted; lifted half as far; lifted all at once at the rail; lifted
+  over a stem-head; one side of her only; the peak left; lifted about the foot; the tack not taken
+  up; the head left behind its yard; the yard slewed as it lifts; the tack hauled up to its throat.
+
+## Package 135: her plates meet at their seams (carried fault 246, item 5; 2026-12-23)
+
+The pale specks on the xebec's dark side were the sky seen through her. Her side is laid in strips
+from station to station, each cut at the heights of its own outline: along a seam one strip had a
+corner where its neighbour had a straight edge, and rounded to the card's numbers the two missed
+by a hair. Every ship had them; hers is black and showed them. The new view now gives each strip
+its neighbours' corners, at the very same points.
+
+| Measured | Old | New |
+|---|---|---|
+| corners of one plate standing on another's edge: xebec, tartane, sixty-four | 292, 2,186, 2,198 | 0, 0, 0 |
+| holes in the 26 hulls, six views of each, 1,920 by 1,200 | 626 | 6 |
+| the same, the lugger; the xebec | 110; 32 | 0; 0 |
+| triangles in the whole ship: xebec, tartane, sixty-four, seventy-four | 2,451, 9,337, 11,389, 23,814 | 3,013, 11,777, 15,545, 30,818 |
+| laying her the first time, the same four, warm | about 13, 25, 25, 55 ms | about 12, 65, 60, 130 ms |
+| laying her again | the same | the same: her plates are kept |
+
+- **The six left** are no seams: five are the ends of true gaps with sky beside them, and one lies
+  between the bilander's figurehead and the knee behind it.
+- **What else moves:** with the hull's own light (the game's), nothing but the specks and, where a
+  wale and a band stood at one depth, the pattern of their quarrel (the next note ends it). With the
+  tester's smooth light (`&hull=smooth`) the shade also runs a little otherwise, and more evenly,
+  over some hulls, the xebecs' most, the new corners having normals of their own.
+- **New truths,** in `tests/test_ship_gl_plates.py`: every plate has its neighbours' corners and
+  covers what its strip covers, every ship and both lights; the plates kept are the same strips'
+  own; no light comes through the hulls that had the most. No pin moved.
+- **Planted, each caught:** no corner shared; the very same x asked for (two strips' reckonings of
+  one station differ in the last digit); ear-clipped strips left out; wales and bands left out; one
+  edge of three looked along; half of a cut triangle dropped; a cut edge's halves not looked along
+  again; a corner taken off its line; one hand left; another hull's plates kept.
+
+## Package 135: her light band over her wale in the new view (2026-12-23)
+
+Found while the seams were measured. The new view laid a wale and a gun band one layer (3 cm)
+nearer than her side, both the same. Where a wale runs up under a band neither was over the other,
+and the wale showed through in streaks. The plain view paints the band over it. So does the new
+view now: the band 2.5 layers over her side, her ports and their lids 3.5 (they were 2), an open
+port's hole 4.5 (3). The half is measured: the wale's flat stands 2.3 cm proud of the band's under
+the razee's quarter, 3.0 cm along an eye at 50° to it, and a whole layer more is just too little.
+
+| Points within a gun band where her side or a wale showed through, six views | Old | New |
+|---|---|---|
+| cutter | 366 | 0 |
+| sixty-four | 272 | 0 |
+| razee | 150 | 0 |
+| coastguard's tartane (her side's own planks) | 132 | 0 |
+| the thirteen others with a band | 0 | 0 |
+
+- **New truth:** `test_her_light_band_is_painted_over_her_side_and_her_wales`, every ship with a
+  band.
+  `tests/test_ship_gl_ports.py`, which holds the ports over the band, passes unmoved.
+- **Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter,
+  lies under her side's own strip in the new view.

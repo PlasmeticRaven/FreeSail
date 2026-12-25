@@ -192,6 +192,128 @@ days, since no file of the game's own is changed. Carried fault 146 stands: trut
 - **Not built, for the lead and the owner:** the lugger's fixed frame does not hold her lugs. Her
   topsails stand 5 to 8% above it, as before, and with her sheets eased past 50 degrees her lugs now
   reach up to 21% past its sides, where they reached 7%. The mend would rescale her in every state.
+# Package 135, the xebec in the new view (carried fault 246, items 1 and 5; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at a7921a3f, on `pkg-135-xebec`,
+three commits and this report's words. Item 4, her beak and boomkin, is on `pkg-135-bows`. Items 2
+and 3 are proposed in section 4 and not built. The reports below this one stand where this one does
+not speak.
+
+## In a line
+
+The xebecs' mizen yard now swings out over the rail and no longer through the bulwark, with its
+whole swing kept. The pale specks on her dark side are gone, from every ship. Her light band is no
+longer streaked by the wale under it.
+
+| Commit | What | Which view |
+|---|---|---|
+| 21f6a07e | item 1: the mizen yard over her rail | both |
+| aeae0267 | item 5: her plates meet at their seams | the new view |
+| 9b53506b | her light band over her wale, found on the way; my own step 1's fault | the new view |
+
+## 1. The mizen yard over her rail
+
+![The King's xebec with her mizen sheeted out 61 degrees, the trunk beside this branch, in the lit
+view and in the plain view](pictures/package135-xebec/the-mizen-yard-before-and-after.webp)
+
+Her mizen stands far aft, where her bulwark is high, and from about 25 degrees the yard's foot went
+through her planks. The foot is now lifted over the rail as the yard comes to it and let down again
+as it is hauled in, by turning the yard about its slings in its own sail's plane.
+
+- **V-g53 holds:** the yard's swing is her sheet's angle at every whole degree.
+- **The worst place:** 0.95 m under the rail before, 0.19 m over it now.
+- **What it costs:** the peak stands up to 1.4 m lower, and the slings up to 0.7 m higher.
+- **Whom it moves:** of 4,368 poses, every whole lateen of every file at every degree, the two
+  xebecs' mizen and nothing else.
+- **Still so:** the sail's lower corner hangs a little under her rail outside her, as cloth may.
+
+## 2. Her plates, and the pale specks
+
+![The xebec, the lugger, the razee and the cutter close to, the trunk beside this
+branch](pictures/package135-xebec/her-plates-and-her-band-before-and-after.webp)
+
+The specks were the sky seen through her. Her side is laid in strips, and along a seam one strip
+had a corner where its neighbour had a straight edge, so the two missed by a hair. Every ship had
+them; hers is black and showed them. Each strip now has its neighbours' corners.
+
+- **Holes in the 26 hulls, six views of each:** 626 before, 6 now. Five of the six are the ends of
+  true gaps with sky beside them. One lies between the bilander's figurehead and her knee.
+- **What it costs:** a ship is laid slower the first time she is drawn. The seventy-four, the
+  largest, takes about 130 ms here where she took 55. Her plates are then kept, and every later
+  laying takes what it took.
+- **The tester's smooth light** (`&hull=smooth`) runs a little otherwise over some hulls, and more
+  evenly. The game's own light does not.
+
+## 3. Her light band over her wale
+
+The new view laid the wale and the band at one height off her side, so where a wale runs up under a
+band the two showed through each other. The band is now over the wale, as in the plain view, and
+the ports over the band. The cutter had 366 such points in six views, the sixty-four 272, the razee
+150 and the coastguard's tartane 132; each has none now.
+
+**Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter, is
+hidden by her own side in the new view. The trunk has it too.
+
+## 4. Proposed for items 2 and 3, and not built
+
+The pictures are drafts, made by moving what is drawn. Nothing of them is in the code.
+
+### Her pendant through her main sail
+
+![Her pendant as it is, laid along the sail, and flown from the yard's
+peak](pictures/package135-xebec/proposed-her-pendant-off-her-sail.webp)
+
+Her pendant flies from her main truck, and her main sail rises far above it, so the pendant goes
+through the cloth. Two ways:
+
+- **(a) Along the sail:** it stays at the truck, and where the sail stands in its way it lies along
+  the cloth. No flag's place changes. From leeward the sail hides most of it.
+- **(b) At the yard's peak:** clear of the sail and seen from both sides. It moves the flag to a
+  place her file does not name.
+
+**I would take (a),** since (b) says a thing about how xebecs flew it. I found no source for that in
+the project's references, nor in one search of the web. If a source has it at the peak, (b) is the
+better picture.
+
+### The railed platform over her stern
+
+![Her stern as it is drawn, and with a draft of her
+platform](pictures/package135-xebec/proposed-the-platform-over-her-stern.webp)
+
+Her design has it, from *Liebre*'s plan: railed with balusters, 3.90 m beyond her stern, its end at
+x -23.18 with the rail about 5.1 m up. Her mizen's clew is already cut to it. Her file has no key to
+say it with, so the view leads the sheet to her taffrail.
+
+- **The proposal:** one optional key of the profile, drawn only, like the two of the bows' hash. It
+  would be filed by the generator, with the sheet led to its end.
+- **Judged, and to be marked so:** its breadth (6.0 m at her stern and 4.8 at its end in the
+  draft), its floor's height, and its underside. No bracket is drawn under it.
+- **It touches the schema,** so it wants two readings. It is best begun once the bows' hash is on
+  the trunk.
+
+## 5. What was run
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser. None failed:
+
+| Tests | On | Passed |
+|---|---|---|
+| `test_ship_gl_plates`, `_ports`, `_depth`, `_ships` | the three commits | 106 |
+| `test_ship_gl` and its files `_cloth`, `_frame`, `_lateen`, `_rounds`, `_scene`; the harbour, the page's keys, the pictures | the three commits | 256 |
+| `test_view_geometry`, whole | item 1's code, on the trunk at b58bd681 | 1,700 |
+
+The two later commits do not touch the file the last row tests. 24 faults were planted, one at a
+time: 11 in the yard, 10 in the plates and 3 in the band. All are caught. Two of the plates' were
+missed at first: one plant was too weak and was made stronger, and one showed a hole in my test,
+now mended.
+
+**Not run:** the whole suite, any other browser than Chromium, Windows, and the long days, since no
+file of the game's own is changed. Carried fault 146 stands: truth 7-284 on Python 3.13, not run
+for this.
+
+## 6. For its reader
+
+One reader is asked, for the view alone. For the lead and the owner: which of (a) and (b) for the
+pendant, and whether the platform is to be built.
 
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
