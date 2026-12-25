@@ -975,6 +975,40 @@ def test_the_officer_of_the_watch_answers_with_her_name_for_a_captain_not_on_dec
     assert not of_kind(v.crew.log, "hail.unanswered")
 
 
+@pytest.mark.parametrize("road", ("hailed by order", "a ship's first hail"))
+def test_the_officer_has_answered_before_the_line_that_wakes_the_captain(ships, road, monkeypatch):
+    """Who has her deck is asked as the hail comes. The player asleep below, and the hail's own
+    line wakes him and has him on the quarterdeck in that second (a stand-in for the sleep's mend,
+    which wakes a sleeper by any urgent line): her officer has answered with her name all the
+    same, by either road of a hail. The next hail finds him there, and is left to him."""
+    w, v = scene(ships)
+    man = w.people.captain
+    _player_asleep(w)
+    record = w.record
+
+    def wakes_him(severity, kind, *args, **kwargs):
+        e = record(severity, kind, *args, **kwargs)
+        if e.severity.value == "urgent" and man.needs.asleep:
+            w.needs.wake(man, None, "")
+        return e
+
+    monkeypatch.setattr(w, "record", wakes_him)
+    n = len(w.log)
+    if road == "hailed by order":
+        hailed_by_nancy(w)
+    else:
+        _a_cutter_closes(w)
+        w.run(65)
+    said = [e.text for e in list(w.log)[n:] if e.kind == "hail.answered"]
+    assert said == [f"Mr Pearce answers the hail: '{OURS}'."]
+    assert not man.needs.asleep and w.people.effective_place(man) == "quarterdeck"
+    n = len(w.log)
+    e = v.crew.submit(FROM_HER + "whither bound?", actor="the captain")
+    assert e.kind != "order.rejected", e.text
+    later = [e.kind for e in list(w.log)[n:] if e.kind.startswith("hail.")]
+    assert "hail.heard" in later and "hail.answered" not in later
+
+
 def test_a_captain_ashore_hears_nothing_of_a_hail_and_his_officer_answers_it():
     """The frigate at her anchor in Carrick Road and the player landed at Falmouth, hailed by a
     cutter whose captain a model holds: Mr Pearce answers with her name; nobody is sent for, for

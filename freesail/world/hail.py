@@ -355,6 +355,7 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
         false = doubt and under_false_colours(vessel, other_world)
         if false:
             heard += f"; {answer_wanted(other_world)}"
+        manned = somebody_has_her_deck(other_world)  # as the hail comes, before the line of it
         other_world.record(
             Severity.URGENT,
             "hail.heard",
@@ -372,7 +373,7 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
                 send_for_the_captain(other_world, heard)
             if model_holds_her(other_world):
                 _remember(other_world, hailer, said, tick)
-                answer = deck_answers(world, vessel, said, other_world, heard)
+                answer = deck_answers(world, vessel, said, other_world, heard, manned)
                 if answer is None:
                     return None
             elif false:
@@ -447,7 +448,13 @@ def somebody_has_her_deck(world: Any) -> bool:
 
 
 def deck_answers(
-    world: Any, vessel: Any, said: str, other_world: Any, heard: str, record: Any = None
+    world: Any,
+    vessel: Any,
+    said: str,
+    other_world: Any,
+    heard: str,
+    manned: bool,
+    record: Any = None,
 ) -> str | None:
     """**The deck answers for a captain who is not awake on it** (carried fault 320; the lead's
     word, nudge 516): a hail to a ship whose captain a model or the player holds, with none of
@@ -456,10 +463,13 @@ def deck_answers(
     voyage nor cargo. None where the answer is left to a person: one somebody holds is awake on
     her deck, or she shows colours not her own, and nobody but her captain gives a lie for her.
     Her captain is sent for by the rules' officer, as for any urgent line of the deck; where the
-    officer's station is held too, and its holder is not on deck, by the deck itself."""
+    officer's station is held too, and its holder is not on deck, by the deck itself. `manned`:
+    whether somebody had her deck (`somebody_has_her_deck`) **as the hail came**, asked before its
+    urgent line is written: the line may wake a sleeper and bring him up, and the officer has
+    answered by then."""
     from freesail.world import reports
 
-    if somebody_has_her_deck(other_world):
+    if manned:
         return None
     if reports._officer_held(other_world):
         send_for_the_captain(other_world, heard)
@@ -1028,6 +1038,7 @@ def player_hailed(world: Any, vessel: Any, said: str) -> list[tuple[Any, ...]]:
     tick = int(world.clock.tick)
     own = _own_id(world)
     heard = f"{_cap(_words_for(world, vessel))}, within hail, hails us: '{said}'"
+    manned = somebody_has_her_deck(world)
     _remember(world, str(vessel.id), said, tick)
     _stations_hear(world, heard)
     lines: list[tuple[Any, ...]] = []
@@ -1046,7 +1057,7 @@ def player_hailed(world: Any, vessel: Any, said: str) -> list[tuple[Any, ...]]:
     if body is None:
         return lines
     if model_holds_her(world):
-        answer = deck_answers(world, body, said, world, heard, record)
+        answer = deck_answers(world, body, said, world, heard, manned, record)
     elif not under_false_colours(body, world):
         answer = answer_by_table(world, body, said, other_world=world)
         who = _words_for(world, vessel)
