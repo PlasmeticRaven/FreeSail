@@ -281,6 +281,11 @@ def _parse(ship: Ship, text: str, vocab: Vocabulary | None = None) -> Order:
             f"the ship takes orders such as 'set the topsails' or 'steer south-west'."
         )
     if spec.object == "station":
+        from freesail.orders.stations import nobody_to_say_it_to
+
+        nobody = nobody_to_say_it_to(text, ship)
+        if nobody:
+            raise OrderError(nobody)
         raise OrderError(
             f"'{verb_phrase}' is said to an agent's station, and names one: ask the watcher "
             f"how the sails are drawing; stand down the watcher; show the watcher's journal."
