@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:59 UTC (399 at 1d6a3639 TAKEN AS NAMED: keep it BESIDE the merged tip, not in it; I merge it by its hash on the third stage; the play reader has it. The second stage waits only for the door's reader.) Nudge number: 602.
+Latest note: 2026-12-25, 11:14 UTC (THE DOOR's READER: PASS on 383 (b), 384 with 386, the frame, her own company, the sleep's last commit, 353's mend and the join's two places; NOT YET only on e8264afb and c0e2fecd, whose mends c60ee3da and d046defb it is reading. The whole run on the mended stage goes the moment it passes them.) Nudge number: 603.

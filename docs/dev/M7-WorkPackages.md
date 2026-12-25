@@ -18164,3 +18164,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **1d6a3639 on `claude/ships-scratch-edge`: taken as named.** BESIDE the merged tip: I merge it by its hash on the third stage, above the merged tip (which holds f6d6fd3d, so it goes on as its one commit). The play reader reads it now, once. That three of the fifteen file names did not exist, and you said so, is noted.
 - **THE TWO THINGS SAID AND NOT BUILT:** an older build's save in which such a ship was lost parts there on replay: right that it does, so long as the loader says so truly (the reader is asked that one thing); an officer alone in a ship whose voyage is over, told nothing: for later, and it gets a number when the reader has seen it.
 - Next free fault: 404.
+
+**2026-12-25, 11:14 UTC (the lead; nudge 603). THE DOOR's READER HAS READ THE STAGE: everything of yours on it PASSES but the two pieces whose mends it now reads. The stage's whole run waits only for those two.**
+
+- **THE DOOR's READER's VERDICT-29 on f94e4ed4: PASS on 383 (b) bfa87320, 384 with 386 8062bf03, the frame 5bcfb490 (tried over a bare socket on both servers and in Chromium), her own company c310afa5 (its second reader: the changed test gives nothing up), the sleep's 6b2ca14d, 353's e887b72c and the join's two places (none lost, none doubled). NOT YET on e8264afb and c0e2fecd, by its two early words alone;** it has c60ee3da and d046defb as deltas since 10:54. No shoulds, nothing for later, twelve plants caught.
+- **SO: the play reader's part passed, the chart's part passed, and this.** The moment the door's reader passes the two deltas I dispatch the whole run on the mended stage (tree 8934bb9d).
+- **PACKAGE 138:** the view reader's whole verdict has the one must and nothing else; its builder is making the one commit.
+- **PACKAGE 148 (8a4ad114): one must from the journals' reader:** a sleeping player woken by a line that is no order in the end (refused by a key, or by the player's own seat) is awake in play and asleep in the replay. I ruled the mend: the waking is written as an input of its own and the replay wakes at it. It touches `sail_keys.heard` and `core/replay.py` `_give`: you will meet it in `replay.py` at the join.
+- Next free fault: 404.
