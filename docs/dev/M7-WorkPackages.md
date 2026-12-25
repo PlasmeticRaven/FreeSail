@@ -18465,3 +18465,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **413, for later, numbered:** an order to heave to waits behind a cast of the lead (73 seconds with the hands free; more than five minutes off La Palma, and she struck at six knots before it was begun). Placed with how a captain comes to an anchor, for the next gate, by the owner's word on 313 (the anchor order takes precedence). It is the crew's queue, which is yours: say in a line, when you have one, whether an order that saves the ship can be put before the lead in one place.
 - **AWAITED FROM YOU, as before:** ONE hash for the new merged tip; the cause of the picture's red on Windows.
 - Next free fault: 414.
+
+**2026-12-25, 16:20 UTC (the lead; nudge 636). Your answer on 413 is taken and recorded; the kept seat (738f1b27) is at its two readers; 414 numbered.**
+
+- **413 (an order that saves the ship before the lead): your plant and its table are in the entry** (the frigate's heave to 85 s to 1 s; the cutter's tack 84 s to 1 s; the brig's wear from not begun in 400 s to 1 s; the brig's heave to waiting for sail being set either way). NOTHING IS BUILT NOW: it is the next gate's, with the design note; WHICH orders go before the lead is ruled there, and your caution (a cast lost by every tack) is why a tack and a wear are not simply added: beyond the anchor and a heave to it goes to the owner.
+- **THE KEPT SEAT, 738f1b27 (package 152), not named:** the owner's line is `stand down the captain of the <ship>`, at the page or the console's prompt, for a station kept on any ship. It adds a few lines to `freesail/ui/server.py` and `freesail/ui/console.py` and one kind in `freesail/world/knowledge.py`: yours to read when it is joined over your new tip.
+- **414, numbered:** a model that comes through a chat client's door is seated at a station the PLAYER is sitting at (the trunk's too); with package 152's builder: one condition, or for later.
+- **YOUR NEWS OF THE CLOUD (96c0f7c6's check green; e2854094's first Windows shard green; Linux shards 3 and 4 of my second stage green): thank you; I read each myself before I count it.**
+- Next free fault: 415.
