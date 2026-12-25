@@ -13,6 +13,7 @@ he did; and that a save made with the two places apart opens with one, his room.
 from __future__ import annotations
 
 import json
+import random
 from datetime import datetime
 
 import pytest
@@ -487,6 +488,75 @@ def test_an_older_save_of_a_player_woken_by_his_order_replays_as_it_was_played()
     again = replay.replay(json.loads(json.dumps(copy.save())), ship_factory)
     assert again.wakes_below_from == data["end_tick"] + 1
     assert again.people.captain.where == "cabin"
+
+
+@pytest.mark.parametrize("road", [replay.BY_TRANSCRIPT, replay.BY_ACTS])
+def test_an_older_save_of_a_player_who_slept_from_his_cabin_replays_as_it_was_played(road):
+    """The play's reader on 7b73af9c: `go below`, `sleep`, three minutes, and `set the jib`, which
+    the older build refused from the cabin. Replayed under this one it was obeyed, as an order given
+    from his cot, and the ship was another."""
+    w = at_sea("topsail-schooner", 13)
+    w.wakes_below_from = 10**9  # played under the rule before
+    w.run(3900)
+    assert w.submit("go below").kind != "order.rejected"
+    assert w.submit("sleep").kind == "needs.answer"
+    w.run(180)
+    refused = w.submit("set the jib")
+    assert refused.kind == "order.rejected" and "You are in the cabin" in refused.text
+    w.run(300)
+    data = _of_a_build_before(w.save())
+    copy = replay.replay(data, ship_factory, road=road)
+    assert copy.ship.sails["jib"].state == w.ship.sails["jib"].state
+    assert copy.log.digest() == w.log.digest()
+    assert not copy.people.captain.needs.asleep and copy.people.captain.where == "cabin"
+
+
+def _called(w) -> None:
+    w.record("urgent", "land.close", "Breakers right ahead!")
+    w.run(5)
+
+
+@pytest.mark.parametrize("where, held", [("shore", ""), ("hold", "hold")])
+def test_one_asleep_ashore_or_a_prisoner_is_woken_by_a_call_and_left_there(where, held):
+    """The two that the lead's nudge 569 leaves: there is no deck of theirs to take them to."""
+    w = at_sea("frigate-36", 20)
+    me = w.people.captain
+    w.needs.listen(lambda _e: None)
+    me.where, me.confined_to = where, held
+    w.needs.take_in_hand(me).awake_h = 18.0
+    assert w.submit("sleep").kind == "needs.answer" and me.where == where
+    w.run(30)
+    _called(w)
+    assert not me.needs.asleep and me.where == where
+
+
+def test_one_in_the_surgeons_hands_is_woken_by_a_call_and_left_there():
+    """The lead's ruling (nudge 576): nobody is carried from where he must be. A captain gravely
+    hurt, asleep below with the surgeon, was carried up with his wound undressed, and collapsed of
+    it. He wakes where he lies, is dressed there, and dressed he is carried up as any other."""
+    w = at_sea("frigate-36", 20)
+    me = w.people.captain
+    w.needs.listen(lambda _e: None)
+    hand = w.ship.extra["crew"].by_id[me.sailor_id]
+    w.health.hit(hand, False, random.Random(1), w.clock.tick, how="a fall from the gangway")
+    hand.wound = "grave"
+    w.run(30)
+    assert w.submit("go below to the surgeon").kind != "order.rejected" and me.where == "cockpit"
+    w.needs.take_in_hand(me).awake_h = 18.0
+    assert w.submit("sleep").kind == "needs.answer" and me.where == "cockpit"
+    w.run(30)
+    _called(w)
+    assert not me.needs.asleep and me.where == "cockpit"
+    assert not hand.dressed
+    for _ in range(120):
+        w.run(60)
+        if hand.dressed:
+            break
+    assert hand.dressed and me.where == "cockpit" and not getattr(me, "dead", False)
+    w.needs.take_in_hand(me).awake_h = 18.0
+    assert w.submit("sleep").kind == "needs.answer"
+    _called(w)
+    assert not me.needs.asleep and me.where == "quarterdeck"
 
 
 @pytest.mark.parametrize("road", [replay.BY_TRANSCRIPT, replay.BY_ACTS])
