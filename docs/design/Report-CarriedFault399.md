@@ -50,3 +50,19 @@ One commit above `3f0a1d37` (the far brain's test of nudge 607, which stands abo
 **The tests.** The voyage done in port with the real sale, in a world whose only port is Brest: sold once, then woken, asleep again, and let go. The course ended at sea: let go; and given another intent first. The old ship at her anchor. With the mark never read, 800 tons are sold in twenty minutes, and three of the five fail; the old ship's fails with the order of `1d6a3639`.
 
 **Run on `97cbabfb`** with the slow tests, on Windows: the guards by name and the twelve files above: **271 passed, none failed.**
+
+## The boats' reader's must: `4fb3889f` (nudge 610)
+
+One commit above `97cbabfb` and its report. **It brings all that is above.**
+
+**The must.** The player, seated as our officer of the watch, was sent over with the boat; she sailed home, and at her voyage's end, or at the region's edge, she was put out of the world with him in her. A model on the same visit was kept: `kept_by_a_station` read the harnesses, and the player's seat is not one.
+
+**The mend.** His seat is counted with them. And so is he himself, by his person, since he may be in her with no seat: our captain goes over by the boat, the page is turned back to follow his own ship, and the ship he is in sleeps far off. She was put out then as well.
+
+**The tests.** A trader the business drew; the boat; seated as our officer, and as our captain with no seat; the voyage's end, and the edge. All four fail without it.
+
+**Run on `4fb3889f`** with the slow tests, on Windows: the guards by name, the twelve files and `test_company_moved`: 360 passed; two failed, `test_company_moved` [xebec], which fail on this machine on the trunk as well.
+
+**Of `c60ee3da` by itself (the second stage):** the old ship hove to off her anchor was not to be met in play. No door seats a captain in a ship with no far brain, and her plan there is not empty. Forced by hand, she had moved a third of a cable in an hour.
+
+**Not played:** a man of ours who holds no station and is nobody's, aboard a ship that ends her voyage.
