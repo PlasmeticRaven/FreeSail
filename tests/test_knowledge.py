@@ -3193,26 +3193,82 @@ def test_an_older_save_hears_a_line_of_the_captains_book():
     assert not tools.told_order(w, s.station.name, "tack ship")
 
 
-@pytest.mark.parametrize("kind", ["agent.said", "agent.answered"])
-def test_an_older_save_hears_the_captains_answer_to_his_officer(kind):
-    """What else is in no list of the World's inputs: the answer of a model captain, or of the
-    player at the captain's seat, to what the officer asked. An older build kept it nowhere."""
+def test_an_older_save_hears_the_captains_answer_to_his_officer():
+    """What else is in no list of the World's inputs: a model captain's answer to what the officer
+    asked. An older build kept it nowhere but in the log."""
     w = world_at()
     s = _officer_seated(w)
     his, no = s.station.name, "No, do not tack ship"
     w.submit("you may tack ship")
     w.run(2)
-    data = {"question": "may I tack ship now", "station": "captain", "to": his, "text": no}
-    w.record("notable", kind, f"[captain] {no}", data=data)
+    data = {"question": "may I tack ship now", "station": "captain", "to": his}
+    w.record("notable", "agent.said", f"[captain] {no}", data=data)
     w.run(2)
     w.submit("you may wear ship")
     _of_an_older_build(w, s.agent, named=["tack ship", "wear ship"])
-    lapsed = reports.heard_at_load(w)
-    assert not tools.told_order(w, his, "tack ship") and tools.told_order(w, his, "wear ship")
     # a model's own words are not heard again (nudge 499), and what they may have ended is said
-    assert [("tack ship" in x, "wear ship" in x) for x in lapsed] == (
-        [(True, False)] if kind == "agent.said" else []
-    )
+    (lapsed,) = reports.heard_at_load(w)
+    assert "has lapsed: tack ship. The save is an older build's" in lapsed
+    assert not tools.told_order(w, his, "tack ship") and tools.told_order(w, his, "wear ship")
+
+
+ANSWERED = (
+    # what he had said before; the captain's answer to "may I tack ship"; whether the officer may
+    ("you may tack ship", "No, do not tack ship", False),
+    ("tell the officer to tack ship", "No, do not tack ship", False),
+    ("", "Yes, tack ship", True),
+    ("you may tack ship", "Yes, tack ship", True),
+)
+
+
+@pytest.mark.parametrize("before, answer, may", ANSWERED)
+def test_an_answer_of_the_captains_is_heard_in_a_replay_of_an_older_save(before, answer, may):
+    """The load's reader on 535fc8af (nudge 528), older than the round: a model captain's answer is
+    kept as a line, which the replay wrote in the log again and nobody heard; a leave he had taken
+    back in it stood."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    asked: list[int] = []
+
+    def asks_once(last, turns):
+        if asked or "the ship is commanded from it" not in str(last):
+            return reply("")
+        asked.append(1)
+        return reply("", call("submit_order", text="ask the captain whether I may tack ship"))
+
+    def answers(last, turns):
+        return reply("", call("answer", text=answer)) if last.get("question") else reply("")
+
+    s = Harness(w, officer(policy, world=w), Fake([asks_once], loop=True))
+    s.start()
+    his = s.station.name
+    if before:
+        w.submit(before)
+    w.run(2)
+    cap = Harness(w, captain(policy, 3600, world=w), Fake([answers], loop=True))
+    cap.start()
+    w.run(1300)
+    assert [e.text for e in w.log if e.kind == "agent.said" and answer in e.text]
+    assert tools.told_order(w, his, "tack ship") is may
+    data = json.loads(json.dumps(w.save()))
+    for older in (False, True):
+        if older:
+            _of_a_build_that_kept_no_leaves(data)
+        copy = replay.replay(data, ship_factory, road=replay.BY_ACTS)  # as an older build's is
+        assert copy.log.digest() == w.log.digest()
+        assert tools.told_order(copy, his, "tack ship") is may, older
+
+
+def _of_a_build_that_kept_no_leaves(d) -> None:
+    """What the older builds did not write in a station's acts, taken out of a save."""
+    if isinstance(d, dict):
+        for k in [k for k in d if str(k) in ("agent.leaves", "agent.bidden", "agent.ordered")]:
+            d.pop(k)
+    for v in d.values() if isinstance(d, dict) else d if isinstance(d, list) else ():
+        _of_a_build_that_kept_no_leaves(v)
 
 
 def test_an_older_save_hears_what_he_said_to_this_ships_officer_and_no_others():
@@ -3267,8 +3323,11 @@ def test_an_older_save_hears_the_words_of_the_second_the_station_was_taken_again
     s.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
     w.submit(f"tell the {his} to set the royals")
     w.submit("you may tack ship")
-    _of_an_older_build(w, s.agent, ["set the royals"], ["tack ship"])
-    assert reports.heard_at_load(w) == []
+    _of_an_older_build(w, s.agent, ["set the royals"], ["tack ship", "wear ship"])
+    # what the last holder had ended with him, as it does in play, and the load says so
+    (lapsed,) = reports.heard_at_load(w)
+    assert "has lapsed: wear ship. It was given before the station was last taken again" in lapsed
+    assert "does not show" not in lapsed
     assert s.agent.leaves_said() == ["set the royals", "tack ship"]
 
 
@@ -3289,6 +3348,43 @@ def test_a_fault_in_the_hearing_shuts_no_save(monkeypatch, tmp_path):
     copy, report = replay.load_report(path, ship_factory)
     assert report.how == "replay" and copy.log.digest() == w.log.digest()
     assert "what the captain had told her officers could not be read" in " ".join(report.words)
+
+
+def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(monkeypatch, tmp_path):
+    """The load's reader's second should on 535fc8af, ruled in (nudge 532): an older package's game,
+    which this build may not replay, was shut by such a fault. It opens, with no leave standing."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit("you may tack ship")
+    w.submit(f"tell the {his} to set the royals")
+    w.run(60)
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+
+    def broken(world):
+        raise KeyError("a leave of no kind")
+
+    def refused(data, path="", replay_anyway=False, why=""):
+        raise replay.ReplayRefused(replay.LoadReport(str(path), "refused", {}, False))
+
+    monkeypatch.setattr(reports, "heard_at_load", broken)
+    monkeypatch.setattr(replay, "check_replay", refused)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and copy.log.digest() == w.log.digest()
+    said = " ".join(report.words)
+    assert "What the captain had told her officers could not be read" in said
+    assert f"No leave the captain had given the {his} stands" in said
+    assert not tools.told_order(copy, his, "tack ship")
+    assert not tools.told_order(copy, his, "set the royals")
+    # the officer is told as well, and what he is told from here is heard
+    assert any("No leave the captain had given" in n for n in copy.agents[his].agent.notices)
+    copy.submit(f"tell the {his} to set the royals")
+    assert tools.told_order(copy, his, "set the royals")
+    assert not tools.told_order(copy, his, "tack ship")
 
 
 def test_an_older_saves_word_the_log_does_not_show_is_no_leave():
@@ -3845,6 +3941,10 @@ HELD = (
     "{}, but only at my bidding",
     "{}, but not till I come up",
     "{}, but not till I say",
+    # ...and "until" with a "not" (nudge 531); "you have my word" with no "only" before it
+    "{}, but not till the captain says",
+    "{}, but not until you hear from me",
+    "{} when you have my word",
 )
 # The four places where a class gives way: the leave that stands there, and beside each a "no", a
 # taking back or a waiting that does not (the local reader's M1 is the last of them)
@@ -3861,6 +3961,14 @@ GIVES_WAY = (
     ("{} when she is close", "when she is close do not wear ship, or {}"),
     ("{} until she comes up", "until I come up do not wear ship, set the jib, or {}"),
     ("{} because it blows", "because it blows no one is to set the jib and {}"),
+    # "until" is how long, and "not until" a wait (the lead's correction, nudge 531)
+    ("{} until I tell you otherwise", "{}, but not until I tell you"),
+    ("{} until you hear from me", "wait until you hear from me to {}"),
+    ("{} until I say", "do not {} until I say"),
+    ("{} at once, by the captain's order", "{} by the captain's leave"),
+    ("{} by my order", "{} by my order only"),
+    ("{} when you have my boat alongside", "{} when you have my order"),
+    ("set the jib or {}", "do not set the jib or {}"),
 )
 
 
@@ -3886,6 +3994,7 @@ def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked)
     # wait for his word (the lead's ruling, nudge 516)
     assert not [w for w in (*BARRED, *HELD) if may("{}", w)]
     assert not [w for w, _no in GIVES_WAY if not may(w)]
+    assert not [w for w, _no in GIVES_WAY if not may("{}", w)]  # nor is an older leave ended
     assert not [w for _yes, w in GIVES_WAY if may(w) or may("{}", w)]
 
 

@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import re
 import weakref
+from collections.abc import Iterator
 from typing import Any
 
 from freesail.core.events import Severity
@@ -982,30 +983,61 @@ def heard_at_load(world: Any) -> list[str]:
     he spoke has his words heard again there and then, and what lapses by it is said, to the player
     and to the station."""
     out = []
-    for hull in (getattr(world, "hulls", None) or {}).values():
-        ship = getattr(hull, "ship", None)
-        held = [*(hull.__dict__.get("agents") or {}).values()]
-        if getattr(world, "player_seat", None) is not None and world.player_seat.world is hull:
-            held.append(world.player_seat)
-        for h in held:
-            a = h.agent
-            if not hasattr(ship, "parts") or not _gives_orders(a) or a.leaves is not None:
-                continue
-            if a.released:
-                continue  # nobody's, and what he allowed ended as it was left
-            lapsed = _heard_again(ship, a)
-            if lapsed:
-                said = (
-                    f"Leave the captain had given the {h.station.name} has lapsed: "
-                    f"{'; '.join(lapsed)}. The save is an older build's, and does not show whether "
-                    "he took it back since. It is to be asked for again."
-                )
-                out.append(said)
-                a.notices.append(said)
+    for ship, h in _officers_held(world):
+        a = h.agent
+        if a.leaves is not None:
+            continue
+        lapsed, taken_again = _heard_again(ship, a)
+        if lapsed:
+            why = (
+                "It was given before the station was last taken again, and ended with the one "
+                "who had it then"
+                if taken_again
+                else "The save is an older build's, and does not show whether he took it back since"
+            )
+            said = (
+                f"Leave the captain had given the {h.station.name} has lapsed: "
+                f"{'; '.join(lapsed)}. {why}. It is to be asked for again."
+            )
+            out.append(said)
+            a.notices.append(said)
     return out
 
 
-def _heard_again(ship: Any, agent: Any) -> list[str]:
+def no_leave_at_load(world: Any) -> list[str]:
+    """For a checkpoint whose stations' words cannot be heard again, of a game that this build may
+    not replay: no leave of the captain's stands, and each is told so. A load is never lost to a
+    fault in the hearing (the lead's nudge 532)."""
+    out = []
+    for _ship, h in _officers_held(world):
+        a = h.agent
+        a.bidden, a.leaves, a.ordered, a.heard_upto = [], [], [], 0
+        a.allowances = {}
+        a.__dict__.pop("grants", None)
+        said = (
+            f"No leave the captain had given the {h.station.name} stands: it could not be read "
+            "from this save. It is to be asked for again."
+        )
+        out.append(said)
+        a.notices.append(said)
+    return out
+
+
+def _officers_held(world: Any) -> Iterator[tuple[Any, Any]]:
+    """Every station held, a model's or the player's seat, that gives a ship's orders by the
+    captain's leave: (the ship it is in, its harness). One let go is nobody's, and what he allowed
+    ended as it was left."""
+    seat = getattr(world, "player_seat", None)
+    for hull in (getattr(world, "hulls", None) or {}).values():
+        ship = getattr(hull, "ship", None)
+        held = [*(hull.__dict__.get("agents") or {}).values()]
+        if seat is not None and seat.world is hull:
+            held.append(seat)
+        if hasattr(ship, "parts"):
+            yield from ((ship, h) for h in held if _gives_orders(h.agent) and not h.agent.released)
+
+
+def _heard_again(ship: Any, agent: Any) -> tuple[list[str], bool]:
     """The leave of a station whose checkpoint is from before it was kept as he spoke: what he was
     told in one list and what he was allowed by name in another, with nothing to say which came
     last. The log has each in its turn, whoever spoke for him: the captain at the prompt, a standing
@@ -1016,7 +1048,8 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     A model captain's words, his answers among them, are in neither list, and only the log shows
     that there were any: what was given before the last of them may have been taken back by it. That
     lapses, and so does whatever the log does not date (the lead's ruling of 24 December 2026: a
-    leave taken back never stands again after a load). Returns the orders whose leave has lapsed."""
+    leave taken back never stands again after a load). Returns the orders whose leave has lapsed,
+    and whether that is because the station has been taken again since."""
     from freesail.agents.agent import Grant
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
@@ -1030,7 +1063,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
     agent.allowances = {}
     if not left and not named:
-        return []
+        return [], False
     turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
     dated, unkept, taken_again = set(), False, False
     mine = str(getattr(getattr(agent, "station", None), "name", "") or "")
@@ -1050,9 +1083,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
         if e.kind == "agent.said" and answers and data.get("question"):
             unkept = True  # a model captain's answer to him, a word of his like any other
             break
-        if e.kind == "agent.answered" and answers:
-            turns.append(("told", None, str(data.get("text") or "")))  # the player's, at the seat
-        elif e.kind == "agent.told" and data.get("station") == mine:
+        if e.kind == "agent.told" and data.get("station") == mine:
             if data.get("speaker") == "captain":
                 unkept = True
                 break
@@ -1093,7 +1124,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
             else:
                 gone = [g for g in agent.grants if grant.key and g.key == grant.key]
                 disallow_by_name(ship, agent, grant, words, gone)
-    return lapsed
+    return lapsed, taken_again
 
 
 def _speaks_for_him(actor: Any) -> bool:

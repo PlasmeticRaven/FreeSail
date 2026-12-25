@@ -137,18 +137,22 @@ _HIS_ORDER = re.compile(r"\b(?:orders?|leave|permission|word|command) (?:for you
 _NOT_THIS = re.compile(r"(?i)\b((?:do not|don['\u2019]?t|never|by no means|on no account))\s*:\s*")
 _FIRST = re.compile(r"\b(?:before you|hold till|hold until)\b")  # "call me before you tack ship"
 # (c) What holds an order for the captain's word, his own or "the captain's": no leave till he gives
-# it, and what he had given before is held with it, for his latest word governs. "Till I come up"
-# and "when she is round" hold nothing; nor does an "only" after the order that is not of his word
-# ("come up a quarter point only"), as captains have said it
-_THEN = "(?:when|whenever|once|if|as soon as|unless|after|the moment|till|until)"
+# it, and what he had given before is held with it, for his latest word governs. "Until" says how
+# long an order lasts ("heave to until you hear from me") and holds one only after a "not" or a
+# "wait"; "by my order" gives it, and "by my leave" waits. "Till I come up" and "when she is round"
+# hold nothing; nor does an "only" after the order that is not of his word ("come up a quarter
+# point only"), as captains have said it
+_THEN = "(?:when|whenever|once|if|as soon as|unless|after|the moment|not till|not until)"
+_WORD = r"(?:\w+ )?(?:order|word|command|signal|mark|leave|call|say so)"
 _HIS_WORD = (
     r"(?<!not )(?<!don t )wait\w* (?:for|till|until)"
     r"|(?:when|whenever|once|if|as soon as|unless|after|the moment) i"
-    r"|(?:till|until) i (?:say|tell|call|give|order)|not (?:before|till|until) i|not without my"
+    r"|not (?:before|till|until) i|not without my"
     rf"|{_THEN} the captain (?:says|gives|tells|orders|calls|bids)"
-    rf"|{_THEN} you (?:have|ve|hear|get|receive)(?: \w+){{0,2}} (?:me|my|the captain s)"
-    r"|(?:on|at|by|with|for) my (?:\w+ )?(?:order|word|command|signal|mark|leave|say so|call)"
-    r"|(?:on|at|by|with) the captain s (?:\w+ )?(?:order|word|command|signal|mark|leave|call)"
+    rf"|{_THEN} you (?:have|ve|hear|get|receive)(?: \w+){{0,2}}"
+    rf" (?:me|(?:my|the captain s) {_WORD})"
+    rf"|(?:on|at|with|for) my {_WORD}|(?:on|at|with) the captain s {_WORD}"
+    r"|by (?:my|the captain s) (?:\w+ )?(?:leave|(?:order|word|command) only)"
     r"|(?:when|if|as|unless) (?:told|called|ordered|bid)|leave it to me|for me to"
 )
 # "Only at my bidding", "only after asking me"
@@ -181,6 +185,7 @@ _HIMSELF = re.compile(
 _THEM = re.compile(r"\b(?:you|we)\b")
 _TURNS = re.compile(r"^(?:but|only|instead)\b")
 _PARTS = re.compile(r"(,|\band then\b|\bthen\b|\band\b|(?=\bbut\b))")
+_OR = re.compile(r"(?i)(\bn?or\b)(?! not\b)")
 # "Belay that", however he goes on ("directly", "sir", "that order to tack"), but of a thing of the
 # ship's ("belay that jib halliard"); "as you were saying" is talk
 _TAKEN_BACK = re.compile(
@@ -346,16 +351,25 @@ class _Clause(NamedTuple):
     joint: str  # the word or comma before it
 
 
+def _in_parts(sentence: str) -> Iterator[str]:
+    """What `_clauses` goes by: the sentence at its commas, "and"s and "then"s, and at an "or" once
+    something is forbidden ("do not set the royals or tack ship")."""
+    no = False
+    for part in _PARTS.split(sentence):
+        no = no or _FORBID.search(_norm(part or "")) is not None
+        yield from _OR.split(part) if no else (part,)
+
+
 def _clauses(sentence: str) -> list[_Clause]:
-    """A sentence in clauses. "And" and "then" carry on what forbids; a comma begins afresh ("do not
-    wait for me, tack ship"), but after a bare "do not" and in a list with an "or"."""
+    """A sentence in clauses. "And", "then" and "or" carry on what forbids; a comma begins afresh
+    ("do not wait for me, tack ship"), but after a bare "do not" and in a list with an "or"."""
     out: list[_Clause] = []
     listed = re.search(r",\s*(?:or|nor)\b", sentence) is not None
     forbidden = himself = held = alone = False
     joint = ""
-    for part in _PARTS.split(sentence):
+    for part in _in_parts(sentence):
         c = _norm(part or "")
-        if not c or c in ("and", "then", "and then"):
+        if not c or c in ("and", "then", "and then", "or", "nor"):
             joint = str(part or "").strip() or joint
             continue
         if _TURNS.match(c):
