@@ -3350,7 +3350,10 @@ def test_a_fault_in_the_hearing_shuts_no_save(monkeypatch, tmp_path):
     assert "what the captain had told her officers could not be read" in " ".join(report.words)
 
 
-def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(monkeypatch, tmp_path):
+@pytest.mark.parametrize("general", [False, True])
+def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(
+    general, monkeypatch, tmp_path
+):
     """The load's reader's second should on 535fc8af, ruled in (nudge 532): an older package's game,
     which this build may not replay, was shut by such a fault. It opens, with no leave standing."""
     from freesail.api.session import ship_factory
@@ -3359,6 +3362,8 @@ def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(monkeypatc
     w = world_at()
     s = _officer_seated(w)
     his = s.station.name
+    if general:
+        w.submit("you may work the ship")
     w.submit("you may tack ship")
     w.submit(f"tell the {his} to set the royals")
     w.run(60)
@@ -3377,11 +3382,13 @@ def test_a_fault_in_the_hearing_opens_a_save_that_may_not_be_replayed(monkeypatc
     assert report.how == "checkpoint" and copy.log.digest() == w.log.digest()
     said = " ".join(report.words)
     assert "What the captain had told her officers could not be read" in said
-    assert f"No leave the captain had given the {his} stands" in said
+    assert f"Nothing the captain had told or allowed the {his} by name stands" in said
+    assert ("general authority to work the ship stands" in said) is general
+    assert copy.agents[his].agent.general is general
     assert not tools.told_order(copy, his, "tack ship")
     assert not tools.told_order(copy, his, "set the royals")
     # the officer is told as well, and what he is told from here is heard
-    assert any("No leave the captain had given" in n for n in copy.agents[his].agent.notices)
+    assert any("by name stands" in n for n in copy.agents[his].agent.notices)
     copy.submit(f"tell the {his} to set the royals")
     assert tools.told_order(copy, his, "set the royals")
     assert not tools.told_order(copy, his, "tack ship")

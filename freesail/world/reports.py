@@ -1006,18 +1006,19 @@ def heard_at_load(world: Any) -> list[str]:
 
 def no_leave_at_load(world: Any) -> list[str]:
     """For a checkpoint whose stations' words cannot be heard again, of a game that this build may
-    not replay: no leave of the captain's stands, and each is told so. A load is never lost to a
-    fault in the hearing (the lead's nudge 532)."""
+    not replay: nothing that he told or allowed by name stands, and each is told so, and of the
+    general authority that he has still (nudge 539). A load is never lost to a fault in the hearing
+    (the lead's nudge 532)."""
     out = []
     for _ship, h in _officers_held(world):
         a = h.agent
-        a.bidden, a.leaves, a.ordered, a.heard_upto = [], [], [], 0
-        a.allowances = {}
-        a.__dict__.pop("grants", None)
+        a.end_leave()
         said = (
-            f"No leave the captain had given the {h.station.name} stands: it could not be read "
-            "from this save. It is to be asked for again."
+            f"Nothing the captain had told or allowed the {h.station.name} by name stands: it "
+            "could not be read from this save. It is to be asked for again."
         )
+        if a.general:
+            said += " His general authority to work the ship stands."
         out.append(said)
         a.notices.append(said)
     return out
