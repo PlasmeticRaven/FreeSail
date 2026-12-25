@@ -2195,7 +2195,16 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         text = str(args.get("text", ""))
         given, guess = sail_keys.door_order(world, text, f"the {station}")
         if guess is not None:
-            return sail_keys.refused(world, text, guess).text
+            # the station's own tool on the copy the door tries the order on, so that the answer
+            # is the one this station is given for a name nothing answers to (carried fault 175)
+            told = sail_keys.refused(
+                world,
+                text,
+                guess,
+                f"the {station}",
+                give=lambda w, said: tool.fn(w, station, **{**args, "text": said}),
+            )
+            return sail_keys.served(world, told if isinstance(told, str) else told.text)
         args["text"] = given
     try:
         if director:
