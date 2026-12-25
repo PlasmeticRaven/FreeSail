@@ -1,0 +1,22 @@
+# The reader's probes
+
+Scripts I wrote to try a builder's work, as they stood. They are rough: each was written for one reading, against one stage, and may not run on a later one. They change nothing of the game. What they write is a save, a picture or a list in a scratch folder.
+
+**To run one.** Copy this folder to `/tmp/probes` (some scripts name each other there), go to the root of a worktree of the stage, and:
+
+    PYTHONPATH=/tmp/probes/p15:. python /tmp/probes/p15/far.py 9km 13km
+
+Many take a scratch folder as their first argument. Read a script before you run it. The first lines say what it takes.
+
+| Folder | The reading | Most likely to be of use again |
+|---|---|---|
+| `p1-6` | verdicts 1 to 6, the view | |
+| `p7`, `p8` | verdicts 7 and 8: opening the page, the pace | `p8/fleet.py`, ships put round her |
+| `p9` | verdicts 9 and 9b | |
+| `p10` | verdict 10: St Malo, the audit's check (k) | `edge.py`, the best way by water; `pairs3.py`, a ship made from port to port |
+| `p11` | verdicts 11 and 12 | |
+| `p13` | verdicts 13 and 13b: a leaving for good in a save | `b.py`, saves of saves by both roads; `f.py`, a load run on; `t.py`, a leaving that fails at each place |
+| `p14` | verdict 14: St Malo again | `seeds.py`, a region peopled under many seeds; `prom.py`, a merchantman met near; `ret.py`, is a far ship ever on the land |
+| `p15` | verdicts 15 and 15b: the views from her deck | `lib.py`, a picture drawn from a request; `meas.py`, where a ship should be in it; `foc.py`, a picture with her and without her; `dn.py` and `cmp.py`, two stages compared |
+
+**Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
