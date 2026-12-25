@@ -66,3 +66,15 @@ One commit above `97cbabfb` and its report. **It brings all that is above.**
 **Of `c60ee3da` by itself (the second stage):** the old ship hove to off her anchor was not to be met in play. No door seats a captain in a ship with no far brain, and her plan there is not empty. Forced by hand, she had moved a third of a cable in an hour.
 
 **Not played:** a man of ours who holds no station and is nobody's, aboard a ship that ends her voyage.
+
+## The play reader's third must, and carried fault 408: `c92bbc9d` (nudges 611, 615 and 619)
+
+Two commits above `4fb3889f` and its report, `0534493d` and `c92bbc9d`. **`c92bbc9d` brings all that is above.**
+
+**The must (`0534493d`).** Her passage over, a brig was kept at Brest for the officer in her; a captain took his station and shaped a course for Falmouth; both let go, and she was gone from the world under way. That her voyage was over was kept with her intent alone. It is kept with the plan she lay with as well (`Vessel.kept_with`): under another plan, whoever gave it, she sails on, and wherever she comes to an anchor in a port by it she has gone in, and sells nothing again. The test is the reader's scene, in port and at sea; both fail without it.
+
+**408 (`c92bbc9d`).** Our master, sent over with the boat, was gone from the world with a brig whose voyage ended: our log said only that she was out of sight, "where is the master" had him on the quarterdeck, and no order brought him home; the same on the trunk. A ship is kept for a person whose home is the player's ship as for the player (`_has_one_of_ours`), and goes when he has left her. A man turned over to another ship has another home and does not keep her. A man of ours whose station is let go aboard her is covered: played.
+
+**The boats' reader's should (nudge 619)** is no line of its own any more: our captain, whom nobody plays, a visitor in a second ship, keeps her because he is ours, by design. The player's own person is asked for beside the home, for the one whose home is another ship than the player's.
+
+**Run on `c92bbc9d`** with the slow tests, on Windows: the guards by name and fourteen files (`test_captive` and `test_prize_court` with the twelve above): **299 passed, none failed.**
