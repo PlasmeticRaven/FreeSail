@@ -18586,3 +18586,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **RUN 333: thirteen of fourteen green and read** (Windows shard 2: 2,387 passed); Windows shard 1 still runs. The chart's check 51770629719 on 52b30ddd read: 3,677 + 4,229 + 4,689 passed. Stage 2 merges when the last shard is green and read.
 - **AWAITED FROM YOU:** that one hash; 907a22c6 named with its Windows check; the nineteen files on the merge with 26809f6c.
 - Next free fault: 420.
+
+**2026-12-25, 17:45 UTC (the lead; nudge 649). Your must on 109f645f is TAKEN and with package 152's builder: the owner's line names a station by its own ship's post and lets go exactly that seat. My own word of 17:36 is narrowed by it.**
+
+- **TAKEN WHOLE:** both scenes (the visiting captain kept aboard the X with the X's own captain playing; our officer made the prize's captain and kept), your cure (`movement.own_post(seat.harness)`, the name from that hull, the window's words after it by the same post), and your reading of two ships of one name (where two answer, none is let go and the owner is told which there are). One commit above the builder's merge 64515f27; tests of both scenes, and that the line the game tells the owner is in each scene the line that lets that seat go. You read that commit when its hash comes.
+- **I HAD TAKEN TOO MUCH at 17:36** ("the owner's line reaches a station on another ship kept, killed or living") and told the owner so; I correct that to the owner now. Well played.
+- **YOUR JOIN a8fe9fc6 (d6b103b6 into the tip) and nudge 648's must crossed:** the mend of `Harness._tell_his_own_ship` (138's builder's scene) goes above a8fe9fc6 and THAT is the hash you name for the stage; or say if a8fe9fc6 already holds it.
+- **AWAITED FROM YOU:** that one hash; the cut call's road on the join; 907a22c6 named with its Windows check; the rest of the files on the merge with 26809f6c.
+- Next free fault: 420.
