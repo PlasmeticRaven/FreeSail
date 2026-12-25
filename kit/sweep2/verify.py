@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 import re
 s=open("/home/user/wt-kit/docs/design/Report-Package147-DepthSweep.md").read(); files=port_files()
 N={"Morlaix":"morlaix","Naples":"naples","Alderney":"alderney","St Peter Port":"st-peter-port","Almería":"almeria","Ivica":"ivica","Le Havre":"le-havre","La Rochelle":"la-rochelle","Maddalena":"maddalena","Tarifa":"tarifa","St Paul's Bay":"st-pauls-bay","Leghorn":"leghorn","Licata":"licata","Bizerta":"bizerta","Dunkirk":"dunkirk","Horta":"horta","Le Palais":"le-palais","La Goletta":"la-goletta","Carloforte":"carloforte","Tangier":"tangier","Porto Farina":"porto-farina","San Sebastian de la Gomera":"san-sebastian-de-la-gomera","Collo":"collo","Reggio":"reggio","Gaeta":"gaeta","Angra":"angra","Girgenti":"girgenti","Trapani":"trapani","San Fiorenzo":"san-fiorenzo","Tabarka":"tabarka","Lagos":"lagos","Bona":"bona","Cagliari":"cagliari","Augusta":"augusta","Santa Cruz de Tenerife":"santa-cruz-de-tenerife"}

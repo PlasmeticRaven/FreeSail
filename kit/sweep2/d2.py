@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288
 fit("girgenti",(7,10),[("girgenti-mole",0,360,2050,2600)],say=5)
 fit("trapani",(8,10),[("colombaia-light",0,360,150,950)],say=5,apart=100)

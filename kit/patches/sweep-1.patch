@@ -1,0 +1,616 @@
+From f599c0f391c4f9eaf30cabfda97ba37c735ffa8a Mon Sep 17 00:00:00 2001
+From: the chart session <charts@freesail.invalid>
+Date: Fri, 25 Dec 2026 16:55:49 +0000
+Subject: [PATCH] The depth sweep, batch 1: Morlaix, San Sebastian de la Gomera
+ and Collo in their pilots' water [skip ci]
+
+The chart's share of carried fault 359, over carried fault 352. Three marks
+that stood in too little water, or on the edge of it, go to their pilots' own
+words where a frigate floats on her whole circle, and come off the list of
+truth 7-1123. Truth 7-1126 holds each port's mark to the water of its own
+figure. Collo's figure is twelve fathoms for thirteen, and its file says
+which of Berard's words cannot be kept, and why (carried fault 415). Morlaix's
+way in has one mark more. Data and tests; no tile is built.
+
+Morlaix's old mark is kept in the test of the berth search, as the one place
+that finds a search made on the first grid alone.
+
+Report: docs/design/Report-Package147-DepthSweepBuilt.md
+
+---
+ data/charts/features/canaries.yaml            |  5 +-
+ data/charts/features/channel-west.yaml        |  6 +-
+ data/charts/features/sardinian-sea.yaml       | 10 +-
+ data/charts/manifest.yaml                     |  2 +-
+ data/ports/collo.yaml                         | 28 ++++--
+ data/ports/morlaix.yaml                       | 28 ++++--
+ data/ports/san-sebastian-de-la-gomera.yaml    | 12 ++-
+ .../Report-Package147-DepthSweepBuilt.md      | 42 ++++++++
+ tests/test_laid_afloat.py                     | 97 ++++++++++++-------
+ tests/test_measuring.py                       |  9 +-
+ tests/test_ports.py                           | 96 ++++++++++++++++--
+ 11 files changed, 254 insertions(+), 81 deletions(-)
+ create mode 100644 docs/design/Report-Package147-DepthSweepBuilt.md
+
+diff --git a/data/charts/features/canaries.yaml b/data/charts/features/canaries.yaml
+index 30b0bb439..b964f0274 100644
+--- a/data/charts/features/canaries.yaml
++++ b/data/charts/features/canaries.yaml
+@@ -599,13 +599,14 @@ features:
+     kind: road
+     name: the bay of St. Sebastian
+     modern: the anchorage off San Sebastián de La Gomera
+-    lat_deg: 28.0880
+-    lon_deg: -17.1060
++    lat_deg: 28.08764
++    lon_deg: -17.10529
+     height_m: 0
+     depth_fathoms: 12
+     bottom: "sand"
+     source: "Purdy 1825, p. 219 (Glas): anchor at a convenient distance from the shore in 15 to 7 fathoms; moor with a large scope, for the land wind frequently blows hard and may blow a ship out of the bay; the best berth where a full view may be had along the main street, about a cable's length from the beach; stand close in with the north point, for the land wind is too scanty to fetch the berth, better come in with the sea breeze about noon; the bottom JUDGEMENT"
+     says: "The bay of St. Sebastian: anchor a cable off the beach with the main street open, in seven to fifteen fathoms, and moor with a long scope, for the land wind blows hard out of the valley; come in on the sea breeze after noon."
++    fix: 'moved 80 m east-south-east, a cable off the beach as Glas has it, in 21 m (14 before), where a frigate has room to swing (package 147, the depth sweep)'
+ 
+   - id: gomera-high-land
+     kind: hill
+diff --git a/data/charts/features/channel-west.yaml b/data/charts/features/channel-west.yaml
+index 315f1a956..e18a2bc61 100644
+--- a/data/charts/features/channel-west.yaml
++++ b/data/charts/features/channel-west.yaml
+@@ -2434,12 +2434,12 @@ features:
+     kind: anchorage
+     name: the river of Morlaix
+     modern: the Morlaix river below Carantec
+-    lat_deg: 48.6704
+-    lon_deg: -3.8800
++    lat_deg: 48.67050
++    lon_deg: -3.88220
+     height_m: 0
+     depth_fathoms: 6
+     bottom: "mud and sand"
+-    fix: "Faden: from the small island off the eastern point proceed up till you are above the point on the other side; placed on this region's grid in 8 m, the deepest water within the entrance (the river shoals to under 5 m above it in the grid); the bottom judgement"
++    fix: "Faden: from the small island off the eastern point proceed up till you are above the point on the other side; placed on this region's grid in 8 m, the deepest water within the entrance (the river shoals to under 5 m above it in the grid); the bottom judgement; then 160 m west, from the deep's edge into its middle, 12 m, Faden's six or seven fathoms with room to swing (package 147, the depth sweep)"
+     source: "Faden 1793, 'Morlaix', p. 44: steer for the northernmost point on the east side of the entrance of Morlaix bay W S W till within a mile of its rocks, then S by W for the small island off the point on the east side of the river's entrance, leaving all the rocks with beacons to larboard and the Reguel Islands with Women's Island to starboard, and anchor in 6 or 7 fathoms; the flood comes from the N W"
+     says: "The river of Morlaix within the entrance, six or seven fathoms: the rocks with beacons on the larboard hand going in, and a pilot wanted, for all the ports of this coast are tide-ports."
+ 
+diff --git a/data/charts/features/sardinian-sea.yaml b/data/charts/features/sardinian-sea.yaml
+index 55e682a65..c838f8836 100644
+--- a/data/charts/features/sardinian-sea.yaml
++++ b/data/charts/features/sardinian-sea.yaml
+@@ -219,14 +219,14 @@ features:
+     kind: anchorage
+     name: the bay of Collo
+     modern: 'the bay of Collo'
+-    lat_deg: 36.9964
+-    lon_deg: 6.5848
+-    fix: 'moved 460 m to the grid''s water of half the pilot''s depth'
++    lat_deg: 36.99293
++    lon_deg: 6.58718
++    fix: 'moved 460 m to the grid''s water of half the pilot''s depth; then 440 m south-south-east, into twelve fathoms with the town north-west by west; Bérard''s mosque NNW cannot be kept, for on that line the chart has seven at the most: its ground off the town is shoaler than the survey of 1913 has it, 10 and 11 fathoms two cables off (carried fault 415) (package 147, the depth sweep)'
+     height_m: 0
+-    depth_fathoms: 13
++    depth_fathoms: 12
+     bottom: mud
+     source: 'Berard 1837, p. 118: the bay of Collo gives shelter from the NW round to the W; small craft before the town sheltered from almost all winds; a bottom of very good holding; anchor in 14 and 15 brasses of mud, the mosque bearing NNW; the north-easters send in a great swell; Purdy 1840, p. xxxv: good shelter for small vessels with N.W. and westerly winds, the ground holds well; Derrotero 1849, p. 257: 15 to 18 brazas sand and mud; Lamberti 1844, p. 228: moored to the shore in 14 braccia, weed and gravel'
+-    says: 'The bay of Collo, thirteen fathoms of mud of very good holding, sheltered from the westerlies; a north-easter sends in a great swell.'
++    says: 'The bay of Collo, twelve fathoms of mud of very good holding, sheltered from the westerlies; a north-easter sends in a great swell.'
+ 
+   # ---------------------------------------------------------------------------
+   # Stora and Cape de Fer (the harbour patch stora)
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index dee84073a..5789cd094 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: c3602f6f607f926c
++build_hash: 9c0af7e320e28ec3
+ levels:
+   '0':
+     cell_sec: 150.0
+diff --git a/data/ports/collo.yaml b/data/ports/collo.yaml
+index a80c20e93..1c37397b2 100644
+--- a/data/ports/collo.yaml
++++ b/data/ports/collo.yaml
+@@ -15,6 +15,14 @@
+ # The datum: UNVERIFIED; the modern port in the grid.
+ #
+ # The stance. The regency of Algiers' (the nations table, `algiers`), neutral to a King's ship as to every flag the table has. Its corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade. Decision 67: what is true of the port only for some years is said with its years; the French conquest of the 1830s, after the range, is said and not written as a row.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost. Bérard anchors in 14 and 15 brasses with the mosque NNW, and the Derrotero in 15 to 18
++# brazas with the town NW: the mark has the depth, twelve fathoms, and the town north-west by
++# west. The mosque NNW cannot be kept: on that bearing the chart has seven fathoms at the most.
++# The Admiralty's survey of 1913 (p. 391) has 10 and 11 fathoms two cables from the town, where
++# the chart has land or under one: the ground is wrong there, and is not mended here (carried
++# fault 415).
+ 
+ id: collo
+ name: Collo
+@@ -25,20 +33,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: collo-road
+   name: the bay of Collo
+-  lat_deg: 36.9964
+-  lon_deg: 6.5848
+-  depth_fathoms: 13
++  lat_deg: 36.99293
++  lon_deg: 6.58718
++  depth_fathoms: 12
+ anchorage:
+   feature: collo-road
+   name: the bay of Collo
+-  lat_deg: 36.9964
+-  lon_deg: 6.5848
++  lat_deg: 36.99293
++  lon_deg: 6.58718
+ mooring:
+   feature: collo-road
+-  name: in the bay, the mosque bearing NNW
+-  lat_deg: 36.9964
+-  lon_deg: 6.5848
+-  depth_fathoms: 13
++  name: in the bay, the mosque bearing NW by W
++  lat_deg: 36.99293
++  lon_deg: 6.58718
++  depth_fathoms: 12
+   bottom: mud
+ shore:
+   feature: collo
+@@ -64,7 +72,7 @@ pilot:
+   words:
+     channel: "From Cape Bougaroun steer south-west into the bay; the passage inside the island of Collo is clean."
+     marks: "The great mountain behind the bay; the town of stone houses with tiled roofs, its mosque."
+-    anchorage: "Anchor in thirteen fathoms of mud with the mosque bearing north-north-west; the holding is very good and the westerlies cannot reach you, but a north-easter sends in a great swell."
++    anchorage: "Anchor in twelve fathoms of mud with the mosque bearing north-west by west; the holding is very good and the westerlies cannot reach you, but a north-easter sends in a great swell."
+     tide: "No tide to speak of; the current outside runs east along the coast to Cape Bougaroun and fails there."
+ 
+ tide:
+diff --git a/data/ports/morlaix.yaml b/data/ports/morlaix.yaml
+index 3e92b3f0a..69e097c76 100644
+--- a/data/ports/morlaix.yaml
++++ b/data/ports/morlaix.yaml
+@@ -18,12 +18,17 @@
+ #
+ # The datum: no harbour patch (channel-west's harbours are not rebuilt by this package);
+ # `datum: unverified`. The river within the entrance is the grid's, five metres and less
+-# above the Taureau; the anchorage is placed in the deepest water of the entrance, 8 m.
++# above the Taureau; the anchorage is placed in the deepest water of the entrance, 12 m (8 m
++# at its edge, before package 147's depth sweep).
+ #
+ # The stance. Morlaix is French: hostile to a King's ship, open to a neutral, as Roscoff
+ # and Brest. The market is its trade: the linen of the Léon (the toiles called crées that
+ # went to Spain), the royal tobacco manufactory's tobacco, butter, wine; FROM MEMORY and
+ # JUDGEMENT, sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Faden's words are kept, "above
++# the point on the other side ... in 6 or 7 fathoms": from the edge of the deep, 4.3 fathoms, 160
++# m west into the middle of it, 6.5.
+ 
+ id: morlaix
+ name: Morlaix
+@@ -43,8 +48,8 @@ outer_road:
+ anchorage:
+   feature: morlaix-river
+   name: the river of Morlaix
+-  lat_deg: 48.6704
+-  lon_deg: -3.8800
++  lat_deg: 48.67050
++  lon_deg: -3.88220
+   depth_fathoms: 6
+ mooring:
+   name: the quays of Morlaix
+@@ -139,16 +144,19 @@ closed_to: []
+ # 3 53.07 W (in) and 48 41.07 N 3 53.33 W (to_sea), which brushed the castle's rock, which
+ # EMODnet is silent on: with GEBCO's fill raised to the datum there they held 1.0 to 1.6 m
+ # (3.0 to 3.9 m before). The least depth the way holds: 2.8 m at the datum (`track_notes`
+-# below), where the river of Morlaix's anchorage holds 8 m; a merchant brig of 3.5 m keeps
+-# 0.2 m under her keel at the year's lowest tide (0.94 m over the datum), a ship drawing
+-# more waits for the flood.
++# below; 2.75 m since the depth sweep), where the river of Morlaix's anchorage holds 12 m; a
++# merchant brig of 3.5 m keeps 0.2 m under her keel at the year's lowest tide (0.94 m over the
++# datum), a ship drawing more waits for the flood.
++# Package 147, the depth sweep: the anchorage's mark moved 160 m west, and the straight leg from it
++# to 48 40.62 N 3 53.49 W crossed the drying ground south-east of the castle; one mark more, 48
++# 40.46 N 3 53.21 W, in the deep south of the castle, keeps the way on the line it had.
+ tracks:
+-  to_sea: [48 40.62 N 3 53.49 W, 48 41.62 N 3 53.33 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
++  to_sea: [48 40.46 N 3 53.21 W, 48 40.62 N 3 53.49 W, 48 41.62 N 3 53.33 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
+   from_sea: [48 45.00 N 3 52.80 W, 48 42.00 N 3 52.80 W]
+-  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.62 N 3 53.49 W, morlaix-river]
++  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.62 N 3 53.49 W, 48 40.46 N 3 53.21 W, morlaix-river]
+ # What each track's own data says of it (freesail/world/ports.py `track_notes`): its least
+ # depth at the chart's datum as the planner sails it (tests/test_ports.py holds it to the
+ # chart's), and its tide.
+ track_notes:
+-  in: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
+-  to_sea: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
++  in: {least_m: 2.75, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
++  to_sea: {least_m: 2.75, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
+diff --git a/data/ports/san-sebastian-de-la-gomera.yaml b/data/ports/san-sebastian-de-la-gomera.yaml
+index 355381d99..fdd72930f 100644
+--- a/data/ports/san-sebastian-de-la-gomera.yaml
++++ b/data/ports/san-sebastian-de-la-gomera.yaml
+@@ -33,6 +33,10 @@
+ 
+ nation:
+   - {nation: spain, source: "the King of Spain's through the range: Spanish since the conquest (Purdy 1825, p. 210: by the treaty between Ferdinand of Castile and Alphonso of Portugal the islands to belong to Spain); at war with Britain from 12 December 1804 (James 1837, vol. 3, p. 200, as data/ports/barcelona.yaml cites it)"}
++
++# The mark, read against its pilot (package 147, the depth sweep). Glas's words are kept: the best
++# berth "about a cable's length from the beach", in 15 to 7 fathoms. The mark kept them before
++# too, in 7.9, but a brig swung into the shoal; it stands 80 m farther out, in 11.
+ id: san-sebastian-de-la-gomera
+ name: San Sebastián de la Gomera
+ source: "Purdy 1825, p. 219 (Glas); Norie 1805, Table XL"
+@@ -41,14 +45,14 @@ datum: unverified
+ outer_road:
+   feature: san-sebastian-gomera-road
+   name: the bay of St. Sebastian
+-  lat_deg: 28.0880
+-  lon_deg: -17.1060
++  lat_deg: 28.08764
++  lon_deg: -17.10529
+   depth_fathoms: 12
+ anchorage:
+   feature: san-sebastian-gomera-road
+   name: the bay of St. Sebastian
+-  lat_deg: 28.0880
+-  lon_deg: -17.1060
++  lat_deg: 28.08764
++  lon_deg: -17.10529
+ mooring:
+   name: a cable off the beach with the main street open
+   lat_deg: 28.0890
+diff --git a/docs/design/Report-Package147-DepthSweepBuilt.md b/docs/design/Report-Package147-DepthSweepBuilt.md
+new file mode 100644
+index 000000000..5dbd6aa71
+--- /dev/null
++++ b/docs/design/Report-Package147-DepthSweepBuilt.md
+@@ -0,0 +1,42 @@
++# The depth sweep: roads whose marks stood in shoaler water than their pilots gave (package 147)
++
++By the chart session, 25 December 2026. The chart's share of carried fault 359. It goes on from carried fault 352 (`Report-Package147-NearRoads.md`), which moved the marks that stood too near the shore. These stood far enough off, but in too little water.
++
++## What was wrong
++
++Many marks for anchorages were put, by an old rule of the chart's blocks, in the nearest water that held *half* the pilot's depth; others stood on the edge of the deep. Their sentences and figures still gave the whole depth. So a captain made for "thirteen fathoms" and found seven, and a ship brought up there might not have room to swing.
++
++## How each was read
++
++The pilot's own words were turned into a test of a place: his depth, his bearings, his distances. Every place within a mile and a third of the mark was held to them, every 40 metres, and of those that kept them only the ones where a frigate floats on her whole circle at the lowest of the tide were taken, by the engine's own rule (`regimes.floats_on_her_circle`).
++
++- **No figure is raised,** for a captain lets go by it. A figure comes down where the pilot's depth is not there.
++- **Where one word of a pilot's cannot be kept,** the port's own file says which, and why.
++- **Where a place is by judgement,** it says so, and on what it rests.
++- **No tile of the chart is built again.** Where the ground itself is wrong it is named, and is carried fault 415's.
++
++**A truth holds it: 7-1126.** Truth 7-1123 asks whether a brig floats, and at most of these old marks she did, so it would not have seen one put back. The new truth asks that at every port's anchorage the chart's water is not less than the mark's own figure by both more than a fathom and more than a quarter of the figure. Of 124 ports that bear a figure, 21 are left short when
++the three batches are in, and each is named with its reason: eight where the ground is silted or too shoal on the chart, five under modern works, five whose figure is our own judgement, two whose figure is the middle of the pilot's range, and Mgarr, on the very edge. The sweep's own 28 that wait stand on that list as "the depth sweep", and each batch takes its ports off.
++
++## Batch 1: Morlaix, San Sebastian de la Gomera, Collo
++
++These three were on the list of truth 7-1123, which holds that a brig floats on her whole circle at every port's mark, and come off it.
++
++| road | moved | fathoms, before and now | figure | hulls of 21 that float on their whole circle, before and now | by whose words |
++|---|---|---|---|---|---|
++| Morlaix, the river | 160 m W | 4.3, 6.5 | 6 | 5, 20 | above the point on the other side, 6 or 7 fathoms (Faden 1793, p. 44) |
++| San Sebastian de la Gomera | 80 m ESE | 7.9, 11.3 | 12 | 5, 17 | a cable off the beach, 15 to 7 fathoms (Glas, in Purdy 1825, p. 219) |
++| Collo | 440 m SSE | 7.1, 12.0 | **12 for 13** | 1, 21 | mud, 14 and 15 brasses (Bérard 1837, p. 118); the town north-west (Derrotero 1849, p. 257) |
++
++- **What is lost at Collo.** Bérard has the mosque north-north-west, and here it bears north-west by west. On his bearing the chart has seven fathoms at the most. The Admiralty's survey of 1913 has 10 and 11 fathoms two cables from the town, where the chart has land, or under one: the ground is wrong there (carried fault 415).
++- **Morlaix's way in** has one mark more. From the new berth the old straight leg to the first mark west of the castle crossed ground that dries. The way now goes by the deep south of the castle, and holds 2.75 m at the least, where it held 2.76.
++
++**In play.** A brig, a frigate and a seventy-four let go at each mark, in a wind from each of eight points, forty minutes each: 6 of 72 took the ground before, five of them at Collo, and none does now. The lugger's day off Roscoff is the same to the line. Out of her sight, a trader bound out of Morlaix is clear of the castle within the hour, where the
++trader was still working round it after ninety. The Canaries' day is the same.
++
++**Tests changed by design, for a reader to pass:**
++
++- **The table of berths by the chart alone** (`test_laid_afloat.py`, `REGION_PORTS` and its counts, old beside new). *It protects* that at each of 23 ports every hull is laid at the mark, moved to her berth or refused exactly as the rule has it. It does still. Fifteen hulls were moved from Morlaix's old mark, and lie at the new one. The three-decker is refused there as before.
++- **No berth nearer than the rule's** (the same file). *It protects* that the engine's second, finer search for a berth is made. Of all the ports it reads, only Morlaix's old mark failed a search without it, so the moved mark alone would have left nothing to find that fault. The old mark is kept as a place of its own in a test of its own, with the fifteen hulls. *With the second
++  search taken out, that test fails, and the ports' own do not.*
++- **The tool that says who is moved and how far** (`test_measuring.py`) read the xebec at Morlaix, where she is no longer moved. It reads her at Oporto, by the same assertions.
+diff --git a/tests/test_laid_afloat.py b/tests/test_laid_afloat.py
+index a73ea48b8..b60f570b4 100644
+--- a/tests/test_laid_afloat.py
++++ b/tests/test_laid_afloat.py
+@@ -47,7 +47,7 @@ from freesail.ship.parts import AnchorState, ground_tackle
+ from freesail.world import command, knowledge, regimes
+ from freesail.world import crews as K
+ from freesail.world.chart import load_chart
+-from freesail.world.geo import bearing_and_distance
++from freesail.world.geo import Position, bearing_and_distance
+ from freesail.world.ports import load_port, port_files
+ from freesail.world.ships import DESCRIPTIONS
+ from freesail.world.tide import load_tide
+@@ -83,13 +83,14 @@ WALKS_NO_FURTHER_M = 25.0
+ # circle than the cutter's 15.2 at a draught between the lugger's and the cutter's. The polacre's
+ # two files are her rows (package 90, her builder), read where her files are: one hull, the trader
+ # at 3.42 m and the polacre of war floating lighter at 3.14 m (the owner's P-6), each moved at
+-# Morlaix, Lisbon and Oporto and at the mark elsewhere: the trader 60, 115 and 621 m from the
++# Morlaix, Lisbon and Oporto and at the mark elsewhere (since package 147 at Oporto alone): the
++# trader 60, 115 and 621 m from the
+ # mark, the polacre of war 50, 115 and 613 m (old: at 3.42 m, the trader's; and at Dartmouth 654
+ # and 643 m, before package 147 put the Dart in its bed).
+ # The xebec's two files are her rows (package 90, the xebec's builder), read where her files are:
+ # one hull and one draught, 3.10 m, between the cutter's and the polacre of war's, both moved at
+ # Morlaix 61 m, Lisbon 125 m and Oporto 623 m from the mark (measured by the rule; and Dartmouth
+-# 667 m, before package 147), and refused nowhere.
++# 667 m; at Oporto alone since package 147), and refused nowhere.
+ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     "brest": ((), ()),
+     # package 147 (carried fault 266): the anchorage in the middle of the river and in ten fathoms.
+@@ -100,26 +101,10 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+         ("corvette-20", "frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
+         (),
+     ),
+-    "morlaix": (
+-        (
+-            "bilander",
+-            "brig",
+-            "corvette-20",
+-            "frigate-36",
+-            "hermaphrodite-brig",
+-            "merchant-brig",
+-            "merchant-xebec",
+-            "polacre",
+-            "polacre-of-war",
+-            "privateer-schooner",
+-            "razee-44",
+-            "seventy-four",
+-            "sixty-four",
+-            "topsail-schooner",
+-            "xebec",
+-        ),
+-        ("three-decker",),
+-    ),
++    # package 147, the depth sweep: the anchorage 160 m west, in the middle of the river's deep.
++    # Before, at the deep's edge, fifteen were moved (`MOVED_AT_MORLAIX_S_OLD_MARK`); the
++    # three-decker has no berth from either place
++    "morlaix": ((), ("three-decker",)),
+     "plymouth": ((), ()),
+     # package 147, step 4 (fault 130, the road's three brasses taken to the datum: 6.2 m there
+     # before, 3.6 now): the frigate and the ships of the line are laid in the channel west of
+@@ -179,6 +164,27 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     ),
+     "setubal": ((), ()),
+ }
++# Morlaix's mark before the depth sweep, and the fifteen the rule moved from it: at the edge of the
++# river's deep, the one place of these where a hull's nearest berth (the 74's, 427 m off, for 450)
++# is found by the search's second grid and not by its first, so it is kept as a place of its own
++MORLAIX_S_OLD_MARK = Position(48.6704, -3.8800)
++MOVED_AT_MORLAIX_S_OLD_MARK = (
++    "bilander",
++    "brig",
++    "corvette-20",
++    "frigate-36",
++    "hermaphrodite-brig",
++    "merchant-brig",
++    "merchant-xebec",
++    "polacre",
++    "polacre-of-war",
++    "privateer-schooner",
++    "razee-44",
++    "seventy-four",
++    "sixty-four",
++    "topsail-schooner",
++    "xebec",
++)
+ # Over the 23 ports: today's fourteen hulls at the mark, moved and refused; and the
+ # three-decker's, where her file is (the engine's list of nudge 128)
+ # package 147, step 4: Roscoff's frigate, razee, 64 and 74 (above), 247 and 69 before; and since
+@@ -186,20 +192,22 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+ # three-decker, 11 and 4 refused before
+ # and since the roads of Belém and Aix stand in their own water (carried fault 352), the seventeen
+ # there, 254 and 62 before; the three-decker's two, 12 and 8 before
+-BERTH_COUNTS = {"at the mark": 271, "moved": 45, "refused": 6}
++# and since Morlaix's river has its mark in the middle of the deep (the depth sweep), the eleven
++# there, 271 and 45 before
++BERTH_COUNTS = {"at the mark": 282, "moved": 34, "refused": 6}
+ THREE_DECKER_COUNTS = {"at the mark": 14, "moved": 6, "refused": 3}
+ # and the tartane's two, where her files are: moved at Oporto, at the mark at the other 22 ports
+ # (package 90, the tartane's builder; measured by the rule; at Lisbon too before package 147's
+ # carried fault 352, 42 and 4)
+ TARTANE_COUNTS = {"at the mark": 44, "moved": 2, "refused": 0}
+-# and the xebec's two, where her files are: moved at Morlaix and Oporto, at the mark at
+-# the other 21 ports (package 90, the xebec's builder; measured by the rule; at Dartmouth and at
+-# Lisbon too before package 147, 38 and 8)
+-XEBEC_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
+-# and the polacre's two, where her files are: moved at Morlaix and Oporto, at the mark
+-# at the other 21 ports (package 90, her builder; measured by the rule; at Dartmouth and at Lisbon
+-# too before package 147, 38 and 8)
+-POLACRE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
++# and the xebec's two, where her files are: moved at Oporto, at the mark at the other 22 ports
++# (package 90, the xebec's builder; measured by the rule; at Dartmouth, Lisbon and Morlaix too
++# before package 147, 38 and 8; Morlaix by its depth sweep, 42 and 4)
++XEBEC_COUNTS = {"at the mark": 44, "moved": 2, "refused": 0}
++# and the polacre's two, where her files are: moved at Oporto, at the mark at the other 22 ports
++# (package 90, her builder; measured by the rule; at Dartmouth, Lisbon and Morlaix too before
++# package 147, 38 and 8; Morlaix by its depth sweep, 42 and 4)
++POLACRE_COUNTS = {"at the mark": 44, "moved": 2, "refused": 0}
+ # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
+ # it to their files): the least and the greatest at a mark are the truth's
+ BY_DRAUGHT = (
+@@ -829,15 +837,32 @@ def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
+     """Each hull the rule moves at the port, and each it refuses: the tests' own search, by bearing
+     and distance from the mark out to her berth (a mile where she is refused), finds no berth of
+     hers nearer than the rule's by more than `NEARER_BY_M` (the lead's nudge 139, item 2). A
+-    search on the first grid alone (every 15 m, as 48f52093's) fails it at Dartmouth and Morlaix.
+-    At Corunna the rule moves the three-decker alone, searched where her file is."""
+-    chart, tide = load_chart("atlantic-east"), load_tide()
+-    mark = _port(port_id).anchorage.position
++    search on the first grid alone (every 15 m, as 48f52093's) fails it at Morlaix's old mark (the
++    next test; and at Dartmouth's, before package 147). At Corunna the rule moves the three-decker
++    alone, searched where her file is."""
+     moved, refused = REGION_PORTS[port_id]
+     hulls = [f for f in RIGS if Path(f).stem in set(moved) | set(refused)]
+     if not hulls:
+         assert set(moved) | set(refused) == {"three-decker"} and "three-decker" not in STEMS
+         return
++    _no_berth_nearer(_port(port_id).anchorage.position, hulls)
++
++
++def test_no_berth_is_nearer_than_the_rule_s_at_morlaix_s_old_mark():
++    """The same at the deep's edge below Morlaix, where the port's mark stood till the depth sweep:
++    each of the fifteen is moved from it, and none has a nearer berth than the rule's. It is the
++    place that fails a search on the first grid alone."""
++    chart, tide = load_chart("atlantic-east"), load_tide()
++    hulls = [f for f in RIGS if Path(f).stem in MOVED_AT_MORLAIX_S_OLD_MARK]
++    assert len(hulls) == len(set(MOVED_AT_MORLAIX_S_OLD_MARK) & set(STEMS))
++    for f in hulls:
++        berth = regimes.berth_for(chart, tide, MORLAIX_S_OLD_MARK, regimes.figures_of_file(f))
++        assert berth not in (None, MORLAIX_S_OLD_MARK), f
++    _no_berth_nearer(MORLAIX_S_OLD_MARK, hulls)
++
++
++def _no_berth_nearer(mark, hulls: list[str]) -> None:
++    chart, tide = load_chart("atlantic-east"), load_tide()
+     figs = {f: regimes.figures_of_file(f) for f in hulls}
+     reach = regimes.BERTH_SEARCH_M + max(g.cable_m + g.length_m for g in figs.values())
+     samples = _own_samples(chart, mark, reach)
+diff --git a/tests/test_measuring.py b/tests/test_measuring.py
+index 5a1ae0806..0ed94df1c 100644
+--- a/tests/test_measuring.py
++++ b/tests/test_measuring.py
+@@ -298,14 +298,15 @@ def test_scud_warning_sails_the_road_and_tries_its_orders_from_the_first_warning
+ 
+ 
+ def test_berths_says_who_is_moved_and_how_far(capsys):
+-    """Morlaix moves the xebec and Cadiz does not, as `tests/test_laid_afloat.py` holds them; and
++    """Oporto moves the xebec and Cadiz does not (Morlaix moved her too, till package 147's depth
++    sweep), as `tests/test_laid_afloat.py` holds them; and
+     the metres are those between the two places, measured here on a plane."""
+-    assert berths.main(["xebec", "--ports", "cadiz", "morlaix"]) == 0
++    assert berths.main(["xebec", "--ports", "cadiz", "oporto"]) == 0
+     said = capsys.readouterr().out
+-    m = re.search(r"^  morlaix: (\d+) m from the mark$", said, re.M)
++    m = re.search(r"^  oporto: (\d+) m from the mark$", said, re.M)
+     assert m and "cadiz:" not in said and "at the mark 1, moved 1, refused 0" in said
+     chart = load_chart("atlantic-east")
+-    port = load_port(port_files()["morlaix"], chart)
++    port = load_port(port_files()["oporto"], chart)
+     world = SimpleNamespace(chart=chart, tide=load_tide())
+     berth, _ = regimes.laid_up_berth(world, "data/ships/xebec.yaml", port)
+     mark = port.anchorage.position
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index f6d6bf03e..d4190a399 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -2971,8 +2971,9 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
+ 
+ # The anchorages where a merchant brig does not float on her whole circle, each with the reason: a
+ # cove or a basin that the chart has not the shape of; modern works on the period's water (carried
+-# faults 99 and 339); rivers and harbours as shallow as that; and roads whose marks go with the
+-# depth sweep (carried fault 359's share of the chart).
++# faults 99 and 339); rivers and harbours as shallow as that; and a bank that the chart has not as
++# its pilot has (carried fault 415). Collo, Morlaix and San Sebastian de la Gomera came off with
++# the depth sweep.
+ SWINGS_FOUL = {
+     "arrecife": "a harbour within a ridge of rocks, where the chart has the modern port's land",
+     "djidjelli": "the modern moles",
+@@ -2983,10 +2984,7 @@ SWINGS_FOUL = {
+     "oporto": "a river",
+     "paimboeuf": "a river that has silted",
+     "poole": "a shallow harbour",
+-    "collo": "the depth sweep",
+-    "morlaix": "the depth sweep",
+-    "san-sebastian-de-la-gomera": "the depth sweep",
+-    "santa-cruz-de-tenerife": "the depth sweep",
++    "santa-cruz-de-tenerife": "a steep bank, whose ground is to be drawn (carried fault 415)",
+ }
+ 
+ 
+@@ -3018,3 +3016,89 @@ def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_name
+         "named and clear, take it off:",
+         sorted(set(SWINGS_FOUL) - foul),
+     )
++
++
++# The anchorages whose mark has less water than its own figure, by more than a fathom and more than
++# a quarter of the figure, each with the reason. Where the ground is wrong (modern works, a river
++# or a bay that has silted, a harbour that the grid has too shoal) to move the mark would only hide
++# it. The depth sweep's come off with their batches.
++SHORT_OF_ITS_FIGURE = {
++    "augusta": "the ground is to be drawn (carried fault 415)",
++    "bona": "the ground is to be drawn (carried fault 415)",
++    "cagliari": "the ground is to be drawn (carried fault 415)",
++    "civita-vecchia": "the modern port",
++    "djidjelli": "the modern moles",
++    "genoa": "the modern port",
++    "oran": "the modern port at Mers el Kebir",
++    "palma": "the modern port",
++    "paimboeuf": "a river that has silted",
++    "santander": "a bay that has silted",
++    "stora": "the grid has the cove shoaler than its pilot",
++    "syracuse": "the grid has the harbour shoaler than its pilot",
++    "terranova": "the grid has the gulf shoaler than its pilot",
++    "falmouth": "the figure is the middle of the pilot's range (and carried fault 305)",
++    "poole": "the figure is the middle of the pilot's range",
++    "calais": "the figure is by judgement, no pilot read giving one",
++    "dover": "the figure is by judgement, no pilot read giving one",
++    "downs": "the figure is by judgement, no pilot read giving one",
++    "gibraltar": "the figure is by judgement, no pilot read giving one",
++    "las-palmas": "the figure is by judgement, no pilot read giving one",
++    "mgarr": "seven and a half fathoms for ten, the very edge: the figure is to come down",
++    "alderney": "the depth sweep",
++    "almeria": "the depth sweep",
++    "angra": "the depth sweep",
++    "bizerta": "the depth sweep",
++    "carloforte": "the depth sweep",
++    "dunkirk": "the depth sweep",
++    "gaeta": "the depth sweep",
++    "girgenti": "the depth sweep",
++    "horta": "the depth sweep",
++    "ivica": "the depth sweep",
++    "la-goletta": "the depth sweep",
++    "la-rochelle": "the depth sweep",
++    "lagos": "the depth sweep",
++    "le-havre": "the depth sweep",
++    "le-palais": "the depth sweep",
++    "leghorn": "the depth sweep",
++    "licata": "the depth sweep",
++    "maddalena": "the depth sweep",
++    "naples": "the depth sweep",
++    "porto-farina": "the depth sweep",
++    "reggio": "the depth sweep",
++    "san-fiorenzo": "the depth sweep",
++    "st-pauls-bay": "the depth sweep",
++    "st-peter-port": "the depth sweep",
++    "tabarka": "the depth sweep",
++    "tangier": "the depth sweep",
++    "tarifa": "the depth sweep",
++    "trapani": "the depth sweep",
++}
++
++
++def test_truth_7_1126_a_ports_anchorage_has_the_water_of_its_own_figure_but_those_named():
++    """A mark for an anchorage bears a depth, its pilot's, which the player reads and by which a
++    captain lets go. Many stood in half of it (package 147, the depth sweep), where a brig floated
++    and nothing said so. So at the mark of each port's anchorage the chart's water is not less than
++    its figure by both more than a fathom and more than a quarter of the figure; the ports where it
++    is are named with the reason. The list is exact: a port that is mended is taken off."""
++    from freesail.world.chart import load_chart
++    from freesail.world.ports import load_port, port_files
++
++    chart = load_chart("atlantic-east")
++    read, short = 0, {}
++    for key, path in port_files().items():
++        spot = load_port(path, chart).anchorage
++        figure = chart.feature(spot.feature_id).depth_fathoms if spot.feature_id else None
++        if figure is None:
++            continue
++        read += 1
++        water = chart.depth_at(spot.position) / units.FATHOM
++        if figure - water > max(1.0, figure / 4):
++            short[key] = (figure, round(water, 1))
++    assert read == 124
++    assert set(short) == set(SHORT_OF_ITS_FIGURE), (
++        "short and not named:",
++        {k: v for k, v in short.items() if k not in SHORT_OF_ITS_FIGURE},
++        "named and not short, take it off:",
++        sorted(set(SHORT_OF_ITS_FIGURE) - set(short)),
++    )
+-- 
+2.43.0
+

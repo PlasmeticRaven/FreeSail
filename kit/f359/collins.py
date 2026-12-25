@@ -1,5 +1,5 @@
 """Collins's crosses at Dartmouth's mouth laid on the ground, by the two castles and by the whole sheet's fit; beside Imray's places."""
-import sys, math; sys.path[:0]=["/tmp/claude-0/s/090418368502/scratchpad/p147/dart","/home/user/wt-h2"]
+import sys, math; sys.path[:0]=["/KIT/dart","/home/user/wt-h2"]
 import numpy as np, os; os.chdir("/home/user/wt-h2")
 from fit import CP, fit, c1, xy, lat0, lon0
 from freesail.world.chart import load_chart

@@ -1,5 +1,5 @@
 """The page the lead asked for: each road whose water is less than its figure, and the nearest place with its pilot's own depth and a clear swing."""
-import sys,os,math; sys.argv=["x"]; sys.path.insert(0,"/tmp/claude-0/s/090418368502/scratchpad/p147/f359")
+import sys,os,math; sys.argv=["x"]; sys.path.insert(0,"/KIT/f359")
 from list59 import L,c,FM
 from freesail.world.geo import bearing_and_distance as bd, destination as dp
 B=.914; R=.888

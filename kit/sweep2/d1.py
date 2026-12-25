@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288
 fit("naples",(14,18),[("naples-lanterna",325,350,700,1852)],say=5,apart=80)     # SSE of the light, less than a mile (Derrotero)
 fit("san-fiorenzo",(7.8,10.5),[("san-fiorenzo",125,165,0,4000),("fornali-tower",250,292,0,2500)],say=4)

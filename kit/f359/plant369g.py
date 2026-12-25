@@ -1,5 +1,5 @@
 import os,shutil,subprocess
-SRC="/home/user/wt-roads"; T="/tmp/claude-0/s/090418368502/scratchpad/p147/f359/plant369g"
+SRC="/home/user/wt-roads"; T="/KIT/f359/plant369g"
 shutil.rmtree(T,ignore_errors=True); os.makedirs(T)
 for d in ("client","data","docs","freesail","pyproject.toml","tests","tools"):
     if os.path.isdir(f"{SRC}/{d}"): shutil.copytree(f"{SRC}/{d}",f"{T}/{d}",ignore=shutil.ignore_patterns("__pycache__","reviews","consent","references"))

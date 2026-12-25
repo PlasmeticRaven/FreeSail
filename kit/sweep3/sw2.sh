@@ -1,0 +1,3 @@
+# sw2.sh TAG OLDTREE NEWTREE "SHIPS" PORTS...
+S=/KIT; T=$1; O=$2; N=$3; H=$4; shift 4; : > $S/sweep3/$T.txt
+for r in $O $N; do for k in "$@"; do for s in $H; do echo "$r $k $s"; done; done; done | xargs -P 4 -L1 sh -c 'cd /home/user/$0; nice python3 '$S'/f352/swing.py $1 $2 2>&1 | grep "^##"' >> $S/sweep3/$T.txt; echo END >> $S/sweep3/$T.txt

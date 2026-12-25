@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 from freesail.world.chart import load_chart
 from freesail.world.geo import destination as dp
 from freesail.core.world import Position
-c=load_chart("atlantic-east"); T=open("/tmp/claude-0/s/090418368502/scratchpad/p147/f352/place.txt").read().split("== ")[1:]
+c=load_chart("atlantic-east"); T=open("/KIT/f352/place.txt").read().split("== ")[1:]
 cells=[]; half=float(sys.argv[2]) if len(sys.argv)>2 else 800; want=sys.argv[3].split(",") if len(sys.argv)>3 else None; N=int(sys.argv[4]) if len(sys.argv)>4 else 70; px=int(sys.argv[5]) if len(sys.argv)>5 else 350
 for t in T:
     fid=t.split(":")[0]

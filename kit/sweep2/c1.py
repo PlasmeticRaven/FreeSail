@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288; R=1.624/1.8288
 print("gorgona", [k for k in c.features if "gorgon" in k]); G=[k for k in c.features if "gorgon" in k]
 # Naples (Smith 1818): St Elmo on, or a little open to the westward (left) of, the light-house; Posilipo a sail's breadth or two open to the southward (left, looking west) of the Castle dell'Ovo

@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288; R=1.624/1.8288; W=1e9
 fit("girgenti",(8.4,10),[("girgenti-mole",0,360,2050,2600)],say=4)
 fit("girgenti",(7,10),[("girgenti-mole",0,360,1200,2600)],say=4)

@@ -1,6 +1,6 @@
 import sys,os,json; sys.path.insert(0,"/home/user/wt-roads"); os.chdir("/home/user/wt-roads")
 from freesail.world.chart import load_chart; from freesail.world.geo import bearing_and_distance as bd; from freesail.core.world import Position
-h=json.load(open("/tmp/claude-0/s/090418368502/scratchpad/p147/f359/hollow.json")); c=load_chart("atlantic-east")
+h=json.load(open("/KIT/f359/hollow.json")); c=load_chart("atlantic-east")
 h.sort(key=lambda x:(-x["level"],-x["pool_m2"])); keep=[]
 for x in h:
     p=Position(x["lat"],x["lon"])

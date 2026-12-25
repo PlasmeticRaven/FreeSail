@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288; NM=1852
 fit("angra",(30*B,40*B),[("monte-brasil",250,300,0,3500)],say=4)           # east of Monte Brasil (his compass, 20 W or so)
 fit("horta",(35*B,40*B),[("horta-town",240,310,1900,3000)],say=4)           # a mile and a quarter from the town

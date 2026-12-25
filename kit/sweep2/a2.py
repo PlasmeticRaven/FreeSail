@@ -1,4 +1,4 @@
-exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+exec(open("/KIT/sweep2/fit.py").read())
 B=1.6718/1.8288; R=1.624/1.8288; NM=1852
 fit("collo",(13.5*R,18*B),[("collo",304,326,0,3500)])           # the town NW (Derrotero, true); the mosque NNW by compass is 320
 fit("bona",(14.5*R,16.5*R),[("fort-genois",10,30,0,1500)],shore=(300,700))   # Berard N 20 E, 2 1/2 cables off

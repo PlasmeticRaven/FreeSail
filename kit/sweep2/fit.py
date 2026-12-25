@@ -1,6 +1,6 @@
 """Where a pilot's words put a road. fit(port, depth fm (lo,hi), refs [(id or (lat,lon), bearing OF THE REF from the berth true lo, hi, dist m lo, hi)], shore m (lo,hi)):
 the places within reach that keep every one, and of them those with a frigate's whole circle; the nearest to the mark, and the count."""
-import sys; sys.argv=["x"]; exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/f352/berth.py").read().split("if __name__")[0])
+import sys; sys.argv=["x"]; exec(open("/KIT/f352/berth.py").read().split("if __name__")[0])
 from freesail.world import regimes; from freesail.world.tide import load_tide; from freesail.world.geo import Position; from freesail.world.ports import load_port,port_files
 T=load_tide(); FIG={h:regimes.figures_of_file(f"data/ships/{h}.yaml") for h in ("merchant-brig","frigate-36","seventy-four")}
 def ref(r): return c.features[r].position if isinstance(r,str) else Position(*r)

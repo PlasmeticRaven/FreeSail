@@ -1,5 +1,5 @@
 import re
-S='/tmp/claude-0/s/090418368502/scratchpad/p147/f352/'
+S='/KIT/f352/'
 def rd(f):
     R={}
     for l in open(S+f):

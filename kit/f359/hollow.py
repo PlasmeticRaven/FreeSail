@@ -1,6 +1,6 @@
 """Islets that are hollow on the chart: a small body of ground (at or over the datum) in open water with deep water shut up inside it.
 python3 hollow.py ROOT OUT.json [level]: each tile with its neighbours to the north and east, level 3 then level 2 (where no level 3 lies)."""
-import sys,os,json,glob; root=sys.argv[1]; sys.path[:0]=[root,"/tmp/claude-0/s/090418368502/scratchpad/py"]; os.chdir(root)
+import sys,os,json,glob; root=sys.argv[1]; sys.path[:0]=[root,"/KIT/../py"]; os.chdir(root)
 import numpy as np; from scipy import ndimage as nd
 from pathlib import Path
 from freesail.world.chart import Tile
