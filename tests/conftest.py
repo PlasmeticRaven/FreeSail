@@ -75,6 +75,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
+    # the pages' own rule against loads from elsewhere: each page opened under it, and each way of
+    # loading from elsewhere tried in each, in Chromium (some 80 s in all)
+    "test_page_loads.py": frozenset({"browser"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
@@ -1971,6 +1974,28 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     # order of their number of tests instead. Without workers the order is the files'.
     if in_worker:
         items[:] = [i for _, _, its in units for i in its]
+
+
+# ---------------------------------------------------------------------------
+# A page's rule, and the tests' waiting for a page
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _a_page_is_waited_for_as_its_rule_lets():
+    """`Page.wait_for_function` as every browser test calls it, by the probe's own
+    (`tools/browser_probe.py`): Playwright's is refused by the rule of the game's pages, which is
+    not loosened for a test's sake."""
+    try:
+        from playwright.sync_api import Page
+    except ImportError:
+        yield
+        return
+    from tools.browser_probe import wait_for_function
+
+    was, Page.wait_for_function = Page.wait_for_function, wait_for_function
+    yield
+    Page.wait_for_function = was
 
 
 # ---------------------------------------------------------------------------

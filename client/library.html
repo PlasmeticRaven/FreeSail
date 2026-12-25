@@ -12,15 +12,6 @@
      popped out so that it does not crowd the log. -->
 <section id="library-panel" class="panel"></section>
 <script src="/client/library.js"></script>
-<script>
-  (function () {
-    "use strict";
-    var pane = new window.LibraryPane(document.getElementById("library-panel"), { popped: true });
-    pane.openHash(location.hash);
-    window.addEventListener("hashchange", function () {
-      pane.openHash(location.hash);
-    });
-  })();
-</script>
+<script src="/client/library-window.js"></script>
 </body>
 </html>

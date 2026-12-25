@@ -5,7 +5,7 @@
 <title>FreeSail · the painter</title>
 <!-- Nothing but its own files, its own script and the pictures it makes (the lead's nudge 258):
      no request leaves the page; the server's browser refuses every other besides. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'sha256-PSF099Fal1beZhCKikmYpJNXGEM7wd+0BKhRT/tGpJg='; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- The server's painter (package 135, step 2; freesail/ui/painter.py): opened from the game's
      files by the server's own headless browser, never by a player, and fed each request's
      data. It draws the chart and the ship's view with the game's own code, and asks the
@@ -20,6 +20,6 @@
 <script src="scene.js"></script>
 <script src="map.js"></script>
 <script src="painter.js"></script>
-<script>window.FreeSailPainter.start();</script>
+<script src="painter-start.js"></script>
 </body>
 </html>

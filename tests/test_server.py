@@ -9,6 +9,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import pytest
 from own_page import PageClient, receive_json
@@ -16,6 +17,7 @@ from own_page import PageClient, receive_json
 from freesail.api import queries
 from freesail.api.session import make_world
 from freesail.core.world import Scenario, World
+from freesail.ui.guard import page_rule
 from freesail.ui.server import CLIENT_DIR, Driver, create_app, snapshot_interval
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -231,13 +233,16 @@ def test_index_serves_the_client(client):
 # (`//host.name/...`), which a browser completes with the page's own scheme. The name of the
 # drawings' namespace is written as an address and is never fetched.
 # **What this doesn't see:** in a script, an address put together from pieces as it runs, or
-# written in escapes or with backslashes; and in an attribute not in LOADING, one written so that
-# neither its scheme nor its two strokes show (in percent signs, say). The page's own rule against
-# loads from elsewhere, which the browser would hold it to, isn't there yet.
+# written in escapes or with backslashes, or whose strokes stand after anything but a quote, `=` or
+# `(` and have no dot in the name after them; and in an attribute not in LOADING, one written so
+# that neither its scheme nor its two strokes show (in percent signs, say). No reading sees every
+# such way. The pages' own rule against loads from elsewhere refuses them all as they are tried
+# (`page_rule`, freesail/ui/guard.py; tried in a browser by tests/test_page_loads.py): this reading
+# tells of one before it is, and of a link, which no rule holds.
 WEB_ADDRESS = re.compile(
     r"""(?:https?|wss?|ftp):(?![\s"'`])[^\s"'`<>)]*"""
     r"""|(?<![:\w/\\])//[\w-]+(?:\.[\w-]+)+[^\s"'`<>)]*"""
-    r"""|(?<=["'`])/{2,}[^\s/"'`<>)][^\s"'`<>)]*""",
+    r"""|(?:["'`]\s*|[=(])/{2,}[^\s/"'`<>)][^\s"'`<>)]*""",
     re.IGNORECASE,
 )
 # two strokes of either kind together, in an attribute or a style: a browser takes a host's name
@@ -354,6 +359,12 @@ def _addresses(text: str) -> Counter:
     return Counter(WEB_ADDRESS.findall(SVG_NAMESPACE.sub("", text)))
 
 
+def _addresses_in_code(text: str) -> Counter:
+    """As it is written, with what a browser passes over taken out, and with its percent signs read
+    (a script or a style may stand whole in an address of its own, `data:`)."""
+    return _addresses(text) + _addresses(_joined(text)) + _addresses(_joined(unquote(text)))
+
+
 def _could_load(name: str, text: str) -> list[str]:
     """What in a client's file could reach the network. Whatever loads a thing from the web needs
     its address in an attribute, a style or a script, so an address is allowed only where it can
@@ -366,8 +377,10 @@ def _could_load(name: str, text: str) -> list[str]:
         loads += page.loads
         refused = [page.refused] if page.refused else []
         found = _addresses(html.unescape(text)) - _addresses("\n".join(page.words))
+        if not page.cites:  # no words to let stand, nor a plain form that shows where a script is
+            found += _addresses_in_code(html.unescape(text))
     else:
-        found = _addresses(text) + _addresses(_joined(text))
+        found = _addresses_in_code(text)
     return sorted({*found, *loads}) + refused + ["cdn"] * ("cdn" in text.lower())
 
 
@@ -440,13 +453,18 @@ LOADS_IN_A_PAGE = {
     'fetch("https://example.org/a")</script></p>',
     "a style after a comment ended at once": "<p><!--><style>--> {}p"
     "{background:url(https://example.org/a)}</style></p>",
-    "a script after CDATA": '<p><![CDATA[><script>/*]]>*/fetch("https://example.org/a")</script></p>',
+    "a script after CDATA": "<p><![CDATA[><script>/*]]>*/"
+    'fetch("https://example.org/a")</script></p>',
     "a style after CDATA": "<p><![CDATA[><style>]]>{}p"
     "{background:url(https://example.org/a)}</style></p>",
     "a script after a comment ended with a call": "<p><!-- --!><script>-->\n"
     'fetch("https://example.org/a")</script></p>',
     "a script after a declaration": "<p><!x '><script>'>\n"
     'fetch("https://example.org/a")</script></p>',
+    "a script closed in its own tag, a tab in the scheme": "<script/>"
+    'fetch("ht\ttps:host/a")</script>',
+    "a script after a comment ended at once, a tab in the scheme": "<p><!--><script>-->\n"
+    'fetch("ht\ttps:host/a")</script></p>',
 }
 # an address as a browser still reads it, in an attribute that loads
 WRITTEN = {
@@ -491,6 +509,14 @@ LOADS_IN_A_SCRIPT = {
     "a link": 'document.createElement("a").href = "https://example.org/";',
     "fetch, a percent sign after the strokes": 'fetch("//%68ost.example/a");',
     "fetch, a line's end in the scheme": "fetch(`ht\ntps:host/a`);",
+    "fetch, a space before the strokes": 'fetch(" //host/a");',
+    "fetch, a space before three strokes": 'fetch(" ///host.org/a");',
+    "fetch, a space and a percent sign": 'fetch(" //%65xample.org/a");',
+    "markup, no quotes": 'p.innerHTML = "<img src=//host/a>";',
+    "markup, no quotes, three strokes": 'p.innerHTML = "<img src=///host.org/a>";',
+    "a style's bare strokes": 'p.style.background = "url(//host/a)";',
+    "a module in its own address": 'import("data:text/javascript,'
+    'import%20%27https%3A%2F%2Fexample.org/a%27");',
 }
 # a credit's plain words, in each kind of plain markup a list of sources could want
 CREDITED = (
@@ -582,6 +608,157 @@ def test_each_way_of_loading_from_the_web_is_seen_and_a_credit_s_plain_words_are
     for odd in ODDLY_WRITTEN:
         (told,) = _could_load("harbour.html", page.replace(CREDIT, odd + CREDIT))
         assert re.search(rf"for line {line}: <.*small letters.*double quotes", told, re.DOTALL), odd
+
+
+# -- the pages' own rule against loads from elsewhere (`freesail.ui.guard.page_rule`) --------------
+
+THE_RULE = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'{}; "
+    "form-action 'none'; base-uri 'none'"
+)
+
+
+def test_every_answer_carries_the_pages_rule_and_no_page_of_the_framework_s_is_served(client):
+    """Whatever the server answers, a page or not, one of the game's or a refusal: so no page can
+    be without the rule. FastAPI's own two pages of the routes, which ran a script from the web on
+    the game's address, where the page's mark is to be read, are not served at all."""
+    own = THE_RULE.format(" ws://localhost:8000")
+    answers = {path: 200 for path in ("/", "/harbour", "/api/ship", "/client/app.js")}
+    answers |= {f"/client/{p.name}": 200 for p in CLIENT_DIR.glob("*.html")}
+    answers |= {path: 404 for path in ("/docs", "/redoc", "/client/none.js", "/none")}
+    for path, status in answers.items():
+        r = client.get(path)
+        assert (r.status_code, r.headers.get_list("content-security-policy")) == (status, [own]), (
+            path
+        )
+    refused = client.get("/", headers={"host": "elsewhere.invalid"})
+    assert refused.status_code == 403
+    assert refused.headers.get_list("content-security-policy") == [THE_RULE.format("")]
+
+
+def test_the_rule_names_the_page_s_own_socket_and_nothing_a_host_could_slip_in():
+    for host in ("localhost:8000", "192.168.1.5:8000", "my-ship.local:80", "LOCALHOST"):
+        assert page_rule(host) == THE_RULE.format(f" ws://{host.lower()}")
+    for host in ("", "[::1]:8000", "localhost:8000; script-src *", "a b:8000", "a:b", "*", "a,b"):
+        assert page_rule(host) == THE_RULE.format(""), host
+
+
+# what a page's script may not do under the rule, which refuses it in silence: each is a thing the
+# browser takes for a script or a style written in the page, or a load from no server's address
+REFUSED_IN_A_SCRIPT = re.compile(
+    r"""setAttribute\(\s*["'](?:style|on\w+)["']|\.cssText\b|\beval\(|\bnew\s+Function\b"""
+    r"""|\bset(?:Timeout|Interval)\(\s*["'`]|\bcreateObjectURL\b|\bblob:"""
+    r"""|\bnew\s+(?:Shared)?Worker\(\s*["'`]data:"""
+    r"""|<\w[^>\n]*\s(?:style|on\w+)=|\bcreateElement\(\s*["'](?:style|iframe|object|embed)["']"""
+    r"""|\b(?:adoptedStyleSheets|serviceWorker)\b""",
+    re.IGNORECASE,
+)
+
+
+class _Asked(HTMLParser):
+    """What a page's markup asks a browser for that the rule has a word on: (its directive, the
+    address asked; none for what is written in the page itself)."""
+
+    BY = {("script", "src"): "script-src", ("img", "src"): "img-src", ("image", "href"): "img-src"}
+
+    def __init__(self, page: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.asked: list[tuple[str, str]] = []
+        self.meta = ""
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        has = {k: v or "" for k, v in attrs}
+        if has.get("http-equiv", "").lower() == "content-security-policy":
+            self.meta = has["content"]
+        if tag == "style" or "style" in has:
+            self.asked.append(("style-src", ""))
+        if (tag == "script" and "src" not in has) or any(k.startswith("on") for k in has):
+            self.asked.append(("script-src", ""))
+        if tag == "link":
+            by = {"stylesheet": "style-src", "icon": "img-src"}.get(
+                has.get("rel", ""), "default-src"
+            )
+            self.asked.append((by, has.get("href", "")))
+        elif tag in ("iframe", "object", "embed", "video", "audio", "source", "track", "base"):
+            self.asked.append(("default-src", has.get("src", "")))
+        self.asked += [(by, has[k]) for (t, k), by in self.BY.items() if t == tag and k in has]
+
+
+def _refused(name: str, text: str, rule: str, own: str = "'self'") -> list[str]:
+    """What the rule would refuse of a client's file: its page's loads, or its script's doings.
+    `own` is the rule's word for the page's own place."""
+    if not name.endswith(".html"):
+        return REFUSED_IN_A_SCRIPT.findall(text) if name.endswith(".js") else []
+    lets = {d.split()[0]: d.split()[1:] for d in rule.split(";")}
+    told = []
+    for by, address in _Asked(text).asked:
+        word = (
+            "data:" if address.startswith("data:") else own if OWN_PATH.fullmatch(address) else ""
+        )
+        if not address or word not in lets.get(by, lets["default-src"]):
+            told.append(f"{by}: {address or 'written in the page'}")
+    return told
+
+
+def test_what_each_page_and_script_loads_is_let_by_the_rule():
+    """A rule breaks a page without a word to the player, so each page's loads are read here and
+    put to the rule, and each script is read for what it refuses. The painter's page has two: the
+    server's, and its own, opened from the disk, where its files are `file:`."""
+    files = {p.name: p.read_text(encoding="utf-8") for p in CLIENT_DIR.iterdir()}
+    pages = {n: _Asked(t) for n, t in files.items() if n.endswith(".html")}
+    # each page asks for something, each file it asks for is there, and no script goes unasked, by
+    # a page or by another script
+    asked = {a.rsplit("/", 1)[-1] for p in pages.values() for by, a in p.asked if by != "img-src"}
+    assert all(len(p.asked) > 2 for p in pages.values()) and asked <= set(files)
+    scripts = "\n".join(t for n, t in files.items() if n.endswith(".js"))
+    unasked = {n for n in files if n.endswith((".js", ".css"))} - asked
+    assert {n for n in unasked if f'"/client/{n}"' not in scripts} == set()
+    rule = page_rule("localhost:8000")
+    assert {n: r for n, t in files.items() if (r := _refused(n, t, rule))} == {}
+    assert [n for n, p in pages.items() if p.meta] == ["painter.html"]
+    meta = pages["painter.html"].meta
+    assert _refused("painter.html", files["painter.html"], meta, own="file:") == []
+    # neither gives leave to a script or a style written in a page, or to any place but its own
+    for r in (rule, meta):
+        assert "unsafe" not in r and "*" not in r and "http" not in r and "sha256" not in r
+
+
+REFUSED_IN_A_PAGE = {
+    "a script in the page": "<script>go()</script>",
+    "a script's doing in a tag": '<button onclick="go()">go</button>',
+    "a style in the page": "<style>p { color: red }</style>",
+    "a style in a tag": '<p style="color: red">x</p>',
+    "an image of the server's": '<img src="/client/a.png">',
+    "a frame": '<iframe src="/harbour"></iframe>',
+    "a script written out": '<script src="data:text/javascript,go()"></script>',
+}
+REFUSED_AS_IT_RUNS = {
+    "a style written whole": 'node.setAttribute("style", said);',
+    "a style's text": 'node.style.cssText = "color: red";',
+    "words run": 'eval("go()");',
+    "words made a function": 'new Function("go()")();',
+    "words run later": 'setTimeout("go()", 10);',
+    "a picture of the page's making": "img.src = URL.createObjectURL(made);",
+    "a worker written out": 'new Worker("data:text/javascript,go()");',
+    "markup with a style": """p.innerHTML = '<b style="color: red">x</b>';""",
+    "markup with a doing": """p.innerHTML = '<b onclick="go()">x</b>';""",
+    "a style made": 'document.createElement("style");',
+}
+
+
+def test_what_the_rule_would_refuse_is_told_by_its_page_or_its_script():
+    rule = page_rule("localhost:8000")
+    page = (CLIENT_DIR / "index.html").read_text(encoding="utf-8")
+    for way, plant in REFUSED_IN_A_PAGE.items():
+        assert len(_refused("index.html", page.replace("</body>", plant + "</body>"), rule)) == 1, (
+            way
+        )
+    for way, plant in REFUSED_AS_IT_RUNS.items():
+        assert len(_refused("a.js", plant, rule)) == 1, way
+    # a worker of the game's own is a script of its own file, and is served with the rule itself
+    assert _refused("a.js", 'new Worker("/client/a.js");', rule) == []
 
 
 def test_api_ship_and_state(client):

@@ -243,6 +243,50 @@ def _head(text: str) -> str:
     return _clean(str(text or "").split("\n")[0])[:60]
 
 
+# Looks at the words once a frame (or every so many milliseconds) until they hold, or the time is up
+_WAIT_SCRIPT = """
+([arg, ms, every]) => new Promise((ok, no) => {
+  const end = performance.now() + ms;
+  const look = async () => {
+    try {
+      let got = (%s
+      );
+      if (typeof got === "function") got = await got(arg);
+      if (got || performance.now() >= end) return ok(got);
+      if (every === null) requestAnimationFrame(look);
+      else setTimeout(look, every);
+    } catch (e) { no(e); }
+  };
+  look();
+})
+"""
+
+
+def wait_for_function(
+    page: Any, expression: str, *, arg: Any = None, timeout: float = 30_000, polling: Any = "raf"
+) -> Any:
+    """Playwright's `Page.wait_for_function`, for a page of the game's. Its own runs the words anew
+    with `eval` at every look, which the pages' own rule (`freesail.ui.guard.page_rule`) refuses,
+    as it should. Here they are part of one script, sent once. `tests/conftest.py` gives this to
+    the tests' pages under the old name; as that did, it waits over a page's change of address and
+    returns the handle of what it found."""
+    from playwright.sync_api import Error
+    from playwright.sync_api import TimeoutError as Late
+
+    end = time.monotonic() + timeout / 1000
+    script = _WAIT_SCRIPT % expression.strip().rstrip(";")
+    every = None if polling == "raf" else float(polling)
+    while (left := (end - time.monotonic()) * 1000) > 0:
+        try:
+            got = page.evaluate_handle(script, [arg, left, every])
+            if got.evaluate("got => !!got"):
+                return got
+        except Error as e:
+            if "context was destroyed" not in str(e):  # the page went elsewhere: asked again there
+                raise
+    raise Late(f"Page.wait_for_function: Timeout {timeout:g}ms exceeded: {expression.strip()}")
+
+
 class Page:
     def __init__(self, browser: Any, url: str):
         self.page = browser.new_page(viewport={"width": 1600, "height": 1000})
@@ -250,8 +294,10 @@ class Page:
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.add_init_script(_WIRE_SCRIPT)
         self.page.goto(url + "/", wait_until="domcontentloaded")
-        self.page.wait_for_function(
-            "window.__wire && window.__wire.some(d => d.type === 'hello')", timeout=60_000
+        wait_for_function(
+            self.page,
+            "window.__wire && window.__wire.some(d => d.type === 'hello')",
+            timeout=60_000,
         )
         self.page.wait_for_timeout(300)
 

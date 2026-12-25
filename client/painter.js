@@ -102,8 +102,9 @@
       // the page's styles written into the picture, which an image does not read
       Array.prototype.forEach.call(off.querySelectorAll("*"), function (node) {
         var cs = getComputedStyle(node);
-        var said = STYLED.map(function (k) { return k + ":" + cs.getPropertyValue(k); }).join(";");
-        node.setAttribute("style", said);
+        var said = STYLED.map(function (k) { return [k, cs.getPropertyValue(k)]; });
+        // each set by its name: a `style` written whole is refused by the pages' own rule
+        said.forEach(function (s) { node.style.setProperty(s[0], s[1]); });
       });
       text = new XMLSerializer().serializeToString(off);
     } catch (e) {

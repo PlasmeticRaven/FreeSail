@@ -36,12 +36,16 @@ Host and the Origin rules hold for them too, so that no web page can seat a stat
 
 A refusal is in the game's words and is made before the game is touched: no listener added,
 no line written, nothing read.
+
+Every answer, a page's or a refusal, carries the pages' own rule against loads from elsewhere
+(`page_rule`), which the browser holds the page to.
 """
 
 from __future__ import annotations
 
 import hmac
 import ipaddress
+import re
 import secrets
 import socket
 from collections.abc import Iterable
@@ -135,6 +139,30 @@ def _hostname(host_header: str) -> str:
     if h.startswith("["):
         return h.split("]", 1)[0] + "]"
     return h.rsplit(":", 1)[0] if h.count(":") == 1 else h
+
+
+def page_rule(host_header: str = "") -> str:
+    """The pages' own rule against loads from elsewhere: a page of the game's loads its scripts,
+    its styles and its readings from the game's own server, draws pictures written out in itself
+    (`data:`), and nothing else, wherever its address came from and however it was written.
+
+    It goes with every answer and not in each page, so that no page can be without it: one the
+    server hands over as it lies on the disk (the library's window), and one not written yet. No
+    script or style written in a page is let run: each is a file of its own. The page's socket is
+    named by its address, since Safari long did not take `'self'` for a socket's, and there the
+    page would have waited for the game for ever; a name the rule cannot carry (`[::1]`) goes by
+    `'self'` alone.
+
+    **What it doesn't hold:** where a page goes (a link, `location`, a refresh), or a page opened
+    from the disk and not from the server. The game's pages name their scripts by the server's
+    paths, so that none runs there; the painter's, which is opened so, has a rule of its own
+    (`client/painter.html`)."""
+    host = host_header.strip().lower()
+    socket_ = f" ws://{host}" if re.fullmatch(r"[a-z0-9.-]+(?::[0-9]{1,5})?", host) else ""
+    return (
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; "
+        f"connect-src 'self'{socket_}; form-action 'none'; base-uri 'none'"
+    )
 
 
 def machine_names() -> set[str]:
@@ -260,7 +288,8 @@ class Guard:
 
 
 class PageGuard:
-    """The ASGI middleware: every request and socket passes `Guard.refusal` first."""
+    """The ASGI middleware: every request and socket passes `Guard.refusal` first, and every
+    answer carries `page_rule`."""
 
     def __init__(self, app: Any, guard: Guard):
         self.app = app
@@ -271,11 +300,20 @@ class PageGuard:
             await self.app(scope, receive, send)
             return
         why = self.guard.refusal(scope)
+        if scope["type"] == "http":
+            host = dict(scope["headers"]).get(b"host", b"").decode("latin-1") if why is None else ""
+            rule = (b"content-security-policy", page_rule(host).encode("latin-1"))
+
+            async def ruled(message: dict[str, Any]) -> None:
+                if message["type"] == "http.response.start":
+                    message = {**message, "headers": [*message.get("headers", ()), rule]}
+                await send(message)
+
+            answer = self.app if why is None else JSONResponse({"detail": why}, status_code=403)
+            await answer(scope, receive, ruled)
+            return
         if why is None:
             await self.app(scope, receive, send)
-            return
-        if scope["type"] == "http":
-            await JSONResponse({"detail": why}, status_code=403)(scope, receive, send)
             return
         # a socket refused before it is accepted: the browser is answered 403, and the
         # game's hello, its listener and its orders are never reached

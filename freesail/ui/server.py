@@ -1584,7 +1584,9 @@ def create_app(
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
-    app = FastAPI(title="FreeSail", lifespan=lifespan)
+    # FastAPI's own pages of the routes (`/docs`, `/redoc`) run a script from the web on the
+    # game's address, where it could read the page's mark: not served (`/openapi.json` is)
+    app = FastAPI(title="FreeSail", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.driver = driver
     guard = guard_app(app, Guard(hosts))
     options: dict[str, Any] = {"game": game, "lockstep": driver.lockstep, "say": say}
