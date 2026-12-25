@@ -5,9 +5,9 @@ Nothing is built. Measured on the deck view as it stands (64381aa2), on all 26 s
 
 ## In a line
 
-It can be built, at no more cost a picture than today, and it can start on today's places. **One
-choice is the owner's: where the masthead is** (below). The places' names and the way to them go
-with package 151, and what is seen from them with the view's builder.
+It can be built, at no more cost a picture than today, and it can start on today's places. **The
+owner has settled where the masthead is:** where the lookout stands (below). The places' names and
+the way to them go with package 151, and what is seen from them with the view's builder.
 
 ![A frigate under plain sail from six places: the quarterdeck, the forecastle, the fore top's
 weather rim, the main top, the topmast head and over the main topgallant
@@ -42,12 +42,16 @@ So a man aloft does not see all round him: his own mast's sail hangs before him.
 - **In a top** he goes to the rim that is the clearer for the way he looks. "The tops" with no mast
   named is the fore top, which sees best ahead.
 - **"The deck"** with no more said is the forecastle, since a deep waist sees no sea.
-- **At the masthead, the owner's choice.** (a) The topmast head, where the game's lookout stands:
-  what is reported and what is seen agree, but canvas often hides what is ahead. (b) Over the yard
-  of the highest square sail set, with nothing before him. **I would take (b),** for the owner asked
-  for an unobstructed view. Its price: on the frigate he stands 6 m above the lookout with
-  topgallants set and 11 m with royals, so the last mile or two of sea may hold a sail that is
-  neither reported nor drawn.
+- **At the masthead, the owner's word** (25 December): "I think the masthead should be at the
+  topmast head, where the lookout stands, or wherever the lookout would stand if there is no place
+  at the topmast for a lookout on that vessel. Reasonably, not every vessel will have each location
+  or view, or matching ones, so judgement can be used to get the intended view and locations per
+  ship." I had proposed a place over the highest square sail set, and that is not built. The view
+  reads the lookout's own height, so that what is reported and what is seen agree. Canvas will often
+  hide what is ahead, and the picture's words then say so.
+- **A place she has not got** is refused in words that name what she has.
+
+Where the lookout stands on each ship is in `docs/design/Table-Lookouts.md`.
 
 ## 2. What a ship's file wants
 

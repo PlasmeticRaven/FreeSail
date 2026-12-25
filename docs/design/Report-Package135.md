@@ -7506,5 +7506,5 @@ ships, and within 0.1 m on the two schooners. The proposal's last part but one h
 three ships want their lookout lowered, the smack and the two tartanes, and not seven. And
 `height_of_eye` is also how tall every ship is seen, so step 2 must part the two.
 
-**Later the same day (nudge 535):** the table is made again by the owner's word, "on the given ship".
-Ten hulls come down and sixteen vessels stay, each with what it rests on.
+**Later the same day (nudge 535):** the table is made again by the owner's word, "on the given
+ship". Ten hulls come down and sixteen vessels stay, each with what it rests on.

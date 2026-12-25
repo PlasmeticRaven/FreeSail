@@ -80,11 +80,10 @@ In nautical miles, in clear weather. Where the weather shuts in nearer, nothing 
 - **The pinned days that move are not counted yet.** I shall try the figures on a copy and send the
   list before any is written.
 
-## What wants a judgement
+## The owner's answer
 
-**The schooners.** They lose the most, two miles and a quarter, and rest on one witness of a like
-mast. I would do it: nobody stood at the tip of that pole. If it seems too much on one witness, they
-can be left and the other eight done.
+"Yes, all ten" (25 December, V-g66), given on this table and its picture. The owner had been told
+that the schooners lose the most, two miles and a quarter, and rest on one witness of a like mast.
 
 **Named and not in it:** the French order of 1802 (Audibert Ramatuelle, article 118) has the lookout
 at the end of the masts in fine weather and brings the man down to the fore yard when the masts are
