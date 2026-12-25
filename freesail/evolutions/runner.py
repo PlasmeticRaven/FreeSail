@@ -2871,7 +2871,15 @@ class Runner:
         given = [i for i in self.instances if i.order > since and i.want is not None]
         if crew is None or not given:
             return ""
-        called = any(self._want(i).all_hands or i.held_up for i in given)
+        # what is behind other work calls nobody till its turn comes, whatever hands it will want
+        ahead = {
+            i.order: [
+                o for o in self.instances if o.order < i.order and self._in_the_way(ship, i, o)
+            ]
+            for i in given
+            if i.waiting
+        }
+        called = any(self._want(i).all_hands or i.held_up for i in given if not ahead.get(i.order))
         few = [i for i in given if i.waiting and i.waiting_for == WAITING_FOR_HANDS]
         for i in given if by is not None else ():
             i.params[ASKED_BY] = [*by, bool(few) and not called]
@@ -2886,13 +2894,7 @@ class Runner:
             return (
                 f"Not hands enough on deck for all of it at once, and it is taken in turn: {why}."
             )
-        behind = [
-            o
-            for i in given
-            if i.waiting
-            for o in self.instances
-            if o.order <= since and self._in_the_way(ship, i, o)
-        ]
+        behind = [o for found in ahead.values() for o in found if o.order <= since]
         if behind:
             waits = f"waits its turn behind '{self._describe(behind[0])}'."
             return f"{'It' if all(i.waiting for i in given) else 'Part of it'} {waits}"
