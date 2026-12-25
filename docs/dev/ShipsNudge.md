@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:12 UTC (the measuring scripts 2245032e1: taken, staged, one reader reading, FOR THE DOCUMENTS' BUILDER; where the lookout stands on seven ships, carried fault 356, FOR THE VIEWER: step 1 as proposed with two readers, STEP 2 NOT BUILT until the owner's word, which I ask tonight; the post's must is now two readers', each alone). Nudge number: 523.
+Latest note: 2026-12-25, 08:16 UTC (ST MALO MERGED: the trunk's code is f35ec208; merge it in before you next name. 381's first half and 353 taken: they ride the second combined stage, read once. THE HAILS at 9760484f have ONE NEW MUST: a visiting captain's model stands down and his ship no longer answers a hail. READ `docs/dev/MilestonePlan.md`: gate 8b is the gate now open; a fault that is the same on the trunk is told in one line and not built.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 579.
