@@ -1,0 +1,12 @@
+exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+B=1.6718/1.8288; R=1.624/1.8288; W=1e9
+fit("girgenti",(8.4,10),[("girgenti-mole",0,360,2050,2600)],say=4)
+fit("girgenti",(7,10),[("girgenti-mole",0,360,1200,2600)],say=4)
+fit("licata",(7.5,9.5),[("licata",22,68,1500,2900)],say=4)
+fit("augusta",(8,11),[("augusta",30,150,400,1900)],say=4)
+fit("augusta",(8,11),say=4)
+fit("st-pauls-bay",(6,10),say=5)
+fit("trapani",(8,10),[("colombaia-light",0,360,150,900)],say=4,apart=100)
+fit("trapani",(8,10),say=3,apart=120)
+fit("reggio",(10,20),[("reggio",30,150,0,3000)],shore=(880,1450),say=4)
+fit("reggio",(10,20),[("reggio",30,150,0,3000)],say=4)

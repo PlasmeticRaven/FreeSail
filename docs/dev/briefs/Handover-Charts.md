@@ -60,7 +60,7 @@ The scripts for each are on `claude/charts-kit`, with a page.
 
 ## 5. The state of the work
 
-*As it stood on 25 December 2026, 15:56 UTC; the trunk's code is 26809f6c, and the next join is over it. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
+*As it stood on 25 December 2026, 16:17 UTC; the trunk's code is 26809f6c, and the next join is over it. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
 
 **In gate 8b, all three done; the last waits for its stage:**
 
@@ -84,7 +84,8 @@ Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, 
 3. **Dartmouth's rocks** (366): the Checkstone, the Castle ledge and the Old Castle rock by Imray's marks, the Range's own mark, the way in drawn west of the ledge, Collins's three fathoms. Everything read so far: `kit/f359/366-notes.md`.
 4. **The marks too near the shore** (352): **built, 7bc346cc on `claude/charts-harbours`, not named.** Fourteen marks moved; its report is `docs/design/Report-Package147-NearRoads.md` there. To name it when the outer roads are merged: the trunk merged into it (that commit without `[skip ci]`), the index and the fingerprint read, the guards. Its mended tests
    want two readers. Arrecife, Djidjelli and Ustica are left for their ground to be drawn, with 339 and 377. The tools are in `kit/f352/`: `find.py` and `circle.py` hold a place to the engine's own rule for a hull's whole circle, which is the measure to use, and not a ring of 100 or 150 metres; `swing.py` lets a ship go there in eight winds.
-5. **The depth sweep** (the chart's share of 359): `docs/design/Report-Package147-ShoalRoads.md` on `claude/charts-kit`. Each of its 37 marks is read against its pilot's bearings before it moves.
+5. **The depth sweep** (the chart's share of 359): **read, and nothing built.** `docs/design/Report-Package147-DepthSweep.md` on `claude/charts-kit` has the 35 roads, each against its pilot: 22 that move, nine that move with one word lost, four whose ground is wrong. The lead says which rows are built and in what order. `kit/sweep2/fit.py` holds a place to a pilot's depth, bearings, distances and transits at once. *The lesson:* set the
+   Admiralty's survey of 1913 beside the old pilot for the depth; where the two agree against the grid, the ground is wrong and not the mark.
 
 **Then, each by the lead's word:** the hollow islets (377, `kit/f359/hollow-notes.md`) with the harbours under modern works (339: Genoa, Civita Vecchia, Palermo, Palma, Barcelona, Oran); Cartagena (99), whose harbour is written and tested on an old base, `kit/patches/cartagena-without-tiles.diff` over 2d32b1c8, its truths to be numbered afresh and its tiles built; the
 Road's mark at Falmouth (305) and the figure for a mark reached (344), **held: no `reached_nm` in any port's file until the lead says so**; the Strait's heights, a plan only.

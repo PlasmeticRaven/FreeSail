@@ -1,0 +1,13 @@
+exec(open("/tmp/claude-0/s/090418368502/scratchpad/p147/sweep2/fit.py").read())
+B=1.6718/1.8288; R=1.624/1.8288; W=1e9
+fit("almeria",(10*B,15*B),[((36.8385,-2.4610),11,34,0,3000)],shore=(1000,1700),say=4)
+fit("ivica",(6.3,7.5),[((38.9125,1.4490),0,360,0,650)],say=4,apart=80)
+fit("ivica",(6.3,7.5),say=3,apart=80,ship="merchant-brig")
+fit("tarifa",(16*B,20*B),[("tarifa-island",245,290,500,1600)],say=4,apart=120)
+fit("tangier",(9,12),[("cape-malabata",38,54,0,9000),("tangier",240,300,0,3500)],say=4)
+fit("tangier",(9,12),[("tangier",240,300,0,3000)],say=4)
+fit("cagliari",(5.9,8.1),[("cagliari-mole",22,45,1500,2300)],say=4)
+fit("cagliari",(5.9,8.1),[("cagliari-mole",12,56,0,4000)],say=4)
+fit("carloforte",(6*B,7),[("carloforte",250,330,0,3500)],say=4)
+fit("maddalena",(10*B,12),[("point-liche",320,350,0,4000),("fort-san-giorgio",50,85,0,4000)],say=4)
+fit("maddalena",(10*B,12),say=3)
