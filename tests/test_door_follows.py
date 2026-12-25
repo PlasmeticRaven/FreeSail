@@ -457,8 +457,14 @@ def test_a_book_is_its_writers_when_the_prize_master_is_home_and_when_he_has_our
     # TWO lets go, and he who is bound to it, and has a book of his own, takes the watch again
     two.door_act("stand_down", "to rest", "its own word")
     w.run(5)
+    # a word told while nobody has it is kept for whoever takes it, and he has it before him
+    said = w.submit("tell the officer: mind the glass").text
+    assert "the words are kept in its journal for whoever takes it" in said, said
     desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
     one = w.own.agents[watch]
+    assert any("mind the glass" in e.text for e in one.journal.entries)
+    given = json.dumps([t.content for t in one.turns], default=str)
+    assert "mind the glass" in given
     writes(one, "ONE", 2)
     assert reads(one) == book(w) == [5, 0]
     path = tmp_path / "again.json"
