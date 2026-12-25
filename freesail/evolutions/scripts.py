@@ -4944,35 +4944,42 @@ def out_of_irons(ship: Ship) -> str:
 
 def brings_her_round(ship: Ship) -> str:
     """What serves a ship of whole lateens that has not the way to stay, for the end of the tack's
-    refusal (`Runner._wear_serves`), by what will stand when the hands are done (`left_standing`):
-    `wear ship` with her foremost mast's own lateen standing or no sail abaft that mast, and with a
-    head sail in less than a fresh breeze (`READING_TACK_KN`); else the sails that hold her up are
-    to come in (`lets_her_pay_off`), since after a wear she lies under them going astern. So a
-    tartane lies under her great lateen too, on her foremost mast and her main: with no head sail
-    she is to have one set first, or, none being bent, is told nothing. Measured (carried fault 362,
-    docs/dev/TuningNotes.md) from 2,064 states of six ships' canvas in 5 to 45 kn, how she lies read
-    ten minutes after a wear: what is named served in every one, where `wear ship`, named in all of
-    them before, failed in 544."""
+    refusal (`Runner._wear_serves`), by what will stand when the hands are done (`left_standing`).
+    `wear ship` serves with her foremost mast's own lateen standing, or no sail abaft that mast; or
+    a head sail, but against sail abaft only in less than a fresh breeze (`READING_TACK_KN`). Else
+    she wears, and lies after it under what is left going astern. In a fresh breeze and over the
+    sails abaft are to come in, and she scuds (`lets_her_pay_off`). In less she would lose her
+    ground by that for nothing: her fore lateen is to be set first, and then she wears. A tartane's
+    great lateen, on her foremost mast and her main, leaves her lying as a sail abaft does: with it
+    or under bare poles she is to have a head sail set first in any wind, or, with none that can be
+    set, is told nothing. Measured in docs/dev/TuningNotes.md (carried fault 362)."""
     from freesail.orders import storm  # local imports to avoid a cycle
     from freesail.orders.resolve import display_name
 
     left = left_standing(ship)
     foremost = max((sp for sp in ship.spars.values() if sp.cls == "mast"), key=lambda m: m.x_m)
     heads = [sl for sl in ship.sails.values() if sl.x_m > foremost.x_m]
-    head_left = any(sl in heads for sl in left)
-    lateen = any(sl.cls == "lateen" and bears_her_off(ship, sl) for sl in left)
+    lateens = [sl for sl in ship.sails.values() if sl.cls == "lateen" and bears_her_off(ship, sl)]
+    tartane = foremost.id == "main.mast"
+    head = any(sl in heads for sl in left)
+    lateen = any(sl in lateens for sl in left)
     abaft = any(not bears_her_off(ship, sl) for sl in left)
     fresh = (storm.true_wind_kn(ship) or 0.0) >= READING_TACK_KN
-    if abaft and not lateen and (fresh or not head_left):
-        out = lets_her_pay_off(ship)
-        return f"; {out}" if out else ""
-    if foremost.id != "main.mast" or head_left:
+    if (head and not (abaft and fresh)) or (lateen and (head or not tartane)):
         return WEAR_BRINGS_HER_ROUND
-    bent = [sl for sl in heads if sl.state is not SailState.UNBENT and not sl.wrecked]
-    if not bent:
+    if not (abaft or tartane):
+        return WEAR_BRINGS_HER_ROUND
+    pays_off = lets_her_pay_off(ship) if abaft and not lateen else ""
+    gone = (SailState.UNBENT, SailState.BLOWN_OUT)
+    lost = [sl for sl in lateens if sl.state in gone or sl.wrecked]
+    first = head_sails_carried(ship) if tartane else [sl for sl in lateens if sl not in lost]
+    if pays_off and (fresh or not first):
+        return f"; {pays_off}"
+    if not first:
         return ""
-    again = " again" if bent[0].id in storm.coming_off(ship) else ""
-    return f"{WEAR_BRINGS_HER_ROUND} once the {display_name(ship, bent[0].id)} is set{again}"
+    again = " again" if first[0].id in storm.coming_off(ship) else ""
+    name = display_name(ship, first[0].id)
+    return f"{WEAR_BRINGS_HER_ROUND} once the {name} is set{again} and she has way on her"
 
 
 def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:

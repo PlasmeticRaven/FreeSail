@@ -446,7 +446,9 @@ def test_x9_a_sheet_that_cannot_be_trimmed_is_tried_once():
 # ---------------------------------------------------------------------------
 NO_WAY_TO_STAY = "She has not way enough on her to stay: "
 WEAR_ROUND = "; 'wear ship' brings her round."
-JIB_FIRST = "; 'wear ship' brings her round once the jib is set."
+SET_FIRST = "; 'wear ship' brings her round once the {} is set and she has way on her."
+JIB_FIRST = SET_FIRST.format("jib")
+FORE_FIRST = SET_FIRST.format("fore lateen")
 MIZEN_IN = "; 'take in the mizzen lateen' lets her pay off, then 'scud'."
 BOTH_IN = (
     "; 'take in the mizzen lateen' and 'take in the main lateen' let her pay off, then 'scud'."
@@ -542,14 +544,19 @@ def _hands_done(w) -> None:
 
 
 def _done_as_told(w, told: str) -> None:
-    """Her captain does what the refusal names and nothing else. Told to wear, she comes round, and
-    TEN MINUTES AFTER has way on her; told to scud, she runs before the wind."""
+    """Her captain does what the refusal names and nothing else, and waits where it says to. Told to
+    wear, she comes round, and TEN MINUTES AFTER has way on her; told to scud, she runs before the
+    wind."""
     orders = re.findall(r"'([^']+)'", told)
     assert orders, f"the refusal names nothing: {told!r}"
     if once := re.search(r" once the (.+?) is set", told):
         _hands_done(w)
         assert w.submit(f"set the {once[1]}").kind == "order.accepted"
         _hands_done(w)
+        for _ in range(900):
+            if units.ms_to_knots(w.ship.dyn.u) >= 0.6:
+                break
+            run(w, 1)
     start = w.clock.tick
     for order in orders:
         reply = w.submit(order)
@@ -636,6 +643,8 @@ def test_362_and_done_as_she_was_told_when_the_foresail_is_in():
         ("xebec", 25.0, "main.lateen mizzen.lateen", BOTH_IN),
         ("xebec", 25.0, "mizzen.lateen", MIZEN_IN),
         ("xebec", 25.0, "", WEAR_ROUND),
+        ("xebec", 10.0, "main.lateen mizzen.lateen", FORE_FIRST),
+        ("polacre", 10.0, "mizzen.lateen main.topsail", FORE_FIRST),
         ("polacre", 25.0, "fore.lateen mizzen.lateen", WEAR_ROUND),
         ("polacre", 25.0, "jib mizzen.lateen", MIZEN_IN),
         ("polacre", 10.0, "jib mizzen.lateen", WEAR_ROUND),
@@ -645,6 +654,7 @@ def test_362_and_done_as_she_was_told_when_the_foresail_is_in():
         ("tartane", 25.0, "main.lateen", JIB_FIRST),
         ("tartane", 25.0, "main.lateen main.topsail", JIB_FIRST),
         ("tartane", 25.0, "main.topsail mizzen.lateen", MIZEN_IN),
+        ("tartane", 10.0, "mizzen.lateen", JIB_FIRST),
         ("tartane", 10.0, "", JIB_FIRST),
     ],
 )
@@ -659,15 +669,26 @@ def test_362_what_is_named_goes_by_what_stands_forward_and_abaft(name, kn, stand
     assert str(refused.value).endswith(f"kn through the water{told}"), refused.value
 
 
-def test_362_a_tartane_with_no_head_sail_bent_is_told_nothing():
-    """The great lateen alone left her going astern after the wear, and there is no jib to set."""
-    ship = load_ship("data/ships/tartane.yaml")
+@pytest.mark.parametrize("lost", [SailState.UNBENT, SailState.BLOWN_OUT])
+@pytest.mark.parametrize(
+    "name, standing, told",
+    [
+        ("tartane", "main.lateen", "."),
+        ("tartane", "mizzen.lateen", MIZEN_IN),
+        ("xebec", "mizzen.lateen", MIZEN_IN),
+    ],
+)
+def test_362_with_no_sail_that_can_be_set_first_none_is_named(name, standing, told, lost):
+    """In ten knots, the jib or the fore lateen unbent or blown out: the sail abaft is to come in,
+    as in a fresh breeze; and the tartane under her great lateen is told nothing."""
+    ship = load_ship(f"data/ships/{name}.yaml")
     ship.dyn.u = ship.dyn.speed = units.knots_to_ms(1.0)
-    ship.sails["main.lateen"].state = SailState.SET
-    ship.sails["jib"].state = SailState.UNBENT
+    ship.extra["true_wind_kn"] = 10.0
+    ship.sails[standing].state = SailState.SET
+    ship.sails["jib" if name == "tartane" else "fore.lateen"].state = lost
     with pytest.raises(OrderError, match=NO_WAY_TO_STAY) as refused:
         Runner(ship).start(ship, "tack", "ship")
-    assert str(refused.value).endswith("kn through the water."), refused.value
+    assert str(refused.value).endswith(f"kn through the water{told}"), refused.value
 
 
 # ---------------------------------------------------------------------------
