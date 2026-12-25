@@ -7,7 +7,8 @@
 # Sources. White 1835, 'Coast of England', pp. 39 to 41: well adapted for trading vessels
 # in any number, the entrance narrow and not readily unfolding to a ship from the
 # southward; Stoke Fleming's square steeple marks it until Kingswear Old Castle and St
-# Petrox church come in sight; the Homestone 220 fathoms south of the Blackstone with as
+# Petrox church come in sight; the Homestone 220 fathoms south of the Blackstone (Imray
+# has it four cables, twice as far, and the chart lays it by him: features/channel-mid.yaml) with as
 # little as three feet, the ledges off Proward Point, the Checkstone off the Battery
 # Point; keep the Castle open east of the Blackstone, Kingswear Point in one with the
 # Castle, the westernmost house in Kingswear open of Petrox Point; anchor abreast of
@@ -78,7 +79,7 @@ pilot:
   words:
     channel: "The entrance is narrow and does not open till you are near it. Keep the Castle open to the eastward of the Blackstone to pass east of the Homestone, which has sometimes but three feet on it; give the Blackstone half a cable and steer for the harbour's mouth, keeping the westernmost house in Kingswear open of Petrox Point for the Checkstone; then keep the western shore aboard."
     marks: "The square steeple of Stoke Fleming church by its white house shows you where the harbour lies; then Kingswear Old Castle on the east side and St Petrox church and Dartmouth Castle on the west. Kingswear Point in one with the Castle keeps you off the ledges of Proward Point."
-    anchorage: "Anchor abreast of Kingswear or the town, five fathoms and more in the channel; the Range outside, in five fathoms, is only to wait in, for a southerly wind sends in a sea that leaves nothing but to slip. No square-rigged vessel should come in or go out but with a leading wind: the flaws come off the high land very suddenly."
+    anchorage: "Anchor abreast of Kingswear or the town, ten fathoms in the middle of the river and seven below the quay; the Range outside, in five fathoms, is only to wait in, for a southerly wind sends in a sea that leaves nothing but to slip. No square-rigged vessel should come in or go out but with a leading wind: the flaws come off the high land very suddenly."
     tide: "It is high water here about six o'clock at full and change, springs rising near fifteen feet. The flood runs along the shore from the Homestone to the Castle and crosses the harbour point to point; come in on the flood and go out on the ebb."
 
 tide:
