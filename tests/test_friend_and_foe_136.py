@@ -1250,6 +1250,7 @@ SILENT_KEPT = [
     "awake",
     "asleep, the rules' officer's watch",
     "asleep, a station at the officer's",
+    "asleep, gone below first, the rules' officer's watch",
     "a captain's station sent for and standing by",
 ]
 
@@ -1274,6 +1275,8 @@ def _kept(w, kept: str):
         w.run(60)
         cap = w.people.captain
         _behind(w, cap.needs, awake=40)
+        if "gone below first" in kept:
+            w.submit("go below")
         said = w.submit("sleep")
         assert said.text.startswith("You turn in below"), said.text
         return
@@ -1302,7 +1305,8 @@ def test_truth_7_897_the_silent_player_under_her_own_colours_is_cleared_by_her_o
     truly, whoever commands her (rule 1): at the hail's tick "Mr ... answers the hail: 'His
     Majesty's ship Amazon. ...'" on her log; the Amethyst holds her one of ours at the next
     minute and pipes down her hands; in the two hours nobody fires and the ship is not taken.
-    Where her captain is asleep or below he is sent for at the hail (line 8c). On the trunk the
+    Where her captain is below he is sent for at the hail (line 8c); asleep, the first urgent line
+    has woken him before it (the private signal made to her, 23 minutes earlier). On the trunk the
     Amethyst judged her an enemy at 420 s and kept her station, and nothing was fired."""
     import re
 
@@ -1323,8 +1327,12 @@ def test_truth_7_897_the_silent_player_under_her_own_colours_is_cleared_by_her_o
         (hailed + 60, "The frigate has answered our hail rightly: one of ours.")
     ], [(e.tick, e.text) for e in judged]
     assert [e for e in _her_lines(w, "amethyst", "crew.piped_down") if e.tick > hailed]
-    if kept != "awake":
-        called = [e for e in log if e.kind == "report.called" and e.tick == hailed]
+    called = [e for e in log if e.kind == "report.called" and e.tick == hailed]
+    if kept.startswith("asleep"):
+        # the private signal made to her, an urgent line, woke him and had him on deck (carried
+        # fault 314): he is there at the hail, and is not sent for
+        assert not called and w.people.captain.where == "quarterdeck", [e.text for e in called]
+    elif kept != "awake":
         assert [e.data.get("of") for e in called] == ["hail.heard"], [e.text for e in called]
     assert _no_shot_between(w, "amethyst", "the ship")
     assert not [e for e in log if e.kind in ("action.struck", "prize.possessed")]

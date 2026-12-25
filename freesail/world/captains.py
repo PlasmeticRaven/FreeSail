@@ -67,6 +67,7 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
+from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -3252,10 +3253,8 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            try:
-                out.append(line.format_map(fills))
-            except (KeyError, IndexError, ValueError):
-                continue
+            if slots(line) <= set(fills):
+                out.append(fill(line, fills))
         return out
 
     def _pilot_has_conn(self) -> bool:
@@ -4729,6 +4728,12 @@ class Captain(Judgement):
         if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
             # the voyage's end (package 40c): she is not sailed again on the tide
             self.intent.done = True
+        if self.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: the one
+            # standing in keeps her safe where she lies, and neither spends her purse, nor sells her
+            # hold, nor sails her from port, which nobody can give him back (carried fault 381: a
+            # captain paused at anchor had forty-two tons of copper ore bought within the second)
+            return
         if self.intent.kind == "trade":
             if port.id == self.intent.origin and not p.hold.get(self.intent.cargo):
                 self._buy(port, p)

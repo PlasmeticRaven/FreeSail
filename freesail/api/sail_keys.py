@@ -355,8 +355,15 @@ def _calls(world: Any, vessel: Any) -> list[str]:
 
 def _as_the_giver(world: Any, actor: str) -> Any:
     """The order's giver on the ship while the door reads it, as `World.submit` keeps him there
-    while the game does (`core.world.ORDER_ACTOR`): who may order it, and where he stands."""
-    from freesail.core.world import ORDER_ACTOR
+    while the game does (`core.world.ORDER_ACTOR`): who may order it, and where he stands. And
+    whether he gives it from his cot (`core.world.FROM_HIS_COT`): a sleeping player's order of
+    the deck is obeyed as he wakes, so the door reads it as the game will obey it and not as
+    refused for his place (a line refused for the place was taken for no guess, and the game
+    then woke him and found the ship by a name the deck had not had: carried fault 175). The
+    door asks the needs (`from_his_cot`) and wakes nobody: the game alone does, in
+    `World.submit`, so a line that is no order in the end leaves him asleep in play and in a
+    replay alike."""
+    from freesail.core.world import FROM_HIS_COT, ORDER_ACTOR
 
     @contextmanager
     def standing() -> Any:
@@ -365,7 +372,11 @@ def _as_the_giver(world: Any, actor: str) -> Any:
             yield
             return
         before = extra.get(ORDER_ACTOR)
+        cot_before = extra.get(FROM_HIS_COT)
+        needs = getattr(world, "needs", None)
         extra[ORDER_ACTOR] = actor
+        if needs is not None and hasattr(needs, "from_his_cot") and needs.from_his_cot(actor):
+            extra[FROM_HIS_COT] = True
         try:
             yield
         finally:
@@ -373,6 +384,10 @@ def _as_the_giver(world: Any, actor: str) -> Any:
                 extra.pop(ORDER_ACTOR, None)
             else:
                 extra[ORDER_ACTOR] = before
+            if cot_before is None:
+                extra.pop(FROM_HIS_COT, None)
+            else:
+                extra[FROM_HIS_COT] = cot_before
 
     return standing()
 
@@ -601,34 +616,6 @@ def _book_order(world: Any, ship: Any, line: str, actions: list[str]) -> tuple[s
         # two are entered alike and refused alike (carried fault 175)
         given = given.replace(action, said)
     return given, None
-
-
-# The driver's line a door writes where its hearing of an order woke the player (`heard`).
-WOKE_KIND = "needs.woke"
-WOKE_WORDS = "Woken by an order of his own."
-
-
-def heard(world: Any, actor: str) -> None:
-    """What the giving of an order changes before it is read, done before the door reads it:
-    the player who gives an order is awake (`World.submit` tells the needs so, and they wake
-    him and put him back where he turned in from). The door's question and the game's answer
-    are then asked of one state. Before this the door read the order while he still lay in the
-    cabin, where every order is refused for the place alike, took the line for no guess, and
-    the game then woke him, stood him on the quarterdeck and found the ship by a name the deck
-    had not had: `chase the Fly` from a sleeping player was carried out (carried fault 175,
-    the local reader's third must; the same on the trunk). It does not look at the order's
-    words, so it is the same whatever ship is on the sea; the game's own hearing after it
-    finds him awake and does nothing more."""
-    from freesail.core.events import Severity
-
-    needs = getattr(world, "needs", None)
-    if needs is not None and hasattr(needs, "heard_order") and needs.heard_order(actor):
-        # the waking came from outside the game (the door, before any order reached it), and
-        # what comes from outside is among the inputs or the replay is another game: a line
-        # typed that is no order in the end (the door's refusal of a key; a seat's own
-        # refusal) woke him in play and would wake nobody in a replay. Written only where he
-        # was truly woken; the replay wakes him at this line (`core.replay._give`).
-        world.record_driver(Severity.ROUTINE, WOKE_KIND, WOKE_WORDS, {"actor": str(actor)})
 
 
 def by_a_key(text: str) -> bool:

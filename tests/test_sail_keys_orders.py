@@ -101,7 +101,6 @@ def _sea(names: tuple[str, ...], nm: float) -> Any:
 def _at_the_page(w: Any, line: str) -> Any:
     """The order at a page's door, as the server gives it (`ui.server.Driver.submit`): the event
     the asker is answered with."""
-    sail_keys.heard(w, "captain")  # his order wakes a sleeping player before the door reads it
     given, guess = sail_keys.door_order(w, line)
     if guess is not None and sail_keys.by_a_key(line):
         return sail_keys.refused(w, line, guess)
@@ -1521,19 +1520,32 @@ def test_a_stations_guess_kept_in_its_act_replays_to_the_game_played(tmp_path):
     assert given == refused
 
 
-ASLEEP_ORDERS = ("chase the {}", "give chase to the {}", "lay her aboard: the {}")
+ASLEEP_ORDERS = (
+    "chase the {}",
+    "give chase to the {}",
+    "lay her aboard: the {}",
+    "make out the {}",
+)
+TURNED_IN = {"from the deck": ("sleep",), "by going below": ("go below", "sleep")}
 
 
-@pytest.mark.parametrize("door", ["the page's driver", "the typed prompt"])
-@pytest.mark.parametrize("seat", [None, "officer"], ids=["the captain", "seated at the officer's"])
-def test_a_sleeping_players_guess_is_not_carried_out(door, seat):
-    """The local reader of the mirror, its third must, older than the mirror: the player asleep
-    in the cabin, the Fly half a mile off and her name not had: `chase the Fly`, `give chase
-    to the Fly` and `lay her aboard: the Fly` were OBEYED, where a made-up name was refused.
-    The door read the order while he still lay below, where both its readings were refused for
-    the place alike, and took it for no guess; the game then woke him and found her. His order
-    wakes him before the door reads it now: on a sea with the Fly and on the same sea without,
-    each order is answered alike, the log is alike, the helm is not touched, and he is awake."""
+def _whole(w: Any) -> bytes:
+    """The whole saved state as the checkpoint's own pickling writes it, the keys' salt (drawn at
+    random for each page's driver) made alike and the mark taken off each kept order."""
+    import re
+
+    from freesail.core import replay
+
+    for e in w.inputs:
+        e.pop("not_had", None)
+    salt = rb"(sail_salt\x94\x8c )[0-9a-f]{32}"
+    return re.sub(salt, rb"\g<1>" + b"0" * 32, replay.checkpoint_bytes(w))
+
+
+def _asleep_at_the_doors(name: str, seat: str | None, how: str) -> tuple[Any, Any, Any, Any, Any]:
+    """The sea with one brig of this name half a mile off, her name not had, and the player (the
+    captain, or seated at a station) asleep by his own word, turned in from the deck or after
+    going below: the world, the page's driver, the typed prompt with what it wrote, and him."""
     import io
 
     from freesail.agents.seat import seat_player
@@ -1541,35 +1553,147 @@ def test_a_sleeping_players_guess_is_not_carried_out(door, seat):
     from freesail.ui.server import Driver
     from freesail.world.knowledge import players_person
 
+    w = _sea((name,), NEAR_NM)
+    w.needs.listen(lambda e: None)  # a driver listening: the player is at the prompt
+    if seat:
+        seat_player(w, seat, "browser")
+    d, out = Driver(w), io.StringIO()
+    d.hold()
+    console = Console(w, out=out)
+    w.run(60)
+    him = players_person(w)  # the captain, or the man whose seat the player has
+    him.needs.awake_h, him.needs.at = 40, w.clock.tick
+    for line in TURNED_IN[how]:
+        d.submit(line)
+    assert him.needs.asleep, (seat, how, w.people.state_words(him))
+    return w, d, console, out, him
+
+
+def _sleeps(him: Any) -> bool:
+    return bool(getattr(getattr(him, "needs", None), "asleep", ""))
+
+
+def _given(door: str, d: Any, console: Any, out: Any, line: str) -> str:
+    if door == "the page's driver":
+        return str(d.submit(line).text)
+    before = len(out.getvalue())
+    console.handle_line(line)
+    return str(out.getvalue()[before:])
+
+
+def _on_twin_seas_asleep(door: str, seat: str | None, how: str, line: str) -> list[tuple]:
+    """The line given by the sleeping player on the sea with a Fly and on the same sea with her
+    called by three other letters: the answer, what was written, whether he sleeps, where he is,
+    the helm's orders, and the whole saved state (the brig's letters made alike)."""
+    told = []
+    for name in ("Fly", "Zyx"):
+        w, d, console, out, him = _asleep_at_the_doors(name, seat, how)
+        log, helm = len(w.log.all()), len(w.log.of_kind("helm.set"))
+        answer = _given(door, d, console, out, line)
+        wrote = [(e.kind, e.text, e.actor) for e in w.log.all()[log:]]
+        state = _whole(w).replace(b"Zyx", b"Fly").replace(b"zyx", b"fly")
+        moved = len(w.log.of_kind("helm.set")) - helm
+        told.append((answer, wrote, bool(him.needs.asleep), him.where, moved, state))
+    return told
+
+
+@pytest.mark.parametrize("how", list(TURNED_IN))
+@pytest.mark.parametrize("door", ["the page's driver", "the typed prompt"])
+@pytest.mark.parametrize("seat", [None, "officer"], ids=["the captain", "seated at the officer's"])
+def test_a_sleeping_players_guess_is_not_carried_out(door, seat, how):
+    """The local reader of the mirror, its third must, older than the mirror: the player asleep
+    in the cabin, the Fly half a mile off and her name not had: `chase the Fly`, `give chase
+    to the Fly` and `lay her aboard: the Fly` were OBEYED, where a made-up name was refused.
+    The door read the order while he lay below, where both its readings were refused for the
+    place alike, and took it for no guess; the game then woke him and found her. The door now
+    reads the order as the game will obey it, from his cot (`needs.from_his_cot`, asked and
+    nothing woken), and the game alone wakes him: on a sea with the Fly and on the same sea
+    with no Fly, each order is answered alike, the log is alike, the helm is not touched, he
+    wakes alike (the captain is awake; a seat's own refusal is no order and leaves the seated
+    player asleep), and the WHOLE saved state is byte for byte the same."""
     for form in ASLEEP_ORDERS:
+        ours, theirs = _on_twin_seas_asleep(door, seat, how, form.format("Fly"))
+        assert ours[:5] == theirs[:5], form
+        assert ours[5] == theirs[5], f"the saved state tells a Fly from no Fly: {form}"
+        assert ours[4] == 0, (form, ours[1])
+        assert ours[2] is bool(seat), (form, "who is awake after", ours[2])
+
+
+@pytest.mark.parametrize("how", list(TURNED_IN))
+@pytest.mark.parametrize("door", ["the page's driver", "the typed prompt"])
+def test_wear_ship_from_his_cot_is_obeyed_and_the_door_wakes_nobody(door, how):
+    """The sleep's own rule, kept through the door (carried fault 314): an order of the deck
+    given by the sleeping player wakes him and is obeyed from his cot. The door reads it first,
+    as given from his cot, and its reading wakes nobody and changes nothing: asked of an order
+    and of a guess, he sleeps on, nothing is left on the ship, and the saved state is the
+    same bytes. Given, `wear ship` is carried out, and he is awake below."""
+    from freesail.core.world import FROM_HIS_COT, ORDER_ACTOR
+
+    w, d, console, out, him = _asleep_at_the_doors("Fly", None, how)
+    before = _whole(w)
+    assert sail_keys.door_order(w, "wear ship") == ("wear ship", None)
+    _given_back, guess = sail_keys.door_order(w, "chase the Fly")
+    assert guess is not None, "read from his cabin, the guess was taken for no guess"
+    assert him.needs.asleep and _whole(w) == before
+    assert FROM_HIS_COT not in w.ship.extra and ORDER_ACTOR not in w.ship.extra
+    log = len(w.log.all())
+    _given(door, d, console, out, "wear ship")
+    kinds = [e.kind for e in w.log.all()[log:]]
+    assert "order.accepted" in kinds and "order.rejected" not in kinds, kinds
+    assert not him.needs.asleep and him.where == "cabin"
+
+
+GLASSES = ("the glass on the Fly", "the glass on the Union")
+
+
+@pytest.mark.parametrize("asleep", [False, True], ids=["awake below", "asleep below"])
+@pytest.mark.parametrize("door", ["the page's driver", "the typed prompt"])
+@pytest.mark.parametrize("seat", ["officer", "master"])
+def test_the_glass_from_below_is_answered_by_the_place_with_a_name_or_a_key(seat, door, asleep):
+    """The play reader's rule, the ships' (`tools.glass_from_below`), let by the door as it is:
+    a seated player below, where no sail is to be seen, is answered by his place before any name
+    in the line is looked at. `the glass on the Fly` and `the glass on the Union`, on the sea
+    with a Fly and on the same sea with no Fly: the same answer, the same lines, the same saved
+    state, and a sleeper sleeps on. And with a KEY in the line (the brig's own, served to this
+    deck): the place's answer again, not the door's sentence for a key and not her bearing."""
+    from freesail.agents.seat import seat_player
+    from freesail.ui.server import Driver
+
+    for line in GLASSES:
         told = []
-        for w in _twin_seas(NEAR_NM):
-            heard: list[Any] = []
-            w.needs.listen(heard.append)  # a driver listening: the player is at the prompt
-            w.run(60)
-            if seat:
-                seat_player(w, seat, "browser")
-            d, out = Driver(w), io.StringIO()
-            d.hold()
-            console = Console(w, out=out)
-            w.run(60)
-            cap = players_person(w)  # the captain, or the officer whose seat the player has
-            cap.needs.awake_h, cap.needs.at = 40, w.clock.tick
-            d.submit("sleep")
-            assert cap.needs.asleep, (seat, w.people.state_words(cap))
-            log, helm = len(w.log.all()), len(w.log.of_kind("helm.set"))
-            line = form.format("Fly")
-            if door == "the page's driver":
-                answer = d.submit(line).text
+        for name in ("Fly", "Zyx"):
+            if asleep:
+                w, d, console, out, him = _asleep_at_the_doors(name, seat, "by going below")
             else:
-                before = len(out.getvalue())
-                console.handle_line(line)
-                answer = out.getvalue()[before:]
+                import io
+
+                from freesail.ui.console import Console
+                from freesail.world.knowledge import players_person
+
+                w = _sea((name,), NEAR_NM)
+                seat_player(w, seat, "browser")
+                d, out = Driver(w), io.StringIO()
+                d.hold()
+                console = Console(w, out=out)
+                d.submit("go below")
+                him = players_person(w)
+            log = len(w.log.all())
+            answer = _given(door, d, console, out, line)
             wrote = [(e.kind, e.text, e.actor) for e in w.log.all()[log:]]
-            told.append((answer, wrote, bool(cap.needs.asleep), cap.where))
-            assert len(w.log.of_kind("helm.set")) == helm, (line, wrote)
-        assert told[0] == told[1], form
-        assert not told[0][2], "he gave an order and is still asleep"
+            state = _whole(w).replace(b"Zyx", b"Fly").replace(b"zyx", b"fly")
+            told.append((answer, wrote, _sleeps(him), him.where, state))
+            assert "A sight of a sail is to be had on deck or aloft" in answer, answer
+            # and by her key
+            (brig,) = [v for v in w.vessels.vessels if v.name == name]
+            key = sail_keys.key_of(w, brig.id)
+            log = len(w.log.all())
+            keyed = _given(door, d, console, out, f"the glass on {key}")
+            assert "A sight of a sail is to be had on deck or aloft" in keyed, keyed
+            assert "bearing" not in keyed and key in keyed
+            assert [e.kind for e in w.log.all()[log:]] == ["agent.refused"]
+            assert _sleeps(him) is asleep
+        assert told[0] == told[1], line
+        assert told[0][2] is asleep
 
 
 @pytest.mark.parametrize("station", ["officer", "master", "lookout"])
@@ -1595,24 +1719,30 @@ def test_the_seats_own_journal_notes_a_guess_refused_as_a_name_of_no_ship_refuse
     assert any(k == "agent.refused" and t.startswith("Refused: ") for _n, k, t in journals[0])
 
 
-WAKES_AND_IS_NO_ORDER = {
+# A line that is no order in the end: the door's own refusal of a key, and a seat's own refusal
+NO_ORDER_IN_THE_END = {
     "a key the door refuses": ('standing order "x": at sunset then chase sail-00000000', None),
     "an order his seat refuses": ("chase the Renard", "officer"),
 }
 
 
-@pytest.mark.parametrize("line", list(WAKES_AND_IS_NO_ORDER))
-@pytest.mark.parametrize("road", ["checkpoint", "replay"])
-def test_a_waking_by_a_line_that_is_no_order_in_the_end_is_among_the_inputs(tmp_path, line, road):
-    """The journals' reader of the one tip, its must: the door's hearing wakes a sleeping player
-    before it reads his line, and a replay wakes him only where an order reaches the game. A
-    line the door refuses by a key is written nowhere, and a line his own seat refuses is kept
-    as a driver's line: in play he was awake on the quarterdeck, and opened by a replay he lay
-    asleep below, the loader saying nothing; three hours on their hours awake differed by one.
-    The waking is an input now (a driver's line, `needs.woke`), written only where he was truly
-    woken: the reader's scene, the shipped encounter, asleep below, one such line, a minute
-    more, saved; opened by its checkpoint and by a replay he is where the play had him, the
-    digest is the play's, and three hours on the hours awake agree."""
+@pytest.mark.parametrize("line", list(NO_ORDER_IN_THE_END))
+@pytest.mark.parametrize("road", ["checkpoint", "transcript", "acts"])
+def test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay(
+    tmp_path, line, road
+):
+    """The journals' reader of the one tip, its must, mended in the sleep's builder's form (the
+    lead's ruling of 25 December 2026, 12:33 UTC). The door once woke a sleeping player before
+    it read his line; a replay wakes him only where an order reaches the game, so a line the
+    door refuses by a key (written nowhere) or his own seat refuses (a driver's line) woke him
+    in play and nobody in a replay. The door wakes nobody now: such a line leaves him ASLEEP in
+    play, and so in every replay. The reader's scene, the shipped encounter, an hour awake
+    (nothing set by hand, for a replay has only what the inputs hold), asleep below, the line
+    given twice, a minute more, saved: opened by its checkpoint, by its transcripts and by its
+    acts he is asleep where the play has him, the digest is the play's, and three hours on the
+    hours awake agree."""
+    import json
+
     from freesail.agents.seat import seat_player
     from freesail.api.session import ship_factory
     from freesail.core import replay
@@ -1620,12 +1750,11 @@ def test_a_waking_by_a_line_that_is_no_order_in_the_end_is_among_the_inputs(tmp_
     from freesail.world.knowledge import players_person
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
-    words, seat = WAKES_AND_IS_NO_ORDER[line]
+    words, seat = NO_ORDER_IN_THE_END[line]
     sf = load_scenario("data/scenarios/encounter.yaml")
     w = make_scenario_world(sf)
     begin(w, sf)
-    heard: list[Any] = []
-    w.needs.listen(heard.append)
+    w.needs.listen(lambda e: None)
     w.run(600)
     if seat:
         seat_player(w, seat, "browser")
@@ -1633,24 +1762,76 @@ def test_a_waking_by_a_line_that_is_no_order_in_the_end_is_among_the_inputs(tmp_
     d.hold()
     w.run(60)
     cap = players_person(w)
-    w.run(3700)  # an hour awake, or he is too rested to sleep; nothing is set by hand here,
-    # for a replay has only what the inputs hold
+    w.run(3700)  # an hour awake, or he is too rested to sleep
     d.submit("sleep")
     assert cap.needs.asleep, w.people.state_words(cap)
-    woke = len(w.log.of_kind("needs.woke"))
-    d.submit(words)
-    assert not cap.needs.asleep and len(w.log.of_kind("needs.woke")) == woke + 1
-    d.submit(words)  # awake already: no line more (and still no order has reached the game,
-    # which would wake him in a replay and hide the fault)
-    assert len(w.log.of_kind("needs.woke")) == woke + 1
+    lay = cap.where
+    for _ in range(2):
+        assert d.submit(words).kind in ("order.rejected", "agent.refused")
+        assert cap.needs.asleep and cap.where == lay, "a line that is no order woke him"
     w.run(60)
     path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=road == "checkpoint")
-    loaded, report = replay.load_report(path, ship_factory)
-    assert report.how == road and not any("parted" in said for said in report.words)
+    if road == "checkpoint":
+        loaded, report = replay.load_report(path, ship_factory)
+        assert report.how == road and not any("parted" in said for said in report.words)
+    else:
+        by = {"transcript": replay.BY_TRANSCRIPT, "acts": replay.BY_ACTS}[road]
+        loaded = replay.replay(json.loads(path.read_text()), ship_factory, road=by)
     assert loaded.log.digest() == w.log.digest()
     him = players_person(loaded)
-    assert (bool(him.needs.asleep), him.where) == (bool(cap.needs.asleep), cap.where)
+    assert (bool(him.needs.asleep), him.where) == (True, lay)
     w.run(3 * 3600)
     loaded.run(3 * 3600)
     assert him.needs.awake_h == pytest.approx(cap.needs.awake_h, abs=1e-9)
+    assert bool(him.needs.asleep) == bool(cap.needs.asleep)
     assert loaded.log.digest() == w.log.digest()
+
+
+@pytest.mark.parametrize("road", ["transcript", "acts"])
+def test_a_save_of_ticks_from_before_the_cots_rule_replays_as_it_was_played(tmp_path, road):
+    """A game played under the build before the cot's rule (carried fault 314; the mark
+    `World.wakes_below_from`): gone below, asleep, and `wear ship` and a guess at the Renard
+    given through the page's door, each refused him from his cabin as that build refused it.
+    The door asks `from_his_cot` of such a tick and is told no, as the game is, so nothing of
+    the door's reading is other than it was: replayed by either road the log is the play's."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.ui.server import Driver
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/encounter.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.wakes_below_from = 10**9  # played under the rule before
+    w.needs.listen(lambda e: None)
+    d = Driver(w)
+    d.hold()
+    w.run(3900)
+    cap = w.people.captain
+    assert d.submit("go below").kind != "order.rejected"
+    d.submit("sleep")
+    assert cap.needs.asleep
+    assert not w.needs.from_his_cot("captain")
+    w.run(180)
+    for words in ("wear ship", "chase the Renard"):
+        refused = d.submit(words)
+        assert refused.kind == "order.rejected" and "You are in the cabin" in refused.text
+        d.submit("sleep")
+        w.run(60)
+    data = json_of_a_build_before(w.save())
+    by = {"transcript": replay.BY_TRANSCRIPT, "acts": replay.BY_ACTS}[road]
+    copy = replay.replay(data, ship_factory, road=by)
+    assert copy.log.digest() == w.log.digest()
+    assert copy.people.captain.where == cap.where
+    assert bool(copy.people.captain.needs.asleep) == bool(cap.needs.asleep)
+
+
+def json_of_a_build_before(data: dict) -> dict:
+    """A save of a build from before the mark: what it did not write, taken out."""
+    import json
+
+    data = json.loads(json.dumps(data))
+    assert data.pop("wakes_below_from") is not None
+    for entry in data["inputs"]:
+        entry.pop("slept", None)
+    return data

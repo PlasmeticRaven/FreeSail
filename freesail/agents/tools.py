@@ -840,6 +840,8 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
             said = f"By the {station}, in command: {said_as_done(world.ship, text)}"
         else:
             said = f"By the {station}: {said_as_done(world.ship, text)}"
+    runner = (getattr(world.ship, "extra", None) or {}).get("evolutions")
+    given = runner.orders_given() if runner is not None else 0
     e = world.submit(text, actor=f"the {station}", said=said)
     if how == DANGER and e.kind != "order.rejected":
         # logged notable with the reason, as his and as taken on his own word
@@ -864,7 +866,11 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
         return f"{e.text} (The order was yours to give already; the danger's word was not needed.)"
     from freesail.world.hearing import said_tail
 
-    tail = said_tail(world, e)  # who heard it, or until when a question waits (package 66)
+    # who heard it, or until when a question waits (package 66); and whether there are the hands
+    # for it, told with the order's answer and not when the yards stand (carried fault 368)
+    tail = said_tail(world, e)
+    if not tail and runner is not None and e.kind != "order.rejected":
+        tail = runner.hands_for(world.ship, given)
     return f"{e.text} {tail}" if tail else e.text
 
 
@@ -978,7 +984,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     bare = standing.bare_book_sentence(ship, text)
     if verb is not None or bare is not None:
         return text, _book_check(world, station, bare or text, vocab), ""
-    from freesail.world import reports
+    from freesail.world import leave, reports
 
     commands = reports.in_command(world, station)  # decision 63: the command devolved
     sentence = stations.recognises(text, ship)
@@ -1025,20 +1031,24 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         # what is ashore
         return text, "", DOMAIN
     why = domain.why_not(order.verb, spec.object, spec.level)
+    if _puts_a_glass(order, spec) and why is None and not harness.agent.has_deck:
+        # looking, for whoever has not the deck: from where he stands. One who has it sends a
+        # glass aloft by his order, wherever he is
+        return text, "" if domain.is_captains else _no_glass_here(world, station, who), DOMAIN
     if why is None:
         return text, "", DOMAIN
     agent = harness.agent
     if commands:
         # the command devolved on the station (decision 63): the captain's authority whole
         return text, "", COMMAND
-    if reports.told_covers(ship, getattr(agent, "told", ()), text, order, vocab):
-        # an order the captain told the station to carry out is his word for it (decision
-        # 63): never refused for what he was told to do
-        return text, "", TOLD
     # 1. a named grant
     granted = _granted(world, harness, order, spec, vocab)
     if granted is True:
         return text, "", GRANT
+    if leave.covers(ship, vocab, reports.leaves_of(ship, agent), text, order):
+        # an order the captain told the station to carry out is his word for it (decision
+        # 63): never refused for what he was told to do
+        return text, "", TOLD
     # 2. the captain's general authority to work the ship
     if agent.general:
         kept = _kept_back(world, harness, order, spec, vocab)
@@ -1058,7 +1068,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         return text, "", DANGER
     if isinstance(granted, str):
         return text, f"{who} may not {text}: {granted}", ""
-    said = f"{who} may not {text} without the captain: {why}."
+    said = f"{who} may not {text} without the captain: {why}.{_how_allowed(world, harness, text)}"
     if danger and not opens:
         said += (
             " The officer's own word to avoid a danger opens the helm, heaving to and "
@@ -1126,27 +1136,72 @@ def own_order(world: World, text: str) -> bool:
 
 
 def off_watch_order(world: World, station: str, text: str) -> bool:
-    """Whether an order is one a station gives with the deck or without: its own reckoning,
-    the deck's conversation, its own moves and the books, a person's own needs and free
-    lines, and what the captain told it to do. The one list of them, for a model at the
-    station (`call`) and for the player at it (`agents.seat.PlayerSeat.submit`): kept in two
-    places, the player's was without the moves, the needs and the told, and an officer with
-    no deck could neither go below nor eat, drink, sleep or ask how he was (the owner, 23
-    December)."""
+    """Whether an order is one a station gives with the deck or without: its own
+    reckoning, the deck's conversation, its own moves and the books, a person's own needs
+    and free lines, a glass put on a sail, and what the captain told it to do. The one
+    list of them, for a model at the station (`call`) and for the player at it
+    (`agents.seat.PlayerSeat.submit`): kept in two places, the player's was without the
+    moves, the needs and the told, and an officer with no deck could neither go below nor
+    eat, drink, sleep or ask how he was (the owner, 23 December)."""
     return (
         own_reckoning_order(world, text)
         or conversation_order(world, text)
         or reach_order(world, text)
         or own_order(world, text)
+        or glass_order(world, station, text)
         or told_order(world, station, text)
     )
 
 
+def _puts_a_glass(order: Any, spec: Any) -> bool:
+    return getattr(spec, "object", "") == "glass" or order.verb == "make her out"
+
+
+def glass_order(world: World, station: str, text: str) -> bool:
+    """Whether an order puts a glass on a sail (`the glass on ...`, `make her out`), which is
+    looking and no order to the ship: an officer with no charge of her may use one as he may
+    take a bearing (carried fault 295). By his place, as a reading is (`_no_glass_here`). Not
+    the captain's station, whose order takes back the deck lent to his book, as it did."""
+    try:
+        from freesail.orders import grammar as imperative
+
+        vocab = load_vocabulary()
+        order = imperative.parse(world.ship, text, vocab)
+        captains = _holder(world, station).domain.is_captains
+    except Exception:  # noqa: BLE001  (words the grammar refuses, a point ship, no domain)
+        return False
+    return not captains and _puts_a_glass(order, vocab.verbs.get(order.verb))
+
+
+def glass_from_below(world: World, station: str, text: str) -> bool:
+    """Whether an order puts a glass on a sail from where none is to be seen, which is answered by
+    the place (`judge`) and so before any name in it is looked at: refused by the name first, a
+    master in the gunroom was told by "the glass on the Medusa" that she was in sight, and all the
+    strangers with her, and by a name that is no ship's, neither (the play reader, 23 December)."""
+    if not glass_order(world, station, text) or _holder(world, station).agent.has_deck:
+        return False
+    return bool(_no_glass_here(world, station, ""))
+
+
+def _no_glass_here(world: World, station: str, who: str) -> str:
+    """Why a station has no glass on a sail from where it stands, "" where it has one: what is
+    to be had of a sail is had where `the strangers` are."""
+    from freesail.world import knowledge
+
+    senses = _senses_of(world, station)
+    rows = R.REGISTRY.by_words("the strangers")
+    if senses is None or any(knowledge.reading_here(r, senses) for r in rows):
+        return ""
+    where = knowledge.where_words(rows[0])
+    return f"A sight of a sail is {where}, and {who[:1].lower()}{who[1:]} is {senses.words()}."
+
+
 def told_order(world: World, station: str, text: str) -> bool:
     """Whether an order is one the captain told the station to carry out (decision 63;
-    package 65, step 3): his word for that thing, given with the deck or without, and the
-    told officer is never refused for it."""
-    from freesail.world import reports
+    package 65, step 3) or allowed it by name ('you may tack ship'; the lead's nudge 468): his
+    word for that thing, given with the deck or without, and the officer is never refused for
+    it."""
+    from freesail.world import leave, reports
 
     harness = (getattr(world, "agents", None) or {}).get(station)
     if harness is None:
@@ -1154,17 +1209,25 @@ def told_order(world: World, station: str, text: str) -> bool:
         if seat is None or seat.station.name != station:
             return False
         harness = seat
-    told = getattr(harness.agent, "told", None) or ()
-    if not told:
+    told, ship = reports.captains_words(harness.agent), world.ship
+    named = harness.agent.grants or getattr(harness.agent, "allowances", None)
+    if not told and not named:
         return False
+    if not hasattr(ship, "parts"):
+        return leave.told_covers(ship, told, text)
+    vocab = load_vocabulary()
     try:
         from freesail.orders import grammar as imperative
 
-        vocab = load_vocabulary()
-        order = imperative.parse(world.ship, text, vocab)
-    except Exception:  # noqa: BLE001  (words the grammar refuses, or a point ship)
-        order, vocab = None, None
-    return reports.told_covers(world.ship, told, text, order, vocab)
+        order = imperative.parse(ship, text, vocab)
+    except OrderError:
+        order = None  # a signal, a standing order: asked of the same list, by its words
+    if leave.covers(ship, vocab, reports.leaves_of(ship, harness.agent), text, order):
+        return True
+    return (
+        order is not None
+        and _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
+    )
 
 
 def reach_order(world: World, text: str) -> bool:
@@ -1185,6 +1248,77 @@ def reach_order(world: World, text: str) -> bool:
     return order.verb in REACH_VERBS
 
 
+def nobody_is_captain(world: World, harness: Any) -> bool:
+    """Whether it is the player who asks and nobody else is at the captain's station: the
+    captain's sentences are his own to give then, from his seat (`PlayerSeat.route`)."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+
+    return harness is getattr(world, "player_seat", None) and holder_of(world, CAPTAIN) is None
+
+
+def how_to_ask(world: World) -> str:
+    """How a station has the captain's leave, for the end of a refusal; where the captain is the
+    game's own (a consort's, by his rules), that he gives none when asked."""
+    from freesail.orders.stations import captain_answers
+
+    if captain_answers(world):
+        return "; ask him with 'ask the captain ...'"
+    return "; but her captain here goes by his own orders, and answers no question"
+
+
+def _spoken_to(harness: Any) -> str:
+    """The station as its captain speaks to it: "the master"; and one that has no post but his own
+    voice by his name, "Mr Pearce", and not "the mr pearce"."""
+    station = str(harness.station.name)
+    person = str(getattr(harness.station, "person", "") or "")
+    return person if person.lower() == station else f"the {station}"
+
+
+def _how_allowed(world: World, harness: Any, text: str) -> str:
+    """How an order out of a station's domain is allowed, for the refusal of it (the play
+    reader, 23 December: it named whose the order is and stopped). `you may ...` speaks to the
+    officer of the watch alone; any other station has the captain's word by being told."""
+    from freesail.agents.agent import OFFICER
+    from freesail.world.movement import is_a_visitors
+
+    if is_a_visitors(harness.station):
+        return ""  # her captain has no leave to give him, and his own is not here to ask
+    station = harness.station.name
+    alone = nobody_is_captain(world, harness)
+    if alone:  # from his own seat he cannot tell himself (`Harness.put_word`)
+        return (
+            " Nobody else is at the captain's station, and his word is yours to give: 'you may "
+            f"{text}' allows it."
+            if station == OFFICER
+            else ""
+        )
+    word = f"you may {text}" if station == OFFICER else f"tell {_spoken_to(harness)} to {text}"
+    return f" The captain allows it with '{word}'{how_to_ask(world)}."
+
+
+def no_deck_words(world: World, harness: Any, text: str = "") -> str:
+    """How an order of the ship's is given without the deck: the deck itself, or the captain's
+    word for the one thing."""
+    from freesail.agents.agent import OFFICER
+    from freesail.orders.stations import captain_answers
+
+    station = harness.station.name
+    word = f"you may {text}" if station == OFFICER else f"tell {_spoken_to(harness)} to {text}"
+    one = f", or this alone with '{word}'" if text else ""
+    if nobody_is_captain(world, harness):
+        both = "both yours" if one and station == OFFICER else "yours"
+        one = one if station == OFFICER else ""
+        return (
+            f"the captain gives it with 'you have the deck'{one}, {both} to say: nobody else is "
+            "at the captain's station"
+        )
+    if not captain_answers(world):
+        return "her captain here goes by his own orders, and answers no question"
+    general = "his general authority, which you have, waits for the deck: " * harness.agent.general
+    return f"{general}the captain gives it with 'you have the deck'{one}{how_to_ask(world)}"
+
+
 def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> bool | str | None:
     """Whether a named grant of the captain's covers this order (package 37g, item 17):
     True when one does; the refusal's words when grants of the order stand and each names
@@ -1195,22 +1329,28 @@ def _granted(world: World, harness: Any, order: Any, spec: Any, vocab: Any) -> b
     by any grant of it (`let go the anchor` under `you may let go the best bower`: the
     ship's own anchor)."""
     from freesail.orders import stations
+    from freesail.world import leave, reports
 
     domain = harness.domain
-    grants = list(harness.grants())
-    mine = [g for g in grants if g.verb == order.verb]
+    # the entries themselves, and not their grants alone: what a leave has lost since is in them
+    # (the code reader, 24 December: a part taken back was still leave by this road)
+    given = [x for x in reports.leaves_of(world.ship, harness.agent) if x.grant is not None]
+    mine = [x for x in given if x.grant.verb == order.verb]
     if domain.is_course(order.verb, spec.object):
         mine += [
-            g
-            for g in grants
-            if g.verb != order.verb
-            and g.verb in vocab.verbs
-            and domain.is_course(g.verb, vocab.verbs[g.verb].object)
+            x
+            for x in given
+            if x.grant.verb != order.verb
+            and x.grant.verb in vocab.verbs
+            and domain.is_course(x.grant.verb, vocab.verbs[x.grant.verb].object)
         ]
     if not mine:
         return None
-    if any(not g.key for g in mine):
+    if any(not x.grant.key and leave.names_no_other(world.ship, vocab, x, order) for x in mine):
         return True
+    mine = [x.grant for x in mine if x.grant.key]
+    if not mine:
+        return None
     named = stations.thing_named(world.ship, order.verb, order.verb_phrase, order.object or "")
     if named is None or any(g.key == named[0] for g in mine):
         return True
@@ -1433,12 +1573,14 @@ def read_journal(
     wrote there."""
     from freesail.agents.journal import journal_seen
 
-    book = journal_seen(world, station)  # the person's (package 45c)
+    # what the harness writes in, whoever has the station now (carried fault 231); else the
+    # person's (package 45c)
+    harness = world.agents.get(station)
+    book = harness.journal if harness is not None else journal_seen(world, station)
     if book is None or not len(book):
         return f"The {station}'s journal is empty."
     limit = READ_JOURNAL_DEFAULT if count is None else max(0, int(count))
     found, left_out = book.select(limit, since_tick, str(kind or ""))
-    harness = world.agents.get(station)
     me = harness.model_name if harness is not None else ""
     entries = []
     for e in found:
@@ -2145,12 +2287,13 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         and harness is not None
         and harness.station.domain is not None
         and not harness.agent.has_deck
+        # nor does a reading want the deck, for a model as for the player at the same seat (carried
+        # fault 353): answered by the asker's place
+        and not (name == "submit_order" and reading_order(world, str(args.get("text", ""))))
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
-        sentence = (
-            f"The {station} has not the deck: the captain gives it with 'you have the "
-            "deck', and until then no order is given."
-        )
+        asked = " ".join(str(args.get("text", "")).split()) if name == "submit_order" else ""
+        sentence = f"The {station} has not the deck: {no_deck_words(world, harness, asked)}."
         if harness.agent.deck_lost and harness.domain is not None and harness.domain.is_captains:
             # the captain's station paused (package 40): the deck is his book's, and the
             # owner's `resume the captain` gives it back (an order takes it back otherwise)
@@ -2192,7 +2335,11 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
 
     director = getattr(authority, "value", "") == "director"
     blind: str | None = None
-    if name == "submit_order" and not director:
+    if (
+        name == "submit_order"
+        and not director
+        and not glass_from_below(world, station, str(args.get("text", "")))
+    ):
         text = str(args.get("text", ""))
         given, guess = sail_keys.door_order(world, text, f"the {station}")
         if guess is not None and sail_keys.by_a_key(text):
