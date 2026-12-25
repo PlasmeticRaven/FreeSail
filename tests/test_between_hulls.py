@@ -1009,3 +1009,57 @@ first = _whole_game(w)
 w.run(int(sys.argv[2]))
 print(json.dumps([r.how, r.checkpoint, first, _whole_game(w)]))
 """
+
+
+@pytest.mark.slow
+def test_a_hosts_captains_word_is_no_leave_for_a_visitors_own_ship_and_ends_none():
+    """The officer's reader on de02c661 (nudge 557), where the visitor's line and the leave's meet.
+    Our officer has our captain's leave to tack, and goes aboard the X. Her captain, a model, tells
+    him to set the royals, and he might set OURS when he was home; or answers him "do not tack
+    ship", and our captain's leave was gone. Nothing in normal play gives anyone another ship's
+    captain's voice (carried fault 343). A game saved while he is aboard her has the same leave."""
+    from freesail.agents import tools
+    from freesail.agents.agent import captain as captain_station
+    from freesail.world import reports
+
+    w, b, hull = _brig_alongside()
+    h, man = _an_officer_of_ours(w)
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    script = [lambda last, turns: Reply()]
+    hers = Harness(hull, captain_station(policy, world=hull), Fake(script, loop=True))
+    hers.start()
+    w.run(5)
+
+    def stands(harness) -> list[str]:
+        return [x.text for x in reports.leaves_of(harness.world.ship, harness.agent)]
+
+    def captain(tool, **said) -> str:
+        return str(tools.call(hull, "captain", tool, said))
+
+    assert w.submit("you may tack ship").kind != "order.rejected" and stands(h) == ["tack ship"]
+    assert w.submit(f"send the boat to the X with {man.name}").kind != "order.rejected"
+    _run_until(w, lambda: man.hull == b.id and not w.dealings.boat.away, 2.0)
+    his = h.station.name
+    assert "set the royals" in captain("submit_order", text=f"tell the {his} to set the royals")
+    assert stands(h) == ["tack ship"]
+    captain("submit_order", text=f"tell the {his} not to tack ship")
+    assert stands(h) == ["tack ship"]
+    ask = "ask the captain may I set the royals and tack ship?"
+    assert "asks the captain" in str(tools.call(hull, his, "submit_order", {"text": ask}))
+    w.run(3)
+    assert captain("answer", text="Yes, set the royals, but do not tack ship") == "Heard."
+    assert stands(h) == ["tack ship"]
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert stands(copy.hulls[hull.id].agents[his]) == ["tack ship"], road
+    # a checkpoint of an older build, which kept no leave as he spoke: it is read again in HIS OWN
+    # ship's log, by the name of his station in her, and stands
+    kept = (h.agent.leaves, h.agent.bidden, h.agent.ordered, h.agent.heard_upto)
+    h.agent.leaves, h.agent.bidden, h.agent.allowances = None, [], {"tack ship": ""}
+    assert reports.heard_at_load(w) == [], h.agent.notices
+    assert [tuple(x)[1] for x in h.agent.leaves] == ["tack ship"]
+    h.agent.leaves, h.agent.bidden, h.agent.ordered, h.agent.heard_upto = kept
+    assert w.submit(f"send the boat to the X for {man.name}").kind != "order.rejected"
+    _run_until(w, lambda: man.hull == w.own.id and not w.dealings.boat.away, 2.0)
+    assert h.station.name == "officer of the watch" and stands(h) == ["tack ship"]
