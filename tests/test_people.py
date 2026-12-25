@@ -503,16 +503,13 @@ def test_sleep_turns_the_player_in_below_and_his_next_order_or_his_rest_wakes_hi
     assert cap.where == "cabin" and w.people.state_words(cap) == "asleep, in the cabin"
     w.run(3600)
     assert cap.needs.awake_h == pytest.approx(32, abs=0.1)  # eight hours made up an hour
-    # his next order wakes him, in his berth: he comes up by his own word (carried fault 314)
-    w.submit("how am i")
-    up = " Say 'come on deck' when you will come up."
-    assert not cap.needs.asleep and cap.where == "cabin"
-    assert told[-1].text == f"You wake, in the cabin.{up}"
-    assert w.submit("come on deck").kind == "captain.on_deck" and cap.where == "quarterdeck"
+    w.submit("how am i")  # his next order wakes him, back where he turned in from
+    assert not cap.needs.asleep and cap.where == "quarterdeck"
+    assert told[-1].text == "You wake, on the quarterdeck."
     w.submit("sleep")
     w.run(4 * 3600 + 60)
     assert not cap.needs.asleep and cap.needs.awake_h == 0.0
-    assert cap.where == "cabin" and told[-1].text == f"You wake, rested, in the cabin.{up}"
+    assert told[-1].text == "You wake, rested, on the quarterdeck."
 
 
 def test_at_the_last_step_he_falls_asleep_where_he_stood_and_his_next_order_wakes_him():

@@ -495,15 +495,17 @@ class Person:
 
     @property
     def where(self) -> str:
-        """His place now: the room he is in, and for the master at a piece of the reckoning's
-        work below the gunroom, where he does it. There is the one place for him (carried fault
-        314): the reckoning kept another, moved by its own hours, and a captain who is the master
-        read as on the quarterdeck while every order was refused him from his cabin."""
-        at_work = self.mirror is not None and self.aboard and self.mirror.occupied
-        if at_work and self.mirror.place == "below":
+        """His place now, the mirror's for the master ('on deck' is the quarterdeck,
+        'below' the gunroom where he works his sights)."""
+        if self.mirror is not None:
+            if not self.aboard:
+                # ashore or in the boat (package 53: the master who commands goes ashore)
+                return self.place
+            if self.mirror.place == "on deck":
+                return "quarterdeck"
+            # below: the cabin when he went below as the captain, else the gunroom where
+            # he works his sights
             return self.place if PLACES.get(self.place, PLACES["gunroom"]).below else "gunroom"
-        if self.mirror is not None and self.aboard and self.place == "deck":
-            return "quarterdeck"  # a master's place on deck, as it always read
         return self.place
 
     @where.setter
@@ -1572,9 +1574,6 @@ class People:
         if p.mirror is None:
             p.occupied_until = None
             p.occupied_with = ""
-        elif p.task == WRITING:  # his own to leave; a sight or its working is not
-            p.mirror.occupied_until = None
-            p.mirror.occupied_with = ""
 
     def send_for(self, words: str) -> tuple[str, dict[str, Any]]:
         """`send for the master`, `pass the word for the carpenter`: the messenger goes for
@@ -1755,8 +1754,7 @@ class People:
                         (
                             Severity.ROUTINE,
                             "person.free",
-                            f"{p.name} is done with the {was}"
-                            f"{', ' + place_words(p.where) if was == WRITING else ''}.",
+                            f"{p.name} is done with the {was}.",
                             p.to_dict(),
                         )
                     )

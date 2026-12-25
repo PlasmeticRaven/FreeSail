@@ -2114,12 +2114,16 @@ def test_a_seated_officer_without_the_deck_sees_to_himself():
         assert not tools.off_watch_order(w, "officer", line), line
 
 
+@pytest.mark.parametrize("listed", [True, False], ids=["", "an older checkpoint"])
 @pytest.mark.parametrize("deck", [False, True])
-def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp_path, deck):
+def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(
+    tmp_path, deck, listed
+):
     """The owner's save of 23 December, taken up by a server just started: nobody has been seated
     in that process, and the officer at his station is still a person who eats and drinks, with
-    the deck or without it."""
-    from freesail.core import events, replay
+    the deck or without it. The stations the game knows are its own and in its checkpoint, and no
+    list of the process's is asked; and one from before they were is given them as it is read."""
+    from freesail.core import replay
     from freesail.ui.server import Driver
 
     w = world_at()
@@ -2127,8 +2131,9 @@ def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp
     if deck:
         assert w.submit("you have the deck").kind == "agent.deck"
     w.run(60)
+    if not listed:
+        w.__dict__.pop("_station_titles", None)
     path = replay.save_to_file(w, tmp_path / "officer.json")
-    events.STATION_ACTORS.clear()  # as a process just started has them
     again, report = replay.load_report(path)
     assert report.how == "checkpoint", report.checkpoint
     seat = again.player_seat
@@ -2137,7 +2142,7 @@ def test_a_seated_officer_sees_to_himself_in_a_game_taken_up_by_a_new_server(tmp
     for line in ("how am I", "eat", "drink"):
         e = d.submit(line)
         assert e.kind == "needs.answer", (line, e.kind, e.text)
-    assert seat.station.title in events.STATION_ACTORS
+    assert again.is_station(seat.station.title) and not again.is_station("the captain's clerk")
 
 
 def test_a_visitors_word_to_the_captain_goes_to_her_captain_and_is_shown_him():

@@ -716,8 +716,8 @@ class Health:
         self._deck_by_the_bill(person, holder)
         if s.hurt == "hurt":
             return (
-                "You go below to the surgeon; your hurt is dressed already, and you may come on "
-                "deck again."
+                "You go below to the surgeon; your hurt is dressed already, and he sends you "
+                "up again."
             )
         where = "the cockpit" if self.has_surgeon() else "the sick berth"
         waiting = len(self.waiting())
