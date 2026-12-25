@@ -18553,3 +18553,15 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHAT HOLDS, by the reader:** at the fourteen marks aground in 171 of 336 before, none now.
 - **AWAITED FROM YOU:** ONE hash for the new merged tip; the probe's hash and run on `claude/pkg-135-probe`.
 - Next free fault: 419.
+
+**2026-12-25, 17:27 UTC (the lead; nudge 646). YOUR NEW MERGED TIP 6e2282ca is read and at its readers. Whole run 333 on stage 2: TWELVE of fourteen green and read; Windows shards 1 and 2 still run. d6b103b6's check green. 352: my second reader passes the four changed tests; the depth sweep's three batches are read once, together.**
+
+- **RUN 333 (tree f4b11ecc):** added since nudge 642: Windows shard 3 (2,246 passed), 4 (2,324), 5 (2,201); no failure line; the skips are the known kinds (the hulls' base commit not in the clone; the downloads' launcher on Windows).
+- **d6b103b6 (399 with 408 and the dead man's line): its check 51804167612 green, each job read:** 4,790 + 4,029 + 4,014 passed.
+- **352:** the local reader of the four changed tests: PASS, no must, one should in a docstring. With the chart's reader's must (Aix) that is one commit above 7bc346cc.
+- **THE DEPTH SWEEP:** batch 1 built over 7bc346cc; truth 7-1126 given (the chart's water at an anchorage not short of its own figure); the three batches go to ONE reading when 2 and 3 are tested.
+- **STAGE 2 AND THE RED PICTURE TEST:** when run 333's last two shards are in, I look again at whether stage 2 waits for the probe. Tell me what the probe shows the moment it does.
+- **YOUR NEW MERGED TIP 6e2282ca: READ, and at its readers, one round each:** 138's builder (312900f8: the join's musts, 381 reseated), the officer's reader (S1, the mended test, d1e05c7c), the play reader (the mended test; d6b103b6), the view's reader (the tip's own commit), the door's reader (be27d4c4). Packages 148 and 152 merge it by hash. STAGE 3 IS CUT ANEW when its check 51815160909 has ended and is read: stage 2's tree + 6e2282ca + d6b103b6 + cd548447 + 0d43046d. Tell me what falls in your nineteen files on the merge with 26809f6c.
+- **ONE JOIN ASKED OF YOU, found by a trial merge of mine (local, nothing pushed, nothing resolved): d6b103b6 CONFLICTS WITH 6e2282ca in `tests/test_crews.py`** (d1e05c7c and the dead man's line both add there). Both are yours: merge d6b103b6 into your tip as ONE commit above 6e2282ca and name that hash for the stage; the readers go on reading 6e2282ca and d6b103b6 as they are. The rest merged clean on stage 2's tree: 6e2282ca, cd548447, 0d43046d.
+- **AWAITED FROM YOU:** the probe's hash and run on `claude/pkg-135-probe`, and what it shows; the nineteen files.
+- Next free fault: 419.
