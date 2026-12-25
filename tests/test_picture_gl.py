@@ -644,7 +644,8 @@ def _sees(ship: str, others: list[tuple[str, float, float]]) -> Any:
 # read as empty, and until the task ends `isContextLost()` is false, `getError()` nothing and no
 # event come. `req.lose` is [the act it is lost at, after how many `finish`es, the how-manieth such
 # act, how many of the page's contexts are lost]; the act "memory" loses none, and has the card
-# refuse a drawing for want of memory.
+# refuse a drawing for want of memory. `req.none` is when the browser gives no WebGL2: "ever", or
+# "again" once one is lost, as after its graphics process has died twice.
 LOSING_JS = """() => {
   const G = WebGL2RenderingContext.prototype, gone = new WeakSet();
   let plan = null, finishes = 0, acts = 0;
@@ -675,9 +676,14 @@ LOSING_JS = """() => {
     if (plan && plan[0] === "memory" && plan[3]) { plan[3] -= 1; return this.OUT_OF_MEMORY; }
     return gone.has(this) ? 0 : error.call(this);
   };
-  const paint = window.FreeSailPainter.paint;
+  const paint = window.FreeSailPainter.paint, C = HTMLCanvasElement.prototype, get = C.getContext;
+  let none = "";
+  C.getContext = function (kind, ...a) {
+    const gives = none !== "ever" && !(none === "again" && plan && !plan[3]);
+    return kind !== "webgl2" || gives ? get.call(this, kind, ...a) : null;
+  };
   window.FreeSailPainter.paint = (req) => {
-    plan = req.lose; finishes = acts = 0; last = null;
+    plan = req.lose; none = req.none; finishes = acts = 0; last = null;
     return paint(req);
   };
 }"""
@@ -709,10 +715,12 @@ class _Losing(Chromium):
     the first copy of it for ever (`stale`, `STALE_JS`)."""
 
     lose: tuple[str, int, int, int] | None = None
+    none = ""
     stale = False
 
     def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
-        return super().draw(request | {"lose": self.lose, "stale": self.stale}, wait_s)
+        ways = {"lose": self.lose, "none": self.none, "stale": self.stale}
+        return super().draw(request | ways, wait_s)
 
     def _serve(self, page: Any) -> None:
         page.evaluate(LOSING_JS)
@@ -801,7 +809,43 @@ def test_a_picture_lost_past_mending_is_todays_or_from_her_deck_none(
         assert pic.about == "" and _pixels(pic.data)[32:].mean(axis=2).std() > 5.0
         told = losing.paint_for(w, _seat(w), SHIP, "", "now", "", {"deck": True})
         assert isinstance(told, str) and "its page failed to draw this picture" in told, told
-        assert "its WebGL context was lost" in losing.canvas.last_error
+        assert "its context was lost" in losing.canvas.last_error
+
+
+@pytest.mark.parametrize(
+    "lose, none, why",
+    [
+        (None, "ever", {"why": "no WebGL2"}),
+        (("draw", 0, 5, 1), "again", {"why": "no WebGL2", "lost": 1}),
+    ],
+    ids=["none ever", "none again once lost"],
+)
+def test_a_picture_from_her_deck_is_never_todays_seen_from_off_her(
+    with_a_brig, losing, lose, none, why
+):
+    """The view's reader on 907a22c6 (carried fault 427), with a real browser whose graphics process
+    had died twice: the ship seen from off her side, under the words "What is seen from her deck".
+    With no WebGL2 to be had, today's picture is given for one that it is the like of, and none for
+    one from her deck or of a thing in sight."""
+    w = with_a_brig
+    try:
+        losing.canvas.none = none
+        losing.canvas.lose = lose
+        pic = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+        assert not isinstance(pic, str), (pic, losing.canvas.last_error)
+        assert (losing.record(pic.id) or {})["gl"] == {"drawn": False} | why
+        for aim in (
+            {"deck": True},
+            {"deck": True, "focused_on": "the brig"},
+            {"focused_on": "the brig"},
+        ):
+            told = losing.paint_for(w, _seat(w), SHIP, "", "now", "", aim)
+            assert isinstance(told, str), (aim, told.words(), losing.record(told.id))
+            assert "its page failed to draw this picture" in told, told
+            assert why["why"] in losing.canvas.last_error
+    finally:
+        losing.canvas.none = ""
+        losing.canvas.lose = None
 
 
 @pytest.fixture(scope="module")

@@ -568,6 +568,9 @@
           why = "it failed: " + String((e && e.message) || e).slice(0, 200);
         }
       }
+      // today's is seen from off her: it is no picture from her deck or of a thing in sight, and is
+      // given for neither, by whatever road the WebGL's is not to be had (carried fault 427)
+      if (!gl && req.aim) return Promise.reject(new Error("no picture from her deck, or of a thing in sight, without the WebGL: " + why));
       made = gl || shipPicture(req.ship, snap, req.facing, req.facing_words, req.from_boat);
       if (req.gl && !gl) {
         made = made.then(function (got) {
@@ -612,12 +615,10 @@
    *  card's) before it was read, for the `lost`th time, after `took` ms: what was drawn is empty in
    *  whole or in part, and what was told of the ships in it is told of nothing (nudge 626: "she
    *  cannot be made out in it", of a brig seven cables off, with an empty sea). Drawn anew once,
-   *  where another as long keeps to its share of the painter's time; else today's picture, as where
-   *  the view would not start (ruling 1), and for one from her deck or of a thing in sight none,
-   *  since today's is neither. In a task of its own, for the browser to hear of the loss. */
+   *  where another as long keeps to its share of the painter's time; else what `paint` gives where
+   *  the view would not start. In a task of its own, for the browser to hear of the loss. */
   function afterALoss(req, lost, took) {
     var again = lost < 2 && (!req.tell_by || Date.now() + took <= req.tell_by);
-    if (!again && req.aim) return Promise.reject(new Error("its WebGL context was lost"));
     return new Promise(function (ok) { setTimeout(ok, 0); }).then(function () {
       return paint(req, { lost: lost, gl: again });
     });
