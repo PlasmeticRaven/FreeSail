@@ -29,7 +29,7 @@ Compared after each form: the answer, the log whole (words, actor, data), the jo
 
 ## The rest of my part
 
-- **A standing order's firing.** 55 forms on the twin seas, 165 pairs: entered before the ship comes and after, at five cables and at a cable's length. None differs, in the entry, the firing's lines or the sea. The entry itself: 720 pairs at the page, the station and the prompt, none.
+- **A standing order's firing.** 55 forms on the twin seas, 165 pairs: entered before the ship comes and after, at five cables, and at eighty yards. None differs, in the entry, the firing's lines or the sea. The entry itself: 720 pairs at the page, the station and the prompt, none.
 - **The page**, in Chromium **[dd97]**: each refusal once, a reading once, both once after a reload; the two pages read alike.
 - **The kept line and the refusal's words** **[dd97]**. Eight orders at the page, the prompt, the officer's seat, and by a model captain in its own turns: each line once, in that order's own words, under the asker. Saved and opened by checkpoint, by acts and by transcript: the same log, and the same five minutes on.
 - **The switch.** Off after each of the forms above. Off too after an order that raised inside it, at the page, the seat and another ship's station, and the next order is answered as ever **[dd97]**.
@@ -272,5 +272,33 @@ if sys.argv[1]=="forms":
 else:
     for d,s,l in (("page",None,"make out the Fly"),("page",None,'standing order "x": at sunset then chase sail-00000000'),("page","officer","chase the Fly"),("prompt","master","take possession of the Fly"),("prompt",None,"hail the Fly: what ship is that?")):
         for n in ("Fly","Quorra"): roads(d,s,l,n)
-# (m4, m5, m6, m9, br and tw25 are in VERDICT-27.md; ent25 is in VERDICT-24.md)
+# (m4, m5, m6, m9, br and tw25 are in VERDICT-27.md)
+# ---- ent25.py
+from tw25 import *
+import io
+from freesail.ui.console import Console
+def prompt(w,line): o=io.StringIO(); Console(w,out=o).handle_line(line); return o.getvalue()
+def look(w,n,j,i,line,door):
+    a=door(w,line); a=a.text if hasattr(a,"text") else str(a)
+    from freesail.standing import grammar
+    bk=[r.text for r in w.standing.book.rules]; rd=w.submit("the book").text if False else w.submit("standing orders").text
+    return (a,[(e.kind,e.text) for e in w.log.all()[n:] if not e.kind.startswith("agent.")],w.journal[j:],w.inputs[i:],bk,rd)
+bad=0;tot=0
+extra={"accent":"chase {A}","id":"chase {I}","id2":"make out sail {I}","half":"chase the Fl","keynone":"chase sail-00000000"}
+forms={**F,**extra}
+for dn,door in (("page",T._at_the_page),("station",T._at_the_station),("prompt",prompt)):
+    for nm in (.5,40.0):
+        A,B=T._sea(("Fly",),nm),T._sea(("Quorra",),nm)
+        if dn=="station": T._at_the_station(A,"the wind"),T._at_the_station(B,"the wind")
+        for k,f in forms.items():
+            vid=next(q for q in A.vessels.vessels if q.name=="Fly").id
+            f=f.replace("{A}","the Flŷ").replace("{I}",vid if k.startswith("id") else "")
+            for tr in ("every 3 minutes","at sunset"):
+                line=f'standing order "x": {tr} then '+f.replace("{}","the Fly"); tot+=1
+                x=[look(w,len(w.log.all()),len(w.journal),len(w.inputs),line,door) for w in (A,B)]
+                if k.startswith("id"): pass
+                if x[0]!=x[1]: bad+=1; print("DIFF",dn,nm,k,tr,[ (str(p)[:260],str(q)[:260]) for p,q in zip(*x) if p!=q][:2])
+                for w in (A,B):
+                    for r in list(w.standing.book.rules): w.standing.book.rules.remove(r)
+print("entries compared",tot,"differ",bad)
 ```
