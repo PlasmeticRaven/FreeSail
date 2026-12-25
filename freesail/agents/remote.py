@@ -294,6 +294,7 @@ def _save_in(folder: Path, say: Callable[[str], None], world: Any, reason: str) 
 # good: that its word was kept as final.
 # The last words of the gate's sentence for a yes on record (`consent.gate`)
 STATION_FOLLOWS_WORDS = " The station follows."
+NO_STATION_NOW = "No station is taken in this game now."
 LEFT_TOLD = "You have left the conversation; it is recorded, and no station is offered."
 LEFT_FOR_GOOD_TOLD = (
     "You have left the conversation for good; it is recorded as final, no station is "
@@ -584,6 +585,14 @@ class Desk:
             if not admitted:
                 self._harbour_mcp_waiting.add(key)
             return key
+
+    def harbour_mcp_station(self, launch: str) -> str:
+        """The station a launch is bound to, by the name the ship binds it under: what
+        the name the player gave resolved to when the launch was reserved (a person's
+        name, a number). "" for a launch the desk does not hold."""
+        with self.lock:
+            entry = self._harbour_mcp.get(launch)
+            return str(entry[1]) if entry is not None else ""
 
     def check_seating(self, station: str, ship: str, model: str) -> None:
         """The game's one rule of seating (`harness.seating`) asked for a session about
@@ -1240,7 +1249,16 @@ class Desk:
         left = conv.harness.agent
         final = rec.verdict == consent.LEFT and bool(left.no_return) and seat.world is not None
         ok, words = consent.gate(rec, seat.model_name, final=final)
-        self.say(f"FreeSail: the consent answer is recorded in {rec.path}. {words}")
+        # the owner's window is told what is so, as the model is (the door's reader, on
+        # 5e3f52d2: with the clock stopped by a fault the window still said "The station
+        # follows", where no station is taken)
+        held = self.stopped_words() if ok else ""
+        said = (
+            f"{words.removesuffix(STATION_FOLLOWS_WORDS).rstrip()} {NO_STATION_NOW}"
+            if held
+            else words
+        )
+        self.say(f"FreeSail: the consent answer is recorded in {rec.path}. {said}")
         seat.archive = list(conv.turns)
         told = conv.told
         if rec.verdict == consent.LEFT:
@@ -1279,6 +1297,12 @@ class Desk:
                 ok, words = False, rule.why
                 self.say(f"FreeSail: {rule.why}")
                 seat.words = words
+                # the reason is given to the model too, in the answer's own result (the
+                # door's reader, on 5e3f52d2: the bridge's last sentence pointed to "the
+                # reason given above" and none was above it)
+                seat.archive.append(
+                    Turn(DATA, {"reason": "no station is taken", "notices": [rule.why]})
+                )
         if ok and not (stopped := self.stopped_words()):
             self._take_station(seat, rec)
             self._file(seat)
@@ -1288,7 +1312,7 @@ class Desk:
                 # stands on record, and there is no station to go on to in this game
                 # (said without the gate's "The station follows", which is not so here)
                 said = words.removesuffix(STATION_FOLLOWS_WORDS).rstrip()
-                seat.words = f"{said} No station is taken in this game now. {stopped}"
+                seat.words = f"{said} {NO_STATION_NOW} {stopped}"
                 seat.archive.append(
                     Turn(DATA, {"reason": "the clock is stopped", "notices": [seat.words]})
                 )

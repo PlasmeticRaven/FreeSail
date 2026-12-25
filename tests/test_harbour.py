@@ -1196,6 +1196,75 @@ def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, clien
     assert state["desktop"]["entries"] == ["freesail-captain", "freesail-director"]
     none = client.post("/api/harbour/desktop", json={"stations": []})
     assert none.status_code == 400
+    # the file the settings name here is not the desktop client's own, which is the only
+    # one the client reads: the answers say so, each naming the client's own, so that
+    # the page does not tell a player to start the client again as if that would serve
+    own = str(S.clients_own_desktop_config())
+    assert own != str(path)
+    assert shown["clients_own"] == own == written["clients_own"]
+    assert state["desktop"]["clients_own"] == own
+    # (named by the settings' place: the page then says only what the game knows)
+    assert shown["place_by"] == written["place_by"] == state["desktop"]["place_by"] == "settings"
+
+
+def test_the_page_does_not_say_to_restart_the_client_for_a_file_the_client_never_reads():
+    """The door's reader, on bca3207b and then on c3af4e1e. With the entries written to
+    a file that the variable names, the page said "Quit the desktop client fully and
+    start it again", and no tools appeared: there it now says the client does not read
+    the file and that starting it again will not serve. For a place the settings name
+    it says only what the game knows: that it is not where the client keeps its file by
+    default, and that a restart serves if it is the player's client's file. Where the
+    file is the client's own, the old sentence. The field's help says the same."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    (written,) = [line for line in script.splitlines() if '"Written to "' in line]
+    assert (
+        '(r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start '
+        'it again.")'
+    ) in written
+    (shown,) = [line for line in script.splitlines() if "would read as below" in line]
+    assert "r.clients_own ?" in shown and "notTheClients(r, false)" in shown
+    (by_settings,) = [x for x in script.splitlines() if 'r.place_by === "settings"' in x]
+    assert by_settings.strip() == (
+        'if (r.place_by === "settings") return "This is not where the desktop client keeps '
+        'its file unless you have moved it (by default " + r.clients_own + ")." + (written ? '
+        "\" If it is your client's file, quit the client fully and start it again; if it is "
+        'not, the client does not read it." : "");'
+    )
+    (by_variable,) = [x for x in script.splitlines() if "FREESAIL_DESKTOP_CONFIG unset" in x]
+    assert by_variable.strip() == (
+        'return "This is not where the desktop client keeps its file (" + r.clients_own + "), '
+        "and the client does not read it: the entries serve only if you copy them into the "
+        "client's own file, or leave this place empty and the variable "
+        'FREESAIL_DESKTOP_CONFIG unset and write them there." + (written ? " Starting the '
+        'client again will not bring these stations in." : "");'
+    )
+    words = (ROOT / "client" / "harbour-words.js").read_text(encoding="utf-8")
+    assert (
+        "Empty: where the client keeps it, which is the only file the client reads (or, if "
+        "the variable FREESAIL_DESKTOP_CONFIG is set, the file it names, which the client "
+        "does not read)."
+    ) in words
+
+
+def test_a_stations_row_knows_the_door_started_for_it_by_the_desks_name():
+    """The door's reader, on c87779c1: the door started for the officer's row is named
+    as the desk names the station, "officer of the watch", and the page looked for the
+    row's own word, so the row said "the game's own" and offered a second door while
+    one was starting. The page finds a row's door as it finds a row's seat: by the
+    station's name or its beginning, on the same ship."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    assert (
+        "  function doorAt(d, station, ship) {\n"
+        '    var st = String(d.station || "").toLowerCase();\n'
+        '    return (st === station || st.indexOf(station) === 0) && String(d.ship || "") '
+        "=== ship;\n"
+        "  }\n"
+    ) in script
+    # both places that ask whether a row has a running door ask it so, and none by the
+    # station's whole name alone
+    assert script.count("doorAt(d, ") == 3 and "d.station === " not in script  # (and itself)
+    assert 'return d.state === "running" && doorAt(d, station, ship);' in script
+    assert 'return doorAt(d, parts[0], parts[1]) && d.state === "running";' in script
 
 
 def test_the_shortcut_is_shown_before_it_is_written(client):
@@ -1538,7 +1607,9 @@ def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never
     assert lines[0].startswith("== The ")
 
 
-def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tmp_path):
+def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
+    tmp_path, monkeypatch
+):
     """The stop joins the reader before it closes her itself: a reader a little behind
     (held here at her last words, and let go from another thread once the stop waits for
     it) writes those words first and the closing line after them, never the closing line
@@ -1547,8 +1618,16 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     her), the closing line still follows what she said."""
     import threading
 
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
+    # The stop gives her `STOP_WAIT_S` to answer its Ctrl-C and end, and then ends her: six
+    # seconds in the game, which a machine loaded with other jobs may not give a process
+    # that has only to print a line and go (the test failed so once, beside other jobs:
+    # ended before her last words, she had none). The test asks in what ORDER her lines
+    # stand, not how soon she goes: its own bound on that wait is the test's, sixty
+    # seconds, and a quiet machine waits none of it.
+    monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 60.0)
     up, held, joining = threading.Event(), threading.Event(), threading.Event()
 
     class SlowDoor(Door):
@@ -3259,6 +3338,11 @@ def test_the_settings_say_the_models_they_can_call_and_the_seated_doors_fold():
         S.check_settings({"doors": {"api": {"seat_budget_tokens": "lots"}}})
 
 
+# The longest the test waits for a stop the harbour makes on a thread of its own: a bound
+# on a wait for an event, never a time slept
+STOP_WAIT_S = 60.0
+
+
 def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_seat_goes(
     tmp_path, monkeypatch
 ):
@@ -3286,6 +3370,11 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
     )
     started: list[dict[str, Any]] = []
     stopped: list[str] = []
+    # the harbour stops a seat's door on a thread of its own (a stopping door may take
+    # seconds, and the clock is not held for it): the test waits for the stop as an
+    # event, within a bound, and does not look for it on the line after the tending
+    # (carried fault 311: on a slow runner the look came first, and found nothing)
+    a_stop = threading.Event()
 
     class FakeDoor:
         def __init__(self, ident: str, argv: list[str]):
@@ -3295,6 +3384,7 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         def stop(self) -> None:
             stopped.append(self.id)
             self.running = False
+            a_stop.set()
 
     def start_door(kind, station, ship="", *, seat="", seat_model="", by=""):
         argv = port.harbour.door_argv(kind, station, ship, seat_model=seat_model)
@@ -3342,10 +3432,21 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         assert argv[argv.index("--station") + 1] == "officer of the watch"
         assert argv[argv.index("--budget-tokens") + 1] == "0.25"
         assert "--ship" not in argv
+        # The threads are looked at before the seat is given up: every thread begun after
+        # this look is waited out before the stops are counted, so that a second stop is
+        # seen whichever tending made it, the first among them. (The driver's own clock
+        # tends the seats too in this test, every tenth of a second, beside the test's
+        # own tendings: a stop may be begun by either.)
+        before = set(threading.enumerate())
         assert D.direct(w, "unseat: officer, the passage is quiet", by="the test").startswith(
             "Done"
         )
         port.harbour.tend_seats()
+        assert a_stop.wait(STOP_WAIT_S), "the seat went and its door was never stopped"
+        # and once: a further tending starts no second stop
+        port.harbour.tend_seats()
+        for thread in set(threading.enumerate()) - before:
+            thread.join(STOP_WAIT_S)
         assert stopped == ["d1"]
         # a door of the owner's own, from the page, carries no seat's flags and no mark
         assert "--budget-tokens" not in port.harbour.door_argv("api", "watcher")

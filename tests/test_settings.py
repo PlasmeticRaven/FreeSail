@@ -10,7 +10,10 @@ The model names here are placeholders; the credential store is the tests' own.
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path, PureWindowsPath
 
 import pytest
@@ -602,3 +605,205 @@ def test_a_settings_path_with_a_variable_the_terminal_did_not_fill_in_is_said_as
     # a path that merely holds a percent sign or a dollar is written as ever
     plain = tmp_path / "100% mine $" / "settings.yaml"
     assert S.save_settings(data, plain) == plain
+
+
+# What the machine's variable for its settings file held when this file was read in,
+# which is at collection, before any test or fixture of the run
+SETTINGS_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_SETTINGS")
+DESKTOP_NAMED_AT_COLLECTION = os.environ.get("FREESAIL_DESKTOP_CONFIG")
+# (the variable by which the API door's client library is told its folder of profiles)
+LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
+LIBRARYS_FOLDER_AT_COLLECTION = os.environ.get(LIBRARYS_FOLDER)
+# The names under which a machine may hold a key or a token (written out here: the API
+# door's own list of its keys' names, and the client library's name for a token)
+MACHINES_KEYS = (
+    "FREESAIL_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "FREESAIL_OPENROUTER_KEY",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+)
+KEYS_AT_COLLECTION = sorted(name for name in MACHINES_KEYS if name in os.environ)
+
+
+def test_no_test_runs_under_a_settings_file_of_the_machines():
+    """Under the suite the machine's variable for its settings file names a file that is
+    not there and cannot be made, set by the shared fixtures before any test is
+    collected (the next test runs this one on a machine that names a profile of its
+    own): not the file the machine named, and not the person's own default file, which
+    no test opens. Read at its default the settings are the defaults, and a write at
+    the default is refused."""
+    named = os.environ.get("FREESAIL_SETTINGS")
+    assert named and named == SETTINGS_NAMED_AT_COLLECTION  # set by collection, not after
+    path = S.settings_path()
+    assert str(path) == named and path.name == "settings.yaml"
+    # no file of the machine's: under the tests' own folder, where the person's is not
+    tests = Path(__file__).resolve().parent
+    assert tests in path.parents
+    without = {k: v for k, v in os.environ.items() if k != "FREESAIL_SETTINGS"}
+    persons = S.settings_path(environ=without)
+    assert persons != path and tests not in persons.parents
+    # not there, and not to be made: a part of its path is a file
+    assert not path.exists() and any(p.is_file() for p in path.parents)
+    assert S.load_settings() == S.DEFAULTS
+    with pytest.raises(S.SettingsError, match="inside the game's folder"):
+        S.save_settings(S.load_settings())
+    assert not path.exists()
+    # and the same of the desktop client's configuration file: under the suite a harbour
+    # left at its default looks for it beside that file, where there is none, and not in
+    # the person's own place
+    named = os.environ.get("FREESAIL_DESKTOP_CONFIG")
+    assert named and named == DESKTOP_NAMED_AT_COLLECTION
+    desktop = S.desktop_config_path()
+    assert str(desktop) == named and desktop.name == "claude_desktop_config.json"
+    assert desktop.parent == path.parent and not desktop.exists()
+    theirs = S.desktop_config_path(
+        environ={k: v for k, v in os.environ.items() if k != "FREESAIL_DESKTOP_CONFIG"}
+    )
+    assert theirs != desktop and tests not in theirs.parents
+    # and of the folder the API door's client library reads a person's profile from:
+    # the library's own variable names one beside those files, which is not there
+    folder = os.environ.get(LIBRARYS_FOLDER)
+    assert folder and folder == LIBRARYS_FOLDER_AT_COLLECTION
+    assert Path(folder).parent == path.parent and not Path(folder).exists()
+    # and under no key or token of the machine's own, from collection on: the API door,
+    # or its client library built bare, would take one
+    assert KEYS_AT_COLLECTION == [] and not [n for n in MACHINES_KEYS if n in os.environ]
+
+
+def test_the_keys_the_suite_puts_aside_are_every_name_the_api_door_reads():
+    """The shared fixtures' list of the names is written out there; it holds every name
+    the API door reads a key from, so that a name added to the door's list and not put
+    aside by the suite fails here."""
+    import conftest
+
+    from freesail.agents import api
+
+    assert set(api.OTHER_DOORS_KEY_ENV) <= set(conftest.MACHINES_KEYS)
+    assert set(conftest.MACHINES_KEYS) == set(MACHINES_KEYS)
+    # the token's name by name: it is on neither list but these two written by hand, and
+    # struck from both nothing else would fail
+    assert "ANTHROPIC_AUTH_TOKEN" in conftest.MACHINES_KEYS
+
+
+def test_the_clients_own_file_is_the_platforms_whatever_the_variable_names(tmp_path):
+    """The desktop client knows nothing of the game's variable: its own file is where the
+    platform keeps it, and a file named otherwise is told from it."""
+    named = {"FREESAIL_DESKTOP_CONFIG": str(tmp_path / "x.json")}
+    own = Path("/h/.config/Claude/claude_desktop_config.json")
+    assert S.clients_own_desktop_config("linux", named, Path("/h")) == own
+    assert S.clients_own_desktop_config("linux", {}, Path("/h")) == own
+    theirs = S.clients_own_desktop_config()
+    assert S.not_the_clients_own(tmp_path / "x.json") == str(theirs)
+    assert S.not_the_clients_own(theirs) == ""
+    assert S.not_the_clients_own(S.desktop_config_path()) == str(theirs)  # (the suite's)
+
+
+def test_a_clients_file_path_the_terminal_did_not_fill_in_is_said_as_that(tmp_path):
+    """The door's reader, on bca3207b: a variable written for another kind of terminal
+    stayed in the path as text; a folder of that name was made and the page said
+    "Written to". The entries are not written, nothing is made, and the refusal says
+    what happened, as the settings file's own path does."""
+    entries = {"freesail-captain": {"command": "py", "args": []}}
+    for odd, name in (
+        (str(tmp_path / "$env:APPDATA" / "Claude" / "c.json"), "$env:APPDATA"),
+        (str(tmp_path / "%APPDATA%" / "Claude" / "c.json"), "%APPDATA%"),
+    ):
+        with pytest.raises(S.SettingsError) as refused:
+            S.write_desktop_config(odd, entries)
+        said = str(refused.value)
+        assert f"The path of the client's file holds '{name}', a name the terminal did not" in said
+        assert "%NAME%" in said and "$env:NAME" in said
+    assert list(tmp_path.iterdir()) == []
+    plain = tmp_path / "100% mine $" / "c.json"
+    assert S.write_desktop_config(plain, entries) is None and plain.exists()
+
+
+def test_a_variable_names_the_desktop_clients_file_where_the_settings_name_none(tmp_path):
+    """`FREESAIL_DESKTOP_CONFIG` names the desktop client's configuration file, as
+    `FREESAIL_SETTINGS` names the settings file; unset or empty, the platform's place
+    as before; and a place the settings name comes before either (the harbour's rule)."""
+    named = tmp_path / "another" / "claude_desktop_config.json"
+    assert S.desktop_config_path("linux", {"FREESAIL_DESKTOP_CONFIG": str(named)}) == named
+    assert S.desktop_config_path("win32", {"FREESAIL_DESKTOP_CONFIG": str(named)}) == named
+    for environ in ({}, {"FREESAIL_DESKTOP_CONFIG": ""}):
+        assert S.desktop_config_path("linux", environ, Path("/h")) == Path(
+            "/h/.config/Claude/claude_desktop_config.json"
+        )
+
+
+def inner_environment(profile: Path) -> dict[str, str]:
+    """The environment of a suite started on a machine that names `profile` as its
+    settings file: this run's, less what is this run's own and not the machine's (the
+    shard it was dealt, which would deal the inner run's one test away; pytest's and
+    its workers' own variables), so that the inner run is the same wherever the outer
+    one is started."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "FREESAIL_"))}
+    desktop = profile.with_name("claude_desktop_config.json")
+    theirs = {
+        "FREESAIL_SETTINGS": str(profile),
+        "FREESAIL_DESKTOP_CONFIG": str(desktop),
+        LIBRARYS_FOLDER: str(profile.with_name("the machine's own profiles")),
+        # (made-up values, of no key's shape: the machine holds something under each)
+        **{name: "the machine's own, not a key" for name in MACHINES_KEYS},
+    }
+    return {**env, **theirs}
+
+
+def test_the_inner_runs_environment_holds_nothing_of_this_runs_own(tmp_path, monkeypatch):
+    """The second reader's finding: started in a shard, the outer run handed its shard
+    to the inner one, which then dealt its one test away and failed in five shards of
+    six. Whatever the outer run was given (a shard, a worker's own variables, options
+    for pytest), the inner run gets none of it, and the machine's profile alone."""
+    for name, value in (
+        ("FREESAIL_SHARD", "2/6"),
+        ("PYTEST_ADDOPTS", "-k nothing"),
+        ("PYTEST_XDIST_WORKER", "gw9"),
+        ("PYTEST_XDIST_WORKER_COUNT", "12"),
+        ("PYTEST_CURRENT_TEST", "a test"),
+    ):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("PATH", os.environ.get("PATH", "") or "somewhere")
+    env = inner_environment(tmp_path / "settings.yaml")
+    assert not [k for k in env if k.startswith("PYTEST_")]
+    ours = sorted(k for k in env if k.startswith("FREESAIL_"))
+    assert ours == [
+        "FREESAIL_API_KEY",
+        "FREESAIL_DESKTOP_CONFIG",
+        "FREESAIL_OPENROUTER_KEY",
+        "FREESAIL_SETTINGS",
+    ]
+    assert all(env[name] == "the machine's own, not a key" for name in MACHINES_KEYS)
+    assert env["FREESAIL_DESKTOP_CONFIG"] == str(tmp_path / "claude_desktop_config.json")
+    assert env[LIBRARYS_FOLDER] == str(tmp_path / "the machine's own profiles")
+    assert env["FREESAIL_SETTINGS"] == str(tmp_path / "settings.yaml")
+    assert env["PATH"] == os.environ["PATH"]  # the machine's own is kept
+
+
+@pytest.mark.parametrize("workers", ["0", "2"])
+def test_the_suite_puts_the_machines_settings_variable_aside_before_any_test(tmp_path, workers):
+    """A machine whose own environment names a real profile (package 148: the one road
+    round the guard that only the shared fixtures can close). The suite, started there,
+    runs the test above with the machine's name gone before this file was read in, in
+    the one process and in workers, and nothing is read from or written beside the
+    profile it named."""
+    profile = tmp_path / "a real profile" / "settings.yaml"
+    # started in the game's own folder, as the suite is, so that the game read is this one
+    root = Path(__file__).resolve().parent.parent
+    inner = f"tests/{Path(__file__).name}::test_no_test_runs_under_a_settings_file_of_the_machines"
+    report = tmp_path / "ran.xml"
+    ran = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-n", workers]
+        + [f"--junitxml={report}", inner],
+        cwd=root,
+        env=inner_environment(profile),
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert ran.returncode == 0, ran.stdout[-2000:] + ran.stderr[-2000:]
+    # the one test was run, and passed (a run that collected nothing would also end well)
+    said = report.read_text(encoding="utf-8")
+    assert re.search(r'tests="1"', said) and re.search(r'failures="0"', said), said[:400]
+    assert 'errors="0"' in said and 'skipped="0"' in said
+    assert not profile.parent.exists()
