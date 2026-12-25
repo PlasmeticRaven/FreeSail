@@ -5500,8 +5500,23 @@ very corner. Bellin's anchor stands between the two, with his 4½ beside it. The
 *A 74 is not held out of it.* She has 0.3 m under her at the lowest the tide can be, where her circle takes in the patch of Bellin's 4½, and 4.3 m at the
 mark itself. White's thirty feet is nine more than she draws. Of the ships of war he says that the road of Solidor "is the general rendezvous",
 where "long-heeled vessels take the ground occasionally"; no source read bars the outer road to them. The port's file holds a limit of draught for a
-mooring and none for a road. A three-decker would touch there, by 1.1 m: the game lays none at St Malo. *What is left:* the chart's own mark of the same name stays by the strand, and is named by no track now. To move
-it moves the chart's fingerprint, so it goes with the next commit that does.
+mooring and none for a road. A three-decker would touch there, by 1.1 m: the game lays none at St Malo. *What was left, and is mended by a small commit after Dartmouth's (carried fault 363):* the chart's own mark of the same name stayed by the
+strand, 483 m to the east, and a captain measures his distance to the mark: he ordered his anchor two minutes late. The mark stands on the anchorage now, with its depth, and the port's file names it. No other port's
+anchorage stands apart from its mark, and truth 7-1117 holds them so.
+
+| a captain bound for St Malo, off Cape Fréhel, 12 June 1805, 12 knots | with the mark by the strand | with the mark on the anchorage |
+|---|---|---|
+| a merchant brig, the wind N W, at 03:00 | aground on the strand, 984 m past the road | at anchor, 393 m from the anchorage |
+| a merchant brig, N, 14:00 | let go 890 m off, and swung on to the Pierre de Rance | at anchor, 203 m |
+| a 74, N W, 03:00 | at anchor, 315 m | at anchor, 213 m |
+| a schooner, N W, 05:00 | at anchor, 15 m | at anchor, 344 m |
+| a 74, N, 14:00 | aground, 986 m past | aground, 920 m past |
+| a frigate, N, 14:00 | at anchor, 421 m | **aground, 987 m past** |
+| a merchant brig and a frigate, N W, 05:00 | at anchor in the bay, for the tide | the same |
+
+**One is worse, and it is not the mark's doing.** The frigate gives her order in good time now, two minutes sooner, and rounds to 280 m from the anchorage in eight fathoms and a half; her master reckons
+three fathoms there at low water, and she will not let go. She is to stand back for ten fathoms, cannot, and has no further order: she drifts over the strand. That is carried fault 357, the engine's, as the 74's
+is. Of the six who went up to the road three took the ground before, and two do now.
 
 **Six captains sailed with the bay and the road as they are now,** a schooner off Cape Fréhel, each watched fourteen hours after her anchor was down:
 
@@ -5514,10 +5529,14 @@ it moves the chart's fingerprint, so it goes with the next commit that does.
 | W | 11:00 | the same | 14.5 m | never |
 | N E | 02:00 | the same | 22.9 m | never |
 
-So four in six stop in the bay now, where on the first track they went in on the ebb and took the ground.
+So four in six stop in the bay now, where on the first track they went in on the ebb and took the ground. *These six are the player's own captain*, a ship in full
+detail from sea to anchor. The world's traders are not in the figure: the readers of this step sailed those. Of ten far passages ten came to an anchor in the road; of three
+merchantmen met near none reached it, for a ship that changes shape near the player in mid-approach is planned again from the sea mark (what is left of carried fault 135).
 
 *Two things she shows that are not hers,* carried by the lead: a captain who anchors in an outer road for his tide counts as in port, and did not go
-up on the next flood in 26 hours, as at any port (312); and the order to anchor waits behind the bracing of the yards and the lead (313).
+up on the next flood in 26 hours, as at any port (312); and the order to anchor waits behind the bracing of the yards and the lead (313). *What they cost here, by the chart's
+reader's sails:* of eleven captains who went up on the flood three took the ground at the road, two merchant brigs and a 74; and six who stopped in the bay in a
+north-westerly were still there at 40 hours.
 
 **Who can sail for her now.** Made under the guard: from Weymouth, Poole, Alderney, Plymouth and Falmouth, and from 25 of 30 places at
 sea. Out of her: for Falmouth and Plymouth. The rest are refused by the planner, which finds no way among the Channel Islands: to her

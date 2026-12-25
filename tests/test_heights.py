@@ -1426,7 +1426,7 @@ CW_PORTS = {
     "brest": ({"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40}, 430_540),
     "st-marys": ({"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22}, 21_123),
     "roscoff": ({"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78}, 513_056),
-    "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 308_937),
+    "dartmouth": ({"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42}, 312_624),
 }
 
 
@@ -1459,11 +1459,12 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
     spec = manifest["regions"][CW]["heights"]
     piece = spec["pieces"][CW]
     assert piece["layers"] == ["2"] and piece["box"] == CW_BOUNDS
-    # 4,126,454 bytes since the harbours' rule after the gate (the harbours' hills and rivers in
+    # 4,127,333 bytes since the Dart is in its own bed (Kingswear's hill where the river ran);
+    # 4,126,454 since the harbours' rule after the gate (the harbours' hills and rivers in
     # this grid too; 3,392,661 cells held before); 4,123,680 since package 147's step 2b-ii (rivers
     # cut, made ground back to water); 4,123,471 since step 4 (the fill raised: more low land above
     # the tide), 4,106,676 since 2b-i's seam mend, 4,106,681 before
-    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_126_454
+    assert sum(t["bytes"] for t in spec["tiles"]["2"]) == 4_127_333
     layer = [x for x in cw.heights if x.key == "2"][0]
     top = bh.highest_tide_grid(CW_BOUNDS)
     n = HEIGHT_TILE_CELLS
@@ -1486,9 +1487,10 @@ def test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_a
         assert (want == got).all(), (t["name"], int((want != got).sum()))
         held += int(got.sum())
         above += int(want.sum())
-    # 3,392,661 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
+    # 3,394,923 since the Dart is in its own bed; 3,394,349 since the harbours' rule after the
+    # gate; 3,392,661 since package 147's step 2b-ii; 3,392,903 since step 4 (the fill raised: more
     # low land above the tide), 3,374,741 before
-    assert held == above == piece["figures"]["2"]["held"] == 3_394_349
+    assert held == above == piece["figures"]["2"]["held"] == 3_394_923
 
 
 def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at_one_second(
@@ -1505,11 +1507,12 @@ def test_truth_7_970_channel_wests_ports_hold_every_land_point_above_the_tide_at
     assert {k: (v["box"], v["layers"]) for k, v in pieces.items()} == {
         k: (box, ["1s"]) for k, (box, _) in CW_PORTS.items()
     }
-    # 2,248,531 bytes since the harbours' rule (a port's points beyond its half-second patch are
+    # 2,253,822 bytes since the Dart is in its own bed (3,687 points more at Dartmouth, 308,937
+    # before); 2,248,531 since the harbours' rule (a port's points beyond its half-second patch are
     # ground as the 3-second grid has it); 2,248,468 since package 147's step 2b-ii (the ports' high
     # shores held, their rivers cut); 2,237,599 since step 4 (the fill raised: more low land above
     # the tide), 2,212,270 since 2b-i (the marks' ground held, the seam mended), 2,206,067 before
-    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_248_531
+    assert sum(t["bytes"] for t in spec["tiles"]["1s"]) == 2_253_822
     layer = [x for x in cw.heights if x.key == "1s"][0]
     rng = np.random.default_rng(970)
     for name, (box, held) in CW_PORTS.items():
@@ -1935,7 +1938,7 @@ TILES_BY_VALUE = {
     "1s/180320_-18240": (94880, 47.47),
     "1s/180320_-18752": (241461, 93.14),
     "1s/180320_-19264": (20480, 144.86),
-    "1s/180832_-13120": (77651, 104.38),
+    "1s/180832_-13120": (77116, 105.57),
     "1s/180832_-13632": (14784, 120.21),
     "1s/180832_-14656": (20347, 59.68),
     "1s/180832_-15168": (60218, 56.1),
@@ -1944,8 +1947,8 @@ TILES_BY_VALUE = {
     "1s/180832_-18240": (69692, 52.31),
     "1s/180832_-18752": (72192, 93.31),
     "1s/180832_-19264": (5640, 128.52),
-    "1s/181344_-12608": (3169, 46.14),
-    "1s/181344_-13120": (187821, 75.13),
+    "1s/181344_-12608": (4380, 49.04),
+    "1s/181344_-13120": (190832, 74.76),
     "1s/181344_-13632": (25512, 67.97),
     "1s/181344_-14656": (13013, 66.84),
     "1s/181344_-15168": (77082, 53.79),
@@ -1969,7 +1972,7 @@ TILES_BY_VALUE = {
     "2/175200_-16704": (477, 13.47),
     "2/178272_-22848": (1204, 24.92),
     "2/178272_-24384": (121, 13.8),
-    "2/179808_-13632": (39596, 97.89),
+    "2/179808_-13632": (39584, 98.05),
     "2/179808_-15168": (46744, 72.37),
     "2/179808_-16704": (18413, 81.02),
     "2/179808_-18240": (80176, 78.92),
@@ -1978,7 +1981,7 @@ TILES_BY_VALUE = {
     "2/179808_-22848": (849, 18.78),
     "2/179808_-24384": (187, 17.16),
     "2/181344_-12096": (65116, 104.28),
-    "2/181344_-13632": (208892, 103.63),
+    "2/181344_-13632": (209478, 103.47),
     "2/181344_-15168": (260171, 248.55),
     "2/181344_-16704": (257089, 147.63),
     "2/181344_-18240": (139503, 118.62),
