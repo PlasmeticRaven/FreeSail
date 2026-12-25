@@ -832,6 +832,94 @@ SAID_OF = {
 }
 
 
+# Of the orders that are not the deck's, those that are the ship's all the same, and are refused
+# from the shore and from the boat: by what each is of, its verbs, or None for all. EACH IS RULED
+# ON: one that is not here, nor among what a man does himself (`movement.HIS_OWN_ANYWHERE` and the
+# two after it), is refused with nobody having asked whose it is.
+GEAR = ("trawl", "nets", "seine", "gear")
+HERS: dict[str, set[str] | None] = {
+    "allowance": None,
+    "boat": {
+        "cut the boat adrift",
+        "tow her with the boat",
+        "veer the boat astern",
+        "hoist in the boat",
+    },
+    "book": {"post the book", "give the book"},  # into her standing orders; to her boat's crew
+    "command": {"transfer"},
+    "driver": {"read the standing orders from"},
+    "fishing": {f"shoot the {gear}" for gear in GEAR}
+    | {f"haul the {gear}" for gear in GEAR}
+    | {"set the lines", "haul the lines"},
+    "glass": None,
+    "navigation": None,
+    "person": {"call the captain", "send for", "ask the pilot"},
+    "port": {
+        "send the boat",
+        "hail the pilot",
+        "let the pilot take her in",
+        "let the pilot take her out",
+        "i have the conn",
+    },
+    "prize": {
+        "take possession of",
+        "take the prisoners aboard",
+        "burn the prize",
+        "scuttle the prize",
+    },
+    "standing": None,
+    "station": None,  # to one ashore with him a word is let by the man, not by the verb
+}
+
+
+def test_every_order_refused_from_the_shore_is_ruled_the_ships():
+    """Nudge 631: "say to the court" was refused to a captain on his trial, since what a man does
+    himself is listed and nobody had listed it: too far off for anybody aboard to hear him. The test
+    of every order after this one looks for what is let by and should not be; this for the other."""
+    from freesail.orders.vocabulary import load_vocabulary
+
+    vocab, owns = (
+        load_vocabulary(),
+        (
+            M.HIS_OWN_ANYWHERE,
+            M.HIS_OWN_ASHORE,
+            M.HIS_OWN_IN_THE_BOAT,
+        ),
+    )
+    unruled = []
+    for verb, spec in vocab.verbs.items():
+        of = "query" if verb in vocab.readings else str(spec.object or "")
+        his = any(of in own and (own[of] is None or verb in own[of]) for own in owns)
+        hers = M.is_deck_order(verb, of) or (of in HERS and (HERS[of] is None or verb in HERS[of]))
+        if his == hers and of not in ("standing", "station"):  # both, or neither
+            unruled.append((of, verb))
+    assert not unruled, unruled
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("where", ["shore", "boat"])
+def test_a_word_to_a_man_who_is_there_with_him_is_no_order_of_the_ship(where):
+    """The search nudge 631 asked for: on the quay with his officer beside him he was told that he
+    was too far off for anybody aboard to hear. To the officer still aboard he is, from the quay and
+    from the boat; to the court he speaks if one sits; and a command is taken aboard her."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    by, far = w.people.find("Mr Pearce"), w.people.find("the master")
+    assert by is not me and far is not me and by is not far
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == where and M.out_of_hearing(w.ship) is not None, 3.0)
+    by.aboard, by.where, by.port = False, me.where, getattr(me, "port", None)
+    for line in (f"tell {by.name} to mind the boat", f"say to {by.name}: mind the boat"):
+        e = w.submit(line)
+        assert "too far off" not in e.text and e.kind != "order.rejected", e.text
+    assert "too far off" not in w.submit(f"ask {by.name} how the wind is").text
+    e = w.submit(f"tell {far.name} to weigh")
+    assert e.kind == "order.rejected" and "too far off for anybody aboard" in e.text, e.text
+    if where == "shore":
+        assert "No court martial sits" in w.submit("say to the court: I did my duty").text
+    assert "too far off" not in w.submit("take command of the Lynx").text
+
+
 def _every_order() -> list[str]:
     from freesail.orders.vocabulary import load_vocabulary
 

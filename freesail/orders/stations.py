@@ -960,21 +960,20 @@ def _refuse_to_a_model(verb: str, norm: str, ship: Any, speaker: dict[str, str])
     raise OrderError(REFUSED_TO_A_MODEL[verb].format(station=station))
 
 
-def _within_hail(ship: Any, text: str, verb: str) -> None:
-    """The reach of a word or a question (spec M7b §17; package 53): to a person aboard
-    from aboard, or ashore from ashore at the same port; aboard and ashore are out of hail
-    of each other, and the refusal says so and what reaches him (a letter by the boat).
-    Nothing is checked where the people have not been mustered (nobody has moved)."""
+def _addressed(ship: Any, text: str, verb: str) -> tuple[Any, Any, Any] | None:
+    """(the world, whoever speaks, whom his word or his question is to); None where the people have
+    not been mustered (nobody has moved), nobody stands behind the actor, or the words name
+    nobody."""
     from freesail.orders.prompt import world_of
     from freesail.world import movement
 
     world = world_of(ship)
     if world is None or not movement._mustered(world):
-        return
+        return None
     actor = str((getattr(ship, "extra", None) or {}).get("order_actor") or "captain")
     me = movement.person_of_actor(world, actor)
     if me is None:
-        return
+        return None
     norm = " ".join(text.split())
     head = r"(?:tell|say\s+to)" if verb == "tell" else "ask"
     m = re.match(rf"^{head}\s+(?:the\s+)?(?P<rest>.+)$", norm, re.I)
@@ -996,7 +995,34 @@ def _within_hail(ship: Any, text: str, verb: str) -> None:
                 them = None
             if them is not None:
                 break
-    if them is None or them is me or movement.within_hail(world, me, them):
+    return None if them is None else (world, me, them)
+
+
+def to_one_beside_him(ship: Any, text: str, verb: str) -> bool:
+    """Whether a word or a question of a man ashore, or in the boat, is to one who is there with
+    him: it is no order called across to the ship."""
+    from freesail.world import movement
+
+    found = _addressed(ship, text, verb) if verb in ("tell", "ask") else None
+    if found is None:
+        return False
+    world, me, them = found
+    there = not (me is them or me.aboard or them.aboard) and me.where == them.where
+    return there and movement.within_hail(world, me, them)
+
+
+def _within_hail(ship: Any, text: str, verb: str) -> None:
+    """The reach of a word or a question (spec M7b §17; package 53): to a person aboard
+    from aboard, or ashore from ashore at the same port; aboard and ashore are out of hail
+    of each other, and the refusal says so and what reaches him (a letter by the boat).
+    Nothing is checked where the people have not been mustered (nobody has moved)."""
+    from freesail.world import movement
+
+    found = _addressed(ship, text, verb)
+    if found is None:
+        return
+    world, me, them = found
+    if them is me or movement.within_hail(world, me, them):
         return
     raise OrderError(
         f"{them.name} is {movement.where_words(world, them)}, and you are "
