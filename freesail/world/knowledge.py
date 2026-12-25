@@ -1002,6 +1002,22 @@ def _hull_of_person(root: Any, person: Any) -> str:
     return str(hid or getattr(person, "home", "") or "")
 
 
+def players_hull_id(world: Any) -> str | None:
+    """The hull the player's person is in, or belongs to where he is in none; None where the
+    player has no person. His seat is looked for in every hull: it goes with him aboard another
+    ship, which may not be the one followed (`players_person` reads the followed one's)."""
+    root = _root(world)
+    person = None
+    for hull in (getattr(root, "hulls", None) or {}).values():
+        seat = hull.__dict__.get("player_seat")
+        if seat is not None and not seat.agent.released:
+            person = _seat_person(root, seat)
+            break
+    else:
+        person = players_person(root)
+    return (_hull_of_person(root, person) or None) if person is not None else None
+
+
 def players_senses(world: Any) -> Senses:
     """What the player perceives at the prompt (decision 59: as a model does, so that there
     are not two views of one world): his person's senses where he is, read in his hull's
