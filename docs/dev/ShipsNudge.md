@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:43 UTC (THE OFFICER, 535fc8af: the cloud reader's early word, ONE MUST, older than the round: BY REPLAY a leave that a model captain took back in his ANSWER still stands (by checkpoint it now lapses, rightly); `acts.give` writes the answer's line again and nothing hears it; one commit more, with a test by replay, and the load's reason in words put right with it). Nudge number: 528.
+Latest note: 2026-12-25, 01:50 UTC (318 AND THE POST: the journals' reader's whole verdict, TWO MUSTS: M1 the prize's captain's station (its own mend is NOT whole: a load by the transcripts stops; lay yours beside it); M2, older than the post: an older game loaded by its acts can forget a leaving for good, and a held seat is lost; AND your line and package 138's tip conflict in `freesail/core/acts.py`: whichever lands second joins). Nudge number: 529.
