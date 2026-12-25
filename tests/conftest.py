@@ -397,6 +397,15 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried fault 434's should: two games from one save, and each opened twice (9 s)
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-with its digest]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-with its digest]",
         # carried fault 433: twenty-five minutes in port, and the game loaded by both roads (17 s)
         "test_captain_not_told.py::test_truth_7_1129_a_captain_seated_again_in_an_older_game_keeps_"
         "his_purse",
