@@ -37,7 +37,7 @@ Laying a board down draws one figure, the steering's error, from the waking ship
 | The doubt's own copy of the reckoning | No change: only the size of the doubt is read from it. |
 | The kept account's key (`_state_key`) | Changed, so that the kept account is worked afresh. |
 
-Two things near it are as they were. "Made good since the departure" takes in the last board from before her sleep. The last heave of the log from before her sleep is used until her next one, a tenth of a mile in ten minutes.
+Two things near it are as they were. "Made good since the departure", and her run since noon, take in the whole of her sleep at her last logged speed (section 8). The last heave of the log from before her sleep is used until her next one, a tenth of a mile in ten minutes.
 
 ## 4. The pins
 
@@ -49,7 +49,9 @@ Seven of them put a ship to sleep and wake her again, and so run the changed lin
 
 No orders given, 24 hours, each at its own seed.
 
-**Four change. The same ships take the ground at the same hours in all 49.** The trunk's side is a945f8c2, the cure's c30ee019.
+**Four change. At the shipped seeds the same ships take the ground at the same hours in all 49.** The trunk's side is a945f8c2, the cure's c30ee019.
+
+That is no rule. The cure's second reader sailed other seeds of `dispatches-falmouth` for a day on each tree. Three went the day through (a fourth, seed 9, was stopped by carried fault 315), and all three part: at seed 1 the Hope takes the ground at 24.0 hours on the trunk alone; at seed 3 the Nancy takes it a second time, at 21.9, on the cure alone; at seed 5 the Fortitude does at 19.2, by Penlee, on the cure alone. The Fortitude comes to grief because she now arrives: on the trunk she woke 30 miles out and stood off from Plymouth again. So more traders may be met ashore about Plymouth.
 
 | Scenario | Woken again, trunk | How far out a minute later | Woken again, cure | How far out | What changes |
 |---|---|---|---|---|---|
@@ -92,7 +94,7 @@ All on a18f8ce5, which is the cure with the trunk of 23 December (edcc8e5c) merg
   | 7-159, the convoy of six | 500 | 429, 488; then 413, 425, 434, 407 | 248, 388; then 390, 440, 337, 315 |
   | 7-196, a seventy-four crewed | 60 | passed twice, no figure kept; then 66, 72, 49, 53 | 52, 54; then 73, 51, 53, 55 |
 
-  **This machine does not hold the floors on either tree.** On the trunk five of the seven fell short in one round or another: truth 51, the day under systems, the gate's day, 7-159 and 7-196. On the cure it was the same but for the day under systems, which held. The merchant passage's start held in every round on both, and so did the passage once the machine was quiet. **7-159 came out lower on the cure in five rounds of six, and that is not explained.** It cannot be the cure's lines: in the last three rows' four rounds more the changed function was counted, and it is not called once; the place of the player's ship, the clock and the length of her log end the same on both trees (for the seventy-four, the crewed ships' too); and nothing else in the game's code differs. No floor was changed. The owner's machine and the cloud's whole run are the judges of them.
+  **This machine does not hold the floors on either tree.** On the trunk five of the seven fell short in one round or another: truth 51, the day under systems, the gate's day, 7-159 and 7-196. On the cure it was the same but for the day under systems, which held. The merchant passage's start held in every round on both, and so did the passage once the machine was quiet. **7-159 came out lower on the cure in five rounds of six.** The second reader timed it six rounds on each tree on a quiet machine: 666 ticks a second at best on the trunk and 680 on the cure, with the same 13,521,476 calls to a thousand ticks. So it was this machine. It could not be the cure's lines: in the last three rows' four rounds more the changed function was counted, and it is not called once; the place of the player's ship, the clock and the length of her log end the same on both trees (for the seventy-four, the crewed ships' too); and nothing else in the game's code differs. No floor was changed. The owner's machine and the cloud's whole run are the judges of them.
 - **The slow tests of the files the code is in and of those who use it,** fifteen files run whole with their slow tests: `test_crews`, `test_hulls`, `test_squadrons`, `test_prizes`, `test_between_hulls`, `test_aboard_another`, `test_reckoning`, `test_world_orders`, `test_ships`, `test_brains`, `test_captains`, `test_far_action`, `test_knowledge`, `test_bellerophon`, `test_business`. 543 pass, none fails and none is skipped. The tests of this cure are among them.
 - **The push check:** the three Linux shards are green, on c30ee019 before the merge and on a18f8ce5 after it.
 - **Left out:** the slow tests of every other file. No real model was seated or questioned.
@@ -100,5 +102,6 @@ All on a18f8ce5, which is the cure with the trunk of 23 December (edcc8e5c) merg
 ## 8. Said, not mended
 
 - **The last heave of the log from before her sleep** is used until her next one, ten minutes at the most, a tenth of a mile (section 3).
-- **"Made good since the departure"** takes in the last board from before her sleep.
+- **"Made good since the departure", and her run since noon,** take in the whole of her sleep at her last logged speed: 24.6 miles after three hours asleep, on both trees, where she had logged half a mile (the second reader's finding, now carried fault 316). Her place, her doubt and her slate are right.
+- **Reefs.** A ship who went to sleep with her topsails reefed wakes with them reefed, though her far body has sailed "under plain sail" since (the same reader's, carried fault 317).
 - **An enemy woken again is now a better seaman.** The Renard in `encounter` and the Vengeur in `convoy-six` steer from where they are. In the one day sailed of each, the first is not taken and the second stays longer about the convoy. Whether that makes those two scenarios harder over many seeds was not measured.
