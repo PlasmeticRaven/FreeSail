@@ -44,10 +44,22 @@ None is a place the chart marks already: the nearest mark is from 580 m to 2.8 k
 
 **7-1121:** every port's outer road and anchorage is found by the captain's own reader of places, by the words his book is filled with, within a cable. And 7-1117, which let an outer road go that had no mark, lets none go now.
 
+## What it does in play: more than an order carried out
+
+*Found by the chart's reader, who sailed captains bound in at Gibraltar and Tarifa on the tree before and on this one.* **At all sixteen ports a captain now knows the outer road when he comes to it, and waits there for his tide, his wind or the day.** Before, he could not measure his
+distance to it, and never counted it reached.
+
+- **For the better, by day with the tide serving:** a schooner for Gibraltar and one for Tarifa came in to an anchor, where before they were carried past by 58 and 39 miles; and a frigate that took the ground before lay afloat.
+- **For the worse, at two of the sixteen. Gibraltar's road and Tarifa's are places to wait under sail, and not to anchor:** 277 and 122 m deep. A captain who comes there by night, on the wrong tide or with a foul wind orders his anchor let go; the ship refuses ("no anchoring ground
+  here"); his state is "at anchor" for a minute while she sails on, and he orders it again. At Gibraltar with the wind S S W a frigate did so 14 times and a schooner 13; at Tarifa a schooner 54 times and a frigate 111, in under five hours, drifting till there was ground. None went
+  ashore. On the tree before, none gave the order once. **It is carried fault 374, the engine's:** where the road is too deep for her cable he should lie to, or stand off and on.
+- The other fourteen roads have 10 to 62 m, thirty-four fathoms at the most: a cable of a hundred and twenty fathoms is more than three times that, which is the least the game lets a ship ride by.
+
 ## The days sailed
 
 **No shipped day moves.** The thirteen that pass these ports were sailed on the step's base (`bb2d3129`) and on the step, and every line of every log is the same: Bona, Mahon, the Strait, Morocco, Tarragona and the Faro; the Channel's eastern day, the
 smack for Falmouth, the Plymouth schooner, the lugger for Roscoff, and the merchant brig, cutter and ship. Each has one or more of the sixteen among its ports, and in none did a captain come to take the order's bearing there.
+So the days say nothing of the sixteen themselves: what a captain bound into one does is in the section above.
 
 ## What was run
 
