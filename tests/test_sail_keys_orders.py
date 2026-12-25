@@ -902,6 +902,57 @@ def test_each_order_of_a_firing_is_asked_in_its_turn_and_the_rest_are_given():
     assert not sail_keys.name_known(w, fly)
 
 
+# the two forms of the table that the game itself takes into no standing order
+NOT_FOR_A_BOOK = ("hail", "take a bearing of")
+
+
+@pytest.mark.parametrize("verb", list(KEYED))
+def test_every_form_that_takes_a_sails_name_is_refused_at_the_firing(verb):
+    """The door's reader of this mend: the mended tests used to hold the refusal for every form
+    that takes a sail's name, and the firing's tests asked only `chase` and `keep station`; a
+    firing that asked the door of those two alone passed them all, and sent the glass to her.
+    Every form of the tests' own table (`KEYED`), fired with the Fly in sight and not named:
+    all the book writes is the refusal of that order, nothing of it is accepted, and her name
+    is no more had after than before. (The refusal's words are each order's own for a name
+    nothing answers to, and are not asked here.)"""
+    order = KEYED[verb].format("the Fly")
+    w = _sea(("Fly",), NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    entered = _at_the_page(w, EVERY.format(order))
+    if verb in NOT_FOR_A_BOOK:
+        # the game takes no such order into a standing order, whatever it names: refused at the
+        # entry in the same words on a sea with no Fly, and so never fired
+        other = _at_the_page(_sea(("Quorra",), NEAR_NM), EVERY.format(order))
+        assert entered.kind == other.kind == "order.rejected" and entered.text == other.text
+        return
+    assert entered.kind == "standing.given", entered.text
+    w.run(400)
+    mine = [e for e in w.log.all() if e.actor == BOOKS_OWN]
+    assert mine and {e.kind for e in mine} == {"order.rejected"}, [(e.kind, e.text) for e in mine]
+    assert {e.data["order"] for e in mine} == {order}
+    assert not sail_keys.name_known(w, fly)
+
+
+@pytest.mark.parametrize("officer", ["first lieutenant", "master"])
+@pytest.mark.parametrize("order", ["chase the Fly", "make out the Fly"])
+def test_an_officers_own_standing_order_is_asked_at_its_firing(officer, order):
+    """And an officer's own standing order is the deck's book as the captain's is (the reader's
+    plant: an officer's order not asked gave chase): entered by the first lieutenant or the
+    master, it is refused at its firing, and fires where the name is had."""
+    line = f'standing order "x" by the {officer}: every 3 minutes then {order}'
+    w = _sea(("Fly",), NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    assert _at_the_page(w, line).kind == "standing.given"
+    (rule,) = [r for r in w.standing.book.rules if r.name == "x"]
+    assert rule.given_by == officer
+    w.run(200)
+    mine = [e for e in w.log.all() if e.actor == BOOKS_OWN]
+    assert mine and {e.kind for e in mine} == {"order.rejected"}, [(e.kind, e.text) for e in mine]
+    _gives_her_name_as(w, fly, "Fly")
+    w.run(200)
+    assert "order.accepted" in {e.kind for e in w.log.all() if e.actor == BOOKS_OWN}
+
+
 def test_a_firing_refused_at_the_door_is_said_as_the_games_own_refusal_is_once_a_watch():
     """The refusal goes by the runtime's own rule for a firing's order refused (`say_refused`:
     once a watch for each reason): over ten firings the lines for a name not had are, one for
