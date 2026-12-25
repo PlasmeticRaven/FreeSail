@@ -5514,7 +5514,7 @@ anchorage stands apart from its mark, and truth 7-1117 holds them so.
 | a frigate, N, 14:00 | at anchor, 421 m | **aground, 987 m past** |
 | a merchant brig and a frigate, N W, 05:00 | at anchor in the bay, for the tide | the same |
 
-**One is worse, and it is not the mark's doing.** The frigate gives her order in good time now, two minutes sooner, and rounds to 280 m from the anchorage in eight fathoms and a half; her master reckons
+**One is worse, and it is not the mark's doing.** (The schooner lies further off than she did, 344 m for 15, and is afloat in both.) The frigate gives her order in good time now, two minutes sooner, and rounds to 280 m from the anchorage in eight fathoms and a half; her master reckons
 three fathoms there at low water, and she will not let go. She is to stand back for ten fathoms, cannot, and has no further order: she drifts over the strand. That is carried fault 357, the engine's, as the 74's
 is. Of the six who went up to the road three took the ground before, and two do now.
 
