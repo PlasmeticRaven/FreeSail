@@ -112,7 +112,7 @@ On the code of this commit, 25 December, before it was joined with the trunk:
 - **The fast tests of what it touches:** sixteen files, 392 passed.
 - **With their slow tests,** the files of the sets and the prize (`test_company_left_asleep`, `test_squadrons`, `test_company_moved`, `test_captive`, `test_prize_court`, `test_prize_home`): 204 passed.
 - **The guards that read the whole tree:** 15 passed.
-- **The trials for a seat that commands by itself,** each situation to its end (`tests/test_trials_144.py`, with the slow ones): in two pieces, by the lead's leave. Here 96 of the 98 passed and none failed, and the run was cut short at two hours. The two that had not ended, the long passage under the rules' captain and under the stand-in for a model (`long-passage-rules`, `long-passage-fake`), are sailed by themselves on the join with the trunk, and the naming says how they ended.
+- **The trials for a seat that commands by itself,** each situation to its end (`tests/test_trials_144.py`, with the slow ones): in two pieces, by the lead's leave. Here 96 of the 98 passed and none failed, and the run was cut short at two hours. The two that had not ended, the long passage under the rules' captain and under the stand-in for a model (`long-passage-rules`, `long-passage-fake`), were sailed by themselves on the join with the trunk: below.
 - **Lint:** clean.
 
 On the join with the one hash of the prize (49498654), the same day:
@@ -120,7 +120,7 @@ On the join with the one hash of the prize (49498654), the same day:
 - **With their slow tests,** the files of the sets, of the prize, of the anchor before the lead and of package 75 (the six above, `test_mends_75` and `test_anchor_first`): 284 passed.
 - **The fast tests of eighteen files more:** 668 passed.
 - **The guards that read the whole tree,** with every class of the game on its list (truth 7-999): 38 passed.
-- **The two long passages** were still being sailed when this was written.
+- **The two long passages** of the trials, the second piece of that file: both sailed to their end twice the same, 2 passed, 34 minutes. So the file's 98 have all passed: 96 before the join and 2 on it. It was not run whole again.
 - **Lint:** clean.
 
 **Not run:** the known truths, the gate days, the 49 shipped days, Windows.
