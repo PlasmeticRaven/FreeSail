@@ -56,9 +56,23 @@ A third changed with them: "carried out" became "is given there: 4 orders." with
 
 Each taken out in a copy, by the transcript road:
 
-PLANTS: still running as this is pushed; to be filled in.
+| Taken out | Fails, of 4 |
+|---|---|
+| the record begins with the ship the game begins with | 2 |
+| the mark `put` | 4 |
+| a `put` is no parting | 4 |
+| the load's move is written at all | 4 |
+| the `view` | 1 |
+| the body put where the record has the body | 1 |
+| a driver's follow told to the record | 1 |
+| said whatever parted before it | 3 |
+| **put in place as the player gives an order** | **none** |
+| **put in place as the replay ends** | **none** |
+| the going aboard not written a second time | none |
 
-## SHOULD: one sentence is untrue one way round (seen)
+**SHOULD 1: two of these are held by no test here.** Both are for the very second in which the two part: an order given in it, and a load `--until` it. The second after, the ordinary way does the work, and every scene of the three tests lies later. They were run by the transcript road alone, and an older test may tell of one: I did not run them all.
+
+## SHOULD 2: one sentence is untrue one way round (seen)
 
 "In the game as it was played you were with the X, and in the replay **you had gone into another ship**." Where the player went aboard in play and never left home in the replay, the player had gone nowhere. "And in the replay you were not" is true both ways.
 
@@ -69,7 +83,9 @@ PLANTS: still running as this is pushed; to be filled in.
 
 ## Tests, Python 3.11
 
-`test_ship_lost_in_the_replay`, `test_unknown_entries`, `test_ship_not_there`, `test_leaving_for_good_holds`, `test_load_to_a_moment`, `test_replay`, `test_checkpoint`, slow tests in: TESTLINE: still running as this is pushed; to be filled in.
+`test_ship_lost_in_the_replay`, `test_unknown_entries`, `test_load_to_a_moment`, `test_ship_not_there`, slow tests in: 156 passed.
+
+A wider run, with `test_leaving_for_good_holds`, `test_replay` and `test_checkpoint` too, I stopped for time after 120 had passed and none had failed.
 
 ## Not checked
 
