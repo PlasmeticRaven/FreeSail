@@ -409,10 +409,6 @@ class Runtime:
                     if (
                         R.event_matches(spec, e.kind, e.data)
                         and e.actor != f"{ACTOR_PREFIX}'{rule.name}'"
-                        # nor at her own hail (carried fault 346): `at a hail then call the
-                        # captain` is for a hail heard. The log is hers alone, so every hail
-                        # made in it was made from her
-                        and e.kind != "hail.made"
                     ):
                         self._fire(rule, view)
             elif kind == "every":

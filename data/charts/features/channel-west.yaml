@@ -1349,6 +1349,18 @@ features:
     source: "White 1835, 'Coast of England', pp. 15 to 16: the only harbour for large vessels; shelter from all winds but WNW to SW; anchor with Hangman Island its own breadth open north of the Nut Rock, a third of a mile SE of the latter, in 4 and 5 fathoms; moor NW and SE"
     says: "St Mary's Road, between St Mary's and Samson, the one anchorage for large ships in Scilly: four and five fathoms on loose sand that does not hold well, sheltered from every wind but those between west-north-west and south-west, which bring in a heavy fetch."
 
+  - id: st-marys-sound-mouth
+    kind: road
+    name: the mouth of St Mary's Sound
+    lat_deg: 49.902
+    lon_deg: -6.327
+    height_m: 0
+    depth_fathoms: 7
+    bottom: "sand"
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-marys.yaml), and named in no pilot read; 10 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    source: "White 1835 pp. 13-17; Imray 1874 pp. 104-108; the Regulations of 1806, the Pilot's articles"
+    says: "The mouth of St Mary's Sound, a quarter of a mile south-south-west of the Woolpack: where a ship waits for the pilot. Seven fathoms."
+
   - id: st-marys-sound
     kind: transit
     name: the Great Minalto on the north-east side of the great Mincarlo
@@ -2431,6 +2443,17 @@ features:
     fix: "Faden: from the small island off the eastern point proceed up till you are above the point on the other side; placed on this region's grid in 8 m, the deepest water within the entrance (the river shoals to under 5 m above it in the grid); the bottom judgement"
     source: "Faden 1793, 'Morlaix', p. 44: steer for the northernmost point on the east side of the entrance of Morlaix bay W S W till within a mile of its rocks, then S by W for the small island off the point on the east side of the river's entrance, leaving all the rocks with beacons to larboard and the Reguel Islands with Women's Island to starboard, and anchor in 6 or 7 fathoms; the flood comes from the N W"
     says: "The river of Morlaix within the entrance, six or seven fathoms: the rocks with beacons on the larboard hand going in, and a pilot wanted, for all the ports of this coast are tide-ports."
+
+  - id: morlaix-bay-offing
+    kind: road
+    name: the offing of Morlaix bay
+    lat_deg: 48.7
+    lon_deg: -3.88
+    height_m: 0
+    depth_fathoms: 6
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/morlaix.yaml), and named in no pilot read; 12 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    source: "Faden 1793, 'Morlaix' and 'St Pol de Leon', pp. 44 and 48; Bellin 1764, Petit Atlas Maritime t. V no. 51"
+    says: "The offing of Morlaix bay, a mile and a quarter north of the castle of the Taureau: where a ship waits for the pilot and the flood. Six fathoms."
 
   - id: chateau-du-taureau
     kind: castle

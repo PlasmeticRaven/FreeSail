@@ -46,34 +46,6 @@ What works well and should stay: a reader who did not make the change, old besid
 2. Give each carried fault its own short file, or a two-line summary at its head. Some entries are now thousands of words on one line, and finding what is already known takes time.
 3. When a commit is added above the one I am reading, tell me whether to stop and move up or finish the old one. Twice tonight the branch had moved before I was done."
 
-### The door's reader (25 December, 00:38 UTC)
-
-"1. Name the stage once the builder has stopped adding to it. Several of my readings had their commits changed under way, and probes were run twice.
-2. Keep one or two real old saves WITH their checkpoints in the repository. My musts on older saves could be tried only on saves I made myself.
-3. Have the whole test run done once, elsewhere, and its list of failures given to me by name. On my four processors a full run takes hours, and it slows my own probes.
-4. My tests run on Python 3.13; the game's own is 3.11. A machine that has 3.11 ready with the game's packages would close a gap I name in every verdict.
-What works well and I would keep: numbered questions, the builder's account marked "to be tested, not believed", and your measure for a must given beforehand."
-
-### The chart's reader (25 December, 00:57 UTC)
-
-"The setup serves well, and I ask for no more access than I have. Three small things would help. First, name in each brief the commit to compare with; the stage's first parent is often another line's tree, and I spend time finding the right one. Second, tell me what is already known and ruled on, as the lead does now; it saves reporting old faults as new. Third, a few small saves from older builds, made by the game's own scenes and not by anyone's play, kept in one place: old saves are where faults hide, and I make them again each time. I would also rather push my scripts with each verdict from now on, if that is welcome, so that a builder can repeat a finding without writing it again."
-
-### The play reader (25 December, 01:12 UTC)
-
-"The set-up works, and I have no need that stops me. Three things would make my readings better. First, the most useful line in any brief is the one that says what the change is meant to let a person do. My best finds came from typing what a player would type, not from the list of what changed, so please keep that line in. Second, most of my time goes in waiting for the game to sail: one scene in port is one to five minutes, and I run four at once. A machine with more processors would let me try more scenes in the same time. Third, I keep small scripts that put two ships in a port and type orders as the page does. They live only on this machine and would be lost with it. If the project wants them, a small folder for readers' scenes, outside the tests, would let the next reader start where I am. As for a fresh session: my memory of old readings is shortened as I go, but the verdicts are on the branch and I read them again when I need them. I would start a fresh reader for a new part of the game and keep this one for the people, the boats and the captain's words."
-
-### The outside door's builder, package 148 (25 December, 01:14 UTC)
-
-"Two things. First, the checks are slow where I work: a gate of twenty-five files takes about fifty minutes on this machine and the whole fast tier cannot finish inside the two hours a background command is given, so twice I had to report it as not run. The leave to start the whole suite in the cloud on my own branch answers most of that, and I would have had it from the start. Second, for a stretch the session's guard refused my messages to the lead, and since I do not work round a refusal I could only wait until you allowed them; a builder whose one road to the lead is a scheduled task would do better with that road allowed from the first. Beyond those I would change nothing: the rule that I name a commit only when its check has ended, and correct in the next message whatever I told that proved untrue, has caught my own mistakes more than once."
-
-### The journals' reader (25 December, 01:48 UTC)
-
-"Thank you for asking. The setup serves me well, and I need nothing changed for the reading to go on. Two things would make it better. First, a few saved games made for sharing: long ones, played with stand-ins on the older builds, on Windows too. My scenes are short and made by hand, and the faults that have mattered most came out of long games that I cannot see. Second, a machine with more cores, if that is easily had: the test files for this one reading took half an hour, and I could run more of them each time. What helps most is already done: I am told the exact commit, what to press hardest, and that I may say what I did not try."
-
-### The officer's reader (25 December, 01:53 UTC, as it corrected its own first answer)
-
-"Two things would make my readings better. First, a few real saves with their checkpoints from older builds, with a model captain and with a station taken again, kept where a reader can open them: I make my own each time, and they are scripted and short. Second, the standing rules for a reader's branch, such as [skip ci], and which Python to read on, in the first brief. Otherwise the way I am set to read suits the work: one named change, a stage that does not move, and the freedom to disagree."
-
 ## What they have in common
 
 Five things are asked by more than one session:
@@ -102,15 +74,8 @@ These needed nobody's word but the lead's:
 2. **A builder for the cable** (carried fault 40), which the engine's builder would hand on. A launch, so the owner's.
 3. **The cloud for a builder's own long runs.** The owner has told the ships session of its builders: "if a builder wants to run a suite themselves for their purposes, they may on the cloud." The lead's builders ask the same. The lead's view: yes, on a builder's own branch only; the cost is the cloud's queue, which the chart session already finds an hour long at times, so a gate's run goes first. A job that sails the 49 days old beside new, and a way to ask for one named test on Windows, are changes to the workflows (the shared core) and would be a small package of their own.
 4. **A larger machine** for the cloud sessions (eight or sixteen cores in place of four). This is a setting of the environment the sessions run in, which only the owner can change; the lead does not know what it costs.
-5. **The game's own Python (3.11) on the readers' machines, and real old saves with their checkpoints in the repository** (the door's reader). Two readers said their machines run 3.13, so every count of theirs carried that gap. **Corrected 25 December 02:10 UTC:** a third reader found that its machine had the game's own 3.11 all along and that it had read on the other by its own omission; the lead has told the readers to read on the game's own where they have it and to say which they ran on, and puts that, with the rule that a reader's pushes are marked so that no check starts, into every reader's first brief from now on. No change to the environment is asked. Old saves with checkpoints: the repository already holds some of the owner's saves by the owner's word; whether more go in, and which, is the owner's.
-6. **The record of carried faults.** The view's reader asks for each fault in its own short file, or two lines of summary at the head of each. The lead agrees that the page has outgrown its form (some entries are thousands of words on one line) and would have it done as a documents-only package: one file a fault, a short index, nothing lost.
-
-## The owner's word on the first and third (25 December 2026, about 00:48 UTC)
-
-Word for word: "Yes, you may restart each builder at their requested seams in a new session, and builders may start cloud whole runs on their own branches."
-
-So points 1 and 3 above are given, as far as a fresh session at each builder's own seam and a builder's whole run on its own branch go. A job that sails the days old beside new, and one named test on Windows by asking, are still a change to the workflows and are not built by this word. Points 2, 4, 5 and 6 wait.
+5. **The record of carried faults.** The view's reader asks for each fault in its own short file, or two lines of summary at the head of each. The lead agrees that the page has outgrown its form (some entries are thousands of words on one line) and would have it done as a documents-only package: one file a fault, a short index, nothing lost.
 
 ## Not yet answered
 
-Every session asked has now answered but the checks' builder, which was not asked. Three readers now ask for the same thing in their own ways (the door's reader, the chart's reader, the journals' reader): saved games of older builds, made for sharing and not anyone's own play, long ones among them, kept where every reader and test can load them. On the outside door's builder's second point (its messages to the lead refused by its session's guard until the owner allowed them): where the lead launches a session from now on it asks, at the launch, for the two tools by which a session writes to the lead to be allowed from the first, if the lead's own session holds that leave; where it does not, the lead says so to the owner at the launch. The lead has granted the chart's reader's first, second and last (the commit to compare with named in each brief; scripts pushed with each verdict). Its third, and the door's reader's second, come to one thing the lead would book as a small piece of the saves' builder's: a folder of small saves from older builds, made by the game's own scenes and by nobody's play, with their checkpoints, for every reader and test to load. Not yet asked: the checks' builder (package 128), whose work is waiting. Answers are added here as they come.
+Asked and not yet answered: the door's reader, the journals' reader, the play reader and the chart's reader. Not yet asked: the outside door's builder (package 148) and the checks' builder (package 128), whose work is nearly done or waiting. Answers are added here as they come.

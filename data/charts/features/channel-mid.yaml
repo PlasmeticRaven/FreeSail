@@ -71,9 +71,10 @@ features:
     kind: castle
     name: Dartmouth Castle
     modern: Dartmouth Castle
-    lat_deg: 50.34230
-    lon_deg: -3.56371
+    lat_deg: 50.34221
+    lon_deg: -3.56591
     height_m: 20
+    fix: "its place by the register of listed buildings (list entry 1197563, SX 88670 50332), 15 m to the rock over the tide by the land model; it stood at 50.34230 N 3.56371 W, 160 m east, in the river's mouth (package 147, carried fault 266)"
     source: "White 1835, 'Coast of England', p. 39: St Petrox church and Dartmouth Castle on the western side of the entrance, just within the Battery Point; p. 40: keep the Castle open to the eastward of the Blackstone"
     says: "Dartmouth Castle with St Petrox church beside it, on the western side of the harbour's mouth just within the Battery Point."
 
@@ -81,9 +82,10 @@ features:
     kind: castle
     name: Kingswear Old Castle
     modern: Kingswear Castle
-    lat_deg: 50.34070
-    lon_deg: -3.56149
+    lat_deg: 50.34202
+    lon_deg: -3.55971
     height_m: 15
+    fix: "its place by the same register (list entry 1108543, SX 8910 5027), 18 m to the rock over the tide by the land model; it stood at 50.34070 N 3.56149 W, 190 m south-west, in the river's mouth (package 147, carried fault 266)"
     source: "White 1835, 'Coast of England', p. 39: the Old Castle of Kingswear stands on the rocks near the water's edge on the eastern side"
     says: "Kingswear Old Castle, on the rocks at the water's edge on the eastern side of the entrance."
 
@@ -101,24 +103,24 @@ features:
     kind: rock
     name: the Blackstone
     modern: Blackstone Rocks (Dartmouth)
-    lat_deg: 50.3343
-    lon_deg: -3.5560
+    lat_deg: 50.3341
+    lon_deg: -3.5620
     height_m: 3
-    fix: "White's words alone: a black rugged rock always above water, the south-western of the range off the entrance; placed from the modern chart's rocks off Blackstone Point and checked against the grid; the grid (EMODnet's 1/16 minute, resampled at the harbour patch's level) does not resolve the rock; left where the first placing put it"
-    source: "White 1835, 'Coast of England', pp. 39 to 40: the Blackstone, a very remarkable black rugged rock, always above the water; give it a berth of half a cable"
+    fix: "Imray 1874, p. 72: 'about a cable S. by E. 3/4 E. from Blackstone point', from the point as the land model has it, with 21 1/2 degrees of westerly variation; Collins 1693, chart 15, draws it close under the point. It stood at 50.3343 N 3.5560 W, in the middle of the approach, 430 m east (package 147, with carried fault 266)"
+    source: "Imray 1874, 'Dartmouth', p. 72; White 1835, 'Coast of England', pp. 39 to 40: the Blackstone, a very remarkable black rugged rock, always above the water; give it a berth of half a cable"
     says: "The Blackstone, a black rugged rock always above water off the harbour's mouth; give it half a cable and steer for the entrance."
 
   - id: the-homestone
     kind: rock
     name: the Homestone
     modern: Homestone Rocks
-    lat_deg: 50.33293
-    lon_deg: -3.56062
+    lat_deg: 50.3275
+    lon_deg: -3.5642
     height_m: 0
     dries_m: -0.9  # 'on some occasions as little as 3 feet water upon it'
-    fix: "White: 220 fathoms south of the Blackstone; moved 390 m to the grid's shoal head of 6.7 m, the patch of rocks off the entrance (the grid smooths a head of three feet)"
-    source: "White 1835, 'Coast of England', p. 39: the Homestone, 220 fathoms south (S S W 1/2 W) from the Blackstone, has on some occasions as little as 3 feet water; p. 40: the Castle open east of the Blackstone carries you east of it"
-    says: "The Homestone, two hundred and twenty fathoms south of the Blackstone, with sometimes no more than three feet on it; keep the Castle open to the eastward of the Blackstone."
+    fix: "Imray 1874, p. 71: 4 cables S.W. by S. from the Blackstone and a quarter of a mile from Combe point, with Kingswear castle in one with the Blackstone N.E. by N.: the three agree within a degree and some 50 m. (White's 220 fathoms from the Blackstone is half of that; Collins 1693 has it 660 m by his own mile.) It stood at 50.33293 N 3.56062 W, on the grid's shoal head, 660 m north-east (package 147, with carried fault 266)"
+    source: "Imray 1874, 'Dartmouth', p. 71; White 1835, 'Coast of England', p. 39: the Homestone, 220 fathoms south (S S W 1/2 W) from the Blackstone, has on some occasions as little as 3 feet water; p. 40: the Castle open east of the Blackstone carries you east of it"
+    says: "The Homestone, four cables south by west of the Blackstone, with sometimes no more than three feet on it; keep the Castle open to the eastward of the Blackstone."
 
   - id: froward-point
     kind: headland
@@ -145,12 +147,12 @@ features:
     kind: anchorage
     name: Dartmouth harbour
     modern: the Dart off Kingswear
-    lat_deg: 50.3490
-    lon_deg: -3.5712
+    lat_deg: 50.3503
+    lon_deg: -3.5744
     height_m: 0
-    depth_fathoms: 5
+    depth_fathoms: 10
     bottom: "mud"
-    fix: "the channel's core abreast of Kingswear, in the Dartmouth override's five fathoms (the grid alone smooths the river to two or three metres)"
+    fix: "the middle of the river abreast of Kingswear, between Collins's 20 fathoms round the point and his anchor in 7 below the quay (1693, chart 15), 210 m and more from either bank by the land model; it lay at 50.3490 N 3.5712 W, on the side of Kingswear's hill (package 147, carried fault 266)"
     source: "White 1835, 'Coast of England', p. 40: having passed the Castle keep the western shore on board, and anchor abreast of Kingswear, or Dartmouth, as convenient; no square-rigged vessel should enter or leave except with leading winds, the flaws coming off the high land; between S W by S and S E by E the winds blow truly in; Imray 1874, 'Dartmouth', p. 69: abreast the town 10 to 3 1/2 fathoms at low water; the bottom judgement"
     says: "Dartmouth harbour, anchored abreast of Kingswear or the town under the high land; a square-rigged ship goes in and out only with a leading wind, for the flaws come off the hills with great force."
 
@@ -986,6 +988,17 @@ features:
     source: "Faden 1793, 'Isle of Jersey', p. 35: the best road in the whole island, but dangerous on account of the numerous rocks round the entrance; with northerly winds anchor about a league without the bay in 15 and 20 fathoms"
     says: "The road of St Aubin, off the sands between Noirmont and Castle Elizabeth; with a northerly wind a ship lies a league without in fifteen or twenty fathoms."
 
+  - id: st-aubins-bay-offing
+    kind: road
+    name: the offing of St Aubin's Bay
+    lat_deg: 49.15
+    lon_deg: -2.14
+    height_m: 0
+    depth_fathoms: 10
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-helier.yaml), and named in no pilot read; 14 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    source: "Faden 1793, 'Isle of Jersey', pp. 35 to 36; White 1835, 'Coast of France', pp. 62 to 80"
+    says: "The offing of St Aubin's Bay, a mile south of the road of St Aubin: where a ship waits for the pilot. Ten fathoms."
+
   - id: st-aubins-fort
     kind: castle
     name: St Aubin's fort
@@ -1331,13 +1344,14 @@ features:
     kind: anchorage
     name: the road of St Malo
     modern: the Rance road off Saint-Malo (Rade de Saint-Malo)
-    lat_deg: 48.64560
-    lon_deg: -2.03702
+    lat_deg: 48.64532
+    lon_deg: -2.04358
     height_m: 0
-    depth_fathoms: 4.5
+    depth_fathoms: 6
     bottom: "sand"
+    fix: "the anchorage of the port's own file (data/ports/st-malo.yaml), in the middle of the channel by Faden's 6 or 7 fathoms and White's marks for the best of it; Bellin's anchor and his soundings of 4 1/2 and 5 stand beside it. It stood at 48.64560 N 2.03702 W, 483 m to the east and at the edge of the strand, and a captain, who measures his distance to the mark of this name, ordered his anchor two minutes late (package 147, carried fault 363)"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 44, the Rade de Ranse with its anchors and the soundings 4 1/2 and 5 (brasses, unverified); White 1835, 'Coast of France', p. 86: the best anchorage between the Brutart and the Pierres de Rance and the town, never less than 30 feet; Faden 1793, p. 40: anchor under the city in 6 or 7 fathoms; ships under the town left dry on the sand, sheltered from all winds"
-    says: "The road of St Malo in the mouth of the Rance under the city's walls, four or five fathoms at low water; ships that go in under the town lie dry on the sand at every tide."
+    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water, and three a cable and a half to the east-north-east, where Bellin has four brasses and a half; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
 
   - id: pierre-de-rance
     kind: rock

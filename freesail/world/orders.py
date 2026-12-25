@@ -2862,9 +2862,6 @@ def _say_as_parts(world: Any, body: str, draw: bool) -> tuple[Any, str]:
     if not words:
         raise WorldOrderError("Say what as him? Put his words after the colon.")
     who = " ".join(m.group("who").split()).strip(_QUOTES)
-    hers = _her_captain(world, who)
-    if hers is not None:
-        return hers, words
     people = getattr(world, "people", None)
     # one of the people by role or name first, as before; then a station's person or one
     # of the ship's own voices (package 66); then a man of the muster by his trade
@@ -2901,92 +2898,6 @@ class Voice:
     @property
     def where(self) -> str:
         return self.place
-
-
-@dataclass
-class HerCaptain:
-    """The captain of another ship, spoken for by her name (`say as the captain of the Nancy:
-    ...`; carried fault 346, and docs/agents/Harness.md §21d): his words go by the trumpet to the
-    ship that hailed her, and he is drawn into no people."""
-
-    name: str  # "the captain of the Nancy"
-    vessel: Any
-
-
-_HER_CAPTAIN = re.compile(
-    r"^(?:the\s+)?(?:captain|master|commander)\s+of\s+(?:the\s+)?(?P<of>.+)$"
-    r"|^(?:the\s+)?(?P<whose>.+?)['’]s\s+(?:captain|master|commander)$",
-    re.I,
-)
-
-
-def _her_captain(world: Any, who: str) -> HerCaptain | None:
-    """The captain of another ship on the sea, named by her ("the captain of the Nancy", "the
-    Nancy's captain"); None for any other person, the player's own ship's captain among them."""
-    m = _HER_CAPTAIN.match(" ".join(str(who).split()))
-    if m is None or getattr(world, "vessels", None) is None:
-        return None
-    name = (m.group("of") or m.group("whose")).strip().strip('"')
-    if _players_ship(world, name):
-        return None
-    vessel = vessel_named(world, name)
-    if vessel is None or vessel.done or vessel.boat:
-        return None
-    return HerCaptain(f"the captain of the {vessel.name.removeprefix('the ')}", vessel)
-
-
-def captain_not_the_directors(world: Any, vessel: Any) -> str | None:
-    """Who holds a ship's captain, in words, so that nobody speaks for him: the player at the
-    prompt of the ship he follows, a model or the player at his station; None where nobody does."""
-    from freesail.world.crews import captain_held_by
-
-    if str(vessel.id) in players_hulls(world):
-        return "the player at the prompt"
-    held = captain_held_by(vessel)
-    return held[1] if held is not None else None
-
-
-def answers_a_hail(world: Any, text: str, within_s: int) -> bool:
-    """Whether a `say as` order gives the words of a captain nobody holds whose ship was hailed
-    within `within_s` seconds and has not been heard since: an answer, which costs no act."""
-    from freesail.world.hail import hailed_by
-
-    person = say_as_person(world, text)
-    if not isinstance(person, HerCaptain):
-        return False
-    hailed = hailed_by(world, person.vessel, within_s)
-    return hailed is not None and hailed[1]
-
-
-def _say_as_her_captain(world: Any, captain: HerCaptain, words: str) -> tuple[str, dict[str, Any]]:
-    """The words of another ship's captain, by the trumpet: heard on the deck of the ship that
-    hailed her last (within a glass), else of the player's own, while she lies within hail."""
-    from freesail import units
-    from freesail.agents.director import QUESTION_BOUND_S
-    from freesail.world.geo import bearing_and_distance
-    from freesail.world.hail import hailed_by, her_words
-    from freesail.world.ships import HAIL_NM
-
-    vessel = captain.vessel
-    _touch(world, "say", ships=[vessel.id])
-    root = world_of(world) or world
-    hailed = hailed_by(root, vessel, QUESTION_BOUND_S)
-    hearer = hailed[0] if hailed is not None else getattr(root, "players", None)
-    here = getattr(hearer, "position", None)
-    if here is None:
-        raise WorldOrderError(
-            f"no ship has hailed the {vessel.name}, and there is none to hear her"
-        )
-    name = str(getattr(hearer.ship, "name", "") or "ship").removeprefix("the ")
-    _, metres = bearing_and_distance(here, vessel.position)
-    if metres > HAIL_NM * units.NAUTICAL_MILE:
-        raise WorldOrderError(
-            f"she is {metres / units.CABLE:.1f} cables from the {name}, beyond hail; within four "
-            "cables her captain's words are heard"
-        )
-    her_words(root, vessel, hearer, words)
-    said = f"{captain.name} hailed the {name}: '{words}'"
-    return said, {"person": captain.name, "ship": str(vessel.id), "heard_aboard": str(hearer.id)}
 
 
 # The words that name the ship's own voices, by their key (`_words`-like, lower case).
@@ -3068,8 +2979,6 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
 
     # judged only, nobody is drawn into the people: the man is named and no more
     person, words = _say_as_parts(world, body, draw=not judging())
-    if isinstance(person, HerCaptain):
-        return _say_as_her_captain(world, person, words)
     people = world.people
     voice = isinstance(person, Voice)
     # a voice of the ship's own, or a person aboard her, speaks aboard her; ashore, he does not
@@ -3291,14 +3200,6 @@ def reach(world: Any, order: WorldOrder) -> str | None:
     stations_held = {station: who for station, _person, who in everywhere}
     if order.channel == "say":
         person = say_as_person(world, order.text)
-        if isinstance(person, HerCaptain):
-            who = captain_not_the_directors(world, person.vessel)
-            if who is None:
-                return None
-            return (
-                f"{person.name} is held by {who}: his words are his holder's own, and nobody "
-                "speaks as a held station"
-            )
         if isinstance(person, Voice) and person.station in stations_held:
             # the lookout's station held (package 66): his hail is his holder's own
             return (
@@ -5993,8 +5894,7 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "say",
         "say as <person, station or trade>: <his words>",
         ('say as the cook: "Pease and pork, sir."', 'say as Mr Fox: "I knew your father, sir."'),
-        "words in the mouth of a person nobody holds, heard where he is; as 'the captain of the "
-        "<ship>' nobody holds, by the trumpet, heard aboard the ship that hailed her, within hail",
+        "words in the mouth of a person nobody holds, heard where he is",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,
