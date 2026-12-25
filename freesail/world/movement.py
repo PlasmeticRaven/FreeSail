@@ -1155,6 +1155,42 @@ def in_no_boat_at_load(world: Any) -> list[str]:
     return out
 
 
+def with_no_captain_at_load(world: Any) -> list[str]:
+    """For the door that loads a checkpoint: a ship whose rules' captain an older build left marked
+    as held (carried fault 425). A model captain had let his station go aboard another ship, and
+    his own was not told (carried fault 391, mended since where it is let go), so that nobody
+    commanded her: beside the player, on a lee shore, she was aground within the day. He is told
+    here, and the load says so; her log has no line of it, which no replay would make again.
+
+    What tells her from a ship that is held is whether anybody has her captain's station for his
+    post now, wherever he is (`own_post`): one away on a visit has it, and so has one paused, or
+    silent, or who has lent his deck, whose own marks these are not."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import harnesses_of
+
+    hulls = getattr(world, "hulls", None) or {}
+    seats = [h for _hull, h in harnesses_of(world)]
+    seats += [s for h in hulls.values() if (s := h.__dict__.get("player_seat")) is not None]
+    posts = [own_post(s) for s in seats if not s.agent.released]
+    held = {str(ship) for ship, station in posts if station.name == CAPTAIN}
+    out = []
+    for hid, hull in hulls.items():
+        cap = getattr(hull, "captain", None)
+        if cap is None or not getattr(cap, "seated", False) or str(hid) in held:
+            continue
+        cap.seated = cap.stand_in = cap.station_paused = False
+        then = (
+            "The rules-based captain has her again."
+            if cap.active
+            else "The station may be taken again."
+        )
+        out.append(
+            f"The {hull_name(hull)}'s captain's station was let go in an older build, which left "
+            f"it marked as held, and nobody commanded her. {then}"
+        )
+    return out
+
+
 # ---------------------------------------------------------------------------
 # A person moved between hulls (package 82; `docs/design/Design-BoatAndPersonAboard.md` §2)
 # ---------------------------------------------------------------------------
