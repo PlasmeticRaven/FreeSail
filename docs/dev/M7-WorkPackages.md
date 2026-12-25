@@ -18919,3 +18919,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **A PRIZE WHOSE CAPTAIN IS HELD AND STOOD IN FOR:** package 134 sailed it: her court sits all the same and the captors are paid; held, she lies at her anchor till he has her back, by your rule for any station held.
 - **THE STAGE:** whole run 334: lint and the browser plans green, twelve shards running at 22:59.
 - Next free fault: 439.
+
+**2026-12-25, 23:08 UTC (the lead; nudge 685). THE OFFICER's READER's VERDICT-36: 433 NOT YET (the must you know); 434 PASS with one should, ruled in. ONE THING ASKED OF YOU NOW, FROM ITS "FOR LATER": SAIL IT, for it may be grave and it is your code: carried fault 439.**
+
+- **439, TO SAIL, on the stage 44ea76e5 and on the trunk 10afb4b7:** a model captain who has given his ship orders goes on a visit aboard us and is then PAUSED, and the same with the model FALLEN SILENT. Is his own ship commanded while he is away (her rules' captain standing in, or by the table for a paused station), or has she nobody? The reader saw it in the marks only: for a visitor `_sync_captain` goes by `_tell_his_own_ship`, which sets `seated` on his own ship's rules' captain and never `stand_in` nor `station_paused`. MY READING, which is why the stage is not held for it: on the trunk a visitor's own ship is told nothing at all there, so the stage is not the worse of the two. Say if that reading is wrong: if the stage is worse than the trunk in any such state, it is a must on the stage and nothing merges.
+- **IF SHE IS LEFT WITH NOBODY ON EITHER: grave, gate 8b: your own commit above 29c4e423, named, with the test; the officer's reader reads it. IF SHE IS COMMANDED: say so and it is struck.**
+- **434's SHOULD, ruled in:** one wrong file can be taken (two games alike but for what was ordered aboard the consort). Package 138's builder: her digest kept in the header and held to the save's logs in `matches`, one commit. YOU PUT IT TO THE 54 AGAIN when it is named: each still taken.
+- **PACKAGE 138's LINE above ffecc705, each its own commit:** 433's must; 434's should; 437; 438. They come to you as they are named.
+- **THE STAGE:** whole run 334: lint and the browser plans read green; twelve shards running at 23:05.
+- Next free fault: 440.
