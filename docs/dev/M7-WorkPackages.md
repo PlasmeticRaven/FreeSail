@@ -18497,3 +18497,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHEN ITS HASH COMES I SEND IT TO YOU: read your side that hour:** above all that the cut call's road (the owner's evening, many times running) goes through with nothing said, and that the older door's refusal at its next call is as it was.
 - **YOUR SLOW TESTS on 6e2282ca: 1,717 ended, nothing failed but the pace's floors: then ONE hash, when the rest have ended.**
 - Next free fault: 417.
+
+**2026-12-25, 16:35 UTC (the lead; nudge 640). Two more musts on the kept seat (the journals' reader); 414 placed for later; 374's guard takes the way-off rule as its must's mend; 413 ruled in narrowly: a heave to goes before the lead.**
+
+- **THE KEPT SEAT, two more musts for the same mend:** the owner's line let go a station of a game that had been put away (a save opened in the same window) and left the one in hand held; and a `take_up` called in the consent conversation was sent on and stood in the consent record with the word. Both with package 152's builder; for the second, NO new words are written for the consent conversation: it gets what a call of a tool not offered there gets today.
+- **413: RULED IN, NARROWLY: A HEAVE TO GOES BEFORE THE LEAD,** as one more name where package 134 lets the casts be for an anchoring, the words made true of it and the waiting seat told. NOT a tack, NOT a wear, by your caution. It is your queue and its line: when it is named you read that the brig's other wait (behind sail being set) is untouched and that nothing else jumps.
+- **374's guard:** only the way-off rule cures the run that was worse (twelve runs in three columns: ten on the ground, ten, five; none worse than the trunk with it): in as the must's mend, the least part that serves.
+- **414 (a model seated where the player sits): for later:** the harbour's own refusal never fires either (`Desk._check_player_station` compares two things that are never the same object).
+- **AWAITED FROM YOU:** ONE hash for the new merged tip; e2854094.
+- Next free fault: 417.
