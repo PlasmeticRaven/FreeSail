@@ -318,6 +318,41 @@ def test_a_file_of_orders_is_told_by_those_that_were_taken(tmp_path):
     assert read_standing_orders(lynx, str(path)) == 0 and not lynx.standing.book.rules
 
 
+def test_whom_the_one_place_takes_for_a_visitor(player_on_the_quay):
+    """The lead's list (nudge 527). A visitor, on the quay and in her boat; and none of these: her
+    own captain, his own ship's passenger, a captive, whose prisoner's words are his own."""
+    from freesail.agents.seat import seat_player
+    from tests import test_captive as C
+
+    def is_a_visitor(w) -> bool:
+        return M.visitor_at_prompt(w.ship) is not None
+
+    def refused(w, words: str = "weigh") -> str:
+        e = typed(w, words)
+        assert e.kind == "order.rejected", e.text
+        return e.text
+
+    w, lynx, me = player_on_the_quay
+    assert is_a_visitor(w) and "you give no order in her" in refused(w)  # a man on the quay
+    typed(w, "come aboard")
+    _run_until(w, lambda: me.where == "boat", 3.0)
+    assert is_a_visitor(w) and "You are in the boat" in refused(w)  # in her boat
+    M.put_aboard(w, me, lynx, "quarterdeck")
+    said = refused(w)
+    assert is_a_visitor(w) and "a visitor gives no order of her deck" in said  # aboard her
+    assert f"ask {lynx.people.captain.name}" in said
+    M.put_aboard(w, me, M.hull_of(w, me.home), "quarterdeck")
+    assert not is_a_visitor(w) and typed(w, "heave the lead").kind != "order.rejected"
+    # a passenger in his own ship is refused by his station, and not as a visitor
+    seat = seat_player(w, "passenger", door="browser")
+    assert "visitor" not in seat.route("weigh").text
+    # a captive is no visitor to the ship that took him, he nor any of his people
+    w, enemy = C._struck_to_a_crewed_frigate()
+    for words in ("steer west", 'post the book "n"', "weigh", "strike the colours"):
+        told = w.submit(words).text
+        assert "a prisoner aboard" in told and "visitor" not in told, told
+
+
 def test_her_own_captain_does_his_ships_business_from_the_quay():
     """The lead's question of the one place (nudge 520): what keeps a visitor from her book shuts no
     chandler's door to her own captain."""
