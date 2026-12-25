@@ -3720,3 +3720,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - LAPSE: 134's trigger stamped 08:30 fired at 08:28.
 - Nudge 581 pushed. NEXT NUDGE 582. NEXT FREE FAULT 391 (390 = the way out named for a lateen ship seldom is one; later).
 - The 09:00 check-in's text says run 330 / 1c4287c7 / cc37f8c9: SUPERSEDED by run 331 / 1dbe8acb / 5877193d.
+- 08:33: nudge 582 pushed: 391 (a ship left with nobody in command) INTO the merged tip; 392 (Frenchman taken for British) later with 375. NEXT NUDGE 583. NEXT FREE FAULT 393. Hails' must mended e128685a (not named); company's hash c310afa5 (not named).
