@@ -1,6 +1,6 @@
 # Carried fault 344: the marks of a port's channel, and how near they are passed
 
-For the lead, by package 134's builder. The code is one commit on `claude/pkg-134-track`, off the trunk; part (i) of 287 and the whole of 344's engine. No port's file carries the new key yet, so nothing shipped moves by it.
+For the lead, by package 134's builder. The code is one commit, 62ccd1fd, on `claude/pkg-134-track`; part (i) of 287 and the whole of 344's engine. No port's file carries the new key yet, so nothing shipped moves by it.
 
 ## In brief
 
@@ -106,7 +106,7 @@ The schooner from Carrick Road, 14 knots, seed 7, bound for Brest, the pilot's c
 - **Coming in, from the outer road with the wind W:** today she strikes the Black Rock. With the mark alone she turns 0.24 mile from it and goes clear of the rock by 0.26 mile. With 0.2 she turns at 0.13, and goes clear by 0.31.
 - **Coming in with the pilot aboard:** today she comes within 0.03 mile of the rock and is in distress; with the mark she goes clear of it by 0.28.
 
-**Still to be sailed, once the mark is in the file:** the 11 seeds of `dispatches-falmouth` and seed 7 of `smack-falmouth`, old beside new, and the pilot with the conn going out. These are due before it is named.
+**Still to be sailed, once the mark is in the file:** the 11 seeds of `dispatches-falmouth` and seed 7 of `smack-falmouth`, old beside new, and the pilot with the conn going out. By your ruling the code does not wait for them: they belong to the commit that puts the mark in.
 
 **Pins the chart's commit will move:** the first legs of the plan in `tests/test_captains.py`, and the pilot's words "by 2 marks to Carrick Road" in `tests/test_ports.py`.
 
@@ -126,10 +126,13 @@ The schooner from Carrick Road, 14 knots, seed 7, bound for Brest, the pilot's c
 
 ## Checks
 
-On 62ccd1fd, whose parent is the trunk at 4c87ac4f:
+The code was built on 62ccd1fd, whose parent is the trunk at 4c87ac4f. The trunk has been taken in since: it had moved no file that a captain sails by, but the charts' data, one file of the viewer's coast, the charts' tool and tests.
 
 - **Lint** and format clean.
 - **The six tests it adds** pass: four in `tests/test_captains.py`, one of them over two cases, and one over a port's file in `tests/test_ports.py`.
 - **Each part of the code was taken out in turn,** ten in all, and each time a test failed.
-- **The push check** was still running when this was written.
-- **Not yet run, and wanted before it is named:** the slow tests of the captains and the ports, and two shipped days, `dispatches-falmouth` and `smack-falmouth`, beside the trunk. They should be the same to the tick, since no port's file has the key.
+- **The push check** was green on f7184819, before the trunk was taken in: all three shards. The naming says how it stands on the hash that is named.
+- **The slow tests** of the captains, their rules and trials, the lee ports and the ports: 26, all pass, on f7184819.
+- **Two shipped days** beside the trunk, `dispatches-falmouth` and `smack-falmouth`, a day each: every ship's day the same, as it should be, since no port's file has the key.
+
+**Not run:** the other 47 of the 49 days, and the whole suite. No port's file has the key, so nothing in them can meet the new code but its first question, whether the file has a figure.
