@@ -3646,3 +3646,14 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Local running: af7a (notes), a3e6 (mirror). Free: aefd, a30e, a347, a80e, ac31.
 - Run 317: 13 of 14 read green; Windows shard 1 running at 07:05.
 - NEXT NUDGE 574. NEXT FREE FAULT 377.
+
+== 25 Dec 07:20 UTC ==
+- Nudge 574 pushed (docs tip dd107eac). NEXT NUDGE 575. NEXT FREE FAULT 381 (377 hollow islet/chart; 378 sinking told unseen/134; 379 joined to a set keeps own passage/134; 380 a cruiser never speaks a neutral/hails).
+- STAGES NOW: sleep 7b73af9c -> trial-4 ce323430 (wtSleep2; play reader + door's reader). 368 82458458 -> trial-3 51b8f96e (wt368b; door's reader delta + view reader code). 369 4a63c00d -> trial-8 61e0a200 (wt369b tree 69c4c032; chart's reader delta fired 07:17 + LOCAL a80e data -> $S/rev369/). PRIZE 590287e1 -> trial-7 37366e57 (wtPrize3 tree 4a07ea11; journals' reader delta AFTER its 353 verdict, fired 07:17; LOCAL af7a delta WHEN IT HANDS BACK the notes reading). 148m bc86b6ab -> trial-9 (door's reader third; LOCAL a3e6 code -> $S/revMirror/). 353 1c6ebf49 trial-2: MUST (journals' reader), to be named again. St Malo trial-10: run 317, 13/14 read green, Windows shard 1 running.
+- Removed for disk (finished readers'): wtJoined wtHails2 wtHails wtOff10 wtJoin2 wt348b wt348c wt175a wtTrack wtPrize2. 17G free.
+- Local running (three): af7a (station's notes), a3e6 (mirror), a80e (369 data). Free: aefd, a30e, a347, ac31.
+- 134 answered 07:17 (gone in: as advised, commit above 313; 55 ports: its reading; 374's guard: own hash between prize+313 and part (i), two readers, guard, the chart's two marks back in it; offing: no; hand-over: ASKING THE OWNER). Chart answered 07:17 (may re-run bb2d3129's failed job once; hollow islets = 377, count asked).
+- 138's "017aca30" NOT NAMED TO ME yet (ships merged it). WAIT for 138's naming, then stage (view reader delta; journals' reader test; LOCAL ac31 older saves).
+- Company's hash 2d1290d8 (tests above ddbaaf54): passed for my part; not named. Merged tip: whole, in its runs, not named.
+- 148: study of 376 asked (07:05, 07:10). Awaited: its page docs/design/Report-DoorStandBy.md -> THEN TO THE OWNER.
+- OWNER ASKED (07:2x closing): a fresh session for 134 at its hand-over (after part (i) named, before 370)?
