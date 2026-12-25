@@ -1298,9 +1298,27 @@ class Vessel:
 
     def kept_by_a_station(self) -> bool:
         """Whether anybody holds a station in her, her captain's or another, paused or not, or is a
-        visitor in her with his own."""
-        agents = getattr(getattr(self, "crew", None), "agents", None) or {}
-        return self.captain_seated() or any(not h.agent.released for h in agents.values())
+        visitor in her with his own; or the player is in her, at a seat or with none (the boats'
+        reader on 1d6a3639, nudge 610: seated as our officer and sent over by the boat, he was in
+        her when her voyage ended, and she was gone from the world with him)."""
+        crew = getattr(self, "crew", None)
+        if crew is None:
+            return False
+        seat = getattr(crew, "player_seat", None)
+        agents = getattr(crew, "agents", None) or {}
+        return (
+            self.captain_seated()
+            or any(not h.agent.released for h in agents.values())
+            or (seat is not None and not seat.agent.released)
+            or self._has_the_player()
+        )
+
+    def _has_the_player(self) -> bool:
+        """Whether the player himself is aboard her, whichever ship he follows."""
+        from freesail.world.knowledge import players_person
+
+        person = players_person(self.crew)
+        return person is not None and str(getattr(person, "hull", None) or "") == str(self.id)
 
     def kept_hull(self) -> bool:
         """Whether this body is a crewed hull's with no far brain (package 60): not a boat,

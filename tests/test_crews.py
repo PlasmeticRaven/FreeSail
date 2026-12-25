@@ -1348,3 +1348,56 @@ def test_an_old_ship_at_her_anchor_with_a_station_held_in_her_rides_at_it():
     v.crew = NS(captain=NS(seated=True, stand_in=True), agents={"captain": held}, at_anchor=True)
     v.tick(w, 60.0)
     assert v.plan == [("anchor", "")] and not v.done
+
+
+@pytest.mark.parametrize("where", ["her voyage's end", "the edge"])
+@pytest.mark.parametrize("who", ["seated as our officer", "our captain, who looks at his own ship"])
+def test_a_ship_the_player_is_in_is_not_put_out_with_him(who, where):
+    """The boats' reader on 1d6a3639 (nudge 610). The player, our officer of the watch, was sent
+    over with the boat; she sailed home, and at her voyage's end she was put out of the world with
+    him in her, and his seat gone. A model on the same visit was kept. He may be in her with no seat
+    as well, while the page follows his own ship and she sleeps far off."""
+    from freesail.agents.seat import seat_player
+    from freesail.world.business import Position
+
+    w = world_at(49.5, -5.5, business="on")
+    w.submit("heave to")
+    live = {v.id: v for v in w.vessels.vessels}
+    v = next(
+        v
+        for v in (live[d.id] for d in w.business.drawn if d.id in live)
+        if v.brain is not None and v.brain.intent.kind == "trade"
+    )
+    v.position = w.position.advanced(0.0, 1000.0)
+    w.run(61)
+    assert v.crew is not None and v.crew.shape == "full"
+    assert w.world_order(f'ship "{v.name}": order heave to for a watch').data["result"] == "done"
+    seated = who == "seated as our officer"
+    if seated:
+        him = w.stations.holder(seat_player(w, "officer", door="browser").station.name)
+    else:
+        him = w.people.captain
+    assert w.submit(f"send the boat to the {v.name} with {him.name}").kind == "order.accepted"
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == v.id and not w.dealings.boat.away:
+            break
+    assert str(him.hull) == v.id
+    if not seated:
+        w.follow("the ship")
+    K.demote(w, v)
+    v.brain.over_head = None  # the director's word to heave to is done with
+    west = w.business.bounds[2]
+    if where == "the edge":
+        v.position = Position(49.2, west - 0.06)
+        v.plan = [("to", Position(49.2, west - 2.0), "a course W")]
+    else:
+        v.position = w.ports.ports["brest"].anchorage.position
+        w.world_order(f'ship "{v.name}": intent bound for Brest')
+        v.brain.state, v.plan = "in port", [("anchor", "brest")]
+    w.run(600)
+    assert v.crew.shape == "far" and w.followed != v.id
+    assert not v.done and v in w.vessels.vessels and w.hulls[v.id].people is not None
+    assert str(him.hull) == v.id
+    if where == "her voyage's end":
+        assert v.brain.intent.done
