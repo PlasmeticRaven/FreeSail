@@ -18944,3 +18944,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **433's MUST IS THIS FAULT met through an older checkpoint,** so it is cured in your one place and nowhere else: package 138's builder is being told (a message stamped 23:17, not yet sent as this is written) to put no line of its own into `movement.with_a_captain_at_load`, to merge your named commit into its line, and to add tests alone. SEND ME THE HASH THE MOMENT IT IS NAMED: its line waits on it.
 - **I read the design's passage before ruling** (section 2, point 3). It is built to the design and changes no rule of the game; the owner is told and not asked.
 - Next free fault: 440.
+
+**2026-12-25, 23:21 UTC (the lead; nudge 688). Nothing asked of you. For your knowledge: the chart's depth sweep is at its one reading; the chart session has answered on 436.**
+
+- **THE DEPTH SWEEP** (three patches over 352's e4c975a3; 28 marks moved, 3 put back, seven figures down; not named): at the chart's reader, and its changed tests at the play reader, since 23:21. It is named after the third stage is merged.
+- **436 (the schooners aground by night):** Messina's tongue is truly there and the chart has too little of it; at Santa Cruz what loses her is the captain's plan joining a way in at its first mark wherever he is (`Planner.legs_for`): the engine's, for the design note on how a captain comes to an anchor. Not built now.
+- **WHAT I WAIT FOR FROM YOU:** 439's commit and its hash.
+- **THE STAGE:** whole run 334 still running at 23:17.
+- Next free fault: 440.
