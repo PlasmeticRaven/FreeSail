@@ -2598,11 +2598,9 @@ def _comes_aboard_hull(
         ports = getattr(world, "dealings", None)
         came = ports.ports.get(person.port) if (ports is not None and person.port) else None
         if came is not None and not getattr(person, "aboard", False):
-            # from the shore: the port he was at, said (the words of package 84's step 9)
-            person.hull = hid
-            person.where = "quarterdeck"
-            person.port = None
-            person.ashore_at = ""
+            # from the shore: the port he was at, said (the words of package 84's step 9); by the
+            # one road, his station following (the code reader on f8be637e)
+            put_aboard(world, person, target, "quarterdeck", by="the director", said=False)
             whence = f" from {came.name}"
             target.record(
                 Severity.NOTABLE,
@@ -2677,11 +2675,20 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     # aboard her he comes, or out of her he goes: either way it is done to this ship
     _touch(world, "person.move", hull=world, persons=[person])
     if move.startswith("comes aboard"):
+        from freesail.world.movement import hull_of, put_aboard
+
+        home = hull_of(world, str(getattr(person, "home", "") or ""))
+        if person.aboard and home is not None and str(person.hull or home.id) != str(home.id):
+            # one of ours who is in another ship: fetched home, and not "aboard already"
+            return _comes_aboard_hull(world, home, person, m.group("station"))
         said = []
         if not person.aboard:
             came = ports.ports.get(person.port) if (ports is not None and person.port) else None
-            person.aboard = True
-            person.where = "quarterdeck"
+            if home is not None:
+                put_aboard(world, person, home, "quarterdeck", by="the director", said=False)
+            else:
+                person.aboard = True
+                person.where = "quarterdeck"
             whence = f" from {came.name}" if came is not None else ""
             world.record(
                 Severity.NOTABLE,
@@ -3364,7 +3371,58 @@ def reach(world: Any, order: WorldOrder) -> str | None:
                 f"the {key}'s station is held by {stations_held[key]}: nobody binds another "
                 "person to a station a model or the player holds"
             )
+        passed = _held_station_a_rank_passes(world, m, person or _person_anywhere(world, name))
+        if passed:
+            return (
+                f"{passed}, and goes with that rank: nobody binds another person to a station a "
+                "model or the player holds"
+            )
     return None
+
+
+def _held_station_a_rank_passes(world: Any, m: re.Match[str], person: Any) -> str:
+    """The station that the rank an order gives a person would take from the man who has it, a
+    model or the player seated at it ("the second officer's station is held by a model"), or "".
+    A ship's file binds some stations by rank, to the first of her people who has it."""
+    from freesail.agents.harness import _stations_held
+
+    if person is None:
+        return ""
+    ship_words = (m.groupdict().get("ship") or "").strip()
+    target = world
+    if ship_words and _ship_words_own(world, ship_words) is False:
+        try:
+            target = hull_named(world, ship_words)
+        except WorldOrderError:
+            return ""
+    key, stations = _station_key(m.group("station")), getattr(target, "stations", None)
+    if stations is None or stations.aboard(key) or key in stations.kinds():
+        return ""  # a station, and no rank
+
+    hulls = {id(h): h for h in [world, *(getattr(world, "hulls", None) or {}).values()]}
+    held = [(hull, h) for hull in hulls.values() for h in _stations_held(hull)]
+
+    def holders() -> list[Any]:
+        out = []
+        for hull, h in held:
+            try:
+                out.append(hull.stations.holder(h.station.name))
+            except Exception:  # noqa: BLE001  (a people's build that cannot run binds nobody)
+                out.append(None)
+        return out
+
+    before, was = holders(), person.role
+    person.role = " ".join(m.group("station").lower().split())
+    try:
+        after = holders()
+    finally:
+        person.role = was
+    for (hull, h), one, other in zip(held, before, after, strict=True):
+        if one is not None and other is not one:
+            seated = h is getattr(hull, "player_seat", None)
+            who = "the player at his seat" if seated else "a model"
+            return f"the {h.station.name}'s station is held by {who}"
+    return ""
 
 
 # ---------------------------------------------------------------------------

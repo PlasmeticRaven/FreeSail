@@ -439,8 +439,8 @@ class Business:
                 and self._bound_away(v)
                 and not self._carried_over(v)
             ):
-                v.done = True
-                d.ended, d.ended_tick = "left at the edge", now
+                if v.put_out():
+                    d.ended, d.ended_tick = "left at the edge", now
         if now - self.last_draw < DRAW_EVERY_S:
             return
         self.last_draw = now
