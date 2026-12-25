@@ -817,6 +817,16 @@ class Desk:
             if seat is not None and seat.parent is not None and seat.parent is not parent:
                 seat = None  # the game was replaced (the console's replay): a new seat
             body = self._held_under_the_cut(seat, key_name, model_name, body)
+            if (
+                seat is not None
+                and seat.model_name == model_name
+                and not launch
+                and reserved is None
+                and not self._consent_is_clear(seat, body)
+            ):
+                # a kept seat is asked for as a released one is: what stands in the way of its
+                # model's seating is met before any word or brief, and the station let go
+                self._keep_no_longer(seat)
             stopped = self.stopped_words()
             if stopped and (seat is None or seat.released):
                 # the clock stopped by a fault (`core.fault`): no station is taken in this
@@ -1271,6 +1281,38 @@ class Desk:
             seat.bump()
             self.changed()
 
+    def _consent_is_clear(self, seat: Seat, body: dict[str, Any]) -> bool:
+        """Whether a kept station may be taken up again by its model without a step first: the
+        game's rule of seating, the consent on record, and the owner's asking again, as each is
+        asked for a station that is released. A word shows that its giver was sent the brief,
+        and not that the model still agrees. True of any seat that is not a kept one."""
+        if seat.kept_until is None or seat.harness is None or not kept.is_kept(seat.harness):
+            return True
+        decided = harness_mod.seating(seat.world, seat.station, seat.model_name)
+        if not decided.ok or decided.ask_again:
+            return False
+        record, kind, _why = consent.decide(
+            seat.model_name,
+            self.records_dir,
+            str(body.get("door") or seat.door).strip().lower(),
+            drills=_drills(seat.station, seat.world),
+            ask_again=bool(body.get("ask_again")),
+        )
+        return not kind and record is not None and record.proceeds
+
+    def _keep_no_longer(self, seat: Seat) -> None:
+        """The keeping ends because its model's consent is not clear: the station is let go as
+        its time running out would let it go, and whoever asked goes on by the ordinary road."""
+        self._unkeep(seat)
+        seat.asking = None
+        self.say(
+            f"FreeSail: the {seat.station}'s station is kept no longer, and is let go: "
+            f"{seat.model_name} may not take it up again as it was."
+        )
+        self._let_go(seat, "the client disconnected")
+        seat.bump()
+        self.changed()
+
     def _let_go(self, seat: Seat, reason: str, by: str = "") -> None:
         h, by = seat.harness, by or DOORS[seat.door][1]
         assert h is not None
@@ -1484,6 +1526,10 @@ class Desk:
                 # reply, so that the word is in no transcript (package 152; `kept`)
                 if seat.asking is None or seat.released:
                     return self._answer(seat, before)
+                if not self._consent_is_clear(seat, seat.asking):
+                    # (since it was asked for the word, by a leaving or a record elsewhere)
+                    self._keep_no_longer(seat)
+                    return self._answer(seat, before) | {"ask_anew": True}
                 return self._taken_up(seat, body["take_up"])
             if seat.asking is not None and not seat.released and not _a_way_out(reply):
                 return self._answer(seat, before) | {

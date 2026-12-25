@@ -117,6 +117,113 @@ def test_the_word_is_the_briefs_last_line_and_new_with_each_brief(s):
     assert len(words) == 200 and all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words)
 
 
+def _at_the_watchers(s: Seated, args: dict[str, Any]) -> None:
+    """Another chat of the same model sits at the watcher's, and leaves the game there."""
+    b = s.g.bridge(wait=0.0)
+    read_whole(b, b.serve("state", {}))
+    b.serve("opt_out", args)
+    assert s.g.world.agents["watcher"].agent.released
+    s.g.world.tick()  # (whatever is let go after it is let go at a later second)
+
+
+def _record(s: Seated, verdict: str | None) -> None:
+    for old in (s.g.tmp / "consent").glob("*"):
+        old.unlink()
+    if verdict is not None:
+        consent.Record(WEIGHTS, "t", "2026-10-24", verdict, answer="No.").write(s.g.tmp / "consent")
+
+
+# What may stand between a model and a station it had: each with a sentence of the answer it met
+# before a closed door's station was kept (the door's reader's four, and a record taken away)
+BARS: dict[str, tuple[Any, str]] = {
+    "left for good": (
+        lambda s: _at_the_watchers(s, {"reason": "Not this game.", "final": True}),
+        "It is not seated again in this game, at any station",
+    ),
+    "opted out": (
+        lambda s: _at_the_watchers(s, {"reason": "Not now."}),
+        "left this game by its own word",
+    ),
+    "a no on record": (lambda s: _record(s, consent.NO), "No station is offered"),
+    "the record gone": (lambda s: _record(s, None), "Your call to "),
+    "the owner asks again": (lambda s: None, "Your call to "),
+}
+
+
+def _comes(s: Seated, bar: str, gives: str) -> tuple[M.Bridge, str]:
+    """A new program of the same model after the door closed, and what it is answered."""
+    client = GameClient("http://localhost:8000", "officer", http=s.g.http)
+    again = bar == "the owner asks again"
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None, ask_again=again)
+    if gives == "the right word, asked for before it":
+        assert b.contact() is None and b._asking
+        BARS[bar][0](s)
+    else:
+        BARS[bar][0](s)
+    word = {"word": "amber apple 100"} if gives == "a wrong word" else {"word": s.word}
+    return b, read_whole(b, b.serve("take_up", {} if gives == "nothing" else word))
+
+
+@pytest.mark.parametrize(
+    "gives", ["nothing", "a wrong word", "the right word", "the right word, asked for before it"]
+)
+@pytest.mark.parametrize("bar", list(BARS))
+def test_no_word_seats_a_model_past_its_own_consent(tmp_path, bar, gives):
+    """The lead, 25 December: the right word never outranks consent. A model that left, whose
+    no is on record, whose record is gone or whom the owner asks again meets what it met when
+    its door's closing let the station go, word for word, and the keeping ends."""
+    if bar == "the owner asks again" and gives.endswith("before it"):
+        gives = "the right word"  # (it is said as the program first asks, and never later)
+    (tmp_path / "old").mkdir()
+    old = Seated(tmp_path / "old")
+    old.seat.takes_up = False  # a door as they were: its closing lets the station go
+    old.b.close()
+    assert old.h.agent.released
+    _b, met = _comes(old, bar, gives.replace(", asked for before it", ""))
+    assert BARS[bar][1] in met
+
+    (tmp_path / "new").mkdir()
+    s = Seated(tmp_path / "new")
+    s.b.close()
+    assert kept.is_kept(s.h)
+    b, first = _comes(s, bar, gives)
+    # (but for the test's own folder, which the refusal of a no names)
+    assert first.replace("/new/", "/old/") == met
+    assert s.h.agent.released and s.h.agent.seatings == 1 and not kept.is_kept(s.h)
+    assert "is kept until" not in " ".join(s.desk.lines())
+    assert any("station is kept no longer, and is let go" in w for w in s.g.said)
+    assert "stood down by the MCP bridge: the client disconnected" in s.h.agent.released_reason
+
+    # and the program after that one, the question not answered, meets the same: what was let
+    # go since does not hide the leaving
+    b.close()
+    c, again = s.program()
+    if bar != "the owner asks again":
+        assert BRIEF not in again and s.h.agent.released
+        if bar == "opted out":
+            assert BARS[bar][1] in read_whole(c, again)
+
+
+@pytest.mark.parametrize("how", ["its time", "the owner", "the captain", "its own word"])
+def test_a_kept_station_let_go_does_not_hide_that_its_model_left_elsewhere(s, how):
+    """The consent question is put again to a model that opted out at the watcher's, however
+    the station kept for it at the officer's is let go after that."""
+    s.b.close()
+    _at_the_watchers(s, {"reason": "Not now."})
+    if how == "its time":
+        s.time_runs_out()
+    elif how == "the owner":
+        assert s.desk.owner_lets_go(s.desk._line_to_let_go(s.seat))
+    elif how == "the captain":
+        s.g.world.submit("stand down the officer")
+    else:
+        s.h.door_act("stand_down_note", "All well.", "")
+    assert s.h.agent.released
+    b, first = s.program()
+    assert "left this game by its own word" in read_whole(b, first)
+    assert s.h.agent.released and b.phase == remote.CONSENT
+
+
 @pytest.mark.parametrize("ended", ["the program let go", "the program killed"])
 def test_with_the_word_the_station_is_as_it_was_and_no_brief_is_sent(s, ended):
     """The deck, the stand-by and the game untouched, by a program that leaves in good order

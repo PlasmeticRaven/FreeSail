@@ -1536,10 +1536,10 @@ class Bridge:
         if not self._asking:
             return None
         try:
-            self._give_for_the_word("")
+            a = self._give_for_the_word("")
         except GameError as e:
             return f"The game could not be reached, so nothing was run. {e.words}"
-        return None
+        return a["words"] if a.get("ask_anew") else None
 
     def library(self, topic: str, section: str = "all") -> str:
         """A resource's page: the topic whole (a resource is attached by the client's
@@ -1936,6 +1936,12 @@ class Bridge:
         a = self.game.take_up(word)
         self._asking = False
         self.seen, self._shown = [], 0
+        if a.get("ask_anew"):
+            # the station is kept no longer, its model's consent not being clear: this program
+            # asks for it as at a first contact, and is refused or put the question there
+            self.phase, self._word, self.briefed = None, "", False
+            self.game.reset()
+            return {"ask_anew": True, "words": self.contact(self.client)}
         self._take(a)
         return a
 
@@ -1956,6 +1962,10 @@ class Bridge:
             )
         a = self._give_for_the_word(str(args.get("word") or "") if name == TAKE_UP else "")
         self._gave_again = True
+        if a.get("ask_anew"):
+            said = a["words"] or self._brief_first(name, False) or ""
+            self._shown = len(self.seen)
+            return said
         if a.get("released"):
             self.briefed = True
             return str(a.get("words") or "")

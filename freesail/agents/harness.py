@@ -6101,8 +6101,9 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     an opted-out station unasked, and the REPL could not seat again at all).
 
     - An identity that left this game for good is not seated again in it, at any station.
-    - An identity whose last leaving in this game was by its own word (the token, or
-      `opt_out`) is asked for its consent again before it is seated, once: the answer is
+    - An identity that left this game by its own word (the token, or `opt_out`) is asked
+      for its consent again before it is seated, once, whatever station it was stood down
+      from since (package 152: another it held, let go after it, hid the leaving). The answer is
       kept (`door_act` "asked"), so a no is held to and the question is not put again at
       each start. The game's own scripted station and a person at the terminal have no
       consent step and are not asked.
@@ -6140,16 +6141,18 @@ def seating(world: Any, station: str, identity: str) -> Seating:
             left_at=at,
         )
     latest: tuple[str, Leaving] | None = None
-    for name, h in _every_station(world):
-        for left in leavings_on(h):
-            if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
-                latest = (name, left)
-    for name, left in leavings_of(world):
-        if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
+    withdrew: tuple[str, Leaving] | None = None
+    every = [(name, left) for name, h in _every_station(world) for left in leavings_on(h)]
+    for name, left in [*every, *leavings_of(world)]:
+        if left.identity != identity:
+            continue
+        if latest is None or left.tick >= latest[1].tick:
             latest = (name, left)
+        if left.how == OPTED_OUT and (withdrew is None or left.tick >= withdrew[1].tick):
+            withdrew = (name, left)
     if latest is None:
         return Seating(True)
-    at, left = latest
+    at, left = withdrew if identity and withdrew and not withdrew[1].asked else latest
     if identity and left.how == OPTED_OUT and not left.asked:
         when = f" at {left.stamp}" if left.stamp else ""
         how = f" by {left.by}" if left.by else ""

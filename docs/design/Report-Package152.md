@@ -354,6 +354,16 @@ A stand-in client that declares tasks and one that does not, over stdio with a r
 2. **The right word:** the station as it was, and any turn it had not answered. No brief, nothing written in the log, the journal or the transcript, no new seating.
 3. **Anything else:** the brief whole, first, with a new word in it. The station keeps its deck and its stand-by.
 
+### Consent is asked before any word
+
+Found by the door's reader at 738f1b27, and a must: a closed door used to let the station go, so the next program of the same model always met the game's rule of seating, the consent record and the owner's `--ask-again`. A kept station passed all three by. A model that had left the game for good at another station, that had opted out there, or that had a no on record since, was given the officer's brief and the officer's station.
+
+**Now a kept station is asked for as a released one is.** Those three are asked first, with the functions that were there. Where one is in the way, the keeping ends, the window says so, the station is let go as its time running out would let it go, and the caller is refused or put the question by the old road. **The right word changes nothing in it.** It is asked twice: when the program asks for the station, and again when it gives the word, since a model may leave elsewhere between the two. No word of the consent conversation or of a refusal is changed or added.
+
+**One condition of the trunk's rule is wider for it** (`harness.seating`). The rule looked at a model's last leaving alone, whatever it was. The scene: a model opts out at the watcher's, and then the station kept for it at the officer's is let go. That letting go was the later leaving and hid the withdrawal, so the next program was seated with no question, though the withdrawal had never been answered. The rule now looks at the last withdrawal: if its question has not been put, it is put. This also holds where no station was kept and one model sat at two stations; there the trunk did not ask.
+
+**Not mended here, and so on the trunk:** a station whose door is not known to have closed (a living one, or a program killed without a word) is taken over by the same model without those three (carried fault 416).
+
 ### What a wrong try costs
 
 The brief whole, and the word is new after it. There is one try, at about three and a half million, and nothing is asked after it, so nobody comes nearer to the word by trying. The model then holds the brief and is at the station: a wrong try harms nobody, and only costs the length of a brief.
@@ -394,13 +404,15 @@ The half hour is the desk's and not the game's. A game loaded from a save made m
 | a call whose key is refused | the second program's first call seats it | its second does | That the older program is refused, stops, and does not take the seat back. It does, word for word. |
 | a late call of an earlier seating | the second program's first call seats it | its second does | That it changes nothing of the seating after it. It does. |
 | the bridge over stdio, at its end | the station released | kept, and the page's line says until when | That the real program's end reaches the game and the game is saved. It does. |
-| the tools listed (two places) | ending in `say` | ending in `say`, `take_up` | That the list is this and nothing else. It does. |
+| the tools listed (three places, one of them truth 7-988's test) | ending in `say` | ending in `say`, `take_up` | That the list is this and nothing else. It does. |
 
 One more is only read further: a cut call to a tool the bridge does not list is kept whole, now to its last line, which is the word.
 
 ### What was tried
 
 35 tests in `tests/test_kept_seat.py` (30 at first; five came with the owner's line and the player's seat); two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
+
+With the mend of consent: 24 tests more, 59 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings.
 
 ### The harness's page, old beside new
 
