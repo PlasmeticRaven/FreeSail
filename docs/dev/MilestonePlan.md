@@ -24,16 +24,16 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | Subject | Whose | State on 25 December |
 |---|---|---|
 | The chart: St Malo | chart session | merged |
-| The chart: Dartmouth and Berry Head; the outer roads (thirteen marks) | chart session | on a stage; the outer roads at their readers |
-| The door's long results and accents (carried faults 348, 355); the web pages (358); the measuring scripts; the pilots in the picture | packages 148, 134, the view's builder | on the first combined stage, in its whole run |
+| The chart: Dartmouth and Berry Head; the outer roads (thirteen marks) | chart session | Dartmouth and Berry Head MERGED 25 December 13:12 UTC; the outer roads (thirteen marks; Gibraltar's, Tarifa's and Ceuta's wait for 374) MERGED 25 December 17:46 UTC |
+| The door's long results and accents (carried faults 348, 355); the web pages (358); the measuring scripts; the pilots in the picture | packages 148, 134, the view's builder | MERGED 25 December 13:12 UTC (the trunk's code at 26809f6c) |
 | The save governs where the player is (329, 307) | package 138 | at its readers |
-| The sleep and the berth (314, 346) | ships session | at its readers |
+| The sleep and the berth (314, 346) | ships session | MERGED 25 December 17:46 UTC |
 | The boats, the seats and the officer's leave (303, 318, 296) | ships session | to be named |
-| The officer told when hands are too few (368) | ships session | one reader in |
-| The hails; no first hail to her own company (346) | ships session | at its readers; to be named |
-| The officer's questions without the deck (353) | ships session | named |
-| The stand-in captain and the purse (381), first half | ships session | named |
-| A wait without the deck has an end (383 b) | ships session | built |
+| The officer told when hands are too few (368) | ships session | MERGED 25 December 17:46 UTC (the hands that come are written and wake nobody); its reader's two shoulds ride the ships session's merged tip |
+| The hails; no first hail to her own company (346) | ships session | MERGED 25 December 17:46 UTC |
+| The officer's questions without the deck (353) | ships session | MERGED 25 December 17:46 UTC |
+| The stand-in captain and the purse (381), first half | ships session | MERGED 25 December 17:46 UTC; 381 for a captain seated again rides the ships session's merged tip |
+| A wait without the deck has an end (383 b) | ships session | MERGED 25 December 17:46 UTC |
 | The prize sent home, the prize court (221, 372), "gone in", a captain's leave to anchor (313) | package 134 | at its readers |
 | The anchoring guard at a deep road (374), with three marks | package 134 | being built |
 | The way out of a port (344, part i) | package 134 | built, to be named |
@@ -41,7 +41,9 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
 | The new view made the page's own | the view's builder | after its pieces above |
 | GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
-| GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | to be built, its own hash |
+| GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | MERGED 25 December 17:46 UTC |
+| GRAVE, added 25 December: a ship the business drew is put out of the world at the region's edge with a captain seated in her (399) | ships session | to be built, its own hash |
+| GRAVE's kin, added 25 December: a convoy whose commodore comes in sails on for ever (404) | package 134 | to be built, above 395 |
 | Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
 
 **It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.
