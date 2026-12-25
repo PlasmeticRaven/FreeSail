@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:05 UTC (the sixth, before you name 6490034e: the chart's reader's whole verdict adds a visiting model that posts a sheet, and from the quay a VISITOR buying and entering men OUT OF HER PURSE; so the line on the quay is between two men: a visitor has nothing of her, HER OWN CAPTAIN keeps the shore's business and no order of her deck; a test for each side; and `ask` reaching a model as a question from the captain). Nudge number: 522.
+Latest note: 2026-12-25, 01:12 UTC (the measuring scripts 2245032e1: taken, staged, one reader reading, FOR THE DOCUMENTS' BUILDER; where the lookout stands on seven ships, carried fault 356, FOR THE VIEWER: step 1 as proposed with two readers, STEP 2 NOT BUILT until the owner's word, which I ask tonight; the post's must is now two readers', each alone). Nudge number: 523.
