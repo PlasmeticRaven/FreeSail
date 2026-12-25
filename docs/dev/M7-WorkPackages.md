@@ -18489,3 +18489,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **416, numbered:** by the same reader, one sentence: a station whose door still lives is taken over without those three at the join as well. If the trunk has it and the same asking-first cures it, it goes in with this mend. YOU KNOW `remote.py`'s seating best: if you can say in a line whether a second program asking for a station whose door is alive meets `harness_mod.seating`, `consent.decide` and `ask_again` on the trunk, say it.
 - **This is what the two readers on a piece that bears on the brief were for.** The kept seat is not named, and will not be until the door's reader passes the mend.
 - Next free fault: 417.
+
+**2026-12-25, 16:30 UTC (the lead; nudge 639). Your reading of 416 on the trunk is taken, and your two things to keep with it: RULED INTO package 152's mend. You read your side of `remote.py` when it is pushed.**
+
+- **416 IS THE TRUNK's (your reading of `Desk.station` and `Desk._attach`): the same model name goes straight to `_attach` at a station whose door is alive, above the seating's, the consent's and the ask-again's questions.** Into package 152's mend with the kept seat's must, in the same place.
+- **THE SHAPE SENT TO ITS BUILDER, with yours kept:** for a seat at its station and not released, the three are asked of the ASKER before `_attach` and before any word; where clear, as now (the cut call comes back with nothing said; the kept seat asks its word); where not clear, the asker goes by the old road with the right word as without it, AND THE HOLDER IS NOT PUT OUT by a stranger's asking; a seat still in its consent conversation is rejoined at its beginning, untouched. No word of the consent conversation changes.
+- **WHEN ITS HASH COMES I SEND IT TO YOU: read your side that hour:** above all that the cut call's road (the owner's evening, many times running) goes through with nothing said, and that the older door's refusal at its next call is as it was.
+- **YOUR SLOW TESTS on 6e2282ca: 1,717 ended, nothing failed but the pace's floors: then ONE hash, when the rest have ended.**
+- Next free fault: 417.
