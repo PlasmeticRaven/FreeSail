@@ -438,7 +438,8 @@ def test_an_order_in_the_domain_is_given_with_the_officers_actor_and_not_journal
         "By the officer of the watch: trimming sails.",
     ]
     assert all(e.severity is Severity.ROUTINE for e in accepted)
-    assert results(fake)[0] == "By the officer of the watch: setting the royals."
+    # the log's words, and whether there are the hands for it (carried fault 368)
+    assert results(fake)[0].startswith("By the officer of the watch: setting the royals. Not hands")
     assert len(world.journal) == before + 1  # `you have the deck` only: the captain's
     assert all(actor != "the officer of the watch" for _, actor, _ in world.journal)
     world.run(900)

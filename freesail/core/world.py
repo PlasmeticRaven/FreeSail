@@ -2369,7 +2369,8 @@ class World:
         # on the ship while the order is carried out and no longer (`orders.crew.
         # whose_order`), so it is never in a save or a checkpoint
         extra = getattr(self.ship, "extra", None)
-        runner = extra.get("evolutions") if isinstance(extra, dict) else None
+        # what is given after counts from here, for a station's order alone (carried fault 368)
+        runner = extra.get("evolutions") if station and isinstance(extra, dict) else None
         given = runner.orders_given() if runner is not None else 0
         if isinstance(extra, dict):
             extra[ORDER_ACTOR] = actor
@@ -2436,7 +2437,7 @@ class World:
             return self.record(Severity.ROUTINE, kind, log_text, actor=actor, data=data)
         if not standing and not station:
             self.journal.append((self.clock.tick, actor, text))
-        if station and runner is not None:
+        if runner is not None:
             # a station told that its order waits for hands is told when they come to it, in
             # play and by whatever road the game is loaded (`Runner.hands_for`)
             runner.hands_for(self.ship, given, actor.removeprefix("the "))
