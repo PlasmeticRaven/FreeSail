@@ -3842,3 +3842,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 598 pushed. NEXT NUDGE 599. NEXT FREE FAULT 403. (402 = plain hail sayings refused, later.)
 - PLAY READER: hails PASS by 0684b7cd (should -> 402 later). ALL of the play reader's part of stage 2 PASSES.
 - DOOR's READER second MUST: c0e2fecd (368's follow-up): Runner.hands_for no longer says "It waits its turn behind ..." for all-hands orders -> ships: one commit above c0e2fecd INTO THE FURTHER JOIN (with 0684b7cd, c60ee3da). No must so far on bfa87320, 8062bf03, 5bcfb490, e887b72c, 6b2ca14d, the join.
+
+== 25 Dec 10:46 UTC ==
+- Nudge 599 pushed. NEXT NUDGE 600. NEXT FREE FAULT 403.
+- 399 PLAYED on the trunk: ship the business drew lost at the edge with a seated station holding her deck; RULED GRAVE, gate 8b, its own hash above the further join, STAGE 3, one reader (four things asked). TELL THE OWNER.
+- 368 follow-up's must built d046defb. FURTHER JOIN now f6d6fd3d (0684b7cd + c60ee3da + d046defb over 6a35dd52), NOT PUSHED, to be named. Then above stage 2: 52b30ddd + f6d6fd3d.
