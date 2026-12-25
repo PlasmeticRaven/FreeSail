@@ -39,6 +39,20 @@ orders and by squadron, and reads no name.
 | Thirteen files near it, here | running |
 | The whole suite, in the cloud (51742080038) | waiting in the queue: **this is the count that settles it,** pinned days with the rest |
 
+**If the owner's PC is free before the cloud is, these are the files,** each `tests/test_<name>.py`, with
+the slow tests, on f66ae91f. They are all that make a squadron, a convoy, a prize or a ship under
+another's orders, or pin whole days, and are not among the thirteen running here:
+
+`known_truths`, `friend_and_foe_136`, `bellerophon`, `between_hulls`, `bilander`, `business`,
+`concepcion`, `crews`, `director`, `director_limits`, `far_action`, `far_last_list`, `fight`,
+`flags`, `handling_133`, `harbour`, `mcp_server`, `mends_75`, `nations`, `neufchatel`, `ports`,
+`practice`, `prize_court`, `prizes`, `probes_90`, `range_audit`, `replies_placed`, `ship_changed`,
+`the_ship_herself`, `trials_144`, `captive`, `captain_trials`, `lookout`, `regatta`, `observer`,
+`replay`, `checkpoint`, `consort_leaving_saved`.
+
+`known_truths` first: the pinned days are there. A failure counts as moved by this hash only if the trunk
+passes the same test on the same machine.
+
 A game saved on an older build, in which a consort hailed her flagship so, is replayed without that line.
 
 ## 3. What `one_company` holds, tried
