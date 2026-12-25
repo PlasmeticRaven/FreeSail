@@ -2408,11 +2408,20 @@ def _parting_words(
         gone.append(f)
     for f in noted:
         if f["why"] == left_out.APART:
-            ship = _ship_name(world, "", (world.__dict__.get("hulls") or {}).get(str(f["ship"])))
-            f["why"] = (
-                f"you were aboard {ship} in the game as it was played, and not in the replay. What "
-                "you ordered there is given to her, and you are handed over where the save has you"
-            )
+            hull = (world.__dict__.get("hulls") or {}).get(str(f["ship"]))
+            name = left_out.names_now(data).get(str(f["ship"]), "")
+            ship = _the(name) if name else "another ship"
+            if hull is not None:
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, and not in the replay. "
+                    "What you ordered there is given to her, and you are handed over where the "
+                    "save has you"
+                )
+            else:  # (a boat of his own the most often: carried fault 279)
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, who is not there in "
+                    "the replay. What you ordered there is given to the ship you are in instead"
+                )
     for f in [f for f in noted if f["why"] in (left_out.NOT_THERE, left_out.LOST)]:
         ship, t = str(f["ship"]), int(f["tick"])
         if any(ship == g["ship"] for g in gone):

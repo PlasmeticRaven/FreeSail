@@ -152,8 +152,10 @@ def test_truth_7_998_a_ship_not_there_has_her_orders_passed_over_and_counted(
 
 
 def test_truth_7_998_where_nothing_parted_before_her_it_parts_there(in_the_launch, tmp_path):
-    """A save from before the log's marks: no parting is known of but this one."""
+    """A save from before the log's marks, and before it said which ship the player went into: no
+    parting is known of but this one."""
     d = _without(in_the_launch, "another's", "go to the launch")
+    assert [m["ship"] for m in d.pop("his_moves")] == ["the ship:launch"]
     for block in [d, *d["hulls"], *(d.get("hull_logs") or [])]:
         for key in ("log_marks", "log_ticks", "log_end"):
             block.pop(key, None)
@@ -162,6 +164,19 @@ def test_truth_7_998_where_nothing_parted_before_her_it_parts_there(in_the_launc
     assert said.startswith("Its replay parted from the game as it was played at "), report.words
     assert ", tick 60: the Amazon's launch was not there in the replay" in said
     assert said.endswith("From there the game is another from the same beginning.")
+
+
+def test_truth_7_998_a_save_that_has_him_in_her_parts_where_he_went_into_her(
+    in_the_launch, tmp_path
+):
+    """The save's record of his moves shows it sooner than anything done aboard her; and says of a
+    boat that is not there nothing that is true only of a ship that is."""
+    d = _without(in_the_launch, "another's", "go to the launch")
+    w, report = _loaded(d, tmp_path)
+    (said,) = [ln for ln in report.words if "you were aboard the Amazon's launch" in ln]
+    assert "tick 30" in said and "who is not there in the replay" in said
+    assert "given to the ship you are in instead" in said and "handed over where" not in said
+    assert w.followed == "the ship"
 
 
 def test_truth_7_998_a_load_to_a_tick_before_she_was_wanted_is_whole(in_the_launch, tmp_path):
