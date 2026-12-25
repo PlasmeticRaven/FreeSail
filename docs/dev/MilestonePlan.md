@@ -40,10 +40,11 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | A real name not told from a made-up one (175), with the name by a visit | package 148 | built on the new road, to be named |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
 | The new view made the page's own | the view's builder | after its pieces above |
+| Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
 
 **It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.
 
-**Not in gate 8b, though near it:** the anchor's cable; how a captain comes to an anchor (the design note: 357, 359, 367, 371); passage-finding for far ships; the wear in irons (382); the rest of the stand-by's `until` (383 a, c, d, e); the hollow islets (377) and the depth sweep; the second half of the stand-in captain (a reasonable intent); the lookouts' heights (waits for the owner); people and boats (151); every carried fault not named above.
+**Not in gate 8b, though near it:** the anchor's cable; how a captain comes to an anchor (the design note: 357, 359, 367, 371); passage-finding for far ships; the wear in irons (382); the rest of the stand-by's `until` (383 a, c, d, e); the hollow islets (377) and the depth sweep; the second half of the stand-in captain (a reasonable intent); the lookouts' heights (waits for the owner); the hails' second hash (who answers a hail for a sleeper, 320); the engine's tack refused and `box her off` (362), stopped where it stands; the pages' own rule against loads and frames from elsewhere (after 8b, joined to the view then); the polacre's remaining points; people and boats (151); every carried fault not named above.
 
 ## Gate 8c: the ship fights and is kept
 
