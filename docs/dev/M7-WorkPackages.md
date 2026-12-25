@@ -17317,3 +17317,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
   - "that the bells stay as they are": a player's wish, relayed by the owner; I record it so: nothing that changes the ship's bells is built without the owner's word. Nothing is asked of you.
   - "that the officer be told when the hands are too few before the yards stop rather than after": CARRIED FAULT 368, for the officer's builder, AFTER the joined tip is named and not before: first a scene that shows it (which order, how many hands short, what the seated officer is told and when: before the work stops, or only by its stopping), then a mend as a small hash of its own, with the test that the officer is told BEFORE. It is a play-tester's account and no scene came with it; if your builder cannot make it happen, say so and I ask for the scene.
 - Next free fault: 369.
+
+**2026-12-25, 04:18 UTC (the lead; a record, no nudge). THE TRUNK'S CHECK ON be8fab3c IS GREEN, each of its six jobs read.**
+
+- **Run 51695172333 ("checks", by the push of be8fab3c at 00:36 UTC; it waited in the cloud's queue and ended about 04:17): all six jobs success, each log read (kept in the lead's scratch).** Linux, three shards: 3,707 passed, 49 skipped; 4,854 passed, 69 skipped, 1 expected failure; 3,997 passed, 24 skipped: 12,558 passed. Windows, three shards: 3,707 passed, 49 skipped; 4,852 passed, 71 skipped, 1 expected failure; 3,996 passed, 25 skipped: 12,555 passed. No line of a failure in any. The skips, by their own reasons: the browser tests (no browser on these runners; they run in the whole suite's own job), the hull tests that want the history of f5be9110, and three on Windows whose launcher is bash. The side-by-side test of carried fault 348 passed this time on both systems; its mend is read and waits in the next combined stage.
+- The trunk's code is still be8fab3c; since it, only docs have merged (package 134's four pages at 7000b33b).
+- Carried fault 363's mend is named (bb2d3129) and at two readers; carried fault 369 is new (sixteen outer roads whose names the chart has not).
+- Next free fault: 370.
