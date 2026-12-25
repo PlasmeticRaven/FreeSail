@@ -10,7 +10,7 @@
 
 The second was the worst of the three: another game than the one played, and not a word.
 
-**What is done** (`core/replay.py`, `refuse_unknown`). Before anything is made of a save, its inputs and its stations' acts are looked over. Where one is of a kind this build does not know, nothing is loaded, whatever was asked for (`--replay-anyway`, a tick, a checkpoint beside it), and the player is told: "The game in the save was played on a newer build (...) than this one (...), and there are things in it that this one does not know. It cannot be opened here: load it with the build that wrote it, or a later one." At the console the game in hand is kept.
+**What is done** (`core/replay.py`, `refuse_unknown`). Before anything is made of a save, its inputs and its stations' acts are looked over. Where one is of a kind this build does not know, nothing is loaded, whatever was asked for (`--replay-anyway`, a tick, a checkpoint beside it), and the player is told: "The game in the save was played on another build (...), and there are things in it that this one (...) does not know. It cannot be opened here: load it with the build that wrote it, or a later one." At the console the game in hand is kept.
 
 **What else it changes.** A save whose every entry is known, and that is every save of a build to this day: nothing. Every kept save among the tests is held to that. A checkpoint of a newer build with such an entry was read, and is refused now: what the entry did is in it, but what this build would make of it, and of the next save, is not known.
 

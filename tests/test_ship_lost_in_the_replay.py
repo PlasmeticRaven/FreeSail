@@ -536,6 +536,11 @@ def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
     assert players_person(got).hull == got.followed == "the ship"
     (his,) = [ln for ln in report.words if ln.startswith("You were aboard the X when")]
     assert "2 orders you gave from then on, aboard her or in a boat, are left out." in his
+    if age == "older":  # and of a moment before he gave any, nothing is said of the first of them
+        _got, early = _loaded(d, tmp_path, road, home)
+        (said,) = [ln for ln in early.words if ln.startswith("You were aboard the X when")]
+        assert "is given there. This save does not say when you were home." in said
+        assert "0 orders" not in said and "the first of those" not in said
     if age == "now":
         at = f"{replay.stamp_at(d, home)}, tick {home}"
         assert f"From {at}, you are aboard the Amazon, as you were in the game as it was" in his
@@ -544,7 +549,7 @@ def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
         at = f"{replay.stamp_at(d, called)}, tick {called}"
         assert f"From {at}, when you called your boat, you are aboard the Amazon" in his
         assert "This save does not say when you were home" in his
-    assert "carried out" in his and f"{len(AT_HOME)} orders." in his
+    assert f"is given there: {len(AT_HOME)} orders." in his
 
 
 @pytest.mark.parametrize("age", ["now", "older"])

@@ -1011,8 +1011,8 @@ def refuse_unknown(data: dict[str, Any], path: str | Path = "") -> None:
     of = f" ({newer[-1]})" if newer else ""
     report.words = [
         f"Not loaded: {path}." if str(path) else "Not loaded.",
-        f"The game in the save was played on a newer build{of} than this one "
-        f"({build_words(build_stamp())}), and there are things in it that this one does not know. "
+        f"The game in the save was played on another build{of}, and there are things in it that "
+        f"this one ({build_words(build_stamp())}) does not know. "
         "It cannot be opened here: load it with the build that wrote it, or a later one.",
     ]
     raise ReplayRefused(report)
@@ -2356,13 +2356,17 @@ def _where_he_is_words(data: dict[str, Any], world: Any, until: int) -> list[str
             why = "when she was lost, your boat called already" if his["called"] else ""
             said += (
                 f" {moment}, {why or 'when you called your boat'}, you are aboard {put}, and what "
-                f"you ordered from then on is carried out there: {given}. This save does not say "
-                f"when you were home, so the first of those may have been given aboard {her}."
+                "you ordered from then on is given there"
+            ) + (
+                f": {given}. This save does not say when you were home, so the first of those may "
+                f"have been given aboard {her}."
+                if done
+                else ". This save does not say when you were home."
             )
         else:
             said += (
                 f" {moment}, you are aboard {put}, as you were in the game as it was played, and "
-                f"what you ordered from then on is carried out: {given}."
+                f"what you ordered from then on is given there: {given}."
             )
     return [said]
 
