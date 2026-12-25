@@ -173,4 +173,50 @@ def silent():
 def byhand():
     """the control: my own hand's pause, with no cut at all"""
     s=Seated(tmp()); s.b.serve("say",{"text":"Standing on."}); s.h.pause("it was silent"); s.g.driver.tick(300); two(s,"no cut, no keeping")
+def seated_far(s):
+    return s
+@scene
+def samenumber():
+    """a stranger of the same model is asked the consent question at a held station; the holder's door closes meanwhile; the stranger says yes, has the station on the SAME seating number, and is kept in turn"""
+    from tests.test_kept_seat import _at_the_watchers
+    for hand in (False,True):
+        kept.KEPT_S=1800.0; s=Seated(tmp()); _at_the_watchers(s,{"reason":"Not now."}); b,first=s.program(); print("  stranger's phase",b.phase); held=s.seat if hand else None
+        if hand: held=next(x for x in s.desk.seats.values() if x.harness is s.h)
+        kept.KEPT_S=6.0; s.b.close(); t0=time.monotonic(); k=[x.kept_until is not None for x in s.desk.seats.values()]
+        told=read_whole(b,b.serve("answer",{"text":"Yes."})); print("  kept meanwhile",k,"| after the yes: brief",BRIEF in told,"released",s.h.agent.released,"seatings",s.h.agent.seatings,"seats at the officer's",sum(x.harness is s.h for x in s.desk.seats.values()))
+        while time.monotonic()-t0<3: time.sleep(0.05)
+        kept.KEPT_S=60.0; b.close()
+        while time.monotonic()-t0<8: time.sleep(0.05)
+        print("== first seat held by hand:",hand,"| at 8 s the second's kept station released:",s.h.agent.released,s.h.agent.released_reason,flush=True)
+@scene
+def nocase():
+    """(5): a save with a kept station whose model has a NO on record since; and one whose record is gone; by each road; right word and none"""
+    kept.KEPT_S=1800.0; s=Seated(tmp()); s.g.driver.tick(60); s.b.close(); s.g.driver.tick(60); p=saveall(s,"k"); word=s.word
+    for rec in ("no","none","yes"):
+        for road in ("checkpoint","as loaded",replay.BY_TRANSCRIPT,replay.BY_ACTS):
+            t=tmp(); import shutil; shutil.copy(p,t/"g.json")
+            if road=="checkpoint": shutil.copy(p.with_suffix(".checkpoint"),t/"g.checkpoint")
+            g=replay.load_report(t/"g.json",ship_factory)[0] if road in("checkpoint","as loaded") else replay.replay(json.loads(p.read_text()),ship_factory,road=road)
+            if rec!="none": consent.Record(WEIGHTS,"t","2026-10-24",consent.NO if rec=="no" else consent.YES,answer="x",drill="passed").write(t/"consent")
+            G=Game(t,g); b=M.Bridge(GameClient("http://localhost:8000","officer",http=G.http),WEIGHTS,wait=0.0,tell_owner=lambda x:None); d=g.log.digest(); a=read_whole(b,b.serve("take_up",{"word":word})); a2=b.serve("submit_order",{"text":"set the royals"})
+            print("==",rec,road,"| phase",b.phase,"| brief",BRIEF in a,"|",a[:90].replace("\n"," "),"| order run",any("royals" in e.text for e in g.log.all()),"| log touched",g.log.digest()!=d,"| released",g.agents[OFFICER].agent.released,flush=True)
+@scene
+def flag():
+    """(5): a seating begun with --ask-again; its memory in no save; the game loaded, a flagged program, and an unflagged one"""
+    import shutil
+    from tests.test_kept_seat import _flagged
+    kept.KEPT_S=1800.0; s=Seated(tmp(),"watcher"); s.b.serve("stand_down",{"note":"x"}); s.b.close(); b,_=_flagged(s); read_whole(b,b.serve("answer",{"text":"Yes."})); b.close(); c,a=_flagged(s); print("same game, flagged again: asked for the word",a[:45],c.phase); c.close()
+    p=saveall(s,"f"); print("in a file:",look(s.g.tmp,["asked_again","ask_again"])[1])
+    for road in ("checkpoint","as loaded"):
+        for fl in (True,False):
+            t=tmp(); shutil.copy(p,t/"g.json"); shutil.copy(p.with_suffix(".checkpoint"),t/"g.checkpoint") if road=="checkpoint" else None
+            g=replay.load_report(t/"g.json",ship_factory)[0]; consent.Record(WEIGHTS,"t","2026-10-24",consent.YES,answer="x",drill="passed").write(t/"consent"); G=Game(t,g)
+            b=M.Bridge(GameClient("http://localhost:8000","watcher",http=G.http),WEIGHTS,wait=0.0,tell_owner=lambda x:None,ask_again=fl); b.serve("state",{}); print("==",road,"flag",fl,"phase",b.phase)
+@scene
+def changed():
+    """a consent conversation open, and a door alive at a station, when the owner opens another game in the same window"""
+    s=Seated(tmp()); old=s.g.world; p=saveall(s,"c"); b=s.g.bridge(identity="model-two",wait=0.0) if False else M.Bridge(GameClient("http://localhost:8000","watcher",http=s.g.http),"model-two",wait=0.0,tell_owner=lambda x:None)
+    read_whole(b,b.serve("state",{})); print("consent open:",b.phase); new=replay.replay(json.loads(p.read_text()),ship_factory); s.g.driver.world=new; s.g.world=new
+    a=read_whole(b,b.serve("answer",{"text":"Yes."})); print("a yes after the change: phase",b.phase,"| seated in the game put away:","watcher" in old.agents,"| in the game in hand:","watcher" in new.agents)
+    s.b.serve("say",{"text":"Here."}); r=s.b.serve("submit_order",{"text":"set the royals"}); print("the living door's order: in the old game",any("royals" in e.text for e in old.log.all()),"| in the new",any("royals" in e.text for e in new.log.all()))
 if __name__=="__main__": S[sys.argv[1]]()

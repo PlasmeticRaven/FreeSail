@@ -14,7 +14,17 @@ def whole(b,x):
     while "and the result is not whole" in o[-1]: o.append(b.serve("state",{}))
     return "\n".join(o)
 d=pathlib.Path(sys.argv[2])
-if sys.argv[1]=="make":
+def br2(G,name,who=WHO): return M.Bridge(GameClient("http://localhost:8000",name,http=G.http),who,wait=0.0,tell_owner=lambda x:None)
+if sys.argv[1]=="make6":
+    """the same model opts out at the watcher's, is let go at the officer's after it, and is seated there again: the old rule asked nothing"""
+    d.mkdir(exist_ok=True); t=tmp(); yes(t); G=TM.Game(t); m={}
+    a=br2(G,"officer"); whole(a,a.serve("state",{})); w=br2(G,"watcher"); whole(w,w.serve("state",{})); G.driver.tick(60); w.serve("opt_out",{"reason":"Not now."}); G.driver.tick(60); a.serve("stand_down",{"note":"All well."}); a.close(); G.driver.tick(60)
+    c=br2(G,"officer"); f=whole(c,c.serve("state",{})); print("seated again with nothing asked:",c.phase); c.serve("submit_order",{"text":"say all is well"}) if c.phase=="station" else None; c.serve("stand_by",{"until":"a glass"}); G.driver.tick(120)
+    replay.save_to_file(G.world,d/"six.json"); m["six"]=(st(G.world),G.world.log.digest()); (d/"marks").write_text(json.dumps(m)); print(m["six"][0])
+elif sys.argv[1]=="changed":
+    t=tmp(); yes(t); G=TM.Game(t); a=br2(G,"officer"); whole(a,a.serve("state",{})); G.world.submit("you have the deck"); replay.save_to_file(G.world,t/"c.json"); b=br2(G,"watcher","model-two"); whole(b,b.serve("state",{})); print("consent open",b.phase); old=G.world; new=replay.replay(json.loads((t/"c.json").read_text()),ship_factory); G.driver.world=new
+    whole(b,b.serve("answer",{"text":"Yes."})); print("yes: phase",b.phase,"| seated in the game put away","watcher" in old.agents,"| in hand","watcher" in new.agents); a.serve("submit_order",{"text":"set the royals"}); print("the living door's order in the old",any("royals" in e.text for e in old.log.all()),"| in the new",any("royals" in e.text for e in new.log.all()))
+elif sys.argv[1]=="make":
     d.mkdir(exist_ok=True); t=tmp(); yes(t); G=TM.Game(t); m={}
     def sv(n): G.driver.tick(30); replay.save_to_file(G.world,d/f"{n}.json"); m[n]=(st(G.world),G.world.log.digest())
     b=br(G); whole(b,b.serve("state",{})); G.world.submit("you have the deck"); b.serve("stand_by",{"until":"eight bells"}); G.driver.tick(60); sv("a at the station"); b.close(); G.driver.tick(60); sv("b its door closed"); c=br(G); whole(c,c.serve("state",{})); G.driver.tick(60); sv("c seated again"); (d/"marks").write_text(json.dumps(m)); [print("  ",n,a) for n,(a,_) in m.items()]
