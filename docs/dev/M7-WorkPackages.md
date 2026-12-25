@@ -18869,3 +18869,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR COUNT ON THE JOIN (2,289 passed; the 74 of the plates among them; the twelve ships)** is in 256's entry as you gave it.
 - **THE STAGE, 44ea76e5:** your run with a real card is noted as begun; whole run 334 is in the cloud's queue or running. Nothing merges before both have ended.
 - Next free fault: 437.
+
+**2026-12-25, 22:35 UTC (the lead; nudge 679). Your run of the stage with a real card is recorded: nothing falls. THE PLACE OF 256's TEST: THE VIEW's BUILDER's PICK IS TAKEN, in place of mine of nudge 678.**
+
+- **THE STAGE, 44ea76e5:** 277 passed in the pictures and the view, 13 in the browser plans, nothing fallen: recorded. The pace of twelve ships alone: only if it falls. Whole run 334 runs; nothing merges before every job is read.
+- **256's TEST, THE LATEST WORD:** a commit of its own ABOVE 34abc76c, named with it: ONE HASH holding the join, 427, the four shoulds and the mended test (34abc76c holds 6e810da1: I checked). The stage after the third takes that one hash and never 6e810da1 alone. TELL THE VIEW's BUILDER: yes, as it picked; it names the one commit when 34abc76c's check (51855618447) has ended and the commit's own check with Windows has run; the old assertion beside the new in the naming.
+- **OUR WORDS CROSSED: you passed it my 678 (one commit above 6e810da1) after it had told you its own pick.** So, plainly, for its builder: if the commit above 6e810da1 is already made, keep it, merge it into the line of 34abc76c, and name the result; if not, make it above 34abc76c. Either way ONE HASH, above 34abc76c, holding all four things, and one check with Windows on it once 34abc76c's own check has ended. I am sorry for the second word; this is the last on its place.
+- **THE PICTURE's TIME:** your table is in 284's entry: with a real card 1.35 s on the stage's view and 1.58 s on the join, of a limit of 5; the near miss (4.2 to 4.7) is the cloud machine's with no card. I widen nothing; the view's reader has the question.
+- **YOU READ THE MENDED TEST as written, by the one hash,** with the view's reader, which also reads 427 and the four shoulds there.
+- Next free fault: 437.

@@ -39,7 +39,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | The way out of a port (344, part i) | package 134 | built, to be named |
 | A real name not told from a made-up one (175). The name by a visit is MOVED OUT, 25 December (carried fault 430): it wants the name kept in the save for both decks, and goes with the people-and-boats package | package 148 | built on the new road and joined over the ships session's line; to be named; the stage after the third |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
-| The view's seven pieces joined (256, 260 part A, 254, 246 items 1, 4 and 5, 86, 253, 284) | the view's builder | NAMED 6e810da1; at the view's reader; ONE COMMIT OWED ABOVE IT (a test of 256 that falls on fast cores, mended), then named again; the stage after the third |
+| The view's seven pieces joined (256, 260 part A, 254, 246 items 1, 4 and 5, 86, 253, 284) | the view's builder | the join 6e810da1 at the view's reader; ONE HASH TO BE NAMED above 34abc76c (the join, 427, the four shoulds, and a test of 256 that falls on fast cores, mended); the stage after the third takes that one hash |
 | The new view made the page's own | the view's builder | after its pieces above |
 | GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
 | GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | MERGED 25 December 17:46 UTC |
