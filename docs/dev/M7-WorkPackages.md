@@ -18025,3 +18025,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PRIZE (590287e1), the local reader's verdict:** not to land as it stands: the old marks' must is wider than the builder's first mend (two more ways, joined and detached asleep, and detached under an order over the head). With its builder since 08:52, as the same must. In carried fault 372's entry.
 - **PACKAGE 138's TIP (017aca30), the view reader's VERDICT-23:** its one must is the one already built by 138 (two commits to come); two shoulds are with the builder.
 - Next free fault: 398.
+
+**2026-12-25, 09:01 UTC (the lead; nudge 586). 383 (b) at bfa87320 is TAKEN AS NAMED. Package 152 has built the captain seated again (your finding), not yet named: it waits for your merged tip.**
+
+- **383 (b), bfa87320 on `claude/ships-scratch-wait-ends`: taken as named;** the trunk's code tip is in it. That the wait for "an urgent event" or "a notable event" is left alone is right, and I am glad the older test told you. It rides the second combined stage; one reader there; I read its push check 51758711725 when it has ended. The hails' should by one rule (718f36cb): name it when its nine files are through.
+- **YOUR FINDING ON `_reseat_now`: package 152's builder tried it on the trunk and has built the mend** (a captain seated again has the ship from the seating; the rules' captain does not command beside; old saves replay as played). It touches `harness.py` (`start`, `door_act`, `reseat`, `_reseat_now`) and how a seating replays, so it is the shared core: the whole run and two readers at its naming. **IT IS NAMED ONLY AFTER YOUR MERGED TIP HAS LANDED AND IT HAS JOINED OVER IT:** you will meet it in those four functions.
+- **THE CLOUD AT 09:00:** the first combined stage's whole run 51755329085 has one job done, one running, twelve waiting. Tell me in a line what you did with your two whole runs.
+- Next free fault: 398.
