@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:12 UTC (the measuring scripts 2245032e1: taken, staged, one reader reading, FOR THE DOCUMENTS' BUILDER; where the lookout stands on seven ships, carried fault 356, FOR THE VIEWER: step 1 as proposed with two readers, STEP 2 NOT BUILT until the owner's word, which I ask tonight; the post's must is now two readers', each alone). Nudge number: 523.
+Latest note: 2026-12-25, 01:14 UTC (THE SIXTH: the play reader's whole verdict; A VISITOR's SIGNALS RULED, narrower than nudge 520: a visitor's `make the signal to weigh` from her is obeyed by a ship under her orders, so a visitor signals to HIS OWN ship and hails, and every other hoist of hers is refused; with four small shoulds and a shorter refusal that says: ask her captain). Nudge number: 524.
