@@ -19,6 +19,8 @@ from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world import crews as K
 from freesail.world import movement as M
+from freesail.world.books import books_of
+from freesail.world.signals import locker_of
 from tests.test_between_hulls import _run_until
 from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
@@ -174,6 +176,23 @@ HER_CAPTAINS = (
     "haul down the colours",
     "show the private signal",
     "captain: carry on",
+    # her book, by another door (two readers of the sixth, nudge 517)
+    'draft a book "n": standing order "w": every glass then weigh',
+    'draft a book "n": mind the wind',
+    'post the book "n"',
+    'give the book "n" to the boat',
+    'belay "q"',
+    "buy 1 ton of coal",
+    "enter five men",
+    "short allowance",
+    "take in twenty tons of water",
+    "heave the lead",
+    "set the reckoning to 50 N 5 W",
+    "cut the boat adrift",
+    "weigh",
+    # what tells the fleet that she has read an order (nudge 520)
+    "answer the signal",
+    "repeat the signal",
 )
 
 
@@ -185,18 +204,40 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     w, lynx = at_falmouth()
     h, _him, _order = _her_officer(lynx)
     me = w.people.captain
+    lynx.submit('draft a book "n": standing order "z": every glass then weigh')
+    lynx.submit('standing order "q": every glass then trim the sails')  # belayed by its bare name
     w.submit("send the boat to the Lynx with the captain")
     _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
     if ashore:
         typed(w, "go ashore")
         _run_until(w, lambda: me.where == "shore" and not lynx.dealings.boat.away, 3.0)
-    had = (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+
+    def had_she():
+        books = [(b.title, b.mark) for b in books_of(lynx).items]
+        return (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules), books)
+
+    had = had_she()
     for line in HER_CAPTAINS:
         e = typed(w, line)
         assert e.kind == "order.rejected", (line, e.text)
         assert "visitor" in e.text or "ashore at" in e.text, (line, e.text)
-    assert had == (h.agent.has_deck, h.agent.released, len(lynx.standing.book.rules))
+    assert had == had_she()
+    assert typed(w, "the books").kind == "query.books" and typed(w, "how am i").text
     if ashore:
+        for line in ("say good day", "tell the officer to weigh", "ask the officer how she heads"):
+            e = typed(w, line)
+            assert (
+                e.kind == "order.rejected" and "too far off for anybody aboard the Lynx" in e.text
+            )
+        for line in (
+            "go to the market",
+            "the places ashore",
+            "go to the quay",
+            "the wind",
+        ):
+            assert typed(w, line).kind != "order.rejected", line
+        assert "visitor" not in typed(w, "hire a waterman").text  # her purse is empty, no more
+        assert typed(w, "come aboard").kind != "order.rejected"
         return
     # he speaks to her officer in his own name, and it is no leave; and hails and signals as ever
     said = typed(w, "tell the officer to set the royals").text
@@ -208,6 +249,173 @@ def test_a_visitor_has_not_her_captains_voice_by_her_book_nor_her_stations(ashor
     assert typed(w, 'standing order "w": every glass then trim the sails').kind == "standing.given"
     assert lynx.submit("tell the officer to set the royals").kind != "order.rejected"
     assert tools.told_order(lynx, h.station.name, "set the royals")
+    # a visitor's word to her officer with nobody at the station is kept in his own name too
+    M.put_aboard(w, me, lynx, "quarterdeck")
+    h.stand_down("to rest", by="its own word")
+    said = typed(w, "tell the officer to set the topsails").text
+    assert said.startswith("Captain Bowen, a visitor of the Amazon") and "are kept" in said, said
+
+
+@pytest.mark.parametrize("who", ["a visitor", "her own captain"])
+def test_a_visitors_signal_is_to_his_own_ship_and_no_consort_of_hers_obeys_it(who):
+    """The play reader on d0ee5acf, and the lead's ruling (nudge 524): the player, a visitor in the
+    Lynx, made the signal to weigh, and the Swift, under the Lynx's orders, weighed."""
+    w, lynx = at_falmouth()
+    w.world_order('ship: a cutter "Swift" of Britain at 50 9.7 N 5 2.3 W, bound for Brest')
+    w.world_order('ship "Swift": intent bound for Brest')
+    K.station_world(w, "Swift")
+    swift = w.vessels.find("Swift")
+    assert w.world_order('ship "Swift": under the orders of the Lynx').data["result"] == "done"
+    w.run(300)
+    amazon = str(w.people.captain.home)
+    if who == "a visitor":
+        M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+        assert typed(w, "make the signal to weigh").kind != "order.rejected"
+        said = " ".join(e.text for e in lynx.log.all()[-6:])
+        assert "to the Amazon alone by her pennants" in said
+        assert [h.to for h in locker_of(lynx.ship).flying if h.book == "numerary"] == [amazon]
+    else:
+        assert lynx.submit("make the signal to weigh").kind != "order.rejected"
+    before = len(swift.crew.log.all())
+    w.run(600)
+    # she lies to no anchor, and says so where she would weigh
+    obeyed = [e.text for e in swift.crew.log.all()[before:] if "Could not weigh" in e.text]
+    assert bool(obeyed) is (who == "her own captain"), obeyed
+
+
+def test_a_visitor_hauls_down_his_own_signal_and_not_hers():
+    w, lynx = at_falmouth()
+    assert lynx.submit("make the signal to weigh").kind != "order.rejected"
+    w.run(120)
+    M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+    e = typed(w, "haul down the signal")
+    assert e.kind == "order.rejected" and "her own are her captain's" in e.text, e.text
+    typed(w, "make the signal to anchor")
+    w.run(120)
+
+    def made():
+        return [h.meaning for h in locker_of(lynx.ship).flying if h.book == "numerary"]
+
+    hers = made()[:1]
+    assert len(made()) == 2
+    assert typed(w, "haul down the signal").kind != "order.rejected"
+    assert made() == hers
+
+
+def test_a_file_of_orders_is_told_by_those_that_were_taken(tmp_path):
+    """ "Read 42 standing orders" was said to a visitor, and none was in her book."""
+    from freesail.ui.console import read_standing_orders
+
+    path = tmp_path / "two.orders"
+    path.write_text(
+        'standing order "a": every glass then trim the sails\n'
+        'standing order "b": every glass then heave the log\n',
+        encoding="utf-8",
+    )
+    w, lynx = at_falmouth()
+    assert read_standing_orders(w, str(path)) == 2
+    M.put_aboard(w, w.people.captain, lynx, "quarterdeck")
+    assert read_standing_orders(lynx, str(path)) == 0 and not lynx.standing.book.rules
+
+
+def test_whom_the_one_place_takes_for_a_visitor(player_on_the_quay):
+    """The lead's list (nudge 527). A visitor, on the quay and in her boat; and none of these: her
+    own captain, his own ship's passenger, a captive, whose prisoner's words are his own."""
+    from freesail.agents.seat import seat_player
+    from tests import test_captive as C
+
+    def is_a_visitor(w) -> bool:
+        return M.visitor_at_prompt(w.ship) is not None
+
+    def refused(w, words: str = "weigh") -> str:
+        e = typed(w, words)
+        assert e.kind == "order.rejected", e.text
+        return e.text
+
+    w, lynx, me = player_on_the_quay
+    assert is_a_visitor(w) and "you give no order in her" in refused(w)  # a man on the quay
+    typed(w, "come aboard")
+    _run_until(w, lambda: me.where == "boat", 3.0)
+    assert is_a_visitor(w) and "You are in the boat" in refused(w)  # in her boat
+    M.put_aboard(w, me, lynx, "quarterdeck")
+    said = refused(w)
+    assert is_a_visitor(w) and "a visitor gives no order of her deck" in said  # aboard her
+    assert f"ask {lynx.people.captain.name}" in said
+    M.put_aboard(w, me, M.hull_of(w, me.home), "quarterdeck")
+    assert not is_a_visitor(w) and typed(w, "heave the lead").kind != "order.rejected"
+    # a passenger in his own ship is refused by his station, and not as a visitor
+    seat = seat_player(w, "passenger", door="browser")
+    assert "visitor" not in seat.route("weigh").text
+    # a captive is no visitor to the ship that took him, he nor any of his people
+    w, enemy = C._struck_to_a_crewed_frigate()
+    for words in ("steer west", 'post the book "n"', "weigh", "strike the colours"):
+        told = w.submit(words).text
+        assert "a prisoner aboard" in told and "visitor" not in told, told
+
+
+def test_her_own_captain_does_his_ships_business_from_the_quay():
+    """The lead's question of the one place (nudge 520): what keeps a visitor from her book shuts no
+    chandler's door to her own captain."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == "shore" and not w.dealings.boat.away, 3.0)
+    for line, kind in (
+        ("take in twenty tons of water", "yard.demanded"),
+        ("go to the market", "person.moved"),
+        ("buy 1 ton of coal", ""),
+        ("enter two men", ""),
+        ('draft a book "n": mind the wind', "book.drafted"),
+        ("go to the quay", "person.moved"),
+        ("come aboard", ""),
+    ):
+        e = typed(w, line)
+        assert e.kind != "order.rejected" and kind in ("", e.kind), (line, e.kind, e.text)
+
+
+def test_her_own_captain_gives_no_order_of_her_deck_from_the_quay():
+    """The other side of the line (nudge 522): nobody aboard hears him from there."""
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == "shore" and not w.dealings.boat.away, 3.0)
+    for line in (
+        "heave the lead",
+        "heave the log",
+        "set the reckoning to 50 N 5 W",
+        "short allowance",
+        "whole allowance",
+        "cut the boat adrift",
+        "weigh",
+    ):
+        e = typed(w, line)
+        assert e.kind == "order.rejected" and "You are ashore at Falmouth" in e.text, e.text
+
+
+def test_a_visiting_model_posts_no_sheet_and_its_questions_are_its_own():
+    """The chart's reader on f88509f7: a visiting model whom its own captain had told "to weigh"
+    could post a sheet in the other ship's book; and a visitor's question reached a model as her
+    captain's."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    lynx.submit(f"tell the {h.station.name} to weigh")
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    for line in (
+        'draft a book "n": standing order "w": every glass then weigh',
+        'post the book "n"',
+        "weigh",
+    ):
+        assert "Order not carried out" in order(line) or "refused" in order(line), order(line)
+    assert not books_of(w).items and not w.standing.book.rules
+    # the player visits her officer, and asks
+    M.put_aboard(w, him, lynx, "quarterdeck")
+    me = w.people.captain
+    w.submit("send the boat to the Lynx with the captain")
+    _run_until(w, lambda: str(me.hull) == lynx.id and not w.dealings.boat.away, 2.0)
+    e = typed(w, f"ask the {h.station.name} how she heads")
+    assert e.text.startswith("Captain Bowen, a visitor of the Amazon"), e.text
+    asked = str(h.agent.question or h.agent.question_text or e.text)
+    assert "a question from the captain" not in str(h.agent.question_reason), asked
 
 
 def test_a_man_an_older_build_left_in_no_boat_is_aboard_his_ship_when_the_save_is_opened(tmp_path):
@@ -343,6 +551,8 @@ def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monke
     assert e.data.get("result") == "done", e.text
     w.run(60)
     assert str(him.hull) == lynx.id
+    # home with him, let go as it is (the local reader: no test held it for this build's own road)
+    assert h.world is (lynx if build == "this one" else w.own)
     h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
     w.run(60)
     assert h.world is lynx and not h.visiting and lynx.agents[name] is h
@@ -362,6 +572,72 @@ def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monke
         assert there.agents[name].agent.has_deck is h.agent.has_deck, road
 
 
+def test_our_own_officers_station_let_go_ashore_comes_home_with_him():
+    """The local reader on d0ee5acf: the same for the player's own ship's man; no test held it."""
+    w, lynx = at_falmouth()
+    h = Harness(
+        w.own,
+        officer_station(SamplingPolicy.in_lockstep(300, "notable", "urgent"), world=w.own),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.start()
+    him = w.stations.holder(h.station.name)
+    M.put_aboard(w, him, lynx, "quarterdeck")
+    assert h.visiting and h.world is lynx
+    him.aboard, him.where, him.port = False, "shore", w.dealings.nearest()[0].id
+    h.stand_down("to rest", by="its own word")
+    e = w.world_order(f"person: {him.name} comes aboard")
+    assert e.data.get("result") == "done", e.text
+    assert him.aboard and str(him.hull) == w.own.id
+    assert h.world is w.own and not h.visiting and w.own.agents["officer of the watch"] is h
+
+
+@pytest.mark.parametrize("ends", ["it leaves for good", "it holds the station still"])
+def test_whoever_took_a_dead_seat_in_an_older_game_is_not_forgotten_by_its_acts(ends, monkeypatch):
+    """The journals' reader on d0ee5acf (nudge 529), older than the line. Before carried fault 318
+    was mended a station let go abroad stayed there when its man went home, and a third model could
+    be seated in it. By its acts the seat goes home with the man, as is right, and the acts written
+    under its old name in the other ship fell away unsaid: a model that had left for good might be
+    seated again, and one that held the station was not at it."""
+    from freesail.agents.harness import seating
+    from freesail.core import acts
+
+    w, lynx = at_falmouth()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(
+        lynx,
+        officer_station(policy, world=lynx),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.model_name, h.door = "the first", "runner"
+    h.start()
+    him, name = lynx.stations.holder(h.station.name), h.station.name
+    w.world_order(f'ship "Lynx": order send the boat to the Amazon with {him.name}')
+    _run_until(w, lambda: str(him.hull) == w.own.id, 3.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    with monkeypatch.context() as older:
+        older.setattr(M, "_what_he_let_go_follows", lambda *a: None)
+        older.setattr(acts, "with_its_person", lambda *a: None)
+        w.world_order(f"person: {him.name} comes aboard the Lynx")
+        assert str(him.hull) == lynx.id and h.world is w.own  # the dead seat
+        h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="the third", door="mcp")
+        w.run(60)
+        if ends == "it leaves for good":
+            h.door_act("leave", "enough", "the opt_out tool", final=True)
+        w.run(60)
+        data = json.loads(json.dumps(w.save()))
+    copy = replay.replay(data, ship_factory, road=replay.BY_ACTS)
+    there = copy.hulls[lynx.id]
+    seat = there.agents[name]
+    assert not seat.visiting and seat.model_name == "the third" and seat.agent.seatings == 2
+    if ends == "it leaves for good":
+        assert seat.agent.released and not seating(there, name, "the third").ok
+        assert not seating(copy, "master", "the third").ok
+        assert seating(there, name, "another").ok
+    else:
+        assert not seat.agent.released
+
+
 def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
     """The other road from the shore, by the function alone: no order of a man let go sends it."""
     w, lynx = at_falmouth()
@@ -373,3 +649,18 @@ def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
     lynx.dealings.fetch_person(him)
     _run_until(w, lambda: him.aboard, 3.0)
     assert h.world is lynx and not h.visiting and h.agent.released
+
+
+def test_a_seat_held_is_alive_at_home_when_the_director_brings_its_man_off_the_shore():
+    """The code reader on efd4f2fb, older than it: his station held still, he was home and his seat
+    was dead in the ship he had visited: "no people are kept: the ship is not in a world"."""
+    w, lynx = at_falmouth()
+    h, him, order = _her_officer(lynx)
+    M.put_aboard(w, him, w.own, "quarterdeck")
+    order("go ashore")
+    _run_until(w, lambda: him.where == "shore" and not w.dealings.boat.away, 3.0)
+    e = w.world_order(f"person: {him.name} comes aboard the Lynx")
+    assert e.data.get("result") == "done", e.text
+    assert str(him.hull) == lynx.id and not h.visiting and lynx.agents[h.station.name] is h
+    assert "no people are kept" not in order("where am i")
+    assert "You are on the quarterdeck already" in order("go to the quarterdeck")

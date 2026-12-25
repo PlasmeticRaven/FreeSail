@@ -281,7 +281,8 @@ def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
         if h.key not in locker.answered:
             _answer(cap, locker, books, sender, tick, near)  # the order marks it answered
             locker.answered.add(h.key)
-        commanded = S.commanded_by(_body_or_world(cap), sender) or (h.to == own)
+        # one made to a ship by her pennants is hers to obey, and no other's
+        commanded = h.to == own or (h.to is None and S.commanded_by(_body_or_world(cap), sender))
         if commanded:
             if h.in_succession:
                 locker.challenges.setdefault("__succession__", {})

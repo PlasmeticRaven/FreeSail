@@ -439,13 +439,16 @@ def seat_key(station: str, ship: str = "") -> str:
 def home_harness(world: Any, name: str) -> Any:
     """The harness whose own station is `name` on this hull (package 82b): one whose person
     is away from it as a visitor elsewhere, else the harness at that name here; None for
-    none. So a door stationing at its own station finds its harness wherever it is."""
+    none. So a door stationing at its own station finds its harness wherever it is. One who has
+    another ship's post now, a prize's captain, holds this one no longer (nudge 521)."""
+    from freesail.world.movement import is_a_visitors
+
     hid = harness_mod.hull_id_of(world)
     here = (getattr(world, "agents", None) or {}).get(name)
     away = None
     for _hull, h in harness_mod.harnesses_of(world):
         home = getattr(h, "_home", None)
-        if home is None or str(home[0]) != hid:
+        if home is None or str(home[0]) != hid or not is_a_visitors(h.station):
             continue
         if str(getattr(home[1], "name", home[1])) == name:
             away = h

@@ -633,7 +633,14 @@ def _execute(ship: Any, order: Order) -> Result:
     if verb == "repeat the signal":
         return _repeat(world, locker, tick)
     if verb == "haul down the signal":
-        down = locker.haul_down(tick)
+        from freesail.world.movement import visitors_ship
+
+        his = visitors_ship(ship)
+        down = locker.haul_down(tick, to=his)
+        if not down and his:
+            raise OrderError(
+                "No signal of yours is flying to haul down; her own are her captain's."
+            )
         if not down:
             raise OrderError("No signal is flying to haul down.")
         text = "The signal hauled down: " + "; ".join(h.words() for h in down) + "."
@@ -860,6 +867,7 @@ def _start_hoist(
 
 
 def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Result:
+    from freesail.world import movement
     from freesail.world import signals as S
 
     books = S.books_for(world)
@@ -905,6 +913,11 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
     if qualifiers.get("ship"):
         v = world.vessels.find(str(qualifiers["ship"]))
         to = v.id if v is not None else None
+    # a visitor's is to his own ship and to no other (carried fault 343; nudge 524)
+    his = movement.visitors_ship(world.ship)
+    if his and to not in (None, his):
+        raise OrderError(movement.visitor_at_prompt(world.ship) or "")
+    to = his or to
     hoist = S.make_hoist(locker, books, entry, qualifiers, S.own_id(world), tick, to=to)
     if place and entry.book in ("numerary", "convoy"):
         hoist.place = place
@@ -923,7 +936,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
     line = _start_hoist(world, locker, hoist, 1, hoist.words())
     text = (
         f"{line.rstrip('.')} ({hoist.words()}, the {_adjective(world)} {entry.book} book; a "
-        "minute to run it up)."
+        f"minute to run it up{_to_his_ship(world, his)})."
     )
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
@@ -986,7 +999,16 @@ def _own_id(world: Any) -> str:
     return S.own_id(world)
 
 
+def _to_his_ship(world: Any, his: str) -> str:
+    """For a visitor's signal, whom it is to: ", to the Amazon by her pennants"."""
+    from freesail.world.movement import hull_name, hull_of
+
+    ship = hull_of(world, his) if his else None
+    return f", to the {hull_name(ship)} alone by her pennants" if ship is not None else ""
+
+
 def _telegraphic(world: Any, locker: Any, tick: int, sentence: str) -> Result:
+    from freesail.world import movement
     from freesail.world import signals as S
 
     books = S.books_for(world)
@@ -1012,6 +1034,7 @@ def _telegraphic(world: Any, locker: Any, tick: int, sentence: str) -> Result:
         root=books.root,
         words_made=[w for _, w in hoists],
         complete_at=tick + books.hoist_s * len(hoists),
+        to=movement.visitors_ship(world.ship) or None,
     )
     locker.hoist(hoist)
     line = _start_hoist(
