@@ -38,14 +38,14 @@ Counted by a run on the stage and all as the pages have them: 272 dangers by kin
 - Built: M1. Nothing else is called built or merged that is not. 315 with 341 is "named and staged" on the page and in the record, and is not on this trunk: right.
 - **S1. The wait's page does not know it is ruled.** It says "for the lead's word" and asks "The 19 ports, or all 54?". The record (312) and the rulings page have "THE 19 PORTS", 25 December 02:05. One line at its head.
 - **S2. The first report on 330 does not say its design was changed.** It has one margin for every judged size, "a quarter more". The record (330, 23:20 and 23:37) and the rulings page have the pilotage's size first, a quarter for a rock, half a cable for one that never shows, and a shoal or bank its extent and not less than a cable. A reader who builds from the report builds the wrong rule. One line at its head.
-- **S3. "The owner has half 2 of fault 313 before him in effect already" (foul-water, line 27).** The record: "half (2), the easy sail on the last leg to any anchorage, is not covered by the word and is not built", and of this audit "To be put to the owner when the rock's reach is named". The rulings page: "try 357's mend first". I find nothing that says the owner has it.
+- **S3. "The owner has half 2 of fault 313 before him in effect already" (foul-water, line 27).** The record: "half (2), the easy sail on the last leg to any anchorage, is not covered by the word and is not built", and of this audit "To be put to the owner when the rock's reach is named". The rulings page: "try 357's mend first". I find nothing that says it has been put to the owner.
 - **S4. The rulings page stops at 02:05; the record goes on to 02:32.** The page: the prize is named, then the guards, then 313. The record (313): the prize and 313 "are named when its gate is through, staged once together", and "no whole run of its own" for 313. Record (359): 359 with the pilot's words is one change and 357 a second, and the note on it is "one subject for the owner"; the page does not say it goes to the owner. The page should say "as of 02:05" or take these in.
 
 **The owner's words:** every quotation is word for word in the record, and every date and hour given agrees with it. None is a misquotation. **S6:** three are cut in mid-sentence with nothing to show it: 25 December ("... the better behavior", the owner goes on ", as it almost always is what you want to happen as soon as the order is given, from what I can say"); 24 December 23:36 ("... unfair and excessive situation", the owner goes on ", rather, where they might be in real life", which is the half the lead's "life, not safety" rests on); 23 December ("... for now though", the owner goes on ", only clearing up what is in flight, and getting briefs drafted ..."). Add "..." or, better, the rest.
 
 **The lead's words:** could not tell for most. They are from messages, and the record holds only some of them; those I found agree in sense.
 
-**S7.** The wait's page calls package 45's rule "what the owner ruled". The quotation is right (`M6-WorkPackages.md`, about line 1096), but it is the work package's rule, written from the owner's notes 8 to 10, and not the owner's words.
+**S7.** The wait's page calls package 45's rule "what the owner ruled". The quotation is right (`M6-WorkPackages.md`, about line 1096), but it is the work package's rule, written from the notes 8 to 10, and not the owner's own words.
 
 ## 3. Figures that do not say who, on what, or tried or read
 
@@ -81,3 +81,55 @@ One count over the chart and the 127 port files; the berth's figures for two hul
 ## NOT CHECKED
 
 The lead's table (161, 138, 74), the wait's trial, the first test past the Blackstone and the 49 days were not run again. The lead's messages. The chart session's counts (87 and 80). "Far ships, whose tides are not reckoned". Which days besides Brest's move among ships bound for the other eighteen ports. The branches named on the rulings page.
+
+# The mending commit a148ee0f
+
+**FAIL, on one new phrase; everything asked for is done.** With the phrase below put in, PASS: it needs no third reading by me. (The foul-water page is the only one of the four held up; the other three pass.)
+
+Read: `git diff df2954f15 a148ee0fc`, four documents and no code, on the stage wt134doc2.
+
+## The one must (new, put in by the mend)
+
+**N1. Foul-water, line 104:** "By night, in thick weather, or with the rock covered, he sees nothing. ... Out of pilot water the captain's own rule by the chart, just named, still guards him then." Not so for a rock while land is in sight, or with a pilot aboard. `captains.py`, `_danger_ahead_by_chart`, looks for a charted danger only when no land is in sight (`[] if what or p.land_in_sight or not danger_near`, about line 3729), and returns at once with a pilot aboard. So a covered rock by day, in sight of the coast, which is the commonest case, is guarded by nothing. The page has it right at line 86 ("only out of pilot water, with no pilot and no land in sight"). Mend, line 104: "Out of pilot water, with no pilot and no land in sight, the captain's own rule by the chart still guards him; with land in sight, nothing does." And line 102, after "not in pilot water", add "nor with land in sight".
+(My first reading's S9 said of this rule that it "is what guards him by night", without the condition in that sentence. The phrase may come from there; the fault is partly mine.)
+
+## The five musts
+
+| | Closed? | The page's words now |
+|---|---|---|
+| M1 | YES | Head: "is built on a branch of its own and is not merged: on the trunk a danger still strikes within a cable at the least". Line 72: "When the reach is merged, a test of its own will hold the words". The column: "What the reach's build would change (not merged)". Line 118: "On the trunk the warnings are true of a circle a cable wide, and so is the strike." |
+| M2 | YES | Line 25: "a cast that finds bottom mends the master's reckoning. But no captain alters course or sail because the water shoals." Line 52: "moves the account or confirms it. The captain steers by that account" |
+| M3 | YES | Line 102: "No beating book has an order for the call. What puts her about when beating is the order for the nearness of the land, or the captain's own rule for a danger ahead by the chart, once in ten minutes and not in pilot water." |
+| M4 | YES | "Four shipped scenarios have a captain bound for Brest, and all four are to be sailed old beside new" |
+| The lead's | YES | Line 27: "It has not been put to the owner." |
+
+**M3 against the ten books:** "land ahead" is under `in company` in all ten, and under `keeping station` in the King's ship's and the commodore's: as the page says. "The offing" ("when the nearest land is under {offing_nm} miles then put her about", three miles in every rôle) is in nine of the ten beating books; the fisherman's is empty. "On passage or beating shapes his course again": true, one road for both states (`captains.py:3537-3540, 4352`). True, then, but for the condition in N1.
+
+## The shoulds
+
+| | Done? |
+|---|---|
+| S1, decided and proposed in the wait's page | Done: "**Decided:** ... THE 19 PORTS ... **Not yet merged:** everything under 'The design'" |
+| S2, the first report's rule replaced | Done, at its head, and true to the record |
+| S3 | Done (the lead's must) |
+| S4, the rulings page brought up | Done, "As of the lead's message of 25 December, 03:13". It agrees with the record on 313 with the prize, 357, 359, 243, 363 and 364 |
+| S5, the five books; the deep-sea cast's limits | Done, and true |
+| S6, the owner's quotations | Done: each given whole or its cut shown; all eight again found word for word in the record |
+| S7, package 45's rule | Done |
+| S8, "One to four" | Done |
+| S9, the water over a danger | Done, and true (line 86) |
+| Figures; the lead's words marked as from messages | Done: "no ship was sailed for it"; "reckoned, not sailed"; "counted from the port files"; "The messages are not in the repository" |
+
+## Other new statements of fact
+
+- `merchant-intent` "comes to some 24 miles from the outer road and no nearer" in 24 hours: TRUE. I sailed it on the stage: 24.3 miles at the nearest, at 21.5 hours.
+- `captive` (20 miles) and `the-channel-observed` (12): could not tell; my runs did not get through in the time I gave them. `directed-passage` not sailed.
+- "Four shipped scenarios have a captain bound for Brest": true by the intents in the files. (`prize-home` has a vessel with "bound for Brest" as her goal and no intent; she is the prize in company.)
+- May: the Didon "in full detail from the start": the file says "at the first switch".
+- May: a cast that nothing within his doubt answers neither moves nor confirms the account; it widens the doubt.
+- What the lead's messages of 02:16 to 03:13 say: could not tell, beyond what the record repeats.
+
+## Forbidden things
+
+None in the four pages: no path of a machine, name, key, model's name or session's id, and no gendered pronoun for the owner.
+The stage is unchanged; no process of mine is left.
