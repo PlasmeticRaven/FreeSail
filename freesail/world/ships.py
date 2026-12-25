@@ -1059,7 +1059,7 @@ class Vessel:
         if self.done:
             return
         if not self.plan:
-            if self.station_held():
+            if self.captain_seated():
                 self.plan = [("lie_to", math.inf)]
             elif self.kept_hull():
                 # a hull with no far brain to plan for her (package 60, the design's §4.2: the
@@ -1256,9 +1256,10 @@ class Vessel:
                 self.ordered_mark = None
                 return
         if kind == "home" or (kind == "to" and not self.plan):
-            if self.station_held():
+            if self.captain_seated():
                 # a crewed hull whose captain's station is held (package 84, step 4; the
-                # design's §2.5): her voyage is that station's to end, not the sea's, so
+                # design's §2.5), its holder paused or silent with the rest (carried fault 381):
+                # her voyage is that station's to end, not the sea's nor a stand-in's, so
                 # at the plan's last mark she lies to until a course is shaped or she is
                 # brought to an anchor; her World says so (`CrewedWorld.far_tick`)
                 self.plan = [("lie_to", math.inf)]
@@ -1277,6 +1278,12 @@ class Vessel:
             and getattr(self, "brain", None) is None
             and not getattr(self, "boat", False)
         )
+
+    def captain_seated(self) -> bool:
+        """Whether somebody holds her captain's station, with her deck or without it for now
+        (paused, silent, or lent to his book): she is not put out of the world under him."""
+        near = getattr(getattr(self, "crew", None), "captain", None)
+        return near is not None and bool(getattr(near, "seated", False))
 
     def station_held(self) -> bool:
         """Whether a station is seated at this hull's captain's station and holds her
