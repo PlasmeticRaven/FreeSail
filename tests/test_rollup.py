@@ -484,3 +484,20 @@ def test_a_stations_own_words_are_never_rolled_up():
     # a station defined later (an officer) is kept the same way, with nothing added here
     Station("second lieutenant", Authority.NONE, SamplingPolicy.periodic(1800), 14400, "x")
     assert "the second lieutenant" in STATION_ACTORS
+
+
+def test_the_players_own_lines_at_a_station_are_kept_as_a_models_there_are():
+    """The player at the officer's station is logged as "the officer of the watch (the player)":
+    a routine line of his went into the hour's roll-up at speed, where a model's was shown (the
+    play reader, 23 December, with carried fault 295). A hand of no station's is rolled up."""
+    from freesail.agents.agent import officer
+    from freesail.agents.seat import seat_actor
+    from freesail.core.events import Event, Severity, kept
+
+    def line(actor: str) -> Event:
+        when = datetime(1805, 6, 12, 10, 0)
+        return Event(1, when, Severity.ROUTINE, "query.reading", "The wind: SW.", actor)
+
+    his = officer().name
+    assert kept(line(f"the {his}")) and kept(line(seat_actor(his)))
+    assert not kept(line("sim")) and not kept(line("the sailmaker (the player)"))

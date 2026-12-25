@@ -399,8 +399,9 @@ def test_an_older_save_with_a_station_held_plays_on_under_this_builds_rules(tmp_
     h = world.agents[name]
     a = h.agent
     assert not a.released and a.has_deck and a.standing_by
-    assert (a.grants, a.general, a.general_words, a.deck_lost, a.leavings, a.relieved) == (
-        (),
+    # the captain's word of the older build is heard again as the save is opened (nudge 499)
+    assert [g.said() for g in a.grants] == ["take a fix"] and a.allowances == {}
+    assert (a.general, a.general_words, a.deck_lost, a.leavings, a.relieved) == (
         False,
         "",
         "",
@@ -408,8 +409,7 @@ def test_an_older_save_with_a_station_held_plays_on_under_this_builds_rules(tmp_
         "",
     )
     assert a.stand_by.bound is None  # a wait taken under the older rule has no bound added
-    assert a.allowances == {"take a fix": ""}  # as the older build kept the captain's word
-    assert [g.said() for g in h.grants()] == ["take a fix"] and a.allowances == {}
+    assert [g.said() for g in h.grants()] == ["take a fix"]
     assert world.submit("the officer of the watch").text == (
         "The officer of the watch: Mr Pearce, first lieutenant, has the deck since Morning "
         "watch, 8 bells (04:00); may also take a fix."
