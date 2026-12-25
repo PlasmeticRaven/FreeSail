@@ -560,3 +560,186 @@ It is not named: it leans on the sleep's mend.
 
 **Carried fault 353** is mended on `claude/pkg-90-where-am-i`, from the trunk, with its own report
 there. Its runs are going.
+
+## 7. The two musts and the three shoulds (25 December 2026, 05:53 UTC): all five taken; the first hash is now abc79256, NOT YET NAMED, its runs going
+
+**abc79256 on `claude/pkg-90-hails` is to be the first hash, in the place of 7e6f927f. A reader may begin on
+it.** I name it when the runs of 7.5 are read. Above 7e6f927f it is four commits: eb9d7c9f (the two
+musts), 172902d9 (two more scenes, tests only), 2e01d186 (the three shoulds) and abc79256 (one scene and
+one sentence of the guide: no line of the game). Both musts were played here on 7e6f927f before anything was changed, and
+came as the local reader said.
+
+### 7.1 The first: a hail made before the director sat
+
+**The rule built to** is the lead's: who holds a station is asked as of the moment of the act, in play
+and in a replay alike, and a seat that a replay has made and not yet started holds nothing.
+
+**Which mend, and why not the least one.** The reader's line in `director.seated` cures the hail and the
+`ask`. I put the rule one step lower, in `harness.holder_of`, which `seated` asks, for two reasons. The
+player's own seat: where the player sat as director in play and a model after, `seated` would answer
+"nobody" for the player's time, since `holder_of` had already found the model's harness. And the same hole was
+open for every other station. **Played on the trunk, seven seats made later, with orders to the
+stations before them: four of the seven part** (the officer, the master, the captain and the
+director), and none here:
+
+| Asked before he sat | In play | In the trunk's replay |
+|---|---|---|
+| `ask the officer of the watch ...` | refused: nobody is stationed there | asked of him |
+| `you have the deck`, `you may tack ship` | refused | given him |
+| `stand down the master` | refused | "Standing down the master." |
+| `ask the cook ...` (a person nobody holds) | refused, no director | asked, and the director told |
+| Mr Pearce sent aboard the Nancy, and seated after | he takes his own station | his harness goes with him, and he takes a visitor's station in the Nancy |
+
+So the mend is in five places, each a condition: `harness.holder_of`; `movement.harness_of`, in the joined
+tip's own words, so that git takes them once; `orders.stations._held` (`ask`, the deck, the grants, the
+stand-down); and the two places in `director.py` that read the director's harness without `seated`, for
+the notice of a new brief and of a reveal.
+
+**The captain seated after the hail,** the ships session's question: **right already on 7e6f927f** by
+all three roads. `hail.model_holds_her` reads the mark on her captain, and a replay writes that mark as the
+station starts (`_sync_captain`, in `Harness.start`), at its tick and not at the load. It loads right on the trunk
+too (played).
+
+### 7.2 Every caller, by reading: should a seat not yet started count there?
+
+| Who asks | For what | Should it count? |
+|---|---|---|
+| `director.seated`, from `hail_passed`, `hail_between` | whom a hail is told | no: in play nobody was told |
+| the same, from `orders.signals` | whether to say who hailed | no |
+| the same, from `ask_unheld` by `orders.stations` (two places) | whether a person nobody holds is asked at all | no: the order was refused |
+| the same, from `player_word` | "your word is with the director", or that none is seated | no: the answer said so in play |
+| the same, from `_tell_director`, and the harbour's own | the word itself | no |
+| `holder_of`, from `Harness._tick_asked` | whether the asked station is held yet | no |
+| the same, from `put_question`, the seat's, `ask_unheld`, `deliver_answer` | the asker, to whom the answer goes | no: he spoke, so he is started |
+| the same, from `orders.stations` (two places) | who speaks: the model, or the player at that seat | no: the player's seat was taken for the later model's |
+| the same, from `flags`, the rules captain and the reckoning of whose deck it is | whether an officer keeps the watch | no |
+| the same, from `reports` (three places) | the command devolved, and given back | no: nobody held it in play |
+| `_held`, from `ask`, the deck, the grants, `stand down`, `resume` | the station the order is for | no. **A stand-down or a hand-over given after he sat finds him:** a replay starts him at his place among the orders, before the next |
+| `harness_of`, from the moves | whether his seat goes with him | no: he had none |
+| `_stations_held`, `held_officers`, `captain_held_by`, the reach | who hears, who is held | no, and they already passed it over |
+
+**I found none that should count a seat not yet started,** and so no wake that a replay may lose: at a
+load the game's own acts are given again, and each seat is started before the first act that found it
+in play. The callers that read the list of seats for themselves and that I did not touch are the
+doors', which seat and unseat (`remote`, `repl`, `seat`, `seats`), and readings of a station already
+speaking (`tools`, `readings`, `reckoning`, `books`). I read them and did not play them all.
+
+### 7.3 The second: the captain in the boat home
+
+The reader's least mend, taken, and carried one step on: **he is known by his seat in every case, and
+never by where he stands** (`hail.gone_visiting`: aboard no deck of his own, and his station a visitor's).
+For there is one place more: his own ship's boat, manned, is a hull of her own, and he a visitor in her.
+
+| Where he is | His station | The player hails his ship | On the trunk before the hails |
+|---|---|---|---|
+| on his own deck | his own | left to him | the same |
+| in the boat out | his own | left to him: she is silent | the same, and held by the test so that nobody "mends" it by accident |
+| aboard us | a visitor's | her book answers | the same |
+| in the boat home | a visitor's | her book answers (7e6f927f: silent) | the same |
+| in his own manned boat | a visitor's | her book answers | the same |
+
+At every stage the director is told nothing of "nobody holds", and `say as the captain of the Nancy` is
+refused by the rule of reach.
+
+### 7.4 The play's reader's three shoulds
+
+**First: the hails of one turn are in the order they were made.** A further hail of a talk is only
+heard, and the next that wakes the director was put before it. Now the older come first, each with its
+time, and the one that ended the stand-by is last and marked, so that two in one minute are not confused.
+
+**Second: `at a hail` in a standing order is a hail to the ship,** as `at hailed` is. It fired also at
+two other ships' words, heard by the lookout. Her own was left out already (949342ef).
+
+**Third: a captain the game holds speaks from where he stands.** Out of his ship he was offered as if
+aboard her, and his words came by the trumpet of the ship he had left.
+
+**What is served, old beside new:**
+
+| Where | Old (7e6f927f) | New (abc79256) |
+|---|---|---|
+| The director's turn, several hails of one talk | the waking hail, then the older ones | the older ones, then the waking one, marked |
+| Any hail that ends the director's stand-by, alone in its turn or not | no mark | it ends " (This hail woke you.)": another may join it before it is read, so it is marked at once |
+| The director's word on a hail to a ship whose captain is aboard another | "He is yours to speak for if you will, while she is within hail, with world_order('say as the captain of the Nancy: <his words>'); an answer costs none of the day's acts, and none is owed." | "He is not aboard her: Mr Bradley is aboard the Amazon, on the quarterdeck. You may speak for him there, with world_order('say as the captain of the Nancy: <his words>'), heard where he stands and not by her trumpet: one of the day's acts." |
+| The same, he in a boat | as above | "He is not aboard her: Mr Bradley is in the boat, and nobody speaks for him by her trumpet till he is on her deck." |
+| `say as the captain of the Nancy: ...`, he aboard us | "Done: the captain of the Nancy hailed the Amazon ..." | "Done: Mr Bradley spoke on the quarterdeck ...", and on our log "Mr Bradley, the master, on the quarterdeck: Good day to you." |
+| The same, he in a boat | as above | refused: nobody can hear Mr Bradley, he is in the boat |
+| A standing order `at a hail`, two others speaking in sight | fires | does not fire |
+| Page 11 of the primer, on `hailed`, `a hail`, `a sail spoken` | "`hailed` is a hail to your ship, `a hail` (or `a sail spoken`) any hail heard on your deck, one between two other ships among them; your own fires nothing" | "`hailed`, `a hail` and `a sail spoken` are each a hail to your ship; your own hail fires nothing, and a hail between two other ships is not heard by her" |
+
+`docs/agents/Harness.md` §21d says the same three things in its own place. A stand-by "until a hail" is as
+it was: any hail wakes it, one between two others among them.
+
+**Three things to know of the third.** Speaking for him aboard another ship is one of the day's acts,
+where an answer by the trumpet is free: he answers no hail there. His ship answers a hail by her book
+wherever he is. And the player's `send the boat to the Nancy with Mr Bradley` takes him home (played).
+
+**Older than this work, and left alone:** `say as Mr Bradley: ...`, by his name and not by his ship, is
+refused of another ship's captain whom the game holds as "held by the player at the prompt". It is
+the wrong reason. It is not given to me, and I have not touched it.
+
+### 7.5 The tests, and what was run
+
+`tests/test_seated_later.py`, new, twelve: a hail and an `ask` before the director sat; another captain's
+hail before it; **a hail with the director already seated, unchanged**; the seven seats, each made after
+twenty orders that name a station, a player's word, a brief and a reveal; and Mr Pearce sent aboard. Each is
+loaded by its checkpoint, by the transcripts and by the acts: the logs of every hull and the director's
+own the same, the turns each station was sent the same, and the loader with nothing to say but that it
+replayed. In `tests/test_hails.py`: the five stages of the boats, the captain in his own boat, three hails
+in one turn, a standing order with two others speaking in sight, and a captain the game holds from his
+own deck to ours and home again.
+
+**Planted faults,** each taken out alone and the scenes run: seven for the musts and six for the shoulds,
+all thirteen caught.
+
+| What was taken out | Scenes that fail |
+|---|---|
+| `holder_of` passes over a seat not started | 4 |
+| `harness_of` does | 1 |
+| `_held` does | 3 |
+| the notice of a brief does | 5 |
+| the notice of a reveal does | 1 |
+| a man in a boat may be gone visiting | 1 |
+| he is known by his seat, not by where he stands | 1 |
+| the older hails before the newest | 1 |
+| the mark on the one that woke it | 1 |
+| `at a hail` leaves out two others' words | 1 |
+| he is not offered as if aboard her | 1 |
+| he speaks where he stands | 1 |
+| his words from another deck are no answer to the hail | 1 |
+
+**A slip of mine, found by the run and mended:** I pushed 2e01d186 with its own new scenes run and not the
+whole file. An older scene reads the last words of a hail that wakes the director, and the mark comes
+after them, so that scene failed. abc79256 has it read the mark.
+
+**Going now,** on the game's code of 2e01d186, which abc79256 does not change, all with the slow tests:
+`test_hails.py` and `test_seated_later.py` whole; the standing orders, the director, its limits, the world
+orders, the signals, the primer and the readings; and the eighteen other files that ask who holds a
+station. The figures follow in entry 8. The cloud's push check on abc79256 waits in the queue.
+
+### 7.6 Where the first hash meets the others' branches (2e01d186 joined with each by git, not pushed; no test run on a join)
+
+| Branch, and its tip | Conflicts |
+|---|---|
+| the trunk, 40a59275 | none |
+| the joined tip, `claude/pkg-135-join`, 7f56cdb0 | none |
+| the outside door, bc86b6ab | none. Both change `standing/runtime.py`, by reading in two different places: mine where an event is matched to a rule, theirs where the rule's order is given |
+| package 138, 212e6a81 | one, in `tests/conftest.py`: two lists of slow tests put in at the same place. Keep both |
+
+### 7.7 The second hash is brought up: a900f253 on `claude/pkg-90-hails-2`, not named
+
+`test_hails.py` and `test_seated_later.py` whole on the join with 2e01d186: 124 passed and 2 failed. One was
+the scene of the slip above. The other was the scene of the boats, and there **the two hashes differ on
+purpose:**
+
+| The captain a model holds, in the boat OUT, and his ship hailed | |
+|---|---|
+| On the trunk, and in the first hash | silence: the answer is left to him |
+| In the second hash | her officer answers with her name and no more: "The Nancy of Guernsey." |
+
+That is the lead's third answer (nudge 516: "asleep, below or out of the ship: YES, her name only"). The
+scene says so there, and both pass on a900f253, run by themselves. It still waits for the sleep's mend.
+
+### 7.8 Carried fault 353
+
+Finished, with its report, at 12e5da94 on `claude/pkg-90-where-am-i` (the code is 1c6ebf49; above it the report
+alone). It joins the trunk without a conflict. It comes after the first hash.
