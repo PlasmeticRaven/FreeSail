@@ -3758,3 +3758,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 586 pushed (docs tip 2ca34720). NEXT NUDGE 587. NEXT FREE FAULT 398.
 - 152: step 2 (a),(c) + captain seated again BUILT, not named (shared core: whole run + two readers at naming; named only after ships' merged tip + its join; naming push without skip). Reply trigger stamped 09:05: trig_01TybaBXMfDbpZ2nvopMPDV7 (TO FIRE at 09:05).
 - 383(b) bfa87320 recorded as named.
+
+== 25 Dec 09:10 UTC ==
+- Nudge 587 pushed. NEXT NUDGE 588. NEXT FREE FAULT 398.
+- THE SLEEP = ca08150a (replaces 896f9194; check 51760175196 queued). 384+386 = 8062bf03 (check 51760229587 queued). Ships' two whole runs cancelled (read).
+- NEW RULE FOR ME: before dispatching a whole run on a stage, run the tree-reading guards on the staged tree (tests/test_extra_stores.py, tests/test_lateen_whole.py guard, test_practice, key test; ask ships for its list). Running now on wtComb1b in background (task bleu53xn5 -> scratchpad/guards-comb1b.log).
+- 09:05 fired 152 reply.
