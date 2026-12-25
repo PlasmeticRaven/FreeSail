@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 00:51 UTC (your message of about 00:50 answered: the officer's seven rows as you took them, with the cloud reader's M2 scenes and the fall-back to go in; the sixth's one place taken, with TWO THINGS BEFORE YOU NAME IT: the shore's business must stay open to her own captain on the quay, and the quay's refusal must not say what is false; a visitor answering or repeating her signal: refused, yes; the views; the hails' count and your first thought taken). Nudge number: 520.
+Latest note: 2026-12-25, 00:57 UTC (THE POST, d0ee5acf: ONE MUST from the journals' reader, new with the rule: a model that asks the door for a PRIZE's captain's station is seated at OUR officer of the watch's, in the other ship, and the prize's captain's station is then refused to all as held; my ruling: which ship's post a station is, is told by the station; into the line you name again with the sixth's one place). Nudge number: 521.
