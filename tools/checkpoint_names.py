@@ -772,6 +772,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.standing.grammar._Match",
         "freesail.world.captains.Planner",
         "freesail.world.crews._FarBody",
+        "freesail.world.orders.HerCaptain",
         "freesail.world.orders.Judged",
         "freesail.world.orders.WorldOrder",
         "freesail.world.ordnance.Ask",
