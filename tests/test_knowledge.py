@@ -3952,6 +3952,11 @@ HELD = (
     "{}, but not till the captain says",
     "{}, but not until you hear from me",
     "{} when you have my word",
+    "{} when you have my permission",
+    "{} by my signal only",
+    "{}, but not before the captain says",
+    "{}, but not before you hear from me",
+    "{}, but not until told",
 )
 # The four places where a class gives way: the leave that stands there, and beside each a "no", a
 # taking back or a waiting that does not (the local reader's M1 is the last of them)
@@ -3976,6 +3981,32 @@ GIVES_WAY = (
     ("{} by my order", "{} by my order only"),
     ("{} when you have my boat alongside", "{} when you have my order"),
     ("set the jib or {}", "do not set the jib or {}"),
+    ("{} now or never", "never {} now"),
+    ("{} whether or no", "no, do not {}"),
+    ("set the jib without delay or {}", "do not set the jib without my word or {}"),
+)
+# A "no" reaches to the end of its own clause: all that is named after it, an order or a thing alone
+# (the lead's rule, nudge 541). What he said; what it forbids; and what it says nothing of
+REACHES = (
+    ("do not set the fore or main royal", "set the fore royal, set the main royal", "set the jib"),
+    (
+        "do not set the fore, main or mizen royal",
+        "set the fore royal, set the main royal, set the mizen royal",
+        "set the fore topgallant",
+    ),
+    (
+        "do not let go the small bower or the best bower",
+        "let go the small bower, let go the best bower",
+        "weigh",
+    ),
+    ("do not let go the small bower and the best bower", "let go the best bower", "weigh"),
+    ("do not steer north or west", "steer north, steer west", "steer south"),
+    ("never furl the jib or the foresail", "furl the jib, furl the foresail", "furl the mainsail"),
+    ("do not tack or wear ship", "tack ship, wear ship", "heave to"),
+    ("no, weigh anchor", "", "weigh anchor"),
+    # an "or" between two orders given is a choice, and ends nothing
+    ("set the fore or main royal", "", "set the fore royal, set the main royal"),
+    ("tack ship without delay or wear ship", "", "tack ship, wear ship"),
 )
 
 
@@ -4003,6 +4034,23 @@ def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked)
     assert not [w for w, _no in GIVES_WAY if not may(w)]
     assert not [w for w, _no in GIVES_WAY if not may("{}", w)]  # nor is an older leave ended
     assert not [w for _yes, w in GIVES_WAY if may(w) or may("{}", w)]
+
+
+def test_a_no_reaches_to_the_end_of_its_clause():
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+
+    def stands(before: str, told: str) -> bool:
+        order = grammar.parse(ship, before, vocab)
+        return leave.told_covers(ship, [before, told], before, order, vocab)
+
+    for told, ends, leaves in REACHES:
+        assert not [x for x in filter(None, ends.split(", ")) if stands(x, told)], told
+        assert not [x for x in leaves.split(", ") if not stands(x, told)], told
 
 
 @pytest.mark.parametrize("asked", ["set the royals", "tack ship", "steer west", "heave to"])

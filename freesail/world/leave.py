@@ -100,7 +100,8 @@ _FORBID = re.compile(
 # ...but these, which say yes, or nothing of the ship's: struck out before a "no" is looked for
 _NO_FORBIDDING = re.compile(
     r"\b(?:why (?:not|don t you|do you not)|(?:do not|don t|never|not) (?:fail|forget|hesitate"
-    r"|mind|worry|wait|call)|never mind|no (?:doubt|matter|problem|trouble|sooner)|if not|not only"
+    r"|mind|worry|wait|call)|never mind|now or never|(?:without|with no) (?:\w+ )?delay"
+    r"|no (?:doubt|matter|problem|trouble|sooner)|if not|not only"
     r"|not (?:before|till|until|later than)(?! i\b))\b"
 )
 _THE_CASE = re.compile(r"\b(?:if|when|while|since|because|as long as|until|till)\b.*$")
@@ -142,7 +143,7 @@ _FIRST = re.compile(r"\b(?:before you|hold till|hold until)\b")  # "call me befo
 # "wait"; "by my order" gives it, and "by my leave" waits. "Till I come up" and "when she is round"
 # hold nothing; nor does an "only" after the order that is not of his word ("come up a quarter
 # point only"), as captains have said it
-_THEN = "(?:when|whenever|once|if|as soon as|unless|after|the moment|not till|not until)"
+_THEN = "(?:when|whenever|once|if|as soon as|unless|after|the moment|not (?:till|until|before))"
 _WORD = r"(?:\w+ )?(?:order|word|command|signal|mark|leave|call|say so)"
 _HIS_WORD = (
     r"(?<!not )(?<!don t )wait\w* (?:for|till|until)"
@@ -150,10 +151,11 @@ _HIS_WORD = (
     r"|not (?:before|till|until) i|not without my"
     rf"|{_THEN} the captain (?:says|gives|tells|orders|calls|bids)"
     rf"|{_THEN} you (?:have|ve|hear|get|receive)(?: \w+){{0,2}}"
-    rf" (?:me|(?:my|the captain s) {_WORD})"
+    rf" (?:me|(?:my|the captain s) (?:{_WORD}|permission|consent|authority|bidding))"
     rf"|(?:on|at|with|for) my {_WORD}|(?:on|at|with) the captain s {_WORD}"
-    r"|by (?:my|the captain s) (?:\w+ )?(?:leave|(?:order|word|command) only)"
-    r"|(?:when|if|as|unless) (?:told|called|ordered|bid)|leave it to me|for me to"
+    rf"|by (?:my|the captain s) (?:(?:\w+ )?leave|{_WORD} only)"
+    r"|(?:when|if|as|unless|not (?:till|until))(?: you are)? (?:told|called|ordered|bid)"
+    r"|leave it to me|for me to"
 )
 # "Only at my bidding", "only after asking me"
 _OF_HIM = r"\bonly (?!then\b)(?:\w+ ){0,6}?(?:me|i \w+|(?:my|the captain(?: s)?) (?:\w+ )?\w+)$"
@@ -185,7 +187,7 @@ _HIMSELF = re.compile(
 _THEM = re.compile(r"\b(?:you|we)\b")
 _TURNS = re.compile(r"^(?:but|only|instead)\b")
 _PARTS = re.compile(r"(,|\band then\b|\bthen\b|\band\b|(?=\bbut\b))")
-_OR = re.compile(r"(?i)(\bn?or\b)(?! not\b)")
+_OR = re.compile(r"(?i)(\bn?or\b)(?! (?:not|no|never)\b)")
 # "Belay that", however he goes on ("directly", "sir", "that order to tack"), but of a thing of the
 # ship's ("belay that jib halliard"); "as you were saying" is talk
 _TAKEN_BACK = re.compile(
@@ -579,11 +581,23 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                 continue
             if took is None:
                 if last is not None and c.joint:
-                    text, before = _of_it(last[1], c.words), last[0]
-                    again = read(text.split(), [len(text.split())])
-                    if again is not None and _said_all(again[0], text) and read.strict(again[0]):
-                        # "clew up the foresail and the topgallants"
-                        out.append(Heard(again[0], before.gives, before.timed))
+                    before = last[0]
+                    for text in _of_things(last[1], c.words, [] if before.gives else clauses[k:]):
+                        again = read(text.split(), [len(text.split())])
+                        if again and _said_all(again[0], text) and read.strict(again[0]):
+                            # "clew up the foresail and the topgallants"
+                            out.append(Heard(again[0], before.gives, before.timed))
+                            break
+                elif c.struck == BARS or _FORBID.search(_NO_FORBIDDING.sub(" ", c.words)):
+                    # "do not set the fore or main royal": of what the last of them names
+                    own_, ends_ = c.words.split(), _last_words(clauses[k:])
+                    for words_ in ([*own_, *end.split()] for end in ends_):
+                        took = _order_at(words_, [len(words_)], read)
+                        # its verb is his in this clause: not "no, weigh anchor"
+                        if took and took[0] < len(own_) and took[0] + took[3] == len(words_):
+                            last = Heard(took[1], False, False), took[2]
+                            out.append(last[0])
+                            break
                 k += 1
                 continue
             at, text, order, n, how = took
@@ -687,6 +701,33 @@ def _said_all(read: str, text: str) -> bool:
 def _of_it(order: Any, words: str) -> str:
     """The same done to another thing: "clew up the foresail and the topgallants"."""
     return f"{order.verb_phrase.removesuffix(' the')} the {_bare(words)}"
+
+
+def _of_things(order: Any, words: str, after: list[_Clause]) -> Iterator[str]:
+    """The same done to another thing, as it may be read. A "no" reaches to the end of its clause,
+    and to a thing named by half its name (the lead's rule, nudge 531's round): "do not steer north
+    or west", "do not set the fore, main or mizen royal". `after`: the clause and what follows it,
+    where the order is forbidden, and none where it is given."""
+    yield _of_it(order, words)
+    if after:
+        # "steer" and "west"; "let go", of "let go the small bower", and "the best bower"
+        said = order.verb_phrase.split()
+        yield from (" ".join([*said[:n], words]) for n in range(len(said), 0, -1))
+        for end in _last_words(after):
+            yield f"{_of_it(order, words)} {end}"
+
+
+def _last_words(clauses: list[_Clause]) -> Iterator[str]:
+    """What the things of a list are, by its last: "royal", of "the fore, main or mizen royal"."""
+    last = ""
+    for c in clauses[1:]:
+        if c.joint not in ("or", "nor", "and", ","):
+            break
+        last = c.words
+        if c.joint != ",":
+            break
+    words = last.split()
+    yield from (" ".join(words[-n:]) for n in (1, 2) if len(words) > n)
 
 
 def _bare(words: str) -> str:
