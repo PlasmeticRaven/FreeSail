@@ -7,8 +7,9 @@ again the next minute, his state "at anchor" all the while she sailed. At the an
 he ordered it once, was refused, and gave no order more. NEW: he asks first what the forecastle
 would say of the water where he is, at any port and at all four. Refused, he stands on for the
 place itself, and anchors over the first ground that serves; come up with it and still without
-ground, he lies to and looks again every glass. His state is "at anchor" when the anchor holds
-her. (How much way she has on when he orders it is no part of this.)
+ground, he lies to and looks again every glass. With the shore close ahead of her, over the
+deep or come on ground from it, he lies to first, to take her way off. His state is "at
+anchor" when the anchor holds her.
 """
 
 from __future__ import annotations
@@ -16,6 +17,8 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 from types import SimpleNamespace
+
+import pytest
 
 from freesail import units
 from freesail.api.session import make_world
@@ -127,11 +130,12 @@ def test_fault_374_come_up_with_a_road_that_has_no_ground_he_lies_to_and_looks_a
     assert w.at_anchor and not w.ship.extra.get("aground")
     assert not _orders(w.log, "come to an anchor", "order.rejected")
     assert not _orders(w.log, "heave to", "order.rejected")
-    filled = _orders(w.log, "fill away")
-    assert len(_orders(w.log, "heave to")) == len(filled)
-    lay = [(m, till) for m, till in zip(then, glasses, strict=True) if m[0] < filled[0].tick]
+    assert len(_orders(w.log, "heave to")) == 1 and not _orders(w.log, "fill away")
+    let = _orders(w.log, "come to an anchor")
+    assert len(let) == 1, "from where she lies"
+    lay = [(m, till) for m, till in zip(then, glasses, strict=True) if m[0] < let[0].tick]
     assert all(m[4] for m, _ in lay), "as soon as ground serves, not a minute of it let go by"
-    assert filled[0].tick < lay[-1][1], "and not at the end of the glass"
+    assert let[0].tick < lay[-1][1], "and not at the end of the glass"
     assert _never_falsely_at_anchor(first + then)
 
 
@@ -283,15 +287,37 @@ def _off_la_palma(hour: int, minute: int, wind: float, bearing: float, miles: fl
     return w
 
 
-def test_fault_374_at_the_anchorage_itself_he_asks_too():
+@pytest.mark.parametrize(
+    ("wind", "bearing", "miles", "way_off_first"),
+    [(90.0, 165.0, 1.2, False), (45.0, 120.0, 1.5, True)],
+    ids=["ground-under-her-in-time", "her-way-off-first"],
+)
+def test_fault_374_at_the_anchorage_itself_he_asks_too(wind, bearing, miles, way_off_first):
     """By day on the flood he goes straight in to the anchorage. OLD: he ordered his anchor half
-    a mile off it in the deep, was refused, gave no order more, and she struck at five knots."""
-    w = _off_la_palma(9, 40, 90.0, 165.0, 1.2)
+    a mile off it in the deep, was refused, gave no order more, and she struck at five knots.
+    He stands on till she is over ground that serves; and where the shore is too near for that,
+    he takes her way off first."""
+    w = _off_la_palma(9, 40, wind, bearing, miles)
     minutes = _minutes(w, 60, lambda w: w.at_anchor or w.ship.extra.get("aground"))
     assert w.at_anchor and not w.ship.extra.get("aground")
     assert not _orders(w.log, "come to an anchor", "order.rejected")
-    assert len(_orders(w.log, "come to an anchor")) == 1 and not _orders(w.log, "heave to")
+    assert len(_orders(w.log, "come to an anchor")) == 1
+    assert len(_orders(w.log, "heave to")) == int(way_off_first)
     assert w.captain.intent.done, "her voyage is done when the anchor is ordered, not before"
+    assert _never_falsely_at_anchor(minutes)
+    w.run(3600)
+    assert w.at_anchor and not w.ship.extra.get("aground")
+
+
+def test_fault_374_the_ship_that_came_off_before_comes_off_still():
+    """From four miles off, the wind north, by day. OLD: her anchor ordered a dozen times and her
+    course shaped as often, she let go forty yards from the shore and came off. Standing on under
+    plain sail and asked each minute for ground, she had it half a mile off, ran on four minutes
+    while the anchor was got ready, and struck at two knots and a half. NEW: he takes her way off
+    first."""
+    w = _off_la_palma(9, 0, 0.0, 90.0, 4.0)
+    minutes = _minutes(w, 240, lambda w: w.at_anchor or w.ship.extra.get("aground"))
+    assert w.at_anchor and not w.ship.extra.get("aground")
     assert _never_falsely_at_anchor(minutes)
     w.run(3600)
     assert w.at_anchor and not w.ship.extra.get("aground")

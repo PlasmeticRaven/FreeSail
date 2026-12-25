@@ -165,6 +165,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_road_too_deep.py::test_fault_374_anchored_short_and_out_of_the_ports_reach_he_"
         "waits_for_the_flood",
         "test_road_too_deep.py::test_fault_374_at_the_anchorage_itself_he_asks_too",
+        "test_road_too_deep.py::test_fault_374_the_ship_that_came_off_before_comes_off_still",
         # carried fault 404: a convoy sailed in to the Start after her commodore, and a merchantman
         # of it crewed near the player (12 to 25 s each on four loaded cores)
         "test_company_left_asleep.py::test_fault_404_a_convoy_comes_in_after_her_commodore_and"
