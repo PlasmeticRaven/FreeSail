@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 09:17 UTC (718f36cb, the hails, and c310afa5, the company, TAKEN AS NAMED; the one rule for the hails' should accepted with its cost said. The second combined stage's list is in nudge 588: say if any hash of yours in it is not the one you mean. Send the test names of your tree-reading guards.) Nudge number: 588.
+Latest note: 2026-12-25, 09:19 UTC (THE SLEEP: one more commit above ca08150a asked of its builder: the older rule kept for the captain nobody plays too, a trunk save's replay now says "Mr Bradley came on deck." at tick 7200 which the game never had; that captain brought on deck still asleep; one test for a person at the officer's seat not roused. 368 has both readers' PASS. The guards' list is taken as the one list.) Nudge number: 589.
