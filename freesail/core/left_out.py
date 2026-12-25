@@ -356,6 +356,11 @@ def _lost_here(game: Any, hull: Any) -> None:
     if lost_until(data, ship, tick, before) is None:
         return
     left[ship] = (math.inf, math.inf)
+    if not _is_her(game, ship, hull):
+        # another has her number, the replay having made its ships in another order: she whom the
+        # save means was never there, and nothing done aboard this one was hers
+        note_parting(game, tick, NOT_THERE, "", ship, sure=True)
+        return
     game.__dict__.setdefault(SINCE, {})[ship] = tick
     if str(game.__dict__.get("followed") or "") == ship:
         game.__dict__[AWAY] = ship

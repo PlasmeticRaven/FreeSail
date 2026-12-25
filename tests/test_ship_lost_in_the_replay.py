@@ -37,12 +37,12 @@ CAPTAIN = "the X's captain"
 SUNK, GONE, END = 150, 180, 420  # she goes down, is let go at the minute, and the save's end
 
 
-def _sinks(m: Any, at: int = SUNK) -> None:
+def _sinks(m: Any, at: int = SUNK, name: str = "X") -> None:
     whole = World._second
 
     def goes_down(self: World) -> None:
         whole(self)
-        if self.is_followed and self.clock.tick == at and (v := self.vessels.find("X")):
+        if self.is_followed and self.clock.tick == at and (v := self.vessels.find(name)):
             v.done = True
 
     m.setattr(World, "_second", goes_down)
@@ -69,6 +69,15 @@ def _begun() -> tuple[World, Harness]:
     h.model_name, h.door, h.save_fn = CAPTAIN, "runner", lambda *_: None
     h.start()
     return w, h
+
+
+def _held_by(hull: Any, station: str, name: str) -> Harness:
+    """A station whose model says nothing."""
+    made = make_station(hull, station, SamplingPolicy.in_lockstep(30, "urgent"))
+    h = Harness(hull, made, Fake([Reply()], loop=True))
+    h.model_name, h.door, h.save_fn = name, "runner", lambda *_: None
+    h.start()
+    return h
 
 
 def _saved(w: World) -> dict[str, Any]:
@@ -423,6 +432,32 @@ def test_truth_7_998_what_was_done_aboard_her_before_she_was_lost_is_done_again_
     hers = twice.hulls[xid]
     assert {n for n, h in hers.agents.items() if not h.agent.released} == {"captain", "watcher"}
     assert hers.log.digest() == there.hulls[xid].log.digest()
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_a_ship_lost_with_anothers_number_is_not_said_to_be_her(
+    road, tmp_path, monkeypatch
+):
+    """The replay does not make the X, and the Y, made after her, has her number and is lost: the X
+    was never there to be lost, and no moment at which she was is offered."""
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.world_order(BRIG.replace('"X"', '"Y"').replace("49 30 N", "49 31 N"))
+    w.run(300)  # nothing was done aboard her till after the Y is lost
+    _held_by(w.vessels.find("X").crew, "captain", CAPTAIN)
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    whole = World._apply_world_order
+
+    def without_her(self: World, text: str, source: str, by: str = "") -> Any:
+        return whole(self, text.replace(BRIG, "note: no brig"), source, by)
+
+    monkeypatch.setattr(World, "_apply_world_order", without_her)
+    _sinks(monkeypatch, name="Y")
+    got, report = _loaded(d, tmp_path, road)
+    assert not _said(report), report.words
+    assert any("the X was not there in the replay" in ln for ln in report.words), report.words
+    assert not any("since" in b for b in got.save().get("left_out") or [])
 
 
 def test_truth_7_998_no_moment_is_offered_that_the_load_would_stop_at_too(tmp_path, monkeypatch):
