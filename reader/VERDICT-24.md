@@ -2,6 +2,8 @@
 
 The three commits over 017aca30: 1c70f74d, 0c26b0d9, f957e798. Python 3.11.18, stand-in seats only. "The player" is the player's person in the game.
 
+**The mend, 289d1f9c: PASS for package 138.** The observed game says nothing false now, by both roads, at the end, at a moment and at the next save; the new test fails by both roads with the old beginning put back; scenes (a) and (b) are word for word as they were; `squadron` and `captive`, another ship followed and the player's again, are quiet too; 15 tests of the file passed (TRIED). What follows is of f957e798.
+
 ## The result
 
 **NOT YET: one must, small, new in 1c70f74d.** The must of verdict 23 is closed in both its scenes by both roads, both plants are now told of, and the mended Windows test protects what it did. But every replayed load of an *observed* game that has followed a ship now says that the replay parted, and it did not.
