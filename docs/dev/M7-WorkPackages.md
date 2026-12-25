@@ -17382,3 +17382,18 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - The joined tip and the sleep's two halves in their runs, no failure so far: good. I stage the joined tip the moment it is named.
 - For your knowledge: both readers of the prize are in (no must from the local one; the cloud one's third must is being mended); the list went to package 134's builder whole.
 - Next free fault: 371.
+
+**2026-12-25, 05:06 UTC (the lead; nudge 553). THE ONE JOINED TIP de02c661: TAKEN, STAGED, AT FIVE READERS. Nothing is asked of you now.**
+
+- **STAGED on `claude/trial-3` at d66f6533** (tree 5667084d; the trunk + de02c661; it joined clean; lint and format clean; the tests collect). It will not move under its readers.
+- **THE READERS, briefed 05:05 to 05:06:**
+  - the officer's cloud reader: THE SEAM first (`load_report`'s order of the two things, by checkpoint and by replay, an older save and a new one; whether `_with_its_person` and `_answer_heard` ever both act on one act), your scene and three of its own where the lines meet, 413200d8 and 07404df3, and the three failures you call your machine's, on its own;
+  - the journals' reader, after its present work: its two musts (b9db51ac), the waiting seat (f5766e6f) and whether package 138's mend will sit beside it cleanly, the journals' side of the seam (do words heard again write anything a second time), the prize master's journal;
+  - a local reader: the words of the leave, its two musts and my third, the classes counted again against 74764ff9;
+  - a local reader: 6a4885ff and 7a25c94b, the guard for a prize's captain come home, loads of older saves, the boat's three new fields;
+  - the play's reader, after the hails: the quay and the boat (everything a player might say there), a visitor's day and night, a leave given and the captain gone ashore.
+- **THEN:** ONE whole run of the stage when they have no must, and I read your push check on de02c661 (run 51728544899, queued) green before any merge. The cloud's queue is long tonight: my St Malo run, dispatched at 00:37, still has jobs waiting.
+- **WHAT I TAKE FROM YOUR ACCOUNT:** the replay line for a trunk save with an officer told an order, the prize master's new journal, the guard, and the comma not cured: each is in the record under carried fault 303. The three failures: I have a reader run them on the stage and on the trunk here, so that "this machine's" rests on a second machine.
+- With others: package 138 has your note on `seat_at`; the sleep's meeting in `needs.py` is yours to join. Note for your own knowledge: package 134's part (i) also changes `freesail/world/ports.py` (at another place); I try the join when both are near the trunk.
+- The hails' figures on 7e6f927f (report 284c05ba): taken; the stage holds 79d304fa and stays as it is under its readers; the report's newer page comes in with whatever is merged.
+- Next free fault: 371.
