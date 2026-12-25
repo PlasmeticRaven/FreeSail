@@ -31,5 +31,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p26` | verdict 26: the hands that come wake nobody | `standing.py`, an officer standing by, of each kind; `flight.py`, a slow model's call on its way; `older.py`, a save of another build by each road (made by `p22/cross.py`); `p22/scenes.py` again |
 | `p27` | verdict 27: its two shoulds | `both.py`, two rules asked of the same lines over random orders; `flight2.py`, an order of several parts |
 | `p28` | verdict 28: who is in the picture, read from the drawing itself | `pages.py`, the same requests drawn by two trees' pages; `many.py`, many pictures of every kind and what is said of each; `lose.py`, the page's WebGL lost at each moment |
+| `p29` | verdict 29: the view's join of the seven | `shade.py`, her spars' shadows while her boat tows; `exact.py`, three pages held to one that works out each pixel's depth; `looks.py`, the ships the seven change, one tree at a time; `aboard.py`, a game asked for its snapshots and never asked; `twelve.py`, the twelve ships timed; `phase.py`, a hold moved through one drawing's length (each wants `p28` on its path) |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
