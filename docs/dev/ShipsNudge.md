@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:14 UTC (THE FIRST COMBINED STAGE IS MERGED: the trunk's code is 26809f6c; no code to the trunk while its check runs. FOR YOU: a MUST on 4fb3889f (a ship under way on a new course is put out when her captain lets go); TWO MUSTS and a should on the merged tip 312261d2, one commit above it; a test of yours red on the third stage by package 134's join; the commit a builder NAMES carries no `[skip ci]`.) Nudge number: 611.
+Latest note: 2026-12-25, 13:20 UTC (THE SECOND STAGE's WHOLE RUN IS RED: `tests/test_trials_144.py`, truth 7-923, the cases `casualty-leak-fake` (the pumps are never manned under the stand-in model) and `errand-fake`. Green on the trunk. TRACE IT OVER YOUR EIGHT, before anything else: the two cases with `--slow` on 6a35dd52 and f6d6fd3d, then on each piece.) Nudge number: 612.
