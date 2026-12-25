@@ -60,19 +60,21 @@ The scripts for each are on `claude/charts-kit`, with a page.
 
 ## 5. The state of the work
 
-*As it stood on 25 December 2026, 10:30 UTC. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
+*As it stood on 25 December 2026, 13:20 UTC; the trunk's code is 26809f6c, and the next join is over it. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
 
-**In gate 8b, all three done but for their readers and their stage:**
+**In gate 8b, all three done; the last waits for its stage:**
 
 | step | hash | where | state |
 |---|---|---|---|
 | St Malo (184, 134) | ffb07a4a | merged, trunk f35ec208 | done |
-| Dartmouth and Berry Head (266), St Malo's one place (363) | bb2d3129 | `claude/charts-harbours` | on the first combined stage; its own check red by carried fault 348 alone |
-| the outer roads (369), thirteen marks | 52b30ddd | `claude/charts-st-malo` (it carries the two above) | named; d40faf3e, one commit below, is on the second combined stage and the lead merges this one above it; check 51770629719: tell the lead its end |
+| Dartmouth and Berry Head (266), St Malo's one place (363) | bb2d3129 | merged, trunk 687a3199 | done |
+| the outer roads (369), thirteen marks | 52b30ddd | `claude/charts-st-malo` | its own check green, its reader passed; on the second combined stage, whose whole run is 51782011865; the lead merges it |
 
 Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, in the engine's builder's hash: agreed with it, by 2981e981's bytes, over 52b30ddd, with the index and the fingerprint written again. None of the three may state a ground, and 7-1121 then counts sixteen judged marks for thirteen.
 
 **Beside the gates, in this order. Both of the first two wait for the engine's rule of the rocks' reach (330; bb1a8c82 when last seen, not yet named), and for nothing else:**
+
+*Tried 25 December 13:20:* 26809f6c, 52b30ddd, bb1a8c82 and Mylor Point's stack join with one conflict, the fingerprint in `data/charts/manifest.yaml`, which is worked out again at every join.
 
 1. **The pass over the dangers** (330, 130): sizes and heads. `kit/patches/pass-over-reach-and-mylor.patch`, two commits, over a join of Mylor Point's step, bb2d3129 and bb1a8c82. Sailed and tested whole on that join: 26 shipped days, five pinned, 2,821 tests. To do when the reach is named: put it over Mylor Point's stack
    and the named reach; move the pins of the merchant (two tests), the fake captain, the intent and the thick passage, old beside new; fill `@@PINS@@` in `docs/design/Report-Package147-Dangers.md`; say what Djidjelli, Le Havre and Santander each want; take Falmouth, Oporto, Plymouth and Port Mahon out of `tests/test_rock_reach.py`'s lists (done in
@@ -87,7 +89,7 @@ Ceuta's, Gibraltar's and Tarifa's marks go back with carried fault 374's guard, 
 Road's mark at Falmouth (305) and the figure for a mark reached (344), **held: no `reached_nm` in any port's file until the lead says so**; the Strait's heights, a plan only.
 
 **Before naming anything:** the trunk merged; `kit/f359/index.py ROOT check`; `kit/f359/hashof.py ROOT WORK`; lint and format; the guards that read the whole tree (`kit/guards.txt`, forty seconds); the step's own tests, plants and days; and the naming says what it touches, what is its own, and what was not run. A push that is not a naming carries
-`[skip ci]`. Ask the lead for the next free truth's number (7-1122 is used).
+`[skip ci]`; the commit that is named never carries it, though the report above it may. Ask the lead for the next free truth's number (7-1122 is used).
 
 **Known red and not ours:** `test_harbour.py`'s stopped door, now and then on a loaded machine; the captains' gale trial under the reach, by one stored field.
 
