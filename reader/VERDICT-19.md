@@ -10,7 +10,7 @@ None. By itself d40faf3e would have been NOT YET, for St Mary's ground: the red 
 
 **6c29ceea: my must is closed.** TRIED.
 - Ceuta's port file is the trunk's, byte for byte, here and on the stage. No data, code or test file holds the mark's id.
-- The three captains of VERDICT-18 were sailed again by night into Ceuta. None is refused, none has the false "at anchor". Each ends where it did before the marks: 22, 29 and 24 miles past. The logs have the same rows. They differ only where a refusal recites the names on the chart, which are more now.
+- The three captains of VERDICT-18 were sailed again by night into Ceuta. None is refused, none has the false "at anchor". Each ends where it did before the marks: 22, 29 and 24 miles past. The logs have the same rows. They differ only in the words of refusals that offer names from the chart ("it names…", "did you mean…"), since it has more names now.
 - The schooner was sailed on the stage and on 52b30ddd too: the same log.
 - Marked again, Ceuta is told by 7-1117 and by 7-1121.
 
