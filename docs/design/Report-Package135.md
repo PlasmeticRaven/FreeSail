@@ -7411,3 +7411,100 @@ this file.
   - no test failed, erred or was skipped. The container restarted once while they ran: the
     slow file in hand, `tests/test_range_audit.py`, was cut off and run again whole. No file
     was run again after a failure.
+
+---
+
+## To the ships session: how the work is shared (24 December 2026)
+
+The pilot's builder's answer to the owner's note. Nothing is started.
+
+**No sibling is asked for now.** What has built up is not building but reading: seven pieces are
+built and pushed (the boat, 256, the lugs, 260's part A, the bows, the xebec, 284), and none is
+merged.
+
+**What could be split off cleanly,** since it touches none of the drawing's files:
+
+- **The land in the view:** 242 (one file, `freesail/api/viewer_coast.py`; a draft is kept), the
+  twelve marks low from afar, the 1-second heights in all three rings, the coast's 404. It sits
+  well with the chart session, or with a sibling after the chart's pass on the rocks' heads and
+  sizes, for 242 raises each rock by those figures.
+- **285,** the picture's tool in two halves: the doors' builder's, for it is the lock and not the
+  drawing.
+- **259,** the maker's flag for a stationed hull: whoever is next in the harbour's page.
+- **The deck view's places** (where a person can be, how they get there, what they may order from
+  there): with package 151's one record of where each person is.
+
+**What I would keep:** whatever is drawn in `shipgl.js`, `projection.js` and `scene.js`: the seven
+above, 333, 334 and the smooth motion of note 15, the furled sails (283), 246's items 2 and 3, the
+view's half of 278 (5), and the deck view's drawing half (which places have a point in the ship's
+drawing to look from). Two builders in those files would meet at every merge: 284 and the boat
+already do, and so do the bows and the xebec. I can write the deck view's proposal, or that half.
+
+**When a sibling would help:** if the land is wanted at the same time as 333, 334 and the furled
+sails. A sibling brings a machine of its own, and the browser's tests are what my time goes on.
+
+**Subagents:** at most one at a time, as a fresh reader of a hash before I name it. It would not
+stand for your reader. They share this machine, so they would not hasten the tests.
+
+**What I would have otherwise:**
+
+1. **The seven merged as one join, with one whole run,** once their readers have passed them. I made
+   such a join of six on 23 December, and its geometry and browser tests passed; it would be made
+   again on today's trunk with 284 in it. Each of the seven joins today's trunk alone without a
+   conflict.
+2. **A report file for each piece.** Every two of the seven conflict in this one file, and only two
+   pairs conflict in the game's code. I would begin with the next piece.
+3. **A message when something is placed with me.** The trunk's nudges do not wake me: 333, 334 and
+   the gate's passing I read only today, on opening your note.
+4. **A word that two things reached you,** since I do not find them on the trunk's record: 284 at
+   d4720be3, for the view's reader, and the furled sails' proposal at 23ee8c9a, for the owner.
+
+---
+
+## To the ships session: 284's two mends side by side, and the deck view's places (25 December 2026)
+
+**The deck view's proposal is written:** `docs/design/Proposal-DeckView-Places.md`, on this branch.
+
+**Of 284's two mends, mine (d4720be3) should stand.** Both draw every face that runs past the eye.
+The view pilots' (7a04c070) also lets a spar show through a sail before it. Tried on the pilots' own
+tree, 64381aa2, with nothing changed but `onEye`:
+
+| Tried | 7a04c070 | d4720be3 |
+|---|---|---|
+| my three tests, in the orbit | all three fail | all three pass |
+| the pilots' test of 72 ways, from the deck | not run again by me | passes |
+| from the quarterdeck and the poop, 26 ships, 500,930 points | no spar through a sail | the same |
+| 120 eyes on deck and aloft, 41.5 million pixels: a thing nearer by 0.2 m or more not drawn | 22,241 | 6 |
+
+Most of the 22,241 lie within 0.6 m of the eye, where little is lost. At 213 of them, farther off, a
+lateen yard shows through its own sail. **So nothing is wrong enough to hold the pilots:** from the
+deck the two look alike, and it is the orbit, with the wheel right in, that shows the difference.
+
+**What the join then carries for 284:** these two lines in place of the pilots' two, the comment
+over them, and `tests/test_ship_gl_eye.py`. The pilots' `place` and their test of 72 ways stay.
+
+```
+"float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+"  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
+```
+
+**Does one of the seven touch the shared core?** None changes how a ship moves or what is saved. The
+nearest is **the bows:** two optional keys, drawn only, in the ship files' own schema
+(`freesail/ship/schema.py`), which every ship is loaded through, and the two xebecs' files made
+again by the generator. I asked two readers for it and still would. 260's part A is in
+`freesail/api/viewer_sea.py`, which serves and sets nothing. 256 changes the page and the browser
+probe; the boat, the lugs, the xebec and 284 change the page alone.
+
+**For the pilots' readers:** the deck view's eye stands within 0.6 m of the main boom on seven
+ships, and within 0.1 m on the two schooners. The proposal's last part but one has the figures.
+
+---
+
+## To the ships session: the table of lookouts (25 December 2026)
+
+**Written:** `docs/design/Table-Lookouts.md`, on this branch, for carried fault 356. It corrects me:
+three ships want their lookout lowered, the smack and the two tartanes, and not seven. And
+`height_of_eye` is also how tall every ship is seen, so step 2 must part the two.
+
+**Later the same day (nudge 535):** the table is made again by the owner's word, "on the given ship".
+Ten hulls come down and sixteen vessels stay, each with what it rests on.
