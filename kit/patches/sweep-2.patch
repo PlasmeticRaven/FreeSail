@@ -1,0 +1,804 @@
+From feaaf0d44ba5e248fad75b1472dfddc30c97b94c Mon Sep 17 00:00:00 2001
+From: the chart session <charts@freesail.invalid>
+Date: Fri, 25 Dec 2026 22:40:46 +0000
+Subject: [PATCH 2/3] The depth sweep, batch 2: ten roads where a seventy-four
+ had not room to swing [skip ci]
+
+The chart's share of carried fault 359. Le Havre, Porto Farina, Alderney,
+Ivica, the Maddalena, St Paul's Bay, Tabarka, Bizerta, Dunkirk and La Goletta
+go into their pilots' own water, where a seventy-four floats on her whole
+circle. Two figures come down, the Maddalena's to ten fathoms and Dunkirk's to
+seven; none is raised. La Rochelle's mark was moved and put back, for it lost
+more captains than its old one (carried fault 418). Data and tests; no tile is
+built.
+
+Report: docs/design/Report-Package147-DepthSweepBuilt.md
+
+---
+ data/charts/features/balearics.yaml           |  6 +--
+ data/charts/features/channel-east.yaml        | 14 +++----
+ data/charts/features/channel-mid.yaml         |  5 ++-
+ data/charts/features/ligurian-sea.yaml        | 10 ++---
+ data/charts/features/sicily.yaml              |  6 +--
+ data/charts/features/tunis-coast.index.json   |  6 +--
+ data/charts/features/tunis-coast.yaml         | 24 ++++++------
+ data/charts/manifest.yaml                     |  2 +-
+ data/ports/alderney.yaml                      | 11 ++++--
+ data/ports/bizerta.yaml                       | 16 +++++---
+ data/ports/dunkirk.yaml                       | 18 ++++++---
+ data/ports/ivica.yaml                         | 14 +++++--
+ data/ports/la-goletta.yaml                    | 17 +++++---
+ data/ports/le-havre.yaml                      |  9 ++++-
+ data/ports/maddalena.yaml                     | 14 +++++--
+ data/ports/porto-farina.yaml                  | 17 +++++---
+ data/ports/st-pauls-bay.yaml                  | 18 ++++++---
+ data/ports/tabarka.yaml                       | 22 +++++++----
+ data/scenarios/agincourt-sound.yaml           |  2 +-
+ .../Report-Package147-DepthSweepBuilt.md      | 39 +++++++++++++++++++
+ tests/test_known_truths.py                    | 10 +++--
+ tests/test_ports.py                           | 12 +-----
+ tools/audit_chart_known.yaml                  |  5 ---
+ 23 files changed, 188 insertions(+), 109 deletions(-)
+
+diff --git a/data/charts/features/balearics.yaml b/data/charts/features/balearics.yaml
+index 781de8c3972b5457f66ba993cecda823909c6612..5ce21bc5d46e523a9a7a25e163681e6a816aea32 100644
+--- a/data/charts/features/balearics.yaml
++++ b/data/charts/features/balearics.yaml
+@@ -73,14 +73,14 @@ features:
+   kind: anchorage
+   name: the harbour of Iviza
+   modern: Port d'Eivissa, the outer harbour between Dalt Vila and Botafoc
+-  lat_deg: 38.9095
+-  lon_deg: 1.444
++  lat_deg: 38.90730
++  lon_deg: 1.44560
+   height_m: 0
+   depth_fathoms: 6.9
+   bottom: oozy mud
+   source: 'Tofiño 1787, ''Entrada en el puerto de Iviza'', pp. 181 to 182: steer for the middle of the mouth, leaving Isla Grosa and Botafuego to starboard and Punta Ratyada and the Isla Negra to port, and in 7 or 8 brazas, which is the best, let go, the best bower to the SW, keeping nearer Isla Plana than the city, so as to give the end of a cable or hawser to it in hard easterly winds; in winter, when the N and NW blow hard, back the NE anchor, for they drag easily; the entry not to be attempted by night without much practice; Purdy 1826, p. 33, the same in English (''7 or 6 1/2 fathoms''); Michelot 1715 on the port of Ivica: very large, ''but the Ground is all Owzy Mudd'', the place to anchor near the island'
+   says: Anchored in the harbour of Iviza in seven or eight brazas, nearer Isla Plana than the town, the best bower to the south-west and a hawser ready for the island.
+-  fix: FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms)
++  fix: 'FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms); then 280 m south-south-east, into seven fathoms, Tofiño''s 7 or 8 brazas (5.1 before), and nearer the Isla Plana than the town; the chart has no Isla Plana, whose place is by judgement, 38.9125 N 1.4490 E, on the harbour''s north side where the land has since joined it (package 147, the depth sweep)'
+ - id: ivica-harbour-offing
+   kind: road
+   name: off the mouth of Ivica harbour
+diff --git a/data/charts/features/channel-east.yaml b/data/charts/features/channel-east.yaml
+index d53cdb8be72d21360d09fd7c4de67fb0e7f454fd..e5ce2854d83a766fbdaaa611bcf68446e61a7abd 100644
+--- a/data/charts/features/channel-east.yaml
++++ b/data/charts/features/channel-east.yaml
+@@ -1129,12 +1129,12 @@ features:
+     kind: anchorage
+     name: the road of Dunkirk
+     modern: Rade de Dunkerque
+-    lat_deg: 51.0619
+-    lon_deg: 2.3691
++    lat_deg: 51.06360
++    lon_deg: 2.35740
+     height_m: 0
+-    depth_fathoms: 8
++    depth_fathoms: 7
+     bottom: clay mixed with sand
+-    fix: "moved 660 m north to the grid's 7.4 m, inside the Brack"
++    fix: "moved 660 m north to the grid's 7.4 m, inside the Brack; then 840 m west-north-west, to Faden's western berth, in 6.8 fathoms, his 6, 7 or 8: it stood in four, in neither of his two; the berth close to the jetties is dry or shoal on this chart by the modern port; the ground is what he gives for the eastern berth, he naming none for this (package 147, the depth sweep)"
+     source: "Faden 1793, 'Dunkirk', p. 2: the road lies behind the Brack, a sand-bank which extends parallel to the shore 6 miles east and west and shelters ships from a N W, north and N E wind; you may anchor to the east of Dunkirk almost close to the jetties in 9 or 10 fathoms, very good holding ground, clay mixed with sand; and to the west in 6, 7 or 8 fathoms"
+     says: "The road of Dunkirk inside the Brack, seven to ten fathoms on clay and sand, the bank breaking the sea from the north."
+ 
+@@ -1636,12 +1636,12 @@ features:
+     kind: anchorage
+     name: the Little Road of Havre
+     modern: off Sainte-Adresse and the Havre
+-    lat_deg: 49.4949
+-    lon_deg: 0.0792
++    lat_deg: 49.49380
++    lon_deg: 0.07450
+     height_m: 0
+     depth_fathoms: 3.5
+     bottom: pebbles and oysters on clay
+-    fix: "moved 460 m to the grid's 3.6 m"
++    fix: "moved 460 m to the grid's 3.6 m; then 360 m west-south-west, into 3.4 fathoms, De Gaulle's three or four, still halfway from the Hève to the town (package 147, the depth sweep)"
+     source: "Faden 1793, 'Directions for the Roads of Havre, by Mons. De Gaulle', pp. 18 to 19: the Little Road but half a league from the harbour, S S E from Cape la Heve; halfway between La Heve and Havre anchor in 3 or 4 fathoms at low water; the bottom all pebbles and oysters on clay, good hold, but cables are cut in a very little time, and ships moor there only for one tide"
+     says: "The Little Road of Havre between the Hève and the town, three or four fathoms on pebbles and oysters that cut a cable: a berth for one tide, to wait the water for the harbour."
+ 
+diff --git a/data/charts/features/channel-mid.yaml b/data/charts/features/channel-mid.yaml
+index 7af480f4c9238108464c5ebaed75e9d4f0e69bff..5ec7070040f2d50aa4e071a1b2c5aa3554b3a58c 100644
+--- a/data/charts/features/channel-mid.yaml
++++ b/data/charts/features/channel-mid.yaml
+@@ -672,13 +672,14 @@ features:
+     kind: anchorage
+     name: Braye Road
+     modern: Braye Harbour (before the breakwater)
+-    lat_deg: 49.7285
+-    lon_deg: -2.1945
++    lat_deg: 49.72910
++    lon_deg: -2.19190
+     height_m: 0
+     depth_fathoms: 6
+     bottom: "fine clean sand"
+     source: "White 1835, 'Alderney', p. 120: the Road of Braye lies before the lower town, a fine sandy bottom with 5 to 10 fathoms, seldom used but as preparatory to entering the pier, not safe in winter for the ground-swell; p. 121: tail clear with 80 fathoms of cable; the pier 408 feet long, both harbours dry at low water neaps"
+     says: "Braye Road before the little town of Alderney, five to ten fathoms on clean sand: a place to wait for the tide into the pier, not to lie in, for the ground-swell comes in without warning."
++    fix: 'moved 200 m east-north-east, into 7.2 fathoms, White''s five to ten (3.6 before) (package 147, the depth sweep)'
+ 
+   - id: braye
+     kind: town
+diff --git a/data/charts/features/ligurian-sea.yaml b/data/charts/features/ligurian-sea.yaml
+index df6a0900d7cc97b4ddf687783415e1537a1b26fb..49dc7a79ac14a75318c7b76062e6fbce9b7e48a5 100644
+--- a/data/charts/features/ligurian-sea.yaml
++++ b/data/charts/features/ligurian-sea.yaml
+@@ -1393,14 +1393,14 @@ features:
+     kind: anchorage
+     name: Agincourt Sound
+     modern: 'Rada di Mezzo Schifo, Palau'
+-    lat_deg: 41.187
+-    lon_deg: 9.379
++    lat_deg: 41.18830
++    lon_deg: 9.37350
+     height_m: 0
+-    depth_fathoms: 12
++    depth_fathoms: 10
+     bottom: weed; good holding ground
+-    fix: 'laid from the Admiralty''s bearing (Punta Sardegna 331 degrees true, a quarter mile off the shore SE of Punta Stropello) and the Derrotero''s (S.S.E. of punta Cerdeña, W.S.W. of fort San Jorge); the sounding not checked against a grid'
++    fix: 'laid from the Admiralty''s bearing (Punta Sardegna 331 degrees true, a quarter mile off the shore SE of Punta Stropello) and the Derrotero''s (S.S.E. of punta Cerdeña, W.S.W. of fort San Jorge); the sounding not checked against a grid; then sounded, and moved 480 m west-north-west onto the Admiralty''s bearing, 450 m off the shore, in ten fathoms: the Derrotero''s 10 and 12, where the mark had 6.4 and said twelve (package 147, the depth sweep)'
+     source: 'James 1837, vol. 3, pp. 177-178: on 31 October 1803 the whole squadron anchored without an accident in Agincourt sound, under the Sardinian shore, a noble harbour formed by an indented bay, defended to the northward by St Estevan, Spargiotou, Magdalena and Cibrera; Captain Ryves of the Agincourt surveyed the islands in 1802 and Lord Nelson named the anchorage; Purdy 1826, p. 89: hauling round Point Liche in 15 or 16 fathoms, land-locked; the anchoring-ground is extremely good; the N.W. wind blows with great violence; the water rises and falls about 3 feet; Smyth 1828, p. 248: the berth to be preferred is at the Mezzo Schifo, S.W. of the town, near the Pararau, good for watering, wood cut close by; Derrotero 1849, p. 150: la rada de Agincurt, able to hold a squadron, anchor in 10 and 12 fathoms S.S.E. of punta Cerdeña and W.S.W. of fort San Jorge on San Stefano, sheltered from all seas and winds; Admiralty 1913, pp. 640-641: Rada di Mezzo Schifo (Agincourt road), 11 fathoms over weed, holding good, bad in the northern part'
+-    says: 'Agincourt Sound, Lord Nelson''s anchorage under the Sardinian shore, land-locked in twelve fathoms, weed and good holding ground; the north-wester comes down off the hills very hard.'
++    says: 'Agincourt Sound, Lord Nelson''s anchorage under the Sardinian shore, land-locked in ten fathoms, weed and good holding ground; the north-wester comes down off the hills very hard.'
+ 
+   - id: mezzo-passo-rocks
+     kind: rock
+diff --git a/data/charts/features/sicily.yaml b/data/charts/features/sicily.yaml
+index 7b4067f223f9e5639d038fc6f9640b019889e53a..64beec9e4690f78855b31f31bfa1c1e08b030b0f 100644
+--- a/data/charts/features/sicily.yaml
++++ b/data/charts/features/sicily.yaml
+@@ -208,9 +208,9 @@ features:
+     kind: anchorage
+     name: St Paul's Bay
+     modern: 'St Paul''s Bay'
+-    lat_deg: 35.9486
+-    lon_deg: 14.4080
+-    fix: 'moved 180 m to the grid''s water of about the pilot''s depth'
++    lat_deg: 35.95430
++    lon_deg: 14.40190
++    fix: 'moved 180 m to the grid''s water of about the pilot''s depth; then 840 m north-west, off the other shore, abreast the little harbour that Purdy has on the starboard hand going in, in 9.1 fathoms, his ten to six; which harbour he means is by judgement, the chart having none: Mistra, 35.9575 N 14.3915 E (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 8
+     bottom: soft mud and clay
+diff --git a/data/charts/features/tunis-coast.index.json b/data/charts/features/tunis-coast.index.json
+index 79892610b12ee3acdcb64cec5a63703e13dd4574..a3781ade00c7abe48b86913b04a486679702495c 100644
+--- a/data/charts/features/tunis-coast.index.json
++++ b/data/charts/features/tunis-coast.index.json
+@@ -33,12 +33,12 @@
+ "jebel-ishkeul"
+ ],
+ "148,40": [
+-"porto-farina",
+-"porto-farina-road"
++"porto-farina"
+ ],
+ "148,41": [
+ "cape-farina",
+-"plana"
++"plana",
++"porto-farina-road"
+ ],
+ "148,43": [
+ "zembra",
+diff --git a/data/charts/features/tunis-coast.yaml b/data/charts/features/tunis-coast.yaml
+index 3116e9dd15b1e816f276600dd5d9a9e8621d39e1..97ea868881cc2fa9aa0692f95a37b813c10dbb3d 100644
+--- a/data/charts/features/tunis-coast.yaml
++++ b/data/charts/features/tunis-coast.yaml
+@@ -131,9 +131,9 @@ features:
+     kind: anchorage
+     name: the road of Tabarka
+     modern: 'the anchorage east of Tabarka island'
+-    lat_deg: 36.9593
+-    lon_deg: 8.7713
+-    fix: 'moved 498 m to the grid''s water of half the pilot''s depth'
++    lat_deg: 36.96100
++    lon_deg: 8.77470
++    fix: 'moved 498 m to the grid''s water of half the pilot''s depth; then 360 m east-north-east, into 7.2 fathoms, Bérard''s 7 to 9 brasses, nine tenths of a mile from the island; the Derrotero''s half a mile cannot be kept, for the chart has a fathom at the most there (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 8
+     bottom: fine sand with weed
+@@ -264,9 +264,9 @@ features:
+     kind: anchorage
+     name: the road of Bizerta
+     modern: 'the bay of Bizerte east of the old town'
+-    lat_deg: 37.2849
+-    lon_deg: 9.8990
+-    fix: 'moved 971 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the modern port''s works are the grid''s land'
++    lat_deg: 37.28170
++    lon_deg: 9.90760
++    fix: 'moved 971 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the modern port''s works are the grid''s land; then 840 m east-south-east, into 8.5 fathoms, the Derrotero''s 9 or 10 brazas, and east of the bastion as he has it, where it stood north-east (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 8
+     bottom: fine sand and weed
+@@ -336,9 +336,9 @@ features:
+     kind: anchorage
+     name: the road of Porto Farina
+     modern: 'the anchorage off Ghar el Melh, south of Cap Farina'
+-    lat_deg: 37.1524
+-    lon_deg: 10.2469
+-    fix: 'moved 1,724 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the shore has silted since the period'
++    lat_deg: 37.14680
++    lon_deg: 10.25000
++    fix: 'moved 1,724 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the shore has silted since the period; then 680 m south-south-east, into 5.4 fathoms, the Derrotero''s five or six (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 5
+     bottom: fine sand
+@@ -384,9 +384,9 @@ features:
+     kind: anchorage
+     name: the road of Tunis
+     modern: 'the bay of Tunis off La Goulette'
+-    lat_deg: 36.8260
+-    lon_deg: 10.3400
+-    fix: 'placed by Purdy''s bearings made true (his magnetic NNE 1/2 E or NE by N for Cape Carthage, NW by W to W for the Goletta, the variation about 17 W then): the cape 10 and the Goletta 254 true; the grid''s 6.1 m, half the pilot''s depth and more (the modern bay shoaler)'
++    lat_deg: 36.81380
++    lon_deg: 10.34070
++    fix: 'placed by Purdy''s bearings made true (his magnetic NNE 1/2 E or NE by N for Cape Carthage, NW by W to W for the Goletta, the variation about 17 W then): the cape 10 and the Goletta 254 true; the grid''s 6.1 m, half the pilot''s depth and more (the modern bay shoaler); then 1,360 m south, into five fathoms, Purdy''s five to six: the cape 7 true, four degrees short of his bearing, and the Goletta 278, within his (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 5
+     bottom: soft mud
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 7d6ae4155d5d52248c5b1b2f579b3d97d2b9eba9..22f75a8129179a19ef2178be2a86629bc9147495 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: e9ed09e2ac92ce19
++build_hash: 114fafc6eb7b9b54
+ levels:
+   '0':
+     cell_sec: 150.0
+diff --git a/data/ports/alderney.yaml b/data/ports/alderney.yaml
+index 4d666cb893472628e178a71ddeca788cbfc82874..331faf8189c35bafffae2f05c295f8120980b3eb 100644
+--- a/data/ports/alderney.yaml
++++ b/data/ports/alderney.yaml
+@@ -22,6 +22,9 @@
+ #
+ # The market is the island's small one, with the smugglers' entrepôt that Alderney shared
+ # with Guernsey; FROM MEMORY and JUDGEMENT, sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). White's words are kept, before
++# the lower town in 5 to 10 fathoms: from 3.6 fathoms, 200 m east-north-east into 7.2.
+ 
+ id: alderney
+ name: Alderney
+@@ -32,14 +35,14 @@ datum: unverified   # Bellin's sheet of the islands has no plan of Braye; the gr
+ outer_road:
+   feature: braye-road
+   name: Braye Road
+-  lat_deg: 49.7285
+-  lon_deg: -2.1945
++  lat_deg: 49.72910
++  lon_deg: -2.19190
+   depth_fathoms: 6
+ anchorage:
+   feature: braye-road
+   name: Braye Road
+-  lat_deg: 49.7285
+-  lon_deg: -2.1945
++  lat_deg: 49.72910
++  lon_deg: -2.19190
+   depth_fathoms: 6
+ mooring:
+   name: Braye pier
+diff --git a/data/ports/bizerta.yaml b/data/ports/bizerta.yaml
+index 7a030ba192c46006688b4e84b69998a5f48b0f85..b56773b1e7ce81940b9c95ce3e97a5f0303f384d 100644
+--- a/data/ports/bizerta.yaml
++++ b/data/ports/bizerta.yaml
+@@ -16,6 +16,10 @@
+ # The datum: UNVERIFIED; the canal and lake as the modern French arsenal dredged them are the grid's.
+ #
+ # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
++#
++# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's words are kept,
++# a long mile east of the bastion of the Marina, 9 or 10 brazas: from 4.1 fathoms north-east of
++# the town, 840 m east-south-east into 8.5.
+ 
+ id: bizerta
+ name: Bizerta
+@@ -26,19 +30,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: bizerta-road
+   name: the bay of Bizerta
+-  lat_deg: 37.2849
+-  lon_deg: 9.8990
++  lat_deg: 37.28170
++  lon_deg: 9.90760
+   depth_fathoms: 8
+ anchorage:
+   feature: bizerta-road
+   name: the road of Bizerta
+-  lat_deg: 37.2849
+-  lon_deg: 9.8990
++  lat_deg: 37.28170
++  lon_deg: 9.90760
+ mooring:
+   feature: bizerta-road
+   name: east of the Marina bastion, a long mile off
+-  lat_deg: 37.2849
+-  lon_deg: 9.8990
++  lat_deg: 37.28170
++  lon_deg: 9.90760
+   depth_fathoms: 8
+   bottom: fine sand and weed
+ shore:
+diff --git a/data/ports/dunkirk.yaml b/data/ports/dunkirk.yaml
+index 332d92c67b803b62ae6b65d3522cd7624398ac5f..c55f9c854fde2849b4972fa1d3dcaa9dfd679299 100644
+--- a/data/ports/dunkirk.yaml
++++ b/data/ports/dunkirk.yaml
+@@ -22,6 +22,12 @@
+ # the invasion flotilla lay here (from memory; noted, not modelled). The grid's shore west
+ # of the town is the modern port's (Port Ouest), land in the tiles where the Splinter's
+ # sands and the shore of Mardick were in 1805. Prices JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Faden has two berths, east of
++# the town "almost close to the jetties" in 9 or 10 fathoms, clay mixed with sand, and west of it
++# in 6, 7 or 8. The mark stood in neither, in 4.0. The eastern is dry or shoal on this chart by
++# the modern port, so it is the western, 840 m west-north-west, in 6.8, and its figure is seven,
++# for eight. The ground is the eastern berth's, since he names none for the western.
+ 
+ id: dunkirk
+ name: Dunkirk
+@@ -32,15 +38,15 @@ datum: unverified   # no period sheet read; SHOM's RAM BMVE 0.60 m for a patch
+ outer_road:
+   feature: dunkirk-road
+   name: the road of Dunkirk
+-  lat_deg: 51.0619
+-  lon_deg: 2.3691
+-  depth_fathoms: 8
++  lat_deg: 51.06360
++  lon_deg: 2.35740
++  depth_fathoms: 7
+ anchorage:
+   feature: dunkirk-road
+   name: the road of Dunkirk
+-  lat_deg: 51.0619
+-  lon_deg: 2.3691
+-  depth_fathoms: 8
++  lat_deg: 51.06360
++  lon_deg: 2.35740
++  depth_fathoms: 7
+ mooring:
+   name: the harbour between the jetties
+   lat_deg: 51.0430     # within the jetties' mouth (judgement)
+diff --git a/data/ports/ivica.yaml b/data/ports/ivica.yaml
+index e4fc1c1b672a945ffd97e2559d0b46645c363a93..f225eaf378a6efbd95664e9c6028c95c49a4035f 100644
+--- a/data/ports/ivica.yaml
++++ b/data/ports/ivica.yaml
+@@ -20,6 +20,12 @@
+ #
+ # The stance. Ivica is Spain's: hostile to a King's ship from December 1804, open to a
+ # neutral. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, 7 or 8
++# brazas and nearer the Isla Plana than the town: from 5.1 fathoms, 280 m south-south-east into
++# 7.0. By judgement: the chart has no Isla Plana, which the modern harbour's north side has taken
++# in, and it is reckoned at 38.9125 N 1.4490 E; the mark is 650 m from there and 830 from the
++# castle.
+ 
+ id: ivica
+ name: Ivica
+@@ -35,13 +41,13 @@ outer_road:
+ anchorage:
+   feature: ivica-harbour-anchorage
+   name: the harbour of Ivica
+-  lat_deg: 38.9095
+-  lon_deg: 1.4440
++  lat_deg: 38.90730
++  lon_deg: 1.44560
+ mooring:
+   feature: ivica-harbour-anchorage
+   name: in the harbour of Ivica, nearer the Isla Plana than the town
+-  lat_deg: 38.9095
+-  lon_deg: 1.4440
++  lat_deg: 38.90730
++  lon_deg: 1.44560
+   depth_fathoms: 7
+   bottom: oozy mud       # Michelot 1715: "the Ground is all Owzy Mudd"
+   deep_draught_ft: 18    # judgement: seven or eight brazas, the best
+diff --git a/data/ports/la-goletta.yaml b/data/ports/la-goletta.yaml
+index 7a1b009777c42f5823d8ab68425fcb61fb56f00b..55fc14b46936212a2a360e213620352575bd6f73 100644
+--- a/data/ports/la-goletta.yaml
++++ b/data/ports/la-goletta.yaml
+@@ -21,6 +21,11 @@
+ # The datum: UNVERIFIED; the modern canal and port of La Goulette in the grid.
+ #
+ # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Purdy's (W. Smith's) depth is
++# kept, 5 to 6 fathoms, and the Goletta between north-west by west and west by compass: from 3.3
++# fathoms, 1,360 m south into 5.0. Cape Carthage bears 7 degrees true, four short of his
++# north-north-east half east. The bay has shoaled since: his depth lies farther out.
+ 
+ id: la-goletta
+ name: the Goletta, the road of Tunis
+@@ -31,19 +36,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: tunis-road
+   name: the bay of Tunis
+-  lat_deg: 36.8260
+-  lon_deg: 10.3400
++  lat_deg: 36.81380
++  lon_deg: 10.34070
+   depth_fathoms: 5
+ anchorage:
+   feature: tunis-road
+   name: the road of Tunis
+-  lat_deg: 36.8260
+-  lon_deg: 10.3400
++  lat_deg: 36.81380
++  lon_deg: 10.34070
+ mooring:
+   feature: tunis-road
+   name: off the Goletta, moored east and west
+-  lat_deg: 36.8260
+-  lon_deg: 10.3400
++  lat_deg: 36.81380
++  lon_deg: 10.34070
+   depth_fathoms: 5
+   bottom: soft mud
+ shore:
+diff --git a/data/ports/le-havre.yaml b/data/ports/le-havre.yaml
+index ec34430d921ade1c2399ca81b31459087505e72f..9b09570cc15fd176d490ab9ff1c03e2fe1064f40 100644
+--- a/data/ports/le-havre.yaml
++++ b/data/ports/le-havre.yaml
+@@ -28,6 +28,11 @@
+ # here, the batteries of the Heve and of the jetties covering the road (from memory; noted,
+ # not modelled). The market is the colonial trade the blockade has strangled: sugar,
+ # coffee and cotton dear, Norman produce cheap; FROM MEMORY and JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). De Gaulle's words are kept,
++# "halfway between La Heve and Havre ... in 3 or 4 fathoms at low water": from 1.9 fathoms, where
++# a frigate had not her circle, 360 m west-south-west into 3.4, a mile from the cape and a mile
++# and a fifth from the town.
+ 
+ id: le-havre
+ name: the Havre
+@@ -44,8 +49,8 @@ outer_road:
+ anchorage:
+   feature: havre-little-road
+   name: the Little Road of Havre
+-  lat_deg: 49.4949
+-  lon_deg: 0.0792
++  lat_deg: 49.49380
++  lon_deg: 0.07450
+   depth_fathoms: 3.5
+ mooring:
+   name: the harbour within the jetties
+diff --git a/data/ports/maddalena.yaml b/data/ports/maddalena.yaml
+index 9b078bf8481a2ec5ac3a84c702cf85fc8f788c5d..c6a3e80f10cfd59afe907423b2fde24134a88883 100644
+--- a/data/ports/maddalena.yaml
++++ b/data/ports/maddalena.yaml
+@@ -17,6 +17,12 @@
+ # The stance. The King of Sardinia's, at peace with Britain and France: neutral to a King's
+ # ship and to an American, open to his own; the British fleet's watering and refreshment in
+ # 1803 to 1805. No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). The pilots' words are kept: the
++# Derrotero's 10 and 12 fathoms south-south-east of Punta Sardegna and west-south-west of Fort San
++# Giorgio, and the Admiralty's of 1913, the point 331 degrees true, a quarter of a mile off the
++# shore. The mark was east of both bearings, in 6.4 fathoms; it is 480 m west-north-west, in 9.9,
++# and its figure is ten, for twelve.
+ 
+ id: maddalena
+ name: the Maddalena
+@@ -39,9 +45,9 @@ outer_road:
+ anchorage:
+   feature: agincourt-sound
+   name: Agincourt Sound
+-  lat_deg: 41.1870
+-  lon_deg: 9.3790
+-  depth_fathoms: 12
++  lat_deg: 41.18830
++  lon_deg: 9.37350
++  depth_fathoms: 10
+ mooring:
+   name: off the Cala Gavetta
+   lat_deg: 41.2100     # the grid's 5 m before the village (judgement)
+@@ -72,7 +78,7 @@ pilot:
+   words:
+     channel: "From the west, come in between the Barelino isles and Spargi and the Sardinian shore, leaving Spargiotto and the Paganetto rocks on the hand they lie, and haul round Point Liche in fifteen or sixteen fathoms into the sound. From the east, beware the Monks and the reef the Excellent struck in 1804, and come in by Biche island's channel only with a fair wind."
+     marks: "The Magdalena's high rocky island and its village on the Cala Gavetta; St Estevan and its fort; Caprera to the east; the Bear rock on Capo d'Orso over the Sardinian shore; Monte Limbara far inland."
+-    anchorage: "In Agincourt Sound the ship lies land-locked in twelve fathoms, the anchoring-ground extremely good; the berth to be preferred is at the Mezzo Schifo, south-west of the town, handy for watering at the Pararau and wood cut close by. The north-wester comes down off the hills with great violence: veer cable."
++    anchorage: "In Agincourt Sound the ship lies land-locked in ten fathoms, the anchoring-ground extremely good; the berth to be preferred is at the Mezzo Schifo, south-west of the town, handy for watering at the Pararau and wood cut close by. The north-wester comes down off the hills with great violence: veer cable."
+     tide: "The water rises and falls about three feet, more with the wind than with the moon; the current round Point Liche runs nearly two miles and a half an hour."
+ 
+ tide:
+diff --git a/data/ports/porto-farina.yaml b/data/ports/porto-farina.yaml
+index 713f622184e801a8510b7a87beec1dd673867c23..f512b934f72c68bfe8ab9d775b31955eb485614c 100644
+--- a/data/ports/porto-farina.yaml
++++ b/data/ports/porto-farina.yaml
+@@ -16,6 +16,11 @@
+ # grid's, and the road's mooring stands at the nearest water of its depth.
+ #
+ # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
++#
++# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's depth is kept,
++# 5 or 6 brazas: from 2.5 fathoms, where a frigate had not her circle, 680 m south-south-east into
++# 5.4. His "long mile off the beach" cannot be measured on this chart, whose shore the river has
++# carried out since: the mark is 1,100 m from it.
+ 
+ id: porto-farina
+ name: Porto Farina
+@@ -26,19 +31,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: porto-farina-road
+   name: the road of Porto Farina
+-  lat_deg: 37.1524
+-  lon_deg: 10.2469
++  lat_deg: 37.14680
++  lon_deg: 10.25000
+   depth_fathoms: 5
+ anchorage:
+   feature: porto-farina-road
+   name: the road of Porto Farina
+-  lat_deg: 37.1524
+-  lon_deg: 10.2469
++  lat_deg: 37.14680
++  lon_deg: 10.25000
+ mooring:
+   feature: porto-farina-road
+   name: east of the fort on the left-hand point, a long mile off
+-  lat_deg: 37.1524
+-  lon_deg: 10.2469
++  lat_deg: 37.14680
++  lon_deg: 10.25000
+   depth_fathoms: 5
+   bottom: fine sand
+ shore:
+diff --git a/data/ports/st-pauls-bay.yaml b/data/ports/st-pauls-bay.yaml
+index f7418ba2b49214b2a8a7adbf08edf0684169d191..c189038700b05d5f052736070a57d7407bee0194 100644
+--- a/data/ports/st-pauls-bay.yaml
++++ b/data/ports/st-pauls-bay.yaml
+@@ -10,6 +10,12 @@
+ # and 445); the holder outside the walls during the blockade JUDGEMENT. No yard: the
+ # merchants' stores and Valletta's yard at hand. Prices FROM MEMORY or JUDGEMENT, in
+ # sterling; Malta's trade (Purdy 1826, pp. 159 to 160) with the small place's own.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Purdy's words are kept,
++# "abreast the little harbour on the starboard hand going in", 10 to 6 fathoms. The mark was under
++# the other shore, in 4.8; it is 840 m north-west, in 9.1. By judgement: Purdy does not name the
++# harbour and the chart has none, and it is taken for Mistra's, at 35.9575 N 14.3915 E, half a
++# mile west-north-west of the mark.
+ 
+ id: st-pauls-bay
+ name: St Paul's Bay
+@@ -23,19 +29,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: st-pauls-bay
+   name: the mouth of St Paul's Bay
+-  lat_deg: 35.9486
+-  lon_deg: 14.4080
++  lat_deg: 35.95430
++  lon_deg: 14.40190
+   depth_fathoms: 8
+ anchorage:
+   feature: st-pauls-bay
+   name: St Paul's Bay
+-  lat_deg: 35.9486
+-  lon_deg: 14.4080
++  lat_deg: 35.95430
++  lon_deg: 14.40190
+ mooring:
+   feature: st-pauls-bay
+   name: St Paul's Bay, abreast the little harbour
+-  lat_deg: 35.9486
+-  lon_deg: 14.4080
++  lat_deg: 35.95430
++  lon_deg: 14.40190
+   depth_fathoms: 8
+   bottom: soft mud and clay
+ shore:
+diff --git a/data/ports/tabarka.yaml b/data/ports/tabarka.yaml
+index c1691e108beb3b8075d4eb9e8529828b014159ed..c2933f1d8919ba038b0a7288ab4455fbf837d472 100644
+--- a/data/ports/tabarka.yaml
++++ b/data/ports/tabarka.yaml
+@@ -16,6 +16,12 @@
+ # The datum: UNVERIFIED; the modern port of Tabarka in the grid.
+ #
+ # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade. Decision 67: the nation dated from the Bey's taking of the island (1738), the Lomellini's before.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, the distance. The Derrotero anchors half a mile east of the island in 9 or 10 brazas, and
++# Bérard in 7 to 9 brasses: at half a mile the chart has a fathom at the most, and the mark is
++# nine tenths of a mile off, in 7.2 (4.0 before). The Admiralty's survey of 1913 (p. 418) has 5 to
++# 7 half a mile off the beach, so the old depths may be long, or the bay has shoaled.
+ 
+ id: tabarka
+ name: Tabarka
+@@ -27,19 +33,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: tabarka-road
+   name: off Tabarka
+-  lat_deg: 36.9593
+-  lon_deg: 8.7713
++  lat_deg: 36.96100
++  lon_deg: 8.77470
+   depth_fathoms: 8
+ anchorage:
+   feature: tabarka-road
+   name: the road of Tabarka
+-  lat_deg: 36.9593
+-  lon_deg: 8.7713
++  lat_deg: 36.96100
++  lon_deg: 8.77470
+ mooring:
+   feature: tabarka-road
+-  name: east of the island, half a mile off
+-  lat_deg: 36.9593
+-  lon_deg: 8.7713
++  name: east of the island, nine tenths of a mile off
++  lat_deg: 36.96100
++  lon_deg: 8.77470
+   depth_fathoms: 8
+   bottom: fine sand with weed
+ shore:
+@@ -66,7 +72,7 @@ pilot:
+   words:
+     channel: "Never try the channel inside the island: its bottom is a bar of rocks, and a ledge from the main always shows breakers in a northerly."
+     marks: "The barren island crowned with the Genoese castle and its four or five towers, near joined to the main by its bank of sand; the corn magazines on the main."
+-    anchorage: "Anchor east of the island half a mile off, the main seen past the sentry box of its south point, in eight fathoms of fine sand and weed: very good holding, good in a westerly, open to the north. Fire a gun and a pilot comes off."
++    anchorage: "Anchor east of the island, near a mile off, the main seen past the sentry box of its south point, in eight fathoms of fine sand and weed: very good holding, good in a westerly, open to the north. Fire a gun and a pilot comes off."
+     tide: "No tide to speak of; two miles off the set is slow to the north-north-west."
+ 
+ tide:
+diff --git a/data/scenarios/agincourt-sound.yaml b/data/scenarios/agincourt-sound.yaml
+index 356960b94a0d83d6f3068bc52a98b3a529e0aa65..384ad7d8d8ea0845cd1cbd91ec93a57f42eedf8b 100644
+--- a/data/scenarios/agincourt-sound.yaml
++++ b/data/scenarios/agincourt-sound.yaml
+@@ -41,7 +41,7 @@
+ name: The Gulf of Lion, from the Maddalena to look into Toulon and back
+ seed: 7
+ start: 1805-05-20T17:00
+-position: {lat_deg: 41.1870, lon_deg: 9.3790}   # Agincourt Sound (features/ligurian-sea.yaml's `agincourt-sound`)
++position: {lat_deg: 41.1870, lon_deg: 9.3790}   # Agincourt Sound (features/ligurian-sea.yaml's `agincourt-sound` till package 147's depth sweep, which has the mark 480 m to the west-north-west)
+ chart: atlantic-east
+ nation: britain
+ ship:
+diff --git a/docs/design/Report-Package147-DepthSweepBuilt.md b/docs/design/Report-Package147-DepthSweepBuilt.md
+index 32449c882426ec3855a3c7c8552e313d0009d698..aecde56ff5bcd35ae77136d85991d3ddb75f395e 100644
+--- a/docs/design/Report-Package147-DepthSweepBuilt.md
++++ b/docs/design/Report-Package147-DepthSweepBuilt.md
+@@ -37,3 +37,42 @@ Both were on the list of truth 7-1123, which holds that a brig floats on her who
+ Its mark stands at the edge of the river's deep, in 4.3 fathoms for a figure of six. Faden (1793, p. 44) has the ships lie "above the point on the other side ... in 6 or 7 fathoms", which on the chart is 160 m west, in 6.5, where 20 hulls of 21 float on their whole circle for 5. It was moved there, with one mark more in the way in, by the deep south of the castle; and to a second place, 48.67130 N 3.88136 W. Each lost the same ship that the old mark did not: the merchant brig in a northerly, who steers straight for the next mark once a short one is near enough, and took the ground a third of a mile short. Two of six were lost, for one at the old mark. So the mark, its way in and its figure are as they were, on both truths' lists with the reason, till how a captain comes to an anchor is mended.
+ 
+ **Tests changed by design, for a reader to pass:** the list of truth 7-1123 loses San Sebastian de la Gomera and Collo; Morlaix and Santa Cruz de Tenerife keep their places there, each with its reason in place of "the depth sweep". Nothing else that a test asks is changed by this batch.
++
++## Batch 2: ten where a seventy-four had not room to swing
++
++At Le Havre and Porto Farina a frigate had not her whole circle either. All ten marks moved, and a seventy-four floats on hers at every one; a three-decker at eight.
++
++| road | moved | fathoms, before and now | figure | hulls of 21 that float on their whole circle, before and now | captains lost, of six, before and now | by whose words |
++|---|---|---|---|---|---|---|
++| Le Havre, the Little Road | 360 m WSW | 1.9, 3.4 | 3½ | 15, 20 | 1, 0 | halfway between La Hève and Havre, 3 or 4 fathoms at low water (de Gaulle, in Faden 1793, pp. 18–19) |
++| Porto Farina | 680 m SSE | 2.5, 5.4 | 5 | 16, 21 | 0, 0 | east of the fort, 5 or 6 brazas (Derrotero 1849, p. 267) |
++| Alderney, Braye | 200 m ENE | 3.6, 7.2 | 6 | 17, 20 | 1, 1 | before the lower town, 5 to 10 (White 1835, p. 120) |
++| Ivica | 280 m SSE | 5.1, 7.0 | 6.9 | 17, 21 | 3, 3 | nearer the Isla Plana than the town, 7 or 8 brazas (Tofiño 1787, pp. 181–182) |
++| Maddalena, Agincourt Sound | 480 m WNW | 6.4, 9.9 | **10 for 12** | 17, 21 | 6, 5 | SSE of Punta Sardegna, WSW of Fort San Giorgio, 10 and 12 (Derrotero, p. 150); the point at 331°, a quarter of a mile off (Admiralty 1913, p. 641) |
++| St Paul's Bay | 840 m NW | 4.8, 9.1 | 8 | 18, 21 | 2, 2 | abreast the little harbour on the starboard hand going in, 10 to 6 (Purdy 1826, p. 164) |
++| Tabarka | 360 m ENE | 4.0, 7.2 | 8 | 17, 21 | 1, 1 | 7 to 9 brasses (Bérard 1837, p. 142) |
++| Bizerta | 840 m ESE | 4.1, 8.5 | 8 | 18, 21 | 0, 0 | a long mile east of the Marina bastion, 9 or 10 brazas (Derrotero, p. 266) |
++| Dunkirk | 840 m WNW | 4.0, 6.8 | **7 for 8** | 18, 21 | 4, 3 | west of the town, 6, 7 or 8 (Faden, p. 2) |
++| La Goletta | 1,360 m S | 3.3, 5.0 | 5 | 17, 21 | 4, 3 of 18 | the Goletta between NW by W and W by compass, 5 to 6 (W. Smith, in Purdy, p. 334) |
++
++- **What is lost at Tabarka:** the distance. The Derrotero anchors half a mile east of the island, where the chart has a fathom at the most. The mark is nine tenths of a mile off, and the pilot in the game says "near a mile".
++- **Dunkirk's ground** stays "clay mixed with sand", which Faden gives for the eastern berth; he names none for the western. The mark stood in neither. The eastern, "almost close to the jetties", is dry or shoal on this chart by the modern port, so the game's pilot names the western first now.
++- **By judgement, and the files say so:** where the Isla Plana lay in the harbour of Ivica (38.9125 N 1.4490 E), which the modern port's north side has taken in; and that Purdy's little harbour in St Paul's Bay is Mistra's (35.9575 N 14.3915 E).
++- **At La Goletta** Cape Carthage bears 7 degrees true, four short of his bearing.
++- **At Porto Farina** the river has carried the shore out since, so the Derrotero's "long mile off the beach" cannot be measured. The mark is 1,100 m from the chart's shore.
++- **The ways in** are as good or better, but for Dunkirk's, which has 5.7 m at the least where it had 6.6. La Goletta's last leg holds 4.4 m where it held 1.9, and comes off the audit's list of known findings (`tools/audit_chart_known.yaml`).
++
++**In play.** A brig, a frigate and a seventy-four let go at each mark, in a wind from each of eight points, forty minutes each: 25 of 240 took the ground before, and none does now. The seventy-four struck in every wind at Porto Farina and at La Goletta, and in one to three of the eight at Tabarka, Ivica and the Maddalena; the frigate in three at Porto Farina.
++
++The shipped days off Spithead, Mahon and Agincourt Sound are the same to the line. In the Channel east's the player's ship keeps her track to the foot; Alderney's pilot cutter comes off from the road's new mark, is sighted a quarter of an hour sooner, hails three minutes later, and no pilot is taken in either.
++
++### La Rochelle stays where it was (carried fault 418)
++
++Its mark stands in 3.0 fathoms for a figure of six, 46.1500 N 1.2358 W. Faden (1793, p. 79) anchors ships in the road of Chef de Bois in 5, 6, 7 or 8 fathoms, muddy ground, and 480 m west (46.1503 N 1.2420 W) the chart has 6.4, where all 21 hulls float on their whole circle for 18. There it lost four captains of eighteen, for one at the old mark: a brig, a schooner and two of a seventy-four's three, none within a mile of the mark. So the mark and its figure are as they were, on the list of truth 7-1126 with the reason, and the seventy-four, the sixty-four and the three-decker are still laid up away from it.
++
++**Tests changed by design, for a reader to pass:**
++
++- **7-514** (the road of Tunis) stands at the road's mark and moves with it; **7-512** (from Algiers to Tunis) in its last place, and **7-278** (the master's tide at Dunkirk). *They protect* what they did, by the same assertions.
++- **7-297** (Agincourt Sound holds a fleet in a north-wester) and **7-309** stood at the Sound's mark, and stay where they stood: the first asks of a fleet's road, land within two miles in every quarter but the north-east and room for a line of ships about it, and the new mark is one ship's berth, nearer in, open due north up the channel. No figure or place in them is changed; the comment says whose place it was.
++- **The scenario `agincourt-sound.yaml`** still begins at the old place, in 6.4 fathoms, 480 m inside the mark, and its comment says so. To move her start would sail another day, which is not this step's.
++- **The lists.** The ten come off the list of 7-1126 and La Goletta's last leg off the audit's (`tools/audit_chart_known.yaml`).
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index 72383444277bb8aae2a28510cc0338718f89b77e..ebcfbfb1b6e444ad07e6a8acc3b9fc3ab165a429 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -14047,7 +14047,7 @@ def test_truth_7_278_the_masters_tide_in_the_block_is_norie_1805s():
+     for (lat, lon), name in (
+         (SPITHEAD, "Spithead"),
+         ((51.2200, 1.4400), "the Downs"),
+-        ((51.0619, 2.3691), "Dunkirk"),
++        ((51.0636, 2.3574), "Dunkirk"),
+     ):
+         w = _east_at(lat, lon, datetime(1805, 6, 12, 12, 0))
+         words = w.navigation.tide_by_almanac()["words"]
+@@ -14924,7 +14924,9 @@ LIGURIAN_PORTS = [
+     "san-fiorenzo",
+     "maddalena",
+ ]
+-AGINCOURT_SOUND = (41.1870, 9.3790)  # features/ligurian-sea.yaml's `agincourt-sound`
++# the middle of Agincourt Sound: features/ligurian-sea.yaml's `agincourt-sound` till package 147's
++# depth sweep, whose mark for one ship's anchorage lies 480 m to the west-north-west
++AGINCOURT_SOUND = (41.1870, 9.3790)
+ 
+ 
+ def test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester():
+@@ -18830,7 +18832,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
+             (37.42, 9.95),
+             (37.40, 10.45),
+             (36.95, 10.40),
+-            (36.826, 10.34),
++            (36.8138, 10.3407),
+         ],
+     }
+     for name, legs in passages.items():
+@@ -18886,7 +18888,7 @@ def test_truth_7_514_the_road_of_tunis_is_soft_mud_open_to_the_north_east():
+     twenty knots for six hours."""
+     from freesail.world.geo import bearing_and_distance
+ 
+-    road = (36.826, 10.34)  # features/tunis-coast.yaml's `tunis-road`
++    road = (36.8138, 10.3407)  # features/tunis-coast.yaml's `tunis-road`
+     w = _barb_at(
+         *road,
+         datetime(1805, 6, 20, 12, 0),
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index 178c0fe68ce7e3b77632f92d13a168c4aaa7c80f..d23da39f25c2a2dbc61b5dcd627178f82348c463 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -3047,31 +3047,21 @@ SHORT_OF_ITS_FIGURE = {
+     "mgarr": "seven and a half fathoms for ten, the very edge: the figure is to come down",
+     "morlaix": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+     "rochefort": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+-    "alderney": "the depth sweep",
+     "almeria": "the depth sweep",
+     "angra": "the depth sweep",
+-    "bizerta": "the depth sweep",
+     "carloforte": "the depth sweep",
+-    "dunkirk": "the depth sweep",
+     "gaeta": "the depth sweep",
+     "girgenti": "the depth sweep",
+     "horta": "the depth sweep",
+-    "ivica": "the depth sweep",
+-    "la-goletta": "the depth sweep",
+-    "la-rochelle": "the depth sweep",
++    "la-rochelle": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+     "lagos": "the depth sweep",
+-    "le-havre": "the depth sweep",
+     "le-palais": "the depth sweep",
+     "leghorn": "the depth sweep",
+     "licata": "the depth sweep",
+-    "maddalena": "the depth sweep",
+     "naples": "the depth sweep",
+-    "porto-farina": "the depth sweep",
+     "reggio": "the depth sweep",
+     "san-fiorenzo": "the depth sweep",
+-    "st-pauls-bay": "the depth sweep",
+     "st-peter-port": "the depth sweep",
+-    "tabarka": "the depth sweep",
+     "tangier": "the depth sweep",
+     "tarifa": "the depth sweep",
+     "trapani": "the depth sweep",
+diff --git a/tools/audit_chart_known.yaml b/tools/audit_chart_known.yaml
+index 2b99b1e7cf767c15bea8b2c6ae0a7498cada2250..db137c0e0953e5d8fb0a85783b3fe0fb47974e74 100644
+--- a/tools/audit_chart_known.yaml
++++ b/tools/audit_chart_known.yaml
+@@ -438,11 +438,6 @@ known:
+   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least ground drying 3.3 m on the leg to the port of Genoa: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): the spot inside modern works the grid encloses: the deepest way from the anchorage to open water dries 0.1 m (named to the lead, not moved)'
+   owner: package 79d
+   most: 2
+-- key: f-shallow:la-goletta
+-  place: 36°51.9′N 10°21.5′E
+-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.9 m on the leg to the road of Tunis: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): none of the three: the grid has a way of 6.2 m from the road to 36 57 N 10 24 E that the track does not take (named to the lead, not redrawn)'
+-  owner: package 104
+-  most: 2
+ - key: f-shallow:morlaix
+   place: 48°40.5′N 3°53.3′W
+   reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs, the least 2.8 m past the Taureau on the leg to 48 40.62 N 3 53.49 W: a tide-port''s river (Faden 1793 p. 44, ''they are all tide-ports''), its track re-laid off the castle''s rock by package 147''s step 4 when GEBCO''s fill was raised to the datum (the lead''s ruling of 2026-12-18, 23:18; it held 3.0 m before, on a line over the rock''s unraised fill), the track''s own data saying the tide and the least (`track_notes`): a merchant brig of 3.5 m keeps 0.2 m at 1805''s lowest tide'
+-- 
+2.43.0
+

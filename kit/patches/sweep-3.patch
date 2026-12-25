@@ -1,0 +1,1265 @@
+From 0f38990530fa441ed9ba26e84b435e04c851a083 Mon Sep 17 00:00:00 2001
+From: the chart session <charts@freesail.invalid>
+Date: Fri, 25 Dec 2026 22:40:46 +0000
+Subject: [PATCH 3/3] The depth sweep, batch 3: sixteen roads in the water of
+ their own figures [skip ci]
+
+The last of the chart's share of carried fault 359: Naples, Reggio, St Peter
+Port, Almeria, Tarifa, Trapani, Gaeta, Angra, Girgenti, Licata, San Fiorenzo,
+Horta, Le Palais, Lagos, Carloforte and Tangier. Four figures come down,
+Angra's, Girgenti's, Licata's and San Fiorenzo's; none is raised; and what of a
+pilot's words is lost is said in the port's own file. Le Palais's ground had no
+source and is not given. Leghorn's mark was moved and put back, for it lost a
+captain more than its old one (carried fault 418). Data and tests; no tile is
+built.
+
+The report ends with the captains' count and with the ground at Messina and at
+Santa Cruz de Tenerife (carried fault 436).
+
+Report: docs/design/Report-Package147-DepthSweepBuilt.md
+
+---
+ data/charts/features/azores.yaml              | 12 ++--
+ data/charts/features/biscay-north.yaml        |  6 +-
+ data/charts/features/channel-mid.yaml         |  5 +-
+ data/charts/features/ligurian-sea.yaml        |  9 +--
+ data/charts/features/mediterranean-west.yaml  |  6 +-
+ data/charts/features/portugal.yaml            |  5 +-
+ data/charts/features/sicily.index.json        |  4 +-
+ data/charts/features/sicily.yaml              | 33 +++++-----
+ data/charts/features/strait.yaml              | 12 ++--
+ data/charts/features/tyrrhenian.yaml          | 21 +++----
+ data/charts/manifest.yaml                     |  2 +-
+ data/ports/almeria.yaml                       | 22 ++++---
+ data/ports/angra.yaml                         | 14 +++--
+ data/ports/carloforte.yaml                    | 16 +++--
+ data/ports/gaeta.yaml                         | 17 ++++--
+ data/ports/girgenti.yaml                      | 24 +++++---
+ data/ports/horta.yaml                         | 12 ++--
+ data/ports/lagos.yaml                         | 14 +++--
+ data/ports/le-palais.yaml                     | 13 ++--
+ data/ports/licata.yaml                        | 25 ++++----
+ data/ports/naples.yaml                        | 17 ++++--
+ data/ports/reggio.yaml                        | 20 ++++---
+ data/ports/san-fiorenzo.yaml                  | 14 +++--
+ data/ports/st-peter-port.yaml                 |  8 ++-
+ data/ports/tangier.yaml                       |  8 ++-
+ data/ports/tarifa.yaml                        |  8 ++-
+ data/ports/trapani.yaml                       | 15 +++--
+ .../Report-Package147-DepthSweepBuilt.md      | 60 +++++++++++++++++++
+ tests/test_chart.py                           |  6 +-
+ tests/test_islands.py                         |  2 +-
+ tests/test_known_truths.py                    |  4 +-
+ tests/test_ports.py                           | 20 +------
+ tests/test_tackle_orders.py                   | 13 +++-
+ tools/audit_chart_known.yaml                  | 10 ----
+ 34 files changed, 308 insertions(+), 169 deletions(-)
+
+diff --git a/data/charts/features/azores.yaml b/data/charts/features/azores.yaml
+index 34fecf0968eea864d4420912ecdfd7f845790362..3d25e123b796da3ebbdd66185c5ef230594aacbd 100644
+--- a/data/charts/features/azores.yaml
++++ b/data/charts/features/azores.yaml
+@@ -339,13 +339,14 @@ features:
+     kind: anchorage
+     name: Angra Road
+     modern: the anchorage east of Monte Brasil
+-    lat_deg: 38.6440
+-    lon_deg: -27.2160
++    lat_deg: 38.63990
++    lon_deg: -27.21230
+     height_m: 0
+-    depth_fathoms: 32
++    depth_fathoms: 27.5
+     bottom: "sand"
+     source: "Tofiño 1789, 'Isla Tercera', p. 204: ships of some size and all ships of war anchor east of Monte del Brasil in 30 or 40 brazas, sand, and must be ready to make sail the moment a wind from the second or third quadrant is announced; merchant ships moor in four within the line of the castles of San Antonio and San Sebastian, open to the second and part of the third quadrant, and in winter are often lost on the coast"
+     says: "Angra Road: a ship of war anchors east of Monte Brasil in thirty or forty brazas on sand, ready to put to sea at the first of a southerly or south-easterly; the merchants moor within, between the castles, and lose ships there in winter."
++    fix: 'moved 560 m south-east, into 27.6 fathoms, Tofiño''s 30 brazas, and the figure is his 30 where it was 35 (18.7 fathoms before); the water of that depth lies east-south-east of Monte Brasil and not east (package 147, the depth sweep)'
+ 
+   - id: ilheus-das-cabras
+     kind: island
+@@ -611,13 +612,14 @@ features:
+     kind: anchorage
+     name: Fayal Road
+     modern: the road of Horta
+-    lat_deg: 38.5300
+-    lon_deg: -28.6070
++    lat_deg: 38.53050
++    lon_deg: -28.60010
+     height_m: 0
+     depth_fathoms: 34
+     bottom: "sand and small shell"
+     source: "Tofiño 1789, 'Isla del Fayal', pp. 222 to 224: the regular anchorage is before the Villa de Orta, the best of all the islands for its easy entrance and its shelter, except from N to N E and from S E to S W; to sail at once on those winds anchor in 35 or 40 brazas, sand, about a mile and a quarter from the town, the Punta de Yoao Diaz a little open of Espalamaca and the line of the college and the Carmen a little open, the college to the south; in summer in 25 brazas, and smaller vessels nearer the town in 15 or 20; all the bottom from mid-channel toward Fayal sand and small shell, but rock under the sand off Espalamaca toward the Magdalena islets and from the Guia to the bank"
+     says: "Fayal Road, the best in the islands: a mile and a quarter off the town in thirty-five or forty brazas on sand, ready to sail if it comes on to blow from the south-east; in summer closer in, in twenty-five."
++    fix: 'moved 600 m east, into 34.4 fathoms, his 35 or 40 brazas, a mile and a third from the town (21.7 and a mile before) (package 147, the depth sweep)'
+ 
+   - id: fayal-bank
+     kind: shoal
+diff --git a/data/charts/features/biscay-north.yaml b/data/charts/features/biscay-north.yaml
+index 5af5614fbf74fc19fdfe6edb00996da2a3cf687c..0cc3e54693f08174c35be6914ae7c0a910fe6143 100644
+--- a/data/charts/features/biscay-north.yaml
++++ b/data/charts/features/biscay-north.yaml
+@@ -554,13 +554,13 @@ features:
+     kind: anchorage
+     name: the road of Palais
+     modern: the anchorage off Le Palais
+-    lat_deg: 47.3570
+-    lon_deg: -3.1420
++    lat_deg: 47.36290
++    lon_deg: -3.13690
+     height_m: 0
+     depth_fathoms: 10
+-    bottom: "sand and mud"
+     source: "Faden 1793, 'Belle Isle', p. 72: a number of roads at this island, the most frequented on the northern side under the castle and a league to the east of it; the anchorage in 8, 10 or 15 fathoms according to the distance from the shore"
+     says: "The road under the castle of Palais, in eight to fifteen fathoms as you are nearer or farther from the shore."
++    fix: 'moved 760 m north-north-east, into 9.4 fathoms, Faden''s 8, 10 or 15 by the distance from the shore (5.4 before); its ground, "sand and mud" till then, had no source, and is not given (package 147, the depth sweep)'
+ 
+   - id: basse-palais
+     kind: rock
+diff --git a/data/charts/features/channel-mid.yaml b/data/charts/features/channel-mid.yaml
+index 5ec7070040f2d50aa4e071a1b2c5aa3554b3a58c..925f6ebec6eb5e82dc750f489b4644167d8973fb 100644
+--- a/data/charts/features/channel-mid.yaml
++++ b/data/charts/features/channel-mid.yaml
+@@ -782,13 +782,14 @@ features:
+     kind: anchorage
+     name: the Great Road of Guernsey
+     modern: the roads off St Peter Port
+-    lat_deg: 49.4570
+-    lon_deg: -2.5215
++    lat_deg: 49.45790
++    lon_deg: -2.51610
+     height_m: 0
+     depth_fathoms: 12
+     bottom: "very fine sand"
+     source: "Faden 1793, 'The Great and Little Roads', p. 34: from St Martin's Point to a mile S S W of Brehon, 25 to 10 1/2 fathoms, very good bottom, half a mile from Cornet Castle; White 1835, 'Guernsey', pp. 94 to 95: in front of the town and north-east of Castle Cornet, the anchorage of His Majesty's ships, 9 to 16 fathoms on very fine sand, good shelter except from S S W to S by E"
+     says: "The Great Road of Guernsey off St Peter Port and north-east of Castle Cornet, nine to sixteen fathoms on very fine sand: the King's ships' anchorage, open only to the southerly winds."
++    fix: 'moved 400 m east-north-east, into 13.9 fathoms, White''s 9 to 16 (7.6 before), north-east of Castle Cornet and five eighths of a mile from it (package 147, the depth sweep)'
+ 
+   - id: guernsey-little-road
+     kind: anchorage
+diff --git a/data/charts/features/ligurian-sea.yaml b/data/charts/features/ligurian-sea.yaml
+index 49dc7a79ac14a75318c7b76062e6fbce9b7e48a5..6dbd9d21e3dcc7813488bb887acff3d73e664eff 100644
+--- a/data/charts/features/ligurian-sea.yaml
++++ b/data/charts/features/ligurian-sea.yaml
+@@ -1225,13 +1225,14 @@ features:
+     kind: anchorage
+     name: San Fiorenzo Anchorage
+     modern: 'Rade de Fornali, Golfe de Saint-Florent'
+-    lat_deg: 42.6875
+-    lon_deg: 9.29
++    lat_deg: 42.68930
++    lon_deg: 9.29300
+     height_m: 0
+-    depth_fathoms: 10
++    depth_fathoms: 8
+     bottom: ooze; sand and weed
+     source: 'Purdy 1826, p. 82: ''abreast of which [Porto Forno], at the distance of nearly a mile, is good anchorage for ships of war, in from 12 to 14 fathoms of water, or at 3 or 4 cables'' length from the shore, in 9 or 10 fathoms of water, oazy ground: you will then have the town of St. Fiorenzo bearing about S.S.E.; Porto Forno, W.N.W.; and Point Mortella, N.N.W.''; Derrotero 1849, pp. 106 to 107: the anchorage of San Florencio at the foot of the Fornella tower, 2 or 3 cables from the land in 10 or 11 brazas, ''arena y yerbas'', ''el único bueno en todo tiempo''; Admiralty 1916, p. 195: large vessels in 6 to 7 fathoms 2 1/4 cables SE of Pointe de Fornali; Smyth 1854, p. 248: the Berwick, riding in San Fiorenzo Bay under refit, rolled all three masts over the side in the swell.'
+-    says: 'At anchor in San Fiorenzo in ten fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
++    says: 'At anchor in San Fiorenzo in eight fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
++    fix: 'moved 320 m north-east, into eight fathoms (6.9 before), the town south-south-east and Mortella north-north-west by compass as Purdy has them; his nine or ten are not on the chart where his bearings meet, and its figure is eight (package 147, the depth sweep)'
+ 
+   - id: san-fiorenzo
+     kind: town
+diff --git a/data/charts/features/mediterranean-west.yaml b/data/charts/features/mediterranean-west.yaml
+index e8d94a3a1bec4d5940ca202114f898d5654a6491..991af3a38cddbdce67e4fe0a88a3a1d64629bfe0 100644
+--- a/data/charts/features/mediterranean-west.yaml
++++ b/data/charts/features/mediterranean-west.yaml
+@@ -332,14 +332,14 @@ features:
+   kind: anchorage
+   name: the road of Almeria
+   modern: off Almería
+-  lat_deg: 36.825
+-  lon_deg: -2.462
++  lat_deg: 36.82160
++  lon_deg: -2.46780
+   height_m: 0
+   depth_fathoms: 11.4
+   bottom: sand, strewn with ballast stones
+   source: 'Tofiño 1787, p. 48: the road runs from the Punta del Torrejon to the river''s point 2 miles E 12° S; to lie clear and sheltered from the E wind moor SSW of the bastion of the Santísima Trinidad (the city''s E angle) in 10 to 15 brazas sand 3/4 mile from the beach; more convenient for frigates and xebecs SW and WSW of it in 8 to 10, the smaller in 5 or 6 before the guard-house, with a line ashore; all the best of it sown with ballast stones thrown over by the loading ships, hurtful to the cables; good plentiful water at the city''s fountains; Purdy 1826, pp. 14 to 15'
+   says: Almeria road south-south-west of the Trinity bastion in ten to fifteen brazas, sand; the ground strewn with ballast stones that chafe the cables.
+-  fix: 3/4 mile SSW of the old city's E angle by Tofiño; 12 1/2 brazas (11.4 fathoms)
++  fix: '3/4 mile SSW of the old city''s E angle by Tofiño; 12 1/2 brazas (11.4 fathoms); then 640 m south-west, into 12.2 fathoms, his 10 to 15 brazas (8.2 before, south of the bastion and too near in); the bastion''s place is by judgement, the chart having none: 36.8385 N 2.4610 W, the old city''s east angle (package 147, the depth sweep)'
+ - id: almeria-bay-road
+   kind: road
+   name: the bay of Almería off the Point of Torrejón
+diff --git a/data/charts/features/portugal.yaml b/data/charts/features/portugal.yaml
+index 510c1c5584e2147707dacdd9384976abc8a1d1b4..ca08add6bff40158fa4082b8786d0554a6cd892a 100644
+--- a/data/charts/features/portugal.yaml
++++ b/data/charts/features/portugal.yaml
+@@ -1063,13 +1063,14 @@ features:
+     kind: anchorage
+     name: the bay of Lagos
+     modern: the bay of Lagos
+-    lat_deg: 37.0920
+-    lon_deg: -8.6550
++    lat_deg: 37.08760
++    lon_deg: -8.65040
+     height_m: 0
+     depth_fathoms: 14.6
+     bottom: "clean sand"
+     source: "Tofiño 1789, p. 96: in summer a ship may lie in the bay of Lagos, very capacious and clean, ten brazas within a cable of the point; sheltered from the first and fourth quadrants, the rest on the shore; ships of the line best in twenty brazas E N E of the point a mile off; a frigate nearer in, in sixteen; a small vessel in eight before the city, with some shelter from the south-west"
+     says: "The bay of Lagos, clean and capacious: a frigate lies in sixteen brazas within the point of Piedade, sheltered from the westward."
++    fix: 'moved 640 m south-east, into 13.7 fathoms, a braza short of the frigate''s sixteen (10.0 before), a mile from the point; the ship of the line''s twenty are not on the chart within a mile of it (package 147, the depth sweep)'
+ 
+   - id: lagos-town-road
+     kind: anchorage
+diff --git a/data/charts/features/sicily.index.json b/data/charts/features/sicily.index.json
+index b0c4759fbb8b97c3b37db6f05730523450738fc7..176c77020fe0d8d15e4adf6e5466717395eac0d6 100644
+--- a/data/charts/features/sicily.index.json
++++ b/data/charts/features/sicily.index.json
+@@ -135,6 +135,7 @@
+ "capo-spartivento"
+ ],
+ "152,49": [
++"trapani-harbour",
+ "trapani-offing",
+ "porcelli-trapani",
+ "levanzo"
+@@ -144,8 +145,7 @@
+ "monte-san-giuliano",
+ "trapani",
+ "colombaia",
+-"colombaia-light",
+-"trapani-harbour"
++"colombaia-light"
+ ],
+ "152,53": [
+ "monte-pellegrino",
+diff --git a/data/charts/features/sicily.yaml b/data/charts/features/sicily.yaml
+index 64beec9e4690f78855b31f31bfa1c1e08b030b0f..cfb2b75f314d0a873b7f120dcb605eb9cb961ca6 100644
+--- a/data/charts/features/sicily.yaml
++++ b/data/charts/features/sicily.yaml
+@@ -691,14 +691,14 @@ features:
+     kind: anchorage
+     name: the road of Reggio
+     modern: 'off Reggio Calabria'
+-    lat_deg: 38.1084
+-    lon_deg: 15.6406
+-    fix: 'moved 126 m to the grid''s water of about the pilot''s depth'
++    lat_deg: 38.10860
++    lon_deg: 15.63930
++    fix: 'moved 126 m to the grid''s water of about the pilot''s depth; then 120 m west, into 15.5 fathoms, Norie''s 20 to 10, 680 m off the shore (8.3 before); his half a mile to three quarters cannot be kept, for the chart has 48 fathoms at half a mile (package 147, the depth sweep)'
+     height_m: 0
+     depth_fathoms: 15
+     bottom: sand
+     source: 'Norie 1831, p. 110: anchor in 20 to 10 fathoms half a mile to three quarters off; Purdy 1826, p. 115: the anchorage close to the shore, the edge of the bank steep; half a league N E of Cape Pellaro 15 to 20 fathoms; the bottom JUDGEMENT'
+-    says: 'The road of Reggio, ten to twenty fathoms half a mile off the shore, the bank steep.'
++    says: 'The road of Reggio, ten to twenty fathoms a third of a mile off the shore, the bank steep.'
+ 
+   - id: punta-pellaro
+     kind: headland
+@@ -996,13 +996,14 @@ features:
+     kind: anchorage
+     name: the harbour of Trapani
+     modern: 'the anchorage within the Colombaia'
+-    lat_deg: 38.0060
+-    lon_deg: 12.5000
++    lat_deg: 38.00630
++    lon_deg: 12.49680
+     height_m: 0
+     depth_fathoms: 9
+     bottom: mud, uneven and patchy
+     source: 'Smyth 1824, App. p. xxvi: ships of greater draught bring up near the Colombara in eight to ten fathoms, muddy bottom but uneven and patchy, moored S S E and N N W; vessels of two to three hundred tons lie at the quay above the pratique office with a fast under the walls and an anchor on the mud shoals; App. p. xxvii: the best berth for large ships opposite the light-house; the quarantine often stops a pilot; Lamberti 1844, p. 190: the road open to the S S W and S W'
+     says: 'The harbour of Trapani, eight to ten fathoms of patchy mud near the Colombara; small ships lie at the quay with a fast under the walls.'
++    fix: 'moved 280 m west, into 8.7 fathoms, Smyth''s eight to ten (5.6 before), near the Colombara and west-south-west of its light; opposite the light, where he has the best berth for large ships, the chart has five, and the survey of 1913 eight or ten (package 147, the depth sweep)'
+ 
+   - id: trapani-offing
+     kind: road
+@@ -1279,14 +1280,14 @@ features:
+     kind: anchorage
+     name: the road of Girgenti
+     modern: 'off the mole, Porto Empedocle'
+-    lat_deg: 37.2725
+-    lon_deg: 13.5245
+-    fix: 'moved 72 m to the grid''s water of about the pilot''s depth'
++    lat_deg: 37.26840
++    lon_deg: 13.52610
++    fix: 'moved 72 m to the grid''s water of about the pilot''s depth; then 480 m south-south-east, to Smyth''s mile and a quarter from the mole steps, in seven fathoms (5.4 before); his nine are not on the chart at that distance, and its figure is seven (package 147, the depth sweep)'
+     height_m: 0
+-    depth_fathoms: 9
++    depth_fathoms: 7
+     bottom: stiff clay
+     source: 'Smyth 1824, App. p. xxii: between the bank and the mole-head very excellent anchorage for ships of every description in seven to ten fathoms, sand and clay, level and clean, open from W N W round southerly to S E but seldom to be feared; the station for a south-wester nine fathoms of stiff clay a mile and a quarter from the mole steps; inside the mole two and a half and three fathoms, shoaling with the southerly winds'' sand, the port small and generally crowded'
+-    says: 'The road of Girgenti, nine fathoms of stiff clay a mile and a quarter off the mole steps; the mole within is small and crowded.'
++    says: 'The road of Girgenti, seven fathoms of stiff clay a mile and a quarter off the mole steps; the mole within is small and crowded.'
+ 
+   - id: melville-shoal
+     kind: shoal
+@@ -1315,14 +1316,14 @@ features:
+     kind: anchorage
+     name: the road of Alicata
+     modern: 'a mile south-west of Licata'
+-    lat_deg: 37.0888
+-    lon_deg: 13.9214
+-    fix: 'moved 386 m to the grid''s water of about the pilot''s depth'
++    lat_deg: 37.08410
++    lon_deg: 13.91720
++    fix: 'moved 386 m to the grid''s water of about the pilot''s depth; then 640 m south-west, into 7.5 fathoms, Smyth''s seven to twelve (5.1 before), and its figure is 7 1/2; it is a mile and a half from the chart''s mark of the town and seven cables off the shore, where he has about a mile (package 147, the depth sweep)'
+     height_m: 0
+-    depth_fathoms: 8.5
++    depth_fathoms: 7.5
+     bottom: mud
+     source: 'Smyth 1824, App. p. xxi: about a mile S W of the town in seven to twelve fathoms, good clayey bottom, exposed in winter to all winds from east to west round southerly; buoy the cables in light winds; the berth eight and a half fathoms of mud a mile off (Purdy 1826, p. 155; the Memoir''s OCR reads 82)'
+-    says: 'The road of Alicata, eight and a half fathoms of mud a mile off the town; open from east round south to west in winter.'
++    says: 'The road of Alicata, seven and a half fathoms of mud a mile and a half off the town; open from east round south to west in winter.'
+ 
+   - id: terranova
+     kind: town
+diff --git a/data/charts/features/strait.yaml b/data/charts/features/strait.yaml
+index 42511343e04b1391df817ab2a9319e8c4575d1ac..08f1260628f13e9fde1b5aadd8ad096c9556dd8e 100644
+--- a/data/charts/features/strait.yaml
++++ b/data/charts/features/strait.yaml
+@@ -594,14 +594,14 @@ features:
+     kind: anchorage
+     name: Tarifa road
+     modern: the anchorage east of the Isla de las Palomas
+-    lat_deg: 36.0060
+-    lon_deg: -5.5980
++    lat_deg: 36.00230
++    lon_deg: -5.59520
+     height_m: 0
+     depth_fathoms: 16
+     bottom: "sand"
+     source: "Tofiño 1787, 'Punta del Camorro', pp. 8 to 9: the great ships may anchor in good weather in 16 to 20 brazas E of the isle, before the sea gate; small craft between the isle and the town, sheltered from SW by NW to NE; Purdy 1826, p. 3: 15 to 18 fathoms; p. 353: the anchorage near Tarifa is not secure"
+     says: "Tarifa road, east of the isle before the sea gate, in sixteen to twenty brazas: good in fair weather and no more."
+-    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms"
++    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms; moved 480 m south-south-east, into 16.4 fathoms, his 16 to 20 brazas (9.8 before) (package 147, the depth sweep)"
+ 
+   - id: camorro-point
+     kind: headland
+@@ -1038,14 +1038,14 @@ features:
+     kind: anchorage
+     name: Tangier road
+     modern: the bay of Tangier
+-    lat_deg: 35.7879
+-    lon_deg: -5.7941
++    lat_deg: 35.78530
++    lon_deg: -5.79040
+     height_m: 0
+     depth_fathoms: 9
+     bottom: "sand, with the hard roots of great weeds and broken coral"
+     source: "Tofiño 1787, 'Punta de Malabata', pp. 22 to 23: the bay of Tangier with commodious anchorage for any vessel in 10 to 13 brazas, sand, before the city, keeping Malabata on Europa Point to clear the shoal in its bottom; moor NW and SE with the longest cable NW, and buoy the cables, for the hard roots of great weeds in the ground; Purdy 1826, p. 5: 9 to 12 fathoms, broken coral all over the bay, the best spot 9 1/2 fathoms; easterly winds send a heavy swell in"
+     says: "Tangier road before the town in nine or ten fathoms, sand: buoy your cables, for the bottom's weed-roots and coral chafe them, and the Levanter sends a heavy swell in."
+-    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth"
++    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth; then 440 m south-east, into 9.1 fathoms, Purdy's best spot and his 10 to 13 brazas (4.5 before), and onto the line of Malabata on Europa Point (package 147, the depth sweep)"
+ 
+   - id: tangier-bay-mouth
+     kind: road
+diff --git a/data/charts/features/tyrrhenian.yaml b/data/charts/features/tyrrhenian.yaml
+index baea48137719bc3ddfd53ed21dfef8e99745a62b..fbfdbff7e40a1b93534ca528eb04b8b6fb9a5bad 100644
+--- a/data/charts/features/tyrrhenian.yaml
++++ b/data/charts/features/tyrrhenian.yaml
+@@ -257,12 +257,12 @@ features:
+     kind: anchorage
+     name: the road of St. Pietro
+     modern: 'Canale di San Pietro, off Carloforte'
+-    lat_deg: 39.138
+-    lon_deg: 8.3198
++    lat_deg: 39.13170
++    lon_deg: 8.33170
+     height_m: 0
+     depth_fathoms: 6
+     bottom: weed
+-    fix: moved 15 m to water of 6 m (the first placing read 5.4 m)
++    fix: 'moved 15 m to water of 6 m (the first placing read 5.4 m); then 1,240 m south-east, into 6.2 fathoms, Smyth''s six or seven between Sant''Antioco and Carloforte (3.0 before, close under the town) (package 147, the depth sweep)'
+     source: 'Smyth 1828, p. 306: San Pietro with the coast of Sant''Antioco forms a spacious harbour, secure in every wind; a stranger may easily enter by the southern channel and anchor in six or seven fathoms between Sant''Antioco and Carloforte, where I rode out two very severe gales from the N.W. in perfectly smooth water; coming from the northward borrow on Piana to avoid the Secca de'' Marmi in mid-channel; Derrotero 1849, OCR l. 9870 to 9889: the anchorage before the town in 6 or 7 brazas, weed; Lamberti 1844, p. 332: anchor in five and six braccia, weedy bottom (fondo erboso), keeping the Toro open of Sant''Antioco going in; Purdy 1826, p. 84: depths in the road from 4 to 5 and 6 fathoms'
+     says: 'The road of St. Pietro off Carloforte, six fathoms, weedy ground, smooth water in any wind; come in by the southern channel, keeping the Toro open of Sant''Antioco.'
+ 
+@@ -800,14 +800,14 @@ features:
+     kind: anchorage
+     name: the road of Gaeta
+     modern: Baia di Gaeta
+-    lat_deg: 41.2206
+-    lon_deg: 13.5879
++    lat_deg: 41.21940
++    lon_deg: 13.59140
+     height_m: 0
+     depth_fathoms: 11
+     bottom: weed and ooze over mud
+-    fix: moved 506 m to water of 10 m (the first placing read 3.1 m)
++    fix: 'moved 506 m to water of 10 m (the first placing read 3.1 m); then 320 m east-south-east, into 10.2 fathoms, Purdy''s 10 to 12, north-east of the town; north of it, where he and the Derrotero have the road, the chart has no such depth, nor had the survey of 1916, 6 1/2 fathoms half a mile north (package 147, the depth sweep)'
+     source: 'Purdy 1826, p. 103: the anchorage to the northward and N.W. of the town, with from 10 to 12 fathoms, is spacious; in the middle of the bay the water is deep and the situation open; the most troublesome winds from N.E. to East; Michelot 1709, p. 113: ships may anchor before Gaeta but not in the middle of the bay for the great depth and no shelter from the sea winds; anchored as said, you cannot see the sea from without; Norie 1831, p. 101: the same, the most troublesome winds from N.E. to E.; Derrotero 1849, p. 81: anchor only N of the town, not beyond half the length of its walls; the best place 2 cables from the land in 12 to 14 brazas; Admiralty 1916, pp. 356-357: good anchorage with winds from south through west to north-east; the best in about 6 1/2 fathoms, black mud and clay, half a mile to the northward'
+-    says: 'Gaeta road, north of the town in ten to twelve fathoms, oozy ground, spacious and sheltered from the west and south; the winds from N.E. to E. alone trouble it.'
++    says: 'Gaeta road, north-east of the town in ten to twelve fathoms, oozy ground, spacious and sheltered from the west and south; the winds from N.E. to E. alone trouble it.'
+ 
+   - id: garigliano-tower
+     kind: tower
+@@ -1152,13 +1152,14 @@ features:
+     kind: anchorage
+     name: the road of Naples
+     modern: 'Rada di Napoli, off the Molo San Vincenzo'
+-    lat_deg: 40.8289
+-    lon_deg: 14.2638
++    lat_deg: 40.82790
++    lon_deg: 14.26330
+     height_m: 0
+     depth_fathoms: 16
+     bottom: 'mud and clay, fine sand'
+     source: 'Michelot 1715, p. 78: men of war and large ships anchor farther out, to the S.S.E. of the lanthorn about a mile off, in 30 and 35 fathom; Purdy 1826, p. 110: ships of war generally lie about a mile to the southward of the light-house in 30 or 35 fathoms; p. 110, Mr Smith 1818: the best anchoring-marks are Fort St. Elmo on, or a little open to the westward of, the light-house on the mole-head, and Posilipo point a sail''s breadth or two open to the southward of Castle dell'' Ovo, in from 18 to 14 fathoms, mud and clay; p. 111, a British officer 1817: Posilipo nearly in one with Castle Ovo and the light-house N.W. or N.W. by N., in 10 or 11 fathoms, half a mile from the mole-head, good holding ground; Derrotero 1849, p. 85: the true anchorage is S.S.E. of the light less than a mile off; L''Abeille anchored in 16 fathoms, fine sand; Smyth 1854, p. 178: the tide-hour at Naples given as 11h 20m, though the rise is but a foot or two; the depth taken between Smith''s and the Derrotero''s'
+-    says: 'The road of Naples, St. Elmo on with the lantern and Posilipo open south of the Castle dell'' Ovo, in 14 to 18 fathoms, mud and clay; open to the south-west, which sends in a great swell.'
++    says: 'The road of Naples, south-south-east of the lantern and less than a mile off, in sixteen fathoms, mud and clay with fine sand; open to the south-west, which sends in a great swell.'
++    fix: 'moved 120 m south-south-west, into 16 fathoms, the Derrotero''s (11.2 before), south-south-east of the light and two thirds of a mile off; Smith''s marks, St Elmo on with the light and Posilipo open south of the Castle dell''Ovo, now cross among the modern port''s moles, where a frigate has no room (package 147, the depth sweep)'
+ 
+   - id: portici
+     kind: town
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 22f75a8129179a19ef2178be2a86629bc9147495..b7e16195d7faba9687a1597a86ac04ed980fb34f 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: 114fafc6eb7b9b54
++build_hash: db68750653b240e6
+ levels:
+   '0':
+     cell_sec: 150.0
+diff --git a/data/ports/almeria.yaml b/data/ports/almeria.yaml
+index 7691960c159723c773679be22f507b4b1b07c545..bafd83191b67bdcfbba7f3f279f2511e0ec476f4 100644
+--- a/data/ports/almeria.yaml
++++ b/data/ports/almeria.yaml
+@@ -19,6 +19,14 @@
+ #
+ # The stance. Almería is Spain's: hostile to a King's ship from December 1804, open to a
+ # neutral. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept,
++# south-south-west of the bastion of the Santísima Trinidad in 10 to 15 brazas: the mark was south
++# of it and too near in, in 8.2 fathoms, and is 640 m south-west, in 12.2, a mile from the bastion
++# and three fifths off the beach. By judgement: the chart has no bastion, and it is reckoned at
++# the old city's east angle, 36.8385 N 2.4610 W. The mooring stands on the same mark, and was
++# given the lesser craft's 8 brazas south-west of the bastion: it has the mark's own depth and
++# bearing now.
+ 
+ id: almeria
+ name: Almería
+@@ -34,16 +42,16 @@ outer_road:
+ anchorage:
+   feature: almeria-road
+   name: Almería road
+-  lat_deg: 36.8250
+-  lon_deg: -2.4620
++  lat_deg: 36.82160
++  lon_deg: -2.46780
+ mooring:
+   feature: almeria-road
+-  name: south-west of the bastion of the Santísima Trinidad
+-  lat_deg: 36.8250
+-  lon_deg: -2.4620
+-  depth_fathoms: 8
++  name: south-south-west of the bastion of the Santísima Trinidad
++  lat_deg: 36.82160
++  lon_deg: -2.46780
++  depth_fathoms: 11.4
+   bottom: sand strewn with ballast stones
+-  deep_draught_ft: 20    # judgement: eight to ten brazas for a frigate
++  deep_draught_ft: 20    # judgement: a frigate's
+ shore:
+   feature: almeria
+   name: the beach before the city of Almería
+diff --git a/data/ports/angra.yaml b/data/ports/angra.yaml
+index 784746f0b020ddb713496e222072b28d1431ca99..21b0bc3859ee7903882128da6535f2fa910d7e50 100644
+--- a/data/ports/angra.yaml
++++ b/data/ports/angra.yaml
+@@ -23,6 +23,12 @@
+ #
+ # The stance: Portuguese, neutral in 1805 and open to every nation (data/nations.yaml).
+ # Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, the bearing, by a point or two. Tofiño has ships of war east of Monte Brasil in 30 or 40
++# brazas: on this chart that water lies east-south-east of the mount, and the mark is there, 560 m
++# south-east of where it was, in 27.6 fathoms (18.7 before). Its figure is his 30 brazas, 27 1/2
++# fathoms, for 32.
+ 
+ id: angra
+ name: Angra
+@@ -33,13 +39,13 @@ datum: unverified
+ outer_road:
+   feature: angra-road
+   name: Angra Road, east of Monte Brasil
+-  lat_deg: 38.6440
+-  lon_deg: -27.2160
++  lat_deg: 38.63990
++  lon_deg: -27.21230
+ anchorage:
+   feature: angra-road
+   name: Angra Road, east of Monte Brasil
+-  lat_deg: 38.6440
+-  lon_deg: -27.2160
++  lat_deg: 38.63990
++  lon_deg: -27.21230
+ mooring:
+   name: the merchants' moorings between the castles
+   lat_deg: 38.6485
+diff --git a/data/ports/carloforte.yaml b/data/ports/carloforte.yaml
+index d6e5a817b9c38d40c8978747ab0bfb3d522a8af5..ed598f2671909a2ba8fe5fd89a17b9546ac512e9 100644
+--- a/data/ports/carloforte.yaml
++++ b/data/ports/carloforte.yaml
+@@ -23,6 +23,10 @@
+ # The stance. The King of Sardinia's (the nations table, `sardinia`), neutral to a King's ship;
+ # decision 67: the French holding of 1793 written as dated rows. Prices FROM MEMORY or JUDGEMENT,
+ # sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Smyth's words are kept, between
++# Sant'Antioco and Carloforte in 6 or 7 fathoms: from 3.0 fathoms close under the town, 1,240 m
++# south-east into 6.2. The Admiralty's survey of 1913 (p. 694) sends deep ships there too.
+ 
+ id: carloforte
+ name: Carloforte
+@@ -36,19 +40,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: carloforte-road
+   name: the road of St. Pietro
+-  lat_deg: 39.1380
+-  lon_deg: 8.3198
++  lat_deg: 39.13170
++  lon_deg: 8.33170
+   depth_fathoms: 6
+ anchorage:
+   feature: carloforte-road
+   name: the road of St. Pietro
+-  lat_deg: 39.1380
+-  lon_deg: 8.3198
++  lat_deg: 39.13170
++  lon_deg: 8.33170
+ mooring:
+   feature: carloforte-road
+   name: "off Carloforte, between St. Pietro and Sant'Antioco"
+-  lat_deg: 39.1380
+-  lon_deg: 8.3198
++  lat_deg: 39.13170
++  lon_deg: 8.33170
+   depth_fathoms: 6
+   bottom: weed
+ shore:
+diff --git a/data/ports/gaeta.yaml b/data/ports/gaeta.yaml
+index 80a56f4b580a404a89f0c8739b995d8e5c8fac4b..ab1a8796ae998d0012f84fc13042cccf3db113de 100644
+--- a/data/ports/gaeta.yaml
++++ b/data/ports/gaeta.yaml
+@@ -10,6 +10,13 @@
+ #
+ # The stance. The fortress of the Kingdom of Naples on its promontory: the King of Naples', neutral by the treaty of 1801 with France until the French occupation of 1806: neutral to a King's ship, to an American and to a Frenchman, open to his own.
+ # No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilots' is
++# lost, the bearing. Purdy has 10 to 12 fathoms north and north-west of the town, and the
++# Derrotero 12 to 14 brazas two cables off the land north of it: on this chart that water lies
++# north-east of the town, and the mark is there, 320 m east-south-east of where it was, in 10.2
++# (5.3 before). The Admiralty's survey of 1916 has 6 1/2 half a mile to the northward, as the
++# chart has.
+ 
+ id: gaeta
+ name: Gaeta
+@@ -20,14 +27,14 @@ datum: unverified   # no period sheet read; no published level read
+ outer_road:
+   feature: gaeta-road
+   name: the road of Gaeta
+-  lat_deg: 41.2206
+-  lon_deg: 13.5879
++  lat_deg: 41.21940
++  lon_deg: 13.59140
+   depth_fathoms: 11
+ anchorage:
+   feature: gaeta-road
+   name: the road of Gaeta
+-  lat_deg: 41.2206
+-  lon_deg: 13.5879
++  lat_deg: 41.21940
++  lon_deg: 13.59140
+   depth_fathoms: 11
+ mooring:
+   # package 111 (the lead's ruling): moved onto its sounding, off the mark gaeta-port
+@@ -60,7 +67,7 @@ pilot:
+   words:
+     channel: "Round the promontory of the Orlando tower and haul up north of the town; go no farther in than half the length of the walls, for the rocks under water and the shoaling all at once."
+     marks: "The Orlando tower on the summit of the promontory; the cleft of the Trinity mount; the fortress and the town on its point; Monte Circeo far to the north-west."
+-    anchorage: "Anchor north of the town in ten to twelve fathoms, oozy ground over mud, spacious and sheltered from the west and south; only the winds from north-east to east trouble it. The galleys lie stern to the walls."
++    anchorage: "Anchor north-east of the town in ten to twelve fathoms, oozy ground over mud, spacious and sheltered from the west and south; only the winds from north-east to east trouble it. The galleys lie stern to the walls."
+     tide: "There is no tide to speak of."
+ 
+ tide:
+diff --git a/data/ports/girgenti.yaml b/data/ports/girgenti.yaml
+index c5d2868de544afa24cd4603dcb10de297e6379bc..c52abd63d5ba9ad7c33d50477ab0b79c492bbda3 100644
+--- a/data/ports/girgenti.yaml
++++ b/data/ports/girgenti.yaml
+@@ -18,6 +18,12 @@
+ #
+ # No source on file names a pilot here: the boat and its people JUDGEMENT.
+ # Prices FROM MEMORY or JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, two fathoms of the depth. Smyth's station for a south-wester is nine fathoms of stiff clay
++# a mile and a quarter from the mole steps, and his road 7 to 10 between the bank and the
++# mole-head: at that distance the chart has seven, and the mark is there, 480 m south-south-east
++# of where it was, in 7.0 (5.4 before). No survey read says why; the shortfall may be the grid's.
+ 
+ id: girgenti
+ name: the Mole of Girgenti
+@@ -28,20 +34,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: girgenti-road
+   name: the road of Girgenti
+-  lat_deg: 37.2725
+-  lon_deg: 13.5245
+-  depth_fathoms: 9
++  lat_deg: 37.26840
++  lon_deg: 13.52610
++  depth_fathoms: 7
+ anchorage:
+   feature: girgenti-road
+   name: the road of Girgenti
+-  lat_deg: 37.2725
+-  lon_deg: 13.5245
++  lat_deg: 37.26840
++  lon_deg: 13.52610
+ mooring:
+   feature: girgenti-road
+   name: the road of Girgenti, off the mole steps
+-  lat_deg: 37.2725
+-  lon_deg: 13.5245
+-  depth_fathoms: 9
++  lat_deg: 37.26840
++  lon_deg: 13.52610
++  depth_fathoms: 7
+   bottom: stiff clay
+ shore:
+   feature: girgenti-mole
+@@ -67,7 +73,7 @@ pilot:
+   words:
+     channel: "The bank three miles south of the river carries three and a half fathoms on its head: clear it by the mole tower on with the upper light-house. Off the river di Naro a rock of four feet lies a mile and a quarter out. Carry sail till the moment of anchoring."
+     marks: "Girgenti high on its ridge, every house seen; the temples on the slope below; the mole with its battery and light-house, the prison tower and the corn magazines of the caricatore. The convicts called galley slaves, two or three hundred of them, labour here at clearing the harbour of sand; they were once chained to the galleys' oars."
+-    anchorage: "Between the bank and the mole-head in seven to ten fathoms of clean sand and clay, nine fathoms of stiff clay a mile and a quarter off the mole steps for a south-wester. Inside the mole two and a half to three fathoms, shoaling with the southerly winds' sand; send a hawser to the mole-head post. The first ship to load is filled before another is begun."
++    anchorage: "Between the bank and the mole-head in seven to ten fathoms of clean sand and clay, seven fathoms of stiff clay a mile and a quarter off the mole steps for a south-wester. Inside the mole two and a half to three fathoms, shoaling with the southerly winds' sand; send a hawser to the mole-head post. The first ship to load is filled before another is begun."
+     tide: "No tide to reckon on: the currents of this coast rise a foot or two with the wind, a north-wester setting them strongly to the south-east."
+ 
+ tide:
+diff --git a/data/ports/horta.yaml b/data/ports/horta.yaml
+index 93d5d2e688101a8aec8f2bb51a5af315f7db097b..577c46a0683881680d6f7681985c928ea46d3894 100644
+--- a/data/ports/horta.yaml
++++ b/data/ports/horta.yaml
+@@ -25,6 +25,10 @@
+ #
+ # The stance: Portuguese, neutral, open to every nation. Prices FROM MEMORY or
+ # JUDGEMENT; sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, about
++# a mile and a quarter from the town in 35 or 40 brazas: from 21.7 fathoms a mile off, 600 m east
++# into 34.4, a mile and a third off.
+ 
+ id: horta
+ name: Fayal
+@@ -35,13 +39,13 @@ datum: unverified
+ outer_road:
+   feature: horta-road
+   name: Fayal Road
+-  lat_deg: 38.5300
+-  lon_deg: -28.6070
++  lat_deg: 38.53050
++  lon_deg: -28.60010
+ anchorage:
+   feature: horta-road
+   name: Fayal Road
+-  lat_deg: 38.5300
+-  lon_deg: -28.6070
++  lat_deg: 38.53050
++  lon_deg: -28.60010
+ mooring:
+   name: the summer berth nearer the town
+   lat_deg: 38.5320
+diff --git a/data/ports/lagos.yaml b/data/ports/lagos.yaml
+index edb3ccce72b381dcb2aea66425aed044096c009d..289b6bad06d38d0fb34f49d75be1798ee4b5034d 100644
+--- a/data/ports/lagos.yaml
++++ b/data/ports/lagos.yaml
+@@ -21,6 +21,12 @@
+ # The stance. Portuguese, neutral in June 1805: open to all. The King's ships watered and
+ # victualled in the bay (judgement for the period); prices FROM MEMORY or JUDGEMENT, in
+ # sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, a braza of the depth. Tofiño has a frigate in 16 brazas, 14.6 fathoms, and ships of the
++# line in 20, a mile ENE of the point: the mark is 640 m south-east of where it was, a mile from
++# the point, in 13.7 (10.0 before), and there are no twenty brazas within that mile. The figure
++# stands at his sixteen. No survey read says why; the shortfall may be the grid's.
+ 
+ id: lagos
+ name: Lagos
+@@ -31,13 +37,13 @@ datum: unverified
+ outer_road:
+   feature: lagos-road
+   name: the bay of Lagos
+-  lat_deg: 37.0920
+-  lon_deg: -8.6550
++  lat_deg: 37.08760
++  lon_deg: -8.65040
+ anchorage:
+   feature: lagos-road
+   name: the bay of Lagos
+-  lat_deg: 37.0920
+-  lon_deg: -8.6550
++  lat_deg: 37.08760
++  lon_deg: -8.65040
+ mooring:
+   feature: lagos-town-road
+   name: the anchorage before Lagos
+diff --git a/data/ports/le-palais.yaml b/data/ports/le-palais.yaml
+index bc3492c92c94fb6644b34bd26e2cd7c7977e40cc..63a9729f972c816384967b2988ebab47885f92bc 100644
+--- a/data/ports/le-palais.yaml
++++ b/data/ports/le-palais.yaml
+@@ -19,6 +19,11 @@
+ #
+ # The stance: French, hostile to a King's ship, open to a neutral (data/nations.yaml).
+ # Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Faden's words are kept, under
++# the castle in 8, 10 or 15 fathoms by the distance from the shore: from 5.4 fathoms, 760 m
++# north-north-east into 9.4, a mile from the castle. The mark's ground, "sand and mud", had no
++# source and no pilot read gives one: it is not given.
+ 
+ id: le-palais
+ name: Palais
+@@ -29,13 +34,13 @@ datum: unverified
+ outer_road:
+   feature: palais-road
+   name: the road under the castle of Palais
+-  lat_deg: 47.3570
+-  lon_deg: -3.1420
++  lat_deg: 47.36290
++  lon_deg: -3.13690
+ anchorage:
+   feature: palais-road
+   name: the road under the castle of Palais
+-  lat_deg: 47.3570
+-  lon_deg: -3.1420
++  lat_deg: 47.36290
++  lon_deg: -3.13690
+ mooring:
+   name: the harbour of Palais
+   lat_deg: 47.34800
+diff --git a/data/ports/licata.yaml b/data/ports/licata.yaml
+index 74e4391a88938fbb4c4bf7a17659238ece9562e8..00326b892eaa4ee0722b66e74d01b7a6fd11cba4 100644
+--- a/data/ports/licata.yaml
++++ b/data/ports/licata.yaml
+@@ -13,6 +13,11 @@
+ #
+ # No source on file names a pilot here: the boat and its people JUDGEMENT.
+ # Prices FROM MEMORY or JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Smyth's bearing and depth are
++# kept, south-west of the town in 7 to 12 fathoms: from 5.1 fathoms, 640 m south-west into 7.5,
++# and the figure is that, for eight and a half. He has it about a mile off: it is a mile and a
++# half from the chart's mark of the town, and seven cables from the shore.
+ 
+ id: licata
+ name: Alicata
+@@ -23,20 +28,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: licata-road
+   name: the road of Alicata
+-  lat_deg: 37.0888
+-  lon_deg: 13.9214
+-  depth_fathoms: 8.5
++  lat_deg: 37.08410
++  lon_deg: 13.91720
++  depth_fathoms: 7.5
+ anchorage:
+   feature: licata-road
+   name: the road of Alicata
+-  lat_deg: 37.0888
+-  lon_deg: 13.9214
++  lat_deg: 37.08410
++  lon_deg: 13.91720
+ mooring:
+   feature: licata-road
+-  name: the road of Alicata, a mile off
+-  lat_deg: 37.0888
+-  lon_deg: 13.9214
+-  depth_fathoms: 8.5
++  name: the road of Alicata, a mile and a half off
++  lat_deg: 37.08410
++  lon_deg: 13.91720
++  depth_fathoms: 7.5
+   bottom: mud
+ shore:
+   feature: licata
+@@ -62,7 +67,7 @@ pilot:
+   words:
+     channel: "Stand in by the lead, bringing the flagstaff of the sea castle well east of the Fonducello hillock. The Salso has a bar of nearly a mile before its mouth with a heavy surf in southerly winds; the bank off Point Tenda has seven fathoms and slight overfalls."
+     marks: "Alicata under its hill, the old Ecnomus; the sea castle with its flagstaff and the upper castle; the round white tower of Palu on the brow of the hill to the west."
+-    anchorage: "About a mile south-west of the town in seven to twelve fathoms, eight and a half of mud the berth; buoy the cables in light winds. In winter the road is open to every wind from east round south to west."
++    anchorage: "About a mile south-west of the town in seven to twelve fathoms, seven and a half of mud the berth; buoy the cables in light winds. In winter the road is open to every wind from east round south to west."
+     tide: "No tide to reckon on: the currents of this coast rise a foot or two with the wind, a north-wester setting them strongly to the south-east."
+ 
+ tide:
+diff --git a/data/ports/naples.yaml b/data/ports/naples.yaml
+index 334d32c0f65a9444d14dee96d1eeb3a211b9af39..2c2d98519839ca5f8e5eac931519751cab42cfd1 100644
+--- a/data/ports/naples.yaml
++++ b/data/ports/naples.yaml
+@@ -15,6 +15,13 @@
+ # The stance. The capital of the Two Sicilies: the King of Naples', neutral by the treaty of 1801 with France until the French occupation of 1806: neutral to a King's ship, to an American and to a Frenchman, open to his own; the King's
+ # arsenal a yard. The modern port's works are the grid's: the road is laid off the old
+ # mole. No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's words are kept:
++# south-south-east of the light, less than a mile off, where L'Abeille lay in 16 fathoms of fine
++# sand. The mark was in 11.2; it is 120 m south-south-west, in 16.0, two thirds of a mile from the
++# lantern. Smith's marks of 1818, St Elmo on with the light-house and Posilipo open south of the
++# Castle dell'Ovo, now cross among the modern port's moles, where a frigate has no room, so the
++# pilot gives the other's.
+ 
+ id: naples
+ name: Naples
+@@ -25,14 +32,14 @@ datum: unverified   # no period sheet read; no published level read for the Ital
+ outer_road:
+   feature: naples-road
+   name: the road of Naples
+-  lat_deg: 40.8289
+-  lon_deg: 14.2638
++  lat_deg: 40.82790
++  lon_deg: 14.26330
+   depth_fathoms: 16
+ anchorage:
+   feature: naples-road
+   name: the road of Naples
+-  lat_deg: 40.8289
+-  lon_deg: 14.2638
++  lat_deg: 40.82790
++  lon_deg: 14.26330
+   depth_fathoms: 16
+ mooring:
+   # package 111 (the lead's ruling): moved onto its sounding
+@@ -65,7 +72,7 @@ pilot:
+   words:
+     channel: "Come in between Capri and Ischia, the bay clean and deep; bring the lantern north-north-west and steer for it with the lead going."
+     marks: "Vesuvius smoking by day and burning by night to the east; St Elmo on its hill over the city; the lantern on its high tower at the elbow of the mole; the Castle dell'Ovo on its rock; Posilipo point to the west."
+-    anchorage: "Anchor with St Elmo on with the lantern and Posilipo a sail's breadth open south of the Castle dell'Ovo, in fourteen to eighteen fathoms, mud and clay; men of war lie a mile south-south-east of the lantern. A south-wester sends in a great swell."
++    anchorage: "Anchor south-south-east of the lantern, less than a mile off, in sixteen fathoms, mud and clay with fine sand; men of war lie out to a mile. A south-wester sends in a great swell."
+     tide: "It is high water about twenty minutes after eleven at full and change, and the water rises a foot or two at most."
+ 
+ tide:
+diff --git a/data/ports/reggio.yaml b/data/ports/reggio.yaml
+index f84e629b1eaecc0c665e62067de79f43675095dc..9eb0fc1291dcbfe41d3eb9daad51a80016955590 100644
+--- a/data/ports/reggio.yaml
++++ b/data/ports/reggio.yaml
+@@ -21,6 +21,12 @@
+ # retire on Scylla (vol. 4, p. 294). The days of its
+ # taking are not read: the rows keep France's from March 1806, said and not modelled.
+ # Prices FROM MEMORY or JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilots' is
++# lost, the distance. Norie anchors in 20 to 10 fathoms half a mile to three quarters off, and
++# Purdy close to the shore, the bank's edge steep: the chart has 48 fathoms at half a mile, so the
++# mark keeps the depth and is a third of a mile off, 120 m west of where it was, in 15.5 (8.3
++# before).
+ 
+ id: reggio
+ name: Reggio
+@@ -34,19 +40,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
+ outer_road:
+   feature: reggio-road
+   name: the road of Reggio
+-  lat_deg: 38.1084
+-  lon_deg: 15.6406
++  lat_deg: 38.10860
++  lon_deg: 15.63930
+   depth_fathoms: 15
+ anchorage:
+   feature: reggio-road
+   name: the road of Reggio
+-  lat_deg: 38.1084
+-  lon_deg: 15.6406
++  lat_deg: 38.10860
++  lon_deg: 15.63930
+ mooring:
+   feature: reggio-road
+   name: the road of Reggio
+-  lat_deg: 38.1084
+-  lon_deg: 15.6406
++  lat_deg: 38.10860
++  lon_deg: 15.63930
+   depth_fathoms: 15
+   bottom: sand
+ shore:
+@@ -73,7 +79,7 @@ pilot:
+   words:
+     channel: "The shore is clear and steep; the bank's edge falls away fast, so anchor close in."
+     marks: "The town along its Marina with the cathedral; Cape Pellaro to the south; Messina across the strait."
+-    anchorage: "Ten to twenty fathoms half a mile to three quarters off the shore; the bank is steep-to."
++    anchorage: "Ten to twenty fathoms a third of a mile off the shore; the bank is steep-to."
+     tide: "The Faro's stream runs off the town, north and south by turns."
+ 
+ tide:
+diff --git a/data/ports/san-fiorenzo.yaml b/data/ports/san-fiorenzo.yaml
+index 66f25af153c1d681b708dd1193040b6a56ec96d3..bb693104d9b03955553ae38f55e120c6690778e6 100644
+--- a/data/ports/san-fiorenzo.yaml
++++ b/data/ports/san-fiorenzo.yaml
+@@ -12,6 +12,12 @@
+ # The stance. Corsica French since 1768 (FROM MEMORY), the British kingdom of Corsica of 1794 to 1796 ended (FROM MEMORY); in 1805 French and hostile to a King's ship, neutral to an American (the nations table: Britain at war with France since May 1803); the gulf the British
+ # fleet's anchorage of 1794 to 1796 (FROM MEMORY). No period sheet read: `datum:
+ # unverified`. Prices JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, a fathom of the depth. Purdy has 9 or 10 fathoms with the town SSE, Porto Forno WNW and
++# Point Mortella NNW, by compass: where the three meet the chart has seven, and the mark is 320 m
++# north-east of where it was, the town and Mortella on his bearings, in 8.0 (6.9 before). Its
++# figure is eight, for ten. No survey read says why; the shortfall may be the grid's.
+ 
+ id: san-fiorenzo
+ name: San Fiorenzo
+@@ -28,9 +34,9 @@ outer_road:
+ anchorage:
+   feature: san-fiorenzo-road
+   name: San Fiorenzo Anchorage
+-  lat_deg: 42.6875
+-  lon_deg: 9.2900
+-  depth_fathoms: 10
++  lat_deg: 42.68930
++  lon_deg: 9.29300
++  depth_fathoms: 8
+ mooring:
+   name: off the town
+   lat_deg: 42.6840     # the grid's 6.6 m off the town (judgement)
+@@ -60,7 +66,7 @@ pilot:
+   words:
+     channel: "Run in past Point Mortella and its tower, the gulf clean and deep, and stand up for Porto Forno and the town at the gulf's head."
+     marks: "The Mortella tower on its point at the gulf's west side; the Fornali tower farther in; the little town at the head under its fort; the Nebbio's hills behind."
+-    anchorage: "A ship of war anchors abreast of Porto Forno nearly a mile off in twelve to fourteen fathoms, or three or four cables from the shore in nine or ten, oozy ground, the town south-south-east and Point Mortella north-north-west; at the foot of the Fornali tower it is good in all weather."
++    anchorage: "A ship of war anchors abreast of Porto Forno nearly a mile off in twelve to fourteen fathoms, or nearer the town in eight, oozy ground, the town south-south-east and Point Mortella north-north-west; at the foot of the Fornali tower it is good in all weather."
+     tide: "No tide to speak of."
+ 
+ tide:
+diff --git a/data/ports/st-peter-port.yaml b/data/ports/st-peter-port.yaml
+index de3cd53461142039cc76e4ecc68e854247c16189..406a737f6211a8642531e6585a63a464627402f3 100644
+--- a/data/ports/st-peter-port.yaml
++++ b/data/ports/st-peter-port.yaml
+@@ -28,6 +28,10 @@
+ # hostile to a French one, neutral to the rest. Guernsey's merchants kept the entrepôt of
+ # the smugglers' trade (spirits, tea and tobacco bought in bond and run to England), which
+ # the market's prices say; FROM MEMORY and JUDGEMENT throughout, sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). White's words are kept, before
++# the town and north-east of Castle Cornet in 9 to 16 fathoms: from 7.6 fathoms, 400 m
++# east-north-east into 13.9, five eighths of a mile from the castle, where Faden has half a mile.
+ 
+ id: st-peter-port
+ name: St Peter Port
+@@ -47,8 +51,8 @@ outer_road:
+ anchorage:
+   feature: guernsey-great-road
+   name: the Great Road of Guernsey
+-  lat_deg: 49.4570
+-  lon_deg: -2.5215
++  lat_deg: 49.45790
++  lon_deg: -2.51610
+   depth_fathoms: 12
+ mooring:
+   feature: guernsey-little-road
+diff --git a/data/ports/tangier.yaml b/data/ports/tangier.yaml
+index b3bdfe6f5443abb11d18424c6a769e9f537160df..01f6d47de09f7045ee0c8a64dae07ad163cdc7be 100644
+--- a/data/ports/tangier.yaml
++++ b/data/ports/tangier.yaml
+@@ -25,6 +25,10 @@
+ # with every nation in June 1805, so the port is neutral to all, the British, the
+ # Spaniards and the French alike, and open to its own. Prices FROM MEMORY or JUDGEMENT;
+ # sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, before
++# the city with Malabata on Europa Point, in 10 to 13 brazas: the mark was inside that line, in
++# 4.5 fathoms, and is on it, 440 m south-east, in 9.1.
+ 
+ id: tangier
+ name: Tangier
+@@ -40,8 +44,8 @@ outer_road:
+ anchorage:
+   feature: tangier-road
+   name: Tangier road
+-  lat_deg: 35.7879
+-  lon_deg: -5.7941
++  lat_deg: 35.78530
++  lon_deg: -5.79040
+ mooring:
+   name: close in before the town
+   lat_deg: 35.7919
+diff --git a/data/ports/tarifa.yaml b/data/ports/tarifa.yaml
+index bc319436395611f7e40d9f56236ce3b7e9538478..b8ba9adfff26b07c5b74808398580102f2a3cd59 100644
+--- a/data/ports/tarifa.yaml
++++ b/data/ports/tarifa.yaml
+@@ -17,6 +17,10 @@
+ #
+ # The stance. Tarifa is Spain's: hostile to a King's ship in June 1805, open to a
+ # neutral. Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
++#
++# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, east
++# of the isle before the sea gate in 16 to 20 brazas: from 9.8 fathoms, 480 m south-south-east
++# into 16.4.
+ 
+ id: tarifa
+ name: Tarifa
+@@ -31,8 +35,8 @@ outer_road:
+ anchorage:
+   feature: tarifa-road
+   name: Tarifa road
+-  lat_deg: 36.0060
+-  lon_deg: -5.5980
++  lat_deg: 36.00230
++  lon_deg: -5.59520
+ mooring:
+   name: between the isle and the town
+   lat_deg: 36.0090
+diff --git a/data/ports/trapani.yaml b/data/ports/trapani.yaml
+index fd96b6ad4b470413c96b3e02a9ad440b58d73d62..0d473caf37f2721b29856e8336e99ffc35c40321 100644
+--- a/data/ports/trapani.yaml
++++ b/data/ports/trapani.yaml
+@@ -11,6 +11,13 @@
+ # carry no dates and read Naples at peace with France every year (data/nations.yaml), so
+ # nothing here depends on Bourbon Sicily's wars after 1806.
+ # Prices FROM MEMORY or JUDGEMENT, in sterling.
++#
++# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
++# lost, the side. Smyth has ships of draught near the Colombara in 8 to 10 fathoms, the best berth
++# opposite the light-house: the mark keeps the depth and is near the Colombara, but
++# west-south-west of the light, 280 m west of where it was, in 8.7 (5.6 before). Opposite the
++# light the chart has five; the Admiralty's survey of 1913 (p. 530) has 8 or 10 two cables and a
++# half south of it, so the ground may be the chart's fault.
+ 
+ id: trapani
+ name: Trapani
+@@ -27,13 +34,13 @@ outer_road:
+ anchorage:
+   feature: trapani-harbour
+   name: the harbour of Trapani
+-  lat_deg: 38.0060
+-  lon_deg: 12.5000
++  lat_deg: 38.00630
++  lon_deg: 12.49680
+ mooring:
+   feature: trapani-harbour
+   name: the harbour of Trapani, near the Colombara
+-  lat_deg: 38.0060
+-  lon_deg: 12.5000
++  lat_deg: 38.00630
++  lon_deg: 12.49680
+   depth_fathoms: 9
+   bottom: mud, uneven and patchy
+ shore:
+diff --git a/docs/design/Report-Package147-DepthSweepBuilt.md b/docs/design/Report-Package147-DepthSweepBuilt.md
+index aecde56ff5bcd35ae77136d85991d3ddb75f395e..4df374f04ec7b1bcc4ae0c266e06f244c8d9540d 100644
+--- a/docs/design/Report-Package147-DepthSweepBuilt.md
++++ b/docs/design/Report-Package147-DepthSweepBuilt.md
+@@ -76,3 +76,63 @@ Its mark stands in 3.0 fathoms for a figure of six, 46.1500 N 1.2358 W. Faden (1
+ - **7-297** (Agincourt Sound holds a fleet in a north-wester) and **7-309** stood at the Sound's mark, and stay where they stood: the first asks of a fleet's road, land within two miles in every quarter but the north-east and room for a line of ships about it, and the new mark is one ship's berth, nearer in, open due north up the channel. No figure or place in them is changed; the comment says whose place it was.
+ - **The scenario `agincourt-sound.yaml`** still begins at the old place, in 6.4 fathoms, 480 m inside the mark, and its comment says so. To move her start would sail another day, which is not this step's.
+ - **The lists.** The ten come off the list of 7-1126 and La Goletta's last leg off the audit's (`tools/audit_chart_known.yaml`).
++
++## Batch 3: the other sixteen
++
++At these a seventy-four floated on her whole circle already. What was wrong was the water: from half to three quarters of the figure that the mark bore.
++
++| road | moved | fathoms, before and now | figure | captains lost, of six, before and now | by whose words |
++|---|---|---|---|---|---|
++| Naples | 120 m SSW | 11.2, 16.0 | 16 | 0, 0 | SSE of the light, less than a mile, 16 (Derrotero 1849, p. 85) |
++| Reggio | 120 m W | 8.3, 15.5 | 15 | 5, 5 | 20 to 10, the bank steep (Norie 1831, p. 110) |
++| St Peter Port, the Great Road | 400 m ENE | 7.6, 13.9 | 12 | 4, 4 | before the town and north-east of Castle Cornet, 9 to 16 (White 1835, pp. 94–95) |
++| Almería | 640 m SW | 8.2, 12.2 | 11.4 | 1, 1 | SSW of the Trinity bastion, 10 to 15 brazas (Tofiño 1787, p. 48) |
++| Tarifa | 480 m SSE | 9.8, 16.4 | 16 | 0, 0 | east of the isle before the sea gate, 16 to 20 brazas (Tofiño, pp. 8–9) |
++| Trapani | 280 m W | 5.6, 8.7 | 9 | 5, 4 | near the Colombara, 8 to 10 (Smyth 1824, pp. xxvi–xxvii) |
++| Gaeta | 320 m ESE | 5.3, 10.2 | 11 | 0, 0 | 10 to 12 (Purdy 1826, p. 103) |
++| Angra | 560 m SE | 18.7, 27.6 | **27½ for 32** | 1, 1 | east of Monte Brasil, 30 or 40 brazas (Tofiño 1789, p. 204) |
++| Girgenti | 480 m SSE | 5.4, 7.0 | **7 for 9** | 5, 5 | a mile and a quarter from the mole steps (Smyth, p. xxii) |
++| Licata | 640 m SW | 5.1, 7.5 | **7½ for 8½** | 1, 0 | SW of the town, 7 to 12 (Smyth, p. xxi) |
++| San Fiorenzo | 320 m NE | 6.9, 8.0 | **8 for 10** | 1, 1 | the town SSE, Mortella NNW by compass (Purdy, p. 82) |
++| Horta | 600 m E | 21.7, 34.4 | 34 | 3, 1 of 18 | a mile and a quarter off the town, 35 or 40 brazas (Tofiño 1789, pp. 222–224) |
++| Le Palais | 760 m NNE | 5.4, 9.4 | 10 | 2, 2 | under the castle, 8, 10 or 15 by the distance (Faden 1793, p. 72) |
++| Lagos | 640 m SE | 10.0, 13.7 | 14.6 | 0, 0 | a frigate in 16 brazas (Tofiño 1789, p. 96) |
++| Carloforte | 1,240 m SE | 3.0, 6.2 | 6 | 1, 0 | between Sant'Antioco and Carloforte, 6 or 7 (Smyth 1828, p. 306) |
++| Tangier | 440 m SE | 4.5, 9.1 | 9 | 3, 3 | before the city, Malabata on Europa Point, 10 to 13 brazas (Tofiño 1787, pp. 22–23) |
++
++**What is lost, each said in the port's own file:**
++
++- **Reggio:** the distance. The chart has 48 fathoms at the pilots' half a mile, so the mark is a third of a mile off.
++- **Trapani:** the side. The water is west-south-west of the Colombara's light. Opposite it, Smyth's best berth, the chart has five fathoms, and the survey of 1913 eight or ten: the ground may be wrong.
++- **Gaeta:** the bearing. The water of ten fathoms lies north-east of the town and not north. The survey of 1916 has 6½ to the north, as the chart has.
++- **Angra:** the bearing, by a point or two.
++- **Girgenti:** two fathoms of Smyth's nine. **San Fiorenzo:** a fathom of Purdy's nine. **Lagos:** a braza of Tofiño's sixteen, and there are no twenty for a ship of the line within a mile of the point. No survey read says why; these may be the grid's faults.
++- **Licata:** half a mile. Smyth has it "about a mile" off the town. It is a mile and a half from the town's mark, and seven cables from the shore.
++
++**Words that changed with the marks.** Naples gave Smith's marks of 1818, which now cross among the modern port's moles; the sentence and the pilot give the Derrotero's. Le Palais's ground, "sand and mud", had no source and is not given; an anchor holds there as it did, for the game holds an unknown ground at 0.9 of good ground, which is the mean of those two. At Almería the mooring stood on the same mark with the lesser craft's 8 brazas south-west of the bastion; it has the mark's own depth and bearing now. The bastion's place is by judgement (36.8385 N 2.4610 W).
++
++**In play.** The same three ships and eight winds: none of 384 took the ground before, and none does now. The shipped days of the Strait, Biscay north, Morocco and the Canaries are the same to the line. In the Azores' and the Channel east's one line gives the distance of a road moved, 540 miles of Angra's for 541 and 69 of Guernsey's for 68, and the player's ship keeps her track.
++
++### Leghorn stays where it was (carried fault 418)
++
++Its mark stands in 4.3 fathoms for a figure of six, 43.5650 N 10.2720 E. Purdy (1826, pp. 92 to 93) has the best anchorage in 5½ to 7, the south end of Gorgona just open north of the Malora tower and the light-house SSE½E or SE by S by compass, and 920 m west-south-west (43.5629 N 10.2610 E) the chart has 6.2 with both his marks. There it lost ten captains of eighteen, for nine at the old mark. It is one ship, and at both marks they took the ground on the way in, all but one of the nineteen two miles or more from the road (the three frigates of the first six at the old mark all within two thirds of a mile of the Malora's north shoal); but the rule was set before they were sent, and by it the mark is as it was, on the list of truth 7-1126 with the reason. Of all the sweep's marks this is the one most worth asking again when the captains' way in is mended.
++
++**Tests changed by design, for a reader to pass:**
++
++- **The places that tests copy from the marks** move with them: Naples (7-300 and 7-304), Carloforte (7-512), Angra (`test_islands.py`), Guernsey, Le Palais and Lagos (`test_chart.py`). *They protect* what they did, by the same assertions. Le Palais's asked for half of Faden's eight fathoms at the least, and asks for the eight now.
++- **Every port's road and anchorage has its note of the bottom** (`test_tackle_orders.py`). *It protects* that no anchor is let go on a ground that its pilot gives and the chart leaves out; the places with none are on an exact list, Morlaix's outer road and mooring till now, "until a period source gives the bottom there". Le Palais's road, anchorage and mooring go on it with the same reason, and the test says now that the holding is the same with the note and without.
++- **The audit's list of known findings** loses two, Gaeta's depth at its outer road and at its anchorage: the chart has the pilot's depth there now.
++
++## The captains, all together
++
++Over the 28 marks that stand, the first six at each lost 45 ships of 168, for 52 of 168 at the old marks. By the count that decided it, no mark that stands lost more than its old one. Eight lost fewer in the first six: Collo, San Sebastian de la Gomera, Le Havre, the Maddalena, Dunkirk, Trapani, Licata and Carloforte. The second twelve were sent to four roads, and two of the four marks stand by them: Horta's lost 1 of 18 for 3, La Goletta's 3 for 4. Morlaix had none sent: a second place had been tried there, and lost the same ship. They were sailed on the code of 7bc346cc; twelve of them sailed again on the code this stands on now, at the old marks of La Rochelle and St Peter Port, are the same to the figure.
++
++**What the marks do not mend.** At eight roads half the captains or more are lost wherever the mark stands: of six, the Maddalena five (six at the old mark), Girgenti and Reggio five, Trapani and St Peter Port four, Ivica, Dunkirk and Tangier three. Of the 45 in all, 30 took the ground more than a mile from the anchorage, on the way in; at Girgenti and Ivica they are nearer. That is how the captains come in from the sea and to an anchor, and not this step's.
++
++## Two shores asked of the chart (carried fault 436)
++
++By night with a fair wind a schooner takes the ground at Messina, on the Braccio of San Raineri, and at Santa Cruz de Tenerife, five miles from the road. Is the ground there the chart's fault?
++
++- **Messina: no, the land is truly there.** It is a low sandy tongue in the form of a crescent, which encloses the harbour on the north-east, east and south (Purdy 1826, p. 137; the Admiralty's survey of 1913, p. 584). The chart's fault is the other way: the grid has none of it, and three islets of 130 m, placed by hand, stand for it, with some 270 m of deep water between each two, and a mouth of about 1,000 m where Purdy has 500 yards. So a ship can sail through what ought to stop her. It wants drawing whole, with the hollow islets (carried fault 377).
++- **Santa Cruz de Tenerife: the shore is right, the spot she strikes is by judgement the chart's.** That is the steep south shore of Anaga, five and a half miles north-east of the road, where the water goes from 125 m to nothing in a third of a mile. In the grid's cells at 28.5185 N 16.1425 W there is a bank of 0 to 2 m some 400 m outside the shoreline, with 13 to 18 m behind it. No pilot read names a shoal there (Purdy 1825, pp. 215 to 217), and no period plan of that shore has been read. It does not lose the ship: on the same course she would be on the true shore two or three minutes later.
++- **What brings her there is her captain's plan.** It joins a port's way in at that way's first mark, wherever she is (`Planner.legs_for` in `freesail/world/captains.py`). At Santa Cruz that mark is on the north side of the island. Begun six miles south-east of the road, he steers north for it across Anaga, and his own helm order says "the line crosses the land about Point Naga". At Messina, from four places in the strait four miles off, none was lost on the Braccio (one was, on the Faro's own spit), so what is said there is said of the ground alone. Neither is built here.
+diff --git a/tests/test_chart.py b/tests/test_chart.py
+index ff5f44acfc962ad01d8ccafd027ffae8c00543a2..f08676d444d0f58e17295017165d7e4ac820128d 100644
+--- a/tests/test_chart.py
++++ b/tests/test_chart.py
+@@ -1514,7 +1514,7 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
+ # ---------------------------------------------------------------------------
+ 
+ THE_RACE = Position(49.70, -2.06)
+-GUERNSEY_GREAT_ROAD = Position(49.4570, -2.5215)
++GUERNSEY_GREAT_ROAD = Position(49.4579, -2.5161)
+ 
+ 
+ def test_the_channel_east_passes_its_checks_and_cites_its_sources(capsys):
+@@ -1766,7 +1766,7 @@ def test_the_depths_in_biscay_norths_roads_and_the_period_patch_at_aix():
+     whole = load_chart(WHOLE)
+     assert whole.level_at(Position(47.495, -2.98)) == 3
+     assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.495, -2.98)) < 12 * units.FATHOM
+-    assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.357, -3.142)) < 15 * units.FATHOM
++    assert 8 * units.FATHOM < whole.depth_at(Position(47.3629, -3.1369)) < 15 * units.FATHOM
+     # package 147, step 4 (fault 130): old + 1.0, 9.1 m; now 7.1 m
+     assert whole.depth_at(Position(45.988, -1.1365)) == pytest.approx(5 * 1.624 - 1.0, abs=0.1)
+     # and the corridor cut between his soundings (the lead's ruling of 2026-12-21, 21:29): five
+@@ -1917,7 +1917,7 @@ def test_the_depths_in_portugals_roads_and_the_period_patch_at_cadiz():
+     cascais = Position(38.691, -9.41)
+     assert whole.level_at(cascais) == 3
+     assert 8 * braza * 0.5 < whole.depth_at(cascais) < 20 * braza
+-    assert whole.depth_at(Position(37.092, -8.655)) > 10.0  # the bay of Lagos
++    assert whole.depth_at(Position(37.0876, -8.6504)) > 10.0  # the bay of Lagos
+     assert whole.depth_at(Position(38.704, -9.145)) > 5.0  # before Lisbon
+     channel = Position(36.5130, -6.2555)
+     # package 147, step 4 (fault 130): old + 0.4, Puntales 7.6 m and the Cabezuela 3.2 m;
+diff --git a/tests/test_islands.py b/tests/test_islands.py
+index 7a98ca28d16f0ddda1cf1673b1b38189ae8bae53..494f6d1b71a9591b6aa70b304856e222f0bad964 100644
+--- a/tests/test_islands.py
++++ b/tests/test_islands.py
+@@ -31,7 +31,7 @@ WHOLE = "atlantic-east"
+ ISLANDS = ["madeira", "azores"]
+ ISLANDS_PORTS = ["funchal", "porto-santo", "angra", "ponta-delgada", "horta"]
+ FUNCHAL_ROAD = {"lat_deg": 32.6380, "lon_deg": -16.9060}
+-ANGRA_ROAD = {"lat_deg": 38.6440, "lon_deg": -27.2160}
++ANGRA_ROAD = {"lat_deg": 38.6399, "lon_deg": -27.2123}
+ FRIGATE = "data/ships/frigate-36.yaml"
+ SCHOONER = "data/ships/topsail-schooner.yaml"
+ 
+diff --git a/tests/test_known_truths.py b/tests/test_known_truths.py
+index ebcfbfb1b6e444ad07e6a8acc3b9fc3ab165a429..04f83abe4f7584bd8b7bd8362b0be14bcdc4bda2 100644
+--- a/tests/test_known_truths.py
++++ b/tests/test_known_truths.py
+@@ -15036,7 +15036,7 @@ def test_truth_7_299_genoa_is_neutral_before_the_annexation_of_june_1805_and_hos
+ 
+ # The Tyrrhenian's five (7-300 to 7-304), the region `tyrrhenian`
+ TYRRHENIAN_PORTS = ["cagliari", "alghero", "civita-vecchia", "gaeta", "naples"]
+-NAPLES_ROAD = (40.8289, 14.2638)  # features/tyrrhenian.yaml's `naples-road`
++NAPLES_ROAD = (40.8279, 14.2633)  # features/tyrrhenian.yaml's `naples-road`
+ 
+ 
+ def test_truth_7_300_the_bay_of_naples_marks_are_seen_from_its_road_and_the_lantern_by_night():
+@@ -18822,7 +18822,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
+ 
+     chart = load_chart("atlantic-east")
+     passages = {
+-        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.138, 8.3198)],
++        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.1317, 8.3317)],
+         "tunis": [
+             (36.774, 3.12),
+             (36.95, 3.30),
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index d23da39f25c2a2dbc61b5dcd627178f82348c463..1a14df182590154ecc912e7b2e754a28c2d275e2 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -3022,7 +3022,7 @@ def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_name
+ # The anchorages whose mark has less water than its own figure, by more than a fathom and more than
+ # a quarter of the figure, each with the reason. Where the ground is wrong (modern works, a river
+ # or a bay that has silted, a harbour that the grid has too shoal) to move the mark would only hide
+-# it. The depth sweep's come off with their batches.
++# it.
+ SHORT_OF_ITS_FIGURE = {
+     "augusta": "the ground is to be drawn (carried fault 415)",
+     "bona": "the ground is to be drawn (carried fault 415)",
+@@ -3047,24 +3047,8 @@ SHORT_OF_ITS_FIGURE = {
+     "mgarr": "seven and a half fathoms for ten, the very edge: the figure is to come down",
+     "morlaix": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+     "rochefort": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+-    "almeria": "the depth sweep",
+-    "angra": "the depth sweep",
+-    "carloforte": "the depth sweep",
+-    "gaeta": "the depth sweep",
+-    "girgenti": "the depth sweep",
+-    "horta": "the depth sweep",
+     "la-rochelle": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+-    "lagos": "the depth sweep",
+-    "le-palais": "the depth sweep",
+-    "leghorn": "the depth sweep",
+-    "licata": "the depth sweep",
+-    "naples": "the depth sweep",
+-    "reggio": "the depth sweep",
+-    "san-fiorenzo": "the depth sweep",
+-    "st-peter-port": "the depth sweep",
+-    "tangier": "the depth sweep",
+-    "tarifa": "the depth sweep",
+-    "trapani": "the depth sweep",
++    "leghorn": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+ }
+ 
+ 
+diff --git a/tests/test_tackle_orders.py b/tests/test_tackle_orders.py
+index 2a8838cb57e6dc8d68dba5b8c626adda2310cce0..e5f18a411ac11122cd21872da4d6cafbaab58b3a 100644
+--- a/tests/test_tackle_orders.py
++++ b/tests/test_tackle_orders.py
+@@ -525,8 +525,17 @@ def test_every_ports_road_and_anchorage_has_its_note_of_the_bottom():
+                 bare.append((pid, label))
+     # Morlaix's note is its river's anchorage in channel-west's features file (the lead
+     # rebuilt channel-west's index from the file at 39a's merge); its outer road and the
+-    # town's mooring have none until a period source gives the bottom there
+-    assert bare == [("morlaix", "outer_road"), ("morlaix", "mooring")]
++    # town's mooring have none until a period source gives the bottom there. Nor has Le Palais:
++    # its road said "sand and mud" with no source, and no pilot read gives one (package 147, the
++    # depth sweep); an anchor holds there as it did, for the two grounds' mean is the unknown's
++    assert bare == [
++        ("le-palais", "outer_road"),
++        ("le-palais", "anchorage"),
++        ("le-palais", "mooring"),
++        ("morlaix", "outer_road"),
++        ("morlaix", "mooring"),
++    ]
++    assert A.ground_factor("sand and mud") == pytest.approx(A.ground_factor(""))
+     brest = w.ports.ports["brest"]
+     assert w.chart.bottom_near(brest.mooring.position) == "mud"
+     assert w.chart.feature("brest-road").bottom == "mud"
+diff --git a/tools/audit_chart_known.yaml b/tools/audit_chart_known.yaml
+index db137c0e0953e5d8fb0a85783b3fe0fb47974e74..21d15d4d7e500de2d5af9b03434773d7bb220d25 100644
+--- a/tools/audit_chart_known.yaml
++++ b/tools/audit_chart_known.yaml
+@@ -348,16 +348,6 @@ known:
+ # holds it now: check (j)'s Penfeld, whose best way in from the sea passes the mooring, and truth
+ # 7-1011c, the river at the mooring's depth for a cable either way. No check asks the like of every
+ # port's spots (that the water at a spot is no pool, and is joined to the sea): proposed to the lead.
+-- key: f-depth:gaeta:anchorage
+-  place: 41°13.2′N 13°35.3′E
+-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
+-  owner: package 79d
+-  most: 1
+-- key: f-depth:gaeta:outer_road
+-  place: 41°13.2′N 13°35.3′E
+-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
+-  owner: package 79d
+-  most: 1
+ - key: f-depth:paimboeuf:anchorage
+   place: 47°18.1′N 2°03.6′W
+   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
+-- 
+2.43.0
+
