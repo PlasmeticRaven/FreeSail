@@ -3773,3 +3773,9 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Hails 718f36cb (check 51757081892 queued), company c310afa5 (check 51755233254 queued; TWO READERS) recorded as named. Door's reader V27 (mirror, dead road) -> scenes to 148 (fired 09:17), reader told sleep = ca08150a (fired 09:17).
 - Guards on wtComb1b: 16 passed.
 - 09:2x: the ships session's GUARDS LIST saved as scratchpad/guards.sh <worktree> <log> (name each test; never -k). Run before dispatching any stage's whole run. Running on wtComb1b now -> scratchpad/guards-comb1b-full.log. Ships: every hash of theirs passes it (ca08150a, c0e2fecd, e8264afb, bfa87320, 8062bf03, 718f36cb, c310afa5, merged tip). MERGED TIP at 1fe0c2ac not named (waits for 138's naming). THE FRAME 397 = 5bcfb490, to be named after a Windows run on the ships' machine.
+
+== 25 Dec 09:21 UTC ==
+- Nudge 589 pushed. NEXT NUDGE 590. NEXT FREE FAULT 398.
+- Door's reader: V28 PASS on 368's delta (both readers now); V26 on the sleep 896f9194 PASS with findings: S2+S1 + one test of S3 RULED IN as ONE commit above ca08150a (sleep to be named a third time by ships). So THE SLEEP's hash for stage 2 is NOT YET FINAL.
+- Door's reader is free: next the hails? (a347 local still on the hails' delta at 9760484f) and 148's new road when named.
+- Guards full list running on wtComb1b (task bn3i1626g -> scratchpad/guards-comb1b-full.log).
