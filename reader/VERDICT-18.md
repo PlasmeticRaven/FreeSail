@@ -75,3 +75,39 @@ So the marks do much good by night. Inside a mile and a half none of the twelve 
 - Ceuta with its mark taken out of this stage. That it cures the harm is INFERRED from bb2d3129.
 
 The scripts are in `reader/outer-roads-18/`.
+
+---
+
+# Part two, 07:40 UTC: the ruling, and the twenty-one roads by name
+
+**The ruling, 07:38 UTC.** Ceuta's mark comes out in one commit over 4a63c00d and waits for 374 with the other two. Syracuse's stays. That answers M1 and S1. **On the thirteen marks that stay, the truths, the three figures and St Malo's sentence, 4a63c00d has nothing against it that holds the hash.** The one commit is still to be read.
+
+**The twenty-one.** TRIED, a count from the chart on bb2d3129, every 10 degrees and every eighth of a mile. These are the roads the trunk already marks that have more than 80 fathoms somewhere within a mile and a half. 80 is a third of 240 fathoms of cable; a ship with less cable is refused in less. Depths in fathoms, by the chart's datum. The figures are the deepest, so a captain from another side may meet far less.
+
+| Port | At the road | Within 1.5 miles | Within 2.25 miles |
+|---|---|---|---|
+| Ajaccio | 19 | 295 | 362 |
+| Angra | 19 | 346 | 346 |
+| Fayal (Horta) | 22 | 144 | 212 |
+| Funchal | 29 | 527 | 673 |
+| Genoa | 26 | 96 | 170 |
+| Lipari | 10 | 330 | 427 |
+| Messina | 31 | 192 | 215 |
+| Milazzo | 20 | 224 | 308 |
+| Orotava | 79 | 339 | 429 |
+| Pantellaria | 27 | 165 | 309 |
+| Ponta Delgada | 28 | 581 | 581 |
+| Porto de Cabras | 5 | 170 | 333 |
+| Porto Santo | 17 | 395 | 631 |
+| Reggio | 8 | 296 | 377 |
+| San Fiorenzo | 22 | 129 | 201 |
+| San Sebastián de la Gomera | 8 | 140 | 282 |
+| Santa Cruz de la Palma | 17 | 368 | 541 |
+| Santa Cruz de Tenerife | 30 | 494 | 687 |
+| Scilla | 8 | 185 | 198 |
+| Ustica | 8 | 361 | 541 |
+| Villefranche | 10 | 198 | 387 |
+
+Only Funchal and Ustica have been seen to do it. The rest are where it can happen.
+
+**Eight more have it only between 1.5 and 2.25 miles:** Algeciras 250, Arrecife 134, Bastia 91, Bougie 136, Collo 153, Las Palmas 285, Port Miggiaro 86, Palermo 122. They matter because the mile and a half is by the captain's own account: at Ceuta one gave the order 2 miles from the road, and another ship had the false state at 2.2. Algiers (91), of the thirteen, is of this kind too.
