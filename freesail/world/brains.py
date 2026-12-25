@@ -46,7 +46,7 @@ from freesail.world.captains import (
 )
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.hulls import players_id
-from freesail.world.ships import PLAYER_ID
+from freesail.world.ships import PLAYER_ID, land_crossing
 
 __all__ = [
     "AT_ANCHOR_LEAST_S",
@@ -381,7 +381,7 @@ class FarCaptain(Judgement):
     of his mind is a line in the player's log. Across the crewed promotion his state is
     folded into the near body's `Captain` and back (`fold_in`, `fold_back`)."""
 
-    # the marks her captain had still to pass, his only while he is put to sleep (`fold_back`)
+    # the marks her captain was steering by, his only while he is put to sleep (`fold_back`)
     _marks_he_had: tuple[Leg, ...] = ()
 
     def __init__(
@@ -605,9 +605,11 @@ class FarCaptain(Judgement):
     def _let_go_off_her_port(self, legs: list[Leg]) -> list[tuple[Any, ...]]:
         """The plan of a ship whose captain was let go from her set to find her own way in
         (carried fault 221): the port's track, joined from where she is as he would join it
-        (`joining_the_track`), and at the falling asleep itself the marks he had still to pass.
-        They serve that once: asleep she is carried off by a set, or trades out and home, and he
-        knows nothing of it. A prize goes no farther than the road, and anchors there. Put to
+        (`joining_the_track`), and at the falling asleep itself the marks he was steering by
+        (`Captain.marks_he_steers_by`), unless the straight line to the next of them crosses the
+        land: he may have come back to them from a chase that left a cape between. They serve
+        that once: asleep she is carried off by a set, or trades out and home, and he knows
+        nothing of it. A prize goes no farther than the road, and anchors there. Put to
         far detail she was given the port's track whole, and stood back out to sea from two miles
         off for a mark ten miles behind her. Empty for any other ship, and for her where she is
         bound for another port since."""
@@ -615,8 +617,10 @@ class FarCaptain(Judgement):
         let_go = near.let_go_for(self.intent.destination) if near is not None else None
         if not let_go:
             return []
-        planner = Planner(self.world)
-        legs = planner.joining_the_track(self.vessel.position, list(self._marks_he_had) or legs)
+        planner, here, his = Planner(self.world), self.vessel.position, list(self._marks_he_had)
+        if his and not land_crossing(self.world, here, [("to", his[0].position)]):
+            legs = his
+        legs = planner.joining_the_track(here, legs)
         if let_go == PRIZE:
             legs = planner.no_farther_than_the_road(legs)
         road = [("anchor", leg.port) for leg in legs[-1:] if leg.kind == "road"]
@@ -1179,7 +1183,7 @@ class FarCaptain(Judgement):
         self._business.pop(PASSAGE_HELD, None)
         self.state = None
         self.last_judged = -1
-        self._marks_he_had = tuple(captain.legs[captain.leg_i :])
+        self._marks_he_had = captain.marks_he_steers_by()
         self._enter(state)
         del self._marks_he_had
         near_until = getattr(captain, "over_head_until", None)

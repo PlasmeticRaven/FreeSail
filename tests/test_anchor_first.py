@@ -9,10 +9,15 @@ from datetime import datetime
 
 import pytest
 
+from freesail.agents import Fake, Harness, SamplingPolicy, call
+from freesail.agents.agent import officer
+from freesail.agents.model import Reply
+from freesail.api import readings
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.crew import hands
 from freesail.evolutions import registry, runner
+from tests.test_agents import late, reply
 
 MERCHANT_BRIG = "data/ships/merchant-brig.yaml"  # a watch of seven: one brace at a time
 BRIG = "data/ships/brig.yaml"  # a watch for every brace at once
@@ -162,3 +167,148 @@ def test_the_braces_put_off_for_coming_to_an_anchor_are_let_go_when_she_rounds_t
     assert [e for e in w.log if e.kind == "ship.brought_up"]
     assert not at_work(w)
     assert lines(w, "Belayed bracing the fore yard", "she is coming to her anchor")
+
+
+# ---------------------------------------------------------------------------
+# Whoever stood by for the cast
+# ---------------------------------------------------------------------------
+
+
+def officer_waiting(w, order, until):
+    """An officer given the deck, whose first turn with it gives the order, if one is named, and
+    stands by, and who at every other stands by for the watch: (the harness, the reasons of the
+    turns after that one)."""
+    reasons = []
+
+    def act(last, _turns):
+        if "tool_results" in last:
+            return Reply()
+        reasons.append(str(last.get("reason")))
+        if reasons[-1] != "the deck, given by the captain":
+            return Reply(calls=(call("stand_by", until="eight bells"),))
+        given = [call("submit_order", text=order)] if order else []
+        return Reply(calls=(*given, call("stand_by", until=until)))
+
+    policy = SamplingPolicy.in_lockstep(None, "notable", "urgent")
+    h = Harness(w, officer(policy, world=w), Fake([act], loop=True), save=lambda *_: None)
+    h.model_name, h.door = "the fake", "runner"
+    h.start()
+    w.submit("you have the deck")
+    w.run(1)
+    assert len(reasons) == 2 and h.agent.stand_by.words == until, reasons
+    reasons.clear()
+    return h, reasons
+
+
+LET_BE = "a cast let be: Belayed heaving the {}: the hands are wanted for the anchor."
+
+
+@pytest.mark.parametrize("anchor", ANCHORS)
+@pytest.mark.parametrize(
+    "order, until, why",
+    [
+        ("heave the lead", "a sounding", LET_BE.format("lead")),
+        ("heave the deep sea lead", "a sounding", LET_BE.format("deep-sea lead")),
+        ("heave the lead", "the depth is under 5 fathoms", LET_BE.format("lead")),
+        ("heave the lead", "depth under 5 fathoms", LET_BE.format("lead")),
+        (
+            "heave the lead",
+            "a sounding, or eight bells",
+            LET_BE.format("lead") + " (one of: a sounding, or eight bells)",
+        ),
+    ],
+    ids=["the lead", "the deep-sea lead", "the depth", "the depth or the chart's", "or a bell"],
+)
+def test_a_wait_for_the_sounding_ends_when_the_cast_is_let_be(order, until, why, anchor):
+    """The officer has the lead hove and stands by for what it brings; the captain orders the
+    anchor. The officer is woken as the cast is let be, with that line for the reason. OLD
+    (96c23cc1): no sounding came, and the officer had no turn in the eighty minutes sailed on."""
+    w = under_way(MERCHANT_BRIG)
+    _h, reasons = officer_waiting(w, order, until)
+    give(w, anchor)
+    w.run(2)
+    assert reasons == [why]
+    belayed = next(e for e in w.log if e.kind == "work.belayed")
+    assert belayed.severity.value == "notable" and belayed.data["for"] == "the anchor"
+
+
+@pytest.mark.parametrize(
+    "order, until",
+    [
+        ("heave the log", "a sounding"),  # the log brings no sounding
+        ("heave the log", "the speed exceeds 9 knots"),  # and her speed is hers, hove or not
+        ("heave the lead", "a lunar"),
+        ("heave the lead", "eight bells"),
+    ],
+)
+def test_a_wait_the_cast_would_not_have_ended_goes_on(order, until):
+    w = under_way(MERCHANT_BRIG)
+    h, reasons = officer_waiting(w, order, until)
+    give(w, "let go the anchor")
+    w.run(2)
+    assert lines(w, "wanted for the anchor")
+    assert not reasons and h.agent.stand_by.words == until
+
+
+def test_a_wait_for_the_lunar_ends_when_it_is_let_be():
+    """The master and two mates called from the moon to the anchor: the officer who stood by for
+    the longitude the captain had ordered is told so, as for the lead."""
+    sc = Scenario(
+        start_time=datetime(1805, 6, 5, 17, 40),  # the moon in distance of the sun
+        wind_from_deg=0.0,
+        wind_speed_kn=10.0,
+        gustiness=0.0,
+        variability=0.0,
+        position=OFF_FALMOUTH,
+        region="channel-west",
+        ship_heading_deg=100.0,
+        ship_speed_kn=3.0,
+        instrument="sextant",
+    )
+    w = make_world(7, BRIG, sc)
+    give(w, "take a lunar")
+    _h, reasons = officer_waiting(w, None, "a lunar")
+    assert "take_lunar" in at_work(w)
+    give(w, "let go the anchor")
+    w.run(2)
+    assert reasons == [LET_BE.format("lunar").replace("heaving the", "taking a")]
+    assert "take_lunar" not in at_work(w)
+
+
+@pytest.mark.parametrize("until", ["a sounding", "the depth is under 5 fathoms"])
+def test_a_cast_let_be_while_the_call_was_on_its_way_ends_the_wait_at_once(until):
+    """The officer orders the lead; the anchor is ordered, and the cast let be, before the
+    officer's stand-by for it has reached the game: it is not taken up to be slept through."""
+    w = under_way(MERCHANT_BRIG)
+    h = late(w, officer(SamplingPolicy.in_lockstep(None, "notable", "urgent"), world=w))
+    h.deliver(Reply())
+    w.submit("you have the deck")
+    w.run(1)
+    h.deliver(reply("", call("submit_order", text="heave the lead")))
+    give(w, "let go the anchor")
+    w.run(2)
+    assert lines(w, "wanted for the anchor")
+    h.deliver(reply("", call("stand_by", until=until)))
+    w.run(1)
+    assert not h.agent.standing_by
+    (woke,) = [e.text for e in w.log if e.kind == "agent.resumed"]
+    assert woke.startswith("[officer of the watch] A cast let be: Belayed heaving the lead")
+    assert "while your call was on its way" in woke
+
+
+def test_a_cast_belayed_by_order_or_for_the_anchor_is_told_apart():
+    """Every line that takes a cast off the hands is of one kind; the anchor's says it is hers."""
+    w = under_way(MERCHANT_BRIG)
+    give(w, "heave the lead")
+    said = w.submit("belay heaving the lead")
+    assert said.kind == "work.belayed" and "for" not in said.data
+    assert not readings.let_be_for_the_anchor(("a sounding",), said.kind, said.data)
+
+
+def test_what_each_cast_brings_is_an_event_or_a_reading_of_the_games():
+    """The casts are all accounted for: the leads and the lunar bring what can be stood by for;
+    the log brings nothing that can."""
+    assert set(readings.CAST_BRINGS) == set(runner.CASTS) - {"heave_log"}
+    for things in readings.CAST_BRINGS.values():
+        for thing in things:
+            assert thing in readings.EVENTS or thing in readings.REGISTRY, thing

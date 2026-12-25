@@ -3327,6 +3327,28 @@ _event(EventSpec("a landfall", "lookout.sighting", lambda data: bool(data.get("l
 # `at a sounding then ...` and a stand-by for one wait for the bottom and not for every
 # heave of the lead off soundings)
 _event(EventSpec("a sounding", "sounding", lambda data: data.get("depth_m") is not None))
+
+# What each cast brings that can be stood by for: an event by its words, and the readings' rows
+# that no other work writes. An order to anchor takes the casts in its way off the hands for good
+# (`evolutions.runner.CASTS`; carried fault 313), and a wait for one of these has then nothing to
+# end it but eight bells. The log is not among them, for there is no such wait: it has no event,
+# and `the speed` is hers at any minute, hove or not.
+CAST_BRINGS: dict[str, tuple[str, ...]] = {
+    "heave_lead": ("a sounding", "depth", "ground"),
+    "heave_deep_sea_lead": ("a sounding", "depth", "ground"),
+    "take_lunar": ("a lunar", "longitude_by_lunar", "chronometer_error_by_lunar"),
+}
+
+
+def let_be_for_the_anchor(waited: tuple[str, ...], kind: str, data: dict[str, Any]) -> bool:
+    """Whether a line says that a cast was let be for an anchor which would have brought one of
+    the things waited for (`CAST_BRINGS`)."""
+    if kind != "work.belayed" or data.get("for") != "the anchor":
+        return False
+    casts = [str(work.get("evolution")) for work in data.get("belayed") or ()]
+    return any(thing in CAST_BRINGS.get(cast, ()) for cast in casts for thing in waited)
+
+
 _event(EventSpec("noon", "reckoning.noon"))
 # the manoeuvres' ends, for a passage's book (package 33a: `at filled away then steer N
 # by E`, after the fill-away has left the helm), by the evolutions' own kinds

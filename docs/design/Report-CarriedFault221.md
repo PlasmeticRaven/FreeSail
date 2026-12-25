@@ -495,10 +495,142 @@ A commit of its own, above carried fault 313's. It changes what counts as the ca
 
 **The last line is the one thing that goes the other way.** The old circle ended at the road. The new one goes two miles beyond it, at every port that is not hostile. So off Falmouth, Plymouth and the other ports whose road is close to the berth, a prize is let go a little sooner than before, not later. It matters little where the prize is for that same port, since she is let go two leagues off in any case.
 
-**The words are not new.** "Is gone in to Falmouth" and "has come to an anchor" stand as they were. The player's page (chapter 27) now says what going in is.
+**The words, since 96c23cc1:** "is gone in to Falmouth" is said only within the road. From there to two miles outside it she "is close off Falmouth" (section 19). So the last line of the table is now "close off Falmouth". What lets the prize go is as this section says.
 
 **The test** (`test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile_to_it`) tries Falmouth, Setubal and Brest: the berth, the road, half-way between, just inside and just outside two miles to seaward, the wider circle that a held prize must see her leave before she is told again, and an anchor at sea. Five breakages were made one at a time, and each is caught: the hostile port counted, the wider circle forgotten, the berth alone counted, the old circle put back, and an anchor forgotten.
 
 **Shipped days:** `captive` and `prize-home`, the two of the 49 with a prize in company, were sailed for 24 hours. Both are the same as before in every field of the observer: the digest of the log, each hull's place at each hour, the anchorings and the groundings. The rule is asked only of a prize in a set, so no other day can call it.
 
 **What was checked** on the three together, the prize, 313 and this, is in Report-CarriedFault313.md, section 6.
+
+## 18. The marks go over only when he is steering by them (the readers' must on 96c23cc1, 25 December)
+
+**The scene that the reader found.** A merchant let go of the set, awake, her marks into Falmouth laid. Then `ship "Nancy": order steer west` over her captain's head. Round the Lizard she is put to far detail. She was given his marks, though he was not steering by them, and from off Mounts Bay she made for Falmouth's outer road across the land. Awake he would have dropped them himself when the order ran out.
+
+It is the third road to the same fault, so it is closed by the cause and not by the case. **At the falling asleep her far body is given the marks that her captain is steering by at that moment, and otherwise none** (`Captain.marks_he_steers_by`). He is steering by them when two things are true: she is his to sail (`Captain.commands`), and his state is "on passage" or "beating".
+
+**Every state, and every hand she can be in, at the falling asleep:**
+
+| She is | Do the marks go over | Why |
+|---|---|---|
+| On passage, her captain sailing her | yes | they are what he steers by |
+| Beating, her captain sailing her | yes | the same marks, made good board by board |
+| On passage, and hove to for a boat, in a pilot's hands, or coming to an anchor | yes | his state is still "on passage", and the next mark is where she goes next |
+| On passage or beating, and **the line to the next mark crosses the land** | **no** | see "a truer rule" below |
+| Under an order over his head | **no** | the order has her; awake he strikes them when it runs out |
+| The player's hand on her, he standing aside | **no** | the player has her; awake he strikes them at `captain: carry on` |
+| Her command given up to the player's person | **no** | the same |
+| A model at his station | **no** | the model has her. His state may still read "on passage", so a rule that asked the state alone would miss this one |
+| A model at his station whose door is silent | yes | his own judgements stand in, and steer by them |
+| Let go of her set, and not yet judged | **no** | struck at the parting; he has laid none since |
+| In company | **no** | struck when he came into it; the set takes her where it goes |
+| Keeping station | **no** | she works a ground, and is on no way in |
+| Investigating a stranger, chasing, evading, engaging, taking possession | **no** | the stranger takes her where she goes. No plan is laid at the falling asleep; the next is laid from where she is when she has done with it |
+| Hove to for weather, running for shelter | **no** | the wind takes her; the same |
+| At anchor, in port | **no** | she is going nowhere; the same |
+| Struck | **no** | she lies to for her captor; the same |
+| In distress (aground) | **no** | asleep she counts as on passage, so a plan is laid at once, and it is laid from where she lies |
+
+The "no" of the states that lay no plan at the falling asleep was so before, since the marks serve that once. It is now said by the one question, and does not hang on the order in which the far body happens to do things.
+
+**A truer rule than "steering by them", and it is built.** He may be steering by them and they may still be wrong. Awake, a chase leaves him his marks as they were, and he takes them up again wherever it has left her. If a cape is between, his officers see the land and he is brought round. Asleep nobody looks. So the chart is asked too: where the straight line from her to the next mark crosses the land, by the far body's own guard (`ships.land_crossing`), the marks do not go over, and her way is laid from where she is. The question is of the land alone. Asked of the charted dangers as well, it took good marks from a ship coming up Carrick Road.
+
+**The tests**, each put to sleep off Mounts Bay with the Lizard between her and the marks:
+
+| Test | What it holds |
+|---|---|
+| `..._put_to_sleep_when_he_is_not_steering_by_his_marks_she_is_not_given_them` | seventeen cases: every "no" of the table but two. Her plan, or the one she lays when she has done with it, is Falmouth's track from its first mark, no line of it across the land |
+| `..._joined_again_asleep_and_let_go_far_off_she_does_not_make_for_her_old_marks` (road F, two cases) | in company |
+| `..._steering_by_his_marks_again_with_a_cape_between_she_is_not_given_them` | the chart asked, after a chase |
+| `..._put_to_sleep_steering_by_his_marks_and_not_else_she_is_given_them` (eight cases) | at the outer road, one mark left and no land before it. On passage and beating she is given it, and is not sent back to the road. Under an order, the player's hand, a command given up, a model, in distress and keeping station she is not, though the chart would have let it pass |
+| `..._ordered_to_the_westward_she_comes_in_round_the_lizard` | the reader's scene with the trader, sailed: she comes in to her berth, and no minute of it is ashore |
+
+**The reader's scene, old beside new** (the trader, asleep off Mounts Bay, twelve miles from the nearest shore; nothing done to her but the four hours to the westward, at a stroke):
+
+| | Her plan | Her way |
+|---|---|---|
+| 96c23cc1 | Falmouth outer road 24.2 miles, Carrick Road 1.8: 26 miles, "crosses the land on the leg to Falmouth outer road" | in port after 5.4 hours, **90 minutes of it on dry land** |
+| Now | 49 52 N 5 06 W 15.3 miles, 50 00 N 4 57 W 9.9, Falmouth outer road 8.6, Carrick Road 1.8: 36 miles, clear of the land | in port after 6.4 hours, no minute ashore |
+
+**What it costs.** Where another has had her close in to her port, or he has left his marks for a detour, her way asleep is laid from where she is by section 9's rule. From a place where no line in is clear by a mile, that is the port's whole track, and she stands back out for its first mark, as any ship does on the trunk. Section 16 says the same of a plan laid a second time.
+
+**Not mended here, for it is the trunk's.** Awake, a captain whose station a model has held and given up takes up his old marks where the model has left her, as after a chase. Nothing is struck at the giving up. It is read in the code (`agents/harness.py`, `_sync_captain`) and has not been sailed.
+
+## 19. A captor who only passes is not said to be gone in (the officer's reader's should on 96c23cc1, 25 December)
+
+**The scene that the reader played.** The Amazon stood east past Falmouth, under way, 1.8 miles outside the road, and on out to sea. A scripted captain of the prize was told, urgently, "Amazon is gone in to Falmouth, and we are bound for Plymouth." It was not so.
+
+**What is said of her captor now.** The rule that lets the prize go is not changed: section 17's two miles.
+
+| Her captor | A prize that is held is told | The player reads, when she is let go for it |
+|---|---|---|
+| At an anchor, anywhere | "Amazon has come to an anchor" | "Deux Frères parts company, Amazon being gone in: she makes for Plymouth alone." |
+| Under way within the road | "Amazon is gone in to Falmouth" | the same |
+| Under way outside the road, within the two miles | **"Amazon is close off Falmouth"** | **"Deux Frères parts company, Amazon being close off Falmouth: she makes for Plymouth alone."** |
+
+**"Within the road"** is within half a mile of a road, an anchorage or the mooring, or as near the anchorage as the outer road lies. The half mile is a judgement, and one the game has already: a prize is let lie within the same half mile of the road she comes to.
+
+**How often she is told:** that her captor is close off, once; and gone in, once, when it is so. Once told of the going in, she is told nothing as the captor comes out again. Both are forgotten when the captor has stood well off, as before.
+
+**The tests:** `test_fault_221_a_captor_who_only_passes_a_port_is_not_said_to_be_gone_in` has the reader's place and both wordings, to the holder and to the player, and each told once. `test_fault_221_her_captor_is_gone_in_where_a_ship_is_in_port_and_not_hostile_to_it` has the bounds at Falmouth and Setubal: gone in at 0.4 of a mile outside the road, close off at 0.6 and at 1.9, nothing at 2.1. The player's page (chapter 27) says it.
+
+**In a save:** the set keeps one more mark of what a held prize has been told, beside the two it kept. A save of 96c23cc1 has none, and she is told when next her captor is close off a port.
+
+## 20. The line by which she joins the track is asked for land from end to end (the local reader's should on 96c23cc1, 25 December)
+
+**What was wrong.** Section 9's rule joins the port's track by a line clear by a mile, but for the first mile, her own water, and the last, the mark's. Of a line under two miles that left nothing to ask. Plymouth's outer road is in Cawsand Bay, behind Penlee Point and Rame Head. From under the point a ship was sent to it straight over the land. The local reader sailed one asleep: twenty minutes on dry land, and into port. Awake it did no harm that the reader could find: her captain sees the land. So it was at 590287e1 too.
+
+**What it does now.** The far body's own guard (`ships.land_crossing`) is asked of the whole line, a cable at each end excepted. Where a point of land alone bars her from a mark, the next mark out serves if the line to it crosses neither land nor charted danger.
+
+**Why the second half.** To ask for the land and no more was the least mend. Under the point no line of hers is clear by a mile, since she is within a mile of the shore herself. So she would have been refused the next mark too, and have taken the track whole: 23 to 26 miles, and from one place 276, round by the soundings off Ushant. The lesser berth is asked only where land has barred her from a mark that the rule would else have given, so no ship that was well served before is served otherwise now.
+
+**Measured,** every 15 degrees and every quarter of a mile round Plymouth's outer road, out to two miles, wherever there are four metres: 90 places, bound for Plymouth.
+
+| | 96c23cc1 | The land asked and no more | Now |
+|---|---|---|---|
+| A plan that crosses the land | 17 | 4 | 4 |
+| Of those the trunk's plan crosses it too | 4 | 4 | 4 |
+| The way from the thirteen that are mended | 3 to 4 miles, over the point | 7 miles from seven; the track whole, 23 to 276 miles, from six | 7 or 8 miles from twelve; the track whole, 26 miles, from one |
+
+The four that are left are the track taken whole, as the trunk lays it: three of them up the Hamoaze behind the town, one off Rame Head.
+
+**Awake too, from eight of the places** (three quarters of a mile to a mile and a half off the road, between south-south-east and south-south-west), a merchant brig, one run each; a run ends when an anchor holds her, when she strikes, or after seven hours. No ship took the ground by any of the three rules.
+
+| Place, from the outer road | 96c23cc1 | The land asked and no more | Now |
+|---|---|---|---|
+| SSE, 0.75 miles | anchored at once, under the point | **at sea after 7 hours, 8 miles off** | anchored within a quarter of an hour, under the point |
+| SSE, 1 mile | anchored at once | the same | the same |
+| SSE, 1.5 miles | anchored after 2.1 hours, 0.7 of a mile from the berth | 2.6 hours, 0.6 | the same as beside |
+| S by E, 1.25 miles | anchored after 6.4 hours at the berth | the same | the same |
+| S, 1 mile | anchored at once | **at sea after 7 hours, 11 miles off** | anchored within a quarter of an hour |
+| S, 1.25 miles | anchored at once, 2.7 miles from the berth | **at sea after 7 hours, 9 miles off** | anchored at the berth after 2.1 hours |
+| S, 1.5 miles | anchored after 2.5 hours, 0.9 of a mile from the berth | **at sea after 7 hours, 38 miles off,** gone round by Ushant | anchored within half an hour, 2.7 miles from the berth |
+| SSW, 1.25 miles | at sea after 7 hours, 6 miles off, on the track taken whole | the same | the same |
+
+"Anchored at once" is the tide, in the log that was read (SSE, 1 mile): "the tide does not serve to enter Plymouth". The road counts as reached a mile and a half off, so he lets go where he is, and gives the order to weigh when it serves: five minutes later, in that log. So awake the mend costs nothing that was seen. The least mend would have cost four ships of the eight the better part of a day.
+
+**The tests:** `test_fault_221_the_ports_track_is_not_joined_across_the_land` (ten of the places, the one that is sent round, the road with nothing between, and a place that the lesser berth is not asked of), and `test_fault_221_asleep_behind_penlee_point_she_comes_in_round_it`, sailed from two of them to the berth with no minute ashore.
+
+## 21. Saves of the older tip with a prize let go
+
+Made on 590287e1, off Falmouth, and opened on this tip by the checkpoint and by replay. Each was sailed on for three hours beside the game that was never saved.
+
+| When it was saved | By its checkpoint | By replay |
+|---|---|---|
+| **Awake, five minutes after she is let go,** 5.7 miles off | the unsaved game's to the last figure given: asleep and at anchor a tenth of a mile from the road when the three hours are up, with the day set for the court | the same |
+| **Asleep since,** 1.6 miles off, her plan the road | the same | the same |
+| **Let go while asleep in company** (the officer's reader's scene) | **she is gone from the sea, and stays gone.** 590287e1 lost her in the minute she was let go (section 16), before the save was made; there is nothing in it to bring back | she is on the sea, since her orders are played again under this tip's rules. The replay says that it is another build's and where it parts |
+
+The figures beside one another are her place, her state, her plan and the court's day. An older tip's save opened by replay says that another build wrote it, as section 14 tells.
+
+## 22. What was checked on the last commit (sections 18 to 21, and the cast that is waited for, Report-CarriedFault313.md, section 7)
+
+On the last commit as it is named:
+
+- Lint and format, the whole tree.
+- With the slow tests in: `test_prize_home.py`, `test_prize_court.py`, `test_company_moved.py` and `test_squadrons.py`, 201 tests, all pass. Truth 7-1105's six seeds are among them.
+- The fast tests of twenty-three files that read a captain, a sleeping ship, an order, a stand-by, a save or the evolutions: 1,615 of 1,616 pass. The one that failed is the test that the game's rules have one mark by which a save is known: a rule was changed in the tree while it ran. It was run again with every other file that reads the changed rule, eleven files, on the tree as it is named, and all pass.
+- The pinned trial in thick weather, and the guards that read the whole tree, by name: all pass.
+- **Each part taken out in turn:** ten breakages for section 18, eighteen for section 19 and for the cast that is waited for, five for section 20. Each is caught.
+
+Not run: the known truths as a whole, the gate days, Windows.

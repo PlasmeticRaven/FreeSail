@@ -7,7 +7,7 @@ Found by package 134's builder with the prize of carried fault 221, and met agai
 - **The fault.** An order to anchor took its turn like any other work. A cast of the lead already ordered stood before it, and the cast itself waited for two hands behind the braces of eight yards. A merchant brig ran by her road for four minutes and a quarter so.
 - **The mend** is in the evolutions' runner, the one place through which every order to anchor passes: the captains' own five, the books' order "the anchorage", and a player's.
 - **At St Malo it saves one ship of the three.** The other two are lost for other reasons (section 2). Half (2) of the fault, the easy sail on the last leg, is not built.
-- **What moves in the shipped days:** one of the eleven sailed, `dispatches-falmouth` (section 5).
+- **What moves in the shipped days:** one of the eleven sailed, `dispatches-falmouth` (section 5). The prize under this mend moves two more, `prize-home` and `captive`, in the prize's own log and in nothing else.
 
 ## 1. The rule
 
@@ -103,9 +103,11 @@ The mend can move a day only where a ship at full detail with a crew is ordered 
 | `captive`, `prize-home`, `channel-east`, `gate-5b-passage`, `gate-5b-passage-schooner`, `leak`, `strait`, `merchant-ship`, `merchant-schooner-plymouth` | nothing: no place, no grounding, no word of an anchor |
 | `the-channel-observed` | nothing: the log is the same at each of the 24 hours. No ship at full detail is ordered to anchor in it |
 
+**In whose log.** The table is of the player's log, every hull's place, the anchorings and the groundings. A prize's own log is another matter, and there two days move, by the prize's mend and not by this: `prize-home` and `captive`, whose prize takes bearings in company that she did not take (Report-CarriedFault221.md, section 5). The local reader found the same of `prize-home`, line for line, and no ship's place or state apart.
+
 Each was sailed for 24 hours. The other 38 were not sailed for this, and here is why they were passed over: of the 49, thirteen have a ship at full detail that comes to rest near a port in the hours sailed for carried fault 330. Ten of the thirteen are above. In the other three (`biscay-south`, `lugger-roscoff`, `smack-falmouth`) the logs kept from other work, 23 and 24 hours long, have no order to anchor given to such a ship.
 
-## 6. The checks
+## 6. The checks (on 96c23cc1; those of section 7 are in Report-CarriedFault221.md, section 22)
 
 One gate served this mend, the prize under it (carried faults 221 and 372) and "gone in" above it, on the three together.
 
@@ -114,3 +116,29 @@ One gate served this mend, the prize under it (carried faults 221 and 372) and "
 - **The push check:** the old tip, efa2c0d2, had one Linux shard of three red, by the test told of in section 1. It is mended here. The check of the tip that is named had not ended when this was written; how it ended is told to the lead.
 - **The whole run in the cloud:** the lead's, on the stage that holds this.
 - **Not run:** the known truths but those that touch a captain, an anchor or a prize; the gate days; Windows.
+
+## 7. Whoever stood by for the cast is told that it was let be (the officer's reader's should on 96c23cc1, 25 December)
+
+**The scene that the reader played.** An officer with the deck orders "heave the lead" and stands by until "a sounding". The captain orders the anchor. The cast is let be and the anchor goes down. The officer had no turn in the eighty minutes that the reader sailed on: the sounding that would have ended the wait never came, and nothing else does before the next eight bells. Before 313 the sounding came, and woke the officer before the anchor was let go. The owner has ruled on such a choice: a false-alarm wake is better than an event slept through.
+
+**Now the wait ends as the cast is let be, with that line for its reason:** "a cast let be: Belayed heaving the lead: the hands are wanted for the anchor." The same holds where the cast is let be while the officer's stand-by is still on its way to the game. The line itself is now notable, as the line for any other work belayed is. It was routine.
+
+**Which waits the anchor takes the event from:**
+
+| The cast let be | What can be stood by for that only it brings | Now |
+|---|---|---|
+| The hand lead, the deep-sea lead | the event "a sounding"; a reading's condition on `the depth` or `the ground` | the wait ends |
+| A lunar | the event "a lunar"; a condition on `the longitude by lunar` or `the chronometer's error by lunar` | the wait ends |
+| The log | nothing. No event says that the log was hove, and `the speed` is hers at any minute, hove or not | goes on, and will be ended by the speed |
+
+- A stand-by for one of several things ends too, and names them all: "(one of: a sounding, or eight bells)".
+- "depth under 5 fathoms" is judged by the lead or by the chart, whichever says so first. The chart could still have ended it. It ends at the cast all the same, by the owner's rule.
+- A wait for anything else goes on: a bell, a sail, the anchor itself.
+- **A standing order is no wait.** "At a sounding then ..." stays in the book, and is worked at the next cast that is hove.
+- The braces and the sail work that are put off for a let-go are taken up again, so no wait on them is lost. What is dropped when she rounds to has its own notable line, as before.
+
+**Not changed, for it is the trunk's:** a cast belayed by order ("belay heaving the lead") leaves whoever stood by for it waiting in the same way.
+
+**The tests** (`tests/test_anchor_first.py`, nineteen cases more): both leads, the event and the reading, one wait of several, under each order to anchor; the lunar; a cast let be while the call was on its way; four waits that go on; the line of an order apart from the anchor's; and that every cast is accounted for. OLD, by the reader's own script at 96c23cc1: the officer has no turn at all.
+
+**What it can move.** The digest of a log has the severity in it, so a log with a cast let be for an anchor in it has a new one. Of the shipped days sailed for section 5 that is the Sherbourne's in `dispatches-falmouth`, and the prize's own in a day where she lets a cast be. No pinned figure holds such a line: the line is 313's own, and 313 moved none.

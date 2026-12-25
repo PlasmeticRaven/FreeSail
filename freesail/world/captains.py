@@ -1509,19 +1509,31 @@ class Planner:
         """The plan of a ship let go from her set within a port's approach (carried fault 221),
         taken up at the farthest mark in of the port's own track that she can join: one she is
         nearer than the mark before it is, by a line clear by a mile of the shore and the
-        dangers (`DANGER_BERTH_NM`), but for the last mile, the mark's own water. Laid whole,
-        the prize five miles off Falmouth went ten miles back for the first mark of its track.
-        The plan as it was where she is outside the track, or no line is clear."""
+        dangers (`DANGER_BERTH_NM`), but for the first mile and the last, her own water and the
+        mark's; and that crosses no land in those either. Where a point of land alone bars her
+        from one, she is under it, and no line of hers is clear by a mile: the next mark out
+        serves if the line to it crosses neither land nor danger. Laid whole, the prize five
+        miles off Falmouth went ten miles back for the first mark of its track. The plan as it
+        was where she is outside the track, or no line is clear. OLD (96c23cc1): nothing was
+        asked of a line under two miles, and a ship off Rame Head was sent to Cawsand Bay over
+        Penlee Point."""
+        from freesail.world.ships import land_crossing
+
         berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
         road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+        barred = False
         for i in range(road, 0, -1):
             mark, before = legs[i], legs[i - 1]
             if not (mark.port and before.port):
                 break
             off = bearing_and_distance(start, mark.position)[1]
-            if off < bearing_and_distance(before.position, mark.position)[1] and self.clear(
-                start, mark.position, berth, berth, own
-            ):
+            if off >= bearing_and_distance(before.position, mark.position)[1]:
+                continue
+            if self.clear(start, mark.position, berth, berth, own):
+                if not land_crossing(self.world, start, [("to", mark.position)]):
+                    return legs[i:]
+                barred = True
+            elif barred and self.clear(start, mark.position, 0.0, 0.0):
                 return legs[i:]
         return legs
 
@@ -3018,6 +3030,18 @@ class Captain(Judgement):
         """The marks of her own passage put by when she comes into company or parts from it (the
         set takes her where it goes): his next plan is laid from where she is then."""
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+
+    def marks_he_steers_by(self) -> tuple[Leg, ...]:
+        """The marks of his passage still to pass, while he is steering by them: she is his to
+        sail (`commands`) and he is on passage or beating. None where another has her (an order
+        over his head, the player's hand, a model at his station: his state may stand as it
+        was), where he has left his passage for a chase, a gale, a shelter or an anchor, where
+        she is aground, or before his first judgement: she goes another way then, and marks laid
+        for the old one may have the land before them. What is handed to her far body when she is
+        put to sleep (`brains.FarCaptain.fold_back`)."""
+        if not self.commands or self.state not in ("on passage", "beating"):
+            return ()
+        return tuple(self.legs[self.leg_i :])
 
     def let_go_for(self, port: str) -> Any:
         """Whether he was let go from his set to find his own way into this port (carried

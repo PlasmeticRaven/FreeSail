@@ -601,6 +601,9 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
+# What it says when a cast that would have brought what it was taken for is let be for an anchor
+# (carried fault 313); the line that says so follows.
+LET_BE = "a cast let be"
 
 SaveFn = Callable[["World", str], Any]
 
@@ -1645,6 +1648,9 @@ class Harness:
                 found = self._matched_in(part, new)
                 if found is not None:
                     woke = found[0]
+            if woke is None:
+                gone = self._let_be_in(part, watches[i][0] if i in watches else None, new)
+                woke = None if gone is None else f"{LET_BE}: {gone.text}"
             if woke is not None:
                 return f"{woke} (one of: {sb.words})" if several else woke
         if getattr(sb, "bound", None) and any(
@@ -1816,6 +1822,30 @@ class Harness:
                     return f"a {e.severity.value} event: {e.text}", e
         return None
 
+    def _let_be_in(self, sb: StandBy, cond: Any, lines: list[Event]) -> Event | None:
+        """The line that says a cast was let be for an anchor (carried fault 313) which would
+        have brought what this stand-by waits for: its event, or a reading its condition
+        (`cond`) is judged by. It ends the wait as the thing itself would have. OLD (96c23cc1):
+        an officer who had ordered the lead hove and stood by until a sounding slept through
+        the anchoring, and had no turn before the next eight bells."""
+        waited = (*((sb.event,) if sb.event else ()), *(getattr(cond, "rows", ()) or ()))
+        return next(
+            (
+                e
+                for e in lines
+                if R.let_be_for_the_anchor(waited, e.kind, e.data or {}) and self._reaches(e)
+            ),
+            None,
+        )
+
+    def _let_be_in_flight(self, sb: StandBy, cond: Any, lines: list[Event]) -> str | None:
+        """The same for a stand-by just taken: a cast let be while the model's call was on
+        its way ends it at once, and says so (`_in_flight`)."""
+        gone = self._let_be_in(sb, cond, lines)
+        if gone is None:
+            return None
+        return f"{LET_BE}: {gone.text} ({_stamp(gone)}, {IN_FLIGHT})"
+
     def _heard_between(self, e: Event) -> bool:
         """Whether the line is a word said between people that this station heard (package
         52; spec M7b §15): a word told, a question, an answer or a person's words, said by
@@ -1898,11 +1928,16 @@ class Harness:
                 kept[i] = (cond, memory)
                 if holds and due is None:
                     due = self._as_the_officers_call(cond, f"{part.words}, which holds now")
+                if due is None:
+                    due = self._let_be_in_flight(part, cond, lines)
                 continue
             if out_of_turn and part.severity is not None:
                 continue
+            if due is not None:
+                continue
             found = self._matched_in(part, lines)
-            if found is None or due is not None:
+            if found is None:
+                due = self._let_be_in_flight(part, None, lines)
                 continue
             words, e = found
             if part.event is not None:

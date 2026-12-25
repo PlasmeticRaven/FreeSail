@@ -1612,12 +1612,14 @@ class Runner:
             return
         doing = [self._doing(i) for i in sorted(work, key=_by_order)]
         belayed = self.belay(ship, work)
+        # notable, as any work belayed is; and `for` ends the wait of a station that stands by
+        # for what the cast would have brought (`api.readings.let_be_for_the_anchor`)
         ship.note(
-            "routine",
+            "notable",
             "work.belayed",
             f"Belayed {_and(doing)}: the hands are wanted for the anchor.",
             ship.name,
-            {"belayed": belayed},
+            {"belayed": belayed, "for": "the anchor"},
         )
 
     @staticmethod
