@@ -915,3 +915,77 @@ a kind of line that nothing writes (`hail.exchange`), so it can never fire. Sinc
 hail: one made from the ship, heard on her deck, or heard across the water between two others. Held by
 `test_a_ships_own_station_is_woken_by_a_hail_and_by_hailed_as_it_asked` (run on 9760484f). For a standing
 order, `at a sail spoken` is a hail to the ship (7.4). The rest of 383 is not touched.
+
+## 11. THE FIRST HASH IS NAMED AGAIN: 718f36cb (25 December 2026, 09:05 UTC), in the place of 9760484f
+
+Above 9760484f: the trunk at 6bc47193 merged in, and two commits of code. **e128685a** is the local
+reader's must (nudge 579); **718f36cb** is the play's reader's should (nudge 583).
+
+### 11.1 The must: a visitor's model stands down, and his ship is silent
+
+As the reader found. **The mend goes one step past his,** which asks only of a captain who is away. Played on, the
+player hailing the Nancy at each stage:
+
+| The Nancy's captain | The trunk | 9760484f | The reader's mend | e128685a |
+|---|---|---|---|---|
+| aboard us, his model at his station | answers | answers | answers | answers |
+| aboard us, his model stood down | answers | **silent** | answers | answers |
+| home again after it, nobody at his station | answers | **silent** | **silent, for good** | answers |
+
+So who holds her is asked of the seats, as the rule of reach asks it (`crews.captain_held_by`): does anybody
+sit at the captain's station **in her**, now? The mark on her captain is the first look and no more.
+When he has stood down, the director is told that nobody holds him, where he is, and her answer, and may
+speak for him there.
+
+**Tests:** the reader's scene carried on to his homecoming, in `test_hails.py`; and the same road, his model
+leaving by its own word, loaded by the checkpoint, the transcripts and the acts, in
+`test_seated_later.py`. Both fail on 9760484f; the first fails with the reader's mend too, at the last step.
+
+That his ship stays **marked** as held is carried fault 391, the ships session's. I have left it alone.
+
+### 11.2 The should: ONE RULE, and not the sentences one by one
+
+**Which road, as was asked: the rule.** A stand-by for a hail is one of a few whole sayings, made of four parts:
+who hails or is hailed, the hail, to whom, and what is done with it. **Any other words with a hail in them
+are refused, with the list of the events.** Both lists of opposites are gone. "Missed", "dies away" and "too
+distant" are not on any list: they have no place in a saying.
+
+| `stand_by(until=...)` | 9760484f | 718f36cb |
+|---|---|---|
+| "close enough to hail", "near enough to hail", "when she can be hailed", "when we can hail her", "a ship in hail", "hailing range" | "Standing by until a hail" | "Standing by until a sail within hail" |
+| "a hail missed", "declined", "avoided", "withdrawn", "unreturned"; "the hail dies away"; "too distant to hail"; "the brig draws away from hail"; "a hail of shot" | "Standing by until a hail" | refused, with the list |
+| "in hail" | "Standing by until a hail" | "Standing by until a sail within hail" |
+| the play's reader's 74 | | **each read as before** (compared piece by piece, at both kinds of station) |
+
+**What the rule costs:** a real hail in words it has not is refused, where 9760484f guessed. The station is
+told so, has the list, and stays as it was. After "the", "a" or "our" any one word may name a ship; a name of
+two words ("the Two Brothers") is refused. His first MAY ("a far ship hails") is refused still, for later.
+
+**Tests:** 47 sayings, each read rightly, and each refused with one word more after it, six such words; his
+wordings and mine; and an officer standing by in three of his wordings, a cutter put within hail, woken
+as she comes: he slept on 9760484f.
+
+### 11.3 Which checks ran, and which did not
+
+| Check | On | Result |
+|---|---|---|
+| Sixteen files that ask who holds a captain or tell a hail, whole, with the slow tests, here | e128685a | **470 passed**, none failed |
+| Nine files that read a stand-by's words, whole, here | **718f36cb** | **1,478 passed**, none failed, one expected failure older than this work |
+| The files of 10.2 and 10.4 | 75c7daae and 9760484f | 849 and 202 and 1,508 passed, none failed |
+| Joined with the company's hash (c310afa5), here and not pushed: six files of the two | the join | **195 passed**, none failed |
+| The lint and the format | **718f36cb** | clean |
+| The cloud's whole suite (51740158694) | the code of 75c7daae | **stopped by me** (nudge 585) with two of its six slow shards and the lint green, none red, and four unfinished. The whole run is the stage's |
+| The cloud's push check | **718f36cb** | **has not run:** it waits in the queue. None has ended red |
+
+**It touches,** above 9760484f and beside the trunk: `world/hail.py`, `api/signal_readings.py`,
+`docs/agents/Harness.md`, and its own two test files with their slow list. No older test and no figure is
+changed. It joins the company's hash and 353 without a conflict.
+
+### 11.4 Where the rest stands (nudges 580 and 583)
+
+| | Where | |
+|---|---|---|
+| The company's hash | `claude/pkg-90-own-company`, c310afa5 | in gate 8b; named with this one, in its own report |
+| The second hash (320, who answers for a sleeper) | `claude/pkg-90-hails-2`, 02c1daab | **held.** Joined with 9760484f, and not with this hash. When it is taken up: its `model_holds_her` must take this hash's rule, or a visitor who has stood down is taken for held |
+| 375 | `claude/pkg-90-hailed-nation`, 41ce8481 | **held,** uncounted |
+| 380, 387, 392, and 383 (c) to (e) | | not begun |
