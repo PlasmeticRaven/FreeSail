@@ -540,6 +540,8 @@
     var d = Math.round(U.deg(U.wrap2pi(glView.deck.turn))) % 360, g = glView.deck.glass;
     var way = { 0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard" }[d];
     if (!way) way = Math.min(d, 360 - d) + "° from the bow to " + (d < 180 ? "starboard" : "larboard");
+    var up = Math.round(U.deg(glView.deck.rise));
+    if (Math.abs(up) >= 10) way += ", " + Math.abs(up) + "° " + (up > 0 ? "up" : "down");
     return "from her deck, looking " + way + (g ? "  ·  through the glass, " + root.ShipGL.GLASS_POWERS[g - 1] + " times" : "");
   }
 

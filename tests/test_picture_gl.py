@@ -42,7 +42,7 @@ from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.pictures import SHIP, Seat  # noqa: E402
 from freesail.api.session import make_world  # noqa: E402
 from freesail.core.world import Scenario  # noqa: E402
-from freesail.ui.painter import ORBIT, Painter  # noqa: E402
+from freesail.ui.painter import ORBIT, Painter, _about  # noqa: E402, _about
 from freesail.world.geo import destination  # noqa: E402
 from freesail.world.signals import Hoist, player_locker  # noqa: E402
 from tests.test_brains import put  # noqa: E402
@@ -574,3 +574,67 @@ def test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig(with_a_brig):
         assert drawn("220", deck=True)[1] == 0
     finally:
         p.close()
+
+
+@pytest.mark.parametrize(
+    "ship, cables, bearing, seen, says",
+    [
+        ("xebec.yaml", 8, 160.0, "hidden", "cannot be seen: this ship's own side"),
+        ("xebec.yaml", 8, 40.0, "shown", "is in the picture."),
+        ("frigate-36.yaml", 118, 40.0, "far", "cannot be made out in it, so far off"),
+    ],
+)
+def test_a_ship_is_said_to_be_in_the_picture_only_where_something_of_her_is(
+    ship, cables, bearing, seen, says
+):
+    """The view's reader on 89744bb3 (nudge 517): focused on a frigate abaft the xebec's beam, the
+    picture was the xebec's own planking, and on one twelve miles off it had nothing of her; the
+    words said of both that she was in it. The count asked only whether she lay that way."""
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=8.0,
+        gustiness=0.0,
+        variability=0.0,
+        region="mediterranean-west",
+        position={"lat_deg": OFF_CARTAGENA[0], "lon_deg": OFF_CARTAGENA[1]},
+        start_time=datetime(1805, 6, 14, 12, 0),
+        ship_heading_deg=90.0,
+    )
+    w = make_world(7, str(ROOT / "data" / "ships" / ship), sc)
+    off = destination(w.position, 90.0 + bearing, cables * units.CABLE)
+    put(w, "frigate", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    p = Painter(gl=True, wait_s=60.0, orbit=ORBIT)
+    try:
+        for name in ("the sail", "the frigate"):
+            aim = {"deck": True, "focused_on": name}
+            pic = p.paint_for(w, _seat(w), SHIP, "", "now", "", aim)
+            if not isinstance(pic, str):
+                break
+        assert not isinstance(pic, str), (pic, p.last_fault)
+        framed = _drawn_or_skip(p.record(pic.id) or {})["in_frame"]
+        assert {k: framed[k] for k in ("shown", "hidden", "far")} == {
+            k: int(k == seen) for k in ("shown", "hidden", "far")
+        }
+        assert says in pic.about, pic.about
+    finally:
+        p.close()
+
+
+def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie():
+    """The same reader's shoulds: with eight in sight "of the 5 other ships" was all there were; and
+    from her deck the words did not say where to look for the rest."""
+    five = {"of": 5, "shown": 1, "hidden": 0, "far": 1, "elsewhere": [225, 20, 180]}
+    assert _about(five, True, 8) == (
+        "Of the 8 other ships in sight, the 5 nearest are drawn, and 1 is in the picture; 1 lies "
+        "that way and cannot be made out in it, so far off. Others lie 135 degrees from the bow to "
+        "larboard, 20 degrees from the bow to starboard, right astern."
+    )
+    assert _about({"of": 1, "shown": 0, "elsewhere": [90]}, True, 1) == (
+        "The one other ship in sight is not in the picture. She lies 90 degrees from the bow to "
+        "starboard."
+    )
+    assert _about({"of": 2, "shown": 2}, False, 2).startswith(
+        "Of the 2 other ships in sight, 2 are in the picture. You look past her"
+    )
+    assert _about({"of": 0}, True, 0) == "" == _about(None)

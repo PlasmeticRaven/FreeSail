@@ -220,25 +220,53 @@ def _looking(facing: str) -> tuple[float, str]:
     )
 
 
-def _about(framed: Any, deck: bool = False) -> str:
+def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
     """The words of what the orbit's picture has of the ships in sight, for the model it is shown:
-    how many are in it, and the place to stand that takes in more ("" with none in sight)."""
+    how many are in it, of those drawn and of those in sight; how many lie that way and cannot be
+    seen in it, and why; and the place to stand that takes in more, or from her deck how the others
+    lie ("" with none in sight)."""
     if not isinstance(framed, dict) or not framed.get("of"):
         return ""
     of, shown = int(framed["of"]), int(framed["shown"])
-    ships = "The one other ship" if of == 1 else f"Of the {of} other ships"
-    said = f"{ships} drawn about her, " + (
-        ("is" if shown else "is not") + " in the picture"
-        if of == 1
-        else f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
-    )
+    hidden, far = int(framed.get("hidden") or 0), int(framed.get("far") or 0)
+    one, more = of == 1 and in_sight <= 1, in_sight > of
+    why = [
+        f"{n} {'lies' if n == 1 else 'lie'} that way {words}"
+        for n, words in (
+            (hidden, "and cannot be seen: this ship's own side or gear is in the way"),
+            (far, "and cannot be made out in it, so far off"),
+        )
+        if n
+    ]
+    if one:
+        said = f"The one other ship in sight is {'' if shown else 'not '}in the picture"
+        why = [w.replace("1 lies", "she lies", 1) for w in why]
+    else:
+        said = f"Of the {max(in_sight, of)} other ships in sight, "
+        said += f"the {of} nearest are drawn, and " if more and of > 1 else ""
+        said += "the nearest is drawn, and " if more and of == 1 else ""
+        said += f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
+    said = "; ".join([said, *why])
     if int(framed.get("best_shown") or 0) > shown:
         said += f"; from {int(framed['best'])} degrees it would have " + (
-            "her" if of == 1 else str(int(framed["best_shown"]))
+            "her" if one else str(int(framed["best_shown"]))
         )
     if deck:
-        return said + "."
+        lie = [_on_the_bow(int(d)) for d in (framed.get("elsewhere") or [])[:ELSEWHERE_SAID]]
+        whose = "She lies" if one else "Others lie" if len(lie) > 1 else "Another lies"
+        return f"{said}." + (f" {whose} {', '.join(lie)}." if lie else "")
     return said + ". You look past her from where you stand: to see a ship, stand opposite it."
+
+
+ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the nearest first
+
+
+def _on_the_bow(deg: int) -> str:
+    """A bearing from the bow in words: "135 degrees from the bow to larboard"."""
+    d = deg % 360
+    if d in (0, 180):
+        return "right ahead" if d == 0 else "right astern"
+    return f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}"
 
 
 # what a seat is told where a fault of the game's own kept its picture from being made
@@ -346,6 +374,7 @@ class Painter:
         with world.as_hull(hull):
             most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
             snap = queries.snapshot(world, most)
+            in_sight = viewer_ships.how_many_in_sight(world)
             if aim:
                 aimed = _aimed(world, facing, aim, snap)
                 if isinstance(aimed, str):
@@ -440,7 +469,9 @@ class Painter:
             hull=seat.hull_id,
             station=seat.station,
             from_deck=deck,
-            about=_about(((made.get("record") or {}).get("gl") or {}).get("in_frame"), deck),
+            about=_about(
+                ((made.get("record") or {}).get("gl") or {}).get("in_frame"), deck, in_sight
+            ),
         )
         with self._lock:
             self._kept[pid] = pic
