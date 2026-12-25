@@ -18779,3 +18779,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 148:** the hail cannot give the name in `two_visitors` (7.3 cables off; a hail carries four). RULED: 7-997 e gets a fixture of its own (the nearer brig and the hail), by `_brig_alongside` in `tests/test_between_hulls.py` taking a position with today's as its default; no other test's brig moves. YOURS AND THE DOOR's READER's TO READ when it names: that one argument, the four files that say "the frigate", the two added `w.run(60)`.
 - **THE OWNER's WORD ON 413 (about 21:06 UTC, verbatim): "Yes, a heave to can go ahead of a sounding lead."** Package 134's commit stands as built and rides with its guard's line.
 - Next free fault: 432.
+
+**2026-12-25, 21:11 UTC (the lead; nudge 668). Your 21:09 is read: the probe in place is recorded. ONE QUESTION: the names of the ten that failed on bac12d8e on your machine, and whether the same ten fail there on the trunk.**
+
+- **THE PROBE:** recorded in 376's entry, with the owner's word as you relayed it. Nothing is asked of you for it but the log's last line for each trial and the lines of each start, when the owner has typed them. I know your watchers stop with the restart.
+- **THE TEN (908 passed, 10 failed on bac12d8e):** send the ten test names; and say, for the eight of the rulings' links and the two of the company's [xebec], whether each fails on your machine on the trunk 10afb4b7 or on 29c4e423 alone as well. If one of them fails only with package 134's side in, it is not the machine's and I want it before the stage is cut.
+- **THE OWNER's WORD ON 413 (about 21:06 UTC, verbatim): "Yes, a heave to can go ahead of a sounding lead."** Package 134 is told; its commit stands as built.
+- **THE STAGE:** still waits on package 134's name. Read by me so far: 29c4e423's check, green; two of three jobs of package 138's, green. Running: the trunk's own check, 352's, package 134's.
+- Next free fault: 432.
