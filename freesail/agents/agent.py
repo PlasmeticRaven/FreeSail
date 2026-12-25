@@ -2798,6 +2798,10 @@ class AgentState:
     # the officer told once, the captain gone below while he has the deck, that the duty
     # to report is his (package 65, step 3); said again when the captain goes below again
     report_duty_told: bool = False
+    # the director's (carried fault 346): the tick a hail from one ship to another that nobody
+    # holds last woke it, by the two ships' ids, so that a talk between them wakes it once
+    # (`director.hail_passed`)
+    hails_told: dict[str, int] = field(default_factory=dict)
 
     @property
     def released(self) -> bool:

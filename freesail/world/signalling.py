@@ -970,15 +970,12 @@ def _answers_by_table(body: Any) -> bool:
     station seated at her captain's or the player at her helm, by the marks the harness writes on
     her captain (`seated`, `station_paused`; the lead's word of 10 December: the world reads the
     marks, and imports nothing of the agents' for this): her captain's seat held and not paused,
-    or the followed hull (the player's) with no rules captain commanding her, is not the table."""
+    or the player's ship with no rules captain commanding her, is not the table. The rule is
+    `hail.model_holds_her`'s, which every hail reads."""
+    from freesail.world.hail import model_holds_her
+
     crew = getattr(body, "crew", None)
-    if crew is None:
-        return True
-    cap = getattr(crew, "captain", None)
-    if cap is not None and getattr(cap, "seated", False):
-        return bool(getattr(cap, "station_paused", False))
-    players = getattr(crew, "parent", None) is None
-    return not (players and (cap is None or not getattr(cap, "commands", True)))
+    return crew is None or not model_holds_her(crew)
 
 
 def _her_captain(body: Any) -> Any:
@@ -1105,7 +1102,11 @@ def _hail_near(cap: Any, body: Any, tick: int) -> bool:
         f"Hailed {who} by the trumpet: '{said}'.",
         data={"id": body.id, "words": said, "questions": H.questions_in(said), "doubt": True},
     )
-    return H.deliver(world, body, said, tick, doubt=True) is not None
+    from freesail.agents.director import _ship_in_words, hail_passed
+
+    answer = H.deliver(world, body, said, tick, doubt=True)
+    hail_passed(world, body, said, answer, _ship_in_words(world))
+    return answer is not None
 
 
 def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:

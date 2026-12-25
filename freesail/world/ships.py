@@ -2364,6 +2364,15 @@ class Vessels:
         seen = getattr(lookout, "_sails_seen", {}) or {}
         wa, wb = seen.get(f"sail:{a.id}"), seen.get(f"sail:{b_id}")
         if not wa or not wb:
+            other = self.get(b_id)
+            if other is not None and world is not None:
+                # no line of the player's log; a director standing by for hails is told
+                # (carried fault 346)
+                from freesail.agents.director import hail_between
+                from freesail.world.hail import standard_hail
+
+                role = str(getattr(a.brain, "role", "") or "merchant")
+                hail_between(world, a, other, standard_hail(role))
             return
         brain = a.brain
         exchange = str(getattr(brain, "_exchange", "") or "") if brain is not None else ""
