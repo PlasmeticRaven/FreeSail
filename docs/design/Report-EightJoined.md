@@ -32,3 +32,19 @@ Lint and format clean. With the slow tests, on Windows, Python 3.12: **2,478 pas
 ## For whoever joins package 138 with it
 
 The hails bring one class of their own, `freesail.world.orders.HerCaptain`, which package 138's guard asks to be ruled on (truth 7-999): made for one order and let go with it, so it goes in `LEFT_OFF` of `tools/checkpoint_names.py`. The joined line of the boats and the officer's leave has it already.
+
+## The further join: `f6d6fd3d` (nudges 593, 594 and 598)
+
+Three commits of the readers' musts over `6a35dd52`, each `--no-ff`, with no conflict:
+
+| Hash | Above | The must |
+|---|---|---|
+| `0684b7cd` | `718f36cb` | nothing stands between a ship and her hail but the words of a saying |
+| `c60ee3da` | `e8264afb` | far off too, one standing in for a held captain neither trades her, sails her from port, nor ends her |
+| `d046defb` | `c0e2fecd` | an order that waits its turn is told so, though all hands will be wanted for it |
+
+**`c60ee3da`.** The far brain's business in port asks `stand_in`, as the near captain's does. Beside the reader's scene, a course that ran out under a paused captain put his ship out of the world as well, since `ships.py` asked whether he had the deck and not whether his station was held. The test is the reader's scene, tin for Brest and "bound for Brest", paused and the deck lent, asleep and then woken; with either half taken out all four fail.
+
+**`d046defb`.** Work that is behind other work calls nobody till its turn comes, so only what is behind no other is counted as calling all hands. The test is "heave to" then "wear ship", with the captain's leave, and the reefing pair in the frigate and the cutter; all three fail without it. Of 42 random orders in each of four ships, the 18 that waited wholly behind other work were all told so, and none was told so falsely.
+
+**Run on `f6d6fd3d`** with the slow tests: the guards by name, `test_officer`, `test_hands`, `test_evolutions`, `test_words_and_waits`, `test_captain`, `test_own_company`: none failed. On the join before the third commit: the hails and the stand-by's words, 150 passed; the far ships, 17 passed. `c60ee3da` by itself: `test_crews`, `test_brains`, `test_business`, `test_captains` and the guards, 124 passed.
