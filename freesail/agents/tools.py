@@ -1142,6 +1142,26 @@ def off_watch_order(world: World, station: str, text: str) -> bool:
     )
 
 
+def question(world: World, text: str) -> bool:
+    """Whether the words put as an order ask for a reading and order nothing (`where am i`, `my
+    keeping`, `the wind`; carried fault 353): answered to a station with the deck or without it,
+    as to the player at the same seat, and to a station that has no deck to be given."""
+    from freesail.orders import grammar as imperative
+    from freesail.orders import prompt
+
+    vocab = load_vocabulary()
+    try:
+        return imperative.parse(world.ship, text, vocab).verb in vocab.readings
+    except Exception:  # noqa: BLE001  (words the parser finds no order in, or a point ship)
+        pass
+    try:
+        return prompt.answer_unparsed(world.ship, text, vocab) is not None
+    except OrderError:
+        return True  # a reading the ship has not got: the ship says so
+    except Exception:  # noqa: BLE001  (a point ship, with no parts to ask of)
+        return False
+
+
 def told_order(world: World, station: str, text: str) -> bool:
     """Whether an order is one the captain told the station to carry out (decision 63;
     package 65, step 3): his word for that thing, given with the deck or without, and the
@@ -2145,6 +2165,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         and harness is not None
         and harness.station.domain is not None
         and not harness.agent.has_deck
+        and not (name == "submit_order" and question(world, str(args.get("text", ""))))
     ):
         # a station with a domain but not the deck (package 37): the captain gives it
         sentence = (
