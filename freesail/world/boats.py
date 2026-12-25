@@ -356,7 +356,7 @@ def follow_boat(world: Any, hull: Any, person: Any) -> None:
     if getattr(_root(world), "followed", None) == hull.id:
         return
     root = _root(world)
-    root.followed = str(hull.id)
+    root.follow_him(str(hull.id))
     # on the World itself, the boat current (package 97: a hull's façade given here, the
     # player's bound systems', makes herself current again in her own `record`)
     with root.as_hull(hull):
@@ -931,7 +931,7 @@ def hoist_in(world: Any, hull: Any) -> str:
     # the drivers back to the ship before anyone moves, so that the lines land where they did
     was_followed = getattr(_root(world), "followed", None) == hull.id
     if was_followed:
-        _root(world).followed = str(ship_hull.id)
+        _root(world).follow_him(str(ship_hull.id))
     for p in people:
         if str(getattr(p, "home", "") or "") == str(hull.id):
             continue  # her own crew go back into the ship's muster with her
@@ -1437,7 +1437,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
             p.where = "lost"
             lost.append(p.name)
         if getattr(_root(world), "followed", None) == hull.id:
-            _root(world).followed = str(ship_hull.id)
+            _root(world).follow_him(str(ship_hull.id))
         hull.record(
             Severity.URGENT,
             "boat.lost",

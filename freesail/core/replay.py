@@ -744,6 +744,7 @@ def replay(
             # one line short when a standing order's firing inside the tick made the door's
             # stand-down early)
             seat_hulls_due()
+            left_out.where_he_went(world, i)
             for agent in every_agent():
                 agent.on_between_ticks()
             give_acts()
@@ -760,6 +761,7 @@ def replay(
                     if not _raised_in_play(world, inputs[i]):
                         raise
                 i += 1
+                left_out.where_he_went(world, i)
                 # a station seated after this input, whatever it was (package 37d: a
                 # driver's line and a refused order are inputs and no orders), is seated
                 # here
@@ -978,6 +980,8 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         world.inputs.append(dict(entry))
         return
     if "order" in entry:
+        if not entry.get("ship") and (ship := left_out.ship_as_recorded(world)) is not None:
+            entry = {**entry, "ship": ship}  # hers in play, where the replay has him in another
         # another hull's order to her (package 84, step 8: the hull on each input)
         if left_out.passed_over(world, str(entry.get("ship") or ""), int(entry["tick"]), given=at):
             world.inputs.append(dict(entry))  # kept: what came after counts the inputs before it
@@ -1066,6 +1070,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         if not left_out.follows(world, str(data.get("ship") or ""), int(entry["tick"]), at):
             world.inputs.append(dict(entry))  # she is not there: whoever is followed is still
             return
+        left_out.followed_by_choice(world)
         world.follow(str(data.get("ship") or data.get("name") or ""))
         return
     if line["kind"] == "driver.look_at":
@@ -2258,6 +2263,54 @@ def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str])
     )
 
 
+def _orders_from(data: dict[str, Any], at: int, until: int) -> int:
+    """How many orders that name no ship he gave from a place among the inputs on, to a tick or till
+    he followed another by a driver's word."""
+    n = 0
+    for e in (data.get("inputs") or [])[at:]:
+        if int(e.get("tick") or 0) > until:
+            break
+        if (e.get("line") or {}).get("kind") == "driver.follow":
+            break
+        n += "order" in e and not e.get("ship")
+    return n
+
+
+def _where_he_is_words(data: dict[str, Any], world: Any, until: int) -> list[str]:
+    """What became of the player whom the replay lost a ship under (`left_out.handed_over_in`): how
+    many of his orders are left out, and where he is and since when."""
+    his = left_out.handed_over_in(world)
+    if his is None or not his["now"]:
+        return []
+    names = left_out.names_now(data)
+    hers = names.get(his["ship"], "")
+    her = _the(hers) if hers else "a ship of the save"
+    put = _ship_name(world, "", (world.__dict__.get("hulls") or {}).get(his["put"]) or world.own)
+    n, (tick, at) = int(his["left"]), his["at"]
+    said = f"You were aboard {her} when the replay lost her."
+    if n:
+        said += (
+            f" {n} order{' you gave' if n == 1 else 's you gave'} from then on, aboard her or in "
+            f"a boat, {'is' if n == 1 else 'are'} left out."
+        )
+    older = "his_moves" not in data
+    if at is None:
+        said += f" You are handed over aboard {put}."
+        if older:
+            said += " This save does not say when you left her" + (
+                ": some of those may have been given in another ship." if n else "."
+            )
+    else:
+        moment = f"From {stamp_at(data, tick)}, tick {tick}"
+        done = _orders_from(data, at, until)
+        given = f"{done} order{'' if done == 1 else 's'}"
+        said += (
+            f" {moment}, you are aboard {put}, as you were in the game as it was played, and "
+            f"what you ordered from then on is carried out: {given}."
+        )
+    return [said]
+
+
 def _carried_words(data: dict[str, Any], until: int) -> list[str]:
     """What the loader says of each ship an earlier load's replay lost (`left_out`'s `since`), her
     part carried in the save and not played."""
@@ -2320,6 +2373,13 @@ def _parting_words(
             "aboard her may have been done aboard another in the replay"
         )
         gone.append(f)
+    for f in noted:
+        if f["why"] == left_out.APART:
+            ship = _ship_name(world, "", (world.__dict__.get("hulls") or {}).get(str(f["ship"])))
+            f["why"] = (
+                f"you were aboard {ship} in the game as it was played, and not in the replay. What "
+                "you ordered there is given to her, and you are handed over where the save has you"
+            )
     for f in [f for f in noted if f["why"] in (left_out.NOT_THERE, left_out.LOST)]:
         ship, t = str(f["ship"]), int(f["tick"])
         if any(ship == g["ship"] for g in gone):
@@ -2671,7 +2731,7 @@ def after_replay_words(
         in_her = _he_is_in_her(data, world, str(f["ship"]), until)
         if in_her:
             his.append(int(f["tick"]))
-        elif in_her is None:
+        elif in_her is None and left_out.HIS not in world.__dict__:
             name = left_out.names_now(data).get(str(f["ship"]), "")
             down.append(
                 (int(f["tick"]), HIS_SHIP_UNTOLD.format(ship=_the(name) if name else "her"))
@@ -2930,6 +2990,7 @@ def load_report(
     # last, the log compared and the words of it said: what it writes is no part of the play
     until = int(data["end_tick"]) if until_tick is None else int(until_tick)
     report.words += left_out.held_to(world, data, until)
+    report.words += _where_he_is_words(data, world, until)
     return world, report
 
 

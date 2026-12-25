@@ -61,7 +61,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_browser_probe.py": frozenset({"probe_browser"}),
     # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
     # and the owner's case, played on for an hour after his own ship was lost (41 s)
-    "test_ship_lost_in_the_replay.py": frozenset({"lived_on", "lost_her_and_went_on", "came_home"}),
+    "test_ship_lost_in_the_replay.py": frozenset(
+        {"lived_on", "lost_her_and_went_on", "came_home", "visited_her"}
+    ),
     # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
     # loaded to several moments
     "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),

@@ -339,7 +339,7 @@ def _record_struck(world: Any, kept: int) -> None:
     from freesail.core import left_out
 
     world.journal[:] = [e for e in world.journal if int(e[0]) <= kept]
-    for name in ("inputs", "world_orders", "station_acts"):
+    for name in ("inputs", "world_orders", "station_acts", "his_moves"):
         entries = getattr(world, name, None)
         if entries:
             entries[:] = [e for e in entries if int(e.get("tick") or 0) <= kept]

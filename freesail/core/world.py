@@ -621,6 +621,10 @@ class World:
     # ...and a record of each ship done with that something was done aboard of: her number, her
     # name, and the tick she went. Her stations' record is to be kept in it (carried fault 249).
     ships_gone: list[dict[str, Any]] | None = None
+    # each change of the ship followed that came of the player's body going into another, and of
+    # no input: a save's one word for which ship an order that names none was given in (package
+    # 138, carried fault 329). None: a game from a checkpoint of before it
+    his_moves: list[dict[str, Any]] | None = None
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -786,6 +790,14 @@ class World:
         return self.record_driver(
             "routine", "driver.follow", f"Following the {name}.", {"ship": hid, "name": name}
         )
+
+    def follow_him(self, hid: str) -> None:
+        """The ship followed is the one the player's body has gone into: a consequence of an
+        order and no input, written down for a load whose replay has not that ship."""
+        self.followed = hid
+        if self.his_moves is not None:
+            at = {"tick": self.clock.tick, "after_inputs": len(self.inputs), "ship": hid}
+            self.his_moves.append(at)
 
     @property
     def followed_words(self) -> str:
@@ -1198,6 +1210,7 @@ class World:
 
         self.water = Water(self)
         self.ship_lost = False
+        self.his_moves = []
         # the health (spec M7 §16, §16a; package 73): the wounded, the sick and the dead,
         # the surgeon's queue, the needs' ends (`freesail.crew.health`), once a minute
         from freesail.crew.health import Health
@@ -3190,6 +3203,7 @@ class World:
             # replay loses her has to know if play did (package 138, carried fault 329); a save
             # without it is from before. None of a second that is out of the record
             "first_ship_foundered": self._foundered(),
+            **({} if self.his_moves is None else {"his_moves": [dict(m) for m in self.his_moves]}),
             # the log of each other hull with no block (package 138, its third pass: a ship
             # followed with no station aboard), for a load to check her replay's by
             **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),

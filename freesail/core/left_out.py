@@ -34,8 +34,10 @@ __all__ = [
     "aboard_one_away",
     "begin",
     "end",
+    "followed_by_choice",
     "follows",
     "given_back",
+    "handed_over_in",
     "held_to",
     "inputs_aboard",
     "keep_leavings",
@@ -47,7 +49,9 @@ __all__ = [
     "names_now",
     "names_of",
     "passed_over",
+    "ship_as_recorded",
     "station_and_ship",
+    "where_he_went",
 ]
 
 NOT_THERE = "a ship of the save is not there in the replay"  # the loader's words are longer
@@ -60,6 +64,9 @@ LOST = "a ship of the save was lost in the replay, who lived on in play"  # and 
 PLAYED = "_ships_as_played"  # on a replaying World: the save, for when each ship was gone in play
 SINCE = "_ships_lost_since"  # on a replaying World: each ship so lost, and the tick
 LOOKED = "_ships_looked_over"  # and the tick at which the ships done with were last let go
+RECORD = "_his_as_recorded"  # on a replaying World: which ship the save's record has him in
+APART = "he was in a ship in play, and in another in the replay"  # and longer words too
+HIS = "_lost_under_him"  # on a replaying World: what became of the player in a ship so lost
 KEPT = "_ships_lost_before"  # and those an earlier load so lost: (id, acts, inputs, the tick)
 HAND = (
     LEFT,
@@ -70,6 +77,8 @@ HAND = (
     SINCE,
     LOOKED,
     KEPT,
+    HIS,
+    RECORD,
 )  # what a replay keeps so, and no save
 FIRST = "the ship"  # the game's first ship's number, who is followed from its start
 BLOCK = ("id", "name", "agents", "agent_journals", "standing_orders", "stations")
@@ -158,17 +167,146 @@ def aboard_one_away(world: Any, entry: dict[str, Any], at: int) -> bool:
     there: an order, a station's binding, his seat. Given to the ship followed in the replay it
     was carried out aboard another."""
     away = world.__dict__.get(AWAY)
-    if not away or entry.get("ship"):
+    if away is None and (away := _lost_with_him(world)) is None:
+        return False
+    if entry.get("ship"):
         return False
     line = entry.get("line") or {}
     seat = str(line.get("kind") or "").startswith("seat.") or (line.get("data") or {}).get("seat")
     if not ("order" in entry or "binding" in entry or seat):
         return False
-    if at >= world.__dict__[LEFT].get(away, (0, 0))[1]:
+    counted = [int(k[2]) for k in world.__dict__.get(KEPT) or () if k[0] == away]
+    if at >= max([world.__dict__[LEFT].get(away, (0, 0))[1], *counted]):
         # past what an earlier load left out: the game played on, following another
-        del world.__dict__[AWAY]
+        world.__dict__.pop(AWAY, None)
         return False
+    if (his := world.__dict__.get(HIS)) is not None and his["ship"] == away:
+        his["left"] += "order" in entry
     return True
+
+
+def _lost_with_him(world: Any) -> str | None:
+    """The ship followed, where she is one that a replay lost, this load's or an earlier one's, and
+    no other has been followed since."""
+    d = world.__dict__
+    followed = d.get("followed")
+    if followed is None or followed in (d.get("hulls") or {}):
+        return None
+    lost = followed in (d.get(SINCE) or {}) or any(k[0] == followed for k in d.get(KEPT) or ())
+    return str(followed) if lost else None
+
+
+def where_he_went(world: Any, at: int) -> None:
+    """The player's person, whom a replay lost a ship under, put in the one he went to in play as
+    the replay comes to it (`at`, how many inputs are given), by the save's word (`his_moves`).
+    Where he went to a ship that is not there either he waits for the next."""
+    if (lost := _lost_with_him(world)) is None:
+        _as_recorded(world, at)
+        return
+    data, tick = world.__dict__.get(PLAYED) or {}, int(world.clock.tick)
+    his = world.__dict__.get(HIS)
+    if his is None or his["put"] is not None:  # (or lost under him once more)
+        went = [m for m in world.his_moves or [] if m["ship"] == lost]
+        follows_by_choice = [
+            i for i, e in enumerate(world.inputs) if _line_kind(e) == "driver.follow"
+        ]
+        if not went or max(follows_by_choice, default=-1) >= int(went[-1]["after_inputs"]):
+            return  # her he only followed, by a driver's word, and is in another
+        his = world.__dict__[HIS] = _his(lost, tick, world)
+    moves = data.get("his_moves")
+    if moves is None:
+        return  # one from before it does not say when he left her
+    gone = [m for m in moves if (int(m["tick"]), int(m["after_inputs"])) <= (tick, at)]
+    hull = (world.__dict__.get("hulls") or {}).get(str(gone[-1]["ship"])) if gone else None
+    if hull is not None:
+        _put_in(world, hull, at)
+
+
+def _his(lost: str, tick: int, world: Any) -> dict[str, Any]:
+    """What is kept of it for the loader's words: the ship, the tick, how many of his orders were
+    left out, and where he was put and when."""
+    now = lost in (world.__dict__.get(SINCE) or {})  # and by no earlier load
+    out = {"ship": lost, "tick": tick, "left": 0, "put": None, "at": None}
+    return out | {"now": now}
+
+
+def _as_recorded(world: Any, at: int) -> None:
+    """The ship the save's record has him in (`his_moves`) as the replay comes to it, beside the one
+    the replay has. Where they are not the same the replay has parted, and the record
+    governs: what he orders is given to the ship he was in (`ship_as_recorded`), and he is
+    handed over in her. It is noted where the next second finds them apart still: a move a
+    station's act makes comes a moment after the second's own."""
+    from freesail.agents.harness import note_parting
+
+    d = world.__dict__
+    moves, tick = (d.get(PLAYED) or {}).get("his_moves") or (), int(world.clock.tick)
+    rec = d.setdefault(RECORD, {"next": 0, "ship": None, "apart": None, "noted": False})
+    while rec["next"] < len(moves):
+        m = moves[rec["next"]]
+        if (int(m["tick"]), int(m["after_inputs"])) > (tick, at):
+            break
+        rec["next"], rec["ship"] = rec["next"] + 1, str(m["ship"])
+    if rec["ship"] is None or rec["ship"] == d.get("followed"):
+        rec["apart"] = None
+    elif rec["apart"] is None:
+        rec["apart"] = tick
+    elif rec["apart"] < tick and not rec["noted"]:
+        rec["noted"] = True
+        note_parting(world, rec["apart"], APART, "", rec["ship"], sure=True)
+
+
+def followed_by_choice(world: Any) -> None:
+    """A driver's `follow` is an input, given again as any: the record of his body's moves says
+    nothing of the ship followed till the next of them."""
+    if (rec := world.__dict__.get(RECORD)) is not None:
+        rec["ship"] = rec["apart"] = None
+
+
+def ship_as_recorded(world: Any) -> str | None:
+    """The ship an order that names none was given in, where the replay has him in another."""
+    ship = (world.__dict__.get(RECORD) or {}).get("ship")
+    hulls = world.__dict__.get("hulls") or {}
+    if ship is None or ship == world.__dict__.get("followed") or ship not in hulls:
+        return None
+    return ship if _is_her(world, ship, hulls[ship]) else None
+
+
+def _line_kind(entry: dict[str, Any]) -> str:
+    return str((entry.get("line") or {}).get("kind") or "")
+
+
+def _his_own(world: Any) -> Any:
+    from freesail.world.knowledge import players_person
+
+    hulls = world.__dict__.get("hulls") or {}
+    home = str(getattr(players_person(world), "home", "") or "")
+    return hulls.get(home) or world.players
+
+
+def _put_in(world: Any, hull: Any, at: int | None) -> None:
+    from freesail.world.knowledge import players_person
+    from freesail.world.movement import put_aboard
+
+    his, person = world.__dict__.get(HIS), players_person(world)
+    if his is not None and his["put"] is None:
+        his["put"], his["at"] = str(hull.id), (int(world.clock.tick), at)
+    world.__dict__.pop(AWAY, None)
+    if person is not None and str(getattr(person, "hull", "") or "") != str(hull.id):
+        put_aboard(world, person, hull, "deck", by="the load", said=False)
+    if str(world.followed) != str(hull.id):
+        world.follow_him(str(hull.id))
+
+
+def handed_over_in(world: Any) -> dict[str, Any] | None:
+    """At the hand-over, last of all: a player whom the replay lost a ship under, and put in no
+    other, is put in his own. What the loader says of it all (`_his`), or None."""
+    his = world.__dict__.get(HIS)
+    if his is not None and his["put"] is None:
+        _put_in(world, _his_own(world), None)
+    elif (ship := ship_as_recorded(world)) is not None:
+        _put_in(world, world.hulls[ship], None)
+    world.__dict__.pop(RECORD, None)
+    return world.__dict__.pop(HIS, None)
 
 
 def inputs_aboard(data: dict[str, Any], ship: str, until: int) -> tuple[list[dict[str, Any]], bool]:
