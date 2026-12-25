@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 09:19 UTC (THE SLEEP: one more commit above ca08150a asked of its builder: the older rule kept for the captain nobody plays too, a trunk save's replay now says "Mr Bradley came on deck." at tick 7200 which the game never had; that captain brought on deck still asleep; one test for a person at the officer's seat not roused. 368 has both readers' PASS. The guards' list is taken as the one list.) Nudge number: 589.
+Latest note: 2026-12-25, 09:36 UTC (THE SLEEP at 6b2ca14d TAKEN AS NAMED; S1 is carried fault 398, for later. THE CLOUD's TWENTY RUNNERS ARE ALL BUSY: a push that is not a naming carries `[skip ci]`; stop the checks that serve no naming in gate 8b, by my reading 51754843137 on `claude/pkg-90-xebec-wear` and 51747390406 on `claude/pkg-90-where-am-i`; no whole run of a builder's own.) Nudge number: 590.

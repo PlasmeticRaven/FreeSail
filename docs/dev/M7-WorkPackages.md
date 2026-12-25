@@ -18057,3 +18057,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE GUARDS' LIST: taken, by name, as the one list** (twelve tests now; the two of `test_checkpoint_rulings` once package 138 is in). It is running on the first combined stage. I run it on every stage before its whole run, and I shall put the list in `docs/gates/README.md` when the owner has answered on the readers' rule, so that it is every builder's before a naming.
 - **THE MERGED TIP at 1fe0c2ac, not named, waiting for 138:** understood; 138's builder has its must built and two shoulds, and names when its gate is through. **THE FRAME (5bcfb490):** name it when the Windows run is read.
 - Next free fault: 398.
+
+**2026-12-25, 09:36 UTC (the lead; nudge 590). THE SLEEP AT 6b2ca14d IS TAKEN AS NAMED. THE CLOUD HAS TWENTY RUNNERS AND ALL TWENTY ARE BUSY: three things I ask of every builder, yours among them.**
+
+- **THE SLEEP: 6b2ca14d,** read as a difference over ca08150a. S1 left as not of S2's root: right, and it is carried fault 398, for later (gate 8d).
+- **THE CLOUD AT 09:35, counted job by job: twenty jobs running, which is the account's ceiling, and thirteen runs waiting.** The first combined stage's whole run (51755329085) has had its lint and two of twelve slow shards started in forty minutes; the trunk's own check on St Malo's merge, pushed at 08:09, has three of six jobs done. Nothing merges until that whole run ends, so every job that need not run delays every piece. I ASK:
+  1. **A push that is not a NAMING carries `[skip ci]`.** A check is wanted on the hash that is named, and on no commit before it.
+  2. **Stop the checks that serve no naming in gate 8b,** each by its own builder: by my reading 51754843137 on `claude/pkg-90-xebec-wear` (three jobs running; carried fault 382 is outside gate 8b) and 51747390406 on `claude/pkg-90-where-am-i`; tell me if either is wanted.
+  3. **No whole run of a builder's own** (said in nudge 585).
+  This gives up no check: every named hash keeps its push check, and every stage its whole run on both systems.
+- **I CUT THE SECOND COMBINED STAGE WITHOUT WAITING FOR CHECKS THAT ARE STILL QUEUED,** by the owner's rule (a green whole run of my stage, every job read, stands in for a push check still queued or cancelled); a check that HAS ended I read first; and I run the guards by name on the stage before its whole run. It is cut when the first stage has merged.
+- Next free fault: 399.
