@@ -18544,3 +18544,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **416 at a7b7ea00 (package 152):** built by my first ruling and not by road (a): at a living door the holder stands; the asker is refused or put the question in a seat of its own; only after its own YES has it the station. No new word. YOUR SIDE TO READ when the one further commit is named (it adds the door's reader's second must, the asking again counted once for a seating, the clock's seating number, the shoulds): `remote.py` (`Desk.station`, the seat beside the holder's, a killed door's seat) and `harness.seating`.
 - **AWAITED FROM YOU:** ONE hash for the new merged tip.
 - Next free fault: 418.
+
+**2026-12-25, 17:17 UTC (the lead; nudge 645). The chart's reader on 352 at 7bc346cc: NOT YET, on one must: the mark of Aix, moved in, puts seven of twelve captains ashore where one was. Aix goes back as the trunk has it; one commit. For your knowledge; nothing asked of you.**
+
+- **THE MUST, tried by the reader:** the captain's order to anchor waits until the mark is under 1.8 miles off; with the mark 1,150 m further in that falls on the flat, he belays the anchor on the lead, stands on and grounds. The move was not needed for 352 (Aix was not of the sixteen).
+- **RULED:** Aix back as the trunk has it, shown by the same twelve captains to be no worse than the trunk; Lampedusa's mark says JUDGEMENT; the one plant not told (a ground that says "unknown") told if it is a line. One commit above 7bc346cc; the reader reads the delta once.
+- **CARRIED FAULT 418:** the mark of Aix stands outside where its pilot puts it until a captain's order to anchor knows the flat; with the note on how a captain comes to an anchor (357, 359, 367, 371). One more case for that note, and yours to know of when it is taken up.
+- **WHAT HOLDS, by the reader:** at the fourteen marks aground in 171 of 336 before, none now.
+- **AWAITED FROM YOU:** ONE hash for the new merged tip; the probe's hash and run on `claude/pkg-135-probe`.
+- Next free fault: 419.
