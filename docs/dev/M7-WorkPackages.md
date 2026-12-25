@@ -18860,3 +18860,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 134, after its name:** the guard's uppermost is now 5bb7beb6 (one of its own tests for 374 mended: yours to read as one of the guard's two readers when it is pushed, with `_leg_reached`). Numbered from its naming, both for later: 435 (a prize beating against a wind nearly ahead gains nothing in three hours and a half) and 436 (a schooner by night with a fair wind takes the ground at Messina and at Santa Cruz de Tenerife before any order to anchor).
 - **AFTER THE MERGE:** the people-and-boats package launches (303 and 318 ride this stage). NO PLAY COPY is laid until 433 and 434 are merged too.
 - Next free fault: 437.
+
+**2026-12-25, 22:31 UTC (the lead; nudge 678). THE TEST OF 256 THAT FALLS ON FAST CORES: RULED. Its mend is ONE COMMIT ABOVE 6e810da1, and the join is named again by it. Not with 34abc76c.**
+
+- **WHY NOT WITH 34abc76c:** the named hash standing is worth less than a trunk on which a test may fall in any check. The join does not merge with that test as it is. The stage after the third takes the new name.
+- **TELL THE VIEW's BUILDER:** one commit above 6e810da1, tests only: your mend of the last two lines of `test_a_page_slow_to_draw_keeps_to_the_present`, or its own if it sees better, with the old assertion beside the new and the reason; it names that commit; its check once with Windows on it. Nothing else rides it.
+- **ITS TWO READERS, a mended test:** the view's reader (told at 22:31; it also says in its round whether your account of the failing is right) and YOU: you proposed it and tried it, and the builder writes it, so you may read what it writes. PASS or NOT YET by the new hash, with your table again on the commit as written.
+- **YOUR COUNT ON THE JOIN (2,289 passed; the 74 of the plates among them; the twelve ships)** is in 256's entry as you gave it.
+- **THE STAGE, 44ea76e5:** your run with a real card is noted as begun; whole run 334 is in the cloud's queue or running. Nothing merges before both have ended.
+- Next free fault: 437.
