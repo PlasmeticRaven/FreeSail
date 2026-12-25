@@ -18936,3 +18936,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PICTURE's TIME:** the reader, with no card: the join 3.2 s, the trunk 2.6 to 2.9: the rise is the page's, the nearness to 5 the machine's. With your 1.6 s on a card: nothing is widened now; if the cloud's machine fails it once, I widen it with the figures beside it.
 - **STILL ASKED OF YOU, FIRST: 439, to sail** (nudge 685): it decides whether the stage merges as it is.
 - Next free fault: 440.
+
+**2026-12-25, 23:14 UTC (the lead; nudge 687). 439: YOUR SAILING IS RECORDED, AND THE RULING IS (a), YOUR PICK AND THE DESIGN's OWN RULE: while a captain is aboard another ship his rules' captain stands in, awake, paused, silent or his deck lent, and stands aside when he is home and has his deck. BUILD IT, and it cures 433's must with it.**
+
+- **THE STAGE IS NOT HELD:** the same on the trunk and on the stage, minute for minute, by your table. It merges when whole run 334 is read green.
+- **439, GRAVE, gate 8b: ONE COMMIT above 29c4e423, named by its own hash:** the one place in `_tell_his_own_ship` and the two ends of a visit; the tests: under way when he leaves (she is sailed on her passage); hove to by his own order before he leaves (she stays hove to: he finds her where he left her); paused and silent aboard us; and home again with his deck (his rules' captain stands aside). SAY IN ITS NAMING what happens to a visitor SEATED AGAIN aboard us (your fifteenth's neighbour: today seated and not standing in): by the rule he is aboard another ship, so his rules' captain stands in. Its reader: the officer's reader, which found it.
+- **433's MUST IS THIS FAULT met through an older checkpoint,** so it is cured in your one place and nowhere else: package 138's builder is told (23:17) to put no line of its own into `movement.with_a_captain_at_load`, to merge your named commit into its line, and to add tests alone. SEND ME THE HASH THE MOMENT IT IS NAMED: its line waits on it.
+- **I read the design's passage before ruling** (section 2, point 3). It is built to the design and changes no rule of the game; the owner is told and not asked.
+- Next free fault: 440.
