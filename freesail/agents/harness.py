@@ -602,9 +602,7 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# The reasons a stand-by ends for the hands of an order (`_hands_in`): they come to one that waited
-# for them, or are not there for one whose turn has come
-WAITED_FOR_HANDS = "your order that waited for hands is in hand"
+# The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
 WANTS_HANDS = "there are not the hands for your order"
 
 SaveFn = Callable[["World", str], Any]
@@ -1836,18 +1834,16 @@ class Harness:
         return None
 
     def _hands_in(self, lines: list[Event]) -> tuple[str, Event] | None:
-        """A line for whoever has this station that is of the hands for an order he gave at it
-        (carried fault 368): they come to one he was told waited for them, or are too few for one
-        whose turn has come (`Runner._say_manned`, `_told_now`). It ends the stand-by, whatever it
-        is until: the work stands, and the answer to the order said nothing of it, or no more."""
-        from freesail.evolutions.runner import MANNED
-
+        """The line for whoever has this station that there are not the hands for an order he gave
+        at it, whose turn has come (carried fault 368, `Runner._told_now`). It ends the stand-by,
+        whatever it is until: the work stands, and the answer to the order said nothing of it. That
+        the hands have come to one he was told waited is in his log for his next turn, and wakes
+        nobody (nudge 615): there was nothing to do at it but stand by again, and a captain who
+        trimmed sails each glass had thirty-five turns for nineteen in eight hours."""
         mine = [self.station.name, self.agent.seatings]
-        for e in reversed(lines):  # the latest: they may be wanting and come between two looks
-            if list((e.data or {}).get("told") or ()) == mine:
-                if not self._reaches(e):
-                    return None
-                return (WAITED_FOR_HANDS if e.kind == MANNED else WANTS_HANDS), e
+        for e in reversed(lines):
+            if e.kind == "evolution.waiting" and list((e.data or {}).get("told") or ()) == mine:
+                return (WANTS_HANDS, e) if self._reaches(e) else None
         return None
 
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
