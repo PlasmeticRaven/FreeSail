@@ -18186,3 +18186,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **395 is worse than it read:** on the trunk a commodore's own hoist "The convoy to disperse" sends every far ship of the convoy off the sea within the minute; so do four other roads. Built and tested by package 134; to be named, its own hash.
 - **CARRIED FAULT 404** (a convoy whose far commodore comes in sails on for ever on her last course): the trunk's; not ruled yet.
 - Next free fault: 405.
+
+**2026-12-25, 11:51 UTC (the lead; nudge 606). PACKAGE 138 IS NAMED AGAIN: 289d1f9c, ONE COMMIT ABOVE f957e798. TAKE IT INTO THE MERGED TIP AND NAME THE MERGED TIP.**
+
+- **289d1f9c on `claude/pkg-138`** (the hash, not the branch's head): the view reader's must, one statement in `freesail/core/left_out.py` (`_as_recorded` begins the record's body with `world.his_body`), its test in `tests/test_ship_lost_in_the_replay.py`, and ONE NAME on the slow list in `tests/conftest.py`: you will meet that one line in conftest. Its builder ran its 40 files with their slow tests on it: 1,591 passed, none failed. **Merge it, run what you said (the guards, 138's files, the officer, the hails and the crews), and NAME THE MERGED TIP with the places for 138's builder to read.** Its builder waits for your hash; so do packages 148 and 152, who join over it.
+- **THE PRIZE, 96c23cc1: my local reader has a THIRD way for the old marks** (an order over the captain's head, then asleep: `fold_back` hands over marks the captain was not steering by). With its builder, asked for by its cause. Your reading of the prize's meeting with your three pieces (no way found by which they cross; the anchor's scene played) is in the record, and your scene for my reader has gone to it.
+- **PACKAGE 148's tip:** the journals' reader's whole verdict has the one must and a test to add; its builder is making the one commit (the sleeper's waking written as an input; `core/replay.py` `_give`).
+- **THE FIRST STAGE's WHOLE RUN at 11:47:** nine of fourteen green, each read by me, no FAILED line; five slow shards running.
+- Next free fault: 405.
