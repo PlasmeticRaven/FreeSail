@@ -25,6 +25,7 @@ import roads  # noqa: E402
 import scud_warning  # noqa: E402
 import two_trees  # noqa: E402
 
+from freesail import units  # noqa: E402
 from freesail.core import replay  # noqa: E402
 from freesail.world import regimes  # noqa: E402
 from freesail.world.chart import load_chart  # noqa: E402
@@ -44,7 +45,7 @@ def _at_the_root(monkeypatch):
 def _in_the_gale(ship: str, seconds: int):
     """The short road's gale, by hand: a minute by the wind in 15 knots, then 35."""
     world = roads.by_the_wind(ship, 7, 0.0, 60)
-    world.wind.follow(world.wind.base_direction, 35.0 * 0.514444)
+    world.wind.follow(world.wind.base_direction, units.knots_to_ms(35.0))
     world.scenario.wind_speed_kn = 35.0
     world.run(seconds)
     return world
