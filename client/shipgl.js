@@ -3894,6 +3894,8 @@
       reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
     });
     var orbit = opts.deck && !opts.mode ? deckOf(opts.deck, heel, opts.heave, reach) : opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
+    // the far plane held where another drawing had it (`opts.far`), whatever is left out of this one
+    if (orbit && opts.far) orbit.clip[1] = Math.max(orbit.clip[1], opts.far);
     // the scene's eye in the fixed view (step 6, the pilot's): in perspective from `opts.eye`
     // metres beyond her middle, nothing nearer it drawn
     v.eye = opts.eye && !orbit && !opts.mode ? opts.eye : 0;
@@ -3967,7 +3969,7 @@
     if (opts.finish) c.gl.finish();
     var t3 = now();
     c.last = { skeleton: skeleton, view: v, drawn: ++c.drawn };
-    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** A framebuffer of `w` by `h` with a colour and a depth of its own, kept on the context by

@@ -68,9 +68,10 @@ START_WAIT_S = 30.0
 PAGE_BOUND = 0.8
 # The part of the tool's wait within which the page may still be telling which ships are in the
 # picture it has drawn (the lead's nudge 541: that telling may never cost the picture itself). It
-# begins no drawing for it that would end later, and says in words that it had not the time. Half,
-# by judgement: what is left is for a slower machine's last drawing and the answer's way back.
-TELL_SHARE = 0.5
+# begins no drawing for it that would end later, and says in words that it had not the time for the
+# rest. Six tenths, by judgement: the cloud's machine has twelve ships drawn by some 4.2 seconds of
+# the ten and told by 5.6; what is left is for a slower one's last drawing and the way back.
+TELL_SHARE = 0.6
 
 # The words for a picture the browser did not draw in time, and for one asked while the browser is
 # still held by it, which costs its asker nothing (nudges 258 and 444).
@@ -231,35 +232,37 @@ def _looking(facing: str) -> tuple[float, str]:
 def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
     """The words of what the orbit's picture has of the ships in sight, for the model it is shown:
     how many are in it, of those drawn and of those in sight; how many lie that way and cannot be
-    seen in it, and why; and the place to stand that takes in more, or from her deck how the others
-    lie ("" with none in sight)."""
+    seen in it, and why; how many there was not the time to look for; and the place to stand that
+    takes in more, or from her deck how the others lie ("" with none in sight)."""
     if not isinstance(framed, dict) or not framed.get("of"):
         return ""
     of, lie = int(framed["of"]), [_on_the_bow(int(d)) for d in framed.get("elsewhere") or []]
     one, more = of == 1 and in_sight <= 1, in_sight > of
-    if framed.get("untold"):
+    count = {k: int(framed.get(k) or 0) for k in ("shown", "untold", *(k for k, _ in WHY_NOT))}
+    shown, untold = count["shown"], count["untold"]
+    if untold and not any(count[k] for k in count if k != "untold"):
         # no word of any that she is in it or is not (the lead's nudge 541)
         there = "One other ship is" if one else f"{max(in_sight, of)} other ships are"
         whose = (
-            "She lies" if one else "The nearest lie" if len(lie) > ELSEWHERE_SAID else "They lie"
+            "She lies"
+            if one
+            else "The nearest lie"
+            if len(lie) > ELSEWHERE_SAID or more
+            else "They lie"
         )
         return (
             f"{there} in sight; there was not the time to tell which of them the picture has. "
             f"{whose} {', '.join(lie[:ELSEWHERE_SAID])}."
         ).replace("which of them the picture has. She", "whether the picture has her. She")
-    shown = int(framed["shown"])
     why = [
-        f"{n} {'lies' if n == 1 else 'lie'} that way {words}"
-        for n, words in (
-            (
-                int(framed.get("hidden") or 0),
-                f"{UNSEEN} this ship's own side or gear is in the way",
-            ),
-            (int(framed.get("behind") or 0), f"{UNSEEN} another ship is in the way"),
-            (int(framed.get("far") or 0), "and cannot be made out in it, so small or so faint"),
-        )
-        if n
+        f"{count[k]} {'lies' if count[k] == 1 else 'lie'} that way {words}"
+        for k, words in WHY_NOT
+        if count[k]
     ]
+    if untold:
+        why.append(
+            f"there was not the time to look for the other {untold if untold > 1 else 'one'}"
+        )
     if one:
         said = f"The one other ship in sight is {'' if shown else 'not '}in the picture"
         why = [w.replace("1 lies", "she lies", 1) for w in why]
@@ -267,7 +270,12 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
         said = f"Of the {max(in_sight, of)} other ships in sight, "
         said += f"the {of} nearest are drawn, and " if more and of > 1 else ""
         said += "the nearest is drawn, and " if more and of == 1 else ""
-        said += f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
+        if untold:
+            # those there was the time for are told, and no more is claimed (the lead's nudge 551)
+            said += f"at least {shown}" if shown else "none that there was the time to look for"
+            said += f" {'are' if shown > 1 else 'is'} in the picture"
+        else:
+            said += f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
     said = "; ".join([said, *why])
     if int(framed.get("best_shown") or 0) > shown:
         said += f"; from {int(framed['best'])} degrees it would have " + (
@@ -281,6 +289,14 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
 
 
 UNSEEN = "and cannot be seen:"
+# why a ship who lies that way is not in the picture, by the page's own counts (`whatIsSeen`)
+WHY_NOT = (
+    ("hidden", f"{UNSEEN} this ship's own side or gear is in the way"),
+    ("behind", f"{UNSEEN} another ship is in the way"),
+    ("against", "and cannot be told from what she touches in it, a ship or this one's gear"),
+    ("land", f"{UNSEEN} the land is in the way"),
+    ("far", "and cannot be made out in it, so small or so faint"),
+)
 ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the nearest first
 
 
