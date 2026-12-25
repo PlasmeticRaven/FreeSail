@@ -4546,8 +4546,10 @@ class Captain(Judgement):
             self._entry_stop = None
             self.give("come to an anchor", why=f"at {leg.words}")
             self._advance()
-            if self.intent is not None and self.intent.kind in ("passage", "home", "letter"):
-                # the voyage's end (package 40c): she is not sailed again on the tide
+            ends = self.intent is not None and self.intent.kind in ("passage", "home", "letter")
+            if ends and not self.stand_in:
+                # the voyage's end (package 40c): she is not sailed again on the tide. It is not
+                # for one standing in to end it (carried fault 381, `_in_port`)
                 self.intent.done = True
             return
         if leg.kind == "station":
@@ -4725,15 +4727,16 @@ class Captain(Judgement):
         port = self._port_of(p.in_port)
         if port is None:
             return
-        if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
-            # the voyage's end (package 40c): she is not sailed again on the tide
-            self.intent.done = True
         if self.stand_in:
             # her captain's station is held, and he is paused, silent, or has lent the deck: the one
             # standing in keeps her safe where she lies, and neither spends her purse, nor sells her
             # hold, nor sails her from port, which nobody can give him back (carried fault 381: a
-            # captain paused at anchor had forty-two tons of copper ore bought within the second)
+            # captain paused at anchor had forty-two tons of copper ore bought within the second),
+            # nor ends her voyage, awake as asleep (`FarCaptain._in_port`)
             return
+        if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
+            # the voyage's end (package 40c): she is not sailed again on the tide
+            self.intent.done = True
         if self.intent.kind == "trade":
             if port.id == self.intent.origin and not p.hold.get(self.intent.cargo):
                 self._buy(port, p)

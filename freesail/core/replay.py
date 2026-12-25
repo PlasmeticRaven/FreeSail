@@ -2338,6 +2338,7 @@ def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str])
     from freesail.agents.harness import harnesses_of
 
     held = {str(h.ident) for _hull, h in harnesses_of(world) if h.started and not h.agent.released}
+    held |= set(world.__dict__.get(left_out.POSTS) or ())  # and hers, lost with her
     blocks = [("", data), *((str(b.get("id") or ""), b) for b in data.get("hulls") or [])]
     empty = []
     for ship, block in blocks:

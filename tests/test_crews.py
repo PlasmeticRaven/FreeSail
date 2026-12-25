@@ -1193,3 +1193,34 @@ def test_a_far_ship_whose_captain_is_paused_is_not_traded_sailed_or_put_out(inte
     assert crew.shape == "full" and crew.agents["captain"] is h
     w.run(120)
     as_she_was()
+
+
+@pytest.mark.slow
+def test_awake_too_the_one_standing_in_ends_no_voyage_of_a_paused_captain():
+    """Package 134's builder on fcac3956 (nudge 620). Awake at her berth, he who stood in had her
+    anchored there and marked the voyage as ended, within five minutes, which asleep he does not.
+    It is the captain's to end: she lies at her anchor two hours with it open, and when he has let
+    go her own captain ends it."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import captain as captain_station
+
+    w = hove_to_world()
+    at = w.ports.ports["brest"].anchorage.position
+    v = put(w, "merchant brig", "britain", at, "bound for Brest", "bound for Brest", name="Nancy")
+    _, crew = K.station_world(w, "Nancy")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, captain_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    h.pause("a test")
+    w.run(600)
+    for _ in range(120):
+        K.promote(w, v)  # kept awake, far as she is
+        w.run(60)
+        assert not v.brain.intent.done and crew.captain.stand_in
+    assert crew.at_anchor and crew.captain.state == "in port"
+    assert K.bearing_and_distance(at, crew.position)[1] < 1852.0
+    h.stand_down("enough", by="its own word")
+    for _ in range(3):
+        K.promote(w, v)
+        w.run(60)
+    assert crew.captain.intent.done and not v.done

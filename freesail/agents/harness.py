@@ -619,9 +619,7 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# The reasons a stand-by ends for the hands of an order (`_hands_in`): they come to one that waited
-# for them, or are not there for one whose turn has come
-WAITED_FOR_HANDS = "your order that waited for hands is in hand"
+# The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
 WANTS_HANDS = "there are not the hands for your order"
 
 SaveFn = Callable[["World", str], Any]
@@ -941,6 +939,9 @@ class Harness:
         self._told = None  # the first sample there carries every reading of hers
         self._place_since = None
         self._own_lines = ()
+        # and her rules' captain is told that a model has his station, as at a seating: a prize's
+        # went on as if nobody held her till the prize master's first order (nudge 621)
+        self._sync_captain()
 
     # -- properties --------------------------------------------------------------------
 
@@ -1183,9 +1184,19 @@ class Harness:
         cap = getattr(hull_of(self.world, ship), "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
-        cap.seated = not self.agent.released
+        was, cap.seated = cap.seated, not self.agent.released
         if not cap.seated:
             cap.stand_in = cap.station_paused = False
+        if was and not cap.seated:
+            # and her people with her: his officer, with her deck, first heard of it by a later
+            # line (the officer's reader on 312261d2)
+            aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
+            hull_of(self.world, ship).record(
+                Severity.NOTABLE,
+                "agent.stopped",
+                f"The captain's station of this ship was let go aboard the {aboard} "
+                f"({self.agent.released_reason}); the rules-based captain commands her.",
+            )
 
     def _mark_captains_turn(self) -> None:
         """The captain's station has had a turn on a sample opened at its tick (package 136, the
@@ -1925,18 +1936,23 @@ class Harness:
         return None
 
     def _hands_in(self, lines: list[Event]) -> tuple[str, Event] | None:
-        """A line for whoever has this station that is of the hands for an order he gave at it
-        (carried fault 368): they come to one he was told waited for them, or are too few for one
-        whose turn has come (`Runner._say_manned`, `_told_now`). It ends the stand-by, whatever it
-        is until: the work stands, and the answer to the order said nothing of it, or no more."""
-        from freesail.evolutions.runner import MANNED
-
-        mine = [self.station.name, self.agent.seatings]
-        for e in reversed(lines):  # the latest: they may be wanting and come between two looks
-            if list((e.data or {}).get("told") or ()) == mine:
-                if not self._reaches(e):
-                    return None
-                return (WAITED_FOR_HANDS if e.kind == MANNED else WANTS_HANDS), e
+        """The line for whoever has this station that there are not the hands for an order he gave
+        at it, whose turn has come (carried fault 368, `Runner._told_now`). It ends the stand-by,
+        whatever it is until: the work stands, and the answer to the order said nothing of it. That
+        the hands have come to one he was told waited is in his log for his next turn, and wakes
+        nobody (nudge 615): there was nothing to do at it but stand by again, and a captain who
+        trimmed sails each glass had thirty-five turns for nineteen in eight hours. Nor does the
+        want of hands where they have come since, while his call was on its way: they are at it."""
+        mine, come = [self.station.name, self.agent.seatings], set()
+        for e in reversed(lines):
+            data = e.data or {}
+            if list(data.get("told") or ()) != mine:
+                continue
+            work = (data.get("evolution"), data.get("subject"))
+            if e.kind == "evolution.manned":
+                come.add(work)
+            elif e.kind == "evolution.waiting" and work not in come:
+                return (WANTS_HANDS, e) if self._reaches(e) else None
         return None
 
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
@@ -4635,6 +4651,10 @@ class Harness:
             self._has_the_ship()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
+        # her rules' captain is told that his station is held again, as at the first seating: he
+        # was not, and traded and sailed her beside whoever had it till the first order (carried
+        # fault 381), but for a replay by the acts, which lays the marks on with each
+        self._sync_captain()
         self._refresh_station()
         self.resend_brief()
         self._wait_from = (len(world.log), world.clock.stamp())
