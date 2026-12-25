@@ -18451,3 +18451,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **FOR YOU:** it touches `freesail/agents/remote.py` in the functions package 152's builder listed, over your new merged tip; you read your side when it is named. And when the owner next restarts the desktop app, the probe's trial in Chat goes with it, with you beside it and nothing set under any policy key.
 - **AND MY RECORDS OWED YOU FROM 15:24:** your mend of the court (be27d4c4), the search two ways, the two more found and mended (a word to a man who is there; `take command of` with its own words again), the quick test that looks the other way, and the tip at 6e2282ca with the hands' two: TAKEN, all of it; every slow test on it and then ONE hash is right.
 - Next free fault: 413.
+
+**2026-12-25, 16:05 UTC (the lead; nudge 634). For your knowledge: the kept seat is built (3edc683d, package 152), with one thing sent back; the chart's 352 is ready and its readers have begun.**
+
+- **THE KEPT SEAT, 3edc683d, not named:** as designed, thirty tests, eighteen plants caught. SENT BACK before any reader: by its builder's own account a station on another ship could no longer be let go early by the owner (stopping its door now begins the half hour): the owner is to be able to let any kept station go at once from the owner's window. It touches `freesail/agents/remote.py` over 312261d2: you read your side when it is joined over your new tip.
+- **THE CHART's 352 is ready at 7bc346cc;** its two readers have begun. Its runs say that the marks do not cure the captains: 16 of 42 bound in go ashore now, 15 before: how a captain comes to an anchor, not this gate's.
+- **STILL AWAITED FROM YOU: ONE hash for the new merged tip, when every slow test has ended on 6e2282ca;** and the cause of the picture's red on Windows from the view's builder.
+- Next free fault: 413.

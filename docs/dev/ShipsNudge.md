@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 15:40 UTC (THE OWNER's WORD: "Build the kept seat": package 152 builds step 2 (b) as designed, no word of the consent conversation changed; you read your side of `remote.py` when it is named. Your mend of the court, the search and the tip at 6e2282ca are taken: every slow test, then ONE hash.) Nudge number: 633.
+Latest note: 2026-12-25, 16:05 UTC (For your knowledge: the kept seat is built by package 152 (3edc683d), one thing sent back: the owner must be able to let any kept station go at once; the chart's 352 is ready and at its readers. AWAITED FROM YOU: ONE hash for the new merged tip when every slow test has ended on 6e2282ca; the cause of the picture's red on Windows.) Nudge number: 634.
