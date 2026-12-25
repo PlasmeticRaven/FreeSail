@@ -1582,7 +1582,52 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+# The variable by which a machine names its own settings file (`freesail.settings`), and
+# what the suite sets it to: a file that is not there and cannot be made, being under
+# this file (which is no folder) and inside the repository. Read there, the settings are
+# the defaults; a write there is refused in words (`save_settings`: inside the game's
+# folder).
+MACHINES_SETTINGS = "FREESAIL_SETTINGS"
+NO_SETTINGS_FILE = Path(__file__).resolve() / "no settings file" / "settings.yaml"
+# The same for the desktop client's configuration file, which a harbour left at its
+# default would else look for in the person's own place (`settings.desktop_config_path`)
+DESKTOP_CONFIG = "FREESAIL_DESKTOP_CONFIG"
+NO_DESKTOP_CONFIG = NO_SETTINGS_FILE.with_name("claude_desktop_config.json")
+# And for the folder in which the API door's client library looks for a profile of the
+# person's own when it is built (its own variable for that folder): a folder that is
+# not there, so that no test opens the library's files in the person's configuration
+LIBRARYS_FOLDER = "ANTHROPIC_CONFIG_DIR"
+NO_LIBRARYS_FOLDER = NO_SETTINGS_FILE.with_name("the library's folder")
+# The names under which a person's machine may hold a key or a token that the API door,
+# or its client library built bare, would take: the door's own list of its keys' names
+# (`freesail.agents.api.OTHER_DOORS_KEY_ENV`; a test holds the two lists together) and
+# the library's name for a token. The suite is run under none of them. (The library's
+# other names, for a profile and for an identity token's file, name things in its folder
+# of profiles, and are shielded by the folder's line above.)
+MACHINES_KEYS = (
+    "FREESAIL_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "FREESAIL_OPENROUTER_KEY",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+)
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    # The suite is never run under a settings file of the machine's (package 148): not
+    # the one its environment names, and not the person's own default file either, which
+    # a harbour a test leaves at its default would read were the variable only taken
+    # out (the programs it names among them; the code cannot tell the machine's variable
+    # from a test's). It is set here to a file that is not there, in this process and in
+    # each worker (which runs this too), before any test is collected, so that no test
+    # and nothing a test starts inherits the machine's; a test that wants a settings
+    # file names it itself.
+    os.environ[MACHINES_SETTINGS] = str(NO_SETTINGS_FILE)
+    os.environ[DESKTOP_CONFIG] = str(NO_DESKTOP_CONFIG)
+    os.environ[LIBRARYS_FOLDER] = str(NO_LIBRARYS_FOLDER)
+    # and no key or token of the person's own: a test that wants one sets one of its own
+    for name in MACHINES_KEYS:
+        os.environ.pop(name, None)
     config.stash[_LEFT_OUT] = 0
     # The units go to the workers in the order this file gives them (dearest first, under
     # `-n`): xdist's own reordering, by the number of tests in a unit, is turned off.

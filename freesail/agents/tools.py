@@ -587,6 +587,28 @@ class Page(str):
         return page
 
 
+def _asked(words: Any) -> str:
+    """A call's `section` or `find` as the library reads it: one space between words,
+    no marks round the whole."""
+    return " ".join(str(words or "").split()).strip("'\"")
+
+
+def topic_key(topic: Any) -> str:
+    """A call's `topic` as the library reads it (no topic is the contents)."""
+    return " ".join(str(topic or "contents").lower().split()).strip("'\"")
+
+
+def is_search(find: Any) -> bool:
+    """Whether a call with this `find` is a search (its section is then not read)."""
+    return bool(_asked(find))
+
+
+def whole_asked(section: Any, find: Any = "") -> bool:
+    """Whether a call with this `section` and `find` is for a topic's whole: one of
+    `ALL_WORDS`, and no search."""
+    return not is_search(find) and _asked(section).lower() in ALL_WORDS
+
+
 def library(
     world: World, station: str, topic: str = "contents", section: str = "", find: str = ""
 ) -> Page:
@@ -610,9 +632,7 @@ def library_by(
     under `knowledge: all`."""
     from freesail.world import knowledge as K
 
-    key = " ".join(str(topic or "contents").lower().split()).strip("'\"")
-    section = " ".join(str(section or "").split()).strip("'\"")
-    find = " ".join(str(find or "").split()).strip("'\"")
+    key, section, find = topic_key(topic), _asked(section), _asked(find)
     everything = senses is None or senses.everything
     if key in ("", "contents", "index", "the library", "library"):
         if find:
@@ -2301,6 +2321,10 @@ class Topic:
 
 HEADING = re.compile(r"^(#{1,3}) +(.+?)\s*$")
 ALL_WORDS = ("all", "whole", "the whole", "everything", "the whole chapter")
+# The names the catalogue and the grammar are asked for by (`_topic`; the bridge of the
+# outside agent's door reads the same two lists, to know a call for either)
+CATALOGUE_NAMES = ("catalogue", "evolutions", "the catalogue", "the evolutions")
+GRAMMAR_NAMES = ("grammar", "orders", "the grammar", "the order language")
 
 
 def _plain(words: str) -> str:
@@ -2993,9 +3017,9 @@ def _topic(world: World, key: str) -> Topic | str:
             return _primer_topic()
         n = _chapter_of(which)
         return _chapter_topic(n) if n is not None else _no_chapter(which)
-    if key in ("catalogue", "evolutions", "the catalogue", "the evolutions"):
+    if key in CATALOGUE_NAMES:
         return _catalogue_topic()
-    if key in ("grammar", "orders", "the grammar", "the order language"):
+    if key in GRAMMAR_NAMES:
         return _grammar_topic()
     if key in ("the ship", "ship", "names", "parts"):
         return _ship_topic(world)

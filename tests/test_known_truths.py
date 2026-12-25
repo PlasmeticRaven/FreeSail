@@ -4645,7 +4645,11 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 147, the small hash after 2b-ii (Brest's pilot told a ship of the line that the
     # Penfeld is her berth, where she takes the ground): words alone, his, one line as he comes
     # aboard at 96540; the other 3,156 lines, every tick and her end the same: was 0c86f0aabf9ab6f5
-    "3238f4ed0f59a9d2"
+    # package 147, the step after the gate (the Bec de la Chèvre's mark on its own headland, 425 m
+    # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
+    # another bearing and distance under them; the other 3,156 lines, every tick and her end the
+    # same: was 3238f4ed0f59a9d2
+    "df9e0d2e3f011897"
 )
 
 
@@ -5223,7 +5227,9 @@ GATE_6A_INTENT_DIGEST = (
     # 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words as he comes aboard at 108480,
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
-    "df452077bf7d1012"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
+    "22afe7363d153f4c"
 )
 
 
@@ -5530,7 +5536,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # ships' side, 69f73c6972b4d7e9 on step 9
     # package 147, the small hash after 2b-ii: Brest's pilot's words at 96540, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
-    "5ab38507d792a633"
+    # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
+    # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
+    "9ab5c2beb3aca2a3"
 )
 
 
@@ -10030,9 +10038,11 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     """Spec M7 §22 (the owner's requirement of 2026-10-17): the business's region is
     wherever the player's ship is; crossing the Channel's edge at 3° W her business
     becomes the mid-Channel's, that region is peopled once, and a convoy sailing beside
-    her is carried over whole. At seed 7 the schooner from six miles west of the edge
-    crosses within two hours before a westerly, and the business's regions entered read
-    the west then the mid-Channel."""
+    her is carried over whole. The schooner from six miles west of the edge crosses within
+    two hours before a westerly, and the business's regions entered read the west then the
+    mid-Channel, which is peopled with traders and with a convoy and her escort. Seed 1 and
+    not the file's 7 since package 147: ships bound to and from St Malo are drawn again, and
+    at 7 the draws end in traders alone."""
     from freesail.world.geo import Position, destination
 
     sc = Scenario(
@@ -10043,13 +10053,27 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(SEED, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -10064,6 +10088,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     crossed = None
     for _ in range(12):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             crossed = w.clock.tick
@@ -10071,6 +10096,8 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     assert crossed is not None and crossed <= 7200, (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before
+    # peopled, and not given the one ship of the hour's draw alone, which falls there too
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     assert all(not w.vessels.get(m).done for m in convoy.members)
 
 
@@ -13153,7 +13180,7 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     from freesail.agents.model import Reply
     from freesail.world import things as TH
     from freesail.world.crews import station_world
-    from freesail.world.geo import bearing_and_distance
+    from freesail.world.geo import Position, bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario("data/scenarios/tender.yaml")
@@ -13286,10 +13313,15 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     run_until(lambda: stage["n"] >= 6, 3.0)
     assert skipper.aboard and skipper.hull == raven.id
     assert TH.keeper_of(w, packet) is skipper and TH.place_of(w, packet)[3] == raven.id
-    # 7. past a ship the director placed: made out, not fought
+    # 7. past a ship the director placed: made out, not fought. A lookout makes out a rig at four
+    # miles (`ships.RIG_MADE_OUT_NM`), and no part of her beat is over 3.2 from the tender's track,
+    # so she is made out wherever on it the tender finds her by daylight. (Old, before package 147:
+    # at 50 09 N 3 44 W, "patrolling off 50 08 N 3 42 W within 3 miles", a beat that reached 5.7
+    # miles off the track; she was passed at 4.0, and a few minutes' difference in the tender's day
+    # lost her.)
     w.world_order(
-        'ship: a lugger "Renard" of France at 50 09 N 3 44 W, '
-        "patrolling off 50 08 N 3 42 W within 3 miles, no colours"
+        'ship: a lugger "Renard" of France at 50 08.5 N 3 43 W, '
+        "patrolling off 50 08.5 N 3 42 W within 1 mile, no colours"
     )
     # 8. home to report: within hail of the frigate, heard on her quarterdeck
     run_until(lambda: stage["n"] >= 7, 18.0)
@@ -13305,6 +13337,18 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     for words in ("barbican steps", "counting house", "mr gill", "packet", "lugger"):
         assert words in hers, words
     assert any(e.kind == "lookout.made_out" and "lugger" in e.text for e in crew.log)
+    # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
+    # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
+    # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
+    assert lugger.brain is None
+    for ship in (raven, lugger):
+        assert not ship.damage.get("rounds") and not ship.damage.get("hits"), ship.damage
+        assert not ship.struck and not ship.prize, (ship.name, ship.prize)
+    beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
+    assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
@@ -19436,10 +19480,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
 def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
-    2026-11-13: they stay shut);
+    three and the way out by the track to sea for three: Genoa's, Cartagena's and Oran's, whose
+    harbours the grid's modern moles close (the lead's rulings of 2026-11-13: they stay shut).
+    Old: St Malo's too, held shut because her only way over the grid's water was said to be the
+    Décollées; the grid has the Grande Porte, and her track goes by it (package 147, carried
+    fault 184; 7-1085);
     every other port has a way in and out clear of the land, and every way in but Royan's
     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
@@ -19451,7 +19496,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
+    # old: 24 and 24; then these and St Malo
+    assert ins == outs == {"genoa", "cartagena", "oran"}
     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
         assert pid not in ins | outs, pid
