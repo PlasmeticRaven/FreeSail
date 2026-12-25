@@ -511,6 +511,55 @@ def test_an_older_save_of_a_player_who_slept_from_his_cabin_replays_as_it_was_pl
     assert not copy.people.captain.needs.asleep and copy.people.captain.where == "cabin"
 
 
+@pytest.mark.slow
+def test_an_older_save_of_a_captain_left_below_brings_nobody_on_deck():
+    """The door's reader on 896f9194: a consort's captain, a model's, had gone below and was stood
+    down, and in the older build nothing brought him up for it. Replayed under this one the log had
+    "came on deck" at the change of the watch, which the game never had."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
+    from freesail.agents.agent import captain as captain_station
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, hull = _brig_alongside()
+    w.wakes_below_from = 10**9  # played under the rule before
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    model = Fake([reply("", call("submit_order", text="go below")), reply("")], loop=False)
+    h = Harness(hull, captain_station(policy, 3600, world=hull), model)
+    h.start()
+    him = hull.stations.holder("captain")
+    _until(w, lambda: him.where == "cabin")
+    h.door_act("stand_down", "enough", "its own word")
+    assert him.pending is None
+    w.run(4 * 3600 + 120)
+    # (he is her master too, and comes up when his day's work is done, as he did then)
+    unasked = f"{him.name} came on deck."
+    assert unasked not in [e.text for e in hull.log]
+    data = _of_a_build_before(w.save())
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        there = replay.replay(data, ship_factory, road=road).hulls[hull.id]
+        assert unasked not in [e.text for e in there.log], road
+        assert there.stations.holder("captain").where == him.where, road
+        assert there.log.digest() == hull.log.digest(), road
+
+
+@BEDS
+def test_an_urgent_line_wakes_a_person_at_the_officers_seat_and_carries_him_up(bed):
+    """The player seated at the officer's station and asleep below is roused as at the prompt: the
+    door's reader took it out, and no test told."""
+    from freesail.agents.seat import seat_player
+
+    w = at_sea("frigate-36", 23)
+    seat = seat_player(w, "officer", door="browser")
+    him = w.stations.holder(seat.station.name)
+    w.needs.take_in_hand(him).awake_h = 9.0
+    if bed != "from the deck":
+        assert seat.route("go below").kind != "order.rejected"
+    assert seat.route("sleep").kind == "needs.answer" and him.needs.asleep == "below"
+    assert him.where == "gunroom"
+    w.record("urgent", "land.close", "Breakers right ahead!")
+    assert not him.needs.asleep and him.where == "quarterdeck"
+
+
 def _called(w) -> None:
     w.record("urgent", "land.close", "Breakers right ahead!")
     w.run(5)

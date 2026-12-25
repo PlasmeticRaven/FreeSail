@@ -545,10 +545,15 @@ def comes_up_by_himself(hull: Any, person: Any) -> None:
     """A captain whom nobody plays any more, left below by whoever did, comes on deck at the next
     change of the watch, and in the morning after a night (the lead's nudge 508: the game's own
     captains come up by themselves). Never in the ship whose prompt the player has, whose captain
-    is the player's again; and not where his station is taken before (`stays_below`)."""
+    is the player's again; and not where his station is taken before (`stays_below`). Nor in the
+    ticks played under an older build, where he stayed (`NeedsKeeper._before_314`): a replay of them
+    wrote that he came on deck, which the game never had (the door's reader on 896f9194)."""
     from freesail.world.places import PLACES
 
     if person is None or not person.aboard or getattr(hull, "is_followed", False):
+        return
+    needs = getattr(hull, "needs", None)
+    if needs is not None and needs._before_314():
         return
     if str(person.hull or "") != str(getattr(hull, "id", "")):
         return
