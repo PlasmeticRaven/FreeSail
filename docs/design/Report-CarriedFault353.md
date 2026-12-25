@@ -1,6 +1,7 @@
 # Report: carried fault 353, `where am i` refused to an officer without the deck
 
-The builder's account, on `claude/pkg-90-where-am-i`, from the trunk at 31d792ae. "Observed" is what
+The builder's account, on `claude/pkg-90-where-am-i`, from the trunk at 31d792ae. **The hash is e887b72c: section 2.**
+Section 1 is the account of 1c6ebf49, which it replaces. "Observed" is what
 was run on this machine under Python 3.11.18.
 
 **What it was (observed).** A model at the officer of the watch's station, without the deck, was
@@ -43,7 +44,7 @@ of the game or its tests is changed there, and the two join without a conflict (
 **Its place:** after the first hash of the hails, as ruled. It touches `tools.py`, which others hold open:
 one new function and one condition in `call`, and nothing moved.
 
-## 2. The reader's must, and the naming again (25 December 2026, 07:28 UTC): e887b72c takes the place of 1c6ebf49. NOT YET NAMED: its runs are going
+## 2. The reader's must, and the naming again (25 December 2026, 07:28 UTC): **e887b72c IS NAMED** (at 07:59 UTC), in the place of 1c6ebf49
 
 **What was wrong in 1c6ebf49,** as the journals' reader found: it asked what the prompt answers of itself,
 and that names a sail and never asks where the asker stands. So an officer in the gunroom without the
@@ -95,4 +96,16 @@ seven pass on both.
 **Where it meets the others:** it joins the trunk without a conflict, and package 138's tip, and the
 first hash of the hails (each tried by git, not pushed).
 
-**Runs:** those thirteen pass. The nine nearest files whole are running on e887b72c; the figures follow.
+**Which checks ran, and which did not,** all on e887b72c:
+
+| Check | Result |
+|---|---|
+| The nine nearest files whole, with the slow tests, here (the same nine as in section 1) | **518 passed**, none failed, one expected failure older than this work |
+| The lint and the format | clean |
+| The cloud's push check (51747390406) | **has not run:** it waits in the queue. That of 1c6ebf49 was cancelled by this push. None has ended red |
+| A whole suite | **has not been run** on it |
+
+**What it touches:** `freesail/agents/tools.py`, one condition and its comment, three lines. **Its own tests:** the
+thirteen in `tests/test_officer.py` under carried fault 353. No older test, no figure and no brief is changed.
+
+It comes after the first hash of the hails (9760484f), as ruled.
