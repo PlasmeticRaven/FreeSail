@@ -2462,7 +2462,7 @@ def _parting_words(
             if hull is not None:
                 f["why"] = (
                     f"in the game as it was played you were with {ship}, and in the replay you "
-                    "had gone into another ship. You are kept where the save has you, and what you "
+                    "were not. You are kept where the save has you, and what you "
                     "ordered there is given there"
                 )
             else:  # (a boat of his own the most often: carried fault 279)

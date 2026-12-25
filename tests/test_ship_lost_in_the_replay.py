@@ -671,7 +671,7 @@ def test_truth_7_998_a_game_played_on_after_the_save_governed_is_in_its_next_sav
     got, report = _loaded(d, tmp_path, road, to)
     there = "the ship" if where == "at home in play" else "ship-1"
     assert got.followed == players_person(got).hull == there
-    assert any("in the replay you had gone into another ship" in ln for ln in report.words)
+    assert any("and in the replay you were not. You are kept" in ln for ln in report.words)
     n = len(got.hulls[there].log.all())
     first = got.submit("set the royals")
     assert (first.kind == "order.rejected") is (there == "ship-1")  # a visitor's there
@@ -740,6 +740,34 @@ def test_truth_7_998_a_save_that_says_he_never_left_his_ship_governs_as_well(roa
         assert again.first_hull.log.digest() == got.first_hull.log.digest(), by
         assert players_person(again).hull == again.followed == "the ship"
         assert not any("you were with" in ln or "parted" in ln for ln in report.words), by
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_at_the_very_second_of_the_parting_he_is_where_the_save_has_him(road, tmp_path):
+    """An order given in that second, and a load to it: he is not left in the wrong ship for one."""
+    w, _him = _never_gone()
+    w.run(1100)
+    got, _report = _loaded(_with_her_near(w), tmp_path, road)
+    then = got.his_moves[0]["tick"]  # as the replay's boat puts him aboard the X
+    w, _him = _never_gone()
+    w.run(then - w.clock.tick)
+    for order in ("say I am at home", "set the royals"):
+        assert w.submit(order).kind != "order.rejected"
+    w.run(30)
+    d = _with_her_near(w)
+    without = d | {"inputs": [e for e in d["inputs"] if e["tick"] < then]}
+    for save, orders in ((d, 2), (without, 0)):
+        for to in (then, None):
+            got, report = _loaded(save, tmp_path, road, to)
+            assert players_person(got).hull == got.followed == "the ship", (orders, to)
+            assert [m["tick"] for m in got.his_moves if m["ship"] == "ship-1"] == [then]
+            log = [e for e in got.first_hull.log.all() if e.tick >= then]
+            assert not any(e.kind == "order.rejected" for e in log), (orders, to)
+            assert (
+                sum("royals" in e.text and e.kind == "order.accepted" for e in log) == orders // 2
+            )
+            (said,) = [ln for ln in report.words if "you were with the Amazon" in ln]
+            assert f"tick {then}" in said
 
 
 @pytest.mark.parametrize("road", ROADS)
