@@ -47,21 +47,29 @@ def _brig_alongside(hold: str = 'ship "X": order heave to for a watch'):
     return w, b, hull
 
 
-def _stages(frigate: str):
+def _stages():
     """The fake at the brig's captain's station: sent aboard the frigate in his own boat,
-    reads where he is and tries her helm, then comes home."""
+    reads where he is and tries her helm, then comes home. He orders his boat to "the
+    frigate", as his own lookout has her: a stranger six cables off, her name not had on his
+    deck (carried fault 175: he said "the Amazon" here before, and was obeyed only because
+    the door never asked a deck for the player's ship's name)."""
     stage = {"n": 0, "results": []}
 
     def act(last, turns):
         if "tool_results" in last:
-            stage["results"].append(str(last["tool_results"]))
+            told = str(last["tool_results"])
+            if stage["n"] == 1 and "not carried out" in told:
+                # his lookout had not yet raised her (the hull is a minute old): he asks again
+                stage["n"] = 0
+                return Reply()
+            stage["results"].append(told)
             return Reply()
         log = last.get("log") or []
         kinds = {str(e.get("kind")) for e in log}
         text = " ".join(str(e.get("text", "")) for e in log).lower()
         s, orders = stage["n"], []
         if s == 0:
-            orders, s = [f"send the boat to the {frigate} with the captain"], 1
+            orders, s = ["send the boat to the frigate with the captain"], 1
         elif s == 1 and "person.aboard" in kinds and "came aboard" in text:
             orders, s = ["where am i", "steer west", "the ship"], 2
         elif s == 2:
@@ -97,7 +105,7 @@ def _round_trip():
     every assertion of the first test on the way."""
     w, b, hull = _brig_alongside()
     frigate = w.ship.name
-    stage, act = _stages(frigate)
+    stage, act = _stages()
     h = _seat(hull, act)
     captain = hull.people.captain
     # his voice there named by his own station, his ship and hers (package 82b, item 2)
@@ -307,10 +315,41 @@ def test_the_director_sends_a_person_aboard_another_ship_by_the_boat_and_doubts_
     assert doubt is not None and "not sent so far" in doubt
 
 
+def test_from_a_strangers_deck_the_players_ship_is_not_found_by_her_name():
+    """The door's reader of carried fault 175's firing, an older hole: from the brig's deck,
+    which has the frigate only as "a frigate", a captain's `chase the Amazon` gave chase to
+    her, a bearing of her by name was given, and a standing order fired on her; a name of no
+    ship was refused. Her name is refused from that deck now as a name of no ship is, typed
+    and fired, and "the frigate" finds her."""
+    from freesail.agents import tools
+    from freesail.agents.agent import CAPTAIN
+    from freesail.api import sail_keys
+
+    w, b, hull = _brig_alongside()
+    _seat(hull, lambda last, turns: Reply())
+    amazon = w.vessels.get(w.own.id)
+    assert amazon.name == "Amazon" and not sail_keys.name_known(hull, amazon)
+
+    def said(text: str) -> str:
+        return str(tools.call(hull, CAPTAIN, "submit_order", {"text": text}))
+
+    for form in ("chase the {}", "make out the {}", "take a bearing of the {}"):
+        hers, nobodys = said(form.format("Amazon")), said(form.format("Qwerty"))
+        assert hers.replace("Amazon", "Qwerty").replace("amazon", "qwerty") == nobodys, form
+        assert "not carried out" in hers
+    done = len(hull.log.of_kind("helm.set"))
+    assert "entered" in said('standing order "x": every 3 minutes then chase the Amazon')
+    w.run(400)
+    fired = [e for e in hull.log.all() if e.actor == "standing order 'x'"]
+    assert fired and {e.kind for e in fired} == {"order.rejected"}
+    assert len(hull.log.of_kind("helm.set")) == done
+    assert "not carried out" not in said("make out the frigate")
+
+
 def _until_visiting():
     """The brig's captain aboard the frigate as a visitor, his orders given there."""
     w, b, hull = _brig_alongside()
-    stage, act = _stages(w.ship.name)
+    stage, act = _stages()
     h = _seat(hull, act)
     captain = hull.people.captain
     _run_until(w, lambda: captain.hull == w.own.id and stage["n"] >= 2, 1.5)
