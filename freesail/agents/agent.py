@@ -2642,9 +2642,9 @@ class StandBy:
     event: str | None = None  # a key of readings.EVENTS
     until_tick: int | None = None  # for an interval
     severity: str | None = None  # "notable" or "urgent", for a stand-by until a severity
-    # a station with the deck (package 37g, item 4): its wait for an event ends at the
-    # next eight bells if the event has not come (`bound`, the bell's words); None for a
-    # station without the deck, and in a checkpoint from before
+    # a wait for an event ends at the next eight bells if the event has not come (`bound`, the
+    # bell's words; package 37g, item 4, and carried fault 383 without the deck); None for a wait
+    # that ends of itself, for a sleeper's, and in a checkpoint from before
     bound: str | None = None
     # a reading's condition in the standing dialect's words (package 41: 'the true wind
     # exceeds 30 knots', 'the land is in sight'), watched once a tick as the book's `when`

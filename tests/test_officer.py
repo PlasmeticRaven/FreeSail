@@ -2900,6 +2900,31 @@ def test_a_stand_by_with_the_deck_is_broken_by_danger_refused_what_cannot_end_an
     assert h2.agent.standing_by
 
 
+@pytest.mark.parametrize("until", ["a sighting", "a sighting, or tacked"])
+def test_a_wait_for_an_event_without_the_deck_ends_at_eight_bells_too(until):
+    """Carried fault 383: an officer without the deck, waiting for an event that did not come, was
+    waiting after nine hours. A false-alarm wake is better than a slept-through event: it ends at
+    the next eight bells, as with the deck, and says so, and he is told of it as he asks. A wait
+    for a bell or a time ends with that, and so has no other end."""
+    world = frigate_world(start=dt.datetime(1805, 6, 1, 18, 10))
+    h, _, _ = seated(world, [stand(until), "Awake.", stand("two bells"), "Again."], deck=False)
+    assert h.agent.standing_by and h.agent.stand_by.bound == "eight bells"
+    world.run(6000)
+    assert h.agent.standing_by  # 19:50
+    world.run(1200)
+    said = [x for x in lines(world, "agent.resumed") if "Eight bells" in x]
+    assert said == [
+        f"[officer of the watch] Eight bells, and {until} has not come; the officer of the watch "
+        "is sampled again."
+    ]
+    told = tools_mod.call(world, OFFICER, "stand_by", {"until": until})
+    assert told.endswith("sampled then, or at the next eight bells if it has not come."), told
+    for ends_itself in ("four bells", "an hour", "a sighting, or six bells"):
+        told = tools_mod.call(world, OFFICER, "stand_by", {"until": ends_itself})
+        assert told.endswith("; you will be sampled then."), told
+        assert h.agent.stand_by.bound is None, ends_itself
+
+
 # The orders that brought every one of the 42 nudges and pauses of the detector in the
 # nine games of gate 5c's playtests (package 37g, item 5): the first 31 as the review's
 # reader lists them by tick (`docs/playtests/2026-10-05-gate-5c-review/evidence/

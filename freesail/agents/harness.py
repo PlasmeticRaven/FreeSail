@@ -1650,8 +1650,8 @@ class Harness:
         if getattr(sb, "bound", None) and any(
             e.kind == "clock.bell" and e.data.get("bells") == 8 for e in new
         ):
-            # a wait with the deck for an event ends at the next eight bells if the event
-            # has not come, and says so (package 37g, item 4)
+            # a wait for an event ends at the next eight bells if the event has not come, and
+            # says so (package 37g, item 4; without the deck too, carried fault 383)
             return f"{sb.bound}, and {sb.words} has not come"
         return None
 
@@ -4535,6 +4535,11 @@ class Harness:
                     return cannot
             if all(p.event != EIGHT_BELLS for p in sb.parts):
                 sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
+        elif all(p.until_tick is None and not _a_bell(p) for p in sb.parts):
+            # without the deck the same, but where he has said a time or a bell, which comes: an
+            # officer who waited for an event that did not come was waiting nine hours after
+            # (carried fault 383)
+            sb = dataclasses.replace(sb, bound=EIGHT_BELLS)
         # taken while the game has the floor (a door's call out of turn, package 31c): the
         # wait the model is in goes on as a stand-by, its digest from the wait's start; a
         # stand-by it is in already is replaced, and the line says which (package 68, R-28)
@@ -4572,7 +4577,10 @@ class Harness:
         # then it is delivered at once, at the next tick, not skipped to the next of it
         self._stand_by_watch = None
         self._stand_by_due = self._in_flight(sb, out_of_turn)
-        return f"Standing by until {words}{replaced}; you will be sampled then."
+        # one with the deck has the bound in his brief
+        end = f", or at the next {sb.bound} if it has not come" if sb.bound else ""
+        end = "" if a.has_deck else end
+        return f"Standing by until {words}{replaced}; you will be sampled then{end}."
 
     # -- the needs (package 54; spec M7b §20) -------------------------------------------
 
@@ -5504,6 +5512,12 @@ def place_words_of(world: Any, person: Any) -> str:
     people = getattr(world, "people", None)
     where = people.effective_place(person) if people is not None else person.where
     return place_words(where)
+
+
+def _a_bell(sb: StandBy) -> bool:
+    """Whether a stand-by is for a bell, which is struck whatever happens."""
+    spec = R.EVENTS.get(sb.event) if sb.event is not None else None
+    return spec is not None and spec.kind == "clock.bell"
 
 
 def _bells_to_come(now: Any) -> list[tuple[str, str]]:
