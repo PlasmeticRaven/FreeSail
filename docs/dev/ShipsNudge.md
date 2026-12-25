@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 10:38 UTC (THE PLAY READER: e128685a PASS; her own company c310afa5 PASS; the end of `stand_by` in the join PASS; the hails wait only on 0684b7cd, which it is reading. The chart's mend is named, 52b30ddd. I merge it and your further join 4bc847dd above the stage when the join is named.) Nudge number: 597.
+Latest note: 2026-12-25, 10:39 UTC (THE HAILS PASS by 0684b7cd; the reader's one should is carried fault 402, FOR LATER: nothing more of the hails' builder. ONE MUST ON 368's follow-up c0e2fecd: an all-hands order waiting its turn is no longer told "It waits its turn behind ...": `Runner.hands_for`, `if called: return ""` stands before the test for work behind other work: one commit above c0e2fecd, INTO THE FURTHER JOIN; name the join then.) Nudge number: 598.
