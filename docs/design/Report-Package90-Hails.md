@@ -1002,3 +1002,46 @@ By reading only; nothing was run.
 - **`tests/test_officer.py`:** the five tests of carried fault 353, thirteen cases, are all there, before 368's.
 - **Beyond the two:** every line that 718f36cb, c310afa5 and e887b72c add to the game, its tests, the guide and
   the primer is in the join (compared line by line), but the one line of the first place that says both.
+
+## 13. THE MUST OF NUDGE 593: 0684b7cd IS NAMED (25 December 2026, 10:22 UTC), one commit above 718f36cb
+
+**0684b7cd, whose one parent is 718f36cb,** and which holds nothing else: `freesail/api/signal_readings.py` and
+`tests/test_hails.py`. It joins the join of eight (6a35dd52) and the trunk without a conflict.
+
+**The reader is right, and the cause is as they read it,** but it reaches further than the bare "hail". After a
+kind of ship ("the enemy", "the French", "the brig's") any **one** word was taken for her name. So "the enemy
+**never** hails us" was a hail to us, and "the enemy **not** within hail" a sail within hail. Of 2,947 such
+sayings, each of which says no or the opposite, 718f36cb takes 1,018. The reader's least mend stops the bare
+"hail", and leaves those.
+
+**The mend closes the slot.** After a kind of ship only a known word for a ship or a person of her may
+follow; one word alone is free, straight after `the` or `a`, where it names a ship. (After `our` no more,
+which I had in 11.2.) And the reader's: one ship "hails", and only we, they and I "hail"; `at hail` is read before its
+opening word is taken off. A word that ends as "missed" and "refused" do names no ship.
+
+| `stand_by(until=...)`, an officer without the deck | 718f36cb | 0684b7cd |
+|---|---|---|
+| `the enemy nears hail`, `the enemy inside hail`, `the brig's near hail`, `the Nancy's inside hail`, `the merchant nears hail`, `at hail` | a hail: he sleeps on | **all six are "a sail within hail", and he is woken as she comes** (played, each) |
+| `the enemy leaves hail` | a hail | **refused,** with the list |
+| `the enemy never hails us`, `the enemy not within hail`, `nobody's hailing`, `the missed hails` | hailed; a sail within hail; a hail; a hail | refused, with the list |
+| The 74 good sayings of the play's reader, and my 47 of 718f36cb | | **each read as before** (compared, at both kinds of station) |
+| A kind of ship it has not, after a nation (`the enemy two-decker hails`) | a hail | refused, with the list. `the two-decker hails` is taken |
+
+**What is left, of the 2,947: two.** `the lost hails` and `the last hails` are taken for a hail, for there the free
+word might be a ship's name, and nothing in the words says it is not.
+
+**The guards, by name,** all in `tests/test_hails.py`:
+- `test_an_officer_who_asks_for_a_sail_near_enough_to_hail_is_woken_as_she_comes`: the six, and the three of 11.2, played;
+- `test_nothing_stands_between_a_ship_and_her_hail_but_the_words_of_a_saying`: five kinds of ship by sixteen
+  words that say no by twelve endings, every one refused;
+- `test_what_a_stand_by_that_speaks_of_a_hail_means`: the seventh, and four more of the shape;
+- `test_a_hail_is_stood_by_for_in_a_whole_saying_and_one_word_more_is_refused`: the 47, and six new.
+
+Sixteen of their cases fail on 718f36cb.
+
+| Check | Result |
+|---|---|
+| Eight files that read a stand-by's words, whole, with the slow tests, here, on 0684b7cd (`test_hails`, `test_seated_later`, `test_stand_by_words_and_action_flow`, `test_signals`, `test_readings`, `test_conftest_lists`, `test_agents`, `test_far_hail`) | **355 passed**, none failed, one expected failure older than this work |
+| The lint and the format | clean |
+| The cloud | nothing asked of it, and nothing run |
+| Joined with the eight (6a35dd52), here and not pushed: `test_hails` and `test_stand_by_words_and_action_flow` | **150 passed**, none failed |
