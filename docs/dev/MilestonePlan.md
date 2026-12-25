@@ -40,6 +40,8 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | A real name not told from a made-up one (175), with the name by a visit | package 148 | built on the new road, to be named |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
 | The new view made the page's own | the view's builder | after its pieces above |
+| GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
+| GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | to be built, its own hash |
 | Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
 
 **It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.
