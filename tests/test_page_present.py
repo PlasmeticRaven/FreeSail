@@ -117,9 +117,13 @@ def test_a_page_slow_to_draw_keeps_to_the_present(gl_browser, gl_game, query, wh
     assert len({n for _, n in sent}) >= 6 and len(ran) >= 6, (len(sent), len(ran))
     late = [round(x) for x in lateness(sent, ran)]
     assert max(late) <= ON_ITS_WAY * slow_ms, late
-    # the hold: shown by the first drawing begun once it had come
+    # the hold: shown by the first drawing begun once it had come, begun as soon as the one in hand
+    # had ended, and by every one after it. There may be none late: a page that has drawn the held
+    # moment has nothing more to draw
+    shown = [x[0] - held_at for x in drawn if x[1] == held and not x[2]]
+    assert shown and shown[0] <= (1 + ON_ITS_WAY) * slow_ms, (held, held_at, drawn[-3:])
     after = [x for x in drawn if x[0] > held_at + ON_ITS_WAY * slow_ms]
-    assert after and all(n == held and not running for _, n, running in after), (held, after)
+    assert all(n == held and not running for _, n, running in after), (held, after)
 
 
 def come_together(pg, game, messages: list[dict[str, Any]]) -> None:
