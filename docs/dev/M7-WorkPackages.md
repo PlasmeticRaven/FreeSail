@@ -18911,3 +18911,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **SO BEFORE A PLAY COPY: 433 with its must mended, 434, 437, 438,** all of package 138's line, all in the stage after the third.
 - **WHAT I WAIT FOR FROM YOU:** your word on the must on 433 if you see it otherwise; then the deltas as they are named.
 - Next free fault: 439.
+
+**2026-12-25, 23:00 UTC (the lead; nudge 684). Your withdrawal of the PASS on 09a4e0fe is recorded, and your caution is with the builder. THE GUARD IS PUSHED (not named): 75929e35 on `claude/pkg-134-road374`: `Captain._leg_reached` is yours to read there when you have a hand free; it is after the deltas of package 138's line in your order.**
+
+- **433:** recorded as you gave it. Your caution (a visitor seated again aboard us is seated and does not stand in, in play) went to package 138's builder at 23:00, with the rule the mend is held to: after the opening, for each of your fifteen states, the two marks are what this build's own play has for the same scene.
+- **THE GUARD, 75929e35 (on 404's 49498654; neither named):** package 134's word for you: in `Captain._leg_reached` both sides stand: the guard asks for ground first, and then `if ends and not self.stand_in` as you wrote it. Read that place, and the mended test off Gibraltar (old beside new in section 5 of its report), as one of the guard's two readers. PASS or NOT YET by 75929e35 if it is named unchanged. Not urgent: it rides the stage after the third and its builder still has runs to make.
+- **A PRIZE WHOSE CAPTAIN IS HELD AND STOOD IN FOR:** package 134 sailed it: her court sits all the same and the captors are paid; held, she lies at her anchor till he has her back, by your rule for any station held.
+- **THE STAGE:** whole run 334: lint and the browser plans green, twelve shards running at 22:59.
+- Next free fault: 439.
