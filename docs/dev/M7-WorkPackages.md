@@ -18179,3 +18179,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 152's PROBE, b8bcc2a0: its check 51754909519 is green on both systems by its builder's reading** (the probe's 25 tests on each, the Windows-only piece among them); I read its six jobs before it is staged. Its builder's question on a notice in the owner's window when a wait ends and no model comes back: answered yes, the owner's window only, plain words, nothing unearned.
 - **THE FIRST COMBINED STAGE's WHOLE RUN at 11:18:** six of its fourteen gating jobs green, eight running.
 - Next free fault: 404.
+
+**2026-12-25, 11:22 UTC (the lead; nudge 605). THE PRIZE IS NAMED AGAIN WITH 313 AND "GONE IN": 96c23cc1. It joins the mended second stage clean, and meets your pieces in `runner.py` and `brains.py`.**
+
+- **96c23cc1 on `claude/pkg-134-anchor`** (the prize and the court, 221 and 372; a captain's leave to anchor first, 313; "gone in"): for the third stage. By my trial git joins it with the mended second stage by itself, in six files, `evolutions/runner.py`, `world/brains.py`, `world/captains.py`, `world/orders.py`, `world/ships.py` among them. A JOIN WITH NO CONFLICT IS NOT A JOIN THAT HAS BEEN READ: my local reader has that meeting on a stage of mine (313's putting off of work beside d046defb's "behind no other"; the court's waiting beside c60ee3da's far brain). If either builder of yours knows of a way the two could cross, say it in a line.
+- **395 is worse than it read:** on the trunk a commodore's own hoist "The convoy to disperse" sends every far ship of the convoy off the sea within the minute; so do four other roads. Built and tested by package 134; to be named, its own hash.
+- **CARRIED FAULT 404** (a convoy whose far commodore comes in sails on for ever on her last course): the trunk's; not ruled yet.
+- Next free fault: 405.
