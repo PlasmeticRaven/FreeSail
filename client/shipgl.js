@@ -1562,12 +1562,16 @@
     "uniform float uNumShift;",
     "uniform vec4 uNdc; uniform vec2 uDepth; uniform float uLayer; uniform vec2 uPx; uniform float uPxRatio;",
     "uniform float uPxPerM;",
-    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve;",
+    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve; uniform vec4 uAfloat;",
     "uniform vec3 uUp; uniform vec3 uFrom; uniform float uOrbit; uniform vec2 uClip; uniform float uInside;",
     "vec3 heelP(vec3 p, float up) { float c = up > 0.5 ? 1.0 : uHeel.x; float s = up > 0.5 ? 0.0 : uHeel.y;",
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
-    "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt; w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
+    "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt;",
+    // a point that floats of itself (a boat in tow) stands on the water's line where she lies and
+    // not at the ship's heave (`afloatOf`)
+    "  if (up > 0.5 && uAfloat.w > 0.5) w.z = p.z + uAfloat.y + (p.x - uAfloat.x) * uAfloat.z;",
+    "  w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
     // the depth of a point `m` metres before the eye, times its `w` (m over uEye), nudged `by` metres
     // nearer: a straight line in m through the eye and behind it, so that a face which runs from
     // before the eye to behind it is cut at the near plane, and not let go whole (the deck underfoot;
@@ -2645,6 +2649,8 @@
         gl.uniform2f(gl.getUniformLocation(prog, "uTurn"), 1, 0);
         gl.uniform3f(gl.getUniformLocation(prog, "uAt"), 0, 0, view.heave || 0);
       }
+      // none afloat of itself but her own figures' (`pass`): a lamp's place is laid as upright
+      gl.uniform4f(gl.getUniformLocation(prog, "uAfloat"), 0, 0, 0, 0);
       // the orbit's eye, or the scene's in the fixed view with the ships in sight (step 6)
       gl.uniform1f(gl.getUniformLocation(prog, "uEye"), o ? o.dist : view.eye || 0);
       gl.uniform1f(gl.getUniformLocation(prog, "uCurve"), view.curve || 0);
@@ -2689,6 +2695,7 @@
     // sight's by her own uniforms (step 6)
     function pass(which, prog) {
       uniforms(prog);
+      if (view.afloat) gl.uniform4fv(gl.getUniformLocation(prog, "uAfloat"), view.afloat);
       var shift = gl.getUniformLocation(prog, "uNumShift");
       parts.forEach(function (p, k) {
         gl.uniform1f(shift, (view.shifts && view.shifts[k]) || 0);
@@ -2901,6 +2908,7 @@
     gl.uniform2f(gl.getUniformLocation(sp, "uHeel"), Math.cos(heel), Math.sin(heel));
     gl.uniform2f(gl.getUniformLocation(sp, "uTurn"), 1, 0);
     gl.uniform3f(gl.getUniformLocation(sp, "uAt"), 0, 0, view.heave || 0);
+    gl.uniform4fv(gl.getUniformLocation(sp, "uAfloat"), view.afloat || [0, 0, 0, 0]);
     gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), view.curve || 0);
     ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) {
       gl.uniform4fv(gl.getUniformLocation(sp, name), sh.rows[i]);
@@ -3560,6 +3568,33 @@
     return m;
   }
 
+  /** How a boat in tow floats on the orbit's sea (`waves`, `seawayAt`'s): [x, height, slope, 1],
+   *  the line that lies nearest the water along her, over her stations (her middle, the water
+   *  there in metres, its slope), or null with no boat in tow. She is short beside the waves that
+   *  lift her, so she rides them all, where the ship's heave is the engine's: at the ship's she
+   *  hung over the troughs and went under the crests (nudge 428). One line for all she tows, by
+   *  the stations of them all: no committed file tows two. */
+  function afloatOf(skeleton, waves) {
+    if (skeleton.__boatAt === undefined) {
+      var xs = [];
+      skeleton.figures.forEach(function (f) {
+        if (f.kind === "boat" && f.part === "gunwale" && f.side === "starboard") f.pts.forEach(function (p) { xs.push(p[0]); });
+      });
+      skeleton.__boatAt = xs;
+    }
+    var at = skeleton.__boatAt, n = at.length;
+    if (!n) return null;
+    var hs = at.map(function (x) {
+      var h = 0;
+      for (var i = 0; i < waves.n; i++) h += waves.w[4 * i + 3] * Math.cos(waves.w[4 * i + 2] * waves.w[4 * i] * x + waves.ph[i]);
+      return h;
+    });
+    var mx = 0, mh = 0, sxx = 0, sxh = 0;
+    at.forEach(function (x, i) { mx += x / n; mh += hs[i] / n; });
+    at.forEach(function (x, i) { sxx += (x - mx) * (x - mx); sxh += (x - mx) * (hs[i] - mh); });
+    return [mx, mh, sxx > 0 ? sxh / sxx : 0, 1];
+  }
+
   /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`,
    *  `heading` (hers less the followed ship's), `rollS`, `lengthM` and `speed`; at her scale. */
   function ridingAt(sw, o, t) {
@@ -3915,6 +3950,7 @@
     // the seaway (step 8): her heave as her height, and the waves in the orbit's sea
     v.heave = opts.mode ? 0 : opts.heave || 0;
     v.waves = orbit && !opts.mode ? opts.waves || null : null;
+    v.afloat = v.waves ? afloatOf(skeleton, v.waves) : null;
     v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
     v.pxRatio = opts.pxRatio || 1;
@@ -3958,12 +3994,13 @@
   }
 
   /** One of the last draw's passes (1 the figures' numbers, 2 the depths) into its framebuffer at
-   *  the canvas's size: the framebuffer, bound for reading. */
+   *  the canvas's size: the framebuffer, bound for reading. Each figure where that draw had it,
+   *  her heave and her boat's float with it, so that the pointer finds what it is on. */
   function lastPass(c, mode) {
     var gl = c.gl, v = c.last.view, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     var t = target(c, "pass" + mode, w, h);
     if (t.drawn !== c.last.drawn) {
-      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, cloth: v.cloth });
+      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, heave: v.heave, afloat: v.afloat, cloth: v.cloth });
       t.drawn = c.last.drawn;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
@@ -4040,6 +4077,7 @@
     coastMeshOf: coastMeshOf,
     seawayOf: seawayOf,
     seawayAt: seawayAt,
+    afloatOf: afloatOf,
     ridingAt: ridingAt,
     nextRoll: nextRoll,
     herAt: herAt,

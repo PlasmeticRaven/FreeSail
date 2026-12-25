@@ -1,0 +1,237 @@
+"""Package 135, carried fault 253 (nudge 428): her boat veered astern, in both views.
+
+- **Drawn when she is veered and gone when she is hoisted in, on a page not loaded again:** the
+  page fetches the ship's graph once, so she is drawn by her served `place`; and the view is
+  rescaled in a step as she comes and as she goes (the owner's B-7), to the very box it had.
+- **She floats on the sea the orbit draws:** on the water's own line where she lies, not at the
+  ship's heave, which had her over the troughs and under the crests.
+- **She has an inside,** seen from above alone: the sea does not show through her.
+
+Skipped cleanly where Playwright, its browser or WebGL2 is missing.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+
+from test_ship_gl import chromium, held_game, open_page  # noqa: E402
+
+from freesail.world.boats import put_in_tow, take_aboard  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def gl_browser():
+    """test_ship_gl.py's Chromium."""
+    yield from chromium()
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """test_ship_gl.py's game, served and held: the frigate, her launch on the booms."""
+    yield from held_game(tmp_path_factory.mktemp("ship-gl-boat"))
+
+
+# What the page has drawn of her boat: in the plain view the SVG's own elements; in the WebGL the
+# figure at each of the canvas's pixels (`ShipGL.passes`: the numbers of the figures), her boat's
+# among them; and the view's box
+DRAWN = """(view) => {
+  const S = window.FreeSailApp.state, svg = document.getElementById('ship-view');
+  const out = {place: S.snapshot.boats[0].place, box: svg.getAttribute('viewBox')};
+  if (view === 'plain') {
+    out.seen = svg.querySelectorAll('.boat').length;
+    out.painter = svg.querySelectorAll('.painter').length;
+    return out;
+  }
+  const sk = window.Projection.buildSkeleton(S.ship, S.snapshot);
+  const kinds = sk.figures.map((f) => f.cls === 'painter' ? 'painter' : f.kind);
+  out.asked = kinds.filter((k) => k === 'boat').length;
+  const c = document.getElementById('ship-gl');
+  const got = window.ShipGL.passes(c);
+  let seen = 0;
+  for (let i = 0; i < got.ids.length; i += 4) {
+    const n = got.ids[i] + 256 * got.ids[i + 1] + 65536 * got.ids[i + 2];
+    if (n > 0 && kinds[n - 1] === 'boat') seen++;
+  }
+  out.seen = seen;
+  out.painter = kinds.filter((k) => k === 'painter').length;
+  return out;
+}"""
+
+VIEWS = {"plain": "?view=svg", "webgl": "?view=webgl", "webgl, fixed": "?view=webgl&orbit=0"}
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_her_boat_is_drawn_when_veered_and_gone_when_hoisted_in_on_one_page(
+    gl_browser, gl_game, view
+):
+    """The page opened with her boat on the booms, and never loaded again: veered astern
+    (`put_in_tow`, as `veer the boat astern` ends) she is drawn on her painter and the view's box
+    is wider; hoisted in (`take_aboard`) she is gone and the box is the one it was. Old: the boats
+    drawn were the graph's `towed`, the graph fetched once, so she was not drawn till the page was
+    loaded again."""
+    world, driver = gl_game.world, gl_game.driver
+    pg = open_page(gl_browser, gl_game, VIEWS[view])
+    kind = "plain" if view == "plain" else "webgl"
+
+    def shown(place):
+        with driver.lock:
+            driver.emit_snapshot()
+        pg.wait_for_function(
+            "(w) => window.FreeSailApp.state.snapshot.boats[0].place === w", arg=place
+        )
+        pg.evaluate("() => { window.FreeSailApp.drawShip(); }")
+        return pg.evaluate(DRAWN, kind)
+
+    def width(got):
+        return float(got["box"].split()[2])
+
+    try:
+        before = shown("aboard")
+        assert before["seen"] == 0 and before["painter"] == 0
+        put_in_tow(world.ship)
+        towed = shown("in_tow")
+        assert towed["seen"] > (6 if kind == "plain" else 100), towed
+        assert towed["painter"] == 1
+        assert width(towed) > width(before) + 1.0  # the step (B-7), metres across the view
+        take_aboard(world.ship)
+        after = shown("aboard")
+        assert after["seen"] == 0 and after["painter"] == 0
+        assert after["box"] == before["box"]
+        assert not pg.errors
+    finally:
+        take_aboard(world.ship)
+        pg.close()
+
+
+# Her boat on the orbit's sea, drawn on a canvas of the test's own at the moment within two minutes
+# when the water where she lies stands farthest over the ship's heave, and when farthest under it,
+# in the served sea with each train `p.higher` times as high. At each: the water along her (her
+# stations), the line she floats on (`ShipGL.afloatOf`), the ship's heave; the mean row of her
+# pixels as drawn, as they would be with her points moved to the water's line by this script and
+# as they would be at the ship's heave; and the share of them that the sea leaves in sight, and
+# that is hers and not the sea's within her outline.
+AFLOAT = """(p) => {
+  const S = window.FreeSailApp.state, G = window.ShipGL, snap = S.snapshot;
+  const served = JSON.parse(JSON.stringify(snap.seaway));
+  Object.values(served.trains).forEach((tr) => { tr.m *= p.higher; tr.m_to *= p.higher; });
+  served.motion.heave_m *= p.higher;
+  if (served.motion.heave_m_to !== undefined) served.motion.heave_m_to *= p.higher;
+  const sw = G.seawayOf(served, snap.ship.heading, 0);
+  const sk = window.Projection.buildSkeleton(S.ship, snap);
+  const boat = sk.figures.filter((f) => f.kind === 'boat');
+  const rim = boat.filter((f) => f.part === 'gunwale')[0].pts.map((q) => q[0]);
+  const water = (waves, x) => {
+    let h = 0;
+    for (let i = 0; i < waves.n; i++) {
+      h += waves.w[4 * i + 3] * Math.cos(waves.w[4 * i + 2] * waves.w[4 * i] * x + waves.ph[i]);
+    }
+    return h;
+  };
+  const at = (t) => {
+    const sea = G.seawayAt(sw, t), line = G.afloatOf(sk, sea.waves);
+    const hs = rim.map((x) => water(sea.waves, x));
+    return {
+      t: t, heave: sea.heave, waves: sea.waves, line: line,
+      over: hs.reduce((a, b) => a + b, 0) / hs.length - sea.heave,
+      off: Math.max(...rim.map((x, i) => Math.abs(line[1] + (x - line[0]) * line[2] - hs[i]))),
+    };
+  };
+  const all = [];
+  for (let t = snap.tick; t < snap.tick + 120; t += 0.5) all.push(at(t));
+  const most = all.reduce((a, b) => (b.over > a.over ? b : a));
+  const least = all.reduce((a, b) => (b.over < a.over ? b : a));
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000;
+  canvas.height = 700;
+  canvas.style.cssText = 'position:absolute;left:0;top:0;width:1000px;height:700px';
+  document.body.appendChild(canvas);
+  const draw = (skel, m, waves) => {
+    G.render(canvas, skel, p.facing, 0, {
+      orbit: {tilt: p.tilt, zoom: 1}, pxRatio: 1, light: null, shadow: false, hull: 'flat',
+      heave: m.heave, waves: waves,
+    });
+    const gl = canvas.getContext('webgl2'), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    const px = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return {px: px, w: w, h: h};
+  };
+  const hers = (skel) => {
+    const got = G.passes(canvas), rows = [], on = new Set();
+    for (let i = 0; i < got.ids.length; i += 4) {
+      const n = got.ids[i] + 256 * got.ids[i + 1] + 65536 * got.ids[i + 2];
+      if (n > 0 && skel.figures[n - 1].kind === 'boat') {
+        rows.push(Math.floor(i / 4 / got.width));
+        on.add(i / 4);
+      }
+    }
+    return {row: rows.reduce((a, b) => a + b, 0) / Math.max(rows.length, 1), on: on};
+  };
+  const moved = (m) => Object.assign({}, sk, {figures: sk.figures.map((f) => {
+    if (!f.upright) return f;
+    const lift = (q) => [q[0], q[1], q[2] + m.line[1] + (q[0] - m.line[0]) * m.line[2] - m.heave];
+    return Object.assign({}, f, {pts: f.pts.map((q, i) =>
+      f.upright === true || f.upright[i] ? lift(q) : q)});
+  })});
+  const bare = Object.assign({}, sk, {figures: sk.figures.filter((f) => f.kind !== 'boat')});
+  const read = (m) => {
+    const now = draw(sk, m, m.waves), here = hers(sk);
+    const gone = draw(bare, m, m.waves);
+    const cols = {};
+    let seen = 0;
+    here.on.forEach((k) => {
+      const d = [0, 1, 2].reduce((a, c) => a + Math.abs(now.px[4 * k + c] - gone.px[4 * k + c]), 0);
+      if (d > 24) seen++;
+      const x = k % now.w, y = Math.floor(k / now.w), was = cols[x] || [y, y];
+      cols[x] = [Math.min(was[0], y), Math.max(was[1], y)];
+    });
+    const whole = Object.values(cols).reduce((a, c) => a + c[1] - c[0] + 1, 0);
+    const skel = moved(m);
+    draw(skel, m, null);
+    const meant = hers(skel).row;
+    draw(sk, m, null);
+    return {
+      over: m.over, off: m.off, pixels: here.on.size, row: here.row, meant: meant,
+      heaved: hers(sk).row, seen: seen / here.on.size, filled: here.on.size / whole,
+    };
+  };
+  const out = {over: read(most), under: read(least), off: Math.max(...all.map((m) => m.off))};
+  canvas.remove();
+  return out;
+}"""
+
+
+def test_her_boat_floats_on_the_sea_the_orbit_draws_and_the_sea_does_not_show_through_her(
+    gl_browser, gl_game
+):
+    """She rides the water where she lies, forty metres abaft the ship's middle, and not the
+    ship's heave: her line lies within a quarter of a metre of the water along her for two minutes
+    in the sea served (her side amidships stands 0.35 m out of it), and in a sea three times as
+    high, where the water at her stands 0.7 m and more over the ship's heave and under it, her
+    pixels are where that line puts them, 3 rows and more from where the ship's heave does, none
+    of them hidden by the sea or let through to it. Old, measured in the same sea: at the ship's
+    heave. Seen from above, no pixel within her outline is the sea's: old, she was sides and
+    gunwales alone."""
+    world, driver = gl_game.world, gl_game.driver
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        put_in_tow(world.ship)
+        with driver.lock:
+            driver.emit_snapshot()
+        pg.wait_for_function("() => window.FreeSailApp.state.snapshot.boats[0].place === 'in_tow'")
+        view = {"facing": 2.0, "tilt": 0.35}
+        assert pg.evaluate(AFLOAT, {"higher": 1.0, **view})["off"] < 0.25
+        got = pg.evaluate(AFLOAT, {"higher": 3.0, **view})
+        assert got["over"]["over"] > 0.7 and got["under"]["over"] < -0.7, got
+        for way in ("over", "under"):
+            m = got[way]
+            assert m["pixels"] > 200, (way, m)
+            assert abs(m["row"] - m["meant"]) < 0.5, (way, m)
+            assert abs(m["heaved"] - m["meant"]) > 3, (way, m)  # the two are told apart
+            assert m["seen"] > 0.95, (way, m)
+            assert m["filled"] > 0.97, (way, m)
+        assert not pg.errors
+    finally:
+        take_aboard(world.ship)
+        pg.close()

@@ -74,6 +74,8 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl_ships.py": frozenset({"gl_game"}),
     # package 135, fault 256: the same page, slowed, held to the present
     "test_page_present.py": frozenset({"gl_game"}),
+    # package 135, fault 253: the same page for her boat veered astern
+    "test_ship_gl_boat.py": frozenset({"gl_game"}),
     # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
