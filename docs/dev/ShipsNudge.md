@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 12:08 UTC (THE MERGED TIP 312261d2 TAKEN AS NAMED; THE THIRD STAGE IS CUT ON IT: the mended second stage + 312261d2 + 399's 1d6a3639 + package 134's join, tree 6382861a on `claude/trial-4` at fcac3956; at its readers. Packages 148 and 152 are told to join over 312261d2; 148 conflicts in seven files and you read your side when its join is named.) Nudge number: 608.
+Latest note: 2026-12-25, 12:18 UTC (A MUST ON 399 at 1d6a3639, the play reader's: a trader kept in port with a model officer aboard sells her cargo again every minute, `FarCaptain._in_port` calling `transact`: one commit above 3f0a1d37. AND THE SLEEP's BUILDER's EYE IS WANTED: package 148's door and `needs.heard_order` with `World.submit` cannot both stand as written; its proposal and four questions are in nudge 609.) Nudge number: 609.

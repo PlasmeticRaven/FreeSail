@@ -43,6 +43,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | GRAVE, added 25 December: a far ship detached from her set is gone from the sea (395) | package 134 | to be built, its own hash |
 | GRAVE, added 25 December: the game's page shown unseen inside another site's (397), the frame part alone | the web pages' builder | to be built, its own hash |
 | GRAVE, added 25 December: a ship the business drew is put out of the world at the region's edge with a captain seated in her (399) | ships session | to be built, its own hash |
+| GRAVE's kin, added 25 December: a convoy whose commodore comes in sails on for ever (404) | package 134 | to be built, above 395 |
 | Built before the list was fixed, small, and riding a combined stage as they stand: two refusals made true (384, 386); the follow-up of 368 (its answer read from the manning; its test); the view's four shoulds; the deck view's places | ships session, the view's builder | built; named in their turn |
 
 **It is passed when** all of that is merged or moved out with a reason; no grave fault is open; each of the owner's twenty notes of gate 8a is mended, given a gate or struck; the whole suite is green on the trunk on both systems three nights running; the index of faults exists; and the owner has played an hour's walk.
