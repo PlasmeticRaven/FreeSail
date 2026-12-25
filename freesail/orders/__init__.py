@@ -514,7 +514,8 @@ def _refuse_by_who_and_where(ship: Any, text: str) -> None:
     captain's voice). What a visitor may say is listed (`movement.visitors_own`), and all else is
     her captain's and is refused, whichever reader takes it: when each reader asked for itself, one
     that did not was a way round (her book, drafted and posted by a visitor, weighed her anchor).
-    What nobody aboard can hear is refused by where he is (`movement.wants_her_people`). Words no
+    Of what nobody aboard can hear, a man has what he may do himself where he stands, listed too
+    (`movement.his_own_from_afar`), and every other order is refused as an order of hers. Words no
     reader takes go on to be told so."""
     from freesail.world import movement
 
@@ -526,7 +527,12 @@ def _refuse_by_who_and_where(ship: Any, text: str) -> None:
     verb, of = _whose_order(ship, text)
     if refusal is not None and verb and not movement.visitors_own(verb, of):
         raise OrderError(refusal)
-    if ashore is not None and movement.wants_her_people(verb, of, refusal is not None):
+    if ashore is None or not verb:
+        return
+    if refusal is not None and of == "station":
+        raise OrderError(ashore)  # a visitor speaks to her stations as none of her company does
+    if not movement.his_own_from_afar(ship, verb, of):
+        movement.check(ship, verb, of)  # in the words of the thing itself, where it has any
         raise OrderError(ashore)
 
 

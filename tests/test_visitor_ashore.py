@@ -761,3 +761,108 @@ def test_a_visiting_model_sleeps_and_his_own_ship_does_not_wake_him():
         w.run(61)
         assert him.needs.by_hand and him.needs.asleep == "below"
     assert him.needs.awake_h < was
+
+
+# Things of each kind that an order may be of, so that every phrase of the vocabulary is said whole
+# (`_every_order`); an order of a kind that is not here is said alone
+SAID_OF = {
+    "sail": ("the jib", "the royals"),
+    "yards": ("the yards square", "the main yard"),
+    "line": ("the main sheet", "the fore braces"),
+    "anchor": ("", "the best bower", "2 cables"),
+    "heading": ("west",),
+    "points": ("two points",),
+    "glass": ("her", "the ship", "the frigate"),
+    "navigation": ("", "the Lizard", "2 knots", "50 N 5 W", "the frigate"),
+    "damage": ("", "the main topmast"),
+    "gunnery": ("", "the frigate"),
+    "signals": ("", "to chase"),
+    "station": ("", "the officer of the watch to weigh", "tack ship"),
+    "standing": ("", '"w": every glass then weigh', '"keep"'),
+    "book": ("", '"n"', '"n": mind the wind'),
+    "person": ("", "the quay", "the market", "Mr Pearce"),
+    "port": ("", "twenty tons of water", "1 ton of coal", "two men", "to the Lynx"),
+    "prize": ("", "the frigate"),
+    "wreck": ("the main topmast",),
+    "command": ("the frigate",),
+    "boat": ("", "the frigate"),
+    "free": ("the letter",),
+    "reading": ("the frigate",),
+}
+
+
+def _every_order() -> list[str]:
+    from freesail.orders.vocabulary import load_vocabulary
+
+    vocab, out = load_vocabulary(), []
+    for phrase, verb in vocab.phrase_to_verb.items():
+        kind = str(vocab.verbs[verb].object or "none")
+        out += [f"{phrase} {of}".strip() for of in SAID_OF.get(kind, ("",))]
+    return out
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("where", ["shore", "boat"])
+def test_of_every_order_there_is_a_man_out_of_hearing_has_only_what_he_does_himself(where):
+    """The lead's must of nudge 561, and its test: no list of what is forbidden, which lacks the
+    next one. "Make her out" was refused from the quay, and "the glass on her" was not; nor were
+    the fix, the reckoning worked and the azimuth; and from the boat her people were put on short
+    allowance. Every phrase of the vocabulary is said from the quay and from the boat away: what is
+    not refused is this, and each is a thing a man does where he stands."""
+    from freesail import orders as O
+    from freesail.orders.errors import OrderError
+
+    w, _lynx = at_falmouth()
+    me = w.people.captain
+    typed(w, "go ashore")
+    _run_until(w, lambda: me.where == where and M.out_of_hearing(w.ship) is not None, 3.0)
+    let, refused = set(), 0
+    for line in _every_order():
+        try:
+            O._refuse_by_who_and_where(w.ship, line)
+        except OrderError as e:
+            refused += 1
+            assert "You are " in str(e), (line, str(e))
+            continue
+        verb, of = O._whose_order(w.ship, line)
+        if verb and of not in ("query", "reading", "needs", "free"):
+            let.add((of, verb))
+    assert refused > 1500, refused
+    his = {of: verbs for of, verbs in M.HIS_OWN_ANYWHERE.items() if verbs is not None}
+    here = M.HIS_OWN_ASHORE if where == "shore" else M.HIS_OWN_IN_THE_BOAT
+    assert not {x for x in let if x[1] not in (his.get(x[0], set()) | here.get(x[0], set()))}, let
+    of_hers = {"navigation", "allowance", "glass", "sail", "anchor", "signals", "gunnery", "none"}
+    assert not {x for x in let if x[0] in of_hers}, let
+    # what is his is done
+    water = "take in twenty tons of water"
+    business = [("enter two men", "crew.entering"), (water, "yard.demanded")]
+    for line, kind in (
+        ("where am i", ""),
+        ("eat", "needs.answer"),
+        ("say all is well", "agent.spoke"),
+        ('draft a book "n": mind the wind', "book.drafted"),
+        ("standing orders", "query.standing_orders"),
+        ("the places ashore", "query.places"),
+        *(business if where == "shore" else ()),
+    ):
+        e = typed(w, line)
+        assert e.kind != "order.rejected" and kind in ("", e.kind), (line, e.text)
+    if where == "boat":
+        for line, _kind in business:
+            assert typed(w, line).kind == "order.rejected"
+    for line in (
+        "the glass on the frigate",
+        "take a fix",
+        "work up the reckoning",
+        "short allowance",
+        "allow no set",
+        "observe an azimuth",
+        "heave the lead",
+        "sound the well",
+        "weigh",
+        "set the reckoning to 50 N 5 W",
+        "make her out",
+        'post the book "n"',
+    ):
+        e = typed(w, line)
+        assert e.kind == "order.rejected" and "You are " in e.text, (line, e.text)

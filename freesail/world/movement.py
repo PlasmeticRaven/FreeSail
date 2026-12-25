@@ -470,43 +470,72 @@ def out_of_hearing(ship: Any) -> str | None:
     )
 
 
-# What is said to her people, or kept by them, and wants one who is there to say it (the lead's
-# nudges 522 and 540): a word to a station, a leave, the deck given or taken; a standing order set,
-# changed or belayed, and a sheet posted, which are orders of her deck given later: "every glass
-# then weigh", entered from the quay, sailed her without her captain. A draft is his own paper; what
-# stands he may read; and to stop or resume a model's seat is the player's hand, no captain's word
-SAID_TO_HER_PEOPLE = {
-    "station": frozenset(
+# WHAT A MAN MAY DO HIMSELF WHERE HE STANDS, out of the hearing of everybody aboard the ship he
+# speaks to (the lead's nudge 561): by what an order is of (`orders._whose_order`), its verbs, or
+# all of them. Everything else is an order of the ship and is refused because it is one: there is no
+# list of those, for a list of what is forbidden lacks the next one ("make her out" was in it, and
+# "the glass on her" was not). Her reckoning is hers, kept aboard by her master and her log.
+HIS_OWN_ANYWHERE: dict[str, frozenset[str] | None] = {
+    "query": None,  # what he may know from there each reading says for itself (`world.knowledge`)
+    "reading": None,
+    "fishing": frozenset({"the catch", "the fishing grounds"}),
+    "needs": None,
+    "free": None,
+    "person": VISITOR_VERBS,  # his own way about, and off
+    "book": frozenset({"the books", "show the book", "draft a book"}),  # his own paper
+    "standing": frozenset({"standing orders", "show standing order"}),
+    # his voice, heard where he is; and the player's own hand on a model's seat, no captain's word
+    "station": frozenset({"say", "stand down", "resume", "show the journal of"}),
+    "driver": frozenset({"muster", "hold", "go", "time"}),  # ...and on the game's clock
+    "the captain": None,  # ...and on her rules captain
+}
+# his ship's business with the port, done ashore and in person (nudge 522)
+HIS_OWN_ASHORE: dict[str, frozenset[str] | None] = {
+    "port": frozenset(
         {
-            "ask",
-            "tell",
-            "you have the deck",
-            "i have the deck",
-            "you may",
-            "you may not",
-            "you may work the ship",
-            "you may not work the ship",
+            "buy",
+            "sell",
+            "demand",
+            "take in water",
+            "take in provisions",
+            "take in powder and shot",
+            "enter",
+            "take the pilot",
+            "decline the pilot",
         }
     ),
-    "standing": frozenset(
+    "fishing": frozenset({"sell the catch"}),
+}
+# the boat he is in, her own orders
+HIS_OWN_IN_THE_BOAT: dict[str, frozenset[str] | None] = {
+    "boat": frozenset(
         {
-            "standing order",
-            "belay standing order",
-            "resume standing order",
-            "strike standing order",
-            "belay all standing orders",
+            "give way",
+            "easy all",
+            "lie on your oars",
+            "boat your oars",
+            "out oars",
+            "pull for",
+            "step the mast",
+            "unstep the mast",
+            "come alongside",
         }
     ),
-    "book": frozenset({"post the book"}),
 }
 
 
-def wants_her_people(verb: str, of: str, visiting: bool) -> bool:
-    """Whether an order is one that her people must hear, or keep, to do it. A visitor speaks to her
-    stations as one of her company does not: all of it is unheard from the shore."""
-    if visiting and of == "station":
-        return True
-    return verb in SAID_TO_HER_PEOPLE.get(of, ())
+def his_own_from_afar(ship: Any, verb: str, of: str) -> bool:
+    """Whether an order is one that whoever speaks at the prompt may do himself, where he stands,
+    with nobody aboard to hear him (`out_of_hearing`)."""
+    from freesail.orders.prompt import world_of
+
+    actor = (getattr(ship, "extra", None) or {}).get("order_actor") or "captain"
+    person = person_of_actor(world_of(ship), actor)
+    here = HIS_OWN_ASHORE if getattr(person, "where", "") == "shore" else HIS_OWN_IN_THE_BOAT
+    for own in (HIS_OWN_ANYWHERE, here):
+        if of in own and (own[of] is None or verb in own[of]):
+            return True
+    return False
 
 
 def hand_on_her(world: Any, actor: str | None) -> bool:
@@ -548,29 +577,6 @@ def visitors_own(verb: str, obj: str) -> bool:
     if obj == "book":
         return verb in VISITOR_BOOK_VERBS
     return obj in VISITOR_OBJECTS or verb in VISITOR_VERBS
-
-
-def _not_from_the_shore(verb: str, obj: str) -> bool:
-    """What her captain may order from below and not from the quay, where nobody aboard hears him
-    (the lead's ruling, nudge 522): the lead, the log and the reckoning, her people's allowance, her
-    boat cut adrift or taken in. He is ashore for his ship's business with the port, which is his:
-    her purse, her stores, her men entered, a pilot, a waterman, his boat sent for."""
-    return obj == "allowance" or verb in NOT_FROM_THE_SHORE
-
-
-NOT_FROM_THE_SHORE = frozenset(
-    {
-        "heave the log",
-        "heave the lead",
-        "heave the deep sea lead",
-        "make her out",
-        "set the reckoning to",
-        "cut the boat adrift",
-        "tow her with the boat",
-        "veer the boat astern",
-        "hoist in the boat",
-    }
-)
 
 
 def is_deck_order(verb: str, obj: str) -> bool:
@@ -633,9 +639,7 @@ def check(ship: Any, verb: str, obj: str) -> None:
         # play of 2026-11-12, note 1) may belay her, and is on deck again when she is stood
         # down (`dealings._boat_kept`)
         return
-    if is_deck_order(verb, obj) or (
-        not person.aboard and person.where == "shore" and _not_from_the_shore(verb, obj)
-    ):
+    if is_deck_order(verb, obj):
         # where he went by his own word: the master's reckoning takes him below to his
         # sights and his day's work by its own rule (his mirror), which is not his going
         # below, and the captain who is the schooner's master gives his orders from there
