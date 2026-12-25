@@ -1284,9 +1284,8 @@ def station_with_its_person(harness: Any) -> bool:
     if person is None or post is None:
         return False
     stations = getattr(post, "stations", None)
-    his = str(getattr(person, "home", "") or "") == str(home_id) and (
-        stations is not None and stations.holder(own.name) is person
-    )
+    # (one turned over to another ship holds no post of his old one: `Stations.holder`)
+    his = stations is not None and stations.holder(own.name) is person
     if his and not person.aboard:
         return False
     hull = hull_of(was, str(person.hull or "")) if his else post
@@ -1298,6 +1297,7 @@ def station_with_its_person(harness: Any) -> bool:
     if station.name in (getattr(hull, "agents", None) or {}):
         return False
     harness.move_to(hull, station, None if at_home else (home_id, own))
+    harness._let_go_at = (here, was_name)
     if not his:
         why = f"the {own.name} is the {hull_name(post)}'s"
     else:

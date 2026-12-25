@@ -722,6 +722,14 @@ class Harness:
     # so that a checkpoint from before loads with them.
     seated_on: str | None = None
     _home: tuple[str, Any] | None = None
+    # where the station was let go, (the hull's id, its name there), when it has gone from there
+    # with its man since: the acts of an older build are written under that name still
+    # (`acts.seat_at`, carried fault 318)
+    _let_go_at: tuple[str, str] | None = None
+    # the name it is entered under until it is seated, where another has its station first in a
+    # replay: our officer, who goes into a prize with his seat, before the next who has our watch
+    # (`restore`; the lead's nudges 529 and 530)
+    _waits_as: str = ""
     # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
@@ -1018,6 +1026,8 @@ class Harness:
     def start(self) -> None:
         """Take the station now: the brief as the one operator turn, the first sample."""
         world = self.world
+        if self._waits_as:
+            self._take_its_turn()
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
         self._start_at = None
@@ -1411,6 +1421,22 @@ class Harness:
         door made them in play, after the World's whole tick (package 37i, item 5)."""
         if self.started:
             self._play_door_acts()
+
+    def _take_its_turn(self) -> None:
+        """Entered at the station from the name it waited under (`restore`), as it was made there
+        in play. Where the one before it is there still, the replay has parted from the play."""
+        world, name = self.world, self.station.name
+        del world.agents[self._waits_as]
+        self._waits_as = ""
+        if name in world.agents:
+            tick = int(world.clock.tick)
+            note_parting(world, tick, "its station was held when it was seated", name)
+            world.agents[f"{name}, the seat before"] = world.agents.pop(name)  # nothing is lost
+        world.agents[name] = self
+        self.journal = journal_of(world, name)
+        self._seen_log = self._sample_seen = len(world.log)
+        self._wait_from = (len(world.log), world.clock.stamp())
+        self._latest = self._horizon = (len(world.log), {})
 
     def due_to_start(self) -> bool:
         """Whether a restored station, not yet seated, is due at this point of a replay:
@@ -5418,6 +5444,13 @@ def driven_station(world: World, seated: dict[str, Any]) -> Harness:
     return h
 
 
+def _seated_at(record: dict[str, Any]) -> tuple[int, int, int]:
+    """When a save's station was seated, for the order of two of one name (`restore`)."""
+    after = record.get("stationed_after_inputs") or record.get("stationed_after_orders")
+    seq = record.get("stationed_seq")
+    return int(record.get("stationed_tick") or 0), int(after or 0), int(seq or 0)
+
+
 def restore(world: World, data: dict[str, Any], model: Model | None = None) -> list[Harness]:
     """Station the agents a save describes, for a replay or a load: each with a
     `Playback` of its recorded transcript (or `model`, when the caller has a live one
@@ -5425,8 +5458,11 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
     in the save are restored as they were; a replay writes the same entries again, so
     the restored journal is replaced by the replayed one entry for entry."""
     out: list[Harness] = []
+    seated: dict[str, tuple[int, int, int]] = {}  # when each was, by its identity
     for record in data.get("agents") or []:
         station = Station.load(record["station"])
+        # one seated there before it, whose seat went with its man since: this one waits its turn
+        before = world.agents.pop(station.name, None)
         h = Harness(
             world,
             station,
@@ -5441,6 +5477,13 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
                 else int(record["stationed_after_inputs"])
             ),
         )
+        if before is not None:
+            # the one seated first has it, in whatever order the save has them
+            earlier = _seated_at(record) < seated.get(before.ident, (0, 0, 0))
+            first, waits = (h, before) if earlier else (before, h)
+            waits._waits_as = f"{station.name}, the seat after {len(out)}"
+            world.agents[station.name] = first
+            world.agents[waits._waits_as] = waits
         # seated under the first seating's identity and door (package 37g); the reseats'
         # acts move them on as the replay reaches them. A save from before has one
         # identity throughout.
@@ -5465,6 +5508,7 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
             seqs = list(record.get("door_seqs") or [])
             if len(seqs) == len(doors):
                 h.model.door_seq = {id(e): int(n) for e, n in zip(doors, seqs, strict=True)}
+        seated[h.ident] = _seated_at(record)
         if h.due_to_start():
             h.start()
         out.append(h)

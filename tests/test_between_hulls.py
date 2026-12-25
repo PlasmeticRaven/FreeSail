@@ -362,6 +362,61 @@ def test_a_prizes_captains_seat_is_the_prizes_and_the_watch_he_left_is_his_ships
     assert h.world is w.own and h.station.name != "officer of the watch"
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("held", [True, False], ids=["held still", "let go and taken again"])
+def test_a_prize_master_and_our_watch_are_both_seated_by_every_road_of_a_load(held):
+    """The lead's ruling (nudge 530): when her officer goes into a prize with his seat it is the
+    prize's captain's, and our watch is a post nobody holds. A load by the transcripts STOPPED ("a
+    game has one harness to a station"): it makes every seat at the game's start, and these two
+    began at one station. The second waits until the first has gone. Every step an order's own."""
+    from tests.test_prizes import _frigate
+
+    watch = "officer of the watch"
+    w = _frigate(7)
+    w.submit("set plain sail")
+    w.submit("heave to")
+    w.world_order('ship: a merchant brig "X" of France at 49 30 N 5 29 W, bound for Brest')
+    w.world_order('ship "X": intent bound for Brest')
+    w.run(61)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(120)
+    w.world_order('ship "X": order strike the colours')
+    w.run(5)
+    # the mate who is sent as her prize master, given our watch, and a model at it
+    w.world_order(f"person: Mr Ward comes aboard as {watch}")
+    h, man = _an_officer_of_ours(w)
+    assert man.name == "Mr Ward"
+    w.run(60)
+    assert w.submit("take possession of her").kind == "prize.taken"
+    hull = w.vessels.find("X").crew
+    assert hull.agents["captain"] is h
+    w.run(30)
+    if not held:
+        h.door_act("stand_down", "to rest", "its own word")
+        w.run(30)
+        assert _seated_anew(hull, "captain") is h and h.world is hull
+        w.run(30)
+    other, _man = _an_officer_of_ours(w)
+    assert other is not h and other.world is w.own
+    w.run(330)
+
+    def seats(g) -> list:
+        return sorted(
+            (hid, name, a.ident, a.agent.state, a.agent.seatings, len(a.transcript))
+            for hid, there in g.hulls.items()
+            for name, a in there.agents.items()
+        )
+
+    assert [(hid, name) for hid, name, *_ in seats(w)] == [(hull.id, "captain"), (w.own.id, watch)]
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert seats(copy) == seats(w), road
+        assert not copy.__dict__.get("replay_partings"), road
+        for hid, there in w.hulls.items():
+            assert copy.hulls[hid].log.digest() == there.log.digest(), (road, hid)
+
+
 def _an_officer_of_ours(w):
     from freesail.agents.agent import officer as officer_station
 

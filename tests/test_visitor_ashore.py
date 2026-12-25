@@ -551,6 +551,8 @@ def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monke
     assert e.data.get("result") == "done", e.text
     w.run(60)
     assert str(him.hull) == lynx.id
+    # home with him, let go as it is (the local reader: no test held it for this build's own road)
+    assert h.world is (lynx if build == "this one" else w.own)
     h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
     w.run(60)
     assert h.world is lynx and not h.visiting and lynx.agents[name] is h
@@ -568,6 +570,72 @@ def test_a_station_let_go_ashore_is_his_again_at_home_by_every_road(build, monke
         assert there.log.digest() == lynx.log.digest(), road
         assert not there.agents[name].visiting, road
         assert there.agents[name].agent.has_deck is h.agent.has_deck, road
+
+
+def test_our_own_officers_station_let_go_ashore_comes_home_with_him():
+    """The local reader on d0ee5acf: the same for the player's own ship's man; no test held it."""
+    w, lynx = at_falmouth()
+    h = Harness(
+        w.own,
+        officer_station(SamplingPolicy.in_lockstep(300, "notable", "urgent"), world=w.own),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.start()
+    him = w.stations.holder(h.station.name)
+    M.put_aboard(w, him, lynx, "quarterdeck")
+    assert h.visiting and h.world is lynx
+    him.aboard, him.where, him.port = False, "shore", w.dealings.nearest()[0].id
+    h.stand_down("to rest", by="its own word")
+    e = w.world_order(f"person: {him.name} comes aboard")
+    assert e.data.get("result") == "done", e.text
+    assert him.aboard and str(him.hull) == w.own.id
+    assert h.world is w.own and not h.visiting and w.own.agents["officer of the watch"] is h
+
+
+@pytest.mark.parametrize("ends", ["it leaves for good", "it holds the station still"])
+def test_whoever_took_a_dead_seat_in_an_older_game_is_not_forgotten_by_its_acts(ends, monkeypatch):
+    """The journals' reader on d0ee5acf (nudge 529), older than the line. Before carried fault 318
+    was mended a station let go abroad stayed there when its man went home, and a third model could
+    be seated in it. By its acts the seat goes home with the man, as is right, and the acts written
+    under its old name in the other ship fell away unsaid: a model that had left for good might be
+    seated again, and one that held the station was not at it."""
+    from freesail.agents.harness import seating
+    from freesail.core import acts
+
+    w, lynx = at_falmouth()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    h = Harness(
+        lynx,
+        officer_station(policy, world=lynx),
+        Fake([lambda last, turns: Reply()], loop=True),
+    )
+    h.model_name, h.door = "the first", "runner"
+    h.start()
+    him, name = lynx.stations.holder(h.station.name), h.station.name
+    w.world_order(f'ship "Lynx": order send the boat to the Amazon with {him.name}')
+    _run_until(w, lambda: str(him.hull) == w.own.id, 3.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    with monkeypatch.context() as older:
+        older.setattr(M, "_what_he_let_go_follows", lambda *a: None)
+        older.setattr(acts, "with_its_person", lambda *a: None)
+        w.world_order(f"person: {him.name} comes aboard the Lynx")
+        assert str(him.hull) == lynx.id and h.world is w.own  # the dead seat
+        h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="the third", door="mcp")
+        w.run(60)
+        if ends == "it leaves for good":
+            h.door_act("leave", "enough", "the opt_out tool", final=True)
+        w.run(60)
+        data = json.loads(json.dumps(w.save()))
+    copy = replay.replay(data, ship_factory, road=replay.BY_ACTS)
+    there = copy.hulls[lynx.id]
+    seat = there.agents[name]
+    assert not seat.visiting and seat.model_name == "the third" and seat.agent.seatings == 2
+    if ends == "it leaves for good":
+        assert seat.agent.released and not seating(there, name, "the third").ok
+        assert not seating(copy, "master", "the third").ok
+        assert seating(there, name, "another").ok
+    else:
+        assert not seat.agent.released
 
 
 def test_a_station_let_go_ashore_comes_home_in_his_own_ships_boat():
