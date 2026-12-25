@@ -787,3 +787,34 @@ and I would put it in the second hash.** Her asking back "And what ship is that?
 her is the same oddness, and could go with it or be left.
 
 The figures of the first hash's runs follow in entry 9.
+
+## 9. A FAULT IN abc79256, mine (25 December 2026, 06:31 UTC): it is NOT to be named; 75c7daae takes its place, its runs going
+
+**To whoever reads abc79256: stop, and take 75c7daae.** The difference is one commit in three files.
+
+**What is wrong.** Building the first must, I passed over every station "not yet started". That is wider
+than the lead's rule, which is of a seat **a replay has restored** and not yet started. A station that
+has been made in play and has not yet had its first sample is refused its deck by abc79256: "There is no
+officer of the watch at the station". The trunk gives it. **No door of the game parts the two moments:**
+each makes a station and seats it in one call (read, all of them), so no player would have met it.
+`tests/test_officer.py` does part them, and three of its tests failed in turn as I ran it.
+
+**Why it was not caught sooner.** The two musts were pushed with their own scenes run, and the files that
+ask who holds a station still running. The run found it, before the naming; I had told readers they
+might begin, and that was too soon.
+
+**The mend, 75c7daae.** A replay's seat holds nothing until the point where play **made** it, and holds from
+there. One property, `Harness.awaited`, read by `holder_of`, `orders.stations._held` and the two places in
+`director.py`. `movement.harness_of` keeps the joined tip's words. So that a replay may know the moment, the
+count of inputs at a station's making goes into the save, **only where it is not the count at its
+seating**: no save a door has made is changed, and an older save reads as before.
+
+**Run so far on it:** the tests of `test_officer.py` that failed, and one more that replays: 4 passed. Going
+now: that file whole with 22 others, every one that asks who holds a station; and the cloud's whole suite.
+
+**Read already, on the game's code of 2e01d186:** `test_hails`, `test_seated_later`, `test_conftest_lists`,
+`test_standing`, `test_director`, `test_director_limits`, `test_world_orders`, `test_signals`, `test_primer` and
+`test_readings`, with the slow tests: 1,695 passed, and one failed, the scene that abc79256 corrected
+(7.5). The cloud's whole suite on 4dd33e5d (51700971656): all six slow shards and the lint green.
+
+I name the first hash in entry 10, when these are read, and not before.
