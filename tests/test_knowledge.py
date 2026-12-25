@@ -4112,7 +4112,7 @@ FORBIDS_MORE_THAN_IS_READ = (
     ("do not steer north or west{}", "steer north, steer west"),
     ("never steer north, west or south{}", "steer north, steer west, steer south"),
 )
-AFTER_IT = (
+ENDINGS_OF_A_NO = (
     "yet, now, sir, please, tonight, again, at all, any more, for now, on any account, "
     "till I come up, until I say, without my word, without my leave, if it blows, "
     "while I am below, in this wind, before eight bells"
@@ -4151,7 +4151,7 @@ def test_what_he_forbids_holds_or_takes_back_and_is_not_all_read_ends_what_stood
     said = [
         (f"{told.format(tail and ' ' + tail)}", ends)
         for told, ends in FORBIDS_MORE_THAN_IS_READ
-        for tail in ("", *AFTER_IT.split(", "))
+        for tail in ("", *ENDINGS_OF_A_NO.split(", "))
     ]
     left = [
         (b, t) for t, ends in (*said, *ENDS_WHAT_STOOD) for b in ends.split(", ") if stands(b, t)
