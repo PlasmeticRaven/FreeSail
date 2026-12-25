@@ -15,7 +15,9 @@ Four rules, each one a captain could be told in a line:
    word to", "only with the captain's leave"). They bar what they bear on, and not a sentence they
    stand in ("tack ship without delay"). What he keeps to himself ("I shall tack ship at noon"),
    asks or doubts is none either.
-   Where it cannot be sure there is leave there is none, and he says it plainer.
+   Where it cannot be sure there is leave there is none, and he says it plainer: a "no" or a wait
+   that it can set against nothing is taken for the orders beside it (`_unplaced`), unless it has a
+   thing of its own ("no shouting") or gives a reason ("she cannot bear them").
 3. His latest word governs. Leave ends when he forbids the thing, holds it for his word ("tack
    ship, but not till I say"), takes his word back ("belay that", "as you were"), or gives an order
    that undoes it: by the vocabulary's own pairs (set and take in, heave to and
@@ -101,8 +103,33 @@ _FORBID = re.compile(
 _NO_FORBIDDING = re.compile(
     r"\b(?:why (?:not|don t you|do you not)|(?:do not|don t|never|not) (?:fail|forget|hesitate"
     r"|mind|worry|wait|call)|never mind|now or never|(?:without|with no) (?:\w+ )?delay"
-    r"|no (?:doubt|matter|problem|trouble|sooner)|if not|not only"
-    r"|not (?:before|till|until|later than)(?! i\b))\b"
+    r"|no (?:doubt|matter|problem|trouble|sooner)|and no (?:more|less|further|farther)|if not"
+    r"|not only"
+    r"|whether (?:\w+ )*or not?|not (?:before|till|until|later than)(?! i\b))\b"
+)
+_A_NO = re.compile(
+    rf"{_FORBID.pattern}|\b(?:cancel|forget|belay|stop|cease|avoid|delay|postpone)\b"
+)
+_IN_A_CASE = re.compile(r"\b(?:if|when|once|as necessary|as needed)\b")
+# What a "no" has after it where it is of the order before it: nothing but a time; or "yet"; or a
+# word for the order ("it", "so", "that" with no thing of its own)...
+_NO_INDEED = re.compile(r"^no(?: (?:no|sir|mr \w+))*$")  # "no, steer north", which gives it
+_BARE = re.compile(r"^(?: (?:yet|now|sir|just|quite|so|at all|mr \w+))*$")
+_POINTS_BACK = re.compile(
+    r"\b(?:it|them|so|yet|orders?|word|leave|signal|command)\b"
+    r"|\b(?:that|this|these|those)"
+    r"(?= (?:yet|now|done|till|until|before|at|for|to|sir|again|is)\b|$)"
+)
+_ANY_DOING = frozenset({"do", "have", "be", "to", "give", "get", "make", "let", "want", "you"})
+_DO_IT = re.compile(r"\b(?:do|done|doing) (?:it|that|so|them)\b")
+# ...but where it gives a reason, of the ship's or the weather's, and says nothing of his will: "she
+# cannot bear them", "there is no danger in it", "it does not stop shaking"
+_A_REASON = re.compile(
+    r"\b(?:we (?:cannot|can t|cant|could not|couldn t)"
+    r"|(?:she|it|they|the \w+) (?:(?:do|does|did|will|can|could|would|has|have) not"
+    r"|cannot|cant|wont|\w+n t))\b(?! (?:do|to be|be|have)\b)"
+    r"|\bno \w+ (?:in|of|for|to) (?:it|that|this|them)$"
+    r"|\bi (?:have|had) not (?!(?:given|said|told|ordered|asked|called|let)\b)\w+"
 )
 _THE_CASE = re.compile(r"\b(?:if|when|while|since|because|as long as|until|till)\b.*$")
 # ...said alone, before what they forbid ("do not, on any account, set the royals")
@@ -238,7 +265,7 @@ _ANOTHERS = re.compile(
 _NO_ORDER_AFTER = re.compile(
     r"\b(?:the|a|an|(?<!have )(?<!let )her|his|its|our|their|my|your|this|that|these|those|of|with"
     r"|in|on|from|at|under|over|into|upon|about|(?<!orders )are|is|am|was|were|be|been|being"
-    r"|has|have|had|having|does|did|she|he|it|they|who|which|what)$"
+    r"|has|have|had|having|does|did|i|she|he|it|they|who|which|what)$"
 )
 # What stands before an order in its clause where he plainly asks for it: every word of it one of
 # these, one way of asking after another. After such an order need not name its thing ("trim",
@@ -538,6 +565,7 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
     words = _NOT_THIS.sub(r"\1 ", words)
     said = [*_SENTENCES.split(words.lower().replace("\u2019", "'")), ""]
     after = [*said[2::2], ""]
+    begun = back_to = 0  # where the orders of this sentence and of the one before begin
     for sentence, end, then in zip(said[::2], said[1::2], after, strict=True):
         clauses = _clauses(sentence)
         no = _BARS_THE_LAST.match(_norm(then)) is not None  # "tack ship? No."
@@ -545,9 +573,13 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             clauses = [x._replace(struck=BARS) for x in clauses]
         # what he asks about is neither leave nor the end of any: "have you set the royals?"
         question = "?" in end and not no and _WILL_YOU.search(_norm(sentence)) is None
+        back_to, begun = begun, len(out)
         k, last = 0, None  # `last`: the order of the clause before, for "... and the royals"
         while k < len(clauses) and not question:
             c = clauses[k]
+            if c.struck == BARS and c.joint and last is not None and not last[0].gives:
+                # "do not set the fore or main royal till I come up", which is no "come up"
+                c = clauses[k] = c._replace(words=_AFTER.sub("", f" {c.words}").strip() or c.words)
             back = _TAKEN_BACK.search(c.words)
             if back is not None and not _gear(ship, f"belay the{c.words[back.end() :]}"):
                 head, rest = c.words[: back.start()].strip(), c.words[back.end() :].strip()
@@ -603,7 +635,15 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             at, text, order, n, how = took
             used = next((i + 1 for i, e in enumerate(ends) if at + n <= e), len(ends))
             head, rest = " ".join(run[:at]), " ".join(run[at + n : ends[used - 1]])
-            how = how if how == BARS else c.struck or how
+            struck = next((x.struck for x in clauses[k : k + used] if x.struck), "")
+            how = how if how == BARS else struck or how
+            if used > 1 and how in (ASKS, TALK):
+                # what comes after the last of two things is of both: "set the jib and the royals
+                # when I give the word"
+                if _TAKEN_AFTER.search(_NO_FORBIDDING.sub(" ", rest)):
+                    how = BARS
+                elif _waits(rest):
+                    how = HOLDS
             asks = how in (ASKS, TALK)
             if order.verb == "belay that" and not _gear(ship, text):
                 # his word taken back in the grammar's other words ("avast there"), and never an
@@ -621,6 +661,16 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             if len(halves) > 1 and all(h in vocab.phrase_to_verb for h in halves):
                 # two orders the grammar has as one: "up anchor and make sail"
                 out += [Heard(h, heard.gives, heard.timed) for h in halves]
+            if used > 1 and how == BARS:
+                # each of what he forbids by itself: "do not steer north, west or south"
+                first = " ".join(run[at : ends[0]])
+                if first != text and (again := read(first.split(), [ends[0] - at])) is not None:
+                    out.append(Heard(again[0], False, False))
+                for n_ in clauses[k + 1 : k + used]:
+                    for each in (_of_it(order, n_.words), f"{order.verb_phrase} {n_.words}"):
+                        again = read(each.split(), [len(each.split())])
+                        if again and again[0] == each:
+                            out.append(Heard(each, False, False))
             if used > 1 and vocab.verbs[order.verb].object == "sail":
                 # the things after the first by themselves, where the whole does not name them all:
                 # "shift the trysail for the mainsail and the storm jib for the jib"
@@ -647,7 +697,43 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
             if on is not None and on[3] > 1 and on[4] == ASKS:
                 k -= 1
                 clauses[k] = _Clause(more, "", "")
+        # THE SAFE SIDE (the lead's rule, nudge 558): a "no" or a wait that the reading can set
+        # against nothing is taken for what he names here; or for the sentence before, where he
+        # names nothing here ("I do not want it done yet") or says "do it"
+        here = [x for x in out[begun:] if x is not None]
+        gives = [x for x in here if x.gives]
+        said_so = not gives and (not here or _DO_IT.search(_norm(sentence)) is not None)
+        if not question and (said_so or here and len(gives) == len(here)):
+            of = begun if gives else back_to
+            named = {x.text.split()[0] for x in out[of:] if x is not None}
+            if _unplaced(clauses, named, read.begins):
+                out[of:] = [x and x._replace(gives=False) for x in out[of:]]
     return out
+
+
+def _unplaced(clauses: list[_Clause], named: set[str], begins: Any) -> bool:
+    """Whether a sentence whose orders all give leave has a "no" or a wait in it that the reading
+    has set against none of them, and that may be of them: a wait for his word; or a "no" that
+    stands bare ("but not yet") or points back ("I do not want it done"). One with a thing of its
+    own to forbid is placed, and leaves the order alone ("no shouting", "and not touch the yards"),
+    as is one of a case ("do not if it blows"), and of another order than those `named` ("set the
+    royals; do not take them in")."""
+    for k, c in enumerate(clauses):
+        if _TAKEN_BACK.search(c.words) or k == 0 and _NO_INDEED.match(c.words):
+            continue
+        said = _NO_FORBIDDING.sub(" ", c.words)
+        if _waits(said):
+            return True
+        if _A_REASON.search(said):
+            continue
+        for no in _A_NO.finditer(said):
+            of = said[no.end() :]
+            verb = of.split()[0] if of.split() else ""
+            if verb and verb not in named and verb not in _ANY_DOING and begins(verb):
+                continue
+            if _IN_A_CASE.search(of) is None and (_BARE.match(of) or _POINTS_BACK.search(of)):
+                return True
+    return False
 
 
 def _plain(text: str) -> str:
@@ -708,6 +794,8 @@ def _of_things(order: Any, words: str, after: list[_Clause]) -> Iterator[str]:
     and to a thing named by half its name (the lead's rule, nudge 531's round): "do not steer north
     or west", "do not set the fore, main or mizen royal". `after`: the clause and what follows it,
     where the order is forbidden, and none where it is given."""
+    if after:
+        words = _AFTER.sub("", f" {words}").strip()  # "...or main royal yet", "till I come up"
     yield _of_it(order, words)
     if after:
         # "steer" and "west"; "let go", of "let go the small bower", and "the best bower"
@@ -723,7 +811,7 @@ def _last_words(clauses: list[_Clause]) -> Iterator[str]:
     for c in clauses[1:]:
         if c.joint not in ("or", "nor", "and", ","):
             break
-        last = c.words
+        last = _AFTER.sub("", f" {c.words}").strip()
         if c.joint != ",":
             break
     words = last.split()
