@@ -29,14 +29,14 @@ SAILED: nineteen captains, each on both charts, by their own rules, from off Cap
 - Of the eleven afloat on both, seven lie nearer the anchorage now, one the same, three further off. The three are afloat and at anchor.
 - **Anything worse that is not 357?** No grounding begins with anything else: all four begin with the refusal of the berth. But see S1 for what happens after it.
 - The three that stayed in the bay did the same on both charts: a merchant brig, a 74, and a frigate that took the ground five kilometres from the road.
-- The merchant brig of 14:00 came up two and a half hours later on the new chart. I traced her: the two runs part before any order is given for the road, in the open water off the Decolles, and she tacks about there. It is chance, and not the mark.
+- The merchant brig of 14:00 came up two and a half hours later on the new chart. I traced her: the two runs part before any order is given for the road, in the open water west of Cezembre, and she tacks about there. It is chance, and not the mark.
 
 ## 2. THE FRIGATE THAT IS WORSE
 
 SAILED, half-minute by half-minute (14:00, north, 12 knots, seed 7), on both charts.
 
-- *Before:* the order to anchor came some 750 m short. She ran over the anchorage, let go 330 m beyond it in ten fathoms, and lay.
-- *Now:* the order comes 1,120 m short. She rounds to in good time, and shoots north-east of the anchorage. **She is refused 280 m off it, bearing 016:** "the lead gives eight fathoms and a half; by the master's tide three fathoms at low water, and she draws 15 feet". She is told to stand back for ten fathoms.
+- *Before:* the order to anchor came some 470 m short. She ran over the anchorage, let go 330 m beyond it in ten fathoms, and lay.
+- *Now:* the order comes some 790 m short. She rounds to in good time, and shoots north-east of the anchorage. **She is refused 280 m off it, bearing 016:** "the lead gives eight fathoms and a half; by the master's tide three fathoms at low water, and she draws 15 feet". She is told to stand back for ten fathoms.
 - *Why there:* that is Bellin's patch of 4 1/2, which is 4.0 English fathoms at low water of springs, and 5.8 m at the datum. Its edge is within 100 m of the mark, on the east and the north-east. She would float on it, with some two metres under her. The lead's rule wants more.
 - **Then she drifts back over the anchorage itself.** At 3.67 hours she is ten metres from the mark, in eleven fathoms, sand, at a knot or so. Nobody lets go. She goes on to the strand an hour later.
 - **Is the mark a place where a frigate can swing?** Yes. RUN: at the lowest the tide can be she has 2.2 m under her all round, a merchant brig 3.3, a 74 0.3. So the refusal and the drift are at fault, and not the mark.
@@ -45,7 +45,7 @@ SAILED, half-minute by half-minute (14:00, north, 12 knots, seed 7), on both cha
 
 - When the berth has been refused, what is left to him is his standing order 'the anchorage'. It lets go only in water "under 8 fathoms": the file's six, and two more.
 - At the anchorage there are 9.75 m at the datum. So with more than 4.9 m of tide there are more than eight fathoms at the road itself, and the tide here goes to 12.6. For all the upper part of the flood, which is when they come up, the order cannot be carried out in the right place. It can be over the shoals and by the strand; and there the lead refuses, rightly.
-- It is in the log of every one that grounded: "not carried out; the depth of water is nine fathoms and a half, not under 8 fathoms". She then goes looking for less water, and finds it.
+- After the refusal it is in the log of both frigates and of the 74 of 14:00 (the 74 of 15:00 was held for want of way, and took the ground): "not carried out; the depth of water is nine fathoms and a half, not under 8 fathoms". She then goes looking for less water, and finds it.
 - It was the same on the chart before, so this commit did not make it. It is not 357, which is the silence after the refusal; and it is the other side of 359, where the same rule lets go too soon.
 - St Malo is not alone. By the files and the chart, at half tide, 28 of 124 ports have more water at the anchorage than their file's depth and two fathoms. Portsmouth, Plymouth, Cadiz, Vigo, St Helier and Funchal are among them.
 - *Wanted:* 357's builder told of it. Mending 357 alone will leave a captain at St Malo who asks again and is still held by his own book.
