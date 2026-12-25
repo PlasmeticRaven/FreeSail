@@ -1812,7 +1812,6 @@ def two_visitors() -> tuple[Any, Any]:
     from tests.test_between_hulls import _brig_alongside, _run_until
 
     w, b, hull = _brig_alongside()
-    frigate = w.ship.name
     cap = hull.people.captain
     state: dict[str, Any] = {"c": 0, "o": 0, "officer": None}
 
