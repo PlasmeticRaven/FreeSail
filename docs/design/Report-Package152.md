@@ -446,6 +446,10 @@ With the mends of consent, of the game in hand and of the word at the consent qu
 
 **The player's own seat** is none of the desk's: no word is made for it, no time runs, and no door's closing touches it (a test, at the page and at the prompt). Found beside it and the same on the trunk, reported and not built: a model that comes through a chat client's door is seated at the station the player sits at (carried fault 414). An earlier wording here said that a session the harbour starts is refused there. That was read in the code and not tried, and it is wrong: tried on this branch and on the trunk, the harbour's own check lets such a session through too, because it compares the player's hull with the world and the two are never the same object.
 
+## The second join: the ships session's new merged tip (6e2282ca)
+
+Merged by its hash above 109f645f, which the readers have, as 64515f27. No conflict: `harness.py`, `docs/agents/Harness.md` and `tests/test_captain.py` were changed on both sides and joined by themselves. Read beside one another in `harness.py`: their `_sync_captain` in `_reseat_now` tells the rules' captain that the station is held again, and ours gives a captain seated again the ship; and their mend of `core/left_out.py` does not touch the leavings that `harness.seating` reads. What was run on it is in the messages to the lead, and the numbers are written here when the step is named.
+
 ### Carried fault 414, tried and placed for later
 
 What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
