@@ -1013,10 +1013,10 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     again, as a replay hears him, from when the station was last taken; and a "you may not" refused
     of a thing told and not named is heard with them.
 
-    A model captain's words are in neither list, and only the log shows that there were any: what
-    was given before the last of them may have been taken back by it. That lapses, and so does
-    whatever the log does not date (the lead's ruling of 24 December 2026: a leave taken back never
-    stands again after a load). Returns the orders whose leave has lapsed."""
+    A model captain's words, his answers among them, are in neither list, and only the log shows
+    that there were any: what was given before the last of them may have been taken back by it. That
+    lapses, and so does whatever the log does not date (the lead's ruling of 24 December 2026: a
+    leave taken back never stands again after a load). Returns the orders whose leave has lapsed."""
     from freesail.agents.agent import Grant
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
@@ -1041,7 +1041,13 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
         if e.tick <= since:
             break
         data = e.data or {}
-        if e.kind == "agent.told" and data.get("station") == mine:
+        answers = data.get("station") == "captain" and data.get("to") == mine
+        if e.kind == "agent.said" and answers and data.get("question"):
+            unkept = True  # a model captain's answer to him, a word of his like any other
+            break
+        if e.kind == "agent.answered" and answers:
+            turns.append(("told", None, str(data.get("text") or "")))  # the player's, at the seat
+        elif e.kind == "agent.told" and data.get("station") == mine:
             if data.get("speaker") == "captain":
                 unkept = True
                 break

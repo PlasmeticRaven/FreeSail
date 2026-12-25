@@ -3179,6 +3179,28 @@ def test_an_older_save_hears_what_a_standing_order_said_for_the_captain(
         assert tools.told_order(g, s.station.name, "wear ship") is (before == "you may wear ship")
 
 
+@pytest.mark.parametrize("kind", ["agent.said", "agent.answered"])
+def test_an_older_save_hears_the_captains_answer_to_his_officer(kind):
+    """What else is in no list of the World's inputs: the answer of a model captain, or of the
+    player at the captain's seat, to what the officer asked. An older build kept it nowhere."""
+    w = world_at()
+    s = _officer_seated(w)
+    his, no = s.station.name, "No, do not tack ship"
+    w.submit("you may tack ship")
+    w.run(2)
+    data = {"question": "may I tack ship now", "station": "captain", "to": his, "text": no}
+    w.record("notable", kind, f"[captain] {no}", data=data)
+    w.run(2)
+    w.submit("you may wear ship")
+    _of_an_older_build(w, s.agent, named=["tack ship", "wear ship"])
+    lapsed = reports.heard_at_load(w)
+    assert not tools.told_order(w, his, "tack ship") and tools.told_order(w, his, "wear ship")
+    # a model's own words are not heard again (nudge 499), and what they may have ended is said
+    assert [("tack ship" in x, "wear ship" in x) for x in lapsed] == (
+        [(True, False)] if kind == "agent.said" else []
+    )
+
+
 def test_an_older_saves_word_the_log_does_not_show_is_no_leave():
     w = world_at()
     s = _officer_seated(w)
