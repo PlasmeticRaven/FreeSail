@@ -988,9 +988,10 @@ features:
     kind: castle
     name: St Michael's Mount
     modern: St Michael's Mount
-    lat_deg: 50.11758
-    lon_deg: -5.47468
+    lat_deg: 50.1165
+    lon_deg: -5.4783
     height_m: 60
+    fix: "its top by the land model; it stood at 50.11758 N 5.47468 W, in the water 285 m east-north-east of it (package 147, the step after the gate)"
     source: "Imray 1874, 'Plymouth to Land's End', p. 96 ('Mount St. Michael')"
     says: "St Michael's Mount, the castled rock in the head of Mount's Bay, joined to Marazion at low water."
 
@@ -2138,9 +2139,10 @@ features:
     kind: headland
     name: Le Bec de la Chèvre
     modern: Cap de la Chèvre
-    lat_deg: 48.16703
-    lon_deg: -4.55611
+    lat_deg: 48.1701
+    lon_deg: -4.5528
     height_m: 90
+    fix: "the headland's head by the land model; it stood at 48.16703 N 4.55611 W, in the water 425 m south-west of it (package 147, the step after the gate)"
     source: "Faden 1793, 'Le Bec de la Chevre', pp. 58 to 59: two leagues SE 1/4 S of the Pezeaux, forked, with little banks of rocks a good quarter of a league into the sea; the bay of Dinan between"
     says: "The She-goat's Bill, two leagues south-east of the Pezeaux, forked into two points with banks of rocks a quarter of a league off them; the bay of Dinan between."
 
