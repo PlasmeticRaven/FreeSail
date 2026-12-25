@@ -3818,3 +3818,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - PLAY READER early word: MUST on 718f36cb (wordings `the enemy nears hail`, `at hail` etc. slept through) -> hails' builder via nudge 593: one commit above 718f36cb, merged ABOVE stage 2.
 - STAGE 2 (f94e4ed4 on trial-7) NEEDS ABOVE IT before its whole run: the chart's mend (one commit above d40faf3e) + the hails' mend. Then whole run.
 - 10:15 check-in due: re-arm for ~10:50.
+- 10:18 fired 138 + view reader triggers. 10:15 check-in handled; NEXT CHECK-IN 10:50 (trig_011v9vzLTaJmVzCew1diRQXK). Run 331 at 10:18: lint + browser plans green, 8 slow shards running, 4 Windows queued. Trunk check: 3 green (linux 0,1; windows 1), 3 running.
