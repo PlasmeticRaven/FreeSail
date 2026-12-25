@@ -12,6 +12,8 @@ Skipped cleanly where Playwright, its browser or WebGL2 is missing.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
@@ -105,13 +107,14 @@ def test_her_boat_is_drawn_when_veered_and_gone_when_hoisted_in_on_one_page(
         pg.close()
 
 
-# Her boat on the orbit's sea, drawn on a canvas of the test's own at the moment within two minutes
-# when the water where she lies stands farthest over the ship's heave, and when farthest under it,
-# in the served sea with each train `p.higher` times as high. At each: the water along her (her
-# stations), the line she floats on (`ShipGL.afloatOf`), the ship's heave; the mean row of her
-# pixels as drawn, as they would be with her points moved to the water's line by this script and
-# as they would be at the ship's heave; and the share of them that the sea leaves in sight, and
-# that is hers and not the sea's within her outline.
+# Her boat on the sea, from the orbit (`p.tilt`) or from an eye aboard the ship (`p.deck`), drawn
+# on a canvas of the test's own at the moment within two minutes when the water where she lies
+# stands farthest over the ship's heave, and when farthest under it, in the served sea with each
+# train `p.higher` times as high. At each: the water along her (her stations), the line she floats
+# on (`ShipGL.afloatOf`), the ship's heave; the mean row of her pixels as drawn, as they would be
+# with her points moved to the water's line by this script and as they would be at the ship's
+# heave; and the share of them that the sea leaves in sight, and that is hers and not the sea's
+# within her outline.
 AFLOAT = """(p) => {
   const S = window.FreeSailApp.state, G = window.ShipGL, snap = S.snapshot;
   const served = JSON.parse(JSON.stringify(snap.seaway));
@@ -148,10 +151,10 @@ AFLOAT = """(p) => {
   canvas.style.cssText = 'position:absolute;left:0;top:0;width:1000px;height:700px';
   document.body.appendChild(canvas);
   const draw = (skel, m, waves) => {
-    G.render(canvas, skel, p.facing, 0, {
-      orbit: {tilt: p.tilt, zoom: 1}, pxRatio: 1, light: null, shadow: false, hull: 'flat',
-      heave: m.heave, waves: waves,
-    });
+    const eye = p.deck ? {deck: p.deck} : {orbit: {tilt: p.tilt, zoom: 1}};
+    G.render(canvas, skel, p.facing, 0, Object.assign(eye, {
+      pxRatio: 1, light: null, shadow: false, hull: 'flat', heave: m.heave, waves: waves,
+    }));
     const gl = canvas.getContext('webgl2'), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     const px = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -202,8 +205,20 @@ AFLOAT = """(p) => {
 }"""
 
 
-def test_her_boat_floats_on_the_sea_the_orbit_draws_and_the_sea_does_not_show_through_her(
-    gl_browser, gl_game
+# From the orbit, and from an eye over her taffrail that looks astern and down: from her quarterdeck
+# her own stern hides the boat
+FROM = {
+    "the orbit": {"facing": 2.0, "tilt": 0.35},
+    "aboard": {
+        "facing": 2 * math.pi,
+        "deck": {"at": [-24.0, 0.0, 12.0], "turn": math.pi, "rise": -0.5, "glass": 0},
+    },
+}
+
+
+@pytest.mark.parametrize("eye", FROM)
+def test_her_boat_floats_on_the_sea_that_is_drawn_and_the_sea_does_not_show_through_her(
+    gl_browser, gl_game, eye
 ):
     """She rides the water where she lies, forty metres abaft the ship's middle, and not the
     ship's heave: her line lies within a quarter of a metre of the water along her for two minutes
@@ -220,7 +235,7 @@ def test_her_boat_floats_on_the_sea_the_orbit_draws_and_the_sea_does_not_show_th
         with driver.lock:
             driver.emit_snapshot()
         pg.wait_for_function("() => window.FreeSailApp.state.snapshot.boats[0].place === 'in_tow'")
-        view = {"facing": 2.0, "tilt": 0.35}
+        view = FROM[eye]
         assert pg.evaluate(AFLOAT, {"higher": 1.0, **view})["off"] < 0.25
         got = pg.evaluate(AFLOAT, {"higher": 3.0, **view})
         assert got["over"]["over"] > 0.7 and got["under"]["over"] < -0.7, got
