@@ -1003,14 +1003,18 @@ class FarCaptain(Judgement):
             self.vessel.tack = 0.0
 
     def lies_for_the_court(self) -> bool:
-        """A prize brought in asleep, her hull kept, who lies at her anchor till the prize court
-        has sat on her, as she does awake (carried fault 221). Done with the sea in the minute
-        she anchored, she took the court's day with her. Woken, she rides at the anchor her far
-        body let go (`crews._to_full`)."""
+        """A prize brought in asleep, her hull kept, or a ship retaken with salvage due on her,
+        who lies at her anchor till the prize court has sat on her, and has paid what it kept
+        back, as she does awake (carried faults 221 and 372). Done with the sea in the minute she
+        anchored, she took the court's day with her. Woken, she rides at the anchor her far body
+        let go (`crews._to_full`)."""
         from freesail.world.prizes import is_prize, record_of
 
-        prize = getattr(self.vessel, "crew", None) is not None and is_prize(self.vessel)
-        return prize and not (record_of(self.vessel) or {}).get("court")
+        rec = record_of(self.vessel) or {}
+        salvage = rec.get("recaptor") and not rec.get("no_court_said")
+        if getattr(self.vessel, "crew", None) is None or not (is_prize(self.vessel) or salvage):
+            return False
+        return not rec.get("court") or rec.get("reserved_due") is not None
 
     def _land_the_catch(self, port_id: str) -> None:
         """The fisherman home (package 56): her catch sold at her port's fish quay at the

@@ -18,6 +18,7 @@ from freesail.core import replay
 from freesail.ship.parts import SailState
 from freesail.world import brains as B
 from freesail.world import captains as C
+from freesail.world import prizes as P
 from freesail.world import squadrons as Q
 from freesail.world.crews import demote, mirror_far
 from freesail.world.geo import Position, bearing_and_distance, destination
@@ -347,8 +348,8 @@ def _the_captor_stands_out(hour, wind_from):
     return w, prize
 
 
-def _rides_in_the_road(w, prize):
-    road = w.dealings.ports["falmouth"].outer_road.position
+def _rides_in_the_road(w, prize, mark="outer_road"):
+    road = getattr(w.dealings.ports["falmouth"], mark).position
     assert prize.vessel in w.vessels.vessels and not prize.vessel.done
     assert not prize.ship.extra.get("aground")
     off = bearing_and_distance(prize.vessel.position, road)[1]
@@ -477,9 +478,32 @@ def test_fault_221_a_prize_let_go_and_joined_again_is_a_prize_of_the_set(off_fal
     assert vid in sq.members and vid in sq.prizes
     w.run(120)
     assert prize.captain.state == "in company"
+    # an older save has the marks of her passage on him yet; let go, he lays his own afresh
+    prize.captain.legs = [C.Leg("an older save's", prize.position, "sea", 0.5)]
     _brought_to_it(w, prize, "off her port")
     w.run(60)
     assert vid not in sq.members and prize.captain.let_go_for("falmouth") == C.PRIZE
+    assert "an older save's" not in [leg.words for leg in prize.captain.legs]
+
+
+def _brought_in_asleep(w, prize, mark="outer_road"):
+    """Put to far detail with a mile to go, she comes to her anchor in Falmouth's outer road, or
+    the anchorage, and the court's day is set on her there: the port's jobs for it."""
+    prize.captain.leg_i = max(0, len(prize.captain.legs) - 1)  # the sea mark passed
+    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
+    demote(w, prize.vessel)
+    road = getattr(w.dealings.ports["falmouth"], mark).position
+    prize.vessel.position = destination(road, 165.0, 1.0 * units.NAUTICAL_MILE)
+    prize.vessel.plan = prize.vessel.plan[-2:]  # her last leg, and the anchor
+    w.run(1200)
+    return _the_courts_day(w, prize, mark)
+
+
+def _the_courts_day(w, prize, mark="outer_road"):
+    assert not prize.awake and _rides_in_the_road(w, prize, mark)
+    jobs = [j for j in prize.dealings.jobs if j.kind == "prize_court"]
+    assert len(jobs) == 1 and jobs[0].due_tick == prize.vessel.prize["court_due"]
+    return jobs
 
 
 def test_fault_372_the_court_sits_on_a_prize_who_came_in_asleep_and_she_is_struck_off(off_falmouth):
@@ -488,15 +512,8 @@ def test_fault_372_the_court_sits_on_a_prize_who_came_in_asleep_and_she_is_struc
     as any ship come in to her port is. OLD (76922d3c): done with the sea in the minute she
     anchored; and awake or asleep, no court ever found her (carried fault 372)."""
     w, prize, _sq = _let_go(off_falmouth)
-    vessel, road = prize.vessel, w.dealings.ports["falmouth"].outer_road.position
-    prize.captain.leg_i = 1  # the sea mark passed, and a mile to go
-    w.scenario.crewed = {"range_nm": -2.0}  # every ship beyond it
-    demote(w, vessel)
-    vessel.position = destination(road, 165.0, 1.0 * units.NAUTICAL_MILE)
-    w.run(1200)
-    assert not prize.awake and _rides_in_the_road(w, prize)
-    jobs = [j for j in prize.dealings.jobs if j.kind == "prize_court"]
-    assert len(jobs) == 1 and jobs[0].due_tick == vessel.prize["court_due"]
+    vessel = prize.vessel
+    jobs = _brought_in_asleep(w, prize)
     purse = w.purse.pounds
     jobs[0].due_tick = w.clock.tick + 90
     w.run(60)
@@ -506,6 +523,97 @@ def test_fault_372_the_court_sits_on_a_prize_who_came_in_asleep_and_she_is_struc
     paid = [e.text for e in w.log if e.kind == "prize.money"]
     assert len(paid) == 1 and f"paid at Falmouth for the {PRIZE}, condemned" in paid[0]
     assert vessel.done and vessel not in w.vessels.vessels
+
+
+def test_fault_372_a_day_gone_by_with_no_sentence_is_set_again(off_falmouth):
+    """A prize whose court's day is past, with no sentence on her and nothing left to pass one,
+    as a save of 76922d3c may have her: the court sits seven days on, and her captor is paid.
+    While the day is to come, or its job is in hand, it is not set twice. OLD (590287e1): no
+    court ever sat on her, and nothing was said."""
+    w, prize, _sq = _let_go(off_falmouth)
+    rec, jobs = prize.vessel.prize, _brought_in_asleep(w, prize)
+    prize.dealings.jobs.remove(jobs[0])
+    w.run(120)
+    assert not prize.dealings.jobs  # the day is to come yet
+    rec["court_due"] = w.clock.tick
+    w.run(120)
+    jobs = _the_courts_day(w, prize)
+    assert jobs[0].due_tick > w.clock.tick + 6 * 86400
+    said = [e.text for e in prize.log if e.kind == "prize.court_sits"]
+    assert len(said) == 2 and said[1].endswith("will sit on her in 7 days.")
+    purse = w.purse.pounds
+    jobs[0].due_tick = rec["court_due"] = w.clock.tick + 90
+    w.run(120)
+    assert prize.vessel.prize["court"]["sentence"] == "condemned" and w.purse.pounds > purse
+    assert len([e for e in prize.log if e.kind == "prize.court_sits"]) == 2
+
+
+def test_fault_372_a_prize_of_war_asleep_lies_there_till_the_reserved_fourth_is_paid(off_falmouth):
+    """The fourth the court keeps back with a later sentence is paid from her own minute. OLD
+    (590287e1): she was gone from the sea five minutes after the first, and it was never paid."""
+    w, prize, _sq = _let_go(off_falmouth)
+    prize.vessel.prize["role_was"] = "privateer"
+    jobs = _brought_in_asleep(w, prize)
+    jobs[0].due_tick = w.clock.tick + 30
+    w.run(900)
+    account = prize.vessel.prize["court"]
+    assert account["reserved"] > 0 and _rides_in_the_road(w, prize)
+    purse = w.purse.pounds
+    prize.vessel.prize["reserved_due"] = w.clock.tick
+    w.run(60)
+    assert w.purse.pounds == purse + account["reserved"]
+    w.run(300)
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+def _retaken(w, prize):
+    """The prize, taken when she was bound for Falmouth, retaken by the player's ship, who is
+    of her own nation again for it."""
+    prize.vessel.prize["intent_was"] = "bound for Falmouth"
+    prize.vessel.prize["nation_was"] = "britain"
+    P.retake(w, prize.vessel, by="the Amazon coming up", how="retaken", captor=w.players.vessel)
+    assert not P.is_prize(prize.vessel)
+
+
+def test_fault_372_a_ship_retaken_who_comes_in_asleep_lies_there_for_her_salvage(off_falmouth):
+    """OLD (590287e1): the salvage court's day was set, and she was gone from the sea within five
+    minutes of it: her recaptor was never paid."""
+    w, prize, _sq = _let_go(off_falmouth)
+    _retaken(w, prize)
+    jobs = _brought_in_asleep(w, prize, "anchorage")
+    assert jobs[0].payload["salvage"]
+    purse = w.purse.pounds
+    jobs[0].due_tick = w.clock.tick + 30
+    w.run(60)
+    assert prize.vessel.prize["court"]["sentence"] == "salvage" and w.purse.pounds > purse
+    w.run(300)
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+def test_fault_372_a_ship_retaken_where_no_court_sits_for_it_is_gone_in_as_before(
+    off_falmouth, monkeypatch
+):
+    """A port shut to her recaptor's nation has no court for her salvage: nothing is waited for."""
+    w, prize, _sq = _let_go(off_falmouth)
+    _retaken(w, prize)
+    monkeypatch.setattr(type(w.ports), "stance", lambda self, port, nation: "closed")
+    with pytest.raises(AssertionError):
+        _brought_in_asleep(w, prize, "anchorage")
+    assert [e.kind for e in prize.log if e.kind.startswith("prize.")][-1] == "prize.no_court"
+    assert prize.vessel.done and prize.vessel not in w.vessels.vessels
+
+
+def test_fault_221_a_prize_let_go_and_retaken_is_a_prize_let_go_no_more(off_falmouth):
+    """Awake and asleep her way is any ship's into the port, to its anchorage. OLD (590287e1):
+    given back to her own people, she was still taken no farther than the outer road."""
+    w, prize, _sq = _let_go(off_falmouth)
+    assert prize.captain.let_go_for("falmouth") == C.PRIZE
+    _retaken(w, prize)
+    assert prize.captain.let_go_for("falmouth") is None
+    prize.vessel.brain._plan()
+    assert prize.vessel.plan[-2][2] == "Carrick Road"
+    w.run(120)
+    assert prize.captain.legs[-1].words == "Carrick Road"
 
 
 def test_fault_221_let_go_in_stays_her_course_is_shaped_when_she_is_about(off_falmouth):
