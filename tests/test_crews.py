@@ -1195,6 +1195,41 @@ def test_a_far_ship_whose_captain_is_paused_is_not_traded_sailed_or_put_out(inte
     as_she_was()
 
 
+@pytest.mark.parametrize("how", ["paused", "lent"])
+def test_a_far_ship_that_reaches_her_last_mark_under_a_paused_captain_lies_to_there(how):
+    """The door's reader on c60ee3da (nudge 607): a course runs out by its last mark being reached,
+    and there too she was put out of the world where the holder of her captain's station had not
+    the deck. The test beside this one only empties her plan."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply, tools
+    from freesail.agents.agent import captain as captain_station
+
+    w = hove_to_world()
+    v = put(w, "merchant brig", "britain", "49 10 N 6 20 W", "bound for Falmouth", name="Nancy")
+    w.world_order('ship "Nancy": intent wait here')
+    _, crew = K.station_world(w, "Nancy")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, captain_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    mark = v.position.advanced(180.0, 0.3 * 1852.0)  # to leeward of her, a few minutes off
+    v.plan = [("to", mark, "the mark")]
+    if how == "paused":
+        h.pause("a test")
+    else:
+        tools.call(crew, "captain", "hand_over", {"note": "to sleep"})
+    assert crew.shape == "far" and not v.station_held()
+    for _ in range(30):
+        w.run(60)
+        if v.done or v.plan[:1] != [("to", mark, "the mark")]:
+            break
+    assert not v.done and v in w.vessels.vessels
+    assert v.plan[:1] == [("lie_to", float("inf"))]
+    assert K.bearing_and_distance(v.position, mark)[1] < 0.2 * 1852.0
+    w.run(60)
+    assert [e.text for e in crew.log if e.kind == "plan.ended"][
+        -1:
+    ] != []  # for him, when he is back
+
+
 def _drawn_and_held(station="captain"):
     """A ship the business drew, asleep far from us, a model at `station` in her: (the world, her
     body, her World, the harness)."""
