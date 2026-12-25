@@ -244,3 +244,15 @@ Built, and **not yet named**: it waits for the ships session's merged tip, to be
 **A fault of my own, found and mended before this was pushed.** The game first looked at a cut's figure and not at whether the field was there, so a cut after 0 seconds was taken for an empty reply; where the captain's question had just opened the model's turn, it closed that turn unanswered. An older test failed 5 times in 16 on my tree and not once in 16 on the trunk, which is how it showed. Mended, it passed 24 of 24, and a test now holds that very case.
 
 **Planted faults:** ten, one at a time (every cut believed; a wait's own end counted as a cut; the killed program not worked out; and the like). All ten are caught.
+
+### A captain seated again has the ship (part of carried fault 388)
+
+The ships session's finding, tried here on the trunk (92c2adec) and so: in a ship whose captain has an intent, the captain's station let go and taken again came back without the deck, `captain.seated` was False, and the rules' captain commanded her beside the seated one until the latter's first order. `start` gives a captain the ship by right of the station; `_reseat_now` did not.
+
+Now it does, by the same few lines (`Harness._has_the_ship`, taken out of `start`), whoever is seated again, and the log says so as at the first seating.
+
+**Old saves replay as they were played.** The act in the transcript carries a mark that this captain has the ship; an act without the mark, from a save made before, is replayed without it. A test takes the mark away and looks.
+
+Three tests, `tests/test_captain.py`. All three fail on the trunk: two at the ship, the third because there is no mark there to take away.
+
+**An officer seated again loses nothing of this kind.** The officer does lose the deck, and with it the captain's grants, allowances and general authority, and a question or word not yet answered (0.3). But nobody commands beside an officer: the deck goes back to the captain, whose it is to give, and the officer is told so. That is the seating's rule (package 37), and what makes it a loss is that a cut is taken for a leaving, which is step 2 (b). The master, the lookout, the watcher and the passenger have no deck to lose.

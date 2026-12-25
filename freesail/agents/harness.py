@@ -385,6 +385,8 @@ HANDOVER_KEEP_TURNS = 6
 # came first at a high compression is retired); the driver measures the minutes on its own
 # clock and reports them through `check_unattended`.
 WELFARE_UNATTENDED_REAL_S = 600
+# What the act of a captain seated again carries (package 152; `Harness.door_act`)
+WITH_THE_SHIP = "with the ship"
 
 # Routine lines a sample carries at most, the most recent kept; notable and urgent lines
 # are all kept (judgement: a glass at sea is some tens of routine lines, and `read_log`
@@ -1048,21 +1050,7 @@ class Harness:
             data={"station": self.station.name, "policy": self.policy.save()},
         )
         if self._is_captains and not self.conversation:
-            # the captain's station has the deck by right of the station (package 40;
-            # spec M6 §3): his from the moment he is seated, and the rules-based captain
-            # stands aside until his door is silent
-            a = self.agent
-            a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
-            a.deck_lost, self._deck_was = "", None
-            self._sync_captain()
-            world.record(
-                Severity.NOTABLE,
-                "agent.deck",
-                f"The captain's station has the deck ({self.station.person}); the ship is "
-                "commanded from it, by direct orders and by the book.",
-                actor=self.actor,
-                data={"station": self.station.name, "deck": "given", "by": "the station"},
-            )
+            self._has_the_ship()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         if self._is_directors:
@@ -1073,6 +1061,23 @@ class Harness:
         if not self.conversation:  # a conversation's first turn is what the caller puts
             self._pass_kept_words()
             self._sample("the start")
+
+    def _has_the_ship(self) -> None:
+        """The captain's station has the deck by right of the station (package 40; spec M6
+        §3): his from the moment he is seated, and the rules-based captain stands aside
+        until his door is silent."""
+        a, world = self.agent, self.world
+        a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
+        a.deck_lost, self._deck_was = "", None
+        self._sync_captain()
+        world.record(
+            Severity.NOTABLE,
+            "agent.deck",
+            f"The captain's station has the deck ({self.station.person}); the ship is "
+            "commanded from it, by direct orders and by the book.",
+            actor=self.actor,
+            data={"station": self.station.name, "deck": "given", "by": "the station"},
+        )
 
     @property
     def _is_captains(self) -> bool:
@@ -3558,7 +3563,12 @@ class Harness:
         Package 117 adds "left_after" (`reason` the reason, `by` how, `final` as with
         "leave"): the token or `opt_out` sent at a station already released, by the
         identity that held it, which is made on a released station like a reseat; its
-        leaving is kept as a withdrawal (`heard_after_release`)."""
+        leaving is kept as a withdrawal (`heard_after_release`).
+
+        Package 152: "reseat" at the captain's station carries `note` (`WITH_THE_SHIP`),
+        that he has the ship from his seating as at the first (carried fault 388). It is in
+        the entry, so that a save from before it, whose captains seated again had her only
+        from their first order, is replayed as it was played."""
         if self.agent.released and act not in ACTS_ON_A_RELEASED_STATION:
             return None
         world = self.world
@@ -3583,12 +3593,14 @@ class Harness:
             entry["final"] = True
         if note and act == "shelve":
             entry["note"] = note  # package 45c: recorded only when given
+        if note and act == "reseat":
+            entry["note"] = note  # package 152: a captain seated again has the ship
         self.transcript.append(entry)
         if act == "reseat":
             # a released station seated again (package 37; 37g: by the same identity or
             # another): `reason` is the identity, `by` the door's key; the model is the
             # caller's to set
-            return self._reseat_now(reason, by)
+            return self._reseat_now(reason, by, ship=bool(note))
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
@@ -4325,10 +4337,11 @@ class Harness:
             self.save_fn = save
         if door_note is not None:
             self.door_note = door_note
-        self.door_act("reseat", identity, door)
+        ship = WITH_THE_SHIP if self._is_captains and not self.conversation else ""
+        self.door_act("reseat", identity, door, note=ship)
         return f"The {st.name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
-    def _reseat_now(self, identity: str, by: str) -> None:
+    def _reseat_now(self, identity: str, by: str, ship: bool = False) -> None:
         a = self.agent
         world = self.world
         left = a.released_reason
@@ -4399,6 +4412,8 @@ class Harness:
             f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
             kind="agent.stationed",
         )
+        if ship:
+            self._has_the_ship()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         self._refresh_station()

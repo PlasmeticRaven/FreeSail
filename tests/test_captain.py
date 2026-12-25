@@ -33,6 +33,7 @@ from freesail.agents.agent import (
     voyage_words,
 )
 from freesail.agents.fake import captain_of_the_ship, officer_of_the_watch
+from freesail.agents.harness import WITH_THE_SHIP
 from freesail.agents.model import OPERATOR
 from freesail.agents.seat import SEAT_KIND, PlayerSeat, seat_actor, seat_of, seat_player
 from freesail.api.session import make_world, ship_factory
@@ -508,6 +509,54 @@ def test_a_game_with_the_captain_seated_saves_and_replays_to_the_same_digest(tmp
     assert copy.log.digest() == world.log.digest()
     assert copy.agents[CAPTAIN].agent.words() == h.agent.words()
     assert copy.captain.to_dict() == world.captain.to_dict()
+
+
+def who_has_the_ship(world: World) -> tuple[Any, ...]:
+    cap, a = world.captain, world.agents[CAPTAIN].agent
+    return (a.has_deck, a.deck_lost, cap.seated, cap.stand_in, cap.commands)
+
+
+@pytest.mark.parametrize("identity", ["the fake", "another-made-up-model"])
+def test_a_captain_seated_again_has_the_ship_as_at_the_first_seating(tmp_path, identity):
+    """Package 152 (carried fault 388; the ships session's finding of 25 December): a
+    captain's station let go and taken again had not the deck, and the rules' captain went
+    on commanding beside him until his first order. He has her from his seating, whoever
+    he is, as `start` gives her; and the game replays so."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    at_first = who_has_the_ship(world)
+    assert at_first == (True, "", True, False, False)
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    assert who_has_the_ship(world)[2:] == (False, False, True)  # the rules' captain has her
+    h.reseat(Fake([""], loop=True), identity=identity)
+    assert who_has_the_ship(world) == at_first
+    world.run(60)  # no order of his given
+    assert who_has_the_ship(world) == at_first
+    given = [e for e in world.log if e.kind == "agent.deck" and e.data.get("by") == "the station"]
+    assert len(given) == 2  # said in the log at each seating
+    data = json.loads(json.dumps(world.save()))
+    copy = replay.replay(data, ship_factory)
+    assert copy.log.digest() == world.log.digest()
+    assert who_has_the_ship(copy) == at_first
+
+
+def test_a_save_from_before_replays_its_captains_seated_again_as_they_were(tmp_path):
+    """Its act has no word of the ship, and the replay gives him none: the deck comes to
+    him with his first order, as it did in that game."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    h.reseat(Fake([""], loop=True))
+    world.run(60)
+    data = json.loads(json.dumps(world.save()))
+    (act,) = [e for e in data["agents"][0]["transcript"] if e.get("door") == "reseat"]
+    assert act.pop("note") == WITH_THE_SHIP
+    copy = replay.replay(data, ship_factory)
+    assert who_has_the_ship(copy)[:3] == (False, "", False)
 
 
 # ---------------------------------------------------------------------------
