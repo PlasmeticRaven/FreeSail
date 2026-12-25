@@ -1,6 +1,8 @@
-# The reader's twenty-sixth verdict: the sleeper woken (carried fault 314, 896f9194)
+# The reader's twenty-sixth verdict: the sleeper woken (carried fault 314, ca08150a)
 
 Read on Python 3.11.18 at two tips. The whole was read and played at 87dfbf87 (stage d99a00f7, tree f8db8e28), beside 1aa389dc and the trunk 7afeecb5. The two commits above it, 7b73af9c and 896f9194, were read and played on the stage 33a2b383 (tree f293c1b4). A line marked **[tip]** was seen at 896f9194. OBSERVED unless I say READ or INFERRED. Every model was a stand-in, and no agent program was started.
+
+**Brought up to ca08150a**, one commit above 896f9194: four lines in `freesail/core/extra_stores.py` and nothing else. **The row is true:** the mark is there while the order is carried out and gone after it, for two orders obeyed and two refused. On ca08150a itself: `tests/test_extra_stores.py`, 15 passed; `tests/test_stays_below.py`, 48 passed. What follows holds unchanged.
 
 **PASS WITH FINDINGS: no must, three shoulds, four mays.** My three musts and my should of the last reading are closed, each by the scene that found it.
 
@@ -89,6 +91,8 @@ So the mark's three places (the save, the load by replay, the load by checkpoint
 **S2. The same coming on deck is played into older games.** *[tip]* A trunk save: a consort's model captain went below and was stood down; five hours were played. In play the captain stayed in the cabin until the day's work was done, tick 9000. Replayed by the transcript, the log has "Mr Bradley came on deck." at tick 7200, which the game never had. The older rule's mark is not asked here. By the acts I saw no such line, and by the checkpoint the played ticks are not played again. *Least mend:* `comes_up_by_himself` does nothing in ticks before `wakes_below_from`.
 
 **S3. Four plants change what the game does and have no test**: three at 87dfbf87, to which the last commits add none, and one at the tip. The one at the tip: a trunk save whose model officer went below first, slept and was called. The officer wakes in the gunroom, and the tip replays it so by both roads, the same log *[tip]*; the code is right, and only a test is wanting. The seated person is the easy one: the urgent-line test asked again with `seat_player`. The other two were in my last reading's table. The scene is a model asleep below that speaks its own word (`door_act("speak", ...)`): it wakes in the gunroom, but loaded by its acts, under either plant, it is on the quarterdeck and the game parts later. Without the plants it is the same by every road.
+
+Against the trunk: S1 and S2 come with this change, which first brings that captain up. S3 is tests alone. None is grave.
 
 ## MAY
 
@@ -365,4 +369,10 @@ if sys.argv[1]=="make":
 else:
     d=json.load(open(p))
     for road in (replay.BY_ACTS,replay.BY_TRANSCRIPT): w=replay.replay(json.loads(json.dumps(d)),ship_factory,road=road); q=w.stations.holder("officer of the watch"); print(road,q.where,repr(q.needs.asleep),w.log.digest()[:10])
+# ---- l26.py
+from p20 import *
+from freesail.core.world import FROM_HIS_COT as F
+for o in ("set the jib","wear ship","chase the Nobody","steer nowhere at all"):
+    w=at_sea("topsail-schooner",13); w.submit("how am i"); w.run(4*3600); w.submit("sleep"); w.run(60); seen=[]; h=w.ship.handle_order; w.ship.handle_order=lambda t:(seen.append(F in w.ship.extra),h(t))[1]
+    print(say(w,o)[:120],"| held while carried out",seen,"| left after",F in w.ship.extra)
 ```
