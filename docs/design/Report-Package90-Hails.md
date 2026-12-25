@@ -905,3 +905,7 @@ the joined tip at 7f56cdb0 and the outside door at eae7ab29, no conflict; packag
 
 **To its readers:** what was served, old beside new, is in entries 2, 3 and 7.4, with S1 above; every caller
 of the one rule is in 7.2, and the fault of abc79256 in entry 9.
+
+**10.4, at 08:04 UTC: the four files that had not been run since 2e01d186 are read on 9760484f itself.**
+`test_standing`, `test_director_limits`, `test_world_orders` and `test_primer`, with `test_director`, whole, with the
+slow tests: **1,508 passed, none failed.** So every file of 10.2 has now been read on 75c7daae or on 9760484f.
