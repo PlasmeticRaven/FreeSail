@@ -1063,3 +1063,27 @@ def test_a_hosts_captains_word_is_no_leave_for_a_visitors_own_ship_and_ends_none
     assert w.submit(f"send the boat to the X for {man.name}").kind != "order.rejected"
     _run_until(w, lambda: man.hull == w.own.id and not w.dealings.boat.away, 2.0)
     assert h.station.name == "officer of the watch" and stands(h) == ["tack ship"]
+
+
+def test_a_prize_master_of_an_older_save_is_told_of_no_leave_that_has_lapsed(tmp_path):
+    """The officer's reader on de02c661 (nudge 574): our officer had leave from his captain, and is
+    given a prize. An older build's save of it said, "Leave the captain had given the captain has
+    lapsed: tack ship; set the royals": he is a captain now, and needs none."""
+    from freesail.world import prizes, reports
+    from tests.test_knowledge import _of_an_older_build
+
+    w, _boat, hull = _brig_alongside()
+    h, man = _an_officer_of_ours(w)
+    w.submit(f"tell the {h.station.name} to set the royals")
+    w.submit("you may tack ship")
+    prizes._put_master(w, man, w.own, hull, {})
+    assert h.station.name == "captain" and h.world is hull
+    _of_an_older_build(w, h.agent, ["tack ship"], ["set the royals"])
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert not [x for x in report.words if "lapsed" in x], report.words
+    again = copy.hulls[hull.id].agents["captain"]
+    assert again.agent.leaves == [] and not [n for n in again.agent.notices if "lapsed" in n]
+    assert reports.heard_at_load(copy) == []

@@ -994,6 +994,7 @@ def heard_at_load(world: Any) -> list[str]:
     """For the door that loads a checkpoint: every station whose leave is from before it was kept as
     he spoke has his words heard again there and then, and what lapses by it is said, to the player
     and to the station."""
+    from freesail.agents.agent import CAPTAIN
     from freesail.world.movement import hull_of, is_a_visitors, own_post
 
     out = []
@@ -1008,6 +1009,9 @@ def heard_at_load(world: Any) -> list[str]:
             home, post = own_post(h)
             ship = getattr(hull_of(world, home), "ship", ship)
             name = post.name
+        if name == CAPTAIN:  # a prize's master, given leave as our officer: he needs none now
+            a.end_leave()
+            continue
         lapsed, taken_again = _heard_again(ship, a, name)
         if lapsed:
             why = (
