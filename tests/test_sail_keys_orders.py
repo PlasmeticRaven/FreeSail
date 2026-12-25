@@ -792,20 +792,26 @@ def test_the_door_reads_a_name_by_the_lookouts_own_reading():
 def test_the_typed_prompt_refuses_a_name_not_had_however_it_is_spelt(spelt):
     """The typed prompt's own door (`ui.console`): the same guess typed there is refused in the
     words the line is refused in on a sea where no ship is called so, printed to the one who
-    typed it; nothing is done and nothing of it goes into the log."""
+    typed it, once; nothing is done, and the log holds of it what it holds on that other sea
+    (carried fault 175: before it the guess was written nowhere, and the log told the two
+    apart)."""
     import io
 
     from freesail.ui.console import Console
 
     a, b = _sea(WORDS, NEAR_NM), _sea(OTHERS, NEAR_NM)
-    done, logged = len(a.log.of_kind("helm.set")), len(a.log.of_kind("order.rejected"))
+    done, logged = len(a.log.of_kind("helm.set")), len(a.log.all())
+    theirs = len(b.log.all())
     for form in ODD_FORMS:
         line = form.format(spelt)
         out = io.StringIO()
         Console(a, out=out).handle_line(line)
-        assert b.submit(line).text in out.getvalue(), (line, out.getvalue())
+        refusal = b.submit(line).text
+        assert out.getvalue().count(refusal) == 1, (line, out.getvalue())
     assert len(a.log.of_kind("helm.set")) == done and not a.log.of_kind("bearing.taken")
-    assert len(a.log.of_kind("order.rejected")) == logged
+    assert [(e.kind, e.text, e.actor, e.data) for e in a.log.all()[logged:]] == [
+        (e.kind, e.text, e.actor, e.data) for e in b.log.all()[theirs:]
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -976,3 +982,177 @@ def test_a_posted_sheets_order_is_asked_at_its_firing_too():
     kinds = [k for k, _t in _of_the_book(a)]
     assert "order.rejected" in kinds and "helm.set" not in kinds, _of_the_book(a)
     assert _of_the_book(a) == _of_the_book(b)
+
+
+# ---------------------------------------------------------------------------
+# 10: a guess is answered, and written, as a name of no ship is (carried fault 175)
+# ---------------------------------------------------------------------------
+
+EVERY_FORM = (
+    *KEYED.values(),
+    "pull for {}",
+    "come alongside {}",
+    "give chase to {}",
+    "what is the bearing of {}",
+)
+
+
+def _asked_at(door: str, w: Any, line: str) -> tuple[Any, ...]:
+    """The order given at a door, and all that the one who asked can read of it afterwards: the
+    answer, the lines written in the log (whole: kind, words, actor, data) and in the journal."""
+    import io
+
+    from freesail.ui.console import Console
+
+    log, journal = len(w.log.all()), len(w.journal)
+    if door == "the page":
+        answer = _at_the_page(w, line).text
+    elif door == "a station":
+        answer = _at_the_station(w, line)
+    else:
+        out = io.StringIO()
+        Console(w, out=out).handle_line(line)
+        answer = out.getvalue()
+    wrote = [(e.kind, e.text, e.actor, e.data) for e in w.log.all()[log:]]
+    return answer, wrote, w.journal[journal:]
+
+
+@pytest.mark.parametrize("door", ["the page", "a station", "the typed prompt"])
+@pytest.mark.parametrize("nm", [NEAR_NM, 40.0], ids=["in sight", "40 miles off"])
+def test_a_guess_reads_afterwards_as_a_name_of_no_ship_does(door, nm):
+    """The lead's measure for carried fault 175: after a guess at a sail by a name the deck has
+    not had, nothing the asker can read in the game may differ from a name of no ship. Before
+    the mend the answer told for the hail, the boat and `the bearing of`, and the log for most
+    forms (the door's refusal was written nowhere, the game's was logged). Every form that
+    takes a sail's name, at each door, in sight and out: the answer, the log and the journal
+    are those of the same words on a sea where no ship is called so."""
+    for form in EVERY_FORM:
+        line = form.format("the Fly")
+        ours = _asked_at(door, _sea(WORDS, nm), line)
+        theirs = _asked_at(door, _sea(OTHERS, nm), line)
+        assert ours == theirs, line
+        assert ours[1], f"nothing was written of {line!r} on either sea"
+
+
+def test_a_guess_is_tried_on_a_copy_and_does_nothing_to_the_game():
+    """The answer is the game's own, got on a copy let go: with the Fly in sight and not named,
+    no order that guesses at her moves the helm, takes her bearing, hails her or sends a boat,
+    and her name is no more had after than before."""
+    w = _sea(WORDS, NEAR_NM)
+    (fly,) = [v for v in w.vessels.vessels if v.name == "Fly"]
+    done = {k: len(w.log.of_kind(k)) for k in ("helm.set", "bearing.taken", "order.accepted")}
+    inputs = len(w.inputs)
+    for form in EVERY_FORM:
+        _at_the_page(w, form.format("the Fly"))
+    assert {k: len(w.log.of_kind(k)) for k in done} == done
+    assert not sail_keys.name_known(w, fly)
+    # each kept as a line under the asker's actor, and no order of them among the inputs
+    # (a form the door lets by is the game's own to refuse, and is kept as the order it was)
+    kept = w.inputs[inputs:]
+    assert len(kept) == len(EVERY_FORM)
+    lines = [e["line"] for e in kept if "line" in e]
+    assert len(lines) >= len(KEYED) and all(line["actor"] == "captain" for line in lines)
+
+
+@pytest.mark.parametrize("why", ["no copy can be made", "the world is itself a copy"])
+def test_where_no_copy_can_be_tried_the_doors_old_sentence_stands_and_nothing_is_written(
+    monkeypatch, why
+):
+    """The fall-back, said in the report as a leak that stands: the door's one sentence, to the
+    asker alone, and nothing in the log, the journal or the inputs."""
+    from freesail.core import replay
+
+    w = _sea(WORDS, NEAR_NM)
+    if why == "no copy can be made":
+        monkeypatch.setattr(replay, "trial_copy", lambda *_a, **_k: None)
+    else:
+        w.__dict__["dry_run"] = True
+    before = len(w.log.all()), len(w.journal), len(w.inputs)
+    e = _at_the_page(w, "hail the Fly: what ship is that?")
+    assert e.kind == "order.rejected" and "Nothing in sight answers to 'fly'" in e.text
+    assert (len(w.log.all()), len(w.journal), len(w.inputs)) == before
+
+
+def test_a_guess_by_a_key_keeps_the_doors_own_words_and_is_written_nowhere():
+    """A key is the door's own word for a sail and no sea without her has it: its refusal is
+    the door's, as before, and is not tried on a copy nor written."""
+    w, a, _b = _two_like()
+    before = len(w.log.all()), len(w.journal), len(w.inputs)
+    key = sail_keys.key_of(w, a.id)
+    e = _at_the_page(w, f'standing order "x": at sunset then chase {key}')
+    assert e.kind == "order.rejected" and "A standing order cannot name a sail" in e.text
+    assert (len(w.log.all()), len(w.journal), len(w.inputs)) == before
+
+
+@pytest.mark.parametrize("road", ["checkpoint", "replay"])
+def test_a_game_saved_after_a_guess_opens_with_the_same_log_and_nothing_parted(tmp_path, road):
+    """The lead's condition: a line written by the recorder alone was in no list of the save, and
+    a replay parted on it. The line the door has the game write is kept among the inputs under
+    the asker's actor, and a save made after it opens by its checkpoint and by a replay with the
+    same log and digest and nothing said to have parted; the guess's refusal is in the loaded
+    log as the game's own refusal of a name of no ship is."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/encounter.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(600)
+    (renard,) = [v for v in w.vessels.vessels if v.name == "Renard"]
+    assert not sail_keys.name_known(w, renard)
+    guess = _at_the_page(w, "hail the Renard: what ship is that?")
+    made_up = _at_the_page(w, "hail the Qwerty: what ship is that?")
+    assert guess.text.replace("Renard", "Qwerty") == made_up.text
+    w.run(60)
+    kinds = [("order" if "order" in e else "line") for e in w.inputs[-2:]]
+    assert kinds == ["line", "order"]  # what the save holds of each, said in the report
+    path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=road == "checkpoint")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.how == road and not any("parted" in words for words in report.words)
+    assert loaded.log.digest() == w.log.digest()
+    said = [(e.tick, e.actor, e.text, e.data) for e in w.log.of_kind("order.rejected")]
+    assert [(e.tick, e.actor, e.text, e.data) for e in loaded.log.of_kind("order.rejected")] == said
+    assert guess.text in [text for _t, _a, text, _d in said]
+
+
+def test_a_drivers_line_is_kept_and_read_as_it_always_was():
+    """An older build's save holds a driver's line with no actor: it is written as before, and a
+    driver's line of this build is kept in that same shape."""
+    from freesail.core.events import Severity
+
+    w = _sea(OTHERS, NEAR_NM)
+    w.record_driver(Severity.ROUTINE, "driver.note", "A line of the driver's.", {"n": 1})
+    entry = w.inputs[-1]
+    assert entry["line"] == {
+        "severity": "routine",
+        "kind": "driver.note",
+        "text": "A line of the driver's.",
+        "data": {"n": 1},
+    }
+    assert w.log.all()[-1].actor == "driver"
+
+
+def test_a_stations_guess_is_kept_as_that_stations_act_and_once():
+    """Where a station is acting, what the game writes of its guess is the station's act, kept as
+    every line of its acts is (`core.acts.line`), and not among the inputs besides: kept twice,
+    a replay would write it twice. One act, a line under the station's actor in the refusal's
+    words; on a sea with no such ship the same order is one act too, the order itself."""
+    from freesail.core import acts
+
+    kept = {}
+    for names in (WORDS, OTHERS):
+        w = _sea(names, NEAR_NM)
+        _at_the_station(w, "take a bearing of the land")  # the captain seated
+        inputs, done = len(w.inputs), len(w.station_acts)
+        acts._frames(w).append(acts._Frame("captain", True))  # as the station's harness acts
+        try:
+            answer = _at_the_station(w, "hail the Fly: what ship is that?")
+        finally:
+            acts._frames(w).pop()
+        assert len(w.inputs) == inputs
+        kept[names] = (answer, w.station_acts[done:])
+    (ours,), (theirs,) = kept[WORDS][1], kept[OTHERS][1]
+    assert kept[WORDS][0] == kept[OTHERS][0]
+    assert ours["line"]["actor"] == "the captain" and ours["line"]["text"] == kept[WORDS][0]
+    assert theirs["order"]["order"] == "hail the Fly: what ship is that?"

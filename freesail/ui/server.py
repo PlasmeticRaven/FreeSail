@@ -718,8 +718,18 @@ class Driver(FaultKeeper):
             given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None:
                 # in the game's own words, actor and data, then the snapshot, as its refusal
-                told = sail_keys.refused(self.world, text, guess, actor)
-                self._emit({"type": "event", "event": event_dict(told)})
+                # the game's own answer to a name nothing answers to (carried fault 175), by
+                # the road this order would have gone (the seat's, or the game's)
+                told = sail_keys.refused(
+                    self.world,
+                    text,
+                    guess,
+                    actor,
+                    give=(lambda w, said: w.player_seat.route(said)) if active else None,
+                )
+                if not sail_keys.in_the_log(self.world, told):
+                    # an answer for the asker alone: sent to the pages, kept nowhere
+                    self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
                 return told
