@@ -3193,26 +3193,82 @@ def test_an_older_save_hears_a_line_of_the_captains_book():
     assert not tools.told_order(w, s.station.name, "tack ship")
 
 
-@pytest.mark.parametrize("kind", ["agent.said", "agent.answered"])
-def test_an_older_save_hears_the_captains_answer_to_his_officer(kind):
-    """What else is in no list of the World's inputs: the answer of a model captain, or of the
-    player at the captain's seat, to what the officer asked. An older build kept it nowhere."""
+def test_an_older_save_hears_the_captains_answer_to_his_officer():
+    """What else is in no list of the World's inputs: a model captain's answer to what the officer
+    asked. An older build kept it nowhere but in the log."""
     w = world_at()
     s = _officer_seated(w)
     his, no = s.station.name, "No, do not tack ship"
     w.submit("you may tack ship")
     w.run(2)
-    data = {"question": "may I tack ship now", "station": "captain", "to": his, "text": no}
-    w.record("notable", kind, f"[captain] {no}", data=data)
+    data = {"question": "may I tack ship now", "station": "captain", "to": his}
+    w.record("notable", "agent.said", f"[captain] {no}", data=data)
     w.run(2)
     w.submit("you may wear ship")
     _of_an_older_build(w, s.agent, named=["tack ship", "wear ship"])
-    lapsed = reports.heard_at_load(w)
-    assert not tools.told_order(w, his, "tack ship") and tools.told_order(w, his, "wear ship")
     # a model's own words are not heard again (nudge 499), and what they may have ended is said
-    assert [("tack ship" in x, "wear ship" in x) for x in lapsed] == (
-        [(True, False)] if kind == "agent.said" else []
-    )
+    (lapsed,) = reports.heard_at_load(w)
+    assert "has lapsed: tack ship. The save is an older build's" in lapsed
+    assert not tools.told_order(w, his, "tack ship") and tools.told_order(w, his, "wear ship")
+
+
+ANSWERED = (
+    # what he had said before; the captain's answer to "may I tack ship"; whether the officer may
+    ("you may tack ship", "No, do not tack ship", False),
+    ("tell the officer to tack ship", "No, do not tack ship", False),
+    ("", "Yes, tack ship", True),
+    ("you may tack ship", "Yes, tack ship", True),
+)
+
+
+@pytest.mark.parametrize("before, answer, may", ANSWERED)
+def test_an_answer_of_the_captains_is_heard_in_a_replay_of_an_older_save(before, answer, may):
+    """The load's reader on 535fc8af (nudge 528), older than the round: a model captain's answer is
+    kept as a line, which the replay wrote in the log again and nobody heard; a leave he had taken
+    back in it stood."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    asked: list[int] = []
+
+    def asks_once(last, turns):
+        if asked or "the ship is commanded from it" not in str(last):
+            return reply("")
+        asked.append(1)
+        return reply("", call("submit_order", text="ask the captain whether I may tack ship"))
+
+    def answers(last, turns):
+        return reply("", call("answer", text=answer)) if last.get("question") else reply("")
+
+    s = Harness(w, officer(policy, world=w), Fake([asks_once], loop=True))
+    s.start()
+    his = s.station.name
+    if before:
+        w.submit(before)
+    w.run(2)
+    cap = Harness(w, captain(policy, 3600, world=w), Fake([answers], loop=True))
+    cap.start()
+    w.run(1300)
+    assert [e.text for e in w.log if e.kind == "agent.said" and answer in e.text]
+    assert tools.told_order(w, his, "tack ship") is may
+    data = json.loads(json.dumps(w.save()))
+    for older in (False, True):
+        if older:
+            _of_a_build_that_kept_no_leaves(data)
+        copy = replay.replay(data, ship_factory, road=replay.BY_ACTS)  # as an older build's is
+        assert copy.log.digest() == w.log.digest()
+        assert tools.told_order(copy, his, "tack ship") is may, older
+
+
+def _of_a_build_that_kept_no_leaves(d) -> None:
+    """What the older builds did not write in a station's acts, taken out of a save."""
+    if isinstance(d, dict):
+        for k in [k for k in d if str(k) in ("agent.leaves", "agent.bidden", "agent.ordered")]:
+            d.pop(k)
+    for v in d.values() if isinstance(d, dict) else d if isinstance(d, list) else ():
+        _of_a_build_that_kept_no_leaves(v)
 
 
 def test_an_older_save_hears_what_he_said_to_this_ships_officer_and_no_others():
@@ -3267,8 +3323,11 @@ def test_an_older_save_hears_the_words_of_the_second_the_station_was_taken_again
     s.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
     w.submit(f"tell the {his} to set the royals")
     w.submit("you may tack ship")
-    _of_an_older_build(w, s.agent, ["set the royals"], ["tack ship"])
-    assert reports.heard_at_load(w) == []
+    _of_an_older_build(w, s.agent, ["set the royals"], ["tack ship", "wear ship"])
+    # what the last holder had ended with him, as it does in play, and the load says so
+    (lapsed,) = reports.heard_at_load(w)
+    assert "has lapsed: wear ship. It was given before the station was last taken again" in lapsed
+    assert "does not show" not in lapsed
     assert s.agent.leaves_said() == ["set the royals", "tack ship"]
 
 

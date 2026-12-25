@@ -993,19 +993,25 @@ def heard_at_load(world: Any) -> list[str]:
                 continue
             if a.released:
                 continue  # nobody's, and what he allowed ended as it was left
-            lapsed = _heard_again(ship, a)
+            lapsed, taken_again = _heard_again(ship, a)
             if lapsed:
+                why = (
+                    "It was given before the station was last taken again, and ended with the one "
+                    "who had it then"
+                    if taken_again
+                    else "The save is an older build's, and does not show whether he took it back "
+                    "since"
+                )
                 said = (
                     f"Leave the captain had given the {h.station.name} has lapsed: "
-                    f"{'; '.join(lapsed)}. The save is an older build's, and does not show whether "
-                    "he took it back since. It is to be asked for again."
+                    f"{'; '.join(lapsed)}. {why}. It is to be asked for again."
                 )
                 out.append(said)
                 a.notices.append(said)
     return out
 
 
-def _heard_again(ship: Any, agent: Any) -> list[str]:
+def _heard_again(ship: Any, agent: Any) -> tuple[list[str], bool]:
     """The leave of a station whose checkpoint is from before it was kept as he spoke: what he was
     told in one list and what he was allowed by name in another, with nothing to say which came
     last. The log has each in its turn, whoever spoke for him: the captain at the prompt, a standing
@@ -1016,7 +1022,8 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     A model captain's words, his answers among them, are in neither list, and only the log shows
     that there were any: what was given before the last of them may have been taken back by it. That
     lapses, and so does whatever the log does not date (the lead's ruling of 24 December 2026: a
-    leave taken back never stands again after a load). Returns the orders whose leave has lapsed."""
+    leave taken back never stands again after a load). Returns the orders whose leave has lapsed,
+    and whether that is because the station has been taken again since."""
     from freesail.agents.agent import Grant
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
@@ -1030,7 +1037,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
     agent.allowances = {}
     if not left and not named:
-        return []
+        return [], False
     turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
     dated, unkept, taken_again = set(), False, False
     mine = str(getattr(getattr(agent, "station", None), "name", "") or "")
@@ -1050,9 +1057,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
         if e.kind == "agent.said" and answers and data.get("question"):
             unkept = True  # a model captain's answer to him, a word of his like any other
             break
-        if e.kind == "agent.answered" and answers:
-            turns.append(("told", None, str(data.get("text") or "")))  # the player's, at the seat
-        elif e.kind == "agent.told" and data.get("station") == mine:
+        if e.kind == "agent.told" and data.get("station") == mine:
             if data.get("speaker") == "captain":
                 unkept = True
                 break
@@ -1093,7 +1098,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
             else:
                 gone = [g for g in agent.grants if grant.key and g.key == grant.key]
                 disallow_by_name(ship, agent, grant, words, gone)
-    return lapsed
+    return lapsed, taken_again
 
 
 def _speaks_for_him(actor: Any) -> bool:

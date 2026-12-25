@@ -54,6 +54,7 @@ import contextlib
 import dataclasses
 import functools
 import importlib
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -463,6 +464,8 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
             subject=d.get("subject"),
             data=decode(d.get("data") or {}),
         )
+        if d["kind"] == "agent.said":
+            _answer_heard(world, decode(d.get("data") or {}), d["text"])
         return
     if "order" in entry:
         d = entry["order"]
@@ -505,6 +508,24 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         if kind in entry:
             applier(world, station, entry[kind])
             return
+
+
+def _answer_heard(world: Any, data: dict[str, Any], text: str) -> None:
+    """The captain's answer to what a station asked is his word to it like any other
+    (`harness.deliver_answer`), heard in the replay where the line of it stands: a save of a build
+    that kept no leave of it has none in its acts, and one taken back in an answer stood (the load's
+    reader on 535fc8af, nudge 528). One of this build has it in that station's own acts besides."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+    from freesail.world import reports
+
+    asker = str(data.get("to") or "")
+    if data.get("station") != CAPTAIN or not data.get("question") or not asker:
+        return
+    held = holder_of(world, asker)
+    if held is not None:
+        words = re.sub(r"^\[[^\]]*\]\s*", "", str(text))
+        reports.keep_captains_word(held.world.ship, held.agent, words, {"station": CAPTAIN})
 
 
 def _working_told(world: Any, station: str, payload: Any) -> None:
