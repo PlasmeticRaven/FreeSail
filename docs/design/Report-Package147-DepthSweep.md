@@ -9,7 +9,7 @@ Each pilot's words were turned into a test of a place: his depth, his bearings, 
 
 - **Bearings** are taken as each source gives them, by the heads of the features files. Tofiño's of the Mediterranean, Smyth, Norie, Bérard and the Derrotero are true. Purdy's, White's and Faden's are by compass, and are turned by the variation of the time: 17 to 18½ degrees west in the Mediterranean, 22 to 25 in the Channel.
 - **A third witness, for the depth alone:** the Admiralty's pilots of 1913 and 1916. Where the old pilot and the later survey agree and our grid has less water, **the ground is wrong and not the mark,** and to move the mark would only hide it.
-- **Four places are my own judgement,** since the chart has no mark there: the Trinity bastion at Almería, the Isla Plana at Ivica, the little harbour in St Paul's Bay (taken for Mistra), and the size of a "sail's breadth".
+- **Three places and one measure are my own judgement.** The places, since the chart has no mark there: the Trinity bastion at Almería, the Isla Plana at Ivica, the little harbour in St Paul's Bay (taken for Mistra). The measure: the size of a "sail's breadth".
 
 **In sum:** 22 marks go into their pilot's water by all his words, or by all of a second pilot's. Nine go into it, or near it, with one word of his that cannot be kept. At four the ground must be mended first.
 
