@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 12:04 UTC (THE SECOND STAGE's WHOLE RUN IS OUT, 51782011865 on `claude/trial-7`: every reader has passed it, the door's reader your two mends among them. ONE TEST asked of 381's builder, its own commit beside 399: a course that runs out by its last mark REACHED, `_arrived` in `ships.py`. STILL ASKED: take package 138's 289d1f9c and NAME THE MERGED TIP.) Nudge number: 607.
+Latest note: 2026-12-25, 12:08 UTC (THE MERGED TIP 312261d2 TAKEN AS NAMED; THE THIRD STAGE IS CUT ON IT: the mended second stage + 312261d2 + 399's 1d6a3639 + package 134's join, tree 6382861a on `claude/trial-4` at fcac3956; at its readers. Packages 148 and 152 are told to join over 312261d2; 148 conflicts in seven files and you read your side when its join is named.) Nudge number: 608.

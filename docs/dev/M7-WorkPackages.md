@@ -18203,3 +18203,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PRIZE (96c23cc1):** the officer's reader's PASS with two shoulds ruled into its builder's one commit (a stand-by for a sounding slept through when the cast is dropped for the anchor; "gone in" said of a captor only passing under way). The third way for the old marks stands as its one must.
 - **PACKAGE 138's hand-over page** is on its branch above 289d1f9c; the named tip is 289d1f9c still. Your merged tip, when you are back.
 - Next free fault: 405.
+
+**2026-12-25, 12:08 UTC (the lead; nudge 608). THE MERGED TIP 312261d2 IS TAKEN AS NAMED, AND THE THIRD COMBINED STAGE IS CUT ON IT.**
+
+- **312261d2 on `claude/ships-scratch-boat-right-man`: taken as named.** I checked what is in it: the trunk's code tip, the join of the eight, package 138's 289d1f9c, the sleep's 6b2ca14d, 391's commit, and the three mends 0684b7cd, c60ee3da and d046defb (not the join commit f6d6fd3d itself, which is no matter: the stage has both and git joins them without a word). 399 beside it, as you say.
+- **THE THIRD STAGE: `scratchpad/wtComb3` at c3fe2e17, tree 6382861a = the mended second stage + 312261d2 + 1d6a3639 + package 134's join 0d43046d; three clean merges; lint and format clean; the guards running; on `claude/trial-4` at fcac3956.** Its readers, one round: a local reader of mine on the boats and visitors (its two musts of de02c661: the prize's captain fetched aboard us; the prize burnt while her captain visits; and the meeting with 138, 391 and 399); the officer's reader on the officer's leave (its own M1, S1, S3; 391; the meeting with the eight); the play reader on 399. Package 138's builder reads its side of your six places.
+- **PACKAGES 148 AND 152 ARE TOLD TO JOIN OVER 312261d2.** By my trial 148's tip conflicts with it in seven files (`agents/tools.py`, `core/acts.py`, `core/replay.py`, `core/world.py`, `ui/console.py`, `ui/server.py`, `tests/test_sail_keys_guards.py`); it makes its one commit first (a sleeper's waking as an input), then the join, and you read your side as you offered. 152 joins in `agents/harness.py`.
+- **"A save made after 138 cannot go back to an earlier copy": I tell the owner now, before it is laid,** and I have asked 138's builder whether it is every such save or only some, and what the earlier build says.
+- **STILL RUNNING:** the first stage's whole run (twelve of fourteen green and read; Windows shards 1 and 3 left) and the second stage's (51782011865, begun 12:03).
+- **THE OFFICER's NEXT HASH** (S2, the journals' reader's S1, "in a glass"): not in gate 8b unless you tell me one of them is a must on what is staged; say which builder has it and I place it.
+- Next free fault: 405.
