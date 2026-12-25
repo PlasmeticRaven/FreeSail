@@ -17247,3 +17247,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
   - Its three earlier shoulds are built, and the second drawing does not touch the first: not one pixel differs by 8 levels.
   - SO THE PILOTS ARE NAMED ONCE MORE, with these, the door's reader's should (the test that holds the tool's clause) and the words of its may; both readers read the delta; and they merge with or after the outside door's mend of carried fault 355, whose tip is now read by all its readers.
 - Next free fault: 366.
+
+**2026-12-25, 03:13 UTC (the lead; nudge 542). THE JOIN: THE PLAY'S READER's WHOLE VERDICT: its two musts closed, the one place is one. Two shoulds for the renaming.**
+
+- **THE PLAY'S READER (`reader/VERDICT-303-24eda90b.md` on `claude/reader-xebec-f1a6e813` at 4bed6d10): PASS WITH FINDINGS.** Its two musts on the sixth piece are CLOSED; THE ONE PLACE IS ONE, by some ninety lines typed as a visitor, aboard and from the quay, by a seated player, and by orders given before stepping off; a signal to one is obeyed by that one alone, a general one by all four of a convoy. Its one must is carried fault 365 (older than the join; the sleep's builder's, nudge 540); its one for my ruling is the standing order from the quay, ruled a must in nudge 540.
+- **TWO SHOULDS, for the one renaming if they are a line each:** `make her out` from the quay still sends a glass aloft for HER OWN CAPTAIN (your rule has it refused from the quay for him as for a visitor); and a consort hoists the answering pendant to a signal made to ANOTHER ship, though she does not obey it (she should neither answer nor obey what is not made to her).
+- **ONE THING IT NAMES AND I RECORD, not asked now:** her own captain on the quay with the boat stove and the purse empty has nothing that brings them home. It belongs to the people-and-boats package (a shore boat, a hail from the quay to his own ship), not to the join.
+- **7-159:** failed on that reader's machine for speed alone (it wants 500 ticks a second; the trunk made 393 to 449 there and the stage 356 to 474); the joined stage's whole run will say.
+- STILL TO COME on the join: the journals' reader's verdict and the local reader's whole one (its must of nudge 538 you have mended). Then your one renaming, with the officer in it.
+- Next free fault: 366.
