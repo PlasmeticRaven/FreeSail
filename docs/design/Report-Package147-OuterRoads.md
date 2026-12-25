@@ -1,6 +1,6 @@
-# Sixteen outer roads that the chart had no mark for: fourteen marked, two that wait (package 147; carried fault 369)
+# Sixteen outer roads that the chart had no mark for: thirteen marked, three that wait (package 147; carried fault 369)
 
-Found by the chart session on 25 December 2026, beside carried fault 363; the lead's ruling the same day, 04:22: mended by a name the chart has where the road is a place it already marks, and by a mark of its own where it is not. **Ruled again at 06:38, on what the chart's reader sailed: Gibraltar's and Tarifa's marks wait for the engine's mend of carried fault 374, and go in with it; the other fourteen stay.**
+Found by the chart session on 25 December 2026, beside carried fault 363; the lead's ruling the same day, 04:22: mended by a name the chart has where the road is a place it already marks, and by a mark of its own where it is not. **Ruled again at 06:38 and 07:38, on what the chart's reader sailed: the marks of Gibraltar, Tarifa and Ceuta wait for the engine's mend of carried fault 374, and go in with it; the other thirteen stay.**
 
 ## What was wrong
 
@@ -13,14 +13,14 @@ the chart for it had no answer:
 
 ## The sixteen
 
-None is a place the chart marks already: the nearest mark is from 580 m to 2.8 km off. Fourteen have a mark of their own now, of the kind `road`, at the port's own place and by the port's own name, and the port's file names it.
+None is a place the chart marks already: the nearest mark is from 580 m to 2.8 km off. Thirteen have a mark of their own now, of the kind `road`, at the port's own place and by the port's own name, and the port's file names it.
 
 | port | the outer road | on the chart |
 |---|---|---|
 | Algiers | the bay of Algiers | 62 m |
 | Almería | the bay of Almería off the Point of Torrejón | 47 m |
 | Cartagena | within the Podadera | 27 m |
-| Ceuta | off the Almina | 54 m |
+| *Ceuta* | *off the Almina* | *54 m, and 276 m a mile and a half off: not marked, waits for 374* |
 | *Gibraltar* | *the mouth of the bay off Europa* | *277 m: not marked, waits for 374* |
 | Ivica | off the mouth of Ivica harbour | 45 m |
 | Málaga | off the mole of Málaga | 33 m |
@@ -36,34 +36,34 @@ None is a place the chart marks already: the nearest mark is from 580 m to 2.8 k
 
 - **Three figures were the file's guess and are the chart's now,** in the file, the mark and its sentence: Syracuse 28 fathoms for 20, Trapani 10 for 14, St Helier 7 for 10. No captain reads an outer road's depth.
 - **The places are judgement,** each pricked by its block's builder and named in no pilot read; every mark says so. None is moved. The sentence of each gives its distance and bearing from a mark near it, worked out, its depth, and what it is for, and nothing more.
-- **Two are too deep to lie in, and are left as they were.** At Gibraltar and Tarifa a ship waits under sail. What a mark there did is below. *The map draws an anchor for every `road`:* a kind of its own, an offing, drawn without one, would take a line in each of six places of
+- **Three have no anchoring ground, at the road or close about it, and are left as they were.** At Gibraltar, Tarifa and Ceuta a ship waits under sail. What a mark there did is below. *The map draws an anchor for every `road`:* a kind of its own, an offing, drawn without one, would take a line in each of six places of
   the game's code; it is not built.
 
-**No older name is answered differently.** Every name and by-name the whole chart and each region's chart answers to (4,696 of them) finds the same mark as before; the fourteen add 28 of their own.
+**No older name is answered differently.** Every name and by-name the whole chart and each region's chart answers to (4,696 of them) finds the same mark as before; the thirteen add 26 of their own.
 
 ## The truth
 
-**7-1121:** every port's outer road and anchorage is found by the captain's own reader of places, by the words his book is filled with, within a cable. And 7-1117, which let an outer road go that had no mark, lets go only the two that wait. Both hold that list exact: they fail when either
-road is marked or found, so that nobody forgets it there. A captain can be told to blockade 120 ports, where it was 106.
+**7-1121:** every port's outer road and anchorage is found by the captain's own reader of places, by the words his book is filled with, within a cable. And 7-1117, which let an outer road go that had no mark, lets go only the three that wait. Both hold that list exact: they fail when one of the
+three is marked or found, so that nobody forgets it there. A captain can be told to blockade 119 ports, where it was 106.
 
 ## What it does in play: more than an order carried out
 
 *Found by the chart's reader, who sailed captains bound in on the tree before and on this one.* **A captain now knows the outer road when he comes to it, waits there for his tide, his wind or the day, and then sails the rest of the port's way in.** Before, he could not measure his
 distance to it, never counted it reached, and shaped no course for anything beyond.
 
-**The fourteen: 37 captains bound in, each on both charts, at every one of the ports. Ashore: 25 before, 18 now.** Eleven that took the ground no longer do, and four do that did not.
+**The thirteen: 35 captains bound in, each on both charts, at every one of the ports. Ashore: 25 before, 18 now.** Eleven that took the ground no longer do, and four do that did not.
 
 | port | captains | ashore before | now | | port | captains | ashore before | now |
 |---|---|---|---|---|---|---|---|---|
-| Algiers | 2 | 2 | 0 | | Oran | 2 | 2 | 2 |
-| Almería | 2 | 1 | 1 | | Palma | 2 | 2 | 1 |
-| Cartagena | 2 | 2 | 2 | | St Helier | 1 | 0 | 0 |
-| Ceuta | 2 | 0 | 0 | | St Mary's | 1 | 1 | 0 |
+| Algiers | 2 | 2 | 0 | | Palma | 2 | 2 | 1 |
+| Almería | 2 | 1 | 1 | | St Helier | 1 | 0 | 0 |
+| Cartagena | 2 | 2 | 2 | | St Mary's | 1 | 1 | 0 |
 | Ivica | 2 | 0 | 1 | | Syracuse | 8 | 7 | 5 |
 | Málaga | 2 | 1 | 0 | | Tangier | 2 | 1 | 0 |
 | Morlaix | 1 | 1 | 0 | | Trapani | 8 | 5 | 6 |
+| Oran | 2 | 2 | 2 | | | | | |
 
-*Where none went ashore before at Ceuta and Ivica, both ships had been carried past the port, by 15 to 29 miles.*
+*Where none went ashore before at Ivica, both ships had been carried past the port, by 15 and 23 miles.*
 
 **The four that are worse off,** looked into by the chart session at Ivica and Trapani:
 
@@ -76,18 +76,23 @@ distance to it, never counted it reached, and shaped no course for anything beyo
   tower and a chapel. It is not mended here, for it moves tiles.
 - Syracuse, a merchant brig: she follows the inner marks now and cuts the last corner of the port's own track (carried faults 287 and 344), where seven of the eight struck before.
 
-Bound out, the same on both charts at three ports. The fourteen roads have 10 to 62 m, thirty-four fathoms at the most: a cable of a hundred and twenty fathoms is more than three times that, which is the least the game lets a ship ride by.
+Bound out, the same on both charts at three ports.
 
-## Why Gibraltar's road and Tarifa's wait (carried fault 374)
+**A captain counts the road reached a mile and a half off, and orders his anchor there,** so the water that matters is not the water at the mark alone. Every ship of the game has a best bower with 240 fathoms of cable or more, which reaches eighty fathoms (the whole cable at least three times the
+depth). Within that mile and a half twelve of the thirteen have 53 fathoms at the most. *Syracuse has 244, off the edge of its shelf, and its mark stays, by the lead's ruling:* of three captains sailed there by night a frigate ordered her anchor five times in water too deep and then lay in 51 fathoms,
+and a schooner once and then in 48, where both had gone ashore before; a merchant brig gave no such order, and went ashore on both charts. The false state lasts some minutes, as it can at twenty-one roads that the chart marked already (Funchal, Orotava, Messina, Lipari and others: the list is on the
+kit's branch, `kit/f359/deep-roads.md`). Carried fault 374's guard closes it at all of them.
 
-They are places to wait under sail, and not to anchor: 277 and 122 m deep. *With a mark on them, as this step first had it, the reader saw:*
+## Why Gibraltar's road, Tarifa's and Ceuta's wait (carried fault 374)
 
-- By day with the tide serving it did good: three captains came in to an anchor without a word, two of them schooners that were carried past by 58 and 39 miles before.
+They are places to wait under sail, and not to anchor: 277 and 122 m deep, and Ceuta's 54 with 276 a mile and a half off. *With a mark on them, as this step first had it, the reader saw:*
+
+- By day with the tide serving it did good: three captains bound for Gibraltar and Tarifa came in to an anchor without a word, two of them schooners that were carried past by 58 and 39 miles before; and Ceuta's came in, or waited at the road.
 - By night, on the wrong tide or with a foul wind a captain ordered his anchor let go; the ship refused ("no anchoring ground here"); his state said "at anchor" for a minute while she sailed on, and he ordered it again. At Gibraltar a frigate did so 14 times and a schooner 13; at Tarifa a schooner 54
-  times and a frigate 111 in under five hours. None went ashore. Without the marks none gave the order once.
+  times and a frigate 111 in under five hours; at Ceuta a schooner 190 times, and was not in after five hours. None went ashore. Without the marks none gave the order once.
 - **And the world believed him.** A brig put to sleep at such a minute, making 4.6 knots in 298 fathoms, was "in port" a minute later, and lay there an hour and a half and more without moving.
 
-So the two ports stand as the trunk has them: a captain is carried past them as today, and "blockade" is refused. When the engine's guard is built (where the road is too deep for his cable he lies to, or stands off and on, and is never "at anchor" where nothing holds), the two marks go in with it.
+So the three ports stand as the trunk has them: a captain is carried past them as today, and "blockade" is refused. When the engine's guard is built (where the road is too deep for his cable he lies to, or stands off and on, and is never "at anchor" where nothing holds), the three marks go in with it.
 
 *Beside it:* with the marks a frigate told to blockade Gibraltar was 12 miles off her station after eight hours, and one off Tarifa 21. The stream is enough to do it. Gibraltar's road lies in the bay's weak water, but two miles south of it the middle of the Strait would set a ship 8 to 20 miles to the
 east in eight hours, by the age of the moon; at Tarifa's road the shore's stream runs at up to two knots and a half, a tide each way. Worked out from the game's own streams at two dates, not sailed.
@@ -104,15 +109,15 @@ On the step's first commit, with the sixteen, 25 December: 725 fast tests (ports
 the view's payload), of which one failed, a count that this step moves: the western Channel's file holds 229 features for 227, Morlaix's road and St Mary's. It is moved by design and passes. The 16 slow tests of the squadrons, scenarios, ports and charts, and 62
 known truths, slow with fast, of the passages and ports of these regions: all passed. *Not run here:* the rest of the known truths, the captains' trials, the browser, Windows. 
 
-*On the last commit, with the fourteen:* 259 fast tests of the ports, chart, audit, credits, scenarios, nations, ordnance, coast and squadrons, all passed; four plants, all found (Gibraltar's road marked again with its file and without; Málaga's mark lost; a mooring's mark misspelt); and the Strait's shipped day, the Faro's, the Channel's
-eastern day and the north Biscay day are the same to the line as on the step's base.
+*With fourteen of them:* 259 fast tests of the ports, chart, audit, credits, scenarios, nations, ordnance, coast and squadrons, all passed; four plants, all found (Gibraltar's road marked again with its file and without; Málaga's mark lost; a mooring's mark misspelt); and the Strait's shipped day, the Faro's, the Channel's
+eastern day and the north Biscay day are the same to the line as on the step's base. *On the last commit, with the thirteen:* 209 fast tests of the ports, chart, audit, credits, scenarios and nations, all passed, and the Strait's day the same to the line.
 
 ## With it, what St Malo's two readers asked (carried fault 363)
 
 - **Two moorings stood apart from the mark of their own name, and both marks were wrong.** The harbour of La Rochelle was marked 180 m west of the Lanthorn Tower, which is the south-west corner of the walls: so outside them, and 524 m from the port's
   mooring within the towers. Lorient's road of Pennemané was marked in 0.6 m, 301 m from the mooring, which has 7.5 m, its four fathoms. Each mark stands at the mooring now, and the port's file names it.
-- **Truth 7-1117 holds the moorings too,** wherever the chart has the mooring's name (70 of 127), and says what it passes over: 57 moorings whose name is a quay's or a creek's of the port's own; 15 anchorages and outer roads where the file or the mark gives no
-  depth to compare, nine of them in this step; and a mooring's own depth, for four give a berth's (Algiers 20 fathoms for 23, Almería 8 for 11.4, Cartagena 5 for 5.9, Málaga 9 for 10.1).
+- **Truth 7-1117 holds the moorings too,** wherever the chart has the mooring's name (70 of 127), and says what it passes over: 57 moorings whose name is a quay's or a creek's of the port's own; 14 anchorages and outer roads where the file or the mark gives no
+  depth to compare, eight of them in this step; and a mooring's own depth, for four give a berth's (Algiers 20 fathoms for 23, Almería 8 for 11.4, Cartagena 5 for 5.9, Málaga 9 for 10.1).
 - **St Malo's road says its shoal again,** in one water, the low water of springs: "six fathoms ... and four a cable and a half to the east-north-east, which are Bellin's four brasses and a half". A captain rounds to beside it, and may be refused his berth there.
 - **Cádiz has 3.7 fathoms on file and 6.8 on the chart,** and both are Tofiño's: within the shoals she anchors "in four to seven brazas, ooze, by her draught"; the file has his least, and the place his most. *Not moved:* it is one of many, below.
 
