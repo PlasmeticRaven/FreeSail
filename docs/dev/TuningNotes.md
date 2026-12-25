@@ -49315,6 +49315,101 @@ So it is said with headway alone. A ship going astern has the line of faults 188
 
 The two orders together are the slow road on both. Left on her course she is told now, from 6 knots of wind on, "Two minutes going astern and she has not paid off: 'wear ship' fills her", on 24 roads of 24, and in 5 on 2 of 6: there she goes astern at half a knot or less, under the line's own mark. That she stops at all is older than X-9 and is not mended.
 
+### What the refusal names, where the wear leaves her astern (carried fault 362)
+
+**The fault.** The words above were measured under her plain sail. They went on naming `wear ship` whatever stood. The xebec refused a tack while her foresail came in was told to wear; she wore, and then lay under her mainsail and mizen, 55° to 78° off, going astern at 0.9 to 1.7 knots.
+
+**Measured on the trunk (`4837cedc0`):** the six ships of whole lateens in 5, 7, 10, 15, 20, 25, 35 and 45 knots, steady and in gusts of 0.3; from each state of their canvas, with no work in hand and with a sail 3, 20 and 60 seconds into its taking in; by the wind, and brought head to wind and stopped. In 2,064 of those states the tack was refused for want of way, and every one was told `wear ship`. Given at once, she came round and had way on her ten minutes after, and at the end of 25:
+
+| Ships | What stands when the hands are done | 5 to 10 kn | 15 to 25 kn | 35 and 45 kn |
+|---|---|---|---|---|
+| xebecs | the fore lateen | 89 of 89 | 27 of 27 | 13 of 13 |
+| xebecs | no fore lateen, nothing abaft it | 48 of 48 | 11 of 11 | 2 of 2 |
+| xebecs | sail abaft the foremast alone | **40 of 117** | **0 of 9** | **0 of 8** |
+| polacres | the fore lateen | 309 of 309 | 105 of 105 | 92 of 92 |
+| polacres | no fore lateen, nothing abaft it | 36 of 36 | 35 of 35 | 5 of 5 |
+| polacres | a jib and sail abaft, no fore lateen | 198 of 198 | **55 of 74** | **13 of 17** |
+| polacres | sail abaft the foremast alone | **8 of 111** | **4 of 38** | **8 of 24** |
+| tartanes | a head sail | 224 of 224 | 83 of 83 | 32 of 34 |
+| tartanes | the great lateen and the topsail, no jib | **44 of 60** | 15 of 15 | 4 of 6 |
+| tartanes | the great lateen, no jib or topsail | **3 of 108** | **0 of 14** | **0 of 22** |
+| tartanes | the mizen, no jib or great lateen | **6 of 68** | **5 of 11** | **0 of 13** |
+| tartanes | no jib or lateen | **0 of 30** | 2 of 4 | 4 of 4 |
+
+It failed in 544: 274 of the tartanes', 176 of the polacres', 94 of the xebecs'. 393 of them are in 5 to 10 knots.
+
+**The rule** (`scripts.brings_her_round`; words alone, no handling is changed). It goes by the sails that will stand when the work in hand is done:
+- **`wear ship`, as before,** with the foremast's own lateen standing, or no sail abaft that mast; and with a head sail, but against sail abaft only in less than 17 knots.
+- **In 17 knots and more, with sail abaft and nothing forward to bear her off:** the sails abaft are to come in, and then `scud`.
+- **In less, her fore lateen is to be set first:** "'wear ship' brings her round once the fore lateen is set and she has way on her". Taking in two sails and running before a light air would lose her ground for nothing.
+- **The tartanes' great lateen** stands on the foremost mast, which is her main, and leaves her lying as a sail abaft does. With no head sail set the same is said of her jib, in any wind.
+- **No sail to set first:** the sails abaft are to come in; or, a tartane under her great lateen with no jib bent, nothing is named.
+
+**Each state sailed again** (5 to 15 knots on this rule before a sail blown out was struck from it, 20 to 45 on `e044a3a0`), every order given as the refusal says it and nothing else; where it says to set a sail first, the wear is given when that sail is set and she has half a knot of way. Served:
+
+| What is named | 5 to 10 kn | 15 to 25 kn | 35 and 45 kn |
+|---|---|---|---|
+| `wear ship` | 904 of 904 | 258 of 258 | 136 of 136 |
+| the jib or the fore lateen set first, and then the wear | 494 of 494 | 46 of 46 | 32 of 32 |
+| the sails abaft in, and then `scud` |  | 122 of 122 | 72 of 72 |
+
+In all, 2,064 of 2,064. In less than 10 knots it is 1,248: the wear in 840, a sail set first in 408.
+
+- **She had to wait for way** after the sail was set in 19 states, 71 seconds at the longest.
+- **Both orders given at once** served in 308 of 572. The wear holds the hands, so the sail is not set till it is given up; where the sail was still coming in, `set` was refused as set already. So the words say when.
+- **No sail that can be set** (unbent or blown out): the sails abaft are to come in; and a tartane under her great lateen is named no order.
+
+**Other canvas,** the same six ships' variants in 5 to 45 knots: 1,002 of 1,027. The small lateens served in 77 of 77, the bouffette in 156 of 156, with the storm jib too in 15 of 15, no jib bent in 12 of 12.
+- **Not served: the polacres' fore staysail in the jib's place,** 23 states of 728, 7 to 15 knots, the fore lateen in. They are told `wear ship`, as before. The rule counts every head sail as a jib, and the staysail is a weaker one.
+- **Nor the guarda-costa's storm jib** in 20 knots, 2 states of 39: she comes round and lies 53° off with three quarters of a knot of sternway.
+- **Not sailed:** the outer jib in the jib's place, and the last of the staysail's states.
+
+**The nine roads** on which the fault was found, and a tenth (all three lateens set, 45 knots, her way off her, the foresail three seconds into coming in), by the script that found it, `midserve.py`. She is brought head to wind and refused `tack ship`:
+
+| The road | Before: `wear ship` | Now: the sails abaft in, then `scud`, at once; and `scud` when they are in |
+|---|---|---|
+| merchant-xebec, 20 kn, gusts, seed 2, her mainsail in, 60 s into the foresail | 64° off, −1.3 kn | 174° off, +4.7 kn; 172° off, +4.8 kn |
+| merchant-xebec, 20 kn, steady, seed 7, her mainsail in, 60 s into the foresail | 65° off, −1.3 kn | 165° off, +4.1 kn; 165° off, +4.1 kn |
+| merchant-xebec, 35 kn, gusts, seed 2, all plain sail, 20 s into the foresail | 56° off, −1.5 kn | 169° off, +7.6 kn; 166° off, +7.8 kn |
+| merchant-xebec, 45 kn, steady, seed 7, her mainsail in, 3 s into the foresail | 72° off, −1.0 kn | 165° off, +8.8 kn; 165° off, +8.8 kn |
+| xebec, 20 kn, gusts, seed 2, her mainsail in, 60 s into the foresail | 65° off, −1.3 kn | 157° off, +4.7 kn; 171° off, +4.8 kn |
+| xebec, 20 kn, steady, seed 7, her mainsail in, 60 s into the foresail | 65° off, −1.3 kn | 165° off, +4.1 kn; 165° off, +4.1 kn |
+| xebec, 35 kn, gusts, seed 2, all plain sail, 20 s into the foresail | 56° off, −1.5 kn | 164° off, +7.6 kn; 168° off, +7.7 kn |
+| xebec, 45 kn, gusts, seed 2, her mainsail in, 3 s into the foresail | 78° off, −0.9 kn | 158° off, +9.6 kn; 173° off, +9.9 kn |
+| xebec, 45 kn, steady, seed 7, her mainsail in, 3 s into the foresail | 68° off, −0.9 kn | 165° off, +8.8 kn; 165° off, +8.8 kn |
+| the tenth | worn at once, the xebec −1.7 kn, the merchant xebec +7.5 and +8.1; the wear given when the foresail was in, given up, −2.3 kn both | 165° to 171° off, +8.8 to +9.5 kn, both |
+
+### The tartanes under their great lateen, going astern (with carried fault 362)
+
+**Two more lines named a tartane an order that does not serve,** for the same cause as the tack's refusal: a turn named to a ship with no sail that bears her off.
+- **"Two minutes going astern and she has not paid off: 'wear ship' fills her."** (`scripts._tell_her_astern`), said by the game itself.
+- **"Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off and fills her."** (`scripts.lateen_wear_given_up`), said where that wear fails.
+
+**The tartanes measured,** both files, 7 to 45 knots, steady and in gusts of 0.3; her jib in, and with it her topsail, her mizen or her great lateen; brought head to wind and stopped, or the wind come four, six and eight points ahead; on her course and kept full and by. From the second the line was said, in 690 states. Served: way on her ten minutes after the last order, and at the end of 25 (`box her off` read at 25 alone):
+
+| What stands | Told before | Served | `box her off` | Her jib set, and then the wear |
+|---|---|---|---|---|
+| the great lateen, no topsail, 7 to 15 kn | `wear ship` | 8 of 151 | 3 | **144 of 151** |
+| the same, 20 to 45 kn | `wear ship` | 1 of 152 | 10 | **145 of 152** |
+| the great lateen and the topsail, 7 to 15 kn | `wear ship` | 91 of 104 | 81 | **103 of 104** |
+| the same, 20 to 45 kn | `wear ship` | 47 of 59 | 53 | **57 of 59** |
+| the great lateen in, 7 to 45 kn | the mizen in, then `scud` | 224 of 224 | | |
+
+- **Now:** "Two minutes going astern and she has not paid off: 'wear ship' fills her once the jib is set." The last row's words were right and stand.
+- **Not served,** 17 of the 466: four in 10 knots kept full and by, where with her jib set she has 0.4 knots of sternway and the wear asks for half a knot; three in 15 knots; three slow to gather way, who had it by 25 minutes; and seven of the guarda-costa's in gusts of 20 to 45 knots, who had way on her at ten minutes and none at 25.
+- **Both given at once:** the wear holds the hands for its 15 minutes and the jib is not set till it is given up; then she pays off and runs.
+
+**The wear given up,** 44 states of the same: `box her off` served in none; `wear ship` again and no order at all, in one; **the jib set, in all 44**, and so did every sail in and `scud`. **Now:** "Could not wear: she would not come round, nor pay off. 'Set the jib' pays her head off and fills her." With a head sail set, or her great lateen in, the old words stand.
+
+**With no jib that can be set** (unbent, or blown out) neither line names an order: the first is not said, as wherever that line has none to name.
+
+**Not mended: the polacres have the first line's fault too,** both files, 7 to 30 knots, the fore lateen in and going astern. Of 379 states:
+
+| What stands forward | States | As told (`wear ship`; kept full and by, `trim sails`) | The fore lateen set, and then the wear | The sails abaft in, and then `scud` |
+|---|---|---|---|---|
+| the jib | 99 | 55 | 96 | 99 |
+| nothing | 280 | **5** | 253 | 280 |
+
 ### Logs and words of other tests that X-9 moves
 
 Found late, two by the ship session on its join, three by the push check on `b93e4b04` and two by X-9's own slow runs: none was in the files X-9's own suites ran. Each was compared line by line with X-9 and without it (`11b9f969`); but for the long passage no line goes out and no tick moves.
