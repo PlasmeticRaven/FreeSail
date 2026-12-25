@@ -1575,8 +1575,8 @@
     // the depth of a point `m` metres before the eye, in the orbit or on her deck, times its `w`
     // (m over uEye), nudged `by` metres nearer: a straight line in m through the eye and behind it,
     // so that a face or a stroke that runs past the eye (the deck underfoot) is cut at the near
-    // plane and not let go whole (carried fault 284). A point behind the eye is nudged none: a nudge held there would grow along the rest,
-    // and a yard would show through a sail a metre before it
+    // plane and not let go whole (carried fault 284). A point behind the eye is nudged none: a
+    // nudge held there would grow along the rest, and a yard would show through a sail before it
     "float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
     "  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up) - uFrom; float d = dot(q, uToShip);",
