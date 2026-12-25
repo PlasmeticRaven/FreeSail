@@ -185,7 +185,7 @@ waters:
 - id: dart
   name: the Dart to the pool off the town
   region: channel-west
-  in: [50.35250, -3.57458]
+  in: [50.35280, -3.57480]
   to: [50.33458, -3.55542]
-  least_m: [5.0, 7.5]
-  by: "Imray 1874, p. 69, abreast the town 10 to 3 1/2 fathoms, and the Range 10 to 5"
+  least_m: [4.0, 5.5]
+  by: "Collins 1693, chart 15: 3 fathoms in the middle of the river above the quay, the least of the way (Imray 1874, p. 69: abreast the town 10 to 3 1/2, and the Range 10 to 5)"
