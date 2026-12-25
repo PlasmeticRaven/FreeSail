@@ -762,6 +762,33 @@ def test_a_station_below_the_captains_is_told_who_commands_in_its_session_kind()
 
 
 @pytest.mark.slow
+def test_an_older_game_with_a_captain_seated_again_is_replayed_as_it_was_played(tmp_path):
+    """Package 152's builder on 312900f8 (nudge 656). In a game of before her rules' captain was
+    told that his station was held again, he bought forty-seven tons of tin; replayed by its
+    transcripts he bought nothing, and it was another game. The act of an older seating has no mark
+    of the telling (`HER_CAPTAIN_TOLD`), and is given again as it was."""
+    from freesail.core import replay
+
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(30)
+    h.door_act("stand_down", "to rest", "its own word")
+    h.model = Fake([lambda last, turns: Reply()], loop=True)
+    h.door_act("reseat", "another", "mcp")  # as the act stood in an older save
+    assert not world.captain.seated and "note" not in h.transcript[-1]
+    world.run(1500)
+    assert world.readings.value("purse")["pounds"] == 360
+    data = json.loads(json.dumps(world.save()))
+    replay.write_checkpoint(world, tmp_path / "older.json")
+    for game in (
+        replay.read_checkpoint(tmp_path / "older.json")[1],
+        replay.replay(data, ship_factory, road=replay.BY_TRANSCRIPT),
+    ):
+        assert game.readings.value("purse")["pounds"] == 360
+        assert game.log.digest() == world.log.digest()
+
+
+@pytest.mark.slow
 def test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him(tmp_path):
     """Package 138's builder on 312261d2 (nudge 618). The Speedwell at Falmouth, bound to trade,
     with 6,000 pounds: her captain stood down, and another was seated, who said nothing for
