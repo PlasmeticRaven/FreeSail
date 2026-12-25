@@ -2494,6 +2494,28 @@
     return (canvas && canvas.__shipglFailed) || null;
   }
 
+  /** Whether `canvas` holds all that was drawn on it: its context is there yet, and no drawing was
+   *  refused for want of memory. Asked by writing a texel and reading it back, since nothing else
+   *  tells within the task that drew: with the browser's graphics process gone, `isContextLost()` is
+   *  still false, `getError()` still nothing and the event still to come, while every drawing does
+   *  nothing and the canvas is read as empty (nudge 626). A context once lost stays so for the task:
+   *  one that answers now was there for all that went before. */
+  function whole(canvas) {
+    var c = canvas && canvas.__shipgl;
+    if (!c || c.lost || c.gl.isContextLost()) return false;
+    var gl = c.gl, got = new Uint8Array(4), err;
+    c.proof = ((c.proof || 0) % 255) + 1; // another each time
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target(c, "proofOf", 1, 1).fbo);
+    gl.clearColor(c.proof / 255, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (var n = 0; n < 8 && (err = gl.getError()) !== gl.NO_ERROR; n++) {
+      if (err === gl.OUT_OF_MEMORY || err === gl.CONTEXT_LOST_WEBGL) return false;
+    }
+    return got[0] === c.proof && got[3] === 255;
+  }
+
   /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
   function depthTexture(gl, size) {
     var t = gl.createTexture();
@@ -4072,6 +4094,7 @@
     viewBox: viewBox,
     available: available,
     failed: failed,
+    whole: whole,
     styleOf: styleOf,
     sunAt: sunAt,
     lightOf: lightOf,
