@@ -953,8 +953,8 @@ def harness_of(world: Any, person: Any) -> tuple[Any, Any] | None:
 
     name = str(getattr(person, "name", "") or "")
     for hull, h in harnesses_of(world):
-        if getattr(h.agent, "released", False):
-            continue
+        if getattr(h.agent, "released", False) or not h.started:
+            continue  # one that a replay has made and not seated yet is held by nobody
         named = str(getattr(h.station, "person", "") or "")
         if named == name:
             return hull, h
