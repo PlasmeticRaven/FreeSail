@@ -4055,3 +4055,8 @@ TRIAL MERGE stage 3 pieces on 10afb4b7 in wtTrialS3 (NOT a stage): 29c4e423, bac
 SHIPS (21:09): owner said yes to the door probe (as relayed: "Yes, you may. I can restart now if you'd like, or shortly."); probe in place 21:07, nothing under a policy key; its watchers stop with the restart. Windows count on bac12d8e: 908 passed, 10 failed "all this machine's" (eight rulings' links, two company [xebec]) -> ASK IN NUDGE 668: names, and do the same ten fail on the trunk there. RECORD both in 668.
 TO READ: trunk check 51845945958; 138's 51840534764; 352's 51845262516; 134's 51846536789. Then cut stage 3 when 134 names (fresh worktree from trunk, guards, whole run on claude/trial-7; tell ships).
 Still open with the owner: readers' scope rule; gates' five decisions + M6/M7 close-out; lookout's table.
+
+== 21:12 UTC 25 Dec ==
+NUDGE 668 pushed (c017a8181). NEXT NUDGE 669. NEXT FREE FAULT 432.
+Owner at Christmas dinner; told nothing is needed. CHECK-IN ARMED 21:45 (trig_013rX63WdBXDCXokNGoTmkZk).
+138's check 51840534764: jobs 160270128084 (5,002) and 160270128326 (4,307) READ GREEN; 160270128262 running. Logs in check-51840534764/.
