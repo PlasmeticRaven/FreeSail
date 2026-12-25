@@ -525,6 +525,8 @@ RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "w
 # The key under which the ship holds the actor of the order being carried out (package
 # 37g): there while `World.submit` runs the order's handler, and at no other time.
 ORDER_ACTOR = "order_actor"
+# ...and that it woke the man who gave it, asleep below (`world.needs`, `world.movement.check`)
+FROM_HIS_COT = "from_his_cot"
 
 
 class World:
@@ -587,6 +589,10 @@ class World:
     # and replayed without a word. None as the class default: a checkpoint from before
     # the stamp loads with it and is given [None, this build].
     played_under: list[Any] | None = None
+    # The tick from which one who wakes by himself, or by his own order, wakes in his berth and
+    # comes up by his own word (carried fault 314): nought, but in a game begun under a build
+    # where every waking carried him up (`core.replay._waking_as_played`, `NeedsKeeper.wake`).
+    wakes_below_from: int = 0
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -1437,6 +1443,9 @@ class World:
         )
         if self._acts_frames:
             acts.line(self, e)  # a station's line, journaled as its act (package 42)
+        needs = getattr(self, "needs", None)
+        if needs is not None:
+            needs.roused(e)
         if kind == "director.revealed":
             # the player asked for the director's log (spec M7b §6; package 50): the log's
             # entry and the director's notice, made or replayed alike
@@ -2369,13 +2378,17 @@ class World:
         # on the ship while the order is carried out and no longer (`orders.crew.
         # whose_order`), so it is never in a save or a checkpoint
         extra = getattr(self.ship, "extra", None)
+        # what is given after counts from here, for a station's order alone (carried fault 368)
+        runner = extra.get("evolutions") if station and isinstance(extra, dict) else None
+        given = runner.orders_given() if runner is not None else 0
         if isinstance(extra, dict):
             extra[ORDER_ACTOR] = actor
         needs = getattr(self, "needs", None)
         if needs is not None and not standing:
             # the player who gives an order is awake (package 54): it wakes him where his
             # needs had him asleep; nothing of it is written
-            needs.heard_order(actor)
+            if needs.heard_order(actor) and isinstance(extra, dict):
+                extra[FROM_HIS_COT] = True
         try:
             try:
                 if self.is_observer:
@@ -2393,6 +2406,7 @@ class World:
             finally:
                 if isinstance(extra, dict):
                     extra.pop(ORDER_ACTOR, None)
+                    extra.pop(FROM_HIS_COT, None)
         except OrderError as e:
             head = f"{actor[0].upper()}{actor[1:]}: order" if standing else "Order"
             runtime = self.standing
@@ -2434,6 +2448,13 @@ class World:
             return self.record(Severity.ROUTINE, kind, log_text, actor=actor, data=data)
         if not standing and not station:
             self.journal.append((self.clock.tick, actor, text))
+        if runner is not None:
+            # a station told that its order waits for hands is told when they come to it, in
+            # play and by whatever road the game is loaded (`Runner.hands_for`)
+            name = actor.removeprefix("the ")
+            held = (self.agents or {}).get(name)
+            if held is not None:
+                runner.hands_for(self.ship, given, (name, held.agent.seatings))
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay
@@ -3077,6 +3098,8 @@ class World:
             # one keeps that door for the ticks it was played under
             "world_order_door": 2,
             "world_order_door_from": int(self.__dict__.get("world_order_door_from") or 0),
+            # the tick from which one who wakes by himself wakes in his berth (carried fault 314)
+            "wakes_below_from": int(self.wakes_below_from),
             # the player's pencil on the chart (package 37n), for the chart alone; a replay
             # makes none of it, and the door that draws the chart takes it up from here
             "chart_marks": [dict(m) for m in self.chart_marks],

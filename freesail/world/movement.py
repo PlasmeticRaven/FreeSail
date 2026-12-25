@@ -352,6 +352,40 @@ def captive_at_prompt(ship: Any, leaving: bool = False) -> str | None:
     return captive_words(world, person, hull_of(world, own_hull(world)), leaving=leaving)
 
 
+_CAME_UP = "{} came on deck."
+
+
+def comes_up_by_himself(hull: Any, person: Any) -> None:
+    """A captain whom nobody plays any more, left below by whoever did, comes on deck at the next
+    change of the watch, and in the morning after a night (the lead's nudge 508: the game's own
+    captains come up by themselves). Never in the ship whose prompt the player has, whose captain
+    is the player's again; and not where his station is taken before (`stays_below`). Nor in the
+    ticks played under an older build, where he stayed (`NeedsKeeper._before_314`): a replay of them
+    wrote that he came on deck, which the game never had (the door's reader on 896f9194)."""
+    from freesail.world.places import PLACES
+
+    if person is None or not person.aboard or getattr(hull, "is_followed", False):
+        return
+    needs = getattr(hull, "needs", None)
+    if needs is not None and needs._before_314():
+        return
+    if str(person.hull or "") != str(getattr(hull, "id", "")):
+        return
+    if not PLACES.get(person.where, PLACES["deck"]).below:
+        return
+    now = hull.clock.ship_time
+    into = now.hour * 3600 + now.minute * 60 + now.second
+    watch = 4 * 3600
+    due = watch - into % watch if watch <= into < 5 * watch else (watch - into) % (6 * watch)
+    person.pending = ("quarterdeck", hull.clock.tick + due, _CAME_UP.format(person.name))
+
+
+def stays_below(person: Any) -> None:
+    """He is somebody's again, and comes up by his own word."""
+    if person is not None and person.pending and person.pending[2] == _CAME_UP.format(person.name):
+        person.pending = None
+
+
 def hand_on_her(world: Any, actor: str | None) -> bool:
     """Whether an order given at this hull's prompt is the player's hand on her captain
     (decision 41: the rules captain stands aside at it): only where its giver is one of her
@@ -461,6 +495,10 @@ def check(ship: Any, verb: str, obj: str) -> None:
         here = person.place if (person.mirror is not None and person.aboard) else person.where
         if person.aboard and here in DECK_PLACES:
             return
+        from freesail.core.world import FROM_HIS_COT
+
+        if person.aboard and (getattr(ship, "extra", None) or {}).get(FROM_HIS_COT):
+            return  # the order that woke him, given by voice as he wakes, and he below still
         if not person.aboard and person.where == "shore":
             raise OrderError(
                 f"You are {ashore_words(world, person)}; come aboard to {_what(verb, obj)}."
@@ -711,10 +749,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
         )
     if person.occupied and person.task != WRITING:
         raise OrderError(f"You are at the {person.task}; it is not left for a walk about the ship.")
-    if person.occupied and person.task == WRITING and person.mirror is None:
+    if person.occupied and person.task == WRITING:
         # the captain's writing is his own to leave (package 65, step 6)
-        person.occupied_until = None
-        person.occupied_with = ""
+        world.people.free(person)
     if verb == "go below":
         place_id = "cabin" if "cabin" in words.lower() else _berth(person, world)
     elif verb == "come on deck":
@@ -953,8 +990,8 @@ def harness_of(world: Any, person: Any) -> tuple[Any, Any] | None:
 
     name = str(getattr(person, "name", "") or "")
     for hull, h in harnesses_of(world):
-        if getattr(h.agent, "released", False):
-            continue
+        if getattr(h.agent, "released", False) or not h.started:
+            continue  # one that a replay has made and not seated yet is held by nobody
         named = str(getattr(h.station, "person", "") or "")
         if named == name:
             return hull, h
