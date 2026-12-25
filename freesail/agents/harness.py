@@ -619,8 +619,8 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# What it says when a cast that would have brought what it was taken for is let be for an anchor
-# (carried fault 313); the line that says so follows.
+# What it says when a cast that would have brought what it was taken for is let be for an anchor or
+# a heave-to (carried faults 313 and 413); the line that says so follows.
 LET_BE = "a cast let be"
 # The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
 WANTS_HANDS = "there are not the hands for your order"
@@ -1991,18 +1991,14 @@ class Harness:
         return None
 
     def _let_be_in(self, sb: StandBy, cond: Any, lines: list[Event]) -> Event | None:
-        """The line that says a cast was let be for an anchor (carried fault 313) which would
-        have brought what this stand-by waits for: its event, or a reading its condition
-        (`cond`) is judged by. It ends the wait as the thing itself would have. OLD (96c23cc1):
-        an officer who had ordered the lead hove and stood by until a sounding slept through
-        the anchoring, and had no turn before the next eight bells."""
+        """The line that says a cast was let be for an anchor or a heave-to (carried faults 313
+        and 413) which would have brought what this stand-by waits for: its event, or a reading
+        its condition (`cond`) is judged by. It ends the wait as the thing itself would have.
+        OLD (96c23cc1): an officer who had ordered the lead hove and stood by until a sounding
+        slept through the anchoring, and had no turn before the next eight bells."""
         waited = (*((sb.event,) if sb.event else ()), *(getattr(cond, "rows", ()) or ()))
         return next(
-            (
-                e
-                for e in lines
-                if R.let_be_for_the_anchor(waited, e.kind, e.data or {}) and self._reaches(e)
-            ),
+            (e for e in lines if R.cast_let_be(waited, e.kind, e.data or {}) and self._reaches(e)),
             None,
         )
 

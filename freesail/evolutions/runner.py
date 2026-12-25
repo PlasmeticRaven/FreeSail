@@ -284,11 +284,18 @@ WAIT_SAID = "wait_said"
 # own first line says when it begins. A wait for hands keeps its severity (`_take_hands`).
 TURN_WAIT_SEVERITY = "routine"
 # The work that lets an anchor go: no cast and no bracing keeps it waiting (carried fault 313;
-# `Runner._let_be_for_the_anchor`, `Runner._work_gives_way_to_the_anchor`)
+# `Runner._let_casts_be`, `Runner._work_gives_way_to_the_anchor`)
 ANCHORINGS = ("come_to_anchor", "let_go_anchor")
 # What such an order lets be: a cast of either lead, the log or a lunar, each of which holds the
 # ship. Named one by one, so that no other work that comes to hold her is ever dropped for it.
 CASTS = ("heave_lead", "heave_deep_sea_lead", "heave_log", "take_lunar")
+# ...and a heave-to lets them be too (carried fault 413), but nothing else for it: not a tack nor a
+# wear, by which a captain who sounds as he comes about would lose every cast. Each with what the
+# line says the hands are wanted for, and the same in its data (`api.readings.cast_let_be`).
+LETS_CASTS_BE = {
+    **dict.fromkeys(ANCHORINGS, ("for the anchor", "the anchor")),
+    "heave_to": ("to heave to", "heaving to"),
+}
 # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
 # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
 # for all at once" said twice with a turn-wait between is routine the second time, as before.
@@ -653,9 +660,9 @@ class Runner:
             stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
         elif evo.id == "lie_a_try":
             stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
-        # a cast (`CASTS`), in hand or waiting its turn, is let be for an anchor and is not in its
-        # way (carried fault 313)
-        let_be = [i for i in self.instances if evo.id in ANCHORINGS and i.evo.id in CASTS]
+        # a cast (`CASTS`), in hand or waiting its turn, is let be for an anchor or a heave-to and
+        # is not in its way (carried faults 313 and 413)
+        let_be = [i for i in self.instances if evo.id in LETS_CASTS_BE and i.evo.id in CASTS]
         stopping = {id(i) for i in stopped + let_be}
         blockers = [
             other
@@ -677,7 +684,7 @@ class Runner:
             # The subject is busy: the newcomer waits its turn. Its preconditions
             # are checked when it begins, since the earlier work may satisfy them.
             self._coming_to_stops_sail(ship, stopped, *coming_to)
-            self._let_be_for_the_anchor(ship, let_be)
+            self._let_casts_be(ship, let_be, evo.id)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             named = handed or blockers
@@ -752,7 +759,7 @@ class Runner:
             ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, sid)
             inst.lateen_wait_said = True
             return words
-        self._let_be_for_the_anchor(ship, let_be)
+        self._let_casts_be(ship, let_be, evo.id)
         self.instances.append(inst)
         if not self._begin(ship, inst):
             return inst.wait_line
@@ -1616,25 +1623,27 @@ class Runner:
             {"belayed": belayed},
         )
 
-    def _let_be_for_the_anchor(self, ship: Ship, work: list[Instance]) -> None:
-        """An order to anchor taken: the casts in its way (`start`) are belayed for good, and
-        said. She may run a quarter of a mile while a hand is found for the lead and the line
-        goes down, and the anchoring takes its own depth where it lets go. Carried fault 313: the
-        merchant brig bound in to St Malo waited 255 s so, her two hands for the cast waiting
+    def _let_casts_be(self, ship: Ship, work: list[Instance], order: str) -> None:
+        """An order to anchor or to heave to taken: the casts in its way (`start`) are belayed for
+        good, and said. She may run a quarter of a mile while a hand is found for the lead and the
+        line goes down, and the anchoring takes its own depth where it lets go. Carried fault 313:
+        the merchant brig bound in to St Malo waited 255 s so, her two hands for the cast waiting
         behind eight yards, and went by the road; the owner, 25 December 2026: "the anchor order
-        should take precedence"."""
+        should take precedence". Carried fault 413: a schooner off La Palma, the shore close ahead,
+        waited 87 s so to be hove to."""
         if not work:
             return
         doing = [self._doing(i) for i in sorted(work, key=_by_order)]
         belayed = self.belay(ship, work)
         # notable, as any work belayed is; and `for` ends the wait of a station that stands by
-        # for what the cast would have brought (`api.readings.let_be_for_the_anchor`)
+        # for what the cast would have brought (`api.readings.cast_let_be`)
+        wanted, wanted_for = LETS_CASTS_BE[order]
         ship.note(
             "notable",
             "work.belayed",
-            f"Belayed {_and(doing)}: the hands are wanted for the anchor.",
+            f"Belayed {_and(doing)}: the hands are wanted {wanted}.",
             ship.name,
-            {"belayed": belayed, "for": "the anchor"},
+            {"belayed": belayed, "for": wanted_for},
         )
 
     @staticmethod

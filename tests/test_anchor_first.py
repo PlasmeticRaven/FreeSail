@@ -1,7 +1,7 @@
 """The order to anchor goes before the casts and the bracing (carried fault 313; the owner, 25
 December 2026: "the anchor order should take precedence"): whoever gives it, no cast of the lead,
 no heave of the log and no brace keeps it waiting, what is put off is said, and nothing is left
-half done."""
+half done. No cast keeps a heave-to waiting either (carried fault 413)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from datetime import datetime
 
 import pytest
 
+from freesail import units
 from freesail.agents import Fake, Harness, SamplingPolicy, call
 from freesail.agents.agent import officer
 from freesail.agents.model import Reply
@@ -21,6 +22,8 @@ from tests.test_agents import late, reply
 
 MERCHANT_BRIG = "data/ships/merchant-brig.yaml"  # a watch of seven: one brace at a time
 BRIG = "data/ships/brig.yaml"  # a watch for every brace at once
+FRIGATE = "data/ships/frigate-36.yaml"
+SCHOONER = "data/ships/topsail-schooner.yaml"
 OFF_FALMOUTH = {"lat_deg": 50.105, "lon_deg": -5.035}  # some thirty fathoms
 ANCHORS = ("come to an anchor", "let go the anchor")
 LETS_GO = ("come_to_anchor", "let_go_anchor")
@@ -170,6 +173,64 @@ def test_the_braces_put_off_for_coming_to_an_anchor_are_let_go_when_she_rounds_t
 
 
 # ---------------------------------------------------------------------------
+# To heave to
+# ---------------------------------------------------------------------------
+
+
+def sailing(ship: str):
+    """Off Falmouth by the wind, her plain sail set and four knots and more on her."""
+    w = under_way(ship)
+    give(w, "set plain sail")
+    while at_work(w) or w.ship.dyn.u < units.knots_to_ms(4.0):
+        assert w.clock.tick < 1800
+        w.run(30)
+    return w
+
+
+@pytest.mark.parametrize("ship", [FRIGATE, SCHOONER], ids=["frigate", "schooner"])
+def test_fault_413_an_order_to_heave_to_waits_for_no_cast(ship):
+    """The lead just ordered, and the shore ahead: the heave-to is in hand in the next second, and
+    one line says that the cast is gone. OLD: it was begun when the lead was in, 87 seconds after,
+    and later by as much as the lead had to wait for its own two hands."""
+    w = sailing(ship)
+    give(w, "heave the lead", "heave to")
+    w.run(1)
+    now = at_work(w)
+    assert "heave_lead" not in now and not now["heave_to"].waiting
+    assert lines(w, "hands are wanted") == [
+        "Belayed heaving the lead: the hands are wanted to heave to."
+    ]
+    for _ in range(20):
+        w.run(30)
+        if [e for e in w.log if e.kind == "ship.hove_to"]:
+            break
+    assert [e for e in w.log if e.kind == "ship.hove_to"]
+
+
+@pytest.mark.parametrize("order", ["tack", "wear"])
+def test_fault_413_a_tack_or_a_wear_waits_for_the_cast_as_before(order):
+    """A captain who sounds as he comes about would lose every cast by it."""
+    w = sailing(SCHOONER)
+    give(w, "heave the lead", order)
+    w.run(1)
+    now = at_work(w)
+    assert "heave_lead" in now and now[order].waiting
+    assert not lines(w, "hands are wanted")
+
+
+def test_fault_413_a_wait_for_the_sounding_ends_when_she_is_hove_to():
+    """As for the anchor: the officer who had the lead hove, and stands by for the bottom, is
+    woken with the line that says why no sounding will come."""
+    w = sailing(SCHOONER)
+    _h, reasons = officer_waiting(w, "heave the lead", "a sounding")
+    give(w, "heave to")
+    w.run(2)
+    assert reasons == [LET_BE.format("lead").replace("for the anchor", "to heave to")]
+    belayed = next(e for e in w.log if e.kind == "work.belayed")
+    assert belayed.severity.value == "notable" and belayed.data["for"] == "heaving to"
+
+
+# ---------------------------------------------------------------------------
 # Whoever stood by for the cast
 # ---------------------------------------------------------------------------
 
@@ -302,7 +363,7 @@ def test_a_cast_belayed_by_order_or_for_the_anchor_is_told_apart():
     give(w, "heave the lead")
     said = w.submit("belay heaving the lead")
     assert said.kind == "work.belayed" and "for" not in said.data
-    assert not readings.let_be_for_the_anchor(("a sounding",), said.kind, said.data)
+    assert not readings.cast_let_be(("a sounding",), said.kind, said.data)
 
 
 def test_what_each_cast_brings_is_an_event_or_a_reading_of_the_games():
