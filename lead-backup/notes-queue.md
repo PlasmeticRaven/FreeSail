@@ -3657,3 +3657,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Company's hash 2d1290d8 (tests above ddbaaf54): passed for my part; not named. Merged tip: whole, in its runs, not named.
 - 148: study of 376 asked (07:05, 07:10). Awaited: its page docs/design/Report-DoorStandBy.md -> THEN TO THE OWNER.
 - OWNER ASKED (07:2x closing): a fresh session for 134 at its hand-over (after part (i) named, before 370)?
+
+== 25 Dec 07:28 UTC ==
+- OWNER (about 07:23): "Yes, you may start new sessions whenever needed." (recorded in CarriedForward decisions; I still TELL the owner each time one goes out and on which model; Fable told BEFORE). 134 and 138 told (triggers stamped 07:30: trig for 134 and 138, TO FIRE).
+- Nudge 575 pushed (docs tip 2c59b478). NEXT NUDGE 576. NEXT FREE FAULT 387. New: 381 GRAVE stand-in spends the purse (ruled: no buy/sell/sail while station seated and holder paused/silent; WHO BUILDS: asked ships + 134; OWNER QUESTION PENDING: does it hold once the seated captain has left for good?), 382 wear in irons holds hands (368's builder, after 368; brings me which mend + days moved BEFORE building), 383 stand-by's until (hails' builder; (b) first), 384 say to Mr name, 385 book sets sail at anchor, 386 reef the mainsail words.
+- 138 NAMED 017aca30 -> stage $S/wt138q 829bfe64 tree c2074219 on claude/trial 7f8e8c6b; view reader delta (fired 07:24); journals' reader second (after 353 verdict + prize delta: NOT YET BRIEFED for 138); LOCAL ac31 older saves WHEN A SLOT IS FREE.
+- MIRROR bc86b6ab: two musts (door's reader early word) -> 148 told 07:24; NOT on combined stage 1; edf500e8 instead. a3e6 told of the known musts.
+- 368 82458458: view reader V22 PASS no must (one reader in); door's reader delta pending.
+- LOCAL running (three): a3e6 (mirror -> revMirror), a80e (369 data -> rev369), af7a (prize delta on $S/wtPrize3 -> revPrize3). Free: aefd, a30e, a347, ac31.
+- Run 317: 13/14 read green; Windows shard 1 running at 07:28.
