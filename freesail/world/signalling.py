@@ -1220,20 +1220,47 @@ def _one_company(cap: Any, own: str, sid: str, body: Any) -> bool:
     return one_company(_root_world(cap), getattr(cap, "world", None), own, sid, body)
 
 
+# How far a ship's orders are followed up from ship to ship (`_orders_up`): no fleet is so deep.
+ORDERS_DEEP = 12
+
+
+def _orders_up(root: Any, deck: Any, own: str, sid: str, body: Any = None) -> set[str]:
+    """A ship and those her orders come from, followed up from ship to ship: her commander, the
+    ship he is under, and so on. A ring of orders (one under another who is under her, or a ship
+    under herself) ends where it began. `body`: hers, where the caller has it. Where a ship's own
+    body says nothing, her world does (`deck`, the ship `own`'s; `root`, the followed ship's)."""
+    sea = getattr(root, "vessels", None)
+    first = sid
+
+    def boss(ship: str) -> str:
+        at = body if ship == first else None
+        if at is None and sea is not None and hasattr(sea, "get"):
+            at = sea.get(ship)
+        said = str(getattr(at, "under_orders_of", "") or "")
+        if not said and ship == own:
+            said = str(getattr(deck, "under_orders_of", "") or "")
+        if not said and ship == S.own_id(root):
+            said = str(getattr(root, "under_orders_of", "") or "")
+        return said
+
+    up = {sid}
+    for _ in range(ORDERS_DEEP):
+        sid = boss(sid)
+        if not sid or sid in up:
+            break
+        up.add(sid)
+    return up
+
+
 def one_company(root: Any, deck: Any, own: str, sid: str, body: Any) -> bool:
     """`_one_company` read from a deck (`deck`, the world of the ship `own`; `root`, the sea's
     world): the lookout's too, who says nothing of a consort standing towards us (package 136,
-    `lookout.Lookout._making_ready`)."""
-    sea = getattr(root, "vessels", None)
-    mine = sea.get(own) if sea is not None and hasattr(sea, "get") else None
-
-    def boss(v: Any) -> str:
-        return str(getattr(v, "under_orders_of", "") or "") if v is not None else ""
-
-    hers, my = boss(body), boss(mine)
-    if not my:
-        my = boss(deck)
-    if hers == own or (my and my == sid) or (hers and hers == my):
+    `lookout.Lookout._making_ready`), and the first hail's. **Two ships are of one company where
+    the orders of each, followed up from ship to ship, come to the same ship, or where the
+    following of one comes to the other** (the lead's ruling, nudge 571: an escort's merchant and
+    the commodore the escort is under); or where they are of one squadron or convoy. By orders and
+    by the set only, never by nation, station or flag."""
+    if _orders_up(root, deck, own, own) & _orders_up(root, deck, own, sid, body):
         return True
     sets = getattr(root, "squadrons", None)
     if sets is not None and hasattr(sets, "of"):

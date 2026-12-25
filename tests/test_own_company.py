@@ -12,6 +12,8 @@ from __future__ import annotations
 import pytest
 
 from freesail.world import crews as K
+from freesail.world import signalling as SG
+from freesail.world import signals as S
 from tests.test_crews import hove_to_world
 
 ACTIVE = "His Majesty's sloop Active."
@@ -57,7 +59,20 @@ def of_our_squadron(w) -> None:
     )
 
 
-COMPANY = (under_our_orders, we_under_hers, both_under_a_third, of_our_squadron)
+def her_commodore_under_ours(w) -> None:
+    """The lead's second case (nudge 571): we, and a ship whose commodore is under our orders."""
+    put(w, "Medusa", "49 20 N 5 30 W")
+    order(w, 'ship "Active": under the orders of the Medusa')
+    order(w, 'ship "Medusa": under the orders of the ship')
+
+
+COMPANY = (
+    under_our_orders,
+    we_under_hers,
+    both_under_a_third,
+    of_our_squadron,
+    her_commodore_under_ours,
+)
 
 
 def within_hail(w, v) -> str:
@@ -113,15 +128,22 @@ def test_a_consorts_captain_who_hails_of_himself_is_heard():
     assert made == ["what ship is that?"]
 
 
-def test_two_of_the_games_captains_of_one_company_speak_and_no_hail_is_heard():
+@pytest.mark.parametrize("through", (False, True), ids=("directly", "through another ship"))
+def test_two_of_the_games_captains_of_one_company_speak_and_no_hail_is_heard(through):
     """Two cruisers four miles and a half from us, both in our lookout's sight and neither
-    crewed, the one under the other's orders. She closes her consort and speaks her; no hail
-    comes across the water, and she knows her nation as before. (Two that are strangers are
-    heard: `tests/test_brains.py`.)"""
+    crewed, the one under the other's orders, or under those of a ship who is. She closes her
+    consort and speaks her; neither makes the other the private signal; no hail comes across the
+    water; and she knows her nation as before. (Two that are strangers are heard:
+    `tests/test_brains.py`.)"""
     w = hove_to_world()
     a = put(w, "Active", "49 34.6 N 5 30 W")
     b = put(w, "Racoon", "49 34.6 N 5 27.4 W")
-    order(w, 'ship "Active": under the orders of the Racoon')
+    if through:
+        put(w, "Medusa", "49 20 N 5 30 W")
+        order(w, 'ship "Active": under the orders of the Medusa')
+        order(w, 'ship "Medusa": under the orders of the Racoon')
+    else:
+        order(w, 'ship "Active": under the orders of the Racoon')
     for _ in range(40):
         w.run(60)
         if b.id in a.brain.spoken_ids:
@@ -131,3 +153,65 @@ def test_two_of_the_games_captains_of_one_company_speak_and_no_hail_is_heard():
     assert f"sail:{a.id}" in seen and f"sail:{b.id}" in seen
     w.run(60)
     assert not [e.text for e in w.log if e.kind == "sail.spoke"]
+    assert not S.vessel_locker(a).challenges and not S.vessel_locker(b).challenges
+
+
+# -- whose company a ship is of: the orders followed up (the lead's ruling, nudge 571) ----------
+
+
+def company(w, a, b) -> bool:
+    """`one_company` asked from each of the two about the other: it is one answer."""
+    said = {SG.one_company(w, w, x.id, y.id, y) for x, y in ((a, b), (b, a))}
+    assert len(said) == 1
+    return said.pop()
+
+
+def convoy(w) -> tuple:
+    """A merchant brig under the Active, the Active under the Medusa; a stranger beside them."""
+    order(w, 'ship: a merchant brig "Nancy" of Britain at 49 20 N 5 34 W, bound for Falmouth')
+    active, medusa = put(w, "Active", "49 20 N 5 32 W"), put(w, "Medusa", "49 20 N 5 30 W")
+    order(w, 'ship "Nancy": under the orders of the Active')
+    order(w, 'ship "Active": under the orders of the Medusa')
+    return w.vessels.find("Nancy"), active, medusa, put(w, "Racoon", "49 20 N 5 28 W")
+
+
+def test_a_commodore_and_her_escorts_merchant_are_of_one_company():
+    """The lead's first case. And so are we with them all, when the Medusa is put under us; and a
+    King's ship of the same nation, in the same water, under nobody, is of nobody's."""
+    w = hove_to_world()
+    nancy, active, medusa, stranger = convoy(w)
+    us = w.vessels.player_shadow(w)
+    assert company(w, nancy, medusa) and company(w, nancy, active) and company(w, active, medusa)
+    assert not any(company(w, us, v) for v in (nancy, active, medusa))
+    order(w, 'ship "Medusa": under the orders of the ship')
+    assert all(company(w, us, v) for v in (nancy, active, medusa))
+    assert not any(company(w, stranger, v) for v in (us, nancy, active, medusa))
+
+
+@pytest.mark.parametrize("ring", ("two", "three", "herself"))
+def test_a_ring_of_orders_ends_and_takes_in_no_stranger(ring):
+    """The Active under the Medusa under the Active; the Medusa under the merchant whose orders
+    come from her; and the Active under herself, which no order can make (it is refused) and a
+    scenario's file might. Each ends, and the minutes run on."""
+    w = hove_to_world()
+    nancy, active, medusa, stranger = convoy(w)
+    if ring == "herself":
+        active.under_orders_of = active.id
+    else:
+        order(w, f'ship "Medusa": under the orders of the {"Active" if ring == "two" else "Nancy"}')
+    assert company(w, nancy, active)
+    assert company(w, nancy, medusa) is (ring != "herself")
+    assert not any(company(w, stranger, v) for v in (nancy, active, medusa))
+    w.run(61)
+    assert company(w, nancy, active) and not company(w, stranger, active)
+
+
+def test_a_captured_escorts_merchant_is_not_of_her_captors_company():
+    """The Active taken by a Frenchman and under his orders: her merchant is under nobody."""
+    w = hove_to_world()
+    nancy, active, _, _ = convoy(w)
+    order(w, 'ship: a frigate "Hortense" of France at 49 21 N 5 34 W, bound for Brest')
+    captor = w.vessels.find("Hortense")
+    order(w, 'ship "Active": a prize of the Hortense')
+    assert company(w, active, captor)
+    assert not company(w, nancy, captor) and not company(w, nancy, active)
