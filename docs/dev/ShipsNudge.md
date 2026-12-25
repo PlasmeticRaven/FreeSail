@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 14:57 UTC (THE VIEW READER PASSES 96c0f7c6; the second stage's new whole run is out: 51803263670. Two small shoulds for ONE commit of yours (a `waiting` line passed over where a `manned` line came after it while a call was on its way; the guide's lost clause on a sleeper), for the third stage. FOR THE VIEW's BUILDER: the picture test PASSED on Linux in the same step; on the cloud's Windows the other browser tests skip and this one draws: which browser draws it there?) Nudge number: 628.
+Latest note: 2026-12-25, 15:00 UTC (THE PLAY READER PASSES c92bbc9d for 399 and 408. ONE should, one line above it: `_has_one_of_ours` passes over a person who is dead (a dead man of ours kept her for ever). Also owed: the view reader's two shoulds on the hands (nudge 628), and the new merged tip named as nudge 624 set out.) Nudge number: 629.
