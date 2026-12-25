@@ -4105,3 +4105,9 @@ Owner at Christmas dinner; told nothing is needed. CHECK-IN ARMED 21:45 (trig_01
   *** 148's join 7415622a: ALL READERS PASS (ships x2, door's reader V35, journals' reader V35 at 9d7a08c6); waits on its builder's gate + name (report counts + docstring only). 148 told 22:46; asked: a sleeping officer who HAS the deck in its tests?
   MY ERROR recorded: brief to the journals' reader said the mend was 389061f8 as an input of its own; it is out of the code since the join.
   STAGE AFTER THE THIRD (so far): 138's 433, 434, 437, 438; 148's name; view's ONE HASH above 34abc76c; 152's one hash; 134's 404 + guard (5bb7beb6); chart's sweep.
+- 23:00 (25 Dec): NUDGES 682 (c287c3b5d), 683 (8e24795d9) pushed. NEXT NUDGE 684. NEXT FREE FAULT 439. NEXT FREE TRUTH 7-1133.
+  *** MUST ON 433 (09a4e0fe), officer's reader early word 22:51: a captain seated again, no order, AWAY ON A VISIT at the save -> after the mend seated + NOT standing in: nobody commands; aground near the Lizard in 23 h (425 made again). TAKEN. 138 builds ONE COMMIT above ffecc705 (fired 22:54; caution fired 23:00: must leave 'a visitor seated again aboard us' as play has it = seated, not standing in). SHIPS WITHDREW its PASS on 09a4e0fe (22:5x; RECORD IN NUDGE 684); its PASS on 434 stands; it made both scenes and runs all fifteen on the delta. Officer's reader verdict file on 433+434 still to come.
+  *** 438 NOW HOLDS THE PLAY COPY TOO (ships tried the eleven on the present copy: six stop there too; five sail/not ended there and would stop on the next).
+  BEFORE A PLAY COPY: 433 (+ its must's mend), 434, 437, 438 = all 138's line, stage after the third.
+  WHOLE RUN 334 at 22:59: lint + browser plans green; 12 shards running (slow tier 6 Linux + 6 Windows); pace jobs not yet listed.
+  CHECK-IN ARMED 23:05 (trig_01DWHmTd4G2r8xGLfErHWBer).
