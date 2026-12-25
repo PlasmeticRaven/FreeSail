@@ -760,13 +760,25 @@ def test_a_ships_own_station_is_woken_by_a_hail_and_by_hailed_as_it_asked(ships)
             assert "hails us" in woken(oh, at)[0]
 
 
-def test_a_standing_order_at_a_hail_cannot_hail_in_its_turn(ships):
-    """`at a hail` hears the ship's own hail too, so an order that hailed at it would hail for
-    ever: a standing order hails no sail, and is refused as it is given."""
+@pytest.mark.parametrize("event", ("a hail", "a sail spoken", "hailed"))
+def test_a_standing_order_fires_at_a_hail_heard_and_not_at_the_ships_own(ships, event):
+    """`at a hail then ...` was written for a hail heard: the captain's own, or his officer's,
+    fires none of her orders, as a station's own voice ends no stand-by of its own."""
     w, _ = scene(ships)
-    for form in ("hail her", "hail the brig: aye aye", "say to her: aye aye"):
-        e = w.submit(f'standing order "x": at a hail then {form}')
-        assert e.kind == "order.rejected", e.text
+    e = w.submit(f'standing order "the hail": at {event} then heave the lead')
+    assert e.kind != "order.rejected", e.text
+    officer_who_hails_when_told(w)
+
+    def fired() -> int:
+        return len([e for e in w.log if e.actor == "standing order 'the hail'"])
+
+    for who in ("the player", "the officer"):
+        hail_from(w, who)
+        w.run(5)
+        assert not fired(), who
+    _hails_us(w)
+    w.run(5)
+    assert fired()
 
 
 # -- the roads of a load ------------------------------------------------------------------------

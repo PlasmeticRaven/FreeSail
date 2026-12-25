@@ -979,7 +979,8 @@ ship, heard on her deck, or heard across the water between two others), `a hail 
 light seen`, `a gun heard`. A stand-by takes a hail in any natural words (`a ship hails`, `we are
 hailed`, `when the captain hails a ship`) and its answer says what it listens for: *Standing by
 until a hail (any hail: made from this ship, or heard on her deck)*. A station's own hail does not
-end its own stand-by.
+end its own stand-by, and a hail made from the ship fires none of her standing orders: `at a hail`
+there is a hail heard.
 
 **The orders** (object `signals`, by their words): `hoist the colours`, `hoist French
 colours` / `hoist false colours`, `haul down the colours`, `hoist the ensign union down`,
