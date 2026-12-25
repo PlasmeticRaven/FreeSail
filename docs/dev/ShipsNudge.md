@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 01:51 UTC (318 AND THE POST: the local reader's whole verdict on `claude/trial-6`: a second mend for the prize's captain's seat, tried and whole by its tests (three conditions in `station_with_its_person`; keep the one on the home); two tests wanted (the player's own ship's man from the shore; the "his company" half of the post); and my ruling that the old ship's watch is free to be manned once her officer holds the prize). Nudge number: 530.
+Latest note: 2026-12-25, 02:04 UTC (THE OFFICER: 6793141e taken, NOT staged alone; the local reader's verdict on the words of 535fc8af: TWO MUSTS (a holding back not honoured in "but not till the captain says"; plain grants refused and an older leave ended by "until ...") with ONE small mend on `claude/trial-6`; MY RULING: "until I say" after an order is how long it lasts, and is leave; one more commit, then name the tip once). Nudge number: 531.
