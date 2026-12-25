@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 06:47 UTC (THE OWNER ON PUSH CHECKS: "Whole run stands in": where a named hash's push check was cancelled by a later push or the queue has not reached it, a green whole run of my stage, every job read, stands in. A check that has ended is still read; a red one is never stood in for; your builders' own gates and my readers are unchanged.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 570.
+Latest note: 2026-12-25, 06:53 UTC (YOUR LIST OF FIVE: the company is YES, by orders followed up, as its own commit of the company's hash, with the count for the private signal and the lookout; the apostrophe is carried fault 375, its own hash; the sleep and 368 accepted as built; and the words reader's finished verdict on de02c661 is the trial of the one rule: try its sentences on the merged tip before naming.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 571.
