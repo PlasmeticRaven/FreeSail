@@ -915,26 +915,18 @@ class Console(FaultKeeper):
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
             line, guess = sail_keys.door_order(self.world, line, actor)
-            if guess is not None:
-                # the game's own answer to a name nothing answers to (carried fault 175), by
-                # the road this order would have gone; a line of the log is printed as the
-                # log's lines are, and an answer for the asker alone is printed here
-                told = sail_keys.refused(
-                    self.world,
-                    line,
-                    guess,
-                    actor,
-                    give=(lambda w, said: w.player_seat.route(said)) if active else None,
-                )
-                if not sail_keys.in_the_log(self.world, told):
-                    self._print(told.line())
+            if guess is not None and sail_keys.by_a_key(line):
+                self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(line)
-            else:
-                e = self.world.submit(line)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(line)
+                else:
+                    e = self.world.submit(line)
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the one who asked and not a line of the log (package 40b:
                 # the master's slate), printed here as a station reads it in its reply

@@ -217,17 +217,42 @@ def line(world: Any, event: Any) -> None:
     )
 
 
+NOT_HAD = "not_had"  # (`core.world.NOT_HAD`, spelt here for the replay's two readers)
+
+
+@contextlib.contextmanager
+def passing_over(kept: dict[str, Any]) -> Any:
+    """While this stands, an order kept with what was passed over when it was given (an input
+    of the World's, a station's act; carried fault 175) is given so again: the names and ids
+    the asker's deck had not had are passed over by the game's finders, as they were. Nothing
+    stands for an order kept without the mark, which is every order of an older save."""
+    mark = kept.get(NOT_HAD)
+    if not isinstance(mark, dict):
+        yield
+        return
+    from freesail.world.ships import names_not_had
+
+    with names_not_had({str(k): bool(v) for k, v in mark.items()}):
+        yield
+
+
 def order(world: Any, text: str, actor: str, said: str | None, routine: bool) -> Any:
     """An order a station gives, journaled and then given; what it writes is its own."""
     frames = _frames(world)
     assert frames is not None
     _sync(world)  # the stations' state as it stands when the order is given
-    _entry(
-        world,
-        frames[-1].station,
-        "order",
-        {"order": text, "actor": actor, "said": said, "routine": bool(routine)},
-    )
+    payload: dict[str, Any] = {
+        "order": text,
+        "actor": actor,
+        "said": said,
+        "routine": bool(routine),
+    }
+    from freesail.world.ships import not_had_now
+
+    passed_over = not_had_now()
+    if passed_over is not None:
+        payload[NOT_HAD] = dict(passed_over)  # as `World.submit` keeps it with an input
+    _entry(world, frames[-1].station, "order", payload)
     frames.append(_Frame(frames[-1].station, False))
     try:
         return world.submit(text, actor=actor, said=said, routine=routine)
@@ -446,7 +471,8 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         return
     if "order" in entry:
         d = entry["order"]
-        world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        with passing_over(d):
+            world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
         return
     if "note" in entry:
         from freesail.agents.journal import journal_of

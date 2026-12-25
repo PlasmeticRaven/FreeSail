@@ -525,6 +525,9 @@ RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "w
 # The key under which the ship holds the actor of the order being carried out (package
 # 37g): there while `World.submit` runs the order's handler, and at no other time.
 ORDER_ACTOR = "order_actor"
+# The key under which an order kept among the inputs, or in a station's act, carries what
+# was passed over when it was given (`world.ships.names_not_had`; carried fault 175).
+NOT_HAD = "not_had"
 
 
 class World:
@@ -2363,6 +2366,14 @@ class World:
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
                 entry["ship"] = self.own.id  # another hull's order (package 84, step 8)
+            from freesail.world.ships import not_had_now
+
+            passed_over = not_had_now()
+            if passed_over is not None:
+                # given with names the asker's deck has not had passed over (carried fault 175,
+                # `api.sail_keys.as_of_no_ship`): kept with the order, for the replay to give
+                # it so again
+                entry[NOT_HAD] = dict(passed_over)
             self.inputs.append(entry)
         # whose order it is, for the lines that say so (package 37g, item 10: all hands
         # called by the officer of the watch were logged "by the captain's order"): kept
@@ -2505,27 +2516,14 @@ class World:
         kind: str,
         text: str,
         data: dict[str, Any] | None = None,
-        actor: str = "driver",
     ) -> Event:
         """A line a driver writes into the log between ticks (a save, a file read, the
         compression eased on an alarm), with the actor "driver". Kept in `inputs`, so a
-        replay writes it again at the same point and the digests agree.
-
-        With another `actor` it is a line a door writes for the one who asked (carried fault
-        175: the game's own answer to an order that guesses at a sail, as it answers a name
-        nothing answers to; `api.sail_keys.refused`), kept the same way under that actor:
-        the save's entry carries the actor, and its data in the stations' acts' own coding.
-        Where a station is acting, the line is its act and is kept as every line of its acts
-        is (`acts.line`), and not twice."""
+        replay writes it again at the same point and the digests agree."""
         sev = severity if isinstance(severity, Severity) else Severity(severity)
-        if actor != "driver" and acts.capturing(self):
-            return self.record(sev, kind, text, actor=actor, data=dict(data or {}))
         line = {"severity": sev.value, "kind": kind, "text": text, "data": dict(data or {})}
-        if actor != "driver":
-            line["actor"] = actor
-            line["data"] = acts.encode(dict(data or {}))
         self.inputs.append({"tick": self.clock.tick, "line": line})
-        return self.record(sev, kind, text, actor=actor, data=dict(data or {}))
+        return self.record(sev, kind, text, actor="driver", data=dict(data or {}))
 
     def _after_order(self) -> None:
         """An order was carried out and logged: the agents may act on it now (a question

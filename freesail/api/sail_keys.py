@@ -36,7 +36,6 @@ import hmac
 import itertools
 import re
 import secrets
-from collections.abc import Callable
 from contextlib import contextmanager
 from typing import Any
 
@@ -604,45 +603,49 @@ def _book_order(world: Any, ship: Any, line: str, actions: list[str]) -> tuple[s
     return given, None
 
 
-# What the game may write of an order that names nothing: its refusal, or a reading asked.
-_AS_OF_NO_SHIP = ("order.rejected", "query.")
+def by_a_key(text: str) -> bool:
+    """Whether the order names a sail by a key the door served: its refusal is then the door's
+    own word about the key (`refused`), which no sea without her has."""
+    return KEY_RE.search(str(text)) is not None
 
 
-def refused(
-    world: Any,
-    text: str,
-    guess: str,
-    actor: str = "captain",
-    give: Callable[[Any, str], Any] | None = None,
-) -> Any:
-    """The answer to an order that guesses at a sail (`door_order`): **the game's own answer to
-    the same words on a sea where no ship is called so**, and what the game writes of it written
-    as the game writes it (carried fault 175).
+@contextmanager
+def as_of_no_ship(world: Any, guess: str | None) -> Any:
+    """While this stands, the game is given an order that guesses at a sail (`door_order`) **as
+    it is given the same words on a sea where no ship is called so**: every name and id the
+    asker's deck has not had is passed over by the game's own finders
+    (`world.ships.names_not_had`), and the order goes to the game itself, as typed, by the
+    asking door's own road (carried fault 175). Nothing stands while `guess` is None.
 
-    Before this the door answered every guess in one sentence, the lookout's, and wrote nothing,
-    while the game answers a name nothing answers to in each order's own way and logs it: the
-    hail's, the boat's and `the bearing of` told the two apart in the answer, and most orders
-    in the log. Now the order is given, as typed, to a copy of the game made to try an order on
-    and let go (`core.replay.trial_copy`), with every name and id the deck has not had passed
-    over by the game's own finders (`world.ships.names_not_had`); `give(copy, words)` is the
-    asking door's own way of giving an order (a seat's, a station's tool's), the game's
-    `submit` under `actor` where none is said. What the copy answered is the answer; the lines
-    the copy wrote in its log are written in the game's by the game's recorder, kept so that a
-    replay writes them again (`World.record_driver` under the asker's actor), and nothing else
-    of the copy is kept.
+    So the game does, itself and once, whatever it does for a name nothing answers to: the
+    answer in that order's own words, the line in the log, the order kept among the inputs,
+    the player woken by his own order, a seat's or a station's own refusal of an order not
+    theirs to give. Nothing is tried aside and copied in, so nothing of it can be left out;
+    and the World keeps, with the order, what was passed over when it was given
+    (`World.submit`; a station's order in its act), so that a replay gives it so again and
+    asks nothing.
 
-    The door's old sentence, said to the asker alone and written nowhere, stands where that
-    cannot be done, and the two can then still be told apart: an order that names a sail by a
-    key (the door's own words of the key, which no sea without her has); a world that cannot be
-    copied, or is itself a copy; a hull that is not the followed one with no station acting
-    (its line could not be kept for a replay); and an order the copy carried out or answered
-    in some other kind than a refusal or a reading."""
+    Before this the door answered every guess in one sentence of its own, the lookout's, and
+    wrote nothing, while the game answers in each order's own way and logs it: the answer
+    told a name not had from a name of no ship for the hail, the boat and `the bearing of`,
+    and the log told it for most orders."""
+    from freesail.world.ships import names_not_had
+
+    if guess is None:
+        yield
+        return
+    with names_not_had(_not_had(world)):
+        yield
+
+
+def refused(world: Any, text: str, guess: str, actor: str = "captain") -> Any:
+    """The door's own refusal of an order that names a sail by a key (`by_a_key`: two sail
+    answer to her words; a key of no sail in a standing order; a sail the deck knows by no name
+    in the book): in the shape of the game's refusal, said to the asker alone and written
+    nowhere. A guess by a NAME is not refused here: it is given to the game (`as_of_no_ship`)."""
     from freesail.core.events import Event, Severity
 
     said = " ".join(str(text).split())
-    told = _as_of_no_ship(world, said, actor, give)
-    if told is not None:
-        return told
     return Event(
         tick=world.clock.tick,
         ship_time=world.clock.ship_time,
@@ -652,46 +655,6 @@ def refused(
         actor=actor,
         data={"order": said, "reason": guess},
     )
-
-
-def _as_of_no_ship(
-    world: Any, said: str, actor: str, give: Callable[[Any, str], Any] | None
-) -> Any:
-    """The game's answer to the words with what the deck has not had passed over, tried on a
-    copy and its lines written in the game's log (`refused`); None where it cannot be done."""
-    from freesail.core import acts
-    from freesail.core.replay import trial_copy
-    from freesail.world.ships import names_not_had
-
-    if KEY_RE.search(said) or world.__dict__.get("dry_run"):
-        return None
-    if not (getattr(world, "is_followed", True) or acts.capturing(world)):
-        return None
-    copy = trial_copy(world)
-    if copy is None:
-        return None
-    log, journal = len(copy.log.all()), len(copy.journal)
-    try:
-        with names_not_had(_not_had(copy)):
-            answer = give(copy, said) if give is not None else copy.submit(said, actor=actor)
-    except Exception:  # noqa: BLE001 - the copy could not answer: the door's own sentence
-        return None
-    wrote = copy.log.all()[log:]
-    if len(copy.journal) != journal or not all(e.kind.startswith(_AS_OF_NO_SHIP) for e in wrote):
-        return None
-    kept = [
-        world.record_driver(e.severity, e.kind, e.text, dict(e.data or {}), actor=e.actor)
-        for e in wrote
-    ]
-    if kept and getattr(answer, "text", None) == kept[-1].text:
-        return kept[-1]
-    return answer
-
-
-def in_the_log(world: Any, event: Any) -> bool:
-    """Whether an answer `refused` gave is a line of the game's log (and so is shown by whatever
-    shows the log), and not one for the asker alone."""
-    return any(e is event for e in world.log.tail(4))
 
 
 def _unknown_sail(world: Any, words: str) -> str:

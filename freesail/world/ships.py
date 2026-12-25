@@ -2032,6 +2032,12 @@ def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
         _NOT_HAD.reset(token)
 
 
+def not_had_now() -> Mapping[str, bool] | None:
+    """What a search by name passes over now (`names_not_had`), None while nothing is: read by
+    the World where it keeps an order given so, that a replay may give it so again."""
+    return _NOT_HAD.get()
+
+
 def id_hidden(vessel_id: str) -> bool:
     """Whether a search by name passes over a vessel's id now (`names_not_had`)."""
     hidden = _NOT_HAD.get()

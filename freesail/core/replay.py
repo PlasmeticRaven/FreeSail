@@ -668,7 +668,8 @@ def _give(world: World, entry: dict[str, Any]) -> None:
     (package 36: at its tick with its source, truth 72), or a driver's line to the log."""
     if "order" in entry:
         # another hull's order to her (package 84, step 8: the hull on each input)
-        acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
+        with acts_mod.passing_over(entry):
+            acts_mod.target_of(world, entry).submit(str(entry["order"]), actor=str(entry["actor"]))
         return
     if "world_order" in entry:
         world.world_order(
@@ -739,17 +740,6 @@ def _give(world: World, entry: dict[str, Any]) -> None:
     if line["kind"] == "driver.look_at":
         # the observer's view moved (package 82, item 1), the line written by it
         world.look_at(str(data.get("words") or ""))
-        return
-    if line.get("actor"):
-        # a line a door wrote for the one who asked (`World.record_driver`, carried fault
-        # 175), under his actor and with its data in the acts' coding: written again as it was
-        world.record_driver(
-            line["severity"],
-            line["kind"],
-            line["text"],
-            acts_mod.decode(data),
-            actor=str(line["actor"]),
-        )
         return
     world.record_driver(line["severity"], line["kind"], line["text"], data)
     if line["kind"] == "seat.taken":

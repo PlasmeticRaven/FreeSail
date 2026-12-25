@@ -2191,25 +2191,21 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     from freesail.api import sail_keys
 
     director = getattr(authority, "value", "") == "director"
+    blind: str | None = None
     if name == "submit_order" and not director:
         text = str(args.get("text", ""))
         given, guess = sail_keys.door_order(world, text, f"the {station}")
-        if guess is not None:
-            # the station's own tool on the copy the door tries the order on, so that the answer
-            # is the one this station is given for a name nothing answers to (carried fault 175)
-            told = sail_keys.refused(
-                world,
-                text,
-                guess,
-                f"the {station}",
-                give=lambda w, said: tool.fn(w, station, **{**args, "text": said}),
-            )
-            return sail_keys.served(world, told if isinstance(told, str) else told.text)
+        if guess is not None and sail_keys.by_a_key(text):
+            return sail_keys.refused(world, text, guess).text
         args["text"] = given
+        # a guess at a sail by a name the deck has not had is the game's to answer, as it
+        # answers this station a name of no ship (carried fault 175: `as_of_no_ship`)
+        blind = guess
     try:
         if director:
             return tool.fn(world, station, **args)
-        return sail_keys.served(world, tool.fn(world, station, **args))
+        with sail_keys.as_of_no_ship(world, blind):
+            return sail_keys.served(world, tool.fn(world, station, **args))
     except LookupError as e:
         return str(e)
     except (TypeError, ValueError) as e:
