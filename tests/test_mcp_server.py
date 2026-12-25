@@ -3148,15 +3148,19 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     The calls are side by side by the test's own doing, not by the runner's speed
     (carried fault 348: on a slow runner the second call reached the bridge after the
     first had been served, was rightly answered with the first's next part, and the
-    test took that for a fault). The first call is held at the game until every other
-    has had its try at the bridge and stands in line behind it."""
+    test took that for a fault). Every call of the batch is held at the game until every
+    one of them has had its try at the bridge: none is served before all have come. (They
+    do not stand in line: `library` is a tool the bridge answers beside a call that holds
+    it, so any of them may be the one served first, and the test asks only that one is.)"""
     monkeypatch.setattr(M, "RESULT_AT_MOST", 6_000)  # so that three pages here are long
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
     b = g.bridge(wait=0.3, slice_s=0.1)
-    # the first library call to reach the game waits there until every call of the batch
-    # has had its try at the bridge: the one that has it, and the others in line behind
-    in_line, tried, base, held = threading.Event(), set(), [], []
+    # every library call of the batch waits at the game until every call of the batch has
+    # had its try at the bridge (the first reader of this mend: with the first call alone
+    # held, the second of three was answered beside it and could be served before the
+    # third had come)
+    all_came, tried, base = threading.Event(), set(), []
     reply, passed = b.game.reply, b.passed
 
     def passed_and_count(ticket):
@@ -3164,16 +3168,15 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
         if base and ticket is not None and ticket > base[0]:
             tried.add(ticket)
             if len(tried) >= together:
-                in_line.set()
+                all_came.set()
 
-    def reply_held_until_the_rest_are_in_line(r, *a, **k):
-        if base and not held and any(c.name == "library" for c in r.calls):
-            held.append(1)
-            assert in_line.wait(BARRIER_S), "the other calls never came to the bridge"
+    def reply_held_until_all_have_come(r, *a, **k):
+        if base and any(c.name == "library" for c in r.calls):
+            assert all_came.wait(BARRIER_S), "a call of the batch never came to the bridge"
         return reply(r, *a, **k)
 
     monkeypatch.setattr(b, "passed", passed_and_count)
-    monkeypatch.setattr(b.game, "reply", reply_held_until_the_rest_are_in_line)
+    monkeypatch.setattr(b.game, "reply", reply_held_until_all_have_come)
     asked = [
         {"topic": "tools", "section": "all"},
         {"topic": "catalogue"},
@@ -3206,8 +3209,9 @@ def test_long_results_asked_for_side_by_side_all_come_whole(tmp_path, monkeypatc
     began = [x for x in at_once if part_of(x) is not None]
     kept = [x for x in at_once if part_of(x) is None]
     # one is being read (should it ever be otherwise, the failure says what each was)
-    assert len(began) == 1 and part_of(began[0])[0] == 1, [x[:160] for x in at_once]
-    assert len(kept) == together - 1, [x[:160] for x in at_once]
+    each = "\n".join(f"[{i}] {x[:160]!r}" for i, x in enumerate(at_once))  # (not cut short)
+    assert len(began) == 1 and part_of(began[0])[0] == 1, each
+    assert len(kept) == together - 1, each
     for words in kept:
         assert words.startswith("The result of library is ready and is kept whole, in ")
         assert "Nothing of either is lost" in words
