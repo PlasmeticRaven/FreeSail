@@ -1145,6 +1145,44 @@ def test_truth_7_1098_a_brig_and_a_frigate_swing_clear_at_dartmouth_at_the_lowes
         )
 
 
+def test_truth_7_1118_dartmouths_way_in_and_out_keeps_the_rivers_water(cm):
+    """The port's own tracks, each ten metres of them, in seven metres of water and more at the
+    datum: 7.26 m at the least, 50.3329 N 3.5363 W, on the leg between the open sea and the Range.
+    The way out before ran through the side of Kingswear's hill, and with it put back every other
+    truth of the Dart passed (the chart's reader)."""
+    from freesail.world.captains import _mark
+    from freesail.world.geo import bearing_and_distance, destination
+    from freesail.world.ports import load_port, port_files
+
+    port, world = load_port(port_files()["dartmouth"], cm), SimpleNamespace(chart=cm)
+    anchor = port.anchorage.position
+    ways = {"in": [*port.tracks["from_sea"], *port.tracks["in"]], "to_sea": port.tracks["to_sea"]}
+    for way, marks in ways.items():
+        places = [_mark(world, m)[1] for m in marks]
+        places = [anchor, *places] if way == "to_sea" else [*places, anchor]
+        for a, b in zip(places, places[1:], strict=False):
+            course, run = bearing_and_distance(a, b)
+            for k in range(int(run // 10.0) + 1):
+                here = destination(a, course, 10.0 * k)
+                assert cm.depth_at(here) >= 7.0, (way, here)
+
+
+def test_truth_7_1119_berry_head_has_its_end_from_brixham_road(cm):
+    """The rule that stood Kingswear's hill up again gave Torbay its cliffs, which the modern grid
+    has as sea. From Brixham road Berry Head shuts the sea in from S 34 E to S 19 E, and its last
+    ground stands 1,425 to 1,500 m off; there was open water from S 37 E to S 28 E, and beyond that
+    the land ended 400 m short. And from the bay's outer road the nearest shore is 1,011 m off, for
+    1,135."""
+    from freesail.world.geo import destination
+
+    road = cm.features["brixham-road"].position
+    for bearing in range(146, 162, 3):
+        land = [m for m in range(800, 1700, 25) if cm.depth_at(destination(road, bearing, m)) < -2]
+        assert land and 1400 <= land[-1] <= 1525, (bearing, land[-1:])
+    outer = Position(50.4450, -3.5150)
+    assert cm.nearest_shore(outer).distance_m == pytest.approx(1011.0, abs=40.0)
+
+
 # the river's middle as a pilot has it, from the Range to the anchorage
 UP_THE_DART = [
     (50.3348, -3.5567),

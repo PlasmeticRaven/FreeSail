@@ -120,7 +120,7 @@ features:
     dries_m: -0.9  # 'on some occasions as little as 3 feet water upon it'
     fix: "Imray 1874, p. 71: 4 cables S.W. by S. from the Blackstone and a quarter of a mile from Combe point, with Kingswear castle in one with the Blackstone N.E. by N.: the three agree within a degree and some 50 m. (White's 220 fathoms from the Blackstone is half of that; Collins 1693 has it 660 m by his own mile.) It stood at 50.33293 N 3.56062 W, on the grid's shoal head, 660 m north-east (package 147, with carried fault 266)"
     source: "Imray 1874, 'Dartmouth', p. 71; White 1835, 'Coast of England', p. 39: the Homestone, 220 fathoms south (S S W 1/2 W) from the Blackstone, has on some occasions as little as 3 feet water; p. 40: the Castle open east of the Blackstone carries you east of it"
-    says: "The Homestone, two hundred and twenty fathoms south of the Blackstone, with sometimes no more than three feet on it; keep the Castle open to the eastward of the Blackstone."
+    says: "The Homestone, four cables south by west of the Blackstone, with sometimes no more than three feet on it; keep the Castle open to the eastward of the Blackstone."
 
   - id: froward-point
     kind: headland
@@ -1333,13 +1333,14 @@ features:
     kind: anchorage
     name: the road of St Malo
     modern: the Rance road off Saint-Malo (Rade de Saint-Malo)
-    lat_deg: 48.64560
-    lon_deg: -2.03702
+    lat_deg: 48.64532
+    lon_deg: -2.04358
     height_m: 0
-    depth_fathoms: 4.5
+    depth_fathoms: 6
     bottom: "sand"
+    fix: "the anchorage of the port's own file (data/ports/st-malo.yaml), in the middle of the channel by Faden's 6 or 7 fathoms and White's marks for the best of it; Bellin's anchor and his soundings of 4 1/2 and 5 stand beside it. It stood at 48.64560 N 2.03702 W, 483 m to the east and at the edge of the strand, and a captain, who measures his distance to the mark of this name, ordered his anchor two minutes late (package 147, carried fault 363)"
     source: "Bellin 1764, Petit Atlas Maritime t. V no. 44, the Rade de Ranse with its anchors and the soundings 4 1/2 and 5 (brasses, unverified); White 1835, 'Coast of France', p. 86: the best anchorage between the Brutart and the Pierres de Rance and the town, never less than 30 feet; Faden 1793, p. 40: anchor under the city in 6 or 7 fathoms; ships under the town left dry on the sand, sheltered from all winds"
-    says: "The road of St Malo in the mouth of the Rance under the city's walls, four or five fathoms at low water; ships that go in under the town lie dry on the sand at every tide."
+    says: "The road of St Malo in the mouth of the Rance, in the middle of the channel between the Pierres de Rance and the town, six fathoms at low water; ships that go in nearer, under the city's walls, lie dry on the sand at every tide."
 
   - id: pierre-de-rance
     kind: rock
