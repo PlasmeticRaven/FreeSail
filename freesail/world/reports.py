@@ -1031,16 +1031,21 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     agent.allowances = {}
     if not left and not named:
         return []
-    since = max((x.tick for x in getattr(agent, "leavings", None) or ()), default=-1)
     turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
-    dated, unkept = set(), False
-    world, mine = world_of(ship), str(getattr(getattr(agent, "station", None), "name", "") or "")
-    # from the last word back: the same sentence said before anyone sat at this station is not his
-    # (the door's reader, 24 December). What is between two words found was said between them
-    for e in reversed(list(world.log) if world is not None else []):
-        if e.tick <= since:
-            break
+    dated, unkept, taken_again = set(), False, False
+    mine = str(getattr(getattr(agent, "station", None), "name", "") or "")
+    # her own log: what he said to another ship's officer, following her, is in that ship's
+    world = world_of(ship)
+    hulls = (getattr(world, "hulls", None) or {}).values()
+    hers = next((h for h in hulls if getattr(h, "ship", None) is ship), world)
+    # from the last word back, to where the station was last taken again: what was said to the last
+    # holder is not his (the door's reader, 24 December). What is between two words found was said
+    # between them
+    for e in reversed(list(hers.log) if hers is not None else []):
         data = e.data or {}
+        if e.kind == "agent.stationed" and data.get("station") == mine and data.get("seating"):
+            taken_again = True
+            break
         answers = data.get("station") == "captain" and data.get("to") == mine
         if e.kind == "agent.said" and answers and data.get("question"):
             unkept = True  # a model captain's answer to him, a word of his like any other
@@ -1078,7 +1083,7 @@ def _heard_again(ship: Any, agent: Any) -> list[str]:
     turns.reverse()
     vocab, lapsed = load_vocabulary(), [g.said() for g in named if g not in dated]
     with leave.remembering():
-        if unkept or since < 0:
+        if unkept or not taken_again:
             lapsed += [x.text for x in leave.leaves(ship, vocab, left) if x.text not in lapsed]
         for kind, grant, words in turns:
             if kind == "told":

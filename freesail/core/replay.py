@@ -2001,6 +2001,20 @@ def check_replay(
     raise ReplayRefused(report)
 
 
+def _heard_again(world: World) -> list[str] | str:
+    """What an older checkpoint's stations had leave for, heard again (`reports.heard_at_load`):
+    what is to be said of it; or why it could not be done, for the replay's words."""
+    from freesail.world import reports
+
+    try:
+        return reports.heard_at_load(world)
+    except Exception as e:  # noqa: BLE001  (a fault in the hearing shuts no save)
+        said = " ".join(str(e).split()) or "no words"
+        return (
+            f"what the captain had told her officers could not be read ({type(e).__name__}: {said})"
+        )
+
+
 def load_report(
     path: str | Path,
     ship_factory: ShipFactory | None = None,
@@ -2070,10 +2084,11 @@ def load_report(
                         "was saved, under this build's rules."
                     ]
                 report.words += followed_body_words(data, "checkpoint")
-                from freesail.world import reports
-
-                report.words += reports.heard_at_load(world)
-                return world, report
+                heard = _heard_again(world)
+                if isinstance(heard, list):
+                    report.words += heard
+                    return world, report
+                why = heard  # no save is shut by it: the game is replayed
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
     # a load to a tick checks its log on to the save's next mark (package 138, its third

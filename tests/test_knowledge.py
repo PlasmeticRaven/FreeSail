@@ -3215,6 +3215,82 @@ def test_an_older_save_hears_the_captains_answer_to_his_officer(kind):
     )
 
 
+def test_an_older_save_hears_what_he_said_to_this_ships_officer_and_no_others():
+    """The load's reader on 0d08a853 (nudge 519), older than the round: "you may tack ship" said to
+    another ship's officer, following her, gave ours his leave again after a load by checkpoint. The
+    World's inputs did not say to which ship; her own log does."""
+    from freesail.agents.agent import officer
+    from tests.test_between_hulls import _brig_alongside
+
+    w, _b, hull = _brig_alongside()
+    s = _officer_seated(w)
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    Harness(hull, officer(policy, world=hull), Fake([reply("")], loop=True)).start()
+    w.submit("you may tack ship")
+    w.submit(f"tell the {s.station.name} do not tack ship")
+    w.run(1)
+    hull.submit("you may tack ship")
+    assert any(e.kind == "agent.deck" for e in hull.log)
+    _of_an_older_build(w, s.agent, ["do not tack ship"], ["tack ship"])
+    reports.heard_at_load(w)
+    assert not tools.told_order(w, s.station.name, "tack ship")
+
+
+def test_an_older_save_hears_a_model_captains_refusal_of_a_thing_told():
+    """...and a model captain's "you may not", refused by the older build of a thing told and not
+    named, and in its log alone."""
+    w = world_at()
+    s = _officer_seated(w)
+    w.submit(f"tell the {s.station.name} to set the royals")
+    w.run(1)
+    no = "you may not set the royals"
+    w.record(
+        "routine",
+        "order.rejected",
+        f"Order not carried out ('{no}')",
+        actor="the captain",
+        data={"order": no, "reason": "it was not allowed"},
+    )
+    _of_an_older_build(w, s.agent, ["set the royals"])
+    reports.heard_at_load(w)
+    assert not tools.told_order(w, s.station.name, "set the royals")
+
+
+def test_an_older_save_hears_the_words_of_the_second_the_station_was_taken_again_in():
+    """With the game stopped, the officer stood down, another seated and told, all in one tick: his
+    words were taken for the last holder's, and lapsed unsaid."""
+    w = world_at()
+    s = _officer_seated(w)
+    his = s.station.name
+    w.submit("you may wear ship")
+    w.submit(f"stand down the {his}")
+    s.reseat(Fake([reply("")], loop=True), identity="another", door="runner")
+    w.submit(f"tell the {his} to set the royals")
+    w.submit("you may tack ship")
+    _of_an_older_build(w, s.agent, ["set the royals"], ["tack ship"])
+    assert reports.heard_at_load(w) == []
+    assert s.agent.leaves_said() == ["set the royals", "tack ship"]
+
+
+def test_a_fault_in_the_hearing_shuts_no_save(monkeypatch, tmp_path):
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = world_at()
+    _officer_seated(w)
+    w.run(60)
+    path = tmp_path / "older.json"
+    replay.save_to_file(w, path)
+
+    def broken(world):
+        raise KeyError("a leave of no kind")
+
+    monkeypatch.setattr(reports, "heard_at_load", broken)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and copy.log.digest() == w.log.digest()
+    assert "what the captain had told her officers could not be read" in " ".join(report.words)
+
+
 def test_an_older_saves_word_the_log_does_not_show_is_no_leave():
     w = world_at()
     s = _officer_seated(w)
