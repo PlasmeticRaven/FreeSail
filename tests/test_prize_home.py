@@ -54,8 +54,8 @@ def test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after
     waited behind a cast of the lead, and she ran by the road on to the Black Rock and the mud;
     at 9001 she was let go in stays, and sailed off full and by."""
     sf = load_scenario(HOME)
-    sf.scenario.seed = seed
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=seed)
+    assert w.seed == seed
     begin(w, sf)
     anchored = None
     while w.clock.tick < 10 * 3600:
