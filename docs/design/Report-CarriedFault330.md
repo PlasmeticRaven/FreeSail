@@ -132,9 +132,10 @@ The truths that sail for hours are not judged by reading. They are to be run wit
 
 ## (f) Falmouth's mark, and what is left of 287
 
-My message of 22:30 has the whole of it. In short:
+My message of 22:30 has most of it, and one statement in it was wrong; this is put right below (25 December, 00:15).
 
-- **The chart's mark alone does little.** Going out it does nothing, for such a mark counts as reached within two miles. Coming in, a ship who turns at 0.4 mile from it passes the rock at 146 m: struck today, and clear by 21 m by this design.
+- **The chart's mark alone does harm going out.** I wrote that it does nothing there. Sailed, a schooner weighing from Carrick Road counts it reached at once, for such a mark counts as reached within two miles; she then shapes for the outer road from her berth, and takes the ground on the Black Rock. Today, with no mark, she goes out on the pilot's course, 415 m clear of it.
+- **Coming in, the mark alone does a little:** a ship who turns at 0.4 mile from it passes the rock at 146 m, struck today and clear by 21 m by this design.
 - **The mark and the first engine part belong together:** the file says how near its mark must be passed.
 - **The second part waits for the boards:** giving the track out to a ship already under way in the harbour. That part made 5 of 11 seeds of `dispatches-falmouth` strand, against 3.
 - **What of 287 remains with a clear track:** the ship who begins under way in a port's water, who is given no track; and the boards, where seeds 2, 4 and 8 strike the harbour's shore and no rock. This design cures neither.
