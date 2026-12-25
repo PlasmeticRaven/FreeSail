@@ -187,10 +187,35 @@
 
   // A ship is in the picture where something of her is drawn there, and not only where she lies
   // within the camera's angle (the view's reader on 89744bb3: a frame full of the ship's own
-  // planking was captioned "looking at a frigate"). She leaves a mark where the picture without her
-  // differs by MARK_LEVELS of 255 or more in MARK_PX of its pixels (judgement: fewer or fainter
-  // than that the reader, looking for her, could not find).
-  var MARK_LEVELS = 8, MARK_PX = 40;
+  // planking was captioned "looking at a frigate"). Her mark is where the picture without her
+  // differs by MARK_LEVELS of 255 or more, and is as strong as the sum of those differences squared
+  // over what of it is solid, MARK_LEVELS or more in all the nine pixels about: a thread of her
+  // through the seams of the planking is none. In it from MARK_STRENGTH (judgement, by the reader's
+  // cases on 5660f36b, which looked for each: a small dark speck of a frigate at 1.9 miles is found
+  // at once, and one at 7 miles by the strong glass, fourteen levels in 255, only by enlarging).
+  var MARK_LEVELS = 8, MARK_STRENGTH = 20000;
+
+  /** How strong a mark is within `box` of a picture `w` wide, between its pixels `a` and `b`. */
+  function markOf(a, b, box, w) {
+    var x0 = box[0], y0 = box[1], bw = box[2] - x0, bh = box[3] - y0, d = new Uint8Array(bw * bh), sum = 0;
+    for (var y = 0; y < bh; y++) {
+      for (var x = 0, i = 4 * ((y + y0) * w + x0); x < bw; x++, i += 4) {
+        d[y * bw + x] = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+      }
+    }
+    // a pixel of a thing two wide and two high, or more; one of a thread is of no such block
+    var block = function (at) {
+      return d[at] >= MARK_LEVELS && d[at + 1] >= MARK_LEVELS && d[at + bw] >= MARK_LEVELS && d[at + bw + 1] >= MARK_LEVELS;
+    };
+    for (y = 1; y < bh - 1; y++) {
+      for (x = 1; x < bw - 1; x++) {
+        var at = y * bw + x;
+        if (d[at] < MARK_LEVELS) continue;
+        if (block(at) || block(at - 1) || block(at - bw) || block(at - bw - 1)) sum += d[at] * d[at];
+      }
+    }
+    return sum;
+  }
 
   /** The box `o`, a ship in sight, takes of a picture `w` by `h` seen by `cam`: [x0, y0, x1, y1] in
    *  whole pixels, a little room about her; null where none of her is before the eye. */
@@ -215,36 +240,62 @@
     return !!a && !!b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   }
 
-  /** What becomes of each ship within the camera's angle: {seen, hidden (by the ship she is looked
-   *  at from), far (too far to leave a mark)}, each a list. `drawnWith(others, bare)` gives the
-   *  picture's pixels with these ships in it, `bare` without the ship whose picture it is. */
-  function whatIsSeen(others, cam, w, h, drawnWith) {
-    var out = { seen: [], hidden: [], far: [] };
-    var within = others.filter(function (o) { return inFrame(o, cam, w / h); });
-    if (!within.length) return out;
+  /** What becomes of each ship who has any of her outline within the frame: {seen, hidden (by the
+   *  ship she is looked at from), behind (another ship), far (too faint or small to be made out),
+   *  outside (she leaves nothing, and her middle is out of the frame)}, each a list, and how
+   *  `strong` the mark of each tried is; null where there was not the time to tell. `drawnWith(others,
+   *  bare)` gives the picture's pixels with these ships in it, `bare` without the ship whose picture
+   *  it is; `left()` whether there is the time to draw another. */
+  function whatIsSeen(others, cam, w, h, drawnWith, left) {
+    var out = { seen: [], hidden: [], behind: [], far: [], outside: [], strong: [] };
     var boxes = others.map(function (o) { return boxOf(o, cam, w, h); });
-    var all = drawnWith(others), none = null, bare = null;
-    function marks(a, b, box) {
-      var n = 0;
-      if (!box) return false;
-      for (var y = box[1]; y < box[3]; y++) {
-        for (var i = 4 * (y * w + box[0]), e = 4 * (y * w + box[2]); i < e; i += 4) {
-          if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) >= MARK_LEVELS) n += 1;
-        }
-      }
-      return n >= MARK_PX;
+    var box = function (o) { return boxes[others.indexOf(o)]; };
+    var tried = others.filter(box);
+    if (!tried.length) return out;
+
+    /** The ships of `list` in sets, no two of a set lying over one another in the frame: one
+     *  drawing tells of every ship in a set. */
+    function apart(list) {
+      var sets = [];
+      list.forEach(function (o) {
+        var set = sets.find(function (s) { return !s.some(function (q) { return overlap(box(q), box(o)); }); });
+        if (set) set.push(o);
+        else sets.push([o]);
+      });
+      return sets;
     }
-    within.forEach(function (o) {
-      var i = others.indexOf(o), without = others.filter(function (s) { return s !== o; });
-      var alone = !boxes.some(function (b, j) { return j !== i && overlap(b, boxes[i]); });
-      if (alone && !none) none = drawnWith([]);
-      if (marks(all, alone ? none : drawnWith(without), boxes[i])) {
-        out.seen.push(o);
-        return;
+
+    /** Those of `list` who leave a mark between the picture `base` and that of each set (`drawing`);
+     *  null where the time ran out. */
+    function marking(list, base, drawing, kept) {
+      var found = [], sets = apart(list);
+      for (var n = 0; n < sets.length; n++) {
+        if (!left()) return null;
+        var other = drawing(sets[n]);
+        sets[n].forEach(function (o) {
+          var strong = markOf(base, other, box(o), w);
+          if (kept) kept.push(strong);
+          if (strong >= MARK_STRENGTH) found.push(o);
+        });
       }
-      bare = bare || drawnWith([], true);
-      out[marks(drawnWith([o], true), bare, boxes[i]) ? "hidden" : "far"].push(o);
+      return found;
+    }
+    function less(list, some) { return list.filter(function (o) { return some.indexOf(o) < 0; }); }
+
+    var all = drawnWith(others);
+    out.seen = marking(tried, all, function (set) { return drawnWith(less(others, set)); }, out.strong);
+    if (!out.seen) return null;
+    var rest = less(tried, out.seen);
+    // seen with the other ships away, one of them hides her; and with her own away, she does
+    [["behind", false], ["hidden", true]].forEach(function (by) {
+      if (!rest || !rest.length) return;
+      if (!left()) { rest = null; return; }
+      var none = drawnWith([], by[1]);
+      out[by[0]] = marking(rest, none, function (set) { return drawnWith(set, by[1]); });
+      rest = out[by[0]] && less(rest, out[by[0]]);
     });
+    if (!rest) return null;
+    rest.forEach(function (o) { out[inFrame(o, cam, w / h) ? "far" : "outside"].push(o); });
     return out;
   }
 
@@ -271,7 +322,23 @@
     }
     var deg = (((Math.round((best * 180) / Math.PI) % 360) + 360) % 360);
     if (best === rad) most = here;
-    return { of: others.length, shown: here, hidden: seen.hidden.length, far: seen.far.length, best: deg, best_shown: most };
+    return Object.assign(countsOf(others, seen), { best: deg, best_shown: most });
+  }
+
+  function countsOf(others, seen) {
+    return {
+      of: others.length,
+      shown: seen.seen.length,
+      hidden: seen.hidden.length,
+      behind: seen.behind.length,
+      far: seen.far.length,
+      strong: seen.strong,
+    };
+  }
+
+  /** How each of these lies, in whole degrees from her bow. */
+  function bearingsOf(ships) {
+    return ships.map(function (o) { return Math.round(U.deg(U.wrap2pi(Math.atan2(o.at[1], o.at[0])))) % 360; });
   }
 
   /** Where the eye on her deck looks (`req.aim`): `ShipGL.deckOf`'s {at, turn, rise, glass}. With a
@@ -291,17 +358,12 @@
   }
   var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
 
-  /** What of the ships in sight is in the picture from her deck: {of, shown, hidden, far, elsewhere
-   *  (how each that is not that way lies, in whole degrees from the bow, the nearest first)}. */
-  function deckShips(others, seen, cam, aspect) {
-    var away = others.filter(function (o) { return !inFrame(o, cam, aspect); });
-    return {
-      of: others.length,
-      shown: seen.seen.length,
-      hidden: seen.hidden.length,
-      far: seen.far.length,
-      elsewhere: away.map(function (o) { return Math.round(U.deg(U.wrap2pi(Math.atan2(o.at[1], o.at[0])))) % 360; }),
-    };
+  /** What of the ships in sight is in the picture from her deck: `countsOf`, and `elsewhere` (how
+   *  each that is not that way lies, the nearest first). */
+  function deckShips(others, seen) {
+    var there = seen.seen.concat(seen.hidden, seen.behind, seen.far);
+    var away = others.filter(function (o) { return there.indexOf(o) < 0; });
+    return Object.assign(countsOf(others, seen), { elsewhere: bearingsOf(away) });
   }
 
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
@@ -405,11 +467,12 @@
     function shipsInIt() {
       var heave = made.sea ? made.sea.heave : 0;
       var cam = deck ? G.deckOf(deck, heel, heave, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
-      var fresh = true, small = document.createElement("canvas");
+      var fresh = true, began = 0, dearest = 0, small = document.createElement("canvas");
       small.width = w;
       small.height = hv;
       var on = small.getContext("2d", { willReadFrequently: true });
       var seen = whatIsSeen(made.others, cam, w, hv, function (others, bare) {
+        began = Date.now();
         if (!fresh || bare || others !== made.others) {
           fresh = false;
           var but = { others: others, mesh: bare ? G.meshOf({ figures: [] }, { hull: ALL_ON.hull }) : mesh };
@@ -419,9 +482,15 @@
         on.fillRect(0, 0, w, hv);
         on.imageSmoothingQuality = "high";
         on.drawImage(gc, 0, 0, w, hv);
-        return on.getImageData(0, 0, w, hv).data;
+        var data = on.getImageData(0, 0, w, hv).data;
+        dearest = Math.max(dearest, Date.now() - began);
+        return data;
+      }, function () {
+        // the telling has its share of the painter's time (`req.tell_by`), and never the picture's
+        return !req.tell_by || Date.now() + dearest <= req.tell_by;
       });
-      return deck ? deckShips(made.others, seen, cam, w / hv) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
+      if (!seen) return { of: made.others.length, untold: true, elsewhere: bearingsOf(made.others) };
+      return deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
     }
 
     var ms = now() - t0;

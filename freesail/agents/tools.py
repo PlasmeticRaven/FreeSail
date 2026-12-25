@@ -1977,8 +1977,8 @@ TOOLS: dict[str, Tool] = {
             "where they lie. From off her you look past her, so that a ship to starboard is seen "
             "from the larboard side. Drawn by the game from your own "
             "ship; where she cannot be drawn, the readings it would have shown, in words. "
-            "from_deck, focused_on and glass are answered only in a game started to draw its "
-            "pictures from the new view; in any other they are refused, in words. "
+            "from_deck, focused_on and glass are not answered in every game, by how its owner "
+            "started it: where they are not, they are refused, in words. "
             "A picture is a book that stays until you put it back: journal what it showed, "
             "then shelve it with a note, and its line keeps the note and the time it was "
             "open; ask again for a fresh one.",
