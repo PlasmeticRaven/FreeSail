@@ -19,6 +19,7 @@ source: "Smyth 1824 pp. 236-247, App. pp. xxvi-xxix; Purdy 1826 pp. 145-149; Nor
 datum: unverified   # no period sheet read with its datum; the modern shore is the grid's
 
 outer_road:
+  feature: trapani-offing
   name: off the Colombara
   lat_deg: 38.0020
   lon_deg: 12.4880
