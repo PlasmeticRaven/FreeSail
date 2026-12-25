@@ -536,6 +536,11 @@ def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
     assert players_person(got).hull == got.followed == "the ship"
     (his,) = [ln for ln in report.words if ln.startswith("You were aboard the X when")]
     assert "2 orders you gave from then on, aboard her or in a boat, are left out." in his
+    if age == "older":  # and of a moment before he gave any, nothing is said of the first of them
+        _got, early = _loaded(d, tmp_path, road, home)
+        (said,) = [ln for ln in early.words if ln.startswith("You were aboard the X when")]
+        assert "is given there. This save does not say when you were home." in said
+        assert "0 orders" not in said and "the first of those" not in said
     if age == "now":
         at = f"{replay.stamp_at(d, home)}, tick {home}"
         assert f"From {at}, you are aboard the Amazon, as you were in the game as it was" in his
@@ -544,7 +549,7 @@ def test_truth_7_998_what_he_ordered_at_home_after_a_visit_to_her_is_done(
         at = f"{replay.stamp_at(d, called)}, tick {called}"
         assert f"From {at}, when you called your boat, you are aboard the Amazon" in his
         assert "This save does not say when you were home" in his
-    assert "carried out" in his and f"{len(AT_HOME)} orders." in his
+    assert f"is given there: {len(AT_HOME)} orders." in his
 
 
 @pytest.mark.parametrize("age", ["now", "older"])
@@ -624,9 +629,9 @@ def test_truth_7_998_where_the_replay_has_him_in_another_ship_the_save_governs(
     d, aboard, home = visited_her
     whole = World.follow_him
 
-    def not_to_her(self: World, hid: str) -> None:
-        if hid != "ship-1" or self.clock.tick != aboard:
-            whole(self, hid)
+    def not_to_her(self: World, hid: str, **by_a_load: Any) -> None:
+        if hid != "ship-1" or self.clock.tick != aboard or by_a_load:
+            whole(self, hid, **by_a_load)
 
     with monkeypatch.context() as m:
         m.setattr(World, "follow_him", not_to_her)
@@ -636,12 +641,129 @@ def test_truth_7_998_where_the_replay_has_him_in_another_ship_the_save_governs(
     assert any("a fine brig" in e.text for e in x.log.all())
     assert not any("a fine brig" in e.text for e in got.first_hull.log.all())
     assert _done_at_home(got, home) == [*AT_HOME]
+    assert not any(e.kind == "order.rejected" for e in got.first_hull.log.all() if e.tick > home)
     for words in (report.words, said.words):
-        assert any(f"tick {aboard}: you were aboard the X in the game as" in ln for ln in words)
+        assert any(
+            f"tick {aboard}: in the game as it was played you were with the X, and in" in ln
+            for ln in words
+        )
     assert there.followed == players_person(there).hull == x.id
     # and the save of that game has him there too, the replay of it having him so
     saved = _saved(there)
     assert saved["player_in"] == saved["his_moves"][-1]["ship"] == x.id
+
+
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize("where", ["at home in play", "away in play"])
+def test_truth_7_998_a_game_played_on_after_the_save_governed_is_in_its_next_save(
+    where, road, visited_her, tmp_path
+):
+    """The view's reader's, both ways round: the load had put him where the save has him, which was
+    in no record that a replay made again, and the orders he gave after it were refused."""
+    d, aboard, home = visited_her
+    d = json.loads(json.dumps(d))
+    if where == "at home in play":  # and in the replay he does not send for his boat
+        (e,) = [e for e in d["inputs"] if e.get("order") == "come aboard"]
+        e["order"], to = "say I stay", home + 30
+    else:  # and in the replay he never went
+        (e,) = [e for e in d["inputs"] if str(e.get("order")).startswith("send the boat to the X")]
+        e["order"], to = "say I stay at home", aboard + 60
+    got, report = _loaded(d, tmp_path, road, to)
+    there = "the ship" if where == "at home in play" else "ship-1"
+    assert got.followed == players_person(got).hull == there
+    assert any("in the replay you had gone into another ship" in ln for ln in report.words)
+    n = len(got.hulls[there].log.all())
+    first = got.submit("set the royals")
+    assert (first.kind == "order.rejected") is (there == "ship-1")  # a visitor's there
+    got.submit("say I am here")
+    got.run(120)
+    got.submit("say all is well")
+    got.run(5)
+    assert any("I am here" in e.text for e in got.hulls[there].log.all()[n:])
+    saved = _saved(got)
+    for by in ROADS:
+        again, report = _loaded(saved, tmp_path, by)
+        for hid, hull in got.hulls.items():
+            assert [e.line() for e in again.hulls[hid].log.all()] == [
+                e.line() for e in hull.log.all()
+            ], (by, hid)
+        assert again.followed == players_person(again).hull == there
+        assert not any("you were with" in ln or "parted" in ln for ln in report.words), by
+        assert _saved(again)["his_moves"] == saved["his_moves"]
+
+
+FAR = BRIG.replace("49 30 N", "49 31 N")
+
+
+def _never_gone() -> tuple[World, Any]:
+    """The player orders the boat to the X, who is too far for her, and is refused."""
+    w = hove_to_world()
+    w.world_order(FAR)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(61)
+    him = w.people.captain
+    e = w.submit(f"send the boat to the X with {him.name}")
+    assert e.kind == "order.rejected" and "beyond a boat's pull" in e.text
+    return w, him
+
+
+def _with_her_near(w: World) -> dict[str, Any]:
+    """The save, with the X where the boat can pull to her: the game's own rule then takes the order
+    that it refused in play."""
+    return json.loads(json.dumps(w.save()).replace("49 31 N", "49 30 N"))
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_a_save_that_says_he_never_left_his_ship_governs_as_well(road, tmp_path):
+    """The view's reader's: a record with no move in it governed nothing, and a replay that took him
+    to the X gave her every order he had given at home."""
+    w, him = _never_gone()
+    w.run(1500)
+    for order in AT_HOME:
+        assert w.submit(order).kind != "order.rejected"
+        w.run(20)
+    d = _with_her_near(w)
+    assert d["his_moves"] == [] and d["player_in"] == "the ship"
+    got, report = _loaded(d, tmp_path, road)
+    assert _done_at_home(got, 1500) == [*AT_HOME]
+    assert not any(e.kind == "order.rejected" for e in got.first_hull.log.all() if e.tick > 1500)
+    assert players_person(got).hull == got.followed == "the ship"
+    (went,) = [m for m in got.his_moves if m["ship"] == "ship-1"]
+    said = [ln for ln in report.words if "you were with the Amazon" in ln]
+    assert len(said) == 1 and f"tick {went['tick']}" in said[0], report.words
+    assert not any(ln.startswith("The log shown is") for ln in report.words)
+    # the next save is that game, by either road, and has no parting of its own to tell
+    saved = _saved(got)
+    assert saved["player_in"] == "the ship"
+    for by in ROADS:
+        again, report = _loaded(saved, tmp_path, by)
+        assert again.first_hull.log.digest() == got.first_hull.log.digest(), by
+        assert players_person(again).hull == again.followed == "the ship"
+        assert not any("you were with" in ln or "parted" in ln for ln in report.words), by
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_a_ship_he_followed_by_choice_is_his_view_and_not_his_place(road, tmp_path):
+    """He follows another ship by a driver's word and never leaves his own; the replay takes him to
+    the X. He is at home, following whom he followed, and what he ordered there is hers."""
+    w, _him = _never_gone()
+    w.world_order(BRIG.replace('"X"', '"Y"').replace("5 29 W", "5 31 W"))
+    w.run(61)
+    w.follow("Y")
+    w.run(1500)
+    w.submit("say she is a fine brig")
+    w.run(20)
+    d = _with_her_near(w)
+    assert d["his_moves"] == [] and w.followed == "ship-2"
+    got, report = _loaded(d, tmp_path, road)
+    assert got.followed == "ship-2" and players_person(got).hull == "the ship"
+    y = got.vessels.find("Y").crew
+    assert any("a fine brig" in e.text for e in y.log.all())
+    assert any("The log shown is the Y's" in ln for ln in report.words)
+    saved = _saved(got)
+    again, report = _loaded(saved, tmp_path, road)
+    assert again.followed == "ship-2" and players_person(again).hull == "the ship"
+    assert not any("you were with" in ln for ln in report.words)
 
 
 @pytest.fixture(scope="module")

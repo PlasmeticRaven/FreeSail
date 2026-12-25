@@ -61,7 +61,7 @@ def test_truth_7_998_an_entry_not_known_is_refused_in_words_however_it_is_asked_
             replay.load_report(path, ship_factory, **asked)
         first, said = refused.value.report.words
         assert first == f"Not loaded: {path}." and refused.value.report.how == "refused"
-        assert "was played on a newer build" in said and "It cannot be opened here" in said
+        assert "was played on another build" in said and "It cannot be opened here" in said
         assert ("m99z" in said) is newer and "tide_set" not in said
     c = Console(frigate_world(), out=io.StringIO())
     in_hand = c.world
