@@ -85,6 +85,12 @@ These needed nobody's word but the lead's:
 5. **The game's own Python (3.11) on the readers' machines, and real old saves with their checkpoints in the repository** (the door's reader). Two readers say their machines run 3.13, so every count of theirs carries that gap. Installing 3.11 is a change to the environment the cloud sessions start in, which the owner approves; the lead's view: yes. Old saves with checkpoints: the repository already holds some of the owner's saves by the owner's word; whether more go in, and which, is the owner's.
 6. **The record of carried faults.** The view's reader asks for each fault in its own short file, or two lines of summary at the head of each. The lead agrees that the page has outgrown its form (some entries are thousands of words on one line) and would have it done as a documents-only package: one file a fault, a short index, nothing lost.
 
+## The owner's word on the first and third (25 December 2026, about 00:48 UTC)
+
+Word for word: "Yes, you may restart each builder at their requested seams in a new session, and builders may start cloud whole runs on their own branches."
+
+So points 1 and 3 above are given, as far as a fresh session at each builder's own seam and a builder's whole run on its own branch go. A job that sails the days old beside new, and one named test on Windows by asking, are still a change to the workflows and are not built by this word. Points 2, 4, 5 and 6 wait.
+
 ## Not yet answered
 
 Asked and not yet answered: the journals' reader, the play reader and the chart's reader. Not yet asked: the outside door's builder (package 148) and the checks' builder (package 128), whose work is nearly done or waiting. Answers are added here as they come.
