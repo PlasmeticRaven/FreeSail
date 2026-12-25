@@ -9,7 +9,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - **The branch** is `claude/pkg-138`. **The tip that is named is 289d1f9c**: the trunk's be8fab3c, and this package's line above it. The lead took it on 25 December at 11:55 UTC.
 - **The branch's head is not the tip.** The head is a merge that takes the branch on to the tip, and its message says which hash is named. Its files are the tip's to the byte, but for this page. The lead merges the named hash and never the head.
 - **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --quiet <tip> HEAD` (this page apart); push.
-- **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked.
+- **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked. They keep cd548447 so too: two classes ruled on for the lead's third combined stage, over the ships session's 312261d2 and two other pieces. That one is merged by the lead, by its hash.
 - **What is awaited:** the ships session's merged tip, which joins this line with theirs. The lead gives its hash, and this package reads the joining (section 3).
 - **What the line carries:** carried faults 252, 264, 300, 302, 329, 342, 345 and 307. Each has its `docs/design/Report-CarriedFault<number>.md`, but 300 and 342, which are told in their neighbours' and in their commits.
 
@@ -89,6 +89,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
   - `test_range_audit.py::test_the_reference_is_marked_small_and_read_by_nothing_in_the_game`
   - `test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings`
   - `test_checkpoint_rulings.py`, its `test_truth_7_999` tests
+- A piece that adds a class meets the guard of truth 7-999 only when it is joined with this package: its own branch is green, and the joined tree fails. So the `test_truth_7_999` tests are in every builder's list before a naming, now that this package is in (the lead, 25 December). The failure names the class and the line to write. Read where the class is made and who can keep it before it is ruled: `LEFT_OFF` with the reason why no world holds one, or `HELD`, in `tools/checkpoint_names.py`.
 - A mend tried in the game as it is always begun misses the other beginnings. Of the 49 scenario files one begins with nobody aboard a ship, `the-channel-observed.yaml`: try it, with a ship followed and with the view given back.
 - Git can join a trunk's test cleanly to code that no longer has what it uses. The gate finds it, and nothing else does.
 
