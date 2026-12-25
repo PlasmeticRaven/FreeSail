@@ -206,7 +206,29 @@ def test_a_seat_made_later_holds_nothing_before_it_in_play_or_at_a_load(seas, tm
         else:
             w.submit(words)
     D.player_word(w, "quiet, if you please")
+    D.set_brief(w, "quiet-passage", source="the test, again")
+    D.reveal(w)
     w.run(60)
     SEATS[who](w)
+    w.run(60)
+    loads_as_it_was_played(w, tmp_path)
+
+
+def test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with_him(
+    seas, tmp_path
+):
+    """Mr Pearce goes aboard the Nancy, and a model takes the officer's station of his own ship
+    after. In a replay the harness made for that station went with him, and took a visitor's
+    station in the Nancy."""
+    w = game(seas)
+    assert w.submit("send the boat to the Nancy with Mr Pearce").kind == "order.accepted"
+    man, nancy = w.people.find("Mr Pearce"), w.vessels.find("Nancy")
+    for _ in range(90):
+        w.run(10)
+        if man.hull == nancy.id:
+            break
+    assert man.hull == nancy.id
+    h = seat(w, officer)
+    assert not h.visiting
     w.run(60)
     loads_as_it_was_played(w, tmp_path)

@@ -150,6 +150,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_seated_later.py::test_what_was_said_before_the_director_sat_is_none_of_its_own_at_a_load",
         "test_seated_later.py::test_another_captains_hail_before_the_director_sat_is_none_of_its_own_at_a_load",
         "test_seated_later.py::test_a_hail_made_with_the_director_seated_is_told_it_at_a_load_as_in_play",
+        "test_seated_later.py::test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with_him",
         # package 90, the hails (carried fault 346): a game played and replayed by both roads, a
         # pair of ships put on the sea twice over, and nine minutes of three crewed ships
         "test_hails.py::test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other",
