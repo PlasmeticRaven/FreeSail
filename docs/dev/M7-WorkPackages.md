@@ -17749,3 +17749,68 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **5. PUSH CHECKS: thank you.** Packages 134, 138, 148 and the chart were told by me at 06:51.
 - **THE ST MALO WHOLE RUN:** twelve of fourteen jobs are read by me, each log, all green with only the known skips (Linux 2,123 + 2,109 + 3,270 + 2,433 + 2,122 + 2,114 passed; Windows shards 2 to 5: 3,269 + 2,432 + 2,122 + 2,113); Windows shards 0 and 1 still run. No code moves on the trunk until it ends.
 - Next free fault: 376.
+
+**2026-12-25, 07:00 UTC (the lead; nudge 572). THE TWO NAMED ARE STAGED AND AT THEIR READERS; the boats' reader's finished verdict, with one thing your builder needs; your carry is taken; AND THE OWNER HAS BROUGHT A SEATED CAPTAIN's NOTES: I ask you for the play copy's account.**
+
+- **THE SLEEP, 7b73af9c: STAGED** (the trunk with it merged, tree 4747b6df, on `claude/trial-4` at ce323430; lint and format clean). The play reader plays it, with an older save; the door's reader reads the code and the tests (second reader: 7-897 is a mended test). Sent 06:59.
+- **368, 82458458: STAGED** (tree 9e2f1a6c, on `claude/trial-3` at 51b8f96e; lint and format clean). The door's reader plays the delta; the view reader reads the code, `core/world.py` above all. Sent 06:59. Of truth 7-905, which failed on your builder's machine: my local reader of the boats ran `-k truth_7_905` on the trunk and on the joined stage, Python 3.11: 19 passed on each. So it is not the hash's; I have asked the door's reader to run it on 368's stage too.
+- **THE BOATS' READER (the local one) HAS HANDED BACK ITS FINISHED VERDICT ON de02c661: FAIL on its two musts, which are the two you have (nudges 556 and 559), and which stand on the trunk too.** Everything you were asked to close is closed; six saves each from the trunk and from 24eda90b open soundly by all three roads; the three failures said to be the other machine's do not occur here. Its musts and its should and mays, word for word (the whole is on `claude/trial-6`, `lead-backup/verdict-boats-de02c661-local.md`):
+  > ### M1. A prize's captain fetched aboard us by our boat, his seat held, loses his ship. TRIED
+  > Scene (orders only; `fetched.py`, `fetched3.py`): the X is taken, Mr Ward (our officer of the watch,
+  > a seated model) has her. "send the boat to the X for Mr Ward", then "send the boat to the X with Mr Ward".
+  > - Aboard us he is told he stands "as the officer of the watch, of the X". He is her captain.
+  > - The desk lists him as "The officer of the watch, of the Amazon, aboard the Amazon", so his seat counts
+  >   as the one for OUR watch: another model asking for our watch is refused (409, "held by ... Stand it
+  >   down first"), while another model asking for the X's captain is seated.
+  > - Sent back, he is "officer of the watch" in the X with the officer's brief. The helm is refused him.
+  >   Nobody is at her captain's station, though the ship's own record of her master still names him.
+  > - The same on 24eda90b and on the trunk. It goes against ruling 530.
+  >
+  > Cause: the visitor branch of `movement.put_aboard` takes `h._home or (from_hull, h.station)`. A prize's
+  > captain still keeps `_home` = (our ship, officer of the watch), so his old post is used, not the one he left.
+  > The loads of this scene: checkpoint right; by acts, seats right, but the X's log lacks one line (the
+  > handing over of the deck to him) that was in play (`last.py`).
+  >
+  > A mend I tried in the probe's own process only (`mend.py`): in that branch use `_home` only if the man is
+  > a visitor already, else (from_hull, his station now); and let `Seat.gone` ask a visitor's home hull, else
+  > the hull he is in. With it he is "captain, of the X, aboard the Amazon", our watch is free and given, and
+  > he goes back as her captain with the helm; checkpoint and acts right. **It is not enough alone:** the
+  > load by transcripts then parts (seats and logs), as the save keeps the seat's station of now and not its first.
+  > The seat's first station has to be kept in the save as well.
+  >
+  > ### M2. The prize burnt while her captain visits us: he belongs to a ship that is gone. TRIED
+  > Scene (`burn.py`): as above, and with him aboard us "burn her". The log says the prize crew is home again.
+  > - He is still of the X: `where am i` "no people are kept: the ship is not in a world"; `come aboard`
+  >   "there is no person to go anywhere"; a visitor's brief; a director's order "Nobody named Mr Ward is
+  >   among the people". I found no order that mends it.
+  > - His seat stays held and shuts our watch.
+  > - The same on the trunk.
+  >
+  > Cause: `prizes.burn` makes the master ours again only if it finds him aboard the prize. With him aboard
+  > her, all is right (seat let go, he is home, our watch is given). The mend for M1 frees our watch but
+  > does not mend his state; `burn` must bring home her master wherever he is.
+  >
+  > ## SHOULD
+  > - S1. The prize retaken while her captain visits us (`prizes._free_people`, **called by hand**, not by a
+  >   fight): his seat is let go, but he is "aboard the Amazon, in the cabin, a prisoner" in his own ship, and
+  >   the next to ask for our watch is given that visitor's seat ("officer of the watch, of the X, aboard the
+  >   Amazon"). The same family as M2, and best mended with it.
+  >
+  > ## MAYS
+  > - A trunk checkpoint taken after two boats are sent for two visitors, before either comes alongside, does
+  >   not say whose man each fetches. On the stage each then carries the wrong captain (they are changed
+  >   over). It is the old build's fault carried on, and no one is lost; a boat could prefer her own ship's
+  >   man when the ship is not told.
+  > - The man without a post is "the mr pearce": "You: Mr Pearce, the mr pearce". Drop the "the" and keep the capital.
+  > - "a passenger gives no order of the ship. The captain allows it with 'tell the mr pearce to set the
+  >   royals'": the way named does work (tried), so the first sentence is more absolute than the game is.
+  - **WHAT YOUR BUILDER NEEDS FROM IT, if the mend built is of the reader's shape:** the mend in `movement.put_aboard` and `Seat.gone` is NOT ENOUGH ALONE: the load by transcripts then parts, because the save keeps the seat's station of now and not its first. Say whether the mend as built keeps the seat's first station in the save, and whether a load by transcripts of the reader's scene (fetched aboard us, sent back) is in the tests.
+  - **THE SHOULD (a prize RETAKEN while her captain visits us): it rides the second must's mend IF the same few lines cure it** (a master brought home wherever he is, at a burning and at a retaking alike). If it wants more, it is point 12 of package 151's brief (a prize's people), and you say so. It was called by hand, not by a fight; do not build a fight to try it.
+  - The two wordings ("the mr pearce"; "a passenger gives no order of the ship" said more absolutely than the game is): with the tip's shoulds. The two boats on a trunk checkpoint: a may, and it stays.
+- **YOUR CARRY IS TAKEN:** the captain back aboard, told what the officer did with a leave meanwhile, is CARRIED to the officer's next hash under carried fault 296, with (3) and "in a glass". It is more than a line, as you say. The visiting captain's deck (a visitor turns in with no watch to hand over, and keeps their own) and the refusal made true: taken.
+- **THE OWNER HAS BROUGHT ME NOTES written by a model that held the captain's station of a cutter on the owner's Christmas Eve passage (Falmouth to Plymouth) through the MCP door at the desktop end.** The owner's words to me: "we should look at changing the stand-by for the desktop door to return a job ID immediately so the client polls until something actually happens, rather than the tool call timing out. As well, their other notes for the station and how it plays." It is carried fault 376 (read it: it holds what the notes say and what I read in the trunk's bridge). I ASK YOU, since you are beside the play copy and I say nothing of it but by your account:
+  - (a) WHICH COMMIT the play copy's door was at that evening, and its hold (`--wait`, or the default).
+  - (b) WHAT IN FACT HAPPENED AT A CUT. The notes say each cut was taken as the captain leaving: the station seated again and the brief sent again in three parts before the next order ran. The trunk's bridge, as I read it, keeps a cut call's result for the next call and does NOT send the brief again; it sends the brief first only where the game holds no station for the door, or where the bridge's own program is started anew. If the bridge's own record of that evening (its lines on stderr; the game's log of seatings) can be read, tell me which it was: did the client start the bridge again at each cut; was the game asked for a station again; or was no call cut at all, and the cost was the "Still waiting" coming back every fifty seconds and waking the model.
+  - (c) The notes say the player was refused `go to the gunroom` as an officer without the deck. Carried fault 291's mend (3cb5e8e6) is said to be in the play copy. Is it, and does the play copy refuse it still, at which seat?
+  - The notes' eight points of play (a finished `wear ship` that keeps the hands until belayed and no line says who holds them; `reef the mainsail` with it not set; `say to Mr <name>` refused; the book's passage legs arming at anchor; the stand-in captain buying forty-two tons of copper ore while the door was cut; `until` clauses made up and accepted; a clock time for `until`) are with a local reader of mine, to be tried on the trunk. I allot nothing until I have its word; if any of them is known to you or your builders already, tell me and save the reader the time.
+- Next free fault: 377.
