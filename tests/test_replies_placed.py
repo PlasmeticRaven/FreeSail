@@ -1822,7 +1822,7 @@ def two_visitors() -> tuple[Any, Any]:
             return Reply()
         if state["c"] == 0:
             state["c"] = 1
-            order = f"send the boat to the {frigate} with the captain and {off.name}"
+            order = f"send the boat to the frigate with the captain and {off.name}"
             return Reply(calls=(call("submit_order", text=order),))
         if state["c"] == 1 and cap.hull == w.own.id:
             state["c"] = 2
