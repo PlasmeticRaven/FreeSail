@@ -385,6 +385,17 @@ features:
   # Augusta (the harbour patch augusta)
   # ---------------------------------------------------------------------------
 
+  - id: syracuse-offing
+    kind: road
+    name: off the mouth of the Great Harbour
+    lat_deg: 37.05
+    lon_deg: 15.31
+    height_m: 0
+    depth_fathoms: 28
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/syracuse.yaml), and named in no pilot read; 51 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered; the file's figure was 20 fathoms, judged like the place, and is the chart's now (package 147, carried fault 369)"
+    source: "Smyth 1824 pp. xv-xvi, 162-170; Purdy 1826 pp. 142-144"
+    says: "Off the mouth of the Great Harbour of Syracuse, three-quarters of a mile east-south-east of the castle of Maniace: where a ship waits to stand in. Twenty-eight fathoms."
+
   - id: magnisi
     kind: headland
     name: Magnisi
@@ -990,6 +1001,17 @@ features:
     bottom: mud, uneven and patchy
     source: 'Smyth 1824, App. p. xxvi: ships of greater draught bring up near the Colombara in eight to ten fathoms, muddy bottom but uneven and patchy, moored S S E and N N W; vessels of two to three hundred tons lie at the quay above the pratique office with a fast under the walls and an anchor on the mud shoals; App. p. xxvii: the best berth for large ships opposite the light-house; the quarantine often stops a pilot; Lamberti 1844, p. 190: the road open to the S S W and S W'
     says: 'The harbour of Trapani, eight to ten fathoms of patchy mud near the Colombara; small ships lie at the quay with a fast under the walls.'
+
+  - id: trapani-offing
+    kind: road
+    name: off the Colombara
+    lat_deg: 38.002
+    lon_deg: 12.488
+    height_m: 0
+    depth_fathoms: 10
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/trapani.yaml), and named in no pilot read; 19 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered; the file's figure was 14 fathoms, judged like the place, and is the chart's now (package 147, carried fault 369)"
+    source: "Smyth 1824 pp. 236-247, App. pp. xxvi-xxix; Purdy 1826 pp. 145-149; Norie 1831 pp. 123-127"
+    says: "Off the Colombara of Trapani, a mile west-south-west of the Colombara: where a ship waits for the pilot. Ten fathoms."
 
   - id: porcelli-trapani
     kind: ledge
