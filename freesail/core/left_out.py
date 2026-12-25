@@ -49,7 +49,7 @@ __all__ = [
     "names_now",
     "names_of",
     "passed_over",
-    "ship_as_recorded",
+    "put_as_recorded",
     "station_and_ship",
     "where_he_went",
 ]
@@ -246,45 +246,66 @@ def _his(lost: str, tick: int, at: int, world: Any) -> dict[str, Any]:
     return out | {"now": now, "called": coming is not None}  # `called`, before she was lost
 
 
-def _as_recorded(world: Any, at: int) -> None:
-    """The ship the save's record has him in (`his_moves`) as the replay comes to it, beside the one
-    the replay has. Where they are not the same the replay has parted, and the record
-    governs: what he orders is given to the ship he was in (`ship_as_recorded`), and he is
-    handed over in her. It is noted where the next second finds them apart still: a move a
-    station's act makes comes a moment after the second's own."""
+def _as_recorded(world: Any, at: int, last: bool = False) -> None:
+    """Where the save's record has the player (`his_moves`) as the replay comes to it, beside where
+    the replay has him: the ship followed, and the one his body is in. The record begins with the
+    ship the game begins with, so that one with no move in it says that he never left her. Where
+    the two are not the same the replay has parted, and the record governs: he is put where it
+    has him, a move of the load's own that is written among his moves (`put`), so that a replay of
+    the next save makes it again at its place, where it is no parting.
+
+    It is done where the next second finds them apart still, or he gives an order, or the replay
+    is at its end (`last`): a move that a station's act makes comes a moment after the
+    second's own."""
     from freesail.agents.harness import note_parting
 
     d = world.__dict__
-    moves, tick = (d.get(PLAYED) or {}).get("his_moves") or (), int(world.clock.tick)
-    rec = d.setdefault(RECORD, {"next": 0, "ship": None, "apart": None, "noted": False})
+    moves, tick = (d.get(PLAYED) or {}).get("his_moves"), int(world.clock.tick)
+    if moves is None:
+        return  # a save from before it
+    begun = d.get("followed")
+    rec = d.setdefault(RECORD, {"next": 0, "ship": begun, "body": begun, "apart": None})
+    again = False
     while rec["next"] < len(moves):
         m = moves[rec["next"]]
         if (int(m["tick"]), int(m["after_inputs"])) > (tick, at):
             break
-        rec["next"], rec["ship"] = rec["next"] + 1, str(m["ship"])
+        rec["body"], again = str(m["ship"]), bool(m.get("put"))
+        rec["next"], rec["ship"] = rec["next"] + 1, str(m.get("view") or m["ship"])
     if rec["ship"] is None or rec["ship"] == d.get("followed"):
         rec["apart"] = None
-    elif rec["apart"] is None:
+        return
+    if rec["apart"] is None:
         rec["apart"] = tick
-    elif rec["apart"] < tick and not rec["noted"]:
-        rec["noted"] = True
-        note_parting(world, rec["apart"], APART, "", rec["ship"], sure=True)
+    if not again:
+        if rec["apart"] == tick and not last:
+            return
+        if not rec.get("noted"):
+            rec["noted"] = True
+            note_parting(world, rec["apart"], APART, "", rec["ship"], sure=True)
+    if _recorded_is_there(world):
+        body = (d.get("hulls") or {}).get(rec["body"]) or world.hulls[rec["ship"]]
+        _put_in(world, body, at, rec["ship"])
+        rec["apart"] = None
+
+
+def put_as_recorded(world: Any, at: int) -> None:
+    """He is where the save's record has him (`_as_recorded`) as he gives an order, which is given
+    where he is, and as the replay ends."""
+    if _lost_with_him(world) is None:
+        _as_recorded(world, at, last=True)
 
 
 def followed_by_choice(world: Any) -> None:
-    """A driver's `follow` is an input, given again as any: the record of his body's moves says
-    nothing of the ship followed till the next of them."""
+    """A driver's `follow` is an input, given again as any: the ship followed is the one it names,
+    in play as in the replay, and his body is where it was."""
     if (rec := world.__dict__.get(RECORD)) is not None:
-        rec["ship"] = rec["apart"] = None
+        rec["ship"], rec["apart"] = world.followed, None
 
 
-def ship_as_recorded(world: Any) -> str | None:
-    """The ship an order that names none was given in, where the replay has him in another."""
-    ship = (world.__dict__.get(RECORD) or {}).get("ship")
-    hulls = world.__dict__.get("hulls") or {}
-    if ship is None or ship == world.__dict__.get("followed") or ship not in hulls:
-        return None
-    return ship if _is_her(world, ship, hulls[ship]) else None
+def _recorded_is_there(world: Any) -> bool:
+    ship, hulls = world.__dict__[RECORD]["ship"], world.__dict__.get("hulls") or {}
+    return ship in hulls and _is_her(world, ship, hulls[ship])
 
 
 def _line_kind(entry: dict[str, Any]) -> str:
@@ -299,7 +320,9 @@ def _his_own(world: Any) -> Any:
     return hulls.get(home) or world.players
 
 
-def _put_in(world: Any, hull: Any, at: int | None) -> None:
+def _put_in(world: Any, hull: Any, at: int | None, view: str = "") -> None:
+    """The player's person put aboard a ship by a load, and she followed, or another that he
+    followed by his own choice (`view`); written down among his moves as a load's."""
     from freesail.world.knowledge import players_person
     from freesail.world.movement import put_aboard
 
@@ -307,10 +330,12 @@ def _put_in(world: Any, hull: Any, at: int | None) -> None:
     if his is not None and his["put"] is None:
         his["put"], his["at"] = str(hull.id), (int(world.clock.tick), at)
     world.__dict__.pop(AWAY, None)
+    moves = list(world.his_moves or [])
     if person is not None and str(getattr(person, "hull", "") or "") != str(hull.id):
         put_aboard(world, person, hull, "deck", by="the load", said=False)
-    if str(world.followed) != str(hull.id):
-        world.follow_him(str(hull.id))
+    if world.his_moves is not None:
+        world.his_moves[:] = moves  # the going aboard wrote it down as his own
+    world.follow_him(str(hull.id), put=True, view=view)
 
 
 def handed_over_in(world: Any) -> dict[str, Any] | None:
@@ -319,8 +344,6 @@ def handed_over_in(world: Any) -> dict[str, Any] | None:
     his = world.__dict__.get(HIS)
     if his is not None and his["put"] is None:
         _put_in(world, _his_own(world), None)
-    elif (ship := ship_as_recorded(world)) is not None:
-        _put_in(world, world.hulls[ship], None)
     world.__dict__.pop(RECORD, None)
     return world.__dict__.pop(HIS, None)
 
