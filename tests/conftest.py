@@ -1606,7 +1606,9 @@ NO_LIBRARYS_FOLDER = NO_SETTINGS_FILE.with_name("the library's folder")
 # The names under which a person's machine may hold a key or a token that the API door,
 # or its client library built bare, would take: the door's own list of its keys' names
 # (`freesail.agents.api.OTHER_DOORS_KEY_ENV`; a test holds the two lists together) and
-# the library's name for a token. The suite is run under none of them.
+# the library's name for a token. The suite is run under none of them. (The library's
+# other names, for a profile and for an identity token's file, name things in its folder
+# of profiles, and are shielded by the folder's line above.)
 MACHINES_KEYS = (
     "FREESAIL_API_KEY",
     "ANTHROPIC_API_KEY",

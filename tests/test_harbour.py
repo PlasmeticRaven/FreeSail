@@ -1607,7 +1607,9 @@ def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never
     assert lines[0].startswith("== The ")
 
 
-def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tmp_path):
+def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
+    tmp_path, monkeypatch
+):
     """The stop joins the reader before it closes her itself: a reader a little behind
     (held here at her last words, and let go from another thread once the stop waits for
     it) writes those words first and the closing line after them, never the closing line
@@ -1616,8 +1618,16 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     her), the closing line still follows what she said."""
     import threading
 
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
+    # The stop gives her `STOP_WAIT_S` to answer its Ctrl-C and end, and then ends her: six
+    # seconds in the game, which a machine loaded with other jobs may not give a process
+    # that has only to print a line and go (the test failed so once, beside other jobs:
+    # ended before her last words, she had none). The test asks in what ORDER her lines
+    # stand, not how soon she goes: its own bound on that wait is the test's, sixty
+    # seconds, and a quiet machine waits none of it.
+    monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 60.0)
     up, held, joining = threading.Event(), threading.Event(), threading.Event()
 
     class SlowDoor(Door):
@@ -3422,15 +3432,18 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         assert argv[argv.index("--station") + 1] == "officer of the watch"
         assert argv[argv.index("--budget-tokens") + 1] == "0.25"
         assert "--ship" not in argv
+        # The threads are looked at before the seat is given up: every thread begun after
+        # this look is waited out before the stops are counted, so that a second stop is
+        # seen whichever tending made it, the first among them. (The driver's own clock
+        # tends the seats too in this test, every tenth of a second, beside the test's
+        # own tendings: a stop may be begun by either.)
+        before = set(threading.enumerate())
         assert D.direct(w, "unseat: officer, the passage is quiet", by="the test").startswith(
             "Done"
         )
         port.harbour.tend_seats()
         assert a_stop.wait(STOP_WAIT_S), "the seat went and its door was never stopped"
-        assert stopped == ["d1"]
-        # and once: a further tending starts no second stop. Whatever thread it started
-        # is waited out before the look, so that a second stop, if one were made, is seen
-        before = set(threading.enumerate())
+        # and once: a further tending starts no second stop
         port.harbour.tend_seats()
         for thread in set(threading.enumerate()) - before:
             thread.join(STOP_WAIT_S)
