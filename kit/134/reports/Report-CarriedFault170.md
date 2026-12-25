@@ -369,3 +369,17 @@ The other fourteen are not sailed: `merchant-schooner-plymouth`, `merchant-ship`
 - **The known truths whole, with their slow tests** (`tests/test_known_truths.py --slow`, 921), at 1d4322cf: 905 pass, 8 fail as they are marked to, and 8 failed. **Truth 7b-106 passes:** the smack is home. All eight that failed are floors of speed (truth 51's and its kin, "ticks a second"), measured while five other jobs ran on the same four processors. Run again alone, seven pass. The eighth, `test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor`, is at the machine's edge on the trunk too: of six timings of each tree turn about, two of the trunk's are under its 500 (478 to 627) and one of this tree's (493 to 618). The two trees do the same work in it, function for function, 38,495,172 calls in 3,000 ticks. The whole run on the stage is to show it.
 - **The slow tests of the files the code is in, and of the captains:** `test_captains`, `test_brains`, `test_squadrons`, `test_business`, `test_weigh_signals_checkpoint`, `test_world_orders`, `test_captain`, `test_captain_rules`, `test_captain_trials`, `test_hull_smack`: 213 pass on db92082d, none fails (212 at 1d4322cf). *Left out:* the slow tests of every other file.
 - *Why my gate had not shown it:* I had run the slow tests of the files the code is in, and not the known truths' slow tier, which sails far ships home. The 49 scenarios and 17 courses of section 5 covered the ships those days draw or name, over their first six hours. None of them has a ship given her errand by a test, nor a far ship at the end of her fishing.
+
+## 7. On the trunk of 25 December (b6114b25)
+
+The branch now holds the trunk's code as it stands (be8fab3c, by the merge 03229001) and the waking's (`claude/pkg-134-waking`, ebe44b0d), on which the guards were built. The ruling asks for the guards to be named on this trunk; their scene at Falmouth is to be sailed again by whichever lands second, the guards or the chart's mended way in.
+
+**One of the guards' own tests failed there, and the fault was the test's.** `test_fault_170_with_no_way_found` sent a ship to the Mole of Girgenti by its name, which is a mark on the chart and also a port. When it was written, the game read the mark. Since carried fault 341's mend it reads the port, and to a port with a road she has a way. The test now asks for the mark by its own name (`girgenti-mole`). What it holds her to is the same: with no way found, she goes in by the plan as laid if she is near, and stands off if she is far. The guards themselves are not changed.
+
+**What the guards change, in short,** from the sections above:
+
+- **In the 49 shipped days:** of the 35 sailed for a day beside the waking's cure alone, 31 are the same whole. In four a far ship is led round the land. No ship takes the ground that did not, and none is saved.
+- **In the owner's Falmouth passage** (eleven seeds): nothing. They neither save her nor strand her.
+- **Of package 150's strandings:** none.
+
+@@CHECKS

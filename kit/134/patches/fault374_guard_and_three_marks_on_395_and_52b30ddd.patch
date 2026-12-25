@@ -1,0 +1,775 @@
+diff --git a/data/charts/features/strait.index.json b/data/charts/features/strait.index.json
+index d06085469..a56078f31 100644
+--- a/data/charts/features/strait.index.json
++++ b/data/charts/features/strait.index.json
+@@ -19,9 +19,11 @@
+ "the-acho",
+ "almina-light",
+ "ceuta-road",
++"ceuta-off-the-almina",
+ "santa-catalina-ceuta"
+ ],
+ "143,-23": [
++"tarifa-offing",
+ "cape-malabata",
+ "alcazar-point"
+ ],
+@@ -63,6 +65,7 @@
+ "gibraltar-road",
+ "new-mole",
+ "new-mole-anchorage",
++"gibraltar-bay-mouth",
+ "europa-point",
+ "europa-light",
+ "devils-tower",
+diff --git a/data/charts/features/strait.yaml b/data/charts/features/strait.yaml
+index b358cdf9c..a11dc511d 100644
+--- a/data/charts/features/strait.yaml
++++ b/data/charts/features/strait.yaml
+@@ -603,6 +603,16 @@ features:
+     says: "Tarifa road, east of the isle before the sea gate, in sixteen to twenty brazas: good in fair weather and no more."
+     fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms"
+ 
++  - id: tarifa-offing
++    kind: road
++    name: off the Isle of Tarifa
++    lat_deg: 35.995
++    lon_deg: -5.585
++    height_m: 0
++    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/tarifa.yaml), and named in no pilot read; 122 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
++    source: "Tofiño 1787 pp. 4-9 (the Isle of Tarifa, the city, the roads, the tide); Purdy 1826 pp. 3, 8, 353"
++    says: "Off the Isle of Tarifa, a mile and a quarter east-south-east of the Isle of Tarifa: where a ship waits under sail to stand in to the road. Sixty-seven fathoms, and no place to let go an anchor."
++
+   - id: camorro-point
+     kind: headland
+     name: the Punta del Camorro
+@@ -918,6 +928,16 @@ features:
+     says: "Under the New Mole, where the King's ships moor in winter in five or six brazas."
+     fix: "5 1/2 brazas (9.2 m) as English fathoms; moved 375 m to the tiles' water of that depth under the mole (the modern grid has 38 m where first placed)"
+ 
++  - id: gibraltar-bay-mouth
++    kind: road
++    name: the mouth of the bay off Europa
++    lat_deg: 36.108
++    lon_deg: -5.368
++    height_m: 0
++    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/gibraltar.yaml), and named in no pilot read; 277 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
++    source: "Tofiño 1787 pp. 12-22 (the Bay of Algeciras and Gibraltar); Purdy 1826 pp. 4, 9, 351"
++    says: "The mouth of Gibraltar Bay, off Europa, a little over a mile west of Europa Point: where a ship waits under sail to run in. A hundred and fifty-one fathoms, and no place to let go an anchor."
++
+   - id: europa-point
+     kind: headland
+     name: Europa Point
+@@ -1217,6 +1237,16 @@ features:
+     says: "Ceuta road in the lesser bay, eight to fourteen brazas of sand with a few loose stones, the Bishop's Street open: moor north-east and south-west."
+     fix: "Tofiño's ground between El Campo and Santa Catalina; 11 brazas (18 m) as English fathoms; moved 60 m to water holding half the pilot's depth"
+ 
++  - id: ceuta-off-the-almina
++    kind: road
++    name: off the Almina
++    lat_deg: 35.91
++    lon_deg: -5.305
++    height_m: 0
++    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/ceuta.yaml), and named in no pilot read; 54 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
++    source: "Tofiño 1787 pp. 24-27 (the coast of Africa, the Almina, the road); Purdy 1826 pp. 7-8"
++    says: "Off the Almina of Ceuta, three-quarters of a mile north-west of the Punta de Santa Catalina: where a ship waits to stand in to the road. Thirty fathoms."
++
+   - id: santa-catalina-ceuta
+     kind: headland
+     name: the Punta de Santa Catalina
+diff --git a/data/charts/manifest.yaml b/data/charts/manifest.yaml
+index 3b014b541..983f78187 100644
+--- a/data/charts/manifest.yaml
++++ b/data/charts/manifest.yaml
+@@ -7,7 +7,7 @@
+ format: 1
+ built: '2026-12-23'
+ tool: tools/build_charts.py
+-build_hash: 2369e6c7ebc56494
++build_hash: d5bd91770d419fa0
+ levels:
+   '0':
+     cell_sec: 150.0
+@@ -7342,7 +7342,7 @@ regions:
+         east: -5.78
+     fill_to_chart_datum: true
+     skip_dry_tiles: true
+-    feature_count: 101
++    feature_count: 104
+     features_by_kind:
+       anchorage: 15
+       bank: 2
+@@ -7356,7 +7356,7 @@ regions:
+       light: 6
+       mark: 2
+       place: 1
+-      road: 1
++      road: 4
+       rock: 9
+       shoal: 1
+       tower: 10
+diff --git a/data/ports/ceuta.yaml b/data/ports/ceuta.yaml
+index 34ac42ddf..dd4b048db 100644
+--- a/data/ports/ceuta.yaml
++++ b/data/ports/ceuta.yaml
+@@ -25,6 +25,7 @@ source: "Tofiño 1787 pp. 24-27 (the coast of Africa, the Almina, the road); Pur
+ datum: unverified
+ 
+ outer_road:
++  feature: ceuta-off-the-almina
+   name: off the Almina
+   lat_deg: 35.9100
+   lon_deg: -5.3050
+diff --git a/data/ports/gibraltar.yaml b/data/ports/gibraltar.yaml
+index 51a57f664..467523ad5 100644
+--- a/data/ports/gibraltar.yaml
++++ b/data/ports/gibraltar.yaml
+@@ -38,6 +38,7 @@ datum: "the bay: Tofiño's plan of 1786 in brazas of two Castilian varas, read a
+ # the west comes in; the anchorage the road off the Old Mole under the guns; the mooring
+ # under the New Mole, where the King's ships lie in winter; the shore the Old Mole.
+ outer_road:
++  feature: gibraltar-bay-mouth
+   name: the mouth of the bay off Europa
+   lat_deg: 36.1080
+   lon_deg: -5.3680
+diff --git a/data/ports/tarifa.yaml b/data/ports/tarifa.yaml
+index bc3194363..54214c850 100644
+--- a/data/ports/tarifa.yaml
++++ b/data/ports/tarifa.yaml
+@@ -25,6 +25,7 @@ source: "Tofiño 1787 pp. 4-9 (the Isle of Tarifa, the city, the roads, the tide
+ datum: unverified
+ 
+ outer_road:
++  feature: tarifa-offing
+   name: off the Isle of Tarifa
+   lat_deg: 35.9950
+   lon_deg: -5.5850
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index 9a54bf4a6..d25dffcea 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -12735,6 +12735,16 @@ def cannot_anchor(
+     return _too_deep(ground_tackle(ship), anchor, depth_m, where)
+ 
+ 
++def no_anchoring_here(ship: Ship) -> str | None:
++    """Why the anchor she would let go cannot be let go where she is, or None
++    (`cannot_anchor`): what a captain asks before he orders it (carried fault 374)."""
++    from freesail.ship.parts import ground_tackle
++
++    tackle = ground_tackle(ship)
++    anchor = tackle.by_words(None) if tackle is not None else None
++    return cannot_anchor(ship, anchor, _water_depth(ship))
++
++
+ def _too_deep(tackle: Any, anchor: Any, depth_m: float, where: str) -> str | None:
+     """'no anchoring ground here: forty-four fathoms and a half, and the small bower's
+     hundred and twenty fathoms of cable give less than three times the depth, the least
+diff --git a/freesail/world/brains.py b/freesail/world/brains.py
+index b22207e94..bb6c21109 100644
+--- a/freesail/world/brains.py
++++ b/freesail/world/brains.py
+@@ -618,7 +618,7 @@ class FarCaptain(Judgement):
+         planner = Planner(self.world)
+         legs = planner.joining_the_track(self.vessel.position, list(self._marks_he_had) or legs)
+         if let_go == PRIZE:
+-            legs = planner.no_farther_than_the_road(legs)
++            legs = planner.no_farther_than_the_road(legs, self._berth_figures())
+         road = [("anchor", leg.port) for leg in legs[-1:] if leg.kind == "road"]
+         return _plan_of_legs(legs) + road
+ 
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 678bc0c42..51906f8cd 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -593,6 +593,11 @@ IN_PORT_NM = 2.0
+ # by with a little in hand for the stream (Fincham's "seldom within six points").
+ ENTRY_POINTS = 6.0
+ 
++# Where he must stop and there is no ground for her cable (carried fault 374): he stands on till
++# he is come up with the road, and lying to there he looks again every glass
++AT_THE_ROAD_NM = 0.25
++LIES_TO_GLASS_S = 1800
++
+ # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
+ # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
+ # out of its bolt-ropes is replaced from the sail room when the wind is under
+@@ -1525,17 +1530,29 @@ class Planner:
+                 return legs[i:]
+         return legs
+ 
+-    def no_farther_than_the_road(self, legs: list[Leg]) -> list[Leg]:
++    def no_farther_than_the_road(
++        self, legs: list[Leg], figures: BerthFigures | None = None
++    ) -> list[Leg]:
+         """The plan ended in the port's outer road, for a prize let go with a few hands
+         (carried fault 221): eight men were five minutes bringing her to off Falmouth's
+         entrance, and she drove upon the Black Rock in it. She lies in the road, and within half
+         a mile of it, for a pilot and hands to take her farther. A port with no outer road on
+-        its track is made as by anyone."""
++        its track is made as by anyone, and so is one whose road is too deep for her cable (the
++        mouth of Gibraltar Bay, carried fault 374)."""
+         for i, leg in enumerate(legs):
+-            if leg.kind == "road":
++            if leg.kind == "road" and self._ground_at(leg.position, figures):
+                 return [*legs[:i], replace(leg, reached_nm=0.5)]
+         return legs
+ 
++    def _ground_at(self, mark: Position, figures: BerthFigures | None) -> bool:
++        """Whether the water at a mark on the chart is within her cable, by the forecastle's
++        rule of scope (`scripts.cannot_anchor`); True where either is not known."""
++        from freesail.physics.anchor import SHORT_SCOPE_PER_DEPTH
++
++        chart = getattr(self.world, "chart", None)
++        depth = chart.depth_at(mark) if chart is not None and figures is not None else None
++        return depth is None or depth <= figures.cable_m / SHORT_SCOPE_PER_DEPTH
++
+     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
+         """The marks between two points at sea: none when the straight line keeps clear;
+         else the shortest way along the common tracks whose ends the line reaches clear,
+@@ -4408,6 +4425,14 @@ class Captain(Judgement):
+         if self.leg_i >= len(self.legs):
+             return
+         leg = self.legs[self.leg_i]
++        if self._lies_to(leg, p):
++            return
++        if self._waiting_at_road:
++            if p.anchor_down:
++                self._enter("at anchor")
++            if p.anchor_down or p.anchoring:
++                return
++            self._waiting_at_road = False  # it came to nothing: he looks again
+         for e in events:
+             if e.kind == "helm.set" and (e.data or {}).get("verb") == "shape a course for":
+                 # the leg as laid, the stream allowed then (package 58b, item 1), by his
+@@ -4459,9 +4484,7 @@ class Captain(Judgement):
+                 return
+             port = self._port_of(leg.port)
+             where = port.name if port is not None else leg.words
+-            self._waiting_at_road = True
+-            self.give("come to an anchor", why=f"the wind does not serve to enter {where}")
+-            self._enter("at anchor")
++            self._lie_short(f"the wind does not serve to enter {where}", p)
+             return
+         if p.pilot_conn and self._inner_leg():
+             # the pilot conns her (package 45): no course of the captain's fights his, the
+@@ -4493,7 +4516,11 @@ class Captain(Judgement):
+                 self._shape_leg(why="she is about")
+             if dist is not None:
+                 self._ease_in(leg, dist, p)
+-        if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
++        if (
++            dist is not None
++            and (dist <= leg.reached_nm or self._passed(leg))
++            and not self._stands_on(leg, dist, p)
++        ):
+             self._leg_reached(leg, p)
+             return
+         if "lookout.land_ahead" in kinds and leg.kind != "out":
+@@ -4601,11 +4628,11 @@ class Captain(Judgement):
+             stream = "none"
+         return f"the stream changed since the leg was laid: {stream} now"
+ 
+-    def _leg_serves(self, leg: Leg, p: Perception) -> bool:
++    def _leg_serves(self, leg: Leg, p: Perception, start: Position | None = None) -> bool:
+         """Whether a leg of the inner track lies no nearer the wind than `ENTRY_POINTS`
+-        (package 45, Part B item 3a), from the account to its mark."""
++        (package 45, Part B item 3a), from the account, or the place given, to its mark."""
+         nav = getattr(self.world, "navigation", None)
+-        here = nav.account_now() if nav is not None else None
++        here = start or (nav.account_now() if nav is not None else None)
+         if here is None or p.wind_from_deg is None:
+             return True
+         bearing, _ = bearing_and_distance(here, leg.position)
+@@ -4707,28 +4734,93 @@ class Captain(Judgement):
+         near = WAY_PASSED_WITHIN_NM * units.NAUTICAL_MILE
+         return dist <= near or off_the_line_m(start, leg.position, here) <= near
+ 
+-    def _leg_reached(self, leg: Leg, p: Perception) -> None:
+-        world = self.world
++    def _stops_at(self, leg: Leg, p: Perception) -> str:
++        """Why he goes no farther than this mark, short of the anchorage: his few hands, the
++        tide or the wind; "" where he goes on."""
+         if leg.kind == "road":
+             if self.leg_i == len(self.legs) - 1:
+-                self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
+-                self._advance()
+-                return
++                return f"in {leg.words}, and no farther without hands"
+             port = self._port_of(leg.port)
+             if port is not None and not self._tide_serves(port, p, "enter"):
+-                self._waiting_at_road = True
+-                self.give("come to an anchor", why=f"the tide does not serve to enter {port.name}")
+-                self._enter("at anchor")
+-                return
+-        stop_here = self._entry_stop is not None and self.leg_i == self._entry_stop
+-        if stop_here and leg.kind != "anchorage":
++                return f"the tide does not serve to enter {port.name}"
++        if self._entry_stop == self.leg_i and leg.kind != "anchorage":
+             # as far in as the wind serves (package 45, item 3a): the next leg lies too
+             # near the wind, and this is the last anchorage he can reach
+-            self._entry_stop = None
++            return f"at {leg.words}; the wind does not serve farther in"
++        return ""
++
++    def _no_ground(self) -> str | None:
++        """Why he could not anchor where she is, by the forecastle's own answer, or None."""
++        from freesail.evolutions.scripts import no_anchoring_here
++
++        return no_anchoring_here(self.world.ship)
++
++    def _stands_on(self, leg: Leg, dist_nm: float, p: Perception) -> bool:
++        """A road counts as reached a mile and a half off. Where he must stop at it, or the
++        wind is foul for the way in beyond it, and the water is too deep for her cable, he
++        stands on for it, till she is over ground that serves or is come up with the road
++        itself (carried fault 374)."""
++        if leg.kind != "road" or dist_nm <= AT_THE_ROAD_NM or self._no_ground() is None:
++            return False
++        beyond = next((x for x in self.legs[self.leg_i + 1 :] if x.position != leg.position), None)
++        foul = beyond is not None and not self._leg_serves(beyond, p, leg.position)
++        return foul or bool(self._stops_at(leg, p))
++
++    def _lie_short(self, why: str, p: Perception) -> bool:
++        """Stopped short of the port: he comes to an anchor (True). Where the forecastle would
++        refuse it (no bottom, or too deep for her cable), he lies to (`_lies_to`): never "at
++        anchor" while she sails (carried fault 374)."""
++        no = self._no_ground()
++        if no is None:
++            # his state is "at anchor" when it holds her (`_passage`), and not before: till then
++            # she is under way, and a ship put to sleep is so asleep too
+             self._waiting_at_road = True
+-            why = f"at {leg.words}; the wind does not serve farther in"
+             self.give("come to an anchor", why=why)
+-            self._enter("at anchor")
++            return True
++        self._business["lies_to_till"] = p.tick + LIES_TO_GLASS_S
++        if p.manoeuvre not in ("hove to", "heaving to"):
++            self.give("heave to", why=f"{why}, and {no}")
++        return False
++
++    def _lies_to(self, leg: Leg, p: Perception) -> bool:
++        """Whether he lies to yet where she could not anchor (`_lie_short`). He fills away as
++        soon as the water serves; and every glass, if what stopped him is past, or if she has
++        driven off the road, to stand for it again."""
++        till = self._business.get("lies_to_till")
++        if till is None:
++            return False
++        turning = ("heaving to", "filling away")
++        if p.manoeuvre in turning or any(t in w for w in p.work_in_hand for t in turning):
++            return True
++        if p.manoeuvre != "hove to":
++            self._business.pop("lies_to_till", None)
++            return False
++        if self._no_ground() is not None:
++            if p.tick < till:
++                return True
++            stopped = self._stops_at(leg, p) if leg.kind == "road" else not self._leg_serves(leg, p)
++            road = leg if leg.kind == "road" else self.legs[max(self.leg_i - 1, 0)]
++            if stopped and road.kind == "road":
++                dist = self._distance_by_account(road)
++                if dist is not None and dist > AT_THE_ROAD_NM:
++                    if road is not leg:  # the wind foul for the first leg in: back to the road
++                        self.leg_i -= 1
++                        self._reload_leg_book()
++                    stopped = False
++            if stopped:
++                self._business["lies_to_till"] = p.tick + LIES_TO_GLASS_S
++                return True
++        self.give("fill away", why="to look again")
++        return True
++
++    def _leg_reached(self, leg: Leg, p: Perception) -> None:
++        world = self.world
++        why = self._stops_at(leg, p)
++        if why:
++            if self._lie_short(why, p):
++                self._entry_stop = None
++                if self.leg_i == len(self.legs) - 1:
++                    self._advance()  # a prize in the road (carried fault 221): her voyage's end
+             return
+         if leg.kind == "anchorage":
+             self._entry_stop = None
+@@ -4819,7 +4911,7 @@ class Captain(Judgement):
+         if self._business.get("from_company"):
+             self.legs = planner.joining_the_track(start, self.legs)
+             if self._business["from_company"] == PRIZE:
+-                self.legs = planner.no_farther_than_the_road(self.legs)
++                self.legs = planner.no_farther_than_the_road(self.legs, figures)
+         self.leg_i = 0
+         said = "; ".join(lg.words for lg in self.legs) or "no legs"
+         self.world.record(
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index 3c5b6cbea..448ba577e 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -2851,15 +2851,6 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
+     assert off < (0.5 if goes_in else 1.5), round(off, 2)
+ 
+ 
+-# The three outer roads of 127 that the chart has no mark for: places to wait under sail.
+-# Gibraltar's lies in 151 fathoms and Tarifa's in 67; Ceuta's in 30, with 151 a mile and a half off,
+-# where a captain counts it reached. With a mark there one who comes by night or on the wrong tide
+-# orders his anchor in no anchoring ground, over and over, and his state says "at anchor" while she
+-# sails on (carried fault 374, the engine's). The marks go in with that fault's mend, and this list
+-# goes out; the truths below ask that it be exact.
+-ROADS_THAT_WAIT_FOR_374 = {"ceuta", "gibraltar", "tarifa"}
+-
+-
+ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_place():
+     """A captain measures his distance to the anchorage by the chart's mark of its name, and lets go
+     by the depth the port's file gives. St Malo's road was moved into the channel by the file alone,
+@@ -2867,12 +2858,12 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
+     (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
+     other by the name, it lies within a cable, and the two give one depth; and where the file gives
+     a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
+-    Each outer road is held the same way (sixteen had no mark, carried fault 369; three still have
+-    none, `ROADS_THAT_WAIT_FOR_374`), and each mooring whose name the chart has: La Rochelle's stood
+-    524 m from the mark of its name and Lorient's 301, and the marks were wrong.
++    Each outer road is held the same way (sixteen had no mark: carried fault 369, and 7-1121), and
++    each mooring whose name the chart has: La Rochelle's stood 524 m from the mark of its name and
++    Lorient's 301, and the marks were wrong.
+ 
+     What it passes over is counted and not silent: 57 moorings have a name the chart has not, a quay
+-    or a creek of the port's own; at 14 anchorages and outer roads the file or the mark gives no
++    or a creek of the port's own; at 17 anchorages and outer roads the file or the mark gives no
+     depth, so none is compared; and a mooring is held to its place and not to the mark's depth, for
+     four give a berth's own (Algiers 20 fathoms for 23, Almeria, Cartagena, Malaga). Nor is any
+     figure held to the water that the chart has there."""
+@@ -2896,11 +2887,8 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
+         ):
+             named = chart.feature(spot.feature_id) if spot.feature_id else None
+             by_file = written[word].get("feature")
+-            mark = chart.find_feature(named.name if named is not None else spot.name)
+-            if word == "outer_road" and key in ROADS_THAT_WAIT_FOR_374:
+-                assert by_file is None and mark is None, (key, "marked now: take it off the list")
+-                continue
+             assert named is not None or (word == "mooring" and not by_file), (key, word, by_file)
++            mark = chart.find_feature(named.name if named is not None else spot.name)
+             if mark is None:
+                 assert word == "mooring", (key, spot.name)
+                 unmarked.append(key)
+@@ -2919,7 +2907,7 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
+                 assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
+             else:
+                 without_depth.append((key, word))
+-    assert (len(unmarked), len(without_depth)) == (57, 14), (
++    assert (len(unmarked), len(without_depth)) == (57, 17), (
+         "the counts are what is passed over: move them if a port or a mark changed by design",
+         unmarked,
+         without_depth,
+@@ -2929,10 +2917,9 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
+ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():
+     """A captain's book asks "the distance to" the port's outer road by its name: for the bearing
+     of the land in pilot water, fourteen miles off. At sixteen ports of 127 the road was a place
+-    pricked in the port's file, with a name that the chart had not ("off the mole of Malaga"), so
+-    the question had no answer and the order was never carried out (carried fault 369). Asked here
+-    of the reader itself, by the words each captain's book is filled with. At three there is no
+-    answer still, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`).
++    pricked in the port's file, with a name that the chart had not ("the mouth of the bay off
++    Europa"), so the question had no answer and the order was never carried out (carried fault
++    369). Asked here of the reader itself, by the words each captain's book is filled with.
+ 
+     The mark says no more of the place than is known. No pilot read names these roads, so none of
+     their marks states a ground: the lead brings up the words of the nearest mark that states one,
+@@ -2952,9 +2939,6 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
+     for key, port in ports.items():
+         for spot in (port.outer_road, port.anchorage):
+             found = world.navigation.place_of(words(SimpleNamespace(world=world), spot))
+-            if spot is port.outer_road and key in ROADS_THAT_WAIT_FOR_374:
+-                assert found is None, (key, "found now: take it off the list")
+-                continue
+             assert found is not None, (key, spot.name)
+             apart = bearing_and_distance(found[0], spot.position)[1]
+             assert apart < units.CABLE, (key, spot.name, found[1], round(apart))
+@@ -2965,5 +2949,5 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
+         for f in yaml.safe_load(file.read_text(encoding="utf-8"))["features"]
+         if "named in no pilot read" in str(f.get("fix"))
+     ]
+-    assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
++    assert len(judged) == 16 and {f["kind"] for f in judged} == {"road"}
+     assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
+diff --git a/tests/test_prize_home.py b/tests/test_prize_home.py
+index b0384aedc..acf3d9c83 100644
+--- a/tests/test_prize_home.py
++++ b/tests/test_prize_home.py
+@@ -472,6 +472,24 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
+     assert approach_plan(w, w.dealings.ports["falmouth"])[-2][2] == "Carrick Road"
+ 
+ 
++def test_fault_374_awake_and_asleep_a_prize_is_taken_past_a_road_too_deep_for_her(
++    off_falmouth, monkeypatch
++):
++    """With Falmouth's outer road as if it were beyond her cable, both of her captains take her
++    on to the anchorage, and each has her cable to judge it by (Gibraltar's is so;
++    `tests/test_road_too_deep.py`)."""
++    monkeypatch.setattr(C.Planner, "_ground_at", lambda self, mark, figures: figures is None)
++    w, prize, sq = _read(off_falmouth)
++    sq.leave(w, prize.id, "to make her own way into Falmouth")
++    w.run(300)
++    assert prize.captain.let_go_for("falmouth") == C.PRIZE
++    assert prize.captain.legs[-1].kind == "anchorage"
++    brain = prize.vessel.brain
++    brain.intent = prize.captain.intent
++    brain._plan()
++    assert [x[2] for x in prize.vessel.plan if x[0] == "to"][-1] == "Carrick Road"
++
++
+ def test_fault_221_he_is_told_that_she_parts_company_when_his_deck_can_see_it(
+     off_falmouth, monkeypatch
+ ):
+diff --git a/tests/test_road_too_deep.py b/tests/test_road_too_deep.py
+new file mode 100644
+index 000000000..f86075f6c
+--- /dev/null
++++ b/tests/test_road_too_deep.py
+@@ -0,0 +1,250 @@
++"""Carried fault 374: a captain who stops short of his port where his cable cannot reach.
++
++At three places he stops before he is in: at the outer road for the tide, as far in as the
++wind serves, and where the wind has failed him in pilot water. OLD: he ordered the anchor at
++each without asking whether there was ground within his cable, was refused, and ordered it
++again the next minute, his state "at anchor" all the while she sailed. NEW: he asks first what
++the forecastle would say of the water where he is. Refused, he stands on for the road itself,
++and anchors over the first ground that serves; come up with the road and still without ground,
++he lies to and looks again every glass. His state is "at anchor" when the anchor holds her.
++"""
++
++from __future__ import annotations
++
++from datetime import datetime
++
++from freesail.api.session import make_world
++from freesail.core.world import Scenario
++from freesail.evolutions import scripts
++from freesail.world import crews
++from freesail.world.captains import (
++    AT_THE_ROAD_NM,
++    LIES_TO_GLASS_S,
++    Leg,
++    Perception,
++    Planner,
++)
++from freesail.world.geo import bearing_and_distance
++from freesail.world.regimes import BerthFigures
++from tests.test_brains import put
++
++FRIGATE = "data/ships/frigate-36.yaml"
++SCHOONER = "data/ships/topsail-schooner.yaml"
++
++
++def _in_the_strait(port: str, ship: str, lat: float, lon: float, **kw):
++    """By night, twelve knots of wind and steady: the roads of Tarifa and Gibraltar, with over
++    eighty fathoms round them, as deep as the best bower can be used in."""
++    scene = {
++        "start_time": datetime(1805, 6, 12, 21, 0),
++        "wind_from_deg": 270.0,
++        "wind_speed_kn": 12.0,
++        "gustiness": 0.0,
++        "variability": 0.0,
++        "position": {"lat_deg": lat, "lon_deg": lon},
++        "region": "strait",
++        "ports": [port],
++    }
++    return make_world(7, ship, Scenario(**{**scene, **kw}))
++
++
++def _bound_in(port: str, lat: float, lon: float, head: float, **kw):
++    w = _in_the_strait(port, SCHOONER, lat, lon, ship_heading_deg=head, **kw)
++    w.submit("set plain sail")
++    w.run(60)
++    w.captain.set_intent(f"bound for {w.dealings.ports[port].name}")
++    return w
++
++
++def _minutes(w, count: int, till=None):
++    """What he said of himself at each minute, what she was about, whether an anchor held her,
++    and why she could not have anchored there."""
++    out = []
++    for _ in range(count):
++        w.run(60)
++        doing = str(w.readings.value("manoeuvre_in_hand"))
++        no = None if w.at_anchor else scripts.no_anchoring_here(w.ship)
++        out.append((w.clock.tick, w.captain.state, doing, bool(w.at_anchor), no))
++        if till is not None and till(w):
++            break
++    return out
++
++
++def _orders(log, words: str, kind: str = "order.accepted"):
++    return [e for e in log if e.kind == kind and (e.data or {}).get("order") == words]
++
++
++def _off_the_road(w, port: str) -> float:
++    road = w.dealings.ports[port].outer_road.position
++    return bearing_and_distance(w.position, road)[1] / 1852.0
++
++
++def _never_falsely_at_anchor(minutes) -> bool:
++    return not [m for m in minutes if m[1] in ("at anchor", "in port") and not m[3]]
++
++
++def test_fault_374_he_stands_on_over_deep_water_to_the_road_and_anchors_there():
++    """Tarifa, whose road has sixty-seven fathoms, within the best bower's cable, and a hundred
++    and more a mile and a half off, where he counts the road as reached. OLD: he ordered his
++    anchor there every other minute, and was refused."""
++    w = _bound_in("tarifa", 35.985, -5.68, 90.0, start_time=datetime(1805, 6, 12, 21, 30))
++    minutes = _minutes(w, 150, lambda w: w.at_anchor)
++    assert w.at_anchor and not w.ship.extra.get("aground")
++    assert not _orders(w.log, "come to an anchor", "order.rejected")
++    assert len(_orders(w.log, "come to an anchor")) == 1
++    assert not _orders(w.log, "heave to"), "no need to lie to: he comes to ground first"
++    assert _off_the_road(w, "tarifa") < 0.5
++    assert _never_falsely_at_anchor(minutes)
++
++
++def test_fault_374_come_up_with_a_road_that_has_no_ground_he_lies_to_and_looks_again():
++    """The mouth of Gibraltar Bay, a hundred and fifty-one fathoms: come to it over the deep
++    water he lies to there, is told once why, and keeps the road under his lee till ground
++    serves."""
++    w = _bound_in("gibraltar", 36.090, -5.395, 45.0, wind_from_deg=250.0)
++    first = _minutes(w, 60, lambda w: str(w.readings.value("manoeuvre_in_hand")) == "hove to")
++    hove = _orders(w.log, "heave to")
++    assert len(hove) == 1 and "no anchoring ground here" in hove[0].text, "told once, and why"
++    assert first[-1][4] and _off_the_road(w, "gibraltar") <= AT_THE_ROAD_NM
++    b = w.captain._business
++    assert 0 < b["lies_to_till"] - w.clock.tick <= LIES_TO_GLASS_S
++    # the glass out, and she is at the road yet: he lies to for another
++    b["lies_to_till"] = w.clock.tick
++    w.run(60)
++    glass = b["lies_to_till"]
++    assert glass > w.clock.tick and not _orders(w.log, "fill away")
++    then = _minutes(w, 120, lambda w: w.at_anchor)
++    assert w.at_anchor and not w.ship.extra.get("aground")
++    assert not _orders(w.log, "come to an anchor", "order.rejected")
++    assert not _orders(w.log, "heave to", "order.rejected")
++    filled = _orders(w.log, "fill away")
++    assert len(_orders(w.log, "heave to")) == len(filled)
++    assert filled[0].tick < glass, "as soon as ground serves"
++    assert _never_falsely_at_anchor(first + then)
++
++
++def test_fault_374_the_wind_foul_beyond_the_road_he_stands_off_and_on_at_it():
++    """By day, the wind out of Gibraltar Bay: the way in from the road is foul. OLD: he ordered
++    his anchor every other minute as she sailed across the deep. NEW: he lies to, and each glass
++    stands back for the road, till she is over ground that serves."""
++    w = _bound_in(
++        "gibraltar",
++        36.100,
++        -5.42,
++        80.0,
++        wind_from_deg=335.0,
++        start_time=datetime(1805, 6, 12, 8, 0),
++    )
++    minutes = _minutes(w, 240, lambda w: w.at_anchor)
++    assert w.at_anchor and not w.ship.extra.get("aground")
++    hove = _orders(w.log, "heave to")
++    assert len(hove) >= 2 and all("the wind does not serve" in e.text for e in hove)
++    assert not _orders(w.log, "come to an anchor", "order.rejected")
++    assert _off_the_road(w, "gibraltar") < 1.0
++    assert _never_falsely_at_anchor(minutes)
++
++
++def test_fault_374_an_anchoring_that_comes_to_nothing_is_ordered_again():
++    """Over ground that serves, his order given and the work put off: he looks again, and does
++    not wait for an anchor that nobody is letting go."""
++    w = _bound_in("ceuta", 35.9285, -5.3440, 120.0)
++    _minutes(w, 30, lambda w: w.captain._waiting_at_road)
++    assert w.captain._waiting_at_road
++    runner = w.ship.extra["evolutions"]
++    runner.belay(w.ship, [i for i in runner.instances if i.evo.id == "come_to_anchor"])
++    _minutes(w, 3)
++    assert len(_orders(w.log, "come to an anchor")) == 2
++
++
++def test_fault_374_a_prize_is_not_brought_to_lie_in_a_road_without_ground():
++    """A prize goes no farther than the road, with her few hands (carried fault 221); but the
++    mouth of Gibraltar Bay is no road to lie in, and she is taken on to the anchorage."""
++    w = _in_the_strait("gibraltar", SCHOONER, 36.05, -5.42)
++    port = w.dealings.ports["gibraltar"]
++    road = Leg("the road", port.outer_road.position, "road", 1.5, "gibraltar")
++    berth = Leg("the anchorage", port.anchorage.position, "anchorage", 0.5, "gibraltar")
++    planner = Planner(w)
++    figures = w.captain._berth_figures()
++    assert planner.no_farther_than_the_road([road, berth], figures) == [road, berth]
++    long = BerthFigures(figures.draught_m, figures.length_m, 4.0 * figures.cable_m)
++    for known in (long, None):  # a cable that would reach; her cable not known
++        short = planner.no_farther_than_the_road([road, berth], known)
++        assert [x.kind for x in short] == ["road"]
++
++
++def test_fault_374_put_to_sleep_as_she_stands_on_she_is_not_laid_at_an_anchor_there():
++    """OLD: her far body was laid at anchor where she was, in over a hundred fathoms."""
++    w = _in_the_strait("tarifa", FRIGATE, 35.96, -5.66, nation="britain")
++    w.submit("set plain sail")
++    w.submit("heave to")
++    trader = put(
++        w,
++        "topsail schooner",
++        "britain",
++        "35 59.1 N 5 40.8 W",
++        "bound for Tarifa",
++        "bound for Tarifa",
++        name="Trader",
++    )
++    over_the_deep = 0
++    for _ in range(120):
++        w.run(60)
++        hull = trader.crew
++        if hull is None or hull.shape != "full":
++            continue
++        # by her account the road is reached, and she is over the deep of it
++        if _off_the_road(hull, "tarifa") < 1.4 and scripts.no_anchoring_here(hull.ship):
++            over_the_deep += 1
++            # (OLD: "at anchor" by his state at every other minute of it)
++            if hull.captain.state == "at anchor" or over_the_deep == 6:
++                break
++    assert over_the_deep and not hull.at_anchor
++    crews.demote(w, trader)
++    assert trader.brain.state != "at anchor"
++    assert trader.plan[0][0] != "anchor" and trader.sail_state != "at anchor"
++
++
++def test_fault_374_anchored_short_and_out_of_the_ports_reach_he_waits_for_the_flood():
++    """Three miles off the road of Bertheaume, too far to be in the port of Brest: his state
++    is "at anchor" from the minute it holds her, his book for the wait is read then, and at
++    the turn to the flood by day he weighs and goes on."""
++    w = make_world(
++        7,
++        SCHOONER,
++        Scenario(
++            start_time=datetime(1805, 6, 12, 5, 0),
++            weather=[{"at": "1805-06-12T05:00:00", "from_deg": 270.0, "knots": 12.0}],
++            systems=[
++                {
++                    "name": "the high",
++                    "kind": "high",
++                    "radius_km": 1500,
++                    "track": [
++                        {"at": "1805-06-12T00:00:00", "x_km": 600, "y_km": -600, "hpa": 1026}
++                    ],
++                }
++            ],
++            gustiness=0.0,
++            variability=0.0,
++            position={"lat_deg": 48.31, "lon_deg": -4.75},
++            region="channel-west",
++            ports=["brest"],
++            ship_heading_deg=80.0,
++        ),
++    )
++    w.submit("set plain sail")
++    w.run(60)
++    captain = w.captain
++    captain.set_intent("bound for Brest")
++    w.run(240)
++    captain._lie_short("the wind does not serve to enter Brest", Perception.read(w))
++    minutes = []
++    while w.clock.tick < 8 * 3600 and not (
++        minutes and captain.state != minutes[-1][0] == "at anchor"
++    ):
++        minutes.append((captain.state, bool(w.at_anchor)))
++        w.run(60)
++    said = [held for state, held in minutes if state == "at anchor"]
++    assert len(said) > 300 and all(said), "at anchor while it holds her, and hours of it"
++    assert [e for e in w.log if "the tide to go in" in e.text and e.kind == "order.accepted"]
++    assert captain.state == "on passage" and not w.at_anchor

@@ -1,0 +1,314 @@
+diff --git a/docs/design/Report-CarriedFault395.md b/docs/design/Report-CarriedFault395.md
+new file mode 100644
+index 000000000..a843bedb7
+--- /dev/null
++++ b/docs/design/Report-CarriedFault395.md
+@@ -0,0 +1,66 @@
++# Carried fault 395: a far ship out of her set is not lost from the sea
++
++Package 134, 25 December. In gate 8b by the lead's ruling of 08:48 UTC, as grave. One commit, above the prize sent home (221, 372), 313 and "gone in". The code is one new function in `freesail/world/squadrons.py` and the two places that call it.
++
++## 1. The fault
++
++A ship that sails far off, unseen, is moved by a short plan: the marks she has to pass, and what she does at the last. In company she has only one line of plan, to keep her station. When she left her set that line was struck out, and nothing was put in its place. **A far ship with no plan is taken to have finished her voyage, and is struck off the sea.** She was gone at her body's next move: a second after near the player's ship, within the minute far off. Her people went with her, and nobody was told anything.
++
++It is the trunk's. It was found on package 134's own branch, where the prize let go asleep fell into the same hole.
++
++## 2. The roads out of a set, each tried on the trunk (6bc47193)
++
++A convoy of five merchantmen in company of a brig-sloop, all bound for the Start, and all at far detail. M0 has a captain's judgement of her own. M1 has none, only the goal that she was given.
++
++| Road | M0 on the trunk | M1 on the trunk | Now, both |
++|---|---|---|---|
++| Detached by order | sails on | gone | sail on for the Start |
++| The set dissolved by order | gone | gone | the same |
++| **The commodore's own signal, "The convoy to disperse"** | gone | gone | the same |
++| Lost to the set as a straggler, where the set has no port of its own to send her to | gone | gone | the same |
++| Ordered out of one set into another | gone before she had joined it | in the other set | in the other set, at her new station |
++| Given the command of the set | gone, and the set under a ship that was nowhere | the same | leads it to the Start; the others keep station on her |
++
++And a trader with a whole company, near the player's ship, who falls asleep at her station: detached, dissolved or released, she was gone in a second by all three (on 590287e1, whose rule for this is the trunk's). The lead asked for the signal to be tried, having only been read: it is the third line of the table, and it is as bad as it read. **A commodore who dispersed his convoy by signal sent every ship of it that was at far detail off the sea.**
++
++A straggler lost to a set that has a port to go to was never lost from the sea: the rule for her lays her a plan of her own (`Squadron._lost`), and does so still.
++
++## 3. What she does now
++
++In the moment her station is struck, and only where nothing is under it:
++
++1. **She has a captain's judgement: her own intent, laid from where she is.** A trader makes for her port by its marks; a cruiser goes back to her cruise. She is judged afresh at her next minute, as a ship detached by order always was.
++2. **She has none, but was given a goal: that goal, from where she is.**
++3. **She has neither: she lies to where she is until she is ordered.** Nothing tells the game where she is bound, and a ship is not made to vanish for it. An order moves her: tried.
++
++A ship awake is not touched. She has her captain on deck, and he lays her passage (carried fault 221). Nor is a ship whose captain's station is held by a model or a player, who lies to by a rule of her own until her holder orders her.
++
++It is built once, `squadrons._lay_her_own_way`, and called where a ship leaves a set (`Squadron.leave`) and where her body finds a station leg that is hers no longer (`keep_station`): the new commander, and any older save with such a leg in it. The prize's own mend of the same hole in `Squadron.minute` is taken out again, since this one does its work; its test stands and passes.
++
++## 4. The tests
++
++| Test | Cases | On the code before |
++|---|---|---|
++| `tests/test_company_left_asleep.py`: out of her set she sails on for where she is bound | 4 roads, M0 and M1 by each | all 4 fail |
++| out of one set into another she is not lost between them | 1 | fails |
++| given the command asleep she leads by her own plan | 2: M0, M1 | both fail |
++| with no captain and no goal she lies to till she is ordered | 1 | fails |
++| only a ship asleep with no way of her own is given one | 4 she must let be: one with a plan already, one done with the sea, one whose captain's station is held, one awake | cannot be asked: the rule is new |
++| `tests/test_prize_home.py`: a trader asleep in company parts and her captain takes her in | 3 roads | all 3 fail |
++
++**Each part taken out in turn:** ten breakages of the mend, and each is caught by at least one of these tests.
++
++## 5. What moves
++
++@@DAYS
++
++Nothing new is written in a save. An older save opens as it was; if a ship in it has a station leg that is hers no longer, she sails on where she would have been gone.
++
++## 6. Seen beside it, the trunk's, and not mended here
++
++- **A convoy whose commodore comes in and is done with the sea sails on for ever on the course she last had.** Tried on the trunk: the Harpy came in to the Start at 3½ hours. Her five merchantmen stood on past her, still "in company", and were 9 to 17 miles off in less than three hours more, over whatever lay there. No one succeeds to a commander who is gone, and no member looks for the port. (`keep_station`: "the guide is gone: hold her course".)
++- **Two ships released in one minute: only the first is let go.** `ship "M0": under the orders of nobody`, and the same for M1: M0 leaves, and in leaving, the set writes its orders on every member again, M1 among them (`Squadron._released`, `_rewrite_orders`). The hoist does not do this, for each ship obeys it in her own time.
++
++## 7. Checked
++
++@@CHECKS
+diff --git a/freesail/world/squadrons.py b/freesail/world/squadrons.py
+index 1b0ec04d9..d1086bb23 100644
+--- a/freesail/world/squadrons.py
++++ b/freesail/world/squadrons.py
+@@ -324,6 +324,7 @@ class Squadron:
+                 captain = getattr(crew, "captain", None)
+                 if captain is not None:
+                     captain.leave_company(why)
++            _lay_her_own_way(world, body)
+             record = getattr(body, "prize", None)
+             if isinstance(record, dict) and record.get("company") == self.id:
+                 record["company"] = ""  # parted, in the prize's reading
+@@ -652,10 +653,6 @@ class Squadron:
+                 brain = getattr(body, "brain", None)
+                 if brain is not None:
+                     brain.planned, brain.state = False, None
+-                    if not getattr(getattr(body, "crew", None), "awake", True):
+-                        # her body moves before her brain judges again, and a far ship with
+-                        # no plan is done with the sea: her own is laid now
+-                        brain._plan()
+                 continue
+             if _aground(body):
+                 lines += self._aground_lines(world, m)
+@@ -1804,6 +1801,35 @@ def _drop_station_leg(body: Any) -> None:
+         body.state = "on passage"
+ 
+ 
++def _lay_her_own_way(world: Any, body: Any) -> None:
++    """The way a far ship goes when her station is struck from her plan and nothing is under it
++    (carried fault 395): detached by order, released by signal, her set dissolved, or she its
++    leader now. Her captain's intent laid from where she is; for one with no brain, the goal
++    she was given; and with neither she lies to where she is until she is ordered. Left with no
++    plan she was gone from the sea at her body's next move (`Vessel.tick`), a second after near the
++    player's ship and within the minute far off, before her brain had judged again. A ship awake
++    is her captain's to sail, and one whose captain's station is held, or who has no brain to her
++    hull, lies to by that same rule."""
++    from freesail.world.ships import _goal_plan
++
++    if body.done or body.plan or body.station_held() or body.kept_hull():
++        return
++    if getattr(getattr(body, "crew", None), "awake", False):
++        return
++    brain = body.brain
++    if brain is not None:
++        if brain.state == IN_COMPANY:
++            brain.state = None  # judged afresh at her next minute
++        brain._plan()
++    elif body.goal:
++        try:
++            body.plan, body.cycle, _goal = _goal_plan(world, str(body.goal), body.position)
++        except ValueError:
++            pass  # a place the chart has not got: she lies to
++    if not body.plan:
++        body.plan = [("lie_to", math.inf)]
++
++
+ def _story(vessel: Any, tick: int, words: str) -> None:
+     story = list(getattr(vessel, "story", ()) or ())
+     story.append((tick, words))
+@@ -2015,6 +2041,7 @@ def keep_station(vessel: Any, world: Any, dt: float, wind_from: float, wind_kn:
+     sq = sets.of(vessel.id) if sets is not None else None
+     if sq is None or vessel.id == sq.commander:
+         _drop_station_leg(vessel)
++        _lay_her_own_way(world, vessel)
+         return
+     at = sq.station_of(world, vessel.id)
+     if at is None:
+diff --git a/tests/test_company_left_asleep.py b/tests/test_company_left_asleep.py
+new file mode 100644
+index 000000000..bc12596ce
+--- /dev/null
++++ b/tests/test_company_left_asleep.py
+@@ -0,0 +1,135 @@
++"""Carried fault 395: a far ship out of her set is not lost from the sea. Her plan at far detail is
++one leg, her station (`squadrons._lay_station_leg`). Struck, it left her with none, and a far ship
++with no plan is done with the sea at her body's next move: within the minute, or a second after
++near the player's ship. It was so by every road out of a set. She sails on now by her own captain's
++intent, by the goal she was given where she has no captain's brain, or lies to where she has
++neither. A trader with her whole company asleep is in tests/test_prize_home.py."""
++
++from __future__ import annotations
++
++import math
++from types import SimpleNamespace
++
++import pytest
++
++from freesail import units
++from freesail.world import signals as S
++from freesail.world import squadrons as Q
++from freesail.world.geo import bearing_and_distance
++from tests.test_prize_home import _ordered
++from tests.test_squadrons import convoy_world
++
++
++def _convoy():
++    """Three minutes under way: M0 with a captain's brain and M1 with a goal alone, both bound for
++    the Start in company of the Harpy, their plan the station leg and nothing else."""
++    w, sq, harpy = convoy_world()
++    w.run(180)
++    ships = [w.vessels.get(m) for m in sq.members[1:3]]
++    assert [bool(v.brain) for v in ships] == [True, False]
++    assert all(v.plan == [("station", "convoy")] and v.state == "in company" for v in ships)
++    return w, sq, harpy, ships
++
++
++def _at_sea(w, v):
++    return v in w.vessels.vessels and not v.done
++
++
++def _from_the_start_nm(v):
++    lat, lon = 50.2217, -3.6417  # the light, near enough for a passage of an hour
++    return bearing_and_distance(v.position, type(v.position)(lat, lon))[1] / units.NAUTICAL_MILE
++
++
++@pytest.mark.parametrize("road", ["detached", "dissolved", "dispersed by signal", "lost, no goal"])
++def test_fault_395_out_of_her_set_she_sails_on_for_where_she_is_bound(road):
++    """Four roads out of a set, a ship with a brain and one without by each. OLD (6bc47193, and
++    590287e1): both gone from the sea within the minute, but for the one with a brain detached by
++    the order, which had her judged again before her body moved."""
++    w, sq, harpy, ships = _convoy()
++    if road == "detached":
++        for v in ships:
++            _ordered(w, f'squadron "the convoy": detach {v.name}')
++    elif road == "dissolved":
++        _ordered(w, 'squadron "the convoy": dissolve')
++    elif road == "dispersed by signal":
++        books = S.books_for_nation(w.nations, "britain")
++        entry, q = books.find("the convoy to disperse", "convoy")
++        S.make_hoist(S.vessel_locker(harpy), books, entry, q, harpy.id, int(w.clock.tick))
++    else:
++        sq.goal = ""  # no destination of the set's to send a lost ship to: her own is left her
++        for v in ships:
++            sq._lost(w, v.id)
++    was = [(v.distance_run_m, _from_the_start_nm(v)) for v in ships]
++    w.run(1800)
++    for v, (run_m, off_nm) in zip(ships, was, strict=True):
++        assert _at_sea(w, v) and v.squadron == "" and w.squadrons.of(v.id) is None
++        assert v.state == "on passage" and v.plan[-1][0] == "to" and v.plan[-1][2] == "the Start"
++        assert (v.distance_run_m - run_m) / units.NAUTICAL_MILE > 2.0
++        assert _from_the_start_nm(v) < off_nm - 2.0
++
++
++def test_fault_395_out_of_one_set_into_another_she_is_not_lost_between_them():
++    """OLD: the one with a brain was gone before her next judgement laid her new station."""
++    w, sq, _harpy, ships = _convoy()
++    _ordered(w, 'squadron: "the second" of britain under M4 with M3, bound for the Start')
++    for v in ships:
++        _ordered(w, f'squadron "the second": join {v.name}')
++    w.run(300)
++    second = w.squadrons.of(ships[0].id)
++    assert second is not sq and second.name == "the second"
++    for v in ships:
++        assert _at_sea(w, v) and v.state == "in company"
++        assert v.plan == [("station", second.id)] and v.id in second.members
++
++
++@pytest.mark.parametrize("which", [0, 1])
++def test_fault_395_given_the_command_asleep_she_leads_by_her_own_plan(which):
++    """A set's commander keeps station on nobody: the leg is struck from her plan when her
++    body next moves. OLD: the new commander was gone from the sea in that move, and the set was
++    under a ship that was nowhere."""
++    w, sq, harpy, ships = _convoy()
++    leader, other = ships[which], ships[1 - which]
++    _ordered(w, f'squadron "the convoy": commander {leader.name}')
++    w.run(1800)
++    assert sq.commander == leader.id and _at_sea(w, leader) and leader.state == "on passage"
++    assert leader.plan[-1][2] == "the Start" and leader.speed_kn > 3.0
++    assert _at_sea(w, other) and other.plan == [("station", "convoy")]
++    assert _at_sea(w, harpy)
++
++
++def test_fault_395_with_no_captain_and_no_goal_she_lies_to_till_she_is_ordered():
++    """Nothing says where she is bound: she lies to where she was let go, and an order moves her."""
++    w, _sq, _harpy, ships = _convoy()
++    v = ships[1]
++    v.goal = ""
++    _ordered(w, f'squadron "the convoy": detach {v.name}')
++    assert v.plan == [("lie_to", math.inf)]
++    where = v.position
++    w.run(1800)
++    assert _at_sea(w, v) and bearing_and_distance(where, v.position)[1] < units.NAUTICAL_MILE
++    _ordered(w, f'ship "{v.name}": bound for the Start')
++    w.run(900)
++    assert _at_sea(w, v) and v.plan[-1][2] == "the Start" and v.speed_kn > 3.0
++
++
++@pytest.mark.parametrize("who", ["with a way already", "done with the sea", "held", "awake"])
++def test_fault_395_only_a_ship_asleep_with_no_way_of_her_own_is_given_one(who, monkeypatch):
++    """The rule for her who is left with none touches no other: not one with a plan already, nor
++    one whose voyage is over, nor one whose captain's station is held (she lies to by that rule),
++    nor one awake, who is her captain's to sail."""
++    w, _sq, _harpy, ships = _convoy()
++    v = ships[0]
++    way = [("lie_to", 600.0)] if who == "with a way already" else []
++    v.plan = list(way)
++    if who == "done with the sea":
++        v.done = True
++    elif who == "held":
++        monkeypatch.setattr(type(v), "station_held", lambda self: True)
++    elif who == "awake":
++        monkeypatch.setattr(v, "crew", SimpleNamespace(awake=True), raising=False)
++    Q._lay_her_own_way(w, v)
++    assert v.plan == way
++    monkeypatch.undo()
++    v.plan, v.done = [], False
++    Q._lay_her_own_way(w, v)
++    assert v.plan[-1][2] == "the Start"
+diff --git a/tests/test_prize_home.py b/tests/test_prize_home.py
+index 4d0f5d9c4..b0384aedc 100644
+--- a/tests/test_prize_home.py
++++ b/tests/test_prize_home.py
+@@ -1116,3 +1116,29 @@ def test_fault_221_let_go_far_off_with_an_order_over_his_head_he_does_not_keep_h
+     _ordered(w, f'squadron "{sq.name}": detach Nancy')
+     _asleep(w, brig)
+     _her_way_in_from_mounts_bay(w, brig, captain)
++
++
++@pytest.mark.parametrize("road", ["detached", "dissolved", "released"])
++def test_fault_395_a_trader_asleep_in_company_parts_and_her_captain_takes_her_in(
++    off_falmouth, road
++):
++    """A merchantman with a whole company falls asleep at her station and is let go there: her
++    captain sleeps through it, and his voyage is laid from where she is as she parts. OLD
++    (590287e1): gone from the sea a second after, and her people with her."""
++    w, sq, brig, _captain = _a_merchant_let_go(off_falmouth)
++    _ordered(w, f'squadron "{sq.name}": join Nancy')
++    w.run(180)
++    _asleep(w, brig)
++    w.run(120)
++    assert brig.plan == [("station", sq.id)] and not brig.crew.awake
++    if road == "detached":
++        _ordered(w, f'squadron "{sq.name}": detach Nancy')
++    elif road == "dissolved":
++        _ordered(w, f'squadron "{sq.name}": dissolve')
++    else:
++        _ordered(w, 'ship "Nancy": under the orders of nobody')
++    w.run(1200)
++    assert brig in w.vessels.vessels and not brig.done and not brig.crew.awake
++    assert w.squadrons.of(brig.id) is None and brig.brain.state == "on passage"
++    marks = [leg[2] for leg in brig.plan if leg[0] == "to"]
++    assert marks and marks[-1] == "Carrick Road" and brig.speed_kn > 1.0

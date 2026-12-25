@@ -20,6 +20,17 @@ The scripts only read a tree and print, or write a result beside themselves. The
 `days/w1_*.json` are the 49 shipped scenarios for a day at bb4a20b8 (faults 282 and 315). `days/g6_*.json` are 35 of them with the planner's guards at c19868ac.
 
 
+## Gate 8b's days, and the guards by name
+
+| Script | What it does |
+|---|---|
+| `day8b.py OUT SCENARIO HOURS` | A shipped day with no orders, and each time one of 221, 372, 313, 395, 374 or "gone in" does anything written down. A day with nothing written is a day none of them moved. `D8B.sh` sails all 49. |
+| `days395.py` | The same for the prize and 395 alone, before 313 and 374. |
+| `guards.sh TREE OUT` | The lead's list of tests that read the whole tree (`guards.txt`), by name. Before every naming. |
+| `roads374.py LIST`, `roads374.py PORT HULL HOURS [WIND or fair]` | Which marked roads have water beyond a cable within a mile and a half; and a captain who comes there by night. `R374v3.sh` sails the list, old beside new. |
+| `F344b.sh` | Falmouth in thirteen winds and fourteen ports in four, with a port's figure and without. |
+| `mut395.py`, `mut374b.py`, `mut221c.py` | Each part of a mend taken out in turn. |
+
 ## Counts by geometry, no ship sailed
 
 `count359.py`, `count359b.py` (at which ports the depth alone would let go the anchor, and how far short), `twomarks.py` (ports whose road has two marks), `covered2.py` (dangers the tide can cover, by their distance from the coast).
@@ -46,6 +57,9 @@ Each name ends with the commit it applies to.
 | `pilot_berth_and_fault347_on_bb1a8c82.patch` | Two commits: the pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on the reach. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
+| `fault395_on_96c23cc1.patch` | A far ship out of her set is not lost from the sea. Here only until it is pushed on `claude/pkg-134-company395`. |
+| `fault374_guard_and_three_marks_on_395_and_52b30ddd.patch` | The captain without ground for his anchor, with the chart's three marks. Goes on 96c23cc1 with 395 and the chart session's 52b30ddd merged. |
+| `part1_344_on_374.patch` | Part (i) with its two readers' mends. Goes on the one above, with de87fd5f in it. |
 
 The reach (330, 354) and the anchor before the lead (313) are no longer here: they are on branches of their own, `claude/pkg-134-reach` and `claude/pkg-134-anchor`.
 
