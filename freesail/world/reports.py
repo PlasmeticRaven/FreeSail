@@ -953,6 +953,20 @@ def captains_words(agent: Any) -> list[str]:
     return out
 
 
+def _heard(
+    ship: Any, vocab: Any, stands: list[Any], ordered: list[int], n: int, words: str
+) -> tuple[list[Any], list[int], Any]:
+    """`leave.hear`; and where the reading of his words itself breaks, no leave stands and the game
+    goes on: a save whose captain had told his officer a thing stayed shut by it (the words' reader
+    on de02c661, nudge 571)."""
+    from freesail.world import leave
+
+    try:
+        return leave.hear(ship, vocab, stands, ordered, n, words)
+    except Exception:  # noqa: BLE001  (a fault in the reading gives no leave and shuts no game)
+        return [], [], leave.Change((), tuple(x.text for x in stands))
+
+
 def leaves_of(ship: Any, agent: Any) -> list[Any]:
     """What stands for a station by the captain's word (`world.leave`), kept as he speaks; a
     checkpoint from before it was kept so has his words heard again (`_heard_again`)."""
@@ -966,9 +980,7 @@ def leaves_of(ship: Any, agent: Any) -> list[Any]:
     words, vocab = captains_words(agent), load_vocabulary()
     with leave.remembering():
         for n in range(agent.heard_upto, len(words)):
-            stands, agent.ordered, _ = leave.hear(
-                ship, vocab, _kept(agent), agent.ordered, n, words[n]
-            )
+            stands, agent.ordered, _ = _heard(ship, vocab, _kept(agent), agent.ordered, n, words[n])
             _keep(agent, stands)
             agent.heard_upto = n + 1
     return _kept(agent)
@@ -1190,9 +1202,7 @@ def _his_word(ship: Any, agent: Any, words: str) -> Any:
         return leave.Change((), ())
     before = leaves_of(ship, agent)
     n = len(captains_words(agent))
-    stands, agent.ordered, change = leave.hear(
-        ship, load_vocabulary(), before, agent.ordered, n, words
-    )
+    stands, agent.ordered, change = _heard(ship, load_vocabulary(), before, agent.ordered, n, words)
     _keep(agent, stands)
     agent.bidden, agent.heard_upto = [*captains_words(agent), words], n + 1
     return change
@@ -1208,7 +1218,10 @@ def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> Any:
     word = f"you may {said}"
     change = _his_word(ship, agent, word)
     if hasattr(ship, "parts"):
-        heard = leave.orders_in(ship, load_vocabulary(), word)
+        try:
+            heard = leave.orders_in(ship, load_vocabulary(), word)
+        except Exception:  # noqa: BLE001  (as `_heard`: a word that cannot be read is no leave)
+            return None
         if not any(h is not None and h.gives for h in heard) and leave.barred(word):
             return None
     n = len(agent.bidden) - 1

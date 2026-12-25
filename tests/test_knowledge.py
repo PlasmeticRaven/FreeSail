@@ -4105,6 +4105,98 @@ def test_a_no_or_a_wait_after_two_things_is_of_both(time):
         assert stand(f"you may set the jib, the royals and the flying jib, {wait}") == [], wait
 
 
+# The words' reader's own sentences on de02c661 (nudge 571): the trial of the rule, and no pattern
+FORBIDS_MORE_THAN_IS_READ = (
+    ("do not set the fore or main royal{}", "set the fore royal, set the main royal"),
+    ("do not let go the small bower or the best bower{}", "let go the best bower"),
+    ("do not steer north or west{}", "steer north, steer west"),
+    ("never steer north, west or south{}", "steer north, steer west, steer south"),
+)
+AFTER_IT = (
+    "yet, now, sir, please, tonight, again, at all, any more, for now, on any account, "
+    "till I come up, until I say, without my word, without my leave, if it blows, "
+    "while I am below, in this wind, before eight bells"
+)
+ENDS_WHAT_STOOD = (
+    ("until I come up do not set the fore or main royal", "set the main royal"),
+    ("do not set either the fore or the main royal", "set the fore royal, set the main royal"),
+    ("do not reef or furl the main topsail", "reef the main topsail, furl the main topsail"),
+    ("do not let go or slip the best bower", "let go the best bower"),
+    ("I take back my leave to set the fore or main royal", "set the main royal"),
+    ("cancel my order to set the fore or main royal", "set the main royal"),
+    ("steer north or west when I give the word", "steer west"),
+)
+WAITS = "when I give the word|when I say|, but not till I say|only with my leave|on my order"
+TWO_THINGS = (
+    "set the jib and the royals, set the royals and the topgallants, furl the jib and the royals, "
+    "take in the jib and the royals, let go the small bower and the best bower"
+)
+
+
+def test_what_he_forbids_holds_or_takes_back_and_is_not_all_read_ends_what_stood_of_it():
+    """The lead's ruling: where the captain's words carry a "no", a wait or a taking back, no leave
+    is given by them, and none is left standing that they name. Where the things he names are not
+    all read, whatever he gave leave for by that verb before is ended, and nothing of another."""
+    from freesail.api.session import make_world
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    vocab, ship = load_vocabulary(), make_world(7, "data/ships/frigate-36.yaml").ship
+
+    def stands(before: str, told: str) -> bool:
+        order = grammar.parse(ship, before, vocab)
+        return leave.told_covers(ship, [before, told], before, order, vocab)
+
+    said = [
+        (f"{told.format(tail and ' ' + tail)}", ends)
+        for told, ends in FORBIDS_MORE_THAN_IS_READ
+        for tail in ("", *AFTER_IT.split(", "))
+    ]
+    left = [
+        (b, t) for t, ends in (*said, *ENDS_WHAT_STOOD) for b in ends.split(", ") if stands(b, t)
+    ]
+    assert not left, left
+    assert stands("heave to", "do not set the fore or main royal in this wind")
+    given = []
+    for things in TWO_THINGS.split(", "):
+        told = [f"{things} {wait}".replace(" ,", ",") for wait in WAITS.split("|")]
+        for words in (*told, *(f"you may {x}" for x in told), f"my order to {things} is cancelled"):
+            given += [(words, x.text) for x in leave.leaves(ship, vocab, [words])]
+    assert not given, given
+
+
+@pytest.mark.parametrize("checkpoint", [True, False])
+def test_a_save_opens_though_no_word_of_the_captains_can_be_read(checkpoint, monkeypatch, tmp_path):
+    """The words' reader on de02c661 (nudge 571): with every hearing failing, a save that this build
+    may replay raised KeyError and stayed shut. It opens, and no leave stands by what he said."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.world import leave, reports
+
+    w = world_at()
+    h = _officer_seated(w)
+    w.run(60)
+    for line in ("tell the officer to set the royals", "you may tack ship"):
+        assert w.submit(line).kind != "order.rejected"
+    w.run(60)
+    path = tmp_path / "told.json"
+    replay.save_to_file(w, path, checkpoint=checkpoint)
+
+    def breaks(*_a, **_k):
+        raise KeyError("a word nobody foresaw")
+
+    monkeypatch.setattr(leave, "_orders_in", breaks)
+    copy, report = replay.load_report(path, ship_factory)
+    seat = copy.agents[h.station.name]
+    if checkpoint:  # what stood is kept, and need not be read again
+        assert report.how == "checkpoint" and seat.agent.leaves
+    else:
+        assert report.how == "replay" and not reports.leaves_of(copy.ship, seat.agent)
+    assert copy.submit("tell the officer to heave to").kind != "order.rejected"
+    assert not reports.leaves_of(copy.ship, seat.agent)
+
+
 @pytest.mark.parametrize("asked", ["set the royals", "tack ship", "heave to", "steer west"])
 def test_plain_words_are_leave_and_the_words_that_bar_it_are_a_closed_set(asked):
     """The lead's ruling of 24 December (nudge 501): the reading of how captains speak stays wide,

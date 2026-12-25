@@ -58,12 +58,15 @@ __all__ = [
 class Heard(NamedTuple):
     """One order in the captain's words: its own words, whether they give leave for it, and whether
     it has its own time or an "if", and so ends nothing given before. `rest`: what he said after it
-    in its sentence, for an order the grammar takes a place or a thing's name for as it is said."""
+    in its sentence, for an order the grammar takes a place or a thing's name for as it is said.
+    `of_verb`: no order, but the first word of one he forbids, holds or takes back with things that
+    were not all read: whatever he gave leave for by that word before is ended."""
 
     text: str
     gives: bool
     timed: bool
     rest: str = ""
+    of_verb: bool = False
 
 
 class Change(NamedTuple):
@@ -110,6 +113,7 @@ _NO_FORBIDDING = re.compile(
 _A_NO = re.compile(
     rf"{_FORBID.pattern}|\b(?:cancel|forget|belay|stop|cease|avoid|delay|postpone)\b"
 )
+_TO_DO = re.compile(r"\b(?:orders?|leave|word|permission) (?:for you )?to\b")
 _IN_A_CASE = re.compile(r"\b(?:if|when|once|as necessary|as needed)\b")
 # What a "no" has after it where it is of the order before it: nothing but a time; or "yet"; or a
 # word for the order ("it", "so", "that" with no thing of its own)...
@@ -152,6 +156,7 @@ _TAKEN_AFTER = re.compile(
     rf"(?:{_REVOKES.pattern}|\b(?:not|never|cannot|none|\w+n t"
     r"|no(?! (?:later|less|sooner|time|matter|doubt)))\b)"  # not "tack ship without delay"
 )
+_IS_REVOKED = re.compile(rf"\b(?:is|are|stands?|have been|has been)\b.*{_REVOKES.pattern}")
 _SPOKEN_OF = re.compile(
     r"^(?:is|are|was|were|has|have|had|would(?! you)|will(?! you)|does|did|seems?|looks?)\b"
 )
@@ -574,6 +579,8 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
         # what he asks about is neither leave nor the end of any: "have you set the royals?"
         question = "?" in end and not no and _WILL_YOU.search(_norm(sentence)) is None
         back_to, begun = begun, len(out)
+        chain = begun
+        half_read: list[str] = []  # the verbs of what he forbids and names more of than was read
         k, last = 0, None  # `last`: the order of the clause before, for "... and the royals"
         while k < len(clauses) and not question:
             c = clauses[k]
@@ -620,9 +627,25 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                             # "clew up the foresail and the topgallants"
                             out.append(Heard(again[0], before.gives, before.timed))
                             break
+                    else:
+                        if before.gives and (_IS_REVOKED.search(c.words) or _waits(c.words)):
+                            # of all the list: "my order to let go the small bower and the best
+                            # bower is cancelled"
+                            out[chain:] = [x and x._replace(gives=False) for x in out[chain:]]
+                            before = before._replace(gives=False)
+                            last = before, last[1]
+                        if not before.gives and c.joint in ("or", "nor", "and"):
+                            half_read.append(before.text.split()[0])
                 elif c.struck == BARS or _FORBID.search(_NO_FORBIDDING.sub(" ", c.words)):
                     # "do not set the fore or main royal": of what the last of them names
                     own_, ends_ = c.words.split(), _last_words(clauses[k:])
+                    then_ = clauses[k + 1] if k + 1 < len(clauses) else None
+                    if (
+                        then_
+                        and then_.joint in ("or", "nor")
+                        and read.begins(then_.words.split()[0])
+                    ):
+                        half_read += _verb_forbidden(c.words, read.begins)  # "do not reef or furl"
                     for words_ in ([*own_, *end.split()] for end in ends_):
                         took = _order_at(words_, [len(words_)], read)
                         # its verb is his in this clause: not "no, weigh anchor"
@@ -630,6 +653,10 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                             last = Heard(took[1], False, False), took[2]
                             out.append(last[0])
                             break
+                    else:
+                        half_read += _verb_forbidden(c.words, read.begins)
+                elif _REVOKES.search(c.words):
+                    half_read += _verb_forbidden(c.words, read.begins)
                 k += 1
                 continue
             at, text, order, n, how = took
@@ -653,9 +680,12 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                         out.append(None)
                 k, last = k + used, None
                 continue
+            if not asks and re.match(r"(?:or|nor|and)\b", rest):
+                half_read.append(text.split()[0])  # "steer north or west when I give the word"
             around = f"{head} {rest} {clauses[k - 1].words if k and c.joint == ',' else ''}"
             late = _NOT_YET.search(around) is not None
             heard = Heard(text, asks, late, " ".join(run[at + n :]))
+            chain = len(out)  # where the list this order begins has its first
             out.append(heard)
             halves = text.split(" and ")
             if len(halves) > 1 and all(h in vocab.phrase_to_verb for h in halves):
@@ -712,7 +742,21 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
                 clauses = [x._replace(words=x.words.replace(its, " ").strip()) for x in clauses]
             if _unplaced(clauses, {x.split()[0] for x in texts}, read.begins):
                 out[of:] = [x and x._replace(gives=False) for x in out[of:]]
+        # ...and its other end (nudge 571): what he forbids and does not all read
+        out += [Heard(x, False, False, of_verb=True) for x in dict.fromkeys(half_read)]
     return out
+
+
+def _verb_forbidden(words: str, begins: Any) -> list[str]:
+    """The first word of an order that stands right after a "no", or after "my order to", where the
+    order itself was not read: "do not set either the fore...", "cancel my order to set the..."."""
+    after = [words[no.end() :].split() for no in _A_NO.finditer(words)]
+    after += [words[x.end() :].split() for x in _TO_DO.finditer(words)]
+    return [
+        x[0]
+        for x in after
+        if x and (x[0] not in _ANY_DOING or x[:2] == ["let", "go"]) and begins(x[0])
+    ]
 
 
 def _unplaced(clauses: list[_Clause], named: set[str], begins: Any) -> bool:
@@ -1074,6 +1118,9 @@ def hear(
             elif ordered:
                 back, ordered = ordered[-1], ordered[:-1]
                 stands = [x for x in stands if x.n != back]
+            continue
+        if heard.of_verb:
+            stands = [x for x in stands if x.n == n or x.text.split()[0] != heard.text]
             continue
         held = True
         later = _read(ship, vocab, heard.text)
