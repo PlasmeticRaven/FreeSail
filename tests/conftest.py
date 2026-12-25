@@ -61,7 +61,7 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_browser_probe.py": frozenset({"probe_browser"}),
     # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
     # and the owner's case, played on for an hour after his own ship was lost (41 s)
-    "test_ship_lost_in_the_replay.py": frozenset({"lived_on", "lost_her_and_went_on"}),
+    "test_ship_lost_in_the_replay.py": frozenset({"lived_on", "lost_her_and_went_on", "came_home"}),
     # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
     # loaded to several moments
     "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),
@@ -363,6 +363,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "what_was_done_aboard_her_before_she_was_lost_is_done_again_by_the_next_save",
                 "no_moment_is_offered_that_the_load_would_stop_at_too",
                 "the_consoles_own_replay_and_the_terminals_stop_so_too",
+                "a_ship_lost_with_anothers_number_is_not_said_to_be_her[transcript]",
+                "a_ship_lost_with_anothers_number_is_not_said_to_be_her[acts]",
+                "the_next_save_goes_by_the_acts_says_what_it_carries_and_is_the_same_game",
+                "orders_an_earlier_load_left_out_are_not_counted_again",
+                "a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_play_from",
             )
         ),
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"

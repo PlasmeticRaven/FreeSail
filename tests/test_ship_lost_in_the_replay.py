@@ -254,6 +254,16 @@ def test_truth_7_998_the_ship_the_player_is_in_is_no_ship_to_go_on_without(
     assert players_person(before).hull == brig.id and not before.vessels.find("X").done
     got, report = _loaded(d, tmp_path, road, anyway=True)
     assert got.clock.tick == aboard + 300 and len(_said(report)) == 1
+    assert d.pop("player_in") == brig.id
+    # he may have left her since, in play, and an older save cannot tell: he is not refused it
+    got, report = _loaded(d, tmp_path, road)
+    assert got.clock.tick == aboard + 300 and len(_said(report)) == 1
+    lines = report.words
+    (his,) = [i for i, ln in enumerate(lines) if ln.startswith("You were in the X then, or ")]
+    assert "gone in the replay" in lines[his - 1]
+    # and a save that says he was in another at its end, she being there in play, loads and is right
+    got, report = _loaded(d | {"player_in": "the ship"}, tmp_path, road)
+    assert got.clock.tick == aboard + 300 and not any("You were in" in ln for ln in report.words)
 
 
 def _founders(m: Any, at: int = SUNK, odd: int = 0) -> None:
@@ -404,12 +414,8 @@ def _with_a_watcher() -> tuple[World, Harness]:
     """`_begun`, and a watcher at his station on the player's ship to the end of it, as the owner's
     game had: so another build's next save goes by the acts too."""
     w, h = _begun()
-    x = h.world
-    for hull, station in ((w.first_hull, "watcher"), (x, "watcher")):
-        every = SamplingPolicy.in_lockstep(30, "urgent")
-        other = Harness(hull, make_station(hull, station, every), Fake([Reply()], loop=True))
-        other.model_name, other.door, other.save_fn = "a watcher", "runner", lambda *_: None
-        other.start()
+    for hull in (w.first_hull, h.world):
+        _held_by(hull, "watcher", "a watcher")
     return w, h
 
 
@@ -432,32 +438,6 @@ def test_truth_7_998_what_was_done_aboard_her_before_she_was_lost_is_done_again_
     hers = twice.hulls[xid]
     assert {n for n, h in hers.agents.items() if not h.agent.released} == {"captain", "watcher"}
     assert hers.log.digest() == there.hulls[xid].log.digest()
-
-
-@pytest.mark.parametrize("road", ROADS)
-def test_truth_7_998_a_ship_lost_with_anothers_number_is_not_said_to_be_her(
-    road, tmp_path, monkeypatch
-):
-    """The replay does not make the X, and the Y, made after her, has her number and is lost: the X
-    was never there to be lost, and no moment at which she was is offered."""
-    w = hove_to_world()
-    w.world_order(BRIG)
-    w.world_order(BRIG.replace('"X"', '"Y"').replace("49 30 N", "49 31 N"))
-    w.run(300)  # nothing was done aboard her till after the Y is lost
-    _held_by(w.vessels.find("X").crew, "captain", CAPTAIN)
-    w.run(END - w.clock.tick)
-    d = _saved(w)
-    whole = World._apply_world_order
-
-    def without_her(self: World, text: str, source: str, by: str = "") -> Any:
-        return whole(self, text.replace(BRIG, "note: no brig"), source, by)
-
-    monkeypatch.setattr(World, "_apply_world_order", without_her)
-    _sinks(monkeypatch, name="Y")
-    got, report = _loaded(d, tmp_path, road)
-    assert not _said(report), report.words
-    assert any("the X was not there in the replay" in ln for ln in report.words), report.words
-    assert not any("since" in b for b in got.save().get("left_out") or [])
 
 
 def _visiting(home: bool) -> tuple[World, int, int]:
@@ -519,6 +499,32 @@ def test_truth_7_998_a_visitor_lost_with_her_leaves_his_own_ships_station_empty_
     before, report = _loaded(d, tmp_path, road, int(offered))
     assert not _said(report)
     assert [h.model_name for _x, h in harnesses_of(before)] == ["our officer"]
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_truth_7_998_a_ship_lost_with_anothers_number_is_not_said_to_be_her(
+    road, tmp_path, monkeypatch
+):
+    """The replay does not make the X, and the Y, made after her, has her number and is lost: the X
+    was never there to be lost, and no moment at which she was is offered."""
+    w = hove_to_world()
+    w.world_order(BRIG)
+    w.world_order(BRIG.replace('"X"', '"Y"').replace("49 30 N", "49 31 N"))
+    w.run(300)  # nothing was done aboard her till after the Y is lost
+    _held_by(w.vessels.find("X").crew, "captain", CAPTAIN)
+    w.run(END - w.clock.tick)
+    d = _saved(w)
+    whole = World._apply_world_order
+
+    def without_her(self: World, text: str, source: str, by: str = "") -> Any:
+        return whole(self, text.replace(BRIG, "note: no brig"), source, by)
+
+    monkeypatch.setattr(World, "_apply_world_order", without_her)
+    _sinks(monkeypatch, name="Y")
+    got, report = _loaded(d, tmp_path, road)
+    assert not _said(report), report.words
+    assert any("the X was not there in the replay" in ln for ln in report.words), report.words
+    assert not any("since" in b for b in got.save().get("left_out") or [])
 
 
 def test_truth_7_998_the_next_save_goes_by_the_acts_says_what_it_carries_and_is_the_same_game(

@@ -2218,14 +2218,14 @@ def parting_words(
     is offered of each, but where it is not before the tick `before`, at which the load stops."""
     gone: list[dict[str, Any]] = []
     out = _parting_words(data, world, until_tick, gone, before)
-    more = list(down or [])
+    more: list[tuple[int, str]] = []
     for f in gone:
         if not any(f["why"] in ln for ln in out):
             t = int(f["tick"])
             more.append((t, f"At {stamp_at(data, t)}, tick {t}, {f['why']}."))
     end = int(data["end_tick"])
     carried = _carried_words(data, end if until_tick is None else min(int(until_tick), end))
-    return out + [ln for _t, ln in sorted(more, key=lambda m: m[0])] + carried
+    return out + [ln for _t, ln in sorted([*more, *(down or [])], key=lambda m: m[0])] + carried
 
 
 def _empty_at_home(data: dict[str, Any], world: Any, until: int, lost: set[str]) -> str:
@@ -2537,6 +2537,13 @@ HIS_SHIP_GONE = (
 )
 
 
+# ...and of a save from before it said which ship he is in at its end: it is not refused for that.
+HIS_SHIP_UNTOLD = (
+    "You were in {ship} then, or she was your own; this save does not say which ship you were in "
+    "at its end, and you may find yourself in none."
+)
+
+
 def _lost_in_play(
     data: dict[str, Any], block: dict[str, Any], first: bool, until: int
 ) -> tuple[bool | None, int]:
@@ -2564,12 +2571,18 @@ def _lost_in_play(
 BELLS_S = 1800  # the bells are in every living ship's log
 
 
-def _in_her(world: Any, hull: Any) -> bool:
-    """Whether the player's person is in a ship, or belongs to her and is in no other."""
-    from freesail.world.knowledge import _hull_of_person, players_person
+def _he_is_in_her(data: dict[str, Any], world: Any, ship: str, until: int) -> bool | None:
+    """Whether the player's person is in a ship at the moment loaded: at the save's end by the
+    save's own word (`player_in`), and at an earlier moment as the replay has him, in her still or
+    in no other that is there. None for a save from before that word."""
+    from freesail.world.knowledge import players_hull_id
 
-    person = players_person(world)
-    return person is not None and _hull_of_person(world, person) == str(hull.id)
+    if "player_in" not in data:
+        return None
+    if until >= int(data["end_tick"]):
+        return str(data["player_in"] or "") == ship
+    his = players_hull_id(world)
+    return his is not None and (his == ship or his not in (world.__dict__.get("hulls") or {}))
 
 
 def _ships_foundered(
@@ -2630,23 +2643,13 @@ def _ships_foundered(
             f"{offered}"
         )
         said.append((down, f"{words} {offer}, {when}."))
-        if lost is False and _in_her(world, hull):
+        if lost is False and _he_is_in_her(data, world, str(hull.id), until):
             stop = (
                 down,
                 f"{words} You are in her, and there is no game to go on with there. {offer}, "
                 f"{when}; to go on all the same, say --replay-anyway.",
             )
     return said, stop
-
-
-def _elsewhere(world: Any, ship: str) -> bool:
-    """Whether the player's person, who was in a ship as the replay lost her, or whose own she
-    was, is in another at the end that is there: then there is a game to go on with."""
-    from freesail.world.knowledge import _hull_of_person, players_person
-
-    person = players_person(world)
-    his = _hull_of_person(world, person) if person is not None else ""
-    return bool(his) and his != ship and his in (world.__dict__.get("hulls") or {})
 
 
 def after_replay_words(
@@ -2659,12 +2662,20 @@ def after_replay_words(
     was there in play (carried fault 329), unless it was asked for with `replay_anyway`."""
     out = [w for w in placed_words(data, report.road, report.same_build) if w not in report.words]
     noted = world.__dict__.get("replay_partings") or []
-    his = [
-        int(f["tick"])
-        for f in noted
-        if f["why"] == left_out.LOST and f.get("his") and not _elsewhere(world, str(f["ship"]))
-    ]
+    until = int(data["end_tick"]) if until_tick is None else int(until_tick)
     down, stop = _ships_foundered(data, world, until_tick)
+    his = []
+    for f in noted:
+        if f["why"] != left_out.LOST or not f.get("his") or int(f["tick"]) > until:
+            continue
+        in_her = _he_is_in_her(data, world, str(f["ship"]), until)
+        if in_her:
+            his.append(int(f["tick"]))
+        elif in_her is None:
+            name = left_out.names_now(data).get(str(f["ship"]), "")
+            down.append(
+                (int(f["tick"]), HIS_SHIP_UNTOLD.format(ship=_the(name) if name else "her"))
+            )
     no_game = HIS_SHIP_GONE if his else stop[1] if stop else ""
     stops = [*his, *([stop[0]] if stop else [])]
     if stop and not his and not report.anyway:

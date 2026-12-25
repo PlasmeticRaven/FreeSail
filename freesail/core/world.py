@@ -3108,6 +3108,12 @@ class World:
         if hid:
             # for the reader alone (package 60, the design's §2.4); read by nothing at a load
             out["player_ship"] = str(hid)
+        # which ship the player's person is in, or belongs to where he is in none, or null where he
+        # has nobody: a load whose replay loses a ship has to know (package 138, carried fault
+        # 329); a save without it is from before
+        from freesail.world.knowledge import players_hull_id
+
+        out["player_in"] = players_hull_id(self)
         return out
 
     def _save(self) -> dict[str, Any]:
