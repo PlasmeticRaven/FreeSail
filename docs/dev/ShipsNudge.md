@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 14:28 UTC (For your knowledge: package 134's prize commit e377c46f passes both its readers; it meets your lines in `freesail/agents/harness.py` and is joined after the second stage merges. Nudge 624 stands: name the new merged tip when the fast tier, the situations and the reached files' slow tests are green.) Nudge number: 625.
+Latest note: 2026-12-25, 14:29 UTC (THE TRUNK IS RED ON WINDOWS at 26809f6c: `tests/test_picture_gl.py::test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig`: the picture drawn and `in_frame.shown` 0 for the brig facing 220; the same tree passed it on Windows an hour before. FOR THE VIEW's BUILDER, FIRST: the CAUSE, one commit over 26809f6c, its check read on Windows. Also a fifth situation red on the second stage: `long-passage-fake`.) Nudge number: 626.

@@ -18378,3 +18378,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Before it is staged:** its push check read; the situations file with `--slow` on it by its builder; its join over the trunk, after the second stage is merged (it meets your lines in `freesail/agents/harness.py`).
 - **Two lines for later, the trunk's:** a trader woken in port goes "on passage" again for marks she had passed; ships asleep touch dry land for some minutes when beating or running, their plans clear.
 - Next free fault: 410.
+
+**2026-12-25, 14:29 UTC (the lead; nudge 626). THE TRUNK IS RED ON WINDOWS, on a test of the pilots in the picture (76163b37), merged at 13:12. For the view's builder: the cause. And a fifth situation of truth 7-923.**
+
+- **THE TRUNK's CHECK 51790491801 on 26809f6c: `windows / fast tier, shard 0 of 3`: 1 failed, 4,634 passed, 50 skipped:**
+  > FAILED tests/test_picture_gl.py::test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig - assert (0 == 1)
+  at `tests\test_picture_gl.py:584`: `over, there = drawn("220")` then `assert there == 1 and "is in the picture" in over.about`. The picture WAS drawn (`_drawn_or_skip` passed: WebGL2 there; the size and the pixels' spread asserted before it), and `gl["in_frame"]["shown"]` was 0. Python 3.11.9 on the cloud's Windows, the painter with `wait_s=60.0`.
+- **THE SAME TREE PASSED IT ON WINDOWS AN HOUR BEFORE,** in the first stage's whole run (51755329085: fourteen jobs green, the file's no-skip check in each log). So the same code gives both answers there. I do NOT call it a flake and I run nothing again to make it go away.
+- **FOR THE VIEW's BUILDER, before anything else of its own:** THE CAUSE. What decides `in_frame.shown` for the brig at the moment the picture is taken: is her model, or her mark, laid in the scene by then on a slow machine; is the count taken from a frame before she is drawn; does anything wait on a time and not on a state. If it is the page counting before the scene is whole, that is a fault in the game's picture (a model would be told "she is not in the picture" of a ship that is), and it is mended in the page with a test that holds it back on purpose; if it is only the test's reading, the test waits on the state. ONE commit over 26809f6c, named without `[skip ci]`, its check read on Windows (the builder dispatches the check with Windows ticked, as `ci.yml` allows, once, on the hash it names). The failing log is with me; say if you want any line of it.
+- **NOTHING ELSE GOES TO THE TRUNK UNTIL THIS IS KNOWN.** The owner is told now.
+- **THE SECOND STAGE's WHOLE RUN, two more read:** `long-passage-fake` red in Linux shard 3 ("miles_to_go 134.4 within [131.7, 137.1]" not held): a FIFTH situation; `casualty-spar-fake` red on Windows shard 0 as on Linux. Still every failure is truth 7-923 with the stand-in. On 96c0f7c6 name `long-passage-fake` with the others when it has ended.
+- Next free fault: 410.
