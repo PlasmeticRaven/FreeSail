@@ -3731,3 +3731,13 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 583 pushed (docs tip 92c2adec). NEXT NUDGE 584. NEXT FREE FAULT 394.
 - Triggers stamped 08:40 TO FIRE: trig_017Tguk6TVs2pVhoBLAJCu4N (152), trig_01Ug5EcN3rvMafZVPegKvzQ2 (138), trig_0135fu61Tw2gTwSF5YLyznWC (148).
 - WHOLE RUN 331 = 51755329085 on trial-9 1dbe8acb (combined stage 1, tree 5877193d).
+
+== 25 Dec 08:46 UTC ==
+- Nudge 584 pushed. NEXT NUDGE 585. NEXT FREE FAULT 398. Next free truth 7-1123.
+- Three 08:40 triggers fired (152, 138, 148).
+- New: 394 (prizes/squadron unearned, later 8c), 395 GRAVE far ship detached lost (134, own hash, 8b), 396 court words (later), 397 GRAVE the frame (web pages' builder via ships session; frame-ancestors 'none' in guard.py only; own hash; one reader; 8b).
+- Named: 369 = d40faf3e (check 51755515184 queued); 315+341 joined = 5f12af7f (check 51756968915 queued); prize 590287e1 check 51744383165 in progress; 134 mends the old-marks must + S3 (court day set again) ruled in; 138's must built, two commits to come.
+- Officer's reader V30 PASS on prize delta; journals' reader V31 on 138's tip: only 393 (later).
+- Ships: 391 = 106491e7 in merged tip; _reseat_now finding -> 152 step 2(a) (TO SEND to 152).
+- Run 331 = 51755329085 pending at 08:42; trunk check 51752828659 3 running.
+- OWED: tell 134 (395 grave in; S3 in; b/c/d numbers), tell 152 (_reseat_now), chart (369 taken; reader for the two commits on stage 2).
