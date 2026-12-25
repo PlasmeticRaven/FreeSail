@@ -596,17 +596,10 @@
     function shipsInIt() {
       var heave = made.sea ? made.sea.heave : 0;
       var cam = deck ? G.deckOf(deck, heel, heave, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
-      var small = document.createElement("canvas");
       var costs = []; // each drawing's milliseconds, the picture's own first, for the owner and the tests
-      small.width = w;
-      small.height = hv;
-      var on = small.getContext("2d", { willReadFrequently: true });
       function read() {
-        on.fillStyle = drawn.light ? drawn.light.sky : "#dfe7ea";
-        on.fillRect(0, 0, w, hv);
-        on.imageSmoothingQuality = "high";
-        on.drawImage(gc, 0, 0, w, hv);
-        var data = on.getImageData(0, 0, w, hv).data;
+        // the orbit's and the deck's drawing has its own sky and sea, and nothing behind it shows
+        var data = G.pixelsOf(gc, ss).data;
         costs.push(Date.now() - began);
         return data;
       }
