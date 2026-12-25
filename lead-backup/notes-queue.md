@@ -3847,3 +3847,12 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - Nudge 599 pushed. NEXT NUDGE 600. NEXT FREE FAULT 403.
 - 399 PLAYED on the trunk: ship the business drew lost at the edge with a seated station holding her deck; RULED GRAVE, gate 8b, its own hash above the further join, STAGE 3, one reader (four things asked). TELL THE OWNER.
 - 368 follow-up's must built d046defb. FURTHER JOIN now f6d6fd3d (0684b7cd + c60ee3da + d046defb over 6a35dd52), NOT PUSHED, to be named. Then above stage 2: 52b30ddd + f6d6fd3d.
+
+== 25 Dec 10:53 UTC ==
+- Nudge 600 pushed. NEXT NUDGE 601. NEXT FREE FAULT 403.
+- STAGE 2b: scratchpad/wtComb2 at eea8079e tree 8934bb9d = 7f960ecd + 52b30ddd (chart) + f6d6fd3d (ships' further join: 0684b7cd, c60ee3da, d046defb). On claude/trial-7 at 0321da85. Lint clean; guards 14 passed; the reckoning's red test passes on it. WHOLE RUN when the door's reader (c60ee3da, d046defb deltas + rest) and the chart's reader have no must.
+- 148 NAMED 8a4ad114 (shared core; conflicts with stage 2 in tools.py, replay.py, world.py -> joins over the merged tip; stage 3). Journals' reader reading it since 10:50; door's reader second later.
+- Door's reader trigger stamped 10:54 trig_011eJ8sRkpoeTBqVr3EcoPS8 TO FIRE.
+- 399 built: 1d6a3639 one commit above f6d6fd3d (Vessel.put_out), not pushed, to be named; stage 3.
+- LOCAL a347 handed back on the old hails 9760484f: its must = e128685a's (closed); its should (opposite sayings) TRIED BY ME on stage 2b: all nine refused (None). Older MAY, same on trunk: player at the director's seat first then a model seated there: load by TRANSCRIPT raises; checkpoint and acts right -> number 403 for later (NOT YET RECORDED). Verdict copied to lead-backup/verdict-hails-9760484f-local.md. a347 FREE. wtHails3 may be removed.
+- NEXT CHECK-IN: the 10:50 one should have fired: re-arm ~11:25.
