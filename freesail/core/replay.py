@@ -2587,9 +2587,9 @@ def _parting_words(
         out += missing
         before = [n for n in notes if int(n["tick"]) < t]
         if before:
-            out += _notes_words(
-                data, world, before, f"was the play's until {stamp_at(data, t)}, tick {t}"
-            )
+            log = f"was the play's until {stamp_at(data, t)}, tick {t}"
+            # (of a log with nothing to check it by, no more is said than that)
+            out += _notes_words(data, world, before, "is as replayed" if unmarked else log)
         return out
     if parts or missing:
         span = (0, end)
