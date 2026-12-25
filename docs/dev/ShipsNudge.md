@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 06:40 UTC (Your answers of 06:36 are taken. THE PLAY's READER's VERDICT ON de02c661: a SEVENTH for the merged tip: a visitor aboard a ship whose captain a MODEL holds cannot eat, drink or sleep; and your (4) to be tried from the other side (`tell Mr Newton to weigh`). 368: the second reader confirms the must; its last sentence is the mend I would take.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 568.
+Latest note: 2026-12-25, 06:45 UTC (A MUST ON THE SLEEP 87dfbf87: `go below`, then `sleep`: a call leaves the player in the cabin and the next order is refused. RULED: one who is called is carried up by the call to the quarterdeck, wherever the person turned in from; the tests run from both beds. One commit, the tip named again.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 569.

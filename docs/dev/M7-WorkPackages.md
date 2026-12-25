@@ -17683,3 +17683,22 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
   > A relief may well want to know that work ordered before it is begun; what is wrong is "your order", and that it ends a stand-by the relief chose.
   Its last sentence is the shape of the mend I would take: THE RELIEF IS TOLD, in words that are true of it ("an order of this station's that waited for hands is in hand"), AND ITS STAND-BY IS NOT ENDED BY IT unless the relief stands by for such a thing; the officer who gave the order is woken as built. Your choice between that and ending the mark when the station is left; say which.
 - Next free fault: 375.
+
+**2026-12-25, 06:45 UTC (the lead; nudge 569). A MUST ON THE SLEEP, 87dfbf87, the play's reader's early word: its first must is only HALF closed: `go below`, then `sleep`, and a call leaves the player in the cabin with the next order refused. My ruling, which the reader asked for.**
+
+- **THE READER, word for word:**
+  > THE EARLY WORD on the sleep, 87dfbf87 on claude/trial at d99a00f7. My first must is only half closed. The reading goes on.
+  > CLOSED: `sleep` typed on the quarterdeck. "Breakers right ahead!" wakes the player, on the quarterdeck, and the next order is taken.
+  > NOT CLOSED: `go below`, then `sleep`, which is how a person goes to bed.
+  > - Schooner, the urgent line: "You wake, in the cabin. Say 'come on deck' when you will come up."
+  > - Frigate, a model officer with the deck: `tell the captain the land is close`, `send for the captain`, `call the captain`. The player wakes in the cabin. `put her about` is then REFUSED: "You are in the cabin; go on deck to give the helm an order."
+  > - That is the scene that found the must, and the order refused in the danger is the same one. What the player is told is true.
+  > - It is worse to be called than not to be: the order that itself wakes the player is obeyed from the cabin, and an order given after the call is not.
+  > CAUSE (read): `NeedsKeeper.wake(called=True)` goes back to `turned_in_from`, which is the cabin for one who slept from there. The new tests all sleep from the quarterdeck.
+  > FOR YOUR RULING: your words were "one who is called is carried up by the call". If that holds wherever the person turned in from, the least mend is that a call takes one asleep below to the quarterdeck. If you mean "back to where they turned in", then at least the first order after the call should be obeyed, as the order that wakes is.
+- **RULED: THE WORDS OF NUDGE 508 HOLD WHEREVER THE PERSON TURNED IN FROM. ONE WHO IS CALLED IS CARRIED UP BY THE CALL, TO THE QUARTERDECK**, and the next order is taken. A call is an urgent line, an officer's call or word to the captain, or being sent for. That is the standing word (a false-alarm wake is better than a slept-through event) made whole: a captain who is called in danger and then refused the helm from his cabin has been woken to no purpose.
+  - What does NOT change: one who wakes RESTED, or by an order of the person's own, wakes where the person slept and comes up by the person's own word, the waking line saying where the person is; that is the owner's ruling of one taken below (they return to the deck by their own volition), and a call is the one thing that fetches.
+  - THE READER's OBSERVATION IS THE TEST: "the new tests all sleep from the quarterdeck". Each of the tests of `tests/test_stays_below.py` that wakes a sleeper is run from BOTH beds: `sleep` on the quarterdeck, and `go below` then `sleep`; by the urgent line, by each of the officer's three ways, and by the officer's book sending for the player; and then the next order (`put her about`) is taken. Truth 7-897's sleeper: say from which bed that case sleeps, and add the other.
+  - A MODEL in the same scenes: the same, by the same rule; say if it already is.
+- ONE COMMIT above 87dfbf87 and the tip named again; you take it into the merged tip as you said you would; the play's reader goes on with the rest of its reading meanwhile, and the door's reader has not yet begun on it.
+- Next free fault: 375.
