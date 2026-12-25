@@ -1281,7 +1281,7 @@ def test_the_player_goes_aboard_another_ship_in_his_own_boat_and_the_prompt_foll
     assert "aboard the X, on the quarterdeck, a visitor, of the" in w.submit("where am i").text
     # the prompt is his there (decision 62): a passenger's reach, as a seated visitor's
     e = w.submit("steer west")
-    assert e.kind == "order.rejected" and "a visitor gives no order" in e.text, e.text
+    assert e.kind == "order.rejected" and "as a visitor" in e.text, e.text
     assert "gives no order of her deck" in e.text and "'go to the boat' takes you off" in e.text
     assert hull.people.captain is not K.players_visitor(hull) is captain
     senses = K.players_senses(w)

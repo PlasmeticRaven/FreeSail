@@ -144,8 +144,7 @@ def read_standing_orders_path(line: str) -> str | None:
 def read_standing_orders(world: World, path: str) -> int:
     """Give every standing order in a file to the world (spec M4 §3, §6). Each line is
     submitted as the captain's order, so each is journaled and replays; the log says what
-    became of it. Returns how many were taken, and not those refused (a visitor's, all of them:
-    nudge 524). Shared by the console and the server."""
+    became of it. Returns how many were given. Shared by the console and the server."""
     from freesail.standing.book import fit_to_rig, read_orders_file
 
     if not path:
@@ -158,7 +157,9 @@ def read_standing_orders(world: World, path: str) -> int:
         lines, fitted = fit_to_rig(ship, lines)
         if fitted:
             world.record_driver(Severity.ROUTINE, "book.fitted", fitted, {"file": str(path)})
-    return sum(world.submit(text).kind != "order.rejected" for text in lines)
+    for text in lines:
+        world.submit(text)
+    return len(lines)
 
 
 # The starter book (package 33c, decision 30): a choice, never a requirement for

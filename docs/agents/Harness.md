@@ -445,7 +445,7 @@ ship he is in, the conversation by spot, his journal, a free line, `where am I`,
 "aboard the <ship>, on the quarterdeck, a visitor, of the <his ship>, standing as the <his
 station>, of the <his ship>, aboard the <ship>"); he gives none of her
 deck's orders, and none of his own ship's from there (the words say so: hail her, make a
-signal, which goes to her alone by her pennants, or send a letter). His own station on his ship stands bound to him meanwhile (her deck
+signal or send a letter). His own station on his ship stands bound to him meanwhile (her deck
 is nobody's or the book's), and when he comes back aboard, by `come aboard` (her boat takes
 him home where his ship lies within a boat's pull), his station is his again with its whole
 surface. A captive put aboard a captor is stood down with the reason instead (the handover's

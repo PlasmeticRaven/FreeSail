@@ -124,27 +124,3 @@ def test_two_captains_through_one_door_each_answered_by_its_own_and_one_stood_do
     # and the other door's station is answered as before, its own turn its own
     rows = {d["ident"]: d for d in desk.stations() if "ident" in d}
     assert rows[h_own.ident]["state"] != "released" and rows[h_far.ident]["state"] == "released"
-
-
-def test_what_the_door_says_it_seated_is_what_it_seated(tmp_path):
-    """The journals' reader's scene on d0ee5acf, by the door itself (nudge 521): our officer has the
-    X as her prize master, and his client goes. A model that asked for her captain's station was
-    told that it was seated, and was at our watch."""
-    from freesail.world import prizes
-
-    w, _b, hull = _brig_alongside()
-    desk = _desk(tmp_path, w)
-    watch = "officer of the watch"
-    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
-    h = w.own.agents[watch]
-    prizes._put_master(w, w.stations.holder(watch), w.own, hull, {})
-    assert hull.agents["captain"] is h
-    h.stand_down("the client has gone", by="its own word")
-    for name, ship, where in (("captain", "X", hull), (watch, "", w.own)):
-        asked = {"model_name": WEIGHTS, "door": "api"} | ({"ship": ship} if ship else {})
-        desk.station(name, asked)
-        seat = desk.seat_at(name, ship)
-        assert seat is not None and seat.harness.world.id == where.id, name
-        assert seat.harness.station.name == name and where.agents[name] is seat.harness
-        assert not seat.harness.agent.released
-    assert hull.agents["captain"] is h and w.own.agents[watch] is not h

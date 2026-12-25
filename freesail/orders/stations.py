@@ -519,25 +519,6 @@ def _station_speaking(ship: Any) -> dict[str, str] | None:
     return {"station": station, "words": who, "place": where, "place_id": place}
 
 
-def _visitor_speaking(ship: Any) -> dict[str, str] | None:
-    """The player at the prompt of a ship he is visiting, as a station's speaker: his word to one of
-    her stations is his own, and not her captain's, which is leave (carried fault 343)."""
-    from freesail.orders.prompt import world_of
-    from freesail.world import knowledge
-    from freesail.world.movement import hull_name, hull_of
-    from freesail.world.places import place_words
-
-    world = world_of(ship)
-    visitor = knowledge.players_visitor(world) if world is not None else None
-    if visitor is None:
-        return None
-    home = hull_of(world, getattr(visitor, "home", None))
-    of = f" of the {hull_name(home)}" if home is not None else ""
-    place = str(getattr(visitor, "where", "") or "quarterdeck")
-    who = f"{visitor.name}, a visitor{of}"
-    return {"station": "a visitor", "words": who, "place": place_words(place), "place_id": place}
-
-
 def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
     """`say <words>` and the lookout's `hail <words>` (package 41): the words a line in
     the log with where the speaker stood, heard by every station within hearing (the
@@ -791,7 +772,6 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, question, speaker, asked=True)
-        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         if not by and _kind_of(ship, station) == "lookout" and _held_now(ship, station) is None:
             # package 45c (the owner's interview of 2026-10-15): the masthead answers from
             # what is in sight when nobody holds the station, as its own hails are made
@@ -821,7 +801,6 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, words, speaker)
-        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         held = _held(agents, station, seat)
         if (held is None or not held.started or held.agent.released) and not by:
             # the captain's own word is kept (a station a replay has yet to seat is held by

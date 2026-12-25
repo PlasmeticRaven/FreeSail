@@ -212,8 +212,6 @@ class Stations:
             # by his name whole, before the company's own reading of the words (which
             # takes 'Captain Pope' for her own captain by his role)
             found = people.find_aboard(who) if hasattr(people, "find_aboard") else None
-            if found is None and hasattr(people, "find_landed"):
-                found = people.find_landed(who)  # ...ashore, or in a boat from her
             return found if found is not None else people.find(who)
         if key in self._world_kinds():
             return None
