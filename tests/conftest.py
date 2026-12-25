@@ -229,6 +229,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+        # ships at six seeds
+        *(
+            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
+            f"anchored_and_after[{seed}]"
+            for seed in (7, 11, 42, 101, 31, 9001)
+        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
@@ -1599,7 +1606,9 @@ NO_LIBRARYS_FOLDER = NO_SETTINGS_FILE.with_name("the library's folder")
 # The names under which a person's machine may hold a key or a token that the API door,
 # or its client library built bare, would take: the door's own list of its keys' names
 # (`freesail.agents.api.OTHER_DOORS_KEY_ENV`; a test holds the two lists together) and
-# the library's name for a token. The suite is run under none of them.
+# the library's name for a token. The suite is run under none of them. (The library's
+# other names, for a profile and for an identity token's file, name things in its folder
+# of profiles, and are shielded by the folder's line above.)
 MACHINES_KEYS = (
     "FREESAIL_API_KEY",
     "ANTHROPIC_API_KEY",

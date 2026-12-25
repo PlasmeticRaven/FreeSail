@@ -58,7 +58,7 @@ The book reads it for nothing: `when the reckoning's uncertainty exceeds 20 mile
 
 ## The noon sight
 
-At the sun's noon by the ship's clock the master is on deck with his instrument, the sextant in the frigate and the octant in the schooner (the scenario says which), for the last quarter of an hour (aboard a vessel whose captain is the master, a captain who has gone below is left there, and the sight is taken), and if the sky allows he takes the meridian altitude and works it against the reckoned latitude by the one rule below; the longitude is carried on by account. The sight has the instrument's error and the horizon's, two miles or so with a good horizon and more in haze or a seaway. Then the day's work: he goes below for half an hour to work the traverse and the log-book's page turns.
+At the sun's noon by the ship's clock the master is on deck with his instrument, the sextant in the frigate and the octant in the schooner (the scenario says which), for the last quarter of an hour, and if the sky allows he takes the meridian altitude and works it against the reckoned latitude by the one rule below; the longitude is carried on by account. The sight has the instrument's error and the horizon's, two miles or so with a good horizon and more in haze or a seaway. Then the day's work: he goes below for half an hour to work the traverse and the log-book's page turns.
 
 ```
   Afternoon watch, 8 bells (11:59)  Noon. Latitude by observation 49° 28' N; the reckoning was 49° 23' N: the account moved three miles to the NNE. Course made good since the departure N, 54 miles. Longitude by account 4° 59' W. The day's work carried the master's tide by the directions and the epitome.

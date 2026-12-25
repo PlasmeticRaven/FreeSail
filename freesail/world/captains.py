@@ -58,7 +58,7 @@ from __future__ import annotations
 import functools
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -576,6 +576,10 @@ RUNNING_DEG = 135.0
 # berth of two or three miles), a charted danger a mile (`chart.DANGER_PASS_NM`'s kin).
 OFFING_NM = 3.0
 DANGER_BERTH_NM = 1.0
+# A prize let go from her set with a few hands is brought to an easy sail this near the road, by
+# her account (carried fault 221; `Captain._ease_in`; judgement: half an hour's sail)
+PRIZE = "prize-master"
+EASY_SAIL_NM = 3.0
 # A planner's search stops after this many headlands have been cleared on one leg.
 PLANNER_ROUNDS = 6
 # In port, by the captain's account: at anchor within this of the port's roads (the
@@ -1500,6 +1504,37 @@ class Planner:
             if crosses:
                 return False
         return True
+
+    def joining_the_track(self, start: Position, legs: list[Leg]) -> list[Leg]:
+        """The plan of a ship let go from her set within a port's approach (carried fault 221),
+        taken up at the farthest mark in of the port's own track that she can join: one she is
+        nearer than the mark before it is, by a line clear by a mile of the shore and the
+        dangers (`DANGER_BERTH_NM`), but for the last mile, the mark's own water. Laid whole,
+        the prize five miles off Falmouth went ten miles back for the first mark of its track.
+        The plan as it was where she is outside the track, or no line is clear."""
+        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
+        road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+        for i in range(road, 0, -1):
+            mark, before = legs[i], legs[i - 1]
+            if not (mark.port and before.port):
+                break
+            off = bearing_and_distance(start, mark.position)[1]
+            if off < bearing_and_distance(before.position, mark.position)[1] and self.clear(
+                start, mark.position, berth, berth, own
+            ):
+                return legs[i:]
+        return legs
+
+    def no_farther_than_the_road(self, legs: list[Leg]) -> list[Leg]:
+        """The plan ended in the port's outer road, for a prize let go with a few hands
+        (carried fault 221): eight men were five minutes bringing her to off Falmouth's
+        entrance, and she drove upon the Black Rock in it. She lies in the road, and within half
+        a mile of it, for a pilot and hands to take her farther. A port with no outer road on
+        its track is made as by anyone."""
+        for i, leg in enumerate(legs):
+            if leg.kind == "road":
+                return [*legs[:i], replace(leg, reached_nm=0.5)]
+        return legs
 
     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
         """The marks between two points at sea: none when the straight line keeps clear;
@@ -2927,18 +2962,40 @@ class Captain(Judgement):
         intent`), under which he keeps the role and the doctrine of her service he had
         (package 86's fold-in, the review's finding: a King's cutter or tender had fallen to
         the merchant's doctrine)."""
+        was = self.intent.destination if self.intent is not None else ""
         self.intent = read_intent(self.world, words, free)
         self.intent_words = " ".join(words.split())
         if not (self.intent.kind == FREE and self.role):
             self.role = role_for(self.world, self.intent, self.scenario_role, self.sub_type_role)
         self.doctrine = load_doctrine(self.role)
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again(same_port=self.intent.destination == was)
         self.error = ""
         if self.state is not None:
             self._leave(self.state)
             self.state = None
         return f"the captain's intent: {self.intent.words}"
+
+    def _begin_again(self, same_port: bool = True) -> None:
+        """His business put by, to plan afresh from where she is; but that she was let go from
+        her set to find her own way in is remembered while she is bound for the same port
+        (carried fault 221): forgotten, the plan was the port's whole track, and she stood out
+        to sea for its first mark, ten miles behind her."""
+        let_go = self._business.get("from_company") if same_port else None
+        self._business = {"from_company": let_go} if let_go else {}
+
+    def leave_company(self) -> None:
+        """She is of her set no more (carried fault 221): the book of `in company` struck, and
+        her own passage laid from where she is at his next judgement. Untold of it, she kept
+        her station on her late leader by the last order of her book, and followed the
+        leader ashore, whatever order had parted them."""
+        if self.state != "in company":
+            return
+        self._leave(self.state)
+        self.state = None
+        getattr(self.world.ship, "extra", {}).pop("station", None)
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._business["from_company"] = PRIZE if self.role == PRIZE else True
 
     def player_hand(self, text: str) -> None:
         """The player's hand on an intent scenario (decision 41): an order of the ship's
@@ -3015,7 +3072,7 @@ class Captain(Judgement):
             raise ValueError(f"{self.name} is not standing aside; he commands her.")
         self.aside = False
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again()
         self.last_judged = -1
         return f"{self.name} carries on: {self.intent.words if self.intent else ''}"
 
@@ -3061,7 +3118,7 @@ class Captain(Judgement):
         self.over_head_order = ""
         self.over_head_event = ""
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again()
         self.last_judged = -1
 
     def _hold_event_came(self) -> bool:
@@ -4346,6 +4403,15 @@ class Captain(Judgement):
             self._shape_leg(why="the pilot gave her up")
             return
         dist = self._distance_by_account(leg)
+        if self._business.get("from_company"):
+            if p.manoeuvre in ("tacking", "wearing"):
+                # let go in stays, the course shaped then was lost when she was about, and she
+                # sailed off full and by (carried fault 221): it is shaped when she is about
+                self._business["about"] = True
+            elif self._business.pop("about", False):
+                self._shape_leg(why="she is about")
+            if dist is not None:
+                self._ease_in(leg, dist, p)
         if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
             self._leg_reached(leg, p)
             return
@@ -4355,6 +4421,51 @@ class Captain(Judgement):
         relay = self._stream_changed(p, events, leg)
         if relay:
             self._shape_leg(why=relay)
+
+    def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
+        """A prize let go, on her last leg to the port's road with a few hands (carried fault
+        221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
+        light sails, and with the wind abeam or abaft it brings her to topsails and jib (by the
+        wind she would not lie her course under them). Under plain sail she ran by the road at
+        seven knots, her seven men at the lead and the braces, and on to the Black Rock."""
+        b = self._business
+        if b.get("from_company") != PRIZE or leg.kind != "road" or leg is not self.legs[-1]:
+            return
+        if dist_nm <= EASY_SAIL_NM and not b.get("easy_sail"):
+            b["easy_sail"] = True
+            for words in self._more_than_topsails(leg, p):
+                self.give(f"take in the {words}", why="near the road, and few hands to her")
+
+    def _more_than_topsails(self, leg: Leg, p: Perception) -> list[str]:
+        """The sails he takes in for the road, of those she has set: royals and topgallants;
+        and with the wind free for the leg the courses and the staysails too, the jib set to
+        balance her. None for a ship with no square topsail set."""
+        sails = getattr(self.world.ship, "sails", None) or {}
+        up = {str(k): s for k, s in sails.items() if getattr(s, "is_set", False)}
+        square = {k.rsplit(".", 1)[-1] for k, s in up.items() if not s.is_fore_and_aft}
+        if "topsail" not in square:
+            return []
+        out = [f"{name}s" for name in ("royal", "topgallant") if name in square]
+        here = self.world.navigation.account_now()
+        off = p.wind_from_deg is not None and abs(
+            units.wrap_pi(
+                math.radians(bearing_and_distance(here, leg.position)[0] - p.wind_from_deg)
+            )
+        )
+        if off >= math.pi / 2.0:
+            out += ["courses"] if "course" in square else []
+            stay = any(k.endswith("staysail") for k in up)
+            out += ["staysails"] if stay and "jib" in up else []
+        return out
+
+    def _put_off_the_lead(self) -> None:
+        """A cast in hand, or waiting its turn, put off for the anchor. All hands to come to an
+        anchor put off the braces and the sheets of themselves, but the lead they wait for; and
+        a cast that waited its own turn behind the braces kept a prize from her anchor for five
+        minutes and for seven (carried fault 221)."""
+        runner = (getattr(self.world.ship, "extra", None) or {}).get("evolutions")
+        if any(i.evo.id == "heave_lead" for i in getattr(runner, "instances", None) or ()):
+            self.give("belay heave the lead", why="the hands wanted for the anchor")
 
     def _stream_changed(self, p: Perception, events: list[Any], leg: Leg) -> str:
         """Why the leg is to be laid again for the stream (package 58b, item 1), or "": the
@@ -4527,6 +4638,11 @@ class Captain(Judgement):
     def _leg_reached(self, leg: Leg, p: Perception) -> None:
         world = self.world
         if leg.kind == "road":
+            if self.leg_i == len(self.legs) - 1:
+                self._put_off_the_lead()
+                self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
+                self._advance()
+                return
             port = self._port_of(leg.port)
             if port is not None and not self._tide_serves(port, p, "enter"):
                 self._waiting_at_road = True
@@ -4629,6 +4745,10 @@ class Captain(Judgement):
                 actor=actor_for(self.state or "on passage"),
             )
             self.legs = []
+        if self._business.get("from_company"):
+            self.legs = planner.joining_the_track(start, self.legs)
+            if self._business["from_company"] == PRIZE:
+                self.legs = planner.no_farther_than_the_road(self.legs)
         self.leg_i = 0
         said = "; ".join(lg.words for lg in self.legs) or "no legs"
         self.world.record(

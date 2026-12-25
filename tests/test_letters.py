@@ -411,9 +411,6 @@ def test_a_letter_sent_ashore_with_the_boat_goes_as_the_thing_and_is_landed_on_t
     w = _in_port(THE_RADE_INNER, cargo={"purse_pounds": 200.0})
     w.submit('write a letter to the agent at Brest: "Send the bill of lading."')
     w.run(1200)
-    # carried fault 314 (the owner, 24 December 2026): he stays at his table till he comes up. OLD:
-    # the schooner's captain, who is her master, was brought on deck when his writing was done
-    w.submit("go on deck")
     letter = TH.find(w, "the letter to the agent at Brest")[0]
     mate = w.people.find("the mate")
     e = w.submit(f"give the letter to {mate.name}")

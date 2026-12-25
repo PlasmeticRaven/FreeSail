@@ -6587,12 +6587,7 @@ def test_truth_7b_104_a_player_without_food_or_sleep_reads_the_urgent_lines_and_
     )
     assert answers["drink"].text.startswith("You drink at the scuttle-butt")
     assert answers["sleep at night"].text.startswith("You turn in below, in the cabin.")
-    # carried fault 314 (the owner, 24 December 2026): rested, he wakes where he slept. OLD: "You
-    # wake, rested, on the quarterdeck."
-    assert said[-1][1:] == (
-        "notable",
-        "You wake, rested, in the cabin. Say 'come on deck' when you will come up.",
-    )
+    assert said[-1][1:] == ("notable", "You wake, rested, on the quarterdeck.")
     cap = world.people.captain
     assert world.needs.words(cap) == "" and not cap.needs.asleep
     # an unseated person's needs never show
@@ -13166,7 +13161,7 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     from freesail.agents.model import Reply
     from freesail.world import things as TH
     from freesail.world.crews import station_world
-    from freesail.world.geo import bearing_and_distance
+    from freesail.world.geo import Position, bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario("data/scenarios/tender.yaml")
@@ -13299,10 +13294,15 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     run_until(lambda: stage["n"] >= 6, 3.0)
     assert skipper.aboard and skipper.hull == raven.id
     assert TH.keeper_of(w, packet) is skipper and TH.place_of(w, packet)[3] == raven.id
-    # 7. past a ship the director placed: made out, not fought
+    # 7. past a ship the director placed: made out, not fought. A lookout makes out a rig at four
+    # miles (`ships.RIG_MADE_OUT_NM`), and no part of her beat is over 3.2 from the tender's track,
+    # so she is made out wherever on it the tender finds her by daylight. (Old, before package 147:
+    # at 50 09 N 3 44 W, "patrolling off 50 08 N 3 42 W within 3 miles", a beat that reached 5.7
+    # miles off the track; she was passed at 4.0, and a few minutes' difference in the tender's day
+    # lost her.)
     w.world_order(
-        'ship: a lugger "Renard" of France at 50 09 N 3 44 W, '
-        "patrolling off 50 08 N 3 42 W within 3 miles, no colours"
+        'ship: a lugger "Renard" of France at 50 08.5 N 3 43 W, '
+        "patrolling off 50 08.5 N 3 42 W within 1 mile, no colours"
     )
     # 8. home to report: within hail of the frigate, heard on her quarterdeck
     run_until(lambda: stage["n"] >= 7, 18.0)
@@ -13318,6 +13318,18 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     for words in ("barbican steps", "counting house", "mr gill", "packet", "lugger"):
         assert words in hers, words
     assert any(e.kind == "lookout.made_out" and "lugger" in e.text for e in crew.log)
+    # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
+    # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
+    # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
+    assert lugger.brain is None
+    for ship in (raven, lugger):
+        assert not ship.damage.get("rounds") and not ship.damage.get("hits"), ship.damage
+        assert not ship.struck and not ship.prize, (ship.name, ship.prize)
+    beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
+    assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
