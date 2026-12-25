@@ -3856,3 +3856,10 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 399 built: 1d6a3639 one commit above f6d6fd3d (Vessel.put_out), not pushed, to be named; stage 3.
 - LOCAL a347 handed back on the old hails 9760484f: its must = e128685a's (closed); its should (opposite sayings) TRIED BY ME on stage 2b: all nine refused (None). Older MAY, same on trunk: player at the director's seat first then a model seated there: load by TRANSCRIPT raises; checkpoint and acts right -> number 403 for later (NOT YET RECORDED). Verdict copied to lead-backup/verdict-hails-9760484f-local.md. a347 FREE. wtHails3 may be removed.
 - NEXT CHECK-IN: the 10:50 one should have fired: re-arm ~11:25.
+
+== 25 Dec 10:57 UTC ==
+- Nudge 601 pushed. NEXT NUDGE 602. NEXT FREE FAULT 404. (403 = director's seat game doesn't load by transcripts, later.)
+- CHART's READER V19: PASS for the three commits by 52b30ddd. Stage 2b readers left: the DOOR's READER only.
+- 399 NAMED = 1d6a3639 on claude/ships-scratch-edge (one commit above f6d6fd3d; ships.py, business.py, brains.py, tests/test_crews.py); BESIDE the merged tip (tell ships: beside, I merge it by hash on stage 3) — NOT YET SAID TO SHIPS (nudge 602) and NOT YET IN THE RECORD. Play reader trigger stamped 10:59 trig_011yqXVKinxDiW8Qeyf8Y9hr TO FIRE.
+- 10:54 fired door's reader deltas. 10:50 check-in handled; NEXT CHECK-IN 11:25 (trig_01VEQLkJ7rTpPLSghnDxg3zC).
+- Run 331 at 10:54: lint, browser plans, linux 0,1,4 green; nine running. Trunk check: 5/6 green.
