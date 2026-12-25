@@ -527,8 +527,18 @@ def test_a_picture_names_no_ship_the_deck_has_not_made_out():
         assert "looking at a sail" in got["picture"]["facing"], got
         assert "Fly" not in str(got) and hers.id not in str(got)
     asked = len(kept.asked)
-    for named in ("Fly", "the Fly", hers.id, f"sail:{hers.id}"):
-        assert str(look(named)).startswith(f"Nothing in sight answers to '{named}'"), look(named)
+    # ...in the words a name of no ship is refused in, wherever it is asked: a guess at her name is
+    # not told that it is a good one (the door's reader's first must on 64381aa2)
+    plain, none = Painter(canvas=_Kept()), None
+    for painter in (P.painter_of(w), plain, none):
+        P.set_painter(w, painter)
+        for named in ("Fly", "the Fly", hers.id, f"sail:{hers.id}"):
+            told, nobody = str(look(named)), str(look("Nonesuch"))
+            assert told.replace(named, "Nonesuch") == nobody, (told, nobody)
+    w.submit("go below")
+    assert str(look("Fly")).replace("Fly", "Nonesuch") == str(look("Nonesuch"))
+    w.submit("come on deck")
+    P.set_painter(w, Painter(canvas=kept, gl=True, orbit=ORBIT))
     # a mark is no sail, and a thing nowhere in sight is told with the readings
     assert "looking at Cartagena" in look("Cartagena")["picture"]["facing"]
     assert look("the Lizard")["words"].startswith("Nothing in sight answers to 'the Lizard', so")
@@ -638,3 +648,28 @@ def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie
         "Of the 2 other ships in sight, 2 are in the picture. You look past her"
     )
     assert _about({"of": 0}, True, 0) == "" == _about(None)
+
+
+def test_a_shelved_picture_is_opened_again_by_the_call_that_made_it():
+    """The door's reader's fourth must: the book of a view from her deck gave a call that draws her
+    from off her, another picture."""
+    from freesail.agents import tools
+
+    made = {"picture": {"facing": "from her deck, looking ahead", "stamp": "now", "view": "ship"}}
+    for args, again in (
+        ({}, "ship_view(facing='leeward')"),
+        ({"facing": "40"}, "ship_view(facing='40')"),
+        ({"from_deck": "yes"}, "ship_view(from_deck='yes')"),
+        ({"facing": "40", "from_deck": "yes"}, "ship_view(facing='40', from_deck='yes')"),
+        (
+            {"from_deck": "yes", "focused_on": "the sail", "glass": "high"},
+            "ship_view(from_deck='yes', focused_on='the sail', glass='high')",
+        ),
+    ):
+        assert tools.book_of("ship_view", args, made)[1] == again
+
+
+def test_a_facing_that_is_no_number_is_refused_in_the_words_of_the_rest():
+    for bad in ("nan", "inf", "1e999", "sideways"):
+        with pytest.raises(ValueError, match="is not a place to stand: give degrees"):
+            P.facing_of(bad)

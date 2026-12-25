@@ -150,7 +150,10 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
     thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
     `take a bearing of` names it (`Lookout.find`), and only one in sight answers."""
-    deck, named = bool(aim.get("deck")), str(aim.get("focused_on") or "").strip()
+    from freesail.agents.pictures import NotInSight
+
+    asked = aim.get("focused_on")
+    deck, named = bool(aim.get("deck")), str(asked or "").strip()
     glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
     if not named:
         deg, _ = _looking(facing)
@@ -166,7 +169,7 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     from freesail.api import sail_keys
     from freesail.api.viewer_ships import relative_place
 
-    s = world.lookout.find(named, world)
+    s = None if isinstance(asked, NotInSight) else world.lookout.find(named, world)
     if s is None:
         return f"Nothing in sight answers to '{named}'"
     ship = world.ship

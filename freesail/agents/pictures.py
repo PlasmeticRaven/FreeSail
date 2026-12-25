@@ -155,6 +155,14 @@ class Seat:
     afloat: bool = False
 
 
+class NotInSight(str):
+    """A name asked of a picture that the deck has not had, of a ship in sight all the same: nothing
+    answers to it, and it is refused where a name of no ship is and in the same words, so that no
+    guess is confirmed (`tools.call`; the door's reader on the view's pilots)."""
+
+    __slots__ = ()
+
+
 @dataclass(frozen=True)
 class Picture:
     """A picture the painter drew: its id, its media type and bytes, its size in pixels,
@@ -290,6 +298,8 @@ def facing_of(words: str) -> tuple[float | None, str]:
     else:
         try:
             deg = float(w) % 360.0
+            if deg != deg:  # "nan", or a number past counting
+                raise ValueError
         except ValueError:
             raise ValueError(
                 f"'{words}' is not a place to stand: give degrees from the bow, clockwise "

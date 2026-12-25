@@ -1977,6 +1977,8 @@ TOOLS: dict[str, Tool] = {
             "where they lie. From off her you look past her, so that a ship to starboard is seen "
             "from the larboard side. Drawn by the game from your own "
             "ship; where she cannot be drawn, the readings it would have shown, in words. "
+            "from_deck, focused_on and glass are answered only in a game started to draw its "
+            "pictures from the new view; in any other they are refused, in words. "
             "A picture is a book that stays until you put it back: journal what it showed, "
             "then shelve it with a note, and its line keeps the note and the time it was "
             "open; ask again for a fresh one.",
@@ -2237,9 +2239,10 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         # calls her, and a name it has not had is no sail in sight
         order = "take a bearing of "
         given, guess = sail_keys.door_order(world, order + named, f"the {station}")
-        if guess is not None:
-            return f"Nothing in sight answers to '{named}': look at a sail by the lookout's words."
-        args["focused_on"] = given.removeprefix(order)
+        from freesail.agents.pictures import NotInSight
+
+        # ...and is told so where a name of no ship is, and in the same words
+        args["focused_on"] = given.removeprefix(order) if guess is None else NotInSight(named)
     try:
         if director:
             return tool.fn(world, station, **args)
@@ -2292,9 +2295,17 @@ def book_of(name: str, args: dict[str, Any], result: Any) -> tuple[str, str] | N
             return f"the chart at {pic.get('stamp')} ({said}), {size}", again
         facing = str(pic.get("facing") or "abeam to leeward")
         seen = "the view" if facing.startswith("from ") else "the ship's view from"
+        aimed = [
+            f"{k}='{str(args[k]).strip()}'"
+            for k in ("from_deck", "focused_on", "glass")
+            if str(args.get(k) or "").strip()
+        ]
+        way = str(args.get("facing") or "").strip()
+        if way or not aimed:
+            aimed.insert(0, f"facing='{way or 'leeward'}'")
         return (
             f"{seen} {facing} at {pic.get('stamp')}, {size}",
-            f"ship_view(facing='{args.get('facing') or 'leeward'}')",
+            f"ship_view({', '.join(aimed)})",
         )
     if name == "truth" and isinstance(result, dict) and "refused" not in result:
         # the truth is a book (package 50): the whole world at a moment, put back when read
