@@ -4484,6 +4484,37 @@ def test_an_order_behind_other_work_is_told_and_woken_for_when_its_turn_finds_no
     assert turn.kind == "evolution.waiting" and "Not hands enough on deck to brace" in turn.text
 
 
+@pytest.mark.parametrize(
+    "ship, first, then, behind",
+    [
+        ("frigate-36", "heave to", "wear ship", "heave to"),
+        ("frigate-36", "set the topsails", "reef the topsails", "set the fore topsail"),
+        ("cutter", "set the topsail", "reef the topsail", "set the topsail"),
+    ],
+)
+def test_an_order_for_all_hands_that_waits_its_turn_is_told_so(ship, first, then, behind):
+    """The door's reader on c0e2fecd (nudge 598): "wear ship" behind "heave to" was answered as
+    begun and no more, since all hands would be wanted for it; they were called 282 seconds later,
+    at its turn. What is behind other work calls nobody yet, and is told as waiting."""
+    from freesail.agents import tools
+
+    w, h, _answers, _woken = _hands_officer((), ship)
+    if first == "heave to":  # she has her topsails, and he has the captain's leave
+        w.submit("set the topsails")
+        w.run(1500)
+        w.submit(
+            "say to the officer of the watch: You may heave to and wear ship as you think fit."
+        )
+    answers = [
+        str(tools.call(w, h.station.name, "submit_order", {"text": text})) for text in (first, then)
+    ]
+    assert "waits its turn" not in answers[0], answers
+    assert answers[1].endswith(f"It waits its turn behind '{behind}'."), answers
+    at = w.clock.tick
+    w.run(60)
+    assert not [e for e in w.log if e.kind == "crew.all_hands" and e.tick > at + 1]
+
+
 def test_the_hands_of_an_order_wake_him_who_gave_it_and_not_the_next_at_his_station():
     """Both readers on c8a82e03: two orders waited, the officer stood down, and another model,
     seated there and standing by, was woken twice by "YOUR order that waited for hands is in hand".
