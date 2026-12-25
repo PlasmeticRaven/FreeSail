@@ -23,7 +23,7 @@ outer_road:
   name: off the mouth of the Great Harbour
   lat_deg: 37.0500
   lon_deg: 15.3100
-  depth_fathoms: 20
+  depth_fathoms: 28
 anchorage:
   feature: syracuse-harbour
   name: the Great Harbour of Syracuse
