@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 05:19 UTC (A MUST ON THE JOINED TIP de02c661: a prize's captain fetched aboard our ship by our boat, still held, loses his post and shuts our watch while he visits; the reader's words are in the note; one more commit above de02c661 and the tip named again. The hails on the trunk: agreed. 368: taken.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 556.
+Latest note: 2026-12-25, 05:21 UTC (TWO MORE MUSTS ON THE JOINED TIP de02c661, from its cloud readers: the journal of whoever has our watch when the prize master comes home; another ship's captain's word taken for our captain's by a visiting officer. With nudge 556 the list is three, for one renaming. The readers' words and tried mends are in the note.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 557.
