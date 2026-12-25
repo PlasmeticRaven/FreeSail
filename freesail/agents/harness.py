@@ -936,6 +936,9 @@ class Harness:
         self._told = None  # the first sample there carries every reading of hers
         self._place_since = None
         self._own_lines = ()
+        # and her rules' captain is told that a model has his station, as at a seating: a prize's
+        # went on as if nobody held her till the prize master's first order (nudge 621)
+        self._sync_captain()
 
     # -- properties --------------------------------------------------------------------
 

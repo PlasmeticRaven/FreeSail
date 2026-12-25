@@ -323,6 +323,21 @@ def _fetched(w, man, h) -> None:
 
 
 @pytest.mark.slow
+def test_a_prizes_rules_captain_is_told_that_a_model_has_his_station_by_every_road(tmp_path):
+    """The lead's local reader on 312261d2 (nudge 621). Our officer went into the prize with the
+    seat, and her rules' captain was not told that anybody held her: in play and by the transcripts
+    her table answered a hail to her, and by the acts it did not."""
+    from freesail.world.hail import model_holds_her
+
+    w, hull, _d, _man, h = _the_x_our_prize(tmp_path)
+    assert h.world is hull and h.station.name == "captain" and not h.agent.deck
+    w.run(300)
+    for game in [w, *_by_every_road(w, tmp_path)]:
+        hers = game.hulls[hull.id]
+        assert hers.captain.seated and hers.captain.stand_in and model_holds_her(hers)
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("road", [replay.BY_TRANSCRIPT, replay.BY_ACTS])
 def test_a_prize_lost_in_a_replay_with_her_captain_leaves_no_station_of_ours_empty(
     road, tmp_path, monkeypatch
