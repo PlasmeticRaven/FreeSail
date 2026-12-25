@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 13:39 UTC (A FAST TEST IS RED ON 312261d2 BY ITSELF: `tests/test_orders_places.py::test_the_player_ashore_is_out_of_hail_of_the_ship_and_cannot_send_her_boat`: the refusal's words changed with 88af0b49 and the test was not brought along. Into the one commit above 312261d2, as a mended test with two readers; and say what check ran on 312261d2. The order of nudge 615 stands.) Nudge number: 616.
+Latest note: 2026-12-25, 13:43 UTC ((a), (b), (c) right as built. ONE THING: 368's commits are in the merged tip, so merge 96c0f7c6 by its hash into the line above 312261d2 with the join's musts, the should and the mended test, and NAME ONE HASH as the new merged tip: the whole fast tier and `test_trials_144 --slow` on it first.) Nudge number: 617.
