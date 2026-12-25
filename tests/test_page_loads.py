@@ -255,7 +255,8 @@ SHOWS = "[window.ran || 0, getComputedStyle(document.body).outlineWidth === '77p
 def test_nothing_written_in_a_page_runs_or_styles_it(rule, browser, ruled_game):
     let = []
     for way, words in WRITTEN_IN.items():
-        with Opened(browser, ruled_game, f"{ruled_game}/client/{PAINTER}", rule=rule) as p:
+        # a page with no rule but the server's (the painter's has one of its own besides)
+        with Opened(browser, ruled_game, f"{ruled_game}/client/library.html", rule=rule) as p:
             p.page.evaluate(TRY.replace("WAY", f"(async () => {{ {words} }})()"), [way, ""])
             p.page.wait_for_timeout(100)
             if p.page.evaluate(SHOWS) != [0, False]:
