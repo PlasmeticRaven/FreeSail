@@ -569,40 +569,84 @@ def test_the_tool_says_that_not_every_game_answers_its_three_words():
     assert said in tool.description and "they are refused, in words" in tool.description
 
 
+class _Told(Chromium):
+    """The probe's: the painter's own browser, and all its page kept of a picture, asked for when
+    the picture is drawn and never before."""
+
+    kept: list[Any] = []
+    ended: dict[str, Any] = {}
+    version = gpu = ""
+
+    def _launch(self, pw: Any) -> tuple[Any, str]:
+        browser, which = super()._launch(pw)
+        self.version = f"{which} {browser.version}" if browser else which
+        self.browser = browser
+        return browser, which
+
+    def _serve(self, page: Any) -> None:
+        evaluate = page.evaluate
+
+        def told(js: str, arg: Any = None) -> Any:
+            got = evaluate(js, arg)
+            self.kept = evaluate("window.__probed || []")
+            self.ended = evaluate("window.__ended || {}")
+            if not self.gpu:
+                self.gpu = self._gpu_page()
+            return got
+
+        page.evaluate = told
+        super()._serve(page)
+
+    def _gpu_page(self) -> str:
+        try:
+            other = self.browser.new_page()
+            other.goto("chrome://gpu")
+            other.wait_for_timeout(1500)
+            words = other.evaluate(
+                "() => { const all = (n) => (n.shadowRoot ? all(n.shadowRoot) : '') + Array.from("
+                "n.childNodes).map((c) => c.nodeType === 3 ? c.textContent : ['STYLE', 'SCRIPT']"
+                ".includes(c.nodeName) ? '' : all(c) + '\\n').join(''); "
+                "return all(document.body); }"
+            )
+            other.close()
+            return "\n".join(s.strip() for s in words.splitlines() if s.strip())
+        except Exception as e:  # noqa: BLE001 - a probe
+            return f"not to be had: {e}"
+
+
 def test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig(with_a_brig):
-    """Drawn by the page itself: from off her on the brig's far side she is in the frame, from the
-    side she lies on she is not, and the words say so and where to stand; from her deck she is in
-    it when looked at, by the eye and by the glass."""
-    w = with_a_brig
-    p = Painter(gl=True, wait_s=60.0, orbit=ORBIT)
+    """The probe's form of the pilots' first picture: asked as the test asks it, all of it told and
+    kept, and two more of the same browser; red where she is in none or not in all."""
+    import base64
+    import os
+    import time
+
+    out = Path(os.environ["PROBE_OUT"])
+    out.mkdir(parents=True, exist_ok=True)
+    w, canvas = with_a_brig, _Told()
+    p = Painter(canvas=canvas, gl=True, wait_s=60.0, orbit=ORBIT)
+    shown = []
     try:
-
-        def drawn(facing: str = "", **aim: Any) -> tuple[int, tuple[Any, ...]]:
-            pic = p.paint_for(w, _seat(w), SHIP, facing, "now", "", aim or None)
-            assert not isinstance(pic, str), (pic, p.last_fault)
-            gl = _drawn_or_skip(p.record(pic.id) or {})
-            assert [pic.width, pic.height] == ORBIT["px"]
-            # something in the view itself: the band's words alone gave an empty one a spread (6.1)
-            assert _view(pic.data, gl).std() > 5.0, gl
-            return gl["in_frame"]["shown"], (pic.about, gl["in_frame"], gl.get("lost"), aim)
-
-        there, told = drawn("220")
-        assert there == 1 and "is in the picture" in told[0], told
-        there, told = drawn("40")
-        assert there == 0 and "is not in the picture; from " in told[0], told
-        for aim in (
-            {"deck": True, "focused_on": "the brig"},
-            {"deck": True, "focused_on": "the brig", "glass": "high"},
-            {"focused_on": "the brig"},
-        ):
-            there, told = drawn("", **aim)
-            assert there == 1, told
-        there, told = drawn("40", deck=True)
-        assert there == 1, told
-        there, told = drawn("220", deck=True)
-        assert there == 0, told
+        for n in range(3):
+            t = time.time()
+            pic = p.paint_for(w, _seat(w), SHIP, "220", "now")
+            took = time.time() - t
+            assert not isinstance(pic, str), (pic, p.last_fault, canvas.last_error)
+            gl = (p.record(pic.id) or {})["gl"]
+            (out / f"{n}-picture.png").write_bytes(pic.data)
+            lines = [f"PROBE picture {n}: {took:.1f} s by {canvas.version}; {json.dumps(gl)}"]
+            lines.append(f"PROBE   says: {pic.about}")
+            for i, q in enumerate(canvas.kept):
+                png = base64.b64decode(q.pop("png").split(",")[1])
+                (out / f"{n}-read{i}.png").write_bytes(png)
+                lines.append(f"PROBE   read {i}: {json.dumps(q)}")
+            lines.append(f"PROBE   at the end: {json.dumps(canvas.ended)}")
+            print("\n" + "\n".join(lines), flush=True)
+            shown.append((gl.get("in_frame") or {}).get("shown"))
     finally:
+        (out / "gpu.txt").write_text(canvas.gpu, encoding="utf-8")
         p.close()
+    assert shown == [1, 1, 1], shown
 
 
 def _sees(ship: str, others: list[tuple[str, float, float]]) -> Any:

@@ -463,8 +463,60 @@
     ctx.drawImage(gc, 0, CAPTION_BAND_PX, w, hv);
     var framed = o ? shipsInIt() : null;
 
+    /** The probe's: each image as it was read, kept and not touched till all are; and, where the
+     *  request asks it (`req.card`), what the card holds of her box, read between the drawings. */
+    function probed(others, bare, data) {
+      var out = { bare: !!bare, others: others.length, at: Math.round(now() - t0), data: data };
+      if (req.card) out.card = onCard();
+      root.__probed.push(out);
+    }
+    function herBox() {
+      var cam = deck ? G.deckOf(deck, heel, 0, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
+      return made.others[0] ? boxOf(made.others[0], cam, w, hv) : null;
+    }
+    function said(d, from, wide, many, tall) {
+      var s = 0, q = 0, n = 0, low = 255;
+      for (var y = 0; y < tall; y++) {
+        for (var x = 0; x < many; x++) { var v = d[4 * (from + y * wide + x) + 1]; s += v; q += v * v; n++; if (v < low) low = v; }
+      }
+      return { mean: Math.round((100 * s) / n) / 100, spread: Math.round(100 * Math.sqrt(Math.max(0, q / n - (s / n) * (s / n)))) / 100, low: low };
+    }
+    /** Her box and the whole of the drawing, from the WebGL itself, and the errors it keeps. */
+    function onCard() {
+      var g = gc.getContext("webgl2"), b = herBox(), out = { error: g.getError(), lost: g.isContextLost() };
+      var all = new Uint8Array(4 * gc.width * gc.height);
+      g.bindFramebuffer(g.READ_FRAMEBUFFER, null);
+      g.readPixels(0, 0, gc.width, gc.height, g.RGBA, g.UNSIGNED_BYTE, all);
+      out.whole = said(all, 0, gc.width, gc.width, gc.height);
+      if (b) out.box = said(all, (hv - b[3]) * ss * gc.width + b[0] * ss, gc.width, (b[2] - b[0]) * ss, (b[3] - b[1]) * ss);
+      return out;
+    }
+    /** All that was kept, told once the telling is done. */
+    function probeEnded() {
+      var b = herBox(), g = gc.getContext("webgl2"), last = onCard(), o = made.others[0], e = g.getExtension("WEBGL_debug_renderer_info");
+      root.__probed.forEach(function (p, i) {
+        var k = document.createElement("canvas"), d = p.data;
+        k.width = w; k.height = hv;
+        k.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d), w, hv), 0, 0);
+        p.png = k.toDataURL("image/png");
+        p.whole = said(d, 0, w, w, hv);
+        if (b) p.box = said(d, b[1] * w + b[0], w, b[2] - b[0], b[3] - b[1]);
+        if (i) { var n = 0, was = root.__first; for (var j = 0; j < d.length; j++) if (d[j] !== was[j]) n++; p.unlike_first = n; } else root.__first = d;
+        delete p.data;
+      });
+      // her vertices on the card beside what was sent
+      var on = o && o.mesh && o.mesh.hull && o.mesh.hull.__on, sent = o && o.mesh && o.mesh.hull && o.mesh.hull.fill, off = null;
+      if (on && sent && sent.n) {
+        var back = new Float32Array(Math.min(sent.n, 6000));
+        g.bindBuffer(g.ARRAY_BUFFER, on.fill.buf); g.getBufferSubData(g.ARRAY_BUFFER, 0, back); g.bindBuffer(g.ARRAY_BUFFER, null);
+        off = 0; for (var i = 0; i < back.length; i++) if (back[i] !== Math.fround(sent.a[i])) off++;
+      }
+      root.__ended = { card_at_end: last, her_box: b, vertices_differ: off, by: e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "", first_draw_ms: drawn.ms, agent: navigator.userAgent };
+    }
+
     /** Who of the ships in sight is in the picture just drawn. */
     function shipsInIt() {
+      root.__probed = [];
       var heave = made.sea ? made.sea.heave : 0;
       var cam = deck ? G.deckOf(deck, heel, heave, 0) : G.orbitOf(skeleton, rad, heel, eye, 0);
       var fresh = true, began = 0, dearest = 0, small = document.createElement("canvas");
@@ -483,12 +535,14 @@
         on.imageSmoothingQuality = "high";
         on.drawImage(gc, 0, 0, w, hv);
         var data = on.getImageData(0, 0, w, hv).data;
+        probed(others, bare, data);
         dearest = Math.max(dearest, Date.now() - began);
         return data;
       }, function () {
         // the telling has its share of the painter's time (`req.tell_by`), and never the picture's
         return !req.tell_by || Date.now() + dearest <= req.tell_by;
       });
+      probeEnded();
       if (!seen) return { of: made.others.length, untold: true, elsewhere: bearingsOf(made.others) };
       return deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
     }
