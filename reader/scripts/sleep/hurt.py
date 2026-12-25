@@ -1,0 +1,5 @@
+# asleep with the surgeon, or hurt; asleep ashore; called
+import os,sys; sys.argv[1:]=['frigate-36']; src=open(os.environ['S']+'/s/beds.py').read(); exec(src[:src.index("for frm in(")])
+for words in('is wounded','is gravely wounded','is mortally wounded'):
+    g=at_sea('frigate-36',20); c=g.w.people.captain; print(one(g.w.world_order(f'aboard: {c.name} {words}').text,150)); g.run(60,show='xx'); g.T('go below to the surgeon'); print('  ',c.where,getattr(c,'health',None) and vars(c.health) if hasattr(getattr(c,'health',None),'__dict__') else getattr(c,'health',None))
+    _behind(g.w,g.w.needs.take_in_hand(c),awake=18); g.T('sleep'); print('   asleep',repr(c.needs.asleep),c.where); g.w.run(60); g.w.record(Severity.URGENT,'land.close','Breakers right ahead!'); g.w.run(5); print('   called:',c.where); g.T('where am i'); g.run(3600,show='health|person|surgeon|captain'); print('   an hour on:',c.where); g.T('how am i','put her about'); g.run(1800,show='health|person|surgeon'); print('   later',c.where)

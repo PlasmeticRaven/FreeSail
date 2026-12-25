@@ -1,0 +1,3 @@
+import os,sys; sys.argv[1:]=['frigate-36']; src=open(os.environ['S']+'/s/beds.py').read(); exec(src[:src.index("for frm in(")])
+g=at_sea('frigate-36',14); c=g.w.people.captain; g.w.world_order(f'aboard: {c.name} is badly hurt'); g.run(60,show='xx'); g.T('go below to the surgeon'); g.run(4200,show='xx'); g.seen=[]
+print('  dressed; at',c.where); g.T('come on deck','put her about'); _behind(g.w,g.w.needs.take_in_hand(c),awake=18); g.T('sleep'); print('   asleep',repr(c.needs.asleep),c.where); g.w.run(60); g.w.record(Severity.URGENT,'land.close','Breakers right ahead!'); g.w.run(5); print('   called:',c.where,repr(c.needs.asleep)); g.T('where am i','put her about','how am i'); g.run(7200,show='health|person|captain'); print('  two hours on',c.where); g.T('set the jib')

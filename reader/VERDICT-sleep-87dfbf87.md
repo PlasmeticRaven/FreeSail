@@ -1,3 +1,5 @@
+*Read on with VERDICT-sleep-7b73af9c.md: the must below is closed there. My point 5 here missed a fault: I made no older save of one who slept from the cabin and was woken by an order, and that save replays into another game. It is the must of that verdict.*
+
 **PASS WITH FINDINGS** on 87dfbf87 (stage `claude/trial` at d99a00f7): one MUST, half of my first must on 1aa389dc. A player who sleeps from the quarterdeck is now called, carried up and obeyed; one who goes below first and then sleeps wakes in the cabin and the order given in the danger is refused. My second must is closed, and I pass truth 7-897.
 
 Sailed on Python 3.11.18, orders typed through the page's driver, models scripted stand-ins, in the topsail schooner and the frigate, beside my records of 1aa389dc and saves made on the trunk be8fab3c. No save of the owner's was opened. No file of the game was changed.
