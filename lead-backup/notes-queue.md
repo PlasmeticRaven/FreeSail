@@ -3609,3 +3609,8 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
   SCRATCH BRANCHES ALL IN USE: trial (sleep), trial-2 (hails 7e6f927f: superseded when abc79256 is named), trial-3 (joined de02c661: superseded), trial-4 (138 5f8f4ad3), trial-7 (368), trial-8 (369), trial-9 (148), trial-10 (run 317).
   LOCAL: a347 (hails), aefd (words), a30e (boats) STILL RUNNING; queue: a3e6 -> mirror code (wt148m); a80e -> 369 data (wt369); ac31 -> older saves on 138's renamed tip.
   OPEN WITH THE OWNER (05:47): the push checks question.
+- 06:33 (25 Dec): NUDGE 567 PUSHED. NEXT NUDGE 568. NEXT FREE FAULT 375. CHECK-IN ARMED 07:09 (trig_01BSdd21CkPThLHCyMzoPRAm).
+  JOURNALS' V29 on de02c661: the one must (journal) + mend printed + warning (not in acts.give) + S2 RULED IN (false loader sentence) + S1/Y1 mend or say why: all to ships (567). Journals' reader NOW on 353 (wt353 1c18a2c9 tree 86087153, claude/trial-2 at 3ab4a09e; fired 06:33).
+  368 c8a82e03: DOOR's V25: ONE MUST (the mark is its holder's: a newly seated model woken with "your order") + should 1 RULED INTO THE HASH (work that waited behind other work and stands at its turn for want of hands: tell and wake its officer) + four tests: to ships (567): ONE renaming -> stage afresh, door's reader + view reader (code; its word still out) read again. Door's reader now: the sleep, then the mirror.
+  369: chart's V17 whole: the must re-ruled carried 374; S2 (three sentences' fathoms), S3 (St Malo's sentence in one water) -> one more commit over f146d38d, tip to be NAMED -> stage afresh; chart's reader the delta; local a80e data. Chart's advice on 374's mend (offing kind + depth guard) passed to 134 (fired 06:33) for its size.
+  RUN 317 at 06:28: 11 green; running win 0, win 1, linux 1.
