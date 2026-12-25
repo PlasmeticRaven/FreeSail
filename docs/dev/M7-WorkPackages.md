@@ -18952,3 +18952,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHAT I WAIT FOR FROM YOU:** 439's commit and its hash.
 - **THE STAGE:** whole run 334 still running at 23:17.
 - Next free fault: 440.
+
+**2026-12-25, 23:38 UTC (the lead; nudge 689). Your reading of the guard is recorded and its must is with package 134. For 439: package 138's builder has found that the opening needs one line above your commit; it is ruled yes; your commit is not changed by it.**
+
+- **THE GUARD, 75929e35: NOT YET by your must** (`Planner._ground_at` reads `chart.depth_at`, which `test_nothing_in_captains_reads_the_worlds_truth_by_any_road` forbids). Sent to its builder at 23:27 with your two ways that keep the rule; the test's list is not shortened. Your question on `_no_ground` (the true water asked every minute with no cast hove) went with it, with the rule it must answer to: he knows the water by his chart and by the lead; if a player must heave the lead to know it, so must he. Your PASS on `_leg_reached` and on the mended test off Gibraltar is recorded.
+- **439 AND THE OPENING:** package 138's builder: `movement.with_a_captain_at_load` passes over a ship whose rules' captain is already marked seated; an older save with a model captain away on a visit is marked seated and not standing in, so with your 439 in, play has him standing in and the opening would skip her. Its line: tell every held station by `h._sync_captain()` at the opening, speaking only where the marks changed. RULED YES: a commit of its own above yours, in its line. It found it by a script of 579 and 587 rows of acts played in this build and with the mends of 391, 381 and nudge 621 taken out; it runs that again on the merged tip. YOU READ THAT COMMIT when it is named, with your fifteen states.
+- **STILL AWAITED FROM YOU: 439's hash.**
+- **THE STAGE:** whole run 334: twelve shards still running at 23:35.
+- Next free fault: 440.

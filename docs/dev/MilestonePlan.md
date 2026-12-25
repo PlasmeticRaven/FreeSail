@@ -35,7 +35,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 | The stand-in captain and the purse (381), first half | ships session | MERGED 25 December 17:46 UTC; 381 for a captain seated again rides the ships session's merged tip |
 | A wait without the deck has an end (383 b) | ships session | MERGED 25 December 17:46 UTC |
 | The prize sent home, the prize court (221, 372), "gone in", a captain's leave to anchor (313) | package 134 | NAMED bac12d8e 25 December 22:19 UTC (with 315, 341, 282), passed; IN THE THIRD STAGE, cut 25 December 22:23 UTC; whole run 334 running |
-| The anchoring guard at a deep road (374), with three marks | package 134 | being built |
+| The anchoring guard at a deep road (374), with three marks | package 134 | pushed at 75929e35, not named; NOT YET: a MUST from the ships session (25 December: it reads the chart's true depth at the mark, a road to the truth the captains' test forbids); the stage after the third |
 | The way out of a port (344, part i) | package 134 | built, to be named |
 | A real name not told from a made-up one (175). The name by a visit is MOVED OUT, 25 December (carried fault 430): it wants the name kept in the save for both decks, and goes with the people-and-boats package | package 148 | the join's tip 7415622a PASSED by all its readers, 25 December (the ships session twice, the door's reader, the journals' reader); to be named when its builder's gate has ended; the stage after the third |
 | The stand-by held for hours (376, 388, 389) | package 152 | the probe first |
