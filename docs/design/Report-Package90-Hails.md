@@ -743,3 +743,47 @@ scene says so there, and both pass on a900f253, run by themselves. It still wait
 
 Finished, with its report, at 12e5da94 on `claude/pkg-90-where-am-i` (the code is 1c6ebf49; above it the report
 alone). It joins the trunk without a conflict. It comes after the first hash.
+
+## 8. The lead's question of nudge 563: does either hash lean on a consort NOT having the flagship's name? (25 December 2026, 06:02 UTC)
+
+**No, neither does; and yes, she still asks.** A consort hails her own flagship "What ship is that?" as she
+comes within hail, name or no name. That is so on the trunk, and I have not changed it.
+
+**Played** on the trunk (44aa6666), the first hash and the second: the frigate commanding a brig-sloop, once
+as her deck is today and once with her deck given the name. The name changes these words and nothing else:
+
+| On the consort's deck, hailed by the flagship | As today | With the name |
+|---|---|---|
+| a model there is told | "A frigate, within hail, hails us: 'what ship is that?'." | "The Amazon, within hail, hails us: ..." |
+| her own log | "Answered a frigate's hail: ..." | "Answered the Amazon's hail: ..." |
+
+- **The deck that answers** (second hash) asks who is awake on her deck and what colours she shows. It
+  reads no name of the hailer's.
+- **The first hail** is made by distance alone: within four cables, once, and again after she has been
+  eight off. The words are her book's.
+- **The hail of doubt** is never made to a ship of one's own company, by the orders she is under and not by
+  her name (`signalling.one_company`).
+- **What a director is told** has every ship's true name already.
+- **Her answer** ends "And what ship is that?", to her own flagship too, with the name or without.
+- By search, no scene of mine fixes "a frigate" as the words on another ship's deck.
+
+**A fault in my SECOND hash, found by the question (not named, so nobody has it).** On the trunk that
+first hail is a few words in the line that says a sail is within hail. The second hash makes it a hail as
+any other, and so, played, with the player asleep below and his own consort coming within hail:
+
+| | The trunk | The second hash, a900f253 |
+|---|---|---|
+| The flagship's log | "... She hails: 'What ship is that?'." | the same, and an urgent "... within hail, hails us", and Mr Pearce's answer with her name |
+| Her captain, asleep below | left to sleep | "Mr Pearce sends for the captain: a brig-sloop of war, within hail, hails us: 'What ship is that?'." |
+
+So a commodore would be sent for in his sleep by his own ships.
+
+**The mend I propose, not built: a ship makes no first hail to one of her own company.** One condition where
+the first hail is made (`ships.py`), by `signalling.one_company`, which goes by orders and squadron. It
+does not wait for the other builder's work, nor meet it. It takes "She hails: 'What ship is that?'" out of
+the line on the trunk's own logs of a squadron or a convoy, so it may move pinned words or days: I
+would count them and tell you before a figure is written. **It is the lead's to rule whether it is mine,
+and I would put it in the second hash.** Her asking back "And what ship is that?" when her flagship hails
+her is the same oddness, and could go with it or be left.
+
+The figures of the first hash's runs follow in entry 9.
