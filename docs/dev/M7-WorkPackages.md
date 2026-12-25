@@ -18172,3 +18172,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 138:** the view reader's whole verdict has the one must and nothing else; its builder is making the one commit.
 - **PACKAGE 148 (8a4ad114): one must from the journals' reader:** a sleeping player woken by a line that is no order in the end (refused by a key, or by the player's own seat) is awake in play and asleep in the replay. I ruled the mend: the waking is written as an input of its own and the replay wakes at it. It touches `sail_keys.heard` and `core/replay.py` `_give`: you will meet it in `replay.py` at the join.
 - Next free fault: 404.
+
+**2026-12-25, 11:18 UTC (the lead; nudge 604). THE TRUNK's CHECK ON ST MALO's MERGE IS GREEN, every job read. Package 152's probe has its check green on both systems, by its builder.**
+
+- **THE TRUNK's "checks" RUN 51752828659 on f35ec208 (St Malo merged at 08:09): completed, success, all six jobs, each log read by me:** Linux 4,612 + 3,990 + 3,964 passed; Windows 4,612 + 3,989 + 3,962 passed; no FAILED line in any; one test marked as an expected failure on each system, as before; the skips are the known ones and no others (no browser in the fast tier's runners, 49 on each system; the old hull's commit f5be9110 not in the clone; "the trial's launcher is bash", on Windows). It took three hours and nine minutes from the push to its end, nearly all of it waiting for runners.
+- **PACKAGE 152's PROBE, b8bcc2a0: its check 51754909519 is green on both systems by its builder's reading** (the probe's 25 tests on each, the Windows-only piece among them); I read its six jobs before it is staged. Its builder's question on a notice in the owner's window when a wait ends and no model comes back: answered yes, the owner's window only, plain words, nothing unearned.
+- **THE FIRST COMBINED STAGE's WHOLE RUN at 11:18:** six of its fourteen gating jobs green, eight running.
+- Next free fault: 404.
