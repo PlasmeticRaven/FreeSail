@@ -131,8 +131,9 @@ The code was built on 62ccd1fd, whose parent is the trunk at 4c87ac4f. The trunk
 - **Lint** and format clean.
 - **The six tests it adds** pass: four in `tests/test_captains.py`, one of them over two cases, and one over a port's file in `tests/test_ports.py`.
 - **Each part of the code was taken out in turn,** ten in all, and each time a test failed.
-- **The push check** was green on f7184819, before the trunk was taken in: all three shards. The naming says how it stands on the hash that is named.
-- **The slow tests** of the captains, their rules and trials, the lee ports and the ports: 26, all pass, on f7184819.
+- **The tests of the captains and of the ports,** `tests/test_captains.py` and `tests/test_ports.py` whole, the slow ones among them, on ec09232e, the trunk taken in: 121, all pass.
+- **The slow tests** of the captains, their rules and trials, the lee ports and the ports: 26, all pass, on f7184819, which is the code with one page above it.
+- **The push check** was green on the code, 62ccd1fd, before the trunk was taken in: all three shards. The naming says how it stands on the hash that is named.
 - **Two shipped days** beside the trunk, `dispatches-falmouth` and `smack-falmouth`, a day each: every ship's day the same, as it should be, since no port's file has the key.
 
 **Not run:** the other 47 of the 49 days, and the whole suite. No port's file has the key, so nothing in them can meet the new code but its first question, whether the file has a figure.
