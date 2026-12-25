@@ -840,8 +840,6 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
             said = f"By the {station}, in command: {said_as_done(world.ship, text)}"
         else:
             said = f"By the {station}: {said_as_done(world.ship, text)}"
-    runner = (getattr(world.ship, "extra", None) or {}).get("evolutions")
-    given = runner.orders_given() if runner is not None else 0
     e = world.submit(text, actor=f"the {station}", said=said)
     if how == DANGER and e.kind != "order.rejected":
         # logged notable with the reason, as his and as taken on his own word
@@ -866,11 +864,7 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
         return f"{e.text} (The order was yours to give already; the danger's word was not needed.)"
     from freesail.world.hearing import said_tail
 
-    # who heard it, or until when a question waits (package 66); and whether there are the hands
-    # for it, told with the order's answer and not when the yards stand (carried fault 368)
-    tail = said_tail(world, e)
-    if not tail and runner is not None and e.kind != "order.rejected":
-        tail = runner.hands_for(world.ship, given)
+    tail = said_tail(world, e)  # who heard it, or until when a question waits (package 66)
     return f"{e.text} {tail}" if tail else e.text
 
 

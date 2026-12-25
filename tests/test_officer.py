@@ -438,8 +438,7 @@ def test_an_order_in_the_domain_is_given_with_the_officers_actor_and_not_journal
         "By the officer of the watch: trimming sails.",
     ]
     assert all(e.severity is Severity.ROUTINE for e in accepted)
-    # the log's words, and whether there are the hands for it (carried fault 368)
-    assert results(fake)[0].startswith("By the officer of the watch: setting the royals. Not hands")
+    assert results(fake)[0] == "By the officer of the watch: setting the royals."
     assert len(world.journal) == before + 1  # `you have the deck` only: the captain's
     assert all(actor != "the officer of the watch" for _, actor, _ in world.journal)
     world.run(900)
@@ -4110,95 +4109,3 @@ def test_the_fake_officer_and_the_players_seat_keep_their_own_reckoning_and_a_po
     seat.route("stand down the officer")
     assert seat.agent.released
     assert other.readings["officers_reckoning"] is None
-
-
-@pytest.mark.parametrize("ship", ["cutter", "merchant-brig"])
-def test_an_officer_is_told_with_his_order_that_the_hands_are_too_few_for_it(ship):
-    """Carried fault 368, asked by one who has sailed the Amazon: "that the officer be told when
-    the hands are too few before the yards stop rather than after". The answer to his order said
-    that the yards were bracing; the log had it a second later, and most of it in lines that wake
-    nobody. It is judged at the order as the work's own manning judges it: what it says comes true,
-    and it says so whenever it does."""
-    from freesail.agents import tools
-    from tests.test_knowledge import _officer_seated
-
-    w = make_world(7, f"data/ships/{ship}.yaml")
-    his = _officer_seated(w).station.name
-    w.run(300)
-    w.submit("you have the deck")
-    seen = set()
-    for order, wait in (
-        ("sound the well", 60),
-        ("set the topgallants", 3),
-        ("set the mainsail", 3),
-        ("brace the yards square", 3),
-        ("take in the jib", 600),
-        ("brace the yards sharp up", 3),
-        ("furl the mainsail", 3),
-        ("set the jib", 300),
-    ):
-        at, given = len(w.log), w.ship.extra["evolutions"].orders_given()
-        crew = [s.at for s in w.ship.extra["crew"].sailors]
-        w.ship.extra["evolutions"].hands_for(w.ship, given)
-        assert crew == [s.at for s in w.ship.extra["crew"].sailors]  # asked, and nobody taken
-        answer = str(tools.call(w, his, "submit_order", {"text": order}))
-        assert "evolution.waiting" not in [e.kind for e in list(w.log)[at:]]  # told before the log
-        w.run(2)
-        lines = list(w.log)[at:]
-        waits = [e for e in lines if e.kind == "evolution.waiting" and "ands enough" in e.text]
-        called = any(e.kind == "crew.all_hands" for e in lines)
-        if not called and "not carried out" not in answer:
-            assert ("Not hands enough on deck" in answer) is bool(waits), (order, answer, lines)
-            seen.add(bool(waits))
-        w.run(wait)
-    assert seen == {True, False}
-
-
-def test_the_hands_come_to_an_order_that_waited_for_them_and_the_officer_is_woken(tmp_path):
-    """Carried fault 368, the lead's question of nudge 555: an officer told "not hands enough on
-    deck for it yet" and standing by is woken when they come and the work is begun, whatever he
-    stands by for, and is not left to find it. A game saved while the work waits wakes him at the
-    same second by its checkpoint and by either road of a replay; an order that did not wait
-    wakes nobody."""
-    from freesail.agents.fake import Fake, call, reply
-    from freesail.core import replay
-    from freesail.evolutions.runner import MANNED
-    from tests.test_knowledge import _officer_seated
-
-    def order(text):
-        return call("submit_order", text=text)
-
-    w = make_world(7, "data/ships/cutter.yaml")
-    w.run(300)
-    stand = reply("", call("stand_by", until="eight bells"))
-    given = reply("", order("sound the well"), order("set the mainsail"))
-    more = reply("", order("set the topgallants"), order("brace the yards square"))
-    h = _officer_seated(w, [stand, given, more, stand], loop=False)
-    assert isinstance(h.model, Fake)
-
-    def lines(world):
-        return [
-            (e.tick, e.kind, e.text)
-            for e in world.log
-            if e.kind == MANNED or (e.kind == "agent.resumed" and "hands" in e.text)
-        ]
-
-    w.submit("you have the deck")
-    w.run(60)
-    assert not lines(w), lines(w)
-    data = json.loads(json.dumps(w.save()))
-    replay.write_checkpoint(w, tmp_path / "waits.json")
-    w.run(400)
-    told = lines(w)
-    assert [k for _, k, _ in told[:2]] == [MANNED, "agent.resumed"] and told[0][0] == told[1][0]
-    assert (
-        told[0][2].startswith("There are the hands now to ") and "in hand: There are" in told[1][2]
-    )
-    copies = [
-        replay.replay(data, ship_factory, road=road)
-        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
-    ]
-    copies.append(replay.read_checkpoint(tmp_path / "waits.json")[1])
-    for copy in copies:
-        copy.run(400)
-        assert lines(copy)[:2] == told[:2]

@@ -601,8 +601,6 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
-# The reason a stand-by ends as the hands come to an order that waited for them (`_manned_in`)
-WAITED_FOR_HANDS = "your order that waited for hands is in hand"
 
 SaveFn = Callable[["World", str], Any]
 
@@ -1624,9 +1622,6 @@ class Harness:
             danger = self._danger_in(new)
             if danger is not None:
                 return f"a notable event that speaks of danger: {danger.text}"
-        manned = self._manned_in(new) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
-        if manned is not None:
-            return f"{WAITED_FOR_HANDS}: {manned.text}"
         parts = _parts_of(sb)
         several = len(parts) > 1
         watches = self._stand_by_watch if isinstance(self._stand_by_watch, dict) else {}
@@ -1802,17 +1797,6 @@ class Harness:
                 return e  # and only where it reached him (package 65)
         return None
 
-    def _manned_in(self, lines: list[Event]) -> Event | None:
-        """The hands come to an order of this station's that it was told waited for them
-        (`Runner._say_manned`; carried fault 368): it ends the stand-by, whatever it is until,
-        since the answer to the order left the work standing."""
-        from freesail.evolutions.runner import MANNED
-
-        for e in lines:
-            if e.kind == MANNED and (e.data or {}).get("station") == self.station.name:
-                return e if self._reaches(e) else None
-        return None
-
     def _matched_in(self, sb: StandBy, lines: list[Event]) -> tuple[str, Event] | None:
         """The line among `lines` a stand-by was waiting for, with the reason in words: an
         event the log says, or a line of the severity by anyone but the agent."""
@@ -1879,9 +1863,6 @@ class Harness:
                     f"a notable event that speaks of danger: {danger.text} "
                     f"({_stamp(danger)}, {IN_FLIGHT})"
                 )
-        manned = self._manned_in(lines) if sb.words not in (ASLEEP_BELOW, ASLEEP_WHERE) else None
-        if manned is not None:
-            return f"{WAITED_FOR_HANDS}: {manned.text} ({_stamp(manned)}, {IN_FLIGHT})"
         from freesail.standing.rules import event_condition
 
         parts = _parts_of(sb)

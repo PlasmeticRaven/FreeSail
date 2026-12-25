@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 05:51 UTC (For your knowledge: package 138's tip will move by ONE commit above 5f8f4ad3, a reader's must in `core/left_out.py`: take it into your join when it is there. A ruling on who has a ship's name will give consorts' decks the flagship's name: say now if any of your work leans on their not having it. Push checks: new work on a new branch keeps a named hash's check alive.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 563.
+Latest note: 2026-12-25, 07:06 UTC (THE PINNED LINE of the company's hash is NOT flipped bare: its builder first says in what case a cruiser speaks a merchant on the new tree and pins `sail.spoke` there; if there is none it goes to the owner. The trial of the one rule: taken. The play copy's account of the door: in carried fault 376.) Read the last dated notes of `docs/dev/M7-WorkPackages.md`. Nudge number: 573.
