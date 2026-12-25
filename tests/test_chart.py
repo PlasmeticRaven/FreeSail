@@ -2936,3 +2936,25 @@ def test_truth_7_1005_every_block_raises_gebcos_fill_and_fault_149s_start_dries(
     assert whole.depth_at(road) == pytest.approx(3 * 1.624 - 1.3, abs=0.05)
     aground = Position(48 + 43.859 / 60, -(4 + 1.221 / 60))  # EMODnet's own cell, 0.4 m
     assert whole.depth_at(aground) == pytest.approx(0.4, abs=0.15)
+
+
+def test_truth_7_1122_every_regions_index_is_its_features_files_own(manifest):
+    """The chart finds a mark by place through each region's index (`Chart.nearby`: what lies about
+    a ship, the lead's words for the ground), and by name without it. A build writes the index; a
+    features file changed without a build leaves it behind, and then the mark answers to its name
+    and is not there: thirteen outer roads stood so for a day (carried fault 369). So every index
+    is held to its file by the tool's own `build_index`, and the manifest's count of the features,
+    and of each kind, with it."""
+    tool = build_tool()
+    regions = {k: v for k, v in manifest["regions"].items() if v.get("features")}
+    assert len(regions) > 20
+    for region, entry in regions.items():
+        written = yaml.safe_load((CHARTS / entry["features"]).read_text(encoding="utf-8"))
+        features = written["features"]
+        index = json.loads((CHARTS / entry["index"]).read_text(encoding="utf-8"))
+        assert index == tool.build_index(features), (region, "write the index again")
+        kinds: dict[str, int] = {}
+        for f in features:
+            kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+        assert entry["feature_count"] == len(features), (region, len(features))
+        assert entry["features_by_kind"] == kinds, region

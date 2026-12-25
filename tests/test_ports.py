@@ -2919,7 +2919,11 @@ def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_
                 assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
             else:
                 without_depth.append((key, word))
-    assert (len(unmarked), len(without_depth)) == (57, 14), (unmarked, without_depth)
+    assert (len(unmarked), len(without_depth)) == (57, 14), (
+        "the counts are what is passed over: move them if a port or a mark changed by design",
+        unmarked,
+        without_depth,
+    )
 
 
 def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():

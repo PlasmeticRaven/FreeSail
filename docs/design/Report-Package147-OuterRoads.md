@@ -79,7 +79,7 @@ distance to it, never counted it reached, and shaped no course for anything beyo
 Bound out, the same on both charts at three ports.
 
 **A captain counts the road reached a mile and a half off, and orders his anchor there,** so the water that matters is not the water at the mark alone. Every ship of the game has a best bower with 240 fathoms of cable or more, which reaches eighty fathoms (the whole cable at least three times the
-depth). Within that mile and a half twelve of the thirteen have 53 fathoms at the most. *Syracuse has 244, off the edge of its shelf, and its mark stays, by the lead's ruling:* of three captains sailed there by night a frigate ordered her anchor five times in water too deep and then lay in 51 fathoms,
+depth). Within that mile and a half twelve of the thirteen have 51 fathoms at the most, Algiers the deepest. *Syracuse has over 200, off the edge of its shelf; its mark stays, by the lead's ruling:* of three captains sailed there by night a frigate ordered her anchor five times in water too deep and then lay in 51 fathoms,
 and a schooner once and then in 48, where both had gone ashore before; a merchant brig gave no such order, and went ashore on both charts. The false state lasts some minutes, as it can at twenty-one roads that the chart marked already (Funchal, Orotava, Messina, Lipari and others: the list is on the
 kit's branch, `kit/f359/deep-roads.md`). Carried fault 374's guard closes it at all of them.
 
@@ -99,7 +99,7 @@ east in eight hours, by the age of the moon; at Tarifa's road the shore's stream
 
 ## The days sailed
 
-**No shipped day moves.** The thirteen that pass these ports were sailed on the step's base (`bb2d3129`) and on the step, and every line of every log is the same: Bona, Mahon, the Strait, Morocco, Tarragona and the Faro; the Channel's eastern day, the
+**No shipped day moves.** The thirteen that pass these ports were sailed on the step's base (`bb2d3129`) and on the step, and again on its last commit, with the marks in the regions' indexes (below), and every line of every log is the same: Bona, Mahon, the Strait, Morocco, Tarragona and the Faro; the Channel's eastern day, the
 smack for Falmouth, the Plymouth schooner, the lugger for Roscoff, and the merchant brig, cutter and ship. Each has one or more of the sixteen among its ports, and in none did a captain come to take the order's bearing there.
 So the days say nothing of the roads themselves: what a captain bound into one does is in the sections above.
 
@@ -110,7 +110,14 @@ the view's payload), of which one failed, a count that this step moves: the west
 known truths, slow with fast, of the passages and ports of these regions: all passed. *Not run here:* the rest of the known truths, the captains' trials, the browser, Windows. 
 
 *With fourteen of them:* 259 fast tests of the ports, chart, audit, credits, scenarios, nations, ordnance, coast and squadrons, all passed; four plants, all found (Gibraltar's road marked again with its file and without; Málaga's mark lost; a mooring's mark misspelt); and the Strait's shipped day, the Faro's, the Channel's
-eastern day and the north Biscay day are the same to the line as on the step's base. *On the last commit, with the thirteen:* 209 fast tests of the ports, chart, audit, credits, scenarios and nations, all passed, and the Strait's day the same to the line.
+eastern day and the north Biscay day are the same to the line as on the step's base. *On the last commit, with the thirteen:* 457 fast tests of the ports, the chart and its audit, waters and tools, the credits, scenarios, nations, places, lookout, coast in sight, the map view and the view's payload, all passed; four plants more, all found (a mark left out of its index; a mark moved and the index not written; a count one
+behind; Ceuta's road marked again); and all fourteen days the same to the line.
+
+## The marks had no place in the index
+
+*Found by the lead's reader of the data.* The chart finds a mark by its name straight from the features file, and by its place (`Chart.nearby`: what lies about a ship, the lead's words for the ground) through an index of each region, which a build writes. This step moves no tile and was made without
+a build, and so for its first six commits none of the new marks was in an index: each answered to its name and was not there. The six regions' indexes are written now by the tool's own `build_index`, with the manifest's counts of features. No other step's were behind. **7-1122** holds every region's
+index, and both counts, to its features file.
 
 ## With it, what St Malo's two readers asked (carried fault 363)
 
