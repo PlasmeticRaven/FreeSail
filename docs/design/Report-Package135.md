@@ -1,3 +1,82 @@
+# Package 135, the page keeps to the present (carried fault 256, nudge 431; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 7e468210, on
+`pkg-135-present`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+However slow a page is to draw, it now draws the newest moment the game has sent. With 1.2 s added
+to each drawing at sixty times, it stays one to two drawings behind, where it was 18 game minutes
+behind after half a minute and still falling back. A hold shows in 3.9 s, where it took 73.
+
+## 1. The cause was not where it was booked
+
+The snapshots did not wait in the page. The browser kept them: it hands a page that draws without a
+pause one or two messages between pictures. So the mend that was asked for, the newest drawn and
+the old let go, was not enough by itself: I built it first and measured it, and the page still fell
+back. **The page's socket is now read in a worker** (`client/line.js`, new). That is the part for
+the reader to look at hardest, with how the page asks it (`client/app.js`, from `askLine` to
+`hear`).
+
+## 2. Your two questions
+
+- **Is anything said or shown once lost with a snapshot let go?** Log lines, a gun's flash in the
+  plain view, her track, the coast's place and the sun's easing are kept, each with a test. An
+  alarm's easing stands in every later snapshot. A flag hoisted and hauled down between two pictures
+  is not drawn; the log has its line.
+- **Does Hold show the held moment at once?** As soon as the drawing in hand ends and its own is
+  made.
+
+## 3. What else is changed
+
+- **A line that closes** first gives what it still holds, so that the word to read a new game is not
+  lost. With the game down the worker's own file is not to be had: that counts as a closed line,
+  and the page tries again as before.
+- **One message the page trips on** no longer costs those that came with it.
+- `tools/browser_probe.py` listened on the page's socket; it now listens on its worker.
+
+## 4. The join with bf528fc7, made
+
+**The trunk at a4f597bc is taken in here, and with it two of its new tests are changed.** Its
+no-frames test and its test of a page that does not open held the game's messages back at the page's
+own socket, which this branch moves into the worker. On the joined tree as it stood the second
+failed, and the first passed with nothing held back. Both now hold them back at the worker, and
+both pass. With the opening planted to look by frames alone, the first fails, as it should.
+
+**So 2bac0093 is not to be merged by itself:** it turns that second test red. No file of the
+client's is changed by the merge. Run on the joined tree, none failed and none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_page_present`, `test_ship_gl` and its files `_frame`, `_rounds`; the harbour, the page's keys and credits, the pictures, `test_browser_skips`, `test_workflows` | 209 |
+| `test_browser_probe` | 13 |
+
+## 5. What was run at 2bac0093
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser; none failed and
+none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_page_present` (new) | 8 |
+| `test_browser_probe` | 13 |
+| `test_ship_gl` and its files `_cloth`, `_scene`, `_lateen`, `_ports` | 149 |
+| `test_ship_gl_frame`, `_rounds`, `_ships`, `test_seaway` | 42 |
+| `test_harbour`, `test_page_keys`, `test_page_credits`, `test_ship_gl_depth`, `test_sail_keys_doors`, `test_rollup`, `test_in_world`, `test_conftest_lists` | 220 |
+| `test_server`, `test_view_payload`, `test_clock_fault`, `test_workflows`, `test_browser_skips`, `test_conftest_lists` | 166 |
+| `test_pictures`, `test_picture_gl` | 15 |
+
+Lint is clean. Twelve plants each fail (the notes have the list). **Not run:** the whole suite, any
+other browser than Chromium, Windows, and the long days, since no file of the game's own is changed.
+Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 6. Left
+
+- **The page's rate on a slow machine is no better,** only its moment. It draws as few pictures as
+  it did.
+- **The WebGL's flash** lives 0.15 s of the game's clock, so a slow page misses most of them, as
+  before.
+
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
 The pilot's builder, 19 to 22 December 2026, for the lead. Hash D holds steps 8 and 9 on hash C

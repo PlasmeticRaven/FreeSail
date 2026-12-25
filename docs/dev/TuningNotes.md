@@ -50120,6 +50120,69 @@ for the two together that did not move for one of them. The digest, and the line
   shortened by a half, or by nine tenths, of what the reef takes passed the old test on all four
   ships and three hands, and fails the new one on all.
 
+### The page that showed the past: the newest moment drawn (carried fault 256, 2026-12-23)
+
+The page drew every snapshot the game sent, each in its turn. Where a drawing took longer than the
+snapshots came, it fell behind for as long as the clock ran, and a hold showed as late.
+
+**Where they waited.** Not in the page, as booked. With 0.7 s added to each drawing, the page was
+handed one or two messages between pictures, and they had waited 0.8 s at the start and up to 4.5 s
+within a quarter of a minute. A browser gives a page that draws without a pause its next frame
+before its mail. So letting old snapshots go within the page was tried first, and did not hold it at
+the two slower paces (the middle column below). The socket is now read in a worker, a thread that no
+drawing holds up (`client/line.js`). The page takes in all the worker has before it draws, and asks
+again after any drawing over 50 ms.
+
+How far the page was behind the game, in the game's seconds, over some half a minute; and how long
+after a hold it was shown. Four cores, Linux, drawn in software, one run of each:
+
+| Added to a drawing, the clock | The trunk | Old ones let go, the socket in the page | Now |
+|---|---|---|---|
+| 0.7 s, 60 times | 234 to **738, growing** | 114 to 330 | 42 to 90 |
+| 1.2 s, 60 times | 390 to **1,092, growing** | 360 to **798, growing** | 72 to 132 |
+| 0.3 s, 1,000 times | 1,000 to **6,920, growing** | 740 to **6,360, growing** | 160 to 240 |
+| the hold shown, 0.7 s | 24.7 s | 8.0 s | 2.4 s |
+| the hold shown, 1.2 s | 72.6 s | 25.8 s | 3.9 s |
+| the hold shown, 0.3 s | 46.7 s | 26.8 s | 0.9 s |
+
+At sixty times the game sends one snapshot in 60 of its seconds, so a page with nothing waiting is
+still up to 60 behind. A page with nothing added lost nothing by it: 234, 250 and 250 drawings in 20
+s on the trunk, and 253, 241 and 258 now, run in turn.
+
+**What a snapshot let go still leaves.** Four things are kept from each: its log lines, which are
+messages of their own; a point of her track, on a world with no chart; her run through the water, by
+which the coast is placed between asks; and its minute of the sun, so that the sun is eased on and
+not jumped. All else is drawn from the newest against **the last one drawn**, not the last one come.
+So a gun fired in between still flashes in the plain view, on the newest snapshot's tick. An alarm's
+easing stands in every snapshot after it, and has its own line in the log.
+
+**What is not kept:** a thing that begins and ends between two pictures, such as a flag hoisted and
+hauled down. The log has its line; the picture is of the present. The WebGL view draws a flash for
+its 0.15 s of the game's clock, let go or not. A page at 0.7 s a drawing misses most, as it did.
+
+**The tests** (`tests/test_page_present.py`) add 0.7 s and 1.2 s to a drawing in the WebGL and 1.5 s
+in the plain view, and hold each picture to all that was sent by half that time before it was begun.
+At 0.7 s the worst was 58 ms in three runs. With the line not asked after a slow drawing it was over
+a second in each of three: 1.2 s alone did not always find that plant, as a newer moment is then
+nearly always waiting. Planted, each failing: the trunk's page; an answer not told from an older
+one; the frames not waiting; the line not asked after a slow drawing; a picture drawn before the
+line has none; her track, the coast's run and the sun's minute not kept; a gun compared with the
+last moment come and not the last drawn; no bound on the taking in; a closed line that keeps what it
+held; a worker that fails not taken for a closed line.
+
+**Two times are judgement:** a drawing is slow past 50 ms, some three frames; and a page that is
+sent more before it has taken in the last is drawn every half second all the same.
+
+**Joined with the view's tests after the gate (2026-12-23): two tests' hooks moved.** Two tests of
+the page's opening, new on the trunk, hold the game's messages back at the page's own socket. The
+page's line is now read in a worker, so held there they were not held at all.
+
+| `tests/test_ship_gl.py`, on the joined tree | hook on the page's socket | on the page's worker |
+|---|---|---|
+| a page that does not open says which step held | failed: the page opened | passes |
+| a page given no animation frames still opens | passes, with nothing held back | passes, held 1.5 s |
+| the same, the opening made to look by frames alone (planted) | not tried | fails, as it should |
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
