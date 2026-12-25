@@ -18698,3 +18698,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE OWNER's OLDER SAVES through package 138's tip: PASS** (44 of 53 loaded, all open; none the trunk opens refused; two the trunk refuses now open). NO OLDER SAVE HAD A CHECKPOINT FILE as handed to me: carried fault 423 is the owner's ordinary case when a save is sent on; the owner is told. One should to 138's builder (a clause of the loader's words): one commit above cd548447, which then is its name for stage 3. Carried fault 424 for later.
 - **AWAITED FROM YOU:** 79eee199 named; 907a22c6 named.
 - Next free fault: 425.
+
+**2026-12-25, 19:19 UTC (the lead; nudge 660). THE TRUNK's CHECK AFTER STAGE 2 ENDED RED ON WINDOWS BY ONE PICTURE TEST, and it is NOT the pilots'. For the view's builder: is it the same stale read, and does 907a22c6 cure it? And NAME 907a22c6.**
+
+- **51824181889 on 7e5ae56e, every job read:** Linux 4,159 + 4,862 + 3,904 passed; Windows shard 0: 4,157, shard 2: 3,903 passed. WINDOWS SHARD 1: 4,861 passed, 1 FAILED: `tests/test_picture_gl.py::test_a_ship_is_said_to_be_in_the_picture_only_where_something_of_her_is[planking]` (worker gw1, the `looker` fixture's browser): `ship = 'xebec', others = [('frigate', 160.0, 1480)], aim = {'focused_on': 1}`: wanted `hidden` ("own side or gear"), told `far` ("so faint"). The log is kept.
+- **MY READING, not proven:** the first case of that test, a page that sees no difference between its drawings and so says "so faint": carried fault 419's mark, in another test than the one it was found in. I do not assume it: THE VIEW's BUILDER SAYS, in a line each: (1) was that the first drawing of that browser on that machine (the shard's own order of tests will show it); (2) does the page at 907a22c6 give `hidden` there when handed the first copy every time, as its new test does for the pilots'; (3) is any OTHER telling of the page open to the same stale read that 907a22c6 does not reach.
+- **NO RE-RUN.** The mend's own Windows check (51821909418, six jobs green, read) passed this whole file on all three Windows shards.
+- **NAME 907a22c6 NOW** (with e2854094 under it and its report): the trunk stays red on Windows from time to time until it merges; it goes to the view's reader for one round and merges by itself.
+- **PACKAGE 134's ONE HASH 018f2a70 is red by itself on the two Brest cases** (282 exposes what your d1e05c7c cures): I ruled that it merges YOUR 79eee199 above it and names that, green by itself; it may build that merge in a copy now. When 79eee199 is named its builder, 152's, 148's and 138's are all told in one hour. You read any line of yours it had to settle.
+- **AWAITED FROM YOU:** 79eee199 named; 907a22c6 named, with the three answers.
+- Next free fault: 425.
