@@ -715,11 +715,13 @@ class NeedsKeeper:
         return self.table.berth(p.role)
 
     def wake(self, p: Any, holder: Any, why: str, called: bool = False) -> str:
-        """He wakes: called, by his own order, or rested. Called, he goes back where he turned
-        in from: the call carries him up. Rested, or by his own order, he wakes in his berth, and
+        """He wakes: called, by his own order, or rested. Called, he is carried up by the call,
+        wherever he turned in from: back to the deck he left, or to the quarterdeck where he had
+        gone below first, as a man goes to bed (the lead's nudge 569: called in danger, he was
+        refused the helm from his cabin). Rested, or by his own order, he wakes in his berth, and
         comes up by his own word (the owner, 24 December 2026, carried fault 314). Returns the
         words, told to the player. In the ticks a game played under an older build, every waking
-        carries him up, as it did there (`_before_314`)."""
+        takes him back where he turned in from, as it did there (`_before_314`)."""
         n = needs_of(p)
         if not n.asleep:
             return ""
@@ -727,8 +729,18 @@ class NeedsKeeper:
         n.asleep = ""
         back = n.turned_in_from
         n.turned_in_from = ""
-        if (called or self._before_314()) and back and back != _place(self.world, p):
-            p.where = back
+        was = _place(self.world, p)
+
+        def below(place: str) -> bool:
+            return bool(PLACES.get(place, PLACES["deck"]).below)
+
+        up = back if called or self._before_314() else ""
+        if called and not self._before_314() and below(up or was):
+            # ashore, or held a prisoner, there is no deck of his for a call to take him to
+            free = getattr(p, "aboard", True) and not getattr(p, "confined_to", "")
+            up = "quarterdeck" if free else up
+        if up and up != was:
+            p.where = up
         rested = "rested, " if why == "rested" or n.awake_h <= 0.0 else ""
         here = _place(self.world, p)
         text = f"You wake, {rested}{place_words(here)}."

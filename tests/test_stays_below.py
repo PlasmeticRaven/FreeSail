@@ -151,10 +151,10 @@ def test_a_save_with_his_two_places_apart_opens_with_one_his_room(road, tmp_path
     in_the_cabin(copy)
 
 
-def _officer_asleep():
+def _officer_asleep(gone_below: bool = False):
     """The frigate's officer, a model that turns in below once, off watch, as soon as it is let
     (after an hour awake: it is told that it is rested, and waits a glass), and rested again some
-    minutes on."""
+    minutes on. `gone_below`: he has gone to his berth first by his own order."""
     from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
     from freesail.agents.agent import officer
 
@@ -175,6 +175,11 @@ def _officer_asleep():
     h.model_name, h.door = "the fake", "runner"
     him = w.stations.holder(h.station.name)
     h.start()
+    if gone_below:
+        from freesail.agents import tools
+
+        tools.call(w, h.station.name, "submit_order", {"text": "go below"})
+        assert him.where == "gunroom"
     _until(w, lambda: him.needs.asleep == "below")
     slept.append(1)
     assert him.where == "gunroom"
@@ -210,8 +215,9 @@ def test_a_model_that_wakes_rested_is_in_its_berth_and_comes_up_by_its_own_word(
     assert him.where == "quarterdeck"
 
 
-def test_a_model_that_is_called_is_carried_up_by_the_call():
-    w, h, him = _officer_asleep()
+@pytest.mark.parametrize("gone_below", [False, True])
+def test_a_model_that_is_called_is_carried_up_by_the_call(gone_below):
+    w, h, him = _officer_asleep(gone_below)
     w.submit("tell the officer the wind is backing")
     w.run(5)
     assert not him.needs.asleep and him.where == "quarterdeck"
@@ -240,9 +246,15 @@ def test_waking_replays_by_both_roads(called):
 # ---------------------------------------------------------------------------
 
 
-def _player_asleep(ship: str = "topsail-schooner", hour: int = 23, before=lambda w: None):
-    """A player listening at the prompt, as the page does, turned in below: (the world, him, what he
-    is told)."""
+BEDS = pytest.mark.parametrize("bed", ["from the deck", "gone below first"])
+
+
+def _player_asleep(
+    ship: str = "topsail-schooner", hour: int = 23, before=lambda w: None, bed="from the deck"
+):
+    """A player listening at the prompt, as the page does, turned in below, by `sleep` on his
+    quarterdeck or, as a man goes to bed, by `go below` and then `sleep` (the play's reader on
+    87dfbf87: every test slept from the deck): (the world, him, what he is told)."""
     w = at_sea(ship, hour)
     before(w)
     told: list[str] = []
@@ -250,19 +262,22 @@ def _player_asleep(ship: str = "topsail-schooner", hour: int = 23, before=lambda
     me = w.people.captain
     w.needs.take_in_hand(me)
     w.needs.take_in_hand(me).awake_h = 9.0
+    if bed != "from the deck":
+        assert w.submit("go below").kind != "order.rejected" and me.where == "cabin"
     e = w.submit("sleep")
     assert e.kind == "needs.answer" and me.where == "cabin" and me.needs.asleep == "below", e.text
     return w, me, told
 
 
-def test_an_urgent_line_wakes_the_player_and_carries_him_up():
+@BEDS
+def test_an_urgent_line_wakes_the_player_and_carries_him_up(bed):
     """A player is woken by whatever wakes a model: he was told that an urgent line would wake him,
     and it did not; and the order he gave in the danger was refused from his cabin."""
     for line in (
         ("urgent", "land.close", "Breakers right ahead!", {}),
         ("notable", "agent.told", "The officer ...", {"station": "captain", "to_player": True}),
     ):
-        w, me, told = _player_asleep()
+        w, me, told = _player_asleep(bed=bed)
         w.record("notable", "sail.sighted", "Sail ho!")
         assert me.needs.asleep  # the deck's own business
         w.record(line[0], line[1], line[2], data=line[3])
@@ -280,15 +295,23 @@ def _an_officer_has_the_deck(w) -> None:
     w.submit("you have the deck")
 
 
+@BEDS
 @pytest.mark.parametrize(
-    "call", ["call the captain: the land is close", "tell the captain the land is close"]
+    "call",
+    [
+        "call the captain: the land is close",
+        "tell the captain the land is close",
+        "send for the captain",
+    ],
 )
-def test_an_officers_call_wakes_the_player_and_carries_him_up(call):
+def test_an_officers_call_wakes_the_player_and_carries_him_up(call, bed):
     from freesail.agents import tools
 
-    w, me, _told = _player_asleep("frigate-36", before=_an_officer_has_the_deck)
+    w, me, _told = _player_asleep("frigate-36", before=_an_officer_has_the_deck, bed=bed)
     said = str(tools.call(w, "officer of the watch", "submit_order", {"text": call}))
     assert not me.needs.asleep and me.where == "quarterdeck", said
+    e = w.submit("put her about")
+    assert "go on deck" not in e.text and "You are in the cabin" not in e.text, e.text
 
 
 def test_the_order_that_wakes_him_is_obeyed_and_he_is_below_still():
@@ -390,13 +413,14 @@ def test_a_captain_nobody_plays_any_more_comes_on_deck_by_himself():
 # ---------------------------------------------------------------------------
 
 
+@BEDS
 @pytest.mark.parametrize("listening", [True, False], ids=["the page listens", "nobody listens"])
-def test_the_officers_book_sends_for_the_player_and_his_first_order_is_obeyed(listening):
+def test_the_officers_book_sends_for_the_player_and_his_first_order_is_obeyed(listening, bed):
     """M1, in the reader's words: "Mr Pearce sends for the captain: land close ahead!"; ten minutes
     on the captain was asleep still, and "wear ship" was refused him from his cabin."""
     from freesail.world import reports
 
-    w, me, told = _player_asleep("frigate-36")
+    w, me, told = _player_asleep("frigate-36", bed=bed)
     if not listening:
         w.needs.listeners.clear()
     assert reports.send_for_the_captain(w, "land close ahead!", "land.close")
