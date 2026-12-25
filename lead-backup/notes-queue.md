@@ -3938,3 +3938,7 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - c60ee3da's slip (old ship hove to off her anchor where her captain is paused; no ship lost): on STAGE 2b; mended in 97cbabfb (stage 3). Do NOT stop stage 2b's run; NO PLAY COPY FOR THE OWNER between stage 2b's merge and stage 3's.
 - Model captain stood down for good at sea lies to for ever -> with 381's second half (not 8b).
 - ABOVE STAGE 3 before its whole run: 138's rows commit; 97cbabfb (+ the player's-seat commit).
+
+[12:36 UTC 25 Dec] FIRED 12:33 triggers (148, journals' reader, door's reader): the sleeper's truer form ruled; my 11:14 reversed.
+[12:36] OWED IN NUDGE 611: 97cbabfb NAMED on claude/ships-scratch-edge (one commit above 3f0a1d37: Vessel.end_her_voyage, Intent.over; the should; c60ee3da's slip mended; 271 passed by its builder, NOT read by me). The second stage's run 332 is NOT stopped for c60ee3da's slip (ships: old ship hove to off her anchor, no ship lost). STILL WANTED above 97cbabfb: one commit counting the PLAYER's seat in kept_by_a_station (a30e's early must).
+[12:36] Run 331: 13 of 14 green and read; only Windows shard 3 in progress. Run 332: lint + browser plans green (not yet read), twelve shards in progress.
