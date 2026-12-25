@@ -44,6 +44,9 @@ under `/home/user/wt-...`, to be changed by hand. They write their results besid
 | `f352/count.py ROOT` | the water about an anchorage's mark, and the nearest clear circle (carried fault 352) |
 | `dart/places.py`, `least.py`, `rocks.py`, `dtrace.py`, `lead.py`, `line.py`, `fit.py` | Dartmouth's: marks from a register's figures, the least water of a way, rocks from bearings, a sheet fitted |
 
+| `f359/short.py ROOT [PORT...]` | where a captain's own order 'the anchorage' could first let go on a port's way in (carried fault 359); its table for 96 ports, 25 December 2026, is `f359/ports-short.txt` |
+| `f359/malo.py ROOT TAG SHIP HOUR WIND` | a captain bound for St Malo: where she was ordered, anchored, grounded; sixteen sails in `f359/malo.txt`, the mark by the strand ("old") and on the anchorage ("new"); `malolog.py` prints one sail's log |
+
 ## The dangers' sizes and heads (the pass)
 
 `f330/lw.py` works out each danger's low and high waters (`levels.json`); `decide.py` and `wordsof.py` hold the sizes as read from the sources, with the words; `apply.py` writes
@@ -64,6 +67,10 @@ the measures behind the steps of package 147; in `2bii/`, waters cut from the se
 ## Faults planted on purpose
 
 `carta/plant.py`, `fal/plantc.py`, `dart/plant290.py`, `2bii/plants.py`, `harb/plv2.py`: each copies a tree, breaks one thing, runs the tests that should find it, and prints which did.
+
+## The fingerprint
+
+`hashof.py REPO REF|WORK` works out the manifest's `build_hash` for a tree without building it; proved on four commits.
 
 ## The cloud
 
