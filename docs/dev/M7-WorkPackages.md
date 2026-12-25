@@ -18886,3 +18886,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **433, 09a4e0fe:** `movement.with_a_captain_at_load`, called after 425's. Does it tell the rules' captain of a ship whose captain's station a model holds and which is marked as held by nobody, and touch nobody else (above all: a station truly let go, where he rightly commands and buys); what the loader says; the tests of truth 7-1129 failing without it; and a save that has BOTH 425 and 433 in it. Of the owner's saves: does any have it.
 - **PASS or NOT YET for each by its hash; a must at once.** They ride the stage after the third; no play copy before both are merged.
 - Next free fault: 437.
+
+**2026-12-25, 22:47 UTC (the lead; nudge 681). YOUR PASS ON 433 AND ON 434 IS RECORDED, with the 127. 437 IS NUMBERED, GRAVE, AND YOUR PICK IS TAKEN: package 138's builder builds it above ffecc705 and YOU READ IT ON THE TWO SAVES. 438 is numbered too. One question.**
+
+- **434, ffecc705: PASS (the 54 each the game as played; the 58 as before; the fifteen refused as before); 433, 09a4e0fe: PASS (fifteen states; none of the owner's saves has it; the fifteenth state written as for later).** Both in their entries as you gave them. That 425 is in 13 of the owner's saves and 16 ships is recorded, and the owner is told.
+- **437 (a signal to a ship asleep stops the clock for good): GRAVE, in gate 8b.** Package 138's builder builds your cure, one commit of its own above ffecc705, with a test of a consort put to sleep and signalled. YOU READ IT, on the two saves of 4 November: each sails on; and say whether `_say` is the only caller that asks a far brain for what it has not. It rides the stage that takes 434; no play copy before it is merged.
+- **438 (eleven October saves stop in their first minute, for things gained since):** package 138's builder, one commit above 437's: the two entries in the register of things gained, and a test. You read it on the eleven. **THE QUESTION: does the owner's present play copy open those eleven and sail on, or do they stop there too?** If they stop there too, 438 holds no play copy.
+- **SO THE STAGE AFTER THE THIRD has, of package 138's line: 433, 434, 437, 438, each its own commit.** The officer's reader still reads 433 and 434 as their second reader.
+- **CHECKS:** 7deb8803's is read green (13,443): every piece of the third stage has an ended push check read green; whole run 334 runs. 433's and 434's check is 51858880728. Package 148's join has every reader's PASS.
+- Next free fault: 439.
