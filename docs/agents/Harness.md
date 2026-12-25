@@ -979,8 +979,8 @@ ship, heard on her deck, or heard across the water between two others), `a hail 
 light seen`, `a gun heard`. A stand-by takes a hail in any natural words (`a ship hails`, `we are
 hailed`, `when the captain hails a ship`) and its answer says what it listens for: *Standing by
 until a hail (any hail: made from this ship, or heard on her deck)*. A station's own hail does not
-end its own stand-by, and a hail made from the ship fires none of her standing orders: `at a hail`
-there is a hail heard.
+end its own stand-by. For a standing order `at a hail` is a hail to the ship: her own fires none of
+hers, and a hail between two other ships is not heard by her.
 
 **The orders** (object `signals`, by their words): `hoist the colours`, `hoist French
 colours` / `hoist false colours`, `haul down the colours`, `hoist the ensign union down`,
@@ -1006,7 +1006,8 @@ captain`) speaks for a captain nobody holds, near or far, while she lies within 
 are a hail on the deck of the ship that hailed her last within the glass, or of the player's
 where none has (*A merchant brig, within hail, hails us: 'From Guernsey, sir.'*). An answer to a
 hail costs none of the day's acts; a further word is an act. A captain a model or the player
-holds is refused him, by the rule of reach.
+holds is refused him, by the rule of reach. A captain the game holds who is out of his ship speaks
+from where he stands: aboard the ship he is visiting, on her deck and not by his own ship's trumpet.
 
 **Who answers a hail, and who is told (carried fault 320).** A ship nobody holds answers by her
 book. Where a model or the player holds her captain, the answer is his while he is awake on her
@@ -1028,7 +1029,8 @@ director as a word, *a hail to the Nancy, whose captain nobody holds*, and wakes
 stands by for, or joins a word that waits already; her book has answered, and it may say more. So
 that one talkative captain does not spend its day, a further hail of his to the same ship within
 ten minutes of the one that woke it is only `heard`, and is before the director at its next
-waking, in its order and with its time; but one that answers words the director gave for her
+waking, in the order they were made, each with its time. A hail that ends a stand-by is marked,
+alone in its turn or not (*This hail woke you.*). One that answers words the director gave for her
 wakes it, one from the player's own ship always does, and so does any while it stands by for
 hails. A hail to a ship somebody holds, and the words two far captains exchange as they meet, are
 told only to a director that stands by for hails; and to it *hailed* is any hail, for it is never

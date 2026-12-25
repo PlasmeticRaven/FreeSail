@@ -464,6 +464,41 @@ def test_three_hails_of_one_talk_wake_the_director_once_and_none_is_lost(two_far
     assert woken(dh, hails())
 
 
+def test_the_hails_of_a_turn_are_in_the_order_they_were_made_and_the_one_that_woke_it_marked(
+    two_far,
+):
+    """The play's reader's first should: of the hails of one talk, the one that wakes the director
+    stood before the older ones it had only heard. Now they are before it in the order they were
+    made, each once, with its time, and the one that woke it is the last and says so."""
+    w = replay.read_checkpoint(two_far)[1]
+    _, hails = _anna_talks(w)
+    dh = director_by(w, "a watch")
+    first = hails()
+    assert data_turns(dh)[-1]["word"].endswith("none is owed. (This hail woke you.)")
+    _stands_by_again(w, dh)
+    ticks = []
+    for _ in range(3):
+        w.run(100)
+        ticks.append(hails())
+    assert not woken(dh, ticks[0])
+    w.run(first + D.TALK_S - w.clock.tick)
+    ticks.append(hails())
+    assert woken(dh, ticks[-1])
+    turn = data_turns(dh)[-1]
+    lines = turn["word"].split("\n")
+    assert [x[: len(_at(0))] for x in lines] == [_at(t) for t in ticks]
+    assert [x.endswith("(This hail woke you.)") for x in lines] == [False, False, False, True]
+    assert "hails the Bess" not in json.dumps(turn.get("heard"))
+    # and two of one minute, about the director's own words, are told apart by their order
+    _stands_by_again(w, dh)
+    older = hails()
+    D.direct(w, 'say as the captain of the Bess: "The Bess, for Falmouth."', by="t")
+    newer = hails()
+    lines = data_turns(dh)[-1]["word"].split("\n")
+    assert [x[: len(_at(0))] for x in lines] == [_at(older), _at(newer)]
+    assert [x.endswith("(This hail woke you.)") for x in lines] == [False, True]
+
+
 def test_another_captains_hail_to_the_same_ship_is_another_talk(two_far):
     """The ten minutes are of two ships: a second captain's first hail to the Bess wakes."""
     w = replay.read_checkpoint(two_far)[1]
@@ -550,7 +585,7 @@ def test_a_hail_from_another_ship_to_one_somebody_holds_wakes_only_a_stand_by_fo
         assert bool(woken(dh, hails())) is wakes
         if wakes:
             assert data_turns(dh)[-1]["word"].endswith(
-                "hails the Bess (a cutter): 'what ship is that?'."
+                "hails the Bess (a cutter): 'what ship is that?'. (This hail woke you.)"
             )
 
 
@@ -794,6 +829,46 @@ def test_a_standing_order_fires_at_a_hail_heard_and_not_at_the_ships_own(ships, 
     _hails_us(w)
     w.run(5)
     assert fired()
+
+
+def test_a_standing_order_at_a_hail_hears_none_between_two_other_ships(ships, tmp_path):
+    """`at a hail` is a hail to her (the play's reader's second should, and the lead's word). Not
+    one given as an order close by, which her log has nothing of; nor two rules captains speaking
+    each other in her lookout's sight, which is a line of her log and wakes a stand-by for a
+    hail, but is nothing said to her."""
+    from tests.test_friend_and_foe_136 import _challenge_world
+
+    order = 'standing order "the hail": at a hail then heave the lead'
+
+    def fired(w) -> list:
+        return [e for e in w.log if e.actor == "standing order 'the hail'"]
+
+    w, _ = scene(ships)
+    lark = 'ship: a cutter "Lark" of Britain at 49 30.4 N 5 30 W, bound for Falmouth'
+    assert w.world_order(lark).data.get("result") == "done"
+    w.run(125)
+    assert w.submit(order).kind != "order.rejected"
+    e = w.world_order('ship "Nancy": order hail the Lark: what ship is that?')
+    assert e.data.get("result") == "done", e.text
+    w.run(5)
+    assert not fired(w)
+    pair = """  - {id: amethyst, description: frigate, name: Amethyst, nation: britain,
+     position: 49 50.0 N 5 30.0 W, goal: "patrolling off the Lizard within 10 miles",
+     intent: "keep the station off the Lizard within 10 miles", colours: shown, heading_deg: 180}
+  - {id: sherbourne, description: revenue cutter, name: Sherbourne, nation: britain,
+     position: 49 50.5 N 5 28.0 W, goal: "cruising off the Lizard within 10 miles",
+     intent: "cruise off the Lizard within 10 miles", colours: shown, heading_deg: 270}"""
+    w = _challenge_world(tmp_path, pair)
+    w.submit("heave to")
+    assert w.submit(order).kind != "order.rejected"
+    oh = seat(w, officer, once(stand_by("a hail")))
+    for _ in range(40):
+        w.run(60)
+        if of_kind(w.log, "sail.spoke"):
+            break
+    spoke = of_kind(w.log, "sail.spoke")
+    w.run(2)
+    assert spoke and woken(oh, spoke[0].tick) and not fired(w)
 
 
 # -- the roads of a load ------------------------------------------------------------------------
@@ -1224,3 +1299,133 @@ def test_a_visitor_aboard_her_is_none_of_hers_and_has_not_her_deck(ships, visito
     assert e.kind == "hail.answered", e.text
     said = [e.text for e in list(w.log)[n:] if e.kind.startswith("hail.")]
     assert said[-1] == f"Mr Pearce answers the hail: '{OURS}'."
+
+
+def test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in(ships):
+    """The local reader's second must (nudge 555). From his own deck to ours and home again, the
+    player hailing his ship at each stage. On his own deck the answer is left to him. Out of his
+    ship, whether his station is his own yet (the boat out) or a visitor's (aboard us, and in the
+    boat home), her officer answers with her name and no more (carried fault 320, the lead's third
+    answer: "asleep, below or out of the ship"). And at no stage is the director told that nobody
+    holds him, nor let speak for him."""
+    w, v = scene(ships)
+    bid: list[str] = []
+
+    def act(_last, _turns):
+        if bid:
+            return reply(
+                "", call("submit_order", text=bid.pop()), call("stand_by", until="a glass")
+            )
+        return stand_by("a glass")
+
+    h = seat_nancy(w, captain, act)
+    man = v.crew.people.captain
+    dh = director_by(w, "a watch")
+
+    def order(words: str) -> None:
+        bid.append(words)
+        h.add_word("as you were bid", "a word")
+
+    def until(there) -> None:
+        for _ in range(120):
+            w.run(10)
+            if there():
+                return
+        raise AssertionError(f"{man.where} {man.hull}")
+
+    def stage(visiting: bool, aboard_her: bool = False) -> None:
+        assert h.visiting is visiting
+        at = hail_from(w, "the player")
+        w.run(2)
+        said = [e.data["answer"] for e in of_kind(v.crew.log, "hail.answered", at)]
+        assert said == ([] if aboard_her else ["The Nancy of Guernsey."]), man.where
+        assert bool(of_kind(w.log, "hail.answered", at)) is not aboard_her, man.where
+        assert not woken(dh, at)
+        said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+        assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held")
+
+    stage(visiting=False, aboard_her=True)
+    order(f"send the boat to the {w.ship.name} with the captain")
+    until(lambda: man.where == "boat")
+    stage(visiting=False)  # the boat out
+    until(lambda: man.hull == w.own.id)
+    stage(visiting=True)  # aboard us
+    order("come aboard")
+    until(lambda: man.where == "boat")
+    stage(visiting=True)  # the boat home
+    until(lambda: man.hull == v.id)
+    stage(visiting=False, aboard_her=True)
+
+
+def test_a_captain_in_his_own_manned_boat_has_left_his_ship_to_answer_for_herself(ships):
+    """The boat is a hull of her own while she is manned, and he a visitor's station in her."""
+    w, v = scene(ships)
+    go = reply("", call("submit_order", text="go to the boat"), call("stand_by", until="a glass"))
+    h = seat_nancy(w, captain, once(go))
+    dh = director_by(w, "a watch")
+    w.run(30)
+    man = v.crew.people.captain
+    assert h.visiting and man.hull not in (None, v.id, w.own.id)
+    at = hail_from(w, "the player")
+    w.run(2)
+    assert of_kind(w.log, "hail.answered", at) and not woken(dh, at)
+    said = D.direct(w, 'say as the captain of the Nancy: "Good day."', by="the test")
+    assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held")
+
+
+def test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands(ships):
+    """The play's reader's third should, from his own deck to ours and home again. The director is
+    told where he is. Aboard her, he is heard by her trumpet; in the boat, out and home, by nobody;
+    and aboard us he speaks on our quarterdeck, where he stands, and not from the brig he has left.
+    His ship answers a hail by her book throughout."""
+    w, v = scene(ships)
+    dh = director_by(w, "a watch")
+    man = v.crew.people.captain
+    words = 'say as the captain of the Nancy: "Good day to you."'
+
+    def until(there) -> None:
+        for _ in range(120):
+            w.run(10)
+            if there():
+                return
+        raise AssertionError(f"{man.where} {man.hull}")
+
+    def said_of_him() -> tuple[str, str, list]:
+        """What the director is told of him, what comes of speaking for him, and what is heard."""
+        at = hail_from(w, "the player")
+        w.run(2)
+        assert of_kind(w.log, "hail.answered", at)
+        told, n = data_turns(dh)[-1]["word"].split("\n")[-1], len(w.log)
+        done = D.direct(w, words, by="the test")
+        return told, done, [e for e in list(w.log)[n:] if e.kind != "world.order"]
+
+    def aboard_her() -> None:
+        told, done, heard = said_of_him()
+        assert "He is yours to speak for if you will, while she is within hail" in told
+        assert done.startswith("Done: the captain of the Nancy hailed the Amazon")
+        assert [e.kind for e in heard] == ["hail.heard"]
+
+    def in_the_boat() -> None:
+        told, done, heard = said_of_him()
+        assert "He is not aboard her: Mr Bradley is in the boat, and nobody speaks for him" in told
+        assert "nobody can hear Mr Bradley: he is in the boat" in done and not heard
+
+    aboard_her()
+    out = f'ship "Nancy": order send the boat to the {w.ship.name} with the captain'
+    assert w.world_order(out).data.get("result") == "done"
+    until(lambda: man.where == "boat")
+    in_the_boat()
+    until(lambda: man.hull == w.own.id)
+    told, done, heard = said_of_him()
+    assert (
+        "Mr Bradley is aboard the Amazon, on the quarterdeck. You may speak for him there" in told
+    )
+    assert done.startswith("Done: Mr Bradley spoke on the quarterdeck") and "an answer" not in done
+    assert [e.text for e in heard] == [
+        "Mr Bradley, the master, on the quarterdeck: Good day to you."
+    ]
+    assert w.submit("send the boat to the Nancy with Mr Bradley").kind == "order.accepted"
+    until(lambda: man.where == "boat")
+    in_the_boat()
+    until(lambda: man.hull == v.id)
+    aboard_her()

@@ -2963,10 +2963,26 @@ def answers_a_hail(world: Any, text: str, within_s: int) -> bool:
     from freesail.world.hail import hailed_by
 
     person = say_as_person(world, text)
-    if not isinstance(person, HerCaptain):
-        return False
+    if not isinstance(person, HerCaptain) or _away_from_her(person.vessel) is not None:
+        return False  # out of her, he answers nothing by her trumpet
     hailed = hailed_by(world, person.vessel, within_s)
     return hailed is not None and hailed[1]
+
+
+def _away_from_her(vessel: Any) -> Any:
+    """Her captain where he is not aboard her (`hail.captain_away`), or None; a far ship with no
+    hull has him always aboard."""
+    from freesail.world.hail import captain_away
+
+    return captain_away(vessel.crew) if getattr(vessel, "crew", None) is not None else None
+
+
+def _hull_he_is_in(world: Any, man: Any) -> Any:
+    """The hull a man is aboard, for a word said there; the world itself in a boat or ashore."""
+    from freesail.world.movement import hull_of
+
+    hull = hull_of(world, man.hull) if getattr(man, "hull", None) else None
+    return hull if hull is not None else world
 
 
 def _say_as_her_captain(world: Any, captain: HerCaptain, words: str) -> tuple[str, dict[str, Any]]:
@@ -3080,7 +3096,12 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     # judged only, nobody is drawn into the people: the man is named and no more
     person, words = _say_as_parts(world, body, draw=not judging())
     if isinstance(person, HerCaptain):
-        return _say_as_her_captain(world, person, words)
+        away = _away_from_her(person.vessel)
+        if away is None:
+            return _say_as_her_captain(world, person, words)
+        # a captain the game holds speaks from where he stands (the lead's word, nudge 555's
+        # shoulds): aboard the ship he is visiting, on her deck and in her log
+        person, world = away, _hull_he_is_in(world, away)
     people = world.people
     voice = isinstance(person, Voice)
     # a voice of the ship's own, or a person aboard her, speaks aboard her; ashore, he does not

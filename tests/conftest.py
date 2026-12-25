@@ -145,9 +145,18 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # nudge 555: a station seated later, saved and loaded by all three roads (8 to 20 s each)
+        "test_seated_later.py::test_a_seat_made_later_holds_nothing_before_it_in_play_or_at_a_load",
+        "test_seated_later.py::test_what_was_said_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_another_captains_hail_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_a_hail_made_with_the_director_seated_is_told_it_at_a_load_as_in_play",
+        "test_seated_later.py::test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with_him",
         # package 90, the hails (carried fault 346): a game played and replayed by both roads, a
         # pair of ships put on the sea twice over, and nine minutes of three crewed ships
         "test_hails.py::test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other",
+        "test_hails.py::test_a_standing_order_at_a_hail_hears_none_between_two_other_ships",
+        "test_hails.py::test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands",
+        "test_hails.py::test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in",
         "test_hails.py::test_the_hail_the_word_and_the_answer_are_the_same_by_every_road_of_a_load",
         "test_hails.py::test_two_rules_captains_out_of_sight_wake_a_director_that_stands_by_for_hails",
         # and fault 320's: two ships played and replayed by both roads, and a captain landed

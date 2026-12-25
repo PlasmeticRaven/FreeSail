@@ -2802,6 +2802,9 @@ class AgentState:
     # holds last woke it, by the two ships' ids, so that a talk between them wakes it once
     # (`director.hail_passed`)
     hails_told: dict[str, int] = field(default_factory=dict)
+    # and the further hails of a talk, heard since and not yet before it: put ahead of the one
+    # that wakes it next, in the order they were made
+    hails_heard: list[str] = field(default_factory=list)
 
     @property
     def released(self) -> bool:

@@ -19,7 +19,7 @@ signal made` (`signal.made`), `a signal seen`, `a signal read`, `a signal answer
 private signal made` (to us), `the private signal answered`, `the private signal right`,
 `the private signal wrong` (`signal.private_judged`), `hailed` (a hail to this ship,
 `hail.heard`), `a hail` (any hail: made from this ship, heard on her deck, or heard across the
-water between two others; for an `at`, one heard, since her own hail fires none of her orders),
+water between two others; for an `at`, a hail to her, as `hailed` is),
 `a hail answered` (`hail.answered`), `a light seen` (the lookout's sighting of a light), `a gun
 heard` (a fog signal read). A stand-by that speaks of a hail in any
 other words is read by `hail_meant` (carried fault 346).
