@@ -113,7 +113,7 @@ def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
     canvas = Canvas(5, 4)
     P.set_painter(w, Painter(canvas))
     if going:
-        order = f"send the boat to the {w.ship.name} with the captain"
+        order = "send the boat to the frigate with the captain"
     else:
         M.put_aboard(w, captain, w.own)
         assert h.visiting
@@ -428,7 +428,7 @@ def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_ow
     from tests.test_between_hulls import _run_until, _seat, _stages
 
     w, b, hull = _brig_alongside()
-    stage, act = _stages(w.ship.name)
+    stage, act = _stages()
     h = _seat(hull, act)
     captain = hull.people.captain
     canvas = Canvas(5, 4)

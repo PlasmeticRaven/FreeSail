@@ -2129,7 +2129,7 @@ def three_ships() -> tuple[Any, dict[str, Any]]:
                     calls.append(call("journal", note=f"{who}, note {said['n']}."))
                 if not said["sent"]:
                     said["sent"] = True
-                    text = f"send the boat to the {w.ship.name} with the captain"
+                    text = "send the boat to the frigate with the captain"
                     calls.append(call("submit_order", text=text))
                 return Reply(calls=tuple(calls))
 
@@ -3183,7 +3183,7 @@ def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_na
         said["n"] += 1
         calls = [call("journal", note=f"X, note {said['n']}.")]
         if said["n"] == 1:
-            text = f"send the boat to the {w.ship.name} with the captain"
+            text = "send the boat to the frigate with the captain"
             calls.append(call("submit_order", text=text))
         return Reply(calls=tuple(calls))
 
