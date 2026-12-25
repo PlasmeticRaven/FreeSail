@@ -1,12 +1,12 @@
 # Hand-over: package 138, from the first builder's session to a fresh one
 
-25 December 2026. The lead checks it before the first session stops. It is true of the commit 7deb8803.
+25 December 2026. The lead checks it before the first session stops. It is true of the commit ffecc705.
 
 Read first: `Brief-Package138.md` (this folder), then the reports named here. The register of faults is `docs/dev/CarriedForward-M7.md` (the lead's: do not edit it), and the trunk's copy is newer than this branch's. Read on the trunk too `docs/dev/MilestonePlan.md`, which says what is built now and what waits for a later gate.
 
 ## 1. Where the work stands
 
-- **The branch** is `claude/pkg-138`. **Two commits are named. 7deb8803** is carried fault 425 alone, one commit above the other, and rides the stage after the third. **f7c1300f** rides the third stage: this package's line with the ships session's joined line and the trunk of the second combined stage in it (29c4e423, over 7e5ae56e). This package's own last tip, 289d1f9c, is in it, and the two classes ruled on (cd548447).
+- **The branch** is `claude/pkg-138`. **Four commits are named, each one above the last:** **ffecc705** (carried fault 434, a checkpoint written of a ship is read), **09a4e0fe** (433, a captain seated again in an older checkpoint), **7deb8803** (425, a ship with nobody to command her in one), and **f7c1300f** rides the third stage: this package's line with the ships session's joined line and the trunk of the second combined stage in it (29c4e423, over 7e5ae56e). This package's own last tip, 289d1f9c, is in it, and the two classes ruled on (cd548447).
 - **The branch's head is not the tip.** The head is a merge that takes the branch on to the tip, and its message says which hash is named. Its files are the tip's to the byte, but for this page. The lead merges the named hash and never the head.
 - **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --stat <tip> HEAD` shows this page and nothing else; push. Look at it before the push and not after: where something was kept by a merge that changes no file (`-s ours`), git takes its files as dealt with, and a tip built above it merges without them. The head is then set to the tip's files by hand: `git read-tree -u --reset <tip>`, this page put back, and a commit that says so.
 - **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked.
@@ -23,7 +23,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - One commit a piece where it can be. A reader's must on a named tip is one commit above it, and the gate is run again there.
 - A fault that is the same on the trunk is told in one line, given a number and a gate by the lead, and not built now (`MilestonePlan.md`).
 - No whole run of your own: the combined stage's whole run is the gate (the lead, 25 December). The owner's leave for builders to start one stands in `docs/dev/OperationsRequests-2026-12-25.md`, on the trunk; ask the lead before using it.
-- A push to the branch starts the push check, and stops the one before it if that has not ended. Read every job's count and skips yourself, and send the lead its end. Where one was stopped or never began, the whole run stands in for it; a red one is never stood in for.
+- A push to the branch starts the push check, and stops the one before it if that has not ended; one whose head commit has `[skip ci]` in its message does neither, so commits can be sent up beside a running check and have their own after it. Read every job's count and skips yourself, and send the lead its end. Where one was stopped or never began, the whole run stands in for it; a red one is never stood in for.
 - No model's or maker's name or version in any file or commit body; a commit's own attribution lines are the one exception. No commit author set by hand.
 - Never skip, disable or weaken a test. A pin is moved only with the old beside the new and the reason in `TuningNotes.md`, and is passed by another reader.
 - Nothing under `freesail/physics/`. Ship files only by `tools/gen_ships.py`.
@@ -32,7 +32,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - They/them for the owner and any reader; a ship is "she". The loader's words are plain; what is served in play is in period words.
 - In a test: the rule under test is not checked by the function that chose the answer; no wall clock, sleep or unbounded loop. The slow mark goes only in `tests/conftest.py`, past 5 s on four loaded cores.
 - The commit that is named carries no `[skip ci]` in its message; every other push has it, in the message of its last commit (the lead, 25 December, 13:19).
-- Fault numbers are the lead's to give. Truths 7-997, 7-998 and 7-999 are this package's, and 7-1127 and 7-1128. A new truth is given a new number by the lead.
+- Fault numbers are the lead's to give. Truths 7-997, 7-998 and 7-999 are this package's, and 7-1127 to 7-1130. A new truth is given a new number by the lead.
 
 ## 3. Open faults, and what was tried
 
