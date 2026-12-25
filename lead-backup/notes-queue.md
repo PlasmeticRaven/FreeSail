@@ -3864,3 +3864,4 @@ Readers out. LOCAL: aefd, af7a, ac31. CLOUD: play reader (officer tip), chart pl
 - 10:54 fired door's reader deltas. 10:50 check-in handled; NEXT CHECK-IN 11:25 (trig_01VEQLkJ7rTpPLSghnDxg3zC).
 - Run 331 at 10:54: lint, browser plans, linux 0,1,4 green; nine running. Trunk check: 5/6 green.
 - 11:01: nudge 602 pushed (399 named 1d6a3639, beside the merged tip; play reader fired 10:59). NEXT NUDGE 603. NEXT FREE FAULT 404.
+- 11:00: VIEW READER V24 whole (commit c9542cfe on claude/reader-view-game-side): NOT YET on f957e798 by the ONE must already with 138 (left_out.py:279); measure met (scenes a, b, both plants); Windows test's mend still protects; no should, nothing for later. NOT YET IN THE RECORD (fold into nudge 603 with 138's new tip).
