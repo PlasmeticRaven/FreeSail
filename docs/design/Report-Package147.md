@@ -5514,10 +5514,14 @@ it moves the chart's fingerprint, so it goes with the next commit that does.
 | W | 11:00 | the same | 14.5 m | never |
 | N E | 02:00 | the same | 22.9 m | never |
 
-So four in six stop in the bay now, where on the first track they went in on the ebb and took the ground.
+So four in six stop in the bay now, where on the first track they went in on the ebb and took the ground. *These six are the player's own captain*, a ship in full
+detail from sea to anchor. The world's traders are not in the figure: the readers of this step sailed those. Of ten far passages ten came to an anchor in the road; of three
+merchantmen met near none reached it, for a ship that changes shape near the player in mid-approach is planned again from the sea mark (what is left of carried fault 135).
 
 *Two things she shows that are not hers,* carried by the lead: a captain who anchors in an outer road for his tide counts as in port, and did not go
-up on the next flood in 26 hours, as at any port (312); and the order to anchor waits behind the bracing of the yards and the lead (313).
+up on the next flood in 26 hours, as at any port (312); and the order to anchor waits behind the bracing of the yards and the lead (313). *What they cost here, by the chart's
+reader's sails:* of eleven captains who went up on the flood three took the ground at the road, two merchant brigs and a 74; and six who stopped in the bay in a
+north-westerly were still there at 40 hours.
 
 **Who can sail for her now.** Made under the guard: from Weymouth, Poole, Alderney, Plymouth and Falmouth, and from 25 of 30 places at
 sea. Out of her: for Falmouth and Plymouth. The rest are refused by the planner, which finds no way among the Channel Islands: to her
