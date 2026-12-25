@@ -288,6 +288,7 @@ def test_the_commodores_book_signals_a_straggler_and_she_makes_sail():
     assert len(others) >= 2
     made = [v.name for v in others if any("by the Harpy's signal" in words for _, words in v.story)]
     assert not made, made
+    assert not [v.name for v in others if any(h.book == "answer" for h in v.signals.flying)]
     w.run(11400)
     assert nancy.id not in sq.stragglers and "rule:straggler" not in sq.made
     assert off_station_m(w, sq)[nancy.id] <= Q.STATION_TOLERANCE_M

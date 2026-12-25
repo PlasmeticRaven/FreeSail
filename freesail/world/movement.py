@@ -563,6 +563,7 @@ NOT_FROM_THE_SHORE = frozenset(
         "heave the log",
         "heave the lead",
         "heave the deep sea lead",
+        "make her out",
         "set the reckoning to",
         "cut the boat adrift",
         "tow her with the boat",

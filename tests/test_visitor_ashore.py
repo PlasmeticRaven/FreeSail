@@ -386,6 +386,7 @@ def test_her_own_captain_gives_no_order_of_her_deck_from_the_quay():
         "short allowance",
         "whole allowance",
         "cut the boat adrift",
+        "make her out",
         "weigh",
     ):
         e = typed(w, line)
