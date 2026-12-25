@@ -1,0 +1,48 @@
+== puerto-de-naos: now 28.9636 -13.5352, 4.4 fm, least within 100 -7.5 m, 150 -7.5 m; the source 3-7 fm
+   swing 100: 520 m NE: 28.9668 -13.5313, 7.2 fm, least 6.2 m
+   swing 150: 560 m NE: 28.9671 -13.5310, 6.3 fm, least 6.0 m
+== bougie-road: now 36.7560 5.1021, 7.3 fm, least within 100 -0.4 m, 150 -0.4 m; the source 5.5-7.3 fm
+   swing 100: 620 m E: 36.7550 5.1089, 6.9 fm, least 6.2 m
+   swing 150: 700 m ESE: 36.7545 5.1097, 7.5 fm, least 6.4 m
+== boulogne-road: now 50.7316 1.5640, 3.6 fm, least within 100 -0.4 m, 150 -0.4 m; the source 4-6.5 fm
+   swing 100: 120 m W: 50.7317 1.5623, 5.1 fm, least 6.4 m
+   swing 150: 140 m WNW: 50.7322 1.5622, 5.5 fm, least 6.2 m
+== porto-de-cabras: now 28.4958 -13.8528, 5.5 fm, least within 100 -2.0 m, 150 -2.0 m; the source 5-8 fm
+   swing 100: 100 m ESE: 28.4955 -13.8518, 5.7 fm, least 6.6 m
+   swing 150: 140 m SE: 28.4951 -13.8516, 6.4 fm, least 6.2 m
+== ceuta-road: now 35.8953 -5.3145, 5.4 fm, least within 100 0.4 m, 150 0.1 m; the source 7.3-12.8 fm
+   swing 100: 140 m NNE: 35.8964 -5.3138, 7.4 fm, least 7.5 m
+   swing 150: 180 m NNE: 35.8967 -5.3135, 7.9 fm, least 7.5 m
+== djidjelli-anchorage: now 36.8283 5.7757, 5.7 fm, least within 100 -0.2 m, 150 -0.2 m; the source 8.9-10.7 fm
+   swing 100: 80 m NNE: 36.8290 5.7760, 8.7 fm, least 7.2 m
+   swing 150: 640 m N: 36.8340 5.7744, 8.7 fm, least 11.3 m
+== lampedusa-harbour: now 35.4978 12.6015, 5.4 fm, least within 100 -4.4 m, 150 -4.4 m; the source 5-6 fm
+   swing 100: 360 m SSW: 35.4949 12.5997, 6.2 fm, least 6.2 m
+   swing 150: 620 m SSE: 35.4927 12.6043, 5.1 fm, least 9.3 m
+== lipari-anchorage: now 38.4710 14.9559, 10.1 fm, least within 100 -1.2 m, 150 -1.2 m; the source 12-14 fm
+   swing 100: 360 m SE: 38.4685 14.9586, 12.1 fm, least 22.1 m
+   swing 150: 360 m SE: 38.4685 14.9586, 12.1 fm, least 11.2 m
+== belem-road: now 38.6927 -9.2044, 7.2 fm, least within 100 -1.8 m, 150 -1.8 m; the source 13.7-16.4 fm
+   swing 100: 580 m SSE: 38.6883 -9.2010, 13.4 fm, least 22.2 m
+   swing 150: 580 m SSE: 38.6883 -9.2010, 13.4 fm, least 21.8 m
+== marsaxlokk: now 35.8322 14.5539, 5.4 fm, least within 100 -1.9 m, 150 -1.9 m; the source 5-15 fm
+   swing 100: 120 m SW: 35.8315 14.5529, 6.1 fm, least 6.3 m
+   swing 150: 180 m SW: 35.8310 14.5525, 7.3 fm, least 8.7 m
+== milazzo-road: now 38.2170 15.2480, 19.7 fm, least within 100 -0.6 m, 150 -0.6 m; the source 22-28 fm
+   swing 100: 260 m E: 38.2166 15.2509, 21.8 fm, least 19.1 m
+   swing 150: 260 m E: 38.2166 15.2509, 21.8 fm, least 11.6 m
+== rosas-road: now 42.2566 3.1783, 4.2 fm, least within 100 0.9 m, 150 -0.0 m; the source 7.3-9 fm
+   swing 100: 400 m SSW: 42.2531 3.1770, 7.1 fm, least 9.0 m
+   swing 150: 400 m SSW: 42.2531 3.1770, 7.1 fm, least 8.1 m
+== santa-cruz-de-la-palma-road: now 28.6820 -17.7610, 17.5 fm, least within 100 -2.2 m, 150 -2.2 m; the source 15-20 fm
+   swing 100: 80 m SSW: 28.6813 -17.7613, 20.0 fm, least 20.2 m
+   swing 150: 340 m ENE: 28.6832 -17.7578, 19.5 fm, least 18.4 m
+== scilla-anchorage: now 38.2535 15.7100, 8.0 fm, least within 100 -0.5 m, 150 -0.5 m; the source 9-15 fm
+   swing 100: 80 m N: 38.2542 15.7100, 11.0 fm, least 8.6 m
+   swing 150: 120 m N: 38.2546 15.7100, 13.0 fm, least 6.7 m
+== santa-maria-ustica: now 38.7065 13.1960, 7.7 fm, least within 100 -1.5 m, 150 -1.5 m; the source 4-8 fm
+   swing 100: none within 1300 m
+   swing 150: none within 1300 m
+== villefranche-road: now 43.7040 7.3137, 9.7 fm, least within 100 -22.3 m, 150 -22.3 m; the source 8-18 fm
+   swing 100: 140 m SE: 43.7033 7.3151, 9.9 fm, least 17.0 m
+   swing 150: 180 m SE: 43.7030 7.3155, 10.0 fm, least 16.3 m
