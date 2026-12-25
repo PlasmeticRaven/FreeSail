@@ -1193,3 +1193,79 @@ def test_a_far_ship_whose_captain_is_paused_is_not_traded_sailed_or_put_out(inte
     assert crew.shape == "full" and crew.agents["captain"] is h
     w.run(120)
     as_she_was()
+
+
+def _drawn_and_held(station="captain"):
+    """A ship the business drew, asleep far from us, a model at `station` in her: (the world, her
+    body, her World, the harness)."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import captain as captain_station
+    from freesail.agents.agent import officer as officer_station
+
+    w = world_at(49.5, -5.5, business="on")
+    live = {v.id: v for v in w.vessels.vessels}
+    ours = [live[d.id] for d in w.business.drawn if d.id in live]
+    v = next(v for v in ours if v.brain is not None and v.brain.intent.kind == "trade")
+    _, crew = K.station_world(w, v.name)
+    make = captain_station if station == "captain" else officer_station
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, make(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    return w, v, crew, h
+
+
+@pytest.mark.parametrize("how", ["steer west", "heave to", "paused", "an officer"])
+def test_a_ship_with_a_station_held_in_her_is_not_put_out_at_the_regions_edge(how):
+    """Carried fault 399 (nudge 599). A model captain steered his brig, which the business had
+    drawn, over the region's edge: fourteen minutes on she was out of the world, with nothing said
+    to him, and his station stood as held in a ship that was not there. For the player's own ship
+    there is no edge. She sails on, or lies there; when he lets go she is the business's again."""
+    from freesail.world.business import Position
+
+    w, v, crew, h = _drawn_and_held("officer" if how == "an officer" else "captain")
+    south, _north, west, _east = w.business.bounds
+    v.position = Position(49.2, west - 0.06)
+    assert not w.business.inside(v.position, 1.0)
+    if how in ("steer west", "heave to"):
+        assert crew.submit(how, actor="the captain").kind in ("helm.set", "ship.hove_to")
+    else:
+        v.plan = [("to", Position(49.2, west - 2.0), "a course W")]
+    if how == "paused":
+        h.pause("a test")
+    drawn = next(d for d in w.business.drawn if d.id == v.id)
+    w.run(1200)
+    assert not v.done and v in w.vessels.vessels and v.id in w.hulls and not drawn.ended
+    v.plan = []  # her course run out, out there
+    w.run(180)
+    assert not v.done and v in w.vessels.vessels and not drawn.ended
+    h.stand_down("enough", by="its own word")
+    v.plan = [("to", Position(49.2, west - 2.0), "a course W")]
+    w.run(180)
+    assert v.done and drawn.ended == "left at the edge" and v.id not in w.hulls
+
+
+@pytest.mark.parametrize(
+    "intent", ["bound for Brest", "trade 40 tons of tin from Falmouth to Brest"]
+)
+def test_a_voyage_done_under_an_officer_puts_no_ship_out_till_he_lets_go(intent, monkeypatch):
+    """The business's other road (nudge 599): a passage ended in her port, or a trader with no
+    cargo home, was gone from the sea with a model officer stationed in her."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, reply
+    from freesail.agents.agent import officer as officer_station
+    from freesail.world import business
+
+    monkeypatch.setattr(business, "transact", lambda *_a: False)  # no cargo worth the carrying
+    w = hove_to_world()
+    at = w.ports.ports["brest"].anchorage.position
+    v = put(w, "merchant brig", "britain", at, "bound for Brest", intent, name="Nancy")
+    _, crew = K.station_world(w, "Nancy")
+    policy = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+    h = Harness(crew, officer_station(policy, 10**6, world=crew), Fake([reply("")], loop=True))
+    h.start()
+    w.run(180)
+    v.brain._state_entered = -(10**6)  # her business done, and her wait out
+    w.run(300)
+    assert v.brain.intent.done and not v.done and v in w.vessels.vessels
+    h.stand_down("enough", by="its own word")
+    w.run(180)
+    assert v.done and v not in w.vessels.vessels

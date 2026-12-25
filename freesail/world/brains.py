@@ -950,7 +950,7 @@ class FarCaptain(Judgement):
             if self.role == "fisherman":
                 self._land_the_catch(port)
             self.intent.done = True
-            self.vessel.done = True
+            self.vessel.put_out()
             return
         if self.intent.kind == "trade" and port == self.intent.destination:
             if self._ready_for_sea(p):
@@ -965,7 +965,7 @@ class FarCaptain(Judgement):
                     self._enter("on passage")
                     return
                 self.intent.done = True
-                self.vessel.done = True
+                self.vessel.put_out()
             return
         if self._ready_for_sea(p):
             self._departing = port
