@@ -162,6 +162,7 @@
   // each deck strip is sorted this much farther than its middle (judgement); a lower mast's foot,
   // standing on one, sorts nearer than it (package 90, nudge 97: `buildSkeleton`, `sortDepth`).
   var DECK_BEHIND_M = 0.5;
+  var EYE_ABOVE_DECK_M = 1.65, CLEAR_OF_MAST_M = 1.5; // the view from her deck (judgement)
   var FOOT_ON_DECK_M = 0.05; // a mast's foot within this of a deck strip's height stands on it
   var FOOT_CLEAR_M = 0.01; // and sorts at least this much nearer than it (judgement)
   // Each deck's strake of ports drawn as a band, from the sill up the port's depth: optional,
@@ -2714,6 +2715,31 @@
       if (best === null || z > best) best = z;
     });
     return best;
+  }
+
+  /** Where the eye stands in the view from her deck (a pilot; the owner, V-g61: "at head height on
+   *  the quarterdeck, approximately where a wheel might be, or slightly abaft the middle of the
+   *  ship"): {at: [x, 0, z] in her own axes, `EYE_ABOVE_DECK_M` over the deck there; half: her half
+   *  breadth there, for an eye taken to the rail}. The middle of the open quarterdeck (before the
+   *  roundhouse where she has one); with none, half way from amidships to her upper deck's after
+   *  end; and `CLEAR_OF_MAST_M` before any mast that stood nearer. `poop`: on the roundhouse's deck
+   *  where she has one, to look astern over what hides it from her quarterdeck. */
+  function deckStand(graph, poop) {
+    var hull = graph.hull, p = drawnProfile(hull), decks = (p && p.decks_m) || {}, x, z;
+    var ends = function (w) {
+      var d = decks[w];
+      return d && d.length ? [d[0][0], d[d.length - 1][0]] : null;
+    };
+    var qd = ends("quarterdeck"), house = ends("roundhouse"), upper = ends("upper");
+    if (poop && house) x = (house[0] + house[1]) / 2;
+    else if (qd) x = (Math.max(qd[0], house ? house[1] : -Infinity) + qd[1]) / 2;
+    else x = 0.5 * (upper ? upper[0] : -hull.length_waterline_m / 2);
+    graph.spars.forEach(function (s) {
+      if (s.class === "mast" && Math.abs(x - s.x_m) < CLEAR_OF_MAST_M) x = s.x_m + CLEAR_OF_MAST_M;
+    });
+    z = p ? deckAt(p, x) : null;
+    if (z === null) z = hull.deck_height_m || 1.5;
+    return { at: [x, 0, z + EYE_ABOVE_DECK_M], half: p ? lineAt(p.breadth_m, x, 2) : hull.beam_m / 2 };
   }
 
   /** A lower mast's foot on the drawn deck: the height at which its rake line (`xAt`) meets
@@ -5526,6 +5552,7 @@
 
   return {
     buildSkeleton: buildSkeleton,
+    deckStand: deckStand,
     project: project,
     pathData: pathData,
     leewardFacing: leewardFacing,
