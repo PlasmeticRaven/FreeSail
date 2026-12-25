@@ -281,6 +281,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
             return None
+        if self._waits_as and fn.__name__ == "start":
+            self._take_its_turn()  # at its station, before its first act is written there
         world = self.world
         frames = _frames(world)
         if frames is None or self.conversation or world.agents.get(self.station.name) is not self:

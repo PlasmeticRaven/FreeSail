@@ -1026,10 +1026,12 @@ class Harness:
     def start(self) -> None:
         """Take the station now: the brief as the one operator turn, the first sample."""
         world = self.world
-        if self._waits_as:
-            self._take_its_turn()
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
+        if self._start_at is not None:
+            # made at the start of a replay, and seated now: the book of whoever holds the station
+            # now, as in play, and not of who held it then
+            self.journal = journal_of(world, self.station.name)
         self._start_at = None
         # its number among every station's replies and acts from outside the loop (package
         # 138): a door seats a station between two ticks, and a replay seats it there
@@ -1433,7 +1435,6 @@ class Harness:
             note_parting(world, tick, "its station was held when it was seated", name)
             world.agents[f"{name}, the seat before"] = world.agents.pop(name)  # nothing is lost
         world.agents[name] = self
-        self.journal = journal_of(world, name)
         self._seen_log = self._sample_seen = len(world.log)
         self._wait_from = (len(world.log), world.clock.stamp())
         self._latest = self._horizon = (len(world.log), {})

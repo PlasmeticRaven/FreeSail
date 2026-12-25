@@ -202,3 +202,66 @@ def test_the_harbour_begins_a_session_at_our_watch_while_its_first_has_a_prize(t
     assert h.agent.released and not other.agent.released
     desk.close_harbour_mcp(second)
     assert other.agent.released
+
+
+@pytest.mark.slow
+def test_a_prizes_captain_and_our_watch_have_each_a_book_and_every_act_by_every_road(tmp_path):
+    """The journals' reader on 24eda90b (nudge 544). One seat has the prize and another our watch,
+    which nobody is bound to: they wrote in one book, each read the other's notes, and a load by the
+    transcripts split it otherwise. And the second's seating was in no act of a game so loaded,
+    played on and saved again: another build would have refused that save."""
+    from freesail.agents import tools
+    from tests.test_prizes import _frigate
+
+    w, watch = _frigate(7), "officer of the watch"
+    w.submit("heave to")
+    w.world_order('ship: a merchant brig "X" of France at 49 30 N 5 29 W, bound for Brest')
+    w.world_order('ship "X": intent bound for Brest')
+    w.run(61)
+    w.world_order('ship "X": order heave to for a watch')
+    w.run(120)
+    w.world_order('ship "X": order strike the colours')
+    w.run(5)
+    w.world_order(f"person: Mr Ward comes aboard as {watch}")
+    desk = _desk(tmp_path, w)
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    one = w.own.agents[watch]
+    one.door_act("journal", "ONE's note, on our watch", "")
+    assert w.submit("take possession of her").kind == "prize.taken"
+    hull = w.vessels.find("X").crew
+    assert hull.agents["captain"] is one
+    desk.station(watch, {"model_name": WEIGHTS, "door": "api"})
+    two = w.own.agents[watch]
+    assert two is not one
+
+    def write(g, n: int) -> None:
+        there = next(h for h in g.hulls.values() if "captain" in h.agents)
+        there.agents["captain"].door_act("journal", f"ONE's note {n}, in the prize", "")
+        g.own.agents[watch].door_act("journal", f"TWO's note {n}, on our watch", "")
+        g.run(30)
+
+    def books(g) -> list[list[str]]:
+        there = next(h for h in g.hulls.values() if "captain" in h.agents)
+        seats = there.agents["captain"], g.own.agents[watch]
+        assert seats[0].journal is not seats[1].journal
+        assert "TWO" not in str(tools.call(there, "captain", "read_journal", {}))
+        assert "ONE" not in str(tools.call(g.own, watch, "read_journal", {}))
+        return [[e.text for e in s.journal.entries if "note" in e.text] for s in seats]
+
+    write(w, 1)
+    written = books(w)
+    assert [len(b) for b in written] == [2, 1]
+    path = tmp_path / "one.json"
+    replay.save_to_file(w, path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    games = {"checkpoint": replay.load_report(path, ship_factory)[0]}
+    for road in (replay.BY_ACTS, replay.BY_TRANSCRIPT):
+        games[road] = replay.replay(data, ship_factory, road=road)
+    for road, g in games.items():
+        assert books(g) == written, road
+        assert not g.__dict__.get("replay_partings"), road
+        # played on and saved again: every act of both is in it, and another build opens it by them
+        write(g, 2)
+        again = json.loads(json.dumps(g.save()))
+        assert all(r["acts"] for r in replay.agent_records(again)), road
+        assert books(replay.replay(again, ship_factory, road=replay.BY_ACTS)) == books(g), road
