@@ -596,7 +596,8 @@ def test_the_tool_says_what_a_picture_is_of_and_that_not_every_game_draws_from_t
         "It is what is seen from where you stand in her (",
         "with orbit, the ship herself, whole, from off her",
         "Not every game draws the view from the deck",
-        "every picture is from off her, and focused_on and glass are refused, in words",
+        "where it cannot be drawn, and from a boat, the picture is from off her, and focused_on "
+        "and glass are refused, in words",
         "The words with a picture say which it is",
     ):
         assert said in tool.description
@@ -960,6 +961,57 @@ def test_a_picture_from_her_deck_is_never_todays_seen_from_off_her(
     finally:
         losing.canvas.none = ""
         losing.canvas.lose = None
+
+
+@pytest.mark.parametrize(
+    "lose, none, why",
+    [
+        (None, "ever", "no WebGL2"),
+        (("draw", 0, 5, 2), "", "its context was lost"),
+    ],
+    ids=["none ever", "lost twice"],
+)
+def test_a_deck_that_was_nobodys_word_and_cannot_be_drawn_is_from_off_her(
+    with_a_brig, losing, lose, none, why
+):
+    """The view's reader on 6ba57cb6 (the lead's nudge 761): a call with nothing more said had a
+    picture from off her in such a game, and with the deck its default had none. It has it again,
+    and its words say so. A picture asked from the deck by name is refused, never from off her
+    (carried fault 427), and the refusal says how she can be had."""
+    from freesail.agents import tools
+
+    w = with_a_brig
+    P.set_painter(w, losing)
+
+    def ask(**args: str) -> Any:
+        losing.canvas.lose = lose
+        return tools.call(w, "captain", "ship_view", args)
+
+    def seen(got: Any) -> np.ndarray:
+        return _pixels(losing.get(got["picture"]["id"]).data)
+
+    try:
+        losing.canvas.none = none
+        for args, side in (({}, "abeam to leeward"), ({"facing": "270"}, "the larboard beam")):
+            got, by_name = ask(**args), ask(orbit="yes", **args)
+            assert "picture" in got, (got, losing.canvas.last_error)
+            assert got["words"].startswith(f"The ship as the viewer shows her, seen from {side}, ")
+            assert "What is seen from her deck could not be drawn, so she is shown from" in str(got)
+            assert why in losing.record(got["picture"]["id"])["deck_undrawn"]
+            # the same picture as the orbit's by name, which says nothing of the deck
+            assert np.abs(seen(got) - seen(by_name)).max() <= 1.0
+            assert "could not be drawn" not in by_name["words"]
+        for args in ({"from_deck": "yes"}, {"focused_on": "the brig"}, {"glass": "low"}):
+            got = ask(**args)
+            assert "picture" not in got and got["readings"], got
+            assert got["words"].startswith(P.UNDRAWN_WORDS + ", so there is no picture of what is")
+            assert got["words"].endswith(
+                "Ask with orbit, and with nothing to look at, for the ship from off her."
+            )
+    finally:
+        losing.canvas.none = ""
+        losing.canvas.lose = None
+        P.set_painter(w, None)
 
 
 @pytest.fixture(scope="module")

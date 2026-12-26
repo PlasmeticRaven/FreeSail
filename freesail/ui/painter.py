@@ -356,6 +356,9 @@ def _on_the_bow(deg: int) -> str:
     return f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}"
 
 
+# with a picture from off her, where the one from the deck was the default and could not be drawn
+NOT_FROM_THE_DECK = "What is seen from her deck could not be drawn, so she is shown from off her."
+
 # what a seat is told where a fault of the game's own kept its picture from being made
 FAULT_WORDS = "The picture could not be made, by a fault in the game and not in what was asked"
 
@@ -411,15 +414,24 @@ class Painter:
         tool's thread with the World's lock held: her data are read here, and the canvas only
         draws them. The lock is the caller's (a door's call, or the clock's own tick for a seat it
         samples) and is held until the picture is drawn or given up, `wait_s` or `gl_wait_s` at
-        most, because the tool's answer is made whole within the call that reads for it.
+        most (and `wait_s` more for one from off her where the deck's could not be drawn), because
+        the tool's answer is made whole within the call that reads for it.
 
         A seat of the driver's own is sampled within the clock's tick, so that a fault raised
         here would end the clock and the game with it, whichever reading met it: her snapshot,
         a ship in sight's drawing, the coast's asking or the chart (step 9's reader; the lead's
         nudge 294). Whatever it is, the seat is told in words that there is no picture, and
         `last_fault` keeps it for the owner, said once on the server's own window."""
+        from freesail.agents.pictures import UNDRAWN_WORDS
+
         try:
-            return self._paint_for(world, seat, view, facing, stamp, span, aim)
+            made = self._paint_for(world, seat, view, facing, stamp, span, aim)
+            if made == UNDRAWN_WORDS and aim and aim.get("unasked"):
+                # the deck was the default and nobody's word, and its page cannot draw it (no WebGL2
+                # to be had, or its drawing lost twice): she is drawn from off her, as she was
+                # before it was the default, by the plain picture, which wants none (nudge 761)
+                made = self._paint_for(world, seat, view, facing, stamp, span, undrawn=True)
+            return made
         except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
             fault = f"{type(e).__name__}: {e}"[:500]
             if fault != self.last_fault:
@@ -436,7 +448,10 @@ class Painter:
         stamp: str,
         span: str,
         aim: dict[str, Any] | None = None,
+        undrawn: bool = False,
     ) -> Any:
+        """`paint_for`'s own; `undrawn` where the view from the deck could not be drawn: the plain
+        picture of her from off her, whose words say so."""
         from freesail.agents import pictures as P
         from freesail.agents.agent import DIRECTOR
         from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
@@ -447,7 +462,7 @@ class Painter:
         why = held() if held is not None else ""
         if why:
             return why
-        deck = bool(aim and aim.get("deck"))
+        deck, gl = bool(aim and aim.get("deck")), view == P.SHIP and self.gl and not undrawn
         deg, said = P.facing_of("" if deck else facing) if view == P.SHIP else (None, "")
         span = span if view == P.CHART else ""
         hull = seat.hull if seat.hull is not None else world.own
@@ -477,7 +492,7 @@ class Painter:
                 # id reaches a picture; the director keeps the true ids, as at `tools.call`
                 snap = sail_keys.served(world, snap)
             drawing = ship_drawing(world) if view == P.SHIP else None
-            if view == P.SHIP and self.gl:
+            if gl:
                 # what the WebGL picture draws besides her, read here with her snapshot (step 9):
                 # each ship in sight's drawing by her key, and where the coast is read from
                 for s in snap.get("ships") or []:
@@ -509,7 +524,7 @@ class Painter:
             "max_bytes": P.MAX_BYTES,
             "chart_key": "",
         }
-        if view == P.SHIP and self.gl:
+        if gl:
             request["gl"] = True
             request["graphs"] = graphs
             request["coast"], coast_fault = _coast_read(asked)
@@ -528,7 +543,6 @@ class Painter:
             request["chart_key"] = key
             if self.canvas.wants_chart(key):
                 request["chart"] = queries.chart_block(world)
-        gl = view == P.SHIP and self.gl
         made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
         if isinstance(made, str):
             return made
@@ -557,13 +571,17 @@ class Painter:
             hull=seat.hull_id,
             station=seat.station,
             from_deck=deck,
-            about=" ".join(x for x in (_about(framed, deck, in_sight), _own_canvas(framed)) if x),
+            about=NOT_FROM_THE_DECK
+            if undrawn
+            else " ".join(x for x in (_about(framed, deck, in_sight), _own_canvas(framed)) if x),
         )
         with self._lock:
             self._kept[pid] = pic
             self._records[pid] = dict(made.get("record") or {})
             if coast_fault:
                 self._records[pid]["coast_fault"] = coast_fault
+            if undrawn:
+                self._records[pid]["deck_undrawn"] = getattr(self.canvas, "last_error", "")
             while len(self._kept) > P.KEPT:
                 old, _ = self._kept.popitem(last=False)
                 self._records.pop(old, None)
@@ -659,6 +677,8 @@ class Chromium:
         return STOPPED_WORDS
 
     def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
+        from freesail.agents.pictures import UNDRAWN_WORDS
+
         with self._lock:
             if self._thread is None:
                 self._thread = threading.Thread(
@@ -698,7 +718,7 @@ class Chromium:
         except Exception as e:  # noqa: BLE001 - kept for the owner, not handed to a model
             first = str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__
             self.last_error = first[:500]
-            return "The painter could not draw it: its page failed to draw this picture"
+            return UNDRAWN_WORDS
 
     def close(self) -> None:
         with self._lock:

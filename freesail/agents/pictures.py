@@ -270,6 +270,10 @@ def painter_of(world: Any) -> Painter | SeatPainter | None:
     return _PAINTERS.get(world_of(world))
 
 
+# What the painter says of a picture its page failed at.
+UNDRAWN_WORDS = "The painter could not draw it: its page failed to draw this picture"
+
+
 def draws_from_deck(world: Any) -> bool:
     """Whether the World's painter draws what is seen from her own deck (`--picture orbit`)."""
     return bool(getattr(painter_of(world), "orbit", None))

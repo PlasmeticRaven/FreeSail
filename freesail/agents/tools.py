@@ -1554,11 +1554,14 @@ def _picture(
         # picture says so and gives them (`pictures.not_shown`); one that shows it drops them
         return {"picture": made.note(), "words": made.words(), "readings": shown}
     what = "the chart" if view == P.CHART else f"the ship seen from {said}"
+    other = ""
     if aim:
         what = "what is seen from her deck" if aim.get("deck") else "her with it beyond"
+        if made == P.UNDRAWN_WORDS:
+            other = " Ask with orbit, and with nothing to look at, for the ship from off her."
     return {
         "words": f"{made}, so there is no picture of {what}; the readings it would have "
-        "shown, in words, instead.",
+        f"shown, in words, instead.{other}",
         "readings": shown,
     }
 
@@ -1604,8 +1607,9 @@ def ship_view(
     What is seen from where he stands in her is what a picture is of, and the ship from off her is
     had by `orbit` (the owner, 26 December 2026, on carried fault 278: "From the deck as default,
     orbit available and described in the order description."). A game whose painter draws no view
-    from the deck gives her from off her, as it did. `from_deck` is the word a call had for the
-    deck before it was the default, answered still."""
+    from the deck gives her from off her, as it did, and so does one whose browser fails at the
+    deck's, where the deck was not asked for by name (the lead's nudge 761). `from_deck` is the word
+    a call had for the deck before it was the default, answered still."""
     from freesail.agents import pictures as P
     from freesail.world import knowledge, stands
 
@@ -1632,7 +1636,7 @@ def ship_view(
     deck = not off and (more or (P.draws_from_deck(world) and not afloat))
     aim: dict[str, Any] | None = None
     if deck or focused:
-        aim = {"deck": deck, "focused_on": focused_on, "glass": glass}
+        aim = {"deck": deck, "focused_on": focused_on, "glass": glass, "unasked": not more}
         if deck and not afloat:
             # from where he stands (package 135, the deck view's places)
             aim["stand"] = stands.served(world, stands.where(world, senses.person, station))
@@ -2005,10 +2009,10 @@ TOOLS: dict[str, Tool] = {
             "her forecastle, the tops, the lookout's masthead), at a man's height; with orbit, "
             "the ship herself, whole, from off her, where you look past her, so that a ship to "
             "starboard is seen from the larboard side. Not every game draws the view from the "
-            "deck, by how its owner started it: in one that does not, and from a boat, every "
-            "picture is from off her, and focused_on and glass are refused, in words. The words "
-            "with a picture say which it is; where she cannot be drawn, the readings it would "
-            "have shown, in words. "
+            "deck, by how its owner started it or by what it is drawn with: where it cannot be "
+            "drawn, and from a boat, the picture is from off her, and focused_on and glass are "
+            "refused, in words. The words with a picture say which it is; where she cannot be "
+            "drawn at all, the readings it would have shown, in words. "
             "A picture is a book that stays until you put it back: journal what it showed, "
             "then shelve it with a note, and its line keeps the note and the time it was "
             "open; ask again for a fresh one.",
