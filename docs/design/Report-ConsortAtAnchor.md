@@ -27,9 +27,21 @@ says it of the Raven.
 - entering the state `at anchor`, a ship put her anchor by as the plan to go on with, and weighed to her
   anchor again (`resolve_state`). What was put by as she anchored is kept.
 
+**Whether she rides at an anchor is said by the body that sails her, both ways** (the officer's reader's
+must on d5307c25: a brig met at anchor, left, weighed asleep, and met again under nine sails with her best
+bower on the ground):
+
+- waking, a ship whose far body rides at no anchor has none down (`command.weighed_as_she_slept`);
+- going to sleep, one that weighed since she was met is not at her anchor still: her far plan kept it, and
+  she stood where she was and was laid at an anchor when met again (`crews.demote`);
+- weighing asleep with nothing put by, she had a plan of none, which is a voyage over, and a ship out of the
+  world: her plan is laid afresh (`signals.py`; the director's hand in `crews.py` did it already).
+- **An edge, left:** put to sleep in the minutes her anchor is being catted, and anchored asleep, her hands
+  finish the catting as she wakes, and she is under way.
+
 **Played now,** far off and at full detail: two hours in the road and she has not moved a hundred metres;
 our boat takes Mr Pearce to her and fetches him home; at `make the signal to weigh` she weighs, and is in
-the world still. `tests/test_consort_at_anchor.py`, six.
+the world still. `tests/test_consort_at_anchor.py`, eight.
 
 **Beside it, not built:** `hail the Raven: come to an anchor` brings back her name and port and does
 nothing (package 151's: a captain who can be asked). In `tender` as shipped, `keep station on the Amazon`

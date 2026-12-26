@@ -573,6 +573,16 @@ def _metres(a: Any, b: Any) -> float:
     return float(bearing_and_distance(a, b)[1])
 
 
+def weighed_as_she_slept(hull: Any) -> None:
+    """A ship woken whose far body rides at no anchor: any of hers marked down was weighed while
+    she slept, a state (the officer's reader's must on the anchoring, 26 December 2026)."""
+    from freesail.ship.parts import AnchorState, ground_tackle
+
+    tackle = ground_tackle(hull.ship)
+    anchors = list(tackle.anchors) if tackle is not None else []
+    _weighed_out_of_reach([a for a in anchors if a.state is AnchorState.DOWN])
+
+
 def _weighed_out_of_reach(anchors: list[Any]) -> None:
     """Anchors marked down on ground out of her reach, weighed as her far body left her: at
     the bows, the cable in, a state (no evolution)."""
