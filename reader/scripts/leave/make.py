@@ -35,6 +35,24 @@ if c=='visit': visit(); say(G); say('tell the officer of the watch to set the ro
 elif c=='own': follow('X'); say(G)
 elif c=='both': follow('X'); say(G2); follow('the ship'); visit(); say(G)
 elif c=='both5': follow('X'); say(G2); w.run(5); follow('the ship'); visit(); say(G)
+elif c=='offthen':   # one second: off in the boat, and then a word to her officer
+    say(f'send the boat to the X with {me.name}'); print('   me',me.hull,me.where,me.aboard); follow('X'); say(G)
+elif c=='offrun':    # the same, ten seconds after the boat went
+    say(f'send the boat to the X with {me.name}'); w.run(10); print('   me',me.hull,me.where,me.aboard); follow('X'); say(G)
+elif c=='busyboth':   # as `both`, with another order to our own ship first in that second
+    say('heave the log'); follow('X'); say(G2); follow('the ship'); visit(); say(G)
+elif c=='busysent':   # another order first, then the boat, then the word, in one second
+    say('heave the log'); say(f'send the boat to the X with {me.name}'); follow('X'); say(G)
+elif c=='offtold':    # off in the boat, and in that second a `tell`
+    say(f'send the boat to the X with {me.name}'); follow('X'); say('tell the officer of the watch to set the royals')
+elif c=='offlate':    # off in the boat; in that second an order more to our own ship, and then the word
+    say(f'send the boat to the X with {me.name}'); say('heave the log'); follow('X'); say(G)
+elif c=='gig':        # following her a word; then down into our own boat, in one second
+    follow('X'); say(G2); follow('the ship'); say('go to the boat'); print('   me',me.hull,me.where)
+elif c=='gigthen':    # down into our own boat, and then the word
+    say('go to the boat'); print('   me',me.hull,me.where); follow('X'); say(G)
+elif c=='comeback':   # aboard her, asks for her boat home; and a word in the same second
+    visit(); say('come aboard'); say(G)
 elif c=='home': visit(); say(G); home()
 elif c=='homeown': visit(); home(); follow('X'); say(G)
 elif c=='dine':       # her captain asked to dinner in our boat, and sent home in it; then a word from our own deck
