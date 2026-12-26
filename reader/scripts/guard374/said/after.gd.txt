@@ -1,0 +1,227 @@
+hold
+
+>>>>> 7200
+tick 7200
+Scenario: lapalma night-s (/tmp/claude-0/s/747709406941/scratchpad/g3/b/lp90-20-90.yaml).
+She starts at 28° 41' N, 17° 41' W, on the chart of atlantic-east.
+The weather: From E, 12 knots (a moderate breeze) at 00:00 on 12 June, the air neutral, steady;
+  to E, 12 knots (a moderate breeze) at 12:00 on 13 June.
+The systems (the sky and the glass):
+  the high (high, radius 1500 km): 1026 hPa at 00:00, 1026 hPa at 00:00, 1 waypoints.
+She carries a glass.
+The master takes the noon sight with an octant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of spain.
+The purse holds £200.
+The ports: santa-cruz-de-la-palma.
+* First watch, 8 bells (20:00)  lapalma night-s. Wind E, 12 knots, a moderate breeze. Heading W (270°).
+  First watch, 8 bells (20:00)  Order not carried out ('set plain sail'): You are in the cabin; go on deck to give an order of the deck.
+FreeSail console. Seed 7. First watch, 8 bells (20:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 7200
+  First watch (20:05)  Hands to the foresail halyards and outhaul.
+  First watch (20:05)  Only seven hands to the mainsail; the rest are setting the foresail.
+  First watch (20:05)  Hands to the mainsail halyards and outhaul.
+* First watch (20:05)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (20:05)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  First watch (20:05)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  First watch (20:05)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  First watch (20:06)  Cast off the gaskets and cleared away the brails of the foresail.
+  First watch (20:06)  Cast off the gaskets and cleared away the brails of the mainsail.
+  First watch (20:06)  Two yards to be braced to the wind, 166° astern, a little on the starboard quarter; the braces wait for hands: the watch is setting the foresail and the mainsail.
+* First watch (20:06)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  First watch (20:06)  Not hands enough on deck to brace the fore topgallant yard; the watch is setting the foresail and the mainsail.
+  First watch (20:08)  Pitching a little.
+* First watch (20:08)  Set the foresail.
+  First watch (20:08)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  First watch (20:08)  Hands aloft to loose the fore topsail.
+* First watch (20:10)  Set the mainsail.
+  First watch (20:10)  Only seven hands to the fore topgallant; the rest are setting the fore topsail.
+  First watch (20:10)  Hands aloft to loose the fore topgallant.
+  First watch (20:10)  Laid aloft and loosed the fore topsail.
+* First watch (20:11)  Not hands enough on deck to heave the lead; the watch is setting the fore topsail and the fore topgallant.
+  First watch (20:13)  Laid aloft and loosed the fore topgallant.
+* First watch (20:13)  Set the fore topsail.
+  First watch (20:13)  Clear away the fore staysail; man the halyards.
+  First watch (20:13)  Only four hands to the jib; the rest are setting the fore topgallant and the fore staysail.
+  First watch (20:13)  Clear away the jib; man the halyards.
+* First watch (20:15)  Set the fore staysail.
+  First watch (20:15)  Only six hands to the fore topsail yard; the rest are setting the fore topgallant and the jib.
+* First watch (20:16)  Set the jib.
+  First watch (20:16)  Only four hands to the fore topgallant yard; the rest are setting the fore topgallant and bracing the fore topsail yard.
+  First watch (20:16)  A hand into the chains with the lead.
+* First watch (20:16)  Braced two yards to the wind; 0° from square.
+* First watch (20:19)  Set the fore topgallant.
+  First watch (20:21)  A hand into the chains with the lead.
+* First watch (20:25)  Mr Ray sends for the captain: the landfall made: the land about Santa Cruz of Palma, on the starboard bow.
+  First watch (20:26)  A hand into the chains with the lead.
+  First watch, 1 bell (20:30)  1 bell.
+  First watch (20:31)  A hand into the chains with the lead.
+* First watch (20:35)  Mr Ray sends for the captain: santa Cruz of Palma bearing W, steady and closing: distant two miles.
+  First watch (20:36)  The sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+  First watch (20:36)  A hand into the chains with the lead.
+  First watch (20:41)  A hand into the chains with the lead.
+  First watch (20:46)  A hand into the chains with the lead.
+* First watch (20:50)  Mr Ray sends for the captain: land right ahead, seven cables: she is standing into it.
+  First watch (20:50)  Braced two yards to the wind, 165° astern, a little on the larboard quarter; the sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+  First watch (20:51)  A hand into the chains with the lead.
+* First watch (20:51)  Braced two yards to the wind; 0° from square.
+  First watch (20:56)  A hand into the chains with the lead.
+  First watch (20:56)  Hauled flat aft the mainsail sheet; the fore staysail sheet to windward; braced the fore topsail aback; helm a-lee.
+  First watch (20:56)  Hands to the head braces; heave to.
+* First watch (20:58)  Hove to on the larboard tack, fore topsail to the mast, helm a-lee.
+* First watch (20:59)  All hands! (to come to anchor)
+  First watch (20:59)  Haul taut! In studding sails, royals and topgallants; up courses.
+  First watch (20:59)  All hands, bring ship to anchor! Stand by to take in the light sails.
+  First watch, 2 bells (21:00)  2 bells.
+  First watch (21:00)  All hands on deck.
+  First watch (21:01)  'Heave the lead' will follow 'come to anchor', which the hands are still at.
+  First watch (21:02)  Let go the topsail sheets; clew up; haul down the jib. Helm down for E.
+  First watch (21:02)  Stand clear of the cable; stream the buoy; let go the best bower! Let go in 48 fathoms.
+* First watch (21:02)  The best bower let go in 48 fathoms; veering all the cable bent to it, 240 fathoms, where five times the depth wants 240 fathoms.
+  First watch (21:03)  Rolling easily.
+  First watch (21:06)  Veered to 240 fathoms.
+! First watch (21:09)  She has taken the ground aft, on clean and good: one fathom of water by the chart, and she draws 11 feet; she struck at two knots, heeling 0 degrees, the tide rising.
+* First watch (21:09)  Mr Ray sends for the captain: she has taken the ground aft, on clean and good: one fathom of water by the chart, and she draws 11 feet; she struck at two knots, heeling 0 degrees, the tide rising.
+  First watch (21:10)  Pitching a little.
+  First watch (21:10)  Brought up. Stations for furling sail; square the yards.
+* First watch (21:22)  Brought up by the best bower in 49 fathoms, 240 fathoms of cable; Riding by the best bower, head to wind.
+  First watch (21:22)  Piped down; the starboard watch has the deck.
+  First watch, 3 bells (21:30)  3 bells.
+  First watch, 4 bells (22:00)  4 bells.
+Advanced 7200 ticks to First watch, 4 bells (22:00).
+> 
+>>>>> 21600
+tick 21600
+  First watch, 5 bells (22:30)  5 bells.
+  First watch, 6 bells (23:00)  6 bells.
+  First watch, 7 bells (23:30)  7 bells.
+  Middle watch, 8 bells (00:00)  Eight bells. The larboard watch relieved the deck.
+  Middle watch, 8 bells (00:00)  8 bells.
+  Middle watch (00:09)  Rolling easily.
+  Middle watch (00:19)  Pitching a little.
+  Middle watch, 1 bell (00:30)  1 bell.
+  Middle watch, 2 bells (01:00)  2 bells.
+  Middle watch (01:10)  Rolling easily.
+  Middle watch (01:18)  Pitching a little.
+  Middle watch, 3 bells (01:30)  3 bells.
+  Middle watch, 4 bells (02:00)  4 bells.
+  Middle watch (02:07)  Rolling easily.
+  Middle watch (02:20)  Pitching a little.
+  Middle watch, 5 bells (02:30)  5 bells.
+  Middle watch, 6 bells (03:00)  6 bells.
+  Middle watch (03:08)  Rolling easily.
+  Middle watch, 7 bells (03:30)  7 bells.
+  Middle watch (03:31)  Pitching a little.
+  Morning watch, 8 bells (04:00)  Eight bells. The starboard watch relieved the deck.
+  Morning watch, 8 bells (04:00)  8 bells.
+Advanced 21600 ticks to Morning watch, 8 bells (04:00).
+> 
+>>>>> come on deck
+come on deck
+  Morning watch, 8 bells (04:00)  Order: come on deck.
+* Morning watch, 8 bells (04:00)  Captain Bowen stands aside at your order ('come on deck') and his book 'in port' struck; the deck is yours; 'captain: carry on' gives her back to him.
+  Morning watch, 8 bells (04:00)  The captain came on deck.
+> 
+>>>>> how is she
+how is she
+  Morning watch, 8 bells (04:00)  Order not carried out ('how is she'): 'how is she' is not an order this ship understands; did you mean 'show'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> 
+>>>>> where am I
+where am I
+  Morning watch, 8 bells (04:00)  Where am i: aboard the Swift, on the quarterdeck.
+> 
+>>>>> is she aground
+is she aground
+  Morning watch, 8 bells (04:00)  Order not carried out ('is she aground'): 'is she aground' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> 
+>>>>> the ground tackle
+the ground tackle
+  Morning watch, 8 bells (04:00)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: down, 240 fathoms out.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> weigh
+weigh
+  Morning watch, 8 bells (04:00)  Order not carried out ('weigh'): she is aground
+> 
+>>>>> 5400
+tick 5400
+  Morning watch (04:06)  A gust: 14 knots, the mean 12.
+  Morning watch (04:07)  Rolling easily.
+  Morning watch (04:09)  A gust: 14 knots, the mean 12.
+  Morning watch (04:09)  A gust: 14 knots, the mean 12.
+  Morning watch, 1 bell (04:30)  Pitching a little.
+  Morning watch, 1 bell (04:30)  1 bell.
+  Morning watch (04:35)  La Caldera bearing NW by W, distant three leagues.
+  Morning watch (04:35)  The high land of Gomera bearing SE by S, distant 15 leagues.
+  Morning watch (04:35)  The Peak of Tenerife bearing ESE, distant 17 leagues.
+  Morning watch (04:35)  The castle by the mole of Palma bearing NW by W, distant four cables.
+  Morning watch (04:49)  A gust: 15 knots, the mean 12.
+  Morning watch, 2 bells (05:00)  Clear, fine; the glass 30.28; a moderate sea, pitching a little.
+  Morning watch, 2 bells (05:00)  2 bells.
+* Morning watch (05:01)  Sunrise.
+  Morning watch (05:01)  The colours hoisted at sunrise.
+  Morning watch (05:02)  Tasacorta bearing W by S, distant three leagues.
+  Morning watch (05:02)  Valverde bearing S by W, distant 20 leagues.
+  Morning watch (05:02)  The high land of Ferro bearing S by W, distant 23 leagues.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 5400 ticks to Morning watch, 3 bells (05:30).
+> 
+>>>>> the ground tackle
+the ground tackle
+  Morning watch, 3 bells (05:30)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: down, 240 fathoms out.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> set plain sail
+set plain sail
+  Morning watch, 3 bells (05:30)  Order: set plain sail.
+> 
+>>>>> 1800
+tick 1800
+  Morning watch (05:30)  Hands to the foresail halyards and outhaul.
+  Morning watch (05:30)  Only seven hands to the mainsail; the rest are setting the foresail.
+  Morning watch (05:30)  Hands to the mainsail halyards and outhaul.
+* Morning watch (05:30)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Morning watch (05:30)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  Morning watch (05:30)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  Morning watch (05:30)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  Morning watch (05:31)  Cast off the gaskets and cleared away the brails of the foresail.
+  Morning watch (05:31)  Cast off the gaskets and cleared away the brails of the mainsail.
+* Morning watch (05:33)  Set the foresail.
+  Morning watch (05:33)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  Morning watch (05:33)  Hands aloft to loose the fore topsail.
+* Morning watch (05:33)  Her sails aback as she lies at anchor.
+* Morning watch (05:35)  Set the mainsail.
+  Morning watch (05:35)  Only seven hands to the fore topgallant; the rest are setting the fore topsail.
+  Morning watch (05:35)  Hands aloft to loose the fore topgallant.
+  Morning watch (05:35)  Laid aloft and loosed the fore topsail.
+  Morning watch (05:38)  Laid aloft and loosed the fore topgallant.
+* Morning watch (05:39)  Set the fore topsail.
+  Morning watch (05:39)  Clear away the fore staysail; man the halyards.
+  Morning watch (05:39)  Only four hands to the jib; the rest are setting the fore topgallant and the fore staysail.
+  Morning watch (05:39)  Clear away the jib; man the halyards.
+* Morning watch (05:41)  Set the fore staysail.
+* Morning watch (05:41)  Set the jib.
+* Morning watch (05:45)  Set the fore topgallant.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.28; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+Advanced 1800 ticks to Morning watch, 4 bells (06:00).
+> 
+>>>>> the position
+the position
+  Morning watch, 4 bells (06:00)  The reckoning: 28° 41' N, 17° 45' W by account; the tide allowed: none while she rides at anchor.
+> 
+>>>>> the state of the ship
+the state of the ship
+  Morning watch, 4 bells (06:00)  Order not carried out ('the state of the ship'): 'the state of the ship' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> quit

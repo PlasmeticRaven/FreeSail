@@ -1,0 +1,419 @@
+hold
+
+>>>>> 7200
+tick 7200
+Scenario: gib day-n (/tmp/claude-0/s/747709406941/scratchpad/g3/gib-call.yaml).
+She starts at 36° 03' N, 5° 25' W, on the chart of strait.
+The weather: From N by E, 12 knots (a moderate breeze) at 00:00 on 12 June, the air neutral, steady;
+  to N by E, 12 knots (a moderate breeze) at 12:00 on 13 June.
+The systems (the sky and the glass):
+  the high (high, radius 1500 km): 1026 hPa at 00:00, 1026 hPa at 00:00, 1 waypoints.
+She carries a glass.
+The master takes the noon sight with an octant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The purse holds £200.
+The ports: gibraltar.
+* Forenoon watch, 2 bells (09:00)  gib day-n. Wind N by E, 12 knots, a moderate breeze. Heading NE by N (35°).
+* Forenoon watch, 2 bells (09:00)  The land about Pigeon Island abeam to larboard, bearing NW by N, distant a mile.
+* Forenoon watch, 2 bells (09:00)  Pigeon Island bearing NW by N, distant two miles.
+* Forenoon watch, 2 bells (09:00)  Cape Carnero bearing NNW, distant two miles.
+* Forenoon watch, 2 bells (09:00)  The Punta del Frayle bearing W, distant two miles.
+* Forenoon watch, 2 bells (09:00)  The points of Acebuche bearing W, distant three miles.
+* Forenoon watch, 2 bells (09:00)  The Green Island bearing N by W, distant four miles.
+  Forenoon watch, 2 bells (09:00)  Order not carried out ('set plain sail'): You are in the cabin; go on deck to give an order of the deck.
+FreeSail console. Seed 7. Forenoon watch, 2 bells (09:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 7200
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: the land about Pigeon Island, abeam to larboard.
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: Pigeon Island, on the larboard bow.
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: Cape Carnero, on the larboard bow.
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: the Punta del Frayle, on the larboard quarter.
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: the points of Acebuche, on the larboard quarter.
+* Forenoon watch (09:01)  Mr Ray sent down to the captain, in the cabin: the landfall made: the Green Island, on the larboard bow.
+  Forenoon watch (09:05)  Hands to the foresail halyards and outhaul.
+  Forenoon watch (09:05)  Hands to the mainsail halyards and outhaul.
+* Forenoon watch (09:05)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (09:05)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  Forenoon watch (09:05)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  Forenoon watch (09:05)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  Forenoon watch (09:06)  Cast off the gaskets and cleared away the brails of the foresail.
+  Forenoon watch (09:06)  Cast off the gaskets and cleared away the brails of the mainsail.
+* Forenoon watch (09:07)  All hands! (to box off)
+* Forenoon watch (09:07)  Belayed setting the foresail: box her off.
+* Forenoon watch (09:07)  Belayed setting the mainsail: box her off.
+  Forenoon watch (09:07)  Keep the helm a-lee.
+  Forenoon watch (09:07)  Box her off!
+  Forenoon watch (09:07)  Her head falls off.
+  Forenoon watch (09:07)  Her after sails take; keep her full and by.
+  Forenoon watch (09:08)  All hands on deck.
+  Forenoon watch (09:08)  Piped down; the starboard watch has the deck.
+* Forenoon watch (09:10)  Set the foresail.
+  Forenoon watch (09:10)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  Forenoon watch (09:10)  Hands aloft to loose the fore topsail.
+  Forenoon watch (09:11)  Rolling easily.
+  Forenoon watch (09:11)  Two yards to be braced to the wind, 50° on the larboard bow; the braces wait for hands: the watch is setting the mainsail and the fore topsail; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail.
+* Forenoon watch (09:11)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (09:11)  Not hands enough on deck to brace the fore topgallant yard; the watch is setting the mainsail and the fore topsail.
+  Forenoon watch (09:11)  Not hands enough on deck to trim the foresail; the watch is setting the mainsail and the fore topsail.
+* Forenoon watch (09:11)  Set the mainsail.
+  Forenoon watch (09:11)  Only seven hands to the fore topgallant; the rest are setting the fore topsail.
+  Forenoon watch (09:11)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (09:11)  Only four hands to the fore staysail; the rest are setting the fore topsail and the fore topgallant.
+  Forenoon watch (09:11)  Clear away the fore staysail; man the halyards.
+* Forenoon watch (09:11)  Her sails aback; she had no way on to lose.
+* Forenoon watch (09:11)  Mr Ray sends for the captain: her sails aback; she had no way on to lose.
+  Forenoon watch (09:12)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (09:14)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (09:16)  Set the fore topsail.
+  Forenoon watch (09:16)  Clear away the jib; man the halyards.
+  Forenoon watch (09:16)  Only four hands to the fore topsail yard; the rest are setting the fore topgallant, the fore staysail and the jib.
+* Forenoon watch (09:16)  Set the fore staysail.
+  Forenoon watch (09:16)  Only four hands to the fore topgallant yard; the rest are setting the fore topgallant and the jib and bracing the fore topsail yard.
+  Forenoon watch (09:17)  'Tack ship' will follow 'brace the fore topsail yard', which the hands are still at.
+  Forenoon watch (09:17)  Only four hands to the foresail; the rest are setting the fore topgallant and the jib and bracing the fore topgallant yard.
+  Forenoon watch (09:17)  Man the foresail sheet.
+  Forenoon watch (09:17)  One yard to be braced to the wind, 46° on the larboard bow; the braces wait their turn, behind work the hands are still at; trimming the sheets of the foresail, the mainsail and the fore staysail; the yard is being trimmed already.
+  Forenoon watch (09:17)  Bracing the yards: some of it waits its turn, behind 'tack ship', which waits its turn, and the same work, which the hands are still at.
+  Forenoon watch (09:17)  Not hands enough on deck to trim the mainsail; the watch is setting the fore topgallant and the jib, bracing the fore topgallant yard, and at other work.
+  Forenoon watch (09:17)  Not hands enough on deck to trim the fore staysail; the watch is setting the fore topgallant and the jib, bracing the fore topgallant yard, and at other work.
+* Forenoon watch (09:18)  Set the jib.
+  Forenoon watch (09:18)  Man the mainsail sheet.
+  Forenoon watch (09:18)  Trimmed the foresail sheet; the foresail 23° off the centreline.
+  Forenoon watch (09:18)  Only four hands to the foresail; the rest are setting the fore topgallant, bracing the fore topgallant yard, and trimming the mainsail.
+  Forenoon watch (09:18)  Man the foresail sheet.
+* Forenoon watch (09:19)  Braced two yards to the wind; 56° to 58° from square.
+* Forenoon watch (09:19)  All hands! (to tack ship)
+* Forenoon watch (09:19)  Belayed setting the fore topgallant: all hands about ship.
+  Forenoon watch (09:19)  Only 17 hands to tack ship; the rest are trimming the foresail and the mainsail.
+  Forenoon watch (09:19)  All hands about ship.
+! Forenoon watch (09:20)  Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets; ease off the mainsail sheet.
+* Forenoon watch (09:20)  Mr Ray sends for the captain: missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets; ease off the mainsail sheet.
+  Forenoon watch (09:20)  All hands on deck.
+  Forenoon watch (09:20)  Piped down; the starboard watch has the deck.
+* Forenoon watch (09:21)  Her sails aback; she had no way on to lose.
+* Forenoon watch (09:21)  Braced the fore topsail yard; 58° from square.
+  Forenoon watch (09:21)  Man the fore staysail sheet.
+* Forenoon watch (09:21)  Set the fore topgallant.
+  Forenoon watch (09:22)  Trimmed the sheets of the mainsail, the foresail and the fore staysail; 18° to 60° off the centreline.
+  Forenoon watch, 3 bells (09:30)  3 bells.
+  Forenoon watch (09:47)  Trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+  Forenoon watch (09:47)  Man the foresail sheet.
+  Forenoon watch (09:47)  Man the mainsail sheet.
+  Forenoon watch (09:47)  Man the jib sheet.
+* Forenoon watch (09:47)  Could not brace up for the helm: You are in the cabin; go on deck to give an order of the deck.
+* Forenoon watch (09:47)  Mr Ray sends for the captain: an evolution failed: could not brace up for the helm: You are in the cabin; go on deck to give an order of the deck.
+! Forenoon watch (09:48)  Taken aback: the sails pressed against the masts and she lost her way.
+  Forenoon watch (09:48)  Trimmed the sheets of the jib, the foresail and the mainsail; 37° to 60° off the centreline.
+* Forenoon watch (09:48)  Fore topgallant taken aback.
+* Forenoon watch (09:49)  All hands! (to wear ship)
+  Forenoon watch (09:49)  Stations for wearing ship.
+  Forenoon watch (09:50)  All hands on deck.
+* Forenoon watch (09:59)  Mr Ray sent down to the captain, in the cabin: a sail sighted, abeam to starboard.
+* Forenoon watch (09:59)  Mr Ray sent down to the captain, in the cabin: the boat abeam to starboard bears down on us.
+  Forenoon watch, 4 bells (10:00)  4 bells.
+  Forenoon watch (10:00)  'Heave the log' will follow 'wear ship', which the hands are still at.
+* Forenoon watch (10:04)  Could not wear: she would not come round.
+  Forenoon watch (10:04)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:04)  Hove the log: no way.
+* Forenoon watch (10:04)  Her sails aback; she had no way on to lose.
+* Forenoon watch (10:08)  Mr Ray sent down to the captain, in the cabin: the sail made out: the boat abeam to starboard, bearing NE by N, is the Gibraltar pilots' boat, standing to the southward (SSW), under plain sail; British colours, the red ensign.
+* Forenoon watch (10:08)  All hands! (to box off)
+  Forenoon watch (10:08)  Up mainsail! Brace abox the head yards!
+  Forenoon watch (10:08)  Box her off! Stand by the head braces.
+  Forenoon watch (10:08)  Her head falls off.
+  Forenoon watch (10:08)  Her after sails take. Let go and haul! Brace up for the starboard tack. Haul out the mainsail!
+  Forenoon watch (10:09)  All hands on deck.
+  Forenoon watch (10:09)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:09)  Fore topgallant filled again.
+* Forenoon watch (10:10)  All hands! (to wear ship)
+  Forenoon watch (10:10)  Stations for wearing ship.
+  Forenoon watch (10:11)  All hands on deck.
+  Forenoon watch (10:17)  Trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* Forenoon watch (10:17)  Trimming the sheets: not hands enough for all at once; the hands take the sails in turn.
+  Forenoon watch (10:17)  Not hands enough on deck to trim the mainsail; the hands are wearing ship.
+  Forenoon watch (10:17)  Not hands enough on deck to trim the fore staysail; the hands are wearing ship.
+  Forenoon watch (10:17)  Not hands enough on deck to trim the jib; the hands are wearing ship.
+* Forenoon watch (10:25)  Could not wear: she would not come round.
+  Forenoon watch (10:25)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:25)  Man the foresail sheet.
+  Forenoon watch (10:25)  Man the mainsail sheet.
+  Forenoon watch (10:25)  Man the fore staysail sheet.
+  Forenoon watch (10:25)  Man the jib sheet.
+  Forenoon watch (10:26)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 19° to 22° off the centreline.
+* Forenoon watch (10:27)  Mr Ray sent down to the captain, in the cabin: the pilot's hail: the boat hailed: a pilot for Gibraltar, if you will take him.
+  Forenoon watch (10:29)  Braced two yards to the wind, 180° right astern; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  Forenoon watch (10:29)  Only five hands to the foresail; the rest are bracing the fore topsail yard and the fore topgallant yard.
+  Forenoon watch (10:29)  Man the foresail sheet.
+* Forenoon watch (10:29)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:29)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Forenoon watch (10:29)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+* Forenoon watch (10:30)  The wind has come across the stern to the larboard quarter: the yards are braced for the starboard tack, by the lee; brace them round when you will.
+  Forenoon watch (10:30)  Man the mainsail sheet.
+  Forenoon watch (10:30)  Only two hands to the fore staysail; the rest are bracing the fore topsail yard and trimming the foresail and the mainsail.
+  Forenoon watch (10:30)  Man the fore staysail sheet.
+* Forenoon watch (10:30)  Braced two yards to the wind; 0° from square.
+  Forenoon watch (10:30)  Man the jib sheet.
+  Forenoon watch (10:31)  Braced two yards to the wind, 161° on the larboard quarter, abaft the beam; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+  Forenoon watch (10:31)  Not hands enough on deck to brace the fore topgallant yard; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+  Forenoon watch (10:31)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (10:31)  Man the mainsail sheet.
+* Forenoon watch (10:32)  Braced two yards to the wind; 0° from square.
+  Forenoon watch (10:32)  Trimmed the sheets of the jib, the fore staysail, the mainsail and the foresail; 60° to 85° off the centreline.
+  Forenoon watch (10:32)  Man the foresail sheet.
+  Forenoon watch (10:33)  Trimmed the sheets of the mainsail and the foresail; 85° off the centreline.
+  Forenoon watch (10:35)  Pitching a little.
+* Forenoon watch (10:37)  Mr Ray sent down to the captain, in the cabin: the pilot's hail: the boat hailed again: a pilot for Gibraltar, if you will take him. Unanswered, she will bear away for the mouth of the bay off Europa.
+* Forenoon watch (10:46)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the starboard bow.
+  Forenoon watch (10:47)  The sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+* Forenoon watch (10:47)  Could not brace up for the helm: You are in the cabin; go on deck to give an order of the deck.
+  Forenoon watch (10:49)  Braced two yards to the wind, 81° on the larboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  Forenoon watch (10:49)  Only five hands to the foresail; the rest are bracing the fore topsail yard and the fore topgallant yard.
+  Forenoon watch (10:49)  Man the foresail sheet.
+* Forenoon watch (10:49)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:49)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Forenoon watch (10:49)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Forenoon watch (10:49)  Man the mainsail sheet.
+  Forenoon watch (10:49)  Only two hands to the fore staysail; the rest are bracing the fore topsail yard and trimming the foresail and the mainsail.
+  Forenoon watch (10:49)  Man the fore staysail sheet.
+* Forenoon watch (10:49)  Braced two yards to the wind; 49° from square.
+  Forenoon watch (10:49)  Man the jib sheet.
+  Forenoon watch (10:51)  Trimmed the sheets of the jib, the fore staysail, the mainsail and the foresail; 35° to 52° off the centreline.
+  Forenoon watch (10:54)  Rolling easily.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 7200 ticks to Forenoon watch, 6 bells (11:00).
+> 
+>>>>> 7200
+tick 7200
+  Forenoon watch (11:07)  Rolling.
+* Forenoon watch (11:08)  Mr Ray sent down to the captain, in the cabin: the boat on the larboard quarter lost sight of.
+  Forenoon watch (11:17)  Trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  Forenoon watch (11:17)  Man the foresail sheet.
+  Forenoon watch (11:17)  Man the mainsail sheet.
+  Forenoon watch (11:17)  Man the fore staysail sheet.
+  Forenoon watch (11:17)  Man the jib sheet.
+  Forenoon watch (11:17)  Two yards to be braced to the wind, 65° on the larboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* Forenoon watch (11:17)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (11:17)  Not hands enough on deck to brace the fore topgallant yard; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+  Forenoon watch (11:17)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (11:17)  Only five hands to the fore topsail yard; the rest are trimming the foresail, the mainsail and the jib.
+  Forenoon watch (11:17)  Not hands enough on deck to trim the fore staysail; the watch is trimming the foresail, the mainsail and the jib and at other work.
+  Forenoon watch (11:17)  Only four hands to the fore topgallant yard; the rest are trimming the foresail and the mainsail and bracing the fore topsail yard.
+  Forenoon watch (11:17)  Not hands enough on deck to trim the jib; the watch is trimming the foresail and the mainsail, bracing the fore topsail yard, and at other work.
+  Forenoon watch (11:18)  Man the foresail sheet.
+  Forenoon watch (11:18)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 35° to 36° off the centreline.
+  Forenoon watch (11:18)  Man the mainsail sheet.
+  Forenoon watch (11:18)  Man the fore staysail sheet.
+  Forenoon watch (11:19)  Man the jib sheet.
+  Forenoon watch (11:19)  Trimmed the sheets of the fore staysail, the foresail, the jib and the mainsail; 24° to 28° off the centreline.
+* Forenoon watch (11:20)  Braced two yards to the wind; 56° to 58° from square.
+  Forenoon watch, 7 bells (11:30)  7 bells.
+  Forenoon watch (11:45)  Rolling easily.
+  Forenoon watch (11:47)  Trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* Forenoon watch (11:47)  All hands! (to tack ship)
+  Forenoon watch (11:47)  All hands about ship.
+* Forenoon watch (11:47)  Trimming the sheets: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (11:47)  Not hands enough on deck to trim the mainsail; the watch is tacking ship.
+  Forenoon watch (11:47)  Not hands enough on deck to trim the fore staysail; the watch is tacking ship.
+  Forenoon watch (11:47)  Not hands enough on deck to trim the jib; the watch is tacking ship.
+  Forenoon watch (11:47)  Let go and haul. Draw jib; trim aft the head sheets.
+  Forenoon watch (11:48)  All hands on deck.
+* Forenoon watch (11:50)  Tacked; braced up on the starboard tack, heading NW by W (301°), full and by.
+  Forenoon watch (11:50)  Piped down; the starboard watch has the deck.
+  Forenoon watch (11:50)  Man the foresail sheet.
+  Forenoon watch (11:50)  Man the mainsail sheet.
+  Forenoon watch (11:50)  Man the fore staysail sheet.
+  Forenoon watch (11:50)  Man the jib sheet.
+! Forenoon watch (11:50)  Taken aback: the sails pressed against the masts and she lost her way.
+* Forenoon watch (11:50)  Mr Ray sends for the captain: taken aback: the sails pressed against the masts and she lost her way.
+  Forenoon watch (11:50)  Two yards to be braced to the wind, 43° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* Forenoon watch (11:50)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (11:50)  Not hands enough on deck to brace the fore topgallant yard; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+  Forenoon watch (11:50)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (11:50)  Only five hands to the fore topsail yard; the rest are trimming the foresail, the mainsail and the jib.
+  Forenoon watch (11:50)  Not hands enough on deck to trim the fore staysail; the watch is trimming the foresail, the mainsail and the jib and at other work.
+  Forenoon watch (11:51)  Only four hands to the fore topgallant yard; the rest are trimming the foresail and the mainsail and bracing the fore topsail yard.
+  Forenoon watch (11:51)  Not hands enough on deck to trim the jib; the watch is trimming the foresail and the mainsail, bracing the fore topsail yard, and at other work.
+  Forenoon watch (11:51)  Man the foresail sheet.
+  Forenoon watch (11:51)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 15° to 18° off the centreline.
+  Forenoon watch (11:51)  Man the mainsail sheet.
+  Forenoon watch (11:51)  Man the fore staysail sheet.
+  Forenoon watch (11:52)  Man the jib sheet.
+  Forenoon watch (11:52)  Trimmed the sheets of the fore staysail, the foresail, the jib and the mainsail; 15° to 18° off the centreline.
+* Forenoon watch (11:53)  Braced two yards to the wind; 56° to 58° from square.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch, 8 bells (12:00)  8 bells.
+  Afternoon watch (12:00)  Hove the log: five knots and a quarter.
+* Afternoon watch (12:04)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the starboard bow.
+  Afternoon watch (12:07)  Rolling.
+* Afternoon watch (12:12)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the starboard bow.
+  Afternoon watch (12:17)  The sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+  Afternoon watch (12:17)  Braced two yards to the wind, 42° on the starboard bow; the sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+* Afternoon watch (12:18)  Braced two yards to the wind; 56° to 58° from square.
+* Afternoon watch (12:21)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the larboard bow.
+* Afternoon watch (12:25)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the larboard bow.
+* Afternoon watch (12:29)  Mr Ray sent down to the captain, in the cabin: the land sighted, on the larboard bow.
+* Afternoon watch, 1 bell (12:30)  Mr Ray sent down to the captain, in the cabin: the land sighted (the tower of the Isle of Tarifa), on the larboard bow.
+  Afternoon watch, 1 bell (12:30)  1 bell.
+* Afternoon watch (12:32)  Mr Ray sent down to the captain, in the cabin: the land sighted (the hermitage of Santa Catalina), on the larboard bow.
+  Afternoon watch (12:36)  Rolling easily.
+* Afternoon watch (12:42)  Mr Ray sent down to the captain, in the cabin: the land sighted, right ahead.
+* Afternoon watch (12:45)  All hands! (to tack ship)
+  Afternoon watch (12:45)  All hands about ship.
+  Afternoon watch (12:45)  Let go and haul. Draw jib; trim aft the head sheets.
+  Afternoon watch (12:46)  All hands on deck.
+* Afternoon watch (12:47)  Tacked; braced up on the larboard tack, heading E by N (79°).
+  Afternoon watch (12:47)  Piped down; the larboard watch has the deck.
+  Afternoon watch (12:48)  Braced two yards to the wind, 45° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  Afternoon watch (12:48)  Only four hands to the foresail; the rest are bracing the fore topsail yard and the fore topgallant yard.
+  Afternoon watch (12:48)  Man the foresail sheet.
+* Afternoon watch (12:48)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  Afternoon watch (12:48)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Afternoon watch (12:48)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  Afternoon watch (12:48)  Man the mainsail sheet.
+  Afternoon watch (12:48)  Only two hands to the fore staysail; the rest are bracing the fore topsail yard and trimming the foresail and the mainsail.
+  Afternoon watch (12:48)  Man the fore staysail sheet.
+* Afternoon watch (12:49)  Braced two yards to the wind; 56° to 58° from square.
+  Afternoon watch (12:49)  Man the jib sheet.
+! Afternoon watch (12:49)  Taken aback: the sails pressed against the masts and she lost her way.
+  Afternoon watch (12:52)  Trimmed the sheets of the jib, the fore staysail, the mainsail and the foresail; 15° to 18° off the centreline.
+  Afternoon watch, 2 bells (13:00)  2 bells.
+  Afternoon watch, 2 bells (13:00)  The sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+Advanced 7200 ticks to Afternoon watch, 2 bells (13:00).
+> 
+>>>>> come on deck
+come on deck
+  Afternoon watch, 2 bells (13:00)  Order: come on deck.
+  Afternoon watch, 2 bells (13:00)  The book 'beating' unloaded: the offing, trim to the course, tend the sheets, bearings, shorten sail for weather.
+* Afternoon watch, 2 bells (13:00)  Captain Bowen stands aside at your order ('come on deck') and his book 'beating' struck; the deck is yours; 'captain: carry on' gives her back to him.
+  Afternoon watch, 2 bells (13:00)  The captain came on deck.
+> 
+>>>>> the captain
+the captain
+  Afternoon watch, 2 bells (13:00)  The captain: Captain Bowen, merchant; the intent: bound for Gibraltar; the leg for the mouth of the bay off Europa; standing aside at the player's order ('captain: carry on' gives her back); nobody at the captain's station; the deck the captain's own, by his rules.
+> 
+>>>>> the boat
+the boat
+  Afternoon watch, 2 bells (13:00)  The boat: the long-boat at the booms.
+> 
+>>>>> man the boat
+man the boat
+  Afternoon watch, 2 bells (13:00)  Order not carried out ('man the boat'): She is under way; bring her to an anchor in Gibraltar's roads before the boat goes ashore.
+> 
+>>>>> go to the boat
+go to the boat
+  Afternoon watch, 2 bells (13:00)  Order not carried out ('go to the boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+> 
+>>>>> 60
+tick 60
+Advanced 60 ticks to Afternoon watch (13:01).
+> 
+>>>>> go ashore
+go ashore
+  Afternoon watch (13:01)  Order not carried out ('go ashore'): She is under way; bring her to an anchor in Gibraltar's roads before you go ashore.
+> 
+>>>>> 3600
+tick 3600
+  Afternoon watch (13:06)  Rolling.
+  Afternoon watch (13:06)  A gust: 15 knots, the mean 12.
+  Afternoon watch (13:06)  Leeway 5° to starboard.
+  Afternoon watch (13:07)  Leeway 3° to starboard.
+  Afternoon watch (13:09)  By the master's reckoning she is in the eastern mouth of the Strait, Europa Point and Ceuta: allowing the ebb, a knot and a half to the E, and the current a knot and a half to the E.
+  Afternoon watch, 3 bells (13:30)  3 bells.
+  Afternoon watch (13:42)  A gust: 14 knots, the mean 12.
+  Afternoon watch (13:42)  Leeway 4° to starboard.
+  Afternoon watch (13:49)  A gust: 14 knots, the mean 12.
+  Afternoon watch, 4 bells (14:00)  Clear, fine; the glass 30.28; a moderate sea, rolling.
+  Afternoon watch, 4 bells (14:00)  4 bells.
+  Afternoon watch (14:00)  Hove the log: five knots and a quarter.
+Advanced 3600 ticks to Afternoon watch (14:01).
+> 
+>>>>> where am I
+where am I
+  Afternoon watch (14:01)  Where am i: aboard the Swift, on the quarterdeck.
+> 
+>>>>> the port
+the port
+  Afternoon watch (14:01)  The port: Gibraltar, under the New Mole bearing NW by W by account, three leagues, the account good to two miles; the port open to the English; the long-boat at the booms.
+> 
+>>>>> go to the quay
+go to the quay
+  Afternoon watch (14:01)  Order not carried out ('go to the quay'): 'quay' is no place aboard; the places are the quarterdeck, the deck, the cabin, the gunroom, the tops, the sail room, the hold, the galley, the cockpit, the sick berth. Say 'go to the gunroom', 'go below', 'come on deck'.
+> 
+>>>>> go aboard
+go aboard
+  Afternoon watch (14:01)  Order not carried out ('go aboard'): You are aboard already, on the quarterdeck.
+> 
+>>>>> go aboard the Swift
+go aboard the Swift
+  Afternoon watch (14:01)  Order not carried out ('go aboard the Swift'): 'come aboard' takes nothing after it; 'the swift' was not understood.
+> 
+>>>>> 3600
+tick 3600
+  Afternoon watch, 5 bells (14:30)  5 bells.
+  Afternoon watch, 6 bells (15:00)  Clear, fine; the glass 30.28; a moderate sea, rolling.
+  Afternoon watch, 6 bells (15:00)  6 bells.
+Advanced 3600 ticks to Afternoon watch (15:01).
+> 
+>>>>> where am I
+where am I
+  Afternoon watch (15:01)  Where am i: aboard the Swift, on the quarterdeck.
+> 
+>>>>> captain: stand aside
+captain: stand aside
+>>>>> weigh
+
+  Afternoon watch (15:01)  Order not carried out ('captain: stand aside'): That is an order to the world, not to the ship: the weather, the other sail, a message, a port and the people ashore are the scenario's and the director's to order, journaled at the driver's mark; the captain orders his ship, sends the boat and reads what the lookout sees.
+> weigh
+  Afternoon watch (15:01)  Order not carried out ('weigh'): no anchor is down
+> 
+>>>>> 2400
+tick 2400
+  Afternoon watch (15:14)  By the master's reckoning she is in the Alboran sea, between Spain and Barbary west of Cape de Gata: allowing the ebb, nothing to the W, and the current a knot and a half to the E.
+  Afternoon watch, 7 bells (15:30)  7 bells.
+Advanced 2400 ticks to Afternoon watch (15:41).
+> 
+>>>>> set plain sail
+set plain sail
+  Afternoon watch (15:41)  Order not carried out ('set plain sail'): Could not set plain sail: 'set the plain sail': Nothing done: the fore sail is already set; the main sail is already set; the fore topsail is already set; the fore topgallant is already set; the fore staysail is already set; the jib is already set.
+> 
+>>>>> steer south
+steer south
+  Afternoon watch (15:41)  Order: steer south.
+  Afternoon watch (15:41)  Helm ordered: steer S (180°).
+> 
+>>>>> 1800
+tick 1800
+  Afternoon watch (15:41)  Leeway 3° to starboard.
+  Afternoon watch (15:42)  Leeway nil.
+  Afternoon watch (15:43)  Steady on S (180°).
+  Afternoon watch (15:43)  Leeway 4° to starboard.
+  Afternoon watch (15:44)  Leeway 7° to starboard.
+  Afternoon watch (15:45)  Leeway 8° to starboard.
+  Afternoon watch (15:53)  Pitching, the sea under her stern.
+  Afternoon watch (15:54)  A gust: 15 knots, the mean 12.
+  Afternoon watch (15:54)  Leeway 9° to starboard.
+  Afternoon watch (15:55)  Leeway 8° to starboard.
+  First dog watch, 8 bells (16:00)  Clear, fine; the glass 30.28, steady since the afternoon watch; a moderate sea, pitching, the sea under her stern.
+  First dog watch, 8 bells (16:00)  Eight bells. The starboard watch relieved the deck.
+  First dog watch, 8 bells (16:00)  8 bells.
+  First dog watch (16:00)  Hove the log: three knots.
+  First dog watch (16:01)  Leeway 9° to starboard.
+Advanced 1800 ticks to First dog watch (16:11).
+> 
+>>>>> the ground tackle
+the ground tackle
+  First dog watch (16:11)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: at the bows.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> the position
+the position
+  First dog watch (16:11)  The reckoning: 36° 03' N, 4° 55' W by account; the tide allowed: slack water, the ebb to make, and the current a knot and a half to the E, by the directions for the Alboran sea, between Spain and Barbary west of Cape de Gata and high water at Gibraltar by the epitome.
+> quit

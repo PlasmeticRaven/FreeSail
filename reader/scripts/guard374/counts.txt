@@ -1,0 +1,131 @@
+run           | trunk                                             | guard
+long90
+    T never aground | down, 155 fathoms out | in port | failed 1
+    G 21:09 two knots | down, 240 fathoms out | in port | failed 0
+lp130-20-0
+    T never aground | down, 240 fathoms out | in port | failed 10
+    G never aground | down, 192 fathoms out | in port | failed 0
+lp130-20-135
+    T 21:10 one knot; 22:38 half a knot; 00:14 half a knot | down, 64 fathoms out | in port | failed 0
+    G 21:16 two knots | down, 192 fathoms out | in port | failed 0
+lp130-20-180
+    T 20:55 six knots; 22:32 half a knot; 00:02 half a knot | down, 53 fathoms out | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp130-20-225
+    T 21:10 six knots and a half | down, 37 fathoms out | in distress | failed 1
+    G 00:21 half a knot; 00:26 half a knot | down, 240 fathoms out | in port | failed 0
+lp130-20-270
+    T 22:00 two knots | down, 50 fathoms out | in distress | failed 0
+    G never aground | down, 139 fathoms out | in port | failed 0
+lp130-20-90
+    T 21:03 five knots; 22:22 half a knot; 23:50 half a knot | down, 54 fathoms out | in distress | failed 1
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp130-9-0
+    T 13:26 five knots | at the bows | in distress | failed 1
+    G never aground | down, 235 fathoms out | in port | failed 0
+lp130-9-135
+    T 10:07 four knots and a half | down, 50 fathoms out | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp130-9-180
+    T 09:58 six knots and a half | at the bows | in distress | failed 0
+    G 11:23 half a knot | down, 240 fathoms out | in port | failed 0
+lp130-9-225
+    T 11:22 six knots and a half | at the bows | in distress | failed 1
+    G 14:11 half a knot | down, 230 fathoms out | in port | failed 0
+lp130-9-270
+    T 11:32 five knots and a half | at the bows | in distress | failed 2
+    G 11:27 two knots | down, 79 fathoms out | in distress | failed 0
+lp130-9-90
+    T 10:08 four knots | down, 50 fathoms out | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp90-20-0
+    T 22:26 one knot and a half | down, 72 fathoms out | in distress | failed 0
+    G never aground | at the bows | on passage | failed 0
+lp90-20-135
+    T never aground | down, 98 fathoms out | in port | failed 1
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp90-20-180
+    T 21:42 one knot; 22:57 half a knot | down, 51 fathoms out | in port | failed 2
+    G 23:15 two knots | down, 127 fathoms out | in port | failed 0
+lp90-20-225
+    T 22:47 six knots | at the bows | in distress | failed 10
+    G never aground | down, 183 fathoms out | in port | failed 0
+lp90-20-270
+    T 22:38 six knots | at the bows | in distress | failed 2
+    G never aground | down, 61 fathoms out | in port | failed 0
+lp90-20-90
+    T never aground | down, 155 fathoms out | in port | failed 1
+    G 21:09 two knots | down, 240 fathoms out | in port | failed 0
+lp90-9-0
+    T 12:30 six knots | at the bows | in distress | failed 0
+    G 12:12 two knots | down, 43 fathoms out | in distress | failed 0
+lp90-9-135
+    T 09:54 six knots | at the bows | in distress | failed 0
+    G 10:30 half a knot; 10:53 one knot | down, 240 fathoms out | in port | failed 0
+lp90-9-180
+    T 11:41 six knots and a half | at the bows | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp90-9-225
+    T 11:20 six knots and a half | at the bows | in distress | failed 1
+    G 11:54 four knots | at the bows | in distress | failed 0
+lp90-9-270
+    T 11:52 five knots and a half | at the bows | in distress | failed 5
+    G never aground | down, 240 fathoms out | in port | failed 0
+lp90-9-90
+    T 10:00 four knots | down, 56 fathoms out | in distress | failed 0
+    G never aground | down, 130 fathoms out | in port | failed 0
+or10-20-0
+    T never aground | down, 144 fathoms out | in port | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+or10-20-270
+    T 01:39 six knots | at the bows | in distress | failed 1
+    G never aground | down, 240 fathoms out | in port | failed 0
+or10-20-45
+    T never aground | down, 52 fathoms out | in port | failed 1
+    G never aground | down, 240 fathoms out | in port | failed 0
+or10-9-0
+    T 10:10 four knots; 11:22 two knots | at the bows | in distress | failed 2
+    G never aground | down, 240 fathoms out | in port | failed 0
+or10-9-270
+    T 10:58 six knots and a half | at the bows | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+or10-9-45
+    T 10:03 four knots and a half; 11:04 one knot | at the bows | in distress | failed 0
+    G never aground | down, 240 fathoms out | in port | failed 0
+run           | trunk                                             | guard
+e100-4-90
+    T 21:08 one knot; 21:55 half a knot; 22:50 half a knot | down, 55 fathoms out | in port | failed 1
+    G never aground | down, 214 fathoms out | in port | failed 0
+e110-4-90
+    T 21:08 one knot and a half; 22:16 half a knot; 23:16 half a knot | down, 57 fathoms out | in port | failed 1
+    G 21:04 three knots | at the bows | in distress | failed 0
+e70-4-90
+    T never aground | down, 157 fathoms out | in port | failed 0
+    G never aground | down, 183 fathoms out | in port | failed 0
+e80-4-90
+    T never aground | down, 101 fathoms out | in port | failed 1
+    G never aground | down, 100 fathoms out | in port | failed 0
+e90-3-90
+    T never aground | down, 186 fathoms out | in port | failed 0
+    G 20:55 two knots | down, 205 fathoms out | in port | failed 0
+e90-3.5-90
+    T never aground | down, 76 fathoms out | in port | failed 1
+    G 21:00 two knots; 22:56 half a knot | down, 163 fathoms out | in port | failed 0
+e90-4-100
+    T never aground | down, 136 fathoms out | in port | failed 1
+    G 21:09 two knots; 22:05 half a knot; 23:05 half a knot | down, 228 fathoms out | in port | failed 0
+e90-4-110
+    T 21:41 half a knot; 22:52 half a knot | down, 110 fathoms out | in port | failed 1
+    G never aground | down, 146 fathoms out | in port | failed 0
+e90-4-70
+    T never aground | down, 57 fathoms out | in port | failed 1
+    G never aground | down, 165 fathoms out | in port | failed 0
+e90-4-80
+    T never aground | down, 64 fathoms out | in port | failed 1
+    G 21:09 two knots | down, 229 fathoms out | in port | failed 0
+e90-4.5-90
+    T never aground | down, 62 fathoms out | in port | failed 0
+    G never aground | down, 134 fathoms out | in port | failed 0
+e90-5-90
+    T never aground | down, 61 fathoms out | in port | failed 1
+    G never aground | down, 173 fathoms out | in port | failed 0

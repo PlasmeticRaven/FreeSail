@@ -1,0 +1,115 @@
+hold
+
+>>>>> 1800
+tick 1800
+Scenario: gib night-w (/tmp/claude-0/s/747709406941/scratchpad/g3/own-gib.yaml).
+She starts at 36° 03' N, 5° 25' W, on the chart of strait.
+The weather: From WSW, 12 knots (a moderate breeze) at 00:00 on 12 June, the air neutral, steady;
+  to WSW, 12 knots (a moderate breeze) at 12:00 on 13 June.
+The systems (the sky and the glass):
+  the high (high, radius 1500 km): 1026 hPa at 00:00, 1026 hPa at 00:00, 1 waypoints.
+She carries a glass.
+The master takes the noon sight with an octant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The purse holds £200.
+The ports: gibraltar.
+* First watch, 2 bells (21:00)  gib night-w. Wind WSW, 12 knots, a moderate breeze. Heading NE by N (35°).
+  First watch, 2 bells (21:00)  A moonlit night; the land may be made out at a league.
+* First watch, 2 bells (21:00)  The land about Pigeon Island abeam to larboard, bearing NW by N, distant a mile.
+* First watch, 2 bells (21:00)  Pigeon Island bearing NW by N, distant two miles.
+* First watch, 2 bells (21:00)  Cape Carnero bearing NNW, distant two miles.
+* First watch, 2 bells (21:00)  The Punta del Frayle bearing W, distant two miles.
+* First watch, 2 bells (21:00)  The points of Acebuche bearing W, distant three miles.
+  First watch, 2 bells (21:00)  Order: set plain sail.
+FreeSail console. Seed 7. First watch, 2 bells (21:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 1800
+  First watch (21:00)  Hands to the foresail halyards and outhaul.
+  First watch (21:00)  Only seven hands to the mainsail; the rest are setting the foresail.
+  First watch (21:00)  Hands to the mainsail halyards and outhaul.
+* First watch (21:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (21:00)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  First watch (21:00)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  First watch (21:00)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  First watch (21:00)  Leeway 13° to starboard.
+  First watch (21:01)  Cast off the gaskets and cleared away the brails of the foresail.
+  First watch (21:01)  Cast off the gaskets and cleared away the brails of the mainsail.
+  First watch (21:01)  Leeway 6° to starboard.
+  First watch (21:02)  Leeway 3° to starboard.
+* First watch (21:03)  Set the foresail.
+  First watch (21:03)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  First watch (21:03)  Hands aloft to loose the fore topsail.
+  First watch (21:03)  Leeway 1° to larboard.
+* First watch (21:05)  Set the mainsail.
+  First watch (21:05)  Only seven hands to the fore topgallant; the rest are setting the fore topsail.
+  First watch (21:05)  Hands aloft to loose the fore topgallant.
+  First watch (21:05)  Laid aloft and loosed the fore topsail.
+  First watch (21:08)  Laid aloft and loosed the fore topgallant.
+* First watch (21:09)  Set the fore topsail.
+  First watch (21:09)  Clear away the fore staysail; man the halyards.
+  First watch (21:09)  Only four hands to the jib; the rest are setting the fore topgallant and the fore staysail.
+  First watch (21:09)  Clear away the jib; man the halyards.
+* First watch (21:10)  Set the fore staysail.
+* First watch (21:11)  Set the jib.
+  First watch (21:13)  Pitching a little.
+* First watch (21:14)  Set the fore topgallant.
+  First watch (21:28)  Europa Point bearing NE, distant two miles.
+  First watch, 3 bells (21:30)  3 bells.
+Advanced 1800 ticks to First watch, 3 bells (21:30).
+> 
+>>>>> come to an anchor
+come to an anchor
+  First watch, 3 bells (21:30)  Order not carried out ('come to an anchor'): no anchoring ground here: 108 fathoms and a half, and the best bower's 240 fathoms of cable give less than three times the depth, the least she will ride by
+> 
+>>>>> 60
+tick 60
+Advanced 60 ticks to First watch (21:31).
+> 
+>>>>> where am I
+where am I
+  First watch (21:31)  Where am i: aboard the Swift, on the quarterdeck.
+> 
+>>>>> heave the deep sea lead
+heave the deep sea lead
+  First watch (21:31)  Order: heave the deep sea lead.
+> 
+>>>>> 900
+tick 900
+  First watch (21:31)  Pass the deep-sea line forward; hands to the spritsail yard and the chains.
+* First watch (21:38)  Europa Point bearing NE, steady and closing: distant two miles.
+  First watch (21:42)  The Rock of Gibraltar bearing NNE, distant three miles.
+  First watch (21:44)  Gibraltar bearing N by E, distant three miles.
+  First watch (21:45)  The deep-sea lead would not get bottom with the way she has on; bring her to, or shorten sail, and try again.
+Advanced 900 ticks to First watch (21:46).
+> 
+>>>>> come to an anchor
+come to an anchor
+  First watch (21:46)  Order not carried out ('come to an anchor'): no anchoring ground here: 275 fathoms and a half, and the best bower's 240 fathoms of cable give less than three times the depth, the least she will ride by
+> 
+>>>>> 1200
+tick 1200
+  First watch (21:50)  By the master's reckoning she is in the Bay of Gibraltar: allowing the flood, half a knot to the WSW.
+* First watch (21:52)  The Rock of Gibraltar bearing NNE, steady and closing: distant two miles.
+* First watch (21:54)  Gibraltar bearing N by E, steady and closing: distant three miles.
+* First watch (21:56)  Land ahead, fine on the starboard bow, seven cables: she is standing into it.
+  First watch, 4 bells (22:00)  Clear, fine; the glass 30.28; a moderate sea, pitching a little.
+  First watch, 4 bells (22:00)  4 bells.
+  First watch (22:00)  Hove the log: five knots and a quarter.
+! First watch (22:02)  Land close ahead, fine on the starboard bow, three cables! She will be on it in three minutes.
+! First watch (22:05)  She has taken the ground forward, on sand: two fathoms of water by the chart, and she draws 11 feet; she struck at five knots, heeling 0 degrees, the tide rising.
+* First watch (22:05)  The carpenter reports her strained on the ground and making water.
+* First watch (22:05)  She took the ground on the flood; the master thinks she will float as it makes.
+Advanced 1200 ticks to First watch (22:06).
+> 
+>>>>> the ground tackle
+the ground tackle
+  First watch (22:06)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: at the bows.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> quit

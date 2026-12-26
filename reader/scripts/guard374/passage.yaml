@@ -1,0 +1,38 @@
+name: gib day-n
+seed: 7
+start: 1805-06-12T04:00
+position: {lat_deg: 49.8500, lon_deg: -5.0500}
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/topsail-schooner.yaml
+  name: Swift
+  heading_deg: 60
+  glass: true
+  instrument: octant
+intent: bound for Plymouth
+people:
+  - {role: captain, name: Captain Bowen}
+  - {role: master, skill: 0.8}
+papers:
+  chart: {year: 1804}
+  epitome: norie
+  almanac: 1805
+cargo:
+  purse_pounds: 200
+ports: [falmouth, plymouth]
+wind: {gustiness: 0.1, variability: 0.1}
+weather:
+  wind:
+    - {at: 1805-06-12T00:00, from_deg: 225, knots: 12, air_mass: neutral}
+    - {at: 1805-06-13T12:00, from_deg: 225, knots: 12}
+  background: {hpa: 1020, gradient_hpa_per_100km: 0.3, high_toward_deg: 340}
+  systems:
+    - name: the high
+      kind: high
+      radius_km: 1500
+      track: [{at: 1805-06-12T00:00, x_km: 600, y_km: -600, hpa: 1026}]
+  sky: {sky: clear, weather: fine, visibility: the horizon}
+  sea: true
+orders:
+  - set plain sail

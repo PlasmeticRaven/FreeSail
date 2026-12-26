@@ -1,0 +1,3 @@
+# run.sh <tree> <scenario> <transcript> lines...
+t=$1; s=$2; o=$3; shift 3; cd $S/$t; ulimit -v 4000000; [ -f "$s" ] || s=$S/g3/$s
+timeout 2400 $S/venv/bin/python $S/pl/play2.py $s $o "$@" >/dev/null 2>&1
