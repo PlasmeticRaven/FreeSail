@@ -3724,6 +3724,10 @@ def test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_
         pg.click("nav.tabs button[data-tab=game]")
         pg.select_option("#s-scenario", "data/scenarios/first-action.yaml")
         pg.click("#btn-start")
+        # the game in play was played on a minute and not saved: the start asks, and the
+        # player who means it presses the second button (carried fault 493)
+        pg.wait_for_selector("#btn-start-sure:not([hidden])", timeout=10_000)
+        pg.click("#btn-start-sure")
         pg.wait_for_function(
             "document.getElementById('g-title').textContent === 'The first action'",
             timeout=60_000,
