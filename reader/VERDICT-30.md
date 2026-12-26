@@ -32,7 +32,7 @@ Two sheets of twelve pieces each, at natural size and shuffled, two ships who to
 
 | | |
 |---|---|
-| Pieces with one ship in them: I said one | 7 of 7 |
+| Pieces with one ship in them: I said one | 8 of 8 |
 | Pieces with two: I found both, and was sure | 10 |
 | ... found both, and doubted | 2 |
 | ... found only one | 4 |
