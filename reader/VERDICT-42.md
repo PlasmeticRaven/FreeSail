@@ -35,3 +35,11 @@ The four mended files run whole on 57f1f5a9 with two workers: 214, none failed; 
 The whole suite and Linux's check (the candidate's own run); any browser but Chromium; the observer's page with no ship followed, which the same mend also touches (READ only, `client/app.js:1203`).
 
 Probes: `reader/probes/p44/`.
+
+## ADDED, 26 December: 1cf6a67e6 (tests alone, one commit above)
+
+**PASS on 1cf6a67e6.** Three "against git" tests mended, with f5be9110 readable here, so none skipped (TRIED).
+
+- At 57f1f5a9 all three fail; at 1cf6a67e6 all three pass.
+- Each takes out one key by name, `lookout_m` of `main.mast`, held old beside new (none before; 10.1, 16.1, 17.15 now). The comparison itself is not loosened. The smack's text comparison takes out her new key's line and one sentence, each found exactly once.
+- Six faults planted in each ship's file, one at a time, 18 in all, every one caught: another figure of the same mast, a figure of the next spar, a sail's area, a second new key on the mast, `lookout_m` on another spar as well, and another figure for `lookout_m`.
