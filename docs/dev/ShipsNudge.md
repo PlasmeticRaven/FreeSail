@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 05:08 UTC (RULE 9 IS AMENDED: A LONG LOCAL RUN NEED NOT HOLD A PIECE. If the wide run on 06a10ae2 is a matter of hours where you are, start the cloud's whole suite on `claude/ships-scratch-captain-away-7` with Windows and read every job: that stands for it. The same for 83f6895b. Your judgement which is quicker. The view's builder's answers on faults 10 and 461 are recorded; the carriage's foot is carried fault 466.) Nudge number: 731.
+Latest note: 2026-12-26, 05:09 UTC (THE INDEX OF CARRIED FAULTS IS ON THE TRUNK: `docs/dev/FaultIndex.md`, a row for each number with its state, whose it is and its gate. If a row of yours is wrong, say so in a line. NOTHING ELSE NEW. Rule 9's amendment of nudge 731 stands: a long local run may be made by the cloud instead.) Nudge number: 732.

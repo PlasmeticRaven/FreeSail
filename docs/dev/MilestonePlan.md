@@ -13,7 +13,7 @@
 | Milestone | State |
 |---|---|
 | 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is `docs/dev/M6-CloseOut.md` (merged 26 December; with the owner to read). |
-| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages `docs/dev/M7b-CloseOut.md` and `docs/dev/M7-CloseOut.md` (merged 26 December; with the owner to read): the list of 24 November gone through line by line, 14 mended, 13 moved each under a number or a package with a gate, 2 closed. The index of carried faults is being made (`claude/closeout-fault-index`). |
+| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages `docs/dev/M7b-CloseOut.md` and `docs/dev/M7-CloseOut.md` (merged 26 December; with the owner to read): the list of 24 November gone through line by line, 14 mended, 13 moved each under a number or a package with a gate, 2 closed. The index of carried faults is `docs/dev/FaultIndex.md` (merged 26 December): one row for each number, its state, whose it is, its gate. |
 | 8, "the ship and her people" | Open. Gate 8a passed, with notes, 24 December 2026. **Gate 8b is the gate now open.** |
 | After 8 | The world that moves and the career; then the player's first hours. Not begun; no work is taken from them now. |
 

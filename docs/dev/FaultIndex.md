@@ -487,7 +487,7 @@
 | 448 | prize judges by old nation | OPEN | nobody (the prize's work) | 8c |  | plan's row |
 | 449 | worded desktop wait kept unasked | OPEN | nobody | later |  | entry says |
 | 450 | pace fallen on cloud's Windows | OPEN | ships session, asked to measure | none given | beside the gates | entry says |
-| 451 | visitor's withdrawn leave stands by replay | OPEN: the last of 296's S2 | ships session, asked | 8b |  | entry says |
+| 451 | visitor's withdrawn leave stands by replay | OPEN: not a one-line mend (the ships session, 26 December); for the release notes with 447 | nobody | later |  | entry says (the lead's ruling, 26 December, after this page was drafted; the counts above have it under 8b) |
 | 452 | cutter handed back lies aback | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
 | 453 | `give chase` sets one course | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
 | 454 | first passage begins aback | OPEN | nobody (the player's first hours) | later |  | entry says |
@@ -502,6 +502,7 @@
 | 463 | Brest's reach measured from Bertheaume | OPEN | chart session, asked | beside the gates |  | entry says |
 | 464 | station's circle crosses land; frigate aback | OPEN: the hour aback to be tried first | nobody (package 61) | later |  | entry says |
 | 465 | other ship's captain missing from replay | OPEN: read as ended by packages 84 and 82, not tried; struck if so, else 8b | package 138, asked | 8b |  | entry says |
+| 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted; not in the counts above) |
 
 ## List 1: open, with nobody
 
