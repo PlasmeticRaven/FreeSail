@@ -4784,3 +4784,11 @@ THE OUTSIDE REVIEWER IS RUNNING `py tools\windows_tests.py dc7fd3ac` ON THE OWNE
 134 NAMED THE GUARD beb32bf4a on claude/pkg-134-road374 (report 76cf60fb8; six commits on 404 b99d9011; captains.py, brains.py, evolutions, readings, harness; 3 mended strait tests; pin trial-trade-thick moves; 13 aground -> 6 of 40; La Palma 10/12 -> 4/12). READERS: play reader plays (trig_0165J9cpCQgpzsX3o8tuhGLb), player B reads code/tests/pin (trig_01AD4JJQZ2WyqVRTFV8yuRHE), both by 14:30. 492: yes/no at 13:00.
 TRIAL JOIN scratchpad/wtStage6try (from c4f04aa99): clean: 90a3c854 (docs kept both), f992f964b (docs kept both), d37b9803, 8d12cb74a, 431f7d58, 10b06edc, 42f79bc5d, b99d9011. CODE CONFLICTS: 7d2556ae and f9293e62 vs bc9255de in freesail/core/acts.py -> 151 (trig_01Mn16EutmdJYM2tZ3YB3Tgh); beb32bf4a vs a5a8b6ee in data/charts/manifest.yaml -> 134 (trig_01Jz9raWGjBVFqWUcZ78Uy3H). All five triggers stamped 12:41.
 CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
+
+## 26 Dec 13:05 UTC state (lead)
+- Last nudge 814 (2d84ac7e7). Next fault 498, next truth 7-1151. FaultIndex 497 rows, IN HAND 45.
+- Stage 5: shards 0,1,2,3,5 green (read). Shard 4 awaited (Sonnet 2nd run since 11:57; GitHub job 160556634160 since 11:43). Rehearsed merge OK ($S/wtS5reh): tree = c4f04aa99 but for my docs.
+- TWO CANDIDATES at 14:45. COPY: trunk+stage5, 138 90a3c8543 (or 7424365bc if both readers by 14:15), ships 24a6b20f (officer's reader + play reader by 13:50; 497 mend), 151 J1 (join of 1bd2fb1c+bc9255de, owed 13:30; readers player A + door's by 14:15), view places 8d12cb74a + heights d7a31447 + join with 854cb795 (owed 13:45, ships passes) + default (later), 148 tip after trunk merge, 149 f992f964b, d37b9803, 404 b99d9011, Windows command b231eefe (chart's reader by 14:15).
+- COPY PLUS: + H3 J3 (15e2cee1 + J1, owed 13:50; player A plays transfer, door's reader code, by 14:30) + guard c4dd333e4 + pin re-measure commit (134, by 13:45; player B passes; play reader plays by 14:30).
+- OUT: 492 (134), chart case 7 (pilot out). Chart's advice for owner with copy: Falmouth make sail before weighing, leave on the ebb; don't use `let the pilot take her out` from Carrick Road.
+- Check-in armed 13:11 (trig_01NWDsKVJe51N4e6niJJ1MEQ). Re-arm ONE after.
