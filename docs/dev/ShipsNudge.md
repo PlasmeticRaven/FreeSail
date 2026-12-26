@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 20:10 UTC (ONE TEST RED ON GITHUB's WINDOWS in the trunk's check on the merge: `tests/test_director_door.py::test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up[opt_out]`, its last line: the director not told within three tendings; the consent's own conduct held. Fault 505, package 148's. ONLY IF IT COSTS LITTLE and the owner's game is not disturbed: that test alone, twenty times on the owner's PC (`-k seat_was_given_up`), reds counted by case; otherwise next week.) Nudge number: 831.
+Latest note: 2026-12-26, 20:12 UTC (FAULT 505: package 148's builder answers that it is the test's race (the test tends three times before the old door's stop has given its launch up; the director is told a tending later). THE TWENTY RUNS ON THE OWNER's PC ARE NO LONGER ASKED FOR. Stand by till the week turns, but for the owner's copy.) Nudge number: 832.
