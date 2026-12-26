@@ -95,6 +95,54 @@ def test_truth_7_1140_the_same_game_at_the_same_tick_is_written_over_as_before(t
     _is(first, w)
 
 
+def _brief(w: World, words: str) -> None:
+    from freesail.ui.console import give_director_brief
+
+    assert "taken" not in " ".join(give_director_brief(w, words, "the player"))
+
+
+NIGHT = 'standing order "night routine": at sunset then take in the royals'
+MORNING = 'standing order "morning sail": at sunrise then set the royals'
+BETWEEN = {
+    "a standing order given": ("standing_orders", lambda w: w.submit(MORNING)),
+    "one belayed": (
+        "standing_orders",
+        lambda w: w.submit('belay standing order "night routine"'),
+    ),
+    "the director's brief": ("director", lambda w: _brief(w, "Let the coast be quiet.")),
+    "a station bound": (
+        "stations",
+        lambda w: w.world_order("person: Mr Ward comes aboard as passenger"),
+    ),
+}
+
+
+@pytest.mark.parametrize("key, does", BETWEEN.values(), ids=BETWEEN)
+def test_truth_7_1140_so_is_it_with_an_order_between_the_two_leavings(key, does, tmp_path):
+    """The clock stopped, all in one second (the officer's reader on 0c9b3c4b: a "-2" was made, of
+    a game that had one file)."""
+    w = _game()
+    w.submit(NIGHT)
+    first, _said = _leaves(w, tmp_path)
+    was = replay.load_file(first)[key]
+    does(w)
+    assert json.loads(json.dumps(w.save()))[key] != was
+    assert _leaves(w, tmp_path, WATCHER)[0] == first and len(_names(tmp_path)) == 2
+    # and a game without it is another
+    other, _said = _leaves(_game(), tmp_path)
+    assert other.name == f"{NAME}-2.json"
+
+
+def test_truth_7_1140_the_clients_own_numbers_are_not_the_games(tmp_path):
+    """Two games alike but for the token budget that the client sitting there gave: one file. It
+    gives its number again whenever it sits."""
+    for budget in (50_000, 90_000):
+        w = _game()
+        w.agents[WATCH].budget_tokens = budget
+        path, _said = _leaves(w, tmp_path)
+        assert path.name == f"{NAME}.json"
+
+
 def test_truth_7_1140_two_games_gone_on_from_one_save_are_both_kept(tmp_path):
     """And one gone on from a save and left at once, which has all that the save has, is the same
     game still, and is written over it."""
