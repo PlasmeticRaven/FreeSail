@@ -306,7 +306,9 @@ ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the
 
 def _of_more(words: str) -> str:
     """`WHY_NOT`'s words of one ship, said of more than one."""
-    return words.replace("and is ", "and are ", 1).replace("she touches", "they touch", 1)
+    # at their head alone: "the land is in the way" of several as of one
+    words = f"and are {words[7:]}" if words.startswith("and is ") else words
+    return words.replace("she touches", "they touch", 1)
 
 
 def _on_the_bow(deg: int) -> str:

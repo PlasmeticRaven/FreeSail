@@ -1060,6 +1060,43 @@ def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie
     assert "has. They lie 27 degrees" in _about(none, True, 3)
 
 
+@pytest.mark.parametrize(
+    "why, of_one, of_two",
+    [
+        ("hidden", "cannot be seen: this ship's own side or gear is in the way", None),
+        (
+            "behind",
+            "is covered, in whole or in part, by another ship",
+            "are covered, in whole or in part, by another ship",
+        ),
+        (
+            "against",
+            "is not easily told from what she touches in it, a ship or this one's gear",
+            "are not easily told from what they touch in it, a ship or this one's gear",
+        ),
+        ("land", "cannot be seen: the land is in the way", None),
+        ("far", "cannot be made out in it, so small or so faint", None),
+    ],
+)
+def test_why_a_ship_is_not_in_the_picture_is_said_of_one_and_of_more(why, of_one, of_two):
+    """Every sentence, whole (the view's reader on 77f9816b, nudge 698): of two beyond the land it
+    was "the land are in the way"."""
+    from freesail.ui.painter import WHY_NOT
+
+    assert why in {k for k, _ in WHY_NOT} and len(WHY_NOT) == 5
+    in_it = "Of the 4 other ships in sight, 1 is in the picture; "
+    for n, words in (
+        (1, f"1 lies that way and {of_one}"),
+        (2, f"2 lie that way and {of_two or of_one}"),
+    ):
+        assert _about({"of": 4, "shown": 1, why: n}, True, 4) == f"{in_it}{words}."
+    alone = _about({"of": 1, "shown": 0, why: 1}, True, 1)
+    assert (
+        alone
+        == f"The one other ship in sight is not in the picture; she lies that way and {of_one}."
+    )
+
+
 def test_a_shelved_picture_is_opened_again_by_the_call_that_made_it():
     """The door's reader's fourth must: the book of a view from her deck gave a call that draws her
     from off her, another picture."""
