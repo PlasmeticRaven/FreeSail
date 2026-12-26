@@ -123,3 +123,31 @@ def test_truth_7_798_the_console_keeps_the_records_place_as_words_and_its_save_a
         assert loaded.consent_records_dir == place
     finally:
         server.should_exit = True
+
+
+def test_the_console_s_doors_have_none_of_the_web_framework_s_own_pages(tmp_path):
+    """Carried fault 358 at the other server (`serve_agents`): each of the framework's pages answers
+    as a page that is not there, and the doors answer."""
+    import socket
+
+    from own_page import FRAMEWORK_PAGES, DoorClient, framework_routes
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    con, _out = make_console()
+    server = con.serve_agents(
+        port, records_dir=str(tmp_path / "consent"), saves_dir=str(tmp_path / "saves")
+    )
+    try:
+        doors = DoorClient(server.config.app)
+        assert framework_routes(server.config.app) == []
+        nothing = doors.get("/no-such-page")
+        assert nothing.status_code == 404
+        for path in FRAMEWORK_PAGES:
+            r = doors.get(path)
+            assert (r.status_code, r.text) == (404, nothing.text), path
+        assert doors.get("/api/agents").status_code == 200
+    finally:
+        server.should_exit = True
+        con.close()

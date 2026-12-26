@@ -343,6 +343,24 @@ SOURCES: dict[str, dict[str, Any]] = {
         "used_for": ["the features (data/charts/features)", "the patches (data/charts/overrides)"],
         "held": "transcribed by hand into data/charts/features and data/charts/overrides",
     },
+    # package 147 (the Dart's own step): the places of a few of the period's marks that no sheet of
+    # the period gives to better than a cable, read in a register of today
+    "historic_england_nhle": {
+        "name": "Historic England, the National Heritage List for England",
+        "licence": "OGL-3.0",
+        "licence_text": "docs/references/licences/ogl-3.0.md",
+        "attribution": (
+            "© Historic England 2026. Contains Ordnance Survey data © Crown copyright and "
+            "database right 2026. The National Heritage List for England, used under the Open "
+            "Government Licence v3.0, "
+            "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/: the "
+            "places of the castles of Dartmouth and Kingswear."
+        ),
+        "datum": "none: places alone (the National Grid)",
+        "home": "https://historicengland.org.uk/listing/the-list/",
+        "used_for": ["the places of two marks (data/charts/features/channel-mid.yaml)"],
+        "held": "read by hand into the features (read 2026-12-23, the terms with them)",
+    },
     # package 147 (the second reading of step 4): the surveyed heights the land's heights are
     # checked against. None is in the tiles; the figures stand in tests/test_heights.py, and go
     # out with the tree, so each source is named with the words its licence asks for.
@@ -403,6 +421,7 @@ ATTRIBUTED = (
     "epsg",
     "period_charts_and_pilots",
     "period_tides",
+    "historic_england_nhle",
     "os_trig_archive",
     "ign_geodesy",
     "ign_rge_alti",

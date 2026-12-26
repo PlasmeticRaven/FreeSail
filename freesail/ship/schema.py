@@ -78,7 +78,8 @@ That boom alone of its class may file `rigged_out` (Ext §17.11): it goes out wi
 in with it, and a gaff sail's boom is never rigged in, so the key is refused on any other.
 
 Package 75's stage 0H (docs/design/Build-Ships.md §3.5, §5.1, §5.2) adds the hull's shape to the
-profile, drawn only: the knee of the head (`head_m`), the main breadth by station
+profile, drawn only: the knee of the head (`head_m`; package 135 adds its upper edge where it does
+not run level, `head_top_m`, and a spar laid on it, `head_spar_m`), the main breadth by station
 (`breadth_line_m`), sourced section points (`sections_m`), the channel wale, the floor and the
 rabbet (the last two kept as data, not drawn), the `form` beside them (the ends' fullness under
 water, the stern and the head: a `HullForm`) and each line's one-word `marks`. `freesail.ship.form`
@@ -381,6 +382,8 @@ PROFILE_KEYS = (
     # read by `freesail.ship.form`, the server and the generator's checks, never by the physics,
     # the guns or the lee ports (§5.0 principle 8).
     "head_m",  # [x, z]: the knee of the head's fore edge, from where it leaves the stem to its top
+    "head_top_m",  # [x, z]: the head's upper edge, stem to tip, where it does not run level
+    "head_spar_m",  # [x, z]: a spar laid on the head (a boomkin), its middle line, heel to end
     "breadth_line_m",  # [x, z, hb]: the main breadth by station (Steel's upper height of breadth)
     "sections_m",  # [x, z, hb]: sourced section points, station by station, each low to high
     "channel_wales_m",  # [x, z_lower, z_upper]: the channel wale
@@ -585,6 +588,8 @@ class HullProfile:
     # before them loads and reads the defaults; the marks are (line, word) pairs in the file's
     # order.
     head_m: tuple[tuple[float, float], ...] = ()
+    head_top_m: tuple[tuple[float, float], ...] = ()
+    head_spar_m: tuple[tuple[float, float], ...] = ()
     breadth_line_m: tuple[tuple[float, float, float], ...] = ()
     sections_m: tuple[tuple[float, float, float], ...] = ()
     channel_wales_m: tuple[tuple[float, float, float], ...] = ()
@@ -1957,6 +1962,8 @@ _PROFILE_LINES: dict[str, tuple[int, str, int | None, tuple[int, ...]]] = {
     # the shape keys' points (stage 0H; Build-Ships.md §5.1, §5.2): `sections_m` runs station by
     # station, its x never decreasing and its z rising within a station (`_profile_sections`)
     "head_m": (2, "x, z", 1, ()),
+    "head_top_m": (2, "x, z", 0, ()),
+    "head_spar_m": (2, "x, z", 0, ()),
     "breadth_line_m": (3, "x, z, hb", 0, (2,)),
     "sections_m": (3, "x, z, hb", None, (2,)),
     "channel_wales_m": (3, "x, z_lower, z_upper", 0, ()),
@@ -2025,6 +2032,8 @@ def _parse_profile(raw: Any, source: str) -> HullProfile:
         ports_m=ports,
         port_size_m=sizes,
         head_m=lines.get("head_m", ()),
+        head_top_m=lines.get("head_top_m", ()),
+        head_spar_m=lines.get("head_spar_m", ()),
         breadth_line_m=lines.get("breadth_line_m", ()),
         sections_m=lines.get("sections_m", ()),
         channel_wales_m=lines.get("channel_wales_m", ()),

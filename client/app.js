@@ -77,6 +77,12 @@
 
   function drawShip(outs) {
     if (!state.ship || !state.snapshot || !svg) return;
+    var began = performance.now();
+    drawHer(outs);
+    if (performance.now() - began > SLOW_DRAWING_MS) askLine(); // before any more is drawn
+  }
+
+  function drawHer(outs) {
     var snap = state.snapshot;
     var facing = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(snap.ship.tack);
     state.action.facing = facing;
@@ -190,6 +196,7 @@
     glView.hull = params.get("hull") === "smooth" ? "smooth" : "flat";
     glView.orbit = params.get("orbit") !== "0";
     glView.orbitWorld = params.get("orbit") === "world";
+    if (params.get("deck") === "1") deckHome();
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
     glView.flash = on("flash");
@@ -293,7 +300,7 @@
           shipsSeen.getting[s.key] = false;
           if (!graph) return askFailed(tries, Date.now());
           shipsSeen.graphs[s.key] = graph;
-          if (glView.on) drawShip();
+          if (glView.on) drawNext();
         })
         .catch(function () {
           shipsSeen.getting[s.key] = false;
@@ -361,7 +368,7 @@
           }
           var from = C.runs[served.tick] || C.run;
           C.drawn = { served: served, from: from.slice(), mesh: null, turn: 0, at: [0, 0] };
-          if (glView.on) drawShip();
+          if (glView.on) drawNext();
         })
         .catch(function () {
           C.asking = false;
@@ -381,9 +388,10 @@
   // SUN_EASE_S of the game's clock from the minute it stands for, and never past it, so that
   // the drawn sun runs up to a minute behind the served. Only a sun served the minute after the
   // last is eased to; on a fresh page, or with the clock moved on by more than a minute or back,
-  // the served sun is drawn at once. In her own axes it is turned by her served heading.
+  // the served sun is drawn at once. The minutes of snapshots let go (`letGo`) count as served: a
+  // slow page eases across them all. In her own axes it is turned by her served heading.
   var SUN_EASE_S = 60;
-  var sunEase = { from: null, to: null, at: null };
+  var sunEase = { from: null, to: null, at: null, come: null };
 
   /** The game's tick of the whole minute a snapshot's sun stands for: its tick less the
    *  seconds of the ship's clock (`ship_time`, which keeps the start and the tick together). */
@@ -401,18 +409,28 @@
     return { bearing: E.from.bearing + turn * k, altitude: E.from.altitude + (E.to.altitude - E.from.altitude) * k };
   }
 
+  function sunServed(snap) {
+    var s = snap.sun;
+    return s && typeof s.bearing_deg === "number" && typeof s.altitude_deg === "number" ? s : null;
+  }
+
   /** A snapshot's sun taken: eased to from the sun drawn now where it is the next minute's,
    *  else drawn at once. */
   function takeSun(snap) {
-    var s = snap.sun, E = sunEase;
-    if (!s || typeof s.bearing_deg !== "number" || typeof s.altitude_deg !== "number") return;
+    var s = sunServed(snap), E = sunEase;
+    if (!s) return;
     var at = sunMinute(snap);
     if (E.to && at === E.at) return;
     var to = { bearing: s.bearing_deg, altitude: s.altitude_deg };
-    var next = E.to && at - E.at === SUN_EASE_S;
+    var next = E.to && (at - E.come === SUN_EASE_S || at === E.come);
     E.from = next ? sunDrawn(gameNow(snap)) : to;
     E.to = to;
-    E.at = at;
+    E.at = E.come = at;
+  }
+
+  /** The sun of a snapshot let go: its minute served, where it is the one after the last. */
+  function passSun(snap) {
+    if (sunServed(snap) && sunMinute(snap) - sunEase.come === SUN_EASE_S) sunEase.come += SUN_EASE_S;
   }
 
   /** Whether the drawn sun is still on its way to the served one. */
@@ -494,6 +512,7 @@
    *  when nothing moves. */
   function clothFrame() {
     glView.clothRaf = null;
+    if (asking) return startCloth(); // newer word may be waiting: not the old moment again
     var snap = state.snapshot;
     if (!glView.on || !snap) return;
     var t = gameNow(snap);
@@ -515,6 +534,35 @@
     glView.cam = { tilt: ORBIT_TILT, zoom: ORBIT_HOME_ZOOM };
   }
 
+  // -- the view from her deck (a pilot; the owner's notes 6 and 7 of 10 December, V-g61) ------------
+  //
+  // `glView.deck`, null or where the eye looks: {turn (clockwise from her bow), rise (above the
+  // level), glass (0 the eye, 1 and 2 the glass's powers)}, from a fixed place on her quarterdeck at
+  // a man's height (`Projection.deckStand`). It is turned freely by dragging, held short of straight
+  // up and down so that it never goes over; the wheel takes up the glass and puts it down, a step a
+  // power; a double-click looks ahead again with the naked eye. `&deck=1` opens it at first.
+  var DECK_WORDS = "Drag to look round from the deck, the wheel to use the glass, a double-click to look ahead again.";
+  var DECK_RISE = [U.rad(-80), U.rad(80)], DECK_WHEEL_PX = 60;
+
+  function deckHome() {
+    glView.deck = { turn: 0, rise: 0, glass: 0 };
+  }
+
+  function deckTurned(turn, rise) {
+    glView.deck.turn = U.wrap2pi(glView.deck.turn + turn);
+    glView.deck.rise = Math.min(DECK_RISE[1], Math.max(DECK_RISE[0], glView.deck.rise + rise));
+  }
+
+  /** The words of where the eye on deck looks, for the caption. */
+  function deckWords() {
+    var d = Math.round(U.deg(U.wrap2pi(glView.deck.turn))) % 360, g = glView.deck.glass;
+    var way = { 0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard" }[d];
+    if (!way) way = Math.min(d, 360 - d) + "° from the bow to " + (d < 180 ? "starboard" : "larboard");
+    var up = Math.round(U.deg(glView.deck.rise));
+    if (Math.abs(up) >= 10) way += ", " + Math.abs(up) + "° " + (up > 0 ? "up" : "down");
+    return "from her deck, looking " + way + (g ? "  ·  through the glass, " + root.ShipGL.GLASS_POWERS[g - 1] + " times" : "");
+  }
+
   /** The orbit held to the world: her turn between two snapshots taken off the view's bearing,
    *  which is her own, so that the eye keeps its bearing to the world. */
   function holdBearing(prev, snap) {
@@ -527,7 +575,7 @@
   /** The caption's words in its band, as the SVG writes them, fitted to the band's width: made
    *  smaller until they fit, to CAPTION_LEAST_PX, and on more lines than one past it. */
   function captionIn(band, info) {
-    band.textContent = info.name + "  ·  viewed from " + info.facingWords + "  ·  heel " + info.heelWords;
+    band.textContent = info.name + "  ·  " + (glView.deck ? deckWords() : "viewed from " + info.facingWords) + "  ·  heel " + info.heelWords;
     band.style.fontSize = "";
     band.style.whiteSpace = "";
     var size = parseFloat(getComputedStyle(band).fontSize) || 13;
@@ -553,6 +601,7 @@
 
   function hideGL() {
     if (glView.canvas) glView.canvas.hidden = true;
+    if ($("ship-glass")) $("ship-glass").hidden = true;
     var band = $("ship-caption");
     if (band) band.hidden = true;
     svg.style.background = "";
@@ -587,7 +636,9 @@
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
-    var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
+    var orbit = glView.orbit || glView.deck ? glView.cam || (orbitHome(), glView.cam) : null;
+    var deck = glView.deck ? Object.assign({ at: P.deckStand(state.ship).at }, glView.deck) : null;
+    if (deck) facing = U.wrap2pi(deck.turn + Math.PI); // the light and the sea as this eye has them
     // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
     // clock as drawn
     var t = gameNow(snap);
@@ -613,6 +664,7 @@
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
+      deck: deck,
       haze: orbit || others.length || coast ? scene.hazeOf(snap) : 0,
       wind: snap.wind ? snap.wind.mean_speed : 0,
       flashes: flashes,
@@ -653,8 +705,10 @@
     if (made.orbit) {
       // kept within its limits; the WebGL draws the sky and the sea to the horizon, the SVG's
       // sky, sea, sea line and effects hidden under it
-      glView.cam.tilt = made.orbit.tilt;
-      glView.cam.zoom = made.orbit.zoom;
+      if (!deck) {
+        glView.cam.tilt = made.orbit.tilt;
+        glView.cam.zoom = made.orbit.zoom;
+      }
       svgLayers(["sky", "sea", "sea-line", "effects"]);
     } else {
       // the fixed view's sea is the WebGL's, the panel's whole width (nudge 194): the SVG's sea
@@ -663,6 +717,13 @@
       svgLayers(["sea", "sea-line"]);
     }
     canvas.hidden = false;
+    var tube = $("ship-glass");
+    if (tube) {
+      ["left", "top", "width", "height"].forEach(function (k) {
+        tube.style[k] = canvas.style[k];
+      });
+      tube.hidden = !(deck && deck.glass);
+    }
     made.ms.skeleton = t1 - t0;
     glView.last = made.ms;
     return true;
@@ -684,7 +745,7 @@
     box.hidden = !words;
     if (!how) return;
     var drawn = glView.on && !glView.none && !glView.lost;
-    var orbitWords = drawn && glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
+    var orbitWords = !drawn ? "" : glView.deck ? (glView.deckTold ? "" : DECK_WORDS) : glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
     if (how.textContent !== orbitWords) how.textContent = orbitWords;
     how.hidden = !orbitWords;
   }
@@ -695,8 +756,16 @@
     var eye = $("btn-view-eye"), lock = $("btn-view-lock");
     if (!eye || !lock) return;
     var drawn = glView.on && !glView.none && !glView.lost;
-    eye.hidden = !drawn;
-    lock.hidden = !drawn || !glView.orbit;
+    eye.hidden = !drawn || !!glView.deck;
+    lock.hidden = !drawn || !glView.orbit || !!glView.deck;
+    var dk = $("btn-view-deck");
+    if (dk) {
+      dk.hidden = !drawn;
+      var dkWords = glView.deck ? "leave the deck" : "from the deck";
+      if (dk.textContent !== dkWords) dk.textContent = dkWords;
+      dk.setAttribute("aria-pressed", glView.deck ? "true" : "false");
+      dk.title = glView.deck ? "back to the view from off her" : "the view from her quarterdeck at a man's height, with a glass on the wheel";
+    }
     var eyeWords = glView.orbit ? "fixed view" : "orbit";
     if (eye.textContent !== eyeWords) eye.textContent = eyeWords;
     eye.title = glView.orbit ? "the view from afar, abeam of her" : "a free eye about her, dragged round her and tilted";
@@ -709,11 +778,18 @@
   /** The orbit's drag, wheel and double-click on the canvas; nothing unless it orbits. The eye
    *  once moved, the orbit's words are put away. */
   function orbitControls(canvas) {
-    var from = null;
+    var from = null, wheeled = 0;
     function orbiting() {
-      return glView.on && glView.orbit && !canvas.hidden && state.snapshot;
+      return glView.on && (glView.orbit || glView.deck) && !canvas.hidden && state.snapshot;
     }
     function told() {
+      if (glView.deck) {
+        if (!glView.deckTold) {
+          glView.deckTold = true;
+          noticeGL();
+        }
+        return;
+      }
       if (glView.orbitTold) return;
       glView.orbitTold = true;
       noticeGL();
@@ -727,6 +803,15 @@
       if (!from || !orbiting()) return;
       var dx = ev.clientX - from[0], dy = ev.clientY - from[1];
       from = [ev.clientX, ev.clientY];
+      if (glView.deck) {
+        // what is under the pointer stays under it: a pixel is its share of the height of view
+        var power = glView.deck.glass ? root.ShipGL.GLASS_POWERS[glView.deck.glass - 1] : 1;
+        var px = root.ShipGL.DECK_FOV / power / Math.max(canvas.clientHeight, 1);
+        deckTurned(-dx * px, dy * px);
+        told();
+        drawShip();
+        return;
+      }
       if (!glView.cam) orbitHome();
       var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(state.snapshot.ship.tack);
       state.facingOverride = U.wrap2pi(current - dx * ORBIT_TURN);
@@ -742,6 +827,17 @@
       function (ev) {
         if (!orbiting()) return;
         ev.preventDefault();
+        if (glView.deck) {
+          // a step a power, however fine the wheel's own steps are
+          wheeled = wheeled * ev.deltaY < 0 ? ev.deltaY : wheeled + ev.deltaY * (ev.deltaMode ? DECK_WHEEL_PX : 1);
+          if (Math.abs(wheeled) < DECK_WHEEL_PX) return;
+          var step = wheeled < 0 ? 1 : -1;
+          wheeled = 0;
+          glView.deck.glass = Math.min(root.ShipGL.GLASS_POWERS.length, Math.max(0, glView.deck.glass + step));
+          told();
+          drawShip();
+          return;
+        }
         if (!glView.cam) orbitHome();
         glView.cam.zoom *= Math.exp(ev.deltaY * ORBIT_ZOOM_STEP);
         told();
@@ -751,6 +847,12 @@
     );
     canvas.addEventListener("dblclick", function () {
       if (!orbiting()) return;
+      if (glView.deck) {
+        deckHome();
+        told();
+        drawShip();
+        return;
+      }
       state.facingOverride = null;
       orbitHome();
       told();
@@ -827,6 +929,7 @@
   function actionFrame() {
     var A = state.action;
     A.raf = null;
+    if (asking) return startAction(); // as `clothFrame`
     var snap = state.snapshot;
     if (!state.ship || !snap || !svg) return;
     var d = state.driver || {};
@@ -897,13 +1000,24 @@
         state.ship = graph;
         $("ship-name").textContent = shipTitle(graph);
         document.title = "FreeSail · " + graph.name;
-        drawShip();
+        drawNext();
       })
       .catch(function () {
         state.shipFetching = null;
       });
   }
 
+  /** A snapshot let go undrawn: a newer one had come before the page could draw it. What it holds
+   *  that no later one says again is kept: a point of her track, her run by which the coast is
+   *  placed, and its minute of the sun. All else is drawn from the newest against the one last
+   *  drawn (`onSnapshot`), so that a gun fired in between is still seen to have fired. */
+  function letGo(snap) {
+    seaMap.record(snap);
+    coastRun(snap);
+    passSun(snap);
+  }
+
+  /** The newest snapshot taken and drawn, against the one drawn before it. */
   function onSnapshot(snap) {
     var prev = state.snapshot;
     noteAction(prev, snap);
@@ -952,15 +1066,70 @@
 
   // -- the server ------------------------------------------------------------------
 
+  // The page takes in all that its line has before it draws (carried fault 256; `line.js`). What
+  // comes is taken in, and the line asked for more; when it answers that it has none, the newest
+  // snapshot taken in is drawn, and the line asked again. So each picture is of the newest moment
+  // sent when it was begun, and the page is behind the game by its own drawing and no more, at
+  // whatever speed the game runs.
+  // - `newest`: the newest snapshot taken in and not yet drawn, and when the page last had none.
+  // - `asking`: the line is asked and has not answered. What the page would draw of itself
+  //   meanwhile, the picture's next frame or a drawing come from the game (`drawNext`), waits for
+  //   the answer: it is a moment's, but a browser gives a page that draws without a pause its
+  //   next frame first, and the old moment was drawn again and again with a newer one waiting. For
+  //   the same reason the line is asked after any drawing that took longer than SLOW_DRAWING_MS,
+  //   whatever it was for. What the player does (a drag, a key) is drawn at once, as before.
+  // - A game that sent faster than the page took in would never be drawn, so after HEAR_MOST_MS of
+  //   taking in it is drawn all the same.
+  // Both times are judgement: three frames of a screen's sixty a second, and half a second.
+  var SLOW_DRAWING_MS = 50, HEAR_MOST_MS = 500;
+  var line = null, newest = null, newestSince = 0, asked = 0, asking = false, drawingOwed = false;
+
+  function askLine() {
+    if (!line || asking) return;
+    asking = true;
+    asked += 1;
+    line.ask(asked);
+  }
+
+  /** Her view drawn anew for something come from the game: now, or when the line has answered. */
+  function drawNext() {
+    if (asking) drawingOwed = true;
+    else drawShip();
+  }
+
   function connect() {
     var proto = location.protocol === "https:" ? "wss:" : "ws:";
     // the game's mark in the address (package 115): the server opens its socket to its own page alone
-    var ws = new WebSocket(proto + "//" + location.host + "/ws?page=" + encodeURIComponent(window.freesailMark || ""));
-    ws.onopen = function () {
+    asking = false;
+    asked = 0;
+    line = root.Line.open(proto + "//" + location.host + "/ws?page=" + encodeURIComponent(window.freesailMark || ""), function (m) {
+      if (m.open) return opened();
+      // an answer to an earlier ask, read late, is taken in and is not the one waited for
+      if (m.closed || m.to === asked) asking = false;
+      var come = m.come || [], draws = false;
+      try {
+        come.forEach(hearText);
+        draws = !!newest && ((!asking && !come.length) || performance.now() - newestSince > HEAR_MOST_MS);
+        if (draws) {
+          var snap = newest;
+          newest = null;
+          drawingOwed = false; // it is drawn with it
+          onSnapshot(snap);
+        } else if (drawingOwed && !asking && !come.length) {
+          drawingOwed = false;
+          drawShip();
+        }
+      } finally {
+        if (m.closed) closed();
+        else if (come.length || draws) askLine();
+      }
+    });
+    function opened() {
       $("status").textContent = "connected";
       $("status").className = "ok";
-    };
-    ws.onclose = function () {
+    }
+    function closed() {
+      line = null;
       $("status").textContent = "disconnected; retrying";
       $("status").className = "bad";
       // a server started again has a new mark (package 115): the page's own address gives
@@ -974,43 +1143,62 @@
           connect();
         }, connect);
       }, 2000);
-    };
-    ws.onmessage = function (msg) {
-      var data = JSON.parse(msg.data);
-      if (data.type === "hello") {
-        state.ship = data.ship && !data.ship.undrawn ? data.ship : null;
-        state.shipFor = followedId(data.snapshot) || "";
-        state.shipUndrawn = !!(data.ship && data.ship.undrawn);
-        var observer = data.snapshot && data.snapshot.observer; // no ship followed (package 82)
-        document.title = "FreeSail · " + (data.ship ? data.ship.name : observer ? "no ship followed" : "point ship");
-        $("ship-name").textContent = data.ship
-          ? data.ship.undrawn ? data.ship.name + ": " + data.ship.undrawn : shipTitle(data.ship)
-          : observer ? "no ship followed (the observer's view)" : "point ship";
-        log.clear();
-        seaMap.setMarks(data.marks || []); // the player's pencil, kept with the game (37n)
-        state.driver = data.snapshot.driver || state.driver;
-        // the log as the server shows it now: rolled up at 60x and above (spec M4 §20)
-        data.log.forEach(function (e) {
-          log.add(e);
-        });
-        onSnapshot(data.snapshot);
-      } else if (data.type === "event") {
-        if (data.event.kind === "query.director_log") openDirectorLog(data.event);
-        else if (data.event.kind === "query.director_word") channelSaid(data.event);
-        else log.add(data.event);
-      } else if (data.type === "channel") {
-        addChannelLine(data.line);
-      } else if (data.type === "rollup") {
-        log.addRollup(data.rollup);
-      } else if (data.type === "snapshot") {
-        onSnapshot(data.snapshot);
-      } else if (data.type === "marks") {
-        seaMap.setMarks(data.marks);
-      } else if (data.type === "restart") {
-        // a new game taken up from the harbour (package 59): the page reads it from its start
-        location.reload();
-      }
-    };
+    }
+  }
+
+  function snapshotCome(snap) {
+    if (newest) letGo(newest);
+    else newestSince = performance.now();
+    newest = snap;
+  }
+
+  /** One message as it came; one the page trips on is no reason to lose those with it. */
+  function hearText(text) {
+    try {
+      hear(JSON.parse(text));
+    } catch (e) {
+      setTimeout(function () {
+        throw e;
+      });
+    }
+  }
+
+  /** One message of the game's: a log line or a mark at once, a snapshot when all are in. */
+  function hear(data) {
+    if (data.type === "hello") {
+      newest = null; // a game's before its line was lost
+      state.ship = data.ship && !data.ship.undrawn ? data.ship : null;
+      state.shipFor = followedId(data.snapshot) || "";
+      state.shipUndrawn = !!(data.ship && data.ship.undrawn);
+      var observer = data.snapshot && data.snapshot.observer; // no ship followed (package 82)
+      document.title = "FreeSail · " + (data.ship ? data.ship.name : observer ? "no ship followed" : "point ship");
+      $("ship-name").textContent = data.ship
+        ? data.ship.undrawn ? data.ship.name + ": " + data.ship.undrawn : shipTitle(data.ship)
+        : observer ? "no ship followed (the observer's view)" : "point ship";
+      log.clear();
+      seaMap.setMarks(data.marks || []); // the player's pencil, kept with the game (37n)
+      state.driver = data.snapshot.driver || state.driver;
+      // the log as the server shows it now: rolled up at 60x and above (spec M4 §20)
+      data.log.forEach(function (e) {
+        log.add(e);
+      });
+      snapshotCome(data.snapshot);
+    } else if (data.type === "event") {
+      if (data.event.kind === "query.director_log") openDirectorLog(data.event);
+      else if (data.event.kind === "query.director_word") channelSaid(data.event);
+      else log.add(data.event);
+    } else if (data.type === "channel") {
+      addChannelLine(data.line);
+    } else if (data.type === "rollup") {
+      log.addRollup(data.rollup);
+    } else if (data.type === "snapshot") {
+      snapshotCome(data.snapshot);
+    } else if (data.type === "marks") {
+      seaMap.setMarks(data.marks);
+    } else if (data.type === "restart") {
+      // a new game taken up from the harbour (package 59): the page reads it from its start
+      location.reload();
+    }
   }
 
   // -- the page's own pictures, for a measure (package 45; package 135, step 2) ----------
@@ -1343,6 +1531,11 @@
       if (glView.orbit && !glView.cam) orbitHome();
       drawShip();
     });
+    $("btn-view-deck").addEventListener("click", function () {
+      if (glView.deck) glView.deck = null;
+      else deckHome();
+      drawShip();
+    });
     $("btn-view-lock").addEventListener("click", function () {
       glView.orbitWorld = !glView.orbitWorld;
       drawShip();
@@ -1502,6 +1695,12 @@
         glView.on = !glView.on;
         drawShip();
         startCloth();
+        return;
+      }
+      if (glView.on && glView.deck && "[]\\".indexOf(ev.key) >= 0) {
+        if (ev.key === "\\") deckHome();
+        else deckTurned(ev.key === "]" ? U.POINT : -U.POINT, 0);
+        drawShip();
         return;
       }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;

@@ -2849,3 +2849,280 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
     berth = port.anchorage if goes_in else port.outer_road
     off = bearing_and_distance(w.position, berth.position)[1] / units.NAUTICAL_MILE
     assert off < (0.5 if goes_in else 1.5), round(off, 2)
+
+
+def test_every_port_is_found_by_its_own_name_and_by_its_id_and_an_intent_reads_it_so():
+    """Carried fault 341: the article was struck off the words and not off the port's name,
+    so that `the Goletta, the road of Tunis` was the name of no port, and `the Road of
+    Hyeres` the chart's mark and not the port. Every port of the files, over the whole chart,
+    by its name and its id, however they are written, is itself and no other; and a voyage
+    written from its name, as the world's business writes one, is a voyage to the port."""
+    from freesail.world.captains import read_intent
+
+    w = make_world(
+        7,
+        SCHOONER,
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="atlantic-east",  # every region of the chart
+            ports=sorted(PT.port_files()),
+            nation="britain",
+        ),
+    )
+    ports = list(w.ports.ports.values())
+    assert len(ports) == len(PT.port_files())
+    for port, other in zip(ports, [*ports[1:], ports[0]], strict=True):
+        bare = port.name.removeprefix("the ")
+        for words in (port.name, port.name.upper(), bare, port.id, port.id.replace("-", " ")):
+            assert w.ports.find(words) is port, (port.id, words)
+        for words in (bare, port.id):
+            assert w.ports.find(f"  the {words}") is port, (port.id, words)
+        for form in ("bound for {}", "run home to {}", "carry this letter to {}"):
+            assert read_intent(w, form.format(port.name)).destination == port.id
+        intent = read_intent(w, f"trade 40 tons of tin from {port.name} to {other.name}")
+        assert (intent.origin, intent.destination) == (port.id, other.id)
+    for name, pid in {
+        "the Goletta, the road of Tunis": "la-goletta",
+        "the Road of Hyeres": "hyeres",
+        "the Mole of Girgenti": "girgenti",
+        "the Havre": "le-havre",
+        "the Gulf of Palmas": "gulf-of-palmas",
+        "Le Havre": "le-havre",
+        "Port-Mahon": "port-mahon",
+    }.items():
+        assert w.ports.find(name) is w.ports.ports[pid]
+    for nobody in ("", "the", "...", "Nowhere, of no chart", "the road"):
+        assert w.ports.find(nobody) is None
+
+
+# The three outer roads of 127 that the chart has no mark for: places to wait under sail.
+# Gibraltar's lies in 151 fathoms and Tarifa's in 67; Ceuta's in 30, with 151 a mile and a half off,
+# where a captain counts it reached. With a mark there one who comes by night or on the wrong tide
+# orders his anchor in no anchoring ground, over and over, and his state says "at anchor" while she
+# sails on (carried fault 374, the engine's). The marks go in with that fault's mend, and this list
+# goes out; the truths below ask that it be exact.
+ROADS_THAT_WAIT_FOR_374 = {"ceuta", "gibraltar", "tarifa"}
+
+
+def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_place():
+    """A captain measures his distance to the anchorage by the chart's mark of its name, and lets go
+    by the depth the port's file gives. St Malo's road was moved into the channel by the file alone,
+    and the mark of the same name stayed 483 m to the east: he ordered his anchor two minutes late
+    (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
+    other by the name, it lies within a cable, and the two give one depth; and where the file gives
+    a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
+    Each outer road is held the same way (sixteen had no mark, carried fault 369; three still have
+    none, `ROADS_THAT_WAIT_FOR_374`), and each mooring whose name the chart has: La Rochelle's stood
+    524 m from the mark of its name and Lorient's 301, and the marks were wrong.
+
+    What it passes over is counted and not silent: 57 moorings have a name the chart has not, a quay
+    or a creek of the port's own; at 14 anchorages and outer roads the file or the mark gives no
+    depth, so none is compared; and a mooring is held to its place and not to the mark's depth, for
+    four give a berth's own (Algiers 20 fathoms for 23, Almeria, Cartagena, Malaga). Nor is any
+    figure held to the water that the chart has there."""
+    import yaml
+
+    from freesail.world.chart import load_chart
+    from freesail.world.geo import Position, bearing_and_distance
+    from freesail.world.ports import load_port, port_files
+
+    chart = load_chart("atlantic-east")
+    ports = {k: load_port(path, chart) for k, path in port_files().items()}
+    assert len(ports) > 120
+    unmarked: list[str] = []
+    without_depth: list[tuple[str, str]] = []
+    for key, port in ports.items():
+        written = yaml.safe_load(port_files()[key].read_text(encoding="utf-8"))
+        for spot, word in (
+            (port.anchorage, "anchorage"),
+            (port.outer_road, "outer_road"),
+            (port.mooring, "mooring"),
+        ):
+            named = chart.feature(spot.feature_id) if spot.feature_id else None
+            by_file = written[word].get("feature")
+            mark = chart.find_feature(named.name if named is not None else spot.name)
+            if word == "outer_road" and key in ROADS_THAT_WAIT_FOR_374:
+                assert by_file is None and mark is None, (key, "marked now: take it off the list")
+                continue
+            assert named is not None or (word == "mooring" and not by_file), (key, word, by_file)
+            if mark is None:
+                assert word == "mooring", (key, spot.name)
+                unmarked.append(key)
+                continue
+            apart = bearing_and_distance(spot.position, mark.position)[1]
+            assert apart < units.CABLE, (key, spot.name, mark.id, round(apart))
+            own = written[word]
+            if own.get("lat_deg") is not None:
+                place = Position(float(own["lat_deg"]), float(own["lon_deg"]))
+                apart = bearing_and_distance(place, mark.position)[1]
+                assert apart < units.CABLE, (key, spot.name, "by the file", round(apart))
+            if word == "mooring":
+                continue
+            if spot.depth_m is not None and mark.depth_fathoms is not None:
+                there = float(mark.depth_fathoms) * units.FATHOM
+                assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
+            else:
+                without_depth.append((key, word))
+    assert (len(unmarked), len(without_depth)) == (57, 14), (
+        "the counts are what is passed over: move them if a port or a mark changed by design",
+        unmarked,
+        without_depth,
+    )
+
+
+def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():
+    """A captain's book asks "the distance to" the port's outer road by its name: for the bearing
+    of the land in pilot water, fourteen miles off. At sixteen ports of 127 the road was a place
+    pricked in the port's file, with a name that the chart had not ("off the mole of Malaga"), so
+    the question had no answer and the order was never carried out (carried fault 369). Asked here
+    of the reader itself, by the words each captain's book is filled with. At three there is no
+    answer still, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`).
+
+    The mark says no more of the place than is known. No pilot read names these roads, so none of
+    their marks states a ground: the lead brings up the words of the nearest mark that states one,
+    and St Mary's bare "sand", the port file's judgement, hid White's words for that ground from a
+    ship in the Sound, and her cast agreed with no water about her."""
+    from types import SimpleNamespace
+
+    import yaml
+
+    from freesail.world.captains import Captain
+    from freesail.world.geo import bearing_and_distance
+
+    world = _track_world()
+    words = Captain._spot_words
+    ports = world.dealings.ports
+    assert len(ports) > 120
+    for key, port in ports.items():
+        for spot in (port.outer_road, port.anchorage):
+            found = world.navigation.place_of(words(SimpleNamespace(world=world), spot))
+            if spot is port.outer_road and key in ROADS_THAT_WAIT_FOR_374:
+                assert found is None, (key, "found now: take it off the list")
+                continue
+            assert found is not None, (key, spot.name)
+            apart = bearing_and_distance(found[0], spot.position)[1]
+            assert apart < units.CABLE, (key, spot.name, found[1], round(apart))
+    folder = Path(__file__).resolve().parents[1] / "data/charts/features"
+    judged = [
+        f
+        for file in sorted(folder.glob("*.yaml"))
+        for f in yaml.safe_load(file.read_text(encoding="utf-8"))["features"]
+        if "named in no pilot read" in str(f.get("fix"))
+    ]
+    assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
+    assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
+
+
+# The anchorages where a merchant brig does not float on her whole circle, each with the reason: a
+# cove or a basin that the chart has not the shape of; modern works on the period's water (carried
+# faults 99 and 339); rivers and harbours as shallow as that; a bank that the chart has not as its
+# pilot has (carried fault 415); and a mark that waits (carried fault 418).
+# Collo and San Sebastian de la Gomera came off with the depth sweep.
+SWINGS_FOUL = {
+    "arrecife": "a harbour within a ridge of rocks, where the chart has the modern port's land",
+    "djidjelli": "the modern moles",
+    "ustica": "a cove a tenth of a mile wide, which the chart has not",
+    "genoa": "the modern port",
+    "palermo": "the modern port",
+    "palma": "the modern port",
+    "oporto": "a river",
+    "paimboeuf": "a river that has silted",
+    "poole": "a shallow harbour",
+    "morlaix": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+    "santa-cruz-de-tenerife": "a steep bank, whose ground is to be drawn (carried fault 415)",
+}
+
+
+def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_named():
+    """A mark for an anchorage was put, by an old rule, in the nearest water of half its pilot's
+    depth: at sixteen ports within a ship's own swing of the shore, and at four (Bougie, Lisbon,
+    Palermo, Arrecife) a captain who started from his anchorage was aground in five minutes
+    (carried fault 352). So a merchant brig let go at the mark of each port's anchorage floats on
+    her whole circle at the lowest of the tide, by the rule that lays up a hull
+    (`regimes.floats_on_her_circle`); and the ports where she does not are named with the reason,
+    and no other is let go. The list is exact: a port that is mended is taken off."""
+    from freesail.world import regimes
+    from freesail.world.chart import load_chart
+    from freesail.world.ports import load_port, port_files
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml")
+    foul = {
+        key
+        for key, path in port_files().items()
+        if not regimes.floats_on_her_circle(
+            chart, tide, load_port(path, chart).anchorage.position, brig
+        )
+    }
+    assert foul == set(SWINGS_FOUL), (
+        "foul and not named:",
+        sorted(foul - set(SWINGS_FOUL)),
+        "named and clear, take it off:",
+        sorted(set(SWINGS_FOUL) - foul),
+    )
+
+
+# The anchorages whose mark has less water than its own figure, by more than a fathom and more than
+# a quarter of the figure, each with the reason. Where the ground is wrong (modern works, a river
+# or a bay that has silted, a harbour that the grid has too shoal) to move the mark would only hide
+# it.
+SHORT_OF_ITS_FIGURE = {
+    "augusta": "the ground is to be drawn (carried fault 415)",
+    "bona": "the ground is to be drawn (carried fault 415)",
+    "cagliari": "the ground is to be drawn (carried fault 415)",
+    "civita-vecchia": "the modern port",
+    "djidjelli": "the modern moles",
+    "genoa": "the modern port",
+    "oran": "the modern port at Mers el Kebir",
+    "palma": "the modern port",
+    "paimboeuf": "a river that has silted",
+    "santander": "a bay that has silted",
+    "stora": "the grid has the cove shoaler than its pilot",
+    "syracuse": "the grid has the harbour shoaler than its pilot",
+    "terranova": "the grid has the gulf shoaler than its pilot",
+    "falmouth": "the figure is the middle of the pilot's range (and carried fault 305)",
+    "poole": "the figure is the middle of the pilot's range",
+    "calais": "the figure is by judgement, no pilot read giving one",
+    "dover": "the figure is by judgement, no pilot read giving one",
+    "downs": "the figure is by judgement, no pilot read giving one",
+    "gibraltar": "the figure is by judgement, no pilot read giving one",
+    "las-palmas": "the figure is by judgement, no pilot read giving one",
+    "mgarr": "seven and a half fathoms for ten, the very edge: the figure is to come down",
+    "morlaix": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+    "rochefort": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+    "la-rochelle": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+    "leghorn": "the mark waits for how a captain comes to an anchor (carried fault 418)",
+}
+
+
+def test_truth_7_1126_a_ports_anchorage_has_the_water_of_its_own_figure_but_those_named():
+    """A mark for an anchorage bears a depth, its pilot's, which the player reads and by which a
+    captain lets go. Many stood in half of it (package 147, the depth sweep), where a brig floated
+    and nothing said so. So at the mark of each port's anchorage the chart's water is not less than
+    its figure by both more than a fathom and more than a quarter of the figure; the ports where it
+    is are named with the reason. The list is exact: a port that is mended is taken off."""
+    from freesail.world.chart import load_chart
+    from freesail.world.ports import load_port, port_files
+
+    chart = load_chart("atlantic-east")
+    read, short = 0, {}
+    for key, path in port_files().items():
+        spot = load_port(path, chart).anchorage
+        figure = chart.feature(spot.feature_id).depth_fathoms if spot.feature_id else None
+        if figure is None:
+            continue
+        read += 1
+        water = chart.depth_at(spot.position) / units.FATHOM
+        if figure - water > max(1.0, figure / 4):
+            short[key] = (figure, round(water, 1))
+    assert read == 124
+    assert set(short) == set(SHORT_OF_ITS_FIGURE), (
+        "short and not named:",
+        {k: v for k, v in short.items() if k not in SHORT_OF_ITS_FIGURE},
+        "named and not short, take it off:",
+        sorted(set(SHORT_OF_ITS_FIGURE) - set(short)),
+    )

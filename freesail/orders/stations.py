@@ -35,7 +35,8 @@ was matched by its order word alone and kept one to a word). `read_grant` reads 
 captain's words: the order, the thing they name where the order's own reader knows it (a
 place for a course shaped, an anchor by its name, a person sent for), which is checked
 when the officer gives the order, and his other words, kept as said for the officer to
-judge. Several grants of one order stand together. A grant that resolves by its first
+judge. Several grants of one order stand together, but that a course for one place ends one for
+another (`world.leave`). A grant that resolves by its first
 word to an order the officer may give already is refused, with the longer orders that
 begin with the same word named (`you may set the reckoning` granted the sail verb `set`),
 and so are two orders joined in one sentence (`you may tack or wear`).
@@ -141,7 +142,9 @@ _TAKE_DECK = re.compile(r"^(?:i have the deck|i'll take the deck|the captain has
 # `you may ...` to the officer, or to a station named before the comma (package 41:
 # 'master, you may heave to'; 'Mr Ellis, you may heave the lead'), as the deck's giving
 # names him
-_ALLOW = re.compile(r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>not )?(?P<rest>.+)$")
+_ALLOW = re.compile(
+    r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>(?:not|never|no longer|no more) )?(?P<rest>.+)$"
+)
 _HAND_OVER = re.compile(r"^hand over the deck\s*$")
 # the deck's conversation (package 41): `say <words>` (not `say to the <station>`, which
 # is `tell`), and the lookout's `hail <words>` (`hail the deck <words>`)
@@ -371,6 +374,40 @@ def recognises(text: str, ship: Any = None) -> str | None:
     return None
 
 
+_SAY_TO = re.compile(r"^say to (?P<who>.+)$")
+
+
+def nobody_to_say_it_to(text: str, ship: Any) -> str:
+    """The refusal of `say to <somebody>` where the words name no station and nobody who has one
+    (carried fault 384): that he is aboard and has none, or that nobody aboard answers to the name,
+    and what is heard by whoever stands there. "" for any other sentence. It asks who answers to a
+    name, and musters nobody to know it."""
+    from freesail.orders.prompt import world_of
+
+    m = _SAY_TO.match(normalise(text).replace(" , ", " "))
+    people = getattr(world_of(ship), "people", None)
+    if m is None or people is None:
+        return ""
+    words = m.group("who").split()
+    heads = (" ".join(words[:n]) for n in range(min(4, len(words)), 0, -1))
+    bare = (h.removeprefix("the ") for h in heads)
+
+    def aboard(name: str) -> bool:  # one of hers, or a visitor
+        return people.answers_to(name) or people.find_aboard(name) is not None
+
+    who = next((h for h in bare if h != "the" and aboard(h)), "")
+    if who:
+        name = " ".join(w.capitalize() for w in who.split()) if who.startswith("mr ") else who
+        said = f"{name} has" if who.startswith("mr ") else f"The {who} has"
+        said += " no station here, and a word to one man goes to a station or to him who holds it"
+    else:
+        said = f"Nobody aboard is known by the words '{m.group('who')}', to have a word said to him"
+    return (
+        f"{said}: 'say to the master ...', 'say to the lookout ...'. 'say <words>' alone is heard "
+        "by all who are near you."
+    )
+
+
 def _held_now(ship: Any, station: str) -> Any:
     """Who holds a station now: a harness or the player's seat, not released; None."""
     extra = getattr(ship, "extra", None) or {}
@@ -517,6 +554,25 @@ def _station_speaking(ship: Any) -> dict[str, str] | None:
     place = place_of(world, station)
     where = "from the masthead" if place == "masthead" else place_words(place)
     return {"station": station, "words": who, "place": where, "place_id": place}
+
+
+def _visitor_speaking(ship: Any) -> dict[str, str] | None:
+    """The player at the prompt of a ship he is visiting, as a station's speaker: his word to one of
+    her stations is his own, and not her captain's, which is leave (carried fault 343)."""
+    from freesail.orders.prompt import world_of
+    from freesail.world import knowledge
+    from freesail.world.movement import hull_name, hull_of
+    from freesail.world.places import place_words
+
+    world = world_of(ship)
+    visitor = knowledge.players_visitor(world) if world is not None else None
+    if visitor is None:
+        return None
+    home = hull_of(world, getattr(visitor, "home", None))
+    of = f" of the {hull_name(home)}" if home is not None else ""
+    place = str(getattr(visitor, "where", "") or "quarterdeck")
+    who = f"{visitor.name}, a visitor{of}"
+    return {"station": "a visitor", "words": who, "place": place_words(place), "place_id": place}
 
 
 def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
@@ -772,10 +828,16 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, question, speaker, asked=True)
+        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         if not by and _kind_of(ship, station) == "lookout" and _held_now(ship, station) is None:
             # package 45c (the owner's interview of 2026-10-15): the masthead answers from
             # what is in sight when nobody holds the station, as its own hails are made
             return _the_masthead_answers(ship, station, question, speaker, said_by)
+        if station == CAPTAIN and speaker is not None and _held(agents, station, seat) is None:
+            raise OrderError(
+                "Her captain here goes by his own orders, and answers no question; nobody else is "
+                "at the captain's station."
+            )
         agent = _manned(agents, station, seat)
         if speaker is not None and speaker["station"] == station:
             raise OrderError(f"The {station} asks itself nothing; ask another station.")
@@ -801,6 +863,7 @@ def handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 return heard
         if not by and _player_captain(ship, station, agents, seat):
             return _to_the_player_captain(station, words, speaker)
+        speaker = speaker or (_visitor_speaking(ship) if not by else None)
         held = _held(agents, station, seat)
         if (held is None or not held.started or held.agent.released) and not by:
             # the captain's own word is kept (a station a replay has yet to seat is held by
@@ -897,21 +960,20 @@ def _refuse_to_a_model(verb: str, norm: str, ship: Any, speaker: dict[str, str])
     raise OrderError(REFUSED_TO_A_MODEL[verb].format(station=station))
 
 
-def _within_hail(ship: Any, text: str, verb: str) -> None:
-    """The reach of a word or a question (spec M7b §17; package 53): to a person aboard
-    from aboard, or ashore from ashore at the same port; aboard and ashore are out of hail
-    of each other, and the refusal says so and what reaches him (a letter by the boat).
-    Nothing is checked where the people have not been mustered (nobody has moved)."""
+def _addressed(ship: Any, text: str, verb: str) -> tuple[Any, Any, Any] | None:
+    """(the world, whoever speaks, whom his word or his question is to); None where the people have
+    not been mustered (nobody has moved), nobody stands behind the actor, or the words name
+    nobody."""
     from freesail.orders.prompt import world_of
     from freesail.world import movement
 
     world = world_of(ship)
     if world is None or not movement._mustered(world):
-        return
+        return None
     actor = str((getattr(ship, "extra", None) or {}).get("order_actor") or "captain")
     me = movement.person_of_actor(world, actor)
     if me is None:
-        return
+        return None
     norm = " ".join(text.split())
     head = r"(?:tell|say\s+to)" if verb == "tell" else "ask"
     m = re.match(rf"^{head}\s+(?:the\s+)?(?P<rest>.+)$", norm, re.I)
@@ -933,7 +995,34 @@ def _within_hail(ship: Any, text: str, verb: str) -> None:
                 them = None
             if them is not None:
                 break
-    if them is None or them is me or movement.within_hail(world, me, them):
+    return None if them is None else (world, me, them)
+
+
+def to_one_beside_him(ship: Any, text: str, verb: str) -> bool:
+    """Whether a word or a question of a man ashore, or in the boat, is to one who is there with
+    him: it is no order called across to the ship."""
+    from freesail.world import movement
+
+    found = _addressed(ship, text, verb) if verb in ("tell", "ask") else None
+    if found is None:
+        return False
+    world, me, them = found
+    there = not (me is them or me.aboard or them.aboard) and me.where == them.where
+    return there and movement.within_hail(world, me, them)
+
+
+def _within_hail(ship: Any, text: str, verb: str) -> None:
+    """The reach of a word or a question (spec M7b §17; package 53): to a person aboard
+    from aboard, or ashore from ashore at the same port; aboard and ashore are out of hail
+    of each other, and the refusal says so and what reaches him (a letter by the boat).
+    Nothing is checked where the people have not been mustered (nobody has moved)."""
+    from freesail.world import movement
+
+    found = _addressed(ship, text, verb)
+    if found is None:
+        return
+    world, me, them = found
+    if them is me or movement.within_hail(world, me, them):
         return
     raise OrderError(
         f"{them.name} is {movement.where_words(world, them)}, and you are "
@@ -1115,12 +1204,29 @@ def _player_captain(ship: Any, station: str, agents: dict[str, Any], seat: Any) 
     from freesail.world.orders import held_stations
 
     world = world_of(ship)
-    if world is None:
-        return False
+    if world is None or not _the_players(world):
+        return False  # a consort's captain is the game's own, and no question reaches the player
     return any(
         name == CAPTAIN and who == "the player at the prompt"
         for name, _person, who in held_stations(world)
     )
+
+
+def _the_players(world: Any) -> bool:
+    """Whether the hull at hand is the one the player at the prompt commands."""
+    players = getattr(world, "players", None)
+    own = getattr(world, "own", world)
+    return players is None or players is own or players is world
+
+
+def captain_answers(world: Any) -> bool:
+    """Whether a question to the captain of the hull at hand reaches anyone: a model at his
+    station, the player seated there or at the prompt."""
+    from freesail.agents.harness import holder_of
+
+    if holder_of(world, CAPTAIN) is not None:
+        return True
+    return _player_captain(world.ship, CAPTAIN, getattr(world, "agents", None) or {}, None)
 
 
 def _to_the_player_captain(
@@ -1199,8 +1305,11 @@ def _manned(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
 
 def _held(agents: dict[str, Any], station: str, seat: Any = None) -> Any:
     """Who holds a station: its harness, or the player's seat at it (package 40;
-    `agents.seat`), to which the captain's sentences go as to a harness."""
+    `agents.seat`), to which the captain's sentences go as to a harness. One that a replay has
+    made ahead of its time (`Harness.awaited`) holds nothing (nudge 555)."""
     agent = agents.get(station)
+    if getattr(agent, "awaited", False):
+        agent = None
     if agent is None and seat is not None and seat.station.name == station:
         return None if seat.agent.released else seat
     return agent
@@ -1211,6 +1320,8 @@ def _deck(
 ) -> tuple[str, str, dict[str, Any]]:
     """The deck's sentences (package 37), carried out by the officer's harness, or by
     the player's seat at the station (package 40)."""
+    from freesail.world.movement import is_a_visitors
+
     deck = normalise(text).replace(" , ", ", ")
     if _HAND_OVER.match(deck):
         raise OrderError(
@@ -1241,6 +1352,14 @@ def _deck(
                 "(docs/agents/Harness.md), and then the captain gives the deck."
             )
         raise OrderError(f"There is no {target} at the station; nobody has been stationed there.")
+    if is_a_visitors(agent.station):
+        # "Mr Newton, you may weigh", of a visitor from another ship: his own weighed by it when he
+        # was home (the play's reader on de02c661, nudge 568; the rule of carried fault 343)
+        who = str(getattr(agent.station, "person", "") or f"the {target}")
+        raise OrderError(
+            f"{who} is a visitor here, of another ship's company: a captain gives leave to work a "
+            "ship to his own officers."
+        )
     if verb == "you have the deck":
         m = _GIVE_DECK.match(deck)
         assert m is not None
@@ -1277,16 +1396,25 @@ def _deck(
     assert m is not None
     rest = m.group("rest").strip(" .")
     grant = read_grant(ship, None, rest, said=True, station=target)
+    from freesail.world import reports
+
+    held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
     if verb == "you may not":
-        return (
-            "agent.deck",
-            agent.disallow(grant.verb, grant=grant),
-            {"station": target, "disallowed": grant.verb, "thing": grant.thing},
-        )
-    _not_his_already(agent, grant, rest)
+        data = {"station": target, "disallowed": grant.verb, "thing": grant.thing}
+        if not any(g.verb == grant.verb for g in agent.grants()):
+            # leave he gave by telling him, and not by name, is ended by the same words
+            change = reports.keep_captains_word(ship, held, f"you may not {rest}")
+            if not (change.ended or change.less) and not grant.words:
+                # "you may not set": whatever he had told him to set
+                change = reports.disallow_by_name(ship, held, grant, rest) or change
+            if change.ended or change.less:
+                return "agent.deck", agent.told_no(rest, change), data
+        return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
+    if held.has_deck or not agent.station.has_authority:
+        _not_his_already(agent, grant, rest)
     return (
         "agent.deck",
-        agent.allow(grant.verb, grant.words, grant=grant),
+        agent.allow(grant.verb, grant.words, grant=grant, as_said=rest),
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
 
@@ -1418,6 +1546,18 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
             return None
         return f"person:{person.name}", f"send for {person.name}"
     return None
+
+
+def allowed_in(ship: Any, text: str) -> tuple[str, str, str] | None:
+    """(the station, "may" | "may not", his words) of a sentence that allows or forbids a station an
+    order by name; None of any other."""
+    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    if m is None:
+        return None
+    who = " ".join((m.group("who") or "").split())
+    station = _station_in(who, ship) if who else OFFICER
+    kind = "may not" if m.group("not") else "may"
+    return None if station is None else (station, kind, m.group("rest").strip(" ."))
 
 
 def read_grant(

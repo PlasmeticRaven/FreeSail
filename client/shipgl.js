@@ -15,10 +15,10 @@
  *   the mast's face and lies against it, falling away behind it beside the mast, the rest of the
  *   belly as it was. A sail aback takes the plain canvas, its shape and light showing it aback.
  * - Her side, its wales and its bands are laid as freesail/ship/form.py lays the side: at each
- *   height straight from one station to the next (`ruledTriangles`), their normals averaged
- *   where the strips meet. Every other hull figure is ear-clipped in its own plane. A figure
- *   `project` shows from one face only (`outward`) is culled by the same test; one below the
- *   water (`sea`) is cut at the water.
+ *   height straight from one station to the next (`ruledTriangles`), their corners shared where
+ *   the strips meet (`seamed`) and their normals averaged there. Every other hull figure is
+ *   ear-clipped in its own plane. A figure `project` shows from one face only (`outward`) is
+ *   culled by the same test; one below the water (`sea`) is cut at the water.
  * - Spars, lines and outlines are strokes a set number of pixels wide, one instance a segment,
  *   dashed as the stylesheet dashes them.
  * - The colours, widths, opacities and dashes are the stylesheet's, read from a probe element of
@@ -79,8 +79,12 @@
   var ABACK_WITHIN = 0.005;
   // a line's end lies at a sail's corner within this (m), to be led to the corner held (step 5)
   var HELD_END_M = 0.001;
+  // a strip's corner this near the edge its neighbour shares with it lies on it (`seamed`), metres
+  var SEAM_M = 1e-6;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
-  var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
+  // a gun band over the wale that runs up under it, as the plain view paints them: the wale's
+  // flat stands up to 2.3 cm proud of the band's (the razee's quarter), 3 cm along a slanting eye
+  var HULL_LAYER = { wale: 1, band: 2.5, light: 2, port: 3.5, lid: 3.5, hole: 4.5 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
   var FLAG_LAYER = 0.2; // a flag's parts lie in one plane, each laid over the last in its drawing's order
@@ -156,6 +160,10 @@
   var ORBIT_FOV = (40 * Math.PI) / 180, ORBIT_ZOOM = [0.15, 4];
   var ORBIT_LOW_M = 0.5, ORBIT_ABOVE = 0.25, ORBIT_STEEPEST = (85 * Math.PI) / 180;
   var ORBIT_NEAR_M = 0.05, ORBIT_NEAR_PART = 0.5;
+  // the view from her deck (a pilot): the naked eye's height of view, the glass's two powers
+  // (judgement; a military telescope of the time magnified up to 30 times: Adye 1804, DIS p. 93), the distance at which a stroke has
+  // the stylesheet's width (a pixel is a rope there), and the near plane by eye and by glass
+  var DECK_FOV = (45 * Math.PI) / 180, GLASS_POWERS = [8, 20], DECK_LINES_M = 20, DECK_NEAR_M = [0.3, 2];
   // the orbit's sea: the waves' slopes spread as the wind's speed (m/s), Cox and Munk's fit for a
   // clean sea (their mean square slope, 0.003 + 0.00512 U), which spreads the sun's glitter; and
   // the sun's half-width in the sky (radians), its disc's edge softened a quarter either way
@@ -545,6 +553,7 @@
       var key = e + ":" + k;
       if (kept[key] !== undefined) return kept[key];
       var a = pts[e], b = pts[(e + 1) % n], z = levels[k];
+      if (b[2] < a[2]) b = a, a = pts[(e + 1) % n]; // from its foot up, as its neighbour's is
       var t = Math.abs(b[2] - a[2]) > 1e-12 ? (z - a[2]) / (b[2] - a[2]) : 0;
       t = Math.max(0, Math.min(1, t));
       out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
@@ -587,6 +596,113 @@
   // a figure laid by `ruledTriangles`: her side's strips, and the wales and bands on them
   function ruled(f) {
     return f.kind === "hull" && (f.part === "side" || f.part === "wale" || f.part === "band") && (f.cls || "").indexOf("strip") >= 0;
+  }
+
+  // the family her ruled figures meet in: her side, or the wales and bands on it, on either hand
+  function familyOf(f) {
+    return (f.part === "side" ? "s" : "b") + (f.side || "");
+  }
+
+  /** The ruled triangles of the figures numbered `idx`, by number, each strip given its neighbours'
+   *  corners on the seams they share (carried fault 246, item 5). A strip is cut at its own
+   *  outline's heights and its neighbour at its own, so that along a seam one had a corner where
+   *  the other had a straight edge: rounded to the card's numbers the two missed each other by a
+   *  hair, and the sky showed through her side in single pixels. A triangle with another strip's
+   *  corner on its edge is cut there to the corner across from it: the same plane, the
+   *  same edge, and the very same point on both sides of the seam. A strip whose outline is not a
+   *  plain one is ear-clipped, and meets its neighbours alike (`clipped`: lit flat, as it was). */
+  function seamed(figs, idx) {
+    var out = {}, families = {};
+    idx.forEach(function (fi) {
+      var f = figs[fi];
+      if (!ruled(f) || !f.pts || f.pts.length < 3) return;
+      var name = familyOf(f);
+      (families[name] = families[name] || []).push(fi);
+    });
+    Object.keys(families).forEach(function (name) {
+      var strips = families[name], first = figs[strips[0]].pts, kept = seamsKept && seamsKept.get(first);
+      var same = kept && kept.from.length === strips.length && strips.every(function (fi, k) {
+        return kept.from[k] === figs[fi].pts;
+      });
+      if (!same) {
+        var from = strips.map(function (fi) {
+          return figs[fi].pts;
+        });
+        kept = { from: from, plates: seamsOf(from) };
+        if (seamsKept) seamsKept.set(first, kept);
+      }
+      strips.forEach(function (fi, k) {
+        out[fi] = kept.plates[k];
+      });
+    });
+    return out;
+  }
+  // a family's plates, kept while its strips are the same, as each strip's own triangles are
+  var seamsKept = typeof WeakMap === "function" ? new WeakMap() : null;
+
+  /** The strips of one family, each an outline's points, as triangles that meet (`seamed`). */
+  function seamsOf(strips) {
+    var laidAs = strips.map(function (pts) {
+      return ruledOf(pts) || { pts: pts, tris: trianglesOf(pts), clipped: true };
+    });
+    var corners = [].concat.apply([], laidAs.map(function (r) {
+      return r.pts;
+    }));
+    corners.sort(function (a, b) {
+      return a[0] - b[0];
+    });
+    var count = corners.length, xs = new Float64Array(count), ys = new Float64Array(count), zs = new Float64Array(count);
+    for (var c = 0; c < count; c++) {
+      xs[c] = corners[c][0];
+      ys[c] = corners[c][1];
+      zs[c] = corners[c][2];
+    }
+    /** A corner lying on the edge from `a` to `b`, between them; or null. */
+    function between(a, b) {
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], long = Math.sqrt(ux * ux + uy * uy + uz * uz);
+      if (long < 2 * SEAM_M) return null;
+      ux /= long, uy /= long, uz /= long;
+      // two strips' own reckonings of one station may differ in the last digit: hence the hair
+      var from = Math.min(a[0], b[0]) - SEAM_M, to = Math.max(a[0], b[0]) + SEAM_M;
+      var foot = Math.min(a[2], b[2]) - SEAM_M, head = Math.max(a[2], b[2]) + SEAM_M;
+      var lo = 0, hi = count;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (xs[mid] < from) lo = mid + 1;
+        else hi = mid;
+      }
+      for (; lo < count && xs[lo] <= to; lo++) {
+        if (zs[lo] < foot || zs[lo] > head) continue;
+        var wx = xs[lo] - a[0], wy = ys[lo] - a[1], wz = zs[lo] - a[2];
+        var s = wx * ux + wy * uy + wz * uz; // how far along it
+        if (s < SEAM_M || s > long - SEAM_M) continue;
+        if (Math.abs(wx - s * ux) < SEAM_M && Math.abs(wy - s * uy) < SEAM_M && Math.abs(wz - s * uz) < SEAM_M) return corners[lo];
+      }
+      return null;
+    }
+    return laidAs.map(function (r) {
+      var pts = r.pts.slice(), tris = [];
+      // the triangle i, j, k, its edges from i to j, j to k and k to i still to be looked along
+      function put(i, j, k, ij, jk, ki) {
+        for (var turn = 0; turn < 3; turn++) {
+          var p = ij ? between(pts[i], pts[j]) : null;
+          if (p) {
+            var m = pts.push(p) - 1;
+            put(i, m, k, true, false, ki);
+            put(m, j, k, true, jk, false);
+            return;
+          }
+          var i0 = i;
+          i = j, j = k, k = i0;
+          ij = jk, jk = ki, ki = false;
+        }
+        tris.push([i, j, k]);
+      }
+      r.tris.forEach(function (t) {
+        put(t[0], t[1], t[2], true, true, true);
+      });
+      return { pts: pts, tris: tris, clipped: !!r.clipped };
+    });
   }
 
   // -- the mesh ------------------------------------------------------------------------------
@@ -1084,16 +1200,14 @@
   /** Each vertex of her ruled figures (`ruled`) given the normal of the faces about it, by
    *  family (the side, or the wales and bands on it) and side, area-weighted and turned outboard:
    *  the strips meet at her stations, and light runs on across them unbroken. */
-  function ruledNormals(figs, idx) {
+  function ruledNormals(figs, idx, plates) {
     var sums = {};
     function key(f, p) {
-      return (f.part === "side" ? "s" : "b") + (f.side || "") + "|" + Math.round(p[0] * 1000) + "|" + Math.round(p[1] * 1000) + "|" + Math.round(p[2] * 1000);
+      return familyOf(f) + "|" + Math.round(p[0] * 1000) + "|" + Math.round(p[1] * 1000) + "|" + Math.round(p[2] * 1000);
     }
     idx.forEach(function (fi) {
-      var f = figs[fi];
-      if (!ruled(f) || !f.pts) return;
-      var r = ruledOf(f.pts);
-      if (!r) return;
+      var f = figs[fi], r = plates[fi];
+      if (!r || r.clipped) return;
       var sign = f.side === "larboard" ? -1 : 1;
       r.tris.forEach(function (t) {
         var nrm = cross(sub(r.pts[t[1]], r.pts[t[0]]), sub(r.pts[t[2]], r.pts[t[0]]));
@@ -1172,7 +1286,8 @@
     var stops = null; // her masts as the sails meet them (`sparStops`), when a sail is laid
     // her hull's light (step 3; V-g46, nudge 205): each figure flat by its own normal, the
     // pilot's, unless `opts.hull` is "smooth", step 1's light across her stations
-    var normalAt = opts.hull === "smooth" ? ruledNormals(figs, idx) : null;
+    var plates = seamed(figs, idx);
+    var normalAt = opts.hull === "smooth" ? ruledNormals(figs, idx, plates) : null;
     // the press, on unless `opts.aback` is false (a tester's `&aback=0`): with it off, her sails
     // are laid as step 1 laid them, the backed tint with them, as the pilot's were without it
     var press = opts.aback !== false;
@@ -1301,7 +1416,7 @@
       var closed = c[0] === "polygon";
       if (st.fill && closed && pts.length >= 3) {
         var how = f.kind === "flag" ? CLOTH : solid ? SOLID : TWO_SIDED;
-        var r = ruled(f) ? ruledOf(pts) : null;
+        var r = plates[fi] || null;
         if (f.kind === "hull" && f.face) {
           // a port on her side laid on her drawn side's own surface (`face`, nudge 295, item 2),
           // so that it is drawn on her band as the plain view draws it
@@ -1320,7 +1435,7 @@
           r.tris.forEach(function (t) {
             t.forEach(function (k) {
               var p = r.pts[k];
-              fv(p, 0, (normalAt && normalAt(f, p)) || flat, how);
+              fv(p, 0, (normalAt && !r.clipped && normalAt(f, p)) || flat, how);
             });
           });
         } else {
@@ -1332,7 +1447,7 @@
           });
         }
       }
-      // a strip's stroke is its own fill's, there to close SVG's seams, which triangles do not open
+      // a strip's stroke is its own fill's, there to close SVG's seams, which `seamed` leaves none of
       if ((f.cls || "").indexOf("strip") < 0) outline(pts, closed, layer + (f.kind === "flag" ? FLAG_LAYER / 2 : OUTLINE_LAYER), false);
     });
     // `base`: the first figure's number as laid, so that a part kept for a later skeleton, where
@@ -1447,19 +1562,32 @@
     "uniform float uNumShift;",
     "uniform vec4 uNdc; uniform vec2 uDepth; uniform float uLayer; uniform vec2 uPx; uniform float uPxRatio;",
     "uniform float uPxPerM;",
-    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve;",
-    "uniform vec3 uUp; uniform vec3 uFrom; uniform float uOrbit; uniform vec2 uClip;",
+    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve; uniform vec4 uAfloat;",
+    "uniform vec3 uUp; uniform vec3 uFrom; uniform float uOrbit; uniform vec2 uClip; uniform float uInside;",
     "vec3 heelP(vec3 p, float up) { float c = up > 0.5 ? 1.0 : uHeel.x; float s = up > 0.5 ? 0.0 : uHeel.y;",
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
-    "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt; w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
-    "float onEye(float m) { m = max(m, 1e-4); return (uClip.y + uClip.x - 2.0 * uClip.x * uClip.y / m) / (uClip.y - uClip.x); }",
+    "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt;",
+    // a point that floats of itself (a boat in tow) stands on the water's line where she lies and
+    // not at the ship's heave (`afloatOf`)
+    "  if (up > 0.5 && uAfloat.w > 0.5) w.z = p.z + uAfloat.y + (p.x - uAfloat.x) * uAfloat.z;",
+    "  w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
+    // the depth of a point `m` metres before the eye, in the orbit or on her deck, times its `w`
+    // (m over uEye), nudged `by` metres nearer: a straight line in m through the eye and behind it,
+    // so that a face or a stroke that runs past the eye (the deck underfoot) is cut at the near
+    // plane and not let go whole (carried fault 284). A point behind the eye is nudged none: a
+    // nudge held there would grow along the rest, and a yard would show through a sail before it
+    "float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+    "  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up) - uFrom; float d = dot(q, uToShip);",
     "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
-    "  float z = uOrbit > 0.5 ? onEye(d + uEye - layer * " + LAYER_M.toFixed(2) + ")",
-    "    : (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
+    "  if (uOrbit > 0.5) return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w,",
+    "    onEye(d + uEye, layer * " + LAYER_M.toFixed(2) + "), w);",
+    "  float z = (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
     "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -dot(q, uUp) * uNdc.z + uNdc.w * w, z * w, w); }",
     "float culled(vec3 o, float up, vec3 q) { if (dot(o, o) == 0.0) return 0.0;",
+    // from her own deck her sides are seen from within, and none of her faces is let go
+    "  if (uInside > 0.5) return 0.0;",
     "  vec3 v = uOrbit > 0.5 ? normalize(-uEye * uToShip - q) : uToViewer;",
     "  return dot(normalize(turned(heelP(o, up > 1.5 ? 1.0 : 0.0))), v) <= 1e-9 ? 1.0 : 0.0; }",
   ].join("\n");
@@ -1507,7 +1635,12 @@
   // stroke was (step 3), its corners laid on the canvas after the eye's division
   var SEG_IN = "in vec2 aEnd; in vec3 aA; in vec3 aB; in float aWidth; in vec4 aCol; in vec3 aOut; in vec2 aUp; in float aSea; in float aLayer; in float aNum; in vec3 aDash;";
   var SEG_BODY = [
-    "  vec4 a = place(aA, aUp.x, aLayer); vec4 b = place(aB, aUp.y, aLayer);",
+    // in the orbit and from her deck a segment that passes behind the eye is cut at the near plane
+    "  vec3 cA = aA; vec3 cB = aB; if (uOrbit > 0.5) { float n = uClip.x * 1.01;",
+    "    float da = dot(world(aA, aUp.x) - uFrom, uToShip) + uEye, db = dot(world(aB, aUp.y) - uFrom, uToShip) + uEye;",
+    "    if (da < n && db > n) cA = mix(aA, aB, (n - da) / (db - da));",
+    "    else if (db < n && da > n) cB = mix(aB, aA, (n - db) / (da - db)); }",
+    "  vec4 a = place(cA, aUp.x, aLayer); vec4 b = place(cB, aUp.y, aLayer);",
     "  vec2 sa = a.xy / a.w; vec2 sb = b.xy / b.w;",
     "  vec2 dir = (sb - sa) * uPx; float len = length(dir);",
     "  dir = len > 1e-6 ? dir / len : vec2(1.0, 0.0); vec2 nrm = vec2(-dir.y, dir.x);",
@@ -1515,7 +1648,7 @@
     "  float half_w = 0.5 * aWidth * uPxRatio / (uEye > 0.0 ? at.w : 1.0);",
     "  vec2 off = nrm * aEnd.y * half_w + dir * (atB ? half_w : -half_w);",
     "  gl_Position = vec4((s + off / uPx) * at.w, at.z, at.w);",
-    "  vec3 q = world(atB ? aB : aA, up); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aSea;",
+    "  vec3 q = world(atB ? cB : cA, up); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aSea;",
     "  vCol = aCol; vCull = culled(aOut, up, q - uFrom); vNum = aNum + uNumShift;",
     "  vAlong = aDash.z * uPxPerM + (atB ? len + half_w : -half_w); vDash = aDash.xy * uPxRatio;",
   ].join("\n");
@@ -1542,11 +1675,13 @@
     COMMON,
     VARYINGS,
     "out float vAcross; out vec3 vSide; out vec3 vFront; flat out float vRad;",
+    "uniform float uThick;",
     "vec2 onCanvas(vec3 w) { vec3 q = w - uFrom; float d = dot(q, uToShip); float k = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  return vec2(dot(q, uRight) * uNdc.x + uNdc.y * k, -dot(q, uUp) * uNdc.z + uNdc.w * k) / k * uPx; }",
     "void main() {",
     "  vHow = " + SOLID.toFixed(1) + ";",
-    SEG_BODY,
+    // from her deck a spar near the eye is as thick as it is, and never thinner than its stroke
+    SEG_BODY.replace("  vec2 off = nrm", "  if (uThick > 0.5) half_w = max(half_w, aRad * uNdc.x * uPx.x / at.w);\n  vec2 off = nrm"),
     "  vCull = 0.0;",
     "  vec3 wa = world(aA, aUp.x); vec3 wb = world(aB, aUp.y); vec3 d = wb - wa; float dl = length(d);",
     "  d = dl > 1e-6 ? d / dl : vec3(0.0, 0.0, 1.0); vec3 mid = 0.5 * (wa + wb);",
@@ -2359,6 +2494,59 @@
     return (canvas && canvas.__shipglFailed) || null;
   }
 
+  /** Whether `canvas` holds all that was drawn on it: its context is there yet, and no drawing was
+   *  refused for want of memory. Asked by writing a texel and reading it back, since nothing else
+   *  tells within the task that drew: with the browser's graphics process gone, `isContextLost()` is
+   *  still false, `getError()` still nothing and the event still to come, while every drawing does
+   *  nothing and the canvas is read as empty (nudge 626). A context once lost stays so for the task:
+   *  one that answers now was there for all that went before. */
+  function whole(canvas) {
+    var c = canvas && canvas.__shipgl;
+    if (!c || c.lost || c.gl.isContextLost()) return false;
+    var gl = c.gl, got = new Uint8Array(4), err;
+    c.proof = ((c.proof || 0) % 255) + 1; // another each time
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target(c, "proofOf", 1, 1).fbo);
+    gl.clearColor(c.proof / 255, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (var n = 0; n < 8 && (err = gl.getError()) !== gl.NO_ERROR; n++) {
+      if (err === gl.OUT_OF_MEMORY || err === gl.CONTEXT_LOST_WEBGL) return false;
+    }
+    return got[0] === c.proof && got[3] === 255;
+  }
+
+  /** What is drawn on `canvas`, read from its own context: {width, height, data}, four bytes a pixel
+   *  from the top row down, as a 2D canvas's are, each pixel the mean of `by` each way, rounded down
+   *  as the browser's own scaling is. For a drawing read to be told of, and never through `drawImage`:
+   *  a browser may give that the first copy it made of this canvas over and over within a task,
+   *  whatever is drawn after it (nudge 626: on a machine whose browser had drawn nothing before, six
+   *  drawings were read as one). */
+  function pixelsOf(canvas, by) {
+    var c = canvas.__shipgl, gl = c.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    var n = W * H * 4, all = c.pixels && c.pixels.length === n ? c.pixels : (c.pixels = new Uint8Array(n));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, all);
+    var w = Math.floor(W / by), h = Math.floor(H / by), wide = 4 * w, many = by * by;
+    var out = new Uint8ClampedArray(wide * h), row = new Uint32Array(wide);
+    for (var y = 0; y < h; y++) {
+      row.fill(0);
+      for (var v = 0; v < by; v++) {
+        var at = 4 * (H - 1 - y * by - v) * W;
+        for (var i = 0; i < wide; i += 4) {
+          for (var u = 0; u < by; u++, at += 4) {
+            row[i] += all[at];
+            row[i + 1] += all[at + 1];
+            row[i + 2] += all[at + 2];
+            row[i + 3] += all[at + 3];
+          }
+        }
+      }
+      for (var j = 0, to = y * wide; j < wide; j++, to++) out[to] = Math.floor(row[j] / many);
+    }
+    return { width: w, height: h, data: out };
+  }
+
   /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
   function depthTexture(gl, size) {
     var t = gl.createTexture();
@@ -2483,7 +2671,7 @@
     var flashAt = [].concat.apply([], flashes.filter(function (f) { return !f.glowOnly; }).slice(0, MAX_FLASHES).map(function (f) { return [f.at[0], f.at[1], f.at[2], f.strength]; }));
     if (o) {
       // the orbit's lens: a metre across the view at the eye's distance from her middle
-      var fy = 1 / Math.tan(ORBIT_FOV / 2), fx = (fy * H) / W;
+      var fy = 1 / Math.tan(o.fov / 2), fx = (fy * H) / W;
       ndc = [fx / o.dist, 0, fy / o.dist, 0];
       right = o.R;
       toShip = o.F;
@@ -2501,6 +2689,8 @@
       gl.uniform3fv(gl.getUniformLocation(prog, "uUp"), up);
       gl.uniform3fv(gl.getUniformLocation(prog, "uFrom"), from);
       gl.uniform1f(gl.getUniformLocation(prog, "uOrbit"), o ? 1 : 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uInside"), o && o.deck && !ship ? 1 : 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uThick"), o && o.deck ? 1 : 0);
       gl.uniform2f(gl.getUniformLocation(prog, "uClip"), o ? o.clip[0] : 0, o ? o.clip[1] : 1);
       gl.uniform3fv(gl.getUniformLocation(prog, "uEyeW"), o ? o.eye : [0, 0, 0]);
       if (ship) {
@@ -2513,6 +2703,8 @@
         gl.uniform2f(gl.getUniformLocation(prog, "uTurn"), 1, 0);
         gl.uniform3f(gl.getUniformLocation(prog, "uAt"), 0, 0, view.heave || 0);
       }
+      // none afloat of itself but her own figures' (`pass`): a lamp's place is laid as upright
+      gl.uniform4f(gl.getUniformLocation(prog, "uAfloat"), 0, 0, 0, 0);
       // the orbit's eye, or the scene's in the fixed view with the ships in sight (step 6)
       gl.uniform1f(gl.getUniformLocation(prog, "uEye"), o ? o.dist : view.eye || 0);
       gl.uniform1f(gl.getUniformLocation(prog, "uCurve"), view.curve || 0);
@@ -2557,6 +2749,7 @@
     // sight's by her own uniforms (step 6)
     function pass(which, prog) {
       uniforms(prog);
+      if (view.afloat) gl.uniform4fv(gl.getUniformLocation(prog, "uAfloat"), view.afloat);
       var shift = gl.getUniformLocation(prog, "uNumShift");
       parts.forEach(function (p, k) {
         gl.uniform1f(shift, (view.shifts && view.shifts[k]) || 0);
@@ -2580,7 +2773,7 @@
       gl.uniform3fv(gl.getUniformLocation(os, "uF"), o.F);
       gl.uniform3fv(gl.getUniformLocation(os, "uR"), o.R);
       gl.uniform3fv(gl.getUniformLocation(os, "uU"), o.U);
-      gl.uniform2f(gl.getUniformLocation(os, "uTan"), (Math.tan(ORBIT_FOV / 2) * W) / H, Math.tan(ORBIT_FOV / 2));
+      gl.uniform2f(gl.getUniformLocation(os, "uTan"), (Math.tan(o.fov / 2) * W) / H, Math.tan(o.fov / 2));
       gl.uniform3fv(gl.getUniformLocation(os, "uSea"), view.sea.colour);
       gl.uniform3fv(gl.getUniformLocation(os, "uSky"), view.sea.sky);
       gl.uniform1f(gl.getUniformLocation(os, "uHazeM"), view.haze ? view.haze.metres : 1e9);
@@ -2598,7 +2791,7 @@
       if (wv) {
         gl.uniform4fv(gl.getUniformLocation(os, "uWave"), wv.w);
         gl.uniform1fv(gl.getUniformLocation(os, "uWavePh"), wv.ph);
-        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(ORBIT_FOV / 2)) / H);
+        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(o.fov / 2)) / H);
         gl.uniform1f(gl.getUniformLocation(os, "uWaveHigh"), wv.high);
         gl.uniform1f(gl.getUniformLocation(os, "uFoam"), smooth(WHITECAP_MS, WHITECAP_FULL_MS, view.wind));
         gl.uniform2f(gl.getUniformLocation(os, "uClipS"), o.clip[0], o.clip[1]);
@@ -2769,6 +2962,7 @@
     gl.uniform2f(gl.getUniformLocation(sp, "uHeel"), Math.cos(heel), Math.sin(heel));
     gl.uniform2f(gl.getUniformLocation(sp, "uTurn"), 1, 0);
     gl.uniform3f(gl.getUniformLocation(sp, "uAt"), 0, 0, view.heave || 0);
+    gl.uniform4fv(gl.getUniformLocation(sp, "uAfloat"), view.afloat || [0, 0, 0, 0]);
     gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), view.curve || 0);
     ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) {
       gl.uniform4fv(gl.getUniformLocation(sp, name), sh.rows[i]);
@@ -2788,6 +2982,9 @@
       heel,
       view.light.sun
     );
+    // what follows is laid as upright for being heeled already, and not for floating of itself as her
+    // boat does
+    gl.uniform4f(gl.getUniformLocation(sp, "uAfloat"), 0, 0, 0, 0);
     if (rq.length) {
       // the spars: each a quad of its true width about its axis, turned to the sun
       gl.bindBuffer(gl.ARRAY_BUFFER, c.rodShadow.buf);
@@ -3428,6 +3625,33 @@
     return m;
   }
 
+  /** How a boat in tow floats on the orbit's sea (`waves`, `seawayAt`'s): [x, height, slope, 1],
+   *  the line that lies nearest the water along her, over her stations (her middle, the water
+   *  there in metres, its slope), or null with no boat in tow. She is short beside the waves that
+   *  lift her, so she rides them all, where the ship's heave is the engine's: at the ship's she
+   *  hung over the troughs and went under the crests (nudge 428). One line for all she tows, by
+   *  the stations of them all: no committed file tows two. */
+  function afloatOf(skeleton, waves) {
+    if (skeleton.__boatAt === undefined) {
+      var xs = [];
+      skeleton.figures.forEach(function (f) {
+        if (f.kind === "boat" && f.part === "gunwale" && f.side === "starboard") f.pts.forEach(function (p) { xs.push(p[0]); });
+      });
+      skeleton.__boatAt = xs;
+    }
+    var at = skeleton.__boatAt, n = at.length;
+    if (!n) return null;
+    var hs = at.map(function (x) {
+      var h = 0;
+      for (var i = 0; i < waves.n; i++) h += waves.w[4 * i + 3] * Math.cos(waves.w[4 * i + 2] * waves.w[4 * i] * x + waves.ph[i]);
+      return h;
+    });
+    var mx = 0, mh = 0, sxx = 0, sxh = 0;
+    at.forEach(function (x, i) { mx += x / n; mh += hs[i] / n; });
+    at.forEach(function (x, i) { sxx += (x - mx) * (x - mx); sxh += (x - mx) * (hs[i] - mh); });
+    return [mx, mh, sxx > 0 ? sxh / sxx : 0, 1];
+  }
+
   /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`,
    *  `heading` (hers less the followed ship's), `rollS`, `lengthM` and `speed`; at her scale. */
   function ridingAt(sw, o, t) {
@@ -3572,7 +3796,24 @@
       nearest = Math.min(nearest, dot([q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]], F));
     });
     var near = Math.max(ORBIT_NEAR_M, ORBIT_NEAR_PART * nearest);
-    return { at: at, dist: dist, tilt: tilt, zoom: zoom, eye: eye, F: F, R: R, U: U, clip: [near, dist + Math.max(radius, reach) + 10] };
+    return { at: at, dist: dist, tilt: tilt, zoom: zoom, eye: eye, F: F, R: R, U: U, fov: ORBIT_FOV, clip: [near, dist + Math.max(radius, reach) + 10] };
+  }
+
+  /** The camera of the view from her deck (a pilot), in `orbitOf`'s shape: the eye at `o.at` in her
+   *  own axes, carried by her heel and her heave; looking `o.turn` clockwise from her bow and
+   *  `o.rise` above the level, the horizon held level as an eye holds it; `o.glass` 0 the naked
+   *  eye, 1 and 2 the glass's two powers. */
+  function deckOf(o, heel, heave, reach) {
+    var eye = heeled(o.at, Math.cos(heel || 0), Math.sin(heel || 0), 0);
+    eye = [eye[0], eye[1], eye[2] + (heave || 0)];
+    var turn = o.turn || 0, rise = Math.min(1.4, Math.max(-1.4, o.rise || 0));
+    var power = o.glass ? GLASS_POWERS[o.glass - 1] : 1, dist = DECK_LINES_M * power;
+    var F = [Math.cos(turn) * Math.cos(rise), Math.sin(turn) * Math.cos(rise), Math.sin(rise)];
+    var R = [-Math.sin(turn), Math.cos(turn), 0];
+    var U = [F[1] * R[2] - F[2] * R[1], F[2] * R[0] - F[0] * R[2], F[0] * R[1] - F[1] * R[0]];
+    if (U[2] < 0) U = scale3(U, -1);
+    var at = [eye[0] + dist * F[0], eye[1] + dist * F[1], eye[2] + dist * F[2]];
+    return { at: at, dist: dist, eye: eye, F: F, R: R, U: U, deck: true, power: power, fov: 2 * Math.atan(Math.tan(DECK_FOV / 2) / power), clip: [DECK_NEAR_M[o.glass ? 1 : 0], Math.max(reach, 100) + 100] };
   }
 
   // -- drawing -------------------------------------------------------------------------------
@@ -3708,7 +3949,9 @@
       v.span = [Math.min(v.span[0], d - p[3] - 1), Math.max(v.span[1], d + p[3] + 1)];
       reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
     });
-    var orbit = opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
+    var orbit = opts.deck && !opts.mode ? deckOf(opts.deck, heel, opts.heave, reach) : opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
+    // the far plane held where another drawing had it (`opts.far`), whatever is left out of this one
+    if (orbit && opts.far) orbit.clip[1] = Math.max(orbit.clip[1], opts.far);
     // the scene's eye in the fixed view (step 6, the pilot's): in perspective from `opts.eye`
     // metres beyond her middle, nothing nearer it drawn
     v.eye = opts.eye && !orbit && !opts.mode ? opts.eye : 0;
@@ -3766,6 +4009,7 @@
     // the seaway (step 8): her heave as her height, and the waves in the orbit's sea
     v.heave = opts.mode ? 0 : opts.heave || 0;
     v.waves = orbit && !opts.mode ? opts.waves || null : null;
+    v.afloat = v.waves ? afloatOf(skeleton, v.waves) : null;
     v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
     v.pxRatio = opts.pxRatio || 1;
@@ -3781,7 +4025,7 @@
     if (opts.finish) c.gl.finish();
     var t3 = now();
     c.last = { skeleton: skeleton, view: v, drawn: ++c.drawn };
-    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** A framebuffer of `w` by `h` with a colour and a depth of its own, kept on the context by
@@ -3809,12 +4053,13 @@
   }
 
   /** One of the last draw's passes (1 the figures' numbers, 2 the depths) into its framebuffer at
-   *  the canvas's size: the framebuffer, bound for reading. */
+   *  the canvas's size: the framebuffer, bound for reading. Each figure where that draw had it,
+   *  her heave and her boat's float with it, so that the pointer finds what it is on. */
   function lastPass(c, mode) {
     var gl = c.gl, v = c.last.view, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     var t = target(c, "pass" + mode, w, h);
     if (t.drawn !== c.last.drawn) {
-      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, cloth: v.cloth });
+      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, heave: v.heave, afloat: v.afloat, cloth: v.cloth });
       t.drawn = c.last.drawn;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
@@ -3883,6 +4128,8 @@
     viewBox: viewBox,
     available: available,
     failed: failed,
+    whole: whole,
+    pixelsOf: pixelsOf,
     styleOf: styleOf,
     sunAt: sunAt,
     lightOf: lightOf,
@@ -3891,11 +4138,17 @@
     coastMeshOf: coastMeshOf,
     seawayOf: seawayOf,
     seawayAt: seawayAt,
+    afloatOf: afloatOf,
     ridingAt: ridingAt,
     nextRoll: nextRoll,
     herAt: herAt,
     stateAt: stateAt,
     spanOf: spanOf,
+    orbitOf: orbitOf,
+    deckOf: deckOf,
+    GLASS_POWERS: GLASS_POWERS,
+    DECK_FOV: DECK_FOV,
+    ORBIT_FOV: ORBIT_FOV,
     ruledTriangles: ruledTriangles,
     nightShow: nightShow,
     ROCKET_S: ROCKET_RISE_S + ROCKET_BURST_S,

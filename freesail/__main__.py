@@ -118,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         free_running=game.get("pace") == "free",
         crewed_cap=crewed.get("cap"),
         crewed_range=crewed.get("range_nm"),
+        crewed_stationed=crewed.get("stationed") or None,
         saves=str(settings_mod.place(settings, "saves", path)),
         consent_records=consent_records_place(places, path),
     )

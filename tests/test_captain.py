@@ -33,6 +33,7 @@ from freesail.agents.agent import (
     voyage_words,
 )
 from freesail.agents.fake import captain_of_the_ship, officer_of_the_watch
+from freesail.agents.harness import HER_CAPTAIN_TOLD
 from freesail.agents.model import OPERATOR
 from freesail.agents.seat import SEAT_KIND, PlayerSeat, seat_actor, seat_of, seat_player
 from freesail.api.session import make_world, ship_factory
@@ -220,6 +221,70 @@ def test_a_silent_captains_door_passes_the_deck_to_the_book_and_the_rules_stand_
     assert back
 
 
+STANDS_IN = "judgements stand in, and neither trade nor sail her from port"
+
+
+@pytest.mark.parametrize("how", ["paused", "silent", "lent"])
+def test_one_who_stands_in_for_a_seated_captain_spends_nothing_of_his(how):
+    """Carried fault 381: a captain's station was paused at anchor in the port his ship trades from,
+    and the rules-based captain, standing in, bought a hold of tin with £5,640 of her £6,000 within
+    minutes, with nobody asked. While the station is held he does no business for its captain; and
+    the line that says he stands in says so."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=4 * A_GLASS)
+    world.run(60)
+    pounds = world.readings.value("purse")["pounds"]
+    if how == "paused":
+        h.pause("a test")
+    elif how == "lent":
+        tools_mod.call(world, CAPTAIN, "hand_over", {"note": "to sleep"})
+    else:
+        h._lose_deck("silent", "no reply for an hour")
+    said = [e.text for e in world.log if e.kind in ("agent.paused", "agent.deck")][-1]
+    assert STANDS_IN in said, said
+    world.run(1200)
+    assert world.captain.stand_in and world.captain.commands
+    assert world.readings.value("purse")["pounds"] == pounds == 6000
+    assert not [e for e in world.log if e.kind.startswith("market.")]
+    # the captain's own order is carried out, as it was
+    order = {"text": "buy 10 tons of tin"}
+    if how != "paused":
+        assert "Bought 10 tons" in tools_mod.call(world, CAPTAIN, "submit_order", order)
+
+
+def test_what_the_captains_own_book_orders_is_done_while_another_stands_in():
+    """The bound of carried fault 381 (the lead's nudge 577): a line of the captain's own book is
+    his word given beforehand, and is done as it says; and nothing is bought beside it."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(60)
+    order = {"text": 'standing order "the tin": at brought up then buy 10 tons of tin'}
+    assert "entered in the book" in tools_mod.call(world, CAPTAIN, "submit_order", order)
+    h.pause("a test")
+    world.run(1200)
+    assert world.captain.stand_in
+    bought = [e for e in world.log if e.kind == "market.bargain"]
+    assert [e.actor for e in bought] == ["standing order 'the tin'"]
+    assert world.readings.value("purse")["pounds"] == 6000 - 1200
+
+
+@pytest.mark.slow
+def test_one_who_stands_in_does_not_sail_her_from_port_on_the_tide():
+    """Carried fault 381: laden by her captain's own order, and he paused, she was got under way for
+    Brest at tick 15,521, as the tide served. She lies where he left her."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(60)
+    order = {"text": "buy 47 tons of tin"}
+    assert "Bought 47 tons" in tools_mod.call(world, CAPTAIN, "submit_order", order)
+    world.run(400)
+    h.pause("a test")
+    world.run(16500 - world.clock.tick)
+    assert world.readings.value("manifest")["words"].startswith("47 tons of tin")
+    assert world.captain.state == "in port" and world.captain.stand_in
+    assert not [e for e in world.log if "getting under way" in e.text]
+
+
 def test_a_silent_captain_on_a_book_scenario_leaves_the_book_the_deck_and_the_passage_as_it_was():
     """Truth 79 on the merchant passage (its book, no intent): the deck passes to the
     book at the patience, the book carries on (every line but the harness's as with
@@ -376,7 +441,10 @@ def test_the_captains_station_gives_the_deck_allows_and_tells_the_officer_as_the
     # conversation): the captain's station speaks as the person who holds it
     told = lines(world, "agent.told")
     assert told and told[0].startswith(f"The captain ({ch.station.person}), on the quarterdeck")
-    assert told[0].endswith(", to the officer of the watch: keep her full and by")
+    assert told[0].endswith(
+        ", to the officer of the watch: keep her full and by. The officer of the watch may keep "
+        "her full and by, by the captain's word."
+    )
     world.run(EVERY)
     assert not oh.agent.has_deck and not oh.agent.released
     assert ch.agent.has_deck
@@ -508,6 +576,70 @@ def test_a_game_with_the_captain_seated_saves_and_replays_to_the_same_digest(tmp
     assert copy.log.digest() == world.log.digest()
     assert copy.agents[CAPTAIN].agent.words() == h.agent.words()
     assert copy.captain.to_dict() == world.captain.to_dict()
+
+
+ROADS = (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+
+
+def who_has_the_ship(world: World) -> tuple[Any, ...]:
+    cap, a = world.captain, world.agents[CAPTAIN].agent
+    return (a.has_deck, a.deck_lost, cap.seated, cap.stand_in, cap.commands)
+
+
+@pytest.mark.parametrize("identity", ["the fake", "another-made-up-model"])
+def test_a_captain_seated_again_has_the_ship_as_at_the_first_seating(tmp_path, identity):
+    """Package 152 (carried fault 388; the ships session's finding of 25 December): a
+    captain's station let go and taken again had not the deck, and the rules' captain went
+    on commanding beside him until his first order. He has her from his seating, whoever
+    he is, as `start` gives her; and the game replays so."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    at_first = who_has_the_ship(world)
+    assert at_first == (True, "", True, False, False)
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    assert who_has_the_ship(world)[2:] == (False, False, True)  # the rules' captain has her
+    h.reseat(Fake([""], loop=True), identity=identity)
+    assert who_has_the_ship(world) == at_first
+    world.run(60)  # no order of his given
+    assert who_has_the_ship(world) == at_first
+    given = [e for e in world.log if e.kind == "agent.deck" and e.data.get("by") == "the station"]
+    assert len(given) == 2  # said in the log at each seating
+    data = json.loads(json.dumps(world.save()))
+    for road in ROADS:
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == world.log.digest(), road
+        assert who_has_the_ship(copy) == at_first, road
+
+
+@pytest.mark.parametrize("word", ["", HER_CAPTAIN_TOLD], ids=["no word", "her captain told"])
+def test_a_save_from_before_replays_its_captains_seated_again_as_they_were(word):
+    """A game played as it was before is replayed so by either road, to its digest: its act has no
+    word at all, and the rules' captain goes on commanding beside the seated one; or it has the
+    word of the build that told him of it, and he stands in till the seated one's first order. In
+    neither is the ship given to the captain seated again."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    h.model = Fake([""], loop=True)
+    h.door_act("reseat", "another", "mcp", note=word)  # as the act stood in such a save
+    world.run(60)
+    was = who_has_the_ship(world)
+    assert was == (False, "", bool(word), bool(word), True)
+    data = json.loads(json.dumps(world.save()))
+    (act,) = [e for e in data["agents"][0]["transcript"] if e.get("door") == "reseat"]
+    assert act.get("note", "") == word
+    for road in ROADS:
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == world.log.digest(), road
+        now = who_has_the_ship(copy)
+        # who has the deck and who commands her, by either road. (By its acts a held captain
+        # without the deck is marked as stood in for: the marks beside are that road's own.)
+        assert (now[0], now[4]) == (was[0], was[4]), road
+        assert road == replay.BY_ACTS or now == was
 
 
 # ---------------------------------------------------------------------------
@@ -692,3 +824,68 @@ def test_a_station_below_the_captains_is_told_who_commands_in_its_session_kind()
     w.run(EVERY + 1)
     samples = json.dumps([t.content for t in oh.turns if t.role == "data"])
     assert samples.count("Who commands has changed") == 1 and COMMANDS_MODEL in samples
+
+
+@pytest.mark.slow
+def test_an_older_game_with_a_captain_seated_again_is_replayed_as_it_was_played(tmp_path):
+    """Package 152's builder on 312900f8 (nudge 656). In a game of before her rules' captain was
+    told that his station was held again, he bought forty-seven tons of tin; replayed by its
+    transcripts he bought nothing, and it was another game. The act of an older seating has no mark
+    of the telling (`HER_CAPTAIN_TOLD`), and is given again as it was."""
+    from freesail.core import replay
+
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(30)
+    h.door_act("stand_down", "to rest", "its own word")
+    h.model = Fake([lambda last, turns: Reply()], loop=True)
+    h.door_act("reseat", "another", "mcp")  # as the act stood in an older save
+    assert not world.captain.seated and "note" not in h.transcript[-1]
+    world.run(1500)
+    assert world.readings.value("purse")["pounds"] == 360
+    data = json.loads(json.dumps(world.save()))
+    replay.write_checkpoint(world, tmp_path / "older.json")
+    for game in (
+        replay.read_checkpoint(tmp_path / "older.json")[1],
+        replay.replay(data, ship_factory, road=replay.BY_TRANSCRIPT),
+    ):
+        assert game.readings.value("purse")["pounds"] == 360
+        assert game.log.digest() == world.log.digest()
+
+
+@pytest.mark.slow
+def test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him(tmp_path):
+    """Package 138's builder on 312261d2 (nudge 618). The Speedwell at Falmouth, bound to trade,
+    with 6,000 pounds: her captain stood down, and another was seated, who said nothing for
+    twenty-five minutes. Her rules' captain had not been told, and bought forty-seven tons of tin
+    beside him; by the acts of the same game nothing was bought."""
+    from freesail.core import replay
+
+    world = scenario_world(INTENT)
+    h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
+    world.run(30)
+    h.door_act("stand_down", "to rest", "its own word")
+    assert not world.captain.seated
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
+    assert world.captain.seated and not world.captain.stand_in  # (he has her: package 152)
+
+    def money(w) -> float:
+        return w.readings.value("purse")["pounds"]
+
+    saves = [json.loads(json.dumps(world.save()))]
+    replay.write_checkpoint(world, tmp_path / "before.json")
+    world.run(1500)
+    saves.append(json.loads(json.dumps(world.save())))
+    assert money(world) == 6000 and not [e for e in world.log if e.kind == "market.bargain"]
+    games = [replay.read_checkpoint(tmp_path / "before.json")[1]]
+    games += [
+        replay.replay(data, ship_factory, road=road)
+        for data in saves
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    for game in games:
+        game.run(world.clock.tick - game.clock.tick)
+        assert money(game) == 6000 and game.log.digest() == world.log.digest()
+    # and she is his by his first order, as any captain's
+    tools_mod.call(world, CAPTAIN, "submit_order", {"text": "buy 10 tons of tin"})
+    assert not world.captain.stand_in
