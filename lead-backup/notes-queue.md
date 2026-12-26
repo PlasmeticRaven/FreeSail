@@ -4245,3 +4245,9 @@ THE ONE HASH = 65d8d899 (claude/ships-scratch-captain-away-5; 439 + 442 + hold +
 443 IS 259 (owner asked 23 Dec; never built; I asked the owner a second time today: MY LAPSE; to be told to the owner in my next closing message). Lesson: BEFORE NUMBERING A WISH, GREP THE WORDS, not only the number.
 152: warning 5341223b with the door's reader (02:20) together with the notice 08151bb8; one hash to be named for notice+warning+words (hand-started ci without Windows after its run on 68d85c45 ends).
 - DOOR's READER VERDICT-38 (sent 02:22): d046eeee PASS, no must, no should: fails still when the owner's line never comes / begins with other words / says the wrong thing; no earlier read carried over; given up only the timing (a line within a minute passes); seven faults: six caught by both, the seventh (0.6 s late) is the mend; 25 passed. Not checked: Windows; the probe itself. => BOTH READERS PASS d046eeee; 152's dbf4de1d IS PASSED BY ALL ITS READERS (awaiting its Linux shards of 51877688411). TO RECORD in nudge 712 (376).
+
+== 26 Dec 02:33 UTC ==
+Nudge 712 pushed (+ a time corrected). NEXT NUDGE 713. NEXT FREE FAULT 446 (445 = a captain aboard the prize as she is taken still marks her; later).
+OFFICER's READER VERDICT-37 (67e70bd8; copy scratchpad/officer-VERDICT-37.md): f6bc02c7 NOT YET (M1 only; mended in the one hash); S1 (two models with a claim on one ship) -> ships asked (nudge 712) for ONE MORE COMMIT above 65d8d899; d2e75909 PASS; 4bcec5c3 PASS + S2 (the day's-sail test passes without the commit: mark her seated/no stand-in) -> 138 asked 02:33 (when re-tipping). It reads 65d8d899 next (VERDICT-38).
+SO: 138's own (433+must, 434+should, 437, 438) passed by both readers but S2's test line. Kept seat dbf4de1d passed by all. View 17d7f044 passed by all. 148's 7f4d0d13 passed.
+LESSON (twice today): WRITE NO TIME INTO A RECORD FOR A MESSAGE NOT YET FIRED; run the record AFTER firing.
