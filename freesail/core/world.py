@@ -550,6 +550,9 @@ RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "w
 # The key under which the ship holds the actor of the order being carried out (package
 # 37g): there while `World.submit` runs the order's handler, and at no other time.
 ORDER_ACTOR = "order_actor"
+# The key under which an order kept among the inputs, or in a station's act, carries what
+# was passed over when it was given (`world.ships.names_not_had`; carried fault 175).
+NOT_HAD = "not_had"
 ORDER_BY_STATION = "order_by_station"  # whether a station gives it (`orders.crew.whose_order`)
 # ...and that it woke the man who gave it, asleep below (`world.needs`, `world.movement.check`)
 FROM_HIS_COT = "from_his_cot"
@@ -2472,6 +2475,14 @@ class World:
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
                 entry["ship"] = self.own.id  # another hull's order (package 84, step 8)
+            from freesail.world.ships import not_had_now
+
+            passed_over = not_had_now()
+            if passed_over is not None:
+                # given with names the asker's deck has not had passed over (carried fault 175,
+                # `api.sail_keys.as_of_no_ship`): kept with the order, for the replay to give
+                # it so again
+                entry[NOT_HAD] = dict(passed_over)
             self.inputs.append(entry)
         # whose order it is, for the lines that say so (package 37g, item 10: all hands
         # called by the officer of the watch were logged "by the captain's order"): kept

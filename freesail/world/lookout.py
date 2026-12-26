@@ -2372,10 +2372,36 @@ def name_sure(world: Any, vessel: Any, own: str) -> bool:
         return True
     if _given_the_player(world, vessel, own) or _our_prize(vessel, own):
         return True
+    if _over_us(world, vessel, own):
+        return True
     try:
         return bool(_consort(world, vessel, own))
     except Exception:  # noqa: BLE001 - a world with no squadron to be a consort of
         return False
+
+
+def _over_us(world: Any, vessel: Any, own: str) -> bool:
+    """Whether the deck of the hull `own` has her name as any seaman aboard has it without being
+    told (carried fault 175): she is **of one company with us**, asked in the one place the
+    hails ask it (`signalling.one_company`: under our orders, or we under hers, or both under
+    the same ship's, or of one squadron or convoy), or she is **our captor**, by this hull's own
+    record as a prize, whether or not it was put into her set. Before this the name was held one
+    way only (a ship under OUR orders, a prize of OURS, a ship of our set), and a deck ordered
+    the ship over it by her name only because the door never asked."""
+    from freesail.world import prizes as P
+    from freesail.world.hulls import world_of
+    from freesail.world.signalling import one_company
+
+    hers = str(getattr(vessel, "id", "") or "")
+    if not own or not hers or own == hers:
+        return False
+    root = world_of(world) or world
+    if one_company(root, world, own, hers, vessel):
+        return True
+    sea = getattr(root, "vessels", None)
+    ours = sea.get(own) if sea is not None and hasattr(sea, "get") else None
+    rec = P.record_of(ours) if ours is not None and P.is_prize(ours) else None
+    return rec is not None and str(rec.get("captor") or "") == hers
 
 
 def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:

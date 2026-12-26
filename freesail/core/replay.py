@@ -1078,7 +1078,8 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         needs = getattr(target, "needs", None)
         if entry.get("slept") and needs is not None:
             needs.__dict__["as_slept"] = list(entry["slept"])  # `needs.NeedsKeeper.turn_in`
-        target.submit(str(entry["order"]), actor=str(entry["actor"]))
+        with acts_mod.passing_over(entry):
+            target.submit(str(entry["order"]), actor=str(entry["actor"]))
         if needs is not None:
             needs.__dict__.pop("as_slept", None)
         if left_out.AWAY in world.__dict__ and entry.get("ship") and len(world.inputs) > n:
