@@ -4593,3 +4593,7 @@ Nudge 786 pushed (89212f108): ships session takes item (8) (Raven never anchored
 Trigger to 151 FIRED 10:10 (player A's list as its work, few blocks not ten mends).
 Run 340 (stage 5b on trial-10): browser plans green, all shards + lint QUEUED at 10:13. Local early-warning log at 26%, no failure yet.
 Owner told player A's results at 10:15. Check-in armed 10:25 (trig_01RkswwxM5xqekHLkZkVH5st).
+== 26 Dec 10:17 UTC ==
+OWNER (about 10:16): mend by CONDENSATION, not large refactors: "focused condensation of parts of the code which are duplicated functionally or are being held in a specific, incorrect shape for adherence to tests". Recorded verbatim in CarriedForward (owner's-words bullet), rule 10 bullet in gates/README, StandardCases head. Nudge 787 pushed (3c6ef08ae). NEXT NUDGE 788. NEXT FAULT 488.
+Asked ships + 138/152/view builders (when next reporting): at most five lines each of duplications / wrong-shape tests a standard case crosses -> I make ONE short list for the owner.
+Trigger to 151 (trig_013tPFVosigX6mpCK5umkMvW, stamped 10:18): narrows 10:11: no new model; list every place a person's whereabouts is kept, pairs of roads, wrong-shape tests; nearest existing thing for 'every ship has someone to meet'.
