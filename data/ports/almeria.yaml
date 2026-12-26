@@ -19,6 +19,14 @@
 #
 # The stance. Almería is Spain's: hostile to a King's ship from December 1804, open to a
 # neutral. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept,
+# south-south-west of the bastion of the Santísima Trinidad in 10 to 15 brazas: the mark was south
+# of it and too near in, in 8.2 fathoms, and is 640 m south-west, in 12.2, a mile from the bastion
+# and three fifths off the beach. By judgement: the chart has no bastion, and it is reckoned at
+# the old city's east angle, 36.8385 N 2.4610 W. The mooring stands on the same mark, and was
+# given the lesser craft's 8 brazas south-west of the bastion: it has the mark's own depth and
+# bearing now.
 
 id: almeria
 name: Almería
@@ -27,22 +35,23 @@ source: "Tofiño 1787 pp. 47-48 (the road of Almería, the bastion of the Santí
 datum: unverified
 
 outer_road:
+  feature: almeria-bay-road
   name: the bay of Almería off the Point of Torrejón
   lat_deg: 36.8100
   lon_deg: -2.4750
 anchorage:
   feature: almeria-road
   name: Almería road
-  lat_deg: 36.8250
-  lon_deg: -2.4620
+  lat_deg: 36.82160
+  lon_deg: -2.46780
 mooring:
   feature: almeria-road
-  name: south-west of the bastion of the Santísima Trinidad
-  lat_deg: 36.8250
-  lon_deg: -2.4620
-  depth_fathoms: 8
+  name: south-south-west of the bastion of the Santísima Trinidad
+  lat_deg: 36.82160
+  lon_deg: -2.46780
+  depth_fathoms: 11.4
   bottom: sand strewn with ballast stones
-  deep_draught_ft: 20    # judgement: eight to ten brazas for a frigate
+  deep_draught_ft: 20    # judgement: a frigate's
 shore:
   feature: almeria
   name: the beach before the city of Almería

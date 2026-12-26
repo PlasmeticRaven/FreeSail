@@ -1228,10 +1228,11 @@ features:
     lat_deg: 42.6875
     lon_deg: 9.29
     height_m: 0
-    depth_fathoms: 10
+    depth_fathoms: 8
     bottom: ooze; sand and weed
     source: 'Purdy 1826, p. 82: ''abreast of which [Porto Forno], at the distance of nearly a mile, is good anchorage for ships of war, in from 12 to 14 fathoms of water, or at 3 or 4 cables'' length from the shore, in 9 or 10 fathoms of water, oazy ground: you will then have the town of St. Fiorenzo bearing about S.S.E.; Porto Forno, W.N.W.; and Point Mortella, N.N.W.''; Derrotero 1849, pp. 106 to 107: the anchorage of San Florencio at the foot of the Fornella tower, 2 or 3 cables from the land in 10 or 11 brazas, ''arena y yerbas'', ''el único bueno en todo tiempo''; Admiralty 1916, p. 195: large vessels in 6 to 7 fathoms 2 1/4 cables SE of Pointe de Fornali; Smyth 1854, p. 248: the Berwick, riding in San Fiorenzo Bay under refit, rolled all three masts over the side in the swell.'
-    says: 'At anchor in San Fiorenzo in ten fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
+    says: 'At anchor in San Fiorenzo in eight fathoms, oozy ground, Porto Forno bearing west-north-west and the town south-south-east.'
+    fix: 'four cables from the Fornali tower, which bears west-north-west, and Mortella north-north-west, by compass, as Purdy has them, the town rather more than a point to the eastward of his bearing; in 6.9 fathoms: his nine or ten are not on the chart there, and its figure is eight. A place 320 m north-east has eight fathoms; the mark was tried there, and three captains of thirty-six took the ground for one here, so it stays (package 147, the depth sweep)'
 
   - id: san-fiorenzo
     kind: town
@@ -1393,14 +1394,14 @@ features:
     kind: anchorage
     name: Agincourt Sound
     modern: 'Rada di Mezzo Schifo, Palau'
-    lat_deg: 41.187
-    lon_deg: 9.379
+    lat_deg: 41.18830
+    lon_deg: 9.37350
     height_m: 0
-    depth_fathoms: 12
+    depth_fathoms: 10
     bottom: weed; good holding ground
-    fix: 'laid from the Admiralty''s bearing (Punta Sardegna 331 degrees true, a quarter mile off the shore SE of Punta Stropello) and the Derrotero''s (S.S.E. of punta Cerdeña, W.S.W. of fort San Jorge); the sounding not checked against a grid'
+    fix: 'laid from the Admiralty''s bearing (Punta Sardegna 331 degrees true, a quarter mile off the shore SE of Punta Stropello) and the Derrotero''s (S.S.E. of punta Cerdeña, W.S.W. of fort San Jorge); the sounding not checked against a grid; then sounded, and moved 480 m west-north-west onto the Admiralty''s bearing, 450 m off the shore, in ten fathoms: the Derrotero''s 10 and 12, where the mark had 6.4 and said twelve (package 147, the depth sweep)'
     source: 'James 1837, vol. 3, pp. 177-178: on 31 October 1803 the whole squadron anchored without an accident in Agincourt sound, under the Sardinian shore, a noble harbour formed by an indented bay, defended to the northward by St Estevan, Spargiotou, Magdalena and Cibrera; Captain Ryves of the Agincourt surveyed the islands in 1802 and Lord Nelson named the anchorage; Purdy 1826, p. 89: hauling round Point Liche in 15 or 16 fathoms, land-locked; the anchoring-ground is extremely good; the N.W. wind blows with great violence; the water rises and falls about 3 feet; Smyth 1828, p. 248: the berth to be preferred is at the Mezzo Schifo, S.W. of the town, near the Pararau, good for watering, wood cut close by; Derrotero 1849, p. 150: la rada de Agincurt, able to hold a squadron, anchor in 10 and 12 fathoms S.S.E. of punta Cerdeña and W.S.W. of fort San Jorge on San Stefano, sheltered from all seas and winds; Admiralty 1913, pp. 640-641: Rada di Mezzo Schifo (Agincourt road), 11 fathoms over weed, holding good, bad in the northern part'
-    says: 'Agincourt Sound, Lord Nelson''s anchorage under the Sardinian shore, land-locked in twelve fathoms, weed and good holding ground; the north-wester comes down off the hills very hard.'
+    says: 'Agincourt Sound, Lord Nelson''s anchorage under the Sardinian shore, land-locked in ten fathoms, weed and good holding ground; the north-wester comes down off the hills very hard.'
 
   - id: mezzo-passo-rocks
     kind: rock

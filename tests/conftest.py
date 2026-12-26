@@ -51,8 +51,6 @@ from pathlib import Path
 
 import pytest
 
-from freesail.core import events as _events
-
 SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four loaded cores
 
 # Module-scoped fixtures by the file that defines them: each took over the threshold to
@@ -61,6 +59,14 @@ SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four load
 DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
+    # carried fault 329: two ships crewed, one of them commanded to the save's end (13 s)
+    # and the owner's case, played on for an hour after his own ship was lost (41 s)
+    "test_ship_lost_in_the_replay.py": frozenset(
+        {"lived_on", "lost_her_and_went_on", "came_home", "visited_her", "watched_and_went"}
+    ),
+    # carried fault 302: two ships crewed and a model gone for good from one (20 s), and the save
+    # loaded to several moments
+    "test_leaving_for_good_holds.py": frozenset({"left_for_good"}),
     # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
     # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
     "test_ship_gl.py": frozenset({"gl_game"}),
@@ -72,6 +78,10 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl_cloth.py": frozenset({"gl_game"}),
     # package 135, step 6: the encounter served, its sails in sight drawn by the page
     "test_ship_gl_ships.py": frozenset({"gl_game"}),
+    # package 135, fault 256: the same page, slowed, held to the present
+    "test_page_present.py": frozenset({"gl_game"}),
+    # package 135, fault 253: the same page for her boat veered astern
+    "test_ship_gl_boat.py": frozenset({"gl_game"}),
     # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
@@ -145,8 +155,151 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 138, carried faults 252 and 281: truth 7-998's games loaded two and three times
+        # over, and an observer's world (7 to 27 s each); the others of the file are fast
+        *(
+            f"test_ship_not_there.py::test_truth_7_998_{t}[{form}]"
+            for t in (
+                "an_observers_view_goes_on_where_the_ship_followed_is_not_there",
+                "a_number_handed_on_twice_puts_no_ship_in_anothers_place",
+                "a_ship_with_a_missing_ships_number_is_played_on",
+            )
+            for form in ("this build's", "another's")
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_final_no_at_the_question_is_held_to_"
+            f"whoever_is_followed[{ship}]"
+            for ship in ("the launch", "the X")
+        ),
+        "test_ship_not_there.py::test_truth_7_998_a_no_kept_on_the_game_is_kept_where_the_replay_"
+        "has_the_ship",
+        "test_ship_not_there.py::test_the_games_first_ship_is_herself_whatever_a_build_calls_her",
+        "test_ship_not_there.py::test_truth_7_998_a_seat_left_empty_is_said_by_her_name_where_the_"
+        "save_has_it",
+        *(
+            "test_ship_not_there.py::test_truth_7_998_the_next_at_an_emptied_seat_is_not_given_the_"
+            f"last_ones_journal[{w}]"
+            for w in ("held", "had left for good")
+        ),
+        "test_ship_not_there.py::test_a_second_man_of_the_name_at_an_emptied_seat_keeps_his_journal",
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_right_seat_is_kept_by_an_older_save_that_"
+            f"knows_her_name[{w}]"
+            for w in ("followed once", "never followed")
+        ),
+        *(
+            "test_ship_not_there.py::test_a_seat_is_held_to_the_tick_before_she_went_and_not_at_"
+            f"it[{w}]"
+            for w in ("the tick before", "the tick itself", "the tick itself, an older save")
+        ),
+        *(
+            f"test_ship_not_there.py::test_truth_7_998_{t}[{w}]"
+            for t in (
+                "a_number_handed_on_twice_and_its_ship_gone_before_the_save",
+                "an_officer_of_a_ship_gone_before_the_save_is_put_aboard_no_other",
+            )
+            for w in ("written down", "as before")
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_a_seat_that_was_rightly_held_at_that_tick_is_"
+            f"not_emptied[{to}]"
+            for to in (150, 200, 260)
+        ),
+        *(
+            "test_ship_not_there.py::test_truth_7_998_where_no_name_tells_a_seat_is_left_empty_"
+            f"and_said[{to}]"
+            for to in ("the end", "a tick before")
+        ),
+        *(
+            "test_ship_not_there.py::test_two_ships_of_one_name_and_the_one_with_an_officer_"
+            f"gone[{w}-{written}]"
+            for w in ("both there", "the other made later")
+            for written in ("written down", "as before")
+        ),
+        # package 138, carried fault 162: truth 7-998's deaths, each a program of its own that
+        # plays and saves twice (8 to 13 s each); the disk that fills stays in the fast tier
+        *(
+            "test_save_in_place.py::test_truth_7_998_a_save_cut_short_by_the_servers_death_"
+            f"leaves_the_old_one_whole[{w}]"
+            for w in ("in the save", "in the checkpoint", "before the first is put in place")
+        ),
+        "test_save_in_place.py::test_truth_7_998_a_death_between_the_two_files_loses_nothing_"
+        "of_the_new_save",
+        "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
+        "is_begun[in the writing]",
+        "test_save_in_place.py::test_truth_7_998_a_new_names_save_is_in_before_its_checkpoint_"
+        "is_begun[in the taking]",
+        # package 138, truth 7-997 z: a forenoon of two officers, by four roads and in play
+        *(
+            "test_replies_placed.py::test_truth_7_997_z_a_station_seated_again_is_its_new_mans"
+            f"[{when}]"
+            for when in ("before he is seated", "after")
+        ),
+        "test_replies_placed.py::test_truth_7_997_z_a_game_the_trunk_saved_is_mended_too",
+        *(
+            "test_replies_placed.py::test_truth_7_997_z_a_station_the_trunk_handed_on_and_held_at_"
+            f"the_save_is_mended[{word}]"
+            for word in ("a word for him", "no word for him")
+        ),
+        "test_replies_placed.py::test_truth_7_997_z_an_officers_own_note_is_the_last_one_left",
+        "test_replies_placed.py::test_truth_7_997_z_a_station_handed_on_and_empty_at_the_save_is_"
+        "as_it_was_left",
+        "test_replies_placed.py::test_truth_7_997_z_a_note_from_before_it_was_kept_is_handed_on_"
+        "from_the_leaving",
+        # package 138, carried fault 226: the greatest of the kept saves
+        "test_older_checkpoints.py::test_every_kept_save_answers_the_page_and_sails_a_minute"
+        "[m5c-b-harpy-tick602100]",
+        *(
+            "test_older_checkpoints.py::test_an_older_game_goes_on_with_a_second_ship_crewed_in_it"
+            f"[{name}]"
+            for name in (
+                "m5c-b-harpy-tick602100",
+                "m5c-c-37d-officer-tick5400",
+                "m5c-cutter-tick34091",
+            )
+        ),
+        "test_station_saves.py::test_truth_7_998_a_save_a_second_short_says_so_at_the_save_and_at_"
+        "the_load",
+        # package 138, truth 7-998: an older build's game loaded, stopped, and replayed (20 s)
+        "test_stopped_saves.py::test_truth_7_998_an_older_builds_game_that_stops_keeps_its_older_"
+        "pair",
+        # package 138, truth 7-998: an hour and a half of two ships, played and replayed; and a
+        # station taken again after a load
+        *(
+            "test_station_saves.py::test_truth_7_998_a_station_that_stands_down_in_its_own_turn_"
+            f"leaves_the_game_played[{a}-{f}]"
+            for a in ("the frigate", "the brig")
+            for f in ("the frigate", "the brig")
+        ),
+        *(
+            "test_station_saves.py::test_truth_7_998_a_save_in_a_second_keeps_its_checkpoint_where_"
+            f"it_has_no_other_road[the brig-{saver}]"
+            for saver in ("by a door", "at once")
+        ),
+        *(
+            "test_station_saves.py::test_truth_7_998_a_station_stood_down_and_loaded_is_taken_"
+            f"again[{how}]"
+            for how in ("in its own turn", "by a door, between two ticks")
+        ),
+        # nudge 555: a station seated later, saved and loaded by all three roads (8 to 20 s each)
+        "test_seated_later.py::test_a_seat_made_later_holds_nothing_before_it_in_play_or_at_a_load",
+        "test_seated_later.py::test_what_was_said_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_another_captains_hail_before_the_director_sat_is_none_of_its_own_at_a_load",
+        "test_seated_later.py::test_a_hail_made_with_the_director_seated_is_told_it_at_a_load_as_in_play",
+        "test_seated_later.py::test_a_man_sent_aboard_another_ship_before_he_is_seated_carries_no_seat_with_him",
+        "test_seated_later.py::test_a_visitor_who_has_stood_down_leaves_his_ship_to_her_book_by_every_road_of_a_load",
+        # package 90, the hails (carried fault 346): a game played and replayed by both roads, a
+        # pair of ships put on the sea twice over, and nine minutes of three crewed ships
+        "test_hails.py::test_a_hail_of_doubt_to_a_ship_nobody_holds_is_told_as_any_other",
+        "test_hails.py::test_a_standing_order_at_a_hail_hears_none_between_two_other_ships",
+        "test_hails.py::test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands",
+        "test_hails.py::test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in",
+        "test_hails.py::test_the_hail_the_word_and_the_answer_are_the_same_by_every_road_of_a_load",
+        "test_hails.py::test_two_rules_captains_out_of_sight_wake_a_director_that_stands_by_for_hails",
         # carried fault 300: two ships crewed, saved as a model leaves one of them and replayed by
-        # both roads (6.5 to 13 s each on four loaded cores)
+        # both roads (6.5 to 13 s each on four loaded cores). One of the sixteen is left to the fast
+        # tier, over the threshold as it is, or nothing there would hold the mend: the consort's
+        # model leaving for good between two seconds
         *(
             "test_consort_leaving_saved.py::test_truth_7_998_the_save_made_at_a_leaving_has_it_"
             f"whichever_ship_was_left[{who}-{way}-{how}-{followed}]"
@@ -154,6 +307,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for way in ("opt_out", "stand_down")
             for how in ("between two seconds", "by its own reply, inside one")
             for followed in ("the ship", "X")
+            if (who, way, how, followed)
+            != ("a model aboard the X", "opt_out", "between two seconds", "the ship")
         ),
         # carried fault 185 (the lead's nudge 309): the frigate coming to an anchor in 30 kn till
         # she drags (five seconds, built once a worker) and given each order the game names; a
@@ -193,6 +348,133 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 9 (carried fault 205): a crewed ship's part of a tick raises (10 s,
         # her world's making the most of it)
         "test_clock_fault.py::test_a_tick_that_raises_in_another_ships_part_holds_the_whole_game",
+        # carried fault 264: an encounter begun twice and replayed twice (12 s)
+        *(
+            "test_set_from_outside.py::test_truth_7_998_the_crewed_budget_a_driver_set_is_in_the_save"
+            f"[{flag}]"
+            for flag in ("--crewed-cap-1", "--crewed-range-2")
+        ),
+        *(
+            "test_set_from_outside.py::test_truth_7_998_a_ship_the_harbour_opened_before_her_seat_"
+            f"was_taken[{asks}]"
+            for asks in ("reserves", "asks the rule", "opens the door")
+        ),
+        "test_set_from_outside.py::test_truth_7_998_an_older_game_taken_up_from_its_checkpoint_"
+        "keeps_its_budget",
+        # carried fault 329: a game of two ships played, and replayed with one of them lost (5 to
+        # 33 s each under load); the captain's own leaving for good, by the transcripts, is left to
+        # the fast tier
+        *(
+            f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}[{road}]"
+            for t in (
+                "a_save_that_says_he_never_left_his_ship_governs_as_well",
+                "an_observer_who_followed_a_ship_was_never_aboard_her",
+                "a_ship_he_followed_by_choice_is_his_view_and_not_his_place",
+                "he_is_held_to_the_save_in_a_ship_he_already_followed",
+                "at_the_very_second_of_the_parting_he_is_where_the_save_has_him",
+                "one_who_was_lost_in_play_too_and_later_is_said_with_when",
+                "one_who_was_lost_in_play_as_in_the_replay_is_not_spoken_of",
+                "what_the_player_ordered_aboard_her_is_not_done_aboard_his_own",
+                "the_ship_the_player_is_in_is_no_ship_to_go_on_without",
+                "the_players_own_ship_lost_in_the_replay_stops_the_load",
+                "the_players_own_ship_lost_in_play_as_well_loads_as_it_did",
+            )
+            for road in ("transcript", "acts")
+        ),
+        *(
+            f"test_ship_lost_in_the_replay.py::test_truth_7_998_{t}"
+            for t in (
+                "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[transcript]",
+                "the_players_own_ship_lost_at_another_time_in_play_is_told_by_the_save[acts]",
+                "what_was_done_aboard_her_before_she_was_lost_is_done_again_by_the_next_save",
+                "no_moment_is_offered_that_the_load_would_stop_at_too",
+                "the_consoles_own_replay_and_the_terminals_stop_so_too",
+                "a_ship_lost_with_anothers_number_is_not_said_to_be_her[transcript]",
+                "a_ship_lost_with_anothers_number_is_not_said_to_be_her[acts]",
+                "the_next_save_goes_by_the_acts_says_what_it_carries_and_is_the_same_game",
+                "orders_an_earlier_load_left_out_are_not_counted_again",
+                "a_moment_just_after_his_own_ship_is_lost_is_no_moment_to_play_from",
+                "a_consort_just_lost_is_said_to_be",
+                "seated_as_an_officer_his_going_aboard_is_written_down_too",
+                "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[this build's]",
+                "with_no_station_left_in_it_the_next_save_goes_by_the_acts_too[played in part "
+                "under another]",
+            )
+        ),
+        # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
+        # and saves of a captain's four ways of leaving her (11 s)
+        *(
+            f"test_nobody_commanding.py::test_truth_7_1128_{t}"
+            for t in (
+                "a_ship_an_older_build_left_uncommanded_is_commanded_again",
+                "she_goes_on_her_way_and_is_not_on_the_shore_in_a_day",
+                "this_build_leaves_no_ship_so",
+            )
+        ),
+        "test_ship_lost_in_the_replay.py::test_truth_7_1127_a_log_that_was_never_marked_is_not_said_"
+        "to_have_been_the_plays",
+        "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
+        "was_lost_is_held_to[acts]",
+        *(
+            "test_leaving_for_good_holds.py::test_truth_7_998_nor_where_it_was_seated_again_or_"
+            f"relieved_another[ours-{road}]"
+            for road in ("transcript", "acts")
+        ),
+        # carried fault 302: two ships crewed, the game stopped as a model leaves one of them, and
+        # replayed by both roads (9 to 28 s each under load)
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_a_model_that_leaves_in_a_second_"
+            f"that_breaks_has_left[{who}-{way}]"
+            for who in ("a model aboard us", "a model aboard the X")
+            for way in (
+                "for good",
+                "by the token",
+                "a stand-down with a note",
+                "a stand-down and no note",
+            )
+        ),
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_no_models_leaving_is_lost_by_the_"
+            f"failure_of_anothers[{fails}]"
+            for fails in ("a model aboard us", "a model aboard the X")
+        ),
+        *(
+            "test_leaving_in_a_broken_second.py::test_truth_7_998_the_leavings_own_save_is_of_the_"
+            f"last_whole_second_and_has_it[{who}]"
+            for who in ("a model aboard us", "a model aboard the X")
+        ),
+        "test_leaving_in_a_broken_second.py::test_truth_7_998_one_carried_to_another_ship_who_then_"
+        "stands_down_has_left",
+        # carried fault 249: a boat's whole errand sailed twice, the second time to the second
+        # that breaks (12 to 42 s)
+        *(
+            "test_clock_fault.py::test_a_station_moved_in_the_broken_second_leaves_from_where_it_"
+            f"was[{who}]"
+            for who in (
+                "our officer goes across",
+                "our officer comes home",
+                "the launch is hoisted in",
+                "a nobody's journal goes across",
+                "her captain's ship is lost",
+            )
+        ),
+        *(
+            "test_clock_fault.py::test_the_player_moved_in_the_broken_second_is_shown_where_he_was"
+            f"[{who}]"
+            for who in ("seated", "the captain")
+        ),
+        # carried fault 249: a brig crewed, done with in the broken second, saved and loaded
+        *(
+            "test_clock_fault.py::test_a_ship_done_with_in_the_broken_second_is_in_the_save_as_"
+            f"before_it[{who}]"
+            for who in (
+                "nobody held aboard",
+                "her captain",
+                "her captain, stood down",
+                "our officer aboard her",
+                "her people aboard us",
+            )
+        ),
         # an action of seven minutes twice over, a copy of the game broken and saved at each of
         # some thirty of its seconds (14 s beside four other runs)
         "test_clock_fault.py::"
@@ -229,6 +511,32 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+        # ships at six seeds
+        *(
+            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
+            f"anchored_and_after[{seed}]"
+            for seed in (7, 11, 42, 101, 31, 9001)
+        ),
+        # ...and the prize let go while the Amazon stands out to sea (carried fault 221), two
+        # hours of the two of them, the first of it at full detail
+        *(
+            "test_prize_home.py::test_fault_221_let_go_while_her_captor_stands_out_to_sea_she_"
+            f"goes_in[{case}]"
+            for case in ("200.0-4", "200.0-22", "250.0-4", "250.0-22")
+        ),
+        *(
+            "test_prize_home.py::test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_"
+            f"and_rides_there[{case}]"
+            for case in ("4-200.0", "22-250.0")
+        ),
+        # ...and a merchant let go of a set, asleep: three voyages sailed and sold, by the
+        # minute (48 s and 69 s)
+        *(
+            "test_prize_home.py::test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_"
+            f"home_by_the_tracks[{case}]"
+            for case in ("Plymouth-100", "Brest-300")
+        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
@@ -270,6 +578,39 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
         # 7-902, two doors in one tick (5.3 to 6.4 s a case)
         "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
+        # carried fault 148: two visitors aboard, played (16 s, once for the module) and
+        # loaded, saved again and loaded again, twice, in each form and build (23 to 25 s a
+        # case);
+        # a parting by the acts said (17 s)
+        "test_replies_placed.py::test_truth_7_997_a_a_game_loaded_and_saved_again_loads_again_as_the_same_game",
+        "test_replies_placed.py::test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_as_played",
+        # carried fault 148, the lead's case (4): the replay that refuses what play did, loaded,
+        # saved again and loaded again (8 s a case)
+        "test_replies_placed.py::test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_and_keeps",
+        # three ships' captains and officers, their journals compared after two replays (a scene
+        # of 30 s once for the module; 20 s a case)
+        "test_replies_placed.py::test_truth_7_997_g_each_ships_stations_notes_are_in_their_own_journals",
+        # a succession of officers, played and loaded three times (10 s)
+        "test_replies_placed.py::test_truth_7_997_k_two_journals_begun_at_one_station_of_one_ship_are_told_apart",
+        # a visitor from one of two ships of one name, played and loaded (20 s)
+        "test_replies_placed.py::test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_name",
+        # the lead's reader's scenes: a journal nobody's, a station seated after its man changed,
+        # an odd note, and what today's notes say, each played and loaded two to six times
+        *(
+            f"test_replies_placed.py::test_truth_7_997_{name}"
+            for name in (
+                "q_a_nobodys_journal_is_not_the_named_mans_who_has_its_station_now",
+                "r_a_station_seated_after_its_man_changed_writes_in_the_new_mans",
+                "s_an_odd_note_of_an_older_save_is_its_writers",
+                "t_a_note_the_save_s_own_journal_has_not_is_taken_out_and_said",
+                "u_todays_notes_say_whose_they_are_and_that_is_what_is_read",
+            )
+        ),
+        # two men's notes in the same words, played and loaded (21 to 26 s a case)
+        "test_replies_placed.py::test_truth_7_997_m_a_note_in_the_words_of_anothers_is_its_writers",
+        # notes out of turn, in prose, and by two people at one station in turn (7 to 32 s a case)
+        "test_replies_placed.py::test_truth_7_997_n_a_note_is_not_the_next_ones_to_act",
+        "test_replies_placed.py::test_truth_7_997_o_two_people_at_one_station_in_a_replay_that_parts",
         # package 147, step 2: channel-west's level 2 every cell, and its six ports' pieces
         # every 1" sample, against the chart's own land above the highest tide
         "test_heights.py::test_truth_7_969_channel_west_holds_every_land_cell_above_the_highest_tide_at_level_2",
@@ -514,6 +855,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_crews.py::test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_it",
         "test_crews.py::test_truth_87_the_brig_promoted_sails_near_the_track_her_polar_gave_her",
         "test_crews.py::test_a_checkpoint_carries_a_crewed_ship_and_ticks_on_alike",
+        # carried fault 282: a ship slept an hour and woken, twice (its fast half beside it)
+        "test_crews.py::test_fault_282_a_ship_woken_again_believes_herself_where_she_is",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[tack]",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[wear]",
         "test_hands.py::test_tack_ship_belays_the_topgallant_being_set_and_it_resumes_after",
@@ -820,6 +1163,54 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book",
         # package 79d: Agincourt Sound's six hours in a north-wester (20 s alone, 2026-10-29)
         "test_known_truths.py::test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester",
+        # leave that a visitor gave, in an older save opened: a brig brought alongside (12 s alone)
+        *(
+            f"test_leave_a_visitor_gave.py::test_{t}"
+            for t in (
+                "what_he_gave_as_her_visitor_lapses_at_the_load_and_is_said",
+                "what_he_took_back_as_her_visitor_stays_taken_back",
+                "his_word_from_his_own_deck_is_her_captains_and_stands",
+                "her_captains_going_by_boat_is_not_taken_for_his",
+                "his_word_and_his_boat_in_one_second_go_by_the_order_they_were_given_in",
+                "in_one_second_his_words_and_his_boat_go_by_the_order_they_were_given_in",
+            )
+        ),
+        # carried fault 442: who stands in for a captain, and the signals of before: a consort under
+        # orders for an hour (10 to 17 s, 2026-12-26)
+        "test_signal_long_past.py::test_a_signal_long_hauled_down_is_let_be",
+        "test_signal_long_past.py::test_one_still_flying_is_answered_and_obeyed",
+        "test_signal_long_past.py::test_left_hove_to_what_flew_as_he_went_is_his_and_what_is_made_"
+        "again_is_hers",
+        # carried fault 439: a captain aboard another ship, his own sailed for hours, and loaded by
+        # four roads (10 to 60 s, 2026-12-25)
+        *(
+            f"test_captain_away.py::test_fault_439_{t}"
+            for t in (
+                "away_her_rules_captain_sails_her_by_his_intent",
+                "left_hove_to_she_is_where_he_left_her",
+                "left_hove_to_she_is_kept_so_by_every_road_of_a_load",
+                "for_twenty_hours_awake_and_asleep",
+                "let_go_aboard_us_he_takes_her_up_as_his_own",
+                "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
+                "a_signal_to_her_since_is_obeyed",
+                "home_to_a_ship_that_was_taken_up_he_is_told_why",
+                "let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too",
+                "why_a_ship_left_lying_is_not_left_so",
+                "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
+                "taken_while_he_is_away_she_is_her_new_captains",
+            )
+        ),
+        *(
+            f"test_captain_away_from_a_prize.py::test_fault_439_{t}"
+            for t in (
+                "our_officers_prize_left_hove_to_beside_us_lies_there",
+                "our_officers_prize_is_taken_up_for_an_enemy_of_ours",
+                "a_prize_is_not_kept_lying_for_her_old_captain_our_prisoner",
+                "our_prisoner_is_not_counted_as_one_who_has_her",
+                "taken_while_her_captain_is_away_she_is_kept_for_him_no_longer",
+                "an_order_over_his_head_that_runs_out_leaves_her_kept_as_he_left_her",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",
@@ -1187,6 +1578,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # loaded cores), 2026-12-11
         "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
         "_its_own_turn",
+        # package 138, carried fault 204: a game saved with each piece of work in hand, sailed on
+        # second by second from the checkpoint and from the journal
+        "test_checkpoint_rulings.py::test_truth_7_999_a_game_saved_with_it_in_hand_goes_on_as_the_game_never_saved",
+        "test_checkpoint_rulings.py::test_truth_7_999_with_a_yard_being_changed_a_world_order_is_tried_before_it_is_done",
         # package 90, the wear's limit on seven roads (the lead's nudge 255, items 1, 2, 3 and 5),
         # each on the brig test's road with a tack first: the brig's spanker, the corvette abaft
         # the beam, the frigate's two rows and the sixty-four beam-on (6 to 10 s each on two
@@ -1979,41 +2374,16 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 # The process-wide state the game grows, put back (package 128, step 2)
 # ---------------------------------------------------------------------------
 
-# Two things the game keeps for the life of the process and never empties: the stations'
-# actors (`core.events.STATION_ACTORS`, which decides whether a line is kept, which words a
-# refusal gives and whether an order is a station's act) and the readings' state by a
-# world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with them as the game's
-# imports left them, with only what its own module's module-scoped fixtures (its day, its
-# passage) added in building their worlds: they are put back at each module's start and
-# end, and after each test to what they were at its start. No test reads what another built.
-#
-# "As the game's imports left them": a game module may hold a station of its own, built at
-# its import (`agents.consent.CONSENT_STATION`, "the consent"), and its import may come in
-# the collection or in a test. Those stations are read from the modules themselves, each
-# time the process has imported more, and are never taken away: a fresh process that had
-# imported the same modules would hold them.
-_IMPORTED: list[int] = [0]
-_IMPORT_STATIONS: set[str] = set()
+# One thing the game keeps for the life of the process and never empties: the readings'
+# state by a world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with it as the
+# game's imports left it, with only what its own module's module-scoped fixtures (its day,
+# its passage) added in building their worlds: it is put back at each module's start and
+# end, and after each test to what it was at its start. No test reads what another built.
+# (The stations' actors were a second, until each World answered for its own: carried fault
+# 148, `World.is_station`.)
 
 
-def _import_stations() -> frozenset[str]:
-    if len(sys.modules) != _IMPORTED[0]:
-        _IMPORTED[0] = len(sys.modules)
-        agent = sys.modules.get("freesail.agents.agent")
-        if agent is not None:
-            for name, module in list(sys.modules.items()):
-                if name.startswith("freesail.") and module is not None:
-                    for value in list(vars(module).values()):
-                        if isinstance(value, agent.Station):
-                            _IMPORT_STATIONS.add(_events.station_actor(value.name))
-    return frozenset(_IMPORT_STATIONS)
-
-
-def _put_back(stations: frozenset[str], cache_keys: frozenset[int]) -> None:
-    stations = stations | _import_stations()
-    if _events.STATION_ACTORS != stations:
-        _events.STATION_ACTORS.clear()
-        _events.STATION_ACTORS.update(stations)
+def _put_back(cache_keys: frozenset[int]) -> None:
     reports = sys.modules.get("freesail.world.reports")
     cache = reports._STATE_CACHE_BY_ID if reports is not None else {}
     for k in [k for k in cache if k not in cache_keys]:
@@ -2022,18 +2392,17 @@ def _put_back(stations: frozenset[str], cache_keys: frozenset[int]) -> None:
 
 @pytest.fixture(autouse=True, scope="module")
 def _the_process_put_back_for_each_module():
-    _put_back(frozenset(), frozenset())
+    _put_back(frozenset())
     yield
-    _put_back(frozenset(), frozenset())
+    _put_back(frozenset())
 
 
 @pytest.fixture(autouse=True)
 def _the_process_put_back_after_each_test():
     reports = sys.modules.get("freesail.world.reports")
     cache_keys = frozenset(reports._STATE_CACHE_BY_ID) if reports is not None else frozenset()
-    stations = frozenset(_events.STATION_ACTORS)
     yield
-    _put_back(stations, cache_keys)
+    _put_back(cache_keys)
 
 
 # ---------------------------------------------------------------------------

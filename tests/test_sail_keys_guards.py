@@ -221,7 +221,23 @@ def test_every_door_says_who_gives_the_order(monkeypatch):
     w.run(60)
     line = f"chase the {v.name}"
     guess = f"Nothing in sight answers to {quoted_words(v.name)!r}"
-    on_deck = SimpleNamespace(agent=SimpleNamespace(released=False), order_actor="the master")
+    # (carried fault 175: the guess is the game's to answer now, by the seat's own road with
+    # what the deck has not had passed over, where before the door refused it itself and never
+    # asked the seat. This seat is a name and no more, so its road here answers as the game
+    # answers a guess, and tells the test that the switch was on when it was asked.)
+    from freesail.world.ships import not_had_now
+
+    def as_the_game_would(text: str) -> Any:
+        assert not_had_now() is not None and not_had_now().get(v.id) is False
+        said = f"Order not carried out ({text!r}): {guess}"
+        return w.record("routine", "order.rejected", said, actor="the master", data={"order": text})
+
+    on_deck = SimpleNamespace(
+        agent=SimpleNamespace(released=False),
+        order_actor="the master",
+        route=as_the_game_would,
+        station=SimpleNamespace(name="master"),  # for who heard the line, asked of a logged one
+    )
     d, out = Driver(w), StringIO()
     d.hold()
     monkeypatch.setattr(d, "emit_snapshot", lambda: None)  # the seat here is a name and no more

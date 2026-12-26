@@ -215,6 +215,8 @@ main {
 .ship-view .boat.side { fill: var(--hull); stroke: var(--hull); stroke-width: 0.8px; }
 .ship-view .boat.transom { fill: var(--transom); stroke: var(--hull-far); }
 .ship-view .boat.gunwale { fill: none; stroke: var(--hull-far); }
+.ship-view .boat.inside { fill: var(--transom); stroke: none; }
+.ship-view .boat.inside.boards { fill: var(--deck); }
 /* B5.6, the form's drawing: the channel wale as the main wale; the quarter galleries as plain boxes
    edged like the hull; the stern lights as plain dark marks (no opening: the ports are package
    81's); the knee of the head as the side, its fore edge in strips with their seams not shown,
@@ -285,6 +287,7 @@ main {
 .ship-view .sail.reefed { stroke-width: 1.2px; }
 
 .ship-view .line { stroke: var(--rope); stroke-width: 0.6px; opacity: 0.28; vector-effect: non-scaling-stroke; }
+.ship-view .line.stay { stroke-width: 1.3px; opacity: 0.9; }
 .ship-view .line.busy { stroke: var(--rope-busy); stroke-width: 1.4px; opacity: 1; }
 .ship-view .line.parted { stroke-dasharray: 2 2; opacity: 0.6; }
 

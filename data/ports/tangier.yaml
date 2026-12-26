@@ -25,6 +25,10 @@
 # with every nation in June 1805, so the port is neutral to all, the British, the
 # Spaniards and the French alike, and open to its own. Prices FROM MEMORY or JUDGEMENT;
 # sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, before
+# the city with Malabata on Europa Point, in 10 to 13 brazas: the mark was inside that line, in
+# 4.5 fathoms, and is on it, 440 m south-east, in 9.1.
 
 id: tangier
 name: Tangier
@@ -33,14 +37,15 @@ source: "Tofiño 1787 pp. 22-23 (the bay of Tangier); Purdy 1826 pp. 5-6 and 8"
 datum: unverified
 
 outer_road:
+  feature: tangier-bay-mouth
   name: the mouth of Tangier Bay
   lat_deg: 35.8000
   lon_deg: -5.7900
 anchorage:
   feature: tangier-road
   name: Tangier road
-  lat_deg: 35.7879
-  lon_deg: -5.7941
+  lat_deg: 35.78530
+  lon_deg: -5.79040
 mooring:
   name: close in before the town
   lat_deg: 35.7919

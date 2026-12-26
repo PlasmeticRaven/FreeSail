@@ -39422,7 +39422,7 @@ No other pin moves (the tiers' compare in the report). New: A1b's part of `tests
 ### Recorded
 
 - Found at the step's end, before its tiers: `leave the lateens in stays` given in a standing order was refused as the book read it whole ("There is no such part as the the lateens in this ship": `orders.read_whole` seeks a sail order's object as a part, and "the lateens" is a group only of a hull's file that names it). Mended at its cause in the grammar: "the lateens" said of the practice is a mark (`the_lateens`), the order's object left empty, as the sail room's "for" is a mark. The standing order is entered and sets the practice at the glass ("By standing order 'lateens': leaving the lateens in wearing."; `test_a_standing_order_sets_the_practice_as_any_order`).
-- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does.
+- A checkpoint taken while a `LateenChange` is in hand is refused as it is loaded (`CheckpointRefused`), as one taken while a `SetteeChange` is in hand always was: neither is admitted by truth 7-606's census, which A1b leaves unmoved by construction. No scenario of the card sails a lateen hull; admitting it is the step that first does. (Both admitted since: carried fault 204.)
 
 Built by the engine track's builder; to be passed by an independent reader (the plan's §10.4).
 
@@ -41246,6 +41246,239 @@ Left as it was: her mizen's clew on the bad hand, filed 1 mm abaft its raked mas
 
 New: `test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand` (4), `test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_hand` (4: the bad hand and aback), `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms` (2: the smack's fixture as filed and at 20 m2) and `test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou` (20, every committed file); after its reader, `test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it` (4: in its gear and loosed, the good hand and the bad) and `test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes` (1). The mutants, each failing: the T-v5 cut on every yard below (14); none (2); no lean of the clew (6); the lean on top of the swing (6); the old swing on the good hand (6); no press on the bad hand (2); pressed aback too (2); the good hand's swing on either hand (6); the sheet's hold in every state (4); the mast's press in every state (2); the clew's hold added to its swing's reach, as at a76311a (1).
 
+### V-l: the lugs and the settee on raked masts swung about the mast's raked line on the good hand (the owner's ruling of 2026-12-05; 2026-12-06)
+
+**The cause, measured** (T-v4b's second cause, on the lugs): a lug's cut, and a settee's, swung whole about its slings' upright by its sheet's angle, on either hand. Below the slings a mast raked aft stands forward of that upright, so the cloth there swung to windward through the mast. Two measures, old (5aac478) beside new, on the good hand, the starboard tack (the larboard the same):
+
+1. T-v4b's (`clear_lugs.py` in the session's scratch): the drawn outline athwart its mast at the mast's own place fore and aft, from her deck up, its least distance to leeward of the mast's line (negative, to windward):
+
+   | Sail | Rake | 0.3 rad | 0.56 rad | 0.9 rad |
+   |---|---|---|---|---|
+   | lugger, fore lug | 1.6 degrees | 0.20 / 0.20 | 0.19 / 0.20 | 0.20 / 0.20 |
+   | lugger, main lug | 4.8 | 0.19 / 0.19 | -0.04 / 0.19 | -1.02 / 0.20 |
+   | lugger, mizen lug | 9.5 | -0.12 / 0.19 | -0.65 / 0.20 | -1.23 / 0.20 |
+   | bilander, settee | 2.8 | 0.18 / 0.18 | 0.18 / 0.18 | 0.19 / 0.19 |
+
+   It does not hold at 1.3 rad: the cloth stands nearly athwart, so a level slice meets the mast's place fore and aft at a glancing angle, and a lug's fore third lies to windward of its mast by design (a lug running is an offset square).
+2. One that holds at every sheet: the mast's raked line against the plane of the drawn tack, throat and peak, at the deck (metres, to leeward of the plane positive):
+
+   | Sail | 0.3 rad | 0.56 rad | 0.9 rad | 1.3 rad |
+   |---|---|---|---|---|
+   | lugger, fore lug | -0.06 / -0.18 | 0.06 / -0.16 | 0.21 / -0.12 | 0.35 / -0.05 |
+   | lugger, main lug | 0.28 / -0.18 | 0.67 / -0.16 | 1.10 / -0.12 | 1.44 / -0.05 |
+   | lugger, mizen lug | 0.31 / -0.18 | 0.73 / -0.16 | 1.19 / -0.12 | 1.55 / -0.05 |
+   | bilander, settee | -0.08 / -0.17 | 0.02 / -0.15 | 0.14 / -0.11 | 0.26 / -0.05 |
+
+   At the slings the mast's line stood to windward of the plane, old and new, by a mast's half-diameter times the cosine of the sheet's angle (the new figures above). So old, wherever the deck's figure is positive, the mast came through the cloth's plane between the slings and the deck; new, it runs beside the plane, as far to windward at the deck as at the slings.
+
+**Now** (`client/projection.js`, `lugCut`): on the good hand (`clearOfMast`, the pivot's: the yard and the cloth to leeward, not aback) on a raked mast, the cut swings whole about its pivot mast's raked line through its slings by its sheet's angle, as a whole lateen's does since T-v4b and a course cut at the mast does. Every length is kept.
+- **A lug topsail** swings with its lower lug, about that lug's mast and slings, so its clew stays at that lug's peak.
+- **The bad hand, aback and lowered** are drawn as before. About an upright mast (the boats') the two swings are one, and the old arithmetic is kept, so the boats' figures are the same to the last digit.
+- **The clews are not held out** by their sheets as a whole lateen's are: a lug's and a settee's lie abaft their slings and go out with their sheets, so T-v4b's first cause is not theirs.
+- **The settee's sheet block** stands a fathom abaft where the clew stands at the sail's floor, abreast of it, on the good hand, so it is placed by the same swing. On the bilander it is 0.026 m farther to leeward and 0.002 m forward ([-11.413, -1.213, 2.796] then, [-11.411, -1.239, 2.796] now, on the starboard tack at 0.56 rad).
+
+**What moves, old (5aac478) beside new.** Every committed file, as filed, as a static drawing, and with every sail she bends set at 0.56 rad, her lugs on the good hand and on the bad, on both tacks; every figure and the frame, point for point:
+- **the lugger:** her fore, main and mizen lugs and her two lug topsails, their yards, their sheets, and the topsails' braces and lifts. Her taille-vent files no cut and is drawn from its yard's ends, unmoved;
+- **the bilander:** her settee, its yard, its sheet and its derrick;
+- **nothing else in any file.** The frame is the same in every state, so the view's bounds are.
+
+How far a corner moves at most on the good hand (metres):
+
+| Sail | 0.3 rad | 0.56 rad | 0.9 rad | 1.3 rad |
+|---|---|---|---|---|
+| lugger, fore lug | 0.12 | 0.22 | 0.34 | 0.48 |
+| lugger, main lug | 0.44 | 0.82 | 1.29 | 1.82 |
+| lugger, mizen lug | 0.45 | 0.84 | 1.32 | 1.84 |
+| lugger, fore topsail | 0.06 | 0.11 | 0.18 | 0.26 |
+| lugger, main topsail | 0.19 | 0.35 | 0.56 | 0.81 |
+| bilander, settee | 0.11 | 0.21 | 0.34 | 0.51 |
+
+The swing carries a corner abaft the mast up as it goes out, and one forward of it down. At 0.56 rad the main lug's peak is 0.08 m higher and its clew 0.11, and its throat 0.04 m lower and its tack 0.02.
+
+**On today's view (2026-12-23, carried fault 253; the trunk's drawing before beside this one).** The
+WebGL view came after V-l was built, so V-l was measured in it, over all 26 files: both tacks, five
+sheets from 0 to 1.3 rad, each lug on either hand, aback and not (1,040 poses).
+- **Two files move and 24 do not, to the last digit:** the lugger's lugs, lug topsails and
+  taille-vent, with their yards, sheets, braces and lifts, and the bilander's settee with its yard,
+  sheet and derrick. The polacres are among the 24, so their fore clew (V-g55) is where it was. The
+  frame is the same at every pose.
+- **On the bad hand and aback** nothing moves but the settee's sheet block, by 26 mm, and the sheet
+  led to it.
+- **The taille-vent moves too when she bends it,** by up to 0.37 m, since it is drawn from the ends
+  of the main lug's yard. It is storm canvas, unbent as filed, so the list above did not draw it.
+- **What it mends in this view:** the view holds a sail's cloth off a mast it crosses, and so had
+  been hiding the fault by bending the lugger's main and mizen lugs round their masts at every sheet
+  from 20 to 88 degrees with her sails full. It now bends none.
+- **The yards swing (V-g53):** each by its sheet's angle about its mast's raked line, to 0.01
+  degrees. Seen from above that is a little less the more the mast rakes: with the sheets at 52
+  degrees, 51 for the fore yard, 50 for the main and 47 for the mizen, all three 52 before.
+- **Held by** `test_a_lug_swings_with_its_sheet_and_hangs_clear_of_its_mast`
+  (`tests/test_ship_gl_lateen.py`): every file with a lug or a settee, on both tacks, by what the
+  view lays.
+
+Ten plants, and what fails: the trunk's drawing; the yard standing still while the cloth swings;
+swung the wrong way; swung by half; about the upright; about a line raked the other way; the settee
+left as it was; the lug topsail left as it was (each fails there and in
+`tests/test_view_geometry.py`); the bad hand and aback swung so too; the settee's block left behind
+(each in `tests/test_view_geometry.py`).
+
+**Left in the plain view:** from leeward the lugger's fore mast, and at some sheets her main, is
+still painted over its lug. The cloth is now rightly to leeward; it is the painter's order that is
+wrong, as before V-l. The WebGL view tests each point's depth and hides them.
+
+**Found beside it, and not built: the lugger's fixed frame does not hold her lugs** (for the lead; the owner's T-f and B-7). Her frame (`fullRigFrame`) swings each lug yard about its middle by half its length, at its middle's height, as every yard. A lug is slung a third from its fore end, and her lug topsails stand above the lower mastheads. Her drawing's width and height over her bounds' (1.000 where the bounds hold her), the most over 16 bearings at three heels (0 and 0.15 rad either way), both tacks, with and without her topsails:
+
+| Sheet | 0 rad | 0.3 | 0.56 | 0.9 | 1.1 | 1.3 | 1.48 |
+|---|---|---|---|---|---|---|---|
+| width, old | 1.000 | 1.000 | 1.000 | 1.000 | 1.024 | 1.055 | 1.069 |
+| width, new | 1.000 | 1.000 | 1.000 | 1.042 | 1.097 | 1.171 | 1.209 |
+| height, old | 1.050 | 1.059 | 1.066 | 1.073 | 1.076 | 1.078 | 1.079 |
+| height, new | 1.050 | 1.058 | 1.066 | 1.075 | 1.080 | 1.085 | 1.088 |
+
+- **The height is the old fault alone.** Her topsails rise above the frame at every sheet, 5 to 8%.
+- **The width grows with V-l.** The swing about the raked line carries a clew below the slings out on a longer arm. Seen from ahead or astern, eased off past 0.9 rad, her lugs now run past the bounds' sides by as much as 21% of the width, where they ran 7% from 1.1 rad.
+- **The mend:** her frame would take each lug yard about its slings, reaching its cut's furthest corner and its topsail's, every way, at the heights its swing reaches (as the whole lateen's does since V1). That moves the lugger's bounds, and so her scale, in every state: for the lead and the owner to rule on, as a rescale (B-7).
+- The bilander's frame holds her settee at every sheet, old and new (`test_the_frame_holds_the_settee_across_states`).
+### The boat's viewer list: every ship's boat drawn while in tow, and the view rescaled at a step (the owner's T-h and B-7; Design-Package90-Boat.md §2.5; 2026-12-06)
+
+On the package's branch at 83c6ac9c, the engine's part merged: every ship's one boat served in the
+graph (her id, name, `towed` and length) and her `place` in the snapshot (aboard, in_tow, away or
+lost).
+
+**The cause, measured.** The drawing took the boats to draw from the graph's `towed`
+(`towedBoatFigures`), and the client fetches the graph once, on following her (`client/app.js`).
+Every committed file's boat is served `towed` false, aboard, so a boat veered astern after was never
+drawn: the brig's launch in tow, 0 figures on the graph as fetched, 13 on a graph fetched again
+after. The frame held her box wherever the graph said `towed`, in tow or not (T-f's fixed frame,
+taken for the boat by V3).
+
+**Now** (`client/projection.js`, `towedBoatFigures`):
+- **Drawn by her served place:** each boat the graph serves is drawn on her painter while the
+  snapshot serves her `place` "in_tow", for every ship (§2.5, items 1 and 2), by V3's drawing
+  (TOWED_ASTERN_M, 12 m, from the taffrail to her stem head, on the yawl's lines at her length).
+  Aboard, away or lost she is not drawn (item 5). A static drawing, with no snapshot, draws her as
+  the graph serves her, in tow where `towed`.
+- **The frame holds her box while she is drawn,** and not while she is aboard, away or lost (item
+  3). The view box is worked from the bounds at every render (`ShipView.render`), so the view
+  rescales in one step at the snapshot that changes her place, and at no other (B-7: a step). The
+  lateen yard's fixed frame stays as ruled.
+- **A second boat in tow** hangs from the transom of the boat before her in tow, or from the
+  taffrail where no boat before her is in tow, where it hung from that boat's place, empty while she
+  was away.
+- `in_tow` is still served beside `place`, and the drawing reads `place`. The two agree on every
+  snapshot the engine serves (`boat_place`), so no case can tell which is read (its reader's mutant
+  reading `in_tow` passes every case).
+
+**What a player sees: the ship drawn smaller while her boat is in tow.** Her drawn scale in tow over
+aboard, by the view box `ShipView.render` sets, unheeled, her head east in 12 kn from the north: on
+the larboard tack, so her starboard beam is her lee side, the view the game opens on, and larboard
+135° her weather quarter. The step hangs on the page's shape, so two pages are given: 960 by 600,
+and 960 by 720, the model's picture (`SHIP_PX`). The live view is the window's.
+
+| Ship | Boat | Starboard beam, 960 by 600 | Starboard beam, 960 by 720 | Larboard 135°, 960 by 600 | Right astern |
+|---|---|---|---|---|---|
+| smack | the boat, 11 ft | 0.775 | 0.660 | 0.975 | 1.000 |
+| bilander | the long-boat, 18 ft | 0.813 | 0.732 | 0.975 | 1.000 |
+| hermaphrodite brig | the long-boat, 22 ft | 0.850 | 0.822 | 0.993 | 1.000 |
+| brig | the launch, 25 ft | 0.876 | 0.784 | 0.988 | 1.000 |
+| corvette | the launch, 28 ft | 0.881 | 0.859 | 0.994 | 1.000 |
+| frigate | the launch, 31 ft | 0.882 | 0.882 | 0.996 | 1.000 |
+| privateer and topsail schooners | the long-boat, 20 ft | 0.893 | 0.893 | 1.000 | 1.000 |
+| merchant brig | the long-boat, 20 ft | 0.896 | 0.802 | 0.991 | 1.000 |
+| cutter | the boat, 15 ft | 0.930 | 0.775 | 0.987 | 1.000 |
+| razee | the launch, 33 ft | 0.933 | 0.924 | 1.000 | 1.000 |
+| 64 | the launch, 33 ft | 0.936 | 0.862 | 0.995 | 1.000 |
+| lugger | the boat, 16 ft | 0.965 | 0.819 | 0.989 | 1.000 |
+| 74 | the launch, 31 ft | 0.988 | 0.890 | 0.997 | 1.000 |
+| three-decker | the launch, 31 ft | 0.988 | 0.889 | 0.994 | 1.000 |
+
+On the wider page a tall ship's view is set by her height, so her box astern widens it little; on
+the taller page it is set by her length, and the step is larger. From right astern the boat lies
+along the line of sight. The figures are of the raw bounds; the view box `ShipView.render` sets is
+rounded to 0.01 m, which moves the third decimal at most (its reader's check: the smack at larboard
+135°, 0.976).
+
+**Today's twenty files, unmoved as they start.** Every committed file, her boat aboard as served at
+the start, her sails as filed and with every sail she can set, and as a static drawing: every
+figure, the frame and the bounds the same, old (12cf098) beside new, at 16 bearings and two heels.
+The five boats' own files serve no boat and draw none.
+
+New: `test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_step` (20, every
+committed file: her graph served once with her boat aboard, then her snapshots aboard, veered
+astern, away from the tow, hoisted in again and lost) and
+`test_a_second_boat_in_tow_hangs_from_the_boat_before_her_in_tow` (1). The mutants, each failing:
+the old drawing (17: the fifteen ships with a boat, the second boat, and the away case below). Its
+reader's mutants (`-k boat`, 89 cases), each failing: the frame held for boats not drawn (17); the
+old shape read by `place` (17); no frame for the boat (17); drawn aboard too (15); drawn only where
+both `towed` and in tow (15); the string's start moved on for boats not drawn (1, the second boat);
+the static drawing read by the snapshot (1, the away case); drawn where `towed` or in tow (2). One
+passed, and was mended: a static drawing drawing every boat served whatever her `towed` (now 15, the
+static drawing taken into the case of every ship). One passes, as it must: `in_tow` read for `place`
+(above).
+
+**Its reader's findings** (a reader who did not move the pins, at fad4699): no fault in the code or
+the tests, and every figure here reproduced but the one named above. Mended at their cause, in a
+second commit: the static drawing pinned (above); the scale table's page and scene stated, with the
+model's picture beside it; the guard's name, the renamed case's narrowed least x, and the citations
+below; the drawing's comment, which said a second boat hung from the first's transom.
+
+### The same on today's view: her boat on the drawn sea, and her inside (package 135, carried fault 253, nudge 428; 2026-12-23)
+
+The boat's viewer list above never reached the trunk with the package; it is brought here as it was
+read, no word of it changed. Its cases pass on today's trunk (57d3aef6), and its scale table is the
+same to the third decimal, measured again. The ships filed since, by the same page and scene, and
+every ship in the orbit, where the WebGL view opens:
+
+| Ship | Boat | Starboard beam, 960 by 600 | Starboard beam, 960 by 720 | Larboard 135°, 960 by 600 | Right astern |
+|---|---|---|---|---|---|
+| polacre of war | the long-boat, 24 ft | 0.916 | 0.763 | 0.982 | 1.000 |
+| polacre | the long-boat, 19 ft | 0.933 | 0.777 | 0.984 | 1.000 |
+| xebec | the launch, 25 ft | 0.959 | 0.806 | 0.988 | 1.000 |
+| tartane and coastguard tartane | the boat, 15 ft | 0.971 | 0.839 | 0.984 | 1.000 |
+| merchant xebec | the boat, 16 ft | 0.982 | 0.838 | 0.991 | 1.000 |
+
+**In the orbit** the eye stands off by the half of her frame's diagonal, so the step is one figure
+from every side and on any page: smack 0.794, bilander 0.804, polacre of war 0.842, cutter 0.852,
+the tartanes 0.855, polacre 0.857, brig 0.865, lugger 0.876, merchant brig 0.877, xebec 0.882,
+hermaphrodite brig 0.897, merchant xebec 0.903, corvette 0.908, 64 0.917, frigate 0.922, 74 and
+three-decker 0.936, the schooners 0.947, razee 0.954. Its middle goes aft with her frame's.
+
+**Every file as she starts, unmoved.** The 26 files, her boat aboard, under the sails as filed and
+under plain sail, and as a static drawing: every figure, the frame and the bounds the same, trunk
+beside new, from 16 bearings at two heels (2,574 comparisons, none different).
+
+**What today's WebGL view needed more** (`client/shipgl.js`, `client/projection.js`). December's
+drawing was made for a level view on a flat sea. The orbit looks down on her over a sea that moves.
+- **She floats on the drawn water** (`afloatOf`). The orbit's figures all rose with the ship's
+  heave. The brig's launch, her middle 32 m abaft the ship's, so stood off the water she lay on:
+
+  | Wind | the ship's heave less the water at her boat, rms | most, in two minutes |
+  |---|---|---|
+  | 12 kn | 0.14 m | 0.42 m |
+  | 18 kn | 0.56 m | 1.51 m |
+
+  Her sides stand 0.3 to 0.5 m out of the water: she hung over the troughs and was lost under the
+  crests. Now she lies on the straight line nearest the water along her, by least squares over her
+  stations. Level on the water at her middle, her ends were still off by 0.4 and 0.5 m, so the line
+  slopes. The frigate's launch is within 0.21 m of the water all along her for two minutes. One
+  line serves all the boats in tow: no ship tows two. The ship, her painter's end at her taffrail
+  and every ship in sight stand as they did, and with no sea served nothing moves.
+- **She has an inside:** the inner faces of her sides and her transom, and her bottom boards,
+  twelve figures. She was sides and gunwales alone, and from above the sea showed through her: from
+  20 degrees above, 56 per cent of the pixels within the outline of the frigate's launch were hers,
+  and now all are. They face up, so a level view, every plain drawing of her, has none of them, and
+  is what it is without them (72 views).
+  JUDGEMENT, for the look alone: her plank 0.005 of her length, her boards 0.017 over the water.
+- **The pointer finds a figure where it is drawn** (`lastPass`). The pass that tells which figure
+  is under the pointer left out the ship's heave, so in a sea it was off by as much. It is an old
+  fault, not the boat's; it takes the heave and her boat's line now.
+
+New: `tests/test_ship_gl_boat.py` (4: drawn when veered and gone when hoisted in, on one page never
+loaded again, in the plain view, the orbit and the fixed WebGL view; and her float and her inside)
+and `test_a_towed_boats_inside_is_seen_from_above_alone_and_moves_no_level_view` (1). Planted, each
+failing: the trunk's drawing (4 of 4); her boat at the ship's heave; her line sloping the wrong way;
+the pointer's pass without the heave; no inside.
+
 ### Pins moved, old beside new
 
 None of the base's. No case of `tests/test_view_geometry.py` or `tests/test_pictures.py` from before this package was changed but one docstring's words (`test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward`: its lateen carries neither key, `dipping` nor `cut_at_mast`, and its words now say so; its name and its assertions are kept), and no threshold moved. New: V1's 24 cases, V2's 19 and the edge's belly's 28 in `tests/test_view_geometry.py` (71, none of the base's removed or renamed).
@@ -41263,11 +41496,51 @@ T-v4b and T-v5 (2026-12-05), this package's own cases, old beside new as at f5f3
 
 New: 35, above, the renamed case's two among them in place of its one. That makes 208 in this package (203 before its reader's findings), one of its own renamed, none of the base's removed or renamed.
 
+V-l (2026-12-06), old beside new as at 5aac478, in `tests/test_view_geometry.py`:
+- `test_the_settee_swung_by_its_sheet_lies_to_leeward_on_its_cut` (6). Old: each corner as high as the file has it and as far from the slings' upright as the file has it fore and aft, the head swung through the sheet's angle in plan. New: each corner on the swing about the main mast's raked line through its slings, to a micrometre (`_about_the_mast`, T-v4b's helper), and the mast's line beside the plane of the swung tack, throat and peak, to windward of it as far at the deck as at the slings. Its other assertions are kept.
+- `test_with_its_yard_on_the_weather_side_the_settee_lies_against_the_mast_to_leeward` (2). Old: the weather side's corners were the lee side's moved across by the mast's diameter. New: the weather side's corners on the swing about the slings' upright, each as high as filed, as drawn before; the good hand is no longer that swing. Its other assertions are kept.
+- `settee_block`, the helper that places the sheet's block, swings the clew to the floor as the drawing does on the good hand: 0.040 m farther to leeward and 0.003 m forward on the fixture's settee ([-14.199, -1.381, 1.650] then, [-14.197, -1.420, 1.649] now). Its two cases' assertions (`test_the_settees_sheet_leads_to_its_block_a_fathom_abaft_its_clew_at_its_floor`, 2, and the weather case's) are unchanged.
+- `test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward` (1): its yard's ends on the swing about the fixture's mizzen's raked line (4.5 degrees), where they stood at the cut's heights: the throat 0.027 m lower than then, the peak 0.054 m higher.
+
+New: `test_the_lugs_on_the_good_hand_swing_about_their_raked_masts` (4: the good hand and the bad, at 0.56 and 1.3 rad). The old drawing fails 13 of the 15 moved and new cases; the bad hand's two pass on both, as they must. A mutant swinging the bad hand too about the raked line fails 4 (the bad hand's two and the weather case's two). That makes 233 in this package, none removed or renamed. No threshold moved, and `tests/test_pictures.py` is untouched.
+The boat's viewer list (2026-12-06), this package's own cases, old beside new as at 12cf098 (the
+engine's part merged):
+- `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place` is now
+  `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_lets_her_go` (1). Old:
+  `away["frame"] == in_tow["frame"]`, the frame holding her place astern while she was away. New:
+  the frame away is the ship's alone, as with no boat served (the graph without `boats`), and the
+  frame in tow is that and her box's eight points, from her stem head 12 m abaft the taffrail to her
+  transom. Its served `place` "away", her not drawn, and the static drawing as in tow are kept. Its
+  least x is taken over her box's eight points, where it was taken over the whole frame in tow: the
+  same point, her transom at x -26.08 m on the probe, the whole frame's least x in tow as before.
+  Its old name is gone.
+- `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water` (1) and
+  `test_no_committed_file_tows_a_boat_so_none_is_drawn` (20), as the engine left them: their
+  docstrings' words on what the drawing reads (her `place`, where they said `in_tow` and `towed`
+  alone). Their assertions are unchanged and pass. The guard keeps its name: it is a guard on the
+  files, none of which tows a boat as filed, so a static drawing of each draws none (asserted in the
+  new case of every ship, which veers each ship's boat astern too). Design §2.5 item 4 has it move
+  "with the first boat veered astern in a test": that case is the new one, and the guard's
+  assertions, on the graph, stand.
+
+New: 21, above. That makes 229 in this package, two of its own renamed, none of the base's removed
+or renamed: a running sum of each entry's new cases (the guard counted 19 in V3's entry and 20
+since), not the cases collected today. No threshold moved, and `tests/test_pictures.py` is
+untouched.
+
+Brought to today's trunk (2026-12-23): no pin moved. The cases above count her outside's figures, 13
+a boat, and `test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_step` holds
+the 12 of her inside beside them.
+
 ### Not built, for the lead
 
 Nothing. V3, a manoeuvre's change of the lateens and the foot's arithmetic, held here until the engine's served step (the lead's rulings, nudge 88: V3 waited for the step; the change served in it and drawn with V3; the foot mended in it and followed), are built in V3's hash: above.
 
-T-v4b's second cause on a lug's or a settee's raked mast: their cut swings about its slings' upright on either hand, and below the slings the mast stands forward of that upright, so that on the good hand at 0.56 rad the lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines (their outlines athwart each mast at its own place, from her deck up; her fore lug clear). The same swing about the mast's raked line would mend it there, and would move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and mizen lugs and her taille-vent (1.6 to 9.5 degrees), and the bilander's settee (2.8); the boats' masts stand upright. Not built under T-v4b, whose ask was the whole lateens: for the lead to rule on.
+T-v4b's second cause on a lug's or a settee's raked mast: their cut swings about its slings' upright on either hand, and below the slings the mast stands forward of that upright, so that on the good hand at 0.56 rad the lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines (their outlines athwart each mast at its own place, from her deck up; her fore lug clear). The same swing about the mast's raked line would mend it there, and would move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and mizen lugs and her taille-vent (1.6 to 9.5 degrees), and the bilander's settee (2.8); the boats' masts stand upright. Not built under T-v4b, whose ask was the whole lateens. **Built under V-l** (2026-12-06, the owner's ruling), above; the lugger's fixed frame, found beside it, is not built (V-l, above).
+
+The boat's viewer list leaves, as the design does (§3), the boat drawn on the booms while aboard and
+each boat her own place and drawing; and, by B-7 ("the viewer's builder may refine it later"), a
+rescale eased over seconds in place of the step.
 
 Built by the viewer's session; to be passed by an independent reader (the plan's §10.4).
 
@@ -49339,6 +49612,15 @@ The first five gain "Two minutes going astern and she has not paid off: 'box her
 - **An order to take a sail in waits behind its own sheet's trim** (carried fault 108): in 35 kn the xebec's main is three minutes and a half in coming. Every ship's trims are concerned, not the watch's haul here, which gives way.
 - **The refusal reads her sheets the other way too** (carried faults 36, 69 and 113): a ship by the wind with her sheets eased is still refused. Read by the head, as here, it would let her tack; it is the owner's settled word, and is left.
 
+## Carried fault 282: a ship woken a second time believes herself where she is (2026-12-23)
+
+`crews._to_full` lays her log-board down (`navigation.bring_up`) before her account is set, and begins her next board at her waking (`reckoning.last_step_tick`). The report is `docs/design/Report-CarriedFault282.md`.
+
+- **No number is set or changed.** The doubt she wakes with is `PROMOTION_ACCOUNT_SIGMA_NM`, as it was.
+- **How far out she woke, before and after:** an hour asleep, 6.0 miles and 0.0. Asleep from her noon for two hours, 13.0 and under a quarter of a mile. In a day of dispatches-falmouth seven wakings, 6.1 to 55.9 and 0.1 at the most.
+- **The days that move:** squadron, encounter, convoy-six and dispatches-falmouth, of the 49 shipped scenarios. In the other 45 no ship is woken a second time.
+- **The pins:** none moved. Truths 7-240, 7-320, 7-321, 7-360, 7-385, 7-400 and 7-484 wake a ship a second time and pass as they are written.
+
 ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
 **The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
@@ -49568,6 +49850,38 @@ and of the merchant brig have no such line and are unmoved; the encounter has on
 **On step 9's tree,** where her colours come down at sunset by a line of the log (step 3): 820 lines,
 a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
 has that one line more, at tick 57,697, and no other difference.
+
+## Package 135, a ship in a model's picture said not to be in it (2026-12-25, nudge 626)
+
+`test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig` was red twice on the cloud's
+Windows, each time as the first test on its machine to draw in a browser. The page tells who is in
+a picture by drawing it again without her and comparing the two. Drawn once more on such a
+machine, with all of it kept (a scratch branch's run, 25 December):
+
+| the first picture | the page's copies of its drawings | the WebGL itself | how strong her mark | told |
+|---|---|---|---|---|
+| on a machine whose browser had drawn nothing | six, all the first one to the byte | as drawn: the last without her own ship | 0 | "cannot be made out in it" |
+| the nine after it, a browser each | each as drawn | as drawn | 623,727 | in the picture |
+
+The brig is in both pictures, pixel for pixel the same. The browser gave `drawImage` the first
+copy it had made of the canvas again and again within the task. The page now reads the WebGL
+itself (`ShipGL.pixelsOf`), and that is the old reading to the byte in all 19 drawings of six
+pictures: no strength moves. It costs about 80 ms of a picture's 1.3 s.
+
+**A drawing lost on the way is another fault, found beside it.** With the browser's graphics
+process killed at a drawing (SIGKILL), and the same by its own `WEBGL_lose_context`:
+
+| lost | the picture | how strong her mark | what a model was told of her | now |
+|---|---|---|---|---|
+| never | whole | 623,727 | she is in the picture | the same |
+| as she is drawn | empty | 0 | she "cannot be made out in it, so small or so faint" | drawn again: 623,727 |
+| in the telling | whole | 3,178,849, the emptiness taken for her | she is in the picture | drawn again: 623,727 |
+
+**The test's floor for a picture moved.** It was a spread over 5.0 in the whole picture, which an
+empty view passed at 6.1, by the caption's band alone. It is now a spread over 5.0 in the view
+under the band: 0.0 for an empty one, and 16.4 to 77.5 for the test's seven. The brig is looked
+for in the picture itself too, 50 pixels of her or more against one drawn with no ship in sight:
+130 are hers.
 
 ## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
 
@@ -50120,6 +50434,108 @@ for the two together that did not move for one of them. The digest, and the line
   shortened by a half, or by nine tenths, of what the reef takes passed the old test on all four
   ships and three hands, and fails the new one on all.
 
+### The page that showed the past: the newest moment drawn (carried fault 256, 2026-12-23)
+
+The page drew every snapshot the game sent, each in its turn. Where a drawing took longer than the
+snapshots came, it fell behind for as long as the clock ran, and a hold showed as late.
+
+**Where they waited.** Not in the page, as booked. With 0.7 s added to each drawing, the page was
+handed one or two messages between pictures, and they had waited 0.8 s at the start and up to 4.5 s
+within a quarter of a minute. A browser gives a page that draws without a pause its next frame
+before its mail. So letting old snapshots go within the page was tried first, and did not hold it at
+the two slower paces (the middle column below). The socket is now read in a worker, a thread that no
+drawing holds up (`client/line.js`). The page takes in all the worker has before it draws, and asks
+again after any drawing over 50 ms.
+
+How far the page was behind the game, in the game's seconds, over some half a minute; and how long
+after a hold it was shown. Four cores, Linux, drawn in software, one run of each:
+
+| Added to a drawing, the clock | The trunk | Old ones let go, the socket in the page | Now |
+|---|---|---|---|
+| 0.7 s, 60 times | 234 to **738, growing** | 114 to 330 | 42 to 90 |
+| 1.2 s, 60 times | 390 to **1,092, growing** | 360 to **798, growing** | 72 to 132 |
+| 0.3 s, 1,000 times | 1,000 to **6,920, growing** | 740 to **6,360, growing** | 160 to 240 |
+| the hold shown, 0.7 s | 24.7 s | 8.0 s | 2.4 s |
+| the hold shown, 1.2 s | 72.6 s | 25.8 s | 3.9 s |
+| the hold shown, 0.3 s | 46.7 s | 26.8 s | 0.9 s |
+
+At sixty times the game sends one snapshot in 60 of its seconds, so a page with nothing waiting is
+still up to 60 behind. A page with nothing added lost nothing by it: 234, 250 and 250 drawings in 20
+s on the trunk, and 253, 241 and 258 now, run in turn.
+
+**What a snapshot let go still leaves.** Four things are kept from each: its log lines, which are
+messages of their own; a point of her track, on a world with no chart; her run through the water, by
+which the coast is placed between asks; and its minute of the sun, so that the sun is eased on and
+not jumped. All else is drawn from the newest against **the last one drawn**, not the last one come.
+So a gun fired in between still flashes in the plain view, on the newest snapshot's tick. An alarm's
+easing stands in every snapshot after it, and has its own line in the log.
+
+**What is not kept:** a thing that begins and ends between two pictures, such as a flag hoisted and
+hauled down. The log has its line; the picture is of the present. The WebGL view draws a flash for
+its 0.15 s of the game's clock, let go or not. A page at 0.7 s a drawing misses most, as it did.
+
+**The tests** (`tests/test_page_present.py`) add 0.7 s and 1.2 s to a drawing in the WebGL and 1.5 s
+in the plain view, and hold each picture to all that was sent by half that time before it was begun.
+At 0.7 s the worst was 58 ms in three runs. With the line not asked after a slow drawing it was over
+a second in each of three: 1.2 s alone did not always find that plant, as a newer moment is then
+nearly always waiting. Planted, each failing: the trunk's page; an answer not told from an older
+one; the frames not waiting; the line not asked after a slow drawing; a picture drawn before the
+line has none; her track, the coast's run and the sun's minute not kept; a gun compared with the
+last moment come and not the last drawn; no bound on the taking in; a closed line that keeps what it
+held; a worker that fails not taken for a closed line.
+
+**Two times are judgement:** a drawing is slow past 50 ms, some three frames; and a page that is
+sent more before it has taken in the last is drawn every half second all the same.
+
+**Joined with the view's tests after the gate (2026-12-23): two tests' hooks moved.** Two tests of
+the page's opening, new on the trunk, hold the game's messages back at the page's own socket. The
+page's line is now read in a worker, so held there they were not held at all.
+
+| `tests/test_ship_gl.py`, on the joined tree | hook on the page's socket | on the page's worker |
+|---|---|---|
+| a page that does not open says which step held | failed: the page opened | passes |
+| a page given no animation frames still opens | passes, with nothing held back | passes, held 1.5 s |
+| the same, the opening made to look by frames alone (planted) | not tried | fails, as it should |
+### The sea drawn aboard any ship followed (carried fault 260, 2026-12-23)
+
+The World keeps a sea and a motion for its first hull alone. Aboard any other ship the snapshot had
+no `seaway`, so the new view drew flat water and a ship that neither rolled nor rose. She is now
+served the first hull's sea, with a motion of her own particulars as built. Both are kept beside the
+World (`freesail/api/viewer_sea.py`, `_lent`) and set on nothing in it.
+
+Off Cartagena (`pose1-cartagena.yaml`) at its tick 600, in one sea of 1.07 m: the frigate, heading
+090, and the Two Brothers, a merchant brig, heading 169:
+
+| Served | The frigate | Aboard the brig, the trunk | Aboard the brig, now |
+|---|---|---|---|
+| Waves drawn | 10 | 0 | 10 |
+| Heavier roll, degrees | 4.2 | none | 3.1 |
+| Heave, m | 0.47 | none | 0.66 |
+| Roll's period, s | 8.2 | none | 7.1 |
+
+**As built, and not as she floats:** the brig with eight tenths of the water that would founder her
+in her has a period of 30.9 s by her particulars as she floats, and 7.1 by her file.
+
+**When the first ship is lost** her sea stops with her last minute. After two minutes without its
+tick a copy is carried on, minute by minute from where it stopped, under the followed ship's
+ten-minute mean wind. In the forty minutes after, the wind sea served went from 1.07 to 1.14 m, with
+no step where the copy took over. A game loaded later has no record of the wind in between, so the
+copy is carried over the whole gap by the mean wind as it is then.
+
+**When the view goes to another ship** the waves about her are laid from those about the last, by
+how far apart the two lie. Over 100 m square about the new ship the water is the same to 0.7 mm
+before the change and after it. Two things would have made it jump: every hull has a seed of her
+own, by which the waves are drawn, and a sea begun anew starts at no particular phase.
+
+**What it costs:** the sea served aboard the brig takes 0.18 ms a snapshot, and aboard the frigate
+0.13 ms (medians of 200). Forty minutes of a stopped sea were made up in 0.4 ms.
+
+**Tests:** `tests/test_seaway_aboard.py`, and a fourth case of
+`test_no_wave_jumps_between_snapshots`. Planted, each failing: the trunk's file; her own seed's
+waves; not laid from the last ship's; laid the wrong way; her motion as she floats; her motion begun
+from level; the sea not carried on; the first hull's own sea carried on in place of a copy; the sea
+set on her hull; the motion set in her ship's state; the first ship's motion lent.
+
 ### The sails' keys
 
 **The keys on nudge 340 (2026-12-22): no pin moved.** The finders ask first for a sail in sight that
@@ -50159,3 +50575,245 @@ words not to part them.
 - **Carried fault 168:** `Planner._round_headland` ends at any mark it has tried before, and gives the fewest of its marks that keep off the land and the charted dangers. Over 4,216 blocked lines in four regions, the 4,174 that do not cycle are laid mark for mark as before; of the 42 that cycle, 17 are off the land where 8 were, and none is worse.
 - **One list of failures** for a ship's figures (`regimes.FIGURES_UNREAD`).
 - **The shipped runs** (66 runs, 328 calls, 252 plans) are the same run for run. **No pinned day or passage moved.**
+
+**The boats and the visiting captains (carried fault 303, 23 December).** A person's id is his post's, the same in every ship ("captain"). The boat's lists hold beside each id the ship he is of (`BoatState.people_of`, `landing_of`, `fetching_of`), on an errand to another ship and to the shore, and a waterman's hire holds it for a visitor. A list from a save of before, which has none, is read as it was: a boat then out for a visitor may still bring the wrong man, so that a game is best saved for a new build with no boat away.
+
+**For the boats' package: a man left in no ship.** A person "in the boat", in no hull, on no boat's list and in no waterman's hire is found by no order (`person: ... comes aboard` answers that nobody of the name is among the people). The way proposed and not built: the game looks once a minute, beside `Dealings._boat_kept`, and puts such a man aboard his own ship with a line in her log; a healthy game never meets it, and a game loaded with one is mended in its first minute. Before it is built, every road by which a man is rightly "in a boat" and on no list wants finding; the waterman's is one. Not taken: a director's order naming him by his ship, which would touch the finder of persons and the rule that no held person is moved, and which somebody must know to give.
+
+**What the captain told an officer is leave for what he told and no more (carried faults 296 and 298, 23 and 24 December; `world/leave.py`).** The captain's words were searched for the order's at every asking: "do not set the royals" held "set the royals", "she'll steer easier" held "steer E", and "the weather bowlines" held "eat". They are read once now, as he speaks, for the game's own orders; what they give leave for or end is kept with the station in one list (`AgentState.leaves`, the grants of `you may ...` among them, signals and standing orders by their words) and said in the log there and then, and what the officer may do is asked of that. The module's head has its four rules. Nothing lapses by time; all of it ends when the station is left.
+
+**Judged, and the owner's to overturn:** an order for later ("at eight bells") or with an "if" ends nothing given before; "come up half a point" does not end a course shaped for a place; "perhaps", "we might" and "I am minded to" are a captain's way of asking. **Read more widely than the rules' words:** a course by its name or by points ends another course, and yards braced another way end the bracing before, though neither is a pair of the vocabulary's `undoes`; "cease firing" ends every order to fire the guns, and is kept out of that table, whose other reader counts an officer's contrary orders.
+
+Counted over the kept playtests of this repository, each game with her own ship, by the words told an officer before each of his orders (41 saves, 892 such words, 2,199 orders):
+
+| | orders |
+|---|---|
+| covered before | 337 |
+| covered before and after | 208 |
+| covered before and not after | 129 |
+| covered after and not before | 177 |
+
+Of the 129, some fifty are a person's own needs and moves (`eat`, `go below`), which want no leave; 41 are `sound the well`, out of "all is quiet and well"; 4 `steer E`, out of "she'll steer easier"; 4 `brace sharp up`, out of "if we brace sharp up, she could point a bit better"; and the rest another course, another order or two in one, or sails he named with no verb ("Make more sail if you please, topmast staysails and topgallants", four orders), for which an officer who reads the words would hold himself bidden and the game does not. The 177 are orders in other words of the same meaning, parts of what was told, and lists.
+
+**Two builds asked the same things.** f6335e53, which searched his words, and this were asked 10,253: every order begun in the kept playtests' sentences, sixty-odd ways of saying an order, 21 of taking one back. It found nine kinds of sentence that the first form of the module had lost and no reader had named. Its answers are the test's (`tests/captains_words.json`: 240 sentences with what each gave, and some 1,300 pairs of an order and a later word), but for 256 that were read one by one and are otherwise now: 229 end an order that stood before ("yes, take in the royals", "cease firing", "belay that directly"), and 27 leave one standing ("belay that jib halliard", "as you were saying ...", an order for later). `tools/captains_words.py` says what a change to the reading gives and loses.
+
+**Every order against itself.** The vocabulary's orders of the ship, told and forbidden in their own words, are a test, a quarter in the fast tier. A sweep of 6,508 orders the grammar reads, one for each verb, object and modifiers, 13 ways told and 11 taken back: taken back and still leave, none; told and refused, seven, `steer` with no course said (two) and `belay` with a list after it (five).
+
+**A save of before.** Its checkpoint has what was told in one list and what was allowed in another. The captain is heard again from the World's inputs, in his order, the refused among them (`reports._heard_again`); what they have not, a model captain's words, comes first, and a grant of those falls to any word that takes one back. By the replay his orders give the leave again. A replay writes the new lines, and so comes to another digest.
+
+**What it costs.** Six hundred words of one saying are read at the most, and forty at a time where there is no stop; the line says so when he went past. "Set the topsails", said two thousand times, took over 26 s for two hundred and takes 0.1 s. The first ship's officer of a game of 70 words told and two allowed is heard again in 0.9 s, once a load until she is saved anew.
+
+**The last round on sentences (24 December, nudges 491 to 503).** Three rounds had each barred leave by a list of phrases, and each time a reader wrote the phrases the list had not: of the code reader's 85 ways of forbidding, 60 were leave. The reading stays wide, and what bars it is three closed classes of words, by the lead's ruling: the negators; the verbs that take back; and what waits for the captain's word, his own or "the captain's". They bar what they bear on ("tack ship without delay" is an order; "tack ship? No." is not). **Which goes first: the captain's latest word, of the three** (the lead's ruling, nudge 516): a "no" and a taking back end the leave he gave before, and a wait for his word holds it till he gives it again, so that after "tack ship, but not till I say" nobody tacks. An earlier ruling had it that a wait "gives none and ends none"; by it seven rows of `tests/captains_words.json`, each said after "tack ship", went from no leave to the older leave standing (0d08a853), and the log told the captain that the officer was to wait while he might go at once. Two readers came to it, each alone, and the lead withdrew that ruling (nudge 519). The seven are as they were before the round: "tack ship when I give the word"; "tack ship, but not till I come up"; "tack ship, but not till I say"; "wait till I come up, then tack ship"; "wait to tack ship till I come up"; "when I give the word, tack ship"; "when I say, tack ship". The reader's lists are the test's (`PLAINLY`, `BARRED`, `HELD`).
+
+**"Until" is how long, and "not until" is a wait** (the lead's correction, nudge 531, to the list of nudge 501, which had "until I say" among the words that wait). "Steer west until I tell you otherwise" and "heave to until you hear from me" are leave, and end no older leave; "not till the captain says", "wait until", "when I say" and "when you have my word" hold. In the same way "by the captain's order" gives an order, where "by his leave" and "by his order only" wait for it; and "when you have my boat alongside" waits for a boat and not for his word. Of the 1,325 pairs none differs by this, and the 1,160 sentences of `tests/captains_words.json` are each read as before: no captain in the kept playtests has said one of these.
+
+**A "no" reaches to the end of its own clause** (the lead's rule, nudge 541): all that is named after it is forbidden, an order or a thing alone, and a thing named by half its name. "Do not set the royals or tack ship" forbids both; "do not steer north or west", "do not let go the small bower or the best bower" and "do not set the fore, main or mizen royal" forbid each. A verb is his own of that clause: "no, weigh anchor" forbids nothing of the anchor. An "or" between two orders given is a choice, and ends nothing ("tack ship without delay or wear ship"). Measured as the last: none of the 1,325 pairs and none of the 1,160 sentences is read otherwise. Left as it was: "if there is no wind heave to or wear ship", with no comma, where the "no" of the case is taken for the orders'.
+
+**A class gives way to what captains have said in four places,** and a next reader should look there first; the test has a forbidding beside each (`GIVES_WAY`): (1) an "only" after the order that is not of his word ("come up a quarter point only", "go about only if the wind backs", and not "only at my bidding"); (2) "do not wait for me, tack ship"; (3) "without delay", "with no delay"; (4) a "no" within the case an order is given for, where the order stands before the case ("you may brace the yards if there is no wind to trim to", and not "if it blows do not set the royals, or heave to").
+
+Counted again. Of the 1,325 pairs none differs from before the round (seven did, all of the third class, till the ruling above). Of 348 orders in the kept playtests' words, 24 are no longer leave and 5 are new; all were read, and the 24 are talk ("I shall tack", "bearing off will just lay us into land", "our mark to make for is the Seven Islands") but for two that some would call orders: "prepare to engage with round shot", and "we intend to purchase some copper". A stricter form was built and measured beside it, in which every word before an order must be one of a list of ways of asking: it refused all of 95 ways of saying no or of talking, where this lets "stand by to tack ship" and "I made a decision to tack ship" be leave; and it lost 63 of the 348 where this loses 24. Over the 41 saves again, of the 337 orders covered before, 208 are covered after and 129 are not, as before this round, and 176 are covered after and not before (177). The count found one fault that no reader had: "you may manually brace the yards if there is no wind to trim to, something like 'brace the yards square'" was barred by the wind's "no", and the officer of that game had braced them so. A "no" within the case an order is given for is not the order's.
+
+**A save of before, again.** What the captain told and allowed a station is dated by its own ship's log, from the last word back to where the station was last taken again: it has every word (`agent.told`) and every "you may" in its turn, whoever spoke it for him. The World's inputs, tried first, have no standing order's word, no line of his book's and no answer of his to the officer, and a leave taken back by one of these stood again after a load by checkpoint. A model captain's words and answers are in neither of the old lists, and only the log shows that there were any: what was given before the last of them lapses, and so does whatever the log does not date; the load says which, to the player and to the station (`reports.heard_at_load`). A fault in the hearing shuts no save (the lead's nudge 532): a game that this build may replay is replayed, and one that it may not is opened as it was saved with no leave standing, and each officer is told so (`reports.no_leave_at_load`). A model captain's answer is heard in a replay as in play, though an older build kept it as a line alone (`acts._answer_heard`, nudge 528).
+
+**The first ship's own case of carried fault 294:** on 80755670 her officer's leaving wrote a checkpoint that could not be read with no consort in the game, his harness holding a hull too; da224d45 mended that as well.
+
+**The captain's leave: the safe side (the lead's rule, nudge 558, 25 December).** A "no" or a wait in his words that the reading could set against no order was dropped, and the order beside it stood as leave ("tack ship, I do not want it done yet"). It is now taken for the orders of its sentence, or of the one before where it names none, unless it is placed: it has a thing of its own to forbid ("no shouting"), gives a reason of the ship's or the weather's ("she cannot bear them"), is of a case, or is of another order. What plain grants it refuses that were given before, by three lists. (1) Every phrase of the vocabulary with things that the grammar takes, each told seven ways, five of them with a "no" or a time beside: 42,728 sentences, 41,874 gave leave, 16 do no longer, and each was a misreading ("I want you to fish, the glass is not steady": "fish the glass"). An order that is a wait or a "no" in its own words ("wait for the word", "cancel") is an order still. (2) The 230 sentences of the kept playtests that gave leave: one is changed, "before I bear up for the Iroise", which was no order. (3) The 1,325 pairs of an order and a word after it: none. With it: a "no" or a wait after two things is of both, whatever time follows; each of a forbidden list is forbidden by itself; and "till I come up" is no order to come up. Its other end (nudge 571): where he forbids, holds or takes back an order and the things he names are not all read ("do not set the fore or main royal in this wind"), whatever he gave leave for by that verb before is ended, and nothing of another verb. Tried by the words' reader's own sentences on de02c661, 178 of them: 20 escaped the rule before this, and none does.
+
+**An officer told with his order that the hands are too few, and woken when they come (carried fault 368, 25 December).** The answer to a station's order asks for the hands as the work's own manning asks (`Runner.hands_for`), and lets them go again. Set beside what the log said two seconds after, over 216 orders at random by day in seven ships (114 of them the frigate's; the brig, the merchant brig, the cutter, the topsail schooner, the lugger and the xebec): told "not hands enough" 36 times, and so it was each time; slow 3 times, the same; never told where it was not so. Three more were short and not told, `reef the topsails` in the frigate each time, which calls all hands and says that. The order carries the mark of the station told, set where the order is given and not in the tool, so that a game replayed by its stations' acts has it too; as the hands come to the first of it a line says so (`evolution.manned`), which ends his stand-by whatever it is until. The cutter's officer who ordered the topgallants behind the mainsail and stood by for eight bells was woken 180 s after; before, by nothing until a danger or the bell. The answer READS WHAT THE MANNING LEFT on the work (whether it waits for hands, and its own line of why), and asks for no hands of its own: the work has asked for them as it was given (the view's reader on c8a82e03: a second asking was a copy that could drift, and 3 of 702 orders were told nothing though part of their work waited, since it stood behind older work too). Work that waits BEHIND OTHER WORK is answered so ("It waits its turn behind 'brace the square sail yard'."), and nothing is foretold of its hands; where its turn comes and there are not the hands, the log's own line of it carries whom it is for and ends his stand-by then. The mark is of him who gave the order and of that seating of his: it ends when he leaves the station. Over 140 orders at random that made work, in five ships, 66 stood for want of hands: 55 were told in the answer, 10 at their turn, and one had called all hands (the door's reader on c8a82e03: 89 of 184 stood behind other work and were told by nothing). The lines the log had are as they were. A game saved before this in which a station's order waited for hands has the new line when it is REPLAYED, and says that it parted; by its checkpoint it goes on as it was, the work given before unmarked.
+
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
+## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
+
+Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
+where her bulwark is high, and from about 25° the yard's foot went through her planks. Both views
+now lift the foot over the rail as the yard comes to it and let it down again when it is hauled
+in. The yard turns about its slings in its own sail's plane, so that its swing stays her sheet's
+angle at every degree. Nothing of the swing is given up.
+
+| Measured at every whole degree of sheet, both tacks and both hands | Old | New |
+|---|---|---|
+| the yard at her rail, the good hand, the worst (61°) | 0.95 m under it | 0.19 m over at the least |
+| the same, the bad hand (41°) | 0.61 m under | 0.19 m over at the least |
+| the tack under her rail, outside her: bad hand, good hand | 1.81 m, 1.58 m | 0.79 m, 1.00 m |
+| the most the foot goes in a quarter of a degree | 1.5 cm | 2.6 cm |
+| the peak, at the most | | 1.4 m lower |
+| the car, at the most | | 0.7 m higher |
+
+- **Whom it touches:** a whole lateen whose foot, hauled flat, stands within her bulwarks. Of 4,368
+  poses (every whole lateen of every file, every degree, both tacks and hands, aback or not) the
+  two xebecs' mizen yard, `mizzen.lateen` and `mizzen.small_lateen` move, and nothing else.
+- **Judged:** the yard 0.2 m over her rail; the lift beginning at half the way to it; the tack taken
+  up with the foot as far as her rail, by 0.6 m at the most. The corner of the sail still hangs
+  a little under her rail outside her, as cloth may.
+- **New truth:** `test_a_lateen_yard_swings_over_her_rail_and_not_through_her_bulwark`, on every
+  ship with a whole lateen. No pin moved.
+- **Planted, each caught:** never lifted; lifted half as far; lifted all at once at the rail; lifted
+  over a stem-head; one side of her only; the peak left; lifted about the foot; the tack not taken
+  up; the head left behind its yard; the yard slewed as it lifts; the tack hauled up to its throat.
+
+## Package 135: her plates meet at their seams (carried fault 246, item 5; 2026-12-23)
+
+The pale specks on the xebec's dark side were the sky seen through her. Her side is laid in strips
+from station to station, each cut at the heights of its own outline: along a seam one strip had a
+corner where its neighbour had a straight edge, and rounded to the card's numbers the two missed
+by a hair. Every ship had them; hers is black and showed them. The new view now gives each strip
+its neighbours' corners, at the very same points.
+
+| Measured | Old | New |
+|---|---|---|
+| corners of one plate standing on another's edge: xebec, tartane, sixty-four | 292, 2,186, 2,198 | 0, 0, 0 |
+| holes in the 26 hulls, six views of each, 1,920 by 1,200 | 626 | 6 |
+| the same, the lugger; the xebec | 110; 32 | 0; 0 |
+| triangles in the whole ship: xebec, tartane, sixty-four, seventy-four | 2,451, 9,337, 11,389, 23,814 | 3,013, 11,777, 15,545, 30,818 |
+| laying her the first time, the same four, warm | about 13, 25, 25, 55 ms | about 12, 65, 60, 130 ms |
+| laying her again | the same | the same: her plates are kept |
+
+- **The six left** are no seams: five are the ends of true gaps with sky beside them, and one lies
+  between the bilander's figurehead and the knee behind it.
+- **What else moves:** with the hull's own light (the game's), nothing but the specks and, where a
+  wale and a band stood at one depth, the pattern of their quarrel (the next note ends it). With the
+  tester's smooth light (`&hull=smooth`) the shade also runs a little otherwise, and more evenly,
+  over some hulls, the xebecs' most, the new corners having normals of their own.
+- **New truths,** in `tests/test_ship_gl_plates.py`: every plate has its neighbours' corners and
+  covers what its strip covers, every ship and both lights; the plates kept are the same strips'
+  own; no light comes through the hulls that had the most. No pin moved.
+- **Planted, each caught:** no corner shared; the very same x asked for (two strips' reckonings of
+  one station differ in the last digit); ear-clipped strips left out; wales and bands left out; one
+  edge of three looked along; half of a cut triangle dropped; a cut edge's halves not looked along
+  again; a corner taken off its line; one hand left; another hull's plates kept.
+
+## Package 135: her light band over her wale in the new view (2026-12-23)
+
+Found while the seams were measured. The new view laid a wale and a gun band one layer (3 cm)
+nearer than her side, both the same. Where a wale runs up under a band neither was over the other,
+and the wale showed through in streaks. The plain view paints the band over it. So does the new
+view now: the band 2.5 layers over her side, her ports and their lids 3.5 (they were 2), an open
+port's hole 4.5 (3). The half is measured: the wale's flat stands 2.3 cm proud of the band's under
+the razee's quarter, 3.0 cm along an eye at 50° to it, and a whole layer more is just too little.
+
+| Points within a gun band where her side or a wale showed through, six views | Old | New |
+|---|---|---|
+| cutter | 366 | 0 |
+| sixty-four | 272 | 0 |
+| razee | 150 | 0 |
+| coastguard's tartane (her side's own planks) | 132 | 0 |
+| the thirteen others with a band | 0 | 0 |
+
+- **New truth:** `test_her_light_band_is_painted_over_her_side_and_her_wales`, every ship with a
+  band.
+  `tests/test_ship_gl_ports.py`, which holds the ports over the band, passes unmoved.
+- **Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter,
+  lies under her side's own strip in the new view.
+## Package 135: a bowsprit through her stem, as the polacre's file has it (V-g48, carried fault 86; 2026-12-22)
+
+The view stood every rising bowsprit on the stem head. The polacre's leaves her stem 1.5 m under
+it. Both views now draw what is filed, by a rule and not by a ship's name:
+
+- **The rule:** two or more head sails tacked along one line, which from the spar's filed place at
+  her stem reaches by its filed length its end's filed height, each within 5 cm, and leaves her
+  stem more than half a metre under the stem head.
+- **What it draws:** the spar on that line, its heel at her fore mast's fore side; each head stay at
+  its sail's tack; and the bobstay from the spar's end to the beak's point. The spar is cut where it
+  clears the beak's top, so that the plain view paints her bow and her beak over what lies in them.
+- **Whom it touches:** the two polacres. The other 22 files, drawn furled and with all sail set on
+  both tacks, whole and from four sides, are byte for byte what they were (96 cases, 8 moved).
+
+| Test | Case | Old | New |
+|---|---|---|---|
+| `test_the_bowsprit_stands_from_the_stem_head_...` | the polacre's heel | her stem head, (12.75, 3.85) | her fore mast, (10.48, 1.79); her stem at (12.63, 2.36) |
+| the same, `BOWSPRIT_DRAWN` | her end forward of B5.1's; her steeve | 1.170 m; 4.08° | 0.801 m; 14.90° (her file's 15) |
+| `test_a_level_bowsprit_is_rooted_...` | the height where she leaves her stem | the stem head's | 1.49 m under it, held at half a metre or more |
+| `test_a_stay_to_the_stem_lands_...` | her three head stays' feet | the stem head | their sails' tacks, at x 16.95, 18.66 and 20.37 |
+
+The polacre of war's heights are 0.28 m greater, her deck's; the rest is the same.
+
+- **New truths:** `test_a_bowsprit_through_her_stem_carries_her_head_stays`,
+  `test_a_bow_is_read_from_what_is_filed_and_not_from_a_ships_name` and
+  `test_no_stay_is_drawn_to_a_spar_that_no_longer_stands`.
+- **Planted, each caught:** each of the rule's three bounds let go; the heel left at her stem; the
+  stays to the stem head; the innermost of two tacks taken; stays to a wreck; the bobstay to her
+  stem; the heel's piece not drawn; the spar cut at her stem and not over her beak; every ship's
+  stays drawn.
+
+### The xebec's, with her two files (2026-12-23)
+
+Her file gives three lines where it gave one: `head_m` the beak's underside, `head_top_m` its upper
+edge, `head_spar_m` the boomkin's middle line (`docs/design/Build-Ships.md` §5.1). They are drawn
+only. Her boomkin's `height_m`, which her windage reads, stays 1.15.
+
+| Test | Old | New |
+|---|---|---|
+| `test_the_bowsprit_stands_from_the_stem_head_...`, her heel and end | level, 2.09 m up, from x 16.27 to 25.82 | from (16.27, 1.60) to (25.78, 2.43) |
+| the same, `BOWSPRIT_DRAWN` | 0.069 m forward of B5.1's; 0° | 0.029 m; 4.99° (her sheet's about 5) |
+| `test_a_level_bowsprit_is_rooted_...` | her rows in `LEVEL_ROOT_M`, (2.09, 3.70, 2.09) | rows of her own, `LAID_ON_HER_HEAD`: along her beak, on its tip and 0.10 m over its root |
+| `test_no_sky_shows_between_the_head_and_the_stem_...`, how far up her stem | to her beak's tip, 2.09 m | to where its upper edge meets her stem, 1.50 m; over it there is sky, as her sheet has it |
+| `test_what_is_served_of_another_ship_is_these_fields_to_the_last` | her head's line | the same, and the two new ones, which an eye sees as it sees her head |
+| `test_hull_form.py`, who reads a hull's shape | the first six keys, by count | every key of the schema but the form and the marks |
+
+- **What did not move:** 24 of the 26 ship files come out of the generator byte for byte, and what
+  is served of them is the same; the two xebecs' differ by the three lines and their marks alone.
+  Of the 26 drawings, in 1,040 poses with all sail set (both tacks, five sheets, either hand, full
+  and aback), 22 are the same to the last figure. The two polacres' and the two xebecs' differ in
+  their bows' pieces alone: no sail, mast, yard or gun.
+- **Her sailing:** both xebecs under plain sail and wearing for 45 minutes, a checkpoint and a
+  save of the tree before loaded and sailed on: the same logs and places, digest for digest.
+## Package 135: what runs past the orbit's eye is drawn (carried fault 284, 2026-12-23)
+
+**No pin moved.** At the wheel's nearest the orbit's eye stands among her spars and sails, and a
+face or a yard may run from before the eye to behind it. The shader held the depth of the part
+behind at the eye's own, so the graphics card found no straight line of depth across the face and
+let the whole of it go. `onEye` in `client/shipgl.js` now carries the depth straight through it.
+
+Measured by rays from the orbit's eye against her faces, her working sail set, from 144 eyes round
+each ship at 0.15 and 0.25 of the zoom, in the views where something runs past it. Seven files (the
+cutter, the lugger, the smack, the bilander, the brig, the tartane, a ship's cutter), 814,476
+points:
+
+| | the trunk | the pilots' mend, 73dc929d | as built |
+|---|---|---|---|
+| points where a face past the eye was let go | 17,598 | 0 | 0 |
+| points where a thing past the eye shows through what is before it | 3,347 | 156 | 4 |
+
+**Why not the pilots' mend as it stood.** A band, an outline or a yard is drawn a few centimetres
+nearer than it lies (`LAYER_M`), to keep it over its own face. The pilots' mend held that nudge at
+the near plane's for a point behind the eye, and along the rest of the yard it grew to a metre and
+more: the tartane's lateen yard and the brig's gaff showed through sails before them. A point behind
+the eye is now nudged none. The four points left are the lateen's and the lug's own cloth, 0.14 to
+0.20 m apart.
+
+**What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
+out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).
+
+## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
+
+`tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
+
+### The casts let be for the anchor: two passages moved (carried fault 313, 2026-12-26)
+
+An order to anchor lets be the casts in its way (Report-CarriedFault313.md). Two passages of the known truths part from the trunk by it, each later than the hours that 313's report had sailed, and the lead's whole run 334 went red by them. With 313 alone taken out of bac12d8e both come back to the trunk's log, digest for digest.
+
+**The merchant passage: the pins measured again.** At her anchor in the Bay of Brest she swings to and fro across the book's mark for letting go (package 147, step 2b-ii), and "the mark in the Bay" orders the anchor each time. Where a cast was in hand the order waited for it a minute and a half, and then failed: "Could not come to an anchor: she is at anchor already". Now it is refused at once, for the same reason, and a refusal just said is not said again.
+
+| Tick | The trunk's lines | Now |
+|---|---|---|
+| 117900 | taken; waits for the lead; failed at 117988 | refused at once: one line for three |
+| 120000 | taken; waits; failed at 120089 | none, the refusal having been said |
+| 120900 | taken; waits; failed at 120987 | none |
+| 123393 | refused at once, no cast in hand | none |
+| 124200 | taken; waits; failed at 124293 | none |
+| 126000 | taken; waits; failed at 126090 | refused at once: one line for three |
+
+The other 3,141 lines are the same, and so are every tick, the three anchorings (57, 100336, 116006) and her end: 48.327275 N, 4.494187 W, heading 5.832736, way -0.088575.
+
+| Pin | Old | New |
+|---|---|---|
+| `GATE_5C_MERCHANT_LINES` (the passage and truth 77; truth 78's is twelve more) | 3157 | 3143 |
+| `GATE_5C_MERCHANT_DIGEST` (the passage and truth 77) | `df9e0d2e3f011897` | `71b4e45674df76f9` |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78) | `9ab5c2beb3aca2a3` | `992d9707ce333a87` |
+
+**The Downs to Spithead: the book mended, and no pin.** Truth 7-279's frigate anchors at St Helens by night. A cast in hand is let be, so her anchor is let go 30 seconds sooner (78488 for 78518), the casts after it fall otherwise, and at daylight her account is half a mile from where she lies, where the trunk's was a quarter. Her book shaped the course for the mark between the Dean and the Warner once, as she got under way, and turned her for Spithead within half a mile of that mark. She went by to the north-east of it at 0.70 of a mile, was never turned, and took the ground below Gosport at tick 93103.
+
+The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+
+At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.

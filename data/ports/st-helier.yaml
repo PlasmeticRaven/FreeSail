@@ -31,10 +31,11 @@ source: "Faden 1793, 'Isle of Jersey', pp. 35 to 36; White 1835, 'Coast of Franc
 datum: unverified   # Bellin's sheet of Jersey has no plan of the bay; the grid's depths stand
 
 outer_road:
+  feature: st-aubins-bay-offing
   name: the offing of St Aubin's Bay
-  lat_deg: 49.1500     # a league without the bay, south of Noirmont and Castle Elizabeth (Faden: 15 and 20 fathoms)
+  lat_deg: 49.1500     # a mile without the bay, south of Noirmont and Castle Elizabeth: 7 fathoms by the chart (Faden's lie a league without, in 15 and 20)
   lon_deg: -2.1400
-  depth_fathoms: 10
+  depth_fathoms: 7
 anchorage:
   feature: st-aubins-road
   name: the road of St Aubin
