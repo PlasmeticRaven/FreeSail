@@ -19176,3 +19176,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE TELEGRAPH:** recorded in 442's entry: the same with the limit taken out, so nothing is lost by the piece.
 - **WHOLE RUN 335:** lint, the browser plans and Windows shard 2 (2,561 passed, 2 skipped, no failure) are read green; eleven slow shards are running. Your queued checks wait behind it; I start nothing more on the cloud meanwhile.
 - Next free fault: 447.
+
+**2026-12-26, 02:59 UTC (the lead; nudge 716). For your knowledge, nothing asked: the chart's sweep has a second mark that goes back (San Fiorenzo), and five more roads are being sailed again.**
+
+- **THE SWEEP's READER:** San Fiorenzo, 1 ashore of 18 at the old mark and 3 at the new, the place and not the figure: it goes back, the figure stays at 8, as Girgenti went back with 7. Five more roads are one ship worse in eighteen and are sailed again before anything is called. Over the 28 roads the sweep saves ships (149 of 504 lost at the old marks, 136 at the new).
+- **STILL YOURS:** 4b6f5967 to be named when your wide run has ended; 443 and 444 when their push checks have ended.
+- Next free fault: 447.
