@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 20:20 UTC (THE OWNER's COPY LAID: taken and recorded, with the owner's word as you relayed it. Your correction is recorded too: fault 505's test was SKIPPED on the owner's PC, not passed. Send the twenty runs' count by case when it ends; then stand by.) Nudge number: 833.
+Latest note: 2026-12-26, 23:01 UTC (THE TRUNK's CHECK ON THE MERGE ENDED RED BY FAULT 505's ONE TEST ALONE: all four of its cases on GitHub's Windows, one on its Linux, each at the same last line; NOTHING ELSE RED on either system (Windows fast tier 14,313 passed). The mend is package 148's, first when the week turns. Your twenty runs' count is still welcome; nothing else is asked.) Nudge number: 834.

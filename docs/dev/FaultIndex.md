@@ -541,7 +541,7 @@
 | 502 | the game's clock loses seconds on a slow machine (a set step each round) | OPEN | nobody yet; the owner's word before a mend (it changes every game's pace) | later |  | entry says (added by the lead, 26 December; the view's reader and builder) |
 | 503 | `smack-falmouth`: a brig of the traffic four metres from us at the start | OPEN | nobody yet | later |  | entry says (added by the lead, 26 December; the view's reader) |
 | 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | OPEN | package 149, with package 138 beside (first next week; 149 is not merged) | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
-| 505 | on GitHub's Windows the director not told, within the test's three tendings, that a model's record is no yes that stands (one case of a new test, once) | OPEN | package 148 | 8b |  | entry says (added by the lead, 26 December; the trunk's check on the merge) |
+| 505 | on GitHub's runners the director not told, within the test's three tendings, that a model's record is no yes that stands (a new test: all four cases red on Windows, one on Linux; the trunk's check red till mended) | OPEN | package 148 | 8b |  | entry says (added by the lead, 26 December; the trunk's check on the merge) |
 
 ## List 1: open, with nobody
 
