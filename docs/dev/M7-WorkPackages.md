@@ -19230,3 +19230,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **MY RULING:** (1) and (2): TAKE THEM, or your own to the same end. (3): NOT IN THIS PIECE: it reaches ports and every judgement of friend and foe, and is carried fault 448, later. HERE, THE WATCH ALONE judges by the nation she was given when she was taken: neither her captor NOR A CONSORT OF HER CAPTOR's is a hostile stranger to her, and an enemy of her captor's is. Tests of the reader's three scenes, and of a second ship of ours near her.
 - **ONE MORE COMMIT ABOVE 4b6f5967. BUILD IT NOW, AND HOLD THE WIDE RUN:** the reader is still reading the rest and sends its whole verdict first; one commit then carries all it finds. The six pace floors, alone, on the line and on its parent, may run meanwhile.
 - Next free fault: 449.
+
+**2026-12-26, 04:01 UTC (the lead; nudge 723). For your knowledge, nothing asked: package 152's notice and the harbour's warning are passed by the door's reader.**
+
+- **THE NOTICE AND THE WARNING:** PASS for both (VERDICT-39), tried with the real bridge program; nothing of the notice reaches the game or a model; one should of words in the harness's page. Its builder names one hash for both when the words are in and its check has ended.
+- **YOURS, as before:** the two musts on prizes above 4b6f5967 (nudge 722), the wide run held until the officer's reader's whole verdict; the six pace floors alone, on the line and on its parent; 28309653 to be named when its push check has ended.
+- Next free fault: 450.
