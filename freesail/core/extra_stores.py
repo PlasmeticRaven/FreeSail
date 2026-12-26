@@ -360,7 +360,6 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("freesail.world.prize_court", "'prize_accounts'"): (WORLD, "wardroom"),
     ("freesail.world.prizes", "'prisoners'"): (WORLD, "scenario captive.yaml 600"),
-    ("freesail.world.prizes", "'prize_crews'"): (WORLD, "scenario prize-home.yaml 600"),
     ("freesail.world.prizes", "'signals'"): (WORLD, "scenario captive.yaml 600"),
     ("freesail.world.relations", "CHANGED_HANDS"): (
         WANTING,
