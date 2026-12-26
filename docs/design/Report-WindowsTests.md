@@ -50,12 +50,18 @@ A section of `README.md`, "The Windows tests, on any version": there is no `docs
 
 In `test_workflows.py` one test held the Saturday schedule, the old matrix and that the slow job had no condition: the three things the brief changes. What it protected, which systems a dispatch and the schedule run on, is now worked out for eight cases, old and new, for all five jobs.
 
-**A trial on real test files** is running as this is committed; its result is written here when it ends.
+**Planted faults:** in all that is above, each planted alone; every one that changes what the tool does is caught, the reader's four among them. (One did not: a file that cannot be loaded is caught by two parts of the tool, and with either taken out the other says it.)
+
+**A trial of the first command, "this folder as it stands"**, on Linux with Python 3.11, on the checkout itself at b0eacad1, the commit before the number at once was worked out from the machine: 19 of the real test files, `test_known_truths.py` in its twenty-five parts among them, and the tool's own tests, in 44 processes, four at a time on four cores, with an empty home folder. GREEN in 40 minutes: 1,590 collected, 1,590 answered for, 1,589 passed and one known and expected to fail. The home folder was still empty, the folder beside the checkout was gone, and git saw no change. A trial before it was stopped as Ctrl+C stops it: every process ended and the folder went.
+
+**The longest path the command made** in that trial was 169 characters after the checkout's own (the tool's own tests make it). A checkout at `C:\Users\NAME\FreeSail`, with a name of twelve letters, has 30 of its own: 199, where Windows' limit is 260 at its strictest. The copy of another version comes to less, its longest file being 126 characters in the game. Test files outside the trial may make longer ones.
 
 ## What was not tried
 
 - **The command has not been run on Windows.** All its trials were on Linux. What is Windows' alone in it: the lock (`msvcrt`), the stopping of the workers at Ctrl+C (`taskkill`), and the removing of files that are read-only or in use.
 - **The new switch's run was not read by me.** The lead dispatched it at d8a3bed9 (run 51942096793): six Windows shards were made, and nothing on Linux.
-- **A checkout in a deep folder.** Windows has a limit of its own on the length of a path. The tests' temporary files now stand beside the checkout and no longer in the user's own temporary folder, so a checkout many folders down may meet it.
+- **A checkout in a deep folder.** By the figures above, one whose own path is longer than about ninety characters would meet Windows' limit. And on Linux truth 7-996 fails where the temporary folder's path is long (70 characters did it), since the browser does not start there.
 - **How long it takes on the owner's PC is not known.** The three Linux shards of the fast tier took 51, 45 and 86 minutes on GitHub on 26 December, about four tests at a time (3.8 by one shard's result file). Here all of them are run by one command.
+- **The whole of the fast tests, or `--whole`, by this command.** The trials were on some of the files.
+- **More than four at once.**
 - **Python 3.12.** The tool was tried on 3.11; the tests of the version's words use a made-up pair of versions.
