@@ -333,6 +333,16 @@ def where_words(world: Any, person: Any) -> str:
     """Where he is, for a refusal: 'in the cabin', 'ashore at Falmouth, on the quay'."""
     if not person.aboard and person.where == "shore":
         return ashore_words(world, person)
+    here = str(getattr(world, "id", "") or "")
+    his = str(getattr(person, "hull", "") or "")
+    people = getattr(world, "people", None)
+    if here and his and his != here and hasattr(people, "_her_name"):
+        # in another ship, or a boat: which, and not her quarterdeck as though it were ours
+        # ("Mr Pearce is on the quarterdeck, and you are on the quarterdeck: he is out of
+        # hail", of a man aboard the Raven; the play of 7d2556ae)
+        if is_boat_hull(hull_of(world, his)):
+            return f"in {people._her_name(his)}"
+        return f"aboard {people._her_name(his)}"
     return place_words(person.where)
 
 

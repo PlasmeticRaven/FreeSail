@@ -365,7 +365,9 @@ def go_to_boat(world: Any, person: Any, words: str = "") -> tuple[str, str, dict
         text += (
             " She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and "
             f"'steer ...' take her where you will, and 'come aboard' takes you back to the "
-            f"{hull_name_of(here)}."
+            # HER OWN ship, which is his: not the deck he came down from, where she lay
+            # alongside a ship he was visiting (the play of 7d2556ae, cases 2 and 15)
+            f"{hull_name_of(ship_of(world, hull) or here)}."
         )
     who = boat_commander(world, hull)
     if who and who != person.name:

@@ -115,8 +115,52 @@ def test_case_1_in_her_own_boat_the_list_says_who_is_in_her_and_who_has_her():
     assert f"{me}: in the stern sheets, and has her." in listed, listed
     assert "at the yoke lines" in listed
     assert "a visitor" not in listed and "quarterdeck" not in listed, listed
+    # every mouth that says where he is says the same: `where is`, and `send for` refuses
+    found = said(w, f"where is {me}")
+    assert f"{me}, in the stern sheets, and has her" in found, found
+    assert "a visitor" not in found and "on the deck" not in found
+    cox = said(w, "where is the coxswain")
+    assert "at the yoke lines" in cox and "quarterdeck" not in cox, cox
+    sent = w.submit(f"send for {me}")
+    assert sent.kind == "order.rejected" and "Nobody is sent for in a boat" in sent.text
     with w.as_hull(frigate):
         assert f"{me}: away in the Amazon's launch" in said(w, "the people")
+        assert f"{me}, away in the Amazon's launch" in said(w, f"where is {me}")
+
+
+def test_case_8_the_second_man_of_a_post_sent_ashore_comes_home_with_the_boat():
+    """`send the boat ashore with Mr Morris`, a plain first errand with nothing refused: he is
+    the second of the frigate's master's mates (his id "masters_mate_2"), and the boat's own
+    finder asked a reader of WORDS for that id, found nobody, and left him "in the boat" for
+    good when she was hoisted in (the play of 7d2556ae). Every officer of a post that has two
+    men is sent in turn and is aboard again when the boat is home."""
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER)
+    seconds = [p for p in w.people.people if p.id.rsplit("_", 1)[-1].isdigit()]
+    assert any(p.id == "masters_mate_2" for p in seconds), [p.id for p in w.people.people]
+    for man in seconds:
+        out = w.submit(f"send the boat ashore with {man.name}")
+        assert out.kind != "order.rejected", out.text
+        w.run(60)
+        assert f"{man.name}, in the boat" in said(w, f"where is {man.name}"), man.id
+        until(w, "the boat", "at the booms", most=7200)
+        home = said(w, f"where is {man.name}")
+        assert "in the boat" not in home and "ashore" not in home, (man.id, home)
+        assert man.aboard and man.hull == w.players.id, man.id
+    assert "in the boat" not in said(w, "the people")
+
+
+def test_case_3_a_word_to_a_man_aboard_another_ship_says_which_ship():
+    """With Mr Pearce aboard the Raven, `tell Mr Pearce to shorten sail` is refused as out of
+    hail in words that say he is aboard her: it said "Mr Pearce is on the quarterdeck, and you
+    are on the quarterdeck: he is out of hail"."""
+    w = tender()
+    assert w.submit("send the boat to the Raven with Mr Pearce").kind == "order.accepted"
+    until(w, "where is Mr Pearce", "aboard the Raven")
+    out = w.submit("tell Mr Pearce to shorten sail")
+    assert out.kind == "order.rejected", out.text
+    assert "Mr Pearce is aboard the Raven, and you are on the quarterdeck" in out.text, out.text
 
 
 def test_case_8_a_refused_boat_leaves_everybody_where_he_was():
