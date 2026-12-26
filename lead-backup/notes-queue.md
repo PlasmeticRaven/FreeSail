@@ -4607,3 +4607,8 @@ ALL TWENTY: WORKED 1(prompt), 9(own orders), 14, 17, 18, 19. Nothing numbered ye
 Table filled (provisional). Nudge 789 pushed (4f310ed90, corrected ac3a300c2): two questions to ships (captain-takes-over; known causes of 7/9/10/11). NEXT NUDGE 790. NEXT FAULT 488.
 Triggers: chart session trig_01VNjcL6Sy8sV1WwkKmtxrQ5 (cases 7, 9; stamped 10:26); 151 reworded (cases 8, 11, 13, 20; stamped 10:27); first 151 version trig_011T3eA4L75bE4utC5H4mUH2 DISABLED.
 STILL UNROUTED from B: 10 (chase), 11 rules captain chasing struck prize (483? 134), 12 prize-home (134?), 20's help/new-game: after the written report.
+== 26 Dec 10:29 UTC ==
+Triggers FIRED: chart session (cases 7, 9) 10:26; 151 (cases 8, 11, 13, 20) 10:27.
+Ships session (10:26): Q1 traced: Captain.player_hand stands aside only when he has a state; none until first judgement at 300 s (JUDGE_FIRST_S; since pkg 40c 10 Oct) -> FAULT 488, ships takes it after item 8 (order after scenario's opening orders is the player's from second 1; start line says who has her; old saves by a mark). Q2: knows cause of none of 7/9/10/11. Day's pin proposal: orders+events by tick, kind, actor, words left out (owner's list). Captain-away piece 803/1091 none failed.
+Nudge 790 pushed. NEXT NUDGE 791. NEXT FAULT 489. FaultIndex 488 rows; IN HAND 43.
+OWNER's LIST (condensation / wrong-shape tests): (a) who has the ship kept 3x [151]; (b) Captain/FarCaptain judgement twice [ships, size asked]; (c) boat = errand + manned hull [151]; (d) pinned days by digest -> orders+events pin [owner decides: gives up part of a check]; awaiting 151's list, 138, 152, view, chart.
