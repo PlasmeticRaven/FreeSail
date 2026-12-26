@@ -1,0 +1,67 @@
+alderney                     six 1->1  twelve(12) 1->0  eighteen 2->1  
+almeria                      six 1->1  twelve(12) 0->0  eighteen 1->1  
+angra                        six 1->1  twelve(12) 2->2  eighteen 3->3  
+bizerta                      six 0->0  twelve(12) 0->0  eighteen 0->0  
+carloforte                   six 1->0  twelve(12) 0->0  eighteen 1->0  
+collo                        six 2->0  twelve(12) 0->0  eighteen 2->0  
+dunkirk                      six 4->3  twelve(12) 9->9  eighteen 13->12  
+gaeta                        six 0->0  twelve(12) 3->1  eighteen 3->1  
+girgenti                     six 5->5  twelve(12) 9->12  eighteen 14->17 <<< WORSE 
+      ('frigate-36', '280', '16') 
+        old  time at minute 840 | anchored False | 44.59 nm from the road 44.59 from the anchorage in 395 fm | least under her (1.1, 128) | lines of 'pilot water' 
+        new  AGROUND at minute 294 | anchored False | 0.77 nm from the road 0.77 from the anchorage in 3 fm | least under her (0.5, 293) | lines of 'pilot water' 
+      ('merchant-brig', '280', '16') 
+        old  time at minute 840 | anchored False | 26.58 nm from the road 26.58 from the anchorage in 321 fm | least under her (1.2, 395) | lines of 'pilot water' 
+        new  AGROUND at minute 412 | anchored False | 0.92 nm from the road 0.92 from the anchorage in 2 fm | least under her (0.1, 412) | lines of 'pilot water' 
+      ('topsail-schooner', '280', '10') 
+        old  time at minute 840 | anchored False | 17.33 nm from the road 17.33 from the anchorage in 356 fm | least under her (1.7, 641) | lines of 'pilot water' 
+        new  AGROUND at minute 101 | anchored False | 0.89 nm from the road 0.89 from the anchorage in 2 fm | least under her (0.1, 101) | lines of 'pilot water' 
+horta                        six 0->1  twelve(12) 3->0  eighteen 3->1  
+ivica                        six 3->3  twelve(12) 4->4  eighteen 7->7  
+la-goletta                   six 1->2  twelve(12) 3->1  eighteen 4->3  
+la-rochelle                  six 0->1  twelve(12) 1->3  eighteen 1->4 <<< WORSE 
+      ('seventy-four', '120', '10') 
+        old  at anchor in the port at minute 593 | anchored True | 0.52 nm from the road 0.52 from the anchorage in 6 fm | least under her (1.1, 106) | lines of ' 
+        new  AGROUND at minute 97 | anchored False | 1.22 nm from the road 1.22 from the anchorage in 2 fm | least under her (0.2, 97) | lines of 'pilot water' 8 
+      ('seventy-four', '300', '10') 
+        old  at anchor off at minute 458 | anchored True | 1.15 nm from the road 1.15 from the anchorage in 6 fm | least under her (2.1, 58) | lines of 'pilot wat 
+        new  AGROUND at minute 324 | anchored False | 7.90 nm from the road 7.90 from the anchorage in 1 fm | least under her (0.6, 324) | lines of 'pilot water' 
+lagos                        six 0->0  twelve(12) 0->1  eighteen 0->1 <<< WORSE 
+      ('merchant-brig', '165', '16') 
+        old  at anchor off at minute 617 | anchored True | 1.55 nm from the road 1.55 from the anchorage in 17 fm | least under her (5.2, 111) | lines of 'pilot w 
+        new  AGROUND at minute 122 | anchored False | 0.98 nm from the road 0.98 from the anchorage in 2 fm | least under her (2.3, 122) | lines of 'pilot water' 
+le-havre                     six 1->0  twelve(12) 3->3  eighteen 4->3  
+le-palais                    six 2->2  twelve(12) 3->3  eighteen 5->5  
+leghorn                      six 3->4  twelve(12) 6->6  eighteen 9->10 <<< WORSE 
+licata                       six 1->0  twelve(12) 0->0  eighteen 1->0  
+maddalena                    six 6->5  twelve(12) 11->11  eighteen 17->16  
+morlaix                      six 1->2  twelve(12) 3->3  eighteen 4->5 <<< WORSE 
+naples                       six 0->0  twelve(12) 1->2  eighteen 1->2 <<< WORSE 
+      ('merchant-brig', '302', '16') 
+        old  at anchor in the port at minute 223 | anchored True | 0.04 nm from the road 0.04 from the anchorage in 12 fm | least under her (18.3, 179) | lines of 
+        new  AGROUND at minute 128 | anchored False | 0.26 nm from the road 0.26 from the anchorage in 0 fm | least under her (0.3, 128) | lines of 'pilot water' 
+porto-farina                 six 0->0  twelve(12) 1->0  eighteen 1->0  
+reggio                       six 5->5  twelve(12) 8->9  eighteen 13->14 <<< WORSE 
+      ('frigate-36', '0', '16') 
+        old  at anchor off at minute 123 | anchored True | 0.70 nm from the road 0.70 from the anchorage in 9 fm | least under her (10.1, 84) | lines of 'pilot wa 
+        new  AGROUND at minute 78 | anchored True | 0.35 nm from the road 0.35 from the anchorage in 5 fm | least under her (4.0, 78) | lines of 'pilot water' 8 |
+san-fiorenzo                 six 1->1  twelve(12) 0->2  eighteen 1->3 <<< WORSE 
+      ('merchant-brig', '248', '16') 
+        old  at anchor in the port at minute 141 | anchored True | 1.85 nm from the road 0.17 from the anchorage in 8 fm | least under her (11.6, 98) | lines of ' 
+        new  AGROUND at minute 102 | anchored False | 2.50 nm from the road 0.51 from the anchorage in 2 fm | least under her (0.1, 102) | lines of 'pilot water' 
+      ('merchant-brig', '68', '16') 
+        old  at anchor in the port at minute 139 | anchored True | 1.89 nm from the road 0.12 from the anchorage in 8 fm | least under her (11.2, 105) | lines of  
+        new  AGROUND at minute 104 | anchored False | 2.50 nm from the road 0.51 from the anchorage in 2 fm | least under her (0.2, 104) | lines of 'pilot water' 
+san-sebastian-de-la-gomera   six 2->1  twelve(12) 3->3  eighteen 5->4  
+st-pauls-bay                 six 2->2  twelve(12) 3->1  eighteen 5->3  
+st-peter-port                six 4->4  twelve(12) 4->5  eighteen 8->9 <<< WORSE 
+      ('merchant-brig', '120', '16') 
+        old  at anchor off at minute 573 | anchored True | 0.39 nm from the road 1.64 from the anchorage in 5 fm | least under her (3.3, 340) | lines of 'pilot wa 
+        new  AGROUND at minute 181 | anchored False | 0.54 nm from the road 1.64 from the anchorage in -2 fm | least under her (0.2, 181) | lines of 'pilot water'
+tabarka                      six 1->1  twelve(12) 6->4  eighteen 7->5  
+tangier                      six 3->3  twelve(12) 5->4  eighteen 8->7  
+tarifa                       six 0->0  twelve(12) 4->5  eighteen 4->5 <<< WORSE 
+      ('topsail-schooner', '70', '10') 
+        old  time at minute 840 | anchored False | 43.80 nm from the road 44.31 from the anchorage in 550 fm | least under her (28.1, 19) | lines of 'pilot water' 
+        new  AGROUND at minute 448 | anchored False | 16.63 nm from the road 16.63 from the anchorage in 3 fm | least under her (6.6, 447) | lines of 'pilot water
+trapani                      six 5->4  twelve(12) 11->9  eighteen 16->13  
