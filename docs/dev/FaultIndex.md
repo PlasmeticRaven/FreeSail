@@ -258,7 +258,7 @@
 | 219 | hands aloft tire at deck's rate | OPEN: its measure goes to the owner before it merges | ships session | later |  | entry says |
 | 220 | storm canvas set at anchor | OPEN | nobody (standing orders) | later |  | entry says |
 | 221 | prize in company cast away | IN HAND: bac12d8e named, not yet, one must | package 134 | 8b |  | plan's row |
-| 222 | manned boat is never swamped | OPEN: waits for the owner | ships session | later |  | entry says |
+| 222 | manned boat is never swamped | OPEN: answered by the owner, 23 December (form B); to be built | package 150, queued | later |  | entry says |
 | 223 | station's own save misses its checkpoint | MENDED: 2c508488, merged | package 138 | none given |  | git log |
 | 224 | checkpoints hold full machine paths | OPEN | package 138 | later |  | entry says |
 | 225 | model's final leaving read by others | OPEN | nobody (package 139's ground) | later |  | entry says |
@@ -516,6 +516,8 @@
 
 ## List 2: waiting for a word of the owner's
 
+**These questions are now set in three sittings, each checked a second time against the record, in `docs/dev/OwnerQuestions-2026-12-26.md` (26 December). That page governs; this list is the index's first reading.**
+
 29 questions, touching 45 faults; two, from `docs/gates/gate-m7-interim.md`, have no fault number. The questions are the drafter's wording of what the entries leave to the owner.
 
 | Faults | In six words | The question |
@@ -532,7 +534,7 @@
 | 198 (and 170, 191, 192, 210, 235) | far boards read no land; one passage in five is refused; named way misleads in her road; recrewed ship rounds mark again; intent's plan held to no guard; consort aground after leader anchors | Is the design of how a ship finds her way agreed? (`docs/design/PassageFinding.md`.) |
 | 216 | lost ship's station sits silent | Should a station end in the second its ship is lost, and its model be told so at once? |
 | 219 | hands aloft tire at deck's rate | May hands aloft tire at the higher rate? (The measure of what moves is owed first.) |
-| 222 | manned boat is never swamped | How much warning should a boat's people have before she is swamped? (Not a yes or no.) |
+| 222 | manned boat is never swamped | ANSWERED 23 December (form B); see `docs/dev/OwnerQuestions-2026-12-26.md`, the foot |
 | 255 | two like sail cannot be parted | May a key given by the page or a station go to its own sail while the lookout holds her in sight? |
 | 257 | captured officer's station stood down | Does the standing consent cover a model officer who is taken prisoner with the ship? (That the officer should be taken aboard the captor is the owner's own expectation, and is in package 151's brief.) |
 | 258 | page shows seats and raw keys | May the list of seats leave the game's page and stand in the harbour alone? (The design is owed first.) |

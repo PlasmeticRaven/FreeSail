@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 06:36 UTC (6c70d597 PASSES ITS READER, no must, no should: name it when its files have ended, with the one that failed and passes alone explained. One line for later is carried fault 470 (the start's hint on an empty box, untrue of a save opened): with your next commit on the harbour's words. NOTHING ELSE NEW.) Nudge number: 747.
+Latest note: 2026-12-26, 06:38 UTC (NOTHING IS ASKED. The questions waiting for the owner are on the trunk in three sittings: `docs/dev/OwnerQuestions-2026-12-26.md`; if a question that holds work of yours or of the view's builder is missing from it, say so in a line. What stands for you is in nudge 747.) Nudge number: 748.

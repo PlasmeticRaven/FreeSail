@@ -4,7 +4,7 @@
 
 **29 questions, in 3 sittings: 10, 9 and 10.** One question of the index is struck as already answered (222), and 267, which the lead asked about, was answered too; both are at the foot with the owner's words. Six more were answered in part and are narrowed to what is left: 125, 147, 257, 258, 261 and 278. One row of the index (456 and 457) is two questions here, which is why the number is still 29.
 
-**How each is put:** what happens in the game today; the question, a yes or no where it can be; what each answer sets going; the owner's own earlier words; the fault numbers. "Inferred" marks what the drafter concluded and no record says. The line for the lead's advice is left empty for the lead. In the quoted words, [...] or ... marks something left out.
+**How each is put:** what happens in the game today; the question, a yes or no where it can be; what each answer sets going; the owner's own earlier words; the fault numbers. "Inferred" marks what the drafter concluded and no record says. The lead's advice is filled for the first sitting (26 December 2026, 06:38 UTC); for the second and third it is filled before each is brought. In the quoted words, [...] or ... marks something left out.
 
 ## The first sitting: what holds work now
 
@@ -25,7 +25,7 @@
 
 **Faults:** 297.
 
-**The lead's advice:**
+**The lead's advice:** (i) YES and (ii) YES: today's words are untrue in that case, and a model that is leaving should be told the truth and that nothing more is asked of it. (iii) NO: leave the log's line; changing it moves every recorded log that has a leaving, for a sentence no model reads at the door.
 
 ### 2. A model officer taken prisoner with the ship
 
@@ -42,7 +42,7 @@
 
 **Faults:** 257.
 
-**The lead's advice:**
+**The lead's advice:** YES, told plainly at that moment and free to leave at once; AND a sentence is added to the consent brief at its next revision, in the owner's words, saying that a model's person may be taken prisoner and what it is then told. Nobody is asked again now. It is the owner's alone to say; the lead leans this way because the model is told before anything is asked of it and loses nothing by leaving.
 
 ### 3. A station whose ship is lost
 
@@ -63,7 +63,7 @@
 
 **Faults:** 216.
 
-**The lead's advice:**
+**The lead's advice:** THE FIRST NOW, THE SECOND LATER. Today a model waits on a ship that is gone and is never told: that should end at once, whichever way the station goes in the end. The owner's own words lean to the station staying with its person, and that comes with the leaving of a sinking ship by her boats (package 151's later steps).
 
 ### 4. A tack or a wear that waits for the lead
 
@@ -81,7 +81,7 @@
 
 **Faults:** 147.
 
-**The lead's advice:**
+**The lead's advice:** YES. A turn away from danger should not wait for a cast of the lead; it is the same reasoning as for the anchor and the heave-to.
 
 ### 5. Who is hurt by a shot, and double shot made real
 
@@ -98,7 +98,7 @@
 
 **Faults:** 155, 156.
 
-**The lead's advice:**
+**The lead's advice:** YES, so that it may go to its last reading. The frigates' figures answer the owner's note of 19 December (the captain hurt in 44 of 120 where it was 81). ONE FIGURE TO LOOK AT BEFORE SAYING YES: in the small ships the one who commands is hurt in 59 of 120 where it was 23. On a deck with few people that may be right, but it is a large move the other way.
 
 ### 6. What the ship tells a station about its own orders
 
@@ -115,7 +115,7 @@
 
 **Faults:** 124, 125, 126.
 
-**The lead's advice:**
+**The lead's advice:** YES. It is the owner's own diagnosis of 17 December made into three small truths, and each is a sentence the game serves that is not so today.
 
 ### 7. What a visitor may read aboard another ship
 
@@ -132,7 +132,7 @@
 
 **Faults:** 133.
 
-**The lead's advice:**
+**The lead's advice:** YES. A visitor has a visitor's eyes; what her captain shows is shown. It is the intention's own line: the player earns what is known. Package 151 is told at once, since it is building where each person is.
 
 ### 8. The director asking for a seat through the command-line door
 
@@ -152,7 +152,7 @@
 
 **Faults:** 261.
 
-**The lead's advice:**
+**The lead's advice:** (i) EACH BY A PRESS: every such seat spends on the owner's own account, and the owner's word on that door is that the player uses it on the player's own account for the player's own play. (ii) YES: the consent conversation first, as for any seat. (iii) YES.
 
 ### 9. The picture a model is given by default
 
@@ -173,7 +173,7 @@
 
 **Faults:** 278.
 
-**The lead's advice:**
+**The lead's advice:** FROM THE DECK, WHERE ITS PERSON STANDS, with the view from outside to be had by name. It is the owner's own line of 24 December (the position of a person defines the view), and what a person there would truly see. The primer should say in one sentence that the other picture exists, since one model said a picture of all the ships from above would have helped it most.
 
 ### 10. A captain who sails backwards in a fight, and the test that did not see it
 
@@ -190,7 +190,7 @@
 
 **Faults:** 286.
 
-**The lead's advice:**
+**The lead's advice:** YES. The sea for every ship is the owner's own order, and "good enough" is the owner's measure for the game's own captains. On one condition, which keeps what the test protects: the test is changed to say what is true over the eight seeds (how many lie going astern, and for how long), so that it cannot get worse unseen; and the fault keeps its number in gate 8c.
 
 ## The second sitting: the physics
 
