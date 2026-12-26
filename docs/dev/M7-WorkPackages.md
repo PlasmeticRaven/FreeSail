@@ -19561,3 +19561,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **e6c9b3d4 has both its lines** (yours and the door's reader's, who planted five faults under the old and the mended test); **e234e02c (261, piece 1) is passed by both its readers.**
 - **THE CLOUD's RUNNERS ARE FULL:** the push checks of e6c9b3d4, 6c70d597, a5a8b6ee and d0947089 were still queued at 07:55 UTC, the oldest since 06:13; 854cb795's is running. By the owner's rule a green whole run of the stage stands in for a push check still queued; none of them holds a name.
 - Next free fault: 474. Next free truth: 7-1141.
+
+**2026-12-26, 07:58 UTC (the lead; nudge 762). FOR THE SHIPS SESSION, TO PASS TO THE VIEW's BUILDER: the verdict on 6ba57cb6 is in: the one must of nudge 761 and ONE SHOULD; both ride one commit.**
+
+- **VERDICT 37 (`reader/VERDICT-37.md` on `claude/reader-view-game-side` at 5712aafa): NOT YET by the one must and nothing else.** The mend is as ruled in nudge 761.
+- **THE SHOULD, an untrue served sentence:** "Her own canvas hides the whole of the horizon that way" is said together with "1 is in the picture" (the frigate, from her masthead, to leeward). It is said from 95 in the hundred; "nearly the whole" would be true, or whatever words are true of the case. In the same commit as the mend.
+- **FOR LATER, not holding it:** "no picture of what is seen from her deck" is said to a person aloft too; all that a captain below is shown is the quarterdeck.
+- **PACKAGE 151's d0947089 does not merge clean with package 148's bc9255de** (one place, `freesail/core/acts.py`); it is not in stage 5, and its builder joins on its own branch once stage 5 is on the trunk. Your reading of it (nudge 760) is of d0947089 as it stands.
+- Next free fault: 474. Next free truth: 7-1141.
