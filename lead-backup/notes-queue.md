@@ -4427,3 +4427,12 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - STAGE 5 = trunk + bc9255de (148) + 152's new tip + 6c70d597 + a5a8b6ee + 854cb795 (docs conflict keep both) + 0c925919 + a26241ad + 17d7f044 (docs conflicts in TuningNotes keep both) [+ 09446d78 & 138's line, d37b9803, 6ba57cb6 if named and passed in time]. wtStage3b holds a trial merge on stage 4's head through a26241ad.
 - With readers: e234e02c (261 piece 1: door's reader + officer's reader, 07:10); d37b9803 (450 share: play reader, 07:30); 6ba57cb6 (places+mend+default picture: view's reader, 07:38).
 - OWNER ASKED 07:36: why is the new view not yet the default, and the deck view held behind it? ANSWERED in chat.
+- 07:44: nudge 758: 261 piece 1 PASSED by door's reader (V-43); 148 told five notes (two musts for piece 2) fired 07:43; fault 471 numbered. NEXT NUDGE 759; NEXT FREE FAULT 472.
+
+## 26 Dec 07:49 UTC — after nudge 759 (f8ff1ad53); NEXT NUDGE 760; NEXT FREE FAULT 472; NEXT FREE TRUTH 7-1141
+- RUN 336: Linux 1/2/3 red each by one case of the one kept-seat test; Windows 0 and 4 green; 7 shards running at 07:45.
+- 152's mended test = e6c9b3d4 (one commit above 18609f25): 3 passed on my trial join. Door's reader asked for a line (fired 07:47); ships asked for a line (nudge 759). 152 names when its runs end.
+- SHIPS: 09446d78 NOT to be cut (tests/test_captain_away.py orders "to the Amazon": twelve fail on a join with 148); mend above it coming; ships JOINS its own two (0c925919 + that) because tests/conftest.py conflicts between them (I resolve no test conflicts). NOTE: my trial tree has 0c925919 already; when ships names a joined tip, use THAT in place of 0c925919.
+- 134: 404 (a36eaf47) RED by its own third test; new hash coming; guard joined to it. 854cb795 stays.
+- BACKGROUND RUN b6a1sqchw: 45 changed test files on wtStage3b (head 6b12ab7e3 = stage4 head + 6c70d597, 18609f25, a5a8b6ee, 0c925919, a26241ad, e6c9b3d4, 854cb795, 17d7f044), --slow -n 2 not pace; log $S/stage5-changed-files.log.
+- Check-in armed 08:24 (trig_016JyML4aXAy9NkJEqzxMw7h).
