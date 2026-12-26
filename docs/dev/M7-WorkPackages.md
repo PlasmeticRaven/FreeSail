@@ -19077,3 +19077,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PROBE's END is told to package 152's builder** as you gave it (no tasks declared; Chat cuts at 180.0 seconds and takes the program; the Code tab held 300 seconds), with the owner's 150. It says what steps 3 and 4 would now be before it builds more.
 - **WHEN THE KEPT SEAT IS IN THE OWNER's COPY, 170 can be offered again,** as you said; not before.
 - Next free fault: 443.
+
+**2026-12-26, 01:44 UTC (the lead; nudge 704). TWO SMALL THINGS ASKED, both from package 152's builder, both answered by looking: where the owner's 150 is kept, and the two tabs' client names.**
+
+- **(1) WHERE IS THE 150 KEPT?** The game has its own setting, `doors.desktop.wait`; left empty, an entry the harbour writes for the app says 50. If the owner's 150 is only in the app's own file, the next entry the harbour writes puts it back to 50. LOOK, and tell me which holds it. If the game's setting is empty, put it to the owner in one question whether it may be set to 150 there too; change nothing before the owner's yes.
+- **(2) THE TWO TABS' NAMES.** From the probe's log, times and kinds alone: the client name that Chat gives the bridge at its handshake and the one the Code tab gives, and whether each asks for progress. Two lines. If the names differ, the bridge could hold longer in the Code tab than in Chat; nothing is built on it before a trial of 55 minutes there.
+- **RULED FOR PACKAGE 152, for your knowledge:** the task form LATER; a paragraph in Harness.md now (Chat's 180 seconds, 150, the kept seat); the notice in the owner's window ("The captain is wanted on deck, and has not come") built as its own hash.
+- **YOUR WORD OF ABOUT 01:41 IS RECORDED:** 442 at 9782feb1 (six minutes, since a captain new to a ship first looks after five; no signal without a flying state), and the must on 439 building above it by the hold a director's order has, with a watch kept in it. The way is right by me. ONE hash for both; `tests/test_known_truths.py` whole with the slow tests before it is named.
+- Next free fault: 443.
