@@ -4507,3 +4507,7 @@ Chart session (08:36): 4 pace floors red on Linux on its machine; trunk 6-12% sl
 Ships: view's files with its browser on its join: 746/746, counts for c3576a04 (gap closed).
 138: stands.Stand YES (recorded).
 Run 337 queued 08:38. Local run ~31% at 08:39, 0 failures.
+
+== 26 Dec 08:46 UTC ==
+SHIPS NAMED d37b980354fe8e3a3e94695d82d01439779492f0 FOR STAGE 6 (share of 450; one commit on 0335b5bf; head of claude/ships-scratch-reports-450; check 51915486857 - READ WHEN ENDED). Play reader PASS; its files+guards 428/428; no slower (chart's figures), gain not proved; does NOT cure 450; chart's profile findings in ships' lines (movement.out_of_hearing first place to look) go back to ships. Windows measure still owed. TO RECORD in 450 with next nudge.
+STAGE 6 CANDIDATES: d37b9803 (named); 151's joined tip (after stage 5 merges); places 8d12cb74a (when named + view's reader's delta pass; Stand line has yes); 138's re-tipped line (433+must, 434, 437, 438); 148's 261 pieces (after two musts mended + delta read); 134's 404 b99d9011 (when named + reader) and guard; 149's joined tip (two readers).
