@@ -654,9 +654,12 @@ def _unavailable(world: Any, people: Any, cap: Any) -> str:
             return "the captain ashore"
         return "the captain in the boat"
     if not _aboard_here(world, cap):
-        from freesail.world.movement import hull_name, hull_of
+        from freesail.world.movement import hull_name, hull_of, is_boat_hull
 
         other = hull_of(getattr(world, "world", None) or world, getattr(cap, "hull", None))
+        if other is not None and is_boat_hull(other):
+            # "the captain aboard the the San Pedro's boat" (the owner's tartane, 24 December)
+            return f"the captain in {hull_name(other)}"
         name = hull_name(other) if other is not None else "another ship"
         return f"the captain aboard the {name}"
     where = str(getattr(cap, "where", "") or "")
