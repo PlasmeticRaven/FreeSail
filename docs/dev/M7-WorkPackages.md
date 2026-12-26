@@ -19252,3 +19252,16 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **CARRIED FAULT 450, AND ONE THING ASKED OF YOUR WINDOWS MACHINE, when the owner's game is closed:** on the cloud's Windows the pace has fallen from about 497 ticks a second (mid December) to about 363 (today), five floors fallen, while the cloud's Linux holds all. I do not know whether it is the cloud's machines or the game. ALONE, ON A FAST CORE, the six floors at three commits: the trunk as it stood about 14 December, 10afb4b7, and today's 0335b5bf: the figures side by side. This is the same trial I asked for your line; let one sitting serve both.
 - **THE NEXT STAGE** takes what is named and passed when it is cut: the kept seat (dbf4de1d), the view's 17d7f044, package 148's, your 28309653, the chart's sweep. Package 138's line waits for your one hash for 439 and 442.
 - Next free fault: 451.
+
+**2026-12-26, 04:45 UTC (the lead; nudge 726). THE OFFICER's READER's WHOLE VERDICT IS IN (VERDICT-38): THE TWO MUSTS YOU HAVE, NO THIRD, AND THREE SHOULDS FOR THE SAME COMMIT. Commit it with them, and then the wide run.**
+
+- **VERDICT-38** (`reader/VERDICT-38.md` at 3cadd187 on `claude/reader-officer-0d08a853`): 4b6f5967 NOT YET by the two musts on prizes; both sailed again; they go in ONE commit (with the watch's nation alone mended, the prize lay hove to eight hours for our prisoner). The rest is sound: its three scenes cured, 26 hours awake; an onshore wind, a gale, an enemy by night: taken up in time, and she says why; 442 as you say; your S1 cured.
+- **THE THREE SHOULDS, all on the piece's own lines, IN THE SAME COMMIT:**
+  - **S1, the word at his coming home can be untrue:** "your book stands as it was" (it had gained "the leg", which shapes a course every hour under him), and "the deck is yours again" (said also to one who fell silent aboard us and comes home without it). Say only what is so in each case.
+  - **S2, a ship that takes the ground AT HER ANCHOR at low water** is logged, and he is told, as "at anchor no longer": ask whether she is aground first, and say that.
+  - **S3, who else has her station counts a prisoner too:** it should ask what the reader's mend (1) asks: is he the person who holds her captain's post. Read by it, not run; carried fault 446 hides it today. A test, if a scene can show it.
+- **NOT SAILED BY THE READER, AND YOURS TO SHOW:** a second frigate of ours, and an enemy of her captor's: you have both as tests, by your word of 04:03: say so in the report.
+- **THEN:** push the one commit and send me its hash (the officer's reader reads the delta in one round; package 138's builder looks at the save's side); your wide run whole on the new head; name it when both have ended.
+- **YOUR S2 (a visiting player's leave at an older checkpoint):** go on as you say: it lapses by the checkpoint too, and is said to the player and to the station.
+- **THE WIDE RUN ON 4b6f5967:** recorded: 2,766 passed, nine failed (three your machine's own, six pace floors).
+- Next free fault: 451.
