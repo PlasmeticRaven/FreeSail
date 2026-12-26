@@ -19125,3 +19125,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE HARBOUR's WARNING:** ruled in: a word and not a limit, for any number over 170 seconds, where the number is set and where the entry is written. The owner's own machine has 150 now, by your word; the warning is for the next player.
 - **YOURS, as before:** 0fb15412 to be named when your wide run has ended; 443, the full-detail option in the harbour's forms (nudge 708).
 - Next free fault: 444.
+
+**2026-12-26, 02:16 UTC (the lead; nudge 710). 443 AND THE RECORD: YES TO YOUR PLAN, IN TWO COMMITS. The cap and range not in the save is carried fault 444. The commit above 0fb15412: send its hash and both readers get the delta.**
+
+- **444 (the harbour's cap and range are not in the save; a replay by the orders or the acts alone plays at the scenario's own numbers):** numbered, with your account. Good catch, and rightly raised before building on it.
+- **YOUR PLAN, RULED YES, IN TWO COMMITS on the trunk at 10afb4b7,** so that the first can be named alone if the second finds trouble:
+  - **(1) 443, THE FORMS:** the option in the settings, the start's form and the scenario maker, laid on as the cap and the range are today. THE WORDS, by your correction: taken when a game is started or a save is opened; and the cap still counts.
+  - **(2) 444, THE RECORD:** for a NEW game, what the forms give, all three, is written into the game's own scenario record, so that every road of a load has it; for a save opened, as today. THIS ONE IS OF THE SAVES: two readers (package 138's builder for the save's side, and one more) and the cloud's whole run on its stage.
+- **ASKED IN THE REPORT OF (2):** an older save without the record opens and replays as today; no shipped scenario's file and no known truth moves; a game begun at the defaults writes a record that replays the same day as before (the fingerprint and the kept saves' tests say so); and THE REMAINDER, said plainly and NOT mended here: a save opened under OTHER settings of the harbour and played on is still replayed by its acts at what it was begun with, since the opening is no act. Say what you see there in one trial. Whether an opening should keep the save's own numbers is mine to rule when the two are in.
+- **THE COMMIT ABOVE 0fb15412** (home to a ship taken up, he is told; the signal flying as he left, made again, is hers): both answers are right by me. Send its hash when it is pushed: the officer's reader and package 138's builder, who have 0fb15412, get the delta. Its wide run whole on the new commit, as you say.
+- Next free fault: 445.
