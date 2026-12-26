@@ -4277,3 +4277,8 @@ Nudge 715 pushed. NEXT NUDGE 716. NEXT FREE FAULT 447.
 == 26 Dec 02:59 UTC ==
 Nudge 716 pushed. NEXT NUDGE 717. NEXT FREE FAULT 447.
 CHART's READER second early word (02:56): MUST San Fiorenzo (place back 42.6875 N 9.2900 E, figure 8): RULED + told the chart 02:59 (with the lighter-re-run rule and 134's corrected figure: both now SENT). Five more roads (Lagos, Naples, Reggio, St Peter Port, Tarifa) one ship worse in 18: reader sails 18 more each (~04:15) -> verdict -> fourth patch.
+
+== 26 Dec 03:21 UTC ==
+Nudge 717 pushed. NEXT NUDGE 718. NEXT FREE FAULT 447.
+VIEW's READER VERDICT-33 (377a9318): ce9ecded PASS, 1f59b4e3 PASS; one should (start form's words "as the scenario says" -> "as your settings or the scenario say"): asked of ships: one commit above 1f59b4e3; ONE HASH for the three. For later (444's remainder): the loader silent the other way (cap NONE, played on, checkpoint gone: replay crews a ship never crewed; nothing said): weighs for "the save governs": MINE TO RULE.
+RUN 335 at 03:21: THREE slow shards READ GREEN: Linux 0 (2,285 passed, 3 skipped), Windows 2 (2,561), Windows 5 (3,280 passed, 1 skipped, 2 xfailed). Nine running.
