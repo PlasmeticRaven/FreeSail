@@ -259,6 +259,21 @@ def _story(vessel: Any, tick: int, words: str) -> None:
 LONG_PAST_S = 360
 
 
+def signalled_since(cap: Any, tick: int, since: int) -> bool:
+    """Whether a signal has been read aboard her since, that is hers to obey and is flying."""
+    own = _own_id(cap)
+    return any(
+        h is not None
+        and entry.get("kind") == "signal.read"
+        and int(entry.get("tick", 0)) > since
+        and h.does
+        and h.flying(tick)
+        and (h.to == own or h.to is None and S.commanded_by(_body_or_world(cap), h.by))
+        for entry in _locker(cap).log
+        for h in (entry.get("hoist"),)
+    )
+
+
 def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
     """The signals read aboard her since he last looked, each handled once. While a model has her
     captain's station nobody looks here, and they wait: he who stands in for a captain paused,

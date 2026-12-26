@@ -1164,6 +1164,7 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
+        cap.her_captain_is_back()
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
@@ -1192,6 +1193,10 @@ class Harness:
         # ends her voyage, nor sails her from port; and aside when her captain is home
         cap.stand_in = cap.seated
         cap.station_paused = bool(cap.seated and self.agent.paused)
+        if cap.seated:
+            cap.her_captain_goes()  # and hove to or at anchor she is kept as he left her
+        else:
+            cap.her_captain_is_back(let_go=True)
         if was and not cap.seated:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)

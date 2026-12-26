@@ -39,16 +39,18 @@ def _under_our_orders(w: World, for_s: int = 0) -> Any:
     return crews.ship_opened(w, "X")[1]
 
 
-def _signalled() -> tuple[World, Any, Harness]:
-    """Her captain, a model's, has hove her to; and our signal to make sail is up, and read aboard
-    her."""
+def _signalled(goes: Callable[..., None]) -> tuple[World, Any, Harness]:
+    """Her captain, a model's, has hove her to, or has her under way where he is to come aboard us
+    (one left hove to is kept so, whatever was signalled before he left: carried fault 439); and our
+    signal to make sail is up, and read aboard her."""
     w = hove_to_world()
     x = _under_our_orders(w, 61)
     policy = SamplingPolicy.in_lockstep(300, "urgent")
     h = Harness(x, captain_station(policy, world=x), Fake([Reply()], loop=True))
     h.save_fn = lambda *_: None
     h.start()
-    T.call(x, CAPTAIN, "submit_order", {"text": "heave to"})
+    his = "take in the topgallants" if goes is _aboard_us else "heave to"
+    T.call(x, CAPTAIN, "submit_order", {"text": his})
     w.run(300)
     assert w.submit(MAKE_SAIL).kind != "order.rejected"
     _until(w, lambda: bool(_read(x)))
@@ -90,7 +92,7 @@ def _obeyed(x: Any) -> list[str]:
 @pytest.mark.parametrize("goes", [_paused, _aboard_us, _silent])
 def test_a_signal_long_hauled_down_is_let_be(goes: Callable[..., None]):
     """OLD: in the first minute he stood in he answered it, and made sail."""
-    w, x, h = _signalled()
+    w, x, h = _signalled(goes)
     (read,) = _read(x)
     _until(w, lambda: not read["hoist"].flying(w.clock.tick))
     w.run(signalling.LONG_PAST_S)
@@ -98,13 +100,13 @@ def test_a_signal_long_hauled_down_is_let_be(goes: Callable[..., None]):
     goes(w, x, h)
     w.run(300)
     assert x.captain.commands and read["handled"]
-    assert not _obeyed(x) and x.ship.extra.get("hove_to") is not None
+    assert not _obeyed(x)
     assert not [e for e in x.log if "answering the signal" in e.text]
 
 
 @pytest.mark.parametrize("goes", [_paused, _aboard_us])
 def test_one_still_flying_is_answered_and_obeyed(goes: Callable[..., None]):
-    w, x, h = _signalled()
+    w, x, h = _signalled(goes)
     w.run(300)
     goes(w, x, h)
     w.run(300)

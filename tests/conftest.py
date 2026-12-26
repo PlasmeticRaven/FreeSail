@@ -1129,7 +1129,13 @@ SLOW_TESTS: frozenset[str] = frozenset(
             f"test_captain_away.py::test_fault_439_{t}"
             for t in (
                 "away_her_rules_captain_sails_her_by_his_intent",
-                "hove_to_by_his_own_order_she_is_where_he_left_her",
+                "left_hove_to_she_is_where_he_left_her",
+                "left_hove_to_she_is_kept_so_by_every_road_of_a_load",
+                "for_twenty_hours_awake_and_asleep",
+                "let_go_aboard_us_he_takes_her_up_as_his_own",
+                "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
+                "a_signal_to_her_since_is_obeyed",
+                "why_a_ship_left_lying_is_not_left_so",
                 "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
                 "taken_while_he_is_away_she_is_her_new_captains",
             )
