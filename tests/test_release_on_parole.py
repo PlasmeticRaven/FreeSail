@@ -141,7 +141,7 @@ def test_a_held_prisoner_is_asked_answers_for_himself_and_is_a_free_mans_voice(m
     out = w.submit("release Mr Cannon on his parole")
     assert out.kind == "prize.release_asked", out.text
     assert "will you give your parole not to serve again until exchanged" in out.text
-    assert cannon.confined_to and hull.ship.extra[C.RELEASE_KEY]["Mr Cannon"]["place"]
+    assert cannon.confined_to and C.offers(hull)["Mr Cannon"]["place"]
     off.told()
     told = words_told(off)
     assert "offers you your release on your parole" in told
@@ -152,7 +152,7 @@ def test_a_held_prisoner_is_asked_answers_for_himself_and_is_a_free_mans_voice(m
     hoop = w.vessels.find("Hoop")
     assert cannon.hull == str(hoop.id) and not cannon.confined_to
     assert cannon.paroled and cannon.paroled["until"] == "exchanged"
-    assert "Mr Cannon" not in hull.ship.extra[C.RELEASE_KEY]
+    assert "Mr Cannon" not in C.offers(hull)
     assert not off.h.agent.released and off.h.world is hoop.crew
     assert movement.is_a_visitors(off.h.station) and not movement.is_a_prisoners(off.h.station)
     off.told()
@@ -183,7 +183,7 @@ def test_a_refusal_and_silence_close_nothing_and_he_may_be_asked_again(made):
     assert cannon.confined_to and not cannon.paroled
     refused = kinds(w.log, "prize.release_refused")
     assert len(refused) == 1 and "He may be asked again" in refused[0].text
-    assert "Mr Cannon" not in hull.ship.extra[C.RELEASE_KEY]
+    assert "Mr Cannon" not in C.offers(hull)
     # asked again, and silent
     asked_at = w.clock.tick
     assert w.submit("release Mr Cannon on his parole").kind == "prize.release_asked"

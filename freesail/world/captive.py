@@ -855,6 +855,7 @@ def land_prisoners(world: Any, hull: Any, port: Any) -> str:
         pris.crew.sailors = []
         pris.crew.reindex()
         pris.parole = {}
+        pris.release_asked = None  # an offer open at the landing is an offer no longer
     hull.ship.extra.pop("parole_asked", None)
     agent = agent_for_prisoners_words(port)
     who = ""
@@ -893,11 +894,23 @@ def land_prisoners(world: Any, hull: Any, port: Any) -> str:
 
 LYING_STATES = ("lying to", "at anchor")  # a ship that can take a boat alongside
 RELEASE_WAIT_S = 900  # the quarter of an hour a held station has to answer the offer
-RELEASE_KEY = "release_asked"  # on the holder's ship: {name: {"tick", "by", "place"}}
 FRENCH_RULE = "the arrêté of 2 prairial an XI"
 RELEASE_QUESTION = (
     "{name}, will you give your parole not to serve again until exchanged, and be set free?"
 )
+
+
+def offers(holder: Any, make: bool = False) -> dict[str, dict[str, Any]]:
+    """The offers of release open in a hull, on her record of her prisoners beside their
+    paroles (`Prisoners.release_asked`): {name: {"tick", "by", "place"}}."""
+    pris = _prisoners(holder)
+    if pris is None:
+        return {}
+    if pris.release_asked is None:
+        if not make:
+            return {}
+        pris.release_asked = {}
+    return pris.release_asked
 
 
 class ReleaseError(ValueError):
@@ -1113,7 +1126,7 @@ def offer_release(world: Any, captor_hull: Any, holder: Any, person: Any) -> tup
         RELEASE_QUESTION.format(name=person.name),
         {"asked": person.name, "place": dict(place)},
     )
-    asked = holder.ship.extra.setdefault(RELEASE_KEY, {})
+    asked = offers(holder, make=True)
     asked[person.name] = {
         "tick": int(root.clock.tick),
         "by": _hull_id(captor_hull),
@@ -1154,7 +1167,7 @@ def hear_release(world: Any, holder: Any, person: Any, words: str) -> bool:
     """A prisoner's words read for the offer of his release while one is open; True when they
     were read (taken or refused). A refusal closes nothing for later: he may be asked again."""
     root = _root(world)
-    asked = (getattr(holder.ship, "extra", None) or {}).get(RELEASE_KEY) or {}
+    asked = offers(holder)
     offer = asked.get(person.name)
     if offer is None:
         return False
@@ -1187,8 +1200,7 @@ def hear_release(world: Any, holder: Any, person: Any, words: str) -> bool:
 def release_minute(holder: Any, tick: int) -> None:
     """An offer of release unanswered in a quarter of an hour closes nothing: the prisoner
     stays as he was, the captor is told, and he may ask again."""
-    extra = getattr(getattr(holder, "ship", None), "extra", None) or {}
-    asked = extra.get(RELEASE_KEY) or {}
+    asked = offers(holder)
     root = _root(holder.world)
     for name in [n for n, o in asked.items() if tick - int(o.get("tick", tick)) >= RELEASE_WAIT_S]:
         offer = asked.pop(name)
@@ -1226,7 +1238,7 @@ def set_free(world: Any, captor_hull: Any, holder: Any, person: Any, place: dict
         if mine is not None:
             pris.crew.sailors = [s for s in pris.crew.sailors if s is not mine]
             pris.crew.reindex()
-    (getattr(holder.ship, "extra", None) or {}).get(RELEASE_KEY, {}).pop(person.name, None)
+    offers(holder).pop(person.name, None)
     release(root, person, f"released on his parole by the {captor}")
     person.paroled = {"by": captor, "tick": tick, "until": "exchanged"}
     person.occupied_until = None

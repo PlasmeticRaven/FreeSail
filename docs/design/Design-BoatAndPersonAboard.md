@@ -980,5 +980,5 @@ the person today and tells no station anything.
 ### What is saved
 
 Nothing a replay does not remake: the two orders are orders. A checkpoint holds one new field of
-a person (`paroled`, a class default) and one new key on a holder's ship (`release_asked`, the
-offers open). An older build that loads a save of this one meets two orders it does not know.
+a person (`paroled`, a class default) and one of a hull's record of her prisoners
+(`Prisoners.release_asked`, the offers open, a class default). An older build that loads a save of this one meets two orders it does not know.

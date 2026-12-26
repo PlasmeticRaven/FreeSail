@@ -139,6 +139,10 @@ class Prisoners:
     parole: dict[str, str] = field(default_factory=dict)
     divided_out: int = 0
     rose_at: list[int] = field(default_factory=list)
+    # the offers of release on parole open (package 151, road A; `captive.offers`): {name:
+    # {"tick", "by", "place"}}; None until one is made, a class default, so that a checkpoint
+    # from before loads with none
+    release_asked: dict[str, dict[str, Any]] | None = None
 
     @property
     def alive(self) -> list[Sailor]:
