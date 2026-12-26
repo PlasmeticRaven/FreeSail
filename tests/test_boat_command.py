@@ -282,15 +282,15 @@ def test_truth_7_1135_a_held_station_of_another_ship_carried_in_her_commands_not
     assert "the the" not in guest.everything_told().lower()
 
 
-# -- truth 7-1136: the player at the prompt is himself in his boat, and not her coxswain ----------
+# -- truth 7-1136: the player's words in the launch are the player's, not her coxswain's ---------
 
 
-def test_truth_7_1136_the_player_in_his_own_launch_is_himself_and_not_her_coxswain():
+def test_truth_7_1136_the_players_words_in_the_launch_are_the_players_and_not_her_coxswains():
     """The unseated player in the frigate's launch. `come aboard` answered "You are aboard already,
     on the quarterdeck" and `go below` "The captain went below to his cabin; the deck is the officer
-    of the watch's", his words being taken as her coxswain's. Now `go below` is refused in words,
-    `come aboard` brings him home, and the frigate's log says he went down into her launch (it said
-    "went aboard the sail")."""
+    of the watch's", the player's words being taken as her coxswain's. Now `go below` is refused in
+    words, `come aboard` brings the player's captain home, and the frigate's log says that he went
+    down into her launch (it said "went aboard the sail")."""
     w = hove_to_world()
     w.run(60)
     frigate = w.players
@@ -310,6 +310,13 @@ def test_truth_7_1136_the_player_in_his_own_launch_is_himself_and_not_her_coxswa
     assert w.readings.words("boats").startswith(
         "you are in the Amazon's launch; the Amazon carries"
     )
+    # a man's needs in a boat are kept by the ship he came from: it was the coxswain that ate
+    how = w.submit("how am i").text
+    assert f"{me.name}, captain of the Amazon, in the Amazon's launch, in command of her" in how
+    assert "the boat yours" in how and "You last ate" in how
+    e = w.submit("eat")
+    assert e.kind == "order.rejected" and "nothing is served out in a boat" in e.text
+    assert "'come aboard' takes you back to the Amazon" in e.text
     w.submit("give way")
     w.run(60)
     e = w.submit("come aboard")
@@ -400,12 +407,12 @@ def test_truth_7_1137_what_an_older_save_holds_of_a_station_in_a_boat_is_given_t
 # -- the player at a seat: an officer of the frigate in her launch --------------------------------
 
 
-def test_truth_7_1133_the_player_seated_as_an_officer_commands_his_ships_launch_and_comes_home():
+def test_truth_7_1133_the_player_seated_as_an_officer_commands_the_launch_and_comes_home():
     """The player seated as the frigate's officer of the watch (`--seat officer`), without the
-    deck: `go to the boat` takes him down into her launch, her oars are his, and `come aboard`
-    brings him home to his own station (carried fault 167, "Met sooner": `give way` and `come
-    alongside` were refused him, "level 1 is beyond the station", and `come aboard` answered "She
-    carries no boat"; "It found no way home")."""
+    deck: `go to the boat` takes that officer down into her launch, her oars answer the seat's
+    orders, and `come aboard` brings the officer home to the seat's own station (carried fault 167,
+    "Met sooner": `give way` and `come alongside` were refused, "level 1 is beyond the station",
+    and `come aboard` answered "She carries no boat"; "It found no way home")."""
     from freesail.agents.seat import seat_player
 
     w = hove_to_world()

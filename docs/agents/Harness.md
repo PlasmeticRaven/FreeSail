@@ -511,7 +511,13 @@ at the yoke lines and her oarsmen her company", the shape notice says her orders
 (`give way`, `easy all`, `lie on your oars`, `pull for <a mark>`, `step the mast` and `set
 the lug`, `come alongside`), the readings are hers (her way, the wind at her gunwale, what a
 man standing in a boat sees, her ship a sail in sight), and `where am I` says "in the
-Amazon's launch, 10 oars out, giving way together, the men 0.5 hours at the oars". Alongside,
+Amazon's launch, 10 oars out, giving way together, the men 0.5 hours at the oars". **A held
+station in its own ship's boat commands her** (carried fault 167, 26 December 2026; before it the
+station was given a visitor's voice in her and every order of the boat was refused it): the senior
+of her ship's held stations in her has her, a junior and a man of another ship are carried and are
+told whose she is, and the station's line says so ("in the Nancy's jolly boat, in command of her,
+in the stern sheets ...; the boat yours"). `come aboard` is the word home from the boat: she
+pulls for her ship. Alongside,
 hoisted in, the station is the ship's again and the boat's log is kept in the ship's under
 her name. The reading `the followed ship` says which hull the drivers' readings are; a
 station standing by wakes at `the boat manned`, `the boat lost`, `the tow begun`, `the tow

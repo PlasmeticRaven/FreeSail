@@ -213,7 +213,7 @@ def person_of_actor(world: Any, actor: str | None) -> Any:
         landed = players_person_in_no_ship(world)
         if landed is not None:
             return landed
-        in_her = players_person_in_his_boat(world)
+        in_her = players_person_in_the_boat(world)
         if in_her is not None:
             return in_her
         try:
@@ -250,12 +250,12 @@ def players_person_in_no_ship(world: Any) -> Any:
     return person
 
 
-def players_person_in_his_boat(world: Any) -> Any:
-    """The player's person at the prompt of the boat he is in (carried fault 167): his words there
-    were taken as her coxswain's, her own company's first man, so that `come aboard` answered "You
-    are aboard already, on the quarterdeck" and `go below` sent "the captain" to a cabin in a
-    launch. None for a hull that is no boat, a boat he is not in, and a player seated (his seat
-    goes with him and names him)."""
+def players_person_in_the_boat(world: Any) -> Any:
+    """The player's person at the prompt of a boat that person is in (carried fault 167): words
+    said there were taken as her coxswain's, her own company's first man, so that `come aboard`
+    answered "You are aboard already, on the quarterdeck" and `go below` sent "the captain" to a
+    cabin in a launch. None for a hull that is no boat, a boat the player's person is not in, and
+    a player seated (the seat goes with its person and names him)."""
     from freesail.world import knowledge
     from freesail.world.hearing import own_hull
 
@@ -959,12 +959,16 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
             f"{given} You may speak ('say to the captain: ...')."
         )
     in_boat = hull_of(world, getattr(person, "hull", None))
-    if in_boat is not None and is_boat_hull(in_boat):
+    to_a_boat = verb == "go to" and _names_a_boat(
+        world, person, words.lower().removeprefix("the ").strip()
+    )
+    if in_boat is not None and is_boat_hull(in_boat) and not to_a_boat:
         # a boat has no cabin, no tops and no other deck (carried fault 167: `go below` in a
-        # launch answered "The captain went below to his cabin")
+        # launch answered "The captain went below to his cabin"); `go to the barge` said in her
+        # is `go_to_boat`'s to answer ("You are in the Amazon's launch already")
         raise OrderError(
             f"You are in {hull_name(in_boat)}: there is nowhere in her to go. "
-            f"{_home_from_the_boat(world, in_boat, person)}"
+            f"{home_from_the_boat(world, in_boat, person)}"
         )
     if person.occupied and person.task != WRITING:
         raise OrderError(f"You are at the {person.task}; it is not left for a walk about the ship.")
@@ -1176,7 +1180,7 @@ def has_her(world: Any, boat: Any, person: Any) -> bool:
     )
 
 
-def _home_from_the_boat(world: Any, boat: Any, person: Any) -> str:
+def home_from_the_boat(world: Any, boat: Any, person: Any) -> str:
     """The word that takes a man in a manned boat home, for a refusal that must name it."""
     from freesail.world.boats import ship_of
 
@@ -1199,9 +1203,7 @@ def _home_in_the_boat(world: Any, boat: Any, person: Any) -> tuple[str, str, dic
     from freesail.world import boats
 
     if not has_her(world, boat, person):
-        raise OrderError(
-            f"You are in {hull_name(boat)}. {_home_from_the_boat(world, boat, person)}"
-        )
+        raise OrderError(f"You are in {hull_name(boat)}. {home_from_the_boat(world, boat, person)}")
     if not _of_her_ship(world, boat, person):
         raise OrderError(f"You are in {hull_name(boat)}, and she is not your own ship's boat.")
     text = boats.come_alongside(_game(world), boat, "")
