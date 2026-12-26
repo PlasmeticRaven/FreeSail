@@ -1455,10 +1455,8 @@ def visitor_where(hull: Any, station: Any) -> str:
     """Where a visitor is and whose he is, for the situation's first line (package 117):
     "the lieutenant of the Raven, aboard the Amazon as a visitor"; "" for a station that is
     no visitor's. Read from the world at each brief, so the names are those of the moment."""
-    from freesail.agents.agent import VISITOR_DOMAIN
-
     commands = commands_her_boat(station)
-    if getattr(station, "domain", None) != VISITOR_DOMAIN and not commands:
+    if not is_a_visitors(station) and not commands:
         return ""
     try:
         person = hull.stations.holder(station.name)
@@ -1473,6 +1471,8 @@ def visitor_where(hull: Any, station: Any) -> str:
     if is_boat_hull(hull):
         # in a boat (carried fault 167): hers to command, or whose she is to command
         return f"{role} of the {of}, {in_the_boat_words(world, hull, person, commands)}"
+    if is_a_prisoners(station):
+        return f"{role} of the {of}, a prisoner aboard the {bare_name(hull)}"
     return f"{role} of the {of}, aboard the {hull_name(hull)} as a visitor"
 
 
@@ -1676,10 +1676,119 @@ WITHOUT_A_POST_BRIEF = (
 
 
 def is_a_visitors(station: Any) -> bool:
-    """Whether a station is a visitor's voice in a ship not his own, and no post of hers."""
-    from freesail.agents.agent import VISITOR_DOMAIN
+    """Whether a station is a visitor's voice in a ship not his own, and no post of hers: a
+    visitor's, and a prisoner's, who is held where he is and has no post there either."""
+    from freesail.agents.agent import PRISONER_DOMAIN, VISITOR_DOMAIN
 
-    return getattr(station, "domain", None) == VISITOR_DOMAIN
+    return getattr(station, "domain", None) in (VISITOR_DOMAIN, PRISONER_DOMAIN)
+
+
+def is_a_prisoners(station: Any) -> bool:
+    """Whether a station is that of one taken prisoner with his ship (`agent.PRISONER_DOMAIN`)."""
+    from freesail.agents.agent import PRISONER_DOMAIN
+
+    return getattr(station, "domain", None) == PRISONER_DOMAIN
+
+
+# WHAT A MODEL IS TOLD AT THE MOMENT ITS PERSON IS MADE A PRISONER (carried fault 257). The owner,
+# 26 December 2026, on whether a model's consent covers finding itself a prisoner aboard an enemy:
+# "As proposed", the proposal being yes, IF IT IS TOLD SO PLAINLY AT THAT MOMENT AND MAY LEAVE AT
+# ONCE. THESE WORDS ARE THE OWNER'S TO SETTLE and are kept here, in one place, to be changed in
+# one place: the builder's proposal, put to the owner through the lead before any play copy has it.
+TAKEN_PRISONER_WORDS = (
+    "Your ship is taken. {captor} has possession of her, and you are a prisoner{where}. This "
+    "is the game's doing and not a fault of yours or of your station. Your station is yours "
+    "still, as a prisoner's: you may speak and be spoken to, and you give no order of any "
+    "ship. You are free to leave the station now, or at any time after, by stand_down, and "
+    "nothing is held against a station that does; if you stay, you are told what a prisoner "
+    "where you are held would see and hear."
+)
+# ...and when his ship is his own people's again
+FREED_WORDS = (
+    "Your ship is retaken: she is her own people's again, you are a prisoner no longer, and "
+    "your own station is yours again with its whole surface."
+)
+
+# A prisoner's brief, in the visitor's form, for a station seated again while its person is held
+PRISONER_BRIEF = (
+    "You are {person}, a prisoner: your ship is taken, and your station has gone with you into "
+    "your captor's hands. You have a passenger's reach where you are confined and no more: you "
+    "read what a man held there could read ('where am I' says where you are and how you are "
+    "held), speak and ask by the conversation, go where your parole gives you liberty, keep "
+    "your journal, stand by until an event or a bell, and leave. You give no order of any "
+    "ship. You leave your captor where he lands you, by a cartel, by an exchange, or when your "
+    "ship is retaken; no word of your own frees you. There is no deck at this station.\n\n"
+    + _TWO_WAYS_TO_STOP
+)
+
+
+def prisoners_station(hull: Any, person: Any, policy: Any = None, home_station: Any = None) -> Any:
+    """The station of one taken prisoner with his ship (carried fault 257): bound and named as a
+    visitor's is in the hull he is held in (his own ship a prize, or his captor), so that the
+    binding, the save and the replay are the visitor's own roads, with a prisoner's reach and a
+    prisoner's words."""
+    import dataclasses
+
+    from freesail.agents.agent import PERSON_WORDS, PRISONER_DOMAIN
+
+    station = visiting_station(hull, person, policy, home_station)
+    brief = PRISONER_BRIEF.format(person=PERSON_WORDS)
+    return dataclasses.replace(station, brief=brief, domain=PRISONER_DOMAIN)
+
+
+def made_prisoner(world: Any, hull: Any, person: Any, captor: str = "") -> bool:
+    """A model's station kept with its person as he is made a prisoner in `hull` (carried fault
+    257; the owner's note 3: "Stations should not be stood down when taken prisoner"). It was
+    stood down ("taken in the prize"), and the captain's was left at the prize's captain's
+    station, which is her prize master's from that moment: the model of the captain who struck
+    commanded his captor's prize. The station becomes a prisoner's where he is held, the post he
+    had kept for his release (`_home`), and the model is told so at once and that it may leave
+    (`TAKEN_PRISONER_WORDS`). True where a station was kept. The player's own seat is not this
+    function's: it is stood down as it was, and the prompt goes with the player's person."""
+    held = harness_of(world, person)
+    if held is None:
+        return False
+    _from, h = held
+    if is_a_prisoners(h.station):
+        return False
+    post = own_post(h, person)
+    was_name = str(getattr(h.station, "name", "") or "")
+    h.move_to(hull, prisoners_station(hull, person, h.policy, post[1]), h._home or post)
+    if _from is not None and _from is not hull:
+        _unbind_visit(_from, person, f"{person.name} is a prisoner", was_name)
+    place = PLACES[person.where].name if person.where in PLACES else ""
+    where = f", confined to {place} of the {bare_name(hull)}" if place else ""
+    words = TAKEN_PRISONER_WORDS.format(captor=captor or "Your captor", where=where)
+    h.add_word(words, "your ship is taken, and you are a prisoner")
+    return True
+
+
+def freed_in_her(world: Any, hull: Any, person: Any) -> bool:
+    """A prisoner's station his own again as his ship is her own people's (retaken, restored, her
+    prisoners risen): the post he had, bound again where the taking unbound it, and the model told
+    (`FREED_WORDS`). True where a station came home."""
+    held = harness_of(world, person)
+    if held is None or not is_a_prisoners(held[1].station):
+        return False
+    from_hull, h = held
+    home = h._home
+    if home is None or str(home[0]) != str(hull.id) or from_hull is not hull:
+        return False
+    was_name = str(h.station.name)
+    own = home[1]
+    stations = getattr(hull, "stations", None)
+    taken = (getattr(hull, "agents", None) or {}).get(own.name, h) is not h
+    if taken:
+        return False  # another has his post: he stays as he is, a voice in her
+    if stations is not None and not stations.aboard(own.name):
+        try:
+            stations.bind(own.name, person, quiet=True)
+        except ValueError:
+            return False
+    h.move_to(hull, own, None)
+    _unbind_visit(hull, person, f"{person.name} is a prisoner no longer", was_name)
+    h.add_word(FREED_WORDS, "your ship is retaken")
+    return True
 
 
 def own_post(seat: Any, person: Any = None) -> tuple[str, Any]:
@@ -1864,6 +1973,9 @@ def put_aboard(
                 # a visitor: his voice in her, his own station kept for his return
                 post = own_post(h, person)
                 station = visiting_station(hull, person, h.policy, post[1])
+                if is_a_prisoners(h.station):
+                    # a prisoner carried into another hull is a prisoner there (fault 257)
+                    station = prisoners_station(hull, person, h.policy, post[1])
                 h.move_to(hull, station, h._home or post)  # in a boat: `settle_boat` below
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != post[0]:
                     _unbind_visit(
