@@ -172,3 +172,29 @@ def test_case_5_a_prize_is_one_ship_with_one_company_by_both_decks():
     assert "Commanding: Mr Ward, prize-master" in ship, ship
     registry = w.registry
     assert len([p for p in registry.persons() if p.name == "Mr Ward"]) == 1
+
+
+def test_case_11_a_prize_crew_of_nobody_is_refused_in_words_and_sent_when_hands_are_free():
+    """Carried fault 490 (the second playing, case 11: "Mr Pearce and 0 hands", and the prize was
+    retaken two hours on). With every fit seaman at work, `take possession of her` is refused in
+    words that say why and what to do, and nothing is taken; the work done, the same order sends
+    a prize master and men. The hands are put to work here by the test's hand on the muster (the
+    playing met it with all hands splicing after the action), and freed the same way."""
+    from freesail.world import prizes as P
+    from tests.test_prizes import _struck_brig
+
+    w, brig, _hull = _struck_brig()
+    crew = w.ship.extra["crew"]
+    busy = [s for s in crew.sailors if s.fit and s.at is None]
+    for s in busy:
+        s.at = "the splicing"
+    out = w.submit("take possession of her")
+    assert out.kind == "order.rejected", out.text
+    assert "No hands can be spared for a prize crew this minute" in out.text
+    assert "give the order again when the work in hand is done" in out.text
+    assert not P.is_prize(brig)
+    for s in busy:
+        s.at = None
+    out = w.submit("take possession of her")
+    assert out.kind == "prize.taken", out.text
+    assert P.record_of(brig)["crew"] >= 1
