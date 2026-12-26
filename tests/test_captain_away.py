@@ -215,6 +215,19 @@ def test_fault_439_a_signal_to_her_since_is_obeyed():
     assert not _hove_to(x) and [t for t in _by_her_rules(x) if "(the signal from the ship" in t]
 
 
+def test_fault_439_home_to_a_ship_that_was_taken_up_he_is_told_why():
+    w, x, h = _his_ship_and_he_away("heave to")
+    w.world_order('ship "X": under the orders of the ship')
+    w.run(900)
+    w.submit("make the signal to make sail")
+    w.run(900)
+    assert _taken_up(x)
+    w.world_order(f"person: {x.people.captain.name} comes aboard the X")
+    (told,) = [n for n in h.agent.notices if "took her up" in n]
+    assert told.startswith("You left her hove to. While you were away the rules-based captain took")
+    assert "a signal is made to her" in told and x.captain.taken_up == ""
+
+
 def test_fault_439_why_a_ship_left_lying_is_not_left_so(monkeypatch):
     _w, x, _h = _his_ship_and_he_away("heave to")
     c, p = x.captain, Perception.read(x)

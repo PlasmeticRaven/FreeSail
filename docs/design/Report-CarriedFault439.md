@@ -39,6 +39,19 @@ aboard as on any; hove to in company she lies, and a signal takes her up. Taken 
 till her captain is home: he does not bring her to again. Asleep she reads no signal, as no ship
 asleep whose captain is held does.
 
+**Home to a ship that was taken up.** He is told as he comes aboard: "You left her hove to. While you
+were away the rules-based captain took her up (when): (why). Your book stands as it was; the deck is
+yours again." (Found by the lead's question, nudge 706: he was told nothing, and had to read it in
+her log.) Her book is the one that stood when he left her, with the lines of the state she is in now;
+no order he gave is given again. One home to a ship kept lying, or sailed on under way, is told
+nothing of it: his first sample has every reading of hers.
+
+**A signal that was flying as he left** is his to answer: he had it read before he went. Who holds her
+lying for him neither answers nor obeys it, for hours if he is away for hours. Her commander can know
+it by one thing: his lookout reports the answering pendant of a ship that answers, and has no such
+line of her. No line says that a ship has not answered. The signal made again is hers, and takes her
+up; so does one read aboard her after he left, though it went up before.
+
 **Drifting toward the ground** (tried, and a test). Hove to in Mount's Bay, the Lizard's land six miles
 under her lee and the wind at west, 14 knots: she drifts five hours; with the land a mile and a half
 under her lee he fills, stands south about the Lizard, and in five hours more is at anchor in
@@ -51,9 +64,9 @@ a ship opened from an older checkpoint, aground in a day) is the same fault, and
 **Taken while he is away.** If a model has her as a prize, what comes to the visitor (a pause, his
 station let go) marks her no more: the marks are his who has her.
 
-**Tests:** `tests/test_captain_away.py`, fifteen: of a ship left hove to on one tack, on the other, and
+**Tests:** `tests/test_captain_away.py`, sixteen: of a ship left hove to on one tack, on the other, and
 worn round first, three hours each, and home again; twenty hours; by every road of a load; let go; the
-land; a signal; and each reason he takes her up. Every one but the last falls without its part. In the
+land; a signal; what he is told, home again; and each reason he takes her up. Every one but the last falls without its part. In the
 first four, and in that of the loads, the game is opened by its checkpoint, by its transcript, by its
 acts, and as a save of another build's, and she sails, or lies, the same by each. One test moved, `test_a_ship_whose_captain_lets_his_station_go_on_a_visit_
 is_commanded_again` (carried fault 391): it asked that nobody command her during the visit

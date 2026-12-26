@@ -1164,7 +1164,9 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
-        cap.her_captain_is_back()
+        told = cap.her_captain_is_back()
+        if told:
+            a.notices.append(told)
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)

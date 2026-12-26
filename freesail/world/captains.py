@@ -3142,6 +3142,7 @@ class Captain(Judgement):
     # for one taken up since; None while he is not away (a class default, as the hold's)
     left: str | None = None
     left_at: int = 0
+    taken_up: str = ""  # that she was taken up from lying so, when and why, for her captain
 
     def her_captain_goes(self) -> None:
         """Her captain, a model's, is aboard another ship, and this one stands in for him. Under
@@ -3161,12 +3162,13 @@ class Captain(Judgement):
         if brain is not None and brain.over_head is None:
             brain.over_his_head(order, TILL_HE_IS_BACK, ([], None, ""))
 
-    def her_captain_is_back(self, let_go: bool = False) -> None:
-        """He is home: the hold is out, and nothing else is touched. Or he has let his station go
-        aboard the other ship: she is this one's own from now, and he takes her up."""
+    def her_captain_is_back(self, let_go: bool = False) -> str:
+        """He is home: the hold is out, and nothing else is touched; what he is to be told, if she
+        is not as he left her. Or he has let his station go aboard the other ship: she is this
+        one's own from now, and he takes her up."""
         if self.left is None:
-            return
-        self.left = None
+            return ""
+        told, self.left, self.taken_up = self.taken_up, None, ""
         if till_he_is_back(self.over_head_until):
             self.over_head_until, self.over_head_order = None, ""
             brain = self._asleep()
@@ -3174,6 +3176,16 @@ class Captain(Judgement):
                 brain.take_up_again() if let_go else setattr(brain, "over_head", None)
             if let_go:
                 self._afresh()
+        return told
+
+    def _tell_him(self, why: str) -> None:
+        """That she was taken up, kept for her captain's coming home."""
+        at = self.world.clock.stamp()
+        self.taken_up = (
+            f"You left her {self.left}. While you were away the rules-based captain took her up "
+            f"({at}): {why}. Your book stands as it was; the deck is yours again."
+        )
+        self.left = ""
 
     def _asleep(self) -> Any:
         """The far brain of her ship while she is asleep, None while she is awake."""
@@ -3205,7 +3217,7 @@ class Captain(Judgement):
             TAKEN_UP.format(self.name, why),
             actor=actor_for(self.state or "on passage"),
         )
-        self.left = ""
+        self._tell_him(why)
         self._afresh()
         return True
 

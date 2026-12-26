@@ -1056,7 +1056,8 @@ class FarCaptain(Judgement):
         from freesail.world.crews import her_log
 
         her_log(self.world, self.vessel, TAKEN_UP.format(near.name, why))
-        near.left, near.over_head_until, near.over_head_order = "", None, ""
+        near._tell_him(why)
+        near.over_head_until, near.over_head_order = None, ""
         return True
 
     def take_up_again(self) -> None:

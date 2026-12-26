@@ -1123,6 +1123,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # orders for an hour (10 to 17 s, 2026-12-26)
         "test_signal_long_past.py::test_a_signal_long_hauled_down_is_let_be",
         "test_signal_long_past.py::test_one_still_flying_is_answered_and_obeyed",
+        "test_signal_long_past.py::test_left_hove_to_what_flew_as_he_went_is_his_and_what_is_made_"
+        "again_is_hers",
         # carried fault 439: a captain aboard another ship, his own sailed for hours, and loaded by
         # four roads (10 to 60 s, 2026-12-25)
         *(
@@ -1135,6 +1137,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "let_go_aboard_us_he_takes_her_up_as_his_own",
                 "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
                 "a_signal_to_her_since_is_obeyed",
+                "home_to_a_ship_that_was_taken_up_he_is_told_why",
                 "why_a_ship_left_lying_is_not_left_so",
                 "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
                 "taken_while_he_is_away_she_is_her_new_captains",

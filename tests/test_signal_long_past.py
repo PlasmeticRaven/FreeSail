@@ -85,6 +85,10 @@ def _aboard_us(w: World, x: Any, h: Harness) -> None:
     assert h.visiting
 
 
+def _pendants(w: World) -> list[str]:
+    return [e.text for e in w.log if e.kind == "signal.answered" and "answering" in e.text]
+
+
 def _obeyed(x: Any) -> list[str]:
     return [e.text for e in x.log if e.actor.startswith("captain's rule") and OBEYED in e.text]
 
@@ -130,3 +134,20 @@ def test_a_captain_new_to_her_loses_none_that_came_down_before_he_first_looked()
     w.run(since + captains.JUDGE_FIRST_S + 60 - w.clock.tick)
     assert not read["hoist"].flying(w.clock.tick)
     assert [e for e in x.log if "answering the signal" in e.text and e.kind == "order.accepted"]
+
+
+def test_left_hove_to_what_flew_as_he_went_is_his_and_what_is_made_again_is_hers():
+    """Her captain read it and left her lying (carried fault 439): who holds her so neither answers
+    nor obeys it, and our lookout sees no pendant of hers. Made again, it takes her up."""
+    w, x, h = _signalled(_paused)  # (hove to; and here he is not paused, but goes)
+    first = _read(x)[0]["hoist"]
+    _aboard_us(w, x, h)
+    w.run(600)
+    assert first.flying(w.clock.tick) and not _pendants(w)
+    assert x.captain.left == "hove to" and not _obeyed(x)
+    assert w.submit("haul down the signal").kind != "order.rejected"
+    w.run(60)
+    assert w.submit(MAKE_SAIL).kind != "order.rejected"
+    w.run(900)
+    assert x.captain.left == "" and len(_obeyed(x)) == 1
+    assert _pendants(w)
