@@ -1,5 +1,9 @@
 # Latest report
 
+**Report 7** · 26 December 2026 · [Two bodies, the standard journeys and the Windows signal](2026-12-26-two-bodies.md)
+
+[Three failing checks](hull_checks.py) on both revisions. A brig fills away without orders, sets a blown-out sail and keeps reefs under plain sail.
+
 **Report 6** · 21 December 2026 · [World engine refinements and development proposal](2026-12-21-world-engine.md)
 
 Five [reproducible cases](world_checks.py) on trunk and the experimental build, followed by proposed changes to identity, boats, distant activity and director authority.
