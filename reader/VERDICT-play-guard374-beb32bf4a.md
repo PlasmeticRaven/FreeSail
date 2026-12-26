@@ -1,5 +1,7 @@
 # Package 134's guard (carried fault 374), played: beb32bf4a
 
+*Superseded by `VERDICT-play-guard374-c4dd333e.md`. This hash has La Palma's road 2.4 cables from where the trunk has it, which I did not know when I wrote this; so its La Palma counts are not quite like for like.*
+
 **NOT YET, by the letter: one must.** With an easterly by night at Santa Cruz de la Palma, ships that lie safe on the trunk take the ground on the guard. **My advice is to take the piece into the play copy all the same,** if the lead accepts that one road in writing, as with the Lipari brig: the guard is far the better captain, and holding it back leaves the player with the worse one.
 
 Played on beb32bf4a beside the trunk's 0335b5bf, and beside b99d9011 (the tree under the guard) where said. Python 3.11.18. All at the console through a pty, seed 7, the topsail schooner, 12 knots of wind. The ship is the player's own, left to her captain with `intent: bound for ...`. No file of the game was changed and no model was seated. My scenarios, scripts and what the game said are in `scripts/guard374/`; `counts.txt` has every run.

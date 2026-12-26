@@ -1,0 +1,370 @@
+hold
+
+>>>>> 7200
+tick 7200
+Scenario: lapalma night-s (/tmp/claude-0/s/747709406941/scratchpad/g3/b/lp90-20-0.yaml).
+She starts at 28° 41' N, 17° 41' W, on the chart of atlantic-east.
+The weather: From N, 12 knots (a moderate breeze) at 00:00 on 12 June, the air neutral, steady;
+  to N, 12 knots (a moderate breeze) at 12:00 on 13 June.
+The systems (the sky and the glass):
+  the high (high, radius 1500 km): 1026 hPa at 00:00, 1026 hPa at 00:00, 1 waypoints.
+She carries a glass.
+The master takes the noon sight with an octant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of spain.
+The purse holds £200.
+The ports: santa-cruz-de-la-palma.
+* First watch, 8 bells (20:00)  lapalma night-s. Wind N, 12 knots, a moderate breeze. Heading W (270°).
+  First watch, 8 bells (20:00)  Order not carried out ('set plain sail'): You are in the cabin; go on deck to give an order of the deck.
+FreeSail console. Seed 7. First watch, 8 bells (20:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 7200
+  First watch (20:05)  Hands to the foresail halyards and outhaul.
+  First watch (20:05)  Only seven hands to the mainsail; the rest are setting the foresail.
+  First watch (20:05)  Hands to the mainsail halyards and outhaul.
+* First watch (20:05)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (20:05)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  First watch (20:05)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  First watch (20:05)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  First watch (20:06)  Cast off the gaskets and cleared away the brails of the foresail.
+  First watch (20:06)  Cast off the gaskets and cleared away the brails of the mainsail.
+  First watch (20:07)  Rolling easily.
+* First watch (20:08)  Set the foresail.
+  First watch (20:08)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  First watch (20:08)  Hands aloft to loose the fore topsail.
+  First watch (20:08)  Two yards to be braced to the wind, 36° on the starboard bow; the braces wait for hands: the watch is setting the mainsail and the fore topsail; the sheet of the foresail stands as trimmed.
+* First watch (20:08)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  First watch (20:08)  Not hands enough on deck to brace the fore topgallant yard; the watch is setting the mainsail and the fore topsail.
+* First watch (20:10)  Set the mainsail.
+  First watch (20:10)  Only seven hands to the fore topgallant; the rest are setting the fore topsail.
+  First watch (20:10)  Hands aloft to loose the fore topgallant.
+  First watch (20:10)  Laid aloft and loosed the fore topsail.
+  First watch (20:10)  'Box off' will follow 'brace the fore topsail yard', which waits for hands.
+  First watch (20:11)  'Heave the lead' will follow 'box off', which waits its turn.
+  First watch (20:13)  Laid aloft and loosed the fore topgallant.
+* First watch (20:14)  Set the fore topsail.
+* First watch (20:15)  Braced two yards to the wind; 56° to 58° from square.
+* First watch (20:15)  All hands! (to box off)
+* First watch (20:15)  Belayed setting the fore topgallant: box her off! Stand by the head braces.
+  First watch (20:15)  Up mainsail! Brace abox the head yards!
+  First watch (20:15)  Box her off! Stand by the head braces.
+  First watch (20:16)  Pitching a little.
+  First watch (20:16)  Her head falls off.
+  First watch (20:16)  Her after sails take. Let go and haul! Brace up for the starboard tack. Haul out the mainsail!
+  First watch (20:16)  All hands on deck.
+  First watch (20:17)  Piped down; the starboard watch has the deck.
+  First watch (20:17)  Only five hands to the fore staysail; the rest are setting the fore topgallant.
+  First watch (20:17)  Clear away the fore staysail; man the halyards.
+* First watch (20:17)  Not hands enough on deck to heave the lead; the watch is setting the fore topgallant and the fore staysail.
+* First watch (20:19)  Set the fore topgallant.
+  First watch (20:19)  Clear away the jib; man the halyards.
+  First watch (20:19)  A hand into the chains with the lead.
+* First watch (20:20)  Set the fore staysail.
+  First watch (20:21)  'Box off' will follow 'heave the lead', which the hands are still at.
+* First watch (20:21)  All hands! (to box off)
+* First watch (20:21)  Belayed setting the jib: box her off! Stand by the head braces.
+  First watch (20:21)  Up mainsail! Brace abox the head yards!
+  First watch (20:21)  Box her off! Stand by the head braces.
+  First watch (20:22)  Her head falls off.
+  First watch (20:22)  Her after sails take. Let go and haul! Brace up for the starboard tack. Haul out the mainsail!
+  First watch (20:22)  All hands on deck.
+  First watch (20:23)  Piped down; the starboard watch has the deck.
+* First watch (20:23)  Her sails aback; she had no way on to lose.
+* First watch (20:23)  Set the jib.
+* First watch (20:23)  Mr Ray sends for the captain: her sails aback; she had no way on to lose.
+  First watch (20:27)  Rolling easily.
+  First watch (20:27)  Braced two yards to the wind, 58° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (20:27)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (20:27)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:27)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:27)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:27)  Man the foresail sheet.
+  First watch (20:27)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (20:27)  Man the mainsail sheet.
+* First watch (20:27)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (20:27)  Man the fore staysail sheet.
+  First watch (20:27)  Man the jib sheet.
+  First watch (20:29)  Braced two yards to the wind, 51° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  First watch (20:29)  Only six hands to the fore topgallant yard; the rest are trimming the mainsail and bracing the fore topsail yard.
+  First watch (20:29)  Not hands enough on deck to trim the foresail; the watch is trimming the mainsail and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:29)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  First watch (20:29)  Not hands enough on deck to trim the fore staysail; the watch is trimming the mainsail and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:29)  Not hands enough on deck to trim the jib; the watch is trimming the mainsail and bracing the fore topsail yard and the fore topgallant yard.
+  First watch, 1 bell (20:30)  1 bell.
+  First watch (20:30)  Man the foresail sheet.
+* First watch (20:30)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (20:30)  Man the fore staysail sheet.
+  First watch (20:30)  Man the jib sheet.
+  First watch (20:30)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 25° to 29° off the centreline.
+  First watch (20:30)  Only three hands to the mainsail; the rest are trimming the foresail, the fore staysail and the jib.
+  First watch (20:30)  Man the mainsail sheet.
+  First watch (20:32)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 23° to 27° off the centreline.
+  First watch (20:34)  A hand into the chains with the lead.
+* First watch (20:37)  Mr Ray sends for the captain: the landfall made: the land about Santa Cruz of Palma, right ahead.
+  First watch (20:39)  A hand into the chains with the lead.
+  First watch (20:44)  A hand into the chains with the lead.
+  First watch (20:48)  Braced two yards to the wind, 47° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (20:48)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (20:48)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:48)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:48)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:48)  Man the foresail sheet.
+  First watch (20:48)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (20:48)  Man the mainsail sheet.
+* First watch (20:48)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (20:48)  Man the fore staysail sheet.
+  First watch (20:48)  Man the jib sheet.
+* First watch (20:49)  Not hands enough on deck to heave the lead; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+  First watch (20:49)  A hand into the chains with the lead.
+* First watch (20:50)  Mr Ray sends for the captain: santa Cruz of Palma bearing W by N, steady and closing: distant two miles.
+  First watch (20:51)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 18° to 21° off the centreline.
+* First watch (20:52)  All hands! (to tack ship)
+  First watch (20:52)  All hands about ship.
+  First watch (20:52)  Let go and haul. Draw jib; trim aft the head sheets.
+  First watch (20:53)  All hands on deck.
+  First watch (20:54)  'Heave the lead' will follow 'tack ship', which the hands are still at.
+* First watch (20:55)  Tacked; braced up on the larboard tack, heading ENE (66°).
+  First watch (20:55)  Piped down; the starboard watch has the deck.
+  First watch (20:55)  A hand into the chains with the lead.
+  First watch (20:55)  Braced two yards to the wind, 45° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  First watch (20:55)  Only seven hands to the fore topgallant yard; the rest are heaving the lead and bracing the fore topsail yard.
+* First watch (20:55)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (20:55)  Not hands enough on deck to trim the mainsail; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:55)  Not hands enough on deck to trim the fore staysail; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:55)  Not hands enough on deck to trim the jib; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (20:56)  Man the foresail sheet.
+* First watch (20:56)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (20:56)  Man the mainsail sheet.
+  First watch (20:56)  Only three hands to the fore staysail; the rest are heaving the lead and trimming the foresail and the mainsail.
+  First watch (20:56)  Man the fore staysail sheet.
+  First watch (20:56)  Only two hands to the jib; the rest are trimming the foresail, the mainsail and the fore staysail.
+  First watch (20:56)  Man the jib sheet.
+! First watch (20:56)  Taken aback: the sails pressed against the masts and she lost her way.
+  First watch (20:58)  Trimmed the sheets of the jib, the foresail, the fore staysail and the mainsail; 16° to 19° off the centreline.
+  First watch (20:59)  Trimming the sheets of the foresail, the fore staysail and the jib; the sheet of the mainsail stands as trimmed.
+  First watch (20:59)  Man the foresail sheet.
+  First watch (20:59)  Man the fore staysail sheet.
+  First watch (20:59)  Man the jib sheet.
+  First watch (20:59)  A hand into the chains with the lead.
+  First watch, 2 bells (21:00)  2 bells.
+  First watch (21:00)  'Tack ship' will follow 'heave the lead', which the hands are still at.
+  First watch (21:00)  'Tack ship' will follow 'heave the lead', which the hands are still at.
+  First watch (21:00)  Trimmed the sheets of the jib, the fore staysail and the foresail; 15° to 18° off the centreline.
+* First watch (21:01)  All hands! (to tack ship)
+  First watch (21:01)  All hands about ship.
+  First watch (21:02)  Let go and haul. Draw jib; trim aft the head sheets.
+  First watch (21:03)  All hands on deck.
+* First watch (21:05)  Tacked; braced up for the course ordered on the starboard tack, heading W by N (284°).
+  First watch (21:05)  All hands about ship.
+  First watch (21:06)  Her head is through the wind; the head sails aback pay her off.
+  First watch (21:06)  Let go and haul. Draw jib; trim aft the head sheets.
+* First watch (21:10)  Tacked; braced up on the larboard tack, heading ENE (67°).
+  First watch (21:10)  Piped down; the starboard watch has the deck.
+  First watch (21:10)  Braced two yards to the wind, 49° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (21:10)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (21:10)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:10)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:10)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:11)  Man the foresail sheet.
+  First watch (21:11)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (21:11)  Man the mainsail sheet.
+* First watch (21:11)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (21:11)  Man the fore staysail sheet.
+  First watch (21:11)  Man the jib sheet.
+  First watch (21:13)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 18° to 22° off the centreline.
+  First watch, 3 bells (21:30)  3 bells.
+  First watch, 3 bells (21:30)  Trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (21:30)  All hands! (to tack ship)
+  First watch (21:30)  All hands about ship.
+* First watch (21:30)  Trimming the sheets: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (21:30)  Not hands enough on deck to trim the mainsail; the watch is tacking ship.
+  First watch (21:30)  Not hands enough on deck to trim the fore staysail; the watch is tacking ship.
+  First watch (21:30)  Not hands enough on deck to trim the jib; the watch is tacking ship.
+  First watch (21:30)  Let go and haul. Draw jib; trim aft the head sheets.
+  First watch (21:31)  All hands on deck.
+* First watch (21:34)  Tacked; braced up for the course ordered on the starboard tack, heading W (271°).
+  First watch (21:34)  Piped down; the starboard watch has the deck.
+  First watch (21:34)  Man the foresail sheet.
+  First watch (21:34)  Man the mainsail sheet.
+  First watch (21:34)  Man the fore staysail sheet.
+  First watch (21:34)  Man the jib sheet.
+  First watch (21:34)  Two yards to be braced to the wind, 65° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the jib; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (21:34)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  First watch (21:34)  Not hands enough on deck to brace the fore topgallant yard; the watch is trimming the foresail, the mainsail and the jib.
+  First watch (21:34)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  First watch (21:34)  Not hands enough on deck to trim the fore staysail; the watch is trimming the foresail, the mainsail and the jib.
+  First watch (21:34)  Only five hands to the fore topsail yard; the rest are trimming the foresail and the mainsail.
+  First watch (21:34)  Not hands enough on deck to trim the jib; the watch is trimming the foresail and the mainsail and bracing the fore topsail yard.
+  First watch (21:35)  Only six hands to the fore topgallant yard; the rest are trimming the mainsail and bracing the fore topsail yard.
+  First watch (21:35)  Not hands enough on deck to trim the foresail; the watch is trimming the mainsail and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:35)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 29° to 38° off the centreline.
+  First watch (21:35)  Man the foresail sheet.
+  First watch (21:35)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard and trimming the foresail.
+  First watch (21:35)  Only five hands to the mainsail; the rest are bracing the fore topgallant yard and trimming the foresail.
+  First watch (21:35)  Man the mainsail sheet.
+* First watch (21:36)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (21:36)  Man the fore staysail sheet.
+  First watch (21:36)  Only two hands to the jib; the rest are trimming the foresail, the mainsail and the fore staysail.
+  First watch (21:36)  Man the jib sheet.
+  First watch (21:38)  Trimmed the sheets of the foresail, the fore staysail, the jib and the mainsail; 26° to 29° off the centreline.
+* First watch (21:54)  All hands! (to tack ship)
+  First watch (21:54)  All hands about ship.
+  First watch (21:54)  Let go and haul. Draw jib; trim aft the head sheets.
+  First watch (21:55)  All hands on deck.
+* First watch (21:57)  Tacked; braced up on the larboard tack, heading ENE (65°).
+  First watch (21:57)  Piped down; the starboard watch has the deck.
+  First watch (21:57)  Braced two yards to the wind, 44° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (21:57)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (21:57)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:57)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:57)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (21:58)  Man the foresail sheet.
+  First watch (21:58)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (21:58)  Man the mainsail sheet.
+* First watch (21:58)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (21:58)  Man the fore staysail sheet.
+  First watch (21:58)  Man the jib sheet.
+! First watch (21:58)  Taken aback: the sails pressed against the masts and she lost her way.
+* First watch (21:58)  Mr Ray sends for the captain: taken aback: the sails pressed against the masts and she lost her way.
+  First watch, 4 bells (22:00)  4 bells.
+  First watch, 4 bells (22:00)  The sheets of the foresail, the mainsail, the fore staysail and the jib stand as trimmed.
+Advanced 7200 ticks to First watch, 4 bells (22:00).
+> 
+>>>>> 7200
+tick 7200
+  First watch (22:00)  'Tack ship' will follow 'heave the log', which the hands are still at.
+* First watch (22:00)  All hands! (to tack ship)
+  First watch (22:00)  Only 21 hands to tack ship; the rest are trimming the mainsail.
+  First watch (22:00)  All hands about ship.
+  First watch (22:00)  Hove the log: five knots and three quarters.
+  First watch (22:00)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 16° to 19° off the centreline.
+  First watch (22:01)  Let go and haul. Draw jib; trim aft the head sheets.
+  First watch (22:02)  All hands on deck.
+  First watch (22:04)  Two yards to be braced to the wind, 75° on the starboard bow; the braces wait their turn, behind work the hands are still at; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  First watch (22:04)  Bracing the yards: some of it waits its turn, behind 'tack ship', which the hands are still at.
+* First watch (22:04)  Bracing the yards: not hands enough for all at once; the hands take the sails in turn.
+  First watch (22:04)  Not hands enough on deck to trim the mainsail; the hands are tacking ship.
+  First watch (22:04)  Not hands enough on deck to trim the fore staysail; the hands are tacking ship.
+  First watch (22:04)  Not hands enough on deck to trim the jib; the hands are tacking ship.
+* First watch (22:05)  Tacked; braced up for the course ordered on the starboard tack, heading W (264°).
+  First watch (22:05)  Piped down; the starboard watch has the deck.
+* First watch (22:05)  Mr Ray sends for the captain: her sails lifting, the wind 74° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  First watch (22:05)  Man the foresail sheet.
+  First watch (22:05)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (22:05)  Man the mainsail sheet.
+* First watch (22:05)  Braced two yards to the wind; 55° from square.
+  First watch (22:05)  Man the fore staysail sheet.
+  First watch (22:05)  Man the jib sheet.
+  First watch (22:08)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 34° to 44° off the centreline.
+  First watch (22:10)  Rolling.
+* First watch (22:14)  Mr Ray sends for the captain: land right ahead, nine cables: she is standing into it.
+  First watch (22:14)  Braced two yards to the wind, 57° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+* First watch (22:14)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (22:14)  Not hands enough on deck to trim the mainsail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:14)  Not hands enough on deck to trim the fore staysail; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:14)  Not hands enough on deck to trim the jib; the watch is bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:15)  Man the foresail sheet.
+  First watch (22:15)  Only three hands to the mainsail; the rest are bracing the fore topsail yard and trimming the foresail.
+  First watch (22:15)  Man the mainsail sheet.
+* First watch (22:15)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (22:15)  Man the fore staysail sheet.
+  First watch (22:15)  Man the jib sheet.
+  First watch (22:17)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 28° to 31° off the centreline.
+  First watch (22:18)  Hauled flat aft the mainsail sheet; the fore staysail sheet to windward; braced the fore topsail aback; helm a-lee.
+  First watch (22:18)  Hands to the head braces; heave to.
+* First watch (22:20)  Hove to on the starboard tack, fore topsail to the mast, helm a-lee.
+  First watch (22:22)  Pass the deep-sea line forward; hands to the spritsail yard and the chains.
+  First watch (22:25)  Rolling easily.
+  First watch (22:26)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:26)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:27)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:28)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:29)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch, 5 bells (22:30)  5 bells.
+  First watch (22:30)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:31)  'Heave the lead' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:31)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:32)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:33)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:34)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:35)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:36)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:37)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:38)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  First watch (22:38)  Fill away; man the head braces.
+  First watch (22:38)  Fallen off; braced the fore topsail full.
+* First watch (22:39)  Filled away on the starboard tack; braced full and steering WNW (292°).
+* First watch (22:39)  Could not fill away: She is not hove to.
+* First watch (22:39)  Could not fill away: She is not hove to.
+* First watch (22:39)  Could not fill away: She is not hove to.
+* First watch (22:39)  Could not fill away: She is not hove to.
+* First watch (22:39)  Could not fill away: She is not hove to.
+  First watch (22:39)  A hand into the chains with the lead.
+* First watch (22:39)  Mr Ray sends for the captain: an evolution failed: could not fill away: She is not hove to.
+  First watch (22:41)  'Heave the lead' will follow the same work, which the hands are still at.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+* First watch (22:41)  Could not fill away: She is not hove to.
+  First watch (22:41)  A hand into the chains with the lead.
+  First watch (22:41)  Braced two yards to the wind, 45° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+  First watch (22:41)  Only seven hands to the fore topgallant yard; the rest are heaving the lead and bracing the fore topsail yard.
+* First watch (22:41)  Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+  First watch (22:41)  Not hands enough on deck to trim the mainsail; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:41)  Not hands enough on deck to trim the fore staysail; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:41)  Not hands enough on deck to trim the jib; the watch is heaving the lead and bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:42)  'Heave to' will follow 'brace the fore topsail yard', which the hands are still at.
+  First watch (22:42)  Only two hands to the fore staysail; the rest are bracing the fore topsail yard and the fore topgallant yard.
+  First watch (22:42)  Man the fore staysail sheet.
+  First watch (22:42)  Man the foresail sheet.
+* First watch (22:42)  Braced two yards to the wind; 56° to 58° from square.
+  First watch (22:42)  Man the mainsail sheet.
+  First watch (22:42)  Only three hands to the jib; the rest are trimming the foresail, the mainsail and the fore staysail.
+  First watch (22:42)  Man the jib sheet.
+* First watch (22:42)  Not hands enough on deck to heave to; the watch is trimming the foresail, the mainsail and the fore staysail and at other work.
+  First watch (22:43)  Only eleven hands to heave to; the rest are trimming the mainsail.
+  First watch (22:43)  Hauled flat aft the mainsail sheet; the fore staysail sheet to windward; braced the fore topsail aback; helm a-lee.
+  First watch (22:43)  Hands to the head braces; heave to.
+  First watch (22:43)  Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 18° to 20° off the centreline.
+! First watch (22:44)  She has taken the ground forward, on clean and good: no water by the chart, and she draws 11 feet; she struck at two knots and a half, heeling 5 degrees, the tide rising.
+* First watch (22:44)  The carpenter reports her strained on the ground and making water.
+* First watch (22:44)  Mr Ray sends for the captain: she has taken the ground forward, on clean and good: no water by the chart, and she draws 11 feet; she struck at two knots and a half, heeling 5 degrees, the tide rising.
+* First watch (22:45)  Hove to on the starboard tack, fore topsail to the mast, helm a-lee.
+  First watch, 6 bells (23:00)  6 bells.
+  First watch (23:08)  Rolling.
+  First watch (23:21)  Rolling easily.
+  First watch, 7 bells (23:30)  7 bells.
+  Middle watch, 8 bells (00:00)  Eight bells. The larboard watch relieved the deck.
+  Middle watch, 8 bells (00:00)  8 bells.
+Advanced 7200 ticks to Middle watch, 8 bells (00:00).
+> 
+>>>>> 7200
+tick 7200
+  Middle watch (00:06)  Rolling.
+  Middle watch, 1 bell (00:30)  1 bell.
+  Middle watch (00:56)  Rolling easily.
+  Middle watch, 2 bells (01:00)  2 bells.
+  Middle watch (01:06)  Rolling.
+  Middle watch, 3 bells (01:30)  3 bells.
+  Middle watch, 4 bells (02:00)  4 bells.
+Advanced 7200 ticks to Middle watch, 4 bells (02:00).
+> 
+>>>>> the ground tackle
+the ground tackle
+  Middle watch, 4 bells (02:00)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: at the bows.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> the captain
+the captain
+  Middle watch, 4 bells (02:00)  The captain: Captain Bowen, merchant; the intent: bound for Santa Cruz de la Palma; in distress; the leg for the road of Santa Cruz of Palma; nobody at the captain's station; the deck the captain's own, by his rules.
+> quit

@@ -1,0 +1,45 @@
+lp130-20-0     a0: free | gc: free | gd: free | ge: free 
+lp130-20-135   a0: one knot; half a knot; half a knot | gc: one knot; half a knot; half a knot | gd: two knots aft | ge: free 
+lp130-20-180   a0: six knots; half a knot; half a knot | gc: six knots; half a knot; half a knot | gd: free | ge: half a knot; half a knot; half a knot 
+lp130-20-225   a0: six knots and a half | gc: six knots and a half | gd: half a knot; half a knot | ge: free 
+lp130-20-270   a0: two knots | gc: two knots | gd: free | ge: three knots 
+lp130-20-90    a0: five knots; half a knot; half a knot | gc: five knots; half a knot; half a knot | gd: free | ge: free 
+lp130-9-0      a0: five knots | gc: five knots | gd: free | ge: free 
+lp130-9-135    a0: four knots and a half | gc: four knots and a half | gd: free | ge: half a knot aft; one knot aft 
+lp130-9-180    a0: six knots and a half | gc: six knots and a half | gd: half a knot | ge: free 
+lp130-9-225    a0: six knots and a half | gc: six knots and a half | gd: half a knot | ge: free 
+lp130-9-270    a0: five knots and a half | gc: five knots and a half | gd: two knots | ge: free 
+lp130-9-90     a0: four knots | gc: four knots | gd: free | ge: free 
+lp90-20-0      a0: one knot and a half | gc: one knot and a half | gd: free | ge: two knots and a half 
+lp90-20-135    a0: free | gc: free | gd: free | ge: free 
+lp90-20-180    a0: one knot; half a knot | gc: one knot; half a knot | gd: two knots aft | ge: two knots and a half 
+lp90-20-225    a0: six knots | gc: six knots | gd: free | ge: two knots 
+lp90-20-270    a0: six knots | gc: six knots | gd: free | ge: free 
+lp90-20-90     a0: free | gc: free | gd: two knots aft | ge: two knots aft   <<<
+lp90-9-0       a0: six knots | gc: six knots | gd: two knots | ge: two knots and a half 
+lp90-9-135     a0: six knots | gc: six knots | gd: half a knot aft; one knot aft | ge: free 
+lp90-9-180     a0: six knots and a half | gc: six knots and a half | gd: free | ge: half a knot 
+lp90-9-225     a0: six knots and a half | gc: six knots and a half | gd: four knots | ge: one knot and a half 
+lp90-9-270     a0: five knots and a half | gc: five knots and a half | gd: free | ge: free 
+lp90-9-90      a0: four knots | gc: four knots | gd: free | ge: two knots aft 
+b/lp 24 {'a0': 21, 'gc': 21, 'gd': 10, 'ge': 11}
+or10-20-0      a0: free | gc: free | gd: free | ge: free 
+or10-20-270    a0: six knots | gc: six knots | gd: free | ge: free 
+or10-20-45     a0: free | gc: free | gd: free | ge: free 
+or10-9-0       a0: four knots; two knots aft | gc: four knots; two knots aft | gd: free | ge: free 
+or10-9-270     a0: six knots and a half | gc: six knots and a half | gd: free | ge: free 
+or10-9-45      a0: four knots and a half; one knot | gc: four knots and a half; one knot | gd: free | ge: free 
+b/or 6 {'a0': 4, 'gc': 4, 'gd': 0, 'ge': 0}
+e100-4-90      a0: one knot; half a knot; half a knot | gc: one knot; half a knot; half a knot | gd: free | ge: two knots aft; half a knot aft 
+e110-4-90      a0: one knot and a half; half a knot; half a knot | gc: one knot and a half; half a knot; half a knot | gd: three knots | ge: two knots aft 
+e70-4-90       a0: free | gc: free | gd: free | ge: free 
+e80-4-90       a0: free | gc: free | gd: free | ge: free 
+e90-3-90       a0: free | gc: free | gd: two knots aft | ge: one knot and a half aft; half a knot aft; half a knot aft   <<<
+e90-3.5-90     a0: free | gc: free | gd: two knots aft; half a knot aft | ge: free 
+e90-4-100      a0: free | gc: free | gd: two knots aft; half a knot aft; half a knot aft | ge: half a knot aft; one knot aft; half a knot aft; half a knot aft; half a knot aft; half a knot aft   <<<
+e90-4-110      a0: half a knot aft; half a knot aft | gc: half a knot aft; half a knot aft | gd: free | ge: free 
+e90-4-70       a0: free | gc: free | gd: free | ge: free 
+e90-4-80       a0: free | gc: free | gd: two knots aft | ge: free 
+e90-4.5-90     a0: free | gc: - | gd: free | ge: free 
+e90-5-90       a0: free | gc: - | gd: free | ge: free 
+c/e 12 {'a0': 3, 'gc': 3, 'gd': 5, 'ge': 4}

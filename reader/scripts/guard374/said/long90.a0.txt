@@ -147,16 +147,11 @@ The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
 The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
 The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
 > 
+>>>>> weigh
+weigh
+  Afternoon watch, 4 bells (14:00)  Order not carried out ('weigh'): You are in the cabin; go on deck to work the ground tackle.
+> 
 >>>>> the captain
 the captain
   Afternoon watch, 4 bells (14:00)  The captain: Captain Bowen, merchant; the intent: bound for Santa Cruz de la Palma (done); in port; the leg for the road of Santa Cruz of Palma; nobody at the captain's station; the deck the captain's own, by his rules.
-> 
->>>>> heave the lead
-heave the lead
-  Afternoon watch, 4 bells (14:00)  Order: heave the lead.
-> 
->>>>> 200
-tick 200
-  Afternoon watch (14:00)  A hand into the chains with the lead.
-Advanced 200 ticks to Afternoon watch (14:03).
 > quit
