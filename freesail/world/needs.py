@@ -786,27 +786,45 @@ class NeedsKeeper:
         mine = (getattr(p, "needs", None) for p in (*people.people, _at_the_prompt(self.world)))
         return any(n is not None and n.by_hand and n.asleep for n in mine)
 
+    def _asleep_who_orders(self, actor: str) -> tuple[Any, Any] | None:
+        """The player asleep by his needs who gives this order, and who holds him; None where the
+        order is no player's, or he is awake. Cheap when nobody sleeps by his needs."""
+        station = str(actor or "").split(" (", 1)[0]
+        if station != "captain" and not str(actor or "").endswith("(the player)"):
+            return None
+        if not self._any_asleep():
+            return None
+        try:
+            p, holder = self.person_of(actor)
+        except Exception:  # noqa: BLE001  (an order no person of the player's gives)
+            return None
+        n = getattr(p, "needs", None)
+        if n is None or not n.by_hand or not n.asleep:
+            return None
+        return p, holder
+
+    def from_his_cot(self, actor: str) -> bool:
+        """Whether an order this actor gives now would be given from his cot: the player asleep
+        by his needs, below, in a tick of this build. A question only: it wakes nobody and
+        changes nothing, so a door may ask it of an order it has yet to read (`api.sail_keys.
+        door_order`: the door reads the order as the game will obey it, and the game alone
+        wakes him, in `World.submit`; carried fault 175). `heard_order` answers by it."""
+        found = self._asleep_who_orders(actor)
+        if found is None or self._before_314():
+            return False  # as it was played: from his cabin, where he had gone first, refused
+        return bool(PLACES.get(_place(self.world, found[0]), PLACES["deck"]).below)
+
     def heard_order(self, actor: str) -> bool:
         """An order given at the prompt or the player's seat: the player who gives it is
         awake (`World.submit`). Cheap when nobody sleeps by his needs. Whether it woke him
         below: such an order of the deck is given from his cot, and is obeyed
         (`movement.check`)."""
-        station = str(actor or "").split(" (", 1)[0]
-        if station != "captain" and not str(actor or "").endswith("(the player)"):
+        found = self._asleep_who_orders(actor)
+        if found is None:
             return False
-        if not self._any_asleep():
-            return False
-        try:
-            p, holder = self.person_of(actor)
-        except Exception:  # noqa: BLE001  (an order no person of the player's gives)
-            return False
-        n = getattr(p, "needs", None)
-        if n is None or not n.by_hand or not n.asleep:
-            return False
-        self.wake(p, holder, "")
-        if self._before_314():
-            return False  # as it was played: from his cabin, where he had gone first, refused
-        return bool(PLACES.get(_place(self.world, p), PLACES["deck"]).below)
+        cot = self.from_his_cot(actor)  # asked before the waking: he wakes where he lies
+        self.wake(found[0], found[1], "")
+        return cot
 
     def roused(self, e: Event) -> None:
         """A line of the log that would wake a model asleep below wakes a player, and carries him up

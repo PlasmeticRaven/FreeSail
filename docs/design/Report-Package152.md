@@ -1,0 +1,555 @@
+# Report: package 152, the stand-by held for hours (carried fault 376)
+
+Branch `claude/pkg-152-door-stand-by`. The brief is `docs/dev/briefs/Brief-Package152-TheStandByHeld.md`. No real client and no real model was started for anything below: every client is a script that speaks the protocol. The pages cited were fetched and read on 25 December 2026.
+
+## Step 0: the first report (nothing is built yet)
+
+### 0.1 What matters most
+
+**The desktop app has two places a model can be seated from, and by its maker's pages they differ in the very thing this package is about.** The third column is what the pages say, not what has been seen; the probe is to show it.
+
+| | Chat (the app's Claude tab) | The Code tab of the same app |
+|---|---|---|
+| A held call is cut | at 180 seconds unless a setting says otherwise [1], which is the cut the evening's log showed | not by the app [1]; by the program under it after 30 minutes with no word of progress, or about 28 hours in all [2] |
+| A call that runs long | is waited for, and cut | after two minutes moves to the background, and the model "gets the result when the call ends" [3], with no tasks needed |
+| Tasks (the job-ID form) | given to connectors, which are reached over the internet (0.7); nothing on the pages says a server on the owner's machine gets them | "can work", from the program's version 2.1.331 [4]; but a server listed in the app's own file `claude_desktop_config.json` "doesn't get tasks" [4] |
+| Reads the entries the harbour writes | yes | yes: the app loads that file's servers into local Code sessions too [5] |
+
+So, if the pages are right:
+
+1. **The job-ID form cannot reach a model in Chat through the entry the harbour writes.** To be given tasks, the door has to be listed in `.mcp.json` or the program's own settings, and the model seated in the Code tab.
+2. **Hours may already be possible in the Code tab, with the bridge as it is and no tasks**, given a long `--wait`: the bridge sends a word of progress every fifteen seconds, which is what the 30-minute limit looks for, where the client asks for progress.
+3. **In Chat no setting gives a held call hours** (0.7 has the roads to a longer wait there). The timeout key goes from 60 to 3,600 seconds [1], so an hour is the most, and the pages do not say that an ordinary install reads the key. Whether progress extends it is said only of the per-server form, and there it does not [6].
+
+**A third place, Cowork,** the one beside Chat (added after the lead's answer of 08:06 UTC). For a server on the owner's own machine the pages treat it as they treat Chat: "In Cowork and Chat, a call can now run for up to 3 minutes by default" [10]. New Cowork sessions that run in the cloud do have tasks, but the pages speak there of connectors [4], and a door that is a program on the owner's machine is not one. So the Chat column stands for both until the trial says otherwise.
+
+**What is still not known, and only the trial shows:** whether the pages are true of the owner's build in each tab; whether the model is woken with nobody typing (one passage says it "gets the result", another says "Ask Claude for the result" [4]); whether an ordinary install reads the timeout key.
+
+### 0.2 The library and the two forms of tasks
+
+`pyproject.toml` allows `mcp>=2.2,<3`; the downloads' locks hold 2.3.0; a fresh install today brings 2.4.1. I read the library and ran one small server on **2.2.0, 2.3.0 and 2.4.1**, over stdio, with the same outcome on each:
+
+| Client | Its call is answered with |
+|---|---|
+| revision 2026-07-28, tasks declared on the request | a task; `tasks/get` then gives `working`, and `completed` with the result |
+| revision 2026-07-28, tasks not declared | the plain result |
+| the older handshake (2025-11-25) | the plain result; `tasks/get` is "Method not found" |
+
+- **Revisions:** 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25 by the handshake, and 2026-07-28 without one (`mcp_types/version.py`). The client's first request settles which, for the life of the program (`mcp/server/runner.py`, `serve_dual_era_loop`).
+- **The new form** (the extension `io.modelcontextprotocol/tasks` [7][8]) has no ready-made piece in the library. It has the hooks: `Extension.intercept_tool_call`, which may answer a call with another shape of result, and `MethodBinding`, which adds `tasks/get`, `tasks/update` and `tasks/cancel` (`mcp/server/extension.py`). About a hundred lines are ours to write.
+- **The old, experimental form** (2025-11-25 [9]) is not served: its types are there, its methods are "deliberately absent" (`mcp_types/methods.py`), and a result of another shape cannot be sent on the older handshake (`runner.py`, `_serialize`). The Code tab's program does not use the old form's `tasks/result` or `tasks/list` [4]. I propose not to build it, unless the probe shows the owner's Chat declaring it.
+- **How a server reads what a client declares.** On the older handshake: once, in `initialize` (`ctx.session.client_params`). On 2026-07-28: with every request, under `_meta`, `io.modelcontextprotocol/clientCapabilities`. The rule is per request, "regardless of prior declarations" [8], and the client leaves the extension off a call that cannot become a task [4], so the bridge must look at each call and remember nothing.
+
+### 0.3 Why four cuts ended three ways
+
+I ran the real bridge as a child process against a real game on a port, cut a held `stand_by` as a client does, and started a second bridge. **All three endings came out, and two things decide between them: whether the old program lives long enough to say it is leaving, and whether the model calls again within five minutes.**
+
+| The old program | The next call | Station let go? | The model is told | The evening's cut |
+|---|---|---|---|---|
+| its input closed; it left in 0.2 to 0.3 s | at once | **yes** | "back at your station", no brief | first, fourth |
+| killed outright | at once | no | "back at your station", no brief | second |
+| killed outright | after the five minutes (shortened to 3 s for the trial) | no | **the whole brief, as new** | third |
+
+The match to the evening's cuts is by outcome; that the third cut's next call came after more than five minutes is my inference, which the log's times can confirm.
+
+**A loss nobody had reported.** With a captain's question put to the station just after the cut:
+
+- the old program killed: the question reached the model with its next call;
+- the old program leaving in good order: **the question was not in the next call's result.**
+
+Letting go and seating again clears the open turn, the question and the captain's word, and also the deck, the grants and the allowances (`harness.py`, `_reseat_now`). So the orderly ending costs more than the violent one: an officer of the watch cut that way comes back without the deck.
+
+**Tried since (carried fault 388):** an officer given the deck and then cut. The station let go in good order: the officer is told "you are back at your station", and has no deck and no stand-by. The old program killed: both are kept.
+
+**Every road by which a station is let go:**
+
+1. `Bridge.close`, whenever the client's end closes: a cut, a quit and a crash of the client look the same to it.
+2. The model's own word: `stand_down`, `opt_out`, the token.
+3. The captain's or the owner's word in the game.
+4. The harness, when its own pause of a station goes unanswered for ten real minutes (`WELFARE_UNATTENDED_REAL_S`).
+5. The harbour, when a session it started ends.
+
+**Every road by which the brief is sent again to a model that had it:**
+
+1. The next program asks more than 300 seconds after the last poll of a held call (`remote.RECONNECT_S`, `_reconnected`).
+2. No call was ever held since this seating began (`held_at` is 0): a cut soon after a seating.
+3. The game was restarted or another begun (404, `_ask_again_for_the_station`).
+4. The consent question is owed again after a leaving by the model's own word.
+
+And the opposite fault, on the trunk today: **a new chat begun within the five minutes is told that it holds a brief it has never read** (carried fault 389; tried since, with a program that asked within the five minutes and had been given nothing). The words point it to a prompt and a resource, neither of which is a tool it can call. A longer time makes this likelier, so step 2 (b) must answer it.
+
+What a cut teaches the bridge (`_adapt`) is held in the program and dies with it.
+
+### 0.4 The design
+
+**Step 1, the probe.** `tools/door_probe.py`, on Python's standard library alone, so that it runs wherever Python does and nothing stands between it and what the client sends. It answers both the handshake and 2026-07-28. It is to be tried in **both tabs**. Its tests use a stand-in client of mine and the library's own client, so that it is not judged only by my reading of the protocol.
+
+**Step 2, a cut is not a leaving.**
+
+- **(a)** The bridge tells the game of a cut the moment it is told of one. Because a program may be killed before it can speak, the game also works it out: a station polled by a held call that never ended, then asked for by a new program, was cut after the time between. It is kept in the desk's memory by station, model and client; not in the World or a save, since it is a fact of the machine and not of the voyage.
+- **(c)** The next program is given that figure when it is seated, and holds ten seconds less. The owner's window says it once: "This client has cut a held call after 180 seconds; --wait 14330 is longer, and calls will be held 170 seconds."
+- **(b) For the owner's word; not built.** When a client's end closes, the game saves as now and keeps the seat for **thirty real minutes** from the last call. The same model at the same station within that time takes it up as it was: deck, question, stand-by and all. The player is shown "The captain's door has closed. The station is kept until 21:40 by your clock; 'stand down the captain' lets it go now", and one line when it is taken up or when the time runs out. Why thirty: five may have been too short for the evening's third cut, and the player may have to notice and type. What it costs: a client that is really shut leaves its station held, idle, for that half hour, and the ship is kept as she is today when a seated model is silent.
+- **(b), the lead's condition: the brief is given again unless the caller shows that it holds it.** The lead's thought of a word asked back is the right one, and I would build it so:
+  - **The word** is two plain words and a number, new for each seating, in the last line of the brief and nowhere else: not in a result, the log, the journal or the owner's window. A brief that comes in parts has it in the last part, so a model that read only the first cannot give it.
+  - **The question.** The first call of a new program at a kept station is not run. Its result says that the station was held through a door that closed, and asks: if you were given this station's brief in this conversation, call `take_up` with the word in its last line; if not, or if you no longer have it, call `take_up` with nothing, and the brief comes.
+  - **The right word** takes the station up as it was, with whatever came meanwhile. **Anything else** (no word, a wrong one, another tool called) gives the brief whole, first, and then the station as it was. There is no second try and no blame in the words.
+  - **Why a model cannot fail it by accident:** what it needs is in its conversation, and failing costs it only the brief. A model whose client has shortened its conversation and lost the brief fails, and that is right: it needs the brief.
+  - **Why a new chat cannot pass by accident:** the word is in nothing it can see, and one guess is all it has.
+  - **What is never held back by the question:** the ways out, and the token in any argument. A question from the captain or an urgent line is said in the same result, so that nobody waits for a word while the ship is in danger.
+  - **Which text gains the line.** The last line of the station's brief as the bridge gives it to the model, and no other text: after the situation and the first sample, in the first result, in `get_brief`, in the `brief` prompt and resource, and in the result of a consenting answer that goes on to a station, below the station brief it carries. The game makes the word and hands it to the bridge with the seating; the bridge adds the line as it serves the brief (`Bridge.brief_text`, `_outcome`). The game's own brief is not changed, nor the door's note in it, because that note is written in the save and the word must not be.
+  - **The consent conversation is not touched.** Its brief, its questions, its reminder and what is told after an answer are other texts, made elsewhere (`consent.Conversation`, `Desk._begin_consent`), and no word of them changes. A model that is still in that conversation has no seating, so no word and no question about one.
+  - **What it does not mend:** a new chat that shares the running program of an old one. The bridge cannot see that the chat changed, and today such a chat is given no brief unless the owner attaches it (`docs/agents/Harness.md`, "A new chat"). I name it so that nobody thinks it closed.
+
+**Step 3, the task form.** `stand_by` and the wait after `say` run as they do now, on the same worker and through the same `_hand_back` and `_wait`; what differs is only who is handed the result.
+
+- To a call that declares tasks: a task at once, asked after every ten seconds, kept for the longest wait and an hour more. The first `tasks/get` that carries the result is what marks it delivered. `tasks/cancel`, or a client that goes, is today's cut call: the result goes to the next call.
+- **What is new is that the model is free while it waits.** Today a call that acts, sent beside a held one, stands in line until the wait ends, which with a task could be hours. So a task's wait gives up the bridge between its polls, and such a call is run as if no call were held. A new `stand_by` or a `say` ends the old task with a sentence saying so. A way out goes at once, as now, and the task ends with the leaving.
+- **The game's own bound on a wait:** none that I found in the bridge but its ceiling of four hours (`WAIT_CEILING_MAX_S`), after which the task ends "Still waiting ..." and is asked for again. The harness's silence rules are not changed.
+
+**Step 4, the long hold.** It depends on the probe. If the Code tab behaves as its pages say, the paragraph is about which tab to seat a captain in, and the timeout key matters only to Chat.
+
+### 0.5 The line with package 148
+
+In `freesail/agents/mcp_server.py` I would change `cut_off`, `_adapt`, `contact`, `close`, `_hand_back`, `_wait`, `_call_as_asked` and `_beside_or_in_line` (what is done beside a task's wait), `_tool`, `_Server.call_tool`, `build_server`, `door_note` and `main`, and add one class for the tasks.
+
+**The brief does not name `freesail/agents/remote.py`, and step 2 cannot be done without it:** `Desk.station`, `_attach`, `turns`, `release`, `_reconnected`, `_answer` and `GameClient.station`. I ask leave for those. Step 4 would touch `desktop_entry` in `freesail/settings.py`.
+
+### 0.6 What was read
+
+Pages: [1] claude.com/docs/third-party/claude-desktop/configuration, `mcpToolTimeoutSec`. [2] code.claude.com/docs/en/mcp, "Time limits on MCP tool calls", and /env-vars. [3] the same page, "Automatic backgrounding of long tool calls". [4] the same page, "MCP tasks in VS Code and the desktop app", "Stop an MCP task or get its result" and "MCP tasks for server authors". [5] code.claude.com/docs/en/desktop, "MCP servers from the Claude Desktop chat app". [6] page [1], `toolTimeoutSec`. [7] modelcontextprotocol.io/extensions/tasks/overview. [8] github.com/modelcontextprotocol/ext-tasks, `specification/2026-07-28/tasks.md`. [9] modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks.
+
+On these pages the Chat column's "gives no tasks" is an absence: I found no passage that says it either way.
+
+[10] claude.com/docs/cowork/changelog, the entry of 24 November 2026.
+
+Files: `freesail/agents/mcp_server.py` whole; `remote.py`, the desk's seating, turns, release and the client; `harness.py`, `take_over`, `reseat`, `_reseat_now`; `settings.py`, the desktop entry; `claude_cli.py`, the harbour's own entry; `docs/agents/Harness.md`, sections 2 to 4.
+
+The rule on names is kept as the brief itself keeps it: a page's address is given because the brief asks for citations, and an address holds its maker's name.
+
+### 0.7 Chat first: the longest wait it can be given (added 25 December, 08:25 UTC)
+
+The owner's word through the lead: an hour is "far better than a minute and possibly sufficient if no other means is available", and it is for Chat "as much as the Code side, if not more". By the pages there are three roads, none of them tried:
+
+| Road | The longest wait | The model brought back by itself | What it costs |
+|---|---|---|---|
+| **A. The bridge as it is, held a little under the cut** (`--wait 170`) | under 3 minutes | it must call again each time | nothing; about a third as many wakes as at 50 seconds |
+| **B. The app's timeout key** | an hour at most | yes, the call simply returns | the app then counts the machine as managed, which changes more than the timeout (below) |
+| **C. The door as a connector, answering with tasks** | hours; the pages name a seven-day limit [4] | yes: "Claude picks up the result when the task is ready" [11] | the game must be reachable from the internet, over HTTPS on port 443 [12] |
+
+**B, the key.** `mcpToolTimeoutSec`, 60 to 3,600 seconds [1], is read from the app's managed configuration, on Windows the user policy key `HKCU\SOFTWARE\Policies\Claude`, as `REG_SZ`, at launch [13]. The two lines, **UNTRIED**, made up by me from that description (the pages give no command):
+
+```
+reg add "HKCU\SOFTWARE\Policies\Claude" /v mcpToolTimeoutSec /t REG_SZ /d 3600 /f
+reg delete "HKCU\SOFTWARE\Policies\Claude" /v mcpToolTimeoutSec /f
+```
+
+After either, the app is quit completely and opened again. What is to be known before anyone runs them:
+
+- **No page says that the ordinary app honours this key.**
+- **Setting one key changes other things.** A policy, "even one that leaves the local configuration in place" [14], makes the app refuse WSL sessions, may leave shell commands in Code sessions able to "reach no host", and limits file downloads from SSH hosts. The pages are written for the app deployed by a company, so how much of this an ordinary install does is not known; but a session of this project that works in the Code tab could lose its network. It should not be tried while one is at work there.
+- **It caps the Code tab at the same value**, where unset the app sets no limit [1].
+- If the machine has any value under `HKLM\SOFTWARE\Policies\Claude`, the user's key is ignored entirely [14]. Look there first.
+- If the key `HKCU\SOFTWARE\Policies\Claude` was not there before, the second line leaves it there, empty. To put things back as they were, it goes too; if it was there, it stays.
+- A held call that long also needs the client to ask for progress: local servers' calls "end after 30 minutes without progress" [1]. The probe's log says whether it asks (`"progress": true`). So B has to be shown with a wait of 55 minutes, not of 5.
+
+An hour "for servers that exchange files", with no key set, is not a road for us: file exchange is for remote servers listed by an administrator [15].
+
+**C, the connector.** This is the job-ID form the owner asked for, in Chat itself. The bridge would have to speak HTTP as well as stdio, with its own sign-in, and something would have to carry the owner's game to the internet. That is a door from the internet into a program on the owner's machine: a matter of safety, and larger than this package's steps. **I do not propose to build it now.** The task form of step 3 is the same in either case, so nothing built there would be lost.
+
+**What I recommend:** the probe first, in Chat and Cowork, with nothing set. If the cut is at 180 seconds there, road A is set at once, by a number in the owner's entry. Then the owner chooses between B's hour, with its side effects, and C's hours, with its exposure; or plays that one session from the Code tab, which by the pages asks for neither.
+
+Pages: [11] claude.com/changelog/background-mcp-tasks-come-to-claude-code-on-the-web; it speaks of new chats "in the unified Claude experience". [12] claude.com/docs/connectors/custom/remote-mcp. [13] claude.com/docs/third-party/claude-desktop/configuration-format. [14] claude.com/docs/third-party/claude-desktop/mdm. [15] page [1], `mcpFileUploadsEnabled`: "the `http` entries of `managedMcpServers`"; that these are the servers the hour is for is my reading.
+
+## Step 1: the probe
+
+`tools/door_probe.py`, with `tests/test_door_probe.py` (25 tests). One file, needing Python 3.11 or later and nothing else; it can be copied by itself to wherever the ships session wants it. It writes `door_probe_log.txt` beside itself, which git ignores.
+
+### 1.1 For the ships session: the entries
+
+In the desktop app's own file, under `mcpServers`, two entries of the one program. The second speaks only the older protocol, to show whether the app's "legacy" verdict turns on what a server says:
+
+```json
+"door-probe": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "app"]},
+"door-probe-older": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "app-older", "--only-older"]}
+```
+
+For the Code tab, in the `.mcp.json` of the folder it is opened on, since the pages say that only a server listed there, or in the program's own settings, is given tasks:
+
+```json
+"door-probe-project": {"command": "py", "args": ["<folder>/door_probe.py", "--as", "project"]}
+```
+
+Then the app is quit completely and started again.
+
+### 1.2 For the owner: what to type
+
+One at a time, each in a new conversation, and then **nothing typed for ten minutes**: whether the model comes back by itself is part of what is measured. The Chat side comes first, by the owner's word, with Cowork beside it, where the evening may have been played.
+
+| Where | Type this |
+|---|---|
+| Chat, a held call | Call the door-probe tool hold with minutes 5 and place chat, and do exactly what its result says; if the call fails, call its report tool and give me its line as it is. |
+| Chat, a task | Call the door-probe tool wait_as_task with minutes 5 and place chat, and do exactly what its result says when it comes; if it fails or gives no task, call its report tool and give me its line as it is. |
+| Cowork | The same two, with "place cowork". |
+| The Code tab, a local session | The same two, with "door-probe-project" for "door-probe" and "place code". |
+
+If a wait of 5 minutes goes well anywhere, the same with 120 shows whether hours do.
+
+The answer is the line the model gives, which is also the last line of the log. If the model gives none, "call the door-probe tool report" brings it.
+
+### 1.3 What the line says, and what follows
+
+| The line says | What it means for the bridge |
+|---|---|
+| "a call held for 5 minutes was CUT by the client after 180 seconds" | that kind of conversation cannot hold a call longer; the wait must be a task, or short |
+| "... ran to its end, and the model CAME BACK 3 seconds after" | hours by the held call as it is (measure 1 and 4), to be shown at 120 minutes |
+| "... ran to its end, but no model has come back with its code" | the wait held, and the model was not woken: the page must say that the captain is wanted |
+| "a task of 5 minutes ran to its end, and the model CAME BACK" | the road the owner asked for works there: step 3 |
+| "no task could be given, since the client did not declare tasks" | it does not, in that kind of conversation |
+| "was STOPPED with its program" | the client killed the program without a word |
+
+Each part of the line opens with the place, as the owner's sentence gave it: "[cowork: ...]".
+
+(Below ten minutes the line gives seconds: a wait of 5 minutes reads "300 seconds".)
+
+**How the program knows the model came back:** the result holds a code, and the model is asked to pass it to the tool `woken` at once. The program cannot see whether somebody typed in between, which is why the owner is asked not to.
+
+### 1.4 What the log holds
+
+The client's name, version, revision and the names of what it declares; the revision it asked for and the one answered; its first twelve messages by method; each call, its beats, its end and any cancellation. At each start, the programs above it by name, the names of environment variables that begin with the app's or the protocol's prefix, and the last part of the working folder's name. No value of a variable, no path, and nothing anyone wrote; a test puts a marked word everywhere a client can and looks for it.
+
+**One departure from what the lead asked:** where the working folder is the user's home, its last part is a person's name, so the log says `(home)`.
+
+**The working folder may tell the app's two lanes apart by itself.** The app's own changelog says that local servers "that the app starts" begin in a fixed folder, on Windows `System32` or the app's program folder [10]; a server the Code tab's program starts for a project would not.
+
+### 1.5 What was run
+
+- The tests against a stand-in client of mine, and against the library's own client in both eras and in both guises.
+- Fourteen faults planted in copies of the program, one at a time: a cut not logged, a task given to a client that did not declare, a declaration remembered from an earlier call, a killed program not noticed, a client's words kept, and the like. Twelve were caught at first; the test of a cut was tightened and the other two are caught too. Six more were planted in what was added since (the two guises, the places, the lines at each start, the second look at a killed program), and all six are caught.
+- **Not run:** any real client. What the desktop app does is not known until the owner tries it.
+
+## Step 2 (a) and (c): what a cut teaches is kept
+
+Built, and **not yet named**: it waits for the ships session's merged tip, to be joined over first. Nothing of (b) is in it.
+
+**What changed.** `freesail/agents/holds.py` is new: which cuts are believed, and which holds were cut. `remote.py`: `Seat.hold`, `Desk.cuts`, `Desk._held_under_the_cut` (called once in `station`), a few lines in `turns`, `reply` and `_answer`, and `GameClient.client_cut`. `mcp_server.py`: `cut_off`, `contact`, `_send`, `_hand_back`, and two small functions; the margin, the floor and the words for a length of time moved to `holds.py` unchanged.
+
+**How it goes.** The bridge tells the game of a cut as soon as it hears of one. A program killed first says nothing, so the game also knows how long each call was meant to be held and when it was last polled, and works the cut out when the next program asks. That program is told the limit as it is seated and holds ten seconds under it. The owner's window says so, a brief sent then gives the wait as it is, and a model that is sent no brief is told in one sentence.
+
+**A judgement to look at: not every cut is believed.** A person who presses stop, or closes the app, cuts a call too. Were one such cut kept, every later wait would be shortened to the moment somebody pressed a button. So a cut counts at once only within a second and a half of a whole half minute, where the known limits all fall (60, 180, 240, 3,600 seconds), and otherwise when a second agrees. A person's cut lands there by chance about one time in ten. Within the one program a cut shortens the wait at once, as before.
+
+**What it does not do:** it never lengthens a wait again while the game runs; and it keeps a client's limit apart by the name the client gives, so two places of one app that give the same name share it.
+
+**Tried with real programs:** the bridge as a child process set to `--wait 14330`, a real game on a port, a held call cut after 30 seconds, and a second bridge. Three endings: the cut told and the program killed; the program killed with nothing told; the program let go in good order. In each the second bridge held 20 seconds from the start and said so.
+
+**A fault of my own, found and mended before this was pushed.** The game first looked at a cut's figure and not at whether the field was there, so a cut after 0 seconds was taken for an empty reply; where the captain's question had just opened the model's turn, it closed that turn unanswered. An older test failed 5 times in 16 on my tree and not once in 16 on the trunk, which is how it showed. Mended, it passed 24 of 24, and a test now holds that very case.
+
+**Planted faults:** ten, one at a time (every cut believed; a wait's own end counted as a cut; the killed program not worked out; and the like). All ten are caught.
+
+### A captain seated again has the ship (part of carried fault 388)
+
+The ships session's finding, tried here on the trunk (92c2adec) and so: in a ship whose captain has an intent, the captain's station let go and taken again came back without the deck, `captain.seated` was False, and the rules' captain commanded her beside the seated one until the latter's first order. `start` gives a captain the ship by right of the station; `_reseat_now` did not.
+
+Now it does, by the same few lines (`Harness._has_the_ship`, taken out of `start`), whoever is seated again, and the log says so as at the first seating.
+
+**Old saves replay as they were played.** The act in the transcript carries a mark that this captain has the ship; an act without the mark, from a save made before, is replayed without it. A test takes the mark away and looks.
+
+Three tests, `tests/test_captain.py`. All three fail on the trunk: two at the ship, the third because there is no mark there to take away.
+
+**An officer seated again loses nothing of this kind.** The officer does lose the deck, and with it the captain's grants, allowances and general authority, and a question or word not yet answered (0.3). But nobody commands beside an officer: the deck goes back to the captain, whose it is to give, and the officer is told so. That is the seating's rule (package 37), and what makes it a loss is that a cut is taken for a leaving, which is step 2 (b). The master, the lookout, the watcher and the passenger have no deck to lose.
+
+### What the game holds to before any cut is learned, and when it forgets
+
+**Before a cut is learned** the bridge holds each call for the `--wait` it was started with: 50 seconds by default and in every entry the harbour writes, four hours for a session the harbour starts itself. Nothing is guessed about a client that has cut nothing. Its first cut shortens the wait for the rest of that one program, as before this package.
+
+**A learned limit is forgotten when the game ends.** It is in the game's memory and in no save, so a game started again, or loaded, begins with the `--wait` once more. A new program, a new seating or a new chat does not make the game forget. The sessions the harbour starts itself are left out of all this, since their client's own limit is set above the bridge's.
+
+## Step 3: the task form, designed and not built
+
+It waits for the probe's trial in Chat. If no place the owner plays from gives tasks to a server on the owner's machine, there is nobody to build it for yet.
+
+### 3.1 The rule
+
+**There is one wait, and two ways to carry what it brings.** A `say` or a `stand_by` runs exactly as it does today, on a worker, through `_hand_back` and `_wait`. Only the last step differs: the result is returned by the call, or kept as a task's result until the client asks for it.
+
+- **Who is given a task:** a call to `say` or `stand_by` whose own request declares `io.modelcontextprotocol/tasks`, on revision 2026-07-28. It is looked at on each call and never remembered.
+- **When:** only once the wait has really begun. A call that ends sooner (the brief comes first, a part of a long result, a stand-by refused in words, a turn that was already open) is answered plainly, as to anybody. So a task always means "you are waiting".
+- **Every other client** sees no difference at all, and no other tool is ever a task.
+
+### 3.2 The model is free while it waits
+
+Today a call that acts, sent beside a held one, waits for the bridge until the held one ends. With a task that could be hours. **The game already knows what to do with such a call:** an order, an answer or words of the model's own sent during a stand-by end it, open the model's turn, and run in it (`Desk._own_act`, package 66). It is only the bridge that keeps the call from getting there. So a wait carried as a task gives up the bridge between its polls, two seconds at most.
+
+| Sent while a task waits | What happens to it | What becomes of the task |
+|---|---|---|
+| a read, a note in the journal, `shelve` | answered at once, as today | goes on |
+| an order, an answer | run in the turn it opens, as the game does now | ends: "your stand-by ended at your own order; its turn is the one that order opened" |
+| `say` | as today, and its own wait begins (a task of its own) | ends, with the same kind of sentence |
+| `stand_by` for something else | replaces the wait (package 68) | ends: "replaced by your later stand_by" |
+| `stand_by` for the same thing | continues the wait, and is a task of its own | ends: "continued by your later stand_by" |
+| `stand_down`, `opt_out`, the token | taken at once | ends with the leaving's words |
+| `hand_over` | taken at once | goes on |
+
+An ended task is `completed` with a sentence, never `failed`: nothing went wrong. **The sentence brings no sample**, since the turn has gone to the call that opened it, and a model must not be shown one turn twice.
+
+### 3.3 Nothing is lost, and nothing is given twice
+
+- **Delivered** means that a `tasks/get` was answered with the result in it. The same question asked again gets the same answer, as the protocol wants.
+- **A result is ready and the client has not yet fetched it, and the model sends another call.** Today the undelivered result is given first and the call is not run. With a task the client is about to fetch it (ten seconds at the most between its questions), and giving it as well would show the model its turn twice. So the call is not run, and its answer says that the stand-by's result is on its way and is to be read first. If the client has not asked after the task for three of its intervals, it is taken as gone: the result goes to the call in hand, as a cut call's does today, and a later `tasks/get` is told so in words.
+- **`tasks/cancel`** is today's cut call. The task is `cancelled`, and what the wait then brings goes to the next call. It teaches nothing about a time limit, so `holds.Cuts` is not told.
+- **Kept for** the longest wait and an hour more (`ttlMs`, five hours). After that it is dropped, unless it holds an undelivered turn; that is kept for the next call, whatever the clock says.
+- **The program ends:** a task lives in the bridge, and ends with it. A `tasks/get` from a new program is told "unknown task", and what the model missed comes with its next call through the seating, better or worse as step 2 (b) is decided. By the pages the client then says that the outcome is unknown.
+
+### 3.4 What the result is
+
+Today's words in today's shape, with whatever was added to the open turn, and a result longer than one may be begins with its part 1 as any does. The bridge's ceiling stays at four hours: the task then ends "Still waiting ...", with what was logged, and the model asks again. While it waits, `statusMessage` carries what the progress notification says today, for the player to read.
+
+The token scan does not change. The call that becomes a task has been scanned whole before the wait begins, and `tasks/get`, `tasks/cancel` and `tasks/update` carry nothing of the model's but a task's name. They are scanned for the token all the same, since the rule is every argument at every door.
+
+### 3.5 Where it would be
+
+One class for the tasks, in a file of its own, with the library's `Extension`: `intercept_tool_call` for the two tools, and `tasks/get`, `tasks/update` and `tasks/cancel`. In `mcp_server.py`: `_wait` (the bridge given up between polls, and a word when the wait has begun), `_beside_or_in_line`, and `build_server`. Nothing in the game: `remote.py`, `harness.py` and `tools.py` are not touched. It asks nothing of the library that 2.2.0 has not, and nothing in it knows whether the client is on the same machine, so it would serve a connector unchanged (0.7, road C).
+
+### 3.6 What the tests would hold
+
+A stand-in client that declares tasks and one that does not, over stdio with a real game: the wait as a task to its end; each row of the table in 3.2; a result fetched twice; a client that stops asking; a cancel; the token in each `tasks/` method; a way out beside a waiting task; and every existing test of a held call unchanged, which is what shows that no client of today works worse.
+
+### 3.7 To be decided when the trial is in
+
+1. **If a place wakes the model for a held call but gives no tasks** (the Code tab may, for an entry in the app's own file), step 3 brings that place nothing, and step 4's paragraph is what it needs.
+2. **If a wait ends and no model comes back,** the game's window says so after a minute. **Allowed by the lead (25 December, 11:18 UTC) on three conditions,** and built with step 3, each with a test:
+   - **In the owner's window only,** the page and the prompt: never in a model's reply, the ship's log or the inputs. It is a notice about the door and no event of the game, so a replay knows nothing of it.
+   - **In the game's own plain words,** naming the station and no program or maker ("The captain is wanted on deck, and has not come."), once for a wait, and not again until another wait ends unanswered.
+   - **It tells nothing the player has not earned.** What ended the wait is left out where the player's own station would not know it. The simplest way to keep this is never to say what it was, and I would build it so.
+
+   How the game knows: the bridge has been given a turn (or the client has fetched the task that holds it), and no call has come for a minute. That is as true of a held call as of a task, so it serves a place that gives no tasks too.
+
+### 3.8 Placed for later (the lead, 26 December 2026)
+
+The probe's trial has ended (the ships session's, as the lead gave it; I have not seen the log). **The app's chat declares no tasks,** so the task form would bring it nothing, and by the pages an entry in the app's own file is given none in the Code tab either. No place the owner plays from today would use it. The design above stays for a client that declares tasks. The notice of 3.7, point 2, needs none and is built by itself.
+
+## Step 4: the long hold, in words
+
+What the trial measured: in the chat a held call was cut at 180.0 seconds, and a second later the app closed the door's program and started it again; the model made its next call by itself. In the Code tab a call was held for 300 seconds, to its end.
+
+Only `docs/agents/Harness.md` changes, in section 3:
+
+- **"How long a call is held", old:** "the harbour writes `"--wait", "50"` into every desktop entry it makes. **Why 50:** the desktop and Claude Code clients of the Western Islands run (October 2026) cut a tool call at sixty seconds whatever the progress notes say, and each cut cost the model its whole station brief again".
+- **New:** the same, but "unless its settings say another number"; **"Why 50 when nothing is set:** some clients cut a tool call at a minute", with that run as the example, in the past; and a pointer to the next paragraph.
+- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
+
+**No code.** The setting is there already (`doors.desktop.wait`), and the default stays 50, for clients that cut at a minute. No key of the app's is recommended: its timeout key was not tried. **Not tried either:** the bridge itself in the real app at 150 seconds, and a real cut met by the kept station.
+
+**The measure, as it stands in the app's chat.** By the figures a stand-by at 150 seconds is not cut, and a cut costs no station and no second brief. But the model is still woken every 150 seconds, where the measure asks that it not be woken till something comes. In the Code tab hours look possible by the pages, and 300 seconds have been shown.
+
+## The join of step 2 with the ships session's merged tip (312261d2)
+
+**One conflict of text,** in `harness.py`, at the end of `reseat` and the head of `_reseat_now`. Both sides' lines stand whole: mine adds an argument (the captain has the ship), theirs the station's going home with its person and the journal of whoever has it now.
+
+**One meeting the text did not show.** I had asked whether the station was a captain's before the act, and with theirs the act itself may bring a captain's station home (a save from before carried fault 318, whose station stayed in the ship where he let it go). So the mark goes by the post he has at home (`movement.own_post`), and the ship is given only where he is at his own station when seated. A test has both cases. On the desk's side nothing met.
+
+**Their guard found two classes of mine ruled on by nobody.** `holds.Hold` and `holds.Cuts` are the desk's own and in no world, and are left off by name with the desk's other classes (`tools/checkpoint_names.py`).
+
+**The mark against package 138's acts: saves made by each build, replayed here by each road.** The same small game (a captain stood down and another seated) was saved by the trunk (92c2adec), by the merged tip, by my own tip before the join, and by the join:
+
+| Saved by | The mark | By its transcripts | By its acts |
+|---|---|---|---|
+| the trunk | no | as played | the log as played; the deck and who commands as played (1) |
+| the merged tip | no | as played | the same (1) |
+| step 2 before the join | yes | as played | as played |
+| the join | yes | as played | as played |
+
+"As played" is the log's digest the same, and the deck and the rules' captain as they were at the save.
+
+(1) By its acts, a captain seated again without the deck comes back marked as held and stood in for, where in play he was marked as not held. The rules' captain commands her either way. **The merged tip does this by itself, without a line of mine** (`core/acts.py` tells the captain afresh when it sets a station's state), so it is reported and not changed.
+
+## Step 2 (b): the kept seat
+
+**The owner's word** (25 December 2026, through the lead): "Build the kept seat". Built as section 0.4 has it, in commits of its own above the join. The new part is `freesail/agents/kept.py` and `Desk`'s functions from `_keeps` to `_taken_up` (`remote.py`); in `mcp_server.py`, `_for_the_word` and the last line of the brief.
+
+### What a model meets
+
+1. The first call of a new program at a station still held is not run. It is told that the station is held through a door that has closed, and asked for the word in the last line of its brief. An urgent line or the captain's question is said in the same result.
+2. **The right word:** the station as it was, and any turn it had not answered. No brief, nothing written in the log, the journal or the transcript, no new seating.
+3. **Anything else:** the brief whole, first, with a new word in it. The station keeps its deck and its stand-by.
+
+### Consent is asked before any word
+
+Found by the door's reader at 738f1b27, and a must: a closed door used to let the station go, so the next program of the same model always met the game's rule of seating, the consent record and the owner's `--ask-again`. A kept station passed all three by. A model that had left the game for good at another station, that had opted out there, or that had a no on record since, was given the officer's brief and the officer's station.
+
+**Now a kept station is asked for as a released one is.** Those three are asked first, with the functions that were there. Where one is in the way, the keeping ends, the window says so, the station is let go as its time running out would let it go, and the caller is refused or put the question by the old road. **The right word changes nothing in it.** It is asked twice: when the program asks for the station, and again when it gives the word, since a model may leave elsewhere between the two. No word of the consent conversation or of a refusal is changed or added.
+
+**One condition of the trunk's rule is wider for it** (`harness.seating`). The rule looked at a model's last leaving alone, whatever it was. The scene: a model opts out at the watcher's, and then the station kept for it at the officer's is let go. That letting go was the later leaving and hid the withdrawal, so the next program was seated with no question, though the withdrawal had never been answered. The rule now looks at the last withdrawal: if its question has not been put, it is put. This also holds where no station was kept and one model sat at two stations; there the trunk did not ask.
+
+**A station whose door may be alive (carried fault 416).** It was so on the trunk: a third conversation of the same model had the station at once, past all three. It is asked the same now, in the same place. What differs is the station: its holder is not put out by a stranger's asking, and its next call is answered. The newcomer is refused, or put the question in a conversation of its own beside the holder's seat. After its own yes it has the station as a newer door had it before, and the older door is refused at its next call. A no seats nobody and leaves the holder where it is. A program that had been asked for the word, and may not have the station when it gives it, hands the station's key back to the door before it.
+
+**A kept station is let go in every such case,** as the reader proposed, and not only after a final leaving or a no. It is as safe, and simpler: nobody sits there to be put out, and the newcomer meets word for word what it met when a closed door let the station go. Otherwise a yes given later would take up a deck and a stand-by that belonged to a conversation which has ended.
+
+**The owner's `--ask-again` counts once for a seating,** not once for a program. Every program that a client starts from an entry with the flag says it anew, so the question would have come at every cut call. A seating that began with the flag has answered it. One that began without it, whose owner adds the flag later, is asked once. A station let go is asked anew. The memory of it lies in the desk's seat, in no save: a game loaded puts the question at its first flagged program, as before, and an older save has nothing to read. It never outranks the other two: a no or a leaving on record stops the newcomer whatever the flag's memory says.
+
+**A program that is killed** tells the game nothing, so its station is never "kept" and is treated as a living door's. It is held until a program of that model comes for it, until the owner lets it go, or until the harness stands it down as it does a silent station (nudged, paused, and ten real minutes with nobody answering). It is the same on the trunk, read in the code and not played, but that aboard another ship the owner had no line that reached it. Now the owner's line does, by one condition more; aboard our own the same line is an order and always reached it. The desk cannot tell a killed door from a living one, so the line lets go a living one there too: the owner's hand over every station.
+
+A seat in its consent conversation is untouched: whoever asks rejoins it at its beginning.
+
+### The game in hand, and the word at the consent question
+
+Two musts of the journals' reader. **The owner's line went to a game put away.** With a station kept, a save opened in the same window, and the line typed, the station was let go in the old game and still held in the new. The line now looks only at the game in hand. The other places that use a seat of the desk's were looked at: the notice on the page and the half hour's end were right already. Two were not, and are mended: a word given after the game was changed took up the station of the game put away, and a door of that game that closed was said to keep a station here.
+
+**The word could stand in the consent record.** `take_up` called in the consent conversation was sent on as any call, and its argument was written into the record, a file. It is now answered with the conversation's own words for a tool it does not have, made by the same function, and nothing of the call is written or sent. While the owner's reply is awaited it gets that answer instead, as any call does. Found beside it: the opt-out token sent at the API in the field of the word was not heard. The bridge never sends it there, but another program might. It is a leaving now, wherever it is sent.
+
+### Four smaller mends
+
+- **An order beside a way out** (the door's reader's second must): a program at the API that was asked for the word, and sent an order and a `hand_over` in one reply, had the order run. While the word is asked for, only the ways out in a reply are run, and its text is dropped with the rest. The bridge sends one call at a time, so no model met it.
+- **The half hour's clock has its seating's number,** so that a clock left over from one seating can never end the keeping of the next.
+- **"The officer of the watch's station of the watch of the Amazon"** is now "... of the Amazon": the ship's name is taken from the seat and no longer cut out of the line, which would fail at a ship with "of the" in her own name.
+- **The older program's key** is refused also where the newer was let in by the right word. It was so, and no test told it.
+
+### What a wrong try costs
+
+The brief whole, and the word is new after it. There is one try, at about three and a half million, and nothing is asked after it, so nobody comes nearer to the word by trying. The model then holds the brief and is at the station: a wrong try harms nobody, and only costs the length of a brief.
+
+### What it does beside the design, each because the design needs it
+
+- **A kept station does not hold the clock.** The scene: a passage at 60x, the captain's client shut as a squall opens the captain's turn. A model's open turn slows the clock to real time (or stops it in lockstep), and with nobody at the other end the player would have sailed the next half hour at 1x, waiting for a program that is gone.
+- **The ten minutes of an unanswered pause do not shorten the thirty.** The scene: the same passage. An hour of the ship's silence is a minute of the player's; the station is nudged, and a minute later paused, and nobody answers the pause. Ten minutes on, the harness would have let the station go, and a captain who came back after a quarter of an hour, well inside the thirty, would have found it gone.
+- **A bridge that does not say it can be asked is treated as before in everything:** let go as its door closes, given the brief whole. So an older bridge, or any other program at the API, meets nothing new.
+- **One tool more,** `take_up`, in the list of a bridge a chat client starts. The scene: a captain comes back and has the word. With no tool that asks for it, the word would have to go in some other tool's argument (a `say`, an order), where a model that misread would put it in the journal or the log, which is where it must never be. The sessions the harbour starts and the director's bridge do not have it.
+
+### The owner lets any kept station go at once
+
+The lead's condition of 16:08: the owner's hand over every station is not given up. As first built, a kept station on another ship could not be let go early.
+
+**The line:** `stand down the captain of the Palinure`, typed in the owner's own window (the page's order line, or the console's prompt). It serves a kept station on any ship, our own included, and it is the line that the notice and the refusals give. It ends the keeping in that second as the half hour's end would, says so in the window, and whoever comes after it is given the brief whole, with the right word or without.
+
+**It is the driver's line and no order,** as `follow` is: not journaled, not an input. What is done to the station is recorded with the station, so a replay does it again. It is heard only while that very station is kept; any other time the line goes where it always did, and so does the short form, `stand down the captain`, which is the order it always was. A model's order in the same words does not reach it.
+
+### What is not mended, or is a little worse
+
+- **A new chat that shares the running program of an old one** is asked nothing, and is told nothing of the brief unless the owner attaches it. The bridge cannot see that the chat changed. It is so on the trunk.
+- **A session the harbour is asked to start** at a kept station is refused until the station is let go, and the refusal says how.
+- **A model that comes back to a station paused for its silence** finds it paused, and the captain is asked, as today.
+- **A director's seat** through a chat client is as it was, carried fault 389 with it: within five minutes it is taken for the same conversation. It was to be left untouched.
+
+### A save, a load and a replay
+
+The half hour is the desk's and not the game's. A game loaded from a save made meanwhile holds the station for the model that had it, deck and stand-by with it, with no half hour running; that model is given the brief whole. A game in which a station was kept, taken up, kept again and let go replays to its digest by its transcripts and by its acts.
+
+### Tests that changed their meaning, old beside new
+
+| Test | It held | It holds now | What it protected, and whether it still does |
+|---|---|---|---|
+| the client going away (`test_mcp_server.py`; gone) | the station released with a save | `test_kept_seat.py`: kept with a save, then let go after its time with the reason | That a client that goes loses nobody's game and leaves no station held for ever. It does: the save is at once, the letting go after the half hour. |
+| a quick reconnect after a held call (gone) | within five minutes, no brief | the word decides, not the time | That a cut call does not cost the model its brief again. It does, for a model that holds it, however long after within the half hour. It no longer lets anybody off the brief for being quick, and that is right: a new chat was let off too (carried fault 389). |
+| a bridge restarted for the same model | the brief at the first call | asked at the first call, the brief at the second | That a new program at a held station is given the brief, on one seating, and that another model is refused. It does, one call later. |
+| a call whose key is refused, the newer let in by the right word (a new test) | not told by any test | the older is refused, stops, and its closing does nothing to the station | The same as the next line, on the road that is new. |
+| a call whose key is refused | the second program's first call seats it | its second does | That the older program is refused, stops, and does not take the seat back. It does, word for word. |
+| a late call of an earlier seating | the second program's first call seats it | its second does | That it changes nothing of the seating after it. It does. |
+| the bridge over stdio, at its end | the station released | kept, and the page's line says until when | That the real program's end reaches the game and the game is saved. It does. |
+| the tools listed (three places, one of them truth 7-988's test) | ending in `say` | ending in `say`, `take_up` | That the list is this and nothing else. It does. |
+
+**Truth 7-988 has the lead's new words:** "The tool list a chat client's seat is given is the trunk's with `take_up` (package 152), and nothing else added or left out." What it protects, that the list is exact, has not changed, and its test is as exact as it was.
+
+`test_the_word_is_in_no_file_and_no_record` read the files as they lie, and a checkpoint is compressed, so it could not have seen a word there. It opens them now, and there is none.
+
+One more is only read further: a cut call to a tool the bridge does not list is kept whole, now to its last line, which is the word.
+
+### What was tried
+
+35 tests in `tests/test_kept_seat.py` (30 at first; five came with the owner's line and the player's seat); two of them run the real program, with the call cut and the program ended in good order or killed. Eighteen faults planted, one at a time: fifteen were caught at once, and three after the tests were made stronger. **One of those three showed a real fault of mine:** a station stood down while it was kept, and taken again at the terminal, would have been let go when the first half hour ran out. The clock now acts only on the seating it was begun for.
+
+With the mends of consent, of the game in hand and of the word at the consent question: 61 tests more, 96 in all. Each of five bars (left for good, opted out, a no, no record, the owner asks again) is met with nothing, a wrong word, the right word, and the right word from a program that was asked before the bar was there; the answer is compared with that of a door whose closing let the station go. The five answers were also taken from the join itself (7b0066f5) and are the same word for word. Five more faults were planted. Four were caught at once; the fifth, the wider rule of seating undone, only after the tests let the clock run between the two leavings. Fifteen more were planted in what followed, and all were caught. A newcomer at a living door was also compared with the join's answer at a released station: the same five, word for word.
+
+### The harness's page, old beside new
+
+`docs/agents/Harness.md`: the paragraph "A quick reconnect is a cut call" is replaced by "A station is kept for its model when its door closes"; "When Claude Desktop closes" said that the station is released, and says that it is kept for half an hour; "A new chat" said that it "uses the same bridge", and says that it may, and that no word is asked there; the count of tools ("thirteen") is gone. The old words whole are in the commit.
+
+**The player's own seat** is none of the desk's: no word is made for it, no time runs, and no door's closing touches it (a test, at the page and at the prompt). Found beside it and the same on the trunk, reported and not built: a model that comes through a chat client's door is seated at the station the player sits at (carried fault 414). An earlier wording here said that a session the harbour starts is refused there. That was read in the code and not tried, and it is wrong: tried on this branch and on the trunk, the harbour's own check lets such a session through too, because it compares the player's hull with the world and the two are never the same object.
+
+## The owner's line names a station by its own ship (a must of the ships session)
+
+Played by the ships session on 109f645f joined with its tip. Our captain, a model, was kept while on a visit to the X, whose own captain is another model. The game told the owner to type "stand down the captain of the X", and that let go the X's captain, whose door was alive, and left ours held. The line took the ship the man was in, where a station is its ship's post.
+
+**Now** the post and the ship come from `movement.own_post`: "stand down the captain of the Amazon" lets ours go, and an officer who has a prize is let go as her captain. The notice, the half hour's end and the words after the line all name the same post. **Where two ships of one name answer, neither is let go:** the owner is told which there are, whose they are, whether kept or held, and a line for each, by her number. Three tests type back the line that the game itself gave, or gives for each. Three faults planted, all caught.
+
+A station whose post is in the ship that hears the player's orders is let go by the line only while it is kept; otherwise the line is the order it always was. Where the player is a visitor aboard a ship, she hears no order of his, and there the line lets her stations go as it does from home (the ships session's should).
+
+**The false parting** (a must of package 138's builder, in the merged tip): a visiting captain's station let go is said to have parted from the play when the game is replayed. The kept seat reaches it by all three of its ends, played: the half hour, the owner's line, and a no on record. The test is `test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads`, and it is red until the ships session's mend is merged.
+
+## A yes that seats, and is kept (a must of the door's reader)
+
+A model had opted out at one station, and the owner's entry carried `--ask-again`. The question was put on the flag's account, and the answer was then not written beside the leaving. So the model's yes met a failure of the game, nobody was seated, and the next program was asked the same question again, at every start. **It is older than the kept seat:** where the station was closed first and the model left elsewhere after it, the join (7b0066f5) fails in the same way, and the trunk has the same road. The wider rule of seating brought it to two orders more. Now the answer is kept beside the leaving whichever of the two had the question put, as the terminal's door does already. Tested: left there and then closed here, closed here and then left there, left here, and a station held meanwhile; each with the flag and without. Each is asked once, seated, and its next program is asked for the word. What a save holds of it is the act that was always written for an answer ("asked"), in no new form.
+
+Six cases of the kept seat's file were red on Windows, by a slash alone: the refusal of a no names the record's file, and the test put one folder's name for the other with a forward slash. It takes either slash now. The assertion of the words is unchanged: the two answers are the same, word for word.
+
+The half hour's clock does nothing now for a seat that is no longer among the desk's (the journals' reader's should): a stranger's yes takes a held station on the same seating.
+
+## The second join: the ships session's new merged tip (6e2282ca)
+
+Merged by its hash above 109f645f, which the readers have, as 64515f27. No conflict: `harness.py`, `docs/agents/Harness.md` and `tests/test_captain.py` were changed on both sides and joined by themselves. Read beside one another in `harness.py`: their `_sync_captain` in `_reseat_now` tells the rules' captain that the station is held again, and ours gives a captain seated again the ship; and their mend of `core/left_out.py` does not touch the leavings that `harness.seating` reads. What was run on it is in the messages to the lead, and the numbers are written here when the step is named.
+
+## The third join: 29c4e423, with the trunk of stage 2 in it
+
+The ships session's named hash (79eee199 merged with the trunk 7e5ae56e), merged by its hash above 364f8b45. The test of the visiting captain's station, red until this merge, is green in its three cases.
+
+**What crossed, found by the run on 64515f27.** The ships session's line tells a ship's rules' captain that the station is held again; this line gives a captain seated again the ship. An older game had neither. So the act of seating a captain again carries one of two words, or none, and each kind of game is replayed as it was played:
+
+| The act's `note` | The game was played | Replayed |
+|---|---|---|
+| none | before either | the rules' captain goes on commanding, and trading, beside him |
+| "her rules' captain told" (`HER_CAPTAIN_TOLD`) | on the ships session's hash | he is stood in for till his first order; the ship is not given him |
+| "with the ship" (`WITH_THE_SHIP`) | from this package on | he has her from his seating |
+
+Six conflicts, all in `harness.py` at that act and settled so; the trunk brought no other. Played with a real save of each kind, the Speedwell at Falmouth for 1,500 ticks. The two with a word are the same game by transcript, by acts and by checkpoint, with no parting. The one without is as played by its transcript, and parts by its acts, as it does on the trunk.
+
+**Two tests changed.** `test_a_save_from_before_replays_its_captains_seated_again_as_they_were` holds both older kinds now, where it held the first. In the ships session's `test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him` one line reads "seated and not stood in for", by that session's yes: he has the ship. That nothing is bought beside him stands as it did.
+
+**A race in a test of the probe** (`tests/test_door_probe.py`, found by the ships session on Windows). The probe writes an event and, a moment after, the line for the owner; the test read the log between the two and failed where it should have looked again. `last_line` waits now for the owner's line, whole. Only the waiting changed: the log's last line must still be the owner's, and every sentence asked of it is as it was. The probe is not touched.
+
+**Truth 7-999** asks for a ruling on every class: the package's two, `holds.Cuts` and `holds.Hold`, are left off by name. The desk's seat was left off already.
+
+### The runs before the name
+
+On Linux with Python 3.11. The commit named is `d046eeee` with words added to this report and to `docs/agents/Harness.md` (step 4), and nothing else.
+
+| What | On | Result |
+|---|---|---|
+| The 66 files of the door, consent, captains, replays and ships, with their slow tests | 6f30f8a4 | 4,814 collected: 4,813 passed, 1 expected to fail |
+| The trials (`tests/test_trials_144.py`, with its slow tests) | d046eeee | 98 of 98 passed |
+| The guards over the whole tree, by name, truth 7-999 with them | d046eeee | 24 passed |
+| The fast tier, whole, in three parts | d046eeee | 13,746 collected: 13,745 passed, 1 expected to fail, none skipped |
+| Lint and format | d046eeee | clean |
+
+The one expected to fail is the trunk's own mark in `tests/test_agents.py`; this package marks none. Between 6f30f8a4 and d046eeee only the probe's test and this report changed. The third part of the fast tier was cut once by a time limit of the machine it ran on, with no failure to there, and was run again from its start; the number is the second run's.
+
+### Carried fault 414, tried and placed for later
+
+What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
+
+```diff
+diff --git a/freesail/agents/remote.py b/freesail/agents/remote.py
+index 0cd369fb..5dfca991 100644
+--- a/freesail/agents/remote.py
++++ b/freesail/agents/remote.py
+@@ -676,7 +676,8 @@ class Desk:
+     def _check_player_station(parent: World, world: Any, station: str) -> None:
+         player = getattr(parent, "player_seat", None)
+         if player is not None and not player.agent.released:
+-            held = player.world is world and player.station.name == station
++            ours = (world, getattr(world, "own", None))
++            held = player.world in ours and player.station.name == station
+         else:
+             held = world is parent and station == CAPTAIN
+         if held:
+@@ -850,6 +851,12 @@ class Desk:
+                 return self._attach(seat, door, body) | (
+                     {"reconnected": True} if reconnected else {}
+                 )
++            player = getattr(parent, "player_seat", None)
++            if player is not None and not player.agent.released:
++                if player.world in (world, getattr(world, "own", None)) and (
++                    player.station.name == name
++                ):
++                    raise DeskError(409, "This station is held by the player.")
+             # the station's own harness, wherever its person is (package 82b)
+             existing = home_harness(world, name)
+             if existing is not None and not existing.agent.released:
+```

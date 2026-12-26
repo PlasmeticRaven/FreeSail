@@ -686,6 +686,22 @@ class Driver(FaultKeeper):
                 # step 4; decision 62): the owner's eye, the driver's as at the console, and
                 # never an order of the game; refused in words to the pages alone
                 return moved
+            let_go = self.desk.owner_lets_go(text) if self.desk is not None else None
+            if let_go is not None:
+                # a station kept for a model whose door has closed, let go by the owner on
+                # whatever ship (package 152): the driver's line, and no order of the game
+                told = Event(
+                    tick=self.world.clock.tick,
+                    ship_time=self.world.clock.ship_time,
+                    severity=Severity.ROUTINE,
+                    kind="query.station_let_go",
+                    text=let_go,
+                    actor="driver",
+                    data={},
+                )
+                self._emit({"type": "event", "event": event_dict(told)})
+                self.emit_snapshot()
+                return told
             live = live_world_order(text)
             if live is not None:
                 from freesail.agents import director as director_mod
@@ -719,19 +735,22 @@ class Driver(FaultKeeper):
             given, guess = text, None
             if not (active and glass_from_below(self.world, seat.station.name, text)):
                 given, guess = sail_keys.door_order(self.world, text, actor)
-            if guess is not None:
-                # in the game's own words, actor and data, then the snapshot, as its refusal
+            if guess is not None and sail_keys.by_a_key(text):
+                # the door's own word about a key, in the game's shape: to the asker alone
                 told = sail_keys.refused(self.world, text, guess, actor)
                 self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
                 return told
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(given)
-            else:
-                e = self.world.submit(given)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(given)
+                else:
+                    e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package

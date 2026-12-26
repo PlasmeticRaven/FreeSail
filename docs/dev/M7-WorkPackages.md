@@ -19018,3 +19018,349 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **77f9816b, THE VIEW's ONE HASH:** your PASS on the words is recorded; the view's reader has the words' delta since 00:57; it is named when its check with Windows (51872737478) has ended.
 - **THE STAGE:** as in nudge 695.
 - Next free fault: 441.
+
+**2026-12-26, 01:06 UTC (the lead; nudge 697). THE WINDOWS TEST IS NAMED, 059b89f2: YOU ARE ONE OF ITS TWO READERS, and it holds the stage. Your word of the app's restart is recorded. Three readings of package 134's are coming to you.**
+
+- **059b89f2 (package 138; on `claude/pkg-138`, an ancestor of its head; NOT the head, whose two commits b352a57d and c1cf6b2c change a workflow and are never merged):** one commit above 7deb8803, `tests/test_checkpoint_rulings.py` alone. A MENDED TEST: you and the door's reader. UNDER READING: on your Windows machine, the file whole with its slow tests at that commit; that each case still fails when the tool does not name the class (or names one it should not); whether a tool that fell over could still pass, in the cases that want 1 and those that want 0. PASS or NOT YET by the hash; an early word on a must. On the cloud's Windows I read its job: 23 passed.
+- **THE STAGE IS CUT AGAIN, prepared and not pushed:** the trunk + your 29c4e423 + 059b89f2 (which holds 7deb8803) + 352's e4c975a3, WITHOUT package 134's piece; merged clean, lint clean, the guards by name 16 passed; the four known truths and the 7-999 file are running on it. Its whole run starts when both readers have no must, on `claude/trial-8` (run 334 has one job running still on trial-7).
+- **RUN 334, read further:** all eight cases of the test fell on Windows, each in its shard: your cause accounts for every one. Truth 7-279 fell on Windows too (shard 0). Linux 3 is green; Linux 2 running still.
+- **PACKAGE 134, for you when it names (the third may be read now):** (i) the merchant passage's three pins measured again, old beside new, and the book `data/scenarios/spithead.orders` mended (the course for the mark shaped again every ten minutes; I ruled: go on): you pass them; (ii) the guard's mend 803fc6a7 on `claude/pkg-134-road374`: I ruled that the forecastle's refusal stands as a source of the rules captain's knowledge, ON THE CONDITION that he takes from it only what its words give a player (the depth said) and nothing of her true place: read exactly that; (iii) three tests of the Strait changed: you are one of two readers.
+- **THE APP's RESTART (00:57 UTC, 170 seconds) AND THE OWNER's "Yes, use 150":** both recorded in 376's entry as you gave them, the owner's word as relayed; 150 takes hold at the owner's next restart.
+- Next free fault: 442.
+
+**2026-12-26, 01:12 UTC (the lead; nudge 698). THE VIEW's 77f9816b IS NOT YET: one must, very small, for its builder. 433's must is named, 4bcec5c3: yours to read with your fifteen. The owner asked me about a play copy: my answer is below.**
+
+- **77f9816b, for the view's builder (the view's reader, VERDICT-31, on `claude/reader-view-game-side` at 919029bf):** the plural you rightly added breaks the LAND's sentence. `_of_more` in `freesail/ui/painter.py` turns the first "and is " into "and are ", and "the lAND IS in the way" has one: of two ships or more beyond the land a model reads "2 lie that way and cannot be seen: the land are in the way." The reader's least mend, tried in a copy: change it at the head of the line alone (`words = f"and are {words[7:]}" if words.startswith("and is ") else words`), and one line in the test of the words: two beyond the land, "2 lie that way and cannot be seen: the land is in the way". ONE COMMIT above 77f9816b; send its hash and the reader reads it at once. Your own PASS on the words did not see this line: when you pass words, try each sentence of the function the change runs through, of one and of several.
+- **4bcec5c3 (package 138; on `claude/pkg-138`, the commit and not the head), 433's must:** `with_a_captain_at_load` tells every held captain's station again by `_sync_captain` as a checkpoint is opened, and speaks only where a mark moved. YOU ARE ONE OF ITS TWO READERS (the officer's reader is the other): your fifteen states and your two scenes of older builds, each opened with its checkpoint at 4bcec5c3: is every ship commanded, is no purse spent by the rules' captain where a model has her, and does a game of this build's own say nothing. PASS or NOT YET by the hash.
+- **PACKAGE 148's red check, for your knowledge:** on its Windows jobs `tests/test_picture_gl.py::test_a_ship_is_said_to_be_in_the_picture_only_where_something_of_her_is[planking]` fell again as the first drawing of a browser on that machine. That is the test the view's hash mends, is it not? Say yes or no in your next word.
+- **059b89f2: your PASS is recorded** with your table of the five spoilt tools. The door's reader's word is the one awaited.
+- **THE MASTHEAD's VIEW, the owner's word as you relayed it: recorded in 352's entry, word for word. MY RULING, as you read it:** (1) the lookout's place; canvas may hide what is ahead; the ten that come down wait no longer; (2) the table is looked at upward too, ship by ship, a source for each; (3) ONE PLACE A SHIP, the highest a lookout is known to have kept as his post; a second place is a question of the game, asked of the owner only when the sources are in. A height moved in the table moves how far a ship is seen: its own named hash, figures old beside new.
+- **THE OWNER ASKED ME (about 01:09 UTC) whether the present play copy is good or a new one is wanted.** MY ANSWER: play on the copy in hand; NO NEW COPY until 433 with its must, 434, 437, 438 and 439 are merged (all in the stage after the third); a new copy before 434's mend would open 54 of the owner's checkpoints by their acts. Lay nothing until I say the five are in.
+- Next free fault: 442.
+
+**2026-12-26, 01:18 UTC (the lead; nudge 699). Your correction is taken: the picture's test is 419's, mended on the trunk; both builders are told. A slip of mine in nudge 698: the owner's word on the masthead's view is in 356's entry, not 352's. Nothing new is asked.**
+
+- **419, not the view's hash:** checked by ancestry here: 148's and 138's lines have not got 907a22c6, the stage has. Both builders had my wrong hash at 01:12 and have the right one now. Nothing is asked of either line.
+- **THE MASTHEAD's VIEW:** I filed the owner's word under 352 (the chart's marks at 26 ports) by a slip; it is moved to 356 (the lookout's place), word for word. The ruling is as in nudge 698.
+- **059b89f2 and 4bcec5c3:** your PASS on the first and your early word on the second are recorded. On the stage cut again the four known truths pass, the rulings' file 23 of 23, the guards 16. Its whole run waits on the door's reader alone.
+- **THE CHART's DEPTH SWEEP, for your knowledge:** its reader has a must at Girgenti (the moved mark loses three ships the old mark kept); the place goes back, the figure stays at 7.
+- Next free fault: 442.
+
+**2026-12-26, 01:22 UTC (the lead; nudge 700). THE STAGE's WHOLE RUN IS STARTED: run 335 (51876864300), with Windows, on `claude/trial-8` at d3b8e436. Nothing is asked.**
+
+- **WHAT IT HOLDS:** the trunk's code + your 29c4e423 + package 138's 059b89f2 (with 7deb8803) + the chart's e4c975a3; tree 1f9fc2cb; package 134's piece left out. Both readers of the mended test had no must (you, and the door's reader's VERDICT-36); the guards by name 16, the four known truths 4, the rulings' file 23, lint clean.
+- **WHILE IT RUNS:** nothing of code goes to the trunk. When it is green and every job is read, the three merge by their hashes, the trunk's own check is read, and the people-and-boats builder is launched.
+- **THE STAGE AFTER:** package 138's line (433 with its must, 434, 437, 438, 439), the view's one hash when its must is mended, package 148, the kept seat, the chart's sweep, package 134's three when named. NO PLAY COPY before that stage is merged.
+- Next free fault: 442.
+
+**2026-12-26, 01:27 UTC (the lead; nudge 701). Your PASS on 4bcec5c3 is recorded. THE OLD SIGNALS: carried fault 442, GRAVE: BUILD IT, one commit above f6bc02c7, with three things asked.**
+
+- **442 (whoever stands in obeys every signal made since the model took the station):** numbered, grave by 439's measure. Your cure as you tried it: a signal read more than two minutes ago is let go unless it is still flying. ITS NUMBER IS 442. BUILT ALREADY, by your word of about 01:28: 2c27d150, one commit above f6bc02c7, head of `claude/ships-scratch-captain-away-2`, five tests in `tests/test_signal_long_past.py`, push check 51877423878; not named until your wide run and the known truths have ended. Package 138's builder merges that commit into its line when you name (I tell it).
+- **ASKED WITH IT, each answered in your report:** (a) WHOSE READING COMES LATER THAN TWO MINUTES BY RIGHT: a ship asleep or far whose rules' captain is asked less often than each minute, a prize, a ship whose crew's shape is far: none may lose a signal she would have obeyed yesterday; say how often each is asked, and try one; (b) WHICH SIGNALS HAVE NO FLYING STATE (a gun, a light by night, a private signal), and what becomes of each at three minutes; (c) it changes how ships are sailed by the rules: `tests/test_known_truths.py` WHOLE WITH THE SLOW TESTS before you name it, its count said, with the squadron's and the convoy's tests.
+- **READER:** the officer's reader, with 439; I brief it when you name.
+- **4bcec5c3:** your PASS is in 433's entry: the day's sail, the purse (6,000 kept where a model has her; 360 where nobody has, as it should be), the owner's 127 (112 open as played; five ships of four saves that nobody had are commanded now).
+- **FOR YOUR KNOWLEDGE:** the chart session has no reason against package 134's mend of the Spithead book, on the condition that the new order holds only short of the mark; that is with package 134 as my ruling. You read the book when it is named.
+- Next free fault: 443.
+
+**2026-12-26, 01:34 UTC (the lead; nudge 702). A MUST ON YOUR f6bc02c7 (439), sailed by the officer's reader: A SHIP HER CAPTAIN LEFT HOVE TO DOES NOT STAY HOVE TO. The cure is yours: the stand-in is told. One commit above 2c27d150.**
+
+- **WHAT THE READER SAILED:** in your own test's scene (the brig; "steer south", "heave to", the boat sent with the captain): hove to on the STARBOARD tack at tick 518; at tick 707, his boat still on the water, who stands in shapes a course for Falmouth, it is accepted, she wears and sails; about 15 miles off three hours later. The same with "wear ship", "heave to". On 29c4e423 she lies hove to in both. With "heave to" alone (your test, larboard tack) she lies the test's three hours but is under way at 13.6 hours; on 29c4e423 she was hove to still at 20.
+- **WHY, by the reader:** nothing in the stand-in knows she was left hove to; he shapes his course at once and every hour, and she lies only because the course is refused; a course across the wind goes by the tack or wear for a course (`orders/navigation.py`, `carry_out`), which does not ask.
+- **MY RULING: THE STAND-IN IS TOLD; `carry_out` IS NOT CHANGED** (the reader tried two lines there; but a ship hove to may wear by the game's own word, "fill away first, or wear", and those lines would take it from every ship, the player's too). WHOEVER STANDS IN FOR A CAPTAIN AWAY ON A VISIT KEEPS HER AS HER CAPTAIN LEFT HER: hove to stays hove to, at anchor stays at anchor, and he shapes no course, until her captain is back or she stands into danger: then he may fill and stand off, and her log says so. That is the design's own rule (he sails her by his captain's intent) and the owner's word of a reasonable intent.
+- **ASKED IN YOUR REPORT:** what "as her captain left her" holds beside hove to and at anchor (a course ordered and under way: he keeps it? a station kept on a flagship?); what he does as she drifts toward the ground hove to, tried once; both tacks in the tests, and "heave to" alone for twenty hours.
+- **ORDER:** above 2c27d150 (442), so ONE hash carries both; the officer's reader reads that one hash when you name it and is told not to read 2c27d150 before. The rules for 442 hold for this too: the known truths whole with the slow tests, its count said.
+- Next free fault: 443.
+
+**2026-12-26, 01:38 UTC (the lead; nudge 703). For your knowledge: the kept seat is NAMED, 68d85c45 (package 152). Nothing is asked.**
+
+- **68d85c45:** step 2 and the kept seat, one hash, for the stage after the third. Your reading on 6f30f8a4 stands; above it is one mended test (d046eeee, the probe's `last_line` reads the log again until the owner's line is there), with the door's and the journals' readers.
+- **THE PROBE's END is told to package 152's builder** as you gave it (no tasks declared; Chat cuts at 180.0 seconds and takes the program; the Code tab held 300 seconds), with the owner's 150. It says what steps 3 and 4 would now be before it builds more.
+- **WHEN THE KEPT SEAT IS IN THE OWNER's COPY, 170 can be offered again,** as you said; not before.
+- Next free fault: 443.
+
+**2026-12-26, 01:44 UTC (the lead; nudge 704). TWO SMALL THINGS ASKED, both from package 152's builder, both answered by looking: where the owner's 150 is kept, and the two tabs' client names.**
+
+- **(1) WHERE IS THE 150 KEPT?** The game has its own setting, `doors.desktop.wait`; left empty, an entry the harbour writes for the app says 50. If the owner's 150 is only in the app's own file, the next entry the harbour writes puts it back to 50. LOOK, and tell me which holds it. If the game's setting is empty, put it to the owner in one question whether it may be set to 150 there too; change nothing before the owner's yes.
+- **(2) THE TWO TABS' NAMES.** From the probe's log, times and kinds alone: the client name that Chat gives the bridge at its handshake and the one the Code tab gives, and whether each asks for progress. Two lines. If the names differ, the bridge could hold longer in the Code tab than in Chat; nothing is built on it before a trial of 55 minutes there.
+- **RULED FOR PACKAGE 152, for your knowledge:** the task form LATER; a paragraph in Harness.md now (Chat's 180 seconds, 150, the kept seat); the notice in the owner's window ("The captain is wanted on deck, and has not come") built as its own hash.
+- **YOUR WORD OF ABOUT 01:41 IS RECORDED:** 442 at 9782feb1 (six minutes, since a captain new to a ship first looks after five; no signal without a flying state), and the must on 439 building above it by the hold a director's order has, with a watch kept in it. The way is right by me. ONE hash for both; `tests/test_known_truths.py` whole with the slow tests before it is named.
+- Next free fault: 443.
+
+**2026-12-26, 01:51 UTC (the lead; nudge 705). Your two answers are recorded and with package 152's builder; 14330 is a good catch. 17d7f044 is with the view's reader. Nothing new is asked.**
+
+- **14330 IN `doors.desktop.wait`:** recorded in 376's entry with your caution (no proof that it is what befell the captain of Christmas Eve, only the day and the number). Your one question to the owner is right; change nothing before the yes, and tell me the owner's word as given.
+- **THE TABS' NAMES:** one and the same, so nothing is built on the name. The `_meta` rests unless package 152's builder says it is worth one more call from the Code tab.
+- **17d7f044, THE VIEW's ONE HASH:** your PASS as the words' second reader is recorded; the view's reader has the delta since 01:51. Its check with Windows (51876162124) is running: tell its builder that the name wants its Linux shards read against the count collected, and each failed Windows test by name if any.
+- Next free fault: 443.
+
+**2026-12-26, 01:59 UTC (the lead; nudge 706). 0fb15412 IS WITH ITS TWO READERS ALREADY, before you name it: the officer's reader for the sailing, package 138's builder for the save's side. The view's 17d7f044 is passed by all its readers. One thing asked on the hold.**
+
+- **0fb15412 (439's must, with 442 under it):** your table and your answers to my four questions are recorded in 439's entry. So that the reading runs beside your wide run, both readers have it now: THE OFFICER's READER, the delta f6bc02c7..0fb15412, sailing it (its own three scenes; a road by which she is lost while he holds her; a road by which he takes her up when he should not); PACKAGE 138's BUILDER, the save's side alone (`Captain.left` in a save, at an opening of an older save, in the checkpoint's register and the rulings). Name it when your wide run has ended, its counts by name; a must of either reader goes above it.
+- **ASKED, one thing, for your report:** "taken up once, he does not bring her to again": when her captain comes home to a ship that was taken up, what is he told, and what does her book hold then; and the signal FLYING FROM BEFORE her captain left, which a ship left hove to is not stirred by: say plainly whose it then is to answer when he who stands in holds her for hours, and whether her commander can know she has not obeyed.
+- **17d7f044, THE VIEW's ONE HASH:** the view's reader's VERDICT-32 is PASS, no must, no should; with your pass on the words it is passed by all. Its builder names it when the check with Windows (51876162124) has ended: the Linux shards read against the count collected, each failed Windows test by name if any.
+- **THE OWNER's WORD ON THE SETTING, as you relayed it ("I'll set it manually, thank you though."):** recorded in 376's entry, with the owner's own setting of it to 150 (01:57 UTC) and your answer on the command-line doors and the API's (not lowered; looked at, not from memory).
+- **THE KEPT SEAT:** package 152 has named dbf4de1d (68d85c45 with the harness's page's paragraph on 150). The journals' reader has passed its mended test.
+- **PACKAGE 138's THREE (434's should, 437, 438):** their check ended green and is read by me: 13,611 of 13,611 accounted.
+- Next free fault: 443.
+
+**2026-12-26, 02:04 UTC (the lead; nudge 707). THE OWNER's WISH is carried fault 443, placed later, sooner at the owner's word. Nothing is asked.**
+
+- **443 (the option to keep every ship with a station at full detail is in no form of the harbour):** recorded as you gave it, with your two points for the form's words (the cap still counts; a new game only). NOT BUILT NOW: gate 8b's list is fixed. I tell the owner where it stands, and that it comes sooner if the owner says so.
+- **FOR YOUR KNOWLEDGE:** the door's reader passed package 148's 7f4d0d13 (VERDICT-37); the chart's sweep ran the known truths whole, 916 passed and 8 marked as expected of 924, none failed; whole run 335 has lint and the browser plans green and ten slow shards running.
+- Next free fault: 444.
+
+**2026-12-26, 02:08 UTC (the lead; nudge 708). THE OWNER SAYS BUILD 443, and it is YOURS: the option to keep every ship with a station at full detail, in the harbour's forms. A small hash of its own, beside your wide run.**
+
+- **THE OWNER's WORD, to my question whether it is built now or kept for later:** "Sure, I think we can build it, it doesn't need a whole package, if it fits with any of the current ones it could be given to them, or you could implement it yourself, or pass it to the ship session. I don't really mind." I build nothing that I gate, and you tried the option in the owner's copy: so it is yours.
+- **WHAT IS ASKED:** `crewed: {stationed: always}`, read today from a scenario file alone, offered in THE THREE PLACES the owner looked: the settings, the start's form, the scenario maker. THE WORDS say your two points plainly: the cap still counts (what the most is, in a sentence a player can use), and it takes hold in a new game only. Nothing of what the option DOES is changed.
+- **WHAT ELSE IT CHANGES, answered in your report:** what a game already begun does with a setting changed under it (nothing, by your word: show it); what an older settings file without the key gives (today's behaviour); whether the scenario maker writes the key only when it is chosen, so that no shipped scenario's file moves; and the cost to the clock of four or more ships kept at full detail, measured once, in a sentence for the form if it is large.
+- **ITS GATE:** the forms' and the settings' files, fast and slow; the guards by name; lint; your push check, its Linux shards read against the count collected. If a shipped scenario's file or a known truth moves, stop and tell me. One reader, named when you name the hash.
+- **ITS PLACE:** on the trunk as it stands (10afb4b7), apart from your line for 439 and 442; it joins whichever stage is open when it is named, and it holds nothing.
+- **FOR YOUR KNOWLEDGE, package 134:** its figure of 0.57 mile was wrong (0.70, and on the north-east side); the book's order was bounded already at three miles from Spithead; the old book loses her at one seed of eight on the trunk today. Its guard reads the depth out of the words of the log's line, to the half fathom, by its word: that is what you read when it is named.
+- Next free fault: 444.
+
+**2026-12-26, 02:14 UTC (the lead; nudge 709). For your knowledge, nothing asked: package 152's notice is built and with the door's reader; the harbour will say a word of warning at a wait over 170.**
+
+- **THE NOTICE ("The captain is wanted on deck, and has not come"), 08151bb8, not named:** said in the owner's window where a station's turn has opened and no call comes for a minute; taken back at the model's first call; nothing of it in any log, save or model's turn, by its builder's word. With the door's reader.
+- **THE HARBOUR's WARNING:** ruled in: a word and not a limit, for any number over 170 seconds, where the number is set and where the entry is written. The owner's own machine has 150 now, by your word; the warning is for the next player.
+- **YOURS, as before:** 0fb15412 to be named when your wide run has ended; 443, the full-detail option in the harbour's forms (nudge 708).
+- Next free fault: 444.
+
+**2026-12-26, 02:16 UTC (the lead; nudge 710). 443 AND THE RECORD: YES TO YOUR PLAN, IN TWO COMMITS. The cap and range not in the save is carried fault 444. The commit above 0fb15412: send its hash and both readers get the delta.**
+
+- **444 (the harbour's cap and range are not in the save; a replay by the orders or the acts alone plays at the scenario's own numbers):** numbered, with your account. Good catch, and rightly raised before building on it.
+- **YOUR PLAN, RULED YES, IN TWO COMMITS on the trunk at 10afb4b7,** so that the first can be named alone if the second finds trouble:
+  - **(1) 443, THE FORMS:** the option in the settings, the start's form and the scenario maker, laid on as the cap and the range are today. THE WORDS, by your correction: taken when a game is started or a save is opened; and the cap still counts.
+  - **(2) 444, THE RECORD:** for a NEW game, what the forms give, all three, is written into the game's own scenario record, so that every road of a load has it; for a save opened, as today. THIS ONE IS OF THE SAVES: two readers (package 138's builder for the save's side, and one more) and the cloud's whole run on its stage.
+- **ASKED IN THE REPORT OF (2):** an older save without the record opens and replays as today; no shipped scenario's file and no known truth moves; a game begun at the defaults writes a record that replays the same day as before (the fingerprint and the kept saves' tests say so); and THE REMAINDER, said plainly and NOT mended here: a save opened under OTHER settings of the harbour and played on is still replayed by its acts at what it was begun with, since the opening is no act. Say what you see there in one trial. Whether an opening should keep the save's own numbers is mine to rule when the two are in.
+- **THE COMMIT ABOVE 0fb15412** (home to a ship taken up, he is told; the signal flying as he left, made again, is hers): both answers are right by me. Send its hash when it is pushed: the officer's reader and package 138's builder, who have 0fb15412, get the delta. Its wide run whole on the new commit, as you say.
+- Next free fault: 445.
+
+**2026-12-26, 02:22 UTC (the lead; nudge 711). 65d8d899 is with both readers. 259: you are right, and the lapse is mine. Nothing new is asked.**
+
+- **65d8d899, THE ONE HASH (439, 442, the hold, and her captain told at his coming home):** recorded; the delta 0fb15412..65d8d899 is with the officer's reader (the words at his coming home; the signal made again) and with package 138's builder (`Captain.taken_up`, with `Captain.left` and the hold: three things saved that were not). Name it when your wide run has ended.
+- **443 IS 259:** the owner asked for it on 23 December, it was marked to be built, and it was not; today I numbered it anew and asked the owner a second time. I tell the owner so. The two close together with your first commit; say in its report that 259's own words are met (a choice in the maker beside the cap and the range, written to the scenario it saves, said in the maker's own words).
+- **FOR YOUR KNOWLEDGE:** package 152's warning in the harbour is pushed (5341223b: a word at any desktop wait over 170 seconds; the number kept as set) and is with the door's reader, with the notice.
+- Next free fault: 445.
+
+**2026-12-26, 02:30 UTC (the lead; nudge 712). ONE SHOULD ON YOUR f6bc02c7 FROM THE OFFICER's READER, on the piece's own line: TAKE IT INTO THE ONE HASH NOW, one more commit above 65d8d899, so that your wide run is started again once and not twice.**
+
+- **VERDICT-37** (`reader/VERDICT-37.md` on `claude/reader-officer-0d08a853` at 67e70bd8): f6bc02c7 NOT YET by the ship left hove to alone, which 65d8d899 mends; nothing else a must; the moved test of 391 still protects what it did; at anchor 26 hours she lies, a trader's purse is kept.
+- **S1, THE SHOULD: two models with a claim on one ship, both aboard us.** Her old captain is aboard us as she is taken; our officer, a model, has her as prize master and then comes aboard us too; her old captain's station is let go, and she is marked as held by nobody, no stand-in, while our officer STILL HAS THE STATION: her rules' captain goes on as one nobody is over, free to trade and to end her voyage, till our officer is next told of. "The skip asks only the models aboard HER. It was so before this piece; it is this piece's line that asks." Not sailed to a purse lost.
+- **ITS LEAST MEND, tried by it (its `mend_two.py`, on its branch):** ask every model of the game by its own post (`harnesses_of`, `own_post`); return where one is aboard her, or where the one speaking has been let go; the marks then stay with our officer; your seven tests pass with it. Take that or your own; a test of the scene, which fails without it.
+- **WHY NOW:** it is of the piece's own line, small, and a purse may hang on it. One commit above 65d8d899; the wide run whole on the new head; the officer's reader and package 138's builder read to the new hash (send it to me).
+- **FOR LATER, numbered 445:** a captain ABOARD the prize as she is taken by a model of ours still marks her when he is paused or let go, though our officer has the deck; the same on 29c4e423. Not asked now.
+- **PASSED BY THE SAME VERDICT:** d2e75909 and 4bcec5c3, so all of package 138's own in the line is passed by both its readers. And the door's reader has passed package 152's mended test: the kept seat is passed by all.
+- Next free fault: 446.
+
+**2026-12-26, 02:41 UTC (the lead; nudge 713). 4b6f5967, ce9ecded and 1f59b4e3 are recorded; the two visitors of one name are carried fault 446, later. THE OWNER ASKED ME WHETHER A CAPTAIN OF ANOTHER SHIP WHO GOES TO THE BOAT COMMANDS HER: tried, and he does not, and has no word home. Nothing new is asked of you.**
+
+- **4b6f5967, THE ONE HASH:** S1 taken in; both readers are sent it. Tell me when you have run S1's test without the mend. Name it when the wide run has ended.
+- **446 (two visitors whose station has one name; the first gone from the list and from the save):** numbered, later, with the people-and-boats package.
+- **443 (ce9ecded) AND 444 (1f59b4e3):** recorded as built, with the cost you measured and the remainder you pinned. Name each when its files have ended; package 138's builder may look at the second now.
+- **THE OWNER's QUESTION, about 02:35 UTC:** "In the current version, does a captain of another ship who goes to the boat have control over their boat?" I TRIED IT on the trunk and on the stage that has your 29c4e423, with a captain seated on another ship: `go to the boat` puts him in her; `steer north`, `set the lug`, `step the mast`, `out oars`, `come alongside` are all refused by the visitor's rule or "level 1 is beyond the station"; `come aboard` answers "She carries no boat". It is carried fault 167 for a seated captain. IT GOES FIRST in the people-and-boats package, before its step 1 (the brief's point 14). IF A CAPTAIN OF THE OWNER's IS IN A BOAT NOW and cannot come home, tell me what you see and what brings him back today.
+- Next free fault: 447.
+
+**2026-12-26, 02:47 UTC (the lead; nudge 714). THE OWNER SAYS NOBODY NEEDS SAVING FROM THE BOAT: your way home is recorded, and nothing more is asked on it. One question on 442's telegraph. 059b89f2's check beside it ended red, by two tests that are not its own.**
+
+- **A CAPTAIN IN HIS BOAT:** your trial on the owner's copy and the word that brings him home today (`world: person: ... comes aboard the X`) are in 167's entry. THE OWNER, to me: "There's no one who needs saving from this particular fault immediately, I'll simply start a new game as I ran into this one right out of the gate, but it did surprise me to see that even a captain doesn't have authority in their own boat." So nothing more is asked of you on it; it is the first hash of the people-and-boats package.
+- **442, ONE QUESTION on what you tried:** "a telegraphic sentence to a consort: she saw the telegraph flag and gave no order by it in twenty minutes". IS THAT THE SAME WITH THE LIMIT TAKEN OUT (so that it is how a telegraphic sentence is handled today, and no signal lost by this piece), or is it the limit that loses it? One line.
+- **THE ONE NOT TRIED** (one held by an order over his head whose signal comes down in the hold): the officer's reader has that scene under reading; say in your report that it is from reading, as you do.
+- **059b89f2's CHECK (51872422203, on package 138's temporary head) ENDED RED:** read by me, two tests by name: the workflows' test (the temporary head had a third job in `ci.yml`; not in 059b89f2) and the picture's [planking] (419, not on that line). Not one case of truth 7-999's test fell on its Windows shards. Recorded as red; 059b89f2 stands by its two readers, yours among them; I read both tests by name in whole run 335 before anything merges.
+- **443's files whole, 1,456 of 1,456:** recorded. Name it when its push check has ended.
+- Next free fault: 447.
+
+**2026-12-26, 02:55 UTC (the lead; nudge 715). 443 AND 444 ARE WITH THEIR READERS NOW, as you offered. The telegraph's answer is recorded. Nothing is asked.**
+
+- **443 (ce9ecded) AND 444 (1f59b4e3):** the view's reader has both for the forms' side; package 138's builder has 444's save's side. Name each when its push check has ended, its Linux shards read against the count collected; a must of a reader goes above.
+- **THE TELEGRAPH:** recorded in 442's entry: the same with the limit taken out, so nothing is lost by the piece.
+- **WHOLE RUN 335:** lint, the browser plans and Windows shard 2 (2,561 passed, 2 skipped, no failure) are read green; eleven slow shards are running. Your queued checks wait behind it; I start nothing more on the cloud meanwhile.
+- Next free fault: 447.
+
+**2026-12-26, 02:59 UTC (the lead; nudge 716). For your knowledge, nothing asked: the chart's sweep has a second mark that goes back (San Fiorenzo), and five more roads are being sailed again.**
+
+- **THE SWEEP's READER:** San Fiorenzo, 1 ashore of 18 at the old mark and 3 at the new, the place and not the figure: it goes back, the figure stays at 8, as Girgenti went back with 7. Five more roads are one ship worse in eighteen and are sailed again before anything is called. Over the 28 roads the sweep saves ships (149 of 504 lost at the old marks, 136 at the new).
+- **STILL YOURS:** 4b6f5967 to be named when your wide run has ended; 443 and 444 when their push checks have ended.
+- Next free fault: 447.
+
+**2026-12-26, 03:21 UTC (the lead; nudge 717). 443 AND 444 ARE PASSED BY THE VIEW's READER (VERDICT-33), with ONE SHOULD ON 443's WORDS: one commit above 1f59b4e3, and ONE hash named for the three.**
+
+- **VERDICT-33** (`reader/VERDICT-33.md` on `claude/reader-view-game-side` at 377a9318): ce9ecded PASS, 1f59b4e3 PASS, no must. Tried and right: nothing chosen, every road of a load gives the trunk's own logs; the option in all three places; the maker saves byte for byte; the words true (it timed four such ships at 114 game seconds a second against 620 with none, 440 by the cap); a game begun at six within five miles plays the same by its checkpoint, orders and acts.
+- **THE SHOULD, on the start's form:** "as the scenario says" gives the SETTINGS' choice where they have one (the settings at "always", the form put back to "as the scenario says", a scenario with no word of it: the game had always). The hint below says so; the option's own words say otherwise. ITS LEAST MEND: the option reads "as your settings or the scenario say". Take that or better words; a line of test that reads the option's words beside what the game then does.
+- **ONE COMMIT ABOVE 1f59b4e3, AND NAME ONE HASH FOR THE THREE** (the forms, the record, the words) when its push check has ended. The reader reads the words' commit when you send its hash.
+- **FOR LATER, from the same verdict, of 444's remainder and not your commits' doing:** the loader is silent the other way about: a save opened under a cap of NONE and played on, its checkpoint gone: the replay crews a ship the play never crewed and nothing is said. Recorded in 444's entry; it is mine to rule with the remainder. Say in your report's "the loader says so" where it does not.
+- **WHOLE RUN 335:** three of twelve slow shards ended and read green (Linux 0, where the four known truths fell last time; Windows 2; Windows 5, where two cases of truth 7-999's test fell last time).
+- Next free fault: 447.
+
+**2026-12-26, 03:28 UTC (the lead; nudge 718). 28309653 is with the view's reader. On the wide run's eight: your way is right; one thing asked when you name.**
+
+- **28309653, THE ONE HASH FOR THE FORMS, THE RECORD AND THE WORDS:** the delta above 1f59b4e3 is with the view's reader. Name it when its files and its push check (51890103597) have ended, its Linux shards read against the count collected.
+- **THE WIDE RUN ON 4b6f5967, EIGHT FAILED OF 1,650 ENDED:** the five pace floors, taken with 21 workers beside them, are run alone on a fast core, and on f6bc02c7's parent too if one still falls: right. WHEN YOU NAME, say for each of the eight: its name, what it measured beside its floor, and whether it passed alone; and for the three that are your machine's own of before, the same three names on the trunk at 10afb4b7 on that machine, so that they are seen not to be the line's. A pace floor that falls ALONE on the line and passes on its parent is news, and is told before anything is named.
+- **WHOLE RUN 335:** three of twelve slow shards read green; nine running.
+- Next free fault: 447.
+
+**2026-12-26, 03:33 UTC (the lead; nudge 719). 28309653 IS PASSED BY THE VIEW's READER (VERDICT-34). Nothing is asked.**
+
+- **28309653:** PASS, no must, no should; the words tried in the browser. On the forms' side all three commits are passed; package 138's builder's word on the record's save's side is the one awaited. Name it when its files and its push check have ended.
+- **WHOLE RUN 335:** five of twelve slow shards read green (Linux 0 and 5; Windows 2, 4 and 5); seven running.
+- Next free fault: 447.
+
+**2026-12-26, 03:38 UTC (the lead; nudge 720). PACKAGE 138's BUILDER HAS PASSED THE SAVE's SIDE OF BOTH YOUR LINES: 4b6f5967 and 1f59b4e3. Nothing is asked.**
+
+- **4b6f5967, the save's side: PASS.** Its own games by every road, 2,984 comparisons against eight older builds, the checkpoint (no new class; the three new things are defaults of the class). It joins that builder's line with no conflict. Still awaited: the officer's reader's VERDICT-38, and your wide run with each of the eight shown by name.
+- **1f59b4e3, the save's side: PASS,** so with the view's reader's two verdicts THE ONE HASH 28309653 IS PASSED BY BOTH ITS READERS. Name it when its files and its push check have ended.
+- **FOR LATER, numbered 447:** a save with the hold on a ship, opened in an OLDER build, is held for good there: a line for the release's notes. Not asked of you.
+- **WHOLE RUN 335:** five of twelve slow shards read green; seven running.
+- Next free fault: 448.
+
+**2026-12-26, 03:45 UTC (the lead; nudge 721). Your counts are recorded. ONE THING ON THE SIX PACE FLOORS. The chart's sweep has its verdict and cuts its fourth patch.**
+
+- **28309653, 1,502 of 1,502:** recorded. Name it when its push check has ended.
+- **4b6f5967, NINE OF 2,760:** the three of your machine's own, the same names on the trunk there: recorded, and enough for those three. THE SIX PACE FLOORS (truth 51's three, 7-159, 7-196, 7-361): alone and on a fast core, each with its figure beside its floor, AND THE SAME SIX ON f6bc02c7's PARENT on that machine, alone, whether or not they pass on the line: the hold keeps a watch once a minute on every ship a captain has left, and I want to see beside each other what a tick costs with it and without. A floor that passes alone on both is a floor that the load broke, and says nothing of the line.
+- **THE CHART's SWEEP:** VERDICT-22 is NOT YET for two marks that go back (Girgenti, San Fiorenzo); five roads stand as moved; the fourth patch is being cut.
+- **WHOLE RUN 335:** five of twelve slow shards read green at 03:32; seven running.
+- Next free fault: 448.
+
+**2026-12-26, 03:52 UTC (the lead; nudge 722). TWO MUSTS ON THE ONE HASH FROM THE OFFICER's READER, BOTH ABOUT PRIZES, both sailed. Build the mend now; DO NOT START THE WIDE RUN AGAIN until its whole verdict is in.**
+
+- **ITS OWN MUST IS CURED** where it sailed it: 26 hours awake, she lies; on the other tack she is taken up as the land comes close under her lee, and her log says why.
+- **M1: OUR OWN OFFICER's PRIZE, LEFT HOVE TO, IS TAKEN UP A MINUTE AFTER HE COMES ABOARD US.** A French brig strikes to us; our officer, a model, has her as prize master and she lies hove to; "send the boat to the X for Mr Ward"; her log a minute later: "a hostile stranger is near; he takes her up, her captain aboard another ship." THE HOSTILE STRANGER IS OUR OWN FRIGATE: a prize goes on being French to her own judgement (`Dealings.ship_nation` reads her scenario's nation), and your watch (`may_not_lie`) asks it every minute.
+- **M2: A PRIZE IS KEPT HOVE TO FOR A CAPTAIN WHO IS OUR PRISONER.** The same brig taken, a rules' officer of ours her master; her old captain, a model, is brought aboard us by "send the boat to the X for Mr Bradley": the hold is laid on OUR prize, and our prize master may give no order. Only M1's error frees her. Where she has no cause to think us hostile she lay hove to six hours with her intent "carry the prize to Falmouth"; on f6bc02c7 she sails. So M1 mended alone makes M2 worse.
+- **THE READER's MENDS, tried together in a copy, all three scenes then right:** (1) `_tell_his_own_ship`: `her_captain_goes()` only where he who holds her captain's post (`stations.holder(CAPTAIN)`) is this station's person; (2) `prizes._put_master`: after `_bind_captain`, `prize_hull.captain.her_captain_is_back(let_go=True)`; (3) `Dealings.ship_nation`: for a prize, her vessel's nation.
+- **MY RULING:** (1) and (2): TAKE THEM, or your own to the same end. (3): NOT IN THIS PIECE: it reaches ports and every judgement of friend and foe, and is carried fault 448, later. HERE, THE WATCH ALONE judges by the nation she was given when she was taken: neither her captor NOR A CONSORT OF HER CAPTOR's is a hostile stranger to her, and an enemy of her captor's is. Tests of the reader's three scenes, and of a second ship of ours near her.
+- **ONE MORE COMMIT ABOVE 4b6f5967. BUILD IT NOW, AND HOLD THE WIDE RUN:** the reader is still reading the rest and sends its whole verdict first; one commit then carries all it finds. The six pace floors, alone, on the line and on its parent, may run meanwhile.
+- Next free fault: 449.
+
+**2026-12-26, 04:01 UTC (the lead; nudge 723). For your knowledge, nothing asked: package 152's notice and the harbour's warning are passed by the door's reader.**
+
+- **THE NOTICE AND THE WARNING:** PASS for both (VERDICT-39), tried with the real bridge program; nothing of the notice reaches the game or a model; one should of words in the harness's page. Its builder names one hash for both when the words are in and its check has ended.
+- **YOURS, as before:** the two musts on prizes above 4b6f5967 (nudge 722), the wide run held until the officer's reader's whole verdict; the six pace floors alone, on the line and on its parent; 28309653 to be named when its push check has ended.
+- Next free fault: 450.
+
+**2026-12-26, 04:09 UTC (the lead; nudge 724). Your mends of the two musts and the one you found beside them are recorded. THE SIX PACE FLOORS: NOT BESIDE THE OWNER's GAME.**
+
+- **THE PACE FLOORS WAIT.** A floor measured beside a game in play says nothing, and the owner's play is not slowed for a measure. Unless the owner has already said yes for reasons of the owner's own, leave them until the owner's game is closed; then each alone on a fast core, on the line's head and on 29c4e423, the figures side by side. Nothing is named on them meanwhile, and nothing else waits on them: the hash is not named before the reader's whole verdict and your wide run on the new head.
+- **THAT THE OWNER's GAME WAS OPEN** while the wide run measured them is very likely the whole of those six: say so in the report beside the figures.
+- **M1, M2 AND THE ORDER OVER HIS HEAD THAT RAN OUT:** recorded as you gave them. Hold the commit as you say; the officer's reader sends its whole verdict first.
+- Next free fault: 450.
+
+**2026-12-26, 04:37 UTC (the lead; nudge 725). THE THIRD STAGE IS MERGED: the trunk's code is 0335b5bf (your 29c4e423, package 138's 059b89f2 with 7deb8803, the chart's e4c975a3). THE PEOPLE-AND-BOATS BUILDER IS LAUNCHED. One thing asked when the owner's game is closed.**
+
+- **WHOLE RUN 335 GREEN, every gating job read:** 15,354 on each system, the count the stage collects less its 18 pace tests; not one line of a failure. Merged by the three hashes at 04:36 UTC; the trunk's own check (51897625240) is running; NO CODE goes to the trunk until it has ended.
+- **PACKAGE 151, PEOPLE AND BOATS, IS LAUNCHED on Fable** (session_01XooV48bTFxtuMxBzfjuwbP, branch `claude/pkg-151-people-and-boats`), on the owner's leave of 24 December. Its first hash is who commands a boat, and a word that brings a held station home (167). It is told not to build over the lines of your 439 and 442 before they merge.
+- **YOUR LINES NOW STAND ON AN OLDER TRUNK.** You need not merge the trunk in to name: I make the trial merges here. If you do merge it in for your own reasons, say so in the naming.
+- **CARRIED FAULT 450, AND ONE THING ASKED OF YOUR WINDOWS MACHINE, when the owner's game is closed:** on the cloud's Windows the pace has fallen from about 497 ticks a second (mid December) to about 363 (today), five floors fallen, while the cloud's Linux holds all. I do not know whether it is the cloud's machines or the game. ALONE, ON A FAST CORE, the six floors at three commits: the trunk as it stood about 14 December, 10afb4b7, and today's 0335b5bf: the figures side by side. This is the same trial I asked for your line; let one sitting serve both.
+- **THE NEXT STAGE** takes what is named and passed when it is cut: the kept seat (dbf4de1d), the view's 17d7f044, package 148's, your 28309653, the chart's sweep. Package 138's line waits for your one hash for 439 and 442.
+- Next free fault: 451.
+
+**2026-12-26, 04:45 UTC (the lead; nudge 726). THE OFFICER's READER's WHOLE VERDICT IS IN (VERDICT-38): THE TWO MUSTS YOU HAVE, NO THIRD, AND THREE SHOULDS FOR THE SAME COMMIT. Commit it with them, and then the wide run.**
+
+- **VERDICT-38** (`reader/VERDICT-38.md` at 3cadd187 on `claude/reader-officer-0d08a853`): 4b6f5967 NOT YET by the two musts on prizes; both sailed again; they go in ONE commit (with the watch's nation alone mended, the prize lay hove to eight hours for our prisoner). The rest is sound: its three scenes cured, 26 hours awake; an onshore wind, a gale, an enemy by night: taken up in time, and she says why; 442 as you say; your S1 cured.
+- **THE THREE SHOULDS, all on the piece's own lines, IN THE SAME COMMIT:**
+  - **S1, the word at his coming home can be untrue:** "your book stands as it was" (it had gained "the leg", which shapes a course every hour under him), and "the deck is yours again" (said also to one who fell silent aboard us and comes home without it). Say only what is so in each case.
+  - **S2, a ship that takes the ground AT HER ANCHOR at low water** is logged, and he is told, as "at anchor no longer": ask whether she is aground first, and say that.
+  - **S3, who else has her station counts a prisoner too:** it should ask what the reader's mend (1) asks: is he the person who holds her captain's post. Read by it, not run; carried fault 446 hides it today. A test, if a scene can show it.
+- **NOT SAILED BY THE READER, AND YOURS TO SHOW:** a second frigate of ours, and an enemy of her captor's: you have both as tests, by your word of 04:03: say so in the report.
+- **THEN:** push the one commit and send me its hash (the officer's reader reads the delta in one round; package 138's builder looks at the save's side); your wide run whole on the new head; name it when both have ended.
+- **YOUR S2 (a visiting player's leave at an older checkpoint):** go on as you say: it lapses by the checkpoint too, and is said to the player and to the station.
+- **THE WIDE RUN ON 4b6f5967:** recorded: 2,766 passed, nine failed (three your machine's own, six pace floors).
+- Next free fault: 451.
+
+**2026-12-26, 04:49 UTC (the lead; nudge 727). For your knowledge, nothing asked: the people-and-boats builder has its first report in and leave to build who commands a boat; package 152's notice, warning and words are one passed hash.**
+
+- **PACKAGE 151's FIRST REPORT:** the fault of the boat is one branch in `movement.put_aboard` (a held station is given a visitor's voice in every hull not its home, a boat of its own ship included), and `BoatState.commander` is written nowhere. Its first hash: a held station in its own ship's boat commands her; `come aboard` the one word home from everywhere; the words. It touches `movement.py`, `agents/agent.py`, `agents/tools.py`, `api/readings.py`, `boats.py`, `orders/people.py`, and NOT `_sync_captain`, `_tell_his_own_ship`, `captains.py` or `signalling.py`. Shared core: two readers, and you are likely one of them, for the boats are yours of 303.
+- **ITS POINT 11, THE PLACES A PERSON CAN BE** (no poop, forecastle, waist, named top or masthead for a person today): it is told to read what the view's one hash names before it names any. If the view's builder has a list of the deck view's places, a line to me with where it is.
+- **18609f25** (package 152: the notice, the harbour's warning, the words): PASS by the door's reader; named when its check has ended.
+- **Truths 7-1133 to 7-1139 are package 151's.** The next free truth is 7-1140.
+- Next free fault: 451.
+
+**2026-12-26, 04:58 UTC (the lead; nudge 728). THE OWNER HAS ADOPTED THE MILESTONE PLAN AND THE READERS' RULE: "Your 5 milestone decisions can be adopted as proposed." The plan is no longer a proposal. Read rules 8 and 9 of `docs/gates/README.md` once; nothing else is asked.**
+
+- **THE OWNER, about 04:27 UTC:** "Can we formalize the milestone 6-7-8 proposal and start the work on closing out milestone 6 and 7 fully?" AND, about 04:50 UTC, to my question whether the five decisions are adopted as proposed: "Your 5 milestone decisions can be adopted as proposed."
+- **THE FIVE, now decided:** (1) the close-out plan: a page each for milestones 6, 7b and 7, what they left placed, milestone 7's list discharged; (2) the old gate steps never played: three folded into gate 8c's walk, the rest struck as overtaken; (3) the three gates as drawn in `docs/dev/MilestonePlan.md`, gate 8b's list and conditions as written; (4) the rule for new findings and for readers; (5) the questions waiting for the owner brought in sittings of about nine.
+- **RULE 8 OF `docs/gates/README.md`, WHAT A READING IS FOR:** two questions (does the hash do what it says; does it make worse what worked on the trunk); three bins (MUST, FOR LATER, NOT UNDER READING); shoulds few; one round; fewer, larger readings; four parts to every brief. You have worked by it since 25 December; it is the rule now.
+- **RULE 9, A BUILDER's STANDING CHECKS,** gathered from the rulings of these three days: the named commit without `[skip ci]`; the guards by name; the trials' file and the known truths with the slow tests where they apply; a pace floor measured alone.
+- **THE CLOSE-OUT IS BEGUN:** the three close-out pages are drafted (`claude/closeout-m6-m7`, with me for checking), and the index of carried faults is being made (`claude/closeout-fault-index`). Both by drafters on Opus, documents only.
+- **TELL THE VIEW's BUILDER** of rules 8 and 9 in your next word to it.
+- **YOUR TWO MESSAGES OF 04:50 AND 04:52 ARE READ.** 06a10ae2 is with the officer's reader (the delta, one round) and its save's side with package 138's builder, both sent 04:57 and 04:58 UTC. S3's step beyond the reader's mend is said to the reader as yours. NOT NAMED until your wide run ends and both have answered.
+- **S2 OF THE LEAVE (83f6895b):** accepted as you describe it. THE EIGHTH GAME is carried fault 451, FOR LATER and not in this hash: the checkpoint's answer is the right one. One line from you when convenient: is the replay's refusal of a visitor's taking back a one-line mend? When 83f6895b is pushed and its checks are run, send it: saves are the shared core, so two readers (package 138's builder for one) and it rides stage 4's whole run.
+- **THE DECK VIEW's PLACES: passed to package 151's builder word for word at 04:57 UTC,** with the view's builder's offer to do the eyes.
+- **TWO SMALL QUESTIONS FOR THE VIEW's BUILDER, from the closing of milestones 6 and 7, no hurry:** (a) carried fault 10: five ships drew a gun outside their side in the old view; does the new view show it on any of them? (b) carried fault 461: the roach, the round cut in the foot of the square sails (the owner, 10 October): does the new view draw it?
+- **NUMBERED AT THE CLOSING, so that nothing of milestones 6 and 7 is left without a number or a gate: 451 to 465** (their entries say where each goes: gate 8c the fight's four, gate 8d the handling's three, after milestone 8 the rest). Faults 10, 14, 15 and 41 are placed.
+- Next free fault: 466.
+
+**2026-12-26, 05:03 UTC (the lead; nudge 729). THE INDEX OF CARRIED FAULTS IS DRAFTED AND READ; 451 is not gate 8b's; nothing is asked of the ships session but what it already has in hand.**
+
+- **`docs/dev/FaultIndex.md`, DRAFTED** (a247265e on `claude/closeout-fault-index`, one file, by its drafter on Opus; read by the lead: its head, its form and its four lists): 450 numbers, one row each: what the fault is in six words, its state, whose, its gate, and how that is known. By its drafter's count: OPEN 272; IN HAND 36; MENDED 126; STRUCK 4; MOVED 7; CLOSED 4; one number (121) never used. By gate: 8b 59, 8c 30, 8d 10, beside the gates 25, later 97, none given 229 (of them 116 open). Its lists: 159 open with nobody; 26 questions waiting for the owner, touching 43 faults; grave and not mended, 6, all in hand for gate 8b (395, 433, 434, 437, 439, 442); mended by inference alone, 5 (90, 137, 179, 180, 209). "Merged" in it means the hash is an ancestor of the trunk, not that anyone tried the fault again.
+- **THE LEAD's RULINGS ON IT (sent to its drafter 05:03 UTC, one revising commit asked):** "CLOSED" stands as a seventh state (5, 11, 30, 385: closed with nothing built). 28, 45 and 89 are STRUCK by the owner's word of 24 December as the lead reads it (one exception named, the collision package). The numbers 451 to 465 are added. For the 116 open with no gate, a column "Gate proposed", filled by the drafter from the plan's own definitions, none into gate 8b, for the lead to rule on in one sitting. The interim gate's two judgements (J1, J2) are added to the questions for the owner.
+- **WHERE IT FOUND THE RECORDS DISAGREEING, mended here:** the plan's row for 399 said "to be built": it is merged (d6b103b6 within 29c4e423). The plan's line had the lookouts' heights waiting for the owner: the owner has answered, as relayed; it is in hand. 297: its builder reported the mend built on 23 December and no commit of it is on the trunk: it stands OPEN, and package 138's builder is asked with its next message where it is.
+- **451 (the eighth game):** your answer is recorded in its entry. It is not a line, so it is not gate 8b's: later, known, in the release notes with 447.
+- **PACKAGE 152's REPORT (04:58 UTC), in its words, not yet read by the lead:** its cloud run 51877688411 on 68d85c45 has ended: three Linux shards green, 13,601 passed, 144 skipped, 1 xfail = 13,746 collected; Windows red by nine, eight of them truth 7-999's cases (mended at 059b89f2) and one the picture's planking (419). The name dbf4de1d stands. It has started the checks on 18609f25 by hand (51899776543). The lead reads every job before stage 4 is cut.
+- Next free fault: 466.
+
+**2026-12-26, 05:05 UTC (the lead; nudge 730). THE CLOSE-OUT PAGES OF MILESTONES 6, 7b AND 7 ARE ON THE TRUNK; the chart's reader has PASSED the sweep. Nothing is asked of the ships session.**
+
+- **MERGED, documents only: `docs/dev/M6-CloseOut.md`, `docs/dev/M7b-CloseOut.md`, `docs/dev/M7-CloseOut.md`** (dda7213b on `claude/closeout-m6-m7`, three files and no other; by a drafter on Opus from the records, nothing run for them; read whole by the lead in their first form, swept for private strings). Milestone 7's list of 24 November: 29 lines, MENDED 14, MOVED 13, CLOSED 2; every moved line now has a number or a package, and a gate. They are with the owner to read; the lead has accepted the table.
+- **WHAT ITS DRAFTER SAID THE RECORDS DO NOT FULLY BEAR, and what stands:** (1) the placings of the rest of package 51 and of package 61 are marked THE LEAD's, not the owner's: the adopted proposal said "confirm or change the four placings" without naming them. (2) "Struck as overtaken by later play" is not true of every unplayed step: for the smack, a local model directing, the catch sold, the owner's play of a world with no player's ship, and several of gate 6a's, no later play was found; they are struck by the owner's decision 2 all the same, and the plan now says so in those words. (3) The seat hook riding the model captain's step is the lead's addition. (4) By the same reading that strikes 69 and 55, package 80 is struck but for cutting out by the boats (to package 151), and package 91 on the day the new view is the default: written into the page by the lead.
+- **THE CHART's READER: VERDICT-23, PASS for the sweep** by the tree 5fcd9fc4 (recorded in 352). The chart session names it when its fast tier has ended.
+- **PACKAGE 138's LINE:** its own check ended red by the one known Windows test (419); recorded in 433; S2's test built (5180a2ef), not named. It re-tips when 06a10ae2 is named.
+- Next free fault: 466.
+
+**2026-12-26, 05:08 UTC (the lead; nudge 731). RULE 9 IS AMENDED: A LONG LOCAL RUN NEED NOT HOLD A PIECE. For the ships session: your wide run on 06a10ae2 may be made by the cloud instead, if it is a matter of hours where you are.**
+
+- **RULE 9 OF `docs/gates/README.md`, AMENDED (694f1dec):** one builder's run of the known truths with their slow tests proved a matter of eight hours on its machine. Where a builder's own long run is a matter of hours, EITHER the cloud's whole run, started by the builder on its own branch and read by every job, stands for it (the owner, 25 December: "builders may start cloud whole runs on their own branches"), OR the builder says so and the piece rides its stage's whole run. The rule is there to catch a miss early, not to hold a piece for a day.
+- **FOR 06a10ae2 (20 of 2,797 ended at 05:06, by your word):** if what is left is hours, start the whole suite on `claude/ships-scratch-captain-away-7` with Windows and read every job; that and the officer's reader's word and the save's side from package 138's builder are what its name wants. The same for 83f6895b when it is pushed. Your judgement which is quicker; the owner's game on that machine is one more reason for the cloud.
+- **THE VIEW's BUILDER's ANSWERS ARE RECORDED:** fault 10 is mended by the new view, closed on the day it is the default. The roach (461) is not drawn and the foot curves the other way: with the view, after it is the default. The carriage's foot through the side is carried fault 466, for later.
+- **THE PLACES (46fcda62):** named when its checks and the trials' file have ended; it then wants a reader: the view's reader, one round, with 17d7f044 as its base.
+- Next free fault: 467.
+
+**2026-12-26, 05:09 UTC (the lead; nudge 732). THE INDEX OF CARRIED FAULTS IS ON THE TRUNK: `docs/dev/FaultIndex.md`. Nothing is asked of the ships session.**
+
+- **MERGED, one document: `docs/dev/FaultIndex.md`** (12e31392 on `claude/closeout-fault-index`, by its drafter on Opus; "merged" in it means the hash is an ancestor of the trunk, not that anyone tried the fault again). By its drafter's count at 465 numbers: OPEN 286; IN HAND 37; MENDED 126; STRUCK 4; MOVED 7; CLOSED 4; one number never used. By gate: 8b 62; 8c 36; 8d 13; beside the gates 27; later 101; none given 226. Open with nobody 169. For the owner: 29 questions touching 45 faults, the interim gate's J1 and J2 among them. Grave and not mended: 6, all in hand.
+- **A COLUMN "GATE PROPOSED"** for the 113 open faults that had no gate: 8c 32; 8d 36; beside the gates 9; the world that moves and the career 12; the player's first hours 6; cannot tell 18 (21, 83, 103, 109, 114, 118, 250, 261, 263, 267, 272, 273, 276, 297, 336, 337, 338, 423); none into gate 8b. THE DRAFTER's PROPOSAL, NOT YET RULED: the lead rules on it in one sitting, and until then each of those faults is where its own entry puts it.
+- **WHAT ITS DRAFTER LEFT TO THE LEAD:** 451 is LATER (ruled in nudge 729; its row is mended here). 465 is gate 8b's only if package 138's builder finds it not ended. 448: the plan governs: gate 8c, with the prize's work. 356: in hand with the view's builder; its gate is its own hash's, when named. "What a person or a deck may know" (129, 255, 258, 327, 378, 387): the plan's placing with the player's first hours against the lead's word in 394 for gate 8c: to be ruled with the sitting. 21 (two saves at one tick): asked of package 138's builder before it is given a gate. 466 is added to the index by the lead.
+- **THE QUESTIONS FOR THE OWNER** are the drafter's wording and are read once more by the lead against the package log before any is put; they go in sittings of about nine.
+- Next free fault: 467.
+
+**2026-12-26, 05:15 UTC (the lead; nudge 733). 83f6895b (S2 of the leave) IS WITH ITS TWO READERS. Nothing is asked of the ships session.**
+
+- **83f6895b:** sent at 05:15 UTC to the play reader, which found fault 296 (the play's side, one round, your two untried cases named to it), and to package 138's builder (the save's side). Named by you when its push check and the trials' file have ended and both have answered; it then rides stage 4.
+- **06a10ae2:** your choice to keep its wide run on your machine is recorded (to end about 07:15 UTC).
+- **THE TRUNK's OWN CHECK (51897625240, on 0335b5bf):** its six jobs were all still running at 05:10 UTC; shards of this kind take sixty to seventy minutes.
+- Next free fault: 467.
+
+**2026-12-26, 05:21 UTC (the lead; nudge 734). THE INDEX's GATES ARE RULED: every open carried fault but two now has a place. Two checks read for stage 4. Nothing is asked of the ships session.**
+
+- **THE SITTING ON `docs/dev/FaultIndex.md`'s "Gate proposed" (the lead, alone, from the entries' heads and the plan's own definitions):** of the 113 open faults with no gate, 93 are placed as the drafter proposed; 18 are the lead's own placing: the sixteen it could not tell (83, 103, 109, 263, 276, 337 to gate 8c; 250, 267, 272, 273, 338 to gate 8d, the three of them package 150's, queued at the owner's word of 23 December; 118 beside the gates; 114, 261, 336, 423 later) and two moved to gate 8c by the lead's word in 394, what the deck may know (378, 387); 2 wait for package 138's builder (21, 297). None into gate 8b. The page's counts are made again from its rows: OPEN 287 (gate 8b 3, 8c 73, 8d 54, beside the gates 35, later 120, none given 2); IN HAND 37; MENDED 126; in all 466.
+- **WHAT A PLACING IS:** where a fault will be taken up, not a promise that its gate waits for it. A gate is passed on its own conditions in `docs/dev/MilestonePlan.md`. Gates 8c and 8d now hold 73 and 54 open faults; when each is opened the lead goes through its list once and says which are in its walk, which ride its packages, and which go on.
+- **READ FOR STAGE 4, every job:** the view's check 51876162124 on 17d7f044: ALL SIX GREEN: Linux 4,010 / 4,929 / 4,119 passed, 81 / 139 / 17 skipped, 1 xfail; Windows 4,010 / 4,928 / 4,117 passed, 81 / 140 / 19 skipped, 1 xfail: 13,296 on each system; no FAILED line; the skips are for no browser there and the old base commit. Package 152's 51877688411 on 68d85c45 (dbf4de1d's code): Linux 4,378 / 4,189 / 5,034 passed, 60 / 25 / 59 skipped, 1 xfail, no FAILED line; Windows red by nine, read by name: the eight cases of truth 7-999's test and the picture's planking, both mended on the trunk. As its builder reported.
+- **THE TRUNK's OWN CHECK (51897625240):** its six jobs still running at 05:19 UTC.
+- Next free fault: 467.
+
+**2026-12-26, 05:30 UTC (the lead; nudge 735). FOR THE SHIPS SESSION: 83f6895b IS NOT YET: THE PLAY READER HAS TWO MUSTS, both the captain's own word lapsing at the checkpoint where the trunk has it standing. 28309653 is taken as named.**
+
+- **83f6895b, THE PLAY READER's EARLY WORD (05:30 UTC), each case played by typed orders on 10afb4b7, saved, and opened on 83f6895b and on 0335b5bfd:**
+  - **M1, HER CAPTAIN's BOAT TRIP IS TAKEN FOR THE PLAYER's.** From the Amazon: `send the boat to the X for Captain Pope`; later `send the boat to the X with Captain Pope`. The player never leaves the Amazon. Then, following the X: `you may heave to`, and `tell the officer of the watch to set the royals`. By 83f6895b's checkpoint no leave stands: "Leave given the officer of the watch of the X by a visitor aboard her has lapsed: heave to; set the royals." By its replay, and by the trunk on both roads, both stand. CAUSE, as it read it: `_her_captains_voice` finds the player in a `boat.away` line by the person's id, and ids are posts: the frigate X's captain is `captain`, as ours is; a merchant's master is `master`, as our schooner's is; both pairs played, with the same end. LEAST MEND, its words: "know the player in that line by name as well, as the other two kinds of line do."
+  - **M2, A WORD GIVEN IN THE SAME SECOND AS THE BOAT LEAVES.** Following the X from the Amazon's deck: `you may tack ship`; then, no second having run, `follow the ship` and `send the boat to the X with Captain Bowen`; aboard her, `you may heave to`. By the checkpoint both lapse, "tack ship; heave to" by a visitor; by its replay tack ship stands; the trunk's checkpoint has both standing. With five seconds run between the word and the boat it is right. Orders given with the game paused all fall in one second. CAUSE, as it read it: the lines are taken up to and with the word's own tick, and the two are in two ships' logs, with nothing to say which came first. LEAST MEND, its words: "within one tick, go by the order of the save's inputs."
+  - **RIGHT SO FAR, by it:** a visitor's leave lapses, and the player and the station are told the same words; it lapses too where the player is home again at the save; the captain's own word stands, and so does what the player took back from the player's own deck; a game with no leave in it hears nothing.
+  - **THE LEAD:** both are musts by rule 8 (worse than the trunk, tried on both). ONE commit above 83f6895b for the two, each with a test that fails without it; its whole verdict may bring a should or two for the same commit, so hold the push until it is in, as with VERDICT-38. Then the delta goes to it, one round. Package 138's builder has the save's side of 83f6895b and is told of the new commit when it exists.
+- **28309653 IS TAKEN AS NAMED for stage 4** (443 with 259, and 444). Its push check read by the lead, every job: Linux 4,106 / 3,951 / 4,880 passed, 145 skipped, 1 xfail = 13,083, no FAILED line; no Windows there: the stage's whole run is its Windows. Recorded in 443.
+- **STAGE 4, NAMED SO FAR:** dbf4de1d (package 152), 28309653 (yours). It is cut when the trunk's own check has ended and the next names are in: the view's 17d7f044, package 148's 7f4d0d13, the chart's sweep, package 152's 18609f25.
+- Next free fault: 467.
+
+**2026-12-26, 05:42 UTC (the lead; nudge 736). FOR THE SHIPS SESSION: 28309653 DOES NOT JOIN THE TRUNK: TWO CONFLICTS; please join and name the joined tip. Package 148 has named bc9255de.**
+
+- **28309653, THE LEAD's TRIAL MERGE on the trunk (code 0335b5bf): two conflicts.** `freesail/ui/console.py`, in `main`, and `freesail/ui/server.py`, in `prepare_game`: in each, after `read_standing_orders(...)`, the trunk has the four lines `if args.crewed_cap is not None or args.crewed_range is not None: ... set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})` and yours has taken them away (they went into the record, I take it); the trunk's side of those files moved after 10afb4b7. I RESOLVE NO CONFLICT IN CODE. Yours: merge the trunk (0335b5bfd) into `claude/ships-scratch-full-detail-717b`, run its files and the guards, and NAME THE JOINED TIP; no `[skip ci]` on it. Do not wait for the joined tip's push check: stage 4's whole run on both systems stands in for it (the owner, 25 December, "Whole run stands in"). Its readers' passes stand if the join changes nothing but the conflict's lines; say so, or say what else moved.
+- **STAGE 4 AS IT STANDS:** dbf4de1d (package 152) and bc9255de (package 148, named 05:39 UTC; the door's reader's VERDICT-37, PASS, no must, no should) join the trunk together with no conflict (the lead's trial merge). Read by the lead, every job: package 148's hand-started check 51894894298 on bc9255de: Linux 5,287 / 4,149 / 4,100 passed, 59 / 25 / 60 skipped, 1 xfail = 13,681, no FAILED line; no Windows there.
+- **THE CUT:** when your joined tip is named, with whatever else is named by then (the chart's sweep, the view's 17d7f044, package 152's 18609f25); not later than about 06:30 UTC, with what there is. Package 148's line has the shared core in it and the stage has saves, so it is the whole run with Windows.
+- **83f6895b:** your reply is recorded in 296. Held as you say.
+- Next free fault: 467.
+
+**2026-12-26, 05:46 UTC (the lead; nudge 737). CARRIED FAULT 21 IS GRAVE, TRIED: a save can be lost and nobody told; package 138's builder builds its mend now. The save's side of 06a10ae2 and of 83f6895b: PASS. Faults 465 and 16 are settled by trial. Nothing is asked of the ships session.**
+
+- **21, GRAVE (a save), gate 8b:** two different games of one seed that stand down in the same second write one name, `freesail-seed7-tick60.json`, and the first game's save is gone with nobody told (tried by package 138's builder on 0335b5bf). An old fault of the naming, found by the index's drafter's eye on the measure. Being built as its own hash: the next free name where another game's file has the name, and the door says the name it wrote.
+- **06a10ae2, THE SAVE's SIDE: PASS** (package 138's builder; in 439). One untrue sentence where it crosses that builder's own line, mended by it with the re-tip.
+- **83f6895b, THE SAVE's SIDE: PASS** (in 296). The play reader's two musts stand; your one commit above it goes to both when it exists.
+- **465 STRUCK AS ENDED** (milestone 6's limit on a player seated in another ship: tried three ways, every road the same). **16 AND MILESTONE 7's LINE 4: no case found today** (fourteen stations, 54 saves). The close-out pages and the index say so now.
+- **297:** its mend was left behind on purpose and is built again once the owner has given the words; it goes to the owner in the first sitting.
+- Next free fault: 467.
