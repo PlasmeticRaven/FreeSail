@@ -143,7 +143,7 @@ CHANNELS: tuple[tuple[str, str], ...] = (
 ORBIT: dict[str, Any] = {"tilt_deg": 8.0, "zoom": 1.0, "px": [1280, 720]}
 
 
-# The view from her deck (a pilot; the owner's notes 6 and 7 of 10 December): the glass's powers by
+# The view from her deck (the owner's notes 6 and 7 of 10 December): the glass's powers by
 # their words, as the view's own (`shipgl.js`, GLASS_POWERS), and the naked eye's height of view
 GLASSES = {"": None, "none": 0, "eye": 0, "low": 1, "high": 2}
 _POWERS = (1, 8, 20)
@@ -181,8 +181,7 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     deck, named = bool(aim.get("deck")), str(asked or "").strip()
     glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
     if not named:
-        deg, _ = _looking(facing)
-        said = _looking(facing)[1]
+        deg, said = _looking(facing, str((snap.get("ship") or {}).get("tack") or ""))
         power = _POWERS[glass or 0]
         return {
             "deck": deck,
@@ -234,12 +233,17 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     }
 
 
-def _looking(facing: str) -> tuple[float, str]:
+def _looking(facing: str, tack: str = "") -> tuple[float, str]:
     """Which way an eye on deck looks, by `facing`'s own words and degrees (0 ahead, the default;
-    90 to starboard, 180 astern, 270 to larboard), and the words for it."""
+    90 to starboard, 180 astern, 270 to larboard; 'leeward' by the `tack` she is on), and the words
+    for it."""
     from freesail.agents import pictures as P
 
-    deg = P.facing_of(facing)[0] or 0.0
+    asked = P.facing_of(facing)[0]
+    if asked is None and str(facing or "").strip():
+        deg, said = _looking("90" if tack == "larboard" else "270")  # as `P.leewardFacing`
+        return deg, f"to leeward, {said}"
+    deg = asked or 0.0
     d = int(round(deg)) % 360
     named = {0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard"}
     if d in named:

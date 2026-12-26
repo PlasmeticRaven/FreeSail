@@ -181,7 +181,7 @@ class Picture:
     span: str = ""  # the chart's span (package 45): a key of SPANS, or "" fitted to her track
     hull: str = ""
     station: str = ""
-    from_deck: bool = False  # seen from her own deck and not from off her (a pilot)
+    from_deck: bool = False  # seen from her own deck and not from off her
     about: str = ""  # what it has of the ships in sight, said with it (the orbit's pilot)
 
     def note(self) -> dict[str, Any]:
@@ -268,6 +268,11 @@ def painter_of(world: Any) -> Painter | SeatPainter | None:
     from freesail.world.hulls import world_of
 
     return _PAINTERS.get(world_of(world))
+
+
+def draws_from_deck(world: Any) -> bool:
+    """Whether the World's painter draws what is seen from her own deck (`--picture orbit`)."""
+    return bool(getattr(painter_of(world), "orbit", None))
 
 
 def facing_of(words: str) -> tuple[float | None, str]:
@@ -364,7 +369,7 @@ def paint(
     paint_for = getattr(painter, "paint_for", None)
     if paint_for is not None:
         seat = seat_of(world, station, afloat)
-        if aim:  # from her deck, or focused on a thing in sight (a pilot)
+        if aim:  # from her deck, or focused on a thing in sight
             return paint_for(world_of(world), seat, view, facing, stamp, span, aim)
         return paint_for(world_of(world), seat, view, facing, stamp, span)
     # a stand-in of a test's own, which draws whoever asks

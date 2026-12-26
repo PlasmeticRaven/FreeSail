@@ -1544,8 +1544,8 @@ PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
 PICTURE_HELP = (
     "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
     "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9) "
-    "or orbit (the new view's from the page's orbit, its height and distance fixed; and from her "
-    "own deck, or focused on a thing in sight, where the model asks it)"
+    "or orbit (the new view's from where the model stands in her, or focused on a thing in sight; "
+    "and, where it asks for the orbit, from off her, the height and distance fixed)"
 )
 
 

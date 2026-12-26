@@ -526,7 +526,7 @@
     if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
     var t0 = now(), t = snap.tick, ss = PICTURE_SS;
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
-    // from her deck (`req.aim`, a pilot: `ship_view`'s from_deck and focused_on)
+    // from her deck (`req.aim`: `ship_view`'s own default, and focused_on)
     var aim = req.aim || null, skeleton = P.buildSkeleton(drawing, snap);
     var deck = aim && aim.deck ? deckLook(aim, drawing, skeleton) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
