@@ -776,7 +776,19 @@ After that the seat is as at every door: a model whose consent is not on record 
 
 **If the harbour itself is killed outright** (not closed, not stopped: ended by the Task Manager or a crash): on Windows the platform ends the session and everything it started with it. On other systems the session is left running, and you end it yourself. Where Windows will not give the session a job of its own, the pane says so in its first lines, and the session should be stopped from the harbour before the harbour is closed.
 
-**What is not built yet.** The director cannot start a seat through this door (`seat: ... via codex` of section 19b is the other door's); only you can, from the harbour. A call held for hours (a long stand-by) is given the time on the command line and has been tried against the real program once: a stand-by of thirty-five and a half minutes came back whole (the first real seat, 22 December 2026). Hours have not been tried.
+**Have the director start one (off until you say so).** The director's `seat:` (section 19b) takes `via claude` after the budget and before any `within`:
+
+```
+seat: <the model's exact name> as lookout for 20 samples via claude, within an hour
+```
+
+Nothing of the kind happens until you tick **the director may start seats through this door** on this door's card in the harbour's settings. It is off in every new installation, and it is yours alone: a scenario that carries a grant cannot start a session on your account by that alone. Ticked, the director seats freely within the scenario's grant (the `director:` block: `models`, `seats` at a time, `seats_in_voyage`), each seat for the samples or hours its order names, and **each such seat starts one session of your own program on your own sign-in, without asking you.** The session is confined, watched and admitted exactly as one you start yourself; the model is the one the order names, which the grant must name, by the exact name the program reports. The server's window has a line for each session so started, and the session is in the harbour's doors, marked the director's, where you can stop it.
+
+**Consent comes first, and is not the director's.** A model whose consent is on record is seated as at any door. A model with no record may be asked for through this door (and through no other): its session opens with the consent conversation in full. If the model simply answers, the conversation completes with nobody present, and the record is written as ever. If it asks you something, the question waits for you in the harbour's doors, and the seat lapses if its order named a time and nobody answers within it. The director never speaks in the conversation and is shown none of it: it is told that the seat is in its consent conversation, and then that it is admitted, not admitted, or gone. A model whose record is a no is refused at the order. A session that ends, or is not admitted, leaves the seat held until the director unseats it.
+
+**A game read from a save starts no session** here either: a seat given `via claude` is shown as the save had it and is unseated until it is given again. A save that holds such a seat is not opened by a build from before this was built: it says so in words.
+
+**What is not built yet.** A call held for hours (a long stand-by) is given the time on the command line and has been tried against the real program once: a stand-by of thirty-five and a half minutes came back whole (the first real seat, 22 December 2026). Hours have not been tried.
 
 **To be confirmed on your own machine at your first session** (tell the project what the pane said):
 
