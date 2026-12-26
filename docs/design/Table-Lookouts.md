@@ -74,8 +74,8 @@ player would notice", below.
 
 By the owner's word of 26 December (V-g67) the lookout has an expected place, and could climb
 higher if necessary; the game sights from the expected place. This was looked for in some hundred
-books of men who served, before any figure is written (nudge 775). The accounts are given in my
-own words.
+books of men who served, and by 200 phrases put to the Internet Archive's own search, before any
+figure is written (nudge 775). The accounts are given in my own words.
 
 ![The seven, each at her own scale, with the lookout's eye today in red, where the royal mast begins
 in blue, and at the royal yard in grey](pictures/package135-lookouts/the-seven-men-of-war.webp)
@@ -87,11 +87,11 @@ that is the royal yard when it is hoisted.
 | Ship | Today | Where the royal mast begins | The royal yard | Expected place, my pick | What bears it |
 |---|---|---|---|---|---|
 | three-decker | 50.0 m | 59.5 | 60.2 | where the royal mast begins | no witness of her class; the two-decker of 1805 is the nearest |
-| seventy-four | 43.8 m | 52.3 | 54.9 | the same | the two-decker of 1805 |
-| sixty-four | 40.2 m | 48.0 | 49.8 | the same | the two-decker of 1805 |
+| seventy-four | 43.8 m | 52.3 | 54.9 | the same | the two-deckers of 1805 and 1759 |
+| sixty-four | 40.2 m | 48.0 | 49.8 | the same | the two-deckers of 1805 and 1759 |
 | razee | 38.7 m | 46.4 | 47.8 | the same | the two-decker of 1805: she was built as one and keeps a sixty-four's masts |
-| frigate | 35.9 m | 42.8 | 44.8 | the topmast head: she stays | two officers against one seaman |
-| corvette | 29.0 m | 35.1 | 36.6 | the topmast head: she stays | no witness of her time |
+| frigate | 35.9 m | 42.8 | 44.8 | the topmast head: she stays | mixed: three accounts at the topmast head, two above it |
+| corvette | 29.0 m | 35.1 | 36.6 | the topmast head: she stays | one line of an order, below |
 | brig | 24.1 m | 30.8 | 33.8 | the topmast head: she stays | no witness |
 
 **The witnesses:**
@@ -101,6 +101,14 @@ that is the royal yard when it is hoisted.
   masthead, telescope at the eye, standing on the small iron crosstrees that carry the foot of the
   royal mast, one arm about it (*Fragments of Voyages and Travels*, edition of 1840, p. 60). It is
   the one account found that says what was under the lookout's feet.
+- **Above the topmast head, another two-decker.** The *Rochester*, 50, chased at Quiberon on 20
+  November 1759: a man on her main topgallant yard was the first to see Hawke's fleet (R. Beatson,
+  *Naval and Military Memoirs of Great Britain*, 1804, vol. II, p. 333; her guns by the lists of
+  vol. III).
+- **Above it, a frigate.** Hall once more, in a frigate cruising in the Bay of Biscay in the war:
+  during the Sunday service the man at the main royal masthead calls a sail (*Fragments*, second
+  series, edition of 1840, p. 65). **Found after the owner's answer.** The table they answered on
+  said "two officers against one seaman"; Hall is on both sides.
 - **For the topmast head, frigates.** Hall again, in a frigate off the north-west of Ireland: the
   lookout reports from the fore topmast head; the signal midshipman, sent up with a glass to say
   what the thing is, goes to the topgallant yard (the same, 1831, vol. III, pp. 163 to 168). Hall
@@ -116,6 +124,10 @@ that is the royal yard when it is hoisted.
   masthead (*Newton Forster*, 1832, a novel). In the *Alabama* in 1862 it is the fore topgallant
   crosstrees, today's place (*The Cruise of the Alabama and the Sumter*); in the American service
   in 1884 the fore topmast head, relieved every two hours (S. B. Luce, *Seamanship*, p. 304).
+- **A ship-sloop's officers.** An order of Flinders's in the *Investigator*, 1801 to 1803, has
+  certain officers look out from the topgallant yard by day (*Australia Circumnavigated*, 2015,
+  which prints Flinders's journal). I have seen that one line and not the page, so not which
+  officers, nor whether a seaman was aloft beside them.
 - **No height given.** W. N. Glascock (*The Naval Service*, 1836, pp. 101 and 102): the masthead
   men are aloft from daybreak and tell what is in sight as they come down.
 
@@ -133,9 +145,11 @@ that is the royal yard when it is hoisted.
   on the fore yard at night, and the French order of 1802 has it so in bad weather. Neither is in
   this.
 
-**What is weak in the pick.** It rests four ships on one account of one ship, and the three-decker
-on her likeness to it. **What I had said before was weaker:** the royal yard for all seven, on
-Leech alone.
+**What is weak in the pick.** It rests four ships on two accounts of two ships of 50 guns, only
+one of which says what was under the lookout's feet, and the three-decker on her likeness to them.
+**The frigate could be argued either way.** I leave her where she is: more of the accounts of a
+frigate put the lookout at the topmast head, and the higher places fit the climb "if necessary".
+**What I had said before was weaker:** the royal yard for all seven, on Leech alone.
 
 ## What it would touch
 
