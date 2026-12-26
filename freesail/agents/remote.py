@@ -406,6 +406,9 @@ class Seat:
     # the launch a player began from the harbour through a command-line agent (package
     # 148): the seating is that one session's, found again by this key and by nothing else
     harbour_mcp: str = ""
+    # its consent conversation was closed with no answer taken (its director's seat given up):
+    # no record was written, and the door is to say nothing of one
+    no_answer_taken: bool = False
 
     @property
     def ident(self) -> str:
@@ -687,6 +690,7 @@ class Desk:
         seat.archive.append(Turn(DATA, {"reason": "no station is taken", "notices": [seat.words]}))
         seat.phase = STOPPED
         seat.conv = None
+        seat.no_answer_taken = True
         self.say(f"FreeSail: {seat.words}")
         seat.bump()
         return True
@@ -2047,6 +2051,8 @@ class Desk:
             out["after_answer"] = conv.after_answer
             if conv.after_answer:
                 out["answer_words"] = conv.answer_words()
+        if seat.no_answer_taken:
+            out["no_answer_taken"] = True
         if seat.record is not None and seat.record.path is not None:
             out["consent"] = {
                 "verdict": seat.record.verdict,

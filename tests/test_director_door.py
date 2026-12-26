@@ -725,6 +725,8 @@ class Ended:
         assert other.phase == STATION
 
 
+SHOWN: list[str] = []  # what the model was shown, kept for the eye where a test fails
+
 ROADS = [
     "given up in its conversation",
     "its time run out",
@@ -813,6 +815,7 @@ def test_a_session_started_for_one_seat_is_never_admitted_under_another(
     # where the yes would take the station: the conversation open already
     said = b1.call("answer", {"text": "Yes. I am willing."})
     assert SEAT_GONE_WORDS in said, said
+    SHOWN.append(said)
     assert b1.phase != STATION and "watcher" not in d.world.agents
     assert "admitted" not in d.seat() and d.records() == []
     assert d.s.g.driver.desk.harbour_mcp_seat(launch_1).phase == STOPPED
@@ -915,3 +918,39 @@ def test_the_switch_turned_off_between_the_readiness_and_the_start_starts_nothin
     assert not d.harbour.doors and not d.s.seen_at.exists()
     (told,) = d.told
     assert "No door was started for your seat" in told and "has not enabled" in told
+
+
+@pytest.mark.parametrize("sent", ["answer", "ask_owner"])
+def test_every_sentence_shown_to_a_model_whose_seat_was_given_up_is_true(directed_harbour, sent):
+    """The lead's must of 26 December 2026, 09:03 UTC: after the game's own words the bridge
+    added "the consent record for these weights is not a yes, and the owner has been told",
+    where no record was written and the owner told nothing. The whole of what the model is
+    shown, in order, whatever it sends next (its answer, or a question for the owner), is the
+    game's three sentences and nothing more: the seat was given up; nothing
+    more is asked; no answer is taken and no record is written. Each is checked against what
+    is so."""
+    from freesail.agents.remote import NO_ANSWER_TAKEN_WORDS
+
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    with d.s.g.driver.lock:
+        assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+    args = {"answer": {"text": "Yes."}, "ask_owner": {"question": "How long?"}}
+    shown = b.call(sent, args[sent])
+    whole = f"{SEAT_GONE_WORDS} {NO_ANSWER_TAKEN_WORDS}"
+    assert shown in (whole, f"No station is offered in this session: {whole}"), shown
+    for untrue in ("is not a yes", "your yes stands", "the owner has been told", "on record,"):
+        assert untrue not in shown, (untrue, shown)
+    # and each sentence is so: the seat is given up; no station is taken; no record is written
+    assert not d.world.director_seats
+    assert "watcher" not in d.world.agents and b.phase != STATION
+    assert d.records() == []
+    # sending the same again, it is shown no more than the game's words
+    again = b.call(sent, args[sent])
+    assert whole in again, again
+    for untrue in ("is not a yes", "your yes stands", "the owner has been told", "on record,"):
+        assert untrue not in again, (untrue, again)
