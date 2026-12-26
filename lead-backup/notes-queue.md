@@ -4353,3 +4353,11 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - WITH NEXT MESSAGE TO 138: ask (a) fault 21: can two DIFFERENT games of one seed standing down at one tick overwrite each other's save? (b) fault 297: mend reported built 23 Dec, no commit on trunk: where is it?
 - OWED BY ME: one sitting ruling the index's "Gate proposed" column (113 faults; 18 cannot-tell); read List 2's 29 questions against the package log, then sittings of ~9 to owner; tell 134 and 148 of rules 8/9 with next message.
 - Close-out drafter and index drafter sessions are DONE -> may be archived (owner asked to archive finished reader sessions; these are drafters: archive when sure nothing more is asked).
+
+## 26 Dec 05:20 UTC — check-in; after nudge 733 (ba7040b6e)
+- NEXT NUDGE 734. NEXT FREE FAULT 467. Next free truth 7-1140.
+- Trunk check 51897625240 STILL RUNNING at 05:19 (six jobs; started 04:36; such shards take 41-86 min).
+- READ BY ME for stage 4: (a) 152's 51877688411 (68d85c45 = dbf4de1d code): Linux 4378/4189/5034 passed, 60/25/59 skipped, 1 xfail, no FAILED; Windows 3+3+3 failed = eight 7-999 cases + [planking] (both mended on trunk). (b) view's 51876162124 on 17d7f044: ALL SIX GREEN: Linux 4010/4929/4119 passed, 81/139/17 skipped, 1 xfail; Windows 4010/4928/4117, 81/140/19, 1 xfail = 13,296 each system; skips: no browser for Playwright, f5be9110, bash launcher. Logs in $S/check-51876162124, $S/check-51877688411.
+- In progress: 51899776543 (152's 18609f25), 51890103597 (ships' 28309653), 51886742792 (places 46fcda62), 51901436755 (S2 83f6895b).
+- 83f6895b with play reader + 138's builder (05:15). 06a10ae2 with officer's reader + 138 (04:57/04:58); ships' wide run ends ~07:15.
+- Fired 05:08: chart (reader passed; name sweep; known truths may ride stage), 152 (need not wait for local known truths).
