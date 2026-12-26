@@ -1191,45 +1191,6 @@ def with_no_captain_at_load(world: Any) -> list[str]:
     return out
 
 
-def with_a_captain_at_load(world: Any) -> list[str]:
-    """...and the other way about (carried fault 433): a ship whose captain's station a model has,
-    and her rules' captain left marked by an older build as if nobody had. He was not told of a
-    captain seated again (carried fault 381, mended since at the seating), and till the first order
-    he traded with that captain's purse. He is told here as at a seating
-    (`Harness._sync_captain`), and the load says so; her log has no line of it.
-
-    The marks are the same where the station was let go and he rightly commands her: it is asked of
-    the seats. The player's own seat never marks him, in this build or before it, and is not
-    looked at."""
-    from freesail.agents.agent import CAPTAIN
-    from freesail.agents.harness import harnesses_of
-
-    out = []
-    for _hull, h in list(harnesses_of(world)):
-        if h.agent.released or not h.started:
-            continue
-        ship, post = own_post(h)
-        hers = hull_of(world, ship)
-        cap = getattr(hers, "captain", None)
-        if post.name != CAPTAIN or cap is None or getattr(cap, "seated", False):
-            continue
-        h._sync_captain()
-        said = (
-            f"The {hull_name(hers)}'s captain's station is held, and an older build left it marked "
-            "as held by nobody"
-        )
-        if not cap.active:
-            out.append(f"{said}. It is marked as held now.")
-            continue
-        now = (
-            "stands in now till the first order, and neither trades nor sails her from port"
-            if cap.stand_in
-            else "stands aside now"
-        )
-        out.append(f"{said}, so that the rules-based captain went on with her business. He {now}.")
-    return out
-
-
 # ---------------------------------------------------------------------------
 # A person moved between hulls (package 82; `docs/design/Design-BoatAndPersonAboard.md` §2)
 # ---------------------------------------------------------------------------

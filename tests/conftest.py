@@ -397,30 +397,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
-        # carried fault 434's should: two games from one save, and each opened twice (9 s)
-        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
-        "consort[ours followed-no digest of the save]",
-        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
-        "consort[ours followed-with its digest]",
-        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
-        "consort[the consort followed-no digest of the save]",
-        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
-        "consort[the consort followed-with its digest]",
-        # carried fault 438: a peopled sea begun, saved and sailed on; a boat ashore and home again
-        # (24, 11, 16 and 8 s)
-        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
-        "in[in her region]",
-        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
-        "in[come to another since]",
-        "test_gained_since_october.py::test_truth_7_1132_a_boat_away_is_her_ships_still",
-        "test_gained_since_october.py::test_truth_7_1132_a_game_of_today_is_given_nothing",
-        # carried fault 437: a quarter of an hour of a consort asleep and signalled, and its replay
-        # (14 s)
-        "test_signal_to_a_sleeper.py::test_truth_7_1131_a_sleeping_consort_is_signalled_and_the_"
-        "clock_goes_on",
-        # carried fault 433: twenty-five minutes in port, and the game loaded by both roads (17 s)
-        "test_captain_not_told.py::test_truth_7_1129_a_captain_seated_again_in_an_older_game_keeps_"
-        "his_purse",
         # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
         # and saves of a captain's four ways of leaving her (11 s)
         *(

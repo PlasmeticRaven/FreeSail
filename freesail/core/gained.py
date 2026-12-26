@@ -90,40 +90,10 @@ def _scenarios_given(world: Any) -> None:
                 vars(scenario)[f.name] = f.default_factory()
 
 
-def _business_given(world: Any) -> None:
-    """The business of the sea from before it followed the player from region to region (package
-    72): it has the region it was begun in for one entered, and peopled, so that it peoples another
-    when the player comes to it and not that one again; and no ship looked at for a commission
-    (package 79a), for none was. There is nothing to tell. The first crossing stopped the game."""
-    business = getattr(world, "business", None)
-    if business is None:
-        return
-    region = str(getattr(business, "region", "") or "")
-    vars(business).setdefault("regions_entered", [region] if region else [])
-    vars(business).setdefault("looked_at", set())
-
-
-def _boats_given(world: Any) -> None:
-    """The boat, or the kedge, sent away from a ship before the ports were parted (package 84, step
-    3): the work in hand has hold of the ports, which had her boat then, and it is hers now
-    (`World._adopt_old_ports`): it has her dealings, as one begun today. There is nothing to tell.
-    She stopped the game in its first second."""
-    from freesail.world.ports import Ports
-
-    for hull in _hulls(world):
-        runner = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("evolutions")
-        for work in getattr(runner, "instances", None) or ():
-            script = getattr(work, "script", None)
-            if isinstance(getattr(script, "ports", None), Ports):
-                script.ports = getattr(hull, "dealings", None)
-
-
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
     _scenarios_given(world)
     _captains_given(world)
-    _business_given(world)
-    _boats_given(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]

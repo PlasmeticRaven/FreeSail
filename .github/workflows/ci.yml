@@ -75,12 +75,14 @@ on:
         default: false
 
 concurrency:
-  group: probe-${{ github.run_id }}
+  group: checks-${{ github.run_id }}
+  cancel-in-progress: true
 
 jobs:
-  probe:
+  rulings:
+    name: truth 7-999's file alone (windows-latest)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
-    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
     defaults:
@@ -92,4 +94,28 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
-      - run: python .github/probe.py
+      - run: python -m pytest --slow -n auto -v -rfEs -p no:cacheprovider tests/test_checkpoint_rulings.py
+
+  linux:
+    name: linux
+    uses: ./.github/workflows/fast-tier.yml
+    with:
+      os: ubuntu-latest
+      lint: true
+      slow: ${{ inputs.slow || false }}
+
+  windows:
+    name: windows
+    # not on a builder's own push to its `claude/**` branch (the trunk is a `claude/**`
+    # branch by its name and is checked on both)
+    if: >-
+      github.event_name == 'pull_request'
+      || (github.event_name == 'workflow_dispatch' && inputs.windows)
+      || (github.event_name == 'push'
+          && (github.ref == 'refs/heads/claude/dreamy-darwin-d77nty'
+              || !startsWith(github.ref, 'refs/heads/claude/')))
+    uses: ./.github/workflows/fast-tier.yml
+    with:
+      os: windows-latest
+      lint: false
+      slow: ${{ inputs.slow || false }}
