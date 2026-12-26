@@ -606,21 +606,14 @@ class Registry:
         self.companies[hid] = company
         return self.by_home[hid]
 
-    def unregister(self, hull_id: str, keep: Any = ()) -> None:
+    def unregister(self, hull_id: str) -> None:
         """A hull gone (her World dropped at the demotion): her persons out of the registry
-        with the things they keep and the things lying in her. `keep`: those of her company
-        who were not in her when she went (aboard another ship, ashore, in a boat), who are
-        somebody still and stay in the registry under her id, a ship that is no more (package
-        151, step 1; the brief's point 1: a captain aboard another ship when his own went down
-        was in no list after)."""
+        with the things they keep and the things lying in her."""
         persons = self.by_home.pop(hull_id, [])
         self.companies.pop(hull_id, None)
         if hull_id in self.hulls:
             self.hulls.remove(hull_id)
-        kept = [p for p in persons if any(p is k for k in keep)]
-        if kept:
-            self.by_home[hull_id] = kept  # in `persons()` still, of a hull that is gone
-        ids = {p.id for p in persons if not any(p is k for k in kept)}
+        ids = {p.id for p in persons}
         self.things = [
             t
             for t in self.things
@@ -836,10 +829,9 @@ class People:
         self._build()
         return self.registry.persons()
 
-    def discharge(self, keep: Any = ()) -> None:
-        """This hull's persons and things out of the registry (her World dropped), but those
-        of her company who were not in her (`Registry.unregister`)."""
-        self.registry.unregister(self.hull_id, keep)
+    def discharge(self) -> None:
+        """This hull's persons and things out of the registry (her World dropped)."""
+        self.registry.unregister(self.hull_id)
 
     # -- building -------------------------------------------------------------------
 
@@ -1372,7 +1364,9 @@ class People:
             her = self._her_name(str(p.hull))
             if other is not None and is_boat_hull(other):
                 return f"away in {her}"
-            return f"aboard {her}" + (f", {place_words(p.where)}" if other is not None else "")
+            # the ship, and not the room he is in aboard her, which nobody on this deck can
+            # see (the door's reader's should of 7d2556ae)
+            return f"aboard {her}"
         if not p.aboard and p.where == "shore":
             # ashore at his port, at one of its places (package 53; spec M7b §14)
             from freesail.world.movement import ashore_words

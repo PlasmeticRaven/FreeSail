@@ -42,8 +42,8 @@ def test_his_own_ship_says_that_he_is_aboard_the_other_and_how_he_is_fetched():
         where = w.submit(f"where is {mate.name}").text
         listed = w.submit("the people").text
         sent = w.submit(f"send for {mate.name}")
-    assert f"{mate.name}, aboard the frigate, on the quarterdeck" in where
-    assert f"{mate.name}, mate: aboard the frigate, on the quarterdeck." in listed
+    assert f"{mate.name}, aboard the frigate." in where
+    assert f"{mate.name}, mate: aboard the frigate." in listed
     assert sent.kind == "order.rejected"
     assert "he cannot be sent for from here" in sent.text
     assert f"'send the boat to the frigate for {mate.name}' fetches him" in sent.text
