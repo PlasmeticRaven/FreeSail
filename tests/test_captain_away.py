@@ -130,6 +130,32 @@ def test_fault_439_away_her_rules_captain_sails_her_by_his_intent(how, tmp_path)
     assert h.agent.deck is (how in (None, _paused))
 
 
+def test_fault_439_let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too():
+    """Her captain is aboard us as our officer, a model's, has her as a prize; and he comes aboard
+    us as well. OLD (65d8d899): her old captain let go, she was marked as held by nobody while our
+    officer had her station still, and her rules' captain was free to trade and end her voyage."""
+    from freesail.world import movement, prizes
+    from tests.test_ship_lost_in_the_replay import _held_by
+
+    w, x, h = _his_ship_and_he_away("heave to")
+    watch = "officer of the watch"
+    ours = _held_by(w, watch, "our officer")
+    prizes._put_master(w, w.stations.holder(watch), w.own, x, {})
+    him = next(p for p in w.registry.persons() if p.name == ours.station.person)
+    movement.put_aboard(w, him, w.own)
+    w.run(60)
+    assert h.visiting and ours.visiting and _marks(x)[:2] == (True, True)
+    n = len(x.log.all())
+    h.stand_down("enough", by="its own word")
+    w.run(60)
+    assert _marks(x)[:2] == (True, True) and x.captain.left == "hove to"
+    assert not [e for e in x.log.all()[n:] if "station of this ship was let go" in e.text]
+    ours.stand_down("enough", by="its own word")
+    w.run(60)
+    assert _marks(x) == (False, False, True) and x.captain.left is None
+    assert [e for e in x.log.all()[n:] if "station of this ship was let go" in e.text]
+
+
 def _hove_to(x: Any) -> bool:
     return x.ship.extra.get("hove_to") is not None
 

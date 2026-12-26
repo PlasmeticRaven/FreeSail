@@ -62,9 +62,12 @@ rule he is aboard another ship, so his rules' captain stands in. The must on car
 a ship opened from an older checkpoint, aground in a day) is the same fault, and is cured here.
 
 **Taken while he is away.** If a model has her as a prize, what comes to the visitor (a pause, his
-station let go) marks her no more: the marks are his who has her.
+station let go) marks her no more: the marks are his who has her. So too where that other has come
+aboard us himself: one let go marks nothing while a model still has her station from there (the
+officer's reader on f6bc02c7: she was marked as held by nobody, her rules' captain free to trade and
+to end her voyage).
 
-**Tests:** `tests/test_captain_away.py`, sixteen: of a ship left hove to on one tack, on the other, and
+**Tests:** `tests/test_captain_away.py`, seventeen: of a ship left hove to on one tack, on the other, and
 worn round first, three hours each, and home again; twenty hours; by every road of a load; let go; the
 land; a signal; what he is told, home again; and each reason he takes her up. Every one but the last falls without its part. In the
 first four, and in that of the loads, the game is opened by its checkpoint, by its transcript, by its

@@ -1176,6 +1176,7 @@ class Harness:
         he let it go aboard another, and she was marked as held for good, away and at home, with
         nobody to command her (carried fault 391)."""
         from freesail.agents.agent import CAPTAIN
+        from freesail.world.hulls import world_of
         from freesail.world.movement import hull_of, own_post
 
         if not self.visiting:
@@ -1188,6 +1189,18 @@ class Harness:
         others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
         if any(h._is_captains and not h.agent.released for h in others):
             return  # taken while he is away, and another has her: the marks are his who has her
+        # and that other may be aboard another ship himself: let go, one marks nothing while a model
+        # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
+        # rules' captain was free to trade and to end her voyage)
+        away = [
+            h
+            for _, h in harnesses_of(world_of(self.world))
+            if h is not self and h.visiting and not h.agent.released
+        ]
+        if self.agent.released and any(
+            theirs == ship and held.name == CAPTAIN for theirs, held in map(own_post, away)
+        ):
+            return
         was, cap.seated = cap.seated, not self.agent.released
         # and while he is aboard another her rules' captain has her, by his intent, awake, paused
         # or silent: her deck is not his to order from there, and she ran on with nobody to command

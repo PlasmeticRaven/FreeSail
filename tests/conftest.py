@@ -1138,6 +1138,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
                 "a_signal_to_her_since_is_obeyed",
                 "home_to_a_ship_that_was_taken_up_he_is_told_why",
+                "let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too",
                 "why_a_ship_left_lying_is_not_left_so",
                 "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
                 "taken_while_he_is_away_she_is_her_new_captains",
