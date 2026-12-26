@@ -881,3 +881,104 @@ drawing's sake (said in the file's note); the primer's boat blocks are plain, th
 orders being hers. The truths 7-320 to 7-334, 7b-113 and 7b-114 stand in the suite as the
 brief numbered them (the two 7b numbers shared with other packages' truths, which the
 tests' names say).
+
+## Package 151, step 1: a prisoner's station, and his release on parole (2026-12-26)
+
+The owner's note 3 of 24 December: "Stations should not be stood down when taken prisoner.
+Durability of people and stations." And on the words a model is told when its person is made a
+prisoner (26 December): "We should include in the statement that freedom is possible and that
+the confinement is not interminable. This also included in the design, such that a station taken
+prisoner can actually be freed either by the ship being retaken or the captive being freed by
+other means." Two roads to freedom were proposed and approved the same day ("Yes, the revised
+words are approved, and the routes to freedom as well, as proposed"): A, a captor's release on
+parole, built here; B, the exchange by the agent ashore, after it.
+
+### The station of one taken
+
+A station held through a door stays with its person when his ship is taken
+(`movement.made_prisoner`, called for every confined holder by `prizes._confine_people`, her
+captain's too): it becomes a prisoner's (`agent.PRISONER_DOMAIN`), bound and named as a visitor's
+is in the hull he is held in, the post he had kept for his release. The model is told at that
+moment, in the owner's approved words (`movement.TAKEN_PRISONER_WORDS`), that the ship is taken,
+that this is the game's doing, that freedom is possible and by what roads, what a prisoner may
+do, and that it may leave. Retaken, the station is its post again (`movement.freed_in_her`).
+Landed, he is in the keeping of the agent for prisoners and his station is a prisoner's still:
+he speaks and reads where he is, and neither calls a boat nor walks out of the agent's keeping.
+
+### Road A: the two orders
+
+Both are orders of the prize's kind, level 1, her captain's to give (the player, or a model at
+a captain's station; in a prize, her prize master's of the prisoners confined in her; a game's
+own prize master gives neither by himself). They are words said and a boat's errand, so a hull
+at far detail takes them (`crews.COARSE_VERBS`).
+
+- `ask <name> for his parole` (`ask the parole of <name>`): the question the captor's rules
+  captain asks by his doctrine, as an order, of a prisoner aboard the ship or in a prize of hers
+  within a boat's pull. Said where he is confined, in the captor's table's words; it wakes a
+  held station as a word addressed to it does; his answer is heard as before.
+- `release <name> on his parole`, `release the prisoners on their parole`: the usual obligation
+  is put to him ("not to serve again until exchanged"; James vol. 3, p. 30). The game's own
+  people give it and are put where they are to go at once. A held station, and the player's own
+  person, are ASKED (`movement.RELEASE_ASKED_WORDS`; the offer wakes the station) and answer by
+  their own word, `say to the captain: ...`, read as a parole is read. A quarter of an hour
+  (`captive.RELEASE_WAIT_S`, counted in the game's seconds from the offer and looked at once a
+  minute by the holder's hull) without an answer closes nothing: he stays a prisoner, the captor
+  is told, and he may ask again; a refusal likewise.
+
+### Where the freed person is put (the lead's ruling of 26 December)
+
+- Ashore, at the quay, only where the captor lies in a port of the PRISONER's OWN NATION or a
+  NEUTRAL's (Inman's to Dunkerque, James vol. 3, p. 19; the Rover's, vol. 3, pp. 29-30, landed
+  on their own coast). In a port of the captor's own nation or an ally's nobody is set free at
+  the quay: the prisoners go to the agent for prisoners as before (the Regulations, p. 413), and
+  the refusal says so. In a neutral's port or the prisoners' own the hull no longer lands them
+  to "the agent for prisoners" of that port within the minute (`captive.lands_to_the_agent`):
+  no agent of the captor's is there.
+- Into a NEUTRAL lying within a boat's pull (Pellew, James vol. 1, p. 358), or A SHIP OF HIS OWN
+  NATION (Collingwood's wounded Spaniards under a flag of truce, vol. 3, p. 454): aboard her, a
+  visitor, free. The ship is named as the captor's deck names her.
+- A FRENCH CAPTOR, by the arrêté of 2 prairial an XI (Pistoye and Duverdy, vol. 1, pp. 279-280):
+  only the surplus over a third of his own people (art. 36), only into a neutral ship (a neutral
+  PORT wants the French agent's written leave, art. 37, which the game has not), never the
+  captured captain nor one principal officer (art. 38; in a merchantman her master is the
+  captain and her mate the officer).
+- NOT BUILT: a landing by boat on the prisoners' own coast where no port is (what the Rover did:
+  `send the boat ashore` is a port's order), a prize disarmed and made a cartel, and the
+  prisoners given a boat. They are owed to step 3's boats.
+
+JUDGEMENT, each named: a neutral is a nation at war with neither side; one ship of the
+prisoners' nation met at sea stands for the flag of truce off a port; "lying within a boat's
+pull" is `movement.BOAT_BETWEEN_NM` and no more is asked of her (she is not hailed); no rule on
+file binds a British captor in 1805; Spain and the Batavian Republic are read as Britain for
+want of a rule on file; "want of provisions" (art. 36's second case) is not read at all.
+
+### What he is then
+
+The person is free where he was put, his parole on him (`Person.paroled`: by whom, when, "until
+exchanged"). His ship is his captor's prize still, so no boat takes him back to her and none is
+sent for him (`come aboard` says so). What the parole binds in the game: he takes no command
+(`take command of` is refused in words) and, being a visitor's voice wherever he is, gives no
+order of any deck. His station goes with him, a free man's voice by the name it had (a
+prisoner's station is named as a visitor's is, so no key of a save moves), and is told what its
+parole binds (`movement.RELEASED_ON_PAROLE_WORDS`).
+
+**The player's own person** released on parole can: speak, ask, read what a visitor reads, walk
+a port's places where landed, go ashore from a ship that carries him into a port, and be carried
+where that ship is bound. He cannot: go back to his ship (she is a prize), take command of any
+ship, or give an order of any deck. Nothing but the director's `person: "<name>" is exchanged`
+ends it until road B is built. A French captor never releases a captain (art. 38), so a player
+who is a captain is not freed by this road from a French ship at all.
+
+### What road B must do (written here so that it is not lost)
+
+A person released on parole "until exchanged" has no road back to a post until B: B's design
+must exchange those AT LIBERTY ON PAROLE as well as those landed to an agent, tell a held station
+that its word is given back, and give a landed prisoner's station (a prisoner's still, at the
+agent's) its freedom when he is exchanged or sent home in a cartel. The director's form frees
+the person today and tells no station anything.
+
+### What is saved
+
+Nothing a replay does not remake: the two orders are orders. A checkpoint holds one new field of
+a person (`paroled`, a class default) and one new key on a holder's ship (`release_asked`, the
+offers open). An older build that loads a save of this one meets two orders it does not know.

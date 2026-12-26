@@ -405,3 +405,33 @@ def test_a_french_captor_releases_only_the_surplus_into_a_neutral_and_keeps_two_
     once_more = cap.order("release the prisoners on their parole")
     assert "Order not carried out" in once_more and "art. 3" in once_more, once_more
     assert pris.count == 3
+
+
+# -- the parole ended, and the player's own person -------------------------------------------------
+
+
+def test_the_directors_exchange_gives_one_at_liberty_on_parole_his_word_back(made):
+    """Released "until exchanged": the director's `person: "<name>" is exchanged` ends it where he
+    is, and moves him nowhere. It refused him as "no prisoner" before, so that a parole once
+    given had no end in the game."""
+    w, _hull, _off = scene(made)
+    assert w.submit("release Mr Nash on his parole").kind == "prize.released"
+    nash = person(w, "Mr Nash")
+    where = nash.hull
+    out = w.world_order('person: "Mr Nash" is exchanged', "the test")
+    assert out.data.get("result") == "done", out.text
+    assert "at liberty on his parole to the Amazon, is exchanged" in out.text
+    assert nash.paroled is None and nash.hull == where
+
+
+def test_a_french_captor_keeps_the_players_own_person_a_captain_for_the_exchange():
+    """The player's person, a captain taken by a French frigate: her captain's order to release
+    him is refused by art. 38, in words, and he is her prisoner as before."""
+    from tests.test_captive import _struck_to_a_crewed_frigate
+
+    w, enemy = _struck_to_a_crewed_frigate()
+    me = C.captive_person(w)
+    out = enemy.captain.give("release Captain Bowen on his parole", why="the test")
+    assert out.kind == "order.rejected" and "art. 38" in out.text, out.text
+    assert "Captain Bowen is not released" in out.text
+    assert me.confined_to and not me.paroled and C.captive_of(w) is not None
