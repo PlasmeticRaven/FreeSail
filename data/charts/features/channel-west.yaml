@@ -1355,10 +1355,10 @@ features:
     lat_deg: 49.902
     lon_deg: -6.327
     height_m: 0
-    depth_fathoms: 7
-    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-marys.yaml), and named in no pilot read; 10 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
+    depth_fathoms: 6
+    fix: "JUDGEMENT: a place pricked for the port's outer road by the block's builder (data/ports/st-marys.yaml), and named in no pilot read; Imray's 7 and 6 fathoms immediately off the Woolpack (p. 106), and 10 m on the chart. It had no mark, so the captains' orders that ask the distance to it were never answered (package 147, carried fault 369)"
     source: "White 1835 pp. 13-17; Imray 1874 pp. 104-108; the Regulations of 1806, the Pilot's articles"
-    says: "The mouth of St Mary's Sound, a quarter of a mile south-south-west of the Woolpack: where a ship waits for the pilot. Seven fathoms."
+    says: "The mouth of St Mary's Sound, three cables south-south-west of the Woolpack, in six or seven fathoms: where a ship waits for the pilot."
 
   - id: st-marys-sound
     kind: transit
@@ -2390,7 +2390,7 @@ features:
     depth_fathoms: 2   # package 147, step 4: Bellin's three brasses at low water of springs, 3.6 m at the chart's datum (roscoff.yaml's anchorage); old: 3, the pilots' words
     bottom: "sand"
     source: "Faden 1793, 'Isle de Bas', p. 46: 'about the middle of the isle you see a great cove, with several houses on it, over-against which you may anchor in 4 fathoms at low water'; La Barre 1825, 'Ile de Bass', p. 40: three to four fathoms with sandy bottom; Bellin 1764, the soundings of 3 brasses in the channel south of the island's middle"
-    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three brasses at low water of the springs on sand, the island between it and the sea."
+    says: "The road of the Isle of Bas, over against the great cove with its houses in the middle of the island: three brasses at low water of the springs on sand, and two fathoms at the lowest tides, the island between it and the sea."
 
   - id: les-triagoz
     kind: rock

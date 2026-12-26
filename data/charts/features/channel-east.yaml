@@ -1346,12 +1346,12 @@ features:
     kind: anchorage
     name: Boulogne road
     modern: Rade de Boulogne
-    lat_deg: 50.7316
-    lon_deg: 1.5640
+    lat_deg: 50.73367
+    lon_deg: 1.56228
     height_m: 0
     depth_fathoms: 6
     bottom: sand
-    fix: "moved 460 m west to the grid's 6.6 m, outside the bank"
+    fix: 'moved 460 m west to the grid''s 6.6 m, outside the bank; then 260 m north-north-west along the bank''s outer side to the road''s six fathoms, two cables from the shoal of it (package 147, carried fault 352: a ship swung there into the shoal, 60 m off)'
     source: "Faden 1793, 'Boulogne', p. 12: the bank before the harbour may be passed on two sides, by the north and by the south, in 2 1/2 or 3 fathoms; the tides in this port flood north and N N E and ebb south and S W; the depth of the road JUDGEMENT from the grid's water outside the bank"
     says: "Boulogne road outside the bank, open to every westerly wind, where the flotilla's prames lie under the batteries."
 
