@@ -2801,6 +2801,15 @@ def _keeping(world: Any, _: str | None) -> dict[str, Any] | None:
 
 def _boat(world: Any, _: str | None) -> dict[str, Any] | None:
     ports = getattr(world, "dealings", None)
+    here = _boat_here(world)
+    if here is not None:
+        # asked in a manned boat (carried fault 167: "no boat: the ship's file lists none", the
+        # boat's own file being read): her ship's reading of her
+        from freesail.world import boats as B
+
+        hers = getattr(B.ship_of(world, here), "dealings", None)
+        if hers is not None:
+            return hers.boat_reading()
     return ports.boat_reading() if ports is not None else None
 
 
@@ -2837,6 +2846,19 @@ def _followed(world: Any, _: str | None) -> dict[str, Any] | None:
 
 def _boats(world: Any, _: str | None) -> dict[str, Any] | None:
     ports = getattr(world, "dealings", None)
+    boat = _boat_here(world)
+    if boat is not None:
+        # asked in a manned boat (carried fault 167: "she carries no boats", the boat's own file
+        # being read): her ship's boats, and that he is in one of them
+        from freesail.world import boats as B
+
+        ship_hull = B.ship_of(world, boat)
+        hers = getattr(ship_hull, "dealings", None)
+        if hers is not None:
+            of = B.hull_name_of(ship_hull)
+            return {
+                "words": f"you are in {B.hull_name_of(boat)}; the {of} carries {hers.boats_words()}"
+            }
     return {"words": ports.boats_words()} if ports is not None else None
 
 
@@ -4071,6 +4093,9 @@ def deck_words_for(world: Any, station: str | None) -> str:
     from freesail.agents.harness import _stations_held
     from freesail.world.movement import visitor_at_prompt
 
+    boat = _boat_here(world)
+    if boat is not None:
+        return _boat_whose_words(world, boat, station)
     # his who speaks there, but where he is a visitor aboard her (carried fault 365)
     visiting = station == "captain" and visitor_at_prompt(getattr(world, "ship", None)) is not None
     if visiting:
@@ -4103,12 +4128,46 @@ def deck_words_for(world: Any, station: str | None) -> str:
     return "the deck the captain's"
 
 
+def _boat_here(world: Any) -> Any:
+    """The hull the line is read in, where she is a ship's boat manned as a hull; else None."""
+    from freesail.world.movement import is_boat_hull
+
+    here = getattr(world, "own", None)
+    return here if here is not None and is_boat_hull(here) else None
+
+
+def _boat_whose_words(world: Any, boat: Any, station: str | None) -> str:
+    """In a manned boat, whose she is to command, where a ship's line says whose the deck is
+    (carried fault 167: a captain in his own ship's boat was told "the deck the captain's", who
+    was her coxswain): 'the boat yours', 'the boat Mr Bradley's', "the boat her coxswain's"."""
+    from freesail.world.movement import boat_commander, person_of_actor
+
+    who = boat_commander(world, boat)
+    if not who:
+        return "the boat her coxswain's"
+    actor = "captain" if station in (None, "captain") else f"the {station}"
+    me = person_of_actor(world, actor)
+    return "the boat yours" if str(getattr(me, "name", "") or "") == who else f"the boat {who}'s"
+
+
 def _line_who(world: Any, station: str | None, person: Any) -> str:
-    if station in (None, "captain"):
-        return "the captain"
     name = str(getattr(person, "name", "") or "")
     hid = str(getattr(getattr(world, "own", None), "id", "") or "")
     home = str(getattr(person, "home", "") or "") if person is not None else ""
+    boat = _boat_here(world)
+    if boat is not None and name and home != hid and getattr(person, "hull", None) == hid:
+        # in a ship's boat (carried fault 167): his ship, the boat by her name, and whose she is
+        # to command; "aboard the the Nancy's jolly boat as a visitor" was served him in his own
+        from freesail.world.movement import has_her, hull_name, hull_of, in_the_boat_words
+
+        own = hull_of(world, home)
+        whose = f" of the {hull_name(own)}" if own is not None else ""
+        role = str(getattr(person, "role", "") or "")
+        rank = f"{role}{whose}" if role else f"a person{whose}"
+        mine = has_her(world, boat, person)
+        return f"{name}, {rank}, {in_the_boat_words(world, boat, person, mine)}"
+    if station in (None, "captain"):
+        return "the captain"
     if name and home and hid and home != hid and getattr(person, "hull", None) == hid:
         # a visitor in this hull (package 82): his own ship and his standing in it named
         from freesail.world.movement import hull_name, hull_of
@@ -4132,6 +4191,12 @@ def _line_where(world: Any, person: Any) -> str:
         return ""
     if not getattr(person, "aboard", True) and person.where == "shore":
         return ashore_words(world, person)
+    boat = _boat_here(world)
+    if boat is not None and str(getattr(person, "hull", "") or "") == str(boat.id):
+        if str(getattr(person, "home", "") or "") != str(boat.id):
+            # one who went down into her sits in her stern sheets (Luce 1866, 'Boats'); "on the
+            # quarterdeck" was served of a captain in a jolly boat (carried fault 167)
+            return "in the stern sheets"
     people = getattr(world, "people", None)
     try:
         place = people.effective_place(person) if people is not None else person.where

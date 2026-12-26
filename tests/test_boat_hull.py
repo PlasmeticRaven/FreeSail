@@ -56,7 +56,11 @@ def test_go_to_the_boat_mans_her_as_a_hull_and_the_drivers_follow_the_player():
     vessel = w.vessels.find("the Amazon's launch")
     assert vessel is not None and vessel.boat and vessel.crew is boat
     assert frigate.dealings.boat.hull == boat.id and frigate.dealings.boat.away
-    assert frigate.dealings.boat.words() == "the launch manned and away as a hull of her own"
+    # carried fault 167: `BoatState.commander` was read here and written nowhere, so the words
+    # ended at "of her own" (old: == "the launch manned and away as a hull of her own")
+    assert frigate.dealings.boat.words() == (
+        "the launch manned and away as a hull of her own, Captain Bowen in her"
+    )
     with w.as_hull(frigate):
         assert frigate.dealings.boat_reading()["manned"] is True
     people = [p.name for p in w.registry.aboard(boat.id)]
