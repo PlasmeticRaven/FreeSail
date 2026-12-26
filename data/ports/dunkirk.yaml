@@ -22,6 +22,12 @@
 # the invasion flotilla lay here (from memory; noted, not modelled). The grid's shore west
 # of the town is the modern port's (Port Ouest), land in the tiles where the Splinter's
 # sands and the shore of Mardick were in 1805. Prices JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Faden has two berths, east of
+# the town "almost close to the jetties" in 9 or 10 fathoms, clay mixed with sand, and west of it
+# in 6, 7 or 8. The mark stood in neither, in 4.0. The eastern is dry or shoal on this chart by
+# the modern port, so it is the western, 840 m west-north-west, in 6.8, and its figure is seven,
+# for eight. The ground is the eastern berth's, since he names none for the western.
 
 id: dunkirk
 name: Dunkirk
@@ -32,15 +38,15 @@ datum: unverified   # no period sheet read; SHOM's RAM BMVE 0.60 m for a patch
 outer_road:
   feature: dunkirk-road
   name: the road of Dunkirk
-  lat_deg: 51.0619
-  lon_deg: 2.3691
-  depth_fathoms: 8
+  lat_deg: 51.06360
+  lon_deg: 2.35740
+  depth_fathoms: 7
 anchorage:
   feature: dunkirk-road
   name: the road of Dunkirk
-  lat_deg: 51.0619
-  lon_deg: 2.3691
-  depth_fathoms: 8
+  lat_deg: 51.06360
+  lon_deg: 2.35740
+  depth_fathoms: 7
 mooring:
   name: the harbour between the jetties
   lat_deg: 51.0430     # within the jetties' mouth (judgement)
@@ -71,7 +77,7 @@ pilot:
   words:
     channel: "By the west channel: bring Gravelines steeple south by west and you are abreast the Wilbraert's head; steer in between it and the Bree by your lead, keep Gravelines steeple touching the sand-hill until Mardick tower opens east of Berg's steeples, to shun the Splinter, which is steep-to with six or eight feet; then haul in for Mardick's pier-heads until within the Brack. By the east channel borrow on the main, Berg's steeples half a ship's length west of Zudcote's."
     marks: "Dunkirk's great steeple over the dunes, seen five leagues off; the mills east of the town; Gravelines' tall spire and its two mills to the west; Mardick tower; the Brack's white buoy at its west end, the black buoys of the Splinter and the Geere on the land side."
-    anchorage: "The road lies behind the Brack, which breaks the sea from the north; anchor east of the town almost close to the jetties in nine or ten fathoms on clay and sand, very good holding, or to the west in six to eight. Into the harbour on the flood by the two beacons, the inner a handspike's length east of the outer, between the jetties."
+    anchorage: "The road lies behind the Brack, which breaks the sea from the north; anchor west of the town in six to eight fathoms, or east of it almost close to the jetties in nine or ten on clay and sand, very good holding. Into the harbour on the flood by the two beacons, the inner a handspike's length east of the outer, between the jetties."
     tide: "It is high water about a quarter before twelve at full and change and the tide rises twelve feet. Along the banks the first of the flood sets over them toward the land, then along the shore, the after-flood to the north; when the flood begins to run athwart the banks it is half flood at the land."
 
 tide:
