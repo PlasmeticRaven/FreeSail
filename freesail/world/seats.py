@@ -449,6 +449,12 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     }
 
 
+# What a director is told where a session is not started for a seat held because the model's
+# record, read again at the start, is no yes that stands (a no written after the order).
+NO_YES_WORDS = (
+    "The consent record for {model} is no yes that stands; the director seats no model whose "
+    "yes does not stand, and no session is started for it."
+)
 UNREADABLE_RECORD_WORDS = (
     "A record in the consent folder cannot be read, so it cannot be said that {model} was never "
     "asked, or what it answered. No seat is started for it at this door while that is so: the "

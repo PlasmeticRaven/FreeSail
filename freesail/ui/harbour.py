@@ -280,8 +280,8 @@ _CONSENT_BEGUN_WORDS = (
 )
 _CONSENT_ADMITTED_WORDS = "Your seat ({where}) is admitted: its budget is counted from now."
 _CONSENT_REFUSED_WORDS = (
-    "Your seat ({where}) was not admitted: its consent conversation ended without a yes, and "
-    "its session is stopped. The seat is still held. Unseat it."
+    "Your seat ({where}) was not admitted: its consent conversation ended, and the seat is not "
+    "admitted by it. Its session is stopped. The seat is still held. Unseat it."
 )
 _CONSENT_OVER_WORDS = (
     "Your seat ({where}) is gone while its session was still in its consent conversation "
@@ -2667,10 +2667,15 @@ class Harbour:
                 # seat held by any road and for a file that went bad after the order)
                 from freesail.world import seats as seats_mod
 
+                # and a record that is there and is no yes with its drill passed starts no
+                # session either: a no written between the order and the start (the second
+                # reader's third must on 51448efb). Read again here, where the session starts
                 try:
-                    seats_mod.record_or_refusal(self.driver.world, model)
+                    record = seats_mod.record_or_refusal(self.driver.world, model)
                 except Exception as e:  # noqa: BLE001  (the order's own refusal, in its words)
                     raise HarbourError(str(e)) from None
+                if record is not None and not record.proceeds:
+                    raise HarbourError(seats_mod.NO_YES_WORDS.format(model=model))
                 box["ready"] = self.claude_ready(model, seat=True)
             else:
                 box["ready"] = self.agent_ready(model, seat=True)

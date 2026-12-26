@@ -850,7 +850,11 @@ class Desk:
             ):
                 # a seat the director asked for through the second command-line door is
                 # taken by the session the harbour started for it, and by no other door
-                raise DeskError(409, "This station is kept for the session the harbour started.")
+                raise DeskError(
+                    409,
+                    "This station is kept for a director's seat at the harbour's second "
+                    "command-line door.",
+                )
             if launch:
                 self._check_player_station(parent, world, name)
                 if director_seat and started_for != director_seat:

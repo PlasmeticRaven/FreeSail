@@ -215,9 +215,11 @@ class Directed:
         config["doors"]["claude"]["director_seats"] = on
         settings_mod.save_settings(config, self.harbour.settings_path)
 
-    def order(self, within: str = "") -> Any:
+    def order(self, within: str = "", budget: str = "") -> Any:
         """The director's order as its tool gives it: asked of the harbour first, then given."""
         text = SEAT_ORDER.format(ASKED, f", within {within}" if within else "")
+        if budget:
+            text = text.replace("20 samples", budget)
         why = D.uncallable_seat(self.world, text)
         if why:
             return why
@@ -291,7 +293,10 @@ def test_the_session_is_started_for_the_seat_with_the_orders_model_and_consent_c
     assert e.data.get("result") == "done", e.text
     assert d.records() == []
     # held, and its session not yet started: the seat's station goes to no door that comes
-    assert "kept for the session the harbour started" in d.bridge().call("get_brief", {})
+    assert (
+        "kept for a director's seat at the harbour's second command-line door"
+        in d.bridge().call("get_brief", {})
+    )
     d.tend()
     assert d.s.admitted.wait(LINE_WAIT_S)
     door = d.door()
@@ -576,7 +581,9 @@ def test_another_model_with_a_yes_does_not_take_the_seats_station(directed_harbo
     ).write(d.s.tmp / "consent")
     assert d.order().data.get("result") == "done"
     other = d.s.g.bridge(SEATED, wait=0)
-    assert "kept for the session the harbour started" in other.call("get_brief", {})
+    assert "kept for a director's seat at the harbour's second command-line door" in other.call(
+        "get_brief", {}
+    )
     d.tend()
     assert d.s.admitted.wait(LINE_WAIT_S)
     again = d.s.g.bridge(SEATED, wait=0)
@@ -718,7 +725,13 @@ class Ended:
         assert other.phase == STATION
 
 
-ROADS = ["given up in its conversation", "its time run out", "given up once admitted", "a no"]
+ROADS = [
+    "given up in its conversation",
+    "its time run out",
+    "given up once admitted",
+    "a no",
+    "its budget spent",
+]
 
 
 @pytest.mark.parametrize("road", ROADS)
@@ -732,7 +745,8 @@ def test_a_seat_of_this_door_that_ends_leaves_its_station_free_again(
     d = directed_harbour()
     ended = Ended(d, monkeypatch)
     within = "2 minutes" if road == "its time run out" else ""
-    assert d.order(within=within).data.get("result") == "done"
+    budget = "1 hours" if road == "its budget spent" else ""
+    assert d.order(within=within, budget=budget).data.get("result") == "done"
     d.tend()
     ended.started_and_admitted()
     b = d.bridge(harbour_mcp=d.s.launch())
@@ -749,6 +763,13 @@ def test_a_seat_of_this_door_that_ends_leaves_its_station_free_again(
         assert b.phase == STATION
         d.tend()
         ended.unseat()
+    elif road == "its budget spent":
+        b.call("answer", {"text": "Yes."})
+        assert b.phase == STATION
+        d.tend()
+        with d.s.g.driver.lock:
+            d.world.run(3700)
+        assert not d.world.director_seats  # stood down by the game's own keeping of the seats
     else:
         b.call("answer", {"text": "No."})
         d.tend()
@@ -815,3 +836,82 @@ def test_a_session_started_for_one_seat_is_never_admitted_under_another(
     b2.call("answer", {"text": "Yes."})
     assert b2.phase == STATION and d.seat()["admitted"] == d.world.clock.tick
     assert len(d.records()) == 1
+
+
+def test_a_no_put_on_record_after_the_order_starts_no_session(directed_harbour):
+    """The reader's third must, of the conduct of a model's consent: the order is held while no
+    record stands; the model's no is on record before the session is started (asked at another
+    door meanwhile). The record is read again where the session starts: nothing is started for
+    a model that has said no, and the director is told that it was refused, in words."""
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    consent.Record(ASKED, "a test runtime", "2026-12-26", consent.NO, answer="No.").write(
+        d.s.tmp / "consent"
+    )
+    d.tend()
+    d.tend()
+    assert not d.harbour.doors and not d.s.seen_at.exists()
+    assert not any("has started" in t for t in d.told)
+    (told,) = d.told
+    assert "No door was started for your seat" in told
+    assert seats.NO_YES_WORDS.format(model=ASKED) in told
+    assert "The seat is still held. Unseat it before trying again." in told
+
+
+def test_a_yes_whose_drill_was_not_passed_is_not_told_as_ended_without_a_yes():
+    """The reader's third should: the notice told of a model that said YES and did not pass the
+    drill said its conversation "ended without a yes". It says what is so and no more."""
+    words = harbour_mod._CONSENT_REFUSED_WORDS
+    assert "without a yes" not in words and "was not admitted" in words
+    assert "The seat is still held. Unseat it." in words
+
+
+def test_the_program_is_not_asked_its_sign_in_while_the_switch_is_off(
+    directed_harbour, monkeypatch
+):
+    """The first of the switch's two checks, where the door's readiness is asked for the seat:
+    with the switch off the owner's program is not run at all, not even to be asked its sign-in.
+    (The check under the lock, the other test's, would still have stopped the session.)"""
+    from freesail.agents import claude_cli
+
+    d = directed_harbour(enabled=False)
+    asked: list[str] = []
+    real = claude_cli.signed_in
+
+    def signed_in(cli: str, env: Any) -> Any:
+        asked.append(cli)
+        return real(cli, env)
+
+    monkeypatch.setattr(claude_cli, "signed_in", signed_in)
+    with d.s.g.driver.lock:
+        e = d.world.world_order(SEAT_ORDER.format(ASKED, ""), "the scenario")
+    assert e.data.get("result") == "done", e.text
+    d.tend()
+    assert asked == [] and not d.harbour.doors
+    d.switch(True)  # and on, it is asked, and the session started
+    with d.s.g.driver.lock:
+        assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+    d.tend()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert len(asked) == 1 and len(d.harbour.doors) == 1
+
+
+def test_the_switch_turned_off_between_the_readiness_and_the_start_starts_nothing(
+    directed_harbour,
+):
+    """The second check, under the lock, before the program is started: the readiness was asked
+    with the switch on (off the clock's thread, and its answer waited for); the owner turns the
+    switch off; the tending that would start the session starts nothing and says why."""
+    d = directed_harbour()
+    waiting: list[Any] = []
+    d.harbour.off_the_clock = waiting.append  # the readiness asked later, as on its own thread
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    (ask,) = waiting
+    ask()  # answered: ready, the switch on
+    d.switch(False)
+    d.tend()
+    assert not d.harbour.doors and not d.s.seen_at.exists()
+    (told,) = d.told
+    assert "No door was started for your seat" in told and "has not enabled" in told
