@@ -114,7 +114,26 @@ In `tests/test_company_left_asleep.py`:
 
 ## 8. What moves
 
-A shipped day can move by this, though none is yet known to. Three of the 49 begin with a set by their own files, and in nine more the trade draws one at the start (395's report, section 5, corrected by this commit). A set of the trade's can lose its leader in the course of a day, at the edge of the waters that the game is keeping. The 49 are to be sailed for 24 hours each on a tree that holds this commit, and any that moves goes to the lead, old beside new.
+The 49 shipped days, 36 hours each, were sailed on the tree under this commit (854cb795) and on this one, and set side by side: the player's log line by line, and the place, course and speed of the player's ship and of every ship in full detail.
+
+- **48 are the same.**
+- **One moves, the-channel-observed,** late on the second day. At 26 hours and 25 minutes the Nimble comes in to Falmouth, who led the Plymouth convoy. Before, her six merchantmen (the Prosperous, the Speedwell, the Hope, the Betsey, the Union and the Nancy) held the course they had, to the northward: past the port they were bound to and over Cornwall. At 36 hours they were fifty-five to seventy-two miles north of Falmouth, still "in company". Now the six are let go in that minute, within a mile of the port, and each goes in. What the player's day shows of it is little: the Anna Maria sights one sail more, and one of her sails stands a league nearer.
+
+That comparison does not see a ship asleep far off. So the twelve days that have a set at their start were sailed again with every ship on the sea written down each hour, asleep or awake.
+
+**A set is let go in six of the twelve,** each because the ship that led it had gone in or gone from the sea: the Plymouth convoy in `dispatches-falmouth` (seven ships, at 25 hours 25 minutes), `merchant-ship` (four, at 20 hours 51) and `the-channel-observed` (six, at 26 hours 25); the Falmouth convoy in `smack-falmouth` (five, at 35 hours 14); and the prize of the cruiser Rattler in `merchant-brig` (at 9 hours 12) and `merchant-cutter` (at 10 hours 7). In the other six nothing is let go.
+
+**Three of the six were sailed on the tree under this as well,** and every ship that ends elsewhere is one that was let go, but two:
+
+| Day | Before, at 36 hours | Now |
+|---|---|---|
+| dispatches-falmouth | the seven past Falmouth and over Cornwall, sixty and more miles north of the port, nobody commanding them | all seven gone in to Falmouth |
+| the-channel-observed | the six the same, fifty-five to seventy-two miles north | all six gone in |
+| merchant-brig | the Hirondelle still at sea, twenty-nine miles from her port | in port at Camaret |
+
+The two: the Medusa in `the-channel-observed`, who had followed those ships to the northward, to make out a stranger, and is now by her cruising ground off the Deadman; and the Saint-Yves in `merchant-brig`, who lies in the same port some twenty yards from where she did.
+
+*In `merchant-brig` this mends the prize and not her captor.* The Rattler is taken out of the sea at the region's edge on both trees, which is carried fault 483.
 
 Nothing new is written in a save.
 
@@ -142,4 +161,12 @@ On the join with the one hash of the prize (49498654), the same day:
 - **The two long passages** of the trials, the second piece of that file: both sailed to their end twice the same, 2 passed, 34 minutes. So the file's 98 have all passed: 96 before the join and 2 on it. It was not run whole again.
 - **Lint:** clean.
 
-**Not run:** the known truths, the gate days, the 49 shipped days, Windows.
+On this commit, 26 December:
+
+- **The one test that was red on the push check of a36eaf47** is the third of section 6. With that scene laid anew the push check of this commit (run 51918771223) is green, read by its three logs: 13,595 passed, 144 skipped and 1 expected failure, 13,740 in all, which is the 15,529 collected less 1,789 slow. The skips are 136 that want a browser and 8 an old commit that is not in the runner's clone. The machine of its shard 1 was lost before it gave any result ("The hosted runner lost communication with the server"), and that one job was run again.
+- **The slow tests of what it touches,** ten files: 111 passed. Of nine files more that stand beside it (242 slow tests), the first 31 passed and the rest were not run here; they ride the stage's whole run.
+- **The guards that read the whole tree:** 38 passed on a36eaf47, the same code.
+- **The 49 shipped days:** section 8.
+- **Lint:** clean.
+
+**Not run here:** the known truths with their slow tests, two hours for one hash, which ride the whole run of the stage (the lead's rule 9, as amended on 26 December). They were run whole on 854cb795, the commit under this. **Not run:** Windows.
