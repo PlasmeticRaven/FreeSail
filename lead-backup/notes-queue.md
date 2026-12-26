@@ -4251,3 +4251,9 @@ Nudge 712 pushed (+ a time corrected). NEXT NUDGE 713. NEXT FREE FAULT 446 (445 
 OFFICER's READER VERDICT-37 (67e70bd8; copy scratchpad/officer-VERDICT-37.md): f6bc02c7 NOT YET (M1 only; mended in the one hash); S1 (two models with a claim on one ship) -> ships asked (nudge 712) for ONE MORE COMMIT above 65d8d899; d2e75909 PASS; 4bcec5c3 PASS + S2 (the day's-sail test passes without the commit: mark her seated/no stand-in) -> 138 asked 02:33 (when re-tipping). It reads 65d8d899 next (VERDICT-38).
 SO: 138's own (433+must, 434+should, 437, 438) passed by both readers but S2's test line. Kept seat dbf4de1d passed by all. View 17d7f044 passed by all. 148's 7f4d0d13 passed.
 LESSON (twice today): WRITE NO TIME INTO A RECORD FOR A MESSAGE NOT YET FIRED; run the record AFTER firing.
+
+== 26 Dec 02:42 UTC ==
+Nudge 713 pushed. NEXT NUDGE 714. NEXT FREE FAULT 447 (446 = two visitors of one station name).
+OWNER ASKED (~02:35): does a captain of another ship who goes to the boat control her? TRIED (probe scratchpad/probe/probe_boat.py; trunk + wtStage3b): NO; all boat orders refused; "come aboard" = "She carries no boat". = fault 167 for a seated captain. PLACED: FIRST HASH of package 151 (brief point 14). ANSWERED in closing.
+*** TWO TRIGGERS CREATED, STAMPED 02:46, NOT YET FIRED: officer's reader trig_01PqRxQZrGDYKtHTd9aE3UkT; 138 trig_01PQ45bsURwYH34L7uTEaLCk. FIRE BOTH at/after 02:46 (at the 02:51 check-in).
+THE ONE HASH = 4b6f5967 (claude/ships-scratch-captain-away-6; S1 in); 443 forms ce9ecded (claude/ships-scratch-full-detail-443); 444 record 1f59b4e3 (claude/ships-scratch-record-444); none named.
