@@ -1599,10 +1599,10 @@ def settle_boat(world: Any, boat: Any) -> None:
     if name == was:
         return
     state.commander = name
+    if name and not was:
+        return  # the first to have her: `go_to_boat` says that he takes her
     if name and was:
         said = f"{name} has her: {was} commands her no longer."
-    elif name:
-        said = f"{name} has her."
     else:
         said = f"{was} has left her: she is in her coxswain's charge."
     boat.record(Severity.NOTABLE, "boat.commanded", said, data={"commander": name, "was": was})

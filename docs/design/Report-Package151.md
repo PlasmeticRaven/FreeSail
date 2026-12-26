@@ -1,0 +1,218 @@
+# Package 151, people and boats: the builder's account
+
+## The first hash: who commands a boat, and the word that brings a station home (carried fault 167)
+
+Written 26 December 2026. The brief's point 14, built with the lead's leave of 04:49 UTC that day
+on the four parts of the first report. It is of the shared core (a station saved while in a boat;
+what a model's seat is served; the second in which a boat first ticks), so it wants two readers and
+the cloud's whole run on its stage.
+
+Marks: TRIED = run by the builder on the tree named; READ = read in the code.
+
+### 1. What a player, a director or a model's seat is served that differs from the trunk (0335b5bf)
+
+**A held station (a model's, or the player's seat) that goes down into its own ship's boat.**
+
+| | the trunk | this hash |
+|---|---|---|
+| the answer to `go to the boat` | "... Mr Bradley went down into the Nancy's jolly boat. The oars in." | the same, and for a held station that has her: " She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy." |
+| the station's line | "You: Mr Bradley, master of the Nancy, aboard the the Nancy's jolly boat as a visitor, on the quarterdeck, since 10:02; the deck the captain's; ..." | "You: Mr Bradley, master of the Nancy, in the Nancy's jolly boat, in command of her, in the stern sheets, since 10:02; the boat yours; ..." |
+| `out oars`, `give way`, `easy all`, `lie on your oars`, `boat your oars`, `pull for`, `step the mast`, `come alongside` | "The captain, of the nancy, aboard the the nancy's jolly boat may not out oars without the captain: level 1 is beyond the station." | carried out, in the boat's own words ("Out oars: 4 oars shipped, the men lying on them.") |
+| `steer north`, `set the lug` | "... may not steer north without the captain: a visitor aboard another ship gives no order of her deck, ..." | carried out, or refused by the boat's own grammar ("The mast is unstepped and laid along the thwarts; 'step the mast' first.") |
+| `come aboard`, `return aboard` | "Order not carried out ('come aboard'): She carries no boat: the ship's file lists none." | "Pulling for the Nancy, a cable off; alongside, she is hoisted in." (it is `come alongside`), or at her side "The Nancy's jolly boat hoisted in; her people aboard." |
+| the station's name in her (the key of its acts, and in its refusals) | "captain, of the nancy, aboard the the nancy's jolly boat" | "captain, of the nancy, aboard the nancy's jolly boat" |
+| `the boats`, asked in her | "The boats: she carries no boats." | "The boats: you are in the Nancy's jolly boat; the Nancy carries the long-boat (20 ft, 6 oars, 7 hands), the jolly boat (13 ft, 4 oars, 5 hands); the jolly boat manned and away as a hull of her own, Mr Bradley in her." |
+| `the boat`, asked in her | "The boat: no boat: the ship's file lists none." | "The boat: the jolly boat manned and away as a hull of her own, Mr Bradley in her." |
+| `go below`, `come on deck`, `go to the <place>`, `go aloft` in her | "You have the deck: it is not left for the gunroom. Hand it over first (hand_over), ..."; "You are on the quarterdeck already." | "You are in the Nancy's jolly boat: there is nowhere in her to go. 'come aboard' takes you back to the Nancy." (`go to the barge` keeps its own answer, "You are in the Amazon's launch already.") |
+| `how am I` in her | "The captain, of the nancy, aboard the the nancy's jolly boat's station holds no person to eat, drink or sleep." | the station's line as above, then the needs as the ship that keeps them has them |
+| `eat`, `drink`, `sleep` in her | the same refusal | "You are in the Nancy's jolly boat: nothing is served out in a boat, and nobody turns in in her. 'come aboard' takes you back to the Nancy." |
+| the station's brief, when it is seated again while in her | a person's voice's | "You are <the person>, in your own ship's boat, and she is yours to command as the senior officer in her ..." (`movement.BOAT_BRIEF`) |
+
+**Two held stations of her ship in her, and a held station of another ship.** The senior by the
+ship's muster has her. The boat's log says each change: "Mr Cannon takes her." (the first, as
+before); "Mr Bradley has her: Mr Cannon commands her no longer." (a senior come down);
+"Mr Cannon is in her; Mr Bradley has her." (a junior come down after his senior, where the log said
+"Mr Cannon takes her."); "Mr Bradley has left her: she is in her coxswain's charge." One carried
+is told "You: Mr Cannon, mate of the Nancy, in the Nancy's jolly boat, which Mr Bradley commands,
+in the stern sheets ...; the boat Mr Bradley's", his orders of the boat are refused by the
+visitor's rule as before, and his `come aboard` answers "You are in the Nancy's jolly boat. She is
+Mr Bradley's to command: ask him to put you aboard your ship ('say ...'); from a ship's deck 'come
+aboard' takes you home." When the senior leaves her, the junior of her ship has her.
+
+**The unseated player in the launch**, every order tried old beside new (TRIED, 43 orders, each
+from a fresh game on each tree; 32 are answered word for word as before: `where am i`, `the ship`,
+`the people`, `where is the captain`, every order of the oars, the mast, the lug and the helm,
+`hail`, `say`, `go to the boat`, `go ashore`, `back to the ship`, `come alongside`, `the boat
+alongside`, `send for`, `call the captain`, `heave the log`, `what is in sight`, `set the
+topsails`, `heave to`, `I have the deck`, `hire a waterman`, `the places ashore`):
+
+| the order | the trunk | this hash |
+|---|---|---|
+| `the boat` | "The boat: no boat: the ship's file lists none." | "The boat: the launch manned and away as a hull of her own, Captain Bowen in her." |
+| `the boats` | "The boats: she carries no boats." | "The boats: you are in the Amazon's launch; the Amazon carries the launch (31 ft, 10 oars, 11 hands), the barge ..." |
+| `how am i` | "You: the captain, on the quarterdeck, since 10:00; the deck yours; ..." (her coxswain's) | "You: Captain Bowen, captain of the Amazon, in the Amazon's launch, in command of her, in the stern sheets; the boat yours; ..." |
+| `go below` | "The captain went below to his cabin; the deck is the officer of the watch's." | "Order not carried out ('go below'): You are in the Amazon's launch: there is nowhere in her to go. 'come aboard' takes you back to the Amazon." |
+| `come on deck` | "... You are on the quarterdeck already." | the same refusal as `go below` |
+| `go to the gunroom` | "Mr Lawson went below to the gunroom." (her coxswain) | the same refusal |
+| `go aloft` | "Mr Lawson went aloft into the tops." | the same refusal |
+| `come aboard`, `return aboard` | "... You are aboard already, on the quarterdeck." | "The Amazon's launch hoisted in; her people aboard." (at her side), else "Pulling for the Amazon ..." |
+| `eat` | "A biscuit and a piece of cheese are brought up from the stores; you eat on the quarterdeck, ..." (her coxswain ate) | "... nothing is served out in a boat, and nobody turns in in her. 'come aboard' takes you back to the Amazon." |
+| `sleep` | "... You are rested: ..." | the same refusal as `eat` |
+
+**The logs.** The ship's log: "Captain Bowen went down into the Amazon's launch." where it said
+"Captain Bowen went aboard the sail."; and of one come home out of her boat, in the boat's log,
+"... went aboard the Amazon." "The command devolves on Mr Cannon, the captain in the Nancy's jolly
+boat." where it said "the captain aboard the the Nancy's jolly boat". The ship's `the boat`
+reading and her `the boats`, while her boat is manned with one who commands her: "..., Captain
+Bowen in her" added (`BoatState.words`, which read `commander`; nothing wrote it). The seat's
+journal: "Aboard the Amazon's launch, ..." where it said "Aboard the the Amazon's launch".
+
+**The director** is served nothing new. Its truth reads `BoatState.words` and so gains the same
+"..., X in her".
+
+### 2. What was built
+
+- `freesail/world/movement.py`: `settle_boat`, called by `put_aboard` for a boat anybody enters or
+  leaves, says who has her and gives him `commanding_station` (a visitor's station in every way
+  but its domain and brief, so that the binding, the unbinding, the save and the replay are the
+  visitor's own roads); `boat_commander`, `has_her`, `in_the_boat_words`, `home_from_the_boat`;
+  `players_person_in_the_boat` for `person_of_actor`; `come_aboard` and `go` in a boat; `bare_name`
+  at the lines that doubled the article; the `person.moved` words between a ship and her own boat.
+- `freesail/agents/agent.py`: `BOAT_DOMAIN`, the captain's kind with no deck, and its title.
+- `freesail/agents/harness.py`: `_refresh_station` gives a commander his brief (seven lines; not
+  `_sync_captain`, not `_tell_his_own_ship`, which `Harness.move_to` calls as it did).
+- `freesail/api/readings.py`: the station's line, whose the boat is, `the boat` and `the boats`
+  in a boat. `freesail/orders/needs.py`: a man's needs in a boat. `freesail/world/reports.py`: the
+  devolved command's words. `freesail/world/boats.py`: the answer to a held station; the boat's log
+  line for one carried; `manned_tick`. `freesail/agents/seat.py`: the journal's words.
+- `freesail/core/acts.py`: `named_now`, so that what an older save holds under "..., aboard the the
+  nancy's jolly boat" is given to the same station under its name now.
+- `freesail/world/ships.py`, `tick_crews`: see section 5.
+
+### 3. Each new rule fails with its mend taken out
+
+TRIED on d1f01a7a, in a copy of the tree, one change at a time, `tests/test_boat_command.py` run
+whole each time; the count is of its tests that failed (of eleven; the file has eleven still).
+
+| the mend taken out | failed | among them |
+|---|---|---|
+| the command settled at each move (`settle_boat` not called) | 9 | 7-1133 all three, 7-1135 all three |
+| the player's own person at the boat's prompt | 1 | 7-1136 |
+| `come aboard` from a boat | 6 | 7-1134 both, 7-1136 |
+| nowhere to go in a boat | 3 | 7-1134 both, 7-1136 |
+| the senior has her (the junior given her) | 2 | 7-1135, both orders of going down |
+| the boat's article said once in a station's name | 5 | 7-1133, 7-1137 both |
+| the station's line in a boat | 5 | 7-1133, 7-1135, 7-1136 |
+| whose the boat is, where a ship's line says whose the deck is | 4 | 7-1133, 7-1135, 7-1136 |
+| an older save's name for a station in a boat (`named_now`) | 1 | 7-1137, the older save |
+| a boat's first second the tick after she is manned | 2 | 7-1137 both |
+| a man's needs in a boat | 1 | 7-1136 |
+| "the captain in" his boat, for the command devolved | 1 | 7-1133, the captain |
+| "went down into" her own boat, in the ship's log | 1 | 7-1136 |
+| a held station told that she is his | 3 | 7-1133 all three |
+| `the boats` in a boat | 1 | 7-1136 |
+| the commander's domain (a visitor's given instead) | 7 | 7-1133, 7-1135, 7-1137 |
+| the stern sheets | 2 | 7-1133 |
+
+Added after that run and not planted: the brief at a seating again (`_refresh_station`), and `the
+boat` in a boat; each is one assertion of 7-1137 and 7-1136.
+
+### 4. The tests
+
+`tests/test_boat_command.py`, new, eleven tests, truths 7-1133 to 7-1137 (7-1138 and 7-1139 are
+not used). Every scene is driven by orders, the stations the scripted fake's, sampled by the
+game's own glass and by nothing from outside it. The one exception is said in the test: no order
+of a station's own puts a man into another ship's manned boat today, so the held station of
+another ship is put into her by `movement.put_aboard` in the test's hand.
+
+**Two tests of the trunk changed in their words, old beside new, for a reader other than the
+builder:**
+
+- `tests/test_boat_hull.py::test_go_to_the_boat_mans_her_as_a_hull_and_the_drivers_follow_the_player`,
+  one assertion. Old: `frigate.dealings.boat.words() == "the launch manned and away as a hull of her
+  own"`. New: `== "the launch manned and away as a hull of her own, Captain Bowen in her"`. The old
+  string was what `BoatState.words` gave while nothing wrote `commander`; the lead asked that none
+  of this file's tests fall, and this one assertion states the fault. Nothing it caught is given
+  up: the words are still held whole.
+- `tests/test_hails.py::test_a_captain_in_his_own_manned_boat_has_left_his_ship_to_answer_for_herself`,
+  its docstring alone. Old: "The boat is a hull of her own while she is manned, and he a visitor's
+  station in her." New: "... and he in her, away from his ship: her commander since carried fault
+  167's mend". Its assertions stand unchanged and pass.
+
+### 5. What else it changes
+
+- **The second in which a boat first ticks (how time advances; the shared core).** Found on the
+  way, the same on the trunk at 0335b5bf (TRIED there): a boat manned by a station's order at its
+  sample, which is inside the tick, was given her own second in that same tick in play and by the
+  transcripts, and by the acts road a tick later, the order being given again between two ticks.
+  A model's `go to the boat` so replayed to another log of the boat, of her ship and of the
+  player's ship by the acts road. Now a boat has no second in the tick she was manned in
+  (`manned_tick`, read in `Vessels.tick_crews`); her first is the next, as it always was when the
+  player manned her between two ticks. No recorded day has a station manning a boat (READ: the
+  game's own captains give `send the boat ashore with the mate` and nothing else of a boat), and a
+  tow ordered at the prompt is manned between two ticks as before.
+- **A station's name in a boat is a key** of its acts in a save. A save of this hash names it with
+  one article; an older build that loads such a save will not know the station by it (its acts in
+  the boat would be passed over as a visitor's who never came aboard, with the loader's note). A
+  save of an older build is read here (`named_now`; truth 7-1137).
+- **A checkpoint of an older build with a station in a boat** loads with that station a visitor
+  still, under its old name, until it leaves her (the director's `person: ... comes aboard`
+  serves, as before); from its next move it is as built here. NOT TRIED with a checkpoint an older
+  build wrote; said by reading.
+- `agent.BOAT_DOMAIN` is a `Domain`, a class a checkpoint already holds; no new class is pickled.
+- `Harness.visiting` and `PlayerSeat.visiting` stay true of a station in its boat (it is away from
+  its ship), so the hails' rule for a captain in his boat is as it was (its test passes).
+
+### 6. The pinned days and the saves
+
+No pinned day moved, by reading: nothing the game's own captains or a recorded passage does
+reaches a manned boat with a held station or the player in her. The known truths were not run
+whole (rule 9's amendment: this piece changes nothing of how a ship is sailed by the rules, and
+rides its stage's whole run); the boat's own truths are in `tests/test_boat_hull.py`, run here
+with its slow tests.
+
+### 7. The manual, old beside new
+
+- `docs/agents/Harness.md`, "The readings follow the person": added after "... the men 0.5 hours
+  at the oars\"." the sentences beginning "**A held station in its own ship's boat commands her**
+  ... `come aboard` is the word home from the boat: she pulls for her ship." The paragraph said
+  already that "the shape notice says her orders are his", which the code did not do for a held
+  station.
+- `docs/primer/26-the-boat.md`, "Coming alongside": old "`come alongside` (or `the boat
+  alongside`, or `back to the ship`) makes for the ship"; new "`come alongside` (or `the boat
+  alongside`, or `back to the ship`; `come aboard` said in the boat is the same word) makes for
+  the ship".
+
+### 8. What was measured on which tree
+
+Python 3.11.18, a fresh environment at the project's pins, Linux.
+
+| what | the tree | outcome |
+|---|---|---|
+| the lead's trial of point 14, and three things more | 0335b5bf | as told in the first report |
+| a model's `go to the boat` by both roads of a replay | 0335b5bf | the acts road parts (the boat's log, her ship's and the player's ship's) |
+| the player's 43 orders in the launch | 0335b5bf beside the working tree before d1f01a7a's last mend, then d1f01a7a | section 1 |
+| the planted faults | d1f01a7a | section 3 |
+| `tests/test_boat_command.py` and `tests/test_boat_hull.py`, with their slow tests | d1f01a7a's tree with the two assertions added after | 21 passed |
+| the tests that read the whole tree (`test_conftest_lists`, `test_slots`, `test_checkpoint_rulings`, `test_log_lines`, `test_unknown_entries`, `test_in_world`, `test_primer`, `test_pins`, `test_workflows`), fast | the same tree, the trunk merged in | all passed |
+| lint and format | the named tree | clean |
+| the push check of 38ac5dea, an earlier commit of this line | 38ac5dea | RED: one test, twice (`test_boat_hull`'s `go to the barge` in a boat, and truth 7-327 which calls it); 13,464 passed in the three shards; its cause mended in d1f01a7a |
+
+**Left out, and why.** The whole fast tier here: it did not end in an hour on this machine and
+was stopped; the push check is that run. `tests/test_known_truths.py` whole with the slow tests:
+section 6. The list of the guards run by name is in the lead's notes and not in a page this
+builder has: the nine files above are those found that read the whole tree, and the lead's list
+is asked for.
+
+### 9. Not built in this hash, and left for the steps
+
+- A man carried in a boat keeps the visitor's brief and the visitor's words of refusal ("may not
+  give way without the captain: level 1 is beyond the station"; "a visitor aboard another ship
+  gives no order of her deck"), which are poor words for a junior in his own ship's boat; his
+  line and the boat's log tell him whose she is.
+- A held station's `go ashore` from a boat, and its `hail` from one, are as they were.
+- `back water` and `let go the grapnel` are not in the grammar; the launch answering a hail as a
+  merchantman; "the master came on deck" in the launch; and the rest of carried fault 167's nine
+  lines that are not on these lines: step 3.
+- While a captain is in his boat nobody commands his ship (carried fault 439, the ships
+  session's).
