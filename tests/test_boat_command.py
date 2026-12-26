@@ -317,6 +317,7 @@ def test_truth_7_1136_the_players_words_in_the_launch_are_the_players_and_not_he
     e = w.submit("eat")
     assert e.kind == "order.rejected" and "nothing is served out in a boat" in e.text
     assert "'come aboard' takes you back to the Amazon" in e.text
+    assert w.readings.words("boat").startswith("the launch manned and away as a hull of her own")
     w.submit("give way")
     w.run(60)
     e = w.submit("come aboard")
@@ -372,6 +373,11 @@ def test_truth_7_1137_a_station_in_its_boat_is_the_same_by_every_road_of_a_load(
     lboat = B.manned_hull(loaded, lv.crew)
     held = next(iter(lboat.agents.values()))
     assert held.station.name == s.h.station.name and held.visiting
+    # a station taken up from a save meets its brief as it stands now: a commander's, and not
+    # the voice's that its kind would give it
+    held._refresh_station()
+    assert held.station.brief.startswith("You are ") and "yours to command" in held.station.brief
+    assert "'come aboard' takes you home" in " ".join(held.station.brief.split())
     for world in (w, loaded):
         world.run(60)
     assert loaded.players.log.digest() == w.players.log.digest()
