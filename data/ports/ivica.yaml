@@ -20,6 +20,12 @@
 #
 # The stance. Ivica is Spain's: hostile to a King's ship from December 1804, open to a
 # neutral. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, 7 or 8
+# brazas and nearer the Isla Plana than the town: from 5.1 fathoms, 280 m south-south-east into
+# 7.0. By judgement: the chart has no Isla Plana, which the modern harbour's north side has taken
+# in, and it is reckoned at 38.9125 N 1.4490 E; the mark is 650 m from there and 830 from the
+# castle.
 
 id: ivica
 name: Ivica
@@ -35,13 +41,13 @@ outer_road:
 anchorage:
   feature: ivica-harbour-anchorage
   name: the harbour of Ivica
-  lat_deg: 38.9095
-  lon_deg: 1.4440
+  lat_deg: 38.90730
+  lon_deg: 1.44560
 mooring:
   feature: ivica-harbour-anchorage
   name: in the harbour of Ivica, nearer the Isla Plana than the town
-  lat_deg: 38.9095
-  lon_deg: 1.4440
+  lat_deg: 38.90730
+  lon_deg: 1.44560
   depth_fathoms: 7
   bottom: oozy mud       # Michelot 1715: "the Ground is all Owzy Mudd"
   deep_draught_ft: 18    # judgement: seven or eight brazas, the best

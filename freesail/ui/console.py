@@ -85,6 +85,7 @@ from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import Event, RollupView, Severity, Shown, for_the_record
 from freesail.core.world import UNLOGGED_KINDS, Scenario, World
+from freesail.settings import CREWED_STATIONED
 from freesail.ship.stub import OrderError
 from freesail.world import knowledge
 
@@ -183,8 +184,9 @@ def book_words(world: World) -> str:
 
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
-    §11): the same name the server offers a download under, in the working directory."""
-    return replay_mod.save_name(world)
+    §11): the same name the server offers a download under, in the working directory, or the next
+    free one where another game's save has it."""
+    return str(replay_mod.own_save_path(world, ""))
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -766,6 +768,10 @@ class Console(FaultKeeper):
             return True
         if cmd == "quit" or cmd == "exit":
             return False
+        if self.desk is not None and (let_go := self.desk.owner_lets_go(line)) is not None:
+            # a kept station let go by the owner, on whatever ship (package 152)
+            self._print(let_go)
+            return True
         if cmd == "help":
             self._print(HELP)
         elif cmd == "hold" and not args:
@@ -920,15 +926,18 @@ class Console(FaultKeeper):
             guess = None
             if not (active and glass_from_below(self.world, seat.station.name, line)):
                 line, guess = sail_keys.door_order(self.world, line, actor)
-            if guess is not None:
+            if guess is not None and sail_keys.by_a_key(line):
                 self._print(sail_keys.refused(self.world, line, guess, actor).line())
                 return True
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(line)
-            else:
-                e = self.world.submit(line)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(line)
+                else:
+                    e = self.world.submit(line)
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the one who asked and not a line of the log (package 40b:
                 # the master's slate), printed here as a station reads it in its reply
@@ -1198,6 +1207,32 @@ def _rolls_up(compression: float) -> bool:
     return rolls_up(compression)
 
 
+CREWED_STATIONED_HELP = (
+    "whether a ship with a station held aboard is kept at full detail however far off "
+    "('always'), or only within the range, as any ('by the cap'); the cap counts her in "
+    "either (default the scenario's word, else by the cap)"
+)
+
+
+def lay_the_starts_crewed(world: World, args: argparse.Namespace) -> None:
+    """The crewed budget a driver's start gives (the flags, the harbour's form, the settings), what
+    is said of it alone, laid over the scenario's on the game in hand, new or opened from a save, as
+    an input of it (`crews.set_crewed`); nothing where nothing is said."""
+    from freesail.world.crews import crewed_settings_of, set_crewed
+
+    said = {
+        "cap": getattr(args, "crewed_cap", None),
+        "range_nm": getattr(args, "crewed_range", None),
+        "stationed": getattr(args, "crewed_stationed", None),
+    }
+    try:
+        crewed = crewed_settings_of(said, "the start")
+    except ValueError as e:
+        raise SystemExit(str(e)) from None
+    if crewed:
+        set_crewed(world, crewed, "the start")
+
+
 def start_world(args: argparse.Namespace) -> tuple[World, Any]:
     """The World a driver starts with, from its command line (shared with the server):
     `--load SAVE` takes a save up at its last tick, from its checkpoint or by a replay
@@ -1440,6 +1475,11 @@ def main(argv: list[str] | None = None) -> int:
             "beyond)"
         ),
     )
+    ap.add_argument(
+        "--crewed-stationed",
+        choices=CREWED_STATIONED,
+        help=CREWED_STATIONED_HELP,
+    )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
     args = ap.parse_args(argv)
 
@@ -1453,10 +1493,7 @@ def main(argv: list[str] | None = None) -> int:
         begin(world, scenario_file)
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
-    if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import set_crewed
-
-        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
+    lay_the_starts_crewed(world, args)
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))

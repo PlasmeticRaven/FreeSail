@@ -1091,7 +1091,7 @@ def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_w
         return str(tools.call(h.world, h.station.name, "submit_order", {"text": text}))
 
     assert h.agent.has_deck
-    order("send the boat to the Amazon with the captain")
+    order("send the boat to the frigate with the captain")
     _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
     said = order("set the jib")
     assert "a visitor aboard another ship" in said and "allows it" not in said, said
@@ -1151,7 +1151,7 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
         if sent:
             return bells
         sent.append(1)
-        words = "send the boat to the Amazon with the captain"
+        words = "send the boat to the frigate with the captain"
         return Reply(calls=[call("submit_order", text=words)])
 
     h = Harness(lynx, captain_station(policy, world=lynx), Fake([comes], loop=True))

@@ -644,7 +644,8 @@ def _sees(ship: str, others: list[tuple[str, float, float]]) -> Any:
 # read as empty, and until the task ends `isContextLost()` is false, `getError()` nothing and no
 # event come. `req.lose` is [the act it is lost at, after how many `finish`es, the how-manieth such
 # act, how many of the page's contexts are lost]; the act "memory" loses none, and has the card
-# refuse a drawing for want of memory.
+# refuse a drawing for want of memory. `req.none` is when the browser gives no WebGL2: "ever", or
+# "again" once one is lost, as after its graphics process has died twice.
 LOSING_JS = """() => {
   const G = WebGL2RenderingContext.prototype, gone = new WeakSet();
   let plan = null, finishes = 0, acts = 0;
@@ -675,9 +676,14 @@ LOSING_JS = """() => {
     if (plan && plan[0] === "memory" && plan[3]) { plan[3] -= 1; return this.OUT_OF_MEMORY; }
     return gone.has(this) ? 0 : error.call(this);
   };
-  const paint = window.FreeSailPainter.paint;
+  const paint = window.FreeSailPainter.paint, C = HTMLCanvasElement.prototype, get = C.getContext;
+  let none = "";
+  C.getContext = function (kind, ...a) {
+    const gives = none !== "ever" && !(none === "again" && plan && !plan[3]);
+    return kind !== "webgl2" || gives ? get.call(this, kind, ...a) : null;
+  };
   window.FreeSailPainter.paint = (req) => {
-    plan = req.lose; finishes = acts = 0; last = null;
+    plan = req.lose; none = req.none; finishes = acts = 0; last = null;
     return paint(req);
   };
 }"""
@@ -709,10 +715,12 @@ class _Losing(Chromium):
     the first copy of it for ever (`stale`, `STALE_JS`)."""
 
     lose: tuple[str, int, int, int] | None = None
+    none = ""
     stale = False
 
     def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
-        return super().draw(request | {"lose": self.lose, "stale": self.stale}, wait_s)
+        ways = {"lose": self.lose, "none": self.none, "stale": self.stale}
+        return super().draw(request | ways, wait_s)
 
     def _serve(self, page: Any) -> None:
         page.evaluate(LOSING_JS)
@@ -752,7 +760,8 @@ def test_a_picture_whose_drawing_was_lost_is_drawn_again_and_not_told_of(with_a_
     assert not isinstance(pic, str), (pic, losing.canvas.last_error)
     gl = _drawn_or_skip(losing.record(pic.id) or {})
     assert "lost" not in was and gl.get("lost") == 1, (was, gl)
-    assert gl["in_frame"] == was["in_frame"] and gl["in_frame"]["shown"] == 1, (was, gl)
+    seen, before = ({k: v for k, v in g["in_frame"].items() if k != "costs"} for g in (gl, was))
+    assert seen == before and seen["shown"] == 1, (was, gl)  # all but the time each drawing took
     assert pic.about == plain.about and "is in the picture" in pic.about
     assert np.abs(_pixels(pic.data) - _pixels(plain.data)).max() <= 1.0  # a level, by the machine
 
@@ -772,7 +781,9 @@ def test_who_is_in_a_picture_is_told_from_the_drawing_and_not_from_a_copy_of_it(
             pic = losing.paint_for(w, _seat(w), SHIP, facing, "now")
             assert not isinstance(pic, str), (pic, losing.canvas.last_error)
             gl = _drawn_or_skip(losing.record(pic.id) or {})
-            told[losing.canvas.stale] = (gl["in_frame"], pic.about)
+            # all but the time each drawing took
+            seen = {k: v for k, v in gl["in_frame"].items() if k != "costs"}
+            told[losing.canvas.stale] = (seen, pic.about)
     finally:
         losing.canvas.stale = False
     assert told[True] == told[False] and told[True][0]["shown"] == shown, told
@@ -801,7 +812,43 @@ def test_a_picture_lost_past_mending_is_todays_or_from_her_deck_none(
         assert pic.about == "" and _pixels(pic.data)[32:].mean(axis=2).std() > 5.0
         told = losing.paint_for(w, _seat(w), SHIP, "", "now", "", {"deck": True})
         assert isinstance(told, str) and "its page failed to draw this picture" in told, told
-        assert "its WebGL context was lost" in losing.canvas.last_error
+        assert "its context was lost" in losing.canvas.last_error
+
+
+@pytest.mark.parametrize(
+    "lose, none, why",
+    [
+        (None, "ever", {"why": "no WebGL2"}),
+        (("draw", 0, 5, 1), "again", {"why": "no WebGL2", "lost": 1}),
+    ],
+    ids=["none ever", "none again once lost"],
+)
+def test_a_picture_from_her_deck_is_never_todays_seen_from_off_her(
+    with_a_brig, losing, lose, none, why
+):
+    """The view's reader on 907a22c6 (carried fault 427), with a real browser whose graphics process
+    had died twice: the ship seen from off her side, under the words "What is seen from her deck".
+    With no WebGL2 to be had, today's picture is given for one that it is the like of, and none for
+    one from her deck or of a thing in sight."""
+    w = with_a_brig
+    try:
+        losing.canvas.none = none
+        losing.canvas.lose = lose
+        pic = losing.paint_for(w, _seat(w), SHIP, "220", "now")
+        assert not isinstance(pic, str), (pic, losing.canvas.last_error)
+        assert (losing.record(pic.id) or {})["gl"] == {"drawn": False} | why
+        for aim in (
+            {"deck": True},
+            {"deck": True, "focused_on": "the brig"},
+            {"focused_on": "the brig"},
+        ):
+            told = losing.paint_for(w, _seat(w), SHIP, "", "now", "", aim)
+            assert isinstance(told, str), (aim, told.words(), losing.record(told.id))
+            assert "its page failed to draw this picture" in told, told
+            assert why["why"] in losing.canvas.last_error
+    finally:
+        losing.canvas.none = ""
+        losing.canvas.lose = None
 
 
 @pytest.fixture(scope="module")
@@ -823,7 +870,7 @@ def _from_her_deck(p: Painter, w: Any, facing: str = "", **aim: Any) -> tuple[di
     return _drawn_or_skip(p.record(pic.id) or {})["in_frame"], pic.about
 
 
-WHO = ("shown", "hidden", "behind", "far")
+WHO = ("shown", "hidden", "behind", "against", "land", "far")
 MILE = 1852.0
 
 
@@ -848,8 +895,21 @@ MILE = 1852.0
         # by the eye a small dark speck, found at once; by the strong glass a ghost
         ("frigate-36", [("frigate", 40.0, 1.9 * MILE)], "40", {}, "shown", "is in the picture."),
         ("frigate-36", [("frigate", 40.0, 7 * MILE)], "43", {"glass": "high"}, "far", "so faint"),
+        # on 76163b37, looking blind: standing clear, found at once and refused by one line for all
+        ("frigate-36", [("frigate", 40.0, 2.4 * MILE)], "40", {}, "shown", "is in the picture."),
+        ("frigate-36", [("frigate", 40.0, 5.4 * MILE)], "40", {"glass": "low"}, "shown", "is in"),
     ],
-    ids=["planking", "plain", "12 miles", "frame's edge", "seams", "speck", "ghost"],
+    ids=[
+        "planking",
+        "plain",
+        "12 miles",
+        "frame's edge",
+        "seams",
+        "speck",
+        "ghost",
+        "clear by the eye",
+        "clear by the glass",
+    ],
 )
 def test_a_ship_is_said_to_be_in_the_picture_only_where_something_of_her_is(
     looker, ship, others, facing, aim, seen, says
@@ -866,7 +926,61 @@ def test_a_ship_behind_another_is_said_to_be_behind_her(looker):
     w = _sees("frigate-36.yaml", [("seventy-four", 40.0, 180), ("cutter", 45.0, 1200)])
     framed, about = _from_her_deck(looker, w, "40")
     assert (framed["shown"], framed["behind"], framed["hidden"]) == (1, 1, 0), framed
-    assert "1 lies that way and cannot be seen: another ship is in the way" in about, about
+    assert "1 lies that way and is covered, in whole or in part, by another ship" in about, about
+
+
+def _drawn_with(looker, w, facing: str, moved: Any) -> tuple[dict[str, Any], str]:
+    """`_from_her_deck`, the ships in sight set down by `moved` in the page's own request."""
+    _, request = _asked(w, facing, deck=True)
+    moved(request, request["snapshot"]["ships"])
+    framed = _drawn_or_skip(looker.canvas.draw(request, 60.0)["record"])["in_frame"]
+    return framed, _about(framed, True, len(request["snapshot"]["ships"]))
+
+
+def test_a_sliver_of_a_ship_between_anothers_masts_is_no_ship(looker):
+    """The reader on 76163b37: a strip of a cutter's sail, three pixels wide between a 74's masts,
+    is as strong as a ship standing clear, and nobody would pick a ship out of it."""
+    w = _sees("frigate-36.yaml", [("seventy-four", 40.0, 700), ("cutter", 40.0, 1500)])
+    way = math.atan2(480.0, 520.0)
+
+    def moved(request, ships):
+        request["aim"].update(glass=0, turn_deg=math.degrees(way))
+        ships[0].update(at=[520.0, 480.0], heading=way + math.pi / 2)
+        ships[1]["at"] = [520.0 * 2.4, 480.0 * 2.4]
+
+    framed, about = _drawn_with(looker, w, "43", moved)
+    assert 2500 < framed["strong"][1] < 20_000, framed
+    assert (framed["shown"], framed["behind"]) == (1, 1), framed
+    assert "1 lies that way and is covered, in whole or in part, by another ship" in about, about
+
+
+def test_a_ship_beyond_the_land_is_said_to_be_hidden_by_it(looker):
+    """The same reader: a cutter wholly hidden by the land was "so small or so faint"; and the same
+    cutter with the land out of the request is plain."""
+    w = _sees("frigate-36.yaml", [("cutter", 90.0, 1500)])
+
+    def beyond(land: bool) -> Any:
+        def moved(request, ships):
+            request["aim"].update(glass=1, turn_deg=HIGH_LAND)
+            way = math.radians(HIGH_LAND)
+            ships[0].update(at=[BEYOND * math.cos(way), BEYOND * math.sin(way)], heading=0.0)
+            if not land:
+                request["coast"] = None
+
+        return _drawn_with(looker, w, "270", moved)
+
+    framed, about = beyond(True)
+    assert (framed["shown"], framed["land"]) == (0, 1), framed
+    assert about == (
+        "The one other ship in sight is not in the picture; she lies that way and cannot be seen: "
+        "the land is in the way."
+    )
+    assert beyond(False)[0]["shown"] == 1
+
+
+# From off Cartagena, the way the land stands highest, in degrees from her bow as she steers east,
+# and a place beyond it (metres), found by drawing the coast with and without
+HIGH_LAND, BEYOND = 300.0, 9000.0
 
 
 def test_the_telling_of_who_is_in_it_never_costs_the_picture(looker, monkeypatch):
@@ -878,10 +992,14 @@ def test_the_telling_of_who_is_in_it_never_costs_the_picture(looker, monkeypatch
     ring = [("merchant brig", 30.0 + 2 * n, 900 + 60 * n) for n in range(6)]
     w = _sees("frigate-36.yaml", ring)
     framed, about = _from_her_deck(looker, w, "36")
-    assert framed["of"] == 5 and sum(framed[k] for k in WHO) == 5 and "untold" not in framed
+    assert framed["of"] == 5 and sum(framed[k] for k in WHO) == 5 and not framed["untold"]
+    # the first drawing of the telling is begun on what the picture's own took, and not on the 16 ms
+    # that reading it back does (the reader on 76163b37)
+    first, *telling = framed["costs"]
+    assert telling and first > max(telling) / 4, framed["costs"]
     monkeypatch.setattr(module, "TELL_SHARE", 0.0)
     framed, about = _from_her_deck(looker, w, "36")
-    assert framed["untold"] and framed["of"] == 5
+    assert framed["untold"] == framed["of"] == 5 and len(framed["costs"]) == 1
     assert about.startswith("6 other ships are in sight; there was not the time to tell which of")
     assert "The nearest lie " in about and "to starboard" in about
     assert "in the picture" not in about and "cannot be" not in about
@@ -908,6 +1026,75 @@ def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie
         "Of the 2 other ships in sight, 2 are in the picture. You look past her"
     )
     assert _about({"of": 0}, True, 0) == "" == _about(None)
+    # what was told before the time ran out is given, and no more is claimed (the lead's nudge 551)
+    cut = {"of": 12, "shown": 7, "behind": 1, "untold": 4, "elsewhere": [27]}
+    assert _about(cut, True, 14) == (
+        "Of the 14 other ships in sight, the 12 nearest are drawn, and at least 7 are in the "
+        "picture; 1 lies that way and is covered, in whole or in part, by another ship; there was "
+        "not the time to look for the other 4. Another lies 27 degrees from the bow to starboard."
+    )
+    # one who shows in part, or touches another, is not said to be out of all sight: a sharp eye may
+    # tell her (the view's reader, nudge 694); of one, and of more than one
+    way = "that way and"
+    alone, two = {"of": 1, "shown": 0}, {"of": 5, "shown": 1, "behind": 2, "against": 2}
+    assert _about(alone | {"against": 1}, True, 1).startswith(
+        f"The one other ship in sight is not in the picture; she lies {way} is not easily told "
+        "from what she touches in it, a ship or this one's gear."
+    )
+    assert _about(alone | {"behind": 1}, True, 1).endswith(
+        f"; she lies {way} is covered, in whole or in part, by another ship."
+    )
+    assert _about(two, True, 5) == (
+        "Of the 5 other ships in sight, 1 is in the picture; "
+        f"2 lie {way} are covered, in whole or in part, by another ship; "
+        f"2 lie {way} are not easily told from what they touch in it, a ship or this one's gear."
+    )
+    assert _about({"of": 4, "shown": 0, "far": 3, "untold": 1}, False, 4).startswith(
+        "Of the 4 other ships in sight, none that there was the time to look for is in the "
+        "picture; 3 lie that way and cannot be made out in it, so small or so faint; there was not "
+        "the time to look for the other one. You look past her"
+    )
+    # nothing told at all, and more in sight than are drawn: the nearest are named as the nearest
+    none = {"of": 3, "shown": 0, "untold": 3, "elsewhere": [27, 30, 40]}
+    assert "has. The nearest lie 27 degrees" in _about(none, True, 9)
+    assert "has. They lie 27 degrees" in _about(none, True, 3)
+
+
+@pytest.mark.parametrize(
+    "why, of_one, of_two",
+    [
+        ("hidden", "cannot be seen: this ship's own side or gear is in the way", None),
+        (
+            "behind",
+            "is covered, in whole or in part, by another ship",
+            "are covered, in whole or in part, by another ship",
+        ),
+        (
+            "against",
+            "is not easily told from what she touches in it, a ship or this one's gear",
+            "are not easily told from what they touch in it, a ship or this one's gear",
+        ),
+        ("land", "cannot be seen: the land is in the way", None),
+        ("far", "cannot be made out in it, so small or so faint", None),
+    ],
+)
+def test_why_a_ship_is_not_in_the_picture_is_said_of_one_and_of_more(why, of_one, of_two):
+    """Every sentence, whole (the view's reader on 77f9816b, nudge 698): of two beyond the land it
+    was "the land are in the way"."""
+    from freesail.ui.painter import WHY_NOT
+
+    assert why in {k for k, _ in WHY_NOT} and len(WHY_NOT) == 5
+    in_it = "Of the 4 other ships in sight, 1 is in the picture; "
+    for n, words in (
+        (1, f"1 lies that way and {of_one}"),
+        (2, f"2 lie that way and {of_two or of_one}"),
+    ):
+        assert _about({"of": 4, "shown": 1, why: n}, True, 4) == f"{in_it}{words}."
+    alone = _about({"of": 1, "shown": 0, why: 1}, True, 1)
+    assert (
+        alone
+        == f"The one other ship in sight is not in the picture; she lies that way and {of_one}."
+    )
 
 
 def test_a_shelved_picture_is_opened_again_by_the_call_that_made_it():
