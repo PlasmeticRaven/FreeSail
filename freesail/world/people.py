@@ -1533,7 +1533,8 @@ class People:
             out.append(f"{p.name}{role}: {self.state_words(p)}{self.keeping_words(p)}.")
         for m, prize in self.prize_masters():
             her = self._her_name(str(prize.id))
-            out.append(f"{m.name}, {m.role}: away in {her}, her prize master.")
+            what = ", her prize master" if self._is_her_master(m, prize) else ""
+            out.append(f"{m.name}, {m.role}: away in {her}{what}.")
         for p in self.visitors():
             # whoever is aboard her and not of her company (package 151, step 1: a visitor who
             # held no station was in no list of his host's, and nobody could find him)
@@ -1556,9 +1557,21 @@ class People:
             rec = record_of(vessel) if vessel is not None else None
             if rec is None or not is_prize(vessel):
                 continue
-            if str(rec.get("master_home") or "") == self.hull_id and rec.get("master_id") == p.id:
+            if str(rec.get("master_home") or "") != self.hull_id:
+                continue
+            held = getattr(p, "confined_to", "") or getattr(p, "liberty", ())
+            if rec.get("master_id") == p.id or not held:
+                # her prize master, and whoever else of ours was sent into her after (`transfer`):
+                # of her, and under no confinement, as none of her own people is
                 out.append((p, prize))
         return out
+
+    @staticmethod
+    def _is_her_master(person: Person, prize: Any) -> bool:
+        from freesail.world.prizes import record_of
+
+        rec = record_of(getattr(prize, "vessel", None)) or {}
+        return rec.get("master_id") == person.id
 
     def _a_boat(self) -> Any:
         """This hull where she is a ship's boat manned as a hull of her own; None for a ship."""
@@ -1674,9 +1687,10 @@ class People:
                         # her now, and was "nobody aboard" to the ship that sent him
                         her = self._her_name(str(prize.id))
                         state = f"aboard her, {place_words(m.where)}"
+                        what = "prize master of" if self._is_her_master(m, prize) else "sent into"
                         return m.to_dict() | {
                             "place": m.where,
-                            "words": f"{m.name}, prize master of {her}, {state}",
+                            "words": f"{m.name}, {what} {her}, {state}",
                             "state": state,
                             "outline": "",
                         }
