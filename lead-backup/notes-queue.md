@@ -4294,3 +4294,7 @@ RUN 335: FIVE slow shards READ GREEN: Linux 0 (2,285 p, 3 sk), Linux 5 (3,280 p,
 
 == 26 Dec 03:34 UTC ==
 Nudge 719 pushed. NEXT NUDGE 720. NEXT FREE FAULT 447. Check-in re-armed (35 min).
+
+== 26 Dec 03:38 UTC ==
+Nudge 720 pushed. NEXT NUDGE 721. NEXT FREE FAULT 448 (447 = a save with the hold opened in an older build is held for good; later: release notes).
+138's builder (03:30): PASS save's side of 4b6f5967 (joins its line clean) AND of 1f59b4e3. => 28309653 PASSED BY BOTH READERS (to be named after its check 51890103597). 4b6f5967 awaits officer's reader VERDICT-38 + ships' wide run (eight by name). 138's line check 51878340867: Linux 1 + Windows 0 green by its word; four running. 138 re-tips when I say 4b6f5967 is named (S2's test + the hand-over line).
