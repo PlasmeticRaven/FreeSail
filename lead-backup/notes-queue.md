@@ -4324,3 +4324,7 @@ SHIPS (~04:03): M1+M2 mended in its tree above 4b6f5967 (+ its own find: an orde
 Nudge 725 pushed (d2e1415c2) + briefs (b61bb6d55). NEXT NUDGE 726. NEXT FREE FAULT 451. Check-in armed for 05:19 (trig_016kjXS3arFFeVR5nZwkouFU).
 138 + chart told of the merge (04:41). SHIPS (04:39): wide run on 4b6f5967 ended 2,766 passed/12 xf/1 sk/NINE failed (three machine's own + six pace); pace sitting when the owner's game is closed (five commits); S2 (a leave a visiting player gave stands by an older checkpoint) BEGUN on 0335b5bf: lapses by the checkpoint too and is said: ACCEPTED (say so in nudge 726).
 - 152 (sent 04:21, read 04:42): words' commit 18609f25 above 5341223b (docs only) = the hash it means to name for notice + warning + words; sent to the door's reader 04:44. Its cloud run 51877688411 on 68d85c45: Linux 1 green; Windows 0 and 2 red by six cases of 7-999's test ONLY (known; mended on the trunk now); Linux 0, 2 + Windows 1 running. Its known-truths --slow (924) still running there. TO RECORD in nudge 726.
+
+== 26 Dec 04:46 UTC ==
+Nudge 726 pushed. NEXT NUDGE 727. NEXT FREE FAULT 451.
+OFFICER's READER VERDICT-38 (3cadd187): 4b6f5967 NOT YET (two musts on prizes; no third) + THREE SHOULDS (S1 words at coming home; S2 aground at anchor said "at anchor no longer"; S3 who-else counts a prisoner): ships told (726): ONE commit with all; send hash -> officer's reader delta (one round) + 138 save's side; wide run on the new head; then named; then 138 re-tips.
