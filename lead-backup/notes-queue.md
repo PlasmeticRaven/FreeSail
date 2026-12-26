@@ -4721,3 +4721,7 @@ VIEW's READER (11:48): VERDICT 38: PASS for b99d9011 (404's rule; reader/VERDICT
 == 26 Dec 11:52 UTC ==
 CHART's READER (11:49): VERDICT-24 (reader/VERDICT-24.md @ a400d42a on claude/reader-chart-2bii): NOT YET for d8a3bed9 (Windows tests): M1 the bare command can never be GREEN (its own test meets the run's lock); M2 a dead process told as one failed test, tests never run not told; my four of 11:17 not in; should: unexpected exception prints bare traceback with home folder (I make it a must). Holds: scrub, removes only its own folder, workflow test. -> 152 trigger trig_01LHWh9RmpRujfgdSV4hLSvn (stamped 11:52). Ships told NOT to try d8a3bed9 (nudge 808 pushed). NEXT NUDGE 809. NEXT FAULT 497.
 SHARD SESSIONS: all five alive (shard 4 checked: RUNNING, connected, sonnet-5-6); none pushed yet. GitHub run 340: Linux shards 5 (since 10:30) and 4 (since 11:43) running; Windows 1 running.
+== 26 Dec 11:55 UTC ==
+152 trigger (NOT YET) FIRED 11:52.
+SHARD 4 SONNET SESSION REPORTED (11:50): container RESTARTED under the run at 11:49:33 (54% after 50 min; no exit line; no F/E in the progress lines; partial log pushed to claude/shard-stage5b-4 @ 84a5ea33). Told to run again WAITING IN THE FOREGROUND (trig_01HmhPRsR7kycDgUhGxZBDT5 stamped 11:56). The other four wait in the background and have not reported; may meet the same. A cloud shard takes ~90 min by shard 4's pace. LESSON: a test-runner session must wait in the FOREGROUND (repeated `timeout 540` loops), never end its turn.
+CHECK-IN ARMED 12:32 (send_later, 38 min from 11:54).
