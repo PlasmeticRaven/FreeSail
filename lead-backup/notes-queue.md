@@ -4366,3 +4366,12 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - INDEX GATES RULED (nudge 734). 
 - SHIPS NAMED 28309653 (443/259 + 444; on 10afb4b7; three commits) for stage 4 at ~05:25. Its push check 51890103597 READ BY ME: Linux 4106/3951/4880 passed, 41/36/68 skipped, 1 xfail = 13,083, no FAILED; Windows skipped by the workflow. Readers: view's reader V-33/34 PASS; 138's builder PASS (save's side). NOT YET RECORDED in the repo -> put in nudge 735.
 - STAGE 4 NAMED SO FAR: dbf4de1d (152), 28309653 (ships). To come: 17d7f044 (view), 7f4d0d13 (148), the chart's sweep, 18609f25 (152). Cut when the trunk check has ended and the next names are in (aim ~05:50); whole run with Windows (saves + chart in it).
+- 05:34: ships confirms both musts on 83f6895b, mended in its tree, NOT COMMITTED till play reader's whole verdict; its check 51901436755 cancelled by ships (its own). 06a10ae2 wide run 268/2797.
+
+## 26 Dec 05:57 UTC — after nudge 738 (c2fdd8c59); NEXT NUDGE 739; NEXT FREE FAULT 467
+- STAGE 4 CUT: worktree $S/wtStage4 head 4fac4f0a7 (trunk f505d2ae4 + dbf4de1d + bc9255de), tree a5e525fd; pushed claude/trial-8 at 0ae15d5e; WHOLE RUN 336 = 51905762414 (with Windows) started 05:55. Local: ruff clean, guards 16, checkpoint rulings --slow 23, collected 15,637 (--slow). WHEN IT ENDS: read every job (6+6 shards, lint, browser plans, 2 pace jobs informative), then merge by hash (dbf4de1d, bc9255de) when the trunk's check 51897625240 has ended, verify tree = a5e525fd (docs excepted), push, read trunk check, tell owner.
+- Trunk check 51897625240: 5 of 6 green at 05:55 (Linux 4263/4206/4985 passed, 77/54/13 skipped, 1 xfail; Windows 1: 4204 passed 56 skipped; Windows 2: 4985 passed 13 skipped; no FAILED); Windows 0 still running.
+- 138: fault 21 GRAVE, building own hash on 0335b5bf (fired 05:46). 465 struck; 16 tried; 297 waits owner's words.
+- Ships owes: (1) one commit above 06a10ae2 (prizes._put_master line + test) -> name new tip when wide run ends (~07:15) -> show officer's reader the commit; tell 138 to re-tip. (2) commit above 83f6895b (two musts + should on the sentence) -> delta to play reader + 138. (3) 6dadf3c8 named when its files end; with view's reader (fired 05:49).
+- STAGE 5 candidates: 6dadf3c8, chart's sweep, view 17d7f044 (+places 46fcda62 after reader), 152's 18609f25, 138's fault-21 hash, ships' 83f6895b+1.
+- 148 told 05:42: name stands. Owner told: close-out pages + index on trunk.
