@@ -130,19 +130,24 @@ hull:
       form.stern.round_up_m: sourced
       form.head: judged
 spars:
-# fore lower mast, a brig's, with a top (Cobb 1841 p. 91): 58.4 ft heel to hounds and a 10.1-ft head, 68.5 ft (ZAZ6179, measured, +-1 ft; Fincham 1843 p. 72's first example 58.4 hounded), stepped 6.1 ft below her water (measured), raking 10.3 deg with her water level (measured; Fincham's 28 in in 12 ft); its cap by its length and rake. x_m its place at the deck, Neuf's 85.9-86.4 ft forward of the post at deck height (Neuf §2.7) through the join; Fincham's 0.3 of the waterline before the middle. The fore channel's seven chain plates a side on ZAZ6177 (x 817-927 px, measured). Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.sail, fore.staysail, jib, flying_jib in 55 kn.
+# fore lower mast, a brig's, with a top (Cobb 1841 p. 91): 58.4 ft heel to hounds and a 10.1-ft head, 68.5 ft (ZAZ6179, measured, +-1 ft; Fincham 1843 p. 72's first example 58.4 hounded), stepped 6.1 ft below her water (measured), raking 10.3 deg with her water level (measured; Fincham's 28 in in 12 ft); its cap by its length and rake. x_m its place at the deck, Neuf's 85.9-86.4 ft forward of the post at deck height (Neuf §2.7) through the join; Fincham's 0.3 of the waterline before the middle. The fore channel's seven chain plates a side on ZAZ6177 (x 817-927 px, measured). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 9.9 ft below the cap: a third of the topmast's 34.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS); that the fore mast has one, Cobb 1841 p. 91. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.sail, fore.staysail, jib, flying_jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 9.65
   rake_deg: 10.3
   height_m: 17.52
   rating_kn: 428.4
-# fore topmast 34.8 ft, 29.8 to the hounds and a 5.1-ft head (ZAZ6179, measured, not re-measured: Neuf §3.2; Fincham p. 72's 35.2), its heel at the lower mast's hounds; height_m its vertical hoist above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, jib, flying_jib in 40 kn.
+  top:
+    height_m: 14.49
+    breadth_m: 3.53
+    length_m: 2.65
+# fore topmast 34.8 ft, 29.8 to the hounds and a 5.1-ft head (ZAZ6179, measured, not re-measured: Neuf §3.2; Fincham p. 72's 35.2), its heel at the lower mast's hounds; height_m its vertical hoist above the lower cap. Provisional (truth 9), see gen_ships.py. Her lookout stands at the fore topmast crosstrees (her own plan). Rating: fore.topsail, fore.topgallant, fore.royal, jib, flying_jib in 40 kn.
 - id: fore.topmast
   class: topmast
   steps_on: fore.mast
   height_m: 7.44
   rating_kn: 121.3
+  lookout_m: 23.43
 # fore topgallant mast, 19.3 ft to its hounds (ZAZ6179, measured, not re-measured), one stick with the royal pole above it, 29.6 ft in all (Fincham's 30.5), filed as two as the frigate files hers, so that the trim's levels see each yard on its own spar (Indf §4.1). Provisional (truth 9), see gen_ships.py. Rating: fore.topgallant, fore.royal, flying_jib in 25 kn.
 - id: fore.topgallant_mast
   class: topgallant_mast

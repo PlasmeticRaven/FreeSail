@@ -2134,6 +2134,7 @@ def write(out_dir, p):
             f"cap the length less the lower mast head, its head {fmt_ft(gm['t_head'])} by Steel's "
             f"rule.{prov}",
         )
+        b.top(lower, gm["t_len"] * g.FT, gm["head"] * g.FT)
         tg = b.spar(
             f"{name}.topgallant_mast",
             "topgallant_mast",

@@ -537,8 +537,9 @@
   // -- the view from her deck (a pilot; the owner's notes 6 and 7 of 10 December, V-g61) ------------
   //
   // `glView.deck`, null or where the eye looks: {turn (clockwise from her bow), rise (above the
-  // level), glass (0 the eye, 1 and 2 the glass's powers)}, from a fixed place on her quarterdeck at
-  // a man's height (`Projection.deckStand`). It is turned freely by dragging, held short of straight
+  // level), glass (0 the eye, 1 and 2 the glass's powers)}, from where the player stands in her
+  // (`snap.stand`, `ShipGL.placeEye`; package 135), and put down when he goes where she is not
+  // seen from. It is turned freely by dragging, held short of straight
   // up and down so that it never goes over; the wheel takes up the glass and puts it down, a step a
   // power; a double-click looks ahead again with the naked eye. `&deck=1` opens it at first.
   var DECK_WORDS = "Drag to look round from the deck, the wheel to use the glass, a double-click to look ahead again.";
@@ -553,6 +554,19 @@
     glView.deck.rise = Math.min(DECK_RISE[1], Math.max(DECK_RISE[0], glView.deck.rise + rise));
   }
 
+  /** Where he stands, in words, as a model's picture has them (`ui.painter.FROM`). */
+  function fromWords() {
+    var stand = standNow() || {};
+    if (stand.place === "tops") return "from her " + (stand.mast || "fore").split(".")[0] + " top";
+    return { deck: "from her forecastle", masthead: "from her masthead" }[stand.place] || "from her deck";
+  }
+
+  /** Where the player stands to look from, or null where the ship is not seen from it. */
+  function standNow() {
+    var snap = state.snapshot;
+    return snap && snap.stand !== undefined ? snap.stand : { place: "quarterdeck" };
+  }
+
   /** The words of where the eye on deck looks, for the caption. */
   function deckWords() {
     var d = Math.round(U.deg(U.wrap2pi(glView.deck.turn))) % 360, g = glView.deck.glass;
@@ -560,7 +574,7 @@
     if (!way) way = Math.min(d, 360 - d) + "° from the bow to " + (d < 180 ? "starboard" : "larboard");
     var up = Math.round(U.deg(glView.deck.rise));
     if (Math.abs(up) >= 10) way += ", " + Math.abs(up) + "° " + (up > 0 ? "up" : "down");
-    return "from her deck, looking " + way + (g ? "  ·  through the glass, " + root.ShipGL.GLASS_POWERS[g - 1] + " times" : "");
+    return fromWords() + ", looking " + way + (g ? "  ·  through the glass, " + root.ShipGL.GLASS_POWERS[g - 1] + " times" : "");
   }
 
   /** The orbit held to the world: her turn between two snapshots taken off the view's bearing,
@@ -614,6 +628,7 @@
   function drawShipGL(snap, facing, outs, info) {
     var canvas = glView.canvas;
     if (!root.ShipGL || !canvas) return false;
+    if (glView.deck && !standNow()) glView.deck = null; // gone below: from off her again
     var band = $("ship-caption");
     band.hidden = false;
     captionIn(band, info);
@@ -637,7 +652,9 @@
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
     var orbit = glView.orbit || glView.deck ? glView.cam || (orbitHome(), glView.cam) : null;
-    var deck = glView.deck ? Object.assign({ at: P.deckStand(state.ship).at }, glView.deck) : null;
+    var stand = standNow(), stood = glView.deck && root.ShipGL.placeEye(state.ship, skeleton, stand, glView.deck.turn, glView.deckSide);
+    glView.deckSide = stood ? stood.side : 0; // the side of a top or of a boom he is on, kept
+    var deck = stood ? Object.assign({ at: stood.at }, glView.deck) : null;
     if (deck) facing = U.wrap2pi(deck.turn + Math.PI); // the light and the sea as this eye has them
     // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
     // clock as drawn
@@ -761,10 +778,12 @@
     var dk = $("btn-view-deck");
     if (dk) {
       dk.hidden = !drawn;
+      dk.disabled = !standNow();
       var dkWords = glView.deck ? "leave the deck" : "from the deck";
       if (dk.textContent !== dkWords) dk.textContent = dkWords;
       dk.setAttribute("aria-pressed", glView.deck ? "true" : "false");
-      dk.title = glView.deck ? "back to the view from off her" : "the view from her quarterdeck at a man's height, with a glass on the wheel";
+      var there = state.snapshot && state.snapshot.knowledge && state.snapshot.knowledge.place;
+      dk.title = glView.deck ? "back to the view from off her" : dk.disabled ? "you are " + (there || "not on deck") + ": she is seen from the deck" : "the view from where you stand in her, at a man's height, with a glass on the wheel";
     }
     var eyeWords = glView.orbit ? "fixed view" : "orbit";
     if (eye.textContent !== eyeWords) eye.textContent = eyeWords;

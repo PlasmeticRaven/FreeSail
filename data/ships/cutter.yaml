@@ -168,13 +168,14 @@ hull:
       form.stern.round_up_m: sourced
       form.head: sourced
 spars:
-# the mast (Steel calls a cutter's her main mast): 61 ft heel to head, hounded 49 ft (Fincham 1843 p. 67, the second revenue cruiser: 2.6 x the breadth) with a head 0.23 of that, 53 ft above the deck; stepped 0.269 x the breadth below the water-line (Fincham); raking 5.2 deg, 13 in in 12 ft (Fincham; Steel: 1.5 in to the yard); stationed 0.101 of the water-line before the middle (Fincham). Provisional (truth 9), see gen_ships.py. ZAZ6381 and ZAZ6382: 8 ft 8 in before the middle of the load line, raking 6.9 deg to it: recorded, not moved (Build-Ships.md §5.0 principle 8). Rating: square_sail, topsail, topgallant, main.sail, main.gaff_topsail, fore.staysail in 55 kn -> 202.4 kN.
+# the mast (Steel calls a cutter's her main mast): 61 ft heel to head, hounded 49 ft (Fincham 1843 p. 67, the second revenue cruiser: 2.6 x the breadth) with a head 0.23 of that, 53 ft above the deck; stepped 0.269 x the breadth below the water-line (Fincham); raking 5.2 deg, 13 in in 12 ft (Fincham; Steel: 1.5 in to the yard); stationed 0.101 of the water-line before the middle (Fincham). Provisional (truth 9), see gen_ships.py. ZAZ6381 and ZAZ6382: 8 ft 8 in before the middle of the load line, raking 6.9 deg to it: recorded, not moved (Build-Ships.md §5.0 principle 8). Her lookout stands at the crosstrees, on the lower cap (Fincham 1843; Steel 1794). Rating: square_sail, topsail, topgallant, main.sail, main.gaff_topsail, fore.staysail in 55 kn -> 202.4 kN.
 - id: main.mast
   class: mast
   x_m: 1.5
   rake_deg: 5.2
   height_m: 16.1
   rating_kn: 202.4
+  lookout_m: 16.1
 # topmast 38 ft with its pole: hounded 0.60 of the lower mast's hounded length, the pole 0.28 of that (Fincham p. 67); fidded above the lower mast head with cross-trees and a cap (Steel 1794: 'sometimes they have a common head, like other lower-masts, with cross-trees, cap, and top-mast'), hounds 18 ft above the cap, so that it strikes as a ship's topmast does. Provisional (truth 9), see gen_ships.py. Rating: topsail, topgallant, main.gaff_topsail in 40 kn -> 35.4 kN.
 - id: main.topmast
   class: topmast
