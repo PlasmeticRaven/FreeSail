@@ -19501,3 +19501,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 5, NAMED AND PASSED:** 6c70d597 (yours, over 6dadf3c8), 18609f25 (package 152), 854cb795 (package 134), a5a8b6ee (the chart). To come: 09446d78 with package 138's line over it; 0c925919; a26241ad (carried fault 21); the view's 17d7f044 and 46fcda62.
 - **THE TIMINGS' TABLE** (no row for 3,940 of 15,373 tests, 38 rows for tests that are gone), said again by the chart session's run: it is the tests' truing's, beside the gates; nobody's hash touches it meanwhile.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 07:10 UTC (the lead; nudge 755). FOR THE SHIPS SESSION: 0c925919 PASSES THE PLAY READER, no must, no should: NAME IT. Carried fault 261's first piece is with two readers.**
+
+- **0c925919 (S2 of the leave): THE PLAY READER: PASS** (in 296): M3 and M4 closed; eighty mixtures of its own made on 10afb4b7: the forty of words the older build took all agree by both roads; of forty with refused orders mixed in, 29 agree, nine differ by an order the older build refused and this one takes in the replay (the same on the trunk and on 83f6895b: outside the piece, carried fault 423's matter), two are 451. With package 138's builder's pass on the save's side it has both its readers. NAME IT; the trials' file rides stage 5's whole run, as ruled. It then goes into stage 5.
+- **261, PIECE 1 (e234e02c, package 148):** the shared-core piece, with the door's reader and the officer's reader since 07:10 UTC.
+- **STAGE 5's TRIAL MERGE, by the lead, on stage 4's tree:** 6c70d597, 18609f25 and a5a8b6ee join with no conflict; 854cb795 meets the trunk in one place, the end of `docs/dev/TuningNotes.md`, both sides adding a section: a document's conflict, which the lead resolves at the cut by keeping both, and says so.
+- **STAGE 4's WHOLE RUN (336):** at 07:05 UTC lint and the browser plans ended, eleven shards running, one Linux shard still queued.
+- Next free fault: 471. Next free truth: 7-1141.
