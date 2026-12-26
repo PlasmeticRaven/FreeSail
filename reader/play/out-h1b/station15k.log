@@ -1,0 +1,234 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## our own captain seated: the visit whole, there and back by his own boat
+
+>>> SEAT Tom captain
+  Morning watch, 2 bells (05:00)  The captain takes the station (the stand-in Tom, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+* Morning watch, 2 bells (05:00)  The captain's station has the deck (Captain Bowen); the ship is commanded from it, by direct orders and by the book.
+   <Tom is told, reason> the start
+
+>>> tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+   <Tom is told, reason> a notable event: The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Tom is told, reason> a notable event: Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> Tom: submit_order text=go to the boat
+
+>>> tick 60
+   <Tom is told, reason> the interval
+* Morning watch (05:06)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Morning watch (05:06)  Captain Bowen went down into the Amazon's launch.
+  Morning watch (05:06)  By the captain: going to the boat.
+  Morning watch (05:06)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Amazon.
+   <Tom's tool> The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Amazon.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> Tom: submit_order text=come alongside the Raven
+
+>>> tick 420
+   <Tom is told, reason> a notable event: Captain Bowen came aboard from the Amazon.
+  Morning watch (05:06)  By the captain, of the amazon, aboard the amazon's launch: coming alongside the raven.
+  Morning watch (05:06)  Pulling for the Raven, two cables off; alongside, Captain Bowen goes aboard her.
+   <Tom's tool> Pulling for the Raven, two cables off; alongside, Captain Bowen goes aboard her.
+  Morning watch (05:06)  Leeway 1° to larboard.
+* Morning watch (05:07)  Sail ho! A frigate on the starboard quarter, bearing SW by W, distant a cable.
+* Morning watch (05:07)  Sail ho! A cutter right ahead, bearing ENE, distant two cables.
+  Morning watch (05:07)  The glass on the frigate on the starboard quarter: at anchor.
+  Morning watch (05:07)  The glass on the cutter right ahead: hove to on the larboard tack, foresail to windward.
+   <Tom is told, reason> the interval
+  Morning watch (05:07)  Leeway nil.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Morning watch (05:10)  The captain, of the amazon, aboard the amazon's launch's station is unbound: Captain Bowen went aboard the Raven.
+* Morning watch (05:10)  Captain Bowen has left her: she is in her coxswain's charge.
+  Morning watch (05:10)  Captain Bowen went aboard the Raven.
+* Morning watch (05:10)  The Amazon's launch alongside the Raven; Captain Bowen went aboard her, the boat lying on her oars alongside.
+   <Tom is told, reason> a notable event: Mr Wheeler: on passage (the Amazon's tender: lie in Brixham road in her company and carry her orders); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, shorten sail for weather, the pilot boards, the pilot aboard, the pilot put off, the pilot off, under way again.
+  Morning watch (05:10)  Leeway 27° to starboard.
+   <Tom is told, reason> the interval
+* Morning watch (05:11)  By the captain, on passage: heaving to (a free intent, the Amazon's tender: lie in Brixham road in her company and carry her orders: no plan to sail by).
+   <Tom is told, reason> a notable event: By the captain, on passage: heaving to (a free intent, the Amazon's tender: lie in Brixham road in her company and carry her orders: no plan to sail by).
+  Morning watch (05:11)  Braced the topsail aback; helm a-lee.
+  Morning watch (05:11)  Hands to the braces; heave to.
+  Morning watch (05:11)  Leeway 10° to starboard.
+* Morning watch (05:12)  Sail ho! A cutter standing out from the land on the larboard bow, bearing NNW, distant two miles.
+   <Tom is told, reason> the interval
+  Morning watch (05:13)  By the master's reckoning she is in the open Channel: allowing the flood, a knot and a half to the NE.
+   <Tom is told, reason> the interval
+Advanced 420 ticks to Morning watch (05:13).
+
+>>> Tom: submit_order text=who is aboard
+
+>>> tick 60
+  Morning watch (05:13)  Leeway 38° to starboard.
+   <Tom is told, reason> the interval
+  Morning watch (05:14)  The people: Mr Wheeler, master: in command, on the quarterdeck. Mr Green, mate: on the quarterdeck. Mr Duncan, boatswain: on the deck. Chas. Watson, boy: on the quarterdeck. Captain Bowen, captain of the frigate, a visitor aboard: on the quarterdeck.
+   <Tom's tool> The people: Mr Wheeler, master: in command, on the quarterdeck. Mr Green, mate: on the quarterdeck. Mr Duncan, boatswain: on the deck. Chas. Watson, boy: on the quarterdeck. Captain Bowen, captain of the frigate, a visitor aboard: on the quarterdeck.
+Advanced 60 ticks to Morning watch (05:14).
+
+>>> Tom: submit_order text=go to the boat
+
+>>> tick 60
+  Morning watch (05:14)  Leeway 9° to starboard.
+   <Tom is told, reason> the interval
+  Morning watch (05:15)  The captain, of the amazon, aboard the raven's station is unbound: Captain Bowen went aboard the boat.
+  Morning watch (05:15)  Captain Bowen went aboard the boat.
+  Morning watch (05:15)  By the captain, of the amazon, aboard the raven: going to the boat.
+  Morning watch (05:15)  Captain Bowen went down into the Amazon's launch. 10 oars out, lying on their oars. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Amazon.
+   <Tom's tool> Captain Bowen went down into the Amazon's launch. 10 oars out, lying on their oars. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Amazon.
+Advanced 60 ticks to Morning watch (05:15).
+
+>>> Tom: submit_order text=step the mast
+
+>>> tick 60
+   <Tom is told, reason> a notable event: Captain Bowen came aboard from the Raven.
+  Morning watch (05:15)  By the captain, of the amazon, aboard the amazon's launch: stepping the mast.
+  Morning watch (05:15)  The mast stepped and the lug bent to its yard, ready to hoist ('set the lug').
+   <Tom's tool> The mast stepped and the lug bent to its yard, ready to hoist ('set the lug').
+  Morning watch (05:15)  Leeway 1° to starboard.
+  Morning watch (05:16)  The cutter abeam to larboard, bearing NNW, standing to the southward (SSE), under plain sail, shows British colours, the red ensign.
+  Morning watch (05:16)  The glass on the cutter abeam to larboard: under way, running before it, under plain sail.
+* Morning watch (05:16)  The cutter abeam to larboard bears down on us.
+   <Tom is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:16).
+
+>>> Tom: submit_order text=set the lug
+
+>>> tick 120
+   <Tom is told, reason> the interval
+  Morning watch (05:17)  By the captain, of the amazon, aboard the amazon's launch: setting the lug.
+   <Tom's tool> By the captain, of the amazon, aboard the amazon's launch: setting the lug. There are few hands to spare for it, and it will go slowly.
+  Morning watch (05:17)  Only five hands to the lug; there are no more on deck.
+  Morning watch (05:17)  Hands to the lug halyard and tack.
+  Morning watch (05:17)  Cast off the stops of the lug and hooked the tack.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:18).
+
+>>> Tom: submit_order text=pull for the Amazon
+
+>>> tick 60
+  Morning watch (05:18)  Leeway 2° to starboard.
+* Morning watch (05:18)  Set the lug.
+   <Tom is told, reason> a notable event: Set the lug.
+  Morning watch (05:18)  By the captain, of the amazon, aboard the amazon's launch: pulling for the amazon.
+  Morning watch (05:18)  Making for the Amazon under the lug.
+   <Tom's tool> Making for the Amazon under the lug.
+   <Tom is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:19).
+
+>>> Tom: submit_order text=come alongside
+
+>>> tick 900
+  Morning watch (05:19)  Leeway 10° to starboard.
+* Morning watch (05:19)  Her sails lifting, the wind 12° on the larboard bow: keep her away, or she will be taken aback.
+   <Tom is told, reason> a notable event: Her sails lifting, the wind 12° on the larboard bow: keep her away, or she will be taken aback.
+  Morning watch (05:19)  By the captain, of the amazon, aboard the amazon's launch: coming alongside.
+  Morning watch (05:19)  Making for the Amazon under the lug, four cables off; alongside, she is hoisted in.
+   <Tom's tool> Making for the Amazon under the lug, four cables off; alongside, she is hoisted in.
+! Morning watch (05:19)  Taken aback: the sails pressed against the masts and she lost her way.
+   <Tom is told, reason> a urgent event: Taken aback: the sails pressed against the masts and she lost her way.
+   <Tom is told, reason> the interval
+  Morning watch (05:20)  Leeway 9° to larboard.
+  Morning watch (05:21)  The glass on the cutter on the starboard bow: under way on the starboard tack, with the wind on the quarter, under plain sail.
+   <Tom is told, reason> the interval
+  Morning watch (05:21)  Leeway 7° to larboard.
+  Morning watch (05:22)  The glass on the cutter right astern: under way, running before it.
+  Morning watch (05:22)  The cutter on the starboard bow, bearing NW by N, is the Torbay pilot's cutter, standing to the southward (S by W), under plain sail; British colours, the red ensign.
+  Morning watch (05:22)  The glass on the Torbay pilot's cutter on the starboard bow: under way on the starboard tack, with the wind on the quarter, under plain sail.
+   <Tom is told, reason> the interval
+  Morning watch (05:22)  Leeway 8° to larboard.
+  Morning watch (05:23)  The glass on the Torbay pilot's cutter on the starboard bow: under way on the starboard tack, with the wind on the quarter, under plain sail.
+   <Tom is told, reason> the interval
+  Morning watch (05:23)  Leeway 9° to larboard.
+  Morning watch (05:24)  The glass on the Torbay pilot's cutter on the starboard bow: under way on the starboard tack, with the wind on the quarter, under plain sail.
+   <Tom is told, reason> the interval
+  Morning watch (05:24)  Leeway 10° to larboard.
+   <Tom is told, reason> the interval
+  Morning watch (05:25)  Leeway 13° to larboard.
+* Morning watch (05:26)  The Torbay pilot's cutter on the starboard bow bears down on us.
+   <Tom is told, reason> the interval
+  Morning watch (05:26)  Leeway 20° to larboard.
+   <Tom is told, reason> the interval
+* Morning watch (05:27)  Her sails lifting, the wind 26° on the starboard bow: keep her away, or she will be taken aback.
+   <Tom is told, reason> a notable event: Her sails lifting, the wind 26° on the starboard bow: keep her away, or she will be taken aback.
+  Morning watch (05:27)  Leeway 28° to larboard.
+   <Tom is told, reason> the interval
+! Morning watch (05:28)  Taken aback: the sails pressed against the masts and she lost her way.
+   <Tom is told, reason> a urgent event: Taken aback: the sails pressed against the masts and she lost her way.
+  Morning watch (05:29)  The glass on the Torbay pilot's cutter on the starboard bow: under way, running before it, under plain sail.
+   <Tom is told, reason> the interval
+  Morning watch (05:29)  Leeway 50° to starboard.
+   <Tom is told, reason> the interval
+* Morning watch (05:30)  Her sails lifting, the wind 21° on the larboard bow: keep her away, or she will be taken aback.
+   <Tom is told, reason> a notable event: Her sails lifting, the wind 21° on the larboard bow: keep her away, or she will be taken aback.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 900 ticks to Morning watch (05:34).
+
+>>> Tom: submit_order text=where am I
+
+>>> tick 60
+* Morning watch (05:35)  The cutter hailed: a pilot for Torbay, if you will take him.
+   <Tom is told, reason> the interval
+  Morning watch (05:35)  Where am i: in the Amazon's launch, 10 oars out, lying on their oars, pulling for the ship.
+   <Tom's tool> Where am i: in the Amazon's launch, 10 oars out, lying on their oars, pulling for the ship.
+Advanced 60 ticks to Morning watch (05:35).
+
+>>> Tom: submit_order text=the boat
+
+>>> tick 60
+* Morning watch (05:36)  The Berry Head bearing S by E, steady and closing: distant five cables.
+   <Tom is told, reason> the interval
+  Morning watch (05:36)  The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   <Tom's tool> The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+Advanced 60 ticks to Morning watch (05:36).
+
+>>> Tom: submit_order text=set the mizzen topsail
+
+>>> tick 60
+   <Tom is told, reason> the interval
+  Morning watch (05:37)  Order not carried out ('set the mizzen topsail'): There is no such part as the mizzen topsail in this ship. ('set' was understood.)
+   <Tom's tool> Order not carried out ('set the mizzen topsail'): There is no such part as the mizzen topsail in this ship. ('set' was understood.)
+Advanced 60 ticks to Morning watch (05:37).
+
+>>> the people
+  Morning watch (05:37)  The people: Captain Bowen: in the stern sheets, and has her. Mr Lawson, coxswain: at the yoke lines.

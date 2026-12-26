@@ -1,0 +1,23 @@
+#! --scenario data/scenarios/tender.yaml
+## the new words, from the boat and from the ship visited
+tick 300
+go to the boat
+where is Captain Bowen
+where is the coxswain
+where is Mr Pearce
+send for Mr Pearce
+tell Mr Pearce to shorten sail
+come alongside the Raven
+tick 300
+where is Captain Bowen
+who is aboard
+tell Mr Pearce to shorten sail
+go to the boat
+where is Captain Bowen
+come aboard
+tick 400
+where am I
+send the boat to the Raven with Mr Pearce
+tick 120
+tell Mr Pearce to shorten sail
+the people

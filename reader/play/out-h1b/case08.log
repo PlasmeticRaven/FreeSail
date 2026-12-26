@@ -1,0 +1,533 @@
+Scenario: Pilot water, Black Head to Falmouth road (data/scenarios/lesson-falmouth.yaml).
+She starts at 49° 56' N, 5° 04' W, on the chart of channel-west.
+The weather: to W, 12 knots (a moderate breeze) at 00:00 on 14 June, the air neutral.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+The purse holds £200.
+The ports: falmouth, plymouth, brest.
+* Forenoon watch, 8 bells (08:00)  Pilot water, Black Head to Falmouth road. Wind W, 12 knots, a moderate breeze. Heading NNE (20°).
+* Forenoon watch, 8 bells (08:00)  Black Head bearing NNW, distant five miles.
+* Forenoon watch, 8 bells (08:00)  The Beast bearing WNW, distant two leagues.
+* Forenoon watch, 8 bells (08:00)  Cadgwith Cove bearing NW by W, distant five miles.
+* Forenoon watch, 8 bells (08:00)  Coverack bearing N by W, distant four miles.
+* Forenoon watch, 8 bells (08:00)  The Lizard bearing W by N, distant five miles.
+* Forenoon watch, 8 bells (08:00)  Lowland Point bearing N, distant two leagues.
+  Forenoon watch, 8 bells (08:00)  Order: set plain sail.
+  Forenoon watch, 8 bells (08:00)  Order: steer NNE.
+  Forenoon watch, 8 bells (08:00)  Helm ordered: steer NNE (22°).
+FreeSail console. Seed 7. Forenoon watch, 8 bells (08:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> hold
+hold
+Clock held.
+
+>>> the port
+the port
+  Forenoon watch, 8 bells (08:00)  The port: no port within the pilot's cruising ground by account; the nearest is Falmouth, N by E by account, four leagues, the account good to a mile.
+
+>>> the boats
+the boats
+  Forenoon watch, 8 bells (08:00)  The boats: the launch (31 ft, 10 oars, 11 hands), the barge (32 ft, 10 oars, 11 hands), the pinnace (28 ft, 8 oars, 9 hands), the first cutter (28 ft, 8 oars, 9 hands), the second cutter (25 ft, 8 oars, 9 hands), the jolly boat (20 ft, 6 oars, 7 hands).
+
+>>> tick 1800
+tick 1800
+  Forenoon watch (08:00)  Hands aloft to loose the foresail.
+  Forenoon watch (08:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (08:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (08:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (08:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (08:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (08:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (08:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (08:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (08:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (08:00)  Clear away the jib; man the halyards.
+  Forenoon watch (08:00)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (08:00)  Steady on NNE (22°).
+  Forenoon watch (08:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (08:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (08:01)  Leeway 1° to starboard.
+  Forenoon watch (08:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (08:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (08:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (08:01)  Cast off the gaskets and cleared away the brails of the spanker.
+  Forenoon watch (08:02)  Laid aloft and loosed the fore topgallant.
+  Forenoon watch (08:02)  Leeway 3° to starboard.
+* Forenoon watch (08:02)  Set the fore topmast staysail.
+* Forenoon watch (08:02)  Set the jib.
+  Forenoon watch (08:02)  Laid aloft and loosed the main topgallant.
+* Forenoon watch (08:03)  Set the foresail.
+  Forenoon watch (08:03)  Only four hands to the main topgallant yard; the rest are setting the mainsail, the fore topsail and the main topsail and at other work.
+* Forenoon watch (08:03)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (08:03)  Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (08:03)  Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (08:03)  Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (08:03)  Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+* Forenoon watch (08:03)  Sail is made and she is steered NNE (22°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 89° on the larboard beam.
+* Forenoon watch (08:03)  Set the mainsail.
+  Forenoon watch (08:03)  Only four hands to the mizzen topsail yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+* Forenoon watch (08:03)  Her sails lifting, the wind 86° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+* Forenoon watch (08:03)  Set the main topsail.
+* Forenoon watch (08:03)  Set the mizzen topsail.
+  Forenoon watch (08:05)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (08:05)  Set the fore topsail.
+* Forenoon watch (08:05)  Braced twelve yards to the wind; 41° from square.
+* Forenoon watch (08:05)  Set the spanker.
+  Forenoon watch (08:05)  Leeway 2° to starboard.
+* Forenoon watch (08:07)  Set the fore topgallant.
+* Forenoon watch (08:08)  Set the main topgallant.
+  Forenoon watch (08:10)  St Anthony's Head bearing N by E, distant four leagues.
+  Forenoon watch (08:12)  Pendennis Point bearing N, distant four leagues.
+  Forenoon watch (08:13)  Pendennis castle bearing N, distant four leagues.
+* Forenoon watch (08:15)  Set the mizzen topgallant.
+  Forenoon watch (08:17)  Falmouth church bearing N, distant four leagues.
+  Forenoon watch (08:18)  Falmouth bearing N, distant five leagues.
+  Forenoon watch (08:18)  By the master's reckoning she is in the open Channel: allowing the ebb, a knot and a half to the SW.
+  Forenoon watch (08:20)  St Mawes castle bearing N, distant four leagues.
+  Forenoon watch (08:23)  St Budock church bearing N by W, distant four leagues.
+  Forenoon watch (08:26)  Trefusis Point bearing N, distant four leagues.
+  Forenoon watch, 1 bell (08:30)  1 bell.
+Advanced 1800 ticks to Forenoon watch, 1 bell (08:30).
+
+>>> the port
+the port
+  Forenoon watch, 1 bell (08:30)  The port: Falmouth, the outer road bearing N by account, three leagues, the account good to a mile; the port open to the English; the boat at the booms.
+
+>>> steer north
+steer north
+  Forenoon watch, 1 bell (08:30)  Order: steer north.
+  Forenoon watch, 1 bell (08:30)  Helm ordered: steer N (0°).
+
+>>> tick 3000
+tick 3000
+  Forenoon watch (08:30)  Leeway 3° to starboard.
+  Forenoon watch (08:31)  Steady on N (0°).
+  Forenoon watch (08:31)  Leeway 2° to starboard.
+  Forenoon watch (08:37)  The land about Black Head on the larboard bow, bearing WNW, distant three miles.
+  Forenoon watch (08:42)  Mylor Point bearing N, distant five leagues.
+  Forenoon watch (08:47)  A gust: 15 knots, the mean 13.
+* Forenoon watch (08:50)  The Manacles bearing N by W, distant two miles: a danger.
+  Forenoon watch (08:52)  A gust: 16 knots, the mean 13.
+  Forenoon watch (08:57)  Porthleven bearing WNW, distant three leagues.
+  Forenoon watch, 2 bells (09:00)  Clear, fine; the glass 30.18; a moderate sea, easy.
+* Forenoon watch, 2 bells (09:00)  The Manacles bearing N by W, steady and closing: distant two miles.
+  Forenoon watch, 2 bells (09:00)  2 bells.
+  Forenoon watch (09:00)  Hove the log: four knots and a half.
+  Forenoon watch (09:11)  By the master's reckoning she is in the waters off the Manacles: allowing the ebb, a knot to the SSW.
+  Forenoon watch (09:12)  The Nare Head bearing NNE, distant three leagues.
+Advanced 3000 ticks to Forenoon watch (09:20).
+
+>>> the port
+the port
+  Forenoon watch (09:20)  The port: Falmouth, the outer road bearing N by account, two leagues, the account good to two miles; the port open to the English; the boat at the booms.
+
+>>> tick 1200
+tick 1200
+* Forenoon watch (09:22)  The Manacles ahead, on the larboard bow, four cables: she is standing into danger.
+* Forenoon watch (09:24)  Sail ho! A sail right ahead, bearing N, distant two leagues.
+! Forenoon watch (09:28)  The Manacles close ahead, on the larboard bow, two cables! She will be on them in three minutes.
+  Forenoon watch (09:28)  A gust: 15 knots, the mean 12.
+  Forenoon watch, 3 bells (09:30)  3 bells.
+  Forenoon watch (09:35)  The sail right ahead, bearing N, is a cutter standing out from the land, standing to the southward (S), under plain sail.
+Advanced 1200 ticks to Forenoon watch (09:40).
+
+>>> the port
+the port
+  Forenoon watch (09:40)  The port: Falmouth, the outer road bearing N by account, four miles and a half, the account good to two miles; the port open to the English; the pilot cutter standing out toward her; the boat at the booms.
+
+>>> the dangers
+the dangers
+  Forenoon watch (09:40)  The dangers: the Penwin and the Vaze WSW, three cables; the Manacles SW by W, nine cables; the Old Wall N by E, four miles; the Gedges NW, four miles; the Black Rock N, five miles; the Governor N, six miles; the Lugo rock N, six miles; the Craggan SW by W, two leagues and a half; and 5 more: by account, within 10 miles.
+
+>>> hail the pilot
+hail the pilot
+  Forenoon watch (09:40)  Order: hail the pilot.
+  Forenoon watch (09:40)  Hailed the cutter: we will take the pilot for Falmouth.
+
+>>> tick 900
+tick 900
+  Forenoon watch (09:48)  The cutter right ahead, bearing N, standing to the southward (S), under plain sail, shows British colours, the red ensign.
+  Forenoon watch (09:48)  The glass on the cutter right ahead: under way on the starboard tack, with the wind abeam, under plain sail.
+* Forenoon watch (09:48)  The cutter right ahead bears down on us.
+  Forenoon watch (09:48)  A gust: 13 knots, the mean 10.
+  Forenoon watch (09:49)  Leeway 3° to starboard.
+  Forenoon watch (09:50)  Leeway 2° to starboard.
+  Forenoon watch (09:52)  The cutter right ahead, bearing N, is the Falmouth pilot's cutter, standing to the southward (S), under plain sail; British colours, the red ensign.
+  Forenoon watch (09:52)  A gust: 13 knots, the mean 10.
+  Forenoon watch (09:52)  Leeway 3° to starboard.
+Advanced 900 ticks to Forenoon watch (09:55).
+
+>>> take the pilot
+take the pilot
+  Forenoon watch (09:55)  Order: take the pilot.
+  Forenoon watch (09:55)  Answered the cutter: we will take the pilot for Falmouth.
+
+>>> tick 900
+tick 900
+  Forenoon watch (09:59)  A gust: 13 knots, the mean 11.
+  Forenoon watch, 4 bells (10:00)  Clear, fine; the glass 30.18; a moderate sea, easy.
+  Forenoon watch, 4 bells (10:00)  4 bells.
+  Forenoon watch (10:00)  Leeway 2° to starboard.
+  Forenoon watch (10:00)  Hove the log: four knots and a quarter.
+  Forenoon watch (10:01)  The glass on the Falmouth pilot's cutter right ahead: under way on the larboard tack, with the wind abeam, under plain sail.
+* Forenoon watch (10:01)  The pilot, Mr Tregenza of Falmouth, came aboard from the cutter to pilot her in.
+* Forenoon watch (10:01)  The pilot says: Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms. Killiganoon house on with Mylor Point, north a quarter east, carries you in mid-channel through Carrick Road; St Keverne church open east of Pendennis Point leads into St Just Pool. Moored in the Road, keep the hawse open to the southward, for southerly winds throw in much sea. Carrick Road, between St Mawes and Falmouth banks, seven to seventeen fathoms, the usual anchorage for ships of war; a small vessel may lie off the town in three fathoms, the packets' quay under Pendennis. High water at Falmouth about a quarter past six in the evening, the tide rising some 17 feet; the flood will serve from about noon.
+  Forenoon watch (10:01)  The pilot's news: Britain at war with the Batavian Republic, France and Spain.
+* Forenoon watch (10:02)  The pilot has her by his marks: 50° 04' N, 5° 02' W; the account is brought to it, and he keeps it there while his marks are in sight.
+  Forenoon watch (10:06)  The glass on the Falmouth pilot's cutter on the starboard quarter: hove to on the larboard tack, foresail to windward.
+  Forenoon watch (10:08)  The Gray bearing NW, distant four leagues.
+Advanced 900 ticks to Forenoon watch (10:10).
+
+>>> the port
+the port
+  Forenoon watch (10:10)  The port: Falmouth, the outer road bearing N by account, three miles and a half, the account good to a cable; the port open to the English; the pilot Mr Tregenza aboard; the pilot cutter going back; the boat at the booms.
+
+>>> let the pilot take her in
+let the pilot take her in
+  Forenoon watch (10:10)  The pilot: starboard half a point; steer N for Falmouth outer road.
+  Forenoon watch (10:10)  Helm ordered: steer N (0°).
+  Forenoon watch (10:10)  Order: let the pilot take her in.
+  Forenoon watch (10:10)  The pilot, Mr Tregenza, has the conn to take her in: by 2 marks to Carrick Road; 'I have the conn', or a helm order, takes her back.
+
+>>> tick 1800
+tick 1800
+  Forenoon watch (10:10)  Steady on N (0°).
+  Forenoon watch (10:12)  The glass on the Falmouth pilot's cutter on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+* Forenoon watch (10:12)  The Falmouth pilot's cutter on the starboard quarter stands towards us.
+  Forenoon watch (10:16)  A gust: 13 knots, the mean 11.
+  Forenoon watch (10:16)  Leeway 3° to starboard.
+  Forenoon watch (10:24)  A gust: 15 knots, the mean 12.
+  Forenoon watch (10:24)  Leeway 4° to starboard.
+  Forenoon watch (10:25)  Leeway 3° to starboard.
+  Forenoon watch (10:26)  The Deadman bearing NE, distant four leagues.
+  Forenoon watch (10:29)  A gust: 16 knots, the mean 13.
+  Forenoon watch (10:29)  Leeway 4° to starboard.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+  Forenoon watch (10:30)  Leeway 2° to starboard.
+  Forenoon watch (10:32)  A gust: 16 knots, the mean 13.
+  Forenoon watch (10:32)  Leeway 3° to starboard.
+  Forenoon watch (10:33)  By the master's reckoning she is in the approaches to Falmouth: allowing the ebb, half a knot to the W by S.
+  Forenoon watch (10:34)  The pilot: starboard a point; steer N by E for Falmouth outer road.
+  Forenoon watch (10:34)  Helm ordered: steer N by E (11°).
+  Forenoon watch (10:34)  Leeway 2° to starboard.
+  Forenoon watch (10:35)  Steady on N by E (11°).
+* Forenoon watch (10:36)  The Black Rock showing bearing N, distant three miles: a danger.
+  Forenoon watch (10:36)  The pilot: port half a point; steer N for Falmouth outer road.
+  Forenoon watch (10:36)  Helm ordered: steer N (0°).
+  Forenoon watch (10:36)  Leeway 3° to starboard.
+* Forenoon watch (10:37)  St Anthony's Head bearing N by E, steady and closing: distant three miles.
+  Forenoon watch (10:37)  Steady on N (0°).
+  Forenoon watch (10:37)  Leeway 2° to starboard.
+Advanced 1800 ticks to Forenoon watch (10:40).
+
+>>> the port
+the port
+  Forenoon watch (10:40)  The port: Falmouth, the outer road bearing N by account, two miles, the account good to a cable; the port open to the English; the pilot Mr Tregenza aboard; the pilot cutter going back; the boat at the booms.
+
+>>> tick 1800
+tick 1800
+  Forenoon watch (10:42)  The pilot: starboard a point; steer N by E for Falmouth outer road.
+  Forenoon watch (10:42)  Helm ordered: steer N by E (11°).
+  Forenoon watch (10:42)  Leeway 1° to starboard.
+  Forenoon watch (10:43)  Steady on N by E (11°).
+  Forenoon watch (10:43)  A gust: 15 knots, the mean 12.
+  Forenoon watch (10:44)  The pilot: port a point; steer N for Falmouth outer road.
+  Forenoon watch (10:44)  Helm ordered: steer N (0°).
+  Forenoon watch (10:44)  Leeway 2° to starboard.
+  Forenoon watch (10:45)  Steady on N (0°).
+* Forenoon watch (10:46)  The Black Rock bearing N, steady and closing: distant two miles.
+  Forenoon watch (10:49)  The pilot: starboard a point; steer N by E for Falmouth outer road.
+  Forenoon watch (10:49)  Helm ordered: steer N by E (11°).
+  Forenoon watch (10:49)  Leeway 1° to starboard.
+  Forenoon watch (10:50)  Steady on N by E (11°).
+  Forenoon watch (10:51)  The pilot: port a point; steer N for Falmouth outer road.
+  Forenoon watch (10:51)  Helm ordered: steer N (0°).
+  Forenoon watch (10:51)  Leeway 2° to starboard.
+  Forenoon watch (10:52)  Steady on N (0°).
+* Forenoon watch (10:57)  Trefusis Point bearing N by W, steady and closing: distant three miles.
+  Forenoon watch (10:57)  A gust: 15 knots, the mean 12.
+  Forenoon watch (10:58)  The pilot: starboard a point; steer N by E for Falmouth outer road.
+  Forenoon watch (10:58)  Helm ordered: steer N by E (11°).
+  Forenoon watch (10:58)  Leeway 1° to starboard.
+  Forenoon watch (10:59)  Steady on N by E (11°).
+  Forenoon watch, 6 bells (11:00)  Clear, fine; the glass 30.18; a moderate sea, easy.
+  Forenoon watch, 6 bells (11:00)  The pilot: port half a point; steer N for Falmouth outer road.
+  Forenoon watch, 6 bells (11:00)  Helm ordered: steer N (0°).
+  Forenoon watch, 6 bells (11:00)  6 bells.
+  Forenoon watch (11:00)  Leeway 2° to starboard.
+  Forenoon watch (11:00)  Hove the log: five knots and a half.
+  Forenoon watch (11:00)  A gust: 15 knots, the mean 12.
+  Forenoon watch (11:01)  Steady on N (0°).
+  Forenoon watch (11:03)  By the master's reckoning she is in the entrance of Falmouth harbour: allowing the ebb, a knot to the S.
+  Forenoon watch (11:04)  The pilot: port half a point; steer N for Falmouth outer road.
+  Forenoon watch (11:04)  Helm ordered: steer N (0°).
+  Forenoon watch (11:04)  Steady on N (0°).
+Advanced 1800 ticks to Forenoon watch (11:10).
+
+>>> the port
+the port
+  Forenoon watch (11:10)  The port: Falmouth, the outer road bearing NNW by account, a cable, the account good to a cable; the port open to the English; the pilot Mr Tregenza aboard; the pilot cutter going back; the boat at the booms.
+
+>>> tick 900
+tick 900
+* Forenoon watch (11:11)  The Black Rock right ahead, four cables: she is standing into danger.
+  Forenoon watch (11:12)  The cutter on the larboard bow is out of sight.
+! Forenoon watch (11:12)  The pilot warns: the Black Rock five cables ahead, right ahead; leave it to starboard, the deeper water is to larboard.
+  Forenoon watch (11:12)  The pilot: port a point; steer N by W for Carrick Road.
+  Forenoon watch (11:12)  Helm ordered: steer N by W (349°).
+  Forenoon watch (11:12)  Leeway 3° to starboard.
+  Forenoon watch (11:13)  The pilot: port a point; steer NNW for Carrick Road, leaving the Black Rock to starboard, as near as she will lie.
+  Forenoon watch (11:13)  Helm ordered: steer NNW (338°).
+* Forenoon watch (11:13)  Her sails lifting, the wind 64° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  Forenoon watch (11:13)  Leeway 4° to starboard.
+! Forenoon watch (11:13)  Taken aback: the sails pressed against the masts and she lost her way.
+  Forenoon watch (11:14)  The pilot: starboard a point; steer N by W for Carrick Road.
+  Forenoon watch (11:14)  Helm ordered: steer N by W (349°).
+  Forenoon watch (11:14)  Leeway 2° to starboard.
+  Forenoon watch (11:15)  Leeway 3° to starboard.
+  Forenoon watch (11:15)  Steady on N by W (349°).
+  Forenoon watch (11:16)  A gust: 13 knots, the mean 10.
+  Forenoon watch (11:16)  Leeway 7° to starboard.
+  Forenoon watch (11:17)  Leeway 5° to starboard.
+* Forenoon watch (11:18)  Mylor Point bearing N by E, steady and closing: distant four miles.
+  Forenoon watch (11:18)  The pilot: port half a point; steer NNW for Carrick Road, leaving the Black Rock to starboard, as near as she will lie.
+  Forenoon watch (11:18)  Helm ordered: steer NNW (338°).
+  Forenoon watch (11:18)  Leeway 7° to starboard.
+* Forenoon watch (11:18)  Her sails lifting, the wind 65° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+! Forenoon watch (11:19)  Taken aback: the sails pressed against the masts and she lost her way.
+  Forenoon watch (11:19)  Steady on NNW (338°).
+  Forenoon watch (11:19)  Leeway 8° to starboard.
+  Forenoon watch (11:20)  Leeway 10° to starboard.
+  Forenoon watch (11:21)  Leeway 17° to starboard.
+Advanced 900 ticks to Forenoon watch (11:25).
+
+>>> the port
+the port
+  Forenoon watch (11:25)  The port: Falmouth, the outer road bearing S by account, three cables, the account good to a cable; the port open to the English; the pilot Mr Tregenza aboard; the boat at the booms.
+
+>>> come to an anchor
+come to an anchor
+  Forenoon watch (11:25)  Order: come to an anchor.
+
+>>> tick 900
+tick 900
+* Forenoon watch (11:25)  All hands! (to come to anchor)
+  Forenoon watch (11:25)  Haul taut! In studding sails, royals and topgallants; up courses.
+  Forenoon watch (11:25)  All hands, bring ship to anchor! Stand by to take in the light sails.
+  Forenoon watch (11:26)  All hands on deck.
+  Forenoon watch (11:27)  Let go the topsail sheets; clew up; haul down the jib. Helm down for W.
+  Forenoon watch (11:27)  Stand clear of the cable; stream the buoy; let go the best bower! Let go in eight fathoms and a half.
+* Forenoon watch (11:27)  The best bower let go in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+  Forenoon watch (11:28)  Veered to forty-two fathoms; brail up the spanker.
+  Forenoon watch (11:28)  A gust: 14 knots, the mean 11.
+  Forenoon watch (11:29)  Brought up. Stations for furling sail; square the yards.
+  Forenoon watch, 7 bells (11:30)  7 bells.
+  Forenoon watch (11:33)  A gust: 14 knots, the mean 12.
+Advanced 900 ticks to Forenoon watch (11:40).
+
+>>> the anchor
+the anchor
+  Forenoon watch (11:40)  The anchor: down, riding by the best bower to the ebb, the wind across the tide, 42 fathoms out.
+
+>>> the port
+the port
+  Forenoon watch (11:40)  The port: at anchor in Falmouth, the outer road; the port open to the English; the pilot Mr Tregenza aboard; the boat at the booms.
+
+>>> send Mr Pearce ashore
+send Mr Pearce ashore
+  Forenoon watch (11:40)  Order not carried out ('send Mr Pearce ashore'): 'send mr pearce ashore' is not an order this ship understands; did you mean 'send for' or 'send down'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> tick 3600
+tick 3600
+* Forenoon watch (11:41)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the ebb, the wind across the tide.
+  Forenoon watch (11:41)  Piped down; the starboard watch has the deck.
+  Forenoon watch (11:57)  A gust: 15 knots, the mean 12.
+  Afternoon watch, 8 bells (12:00)  Clear, fine; the glass 30.17, fallen a hundredth since the forenoon watch; a moderate sea, easy.
+* Afternoon watch, 8 bells (12:00)  Noon. Latitude by observation 50° 06' N; the reckoning was 50° 08' N: the account kept. Course made good since the departure N by E, 14 miles. Longitude by account 5° 02' W. The day's work carried the master's tide by the directions and the epitome.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch, 8 bells (12:00)  8 bells.
+  Afternoon watch (12:07)  A gust: 15 knots, the mean 12.
+  Afternoon watch (12:12)  Pitching a little.
+* Afternoon watch (12:19)  The cable slack at the turn; she swings to the flood. Riding by the best bower to the flood, the wind across the tide.
+  Afternoon watch, 1 bell (12:30)  Mr Harvey came on deck, the day's work done.
+  Afternoon watch, 1 bell (12:30)  1 bell.
+Advanced 3600 ticks to Afternoon watch (12:40).
+
+>>> where is Mr Pearce
+where is Mr Pearce
+  Afternoon watch (12:40)  Where is Mr Pearce: Mr Pearce, on the quarterdeck.
+
+>>> send Mr Ward ashore in the boat
+send Mr Ward ashore in the boat
+  Afternoon watch (12:40)  Order not carried out ('send Mr Ward ashore in the boat'): 'send mr ward ashore in the boat' is not an order this ship understands; did you mean 'send for' or 'send down'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> tick 2400
+tick 2400
+  Afternoon watch (12:43)  A gust: 13 knots, the mean 11.
+  Afternoon watch (12:44)  She is easy in it.
+  Afternoon watch (12:50)  A gust: 12 knots, the mean 11.
+  Afternoon watch, 2 bells (13:00)  Clear, fine; the glass 30.17; a moderate sea, easy.
+  Afternoon watch, 2 bells (13:00)  2 bells.
+Advanced 2400 ticks to Afternoon watch (13:20).
+
+>>> where is Mr Ward
+where is Mr Ward
+  Afternoon watch (13:20)  Where is Mr Ward: Mr Ward, on the quarterdeck.
+
+>>> send for Mr Ward
+send for Mr Ward
+  Afternoon watch (13:20)  Order: send for Mr Ward.
+  Afternoon watch (13:20)  Mr Ward is on the quarterdeck already.
+
+>>> bring Mr Ward off
+bring Mr Ward off
+  Afternoon watch (13:20)  Order not carried out ('bring Mr Ward off'): 'bring mr ward off' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> send the boat for Mr Ward
+send the boat for Mr Ward
+  Afternoon watch (13:20)  Order: send the boat for Mr Ward.
+
+>>> tick 5400
+tick 5400
+  Afternoon watch (13:20)  Away the launch's crew! Hoist out the launch.
+* Afternoon watch (13:25)  The launch away for the quay at Falmouth, for the prices and what news there is.
+  Afternoon watch, 3 bells (13:30)  3 bells.
+  Afternoon watch (13:40)  A gust: 15 knots, the mean 13.
+  Afternoon watch (13:50)  The launch landed at the quay at Falmouth.
+  Afternoon watch, 4 bells (14:00)  Clear, fine; the glass 30.17; a moderate sea, easy.
+  Afternoon watch, 4 bells (14:00)  4 bells.
+  Afternoon watch (14:01)  A gust: 17 knots, the mean 14.
+  Afternoon watch (14:20)  The launch shoved off from the quay.
+  Afternoon watch, 5 bells (14:30)  5 bells.
+Advanced 5400 ticks to Afternoon watch (14:50).
+
+>>> where is Mr Ward
+where is Mr Ward
+  Afternoon watch (14:50)  Where is Mr Ward: Mr Ward, on the quarterdeck.
+
+>>> land Mr Ward
+land Mr Ward
+  Afternoon watch (14:50)  Order not carried out ('land Mr Ward'): 'land mr ward' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> land Mr Ward at Falmouth
+land Mr Ward at Falmouth
+  Afternoon watch (14:50)  Order not carried out ('land Mr Ward at Falmouth'): 'land mr ward at falmouth' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> send the boat ashore with Mr Ward to stay
+send the boat ashore with Mr Ward to stay
+  Afternoon watch (14:50)  Order not carried out ('send the boat ashore with Mr Ward to stay'): The launch is away already.
+
+>>> tick 6000
+tick 6000
+  Afternoon watch (14:52)  The price list written up by the purser: the prices at Falmouth brought off by the boat.
+* Afternoon watch (14:52)  The launch alongside from the shore and hoisted in.
+  Afternoon watch (14:52)  The purser's list of the prices at Falmouth is aboard: tin £120, copper ore £9, pilchards £17, salt £25 a ton, and the rest.
+  Afternoon watch (14:52)  The launch hoisted in.
+  Afternoon watch (14:58)  A gust: 15 knots, the mean 11.
+  Afternoon watch, 6 bells (15:00)  Clear, fine; the glass 30.17; a moderate sea, easy.
+  Afternoon watch, 6 bells (15:00)  6 bells.
+  Afternoon watch (15:26)  A gust: 15 knots, the mean 12.
+  Afternoon watch, 7 bells (15:30)  7 bells.
+  First dog watch, 8 bells (16:00)  Clear, fine; the glass 30.16, fallen a hundredth since the afternoon watch; a moderate sea, easy.
+  First dog watch, 8 bells (16:00)  Eight bells. The starboard watch relieved the deck.
+  First dog watch, 8 bells (16:00)  8 bells.
+  First dog watch (16:00)  A gust: 15 knots, the mean 12.
+  First dog watch (16:08)  A gust: 14 knots, the mean 12.
+  First dog watch (16:10)  A gust: 13 knots, the mean 11.
+  First dog watch (16:11)  A gust: 14 knots, the mean 11.
+  First dog watch, 1 bell (16:30)  1 bell.
+Advanced 6000 ticks to First dog watch, 1 bell (16:30).
+
+>>> where is Mr Ward
+where is Mr Ward
+  First dog watch, 1 bell (16:30)  Where is Mr Ward: Mr Ward, on the quarterdeck.
+
+>>> the people
+the people
+  First dog watch, 1 bell (16:30)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck. Mr Tregenza, pilot of Falmouth: on the quarterdeck.
+
+>>> the boat
+the boat
+  First dog watch, 1 bell (16:30)  The boat: the launch at the booms.
+
+>>> tick 3600
+tick 3600
+  First dog watch (16:51)  A gust: 14 knots, the mean 12.
+  First dog watch, 2 bells (17:00)  Clear, fine; the glass 30.17; a moderate sea, easy.
+  First dog watch, 2 bells (17:00)  2 bells.
+  First dog watch (17:26)  A gust: 13 knots, the mean 11.
+  First dog watch, 3 bells (17:30)  3 bells.
+Advanced 3600 ticks to First dog watch, 3 bells (17:30).
+
+>>> where is Mr Ward
+where is Mr Ward
+  First dog watch, 3 bells (17:30)  Where is Mr Ward: Mr Ward, on the quarterdeck.
+
+>>> send the boat ashore with Mr Morris
+send the boat ashore with Mr Morris
+  First dog watch, 3 bells (17:30)  Order: send the boat ashore with Mr Morris.
+
+>>> tick 2400
+tick 2400
+  First dog watch (17:30)  Away the launch's crew! Hoist out the launch.
+* First dog watch (17:35)  The launch away for the quay at Falmouth with Mr Morris, for the prices and what news there is.
+  First dog watch (17:38)  A gust: 13 knots, the mean 11.
+  First dog watch (17:47)  Pitching a little.
+  First dog watch (17:49)  A gust: 13 knots, the mean 11.
+  Last dog watch, 4 bells (18:00)  Clear, fine; the glass 30.17, risen a hundredth since the first dog watch; a moderate sea, pitching a little.
+  Last dog watch, 4 bells (18:00)  Four bells. The larboard watch relieved the deck.
+  Last dog watch, 4 bells (18:00)  4 bells.
+  Last dog watch (18:01)  The launch landed at the quay at Falmouth.
+Advanced 2400 ticks to Last dog watch (18:10).
+
+>>> where is Mr Morris
+where is Mr Morris
+  Last dog watch (18:10)  Where is Mr Morris: Mr Morris, ashore.
+
+>>> the boat
+the boat
+  Last dog watch (18:10)  The boat: the launch away for the prices and what news there is, at the quay.
+
+>>> tick 5400
+tick 5400
+  Last dog watch (18:16)  The launch shoved off from the quay.
+* Last dog watch (18:26)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+  Last dog watch, 1 bell (18:30)  1 bell.
+  Last dog watch (18:47)  The price list written up by the purser: the prices at Falmouth brought off by the boat.
+* Last dog watch (18:47)  The launch alongside from the shore and hoisted in.
+  Last dog watch (18:47)  Mr Morris came aboard from the boat.
+  Last dog watch (18:47)  The purser's list of the prices at Falmouth is aboard: tin £120, copper ore £9, pilchards £17, salt £25 a ton, and the rest.
+  Last dog watch (18:47)  The launch hoisted in.
+  Last dog watch (18:50)  A gust: 13 knots, the mean 10.
+  Last dog watch, 2 bells (19:00)  Clear, fine; the glass 30.16; a moderate sea, pitching a little.
+  Last dog watch, 2 bells (19:00)  2 bells.
+  Last dog watch (19:08)  She is easy in it.
+  Last dog watch, 3 bells (19:30)  3 bells.
+Advanced 5400 ticks to Last dog watch (19:40).
+
+>>> where is Mr Ward
+where is Mr Ward
+  Last dog watch (19:40)  Where is Mr Ward: Mr Ward, on the quarterdeck.
+
+>>> where is Mr Morris
+where is Mr Morris
+  Last dog watch (19:40)  Where is Mr Morris: Mr Morris, on the deck.
+
+>>> send for Mr Ward
+send for Mr Ward
+  Last dog watch (19:40)  Order: send for Mr Ward.
+  Last dog watch (19:40)  Mr Ward is on the quarterdeck already.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Last dog watch (19:45).
+
+>>> where is Mr Ward
+where is Mr Ward
+  Last dog watch (19:45)  Where is Mr Ward: Mr Ward, on the quarterdeck.

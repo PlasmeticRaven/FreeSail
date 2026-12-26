@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/tender.yaml
+## both mates in one boat ashore, home, and out again
+tick 300
+send the boat ashore with Mr Ward and Mr Morris
+tick 1500
+where is Mr Ward
+where is Mr Morris
+the people
+tick 2900
+the boat
+where is Mr Ward
+where is Mr Morris
+send the boat ashore with Mr Morris
+tick 4400
+where is Mr Morris
+send for Mr Morris
+the people
