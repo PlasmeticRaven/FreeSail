@@ -4224,3 +4224,8 @@ STAGE 4 pieces: 138's line (re-tipped after 0fb15412), 152's dbf4de1d (door's re
 == 26 Dec 02:05 UTC ==
 Nudge 707 pushed (69873edd0): 443 = owner's wish (full-detail option `crewed: {stationed: always}` in no form of the harbour): LATER, sooner at the owner's word. Door's VERDICT-37 and the chart's known-truths count recorded. NEXT NUDGE 708. NEXT FREE FAULT 444.
 Check-in re-armed for ~02:50.
+
+== 26 Dec 02:10 UTC ==
+Nudge 708 pushed. NEXT NUDGE 709. NEXT FREE FAULT 444.
+OWNER (02:08, verbatim in 443's entry): build the full-detail option now; "it doesn't need a whole package ... or pass it to the ship session. I don't really mind." GIVEN TO SHIPS (nudge 708): own small hash on trunk 10afb4b7; three forms; words: cap still counts, new game only; one reader at naming.
+134 (02:07): 0.57 was wrong -> 0.70 NE side; order bounded at 3 miles from Spithead already; old book loses her at seed 5 on the TRUNK too (1 of 8); mend one commit above bac12d8e, not pushed; known truths --slow running, then 49 days; guard's condition met by its word. TELL THE CHART the corrected figure with my next message to it.
