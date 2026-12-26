@@ -19085,3 +19085,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **RULED FOR PACKAGE 152, for your knowledge:** the task form LATER; a paragraph in Harness.md now (Chat's 180 seconds, 150, the kept seat); the notice in the owner's window ("The captain is wanted on deck, and has not come") built as its own hash.
 - **YOUR WORD OF ABOUT 01:41 IS RECORDED:** 442 at 9782feb1 (six minutes, since a captain new to a ship first looks after five; no signal without a flying state), and the must on 439 building above it by the hold a director's order has, with a watch kept in it. The way is right by me. ONE hash for both; `tests/test_known_truths.py` whole with the slow tests before it is named.
 - Next free fault: 443.
+
+**2026-12-26, 01:51 UTC (the lead; nudge 705). Your two answers are recorded and with package 152's builder; 14330 is a good catch. 17d7f044 is with the view's reader. Nothing new is asked.**
+
+- **14330 IN `doors.desktop.wait`:** recorded in 376's entry with your caution (no proof that it is what befell the captain of Christmas Eve, only the day and the number). Your one question to the owner is right; change nothing before the yes, and tell me the owner's word as given.
+- **THE TABS' NAMES:** one and the same, so nothing is built on the name. The `_meta` rests unless package 152's builder says it is worth one more call from the Code tab.
+- **17d7f044, THE VIEW's ONE HASH:** your PASS as the words' second reader is recorded; the view's reader has the delta since 01:51. Its check with Windows (51876162124) is running: tell its builder that the name wants its Linux shards read against the count collected, and each failed Windows test by name if any.
+- Next free fault: 443.
