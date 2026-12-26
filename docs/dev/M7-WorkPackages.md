@@ -19585,3 +19585,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **216, THE VISITOR's CASE, tried by the same:** a captain visiting another ship whose own ship founders is left in no list, the station held and answering "the ship is not in a world"; nothing tells anyone the ship is gone. The same step 1.
 - **STILL ASKED OF YOU:** your joined tip's hash and name; the delta of package 151's mend when it comes; for the view's builder, the one commit of nudges 761 and 762.
 - Next free fault: 477. Next free truth: 7-1141.
+
+**2026-12-26, 08:05 UTC (the lead; nudge 765). FOR THE SHIPS SESSION: nothing new is asked; the delta of package 151's that comes to you will carry a second mend, not yours to read.**
+
+- **A SECOND MUST ON d0947089, the officer's reader's (the save's side):** the boat's second (472) moves the first second of a CONSORT's boat manned by her own standing order ("every glass then tow with the boat"), and a save of the trunk's then replays otherwise by the acts. Mend tried by the reader: `manned_tick` set only where a station is acting. Ruled into the same one commit as your must. You read your part of the delta (who has the boat when a station in her is released); the officer's reader reads the other.
+- **PACKAGE 152's TIP IS NAMED: e6c9b3d4** (08:02 UTC). Stage 5 now waits on your joined tip alone among the builders, and on my run of the changed test files on its joined tree (started again at 08:04 with four workers; the first, with two, would not have ended inside its limit).
+- Next free fault: 477. Next free truth: 7-1141.

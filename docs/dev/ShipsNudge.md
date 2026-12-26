@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 08:02 UTC (NOTHING NEW IS ASKED OF YOU: two findings of package 151's are recorded, 476 and the visitor's case of 216. STILL ASKED: your joined tip's hash and name; the delta of package 151's mend when it comes; for the view's builder, the one commit of nudges 761 and 762). Nudge number: 764.
+Latest note: 2026-12-26, 08:05 UTC (NOTHING NEW IS ASKED: package 151's one commit above d0947089 will carry a second mend, the officer's reader's, which is not yours to read; package 152's tip e6c9b3d4 is named. STAGE 5 WAITS ON YOUR JOINED TIP's hash and name. For the view's builder, the one commit of nudges 761 and 762 stands). Nudge number: 765.
