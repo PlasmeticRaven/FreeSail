@@ -19,7 +19,7 @@ laid on the World, as before.
 
 "As played": the same numbers, our log's digest, and each other ship's.
 
-**Asked by the lead (nudge 710).**
+**Asked by the lead (nudge 710), and by the view's reader.**
 
 - *An older save without the record* opens and replays as it did: nothing that reads a save is changed.
 - *No shipped scenario's file moves*, and no known truth: none starts a game by these flags with a
@@ -28,9 +28,13 @@ laid on the World, as before.
   checkpoint; by its orders or acts alone it is played at what it was begun with, since the opening is
   no act. One trial: a scenario begun with nothing said, played 600 s, opened under 6 within 5 miles,
   played on 900 s. By the checkpoint six ships in full, and every log the same; by the orders, three.
-  The loader says so: with the checkpoint gone it opened by a replay and told "Its replay parted from
-  the game as it was played between ... tick 410, and ... tick 480. From there the Boreas's log is
-  another game's from the same beginning", and named each ship it had never crewed.
+  With the checkpoint gone it opened by a replay and the loader said "Its replay parted from the game
+  as it was played between ... tick 410, and ... tick 480. From there the Boreas's log is another
+  game's from the same beginning", and named each ship it had never crewed.
+- *Where the loader does NOT say so* (the view's reader): the other way about. A save opened under a
+  cap of none and played on: the replay crews ships that play never did, and it names none of them. In
+  one trial, opened at 30 s, it crewed the Renard, the Aeolus and the Boreas and said only that our own
+  log had parted; where ours is the same it says nothing at all. The lead's to rule with the remainder.
 
 **Test.** `tests/test_harbour.py::test_fault_444_what_the_start_gives_a_new_game_is_in_its_save`: by a
 scenario and by a bare ship, by every road of a load; a part of the numbers alone; nothing said; and
