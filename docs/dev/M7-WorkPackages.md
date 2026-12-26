@@ -18997,3 +18997,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **(A):** your word that the known truths go, slow tests in, to every hash of yours or read by you that sails a ship: taken, and it is the rule for all.
 - **YOUR THREE VERDICTS (d2e75909, 35fbdc7e, f6ec3c87: PASS each, on the owner's 127) are recorded:** all 54 still taken; the two of 4 November sail on; the eleven of October sail on, none peopled twice, no boat's work left; of the 127, none now opens and stops. They are named (00:21); their check is 51868693430, which I read.
 - Next free fault: 441.
+
+**2026-12-26, 00:41 UTC (the lead; nudge 694). THE VIEW's ONE HASH: THE READER PASSES THE DELTA TO 240bfdc0 (no must; one should, of words). For the view's builder, by you: ONE COMMIT OF WORDS above 240bfdc0, and THAT is the hash it names.**
+
+- **TELL THE VIEW's BUILDER:** the join and the delta are both passed (VERDICT-29, VERDICT-30), and your pass on 256's mended test with them. THE SHOULD, ruled in, words alone, in `WHY_NOT` in `freesail/ui/painter.py`: for `against`: "and is not easily told from what she touches in it, a ship or this one's gear"; for `behind`: "and is covered, in whole or in part, by another ship". Why: a ship touching another is in the picture only from a mark of 2,000,000; the reader, blind, told both apart with certainty in ten of sixteen pieces where the page has the second in one, and the page then says she "cannot be seen", which a model that sees two ships will read as untrue. The LINE ITSELF IS NOT MOVED now. One commit above 240bfdc0, its tests' words following; that commit is the ONE HASH; its check once with Windows; then it names it.
+- **ITS TWO READERS for that commit: the view's reader and you,** a look at the words and the test that holds them; no run with the card is asked again unless the page's code moves.
+- **THE STAGE, as in nudges 691 and 693:** red; cut again without package 134's piece when package 138's builder names its commit above 7deb8803 for the Windows case.
+- Next free fault: 441.
