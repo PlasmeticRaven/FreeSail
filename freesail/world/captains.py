@@ -3605,7 +3605,7 @@ class Captain(Judgement):
             # pilot's boat is the book's, and is not touched
             self._business["filling"] = True
         if manoeuvre == "hove to":
-            self.give("fill away", why="to make sail")
+            self._fills_away("to make sail")
 
     def _on_enter(self, state: str, old: str | None = None) -> None:
         """What is ordered on entering a state, beyond the book."""
@@ -3723,7 +3723,7 @@ class Captain(Judgement):
             # (package 40c): the fill away waits for the heave-to to finish, and is given
             # here once a minute until she fills, every course being refused while she
             # lies to; a heave-to of the book's (the pilot's boat) is not his to undo
-            self.give("fill away", why="to make sail")
+            self._fills_away("to make sail")
             return
         sailing = ("on passage", "beating", "running for shelter")
         if "ship.under_way" in kinds and self._business.pop("weighing", False):
@@ -3964,6 +3964,7 @@ class Captain(Judgement):
             return False
         b["danger_ahead_tick"] = p.tick
         by = "" if p.land_in_sight else ", the land out of sight"
+        self._leaves_his_cast(f"{what}{by}")
         e = self.give("put her about", why=f"{what}{by}")
         return e.kind != "order.rejected"
 
@@ -4170,16 +4171,17 @@ class Captain(Judgement):
         b = self._business
         brought = b.get("cast_brought_to")
         if brought is not None:
-            if "sounding" in kinds or p.tick - int(brought) >= 900:
+            had = "sounding" in kinds
+            if had or p.tick - int(brought) >= 900:
                 # the cast had (or a quarter of an hour gone without one): filled away
                 b.pop("cast_brought_to", None)
                 b.pop("cast_given", None)
                 if p.manoeuvre in ("hove to", "heaving to"):
-                    self.give("fill away", why="the cast had")
+                    self._fills_away("the cast had" if had else "no cast in a quarter of an hour")
                 return False
             if p.manoeuvre == "hove to" and p.speed_kn < 3.0 and not b.get("cast_given"):
                 b["cast_given"] = True
-                self.give("heave the deep-sea lead", why="brought to for a cast")
+                self._heaves_the_deep_sea_lead("brought to for a cast")
             return True
         if p.chart_fathoms is None or self._inner_leg() or p.pilot_aboard:
             return False
@@ -4209,7 +4211,7 @@ class Captain(Judgement):
             return False
         b["cast_tick"] = p.tick
         if p.speed_kn <= 4.0:
-            self.give("heave the deep-sea lead", why="inside the hundred-fathom line")
+            self._heaves_the_deep_sea_lead("inside the hundred-fathom line")
             return False
         # brought to for it only once a watch (`cast_bring_to_hours`), and not in a blow:
         # brought to every hour, the schooner on her intent lost an hour in four along the
@@ -4609,7 +4611,7 @@ class Captain(Judgement):
                 return
             if p.manoeuvre == "hove to" and p.pilot_aboard and self._business.get("for_the_pilot"):
                 # hove to for the pilot, and he is aboard: nobody else fills her away here
-                self.give("fill away", why=f"the pilot aboard, to stand on for {leg.words}")
+                self._fills_away(f"the pilot aboard, to stand on for {leg.words}")
                 return
         if "lookout.land_ahead" in kinds and leg.kind != "out":
             self._shape_leg(why="land ahead")
@@ -4931,7 +4933,27 @@ class Captain(Judgement):
         cast = self.world.navigation.last_cast
         if cast is not None and cast.deep and self._cast_tells(cast):
             return
-        self.give("heave the deep-sea lead", why="to find ground for the anchor")
+        self._heaves_the_deep_sea_lead("to find ground for the anchor")
+
+    def _heaves_the_deep_sea_lead(self, why: str) -> None:
+        self._business["his_cast"] = True
+        self.give("heave the deep-sea lead", why=why)
+
+    def _leaves_his_cast(self, why: str) -> None:
+        """His own cast of the deep-sea lead, if it still waits for hands, called off. What he
+        orders after it would follow it, however long the hands are in coming, and she would drive
+        meanwhile."""
+        if not self._business.pop("his_cast", False):
+            return
+        work = self.world.readings.value("work_in_hand") or {}
+        for words in work.get("waiting", ()):
+            if "deep-sea lead" in words:
+                self.give(f"belay {words.partition(' (')[0]}", why=why)
+
+    def _fills_away(self, why: str) -> None:
+        """Filled away from lying to, and not held there by a cast of his that waits for hands."""
+        self._leaves_his_cast(why)
+        self.give("fill away", why=why)
 
     def _stands_on(self, leg: Leg, dist_nm: float, p: Perception) -> bool:
         """A road counts as reached a mile and a half off, and the anchorage half a mile. Where
@@ -5055,7 +5077,7 @@ class Captain(Judgement):
         elif stopped and place is not leg:  # driven off the road: back to it
             self.leg_i -= 1
             self._reload_leg_book()
-        self.give("fill away", why="to look again")
+        self._fills_away("to look again")
         return True
 
     def _leg_reached(self, leg: Leg, p: Perception) -> None:

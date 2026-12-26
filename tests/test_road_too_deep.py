@@ -442,6 +442,89 @@ def test_fault_374_refused_a_mile_short_of_the_road_the_brig_is_not_hove_to_ther
     assert w.at_anchor and not w.ship.extra.get("aground")
 
 
+def _the_hands_all_at_the_sails():
+    """A brig off Scilla, three hands or so to spare: a cast of the deep-sea lead waits."""
+    w = _in_the_strait(
+        "scilla",
+        BRIG,
+        38.2869,
+        15.7470,
+        region=None,
+        chart="atlantic-east",
+        nation="denmark",
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=233.0,
+        ship_heading_deg=170.0,
+        ship_speed_kn=3.0,
+    )
+    w.submit("set plain sail")
+    w.captain.set_intent("bound for Scilla")
+    w.run(60)
+    return w
+
+
+def _waits(w) -> list[str]:
+    return [x for x in w.readings.value("work_in_hand")["waiting"] if "deep-sea lead" in x]
+
+
+def test_fault_147_a_cast_of_his_that_waits_for_hands_does_not_keep_her_lying_to():
+    """Lying to, he ordered the deep-sea lead to find ground. OLD: with three hands to spare it
+    was never hove; his order to fill away waited behind it, and she drove ashore. NEW: he calls
+    it off first; his own, and nobody else's."""
+    w = _the_hands_all_at_the_sails()
+    captain = w.captain
+    sails = [x for x in w.readings.value("work_in_hand")["doing"] if "setting" in x]
+    captain._heaves_the_deep_sea_lead("to find ground for the anchor")
+    w.run(1)
+    assert _waits(w) and sails
+    before = len(w.log)
+    captain._fills_away("to look again")
+    said = [e.data.get("order") for e in w.log[before:] if e.kind.startswith("order.")]
+    assert said == ["belay heaving the deep-sea lead", "fill away"]
+    assert not _waits(w)
+    assert [e for e in w.log[before:] if e.kind == "work.belayed"]
+    assert sails == [x for x in w.readings.value("work_in_hand")["doing"] if "setting" in x]
+    w.submit("heave the deep-sea lead")
+    w.run(1)
+    captain._fills_away("to look again")
+    assert _waits(w)
+
+
+@pytest.mark.parametrize("had", [True, False], ids=["the-cast-had", "no-hands-for-it"])
+def test_fault_147_brought_to_for_a_cast_that_gets_no_hands_she_is_filled_away(had):
+    """Hove to for the deep-sea lead on a long leg (package 58b), he fills away when he has the
+    cast, or when a quarter of an hour is gone without one. OLD: that order waited behind the cast
+    itself."""
+    w = _the_hands_all_at_the_sails()
+    captain = w.captain
+    if not had:
+        captain._heaves_the_deep_sea_lead("brought to for a cast")
+    w.run(1)
+    before = len(w.log)
+    p = replace(Perception.read(w), manoeuvre="hove to")
+    captain._business.update(cast_brought_to=p.tick - (60 if had else 900), cast_given=True)
+    assert not captain._casts(p, {"sounding"} if had else set())
+    said = [e for e in w.log[before:] if e.kind.startswith("order.")]
+    given = [e.data.get("order") for e in said]
+    assert given == ([] if had else ["belay heaving the deep-sea lead"]) + ["fill away"]
+    assert had or ("no cast" in said[0].text and not _waits(w))
+
+
+def test_fault_147_put_about_for_the_land_he_leaves_his_cast_that_waits_for_hands():
+    """A captain orders the deep-sea lead on a long leg (package 58b), and it waits for hands.
+    OLD: with land right ahead the next minute, his order to put her about waited behind the cast,
+    and she struck. NEW: he calls off his own cast first."""
+    w = _the_hands_all_at_the_sails()
+    w.run(240)
+    w.captain._heaves_the_deep_sea_lead("inside the hundred-fathom line")
+    w.run(1)
+    assert _waits(w)
+    w.run(119)
+    given = [e.data["order"] for e in w.log if e.kind == "order.accepted" and "the land," in e.text]
+    assert given == ["belay heaving the deep-sea lead", "put her about"]
+    assert not _waits(w) and [e for e in w.log if e.kind == "ship.put_about"]
+
+
 def test_fault_374_hove_to_for_the_pilot_he_fills_away_to_stand_on():
     """The boat's second hail heaves her to, and in the deep off the road, the pilot aboard, no
     rule filled her away: she drove ashore in four hours. Hove to by another's order, she is let
