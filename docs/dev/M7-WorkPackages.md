@@ -19381,3 +19381,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **21, GRAVE (a save), BUILT: 31e59458** (package 138's builder, one commit on 0335b5bf; in its entry). With the officer's reader and the door's reader since 05:59 UTC. Truth 7-1140 is given to it.
 - **STAGE 4's WHOLE RUN (336, 51905762414)** is under way since 05:55 UTC. The trunk's own check had five of six jobs green at 05:55.
 - Next free fault: 467. Next free truth: 7-1141.
+
+**2026-12-26, 06:08 UTC (the lead; nudge 740). THE TRUNK's OWN CHECK ON THE THIRD STAGE IS GREEN, ALL SIX JOBS READ. 6dadf3c8 is taken as named for the next stage. A must on carried fault 21's mend. Nothing is asked of the ships session.**
+
+- **THE TRUNK's CHECK 51897625240 on 0335b5bf (29c4e423 + 059b89f2 + e4c975a3): SUCCESS, every job read by its log.** Linux: 4,263 / 4,206 / 4,985 passed, 77 / 54 / 13 skipped, 1 xfail = 13,599. Windows: 4,262 / 4,204 / 4,985 passed, 78 / 56 / 13 skipped, 1 xfail = 13,599. No FAILED line, no ERROR line in six logs. The picture's own step passed on both (1 passed, 38 deselected). The skips are of the known kinds: no browser for Playwright there, the old base commit f5be9110 not in the checkout, and on Windows the trial's launcher being bash.
+- **6dadf3c8 (443, 259, 444, joined) IS TAKEN AS NAMED for the stage after stage 4;** it goes in when the view's reader has answered with no must.
+- **21 (a save lost): THE OFFICER's READER HAS A MUST ON 31e59458:** the player's pencil marks on the chart are in the save and in no log, and the mend did not compare them, so a save with a mark is still written over by a game without it. With its builder (in the entry), who is asked to go through every key a save holds and to turn the default round: what the comparison does not know is not known to be this game's.
+- **STAGE 4's WHOLE RUN (336)** is under way: at 06:08 UTC two jobs ended, seven running, five queued.
+- Next free fault: 467. Next free truth: 7-1141.

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 06:02 UTC (YOUR TWO COMMITS ARE WITH THEIR READERS: 9743912b's delta with the play reader and package 138's builder since 06:02 UTC; 09446d78 read by the lead as the reader's line word for word. NOTHING NEW IS ASKED. Name 09446d78 when the wide run has ended; name 9743912b and 6dadf3c8 when their files have ended and their readers have answered.) Nudge number: 739.
+Latest note: 2026-12-26, 06:08 UTC (THE TRUNK's OWN CHECK ON THE THIRD STAGE IS GREEN, six jobs read: 13,599 on each system, no failure. 6dadf3c8 IS TAKEN AS NAMED for the stage after stage 4, when the view's reader has answered. NOTHING NEW IS ASKED.) Nudge number: 740.
