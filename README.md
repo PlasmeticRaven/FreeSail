@@ -67,10 +67,10 @@ The game is made for Python 3.11. Under another version the command says so and 
 It ends with a few lines between two rules:
 
 - **GREEN**: every test that ran passed. That is good evidence, and nothing more is wanted of you.
-- **GREEN WITH NOTES**: no test failed twice, but one failed once and passed when it was run again alone, or one can pass only on GitHub's version of Python. Each is named. **Worth sending.**
+- **GREEN WITH NOTES**: no test failed twice, but one failed once and passed when it was run again alone, or one can pass only on GitHub's version of Python, or a test process died and what was left of its tests passed when run again. Each is named. **Worth sending.**
 - **RED**: a test failed, and failed again when it was run alone. Each is named. **Send it.**
 - **NOT FINISHED**: neither green nor red. Some tests were never run, and the lines say how many. **Send it**, and run it again when you like.
-- **"The test process died"**, with a file's name after it: the PC lost the program that was running those tests, and what was left of them passed when it was run again. That is the machine's doing and not the game's, and by itself it does not change the colour. **If you see it, first try the same command with `--at-once 4` after it**, which runs four test files at a time and loads the PC less.
+- **"The test process died"**, with a file's name after it: the PC lost the program that was running those tests, and what was left of them passed when it was run again. That is the machine's doing and not the game's. **If you see it, first try the same command with `--at-once 4` after it**, which runs four test files at a time and loads the PC less.
 
 **What to send the lead is the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`. Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
 

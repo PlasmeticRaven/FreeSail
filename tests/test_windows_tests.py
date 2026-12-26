@@ -347,7 +347,7 @@ def test_this_folder_as_it_stands(checkout):
     assert "(main), this folder as it stands\n" in short and "NOT COMMITTED" not in short
     assert "Passed: 1 (2 not run on this PC)\nFailed: 0\n" in short
     python = ".".join(map(str, sys.version_info[:3]))
-    assert f"\nPython: {python}" in short and said[0].endswith(f"\nPython: {python}")
+    assert f"\nPython: {python}" in short and f"\nPython: {python}" in said[0]
     assert "The picture's speed was not measured" in short
     assert "keep it here, and do not send it" in said[-1]
     _nothing_left(checkout)
@@ -593,7 +593,7 @@ def test_the_tests_that_want_githubs_python_are_there_and_say_so():
     "more, word",
     [
         ({}, "GREEN"),
-        ({"died": ["a"]}, "GREEN"),  # the machine's, and said
+        ({"died": ["a"]}, "GREEN WITH NOTES"),  # the machine's, and said
         ({"once": ["a"]}, "GREEN WITH NOTES"),
         ({"pythons": ["a"]}, "GREEN WITH NOTES"),
         ({"failed": ["a"], "once": ["b"]}, "RED"),

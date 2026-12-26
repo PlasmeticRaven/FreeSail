@@ -580,7 +580,7 @@ class Result:
             return "RED, AND NOT FINISHED" if cut else "RED"
         if cut or not self.passed:
             return "NOT FINISHED"
-        return "GREEN WITH NOTES" if self.once or self.pythons else "GREEN"
+        return "GREEN WITH NOTES" if self.once or self.pythons or self.died else "GREEN"
 
 
 class Scrubber:
