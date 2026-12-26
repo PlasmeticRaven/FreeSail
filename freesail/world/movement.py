@@ -1058,6 +1058,15 @@ def _go_ashore_place(
     port = _port_of(world, person)
     if port is None:
         raise OrderError("You are ashore on the boat's errand; it brings you off again.")
+    if str(getattr(person, "ashore_at", "") or "") == "agent_for_prisoners":
+        # one landed a prisoner is in the agent's keeping (package 151, step 1): `go to` is a
+        # captive's own verb for the places his parole gives him aboard, and ashore it walked
+        # him out to the tavern, the player's person as a model's
+        from freesail.world.captive import captive_words
+
+        held = captive_words(world, person, None)
+        if held:
+            raise OrderError(held)
     if verb != "go to":
         raise OrderError(
             f"You are {ashore_words(world, person)}; 'come aboard' sends the boat for you."

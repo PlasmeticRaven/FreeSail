@@ -462,7 +462,7 @@ def captive_words(world: Any, person: Any, here: Any, leaving: bool = False) -> 
 
     rec = captive_of(world)
     if rec is None or rec.get("person") != getattr(person, "name", None):
-        if not is_captive(person):
+        if not is_captive(person) and not _landed_at_a_prisoners_station(world, person):
             return None
     if not getattr(person, "aboard", True):
         port = _port_of(world, person)
@@ -495,6 +495,18 @@ def captive_words(world: Any, person: Any, here: Any, leaving: bool = False) -> 
         "to the captain: ...', 'ask the ...', 'tell the ...'; and read what your place "
         "allows."
     )
+
+
+def _landed_at_a_prisoners_station(world: Any, person: Any) -> bool:
+    """One landed to the agent for prisoners whose station is a prisoner's still (package 151,
+    step 1): his confinement aboard is gone with the landing, and by that alone the door took
+    him for a free man ashore, who walked to the tavern and called his ship's boat."""
+    from freesail.world import movement
+
+    if getattr(person, "aboard", True) or person.ashore_at != "agent_for_prisoners":
+        return False
+    held = movement.harness_of(_root(world), person)
+    return held is not None and movement.is_a_prisoners(held[1].station)
 
 
 def _port_of(world: Any, person: Any) -> Any:

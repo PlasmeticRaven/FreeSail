@@ -197,3 +197,63 @@ def test_truth_7_1138_a_prisoners_station_is_the_same_by_every_road_of_a_load(tm
         world.run(60)
     assert loaded.players.log.digest() == w.players.log.digest()
     assert loaded.vessels.find("Furet").crew.log.digest() == hull.log.digest()
+
+
+# -- landed at the captor's port -------------------------------------------------------------------
+
+
+def _in_falmouth():
+    """The frigate at anchor in Falmouth's outer road, the French brig a cable or two from her
+    with the fakes at her captain's and her officer's stations, brought to an anchor by her own
+    captain's order, and then the director's taking."""
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER)
+    D.set_brief(w, "quiet-passage", source="the test")
+    put = (
+        'ship: a brig "Furet" of France at 50 8.10 N 5 1.98 W, bound for Brest, '
+        "intent: bound for Brest"
+    )
+    assert w.world_order(put).data.get("result") == "done"
+    w.run(125)
+    hull = K.station_world(w, "Furet")[1]
+    cap, off = Bid(w, hull, captain), Bid(w, hull, officer)
+    w.run(12)
+    assert "coming to an anchor" in cap.order("come to an anchor")
+    for _ in range(15):
+        w.run(60)
+        if hull.dealings.in_port() is not None:
+            break
+    assert hull.dealings.in_port() is not None and hull.dealings.in_port().id == "falmouth"
+    return w, hull, cap, off
+
+
+def test_a_prisoner_landed_keeps_his_station_in_the_agents_keeping():
+    """The prize lying in her captor's port, her people are landed to the agent for prisoners
+    within the minute. Each station stays with its person, a prisoner's still; `where am i` says
+    where he is; he speaks and is heard by those landed with him; and he does not call his ship's
+    boat nor walk out to the tavern. Both were done before: his confinement aboard is gone with
+    the landing, and by that alone the door took him for a free man ashore."""
+    w, hull, cap, off = _in_falmouth()
+    men = [hull.people.captain, hull.stations.holder("officer of the watch")]
+    assert w.world_order(TAKEN).data.get("result") == "done"
+    for _ in range(5):
+        w.run(60)
+        if any(e.kind == "prize.prisoners_landed" for e in hull.log):
+            break
+    landed = [e for e in hull.log if e.kind == "prize.prisoners_landed"]
+    assert len(landed) == 1 and "the Agent for Prisoners at Falmouth" in landed[0].text
+    for b, man in zip((cap, off), men, strict=True):
+        assert not man.aboard and man.port == "falmouth"
+        assert man.ashore_at == "agent_for_prisoners"
+        assert not b.h.agent.released and movement.is_a_prisoners(b.h.station)
+        assert b.h.station.person == man.name
+        assert "ashore at Falmouth, at the agent for prisoners" in b.order("where am i")
+        said = b.order("say good day")
+        assert "good day" in said and "Heard by" in said
+        for words in ("come aboard", "go to the tavern", "go ashore"):
+            answer = b.order(words)
+            assert "Order not carried out" in answer, (words, answer)
+            assert "a prisoner of war ashore at Falmouth" in answer, (words, answer)
+        assert "a prisoner gives no order of any ship" in b.order("steer west")
+        assert man.ashore_at == "agent_for_prisoners" and not man.aboard
