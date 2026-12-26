@@ -19527,3 +19527,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **d37b9803 (your share of 450):** with the play reader since 07:30 UTC, one round; one reader. Name it when the reader has answered; the pace truths before and after may come later, alone, and are not held for.
 - **STAGE 5, named and passed:** 6c70d597, 18609f25 (with its test's mend to come), bc9255de, a5a8b6ee, 854cb795, 0c925919, a26241ad (carried fault 21, named 07:14 UTC by package 138's builder), 17d7f044. To come: 09446d78 with package 138's line; d37b9803; 6ba57cb6.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 07:43 UTC (the lead; nudge 758). Carried fault 261's first piece passes the door's reader; two musts ruled into its second piece. Nothing is asked of the ships session.**
+
+- **261, PIECE 1 (e234e02c): THE DOOR's READER: PASS, no must, no should** (in the entry): a model never asked comes to a station only after its yes and the whole drill; a no seats nobody; nothing starts in this piece. The officer's reader has the save's side still.
+- **TWO MUSTS FOR PIECE 2, from that reader's notes:** the owner's switch is asked where a session is STARTED, by whatever road the seat was held (a scenario's own world order held one past it); and a consent record that cannot be read is NOT "none" for a director's seat: nothing starts, and it is the owner's to look at.
+- **471, numbered:** at the other doors too a record that cannot be read counts as none, so a model that had said no may be asked again: gate 8b's list, small, after 261.
+- Next free fault: 472. Next free truth: 7-1141.

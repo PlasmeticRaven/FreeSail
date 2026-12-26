@@ -507,6 +507,7 @@
 | 468 | a seat's list of saves unread | OPEN | package 138, if two lines | beside the gates |  | entry says (added by the lead, 26 December) |
 | 469 | word from the boat stands by checkpoint | OPEN | nobody | later |  | entry says (added by the lead, 26 December) |
 | 470 | start form's hint untrue of saves | OPEN | ships session | beside the gates |  | entry says (added by the lead, 26 December) |
+| 471 | unreadable consent record counts as none | OPEN | package 148, after 261 | 8b |  | entry says (added by the lead, 26 December) |
 
 ## List 1: open, with nobody
 
