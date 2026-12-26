@@ -1131,6 +1131,15 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book",
         # package 79d: Agincourt Sound's six hours in a north-wester (20 s alone, 2026-10-29)
         "test_known_truths.py::test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester",
+        # leave that a visitor gave, in an older save opened: a brig brought alongside (12 s alone)
+        *(
+            f"test_leave_a_visitor_gave.py::test_{t}"
+            for t in (
+                "what_he_gave_as_her_visitor_lapses_at_the_load_and_is_said",
+                "what_he_took_back_as_her_visitor_stays_taken_back",
+                "his_word_from_his_own_deck_is_her_captains_and_stands",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",
