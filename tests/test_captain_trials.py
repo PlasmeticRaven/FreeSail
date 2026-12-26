@@ -108,7 +108,7 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # and the lookout's (its passes 1 and 2); every other line, tick and figure the same.
 # carried fault 488 (the opening line, at tick 1, says who has the ship):
 # 821, one line more; every other line the same
-TRIAL_STATION_STRANGER_LINES = 821  # 820 before; 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
+TRIAL_STATION_STRANGER_LINES = 821  # 820; 818 at package 133 (796 at 84 step 6; 787 at 71; 756)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -713,7 +713,7 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # carried fault 488 (the opening line, at tick 1, says who has the ship)
 # and 496 (the master works the day's work where he stands): 431, two lines in (1, 21600) and one
 # out (23400); every other line the same
-TRIAL_TRADE_THICK_LINES = 431  # 430 before: step 3 with the tide's patch (429 the trunk's, 432 step 3's)
+TRIAL_TRADE_THICK_LINES = 431  # 430: step 3 with the tide's patch (429 the trunk's, 432 step 3's)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
