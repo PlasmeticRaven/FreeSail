@@ -255,7 +255,9 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
             f"{whose} {', '.join(lie[:ELSEWHERE_SAID])}."
         ).replace("which of them the picture has. She", "whether the picture has her. She")
     why = [
-        f"{count[k]} {'lies' if count[k] == 1 else 'lie'} that way {words}"
+        f"1 lies that way {words}"
+        if count[k] == 1
+        else f"{count[k]} lie that way {_of_more(words)}"
         for k, words in WHY_NOT
         if count[k]
     ]
@@ -289,15 +291,22 @@ def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
 
 
 UNSEEN = "and cannot be seen:"
-# why a ship who lies that way is not in the picture, by the page's own counts (`whatIsSeen`)
+# why a ship who lies that way is not in the picture, by the page's own counts (`whatIsSeen`). One
+# behind another may show in part, and one who touches another may be told from her by a sharp eye:
+# the words deny neither (the view's reader, nudge 694)
 WHY_NOT = (
     ("hidden", f"{UNSEEN} this ship's own side or gear is in the way"),
-    ("behind", f"{UNSEEN} another ship is in the way"),
-    ("against", "and cannot be told from what she touches in it, a ship or this one's gear"),
+    ("behind", "and is covered, in whole or in part, by another ship"),
+    ("against", "and is not easily told from what she touches in it, a ship or this one's gear"),
     ("land", f"{UNSEEN} the land is in the way"),
     ("far", "and cannot be made out in it, so small or so faint"),
 )
 ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the nearest first
+
+
+def _of_more(words: str) -> str:
+    """`WHY_NOT`'s words of one ship, said of more than one."""
+    return words.replace("and is ", "and are ", 1).replace("she touches", "they touch", 1)
 
 
 def _on_the_bow(deg: int) -> str:
