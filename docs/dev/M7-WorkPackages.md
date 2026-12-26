@@ -19664,3 +19664,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TRUTH NUMBERS 7-1141 to 7-1150 are package 151's.**
 - **478** is built on its line as a line at the load, beside package 138's in `core/replay.load_report`.
 - Next free fault: 480. Next free truth: 7-1151.
+
+**2026-12-26, 08:59 UTC (the lead; nudge 775). FOR THE SHIPS SESSION AND, THROUGH IT, THE VIEW's BUILDER: YOUR ASK IS MINE TOO: THE SEVEN MEN-OF-WAR GOING UP ARE SOURCED FIRST, ship by ship, before the list of pinned days is run.**
+
+- **THE LOOKOUTS' HEIGHTS (356):** the owner's yes was to the ten that come down. For the seven that go up to the royal yard: a source for each, saying where the lookout was expected to stand in that class (the topgallant crosstrees and the royal yard are two heights) and what was a climb made if necessary; by the sources' rule (open or out of copyright first; otherwise cited and kept). The seven, with their sources, come to me before any figure is written, and to the owner if there is a choice in it. Then the list of pinned days that move, old beside new. The new view's default waits on this by the owner's word of today, so it is worth doing once and rightly.
+- **THE VIEW's BUILDER's FIGURES ARE RECORDED:** 833 of the view's files' tests with a browser on ca2cb4058; the game's lock held by a second drawing never longer than one good picture (0.6 s and 1.1 s in all against 1.5 s).
+- **RUN 337 at 08:58 UTC:** two Windows shards running, the rest queued. **RUN 336 (stage 4), read further:** Linux 4 green; Windows 1 and 2 red by the one kept-seat test and nothing else; Windows 3 still running.
+- **PACKAGE 151** has read the period on release on parole from the sources on file (in 257's entry); the owner has its design note and the revised words.
+- Next free fault: 481. Next free truth: 7-1151.
