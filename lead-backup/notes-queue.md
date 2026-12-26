@@ -4334,3 +4334,14 @@ Nudge 727 pushed. NEXT NUDGE 728. NEXT FREE FAULT 451. NEXT FREE TRUTH 7-1140 (7
 151 FIRST REPORT (04:45): answered 04:49: LEAVE for the first hash (a)-(d) (167: put_aboard gives a held station a visitor's voice in a boat of its own ship; BoatState.commander written nowhere; unseated player = coxswain); shared core: two readers (ships + ?) + whole run; fourteen points placed as it places them; 150 not merged; test_truth_7_328 vs step 3 = A CATCH CHANGED: BRING TO THE OWNER BEFORE STEP 3. To number when tried: a man of another company aboard a ship that goes keeps a dead hull's id; captive.player_taken stands the captain's station down (vs 257's entry); the dispatch cutter.
 DOOR's READER VERDICT-40: 18609f25 PASS = 152's ONE HASH for notice+warning+words (to be named after its check).
 CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save replays only the parent ship's stations" reads as overtaken (packages 84, 82); (2) "eight steps of 6c never played" too many (runs of 13-15 Oct stand for items 1-7); (3) orders review under 8d (proposed); (4) faults 5 and 11 = CLOSED (third kind): OK by me. Not found: the deep-sea tiles' rule; later state of faults 10, 14, 15; sub-gates 7a-7d. No answer needed.
+
+## 26 Dec 04:59 UTC — state after nudge 728 (dcd66ed3b)
+- OWNER ADOPTED all five milestone decisions ("Your 5 milestone decisions can be adopted as proposed."). Plan marked AGREED; rules 8 (readers) and 9 (builder's checks) written into docs/gates/README.md; faults 451-465 numbered and placed. NEXT FREE FAULT 466. NEXT NUDGE 729. Next free truth 7-1140.
+- Trunk code tip 0335b5bfd; its check 51897625240 still running at 04:59 (six jobs) -> READ AND TELL OWNER.
+- Fired 04:54: chart's reader, sweep-4 (a865bb3e, tree 5fcd9fc4), one round.
+- Fired 04:57: officer's reader, delta 4b6f5967..06a10ae2 (439/442 one hash, NOT NAMED; ships' wide run on it). Fired 04:57: 151 (view's places list; pronoun rule). Fired 04:58: 138 (save's side of 06a10ae2: Captain.left_book; two closing questions: fault 465, and M7 line 4).
+- Created, to fire at 05:01: trig_01WTa6s73DFsv8MnFexcrHV5 to close-out drafter (one revising commit: PROPOSED->AGREED, numbers, placings). Then merge claude/closeout-m6-m7 docs to trunk and give owner the three pages.
+- Ships: S2 of the leave = 83f6895b on 0335b5bf (not pushed at 04:52); eighth game = fault 451. Wants two readers (138's builder one) + stage 4 whole run.
+- View's places hash 46fcda62 on claude/pkg-135-places (no reader yet); check 51886742792.
+- STILL OWED: J1/J2 into the owner's waiting list; tell 134, chart, 148, 152 of rules 8/9 with their next message; fault-index drafter's first twenty rows; stage 4 pieces to be NAMED.
+- Check-in armed 05:19 (trig_016kjXS3arFFeVR5nZwkouFU).
