@@ -4273,3 +4273,7 @@ CHECK-IN done; re-armed for ~03:32. RUN 335: WINDOWS SHARD 2 (160386732977) READ
 == 26 Dec 02:56 UTC ==
 Nudge 715 pushed. NEXT NUDGE 716. NEXT FREE FAULT 447.
 443 ce9ecded + 444 1f59b4e3: files whole green (ships' word); push checks 51883485431 / 51884223918 queued; READERS briefed 02:55: view's reader (both, forms' side) + 138's builder (444 save's side). Not named.
+
+== 26 Dec 02:59 UTC ==
+Nudge 716 pushed. NEXT NUDGE 717. NEXT FREE FAULT 447.
+CHART's READER second early word (02:56): MUST San Fiorenzo (place back 42.6875 N 9.2900 E, figure 8): RULED + told the chart 02:59 (with the lighter-re-run rule and 134's corrected figure: both now SENT). Five more roads (Lagos, Naples, Reggio, St Peter Port, Tarifa) one ship worse in 18: reader sails 18 more each (~04:15) -> verdict -> fourth patch.
