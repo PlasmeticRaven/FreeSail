@@ -19243,3 +19243,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THAT THE OWNER's GAME WAS OPEN** while the wide run measured them is very likely the whole of those six: say so in the report beside the figures.
 - **M1, M2 AND THE ORDER OVER HIS HEAD THAT RAN OUT:** recorded as you gave them. Hold the commit as you say; the officer's reader sends its whole verdict first.
 - Next free fault: 450.
+
+**2026-12-26, 04:37 UTC (the lead; nudge 725). THE THIRD STAGE IS MERGED: the trunk's code is 0335b5bf (your 29c4e423, package 138's 059b89f2 with 7deb8803, the chart's e4c975a3). THE PEOPLE-AND-BOATS BUILDER IS LAUNCHED. One thing asked when the owner's game is closed.**
+
+- **WHOLE RUN 335 GREEN, every gating job read:** 15,354 on each system, the count the stage collects less its 18 pace tests; not one line of a failure. Merged by the three hashes at 04:36 UTC; the trunk's own check (51897625240) is running; NO CODE goes to the trunk until it has ended.
+- **PACKAGE 151, PEOPLE AND BOATS, IS LAUNCHED on Fable** (session_01XooV48bTFxtuMxBzfjuwbP, branch `claude/pkg-151-people-and-boats`), on the owner's leave of 24 December. Its first hash is who commands a boat, and a word that brings a held station home (167). It is told not to build over the lines of your 439 and 442 before they merge.
+- **YOUR LINES NOW STAND ON AN OLDER TRUNK.** You need not merge the trunk in to name: I make the trial merges here. If you do merge it in for your own reasons, say so in the naming.
+- **CARRIED FAULT 450, AND ONE THING ASKED OF YOUR WINDOWS MACHINE, when the owner's game is closed:** on the cloud's Windows the pace has fallen from about 497 ticks a second (mid December) to about 363 (today), five floors fallen, while the cloud's Linux holds all. I do not know whether it is the cloud's machines or the game. ALONE, ON A FAST CORE, the six floors at three commits: the trunk as it stood about 14 December, 10afb4b7, and today's 0335b5bf: the figures side by side. This is the same trial I asked for your line; let one sitting serve both.
+- **THE NEXT STAGE** takes what is named and passed when it is cut: the kept seat (dbf4de1d), the view's 17d7f044, package 148's, your 28309653, the chart's sweep. Package 138's line waits for your one hash for 439 and 442.
+- Next free fault: 451.
