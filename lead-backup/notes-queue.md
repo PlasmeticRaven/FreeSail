@@ -4740,3 +4740,6 @@ SHIPS' THREE NOW WAIT ONLY ON THE OFFICER's READER (code/saves + the mended test
 == 26 Dec 12:13 UTC ==
 SHARD 2 (Sonnet) DONE AND READ BY ME (scratchpad/shards5b/shard-2.log from claude/shard-stage5b-2): "3820 passed, 1 skipped, 1 xfailed in 4305.44s (1:11:45)", exit 0, no FAILED/ERROR, the one skip = test_hull_brig.py:612 (f5be9110 not in checkout). GREEN.
 STAGE 5 LINUX: 2, 3 GREEN (read). Waiting: 0, 1 (Sonnet), 4 (Sonnet re-run + GitHub), 5 (GitHub).
+== 26 Dec 12:14 UTC ==
+152 (12:12): all of my 11:17 + both musts + the should are above d8a3bed9 (work in progress, no hash yet; trial of "this folder as it stands" on ~20 real files running). Its points: name glued in a longer word scrubbed only in PC-born parts (taken); FOUR AT ONCE = ~THREE HOURS on the PC. RULED (trigger trig_01LPTbTz4sjYi3PzpfTH11XV stamped 12:15): default at once = half the cores (min 4, two free), `--at-once N`; page says to try `--at-once 4` if processes die. Half is my guess; first run tells.
+GitHub run 340: Linux shards 0, 4, 5 running; Windows 1, 4 running.
