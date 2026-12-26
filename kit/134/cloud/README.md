@@ -12,7 +12,9 @@ python3.11 -m venv ../venv134 && (cd ../g374 && ../venv134/bin/python -m pip ins
 
 ## A. The 49 shipped days, 36 hours each: the guard (carried fault 374)
 
-**Which tree.** The guard goes in as **c4dd333e4**, its code (beb32bf4a) joined with the chart session's a5a8b6ee and with four tests more. `dl_404/` was sailed on 404 as named, which has neither the depth sweep nor the trunk's code of 26 December that came with it. So:
+**The guard is not in this week's copy** (the lead, 26 December, 13:32). It goes back for a mend, so what is said below of c4dd333e4 holds for the runs already made and for no naming.
+
+**Which tree.** The guard was named as **c4dd333e4**, its code (beb32bf4a) joined with the chart session's a5a8b6ee and with four tests more. `dl_404/` was sailed on 404 as named, which has neither the depth sweep nor the trunk's code of 26 December that came with it. So:
 
 - **beb32bf4a beside `dl_404/`** tells what the guard does, and nothing else. This is the one to sail if only one is.
 - **c4dd333e4 beside `dl_404/`** tells what the guard, the sweep's 26 roads and that code do together; a day that moves there is not the guard's till the first run says so. Lay it beside the first run (`daycmp.py ../dl_374 ../dl_join`) and what is left is the sweep and the trunk.

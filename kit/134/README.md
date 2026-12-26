@@ -99,6 +99,7 @@ No longer here, for they are on branches of their own: the reach (330, 354) on `
 | `scripts/farcmp.py`, `rattler3.py` | The far ships of two trees side by side; and why the Rattler is put out of the sea (carried fault 483). |
 | `patches/w147_wider.patch`, `w482_v7.patch` | 147's wider mend, and 482 on it: neither named. |
 | `patches/w374_four_tests.patch`, then `w492.patch`, `w491_send_the_prize.patch`, `w453_the_chase.patch` | In that order on beb32bf4a: four tests the guard wanted, **which are in the guard's own tip now (c4dd333e4)**, so that on that tip one begins with `w492`; the squadron's pace; the order `send the prize to Falmouth`; the helm that keeps after a chase. **None is named.** 492 waits because the Didon, brought to Brest's outer road at last, takes the ground there (48.3305 N, 4.7125 W). |
+| `patches/w374_pins_on_c4dd333e4_not_named.patch` | The four pinned days the guard moves, measured on c4dd333e4, with TuningNotes and the report. **Not to be used as it stands:** the guard goes back for a mend, and its pins are measured again on the trunk as it then is. |
 | `reports/Report-CarriedFault492.md`, `491`, `453` | Their reports. A word like `@@RUN` stands where a figure is wanted. In 453's, section 4's table takes its old side from the wrong tree. |
 | `scripts/pace492.py SCENARIO WHO HOURS` | What the set's rule sees and orders, by the two minutes. |
 | `scripts/amz492.py HOURS` | Case 12's frigate: her reefs and her way beside her prize, by the ten minutes. |
