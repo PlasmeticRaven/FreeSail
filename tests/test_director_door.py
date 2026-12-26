@@ -27,6 +27,10 @@ session opening with the consent conversation; a no on record stays a refusal.
    plainly on is off; a record that cannot be read is not "none"; another model with a yes
    does not take the seat's station; a seat given up in its conversation.
 
+5. **The second reader's two musts on 51448efb** (its section below): a seat of this door that
+   ends by any ordinary road leaves its station free again; and a session started for one
+   seat is never admitted under another given at the same station.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -35,6 +39,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +57,7 @@ from test_claude_door import (  # noqa: E402
 from freesail import settings as settings_mod  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.agents import director as D  # noqa: E402
-from freesail.agents.remote import CONSENT, STATION  # noqa: E402
+from freesail.agents.remote import CONSENT, SEAT_GONE_WORDS, STATION, STOPPED  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
 from freesail.core.world import World  # noqa: E402
@@ -637,3 +642,176 @@ def test_a_seat_admitted_at_this_door_is_saved_and_opened_the_same_by_every_road
     back, report = replay.load_report(path, ship_factory)
     assert report.how == "checkpoint" and list(back.director_seats.values()) == [held]
     assert len(d.harbour.doors) == 1  # the one session of the play, and none more
+
+
+# ---------------------------------------------------------------------------
+# 5. The second reader's two musts on 51448efb
+# ---------------------------------------------------------------------------
+
+
+class Ended:
+    """The harbour's stopping of a seat's session made visible: each stop sets an event when it
+    has ended, the launch given up with it, so that a test waits on that and on nothing else."""
+
+    def __init__(self, d: Directed, monkeypatch: Any):
+        self.d, self.done = d, threading.Event()
+        monkeypatch.setattr(harbour_mod, "SEAT_DOOR_GRACE_S", 0.2)
+        # the player's own session at this door is of the same model, so that it is admitted
+        config = settings_mod.load_settings(d.harbour.settings_path)
+        config["doors"]["claude"]["model"] = ASKED
+        settings_mod.save_settings(config, d.harbour.settings_path)
+        real = d.harbour._stop_seat_door
+
+        def stop(door: Any) -> None:
+            real(door)
+            self.done.set()
+
+        monkeypatch.setattr(d.harbour, "_stop_seat_door", stop)
+
+    def stopped(self) -> None:
+        assert self.done.wait(LINE_WAIT_S)
+        self.done.clear()
+
+    def unseat(self) -> None:
+        d = self.d
+        with d.s.g.driver.lock:
+            e = d.world.world_order("unseat: watcher", "the director")
+        assert e.data.get("result") == "done", e.text
+
+    def started_and_admitted(self) -> Any:
+        """The newest door of the harbour's, once its program's first report has admitted it."""
+        d = self.d
+        assert d.s.admitted.wait(LINE_WAIT_S)
+        d.s.admitted.clear()
+        return list(d.harbour.doors.values())[-1]
+
+    def free_again(self) -> None:
+        """The station is nobody's: the player's own session is admitted there; then a new seat
+        of the director's is held and its session started, and no seat of the voyage was spent
+        on a refusal; then another door, of a model with its yes on record, is given it."""
+        d = self.d
+        made = d.world.director_seats_made
+        d.s.seen_at.unlink(missing_ok=True)
+        r = d.s.start()
+        assert r.status_code == 200, r.text
+        own = self.started_and_admitted()
+        assert own.by == "" and own.seat_number is None
+        assert d.s.g.http.post(f"/api/harbour/doors/{own.id}/stop").status_code == 200
+        d.tend()
+        told = len(d.told)
+        assert d.order().data.get("result") == "done"
+        assert d.world.director_seats_made == made + 1
+        d.tend()
+        again = self.started_and_admitted()
+        assert again.by == "the director" and again.seat_number == made + 1
+        assert not any("No door was started" in t for t in d.told[told:]), d.told[told:]
+        self.unseat()
+        d.tend()
+        self.stopped()
+        assert d.world.director_seats_made == made + 1
+        consent.Record(
+            SEATED, "a test runtime", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
+        ).write(d.s.tmp / "consent")
+        other = d.s.g.bridge(SEATED, wait=0)
+        said = other.call("get_brief", {})
+        assert "kept for" not in said and "No station is offered" not in said, said
+        assert other.phase == STATION
+
+
+ROADS = ["given up in its conversation", "its time run out", "given up once admitted", "a no"]
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_seat_of_this_door_that_ends_leaves_its_station_free_again(
+    directed_harbour, monkeypatch, road
+):
+    """The reader's first must: the session was stopped and its launch never given up at the
+    desk, so the station was kept for a session that was gone: from every other door, from the
+    player's own session, and from each new seat of the director's (a seat of the voyage spent
+    on each refusal), for the rest of the game."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    within = "2 minutes" if road == "its time run out" else ""
+    assert d.order(within=within).data.get("result") == "done"
+    d.tend()
+    ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    d.tend()
+    if road == "given up in its conversation":
+        ended.unseat()
+    elif road == "its time run out":
+        with d.s.g.driver.lock:
+            d.world.run(240)
+        assert not d.world.director_seats
+    elif road == "given up once admitted":
+        b.call("answer", {"text": "Yes."})
+        assert b.phase == STATION
+        d.tend()
+        ended.unseat()
+    else:
+        b.call("answer", {"text": "No."})
+        d.tend()
+        ended.stopped()
+        ended.unseat()
+    d.tend()
+    if road != "a no":
+        ended.stopped()
+    d.tend()
+    assert not d.s.g.driver.desk.harbour_mcp_held(b.harbour_mcp)
+    if road == "a no":
+        # a no is on record now, and the same model is refused at the order: the station is
+        # free for the player's own session and for another door all the same
+        d.s.seen_at.unlink(missing_ok=True)
+        assert d.s.start().status_code == 200
+        return
+    ended.free_again()
+
+
+def test_a_session_started_for_one_seat_is_never_admitted_under_another(
+    directed_harbour, monkeypatch
+):
+    """The reader's second must, which touches the conduct of a model's consent. The director
+    gives the seat up and gives the same seat again in one turn: the same key, another number.
+    The first seat's session, still in its consent conversation, says yes. The yes admits
+    nobody: no station, no admission of seat 2, and no record is written, since no answer is
+    taken in a conversation whose seat is gone. Seat 2's start waits for the old session's end
+    and then has a session and a conversation of its own, from the start."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    launch_1 = d.s.launch()
+    b1 = d.bridge(harbour_mcp=launch_1)
+    assert "consent" in b1.call("get_brief", {}).lower() and b1.phase == CONSENT
+    d.tend()
+    ended.unseat()
+    assert d.order().data.get("result") == "done"  # the same words: seat 2 at the same key
+    assert d.seat()["number"] == 2
+    # where the yes would take the station: the conversation open already
+    said = b1.call("answer", {"text": "Yes. I am willing."})
+    assert SEAT_GONE_WORDS in said, said
+    assert b1.phase != STATION and "watcher" not in d.world.agents
+    assert "admitted" not in d.seat() and d.records() == []
+    assert d.s.g.driver.desk.harbour_mcp_seat(launch_1).phase == STOPPED
+    # at the station: a bridge of the old launch that asks only now
+    late = d.bridge(harbour_mcp=launch_1)
+    assert SEAT_GONE_WORDS in late.call("get_brief", {}) and late.phase != STATION
+    # seat 2's start waits for the old session's end, and does not fail on it
+    d.s.seen_at.unlink(missing_ok=True)
+    d.tend()
+    assert not any("No door was started" in t for t in d.told), d.told
+    ended.stopped()
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second is not first and second.seat_number == 2 and not first.running
+    launch_2 = d.s.launch()
+    assert launch_2 != launch_1
+    assert not any("No door was started" in t for t in d.told), d.told
+    b2 = d.bridge(harbour_mcp=launch_2)
+    assert "consent" in b2.call("get_brief", {}).lower() and b2.phase == CONSENT
+    assert "admitted" not in d.seat()
+    b2.call("answer", {"text": "Yes."})
+    assert b2.phase == STATION and d.seat()["admitted"] == d.world.clock.tick
+    assert len(d.records()) == 1

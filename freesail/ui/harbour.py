@@ -1129,6 +1129,8 @@ class Harbour:
         # what the director was last told of each seat whose session reports itself (the
         # second command-line door): the phase and the seat in words
         self._seat_phases: dict[str, tuple[str, str]] = {}
+        # the seats whose earlier session (of that door) is being stopped, by the door's id
+        self._seat_stopping: dict[str, str] = {}
         from freesail.agents import director as director_mod
 
         director_mod.set_seat_doors(driver.world, self)
@@ -2505,6 +2507,7 @@ class Harbour:
                 self.seat_doors, self._seat_world = {}, world
                 self._seat_checks = {}
                 self._seat_phases = {}
+                self._seat_stopping = {}
                 self._seats_as_saved = self.seats_as_saved(world)
             else:
                 stale = []
@@ -2529,6 +2532,8 @@ class Harbour:
                 told = self._seat_phases.pop(key, None)
                 if ident:
                     stale.append(ident)
+                    if getattr(door, "harbour_mcp", ""):
+                        self._seat_stopping[key] = ident
                     if told is not None and told[0] == "consent" and key not in seats:
                         # the seat went (its time ran out, or it was given up) while its
                         # session was still in its consent conversation
@@ -2546,6 +2551,16 @@ class Harbour:
                 where = f"{model} at {station}{' of ' + ship if ship else ''}"
                 options: dict[str, Any] = {}
                 refused: HarbourError | None = None
+                if key in self._seat_stopping:
+                    # a seat given again at a station whose earlier session is still being
+                    # stopped: its start waits for that session's end and does not fail on it
+                    old = self.doors.get(self._seat_stopping[key])
+                    if old is not None and (
+                        old.running
+                        or (d.desk is not None and d.desk.harbour_mcp_held(old.harbour_mcp))
+                    ):
+                        continue
+                    del self._seat_stopping[key]
                 if kind in AGENT_KINDS:
                     if key in self._seats_as_saved and self._seats_as_saved[key] == number:
                         # a replay starts no session (package 148): the seat is as the
@@ -2703,6 +2718,11 @@ class Harbour:
             with contextlib.suppress(subprocess.TimeoutExpired):
                 door.proc.wait(timeout=SEAT_DOOR_GRACE_S)
         door.stop()
+        if getattr(door, "harbour_mcp", ""):
+            # its launch given up at the desk, or the station is kept for a session that is
+            # gone, from every door and from the player, for the rest of the game (the
+            # door's reader's first must on 51448efb)
+            self._release(door)
 
     @staticmethod
     def _seat_station(world: Any, key: str, seat: dict[str, Any]) -> tuple[str, str]:

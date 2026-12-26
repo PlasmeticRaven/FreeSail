@@ -320,6 +320,11 @@ HARBOUR_KEPT_WORDS = (
 )
 # What a session's bridge is told while the harbour has not yet admitted its launch (it is
 # reading the program's own first report of the session, or has refused it).
+SEAT_GONE_WORDS = (
+    "The seat this session was started for has been given up, so no station is taken in this "
+    "session. Nothing more is asked of you here."
+)
+NO_ANSWER_TAKEN_WORDS = "No answer is taken in it now, and no record is written."
 NOT_ADMITTED_WORDS = (
     "The harbour has not admitted this session to the game: it admits a session when it "
     "has read the program's own first report of it and found it as asked. Nothing was run. "
@@ -549,8 +554,10 @@ class Desk:
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
         self._harbour_mcp_waiting: set[str] = set()
-        # the launches the harbour started for a director's seat, each with its seat's key
-        self._harbour_mcp_seats: dict[str, str] = {}
+        # the launches the harbour started for a director's seat, each with its seat's key and
+        # NUMBER: a seat given up and given again at the same station has the same key, and
+        # the session started for the first is not the second's
+        self._harbour_mcp_seats: dict[str, tuple[str, int]] = {}
         # the regatta's rule (package 44; spec M6 §21): a model whose consent is not on
         # record (no record that proceeds, a re-ask or a drill due) is refused in words,
         # and no consent conversation is begun; the question is put in a game, not a race
@@ -636,10 +643,53 @@ class Desk:
             key = _new_key()
             self._harbour_mcp[key] = parent, station, vessel_id, model
             if director_seat:
-                self._harbour_mcp_seats[key] = director_seat
+                self._harbour_mcp_seats[key] = director_seat, int(held.get("number") or 0)
             if not admitted:
                 self._harbour_mcp_waiting.add(key)
             return key
+
+    def harbour_mcp_held(self, launch: str) -> bool:
+        """Whether the desk still holds this launch (until `close_harbour_mcp`)."""
+        with self.lock:
+            return launch in self._harbour_mcp
+
+    def _seat_gone_why(self, parent: Any, launch: str) -> str:
+        """For a launch the harbour started for a director's seat: why its session takes no
+        station now, "" where the seat it was started for is still held. The seat is known by
+        its key AND its number: given up and given again at the same station it is another
+        seat, with a session and a consent conversation of its own, and a yes said in the
+        first's conversation admits nobody under the second (the door's reader's second must
+        on 51448efb)."""
+        bound = self._harbour_mcp_seats.get(launch)
+        if bound is None:
+            return ""
+        from freesail.world.orders import director_seats
+
+        held = director_seats(parent).get(bound[0]) or {}
+        if held.get("door") == "claude" and int(held.get("number") or 0) == bound[1]:
+            return ""
+        return SEAT_GONE_WORDS
+
+    def _closed_for_a_seat_gone(self, seat: Seat) -> bool:
+        """A consent conversation open in a session whose director's seat has since been given
+        up (and perhaps given again, another seat) is closed before anything more is taken in
+        it: no answer, so no record, and no station. The seat given again has a session and a
+        conversation of its own from the start."""
+        if seat.phase != CONSENT or seat.parent is None or not seat.harbour_mcp:
+            return False
+        gone = self._seat_gone_why(seat.parent, seat.harbour_mcp)
+        if not gone:
+            return False
+        seat.words = f"{gone} {NO_ANSWER_TAKEN_WORDS}"
+        if seat.conv is not None:
+            seat.archive = list(seat.conv.turns)
+        # the reason given to the model too, in the result of whatever it sent
+        seat.archive.append(Turn(DATA, {"reason": "no station is taken", "notices": [seat.words]}))
+        seat.phase = STOPPED
+        seat.conv = None
+        self.say(f"FreeSail: {seat.words}")
+        seat.bump()
+        return True
 
     def harbour_mcp_station(self, launch: str) -> str:
         """The station a launch is bound to, by the name the ship binds it under: what
@@ -792,7 +842,9 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
-            started_for = self._harbour_mcp_seats.get(launch, "")
+            started_for = self._harbour_mcp_seats.get(launch, ("", 0))[0]
+            if started_for and (why := self._seat_gone_why(parent, launch)):
+                raise DeskError(409, why)
             if seats_mod.agent_reservation(parent, vessel_id, name, "claude") is not None and (
                 not started_for or started_for != director_seat
             ):
@@ -1244,6 +1296,9 @@ class Desk:
                 if self._final_after_an_answer(seat, reply):
                     self.changed()
                 return self._answer(seat, before) | {"words": seat.words}
+            if self._closed_for_a_seat_gone(seat):
+                self.changed()
+                return self._answer(seat, before) | {"words": seat.words}
             stopped = self.stopped_words()
             if seat.phase == CONSENT:
                 out = self._consent_reply(seat, reply)
@@ -1377,6 +1432,17 @@ class Desk:
                 # reason given above" and none was above it)
                 seat.archive.append(
                     Turn(DATA, {"reason": "no station is taken", "notices": [rule.why]})
+                )
+        if ok and seat.parent is not None and seat.harbour_mcp:
+            # and the seat this session was started for is still the one held: its yes is
+            # on record as its own answer, and admits it to no other seat
+            gone = self._seat_gone_why(seat.parent, seat.harbour_mcp)
+            if gone:
+                ok, words = False, gone
+                self.say(f"FreeSail: {gone}")
+                seat.words = words
+                seat.archive.append(
+                    Turn(DATA, {"reason": "no station is taken", "notices": [gone]})
                 )
         if ok and not (stopped := self.stopped_words()):
             self._take_station(seat, rec)
@@ -1668,6 +1734,9 @@ class Desk:
         with self.lock:
             seat = self._seat(name, key, ship)
             conv = seat.conv
+            if self._closed_for_a_seat_gone(seat):
+                self.changed()
+                raise DeskError(409, seat.words)
             if seat.phase != CONSENT or conv is None or conv.waiting != consent.OWNER_TURN:
                 raise DeskError(409, "Nothing the model wrote is waiting for the owner's reply.")
             before = len(seat.stream())
