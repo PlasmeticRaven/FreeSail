@@ -877,6 +877,16 @@ def _put_master(world: Any, master: Any, captor_hull: Any, prize_hull: Any, reco
     )
 
 
+def _sent_into_her(person: Any, prize_hull: Any, record: dict[str, Any]) -> bool:
+    """Whether a person in a prize is her captor's man sent into her and not her prize master
+    (who has his own road) nor one of her own people: of her, and under no confinement, where
+    every one of her own company has been confined since the taking."""
+    if person.id == record.get("master_id"):
+        return False
+    held = getattr(person, "confined_to", "") or getattr(person, "liberty", ())
+    return str(getattr(person, "home", "") or "") == str(prize_hull.id) and not held
+
+
 def _lines(world: Any, captor: Any, prize: Any, record: dict[str, Any], said: bool) -> None:
     tick = int(world.clock.tick)
     captor_hull, prize_hull = _hull(captor), _hull(prize)
@@ -1301,9 +1311,29 @@ def burn(world: Any, captor: Any, prize: Any, *, how: str = "burnt", said: bool 
             from freesail.world.movement import put_aboard
 
             for p in list(people.people) + list(getattr(prize_hull, "aboard", [])):
-                if str(getattr(p, "hull", "") or "") == str(prize_hull.id) and not getattr(
+                if str(getattr(p, "hull", "") or "") != str(prize_hull.id) or getattr(
                     p, "dead", False
                 ):
+                    continue
+                if _sent_into_her(p, prize_hull, rec):
+                    # her captor's own man, sent into her after the taking (`transfer`): of her
+                    # and no prisoner, he comes home as her prize master does, and not into the
+                    # hold as one of her people (player A's play of 15e2cee1, must 1: Mr Russell
+                    # was "third lieutenant of the Fly, a visitor aboard: in the hold")
+                    registry = getattr(world, "registry", None)
+                    if registry is not None:
+                        registry.rehome(p, str(captor_hull.id))
+                    put_aboard(
+                        world,
+                        p,
+                        captor_hull,
+                        "deck",
+                        why="her prize burnt",
+                        by="the boat",
+                        said=False,
+                    )
+                    continue
+                if True:
                     put_aboard(
                         world,
                         p,

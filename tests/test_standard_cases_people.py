@@ -300,3 +300,50 @@ def test_no_file_but_the_mover_writes_a_person_out_of_the_port_dealings_by_hand(
     assert by_hand == [], by_hand
     where = re.findall(r"^\s*(?:p|person)\.where\b[^=\n]*=[^=].*$", text, flags=re.M)
     assert sorted(w.strip() for w in where) == ['p.where = "boat"', 'p.where = "shore"'], where
+
+
+def test_case_5_men_sent_into_a_prize_are_of_her_and_come_home_when_she_ends():
+    """A person moved for good, there and back (player A's play of 15e2cee1, must 1). In
+    `tender`, at anchor, a French brig brought to an anchor a cable off and made our prize by
+    the director's form: `transfer Mr Russell and six hands to the Fly` sends them by the launch;
+    he is in her list and gone from ours, and our deck says where he is; `burn the prize`
+    brings him home with her prize master and her hands, ours again and no visitor, the muster
+    whole. He came home "third lieutenant of the Fly, a visitor aboard: in the hold"."""
+    w = tender()
+    here = w.position
+
+    def dm(x, pos, neg):
+        return f"{int(abs(x))} {(abs(x) - int(abs(x))) * 60:.2f} {pos if x >= 0 else neg}"
+
+    place = f"{dm(here.lat_deg + 0.002, 'N', 'S')} {dm(here.lon_deg, 'E', 'W')}"
+    for words in (
+        f'ship: a brig "Fly" of France at {place}, bound for Torbay, intent: bound for Torbay',
+        'ship "Fly": order come to an anchor',
+    ):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(600)
+    whole = len(w.ship.extra["crew"].sailors)
+    assert w.world_order('ship "Fly": a prize of the Amazon').data.get("result") == "done"
+    w.run(120)
+    sent = w.submit("transfer Mr Russell and six hands to the Fly")
+    assert sent.kind == "company.transfer", sent.text
+    found = until(w, "where is Mr Russell", "sent into the Fly", most=2400)
+    assert "Mr Russell, sent into the Fly, aboard her" in found, found
+    assert "Mr Russell, third lieutenant: away in the Fly." in said(w, "the people")
+    fly = w.vessels.find("Fly").crew
+    with w.as_hull(fly):
+        hers = said(w, "the people")
+    assert "Mr Russell, third lieutenant: on the quarterdeck." in hers, hers
+    assert "Mr Ward, master's mate:" in hers
+    until(w, "the boat", "the launch at the booms", most=2400)
+    burnt = w.submit("burn the prize")
+    assert burnt.kind == "prize.burnt", burnt.text
+    w.run(60)
+    home = said(w, "where is Mr Russell")
+    assert "Mr Russell, on the deck" in home and "visitor" not in home, home
+    russell = next(p for p in w.registry.persons() if p.name == "Mr Russell")
+    assert russell.home == w.players.id == russell.hull and not russell.confined_to
+    listed = said(w, "the people")
+    assert "Mr Russell, third lieutenant: on the deck." in listed
+    assert "away in the Fly" not in listed and "a visitor aboard" not in listed, listed
+    assert len(w.ship.extra["crew"].sailors) == whole
