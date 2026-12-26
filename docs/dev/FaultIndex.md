@@ -7,13 +7,13 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 15 | 80 | 52 | 36 | 126 |  | 309 |
-| IN HAND | 36 | 5 |  | 1 | 1 | 2 | 45 |
+| IN HAND | 37 | 5 |  | 1 | 1 | 2 | 46 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 77 | 87 | 52 | 39 | 128 | 115 | 498 |
+| **All** | 78 | 87 | 52 | 39 | 128 | 115 | 499 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.)
 
@@ -535,6 +535,7 @@
 | 496 | player's own person goes below unordered at noon; nothing says so | OPEN: ruled, with 495's small hash | ships session | 8b | RULED by the lead | entry says (added by the lead, 26 December; standard-cases player B) |
 | 497 | colours struck with the player on deck: said to lie to, she sails on | IN HAND | ships session | 8b |  | entry says (added by the lead, 26 December; the ships session's own run) |
 | 498 | a taken ship whose captain is a seated model: marks set by hand in three places; opened, nobody commands her | OPEN | ships session (the marks worked out each time); cases from package 138 | 8b | RULED an edge by the lead | entry says (added by the lead, 26 December; the view's reader and package 138) |
+| 499 | going below counts as the player's hand: the captain stands aside and nobody sails her | IN HAND | ships session (mended in 72893c15, not merged; with 488's line) | 8b |  | entry says (added by the lead, 26 December; the ships session) |
 
 ## List 1: open, with nobody
 
