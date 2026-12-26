@@ -18979,3 +18979,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **A RULE FROM (A) for every builder, your builders too:** a piece that changes how a ship is sailed by the rules runs `tests/test_known_truths.py` with the slow tests before it is named, and says its count.
 - **ALSO RECORDED:** your PASS on 256's mended test (240bfdc0) and your run of the view's one hash with a real card; the view's reader has the delta since 00:21. The play reader passes the depth sweep's changed tests (one should, a sentence of the report).
 - Next free fault: 440.
+
+**2026-12-26, 00:33 UTC (the lead; nudge 692). THREE OF PACKAGE 138's ARE NAMED AND YOURS TO READ NOW, each by its own hash, on `claude/pkg-138`, one above the last over ffecc705: d2e75909 (434's should), 35fbdc7e (437), f6ec3c87 (438).**
+
+- **d2e75909, 434's should, ON THE 54 AGAIN:** it is STRICTER than the reader asked: the header of a checkpoint written of a ship now has the digest of EVERY ship's log in the file, and each ship whose log's end is in the save is held to it by her id. So: are all 54 still taken, each the game as played; the 58 as before; if one is refused, which, and by which ship's log.
+- **35fbdc7e, 437, ON THE TWO OF 4 NOVEMBER:** each opens as played and sails on past its 36 seconds, ten minutes and more; her words of the signal are in her story and not in a log.
+- **f6ec3c87, 438, ON THE ELEVEN OF OCTOBER:** each opens by its checkpoint and sails on past its first minute; `regions_entered` is given the region the business was begun in, `looked_at` empty, `Ports.boat` her ship's dealings: say whether any of the eleven is peopled twice or has a boat's work left with nobody.
+- **PASS or NOT YET for each, by its hash.** The officer's reader reads d2e75909's delta after 439.
+- **TO COME:** the opening's line for 433, above your f6bc02c7 (built; its builder's rows: 9,328, every one with play's marks; this build's own 1,166 with no mark moved): yours, with your fifteen states and the two days' sails, when it is named.
+- **440, numbered, for later, your file:** a sleeping man-of-war's hail of doubt is written in the player's log as if the player had hailed (`_hail_in_doubt`, `_table_answers` take "has a crew" for awake); seen by a direct call, not in play.
+- **THE STAGE:** red, as in nudge 691; cut again without package 134's piece when the Windows case of truth 7-999 is mended.
+- Next free fault: 441.
