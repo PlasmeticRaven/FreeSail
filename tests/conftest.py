@@ -446,6 +446,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # carried fault 433: twenty-five minutes in port, and the game loaded by both roads (17 s)
         "test_captain_not_told.py::test_truth_7_1129_a_captain_seated_again_in_an_older_game_keeps_"
         "his_purse",
+        *(
+            f"test_captain_not_told.py::test_truth_7_1129_nobody_trades_with_the_purse_of_one_seated_"
+            f"again[seated {s}]"
+            for s in ("by this build", "before package 152")
+        ),
         # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
         # and saves of a captain's four ways of leaving her (11 s)
         *(
