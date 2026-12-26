@@ -2,7 +2,7 @@
 
 The delta e234e02c..51448efb. Python 3.11, Linux. Every session was the script of `tests/test_claude_door.py`, a stand-in; the user's folder and the PATH held no real program. The bridge was the repository's own, begun as the session's command line has it.
 
-**The delta to 3233e813 is read at the end of this file: NOT YET, two musts.**
+**PASS by 49300e2c: the end of this file. The delta to 3233e813 (not yet, two musts) is read before it.**
 
 **NOT YET by 51448efb: three musts. The consent's walls held in all I tried, and the case its builder had not played works.**
 
@@ -485,4 +485,48 @@ r('''        seat.phase = STOPPED
     def harbour_mcp_station''')
 if '    MODEL,\n' not in s and 'MODEL' not in s.split('class ')[0]: s=s.replace('from freesail.agents.harness import ','from freesail.agents.harness import MODEL, ',1)
 open(p,'w').write(s)
+```
+
+---
+
+# The whole delta 51448efb..49300e2c, one verdict
+
+**PASS by 49300e2c.** N1 is mended (49300e2c) and N2 (e5a0f3dc); M1, M2 and M3 stand mended as read at 3233e813. Kept to the ordinary roads, as asked.
+
+- **N1, the four words after the seat was given up**, tried with the seat given again and not: a no is recorded as a no; the token and `opt_out` as left; `opt_out` for good as left, and the model BARRED. Nobody is seated, the two sentences are not said, and with the seat given again no session is started for that model: the director is told its record is no yes that stands.
+- **The bar is the game's log's** (its builder had not checked it): with the record taken out of the folder, the model ordered again is refused at the start and no session comes; and a save of that game opens with the model barred, by its checkpoint and by its replay.
+- **A yes there** admits nobody and writes no record; seat 2 has its own session and its own conversation.
+- **N2.** After a yes or a question the model is shown the game's three sentences and nothing after them. After a no, the bridge's last sentence ("the consent record for these weights is not a yes, and the owner has been told") comes as ever, and is true: the record is there, and the owner's window has it.
+- **The walls**, once for each of a yes, a no and a "yes, if": 243 readings, no marked word. **Another ship's captain**: the question, the reply, the yes, the seat, whole.
+- **The mend against the one I had tried:** the same rule, smaller, through the conversation's own hand. Mine also heard a leaving for good sent after the closing: the line below.
+- **The third asking** is reached now by a no and a leaving, and changes nothing for them.
+
+## For later, a line; it holds nothing
+
+- A leaving that comes SECOND, after the conversation was closed by a yes or a question of the model's, is still not kept (the token, `opt_out`, and for good), and with the seat given again the model is asked again.
+
+## What ran
+
+`test_director_door` and `test_claude_door`: 155 passed. `test_mcp_server` and `test_consent`: 156 passed. The other files I ran at 3233e813, not again here.
+
+## Not checked
+
+The real program; Windows; the page in a browser.
+
+## The probe added
+
+```python
+def test_bar(directed_harbour):
+    "the bar is the game's log's, and holds without the record and through a save"
+    from freesail.agents import harness as H; from freesail.core import replay; from freesail.api.session import ship_factory
+    d = directed_harbour(); give(d, "watcher"); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend()
+    with d.s.g.driver.lock: d.world.world_order("unseat: watcher", "the director")
+    b.call("opt_out", {"final": True, "reason": "not again"}); r = recs(d); [f.unlink() for f in (d.s.tmp / "consent").glob("*")]
+    t0 = time.time()
+    while d.door().running and time.time() - t0 < 25: d.tend(); time.sleep(.1)
+    d.told.clear(); n = len(d.harbour.doors); o = give(d, "watcher"); d.tend(); d.tend(); time.sleep(.5); say("## bar: record", r, "then taken away; barred", H.barred(d.world, ASKED), "| ordered again", o[:120], "| started", len(d.harbour.doors) - n, [t[:260] for t in d.told])
+    p = d.s.tmp / "k.json"; replay.save_to_file(d.world, p)
+    for how in ("checkpoint", "replay"):
+        if how == "replay": replay.checkpoint_path(p).unlink(missing_ok=True)
+        w, rep = replay.load_report(p, ship_factory, replay_anyway=True); say("   opened by", rep.how, "barred", bool(H.barred(w, ASKED)))
 ```
