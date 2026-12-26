@@ -1,0 +1,197 @@
+bringing up nodes...
+bringing up nodes...
+
+......................x....x..x..x...................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+..............................................................F......... [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+...........................................F............................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+...............F........................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+______ test_truth_7_1129_no_other_is_told_anything[seated by this build] _______
+[gw3] linux -- Python 3.11.18 /tmp/venv311/bin/python
+
+who = 'seated by this build'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_truth_7_1129_no_other_is_0')
+
+    @pytest.mark.parametrize("who", ["nobody ever seated", "her officer alone", "seated by this build"])
+    def test_truth_7_1129_no_other_is_told_anything(who, tmp_path):
+        if who == "seated by this build":
+            world, _h = _in_port("by a door")
+        else:
+            world = scenario_world(INTENT)
+            if who == "her officer alone":
+                _held_by(world, "officer of the watch", "our officer")
+            world.run(30)
+        was = _marks(world)
+>       assert was == ((True, True, True) if who == "seated by this build" else (False, False, True))
+E       assert (True, False, False) == (True, True, True)
+E         
+E         At index 1 diff: False != True
+E         Use -v to get more diff
+
+tests/test_captain_not_told.py:113: AssertionError
+_ test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick _
+[gw2] linux -- Python 3.11.18 /tmp/venv311/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw2/test_truth_7_901_a_strike_betw0')
+
+    def test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick(tmp_path):
+        world, renard, struck = strike_scene()
+        fired = [e.tick for e in world.log if e.kind == "action.fired"]
+        assert struck in fired  # the station struck in the tick of the cutter's broadside
+        after = [t for t in fired if t > struck]
+        struck_seen = [e.tick for e in world.log if e.kind == "action.enemy_struck"]
+        assert after and struck_seen and struck_seen[0] == after[0]  # one broadside more, then
+        loaded, report, _ = save_and_load(world, tmp_path, "strike.json")
+        assert report.road == replay.BY_TRANSCRIPT
+        again = [e.tick for e in loaded.log if e.kind == "action.fired"]
+>       assert again == fired  # every broadside of the play, the one after the strike's tick too
+        ^^^^^^^^^^^^^^^^^^^^^
+E       assert [1080, 1140, ...20, 1380, ...] == [1260, 1320, ...00, 1560, ...]
+E         
+E         At index 0 diff: 1080 != 1260
+E         Left contains 6 more items, first extra item: 1560
+E         Use -v to get more diff
+
+tests/test_replies_placed.py:256: AssertionError
+____________ test_a_diff_of_her_physics_keys_against_git_shows_none ____________
+[gw3] linux -- Python 3.11.18 /tmp/venv311/bin/python
+
+doc = {'ship': {'name': 'Sherbourne', 'rig': 'cutter', 'era_notes': "H.M. armed cutter Sherbourne (Slade's design, built at ...'area_m2': 34, ...}, {'id': 'fore.staysail', 'class': 'jibheaded', 'stay': 'fore.stay', 'area_m2': 28, ...}, ...], ...}
+
+    def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
+        done = subprocess.run(
+            ["git", "show", f"{BASE}:data/ships/cutter.yaml"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if done.returncode != 0:
+            pytest.skip(f"the base commit {BASE} cannot be read here")
+        filed = yaml.safe_load(done.stdout.decode("utf-8"))
+        hull = {key: v for key, v in doc["hull"].items() if key != "profile"}
+        # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
+        assert (filed["hull"].get("helm"), hull.pop("helm", None)) == HELM_A3
+        assert hull == filed["hull"]
+        assert list(doc["hull"])[:-2] == list(filed["hull"])  # the existing keys keep their order
+        assert list(doc["hull"])[-2:] == ["helm", "profile"]
+        assert list(doc) == list(filed)
+        # of the ship's own keys her source note alone is reworded; and (package 75, SW-4:
+        # Build-Ships.md §8.1, §8.2, §16.1, old beside new) her descriptions land in her own file,
+        # where she had none: the King's cutter's, the index's words, and the table's three new rows of
+        # her hull, each with its fit and roles and no glass words, the one key SW-4 writes
+        assert "descriptions" not in filed["ship"]
+        assert list(doc["ship"]) == [*filed["ship"], "descriptions"]
+        assert {
+            key: (d.get("what"), d["fit"], d["roles"]) for key, d in doc["ship"]["descriptions"].items()
+        } == {
+            "cutter": ("a cutter", "carronades", ["cruiser", "kings-ship"]),
+            "revenue cutter": (None, "long guns", ["revenue"]),
+            "hired armed cutter": (None, "long guns", ["cruiser"]),
+            "coasting cutter": (None, "unarmed", ["merchant"]),
+        }
+        new_keys = ("era_notes", "descriptions")
+        assert {key: v for key, v in doc["ship"].items() if key not in new_keys} == {
+            key: v for key, v in filed["ship"].items() if key != "era_notes"
+        }
+        for section in filed:
+            if section in ("ship", "hull", "armament"):
+                continue
+>           assert doc[section] == filed[section], section
+E           AssertionError: spars
+E           assert [{'id': 'main....0, ...}, ...] == [{'id': 'main....0, ...}, ...]
+E             
+E             At index 0 diff: {'id': 'main.mast', 'class': 'mast', 'x_m': 1.5, 'rake_deg': 5.2, 'height_m': 16.1, 'rating_kn': 202.4, 'lookout_m': 16.1} != {'id': 'main.mast', 'class': 'mast', 'x_m': 1.5, 'rake_deg': 5.2, 'height_m': 16.1, 'rating_kn': 202.4}
+E             Use -v to get more diff
+
+tests/test_hull_cutter.py:467: AssertionError
+xdist groups: 36 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 244
+============================= slowest 40 durations =============================
+1311.64s call     tests/test_sail_keys.py::test_nothing_served_holds_a_vessels_id_or_a_name_the_deck_has_not_had
+511.40s call     tests/test_known_truths.py::test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her_short_book
+470.23s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-25]
+399.67s call     tests/test_longitude.py::test_the_master_winds_it_at_eight_and_a_forgotten_one_runs_down
+326.60s call     tests/test_known_truths.py::test_truth_49_the_day_saved_at_several_ticks_replays_to_the_same_digest@test_known_truths.py::gate_day
+320.58s call     tests/test_known_truths.py::test_the_day_under_systems_saved_in_the_gale_replays_to_the_same_digest@test_known_truths.py::gate_5a_day
+316.55s call     tests/test_nobody_commanding.py::test_truth_7_1128_she_goes_on_her_way_and_is_not_on_the_shore_in_a_day
+274.65s call     tests/test_known_truths.py::test_truth_7_178_a_hand_dead_of_thirst_is_a_death_the_log_explains_from_the_needs_lines
+272.46s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[42]
+260.17s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-20-38]
+260.01s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12]
+254.66s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-spar-fake]
+246.46s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-fake]
+233.68s setup    tests/test_known_truths.py::test_truth_48_the_gates_day_under_the_standing_orders@test_known_truths.py::gate_day
+229.56s setup    tests/test_known_truths.py::test_truth_56_a_gale_of_a_day_raises_a_heavy_sea_the_reef_is_slower_in_and_that_outlasts_it@test_known_truths.py::gate_5a_day
+223.35s setup    tests/test_captain_trials.py::test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind@test_captain_trials.py::trade_stranger
+218.89s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-25]
+216.09s setup    tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants@test_known_truths.py::gate_6a_intent
+188.52s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-12-heading]
+180.02s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-12]
+173.76s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-false-colours-rules]
+147.33s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-cadiz-ordinary]
+138.78s call     tests/test_known_truths.py::test_truth_7_154_the_blockade_is_blown_off_brest_and_the_hortense_slips_out_after_the_gale
+135.82s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-ordinary]
+135.44s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-a key the door refuses]
+133.86s setup    tests/test_known_truths.py::test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants@test_known_truths.py::gate_5b_passage
+122.82s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-lorient-an anchorage]
+122.59s call     tests/test_boat_hull.py::test_the_boat_cut_adrift_is_lost_until_the_yard_replaces_her
+112.74s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n1]
+110.64s call     tests/test_known_truths.py::test_truth_7_565_the_full_sweep_finds_the_known_list_and_nothing_else
+105.74s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[corvette-lorient-ordinary]
+94.74s setup    tests/test_known_truths.py::test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours@test_known_truths.py::gate_5b_schooner
+93.10s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the typed prompt]
+89.74s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[fight-equal-fake]
+89.32s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_silent]
+84.82s call     tests/test_captain_away.py::test_fault_439_left_hove_to_she_is_kept_so_by_every_road_of_a_load
+80.42s setup    tests/test_captain_trials.py::test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits@test_captain_trials.py::trade_thick
+79.91s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-lorient-ordinary]
+67.47s call     tests/test_known_truths.py::test_truth_7_170_a_checkpoint_with_the_hoy_alongside_resumes_to_one_digest_and_replays_to_it
+65.57s call     tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_replays_to_the_same_digest@test_known_truths.py::gate_6a_intent
+=========================== short test summary info ============================
+FAILED tests/test_captain_not_told.py::test_truth_7_1129_no_other_is_told_anything[seated by this build]
+FAILED tests/test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick
+FAILED tests/test_hull_cutter.py::test_a_diff_of_her_physics_keys_against_git_shows_none@test_hull_cutter.py::doc
+3 failed, 3340 passed, 4 xfailed in 4535.12s (1:15:35)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5051 of 16479 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
