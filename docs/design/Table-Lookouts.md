@@ -1,14 +1,20 @@
 # Where each ship's lookout stands, and should (a table)
 
-The view's builder, 25 December 2026, for the lead and the owner: carried fault 356 (nudges 523
-and 535). Nothing is built. The heights are the ship files' and the horizons the game's own
-reckoning.
+The view's builder, 25 and 26 December 2026, for the lead and the owner: carried fault 356 (nudges
+523 and 535). The heights are the ship files' and the horizons the game's own reckoning.
 
 ## In a line
 
 By the owner's word the lookout stands where a person truly could, on the given ship, and the
-horizon comes down with it. **By that rule ten hulls come down, not three,** the schooners by far
-the most. Sixteen shipped scenarios sail one of the ten.
+horizon goes with it. **Ten hulls come down** ("Yes, all ten", V-g66) **and four go up** ("Yes,
+four go up", V-g68). The other twelve stay. Sixteen shipped scenarios sail one of the ten, and
+none one of the four.
+
+**A correction, 26 December.** The table the owner said yes to had the two schooners' eye at 18.5
+m. It is 19.7 m. The place is the same, the main crosstrees, and I had reckoned it 1.2 m too low:
+I took the masthead as 0.35 of her whole topmast, where the rule she is built by (Fincham) takes
+it of the topmast's hounded part. The figures and the picture below are put right, and the other
+thirteen were worked out again from their files: only the smack moved, by 4 cm.
 
 ![Eight ships in profile, each at its own scale, with the lookout's eye as it is in red and as
 proposed in blue: the tartane, the xebec, the smack and the polacre; the cutter, the schooner, the
@@ -27,12 +33,12 @@ player would notice", below.
 
 | Ship | The eye | The sea's horizon | A sail 30 m high | Should stand on | Rests on |
 |---|---|---|---|---|---|
-| the two schooners | 29.0 to 18.5 m | 11.2 to 8.9 | 22.6 to 20.3 | the main crosstrees | a witness of a like mast |
+| the two schooners | 29.0 to 19.7 m | 11.2 to 9.2 | 22.6 to 20.6 | the main crosstrees | a witness of a like mast |
 | tartane, coastguard tartane | 17.3 to 10.5 m | 8.6 to 6.7 | 20.0 to 18.1 | the great yard's slings, at the hounds | judgement |
 | lugger | 24.9 to 19.8 m | 10.4 to 9.3 | 21.8 to 20.6 | her main lower masthead | judgement |
 | cutter | 22.6 to 18.6 m | 9.9 to 9.0 | 21.3 to 20.4 | the crosstrees, on the lower cap | a source |
 | hermaphrodite brig | 30.0 to 26.2 m | 11.4 to 10.7 | 22.8 to 22.0 | the fore topmast crosstrees | her own plan |
-| smack | 14.8 to 12.5 m | 8.0 to 7.3 | 19.4 to 18.7 | the hounds, 33 ft above the deck | judgement |
+| smack | 14.8 to 12.5 m | 8.0 to 7.4 | 19.4 to 18.7 | the hounds, 33 ft above the deck | judgement |
 | the two xebecs | 18.5 to 18.2 m | 9.0 to 8.9 | 20.3 to 20.3 | the main yard's slings | judgement |
 
 **What the sources bear:**
@@ -152,14 +158,14 @@ Leech alone.
 ## What a player would notice
 
 **Hardly anything, and I had told the owner otherwise.** I gave the loss by the earth's curve
-alone, two miles and a quarter for the schooners. But the game's clearest weather lets a sail be
-seen 12 miles off and no farther (`weather.VISIBILITY_NM`), and from every one of the lower
-heights the lowest-rigged ship is still over the horizon at 14.
+alone, two miles and a quarter for the schooners (it is two). But the game's clearest weather lets
+a sail be seen 12 miles off and no farther (`weather.VISIBILITY_NM`), and from every one of the
+lower heights the lowest-rigged ship is still over the horizon at 14.
 
 - **A sail is sighted no later** in any weather, from any of the ten.
 - **No light of 1805** is seen less far.
 - **A mountain over 300 m** is the one thing seen past 12 miles by day, in clear weather. It is
-  raised later by the whole loss: 2.3 miles from the schooners, 1.9 from the tartanes, 1.1 from
+  raised later by the whole loss: 2.0 miles from the schooners, 1.9 from the tartanes, 1.1 from
   the lugger, 0.9 from the cutter, 0.7 from the hermaphrodite brig and the smack, 0.1 from the
   xebecs. The chart has 103.
 - **The lowest of the land,** a river's mouth or a flat point: 13 to 70 of the chart's 1,087 lower
@@ -168,6 +174,9 @@ heights the lowest-rigged ship is still over the horizon at 14.
   `first-action` and `leak`. There a sail 30 m high is sighted 0.9 of a mile nearer.
 
 ## The pinned days that move
+
+**Being tried again:** with the schooners' crosstrees where they are and the four that go up. What
+follows is the first trial, with the schooners at 18.5 m; their new digests will be others.
 
 The ten figures were tried on a copy, never committed, over the 3,443 tests that sail one of the
 ten hulls or read a lookout's height. **Every day that moves is the topsail schooner's,** her eye
@@ -198,6 +207,9 @@ the same to the last line.
 
 "Yes, all ten" (25 December, V-g66), given on this table and its picture. The owner had been told
 that the schooners lose the most, two miles and a quarter, and rest on one witness of a like mast.
+The loss is two miles, by the correction above.
+
+"Yes, four go up" (26 December, V-g68), given on the table of the seven men-of-war.
 
 **Named and not in it:** the French order of 1802 (Audibert Ramatuelle, article 118) has the
 lookout at the end of the masts in fine weather and brings the man down to the fore yard when the
