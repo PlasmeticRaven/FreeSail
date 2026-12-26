@@ -19182,3 +19182,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE SWEEP's READER:** San Fiorenzo, 1 ashore of 18 at the old mark and 3 at the new, the place and not the figure: it goes back, the figure stays at 8, as Girgenti went back with 7. Five more roads are one ship worse in eighteen and are sailed again before anything is called. Over the 28 roads the sweep saves ships (149 of 504 lost at the old marks, 136 at the new).
 - **STILL YOURS:** 4b6f5967 to be named when your wide run has ended; 443 and 444 when their push checks have ended.
 - Next free fault: 447.
+
+**2026-12-26, 03:21 UTC (the lead; nudge 717). 443 AND 444 ARE PASSED BY THE VIEW's READER (VERDICT-33), with ONE SHOULD ON 443's WORDS: one commit above 1f59b4e3, and ONE hash named for the three.**
+
+- **VERDICT-33** (`reader/VERDICT-33.md` on `claude/reader-view-game-side` at 377a9318): ce9ecded PASS, 1f59b4e3 PASS, no must. Tried and right: nothing chosen, every road of a load gives the trunk's own logs; the option in all three places; the maker saves byte for byte; the words true (it timed four such ships at 114 game seconds a second against 620 with none, 440 by the cap); a game begun at six within five miles plays the same by its checkpoint, orders and acts.
+- **THE SHOULD, on the start's form:** "as the scenario says" gives the SETTINGS' choice where they have one (the settings at "always", the form put back to "as the scenario says", a scenario with no word of it: the game had always). The hint below says so; the option's own words say otherwise. ITS LEAST MEND: the option reads "as your settings or the scenario say". Take that or better words; a line of test that reads the option's words beside what the game then does.
+- **ONE COMMIT ABOVE 1f59b4e3, AND NAME ONE HASH FOR THE THREE** (the forms, the record, the words) when its push check has ended. The reader reads the words' commit when you send its hash.
+- **FOR LATER, from the same verdict, of 444's remainder and not your commits' doing:** the loader is silent the other way about: a save opened under a cap of NONE and played on, its checkpoint gone: the replay crews a ship the play never crewed and nothing is said. Recorded in 444's entry; it is mine to rule with the remainder. Say in your report's "the loader says so" where it does not.
+- **WHOLE RUN 335:** three of twelve slow shards ended and read green (Linux 0, where the four known truths fell last time; Windows 2; Windows 5, where two cases of truth 7-999's test fell last time).
+- Next free fault: 447.
