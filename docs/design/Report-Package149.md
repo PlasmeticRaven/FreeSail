@@ -3,6 +3,21 @@
 The brief: `docs/dev/briefs/Brief-Package149-Casualties.md` (carried faults 155 and 156). The owner's word on the
 count, 26 December 2026: "Fine for now, for testing." Every run here is on Python 3.11.18.
 
+**What a whole fight costs now, beside the trunk: more people, and in a frigates' duel two or three times as
+many.** The count's tables (section 3) hold two ships at a fixed range for half an hour, and there the hurt rise by
+15 per cent between frigates. In a fight played whole, the ships handled by the game's own captains, they rise by
+much more. The lead's play reader played three (`reader/VERDICT-149-1f51a212.md` on that reader's branch):
+
+| The duel, an hour, or 45 minutes for the seventy-fours | Hurt on the trunk | Hurt now | Our rounds, trunk | Our rounds now |
+|---|---|---|---|---|
+| two frigates, seed 1 | 80 | 168 | 125 | 230 |
+| two frigates, seed 2 | 57 | 162 | 150 | 306 |
+| two seventy-fours | 333 | 418 | 394 | 547 |
+
+No shot hurts more people than it did. The hurt are spread over the ship and no longer all come out of the
+nearest guns' crews, so the crews last, the guns go on firing, and more is fired. Three fights are few: the size of
+the rise is not settled by them, its direction is.
+
 **What a player, a director or a model's seat is served differently** is in section 3, under "Declared first".
 The join with the trunk of 26 December changed nothing in it.
 
@@ -66,12 +81,15 @@ no page and no passage. Its two mentions support figures that rest on Douglas.
 
 ## 3. The report of 22 December, as sent to the lead
 
-On c16205c. Two things in it have changed since:
+On c16205c. Three things in it have changed since, or were untrue:
 - **The limit found by the reader is gone.** The musketry's draw for the quarterdeck's share is on the lot's own
   stream (ce1b751, by the lead's ruling; truth 7-1077). Who of the quarterdeck has fallen no longer moves the
   gunnery's stream while anybody stands on her deck. The price: with muskets firing, the gunnery's stream parts from the trunk's
   at the first ball that strikes (before, at ticks 61, 41 and 81 in three trials). Proofs (i) and (ii) were
   made again and have the same figures.
+- **Of 7-908 g it says that "the same forty are hurt at the same ticks before the boarding". They are fourteen** of
+  the *Sparrow*'s, by the *Medusa*'s guns, before the boarders are away (tick 465). Forty is both ships' hurt to the end of the boarding's
+  first minute (tick 525): twenty by the guns and twenty in the fight on deck, on both trees and at the same ticks.
 - The questions at its end are answered: the count by the owner, above; the seed is left; the restraint on double shot,
   the captains' use of it and grape wait.
 
