@@ -4737,3 +4737,6 @@ STAGE 5 LINUX SHARDS: 3 GREEN (Sonnet, read). 0,1,2 Sonnet running (bg wait); 4 
 == 26 Dec 12:03 UTC ==
 PLAY READER (12:02): PASS on all three at newest code (be31428e / a0467928 / 5422291d; verdict reader/VERDICT-play-newest-be31428e-a0467928-5422291d.md @ ebf095f8a on claude/reader-xebec-f1a6e813). Played the anchoring both ways BY SAILING in tender (range_nm 0.6): left at anchor, signalled to weigh asleep, met: under way, bower at the bows; left under way, signalled to anchor asleep, met: at anchor. Opening line true, not said at --seat officer. Edge: captain.aside words still two men (trunk's). For later (trunk same): consort lying to, met again and woken, goes off under one topsail.
 SHIPS' THREE NOW WAIT ONLY ON THE OFFICER's READER (code/saves + the mended test in test_crews.py) and its own runs; then it names them. Tell ships in nudge 809.
+== 26 Dec 12:13 UTC ==
+SHARD 2 (Sonnet) DONE AND READ BY ME (scratchpad/shards5b/shard-2.log from claude/shard-stage5b-2): "3820 passed, 1 skipped, 1 xfailed in 4305.44s (1:11:45)", exit 0, no FAILED/ERROR, the one skip = test_hull_brig.py:612 (f5be9110 not in checkout). GREEN.
+STAGE 5 LINUX: 2, 3 GREEN (read). Waiting: 0, 1 (Sonnet), 4 (Sonnet re-run + GitHub), 5 (GitHub).
