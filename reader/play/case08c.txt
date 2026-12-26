@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/tender.yaml
+## two errands, one after the other, nothing refused
+tick 300
+send the boat ashore with Mr Ward
+tick 4500
+the boat
+where is Mr Ward
+send the boat ashore with Mr Morris
+tick 4500
+the boat
+where is Mr Morris
+send for Mr Morris

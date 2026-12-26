@@ -1,0 +1,296 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> where am I
+where am I
+  Morning watch (05:05)  Where am i: aboard the Amazon, on the quarterdeck.
+
+>>> the ship
+the ship
+  Morning watch (05:05)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 264 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> the cable
+the cable
+  Morning watch (05:05)  The cable: 42 fathoms of the best bower's cable out, bar-taut, the strain 0.01 of the rating.
+
+>>> the boat
+the boat
+  Morning watch (05:05)  The boat: the launch at the booms.
+
+## the primer, chapter 26: go to the boat
+
+>>> go to the launch
+go to the launch
+* Morning watch (05:05)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Morning watch (05:05)  Captain Bowen went down into the Amazon's launch.
+
+>>> where am I
+where am I
+  Morning watch (05:05)  Where am i: in the Amazon's launch, the oars in.
+
+>>> what is in sight
+what is in sight
+  Morning watch (05:05)  What is in sight: the Thatcher bearing N by W, distant three miles: a danger; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant four miles; Dartmouth bearing SW, distant five miles; Proward Point bearing SSW, distant six miles; and 7 more in sight.
+
+>>> in sight
+in sight
+  Morning watch (05:05)  Order not carried out ('in sight'): 'in sight' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> give way
+give way
+  Morning watch (05:05)  Order: give way.
+  Morning watch (05:05)  Out oars; give way together: the full stroke.
+
+>>> tick 60
+tick 60
+* Morning watch (05:06)  Sail ho! A frigate right astern, bearing SE, distant a cable.
+* Morning watch (05:06)  Sail ho! A cutter on the starboard quarter, bearing E by N, distant two cables.
+  Morning watch (05:06)  The glass on the frigate right astern: at anchor.
+  Morning watch (05:06)  The glass on the cutter on the starboard quarter: hove to on the larboard tack, foresail to windward.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> the speed
+the speed
+  Morning watch (05:06)  The speed: 3 knots.
+
+>>> where am I
+where am I
+  Morning watch (05:06)  Where am i: in the Amazon's launch, 10 oars out, giving way together.
+
+## pull clear and round the ship
+
+>>> pull for NE
+pull for NE
+  Morning watch (05:06)  Order: pull for NE.
+  Morning watch (05:06)  Pulling NE (45°): the oars out, giving way.
+
+>>> tick 180
+tick 180
+  Morning watch (05:06)  Leeway 1° to larboard.
+  Morning watch (05:07)  Leeway nil.
+  Morning watch (05:07)  Steady on NE (45°).
+Advanced 180 ticks to Morning watch (05:09).
+
+>>> where am I
+where am I
+  Morning watch (05:09)  Where am i: in the Amazon's launch, 10 oars out, giving way together.
+
+>>> where is the ship
+where is the ship
+  Morning watch (05:09)  Order not carried out ('where is the ship'): Nobody aboard answers to 'the ship', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> the speed
+the speed
+  Morning watch (05:09)  The speed: 3 knots.
+
+>>> pull for S
+pull for S
+  Morning watch (05:09)  Order: pull for S.
+  Morning watch (05:09)  Pulling S (180°): the oars out, giving way.
+
+>>> tick 180
+tick 180
+  Morning watch (05:09)  Leeway 1° to larboard.
+  Morning watch (05:10)  Steady on S (180°).
+* Morning watch (05:11)  Land right ahead, six cables: she is standing into it.
+Advanced 180 ticks to Morning watch (05:12).
+
+>>> pull for SW
+pull for SW
+  Morning watch (05:12)  Order: pull for SW.
+  Morning watch (05:12)  Pulling SW (225°): the oars out, giving way.
+
+>>> tick 120
+tick 120
+  Morning watch (05:12)  Leeway 4° to larboard.
+  Morning watch (05:12)  Steady on SW (225°).
+  Morning watch (05:13)  Leeway 1° to larboard.
+Advanced 120 ticks to Morning watch (05:14).
+
+>>> lie on your oars
+lie on your oars
+  Morning watch (05:14)  Order: lie on your oars.
+  Morning watch (05:14)  Lie on your oars: the oars out and the stroke stopped.
+
+>>> tick 60
+tick 60
+  Morning watch (05:14)  Leeway 2° to larboard.
+Advanced 60 ticks to Morning watch (05:15).
+
+>>> where am I
+where am I
+  Morning watch (05:15)  Where am i: in the Amazon's launch, 10 oars out, lying on their oars.
+
+>>> the wind
+the wind
+  Morning watch (05:15)  The wind: 14 knots, from NW, at the mean.
+
+## the sail
+
+>>> step the mast
+step the mast
+  Morning watch (05:15)  Order: step the mast.
+  Morning watch (05:15)  The mast stepped and the lug bent to its yard, ready to hoist ('set the lug').
+
+>>> tick 60
+tick 60
+  Morning watch (05:15)  Leeway 8° to larboard.
+Advanced 60 ticks to Morning watch (05:16).
+
+>>> set the lug
+set the lug
+  Morning watch (05:16)  Order: set the lug.
+
+>>> tick 120
+tick 120
+  Morning watch (05:16)  Only five hands to the lug; there are no more on deck.
+  Morning watch (05:16)  Hands to the lug halyard and tack.
+  Morning watch (05:16)  Leeway 9° to larboard.
+  Morning watch (05:16)  Cast off the stops of the lug and hooked the tack.
+* Morning watch (05:17)  The Berry Head bearing SE by S, steady and closing: distant five cables.
+  Morning watch (05:17)  Leeway 11° to larboard.
+* Morning watch (05:17)  Set the lug.
+Advanced 120 ticks to Morning watch (05:18).
+
+>>> steer north
+steer north
+  Morning watch (05:18)  Order: steer north.
+  Morning watch (05:18)  Helm ordered: steer N (0°); N (0°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. All hands about ship.
+
+>>> tick 120
+tick 120
+* Morning watch (05:18)  All hands! (to tack ship)
+  Morning watch (05:18)  Ready about. Helm's a-lee; haul aft the lug sheet.
+  Morning watch (05:18)  All hands about ship.
+  Morning watch (05:18)  Leeway 13° to larboard.
+* Morning watch (05:18)  Tacked; trimmed on the larboard tack, heading NNE (27°), full and by.
+  Morning watch (05:18)  Piped down; the larboard watch has the deck.
+* Morning watch (05:19)  Sail ho! A cutter standing out from the land on the larboard bow, bearing NNW, distant two miles.
+  Morning watch (05:19)  Leeway 4° to starboard.
+Advanced 120 ticks to Morning watch (05:20).
+
+>>> the speed
+the speed
+  Morning watch (05:20)  The speed: 4 knots.
+
+>>> where am I
+where am I
+  Morning watch (05:20)  Where am i: in the Amazon's launch, 10 oars out, lying on their oars.
+
+>>> helm down
+helm down
+  Morning watch (05:20)  Order: helm down.
+  Morning watch (05:20)  Helm ordered: helm down; rudder hard over to windward (35° to larboard), her head coming up to the wind.
+
+>>> take in the lug
+take in the lug
+  Morning watch (05:20)  Order: take in the lug.
+
+>>> tick 30
+tick 30
+  Morning watch (05:20)  Only five hands to the lug; there are no more on deck.
+  Morning watch (05:20)  Hands to the lug halyard; lower away.
+  Morning watch (05:20)  Leeway 6° to starboard.
+Advanced 30 ticks to Morning watch (05:20).
+
+>>> unstep the mast
+unstep the mast
+  Morning watch (05:20)  Order not carried out ('unstep the mast'): The lug is set; take it in before the mast comes down.
+
+>>> tick 30
+tick 30
+  Morning watch (05:20)  Lowered the lug and its yard on deck.
+Advanced 30 ticks to Morning watch (05:21).
+
+>>> come alongside
+come alongside
+  Morning watch (05:21)  Order: come alongside.
+  Morning watch (05:21)  Pulling for the Amazon, a cable off; alongside, she is hoisted in.
+
+>>> tick 300
+tick 300
+  Morning watch (05:21)  Leeway 9° to starboard.
+* Morning watch (05:21)  Took in the lug; the yard is on deck.
+  Morning watch (05:22)  Leeway nil.
+  Morning watch (05:23)  The cutter right ahead, bearing NNW, standing to the southward (S by E), under plain sail, shows British colours, the red ensign.
+  Morning watch (05:23)  The glass on the cutter right ahead: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Morning watch (05:23)  The cutter right ahead bears down on us.
+* Morning watch (05:23)  Captain Bowen has left her: she is in her coxswain's charge.
+* Morning watch (05:23)  The captain has the command again; Mr Pearce gives it back.
+  Morning watch (05:24)  The boat right astern is out of sight.
+Advanced 300 ticks to Morning watch (05:26).
+
+>>> where am I
+where am I
+  Morning watch (05:26)  Where am i: aboard the Amazon, on the deck.
+
+>>> tick 300
+tick 300
+  Morning watch (05:28)  The glass on the cutter on the starboard bow: under way, running before it, under plain sail.
+  Morning watch (05:29)  The cutter on the starboard bow, bearing NNW, is the Torbay pilot's cutter, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 300 ticks to Morning watch (05:31).
+
+>>> where am I
+where am I
+  Morning watch (05:31)  Where am i: aboard the Amazon, on the deck.
+
+>>> the boat
+the boat
+  Morning watch (05:31)  The boat: the launch at the booms.
+
+>>> the ship
+the ship
+  Morning watch (05:31)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 264 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> the cable
+the cable
+  Morning watch (05:31)  The cable: 42 fathoms of the best bower's cable out, bar-taut, the strain 0.01 of the rating.
+
+>>> who has the deck
+who has the deck
+  Morning watch (05:31)  Who has the deck: no officer of the watch is stationed; the captain has the deck.
+
+>>> set the mizzen topsail
+set the mizzen topsail
+  Morning watch (05:31)  Order: set the mizzen topsail.
+
+>>> tick 60
+tick 60
+  Morning watch (05:31)  Hands aloft to loose the mizzen topsail.
+Advanced 60 ticks to Morning watch (05:32).

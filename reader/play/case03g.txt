@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/tender.yaml
+## the officer across, spoken to and looked for
+tick 300
+send the boat to the Raven with Mr Pearce
+tick 660
+tell Mr Pearce to shorten sail
+say to the first lieutenant: come home
+who has the deck
+where is the first lieutenant
+send for the first lieutenant
+send the boat to the Raven with Mr Pearce
+save /tmp/fs-mid-officer.json

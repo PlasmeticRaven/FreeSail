@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/tender.yaml
+## the second mate of two sent to another ship, not ashore
+tick 300
+send the boat to the Raven with Mr Morris
+tick 600
+where is Mr Morris
+tick 700
+send the boat to the Raven for Mr Morris
+tick 2600
+the boat
+where is Mr Morris

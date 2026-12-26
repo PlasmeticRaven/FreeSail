@@ -1,0 +1,6 @@
+#! --load /tmp/fs-mid-visitor.json
+where is Mr Wheeler
+the people
+send for Mr Wheeler
+tick 60
+the boat

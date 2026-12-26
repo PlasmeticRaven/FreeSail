@@ -1,0 +1,21 @@
+#! --scenario data/scenarios/tender.yaml
+## the player: home from the Raven under the lug, and told to come alongside with it set
+tick 300
+go to the boat
+come alongside the Raven
+tick 480
+go to the boat
+step the mast
+tick 60
+set the lug
+tick 120
+pull for the Amazon
+tick 60
+come alongside
+tick 900
+where am I
+take in the lug
+tick 60
+come alongside
+tick 900
+where am I

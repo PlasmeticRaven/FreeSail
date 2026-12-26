@@ -1,0 +1,7 @@
+#! --scenario data/scenarios/tender.yaml
+## one plain errand ashore: Mr Kemp
+tick 300
+send the boat ashore with Mr Kemp
+tick 4300
+the boat
+where is Mr Kemp

@@ -1,0 +1,91 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## one plain errand ashore: Mr Morris, and the word that might fetch him
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> send the boat ashore with Mr Morris
+send the boat ashore with Mr Morris
+  Morning watch (05:05)  Order: send the boat ashore with Mr Morris.
+
+>>> tick 1500
+tick 1500
+  Morning watch (05:05)  Away the launch's crew! Hoist out the launch.
+  Morning watch (05:09)  Pitching a little.
+* Morning watch (05:10)  The launch away for the quay at Brixham, for the prices and what news there is.
+  Morning watch (05:27)  The launch landed at the quay at Brixham.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 1500 ticks to Morning watch, 3 bells (05:30).
+
+>>> where is Mr Morris
+where is Mr Morris
+  Morning watch, 3 bells (05:30)  Where is Mr Morris: Mr Morris, in the boat.
+
+>>> tick 2800
+tick 2800
+  Morning watch (05:42)  The launch shoved off from the quay.
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+* Morning watch (05:59)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+  Morning watch (06:04)  The price list written up by the purser: the prices at Torbay brought off by the boat.
+* Morning watch (06:04)  The launch alongside from the shore and hoisted in.
+  Morning watch (06:04)  The purser's list of the prices at Torbay is aboard: fresh fish £10, cider £13, salt £25, coal £2 a ton, and the rest.
+  Morning watch (06:04)  The launch hoisted in.
+Advanced 2800 ticks to Morning watch (06:16).
+
+>>> the boat
+the boat
+  Morning watch (06:16)  The boat: the launch at the booms.
+
+>>> where is Mr Morris
+where is Mr Morris
+  Morning watch (06:16)  Where is Mr Morris: Mr Morris, in the boat.
+
+>>> send for Mr Morris
+send for Mr Morris
+  Morning watch (06:16)  Order not carried out ('send for Mr Morris'): Mr Morris is in the boat; he cannot be sent for.
+
+>>> send the boat ashore for Mr Morris
+send the boat ashore for Mr Morris
+  Morning watch (06:16)  Order: send the boat ashore for Mr Morris.
+
+>>> the people
+the people
+  Morning watch (06:16)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: in the boat. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.

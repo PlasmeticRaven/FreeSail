@@ -1,0 +1,27 @@
+#! --scenario data/scenarios/tender.yaml
+## our own captain seated: the visit whole, there and back by his own boat
+SEAT Tom captain
+tick 300
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=come alongside the Raven
+tick 420
+Tom: submit_order text=who is aboard
+tick 60
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=step the mast
+tick 60
+Tom: submit_order text=set the lug
+tick 120
+Tom: submit_order text=pull for the Amazon
+tick 60
+Tom: submit_order text=come alongside
+tick 900
+Tom: submit_order text=where am I
+tick 60
+Tom: submit_order text=the boat
+tick 60
+Tom: submit_order text=set the mizzen topsail
+tick 60
+the people

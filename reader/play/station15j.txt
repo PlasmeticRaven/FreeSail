@@ -1,0 +1,28 @@
+#! --scenario data/scenarios/tender.yaml
+## from the ship visited into his own boat, then 'come aboard', as the game's words offer it
+SEAT Tom captain of Raven
+tick 120
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=come alongside the Amazon
+tick 300
+the people
+where is Mr Powell
+send for Mr Powell
+Tom: submit_order text=who is aboard
+tick 60
+Tom: submit_order text=go to the boat
+tick 60
+where is Mr Powell
+Tom: submit_order text=come aboard
+tick 60
+Tom: submit_order text=the people
+tick 60
+tick 420
+Tom: submit_order text=where am I
+tick 60
+Tom: submit_order text=who is aboard
+tick 60
+Tom: submit_order text=heave to
+tick 60
+where is Mr Powell

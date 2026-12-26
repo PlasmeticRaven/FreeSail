@@ -1,0 +1,9 @@
+#! --scenario data/scenarios/tender.yaml
+## one errand, and a second officer refused while she is away
+tick 300
+send the boat ashore with Mr Morris
+send the boat ashore with Mr Ward
+tick 4500
+the boat
+where is Mr Morris
+where is Mr Ward

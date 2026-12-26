@@ -1,0 +1,58 @@
+#! --scenario data/scenarios/lesson-falmouth.yaml
+hold
+the port
+the boats
+tick 1800
+the port
+steer north
+tick 3000
+the port
+tick 1200
+the port
+the dangers
+hail the pilot
+tick 900
+take the pilot
+tick 900
+the port
+let the pilot take her in
+tick 1800
+the port
+tick 1800
+the port
+tick 900
+the port
+come to an anchor
+tick 900
+the anchor
+the port
+send Mr Pearce ashore
+tick 3600
+where is Mr Pearce
+send Mr Ward ashore in the boat
+tick 2400
+where is Mr Ward
+send for Mr Ward
+bring Mr Ward off
+send the boat for Mr Ward
+tick 5400
+where is Mr Ward
+land Mr Ward
+land Mr Ward at Falmouth
+send the boat ashore with Mr Ward to stay
+tick 6000
+where is Mr Ward
+the people
+the boat
+tick 3600
+where is Mr Ward
+send the boat ashore with Mr Morris
+tick 2400
+where is Mr Morris
+the boat
+tick 5400
+where is Mr Ward
+where is Mr Morris
+send for Mr Ward
+tick 300
+where is Mr Ward

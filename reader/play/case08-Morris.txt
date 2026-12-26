@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/tender.yaml
+## one plain errand ashore: Mr Morris, and the word that might fetch him
+tick 300
+send the boat ashore with Mr Morris
+tick 1500
+where is Mr Morris
+tick 2800
+the boat
+where is Mr Morris
+send for Mr Morris
+send the boat ashore for Mr Morris
+the people

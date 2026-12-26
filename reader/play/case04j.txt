@@ -1,0 +1,37 @@
+#! --scenario data/scenarios/tender.yaml
+## a visitor aboard, asked for; a save in the middle; and home
+tick 300
+go to the boat
+come alongside the Raven
+tick 240
+where is Mr Pearce
+where is Mr Wheeler
+go to the boat
+come alongside
+tick 400
+send for Mr Wheeler
+send the boat to the Raven for Mr Wheeler
+tick 840
+where is Mr Wheeler
+send for Mr Wheeler
+the people
+tick 780
+the boat
+where is Mr Wheeler
+send for Mr Wheeler
+tick 60
+where is Mr Wheeler
+where is the master
+save $TMP/mid.json
+save /tmp/fs-mid-visitor.json
+the people
+send the boat to the Raven with Mr Wheeler
+tick 120
+where is Mr Wheeler
+the people
+tick 2000
+where is Mr Wheeler
+the people
+replay $TMP/mid.json
+the people
+where is Mr Wheeler

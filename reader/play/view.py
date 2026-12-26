@@ -15,5 +15,5 @@ for b in blocks:
         rest = [x for x in rest if not noise.search(x) or x.startswith("!")]; n = len(rest)
         if n > keep: rest = rest[:keep] + ["   .. %d more" % (n - keep)]
     for x in rest:
-        x = re.sub(r"(Mr Kemp, boats).*?(Mr Ward)", r"\1..\2", x) if "The people: Captain" in x else x
+        x = re.sub(r"(Mr Harvey, master).*?(Sergeant Stewart)", r"\1..\2", x) if "The people: Captain" in x else x
         print(x[:700])

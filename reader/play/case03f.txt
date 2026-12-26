@@ -1,0 +1,23 @@
+#! --scenario data/scenarios/tender.yaml
+## the officer across: sent for, saved while he is there, and fetched
+tick 300
+send the boat to the Raven with Mr Pearce
+tick 60
+where is Mr Pearce
+send for Mr Pearce
+the people
+tick 600
+where is Mr Pearce
+send for Mr Pearce
+save $TMP/mid.json
+Mr Pearce, you have the deck
+tell Mr Pearce to shorten sail
+replay $TMP/mid.json
+where is Mr Pearce
+tick 700
+the boat
+send the boat to the Raven for Mr Pearce
+tick 2200
+the boat
+where is Mr Pearce
+send for Mr Pearce

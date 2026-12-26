@@ -1,0 +1,7 @@
+#! --load /tmp/fs-trunk-officer.json
+where is Mr Pearce
+the boat
+tick 700
+send the boat to the Raven for Mr Pearce
+tick 2200
+where is Mr Pearce

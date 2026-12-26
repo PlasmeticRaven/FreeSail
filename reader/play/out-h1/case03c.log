@@ -1,0 +1,115 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+## one letter, given into the officer's hand, and he is sent with it
+
+>>> write a letter to the captain of the Raven: "Weigh at six and follow me to Plymouth. Bowen."
+write a letter to the captain of the Raven: "Weigh at six and follow me to Plymouth. Bowen."
+  Morning watch (05:05)  The captain went below to his cabin; the deck is the officer of the watch's.
+  Morning watch (05:05)  Order: write a letter to the captain of the Raven.
+* Morning watch (05:05)  By the captain, in the cabin: wrote a letter to the captain of the Raven; the letter is in the captain's keeping.
+* Morning watch (05:05)  Your letter to the captain of the Raven, as written: "Weigh at six and follow me to Plymouth. Bowen."
+
+>>> tick 310
+tick 310
+  Morning watch (05:09)  Pitching a little.
+  Morning watch (05:10)  Captain Bowen is done with the writing, in the cabin.
+Advanced 310 ticks to Morning watch (05:10).
+
+>>> go on deck
+go on deck
+  Morning watch (05:10)  Order: go on deck.
+  Morning watch (05:10)  The captain came on deck.
+
+>>> give the letter to Mr Pearce
+give the letter to Mr Pearce
+  Morning watch (05:10)  Order: give the letter to Mr Pearce.
+* Morning watch (05:10)  By the captain, on the quarterdeck: gave the letter to Mr Pearce; the letter to the captain of the Raven is in Mr Pearce's keeping.
+
+>>> send the boat to the Raven with Mr Pearce
+send the boat to the Raven with Mr Pearce
+* Morning watch (05:10)  The launch away for the Raven with Mr Pearce; alongside her in some 8 minutes, back in some 22.
+  Morning watch (05:10)  Order: send the boat to the Raven with Mr Pearce.
+
+>>> tick 700
+tick 700
+  Morning watch (05:18)  The launch alongside the Raven.
+  Morning watch (05:18)  Mr Pearce went aboard the Raven.
+Advanced 700 ticks to Morning watch (05:21).
+
+>>> the people
+the people
+  Morning watch (05:21)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: aboard the Raven, on the quarterdeck, a letter to the captain of the Raven in his keeping. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> where is the letter
+where is the letter
+  Morning watch (05:21)  Order not carried out ('where is the letter'): Nobody aboard answers to 'the letter', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> hail the Raven: is Mr Pearce with you?
+hail the Raven: is Mr Pearce with you?
+* Morning watch (05:21)  Hailed a cutter by the trumpet: 'is Mr Pearce with you?'.
+* Morning watch (05:21)  A cutter answers the hail: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'.
+  Morning watch (05:21)  Order: hail the Raven: is Mr Pearce with you?.
+  Morning watch (05:21)  Hailed a cutter by the trumpet: 'is Mr Pearce with you?'. A cutter answers: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'
+
+>>> hail the Raven: have you my letter?
+hail the Raven: have you my letter?
+* Morning watch (05:21)  Hailed a cutter by the trumpet: 'have you my letter?'.
+* Morning watch (05:21)  A cutter answers the hail: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'.
+  Morning watch (05:21)  Order: hail the Raven: have you my letter?.
+  Morning watch (05:21)  Hailed a cutter by the trumpet: 'have you my letter?'. A cutter answers: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'
+
+## does she answer, or do it?
+
+>>> tick 600
+tick 600
+  Morning watch, 3 bells (05:30)  3 bells.
+* Morning watch (05:31)  The launch alongside from the Raven and hoisted in.
+Advanced 600 ticks to Morning watch (05:31).
+
+>>> the messages
+the messages
+  Morning watch (05:31)  Order not carried out ('the messages'): 'the messages' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> the letters
+the letters
+  Morning watch (05:31)  My keeping: You keep nothing, and nothing lies here.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:32).
