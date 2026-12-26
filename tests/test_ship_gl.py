@@ -234,12 +234,15 @@ def _game_answers(game):
 # the browser gives the page no animation frame, and the game's messages are handled a second and a
 # half after they come, so that she is not drawn yet when the opening first looks
 NO_FRAMES = """window.requestAnimationFrame = () => 0;
-const said = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
-Object.defineProperty(WebSocket.prototype, 'onmessage', {
+const said = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage');
+Object.defineProperty(Worker.prototype, 'onmessage', {
   set(handle) { said.set.call(this, (e) => setTimeout(() => handle(e), 1500)); },
 });"""
-# the game's messages come to the page and are never handled
-NOTHING_READ = """Object.defineProperty(WebSocket.prototype, 'onmessage', {set: () => {}});"""
+# the page's line opens, and the game's messages that come by it are never handled
+NOTHING_READ = """const said = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage');
+Object.defineProperty(Worker.prototype, 'onmessage', {
+  set(handle) { said.set.call(this, (e) => { if (e.data.open) handle(e); }); },
+});"""
 
 
 def test_a_page_the_browser_gives_no_animation_frames_still_opens(gl_browser, gl_game):
