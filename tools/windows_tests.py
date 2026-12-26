@@ -873,6 +873,15 @@ def _user() -> str:
     return os.environ.get("USERNAME") or os.environ.get("USER") or ""
 
 
+def python_note(theirs: str) -> str:
+    """The line for a PC whose Python is not the game's (the lead, 2026-12-26, on what the
+    owner's PC did: "have died", since it is not yet certain that the Python is the cause)."""
+    return (
+        f"The game is made for Python {theirs}. Under 3.12 test processes have died on the "
+        "owner's PC; one that dies is run again once, and is said."
+    )
+
+
 def _python_words(tree: Path) -> tuple[str, bool]:
     """This PC's Python, and whether GitHub's is another."""
     mine, theirs = ".".join(map(str, sys.version_info[:3])), github_python(tree)
@@ -916,10 +925,12 @@ def run_version(
             raise Refused(_wants(needs))
         env = reads_its_own_game(tree, environment(tree, own / "tmp", tests))
         python, other_python = _python_words(tree)
+        if other_python:
+            python += "\n  " + python_note(github_python(tree))
         into = out / time.strftime("%Y-%m-%d-%H%M%S")
         into.mkdir()
         scrub = Scrubber([tree, own, root], Path.home(), _user())
-        say(scrub(f"Testing {scrub.within(version)}, on Python {python}."))
+        say(scrub(f"Testing {scrub.within(version)}.\nPython: {python}"))
         say(
             f"{'The whole suite takes many hours' if whole else 'The fast tests may take hours'}. "
             f"{many} test files are run at a time, on {cores or 1} cores. Ctrl+C stops it."

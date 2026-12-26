@@ -60,7 +60,9 @@ py tools\windows_tests.py BRANCH-OR-COMMIT     another version, by its name on G
 
 It runs the fast tests that GitHub runs on Windows. **How long that takes on your PC is not known until a first run has told; it may be an hour or more.** (On GitHub's four cores it is about three hours in all.) Half of the PC's cores are used, and the first lines say how many test files that is at a time. Add `--whole` for the whole suite, which takes much longer.
 
-You may use the PC meanwhile, but a heavy game beside the tests will slow both. Ctrl+C stops it. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
+You may use the PC meanwhile, but a heavy game beside the tests will slow both. Ctrl+C stops it.
+
+The game is made for Python 3.11. Under another version the command says so and goes on; under 3.12, test processes have died on this PC, and one that dies is run again once and is said. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
 
 It ends with a few lines between two rules:
 

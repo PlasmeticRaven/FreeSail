@@ -347,7 +347,7 @@ def test_this_folder_as_it_stands(checkout):
     assert "(main), this folder as it stands\n" in short and "NOT COMMITTED" not in short
     assert "Passed: 1 (2 not run on this PC)\nFailed: 0\n" in short
     python = ".".join(map(str, sys.version_info[:3]))
-    assert f"\nPython: {python}" in short and f"on Python {python}" in said[0]
+    assert f"\nPython: {python}" in short and said[0].endswith(f"\nPython: {python}")
     assert "The picture's speed was not measured" in short
     assert "keep it here, and do not send it" in said[-1]
     _nothing_left(checkout)
@@ -527,7 +527,7 @@ def test_a_process_that_died_is_told_apart_from_a_test_that_failed(checkout, mon
     tests it had ended are not run again: `before` and the rest say so themselves."""
     short = _shaky(checkout, monkeypatch)
     assert short.startswith("FREESAIL WINDOWS TESTS: GREEN WITH NOTES\n")
-    assert "where GitHub's is 2.7\n" in short
+    assert "where GitHub's is 2.7\n  The game is made for Python 2.7. Under 3.12 " in short
     # test_good, before, dies (the second time), after, last
     assert "Passed: 5 (2 not run on this PC)\nFailed: 0\n" in short
     assert (
@@ -574,6 +574,12 @@ def test_what_fails_twice_beside_a_process_that_dies_twice(checkout, monkeypatch
 def test_a_test_known_to_want_githubs_python_is_red_for_any_other_reason(checkout, monkeypatch):
     short = _shaky(checkout, monkeypatch, words="the work is more than it was")
     assert "TESTS: RED\n" in short and "Failed: 1\n  tests/test_c.py::test_5_python\n" in short
+
+
+def test_another_python_than_the_games_is_said_with_what_it_has_done():
+    said = W.python_note("3.11")
+    assert said.startswith("The game is made for Python 3.11. Under 3.12 test processes have died")
+    assert "run again once, and is said" in said
 
 
 def test_the_tests_that_want_githubs_python_are_there_and_say_so():

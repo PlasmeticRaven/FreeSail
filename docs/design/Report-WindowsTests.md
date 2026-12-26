@@ -26,7 +26,7 @@ GitHub reads the switches from the workflow file of the branch it is started on:
 - **A process that died is told apart from a test that failed.** Each test is written down as it begins and as it ends. A process that died is run once more, by itself, for the tests it had not ended; the lead's words were that its file is run once more, and running again only what was left is the ships session's own way and shorter. A test that failed is run once more alone. A test whose hour ran out ends its process too, and is told as a test that failed.
 - **The result's three lists:** failed twice (RED); failed once and passed alone (GREEN WITH NOTES); the process died and the rest passed (said as the machine's, the colour unchanged). With more than sixty failed tests, the rest are not tried again, and are RED and said so.
 - **What was never run is counted.** Each process writes down which tests it collected, and the result has them beside those it can answer for. A difference is said ("66 tests were never run") and the whole is NOT FINISHED, neither green nor red; with a test failed twice beside it, RED, AND NOT FINISHED. That is what a process that dies twice comes to, and the test it died in is named as that and not as a failure.
-- **The PC's Python is said**, at the start and in the result, beside GitHub's where they differ.
+- **The PC's Python is said**, at the start and in the result, and where it is not GitHub's a line says that the game is made for 3.11, that test processes have died under 3.12 on the owner's PC (the ships session: three of seven in ninety seconds, none so far under 3.11.9 beside them; not yet certain), and that one that dies is run again. It goes on under the Python it has.
 - **Another version** is GitHub's as it is at that minute, in a git worktree in one folder beside the checkout, `NAME-windows-tests`, which also has the tests' temporary files. It is removed at the end, and one left by a run that was cut off is cleared by the next. A folder of that name that the tool did not make is refused and left. No branch or remote-tracking name of the checkout moves.
 - **It has that version's own game.** The owner's Python has the game installed from the checkout; a program that a test starts would have had that one. The tool asks which it gets, and puts the copy first where it must.
 - **It installs nothing.** A package that is missing, or a test tool that is not at the version's pin, is said before anything is run, with the one line that brings it.
@@ -39,6 +39,16 @@ GitHub reads the switches from the workflow file of the branch it is started on:
 ### Truth 7-284 and the PC's Python
 
 It is marked nowhere: no skip and no expected failure. Its own helper asserts Python 3.11, because its bounds are counts of that Python's own steps (carried fault 146, where the choice between a skip, a failure and new figures is the owner's). The test is not touched. The tool knows it by name and by those words: a failure in those words is listed as "Fails on this PC's Python only" and makes the result GREEN WITH NOTES; the same test failing for any other reason is RED. What it checks after that assertion is not checked on such a PC.
+
+### A Python of its own: proposed, not built
+
+`py -3.11` does not start on the owner's PC, which has 3.12.0 and a bare 3.11 that the launcher does not reach (the ships session, 26 December). The lead puts this to the owner:
+
+- **What it would do.** Once, at the first run: fetch a whole Python 3.11 into a folder of the command's own beside the checkout, install the tests' packages into it, and start itself again under it. Every later run would use the same folder, and make it anew when the pinned packages change. `py tools\windows_tests.py` stays the owner's command.
+- **Where from.** The game's Mac download already carries such a Python, python-build-standalone's, pinned by version and checksum in `tools/bundle.py`; its makers publish one for Windows. The Windows download's own (python.org's embeddable one) will not do: it ignores `PYTHONPATH`, by which the tests of another version have that version's game.
+- **The packages** would be `dev`, `server` and `agents`, by a lock file with a checksum for each, as the downloads have. Their Windows lock leaves out `dev`, so a second one is wanted.
+- **What it needs of the owner's PC:** the internet at the first run, room on the disk (not measured; some hundreds of megabytes by my guess), and the owner's leave, since it downloads and installs programs. It would touch no setting, no registry key and no other Python, and removing the folder removes it all.
+- **What it would settle:** whether the processes die by 3.12; and truth 7-284 would be checked there.
 
 ## C. The owner's page
 
@@ -64,4 +74,4 @@ In `test_workflows.py` one test held the Saturday schedule, the old matrix and t
 - **How long it takes on the owner's PC is not known.** The three Linux shards of the fast tier took 51, 45 and 86 minutes on GitHub on 26 December, about four tests at a time (3.8 by one shard's result file). Here all of them are run by one command.
 - **The whole of the fast tests, or `--whole`, by this command.** The trials were on some of the files.
 - **More than four at once.**
-- **Python 3.12.** The tool was tried on 3.11; the tests of the version's words use a made-up pair of versions.
+- **Python 3.12.** The tool was tried by me on 3.11; the tests of the version's words use a made-up pair of versions.
