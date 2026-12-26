@@ -44,8 +44,10 @@ the player's own), the person and the time a door has to come.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 from typing import Any
 
 __all__ = [
@@ -93,10 +95,16 @@ SEAT_FORM = (
 
 _SEAT = re.compile(
     r"^seat:\s*(?P<model>.+?)\s+as\s+(?P<who>.+?)\s+for\s+(?P<n>[\w-]+)\s+"
-    r"(?P<unit>samples?|hours?)(?P<codex>\s+via\s+codex)?"
+    r"(?P<unit>samples?|hours?)(?:\s+via\s+(?P<door>codex|claude))?"
     r"(?:\s*,?\s*within\s+(?P<within>.+?))?\s*\.?\s*$",
     re.I,
 )
+# The doors of a command-line agent a seat may be asked through (`via <door>`, package 148),
+# and the one at which a model with no consent on record may be asked for: its session opens
+# with the consent conversation in full, and the seat is admitted only on a yes (the owner,
+# 26 December 2026: "the consent can be completed by the director starting or the player").
+AGENT_DOORS = ("codex", "claude")
+CONSENT_AT_THE_START = "claude"
 _UNSEAT = re.compile(r"^unseat:\s*(?P<who>[^,:]+?)\s*(?:[,:]\s*(?P<note>.+?))?\s*$", re.I)
 _WITHIN = re.compile(
     r"^(?P<n>.+?)\s+(?P<unit>minutes?|hours?|glass(?:es)?|watch(?:es)?|days?)$", re.I
@@ -349,11 +357,14 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             why = adversarial_seat_why(world, early["vessel"], early["station"])
             if why:
                 raise _error(why)
+    door = (m.group("door") or "").lower()
     if played == "done":
         record = None  # held in play: the consent read then stands in the replay
+    elif door == CONSENT_AT_THE_START:
+        record = record_or_refusal(world, model)
     else:
         record = _consent_record(world, model)
-    if played != "done" and record is None:
+    if played != "done" and record is None and door != CONSENT_AT_THE_START:
         raise _error(
             f"No consent is on record for {model}; the consent step comes first, at a door."
         )
@@ -414,11 +425,19 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             seat["person"] = target["person"]
     if within is not None:
         seat["within"] = within
-    if m.group("codex"):
-        seat.update(door="codex", number=made + 1)
+    if door:
+        seat.update(door=door, number=made + 1)
     seats[key] = seat
     from freesail.world.hulls import world_of
 
+    if door == CONSENT_AT_THE_START and played != "done":
+        # an input of its own kind, which a build from before this door's seats does not know:
+        # such a build refuses the save in words (`core.replay.refuse_unknown`) where it would
+        # else have replayed the order to a refusal and another game. Nothing of a session, a
+        # program or an account is in it.
+        inputs = getattr(world_of(world), "inputs", None)
+        if inputs is not None:
+            inputs.append({"tick": world.clock.tick, "seat_door": _door_entry(key, seat)})
     world_of(world).director_seats_made = made + 1  # the World's (97)
     _log(world, f"The seat held: {seat_words(world, key, seat)} for {int(n):g} {unit}.")
     return _held_words(target, seat), {
@@ -428,6 +447,49 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         "budget": int(n),
         "unit": unit,
     }
+
+
+# What a director is told where a session is not started for a seat held because the model's
+# record, read again at the start, is no yes that stands (a no written after the order).
+NO_YES_WORDS = (
+    "The consent record for {model} is no yes that stands; the director seats no model whose "
+    "yes does not stand, and no session is started for it."
+)
+UNREADABLE_RECORD_WORDS = (
+    "A record in the consent folder cannot be read, so it cannot be said that {model} was never "
+    "asked, or what it answered. No seat is started for it at this door while that is so: the "
+    "record is the owner's to look at."
+)
+
+
+def record_or_refusal(world: Any, model: str) -> Any:
+    """The model's consent record for a seat at the door where a model never asked may be asked
+    for (`CONSENT_AT_THE_START`), or None where there is plainly none. Only a record that is
+    plainly ABSENT is opened by the owner's word: where no record of the model's can be read and
+    a file of the folder cannot be read as a record at all (its head is no record's, or the file
+    cannot be opened or decoded), the model may have answered there, and may have said no; the
+    seat is refused in words (the door's reader's note 4 on piece 1; the lead's ruling of 26
+    December 2026). The other doors are as they were: such a file is passed over by them."""
+    from freesail.agents import consent
+
+    folder = Path(getattr(world, "consent_records_dir", None) or consent.RECORDS_DIR)
+    unread = False
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.md")):
+            try:
+                with path.open(encoding="utf-8") as f:
+                    head = consent._HEADER.match(f.readline().rstrip("\n"))
+                json.loads(head.group(1)) if head else None
+            except (OSError, ValueError):  # a decoding error and a broken head are ValueErrors
+                head = None
+            unread = unread or head is None
+    try:
+        record = _consent_record(world, model)
+    except (OSError, ValueError):
+        record = None
+    if record is None and unread:
+        raise _error(UNREADABLE_RECORD_WORDS.format(model=model))
+    return record
 
 
 def _consent_record(world: Any, model: str) -> Any:
@@ -516,6 +578,15 @@ def _held_words(target: dict[str, Any], seat: dict[str, Any]) -> str:
         if within
         else ""
     )
+    if seat.get("door") == CONSENT_AT_THE_START:
+        return (
+            f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
+            f"for {int(n):g} {unit}; the harbour starts a fresh session of the second "
+            f"command-line agent for it, and gives it the game's bridge as a tool server. "
+            f"Where no consent is on record for the model the session opens with the consent "
+            f"conversation, which is not yours to speak in, and the seat is admitted on its yes. "
+            f"The budget starts at admission{lapse}."
+        )
     if seat.get("door") == "codex":
         return (
             f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
@@ -665,17 +736,28 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
     return None
 
 
-def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | None:
+def agent_reservation(
+    world: Any, ship: str, station: str, door: str = "codex"
+) -> dict[str, Any] | None:
     """The seat held at this station for a command-line agent's session (`seat: ... via
-    codex`), if any: its door is the harbour's own launch, by the seat's number."""
+    <door>`), if any: its door is the harbour's own launch, by the seat's number."""
     return next(
         (
             seat
             for key, seat in _seats(world).items()
-            if seat.get("door") == "codex" and _where(key, seat) == (ship, station)
+            if seat.get("door") == door and _where(key, seat) == (ship, station)
         ),
         None,
     )
+
+
+def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | None:
+    """`agent_reservation` for the first command-line door."""
+    return agent_reservation(world, ship, station, "codex")
+
+
+def _door_entry(key: str, seat: dict[str, Any]) -> dict[str, Any]:
+    return {"seat": key, "door": str(seat.get("door") or ""), "number": int(seat["number"])}
 
 
 def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
