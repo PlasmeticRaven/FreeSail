@@ -42,9 +42,11 @@ def _his_ship_and_he_away(*first: str, at: Any = None) -> tuple[Any, Any, Harnes
         f'ship: a merchant brig "X" of Britain at {int(lat)} {lat % 1 * 60:.2f} N '
         f"{int(lon)} {lon % 1 * 60:.2f} W, bound for Falmouth, intent: bound for Falmouth"
     )
-    w.run(60)
+    # (her lookout makes the frigate out, and the boat goes to her as she is seen: her name is not
+    # had on the brig's deck, and by package 148's rule a model's order may not use it)
+    w.run(120)
     x = w.vessels.find("X").crew
-    orders = [*first, "send the boat to the Amazon with the captain"]
+    orders = [*first, "send the boat to the frigate with the captain"]
 
     def gives(_last: Any, _turns: Any) -> Reply:
         if not orders:
@@ -302,7 +304,7 @@ def test_fault_439_at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone()
 
     w, lynx = at_falmouth()
     policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
-    order = call("submit_order", text="send the boat to the Amazon with the captain")
+    order = call("submit_order", text="send the boat to the frigate with the captain")
     sent = [Reply(calls=[order])]
     model = Fake([lambda last, turns: sent.pop() if sent else BELLS], loop=True)
     h = Harness(lynx, captain_station(policy, world=lynx), model)
