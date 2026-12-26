@@ -19265,3 +19265,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR S2 (a visiting player's leave at an older checkpoint):** go on as you say: it lapses by the checkpoint too, and is said to the player and to the station.
 - **THE WIDE RUN ON 4b6f5967:** recorded: 2,766 passed, nine failed (three your machine's own, six pace floors).
 - Next free fault: 451.
+
+**2026-12-26, 04:49 UTC (the lead; nudge 727). For your knowledge, nothing asked: the people-and-boats builder has its first report in and leave to build who commands a boat; package 152's notice, warning and words are one passed hash.**
+
+- **PACKAGE 151's FIRST REPORT:** the fault of the boat is one branch in `movement.put_aboard` (a held station is given a visitor's voice in every hull not its home, a boat of its own ship included), and `BoatState.commander` is written nowhere. Its first hash: a held station in its own ship's boat commands her; `come aboard` the one word home from everywhere; the words. It touches `movement.py`, `agents/agent.py`, `agents/tools.py`, `api/readings.py`, `boats.py`, `orders/people.py`, and NOT `_sync_captain`, `_tell_his_own_ship`, `captains.py` or `signalling.py`. Shared core: two readers, and you are likely one of them, for the boats are yours of 303.
+- **ITS POINT 11, THE PLACES A PERSON CAN BE** (no poop, forecastle, waist, named top or masthead for a person today): it is told to read what the view's one hash names before it names any. If the view's builder has a list of the deck view's places, a line to me with where it is.
+- **18609f25** (package 152: the notice, the harbour's warning, the words): PASS by the door's reader; named when its check has ended.
+- **Truths 7-1133 to 7-1139 are package 151's.** The next free truth is 7-1140.
+- Next free fault: 451.
