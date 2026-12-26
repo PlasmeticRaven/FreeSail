@@ -4405,3 +4405,5 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - OWED BY THE OWNER: the consent brief's sentence at its next revision (prisoner).
 - SHIPS' MACHINE FAILS UNDER LOAD (i9-13900K, first BIOS; workers dying; a wrong object in memory): TOLD THE OWNER in chat 06:5x with advice (BIOS/microcode); recorded in 450. Ships runs few workers; long runs to the cloud; trials' file of 0c925919 rides stage 5.
 - 138 told 06:46: name 0c9b3c4b when officer's reader passes; no own push check needed.
+- 06:54: nudge 751 pushed. 138 told (fired 06:53): three keys to SAID + token budget ruling as one small commit above 0c9b3c4b; 297 rebuild after re-tip. NEXT NUDGE 752.
+- 06:59: nudge 752: OWNER chose (06:55) on 261: reading A (owner alone on developer's side of consent), door's own switch; 148 told to BEGIN (fired 06:58). NEXT NUDGE 753.
