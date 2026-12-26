@@ -4391,3 +4391,7 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 06:24: nudge 744 pushed. Ships PASSED 134's pins (limit: Linux figures by stage's run) -> 854cb795 for STAGE 5 when 51906126305 read. 138 told to commit above 31e59458 (fired 06:23). NEXT NUDGE 745.
 - 06:28: 138 pushed 0c9b3c4b (one commit above 31e59458; rulings+guard, pencil, file not understood, report sentence, truth 7-1140; 16 tests, 6 fail on 31e59458; 468 left). NOT NAMED (will dispatch its check with Windows by hand after 51905374476 ends). DELTA SENT 06:28 to officer's reader + door's reader. Record in nudge 745.
 - 06:29: nudge 745 pushed. 152 NAMED 18609f25 (check 51899776543 read: 4394/5094/4133, 13,766) -> STAGE 5. NEXT NUDGE 746.
+- 06:36: nudge 746 pushed. NEXT NUDGE 747; NEXT FREE FAULT 470; NEXT FREE TRUTH 7-1141.
+- 0c925919 (leave, above 9743912b): delta with play reader + 138 (fired 06:35). 469 numbered.
+- Index drafter asked 06:33 for docs/dev/OwnerQuestions-2026-12-26.md on claude/closeout-owner-questions (29 questions checked vs record, sittings of ~9; I fill "The lead's advice"). Close-out drafter session ARCHIVED.
+- Check-in armed 07:06 (trig_014ujL6TstKWcWymEXutVfGr).
