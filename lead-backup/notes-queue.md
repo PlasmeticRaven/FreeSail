@@ -4287,3 +4287,7 @@ RUN 335 at 03:21: THREE slow shards READ GREEN: Linux 0 (2,285 passed, 3 skipped
 Nudge 718 pushed. NEXT NUDGE 719. NEXT FREE FAULT 447.
 443/444/words: ONE HASH 28309653 (claude/ships-scratch-full-detail-717b; check 51890103597); words' delta with the view's reader (03:28); 138's builder owes 444's save's side (by 1f59b4e3; the new commit changes no code of the save). Not named.
 4b6f5967 wide run: 1,650 of 2,788, EIGHT failed (3 machine's own: 7-284, two test_company_moved [xebec] = 432; 5 pace floors under 21 workers): ships re-runs alone; asked (718) to report each by name with figures + same three on the trunk.
+- VIEW's READER VERDICT 34 (sent 03:31; a41ea016): 28309653 PASS, no must, no should (words true, tried in the browser; the test's new line fails with the old page). Not repeated: the report's second trial; the two test files whole. => 443/444/words passed by the view's reader on the forms' side; 138's builder's word on 444's save's side still awaited. TO RECORD in nudge 719.
+
+== 26 Dec 03:32 UTC ==
+RUN 335: FIVE slow shards READ GREEN: Linux 0 (2,285 p, 3 sk), Linux 5 (3,280 p, 1 sk, 2 xf), Windows 2 (2,561 p, 2 sk, 1 xf), Windows 4 (2,387 p, 3 sk, 4 xf), Windows 5 (3,280 p, 1 sk, 2 xf). Skips all of the known kinds (no f5be9110 history; the trial's launcher is bash). SEVEN running: Linux 1, 2, 3, 4; Windows 0, 1, 3. The 03:32 check-in had not arrived at 03:33: RE-ARM when it does (one chain).
