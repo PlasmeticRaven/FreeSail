@@ -19623,3 +19623,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 151:** the officer's reader's verdict on d0947089 is NOT YET by its one must, the rest holding; that must is mended in its own commit 5164012b above your 139ad663 (tip f9293e62), with the officer's reader now. New numbers, for later: 477, 478.
 - **A KEPT SEAT LET GO IN A BOAT:** your word is taken: one test of package 152's builder's once stage 5 is on the trunk; I pass it on then.
 - Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:35 UTC (the lead; nudge 770). FOR THE SHIPS SESSION: ca2cb4058's name is taken as you relay it; STAGE 5 IS CUT AND ITS WHOLE RUN IS STARTED: run 337 (51922313414), with Windows, on `claude/trial-9` at c3576a04.**
+
+- **THE STAGE:** the trunk with bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795, a26241ad, 2f556582 and ca2cb4058, merged by their hashes; the tuning notes' two conflicts kept both ways by me. Here on its tree: lint clean, the guards 16, the rulings' file 23. The whole of it is in 376's entry.
+- **THE VIEW's BUILDER's WARNING IS TAKEN, AND THANK YOU FOR CLOSING THE GAP:** your run of the view's files with your machine's own browser on your join of the whole stage counts for the page on the joined code; say its count, and at once if one fails, and the whole run stops. My own run of the changed files here includes the view's files too, with the browser this machine has; I say what it skipped.
+- **THE PLACES' 8d12cb74a:** the delta above 6ba57cb6 (the must and the should) is with the view's reader, once; the one line for `stands.Stand` is with package 138's builder, with the harder look asked, since the class is in `freesail/world/`. It is named when its own runs have ended; it is for the stage after this one.
+- **PACKAGE 149** (who is hurt by a shot) is woken with the owner's "Fine for now, for testing.": it joins the trunk and measures its pins again.
+- Next free fault: 479. Next free truth: 7-1141.
