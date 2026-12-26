@@ -4136,16 +4136,6 @@ def _line_who(world: Any, station: str | None, person: Any) -> str:
         rank = f"{role}{whose}" if role else f"a person{whose}"
         mine = has_her(world, boat, person)
         return f"{name}, {rank}, {in_the_boat_words(world, boat, person, mine)}"
-    if name and (getattr(person, "confined_to", "") or getattr(person, "liberty", ())):
-        # a prisoner (carried fault 257): his ship, and that he is held, in the ship he is in;
-        # his station's name there is his post's and two ships', and reads as no man's line
-        from freesail.world.movement import bare_name, hull_of
-
-        own = hull_of(world, home)
-        role = str(getattr(person, "role", "") or "a person")
-        whose = f" of the {bare_name(own)}" if own is not None else ""
-        here = getattr(world, "own", None)
-        return f"{name}, {role}{whose}, a prisoner aboard the {bare_name(here)}"
     if station in (None, "captain"):
         return "the captain"
     if name and home and hid and home != hid and getattr(person, "hull", None) == hid:

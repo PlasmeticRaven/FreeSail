@@ -868,30 +868,6 @@ VISITOR_DOMAIN = dataclasses.replace(
     words=VISITOR_DOMAIN_WORDS,
 )
 
-# A prisoner's domain (carried fault 257; the owner's note 3 of 24 December 2026: "Stations should
-# not be stood down when taken prisoner. Durability of people and stations."): one whose ship is
-# taken keeps his station, a voice with a passenger's reach where his captor holds him. He reads
-# what a man confined where he is could read, speaks and is spoken to, and gives no order.
-PRISONER_DOMAIN_WORDS = (
-    "You are a prisoner: your ship is taken, and your station has gone with your person into "
-    "your captor's hands. You have a passenger's reach where you are confined: you read what a "
-    "man held there could read ('where am I' says where you are and how you are held), speak "
-    "and ask by the conversation ('say <words>', 'ask the <station> ...'), go where your parole "
-    "gives you liberty, keep your journal, and may leave the station at any time. You give no "
-    "order of any ship. You leave your captor where he lands you, by a cartel, by an exchange, "
-    "or when your ship is retaken; no word of your own frees you. There is no deck at this "
-    "station and nothing gives or takes one."
-)
-_PRISONER = (
-    "a prisoner gives no order of any ship (he may speak, go where his parole gives him "
-    "liberty, and leave the station)"
-)
-PRISONER_DOMAIN = dataclasses.replace(
-    PASSENGER_DOMAIN,
-    refused=tuple((key, _PRISONER) for key, _why in PASSENGER_DOMAIN.refused),
-    words=PRISONER_DOMAIN_WORDS,
-)
-
 # The domain of one who commands his own ship's boat (carried fault 167; `docs/design/
 # Design-BoatAndPersonAboard.md` §2: "in his own ship's boat he is her commander: the senior
 # officer in a boat has her ... every order of the boat's his"; Luce 1866, 'Boats'). The
@@ -2633,8 +2609,6 @@ def station_title_words(station: Station) -> str:
         return "a visitor aboard another ship"
     if station.domain == BOAT_DOMAIN:
         return "the officer who commands his own ship's boat"
-    if station.domain == PRISONER_DOMAIN:
-        return "a prisoner in his captor's hands"
     if station.brief.startswith("You are the voice of "):  # `seats.VOICE_BRIEF`
         return "the voice of a person"
     return "a passenger"

@@ -435,7 +435,7 @@ def _draw_prize_crew(captor_hull: Any, n: int, party: list[Sailor] | None) -> li
     return draw(captor_hull, n, party)
 
 
-def _confine_people(hull: Any, tick: int, captor: str = "") -> dict[str, str]:
+def _confine_people(hull: Any, tick: int) -> dict[str, str]:
     """Her named few confined by the custom: the officers to the cabin (their parole not yet
     asked), the people to the hold; their stations unbound by the handover's rule. Returns
     the parole record's start."""
@@ -457,8 +457,6 @@ def _confine_people(hull: Any, tick: int, captor: str = "") -> dict[str, str]:
             parole[p.name] = "not asked"
     stations = getattr(hull, "stations", None)
     if stations is not None:
-        from freesail.world.movement import made_prisoner
-
         for name in list(stations.names()):
             try:
                 holder = stations.holder(name)
@@ -466,9 +464,6 @@ def _confine_people(hull: Any, tick: int, captor: str = "") -> dict[str, str]:
                 holder = None
             if holder is None or not getattr(holder, "confined_to", ""):
                 continue
-            # a model's station goes with its person, a prisoner's from here (carried fault 257):
-            # her captain's too, which was left at the station the prize master is bound to below
-            made_prisoner(getattr(hull, "world", hull), hull, holder, captor)
             if name == "captain":
                 continue  # bound to the prize master below
             try:
@@ -756,8 +751,7 @@ def possess(
             prize_hull.ship.extra["prisoners"] = Prisoners(
                 crew=old_crew, nation=nation_was, since=tick, parole={}
             )
-            by = f"The {str(getattr(captor, 'name', '') or 'captor').removeprefix('the ')}"
-            prize_hull.ship.extra["prisoners"].parole = _confine_people(prize_hull, tick, by)
+            prize_hull.ship.extra["prisoners"].parole = _confine_people(prize_hull, tick)
         from freesail.world.court import record_loss
 
         record_loss(world, prize_hull, record)  # the loss in her captain's record (§7)
@@ -1226,7 +1220,6 @@ def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
     master_id = str(rec.get("master_id") or "")
     registry = getattr(world, "registry", None)
     master = None
-    freed: list[Any] = []
     vessel = getattr(hull, "vessel", None)
     if vessel is not None:
         master_ours_again(world, vessel)  # one out of her is no prisoner in her
@@ -1236,7 +1229,6 @@ def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
             continue
         if str(getattr(p, "hull", "") or "") == hid:
             p.confined_to = ""
-            freed.append(p)
     people.command_passed_to = None
     stations = getattr(hull, "stations", None)
     if master is not None:
@@ -1258,11 +1250,6 @@ def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
                 stations.bind("captain", captain, quiet=True)
         except Exception:  # noqa: BLE001
             pass
-    # the stations that went with their persons into captivity are their own again (fault 257)
-    from freesail.world.movement import freed_in_her
-
-    for p in freed:
-        freed_in_her(world, hull, p)
 
 
 # -- burning and scuttling -------------------------------------------------------------------
