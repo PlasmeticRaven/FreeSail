@@ -2967,3 +2967,54 @@ def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_pl
     ]
     assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
     assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
+
+
+# The anchorages where a merchant brig does not float on her whole circle, each with the reason: a
+# cove or a basin that the chart has not the shape of; modern works on the period's water (carried
+# faults 99 and 339); rivers and harbours as shallow as that; and roads whose marks go with the
+# depth sweep (carried fault 359's share of the chart).
+SWINGS_FOUL = {
+    "arrecife": "a harbour within a ridge of rocks, where the chart has the modern port's land",
+    "djidjelli": "the modern moles",
+    "ustica": "a cove a tenth of a mile wide, which the chart has not",
+    "genoa": "the modern port",
+    "palermo": "the modern port",
+    "palma": "the modern port",
+    "oporto": "a river",
+    "paimboeuf": "a river that has silted",
+    "poole": "a shallow harbour",
+    "collo": "the depth sweep",
+    "morlaix": "the depth sweep",
+    "san-sebastian-de-la-gomera": "the depth sweep",
+    "santa-cruz-de-tenerife": "the depth sweep",
+}
+
+
+def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_named():
+    """A mark for an anchorage was put, by an old rule, in the nearest water of half its pilot's
+    depth: at sixteen ports within a ship's own swing of the shore, and at four (Bougie, Lisbon,
+    Palermo, Arrecife) a captain who started from his anchorage was aground in five minutes
+    (carried fault 352). So a merchant brig let go at the mark of each port's anchorage floats on
+    her whole circle at the lowest of the tide, by the rule that lays up a hull
+    (`regimes.floats_on_her_circle`); and the ports where she does not are named with the reason,
+    and no other is let go. The list is exact: a port that is mended is taken off."""
+    from freesail.world import regimes
+    from freesail.world.chart import load_chart
+    from freesail.world.ports import load_port, port_files
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml")
+    foul = {
+        key
+        for key, path in port_files().items()
+        if not regimes.floats_on_her_circle(
+            chart, tide, load_port(path, chart).anchorage.position, brig
+        )
+    }
+    assert foul == set(SWINGS_FOUL), (
+        "foul and not named:",
+        sorted(foul - set(SWINGS_FOUL)),
+        "named and clear, take it off:",
+        sorted(set(SWINGS_FOUL) - foul),
+    )

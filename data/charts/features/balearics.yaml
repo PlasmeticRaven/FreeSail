@@ -77,9 +77,9 @@ features:
   lon_deg: 1.444
   height_m: 0
   depth_fathoms: 6.9
-  bottom: unstated; the best berth in 7 or 8 brazas
-  source: 'Tofiño 1787, ''Entrada en el puerto de Iviza'', pp. 181 to 182: steer for the middle of the mouth, leaving Isla Grosa and Botafuego to starboard and Punta Ratyada and the Isla Negra to port, and in 7 or 8 brazas, which is the best, let go, the best bower to the SW, keeping nearer Isla Plana than the city, so as to give the end of a cable or hawser to it in hard easterly winds; in winter, when the N and NW blow hard, back the NE anchor, for they drag easily; the entry not to be attempted by night without much practice; Purdy 1826, p. 33, the same in English (''7 or 6 1/2 fathoms'')'
-  says: Anchored in the harbour of Iviza in seven brazas, nearer Isla Plana than the town, the best bower to the south-west and a hawser ready for the island.
+  bottom: oozy mud
+  source: 'Tofiño 1787, ''Entrada en el puerto de Iviza'', pp. 181 to 182: steer for the middle of the mouth, leaving Isla Grosa and Botafuego to starboard and Punta Ratyada and the Isla Negra to port, and in 7 or 8 brazas, which is the best, let go, the best bower to the SW, keeping nearer Isla Plana than the city, so as to give the end of a cable or hawser to it in hard easterly winds; in winter, when the N and NW blow hard, back the NE anchor, for they drag easily; the entry not to be attempted by night without much practice; Purdy 1826, p. 33, the same in English (''7 or 6 1/2 fathoms''); Michelot 1715 on the port of Ivica: very large, ''but the Ground is all Owzy Mudd'', the place to anchor near the island'
+  says: Anchored in the harbour of Iviza in seven or eight brazas, nearer Isla Plana than the town, the best bower to the south-west and a hawser ready for the island.
   fix: FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms)
 - id: ivica-harbour-offing
   kind: road
@@ -314,10 +314,9 @@ features:
   lon_deg: 2.383
   height_m: 0
   depth_fathoms: 4.6
-  bottom: unstated
   source: 'Tofiño 1787, ''Puerto de Andrache'', p. 190: coasting the Mola of Andrache on its north side the port, its mouth about 3 cables wide with 7 brazas, roomy but inconvenient for large ships, for the depth falls quickly to 5, 3 and 2 1/2; it may shelter two or three of middling size and many small; open to W and SW, which send in much sea, when lie as close to the north shore as may be with a cable ashore; Purdy 1826, p. 38'
-  says: 'The haven of Andrache, seven brazas at its mouth shoaling fast within: room for two or three vessels of middling size, close under the north shore with a cable ashore in a westerly.'
-  fix: FROM MEMORY, within the mouth; 5 brazas (4.6 fathoms)
+  says: 'The haven of Andrache, seven brazas at its mouth and, a little within, five brazas, shoaling fast: room for two or three vessels of middling size, close under the north shore with a cable ashore in a westerly.'
+  fix: FROM MEMORY, within the mouth; 5 brazas (4.6 fathoms); the ground given by none of the pilots read (Tofiño, Purdy 1826, Norie 1831)
 - id: cala-figuera-tower
   kind: tower
   name: the tower of Cape Cala Figuera
@@ -468,8 +467,8 @@ features:
   lon_deg: 3.2129
   height_m: 0
   depth_fathoms: 5.0
-  bottom: unstated
-  source: 'Tofiño 1787, ''Puerto Pera'', pp. 204 to 205: a mile and a half SW of Cala Longa, its mouth to the S less than a cable wide, its points clean with 6 brazas close; for a large vessel anchor before the cave on the east shore called Cova Figuera in 5 or 6 brazas, a small one off the cave and no further, for the bottom falls suddenly from 3 brazas to 1; a frigate or xebec moors two ways, a cable to the west shore and anchor to the east; one or two only; known by a square high little castle like a tower on the SW shore within the points, the only one of its make on the coast; dangerous in a gale for its narrow mouth and the backwash; the SE and S the worst winds'
+  bottom: ooze
+  source: 'Tofiño 1787, ''Puerto Pera'', pp. 204 to 205: a mile and a half SW of Cala Longa, its mouth to the S less than a cable wide, its points clean with 6 brazas close; for a large vessel anchor before the cave on the east shore called Cova Figuera in 5 or 6 brazas, a small one off the cave and no further, for the bottom falls suddenly from 3 brazas to 1; a frigate or xebec moors two ways, a cable to the west shore and anchor to the east; one or two only; known by a square high little castle like a tower on the SW shore within the points, the only one of its make on the coast; dangerous in a gale for its narrow mouth and the backwash; the SE and S the worst winds; Purdy 1826, the note on Port Petro: 9 to 13 fathoms in the middle, 3 or 4 where a ship moors with a cable to the shore, ''on oazy ground'''
   says: 'Port Petro, its narrow mouth known by the square tower within the points: room for one or two frigates moored before the Cova Figuera in five or six brazas.'
   fix: FROM MEMORY, within the mouth short of the cave; 5 1/2 brazas (5.0 fathoms); moved 75 m to the nearest water of the tiles holding half the pilot's depth (4.6 m)
 - id: porto-colom
@@ -480,10 +479,9 @@ features:
   lon_deg: 3.269
   height_m: 0
   depth_fathoms: 2.0
-  bottom: unstated
   source: 'Tofiño 1787, ''Puerto de Colon'', p. 203: its mouth 70 brazas wide with depth enough, but a cable and a half within it shoals suddenly, so that every vessel drawing 10 to 12 feet must anchor where the SW, S and SE send in much sea; one drawing less may go further west into a deep bay of no more than 9 feet, sheltered from all wind and sea; on the NE point a tower, the only one hereabout, the mark to know it; that point steep-to, 10 brazas close'
   says: 'Port Colon, known by the tower on its north-east point: fit only for vessels drawing under twelve feet.'
-  fix: FROM MEMORY, a cable and a half within the mouth; the depth there unstated, 2 fathoms JUDGEMENT from his draughts (10 to 12 feet); moved 25 m to the nearest water of the tiles holding half the pilot's depth (1.8 m)
+  fix: FROM MEMORY, a cable and a half within the mouth; the depth there unstated, 2 fathoms JUDGEMENT from his draughts (10 to 12 feet); moved 25 m to the nearest water of the tiles holding half the pilot's depth (1.8 m); the ground given by none of the pilots read (Tofiño, Purdy 1826)
 - id: cape-pera
   kind: headland
   name: Cape Pera
@@ -733,7 +731,7 @@ features:
   depth_fathoms: 6.9
   bottom: good quality
   source: 'Tofiño 1787, p. 212: past the Isla del Rey and the islet one may go on within, close to either shore at half a cable without fear, till abreast of and on the south side of the island of the Machina de Arbolar, or of the Arsenal that follows it, to which it is joined by a bridge at its NW, where anchor in 7 or 8 brazas of good quality and moor NE and SW; Grasset 1807, p. 124 (the same, mooring ''N.E. et S.O.''); Purdy 1826, p. 43 (''in from 5 to 6 1/2 fathoms, good ground, and moor E.N.E. and W.S.W.''); Vargas Ponce 1787, p. 117: opposite the city the fine Arsenal, before it an almost circular islet, once a useless rock, built up by the English'
-  says: Anchored off the Arsenal of Mahon, south of the masting island, in seven brazas good ground; moored north-east and south-west.
+  says: Anchored off the Arsenal of Mahon, south of the masting island, in seven or eight brazas, good ground; moored north-east and south-west.
   fix: FROM MEMORY, south of Illa Pinto; 7 1/2 brazas (6.9 fathoms); placed by hand on the tiles' harbour by Tofiño 1787's plan of the entry (pp. 211 to 213), the grid's inlet and its cross-sections (EMODnet's cells some 115 m, the harbour's islands smoothed into shoals); the hand placing then moved 680 m east to the grid's channel holding Tofiño's 7 or 8 brazas (13 to 16 m), still south of the arsenal's island
 - id: georgetown
   kind: town
@@ -783,10 +781,10 @@ features:
   lon_deg: 4.136
   height_m: 0
   depth_fathoms: 9.1
-  bottom: unstated by Tofiño; 'mud and weeds' within cannon-shot of the fort (Purdy)
+  bottom: mud and weeds
   source: 'Tofiño 1787, ''Puerto Fornells'', p. 217: exceedingly sheltered and roomy for every class and number; its mouth narrow but clean with 17 to 20 brazas; nothing to guard against but what is seen, but entering with N to NE winds carry a press of sail through the gusts, now free now scant, abreast of the Mola; ships of the line commonly anchor off the castle on the west shore (as the town is) in 8 to 12 brazas, mooring E and W, for the N is the on-shore wind; Purdy 1826, pp. 45 to 46: the same, and ''you may also anchor within a cannon-shot of the fort, in from 4 to 6 fathoms, on mud and weeds''; 7 fathoms as high as the islands on the eastern side, which side has rocky bottom; several dangerous shoals in the harbour, so that strangers should have a pilot'
   says: Anchored in Fornells off the castle in ten brazas, moored east and west, landlocked from every wind.
-  fix: FROM MEMORY, off the town and castle; 10 brazas (9.1 fathoms), the middle of his 8 to 12
+  fix: FROM MEMORY, off the town and castle; 10 brazas (9.1 fathoms), the middle of his 8 to 12; the ground is Purdy's, within a cannon-shot of the fort, Tofiño giving none
 - id: cape-cavalleria
   kind: headland
   name: Cape Caballeria or Naucelles

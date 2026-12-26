@@ -1185,6 +1185,29 @@ def _captor_vessel(world: Any, rec: dict[str, Any]) -> Any:
     return sea.get(str(rec.get("captor") or "")) if sea is not None else None
 
 
+def master_ours_again(world: Any, prize: Any) -> Any:
+    """A prize's end, by whatever road (burnt, retaken, lost, sentenced and gone): her master who is
+    out of her is of the ship he came from again, wherever he is, and his seat with him (the
+    lead's nudge 559). One aboard her is the road's own to bring home, or a prisoner in her.
+    Returns him; None where there is none such."""
+    from freesail.world.movement import seat_of_a_prize_gone
+
+    rec = record_of(prize) or {}
+    hid, home = str(prize.id), str(rec.get("master_home") or rec.get("captor") or "")
+    registry = getattr(world, "registry", None)
+    if registry is None or not rec.get("master") or not home or home == hid:
+        return None
+    for p in registry.persons():
+        if p.name != rec["master"] or str(p.home or "") != hid or str(p.hull or "") == hid:
+            continue
+        if getattr(p, "dead", False):
+            return None
+        registry.rehome(p, home)
+        seat_of_a_prize_gone(world, p)
+        return p
+    return None
+
+
 def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
     """Her named few unconfined and her stations hers again; the prize master a prisoner in
     her cabin, his station stood down by the handover's rule, rehomed to his ship."""
@@ -1197,6 +1220,9 @@ def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
     master_id = str(rec.get("master_id") or "")
     registry = getattr(world, "registry", None)
     master = None
+    vessel = getattr(hull, "vessel", None)
+    if vessel is not None:
+        master_ours_again(world, vessel)  # one out of her is no prisoner in her
     for p in list(people.people):
         if p.id == master_id and p.name == rec.get("master"):
             master = p
@@ -1286,6 +1312,7 @@ def burn(world: Any, captor: Any, prize: Any, *, how: str = "burnt", said: bool 
             back.sailors.extend(men)
             back.reindex()
         taken = int(rec.get("prisoners", 0))
+    master_ours_again(world, prize)  # where he was out of her
     rec["manned"] = False
     rec["fate"] = (how, tick)
     prize.prize = rec
