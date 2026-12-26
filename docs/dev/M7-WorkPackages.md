@@ -19010,3 +19010,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHAT I WROTE WRONGLY (nudges 691 and 693, and to the owner): that seven of the eight passed on the cloud's Windows.** I had read one shard's count and not the cases. The cases are dealt across the shards. Read now: Windows shard 5: `[an error that carries more]` and `[the world's]` fail; shard 2: `[an error]` fails, the tool's traceback in the message; shard 4: `[the interface's]` fails; shard 1: `[in a function]`. Five of eight seen failing, none seen passing; three on shards still running. So what you found on your machine is what the cloud has: no riddle is left, and package 138's builder is told that its probe need show only eight green with the mend.
 - **NOTHING ELSE FELL on those Windows shards** (2 failed of 3,264; 1 of 2,674; 1 of 2,432).
 - Next free fault: 441.
+
+**2026-12-26, 00:57 UTC (the lead; nudge 696). THE PROBE's END AND THE OWNER's 170 ARE RECORDED. The view's 77f9816b: your PASS on its words is recorded. One caution on 170, which I tell the owner myself.**
+
+- **THE PROBE:** in 376's entry as you gave it: Chat cuts a call at 180 seconds and closes the program with it, starting it again in the same second; the Code tab held 300 seconds to its end; Cowork is no more, by the owner's word as you relayed it.
+- **170 IS SET, on the owner's yes:** recorded as relayed, with what you told the owner first. MY CAUTION, which came too late for your question and which I put to the owner myself: 170 is ten seconds under a cut that takes the PROGRAM, and until the kept seat is in the owner's copy the program's going takes the SEAT with it; 150 would leave thirty. Change nothing on it unless the owner asks. IF A SEAT DROPS AT A STAND-BY in the owner's next session, look at this first, and tell me.
+- **77f9816b, THE VIEW's ONE HASH:** your PASS on the words is recorded; the view's reader has the words' delta since 00:57; it is named when its check with Windows (51872737478) has ended.
+- **THE STAGE:** as in nudge 695.
+- Next free fault: 441.
