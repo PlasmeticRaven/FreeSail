@@ -4689,3 +4689,9 @@ TELL 134 (next message): chart's step 1 sits between ships' three and its 489.
 Chart trigger FIRED 11:25.
 OFFICER's READER early word (11:22) on d5307c25: ONE MUST M1: ship met at anchor, left, weighs asleep, met again under way: anchor still down (9 sails, 6.6 kn, bower dragging); trunk fine -> worse than trunk. Tried mend in promote via command._weighed_out_of_reach. Others sound (trunk save opens; checkpoint goes on; replay parts and says so; five scenarios same as trunk, tender moves). aa505e83 no must so far. -> nudge 805 to ships (pushed): NOT YET; new tip to both readers by delta; chart merges new tip.
 NEXT NUDGE 806. NEXT FAULT 497.
+== 26 Dec 11:32 UTC ==
+151 NAMED H1 = 7d2556ae on claude/pkg-151-people-and-boats (merge of trunk docs 4c35b8e4 over d7568475 + cc40c7eb; above f9293e62; 5 files 338 lines by my stat). f9293e62's own check 51921147090 green by its reading (2 of 3 counts read). H1's push check queued. Its 11:29 crossed my 11:20 (kept line order).
+LAUNCHED 11:30 SONNET runner session_01XooV49NUS9tW3mEyDMTyMr -> claude/check-151-h1: fast tier whole on 7d2556ae + slow tests of 10 touched files; pushes checkout/fast.log, slow-files.log, RESULT.md. I READ THE LOGS MYSELF.
+READERS for H1 (triggers stamped 11:33): standard-cases PLAYER A (session_01XooV47AHA1ea39BJbbwi5r) plays its own cases 1,3,4,6,15,16 + B's case 8 on 7d2556ae (trig_01DqMCbKgBwXzTFEJRMzCN5v); DOOR's READER (session_01XooV4AAXP8edV5Z2hhiAZr) code/stations/saves (trig_0123o6RyQAdeNuxy9qPvnCzS).
+Ships (11:27): land ahead IS called to a player with the deck (two calls; second's "three minutes" figure too kind in one seed: for chart session); its PC's process deaths: owner had begun another heavy game that minute; will try 3.12.0 vs 3.11.9. Item 8 on 9b05298b: 821/1,624, one known Windows failure.
+SONNET SESSIONS RUNNING: 5 stage-5 shards (since 10:58) + H1 check (11:30). TELL THE OWNER count when asked.
