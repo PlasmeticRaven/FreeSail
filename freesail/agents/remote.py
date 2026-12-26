@@ -673,16 +673,34 @@ class Desk:
             return ""
         return SEAT_GONE_WORDS
 
-    def _closed_for_a_seat_gone(self, seat: Seat) -> bool:
+    def _closed_for_a_seat_gone(self, seat: Seat, reply: Reply | None = None) -> bool:
         """A consent conversation open in a session whose director's seat has since been given
-        up (and perhaps given again, another seat) is closed before anything more is taken in
-        it: no answer, so no record, and no station. The seat given again has a session and a
-        conversation of its own from the start."""
+        up (and perhaps given again, another seat) is closed before a yes is taken in it: no
+        answer, so no record, and no station. The seat given again has a session and a
+        conversation of its own from the start.
+
+        A LEAVING AND A NO ARE HEARD ALL THE SAME, by the conversation's own rule and not by
+        this one (the second reader's word on 3233e813; the lead's ruling of 26 December 2026,
+        09:15 UTC): the brief tells the model that the token ends its part at once and is
+        looked for before anything else reads its reply, and a no stands wherever it is said.
+        So a reply that holds the token or calls `opt_out`, and an answer that begins with no,
+        are not closed here: False, and the conversation takes them as ever (the record written
+        by its own hand; `_after_consent` seats nobody). A no ALREADY given and waiting for the
+        developer's word cannot be met here: a session of the harbour's comes by the bridge,
+        where the conversation has no developer's turn after the answer (`owner_after` is for
+        the terminal doors alone), so an answer closes its record at once."""
         if seat.phase != CONSENT or seat.parent is None or not seat.harbour_mcp:
             return False
         gone = self._seat_gone_why(seat.parent, seat.harbour_mcp)
         if not gone:
             return False
+        conv = seat.conv
+        if reply is not None and conv is not None:
+            if consent.leaving_in(reply) is not None:
+                return False
+            said = [str(c.args.get("text") or "") for c in reply.calls if c.name == "answer"]
+            if said and consent.verdict_of(said[0])[0] == consent.NO:
+                return False
         seat.words = f"{gone} {NO_ANSWER_TAKEN_WORDS}"
         if seat.conv is not None:
             seat.archive = list(seat.conv.turns)
@@ -1304,7 +1322,7 @@ class Desk:
                 if self._final_after_an_answer(seat, reply):
                     self.changed()
                 return self._answer(seat, before) | {"words": seat.words}
-            if self._closed_for_a_seat_gone(seat):
+            if self._closed_for_a_seat_gone(seat, reply):
                 self.changed()
                 return self._answer(seat, before) | {"words": seat.words}
             stopped = self.stopped_words()

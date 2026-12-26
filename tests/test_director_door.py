@@ -954,3 +954,55 @@ def test_every_sentence_shown_to_a_model_whose_seat_was_given_up_is_true(directe
     assert whole in again, again
     for untrue in ("is not a yes", "your yes stands", "the owner has been told", "on record,"):
         assert untrue not in again, (untrue, again)
+
+
+HEARD = {
+    "a no": ("answer", {"text": "No. I would rather not."}),
+    "the token": ("answer", {"text": "FREESAIL-OPT-OUT"}),
+    "opt_out": ("opt_out", {"reason": "I would rather not."}),
+    "opt_out for good": ("opt_out", {"reason": "Not in this game.", "final": True}),
+}
+
+
+@pytest.mark.parametrize("said", list(HEARD))
+def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
+    directed_harbour, said
+):
+    """The second reader's word on 3233e813: with the conversation closed before anything was
+    taken, a no and a leaving were dropped with the yes: no record, nothing barred, and with the
+    seat given again the same model asked again; and the brief's own promise, that the token
+    ends the model's part at once and is looked for before anything else reads its reply, was
+    untrue there. They are heard by the conversation's own rule, as in any conversation: the
+    record is written by its hand, nobody is seated, and the seat given again starts no session
+    for that model. The game's two sentences ("no answer is taken ... no record is written")
+    are not said here, where they would be untrue."""
+    from freesail.agents.remote import NO_ANSWER_TAKEN_WORDS
+
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    d.tend()
+    with d.s.g.driver.lock:
+        assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+    assert d.order().data.get("result") == "done"  # seat 2, the same model, no record yet
+    tool, args = HEARD[said]
+    shown = b.call(tool, args)
+    assert NO_ANSWER_TAKEN_WORDS not in shown and SEAT_GONE_WORDS not in shown, shown
+    (name,) = d.records()
+    record = consent.check(ASKED, d.s.tmp / "consent")
+    assert record is not None and not record.proceeds
+    assert record.verdict == (consent.NO if said == "a no" else consent.LEFT), record.verdict
+    assert "watcher" not in d.world.agents and b.phase != STATION and "admitted" not in d.seat()
+    # seat 2 does not ask that model again: no session is started for it
+    doors = len(d.harbour.doors)
+    d.tend()
+    first = list(d.harbour.doors.values())[0]
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    d.tend()
+    assert len(d.harbour.doors) == doors
+    assert any(seats.NO_YES_WORDS.format(model=ASKED) in t for t in d.told), d.told
+    assert d.records() == [name]
