@@ -16,6 +16,8 @@ And, about 09:43 UTC, to the lead's four proposed changes, word for word:
 
 So: the ordinary things a player and a seated model do are written down here, played from end to end, and kept working before any corner is chased. A fault that breaks one of them outranks everything else on the list of carried faults.
 
+And, about 10:16 UTC, on how the gaps are to be mended: by "focused condensation of parts of the code which are duplicated functionally or are being held in a specific, incorrect shape for adherence to tests", and not by more large refactors (word for word in `docs/dev/CarriedForward-M7.md`; the working rule is in rule 10 of `docs/gates/README.md`).
+
 ## What a standard case is
 
 An ordinary journey of play, begun and ended as a player would begin and end it, by the game's own door and its own orders, with nothing done by a test's hand. Not one behaviour: the whole of it, there and back. It is PLAYED, and it has a scripted end-to-end test that plays it the same way.
