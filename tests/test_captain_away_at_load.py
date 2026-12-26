@@ -15,12 +15,13 @@ from freesail.agents import Harness, Reply
 from freesail.agents import tools as T
 from freesail.agents.agent import CAPTAIN
 from freesail.agents.fake import Fake
+from freesail.agents.harness import harnesses_of
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
 from freesail.world import movement, prizes
 from tests.test_between_hulls import _brig_alongside, _run_until
-from tests.test_captain_away import _his_ship_and_he_away
+from tests.test_captain_away import BELLS, _his_ship_and_he_away
 from tests.test_ship_lost_in_the_replay import _held_by
 
 HOUR = 3600
@@ -161,13 +162,16 @@ def test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_shore(tmp_path):
     """The trial that made it a must: followed, with nobody to command her, she was aground near
     the Lizard within the day."""
     w, x, _h = _again_and_then_away()
-    x.captain.seated = x.captain.stand_in = False
+    x.captain.seated, x.captain.stand_in = True, False  # as the must had her: held, and nobody
     game, hers, words = _opened(w, tmp_path / "older.json")
-    assert words
+    # her captain answers all day: silent, he would be marked anew in play as his patience ended
+    _hull, sits = next(s for s in harnesses_of(game) if not s[1].agent.released)
+    sits.model = Fake([BELLS], loop=True)
     game.follow("X")
     before = len(hers.log)
     game.run(24 * HOUR)
     since = list(hers.log)[before:]
     assert game.fault is None and not [e.text for e in since if e.kind == "ship.aground"]
     assert [e for e in since if e.actor.startswith("captain's rule ")], "nobody commanded her"
-    assert _marks(hers)[:2] == (True, True)
+    assert _marks(hers) == (True, True, False)
+    assert words == [SAID + NOBODY + AWAY]
