@@ -5,9 +5,9 @@
 # FULL build by this tool (its code, the features, the overrides, the marks' ground, the
 # tide's table and the sources' fetches); a heights build leaves it.
 format: 1
-built: '2026-12-23'
+built: '2026-12-26'
 tool: tools/build_charts.py
-build_hash: d5bd91770d419fa0
+build_hash: a0d5364463b7f760
 levels:
   '0':
     cell_sec: 150.0
@@ -19429,7 +19429,7 @@ sources:
       sha256: 29483907d6fe424f3d2c105453aa1f03fc2fc06a4afbd7f1dde3b1d1d2511269
       bytes: 34912184
       file: emodnet_dtm2024_elevation_max_48.15_51.30_-3.70_-0.70.nc
-    status: fetched
+    status: fetched in an earlier build
   shom_homonim:
     name: SHOM MNT bathymétrique de façade Atlantique (projet HOMONIM), 100 m
     licence: Licence-Ouverte-2.0

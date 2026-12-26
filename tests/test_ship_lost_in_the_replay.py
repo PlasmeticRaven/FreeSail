@@ -163,6 +163,30 @@ def test_truth_7_998_of_one_lost_after_the_moment_loaded_nothing_false_is_said(
     assert not _said(report) and not any("never crewed" in ln for ln in report.words)
 
 
+def test_truth_7_1127_a_log_that_was_never_marked_is_not_said_to_have_been_the_plays(
+    lived_on, tmp_path, monkeypatch
+):
+    """The lead's reader of older saves: told first that the replay could not be checked, for the
+    save was made before its log was marked, and a few lines on that the log was the play's until
+    the X was gone. Nothing showed it."""
+    _sinks(monkeypatch)
+    note = {"tick": 30, "stamp": "", "kind": "note", "text": "All as it was.", "by": ""}
+    d = lived_on | {"agent_journals": {"master": [note]}}
+    unmarked = json.loads(json.dumps(d))
+    for block in (unmarked, *unmarked["hulls"], *unmarked.get("hull_logs", [])):
+        for key in ("log_marks", "log_ticks", "log_end"):
+            block.pop(key, None)
+    said = {}
+    for save in (d, unmarked):
+        _got, report = _loaded(save, tmp_path, replay.BY_TRANSCRIPT, GONE + 10)
+        assert _said(report)
+        (said[save is d],) = [ln for ln in report.words if "the log is not touched by it" in ln]
+        assert (replay.UNMARKED_WORDS in report.words) == (save is unmarked)
+        assert any("was the play's" in ln for ln in report.words) == (save is d)
+    assert f"was the play's until Forenoon watch (10:03), tick {GONE}" in said[True]
+    assert said[False].endswith("the log is not touched by it, and is as replayed.")
+
+
 @pytest.mark.parametrize("road", ROADS)
 def test_truth_7_998_one_who_was_lost_in_play_too_and_later_is_said_with_when(
     road, tmp_path, monkeypatch

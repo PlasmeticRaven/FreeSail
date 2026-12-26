@@ -424,6 +424,18 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
+        # and saves of a captain's four ways of leaving her (11 s)
+        *(
+            f"test_nobody_commanding.py::test_truth_7_1128_{t}"
+            for t in (
+                "a_ship_an_older_build_left_uncommanded_is_commanded_again",
+                "she_goes_on_her_way_and_is_not_on_the_shore_in_a_day",
+                "this_build_leaves_no_ship_so",
+            )
+        ),
+        "test_ship_lost_in_the_replay.py::test_truth_7_1127_a_log_that_was_never_marked_is_not_said_"
+        "to_have_been_the_plays",
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
         "was_lost_is_held_to[acts]",
         *(
