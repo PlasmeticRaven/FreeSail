@@ -4298,3 +4298,8 @@ Nudge 719 pushed. NEXT NUDGE 720. NEXT FREE FAULT 447. Check-in re-armed (35 min
 == 26 Dec 03:38 UTC ==
 Nudge 720 pushed. NEXT NUDGE 721. NEXT FREE FAULT 448 (447 = a save with the hold opened in an older build is held for good; later: release notes).
 138's builder (03:30): PASS save's side of 4b6f5967 (joins its line clean) AND of 1f59b4e3. => 28309653 PASSED BY BOTH READERS (to be named after its check 51890103597). 4b6f5967 awaits officer's reader VERDICT-38 + ships' wide run (eight by name). 138's line check 51878340867: Linux 1 + Windows 0 green by its word; four running. 138 re-tips when I say 4b6f5967 is named (S2's test + the hand-over line).
+
+== 26 Dec 03:46 UTC ==
+Nudge 721 pushed. NEXT NUDGE 722. NEXT FREE FAULT 448.
+CHART's READER VERDICT-22 (fdb8b241): NOT YET (Girgenti + San Fiorenzo back); five stand (RULED); Dunkirk's sentence (should, taken). CHART TOLD 03:45 to cut the fourth patch; reader reads its delta in one round; sweep named after stage 3 merges.
+SHIPS: 28309653 files 1,502/1,502; waits push check 51890103597. 4b6f5967 wide run 2,760 of 2,788: NINE failed: 3 machine's own (same on trunk there: 7-284 py3.12; two test_company_moved [xebec] = 432) + SIX pace floors (truth 51 x3, 7-159, 7-196, 7-361): asked (721) alone on a fast core AND on f6bc02c7's parent, figures side by side.
