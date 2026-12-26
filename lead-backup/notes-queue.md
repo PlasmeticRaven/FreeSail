@@ -4407,3 +4407,7 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 138 told 06:46: name 0c9b3c4b when officer's reader passes; no own push check needed.
 - 06:54: nudge 751 pushed. 138 told (fired 06:53): three keys to SAID + token budget ruling as one small commit above 0c9b3c4b; 297 rebuild after re-tip. NEXT NUDGE 752.
 - 06:59: nudge 752: OWNER chose (06:55) on 261: reading A (owner alone on developer's side of consent), door's own switch; 148 told to BEGIN (fired 06:58). NEXT NUDGE 753.
+- 07:00: SHIPS NAMED 6c70d597 (above 6dadf3c8; 467 + should; V-36 PASS; 1,536 files all passed a few at a time; push check 51907688771 queued) -> STAGE 5 TIP for the full-detail line. 0c925919: all its files passed but the trials' 37 (ride stage 5); waits for the play reader alone. 09446d78: two long passages of 7-923 still sailing. Ships told the owner of the machine too (BIOS steps). Record in nudge 753.
+- 07:02: nudge 753 pushed. a26241ad (fault 21 tip-to-be) read by me; officer's reader asked for a few lines (fired 07:01). 6c70d597 NAMED -> stage 5. NEXT NUDGE 754.
+- 07:03: nudge 754: CHART NAMED a5a8b6ee (tree fe28bb63; check 51912109361 queued) -> STAGE 5. 463 closed; deep-sea tiles rule struck. NEXT NUDGE 755.
+- 07:05: OFFICER's READER confirms a26241ad (its cure; nothing but the client's own lost); 138 told to NAME when gate through (fired 07:05). Record in nudge 755 with the naming.
