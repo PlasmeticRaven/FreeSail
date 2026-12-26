@@ -23,6 +23,15 @@ and lapses, as a replay has it (`movement.person_of_actor`). Two musts of the pl
 - his word and his boat IN ONE SECOND, given with the clock stopped, are in two ships' logs: the save's
   inputs, which have both ships' orders in their turn, say which came first (`reports._came_first`). What
   the second itself brought came before any order in it. Where the inputs do not show it, his word stands.
+  What an order brings about is written BEFORE the order's own line, a boat's going among it, and a word
+  told after its order's (both the readers of 9743912b, which looked for all of them before the line); and
+  the same words given to both ships are told apart by the ship followed as each was given.
+
+**Tried on mixtures of one second:** forty games made on 10afb4b7 by a player's own orders in a random turn
+(words to both ships' officers, the same words among them, other orders, the boat), a merchant or a
+frigate, and opened here by both roads. In 37 her officer has the same leave by both; in the other three
+the replay has one more, "furl the royals", which the older build had refused as it was given and this one
+understands.
 
 **Ten games** made on 10afb4b7 and opened here by both roads:
 
@@ -45,4 +54,7 @@ The last is left: a replay refuses his taking back too, and so keeps the leave. 
 A save opened and saved again by a build of the third stage has its leave kept already, and is not heard
 again. No such build has gone to a player.
 
-**Tests:** `tests/test_leave_a_visitor_gave.py`, six.
+**Beside it, and the same on the trunk:** what he told his OWN officer from the boat or from another ship
+stands by an older checkpoint, where a replay refuses it ("too far off for anybody aboard to hear you").
+
+**Tests:** `tests/test_leave_a_visitor_gave.py`, thirteen.

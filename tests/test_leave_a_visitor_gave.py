@@ -131,3 +131,62 @@ def test_his_word_and_his_boat_in_one_second_go_by_the_order_they_were_given_in(
     game, (line,) = _opened(w, tmp_path)
     assert game.hulls[x.id].agents[WATCH].agent.leaves_said() == ["tack ship"]
     assert "has lapsed: heave to. " in line
+
+
+def _word(w: World, x: Any, order: str, words: str = "") -> None:
+    """A word at her prompt, he following her, as an older build and its save have it."""
+    w.inputs.append({"tick": w.clock.tick, "actor": "captain", "order": order, "ship": x.id})
+    _older(x, order, words)
+
+
+ROYALS = f"tell the {WATCH} to set the royals"
+BOAT = "send the boat to the X with the captain"
+# In one second, the clock stopped: "x", a word at the X's prompt; "us", an order in his own ship.
+# And what stands of it.
+ONE_SECOND = {
+    "the boat, and then his word": ([("us", BOAT), ("x", "you may heave to")], []),
+    "the boat, and then told": ([("us", BOAT), ("x", ROYALS)], []),
+    "another order, his word, and then the boat": (
+        [("us", "heave the log"), ("x", "you may tack ship"), ("us", BOAT)],
+        ["tack ship"],
+    ),
+    "another order, the boat, and then his word": (
+        [("us", "sound the well"), ("us", BOAT), ("x", "you may tack ship")],
+        [],
+    ),
+    "a word before the boat and one after it": (
+        [("x", ROYALS), ("us", BOAT), ("x", "you may heave to")],
+        ["set the royals"],
+    ),
+    "the same word to both ships, the boat between": (
+        [("us", "you may heave to"), ("us", BOAT), ("x", "you may heave to")],
+        [],
+    ),
+    "the same word to both ships, and then the boat": (
+        [("us", "you may tack ship"), ("x", "you may tack ship"), ("us", BOAT)],
+        ["tack ship"],
+    ),
+}
+
+
+@pytest.mark.parametrize("given", ONE_SECOND.values(), ids=ONE_SECOND)
+def test_in_one_second_his_words_and_his_boat_go_by_the_order_they_were_given_in(given, tmp_path):
+    """The clock stopped, any number of orders fall in one second, in two ships' logs, and the
+    boat's line is written before the order that sent her (both the readers of 9743912b)."""
+    orders, stands = given
+    w, _b, x = _brig_alongside()
+    h, _ours = _held_by(x, WATCH, "her officer"), _held_by(w.own, WATCH, "our officer")
+    us, told, named = w.own, [], []
+    for whose, order in orders:
+        if whose == "us":
+            assert us.submit(order).kind != "order.rejected"
+        elif order == ROYALS:
+            _word(w, x, order, "set the royals")
+            told.append("set the royals")
+        else:
+            _word(w, x, order)
+            named.append(order.removeprefix("you may "))
+    _of_an_older_build(w, h.agent, told, named)
+    game, said = _opened(w, tmp_path)
+    assert game.hulls[x.id].agents[WATCH].agent.leaves_said() == stands
+    assert len(said) == (len(told) + len(named) > len(stands))

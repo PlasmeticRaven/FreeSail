@@ -1109,31 +1109,64 @@ def _came_first(root: Any, h: Any, e: Any, hull: Any, word: Any) -> bool:
     """Whether a line of one ship's log came before a word at another's prompt in the same second:
     the clock stopped, any number of orders fall in one. What the second itself brought came before
     every order in it; what an order brought, by the order of the save's inputs, which alone has
-    both ships'. Where they do not show it, it came after."""
+    both ships'. Where they do not show it, it came after, and his word stands."""
+    of_the_word = _input_of(root, hull, word)
+    sent = _input_of(root, h, e)
+    if sent is None:
+        return e.kind != "boat.away"  # (a boat goes by an order)
+    return of_the_word is not None and sent < of_the_word
 
-    def given(ship: Any, line: Any) -> int | None:
-        """The place among the inputs of the order that a line of her log came of."""
-        now = [x for x in ship.log if x.tick == line.tick]
-        now = now[: next(i for i, x in enumerate(now) if x is line) + 1]
-        orders = [_plain((x.data or {}).get("order") or "") for x in now]
-        orders = [order for order in orders if order]
-        if not orders:
-            return None
-        nth = orders.count(orders[-1]) - 1
-        at = [
-            i
-            for i, x in enumerate(getattr(root, "inputs", None) or ())
-            if x.get("tick") == line.tick
-            and _plain(x.get("order") or "") == orders[-1]
-            and x.get("ship") in (None, str(ship.id))
-        ]
-        return at[min(nth, len(at) - 1)] if at else None
 
-    of_the_line = given(h, e)
-    if of_the_line is None:
-        return e.kind != "boat.away"  # a boat goes by an order, though her log shows none
-    of_the_word = given(hull, word)
-    return of_the_word is not None and of_the_line < of_the_word
+# An order that moves him there and then
+_MOVES_HIM = re.compile(r"\b(aboard|ashore|land|boat|quay|board)\b")
+
+
+def _followed_then(root: Any, n: int) -> str:
+    """The ship followed as the save's input `n` was given, whose order it is where it names none
+    (the same words to both ships in one second are told apart by it alone): by the last `follow`
+    among the inputs, or where the prompt has gone with the player's person since."""
+    inputs = root.inputs
+    where, since = str(getattr(root.first_hull, "id", "") or ""), -1
+    for x in inputs[:n]:
+        said = x.get("line") or {}
+        if said.get("kind") == "driver.follow":
+            where, since = str((said.get("data") or {}).get("ship") or ""), int(x["tick"])
+    for h in root.hulls.values():
+        for e in h.log:
+            if e.kind == "hull.followed" and since < e.tick < inputs[n]["tick"]:
+                where, since = str(h.id), e.tick
+    return where
+
+
+def _input_of(root: Any, ship: Any, line: Any) -> int | None:
+    """The place among the save's inputs of the order that a line of her log is of: an order's own
+    line; a word told, whose order's line is the last before it; and what an order brings about,
+    which is written before the order's line (a boat's going: both the readers of 9743912b)."""
+    second = [x for x in ship.log if x.tick == line.tick]
+    here = next(i for i, x in enumerate(second) if x is line)
+    orders = [
+        (i, _plain((x.data or {}).get("order") or ""))
+        for i, x in enumerate(second)
+        if x.kind.startswith("order.") and _speaks_for_him(x.actor)
+    ]
+    if line.kind == "agent.told":
+        of = [x for x in orders if x[0] <= here and x[1].startswith("tell ")][-1:]
+    else:
+        of = [x for x in orders if x[0] >= here][:1]
+        if line.kind.startswith("person.") and not (of and _MOVES_HIM.search(of[0][1])):
+            of = []
+    if not of:
+        return None
+    at, order = of[0]
+    nth = sum(1 for i, x in orders if x == order and i < at)
+    among = [
+        i
+        for i, x in enumerate(getattr(root, "inputs", None) or ())
+        if x.get("tick") == line.tick
+        and _plain(x.get("order") or "") == order
+        and str(x.get("ship") or _followed_then(root, i)) == str(ship.id)
+    ]
+    return among[min(nth, len(among) - 1)] if among else None
 
 
 def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool, list[str]]:
