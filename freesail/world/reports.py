@@ -469,11 +469,11 @@ def tick(world: Any) -> None:
         return
     log = world.log
     _devolution(world, people, now)
-    if _officer_held(world):
-        return  # the holder has the duty himself (the brief says it)
+    # (the captain first: on deck and awake he is sent for by nobody, and who holds the officers'
+    # stations, eight bindings of them, was asked at every tick for nothing; carried fault 450)
     cap = _captain_asleep_or_below(world)
-    if cap is None:
-        return
+    if cap is None or _officer_held(world):
+        return  # an officer's holder has the duty himself (the brief says it)
     who = officer_words(world)
     place = str(people.effective_place(cap) or "")
     # the calls: the lines of the tick before, whole
