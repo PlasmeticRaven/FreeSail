@@ -1864,6 +1864,18 @@ verbs:
     synonyms: [scuttle her, sink the prize, sink her, scuttle]
     object: prize
     level: 1
+  # Package 151 (step 1, road A): a prisoner asked his parole by an order, and released on "the
+  # usual obligation not to serve again until exchanged" (James vol. 3, p. 30). `ask Mr Cannon
+  # for his parole` and `release Mr Cannon on his parole` are read into these forms
+  # (`orders.prize.parole_form`); `release the prisoners on their parole` frees them all.
+  ask the parole of:
+    synonyms: [ask for the parole of, take the parole of, require the parole of]
+    object: prize
+    level: 1
+  release on parole:
+    synonyms: [release upon parole, free on parole, set free on parole]
+    object: prize
+    level: 1
   # Package 60 (docs/design/Design-ShipBought.md §2.6): the player's person takes command of
   # a ship that is his to take (given him by the director's word in this step), aboard her;
   # the old ship laid up or left to her officer by the tail (`orders/command.py`).

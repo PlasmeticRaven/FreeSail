@@ -1149,6 +1149,17 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
             # a visitor in another hull (package 82): her boat takes him home, where his
             # own ship lies within a boat's pull; else the words say the way
             home = hull_of(world, home_id)
+            if home is not None and getattr(person, "paroled", None):
+                from freesail.world.prizes import is_prize
+
+                if is_prize(getattr(home, "vessel", None)):
+                    # one released on his parole (road A): the boat took him back to the prize
+                    raise OrderError(
+                        f"You are aboard the {bare_name(hull_of(world, person.hull))} on your "
+                        f"parole, and the {bare_name(home)} is your captor's prize: there is no "
+                        "ship of yours to go back to. Whoever has you aboard may land you ('go "
+                        "ashore' where she lies in a port) or carry you where he is bound."
+                    )
             if home is None:
                 lost = lost_ship(world, home_id)
                 if lost is not None:
@@ -1173,6 +1184,18 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(f"You are aboard already, {place_words(person.where)}.")
     if person.where != "shore":
         raise OrderError(f"You are {place_words(person.where)}; the boat brings you aboard.")
+    if getattr(person, "paroled", None):
+        from freesail.world.prizes import is_prize
+
+        home = hull_of(world, str(getattr(person, "home", "") or ""))
+        if home is None or is_prize(getattr(home, "vessel", None)):
+            # one released on his parole (road A): his ship is his captor's prize, or gone
+            name = f"the {bare_name(home)}" if home is not None else "your own ship"
+            raise OrderError(
+                f"You are {ashore_words(world, person)} on your parole, and {name} is your "
+                "captor's prize: there is no ship of yours to send a boat for you. You are "
+                "free where you are until you are exchanged."
+            )
     if ports is None or not ports.ports:
         raise OrderError("There is no ship's boat to send for you.")
     # the ship he came ashore from, where she lies there still, and else his own, or his own where
@@ -1841,6 +1864,25 @@ TAKEN_PRISONER_WORDS = (
     "against a station that does; if you stay, you are told what a prisoner where you are held "
     "would see and hear."
 )
+# WHAT A HELD PRISONER IS TOLD WHEN HIS CAPTOR OFFERS HIM HIS RELEASE ON PAROLE, and when he is
+# released (package 151, step 1, road A). Both are said to a model, so both are the owner's to
+# settle through the lead: proposed by the builder on 26 December 2026 (the first revised at the
+# lead's ruling: what silence does, and that he may be asked again), and IN NOTHING NAMED UNTIL
+# THE OWNER's YES.
+RELEASE_ASKED_WORDS = (
+    "{captain} offers you your release on your parole: give your word not to serve again until "
+    "you are exchanged, and you are put {where} a free man. 'say to the captain: I give my "
+    "parole' takes it; 'say to the captain: I refuse' keeps you as you are. He waits a quarter "
+    "of an hour. If you say nothing in that time you stay a prisoner as you are, nothing is held "
+    "against you for it, and he may ask you again; a refusal closes nothing either."
+)
+RELEASED_ON_PAROLE_WORDS = (
+    "You are released on your parole and are a prisoner no longer: you are {where}, free. You "
+    "have given your word not to serve again until you are exchanged: until then you take no "
+    "post and give no order in a ship of your nation, and such an order is refused you in "
+    "words. Your ship is still your captor's prize, so there is no ship of yours to go back to. "
+    "Your station is yours, a free man's voice in your own name."
+)
 # ...and when his ship is his own people's again
 FREED_WORDS = (
     "Your ship is retaken: she is her own people's again, you are a prisoner no longer, and "
@@ -1926,6 +1968,31 @@ def freed_in_her(world: Any, hull: Any, person: Any) -> bool:
     h.move_to(hull, own, None)
     _unbind_visit(hull, person, f"{person.name} is a prisoner no longer", was_name)
     h.add_word(FREED_WORDS, "your ship is retaken")
+    return True
+
+
+def freed_on_parole(world: Any, person: Any, where: str) -> bool:
+    """A prisoner's station a free man's voice as he is released on his parole (road A): the
+    visitor's reach where he is, by the name it has (a prisoner's station is named as a visitor's
+    is, so nothing of the save's keys moves), and the model told (`RELEASED_ON_PAROLE_WORDS`).
+    True where a station was told."""
+    import dataclasses
+
+    from freesail.agents.agent import PERSON_WORDS, VISITOR_DOMAIN
+
+    held = harness_of(world, person)
+    if held is None:
+        return False
+    hull, h = held
+    if is_a_prisoners(h.station):
+        brief = VISITOR_BRIEF.format(person=PERSON_WORDS)
+        station = dataclasses.replace(h.station, brief=brief, domain=VISITOR_DOMAIN)
+        agents = getattr(hull, "agents", None)
+        if isinstance(agents, dict) and agents.get(h.station.name) is h:
+            agents[station.name] = h
+        h.station = station
+        h.agent.station = station
+    h.add_word(RELEASED_ON_PAROLE_WORDS.format(where=where), "you are released on your parole")
     return True
 
 

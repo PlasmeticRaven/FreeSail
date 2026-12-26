@@ -8,6 +8,12 @@
     burn the prize                  a prize not worth manning burnt: her people taken
     burn the <ship>                 aboard, the prize crew home, the vessel gone
     scuttle the prize               the same, sunk
+    ask <name> for his parole       the parole asked of a prisoner aboard us, or in a prize of
+                                    ours within a boat's pull (`captive.ask_parole`)
+    release <name> on his parole    a prisoner freed on "the usual obligation not to serve
+    release the prisoners on        again until exchanged": ashore in a port of his own nation
+      their parole                  or a neutral's, or into a neutral or a ship of his nation
+                                    lying within a boat's pull (package 151; `captive`)
 
 Replies are `(kind, log_text, data)` like every verb's.
 """
@@ -31,7 +37,35 @@ PRIZE_VERBS: tuple[str, ...] = (
     "take the prisoners aboard",
     "burn the prize",
     "scuttle the prize",
+    "ask the parole of",
+    "release on parole",
 )
+
+# `ask Mr Cannon for his parole` and `release Mr Cannon on his parole` have the name in the
+# middle: read into the vocabulary's own forms before the grammar has them (package 151)
+_ASK_PAROLE = re.compile(
+    r"^\s*ask\s+(?!the\s+parole\b)(?P<who>.+?)\s+for\s+(?:his|her|their|a)\s+parole\s*\.?\s*$",
+    re.I,
+)
+_RELEASE = re.compile(
+    r"^\s*release\s+(?P<who>.+?)\s+on\s+(?:(?:his|her|their)\s+)?parole\s*\.?\s*$", re.I
+)
+_ALL_OF_THEM = frozenset(
+    {"the prisoners", "prisoners", "them", "them all", "all the prisoners", "her people"}
+)
+
+
+def parole_form(text: str) -> str:
+    """The words of an order of the parole's with the name last, as the vocabulary has them;
+    any other words as they came."""
+    m = _ASK_PAROLE.match(text)
+    if m is not None:
+        return f"ask the parole of {m.group('who')}"
+    m = _RELEASE.match(text)
+    if m is not None:
+        return f"release on parole {m.group('who')}"
+    return text
+
 
 _N_OF = re.compile(r"^(?P<n>[\w-]+)\s+of\s+(?:the\s+)?prisoners", re.I)
 _HER_WORDS = frozenset({"", "her", "him", "the prize", "the enemy", "the chase", "the ship", "it"})
@@ -228,6 +262,122 @@ def as_said(text: str | None, words: str) -> str:
     return words
 
 
+def _holders(world: Any, own: Any) -> list[Any]:
+    """The hulls whose prisoners are this captain's to ask and to release: his own, and each
+    prize of hers that has a hull and lies within a boat's pull."""
+    from freesail.world import prizes as P
+    from freesail.world.movement import BOAT_BETWEEN_NM
+
+    out = [world]
+    for v in P.prizes_of(world, str(getattr(own, "id", "") or "")):
+        hull = P._hull(v)
+        if hull is not None and hull is not world and _distance_nm(world, v) <= BOAT_BETWEEN_NM:
+            out.append(hull)
+    return out
+
+
+def _prisoner_said(holders: list[Any], words: str) -> tuple[Any, Any]:
+    """(the hull that holds him, the prisoner) the words name; refused in words."""
+    from freesail.world.captive import _captives_aboard
+
+    key = " ".join(str(words or "").lower().split()).strip(" .").removeprefix("the ")
+    found = []
+    for hull in holders:
+        for p in _captives_aboard(hull):
+            name = p.name.lower()
+            role = str(getattr(p, "role", "") or "").lower().replace("_", " ")
+            if key and (name == key or name.endswith(" " + key) or role == key):
+                found.append((hull, p))
+    if not found:
+        raise OrderError(
+            f"{words.strip() or 'Nobody'} is no prisoner aboard this ship, nor in a prize of "
+            "hers within a boat's pull."
+        )
+    if len({p.name for _h, p in found}) > 1:
+        names = ", ".join(sorted({p.name for _h, p in found}))
+        raise OrderError(f"'{words.strip()}' names more than one prisoner: {names}.")
+    return found[0]
+
+
+def _parole(world: Any, own: Any, verb: str, words: str) -> Result:
+    """`ask <name> for his parole`, `release <name> on his parole`, `release the prisoners on
+    their parole` (package 151, step 1, road A)."""
+    from freesail.world import captive as C
+
+    holders = _holders(world, own)
+    low = " ".join(words.lower().split()).strip(" .")
+    if verb == "ask the parole of":
+        holder, person = _prisoner_said(holders, words)
+        pris = C._prisoners(holder)
+        state = pris.parole.get(person.name) if pris is not None else None
+        if pris is None:
+            raise OrderError(f"{person.name} is held by no record of prisoners.")
+        if state == "given":
+            raise OrderError(f"{person.name} has given his parole already.")
+        line = C.ask_parole(world, holder, person, again=state == "asked", by="the captain")
+        return (
+            "prize.parole_asked",
+            line,
+            {"verb": verb, "level": 1, "person": person.name, "holder": str(holder.id)},
+        )
+    _boat_ready(world)
+    try:
+        if low in _ALL_OF_THEM:
+            return _release_all(world, holders, verb)
+        holder, person = _prisoner_said(holders, words)
+        line, free = C.offer_release(world, world, holder, person)
+    except C.ReleaseError as e:
+        raise OrderError(str(e)) from None
+    return (
+        "prize.released" if free else "prize.release_asked",
+        line,
+        {"verb": verb, "level": 1, "person": person.name, "holder": str(holder.id), "free": free},
+    )
+
+
+def _release_all(world: Any, holders: list[Any], verb: str) -> Result:
+    from freesail.world import captive as C
+
+    lines: list[str] = []
+    freed = asked = men = 0
+    refused: list[str] = []
+    for holder in holders:
+        for person in list(C._captives_aboard(holder)):
+            try:
+                line, free = C.offer_release(world, world, holder, person)
+            except C.ReleaseError as e:
+                refused.append(str(e))
+                continue
+            freed += free
+            asked += not free
+            lines.append(line)
+        try:
+            n, _place = C.release_men(world, world, holder)
+        except C.ReleaseError as e:
+            refused.append(str(e))
+            n = 0
+        men += n
+    if not (freed or asked or men):
+        if refused:
+            raise OrderError(refused[0])
+        raise OrderError(
+            "No prisoners are held aboard this ship, nor in a prize of hers within a boat's pull."
+        )
+    parts = []
+    if men or freed:
+        parts.append(f"{men + freed} of the prisoners released on their parole")
+    if asked:
+        parts.append(f"{asked} asked, who answer for themselves within a quarter of an hour")
+    text = "; ".join(parts) + "."
+    if refused:
+        text += " " + " ".join(dict.fromkeys(refused))
+    return (
+        "prize.released",
+        text,
+        {"verb": verb, "level": 1, "freed": freed, "asked": asked, "men": men},
+    )
+
+
 def execute(ship: Any, order: Order) -> Result:
     from freesail.world import prizes as P
     from freesail.world.movement import BOAT_BETWEEN_NM
@@ -291,6 +441,8 @@ def execute(ship: Any, order: Order) -> Result:
             "confined below.",
             {"verb": verb, "level": 1, "prize": str(prize.id), "taken": took},
         )
+    if verb in ("ask the parole of", "release on parole"):
+        return _parole(world, own, verb, words)
     if verb in ("burn the prize", "scuttle the prize"):
         prize = _our_prize(world, words, verb)
         if not P.is_prize(prize) or str((P.record_of(prize) or {}).get("captor")) != str(own.id):

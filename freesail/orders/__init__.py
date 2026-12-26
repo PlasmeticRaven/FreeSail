@@ -69,6 +69,9 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
     from freesail.world import orders as world_channel
 
     _refuse_by_who_and_where(ship, text)
+    from freesail.orders.prize import parole_form
+
+    text = parole_form(text)  # 'ask Mr Cannon for his parole': the name last, as the vocabulary's
     if world_channel.recognises(text):
         if " ".join(text.lower().split()).rstrip(".") in ("captain: carry on", "captain, carry on"):
             # the player's own hand given back (decision 41): `captain: carry on` is the
