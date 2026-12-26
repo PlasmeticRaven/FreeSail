@@ -116,3 +116,56 @@ def test_the_director_says_it_in_the_ships_own_order(tmp_path):
     ):
         with pytest.raises(WorldOrderError, match=why):
             new_ship_spec(w, bad)
+
+
+def _riding(raven: Any) -> list[str]:
+    from freesail.ship.parts import AnchorState, ground_tackle
+
+    return [a.id for a in ground_tackle(raven.crew.ship).anchors if a.state is AnchorState.DOWN]
+
+
+def _far_off(w: Any, raven: Any, far: bool) -> None:
+    """She sleeps as beyond the range of full detail, or is met again within it. By the range's own
+    two steps in the test's hand: the sail out of it and back is hours of play."""
+    from freesail.world import crews
+
+    crews.set_crewed(w, {"cap": 0 if far else 2, "range_nm": 4})
+    w.run(1)
+    if raven.crew.awake is far:
+        (crews.demote if far else crews.promote)(w, raven)
+    assert raven.crew.awake is not far
+
+
+def test_met_at_anchor_left_and_met_again_under_way_she_has_no_anchor_down(tmp_path):
+    """The officer's reader's must: she weighed as she slept, and came to full detail again under
+    her sails with the best bower on the ground, dragging it."""
+    w, raven = _begun(tmp_path, near=True)
+    assert _riding(raven)
+    _far_off(w, raven, True)
+    began = raven.position
+    w.submit("make the signal to weigh")
+    w.run(1800)
+    assert w.vessels.find("Raven") is raven and not raven.done, "a plan of none is a voyage over"
+    assert raven.plan[0][0] != "anchor" and bearing_and_distance(began, raven.position)[1] > 50.0
+    _far_off(w, raven, False)
+    w.run(300)
+    assert not _riding(raven) and not raven.crew.at_anchor
+    assert not [e for e in raven.crew.log if "dragging" in e.text or "coming home" in e.text]
+
+
+def test_met_under_way_left_and_anchored_asleep_she_is_met_at_her_anchor(tmp_path):
+    w, raven = _begun(tmp_path, near=True)
+    w.submit("make the signal to weigh")
+    w.run(3600)  # her anchor catted and fished, and she under way
+    assert not _riding(raven)
+    _far_off(w, raven, True)
+    assert raven.plan[0][0] != "anchor", "she weighed since she was met, and is not at it still"
+    w.submit("make the signal to anchor")
+    w.run(900)
+    lies = raven.position
+    w.run(1800)
+    assert bearing_and_distance(lies, raven.position)[1] < 1.0
+    _far_off(w, raven, False)
+    w.run(600)
+    assert _riding(raven) and raven.crew.at_anchor
+    assert bearing_and_distance(lies, raven.position)[1] < 300.0
