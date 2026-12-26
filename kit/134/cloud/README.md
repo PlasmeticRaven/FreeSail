@@ -10,7 +10,12 @@ git worktree add --detach ../c404 b99d9011
 python3.11 -m venv ../venv134 && (cd ../g374 && ../venv134/bin/python -m pip install -e ".[dev,server]")
 ```
 
-## A. The 49 shipped days, 36 hours each, on beb32bf4 (the guard, carried fault 374)
+## A. The 49 shipped days, 36 hours each: the guard (carried fault 374)
+
+**Which tree.** The guard goes in as **c4dd333e4**, its code (beb32bf4a) joined with the chart session's a5a8b6ee and with four tests more. `dl_404/` was sailed on 404 as named, which has neither the depth sweep nor the trunk's code of 26 December that came with it. So:
+
+- **beb32bf4a beside `dl_404/`** tells what the guard does, and nothing else. This is the one to sail if only one is.
+- **c4dd333e4 beside `dl_404/`** tells what the guard, the sweep's 26 roads and that code do together; a day that moves there is not the guard's till the first run says so. Lay it beside the first run (`daycmp.py ../dl_374 ../dl_join`) and what is left is the sweep and the trunk.
 
 ```sh
 cd ../g374 && mkdir -p ../dl_374
@@ -20,6 +25,7 @@ tr -s ' \n' '\n' < ../kit134/kit/134/cloud/days49.lst | xargs -P 4 -I{} sh -c '.
 
 - **How long:** the same 49 days on the hash below this one came to 18,081 seconds of one processor, the longest day 992. On four processors that is an hour and a quarter.
 - **It must be run from the root of `../g374`:** the script sails the tree it is started in.
+- **For the joined tip:** the same three lines in a worktree of c4dd333e4, with `dl_join` for `dl_374`.
 - **A good end:** `dl_374.txt` has 49 lines, each with the name of a day, its count of lines, its digest and `aground N anchored N`, and no traceback. `daycmp.py` ends with a line `49 days: S the same to the bit, M moved; aground (hulls) old O new N`, with N no greater than O.
 - **What is asked of the days that move:** no line `aground NAME: [] -> [...]`. A ship aground on the new side and not on the old is the one bad end, and is to be sent at once.
 - **To send:** both text files whole.

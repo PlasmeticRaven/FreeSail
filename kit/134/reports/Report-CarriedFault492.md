@@ -25,16 +25,28 @@ A ship out of her station altogether and more abeam of it than ahead no longer s
 
 ## 3. Does the Didon reach Brest
 
+**She reaches its door and takes the ground there.** `captive` as shipped, sailed on the guard with this hash:
+
+| | The trunk | With this hash |
+|---|---|---|
+| Her sail | Three reefs in the topsails by 17:00 on the first day | Plain sail and no reefs, all the way |
+| Off Ushant | Never past it in forty hours | Past it at the 31st hour |
+| The road of Bertheaume, Brest's outer road | Not reached | Come to at the 35th hour, 01:30 on the second night |
+| Her end | Afloat, beating off the Isle Vierge | **Aground at 48.3305 N, 4.7125 W** |
+
+So for this ship the hash alone is worse than the trunk, and it is not to be merged alone.
+
+**Why she strikes** is not in this rule, and is the same on the trunk: begun off Ushant, the trunk's own Didon strikes on the same spot. Brest's track from sea is sound. By its marks there is never less than 9.2 m under her. But its last two marks before the road are two miles apart, and a mark counts as reached at two miles. Come within two miles of the one she is within two miles of the other as well, so both are struck off together, and she is steered from 48.315 N, 4.730 W straight for the road. That line crosses the shoal under Point Bertheaume, dry at low water by three metres.
+
+| Line | Length | Least water by the chart |
+|---|---|---|
+| The third mark to the fourth | 2.1 miles | 16.5 m |
+| The fourth mark to the road | 0.7 | 9.2 m |
+| Where she leaves the third mark, straight to the road | 2.2 | **dries 3.1 m** |
+
+Her last leg alone, begun off Ushant at 23:00, ended well on this tree: she let go in twelve fathoms before she came to the shoal, by a few minutes. It proves nothing.
+
 @@BREST
-
-The last leg alone, begun off Ushant at 23:00 with her prize parted (a scene of my own, `captive` moved on):
-
-| Code | What becomes of her |
-|---|---|
-| The trunk (10f97177) | Anchors after 2 h 58 m and is **aground two minutes later**, in distress |
-| The guard with this hash | Anchors after 2 h 37 m in twelve fathoms; the captive and the prisoners are landed at Brest; brought up at 2 h 53 m |
-
-So case 13 wants both: this hash for the passage, and the guard for the anchorage.
 
 ## 4. Case 12, the prize brought home
 
