@@ -272,10 +272,15 @@ def _askers_own(world: Any, actor: str | None) -> set[str]:
     his own ship wherever he stands (the lead's ruling of 25 December 2026, 19:57 UTC). It is
     his own knowledge and not the deck's: a visiting captain, the player a visitor, an officer
     of ours aboard a prize. The deck's own people get no leave by his being aboard, and an
-    order with no person behind it (a standing order's firing, a rule) has none."""
+    order with no person behind it (a standing order's firing, a rule) has none. Until the
+    people are mustered nobody has moved from his place, so nobody is aboard another ship, and
+    the asking musters nobody (a replay, which knows no door, would muster them later)."""
     if not actor:
         return set()
-    from freesail.world.movement import person_of_actor
+    from freesail.world.movement import _mustered, person_of_actor
+
+    if not _mustered(world):
+        return set()
 
     person = person_of_actor(world, actor)
     home = str(getattr(person, "home", "") or "")
