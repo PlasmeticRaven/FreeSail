@@ -248,3 +248,55 @@ def test_case_11_a_prize_crew_of_nobody_is_refused_in_words_and_sent_when_hands_
     out = w.submit("take possession of her")
     assert out.kind == "prize.taken", out.text
     assert P.record_of(brig)["crew"] >= 1
+
+
+def test_case_7_ashore_to_a_place_there_and_aboard_again():
+    """At anchor in Falmouth's outer road: `go ashore` takes the captain off in the boat and
+    lands him on the quay; he walks to the tavern and back; `come aboard` sends the boat for him;
+    he is aboard his own ship again and said to be so by every mouth on the way."""
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER)
+    me = w.people.captain
+    assert w.submit("go ashore").kind != "order.rejected"
+    until(w, "where am i", "ashore at Falmouth", most=3600)
+    assert not me.aboard and me.port == "falmouth" and me.ashore_at == "quay"
+    assert "went to the tavern" in said(w, "go to the tavern")
+    assert "the tavern" in said(w, "where am i")
+    assert "went to the quay" in said(w, "go to the quay")
+    # the launch that landed him is still pulling home, and `come aboard` is refused until she is
+    # there ("wait for her at the quay": carried fault 494, not mended here); he waits, as a
+    # player must
+    for _ in range(60):
+        called = w.submit("come aboard")
+        if called.kind != "order.rejected":
+            break
+        assert "wait for her at the quay" in called.text, called.text
+        w.run(60)
+    assert called.kind != "order.rejected", called.text
+    for _ in range(240):
+        if me.aboard:
+            break
+        w.run(30)
+    assert me.aboard and me.hull == w.players.id
+    here = said(w, "where am i")
+    assert "ashore" not in here and "in the boat" not in here, here
+    assert "the launch at the booms" in until(w, "the boat", "at the booms", most=3600)
+
+
+def test_no_file_but_the_mover_writes_a_person_out_of_the_port_dealings_by_hand():
+    """A source-reading guard for H2's first part: `freesail/world/dealings.py` moves a person
+    by the mover's functions (`put_in_the_boat`, `put_ashore`, `put_home`, `put_back`,
+    `put_aboard`) and writes his hull, his being aboard and his place ashore nowhere by hand. The
+    one hand left is named: the boat's people stood on the quay while her errand is done, and
+    put in her again (`where` alone, two lines), which is the next part's."""
+    import re
+    from pathlib import Path
+
+    text = Path("freesail/world/dealings.py").read_text(encoding="utf-8")
+    by_hand = re.findall(
+        r"^\s*(?:p|person)\.(?:aboard|hull|ashore_at)\b[^=\n]*=[^=].*$", text, flags=re.M
+    )
+    assert by_hand == [], by_hand
+    where = re.findall(r"^\s*(?:p|person)\.where\b[^=\n]*=[^=].*$", text, flags=re.M)
+    assert sorted(w.strip() for w in where) == ['p.where = "boat"', 'p.where = "shore"'], where
