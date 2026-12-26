@@ -597,3 +597,43 @@ def test_a_seat_given_up_in_its_consent_conversation_has_its_session_stopped(dir
     assert d.told[-1] == harbour_mod._CONSENT_OVER_WORDS.format(where=f"{ASKED} at watcher")
     door.proc.wait(timeout=LINE_WAIT_S)
     assert not door.running and d.records() == []
+
+
+def test_a_seat_admitted_at_this_door_is_saved_and_opened_the_same_by_every_road(
+    directed_harbour, tmp_path
+):
+    """The officer's reader of piece 1 could not check a seat ADMITTED here, since nothing
+    started one then. Held by the director's order, its session started, the model's yes given
+    and the seat admitted, the watch kept a while: the save is opened by its checkpoint, and
+    replayed by its transcript and by its acts, to the same seat (its door, its number, the tick
+    of its admission and the samples it is counted from), the same log and the same director's
+    log; and nothing is started by any of them."""
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    with d.s.g.driver.lock:
+        d.world.run(180)
+    w = d.world
+    held = dict(d.seat())
+    assert held["door"] == "claude" and "admitted" in held and "samples_at" in held
+    path = tmp_path / "admitted.json"
+    with d.s.g.driver.lock:
+        replay.save_to_file(w, path)
+    data = replay.load_file(path)
+    assert [e for e in data["inputs"] if "seat_door" in e]
+    assert [e for e in data["inputs"] if "seat_admitted" in e]
+    told = [e.text for e in D.log_of(w).entries if e.kind == "director.seat"]
+    assert len(told) == 2 and "admitted" in told[1]
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert list(copy.director_seats.values()) == [held], road
+        assert copy.log.digest() == w.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries if e.kind == "director.seat"] == told, road
+    back, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint" and list(back.director_seats.values()) == [held]
+    assert len(d.harbour.doors) == 1  # the one session of the play, and none more
