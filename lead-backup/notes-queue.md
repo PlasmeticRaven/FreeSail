@@ -4814,3 +4814,10 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - OUT THIS WEEK: ships' 488/495/496/497 line (72893c15; officer's VERDICT 47: captor never takes in 2 timings; P a83c1d985 kept for next week), H3 (player A 3 musts), guard 374 (play reader + player B), 492, chart case 7, 138's 7424365bc/94a21b1d3 (withdrawn; fault 498).
 - FOR THE OWNER WITH THE COPY: chart's Falmouth advice; older-save lookout edge; 151's "what a station is told of where people are has changed, to the truer"; 498 as-on-trunk + one untrue sentence; Windows not run before merge (rule 11); Python-of-its-own question; things that wait.
 - After merge: tell owner BEFORE pushing trunk tip to claude/trial-5 (138's saves are in A2 and B).
+
+## 26 Dec 13:53 UTC: CANDIDATE B CUT EARLY AND RUNNING
+- B: claude/trial-9 @ 9bc88c6ba1c4864f570ce7035473c302e6e3f4a6 (my join bfa80b2be in $S/wtB) = A2 + d932eee0 + 94064437 + 6a4789cfd + 7aea1599 + f508a86de (default view, claude/pkg-135-default). Lint + 16 guards ok. SIX SONNET SESSIONS since 13:50: 0 session_01XooV48jzxyyDM9X6KQr9JS, 1 session_01XooV48Mh33oQDwHE3WXZpg, 2 session_01XooV4897V6qv4Kcm5T2a6g, 3 session_01XooV48RTzxx5ZmAaanLG5f, 4 session_01XooV4716WH5R3JxMdDsYcA, 5 session_01XooV475c8G9fdPvrhPxFft; branches claude/shard-candB-N. Due ~15:00-15:50.
+- B needs before MERGE: door's reader (J1 acts.py + 94064437; 148 6a4789cfd) by 14:30; chart's reader (7aea1599) by 14:20; view's reader + play reader (default f508a86de) by 14:30; + A2's: player B (149 figure) by 14:15. Officer's reader PASSED 404's three tests (verdict 48).
+- To merge B on trunk: by hashes in order d7944c93, 90a3c8543, b99d9011, 68ce90376, d37b9803, d932eee0, 94064437, 6a4789cfd, 7aea1599, f508a86de (tuning notes keep both); verify non-docs tree = bfa80b2be.
+- Last nudge 821. Next fault 501 (500 = mark struck off two miles off, 134). 151 + 134 asked to STOP and stand by (usage). Check-in armed 14:15 (trig_0141S3k6oDsSSN8VPqd2gckC).
+- Default view: on a no-GPU machine the GAME clock lost 25% (builder's measure): asked builder for a small mend by 14:30 else next week + tell owner (untick the box on weak machines).
