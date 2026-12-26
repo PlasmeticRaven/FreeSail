@@ -1701,15 +1701,6 @@ class Harbour:
         load = str(choices.get("load") or "").strip()
         if not (scenario or ship or load):
             raise HarbourError("Choose a scenario, a ship or a save to load.")
-        if self.started and not choices.get("lose_unsaved"):
-            # the same question as *end the game* asks (`end`), at the other place where a
-            # game in play is let go: what was played since its last save is lost only on
-            # the player's word (carried fault 493: another game begun threw the running
-            # one away, eighteen minutes past its save, without a word). Asked before
-            # anything is made or replaced
-            lost = self.driver.unsaved()
-            if lost:
-                raise HarbourError(f"{lost} {BEGIN_ALL_THE_SAME_WORDS}", 409)
         # every file the start names lies in the server's folders (package 115, part A),
         # a save in the saves place or the game's folder; refused in words, unopened
         try:
@@ -1777,6 +1768,17 @@ class Harbour:
         args.heading = number("heading", float)
         if args.heading is not None and not 0.0 <= args.heading <= 360.0:
             raise HarbourError("The heading is from 0 to 360 degrees.")
+        if self.started and not choices.get("lose_unsaved"):
+            # the same question as *end the game* asks (`end`), at the other place where a
+            # game in play is let go: what was played since its last save is lost only on
+            # the player's word (carried fault 493: another game begun threw the running
+            # one away, eighteen minutes past its save, without a word). Asked before
+            # anything is made or replaced, and after every refusal of the choices themselves
+            # (a name out of the game's folders, a number that is none): a start that is refused
+            # anyway asks nothing first
+            lost = self.driver.unsaved()
+            if lost:
+                raise HarbourError(f"{lost} {BEGIN_ALL_THE_SAME_WORDS}", 409)
         lines: list[str] = []
         try:
             world = server.prepare_game(args, say=lines.append)
