@@ -10,6 +10,7 @@ loaded, copied and sailed on.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -99,14 +100,19 @@ def test_truth_7_999_a_new_class_nobody_ruled_on_is_named(file, line, wanted, tm
     said = subprocess.run(
         [sys.executable, "tools/checkpoint_names.py", "--rulings"],
         cwd=tmp_path,
-        env={"PATH": "", "PYTHONPATH": str(tmp_path)},
+        env={"PATH": "", "PYTHONPATH": str(tmp_path)}
+        # (Windows has no sockets without it, and `asyncio` cannot be imported)
+        | {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ},
         capture_output=True,
         text=True,
         timeout=300,
     )
+    told = f"{said.stdout}\n{said.stderr}"
+    # a tool that fell over ends with 1 as well, which is no answer of its own
+    assert "Traceback" not in said.stderr and "names in the census" in said.stdout, told
     asked = [t for t in said.stdout.splitlines() if "ruled on by nobody" in t]
-    assert said.returncode == (1 if wanted else 0), said.stdout + said.stderr
-    assert asked == ([] if wanted is None else [C.unruled_words(wanted)])
+    assert asked == ([] if wanted is None else [C.unruled_words(wanted)]), told
+    assert said.returncode == (1 if wanted else 0), told
 
 
 def test_truth_7_999_no_class_is_missed_for_where_it_is_written(tmp_path, monkeypatch):
