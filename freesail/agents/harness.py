@@ -1161,10 +1161,6 @@ class Harness:
         cap = getattr(self.world, "captain", None)
         if cap is None:
             return
-        from freesail.world.movement import confined_from
-
-        if confined_from(self, self.world):
-            return  # a prisoner in the ship he had: the marks are his who has her now
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)

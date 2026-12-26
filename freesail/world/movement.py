@@ -1191,27 +1191,6 @@ def with_no_captain_at_load(world: Any) -> list[str]:
     return out
 
 
-def confined_from(seat: Any, hull: Any) -> bool:
-    """Whether a seat's man is confined a prisoner in the ship he commanded, and another has her."""
-    holder = hull.stations.holder("captain") if getattr(hull, "stations", None) else None
-    man = _seats_man(seat)
-    return bool(holder is not None and man is not None and holder is not man) and bool(
-        getattr(man, "confined_to", "")
-    )
-
-
-def _has_post_of(seat: Any, hull: Any) -> bool:
-    """Whether a held seat's man is her captain."""
-    return not seat.agent.released and _seats_man(seat) is hull.stations.holder("captain")
-
-
-def _seats_man(seat: Any) -> Any:
-    named = str(getattr(seat.station, "person", "") or "")
-    registry = getattr(seat.world, "registry", None)
-    everyone = registry.persons() if registry is not None and named else ()
-    return next((p for p in everyone if p.name == named), None)
-
-
 def with_a_captain_at_load(world: Any) -> list[str]:
     """...and the other way about (carried faults 433 and 439): a ship whose captain's station a
     model has, and her rules' captain marked by an older build otherwise than this one marks him.
@@ -1238,14 +1217,7 @@ def with_a_captain_at_load(world: Any) -> list[str]:
         if post.name != CAPTAIN or cap is None:
             continue
         seated, stood_in = cap.seated, cap.stand_in
-        if confined_from(h, hers):
-            # her old captain, a prisoner in her: nobody's, as play marked her at her taking, unless
-            # a model has her prize master's place, who is asked in turn
-            if not seated or any(_has_post_of(o, hers) for _hull, o in harnesses_of(world)):
-                continue
-            cap.seated = cap.stand_in = cap.station_paused = False
-        else:
-            h._sync_captain()
+        h._sync_captain()
         if (cap.seated, cap.stand_in) == (seated, stood_in) or (seated and not cap.active):
             continue
         if not cap.seated:

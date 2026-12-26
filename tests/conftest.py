@@ -416,13 +416,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
             f"not_hold_her[{s}]"
             for s in ("nobody commanded her", "he stood in")
         ),
-        *(
-            f"test_captain_away_at_load.py::test_truth_7_1129_a_ship_we_take_is_opened_as_she_was_"
-            f"saved[a {s} officer of ours]"
-            for s in ("rules'", "model's")
-        ),
-        "test_captain_away_at_load.py::test_truth_7_1129_a_prisoners_station_does_not_mark_the_ship_"
-        "he_had[silent]",
         "test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_"
         "shore",
         # carried fault 434's should: two games from one save, and each opened twice (9 s)
