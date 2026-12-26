@@ -4527,3 +4527,8 @@ OWNER (about 09:02), verbatim: "Yes, the revised words are approved, and the rou
 148: mend of V-44 pushed (3233e813, not named) -> door's reader delta (09:03). MY MUST: bridge's untrue line after SEAT_GONE words (to 148, 09:03). OPEN WITH OWNER (asked in my message of ~09:06): (1) a NO said in a conversation whose seat was given up: record it and let it stand? (2) the two sentences said to a model: SEAT_GONE_WORDS + NO_ANSWER_TAKEN_WORDS: yes? Also shown: NO_YES_WORDS, S2, S3.
 Check-in armed 09:40 (trig_01Sde1FzZScT1hNxDmvn9pUP).
 Run 336: Linux 4 green; Win 1, 2 red by the one kept-seat test only; Win 3 running. Run 337: 2 Windows shards running at 08:58, rest queued. Local run 49% at 08:58, 0 failures.
+
+== 26 Dec 09:11 UTC ==
+Nudge 777 pushed. NEXT NUDGE 778. NEXT FAULT 482. NEXT TRUTH 7-1151.
+OWNER (about 09:08) verbatim on a no in a conversation whose seat is given up: "...Overall, I don't mind the current sentences being given and the behavior remaining the same in this situation." (whole in 261 + owner's words bullet) -> behaviour stays; SEAT_GONE_WORDS + NO_ANSWER_TAKEN_WORDS APPROVED; my must (bridge's untrue line) stands. Told 148 + door's reader 09:11. LESSON: an edge case of this size: rule and tell, don't ask. Fault 481 (exit token read as a no while discussed) numbered, later.
+151: road A design answered 09:10 (yes, six changes). OWED TO OWNER: the two model-facing sentences for A (RELEASE_ASKED_WORDS revised by builder, RELEASED_ON_PAROLE_WORDS) -> show when the builder sends the revised one. Rover's landing place: builder to read.
