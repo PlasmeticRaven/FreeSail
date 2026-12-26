@@ -4619,3 +4619,7 @@ Trigger to 151 trig_01NTvMnAuoPnN9yruchY8bQA (six rulings; stamped 10:31). Check
 == 26 Dec 10:33 UTC ==
 151 (10:30): H1 on new local line from f9293e62 (tip cc40c7eb, not pushed): people.py lists/where is/send for incl. visitors; dealings.send_boat refusal no longer loses passengers (case 8 MENDED there); tests/test_standard_cases_people.py (cases 3, 4, 1's list, 8) pass; guards running; will merge trunk, name. Who-has-the-ship: two facts, marks worked out (ships' + 138's code) -> asked in nudge 792 (pushed). Case 13 reading: order's actor defaults to "captain" -> person_of_actor falls back to player's person (with the taking's hash). Case 11 count in prizes.possess (with H3). Case 20 come aboard mended in f9293e62.
 Owner's 10:28 words now in CarriedForward. NEXT NUDGE 793. NEXT FAULT 489.
+== 26 Dec 10:35 UTC ==
+Ships (10:32): captain-away piece CONFORMS to 151's rule; two extras (kept as he left her; said in captain's name) -> 151. Fault 488 BUILT one commit above item 8 (neither sent); opening line approved as it reads. 1,035/1,091 none failed. Order in crews.py: item 8, 488, then 151's H5.
+Nudge 793 pushed. NEXT NUDGE 794. NEXT FAULT 489.
+Triggers: 138 trig_01W7pE9gw3prSB3N91JKMzFU (stamped 10:34), 152 trig_01HRx7Pn7hrsbNZkrBTsgmkH (10:34), 151 reworded (10:35); first 151 version trig_01NFCJCgRajKkUPYacUv62Sv DISABLED (it called 'kept as he left her' the owner's ruling, unread).
