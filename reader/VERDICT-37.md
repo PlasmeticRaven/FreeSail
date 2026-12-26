@@ -40,3 +40,14 @@ The whole of 17d7f044 to 6ba57cb6. Python 3.11.18, Linux, no graphics card.
 ## Not checked
 
 Windows; a graphics card; the time a picture takes; an older save replayed whole with a picture in it. The check of 6ba57cb6 was queued when I looked.
+
+## Added: the mend, 8d12cb74 (26 December)
+
+**PASS for 8d12cb74.** The must and the should above are closed. Read: 6ba57cb6 to 01522a83, and the merge above it for the places' own part.
+
+- **The must** (TRIED, `nogl.py`). With no WebGL2, and with the drawing lost twice, a call with nothing more said has the picture from off her again, with `facing` or without, and its words say "What is seen from her deck could not be drawn, so she is shown from off her." With `from_deck`, `focused_on` or a glass it is refused as before, and the refusal ends "Ask with orbit, and with nothing to look at, for the ship from off her." The description says that where the deck cannot be drawn the picture is from off her, that `focused_on` and `glass` are refused, and that `orbit` gives the ship from off her.
+- **The should** (TRIED). From the frigate's masthead to leeward, with the brig in the gap, the words are "nearly the whole". "The whole" is said nowhere now. Where nothing at all is left clear it is "nearly the whole" too, which falls short of the truth and misleads nobody.
+- **The new tests** fail on 6ba57cb6: both cases of the must, the description's words and the canvas's words (TRIED).
+- **The merge** (TRIED). On 8d12cb74 the frigate's words from all four places, of every sail and mark, are those of 6ba57cb6, line for line. The merge changes nothing in the painter, the views or `stands.py` (READ).
+
+`tests/test_picture_gl.py`, `tests/test_deck_places.py` and `tests/test_painter.py` whole on 8d12cb74, slow ones in: passed. Not checked: Windows; how long the second drawing holds the game's lock where the first has failed (READ: up to the plain picture's own wait more).
