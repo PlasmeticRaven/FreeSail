@@ -210,7 +210,7 @@ in the shoulds and their readers' mends one by one, so the runs are said by what
 | **8d12cb74** | the picture's budget (1.5 s); the page that keeps to the present; the browser plans; each alone | 1, 8 and 13 passed |
 | **8d12cb74** | the doors, the saves, the agents and the guards that read the whole tree, by Python 3.11, the game's own | 3,262 passed, 1 expected failure, 1 failed for want of a browser there; it passes with one |
 | **8d12cb74** | the trials, `test_trials_144`, whole, by Python 3.11 | 98 passed |
-| **8d12cb74** | its check, with Windows (run 51921967824) | **the three Linux shards green, read by name:** 13,873 tests, each collected once and each ended, 13,635 passed, 1 expected failure, 237 skipped, none failed. The three Windows shards are still running: by rule 11 they hold no merge |
+| **8d12cb74** | its check, with Windows (run 51921967824) | **green, six shards of six, read by name:** 13,873 tests on each system, each collected once and each ended, none failed. Linux 13,635 passed and 238 skipped or failed as expected; Windows 13,632 and 241 |
 
 **Not run again on 8d12cb74: the known truths whole.** They ran on 46fcda62. Since then the hash
 has had words, one drawing's fallback, two lines in a list, and the third stage's code, which has
