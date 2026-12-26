@@ -2399,6 +2399,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     from freesail.api import sail_keys
 
     director = getattr(authority, "value", "") == "director"
+    blind: str | None = None
     if (
         name == "submit_order"
         and not director
@@ -2406,9 +2407,12 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     ):
         text = str(args.get("text", ""))
         given, guess = sail_keys.door_order(world, text, f"the {station}")
-        if guess is not None:
+        if guess is not None and sail_keys.by_a_key(text):
             return sail_keys.refused(world, text, guess).text
         args["text"] = given
+        # a guess at a sail by a name the deck has not had is the game's to answer, as it
+        # answers this station a name of no ship (carried fault 175: `as_of_no_ship`)
+        blind = guess
     named = str(args.get("focused_on") or "").strip() if name == "ship_view" else ""
     if named and not director:
         # a thing to look at is named as for a bearing: a sail by her key or by what the deck
@@ -2422,7 +2426,8 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     try:
         if director:
             return tool.fn(world, station, **args)
-        return sail_keys.served(world, tool.fn(world, station, **args))
+        with sail_keys.as_of_no_ship(world, blind, f"the {station}"):
+            return sail_keys.served(world, tool.fn(world, station, **args))
     except LookupError as e:
         return str(e)
     except (TypeError, ValueError) as e:

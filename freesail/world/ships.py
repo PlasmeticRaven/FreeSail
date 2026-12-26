@@ -2119,15 +2119,23 @@ _NOT_HAD: ContextVar[Mapping[str, bool] | None] = ContextVar("names_not_had", de
 
 
 @contextmanager
-def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
+def names_not_had(vessels: Mapping[str, bool] | None) -> Iterator[None]:
     """While this stands (in this thread alone), each vessel whose id is a key of `vessels`
     answers to her id in no search by name, and to her name only where her value says the asker
-    has had it."""
+    has had it. With None nothing is passed over while it stands, whatever stood before (an
+    order given from inside another's: `api.sail_keys.as_of_no_ship`). What stood before is
+    put back when it ends, whatever was raised inside."""
     token = _NOT_HAD.set(vessels)
     try:
         yield
     finally:
         _NOT_HAD.reset(token)
+
+
+def not_had_now() -> Mapping[str, bool] | None:
+    """What a search by name passes over now (`names_not_had`), None while nothing is: read by
+    the World where it keeps an order given so, that a replay may give it so again."""
+    return _NOT_HAD.get()
 
 
 def id_hidden(vessel_id: str) -> bool:

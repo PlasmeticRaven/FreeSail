@@ -142,9 +142,11 @@ from freesail.core.events import (
 )
 from freesail.core.events import rollup as rolled
 from freesail.core.world import UNLOGGED_KINDS, World
+from freesail.settings import CREWED_STATIONED
 from freesail.ui.console import (
     ABOARD_HELP,
     ALARM_SPEED,
+    CREWED_STATIONED_HELP,
     FREE_RUNNING_HELP,
     LIVE_WORLD_ORDER_SOURCE,
     PACE_FREE,
@@ -168,6 +170,7 @@ from freesail.ui.console import (
     eased_words,
     give_director_brief,
     give_director_word,
+    lay_the_starts_crewed,
     live_world_order,
     loaded_words,
     player_seat_for,
@@ -686,6 +689,22 @@ class Driver(FaultKeeper):
                 # step 4; decision 62): the owner's eye, the driver's as at the console, and
                 # never an order of the game; refused in words to the pages alone
                 return moved
+            let_go = self.desk.owner_lets_go(text) if self.desk is not None else None
+            if let_go is not None:
+                # a station kept for a model whose door has closed, let go by the owner on
+                # whatever ship (package 152): the driver's line, and no order of the game
+                told = Event(
+                    tick=self.world.clock.tick,
+                    ship_time=self.world.clock.ship_time,
+                    severity=Severity.ROUTINE,
+                    kind="query.station_let_go",
+                    text=let_go,
+                    actor="driver",
+                    data={},
+                )
+                self._emit({"type": "event", "event": event_dict(told)})
+                self.emit_snapshot()
+                return told
             live = live_world_order(text)
             if live is not None:
                 from freesail.agents import director as director_mod
@@ -719,19 +738,22 @@ class Driver(FaultKeeper):
             given, guess = text, None
             if not (active and glass_from_below(self.world, seat.station.name, text)):
                 given, guess = sail_keys.door_order(self.world, text, actor)
-            if guess is not None:
-                # in the game's own words, actor and data, then the snapshot, as its refusal
+            if guess is not None and sail_keys.by_a_key(text):
+                # the door's own word about a key, in the game's shape: to the asker alone
                 told = sail_keys.refused(self.world, text, guess, actor)
                 self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
                 return told
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(given)
-            else:
-                e = self.world.submit(given)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(given)
+                else:
+                    e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package
@@ -2001,6 +2023,11 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
             "beyond)"
         ),
     )
+    ap.add_argument(
+        "--crewed-stationed",
+        choices=CREWED_STATIONED,
+        help=CREWED_STATIONED_HELP,
+    )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
     ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
     ap.add_argument(
@@ -2036,10 +2063,7 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
         begin(world, scenario_file)
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
-    if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import set_crewed
-
-        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
+    lay_the_starts_crewed(world, args)
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)

@@ -11,6 +11,13 @@
 # carry no dates and read Naples at peace with France every year (data/nations.yaml), so
 # nothing here depends on Bourbon Sicily's wars after 1806.
 # Prices FROM MEMORY or JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost, the side. Smyth has ships of draught near the Colombara in 8 to 10 fathoms, the best berth
+# opposite the light-house: the mark keeps the depth and is near the Colombara, but
+# west-south-west of the light, 280 m west of where it was, in 8.7 (5.6 before). Opposite the
+# light the chart has five; the Admiralty's survey of 1913 (p. 530) has 8 or 10 two cables and a
+# half south of it, so the ground may be the chart's fault.
 
 id: trapani
 name: Trapani
@@ -27,13 +34,13 @@ outer_road:
 anchorage:
   feature: trapani-harbour
   name: the harbour of Trapani
-  lat_deg: 38.0060
-  lon_deg: 12.5000
+  lat_deg: 38.00630
+  lon_deg: 12.49680
 mooring:
   feature: trapani-harbour
   name: the harbour of Trapani, near the Colombara
-  lat_deg: 38.0060
-  lon_deg: 12.5000
+  lat_deg: 38.00630
+  lon_deg: 12.49680
   depth_fathoms: 9
   bottom: mud, uneven and patchy
 shore:

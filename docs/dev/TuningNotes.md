@@ -50870,3 +50870,32 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+### The casts let be for the anchor: two passages moved (carried fault 313, 2026-12-26)
+
+An order to anchor lets be the casts in its way (Report-CarriedFault313.md). Two passages of the known truths part from the trunk by it, each later than the hours that 313's report had sailed, and the lead's whole run 334 went red by them. With 313 alone taken out of bac12d8e both come back to the trunk's log, digest for digest.
+
+**The merchant passage: the pins measured again.** At her anchor in the Bay of Brest she swings to and fro across the book's mark for letting go (package 147, step 2b-ii), and "the mark in the Bay" orders the anchor each time. Where a cast was in hand the order waited for it a minute and a half, and then failed: "Could not come to an anchor: she is at anchor already". Now it is refused at once, for the same reason, and a refusal just said is not said again.
+
+| Tick | The trunk's lines | Now |
+|---|---|---|
+| 117900 | taken; waits for the lead; failed at 117988 | refused at once: one line for three |
+| 120000 | taken; waits; failed at 120089 | none, the refusal having been said |
+| 120900 | taken; waits; failed at 120987 | none |
+| 123393 | refused at once, no cast in hand | none |
+| 124200 | taken; waits; failed at 124293 | none |
+| 126000 | taken; waits; failed at 126090 | refused at once: one line for three |
+
+The other 3,141 lines are the same, and so are every tick, the three anchorings (57, 100336, 116006) and her end: 48.327275 N, 4.494187 W, heading 5.832736, way -0.088575.
+
+| Pin | Old | New |
+|---|---|---|
+| `GATE_5C_MERCHANT_LINES` (the passage and truth 77; truth 78's is twelve more) | 3157 | 3143 |
+| `GATE_5C_MERCHANT_DIGEST` (the passage and truth 77) | `df9e0d2e3f011897` | `71b4e45674df76f9` |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78) | `9ab5c2beb3aca2a3` | `992d9707ce333a87` |
+
+**The Downs to Spithead: the book mended, and no pin.** Truth 7-279's frigate anchors at St Helens by night. A cast in hand is let be, so her anchor is let go 30 seconds sooner (78488 for 78518), the casts after it fall otherwise, and at daylight her account is half a mile from where she lies, where the trunk's was a quarter. Her book shaped the course for the mark between the Dean and the Warner once, as she got under way, and turned her for Spithead within half a mile of that mark. She went by to the north-east of it at 0.70 of a mile, was never turned, and took the ground below Gosport at tick 93103.
+
+The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+
+At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.

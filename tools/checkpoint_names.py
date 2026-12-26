@@ -654,6 +654,8 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.claude_cli.Watch",
         "freesail.agents.consent.Conversation",
         "freesail.agents.consent.Record",
+        "freesail.agents.holds.Cuts",
+        "freesail.agents.holds.Hold",
         "freesail.agents.mcp_server.Bridge",
         "freesail.agents.mcp_server._Server",
         "freesail.agents.remote.Desk",
