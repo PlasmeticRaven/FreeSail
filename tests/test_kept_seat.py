@@ -1127,6 +1127,7 @@ def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_p
     from tests.test_between_hulls import _brig_alongside, _run_until
 
     w, brig, hull = _brig_alongside()
+    w.run(60)  # the brig's lookout raises the frigate: her name is not had on his deck
     g = Game(tmp_path, world=w)
     record = consent.Record(WEIGHTS, "t", "2026-09-26", consent.YES, answer="Yes.", drill="passed")
     record.write(tmp_path / "consent")
@@ -1138,8 +1139,8 @@ def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_p
     b = program()
     assert BRIEF in read_whole(b, b.serve("state", {}))
     h, him = hull.agents["captain"], hull.people.captain
-    words = f"send the boat to the {w.ship.name} with the captain"
-    b.serve("submit_order", {"text": words})
+    said = b.serve("submit_order", {"text": "send the boat to the frigate with the captain"})
+    assert "not carried out" not in said
     _run_until(w, lambda: him.hull == w.own.id and h.visiting, 1.5)
     b.close()
     seat = g.driver.desk.seats[h.ident]
