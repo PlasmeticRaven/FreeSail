@@ -49569,6 +49569,38 @@ and of the merchant brig have no such line and are unmoved; the encounter has on
 a705bbf489e4fde2 before the keys' mend and ebef78a326bbf017 after. Laid beside the keys' own log it
 has that one line more, at tick 57,697, and no other difference.
 
+## Package 135, a ship in a model's picture said not to be in it (2026-12-25, nudge 626)
+
+`test_the_pictures_of_the_pilots_are_drawn_and_have_the_brig` was red twice on the cloud's
+Windows, each time as the first test on its machine to draw in a browser. The page tells who is in
+a picture by drawing it again without her and comparing the two. Drawn once more on such a
+machine, with all of it kept (a scratch branch's run, 25 December):
+
+| the first picture | the page's copies of its drawings | the WebGL itself | how strong her mark | told |
+|---|---|---|---|---|
+| on a machine whose browser had drawn nothing | six, all the first one to the byte | as drawn: the last without her own ship | 0 | "cannot be made out in it" |
+| the nine after it, a browser each | each as drawn | as drawn | 623,727 | in the picture |
+
+The brig is in both pictures, pixel for pixel the same. The browser gave `drawImage` the first
+copy it had made of the canvas again and again within the task. The page now reads the WebGL
+itself (`ShipGL.pixelsOf`), and that is the old reading to the byte in all 19 drawings of six
+pictures: no strength moves. It costs about 80 ms of a picture's 1.3 s.
+
+**A drawing lost on the way is another fault, found beside it.** With the browser's graphics
+process killed at a drawing (SIGKILL), and the same by its own `WEBGL_lose_context`:
+
+| lost | the picture | how strong her mark | what a model was told of her | now |
+|---|---|---|---|---|
+| never | whole | 623,727 | she is in the picture | the same |
+| as she is drawn | empty | 0 | she "cannot be made out in it, so small or so faint" | drawn again: 623,727 |
+| in the telling | whole | 3,178,849, the emptiness taken for her | she is in the picture | drawn again: 623,727 |
+
+**The test's floor for a picture moved.** It was a spread over 5.0 in the whole picture, which an
+empty view passed at 6.1, by the caption's band alone. It is now a spread over 5.0 in the view
+under the band: 0.0 for an empty one, and 16.4 to 77.5 for the test's seven. The brig is looked
+for in the picture itself too, 50 pixels of her or more against one drawn with no ship in sight:
+130 are hers.
+
 ## Package 135, step 9's hash: nudge 334's musts and the guns' ruling (2026-12-22)
 
 The lead's nudge 334, over 2ae7b70e. Every number here was measured on the build machine.
@@ -50205,8 +50237,8 @@ Counted again. Of the 1,325 pairs none differs from before the round (seven did,
 
 **An officer told with his order that the hands are too few, and woken when they come (carried fault 368, 25 December).** The answer to a station's order asks for the hands as the work's own manning asks (`Runner.hands_for`), and lets them go again. Set beside what the log said two seconds after, over 216 orders at random by day in seven ships (114 of them the frigate's; the brig, the merchant brig, the cutter, the topsail schooner, the lugger and the xebec): told "not hands enough" 36 times, and so it was each time; slow 3 times, the same; never told where it was not so. Three more were short and not told, `reef the topsails` in the frigate each time, which calls all hands and says that. The order carries the mark of the station told, set where the order is given and not in the tool, so that a game replayed by its stations' acts has it too; as the hands come to the first of it a line says so (`evolution.manned`), which ends his stand-by whatever it is until. The cutter's officer who ordered the topgallants behind the mainsail and stood by for eight bells was woken 180 s after; before, by nothing until a danger or the bell. The answer READS WHAT THE MANNING LEFT on the work (whether it waits for hands, and its own line of why), and asks for no hands of its own: the work has asked for them as it was given (the view's reader on c8a82e03: a second asking was a copy that could drift, and 3 of 702 orders were told nothing though part of their work waited, since it stood behind older work too). Work that waits BEHIND OTHER WORK is answered so ("It waits its turn behind 'brace the square sail yard'."), and nothing is foretold of its hands; where its turn comes and there are not the hands, the log's own line of it carries whom it is for and ends his stand-by then. The mark is of him who gave the order and of that seating of his: it ends when he leaves the station. Over 140 orders at random that made work, in five ships, 66 stood for want of hands: 55 were told in the answer, 10 at their turn, and one had called all hands (the door's reader on c8a82e03: 89 of 184 stood behind other work and were told by nothing). The lines the log had are as they were. A game saved before this in which a station's order waited for hands has the new line when it is REPLAYED, and says that it parted; by its checkpoint it goes on as it was, the work given before unmarked.
 
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
-
-**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.

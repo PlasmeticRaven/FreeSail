@@ -446,14 +446,14 @@ features:
     kind: road
     name: Porto de Cabras
     modern: the bay of Puerto del Rosario
-    lat_deg: 28.4958
-    lon_deg: -13.8528
+    lat_deg: 28.49353
+    lon_deg: -13.85156
     height_m: 0
     depth_fathoms: 8
     bottom: "sand, the ground about it rocky and foul"
     source: "Glas 1764, Fuertaventura (l. 8346 to 8354): about sixteen miles southward of the road near Lobos is a bay with a road where barks lie and lade corn, called Porto de Cabras; a stranger cannot find it without a pilot, for the ground all round it is rocky and foul; on the shore near the road a patch of yellow sand, which appears off at sea like a field of ripe corn, the best mark; the depth JUDGEMENT (not given)"
     says: "Porto de Cabras, a road where the barks lade corn: find it by the patch of yellow sand on the shore like a field of ripe wheat, and take a pilot, for the ground about it is foul."
-    fix: "the place FROM MEMORY is the modern port's land in the grid; moved 320 m to 9 m of water"
+    fix: 'the place FROM MEMORY is the modern port''s land in the grid; moved 320 m to 9 m of water; then 280 m south-south-east to the depth judged, a cable off the shore (package 147, carried fault 352: a ship swung there into the shoal, 30 m off)'
   - id: cala-de-fustes
     kind: place
     name: Cala de Fustes
@@ -532,15 +532,15 @@ features:
     kind: road
     name: the road of Santa Cruz of Palma
     modern: the anchorage off Santa Cruz de La Palma
-    lat_deg: 28.6820
-    lon_deg: -17.7610
+    lat_deg: 28.68404
+    lon_deg: -17.75713
     height_m: 0
     depth_fathoms: 18
     bottom: "clean and good"
     source: "Purdy 1825, pp. 218 to 219 (Glas): the road within a musket-shot of the shore, where vessels commonly ride in 15 or 20 fathoms, exposed to easterly winds, yet with good anchors and cables safe in all winds, for the ground is clean and good and the high land facing the road repels the wind; a north-east swell comes rolling in but the wind off the land checks it; in winter the swell breaks high on the beach and stops the boats for three or four days together"
     says: "The road of Santa Cruz of Palma, a musket-shot off in fifteen or twenty fathoms on clean ground: open to the east, but the high land throws the wind back and a ship rides with a slack cable."
 
-    fix: "moved 240 m north-west into the pilot's depth, 32 m (17 1/2 fathoms) on clean ground some 300 m off the town, from 38 fathoms (the chart's audit, package 111)"
+    fix: "moved 240 m north-west into the pilot's depth, 32 m (17 1/2 fathoms) on clean ground some 300 m off the town, from 38 fathoms (the chart's audit, package 111); then 440 m east-north-east, to a musket-shot off the shore as the chart has it, the modern port's works among it, in the same depth with room to swing (package 147, carried fault 352: a ship swung there into the shoal, 62 m off)"
   - id: tazacorte
     kind: place
     name: Tasacorta

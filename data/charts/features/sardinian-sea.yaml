@@ -113,9 +113,9 @@ features:
     kind: anchorage
     name: the road of Bougie
     modern: 'the bay of Bejaia off the old town'
-    lat_deg: 36.7560
-    lon_deg: 5.1021
-    fix: 'moved 100 m to the grid''s water of half the pilot''s depth'
+    lat_deg: 36.75089
+    lon_deg: 5.10743
+    fix: 'moved 100 m to the grid''s water of half the pilot''s depth; then 740 m south-east out of the modern port''s basin, whose moles the grid has as land: south of the cape in eight brazas (package 147, carried fault 352: a ship swung there into the shoal, 15 m off)'
     height_m: 0
     depth_fathoms: 7
     bottom: soft mud
