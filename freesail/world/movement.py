@@ -1809,18 +1809,28 @@ def is_a_prisoners(station: Any) -> bool:
     return getattr(station, "domain", None) == PRISONER_DOMAIN
 
 
-# WHAT A MODEL IS TOLD AT THE MOMENT ITS PERSON IS MADE A PRISONER (carried fault 257). The owner,
-# 26 December 2026, on whether a model's consent covers finding itself a prisoner aboard an enemy:
-# "As proposed", the proposal being yes, IF IT IS TOLD SO PLAINLY AT THAT MOMENT AND MAY LEAVE AT
-# ONCE. THESE WORDS ARE THE OWNER'S TO SETTLE and are kept here, in one place, to be changed in
-# one place: the builder's proposal, put to the owner through the lead before any play copy has it.
+# WHAT A MODEL IS TOLD AT THE MOMENT ITS PERSON IS MADE A PRISONER (carried fault 257). THE OWNER's
+# WORDS TO SETTLE, AND SETTLED: proposed by the builder on 26 December 2026, sent back by the owner
+# ("We should include in the statement that freedom is possible and that the confinement is not
+# interminable. This also included in the design, such that a station taken prisoner can actually
+# be freed either by the ship being retaken or the captive being freed by other means."), revised,
+# and approved the same day, word for word: "Yes, the revised words are approved, and the routes to
+# freedom as well, as proposed." NO WORD OF IT IS CHANGED WITHOUT THE OWNER, THROUGH THE LEAD. It is
+# served to a model only in a build that has the captor's release on parole (the lead's ruling:
+# so that it is true of an ordinary game the first time it is served); its clause on the exchange
+# and the cartel rests on the director's forms until the exchange by the agent ashore is built.
 TAKEN_PRISONER_WORDS = (
     "Your ship is taken. {captor} has possession of her, and you are a prisoner{where}. This "
-    "is the game's doing and not a fault of yours or of your station. Your station is yours "
-    "still, as a prisoner's: you may speak and be spoken to, and you give no order of any "
-    "ship. You are free to leave the station now, or at any time after, by stand_down, and "
-    "nothing is held against a station that does; if you stay, you are told what a prisoner "
-    "where you are held would see and hear."
+    "is the game's doing and not a fault of yours or of your station. It is not without end, "
+    "and freedom is possible: you are a prisoner no longer if your ship is retaken, by her "
+    "people rising or by a ship of your own nation; and a prisoner whom his captor lands at a "
+    "port is in the keeping of the agent for prisoners there, from whom he may be exchanged or "
+    "sent home in a cartel. Your station is yours still, as a prisoner's: you may speak and be "
+    "spoken to, and you give no order of any ship. If your captor asks your parole and you give "
+    "it, you have the liberty of his cabin, his gunroom, and his quarterdeck by day. You are "
+    "free to leave the station now, or at any time after, by stand_down, and nothing is held "
+    "against a station that does; if you stay, you are told what a prisoner where you are held "
+    "would see and hear."
 )
 # ...and when his ship is his own people's again
 FREED_WORDS = (
