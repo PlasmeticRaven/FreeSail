@@ -551,6 +551,19 @@ On Linux with Python 3.11. The commit named is `d046eeee` with words added to th
 
 The one expected to fail is the trunk's own mark in `tests/test_agents.py`; this package marks none. Between 6f30f8a4 and d046eeee only the probe's test and this report changed. The third part of the fast tier was cut once by a time limit of the machine it ran on, with no failure to there, and was run again from its start; the number is the second run's.
 
+### The runs of the notice and the harbour's word
+
+Named together, above step 4. On Linux with Python 3.11, on 5341223b, which holds both; the commit named adds words to `docs/agents/Harness.md` and to this report, and nothing else.
+
+| What | Result |
+|---|---|
+| 33 files of the doors, the desk, the harbour, the settings, consent and replays, with their slow tests | 1,587 collected: 1,586 passed, 1 expected to fail (the trunk's own mark in `tests/test_agents.py`), none skipped |
+| The captains, crews, a door that follows its person and the visits between hulls: 5 files with their slow tests | 187 passed |
+| The guards over the whole tree, by name | 24 passed |
+| Lint and format | clean |
+
+The door's reader passed the notice by 08151bb8 and the harbour's word by 5341223b, with one sentence of the guide to put right: the turn that a held call brings back is counted too, and the guide had said that it was not. It is put right.
+
 ### Carried fault 414, tried and placed for later
 
 What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
