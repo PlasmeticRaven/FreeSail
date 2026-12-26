@@ -488,6 +488,20 @@ Six conflicts, all in `harness.py` at that act and settled so; the trunk brought
 
 **Truth 7-999** asks for a ruling on every class: the package's two, `holds.Cuts` and `holds.Hold`, are left off by name. The desk's seat was left off already.
 
+### The runs before the name
+
+On Linux with Python 3.11. The commit named is `d046eeee` with this part of the report added, and nothing else.
+
+| What | On | Result |
+|---|---|---|
+| The 66 files of the door, consent, captains, replays and ships, with their slow tests | 6f30f8a4 | 4,814 collected: 4,813 passed, 1 expected to fail |
+| The trials (`tests/test_trials_144.py`, with its slow tests) | d046eeee | 98 of 98 passed |
+| The guards over the whole tree, by name, truth 7-999 with them | d046eeee | 24 passed |
+| The fast tier, whole, in three parts | d046eeee | 13,746 collected: 13,745 passed, 1 expected to fail, none skipped |
+| Lint and format | d046eeee | clean |
+
+The one expected to fail is the trunk's own mark in `tests/test_agents.py`; this package marks none. Between 6f30f8a4 and d046eeee only the probe's test and this report changed. The third part of the fast tier was cut once by a time limit of the machine it ran on, with no failure to there, and was run again from its start; the number is the second run's.
+
 ### Carried fault 414, tried and placed for later
 
 What was tried for it, for whoever takes it up. Two changes: the comparison in `Desk._check_player_station`, which never matches, and one condition where a chat client's bridge asks for a station. That function cannot simply be called there: its other half keeps the captain's station from everyone when no player is seated, which would stop a model taking command from a chat. With both, the harbour's session and the chat's model are refused, and the player's seat stands. The tests around it were not run to their end. Tried at 738f1b27:
