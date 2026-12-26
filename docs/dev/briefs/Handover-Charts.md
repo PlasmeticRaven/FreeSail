@@ -60,6 +60,8 @@ The scripts for each are on `claude/charts-kit`, with a page.
 
 ## 5. The state of the work
 
+**The order of the work changed on 26 December 2026, 09:54 UTC, by the owner's word through the lead: the standard cases come first.** Read `docs/dev/StandardCases.md` and rule 10 of `docs/gates/README.md` on the trunk before anything below. Cases 7 to 9 are the chart's ground: into port and ashore; a person ashore found again; a passage from port to port. What the readers find broken in those goes ahead of the rocks' reach and of everything listed here, and until the lead sends it nothing new is begun. The depth sweep is in the fifth stage, its own check (2759) green.
+
 *As it stood on 26 December 2026, 07:00 UTC; the trunk's code is 0335b5bf, the third combined stage with 352 in it, merged at 04:36, and only documents since. The fourth stage was cut at 05:56, before the depth sweep was named; the sweep is for the fifth. The next join is over whichever of them is merged last, and not before the lead says. `docs/dev/MilestonePlan.md` comes first: what is not under the open gate, or beside the gates in the order below, is a line to the lead and not work.*
 
 **In gate 8b, all three done and merged:**
