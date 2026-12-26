@@ -4229,3 +4229,7 @@ Check-in re-armed for ~02:50.
 Nudge 708 pushed. NEXT NUDGE 709. NEXT FREE FAULT 444.
 OWNER (02:08, verbatim in 443's entry): build the full-detail option now; "it doesn't need a whole package ... or pass it to the ship session. I don't really mind." GIVEN TO SHIPS (nudge 708): own small hash on trunk 10afb4b7; three forms; words: cap still counts, new game only; one reader at naming.
 134 (02:07): 0.57 was wrong -> 0.70 NE side; order bounded at 3 miles from Spithead already; old book loses her at seed 5 on the TRUNK too (1 of 8); mend one commit above bac12d8e, not pushed; known truths --slow running, then 49 days; guard's condition met by its word. TELL THE CHART the corrected figure with my next message to it.
+
+== 26 Dec 02:15 UTC ==
+Nudge 709 pushed. NEXT NUDGE 710. NEXT FREE FAULT 444.
+152: notice 08151bb8 (built, not named) -> door's reader briefed 02:14; harbour's warning (word, >170 s) ruled in as one more commit above; ONE HASH for notice + warning + words; send the warning's hash to the door's reader when pushed. dbf4de1d stays 152's hash for stage 4.
