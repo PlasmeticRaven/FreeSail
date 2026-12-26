@@ -4233,3 +4233,8 @@ OWNER (02:08, verbatim in 443's entry): build the full-detail option now; "it do
 == 26 Dec 02:15 UTC ==
 Nudge 709 pushed. NEXT NUDGE 710. NEXT FREE FAULT 444.
 152: notice 08151bb8 (built, not named) -> door's reader briefed 02:14; harbour's warning (word, >170 s) ruled in as one more commit above; ONE HASH for notice + warning + words; send the warning's hash to the door's reader when pushed. dbf4de1d stays 152's hash for stage 4.
+
+== 26 Dec 02:20 UTC ==
+Nudge 710 pushed. NEXT NUDGE 711. NEXT FREE FAULT 445.
+444 = the harbour's cap and range are not in the save (replay by orders/acts plays at the scenario's numbers). SHIPS builds 443 in TWO COMMITS on trunk 10afb4b7: (1) forms; (2) the record for new games (saves: two readers incl. 138's builder + whole run). REMAINDER to rule later: an opening under other settings (should the save govern?).
+0fb15412: ONE MORE COMMIT coming above (home to a ship taken up he is told; signal flying as he left made again is hers): when ships sends the hash -> send the delta to officer's reader + 138's builder.
