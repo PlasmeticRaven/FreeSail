@@ -21,7 +21,9 @@ says it of the Raven.
   same rule;
 - **any far ship riding at an anchor came to full detail with her sails set and no anchor down**, and
   sailed out of the road. The state that lays a ship at her anchor (`command.laid_at_her_anchor`) was
-  there, for a ship the player takes up; `crews.promote` asks it now for every ship;
+  there, for a ship the player takes up; `crews.promote` asks it now for every ship, and the second road
+  is gone (`command.woken_at_her_anchor` laid her again, and she had the stream's way on her:
+  `tests/test_laid_afloat.py`, on the first of these commits);
 - entering the state `at anchor`, a ship put her anchor by as the plan to go on with, and weighed to her
   anchor again (`resolve_state`). What was put by as she anchored is kept.
 

@@ -334,18 +334,14 @@ def _woken_at_her_anchor(root: Any, hull: Any, vessel: Any) -> None:
 
 def woken_at_her_anchor(root: Any, vessel: Any) -> None:
     """A sleeping hull woken for him, at his take-up or as he steps aboard her
-    (`movement`'s boarding): by the trunk's wake, and where her far body rode at an anchor
-    (her plan's leg, kept while she slept), laid at it whole (`laid_at_her_anchor`)."""
+    (`movement`'s boarding): by the one wake (`crews.promote`), which lays her at the anchor
+    her far body rode at (`laid_at_her_anchor`). It was laid here too, by a second road."""
     from freesail.world import crews
 
     crew = getattr(vessel, "crew", None)
     if crew is None or getattr(crew, "awake", True):
         return
-    plan = getattr(vessel, "plan", None) or []
-    rode = bool(plan) and plan[0][0] == "anchor"
     crews.promote(root, vessel)
-    if rode:
-        laid_at_her_anchor(vessel.crew)
 
 
 def laid_at_her_anchor(hull: Any) -> str | None:
