@@ -529,7 +529,7 @@
 | 490 | prize crew of nobody sent, prize retaken | OPEN: with package 151's H3 | package 151 | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 491 | prize in company never comes into port; no order sends her in | OPEN | package 134 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 492 | captor never reaches port with her prize | OPEN | package 134 (asked); the refusal with package 151 | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
-| 493 | a new game from the harbour throws away the unsaved one | OPEN | package 138 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 493 | a new game from the harbour throws away the unsaved one | OPEN: asked of package 148, the mend read out by 138's builder (reuse of *End the game*'s question) | package 148 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 494 | refusals name no right word; no `help` on the page | OPEN | package 151 (the boat's words); the page nobody yet | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 495 | wrong private-signal answer said only when the rules captain has the deck | OPEN | ships session | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 496 | player's own person goes below unordered at noon; nothing says so | OPEN: ruled, with 495's small hash | ships session | 8b | RULED by the lead | entry says (added by the lead, 26 December; standard-cases player B) |
