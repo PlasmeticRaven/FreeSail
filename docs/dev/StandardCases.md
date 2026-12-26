@@ -94,4 +94,19 @@ One row for each case as it is played. Filled by the readers who play them; the 
 | 15. A captain of a ship in company | n/a | BROKE | As case 1: "may not come alongside the Amazon without the captain: level 1 is beyond the station" | 1 |
 | 16. A station that leaves its ship | n/a | BROKE in the captain's own boat and when the ship is taken; WORKED for an officer sent in the boat, aboard another ship, and ashore | As 15; and at a taking the officer's station is simply released | 1 |
 | 17. A station let go and taken again | n/a | WORKED | none | |
-| 7 to 13, 18 to 20 | being played (player B) | | | |
+**Player B's EARLY WORD (26 December 2026, about 10:22 UTC; the console through a pty and the harbour page in a browser; the trunk's code; the written report and its scripts follow on `claude/reader-standard-cases-b`, and some long runs were still going, so these rows are provisional):**
+
+| Case | Player | What broke, first thing first | Bin |
+|---|---|---|---|
+| 7. Into port and ashore | WORKED in, anchored, ashore and back aboard; BROKE going out | `let the pilot take her out` put the frigate aground on the mud, and she had not floated twelve hours later; by the player's own helm orders she got out | 1 |
+| 8. A person ashore | BROKE | No words were found that leave a man ashore. `send the boat ashore with Mr Ward` while the boat is away is refused ("The launch is away already"), yet he is "in the boat" for good and cannot be sent for, and so is the officer properly sent: two people lost to the ship | 1 and 2 |
+| 9. From one port to another | WORKED by the player's own orders, Falmouth to Plymouth | In `dispatches-falmouth` the captain the rules give her put the cutter aground in Carrick Road within 10 and 22 minutes, both times he was let have her | 1 |
+| 10. A ship met at sea | BROKE by `chase`; WORKED by hand | `chase the brig` given while she was wearing was acknowledged and lost; a repeated `chase` steered 60 degrees off a chase "right ahead". By hand: closed, hailed, her name got | 1 |
+| 11. A ship taken | BROKE | The enemy struck; our own captain by the rules chased the struck cutter three hours, in irons again and again, and never took her. Taken by order just after the strike: "Mr Pearce and 0 hands" (all at work splicing), and two hours later "retaken (the prisoners rising)" | 1 |
+| 12. A prize brought home | BROKE so far (still running) | The frigate anchored in the outer road and stayed; the prize sailed about outside, then anchored three miles off; no court named, no prisoners landed | 1 |
+| 13. Our ship taken | WORKED the taking and the parole; BROKE after (still running) | The captor hardly gets on (eighteen hours later still beating off the Isle Vierge); her own work is refused with the PRISONER's refusal ("You are a prisoner aboard the Didon; her deck is not yours") | 1 |
+| 18. Saved and opened in the middle of things | WORKED ashore, in the boat and in the fight (2,400 ticks after matched the unsaved game line for line) | Not played in cases 2 and 15 | |
+| 19. Kept saves | WORKED: six opened and ran on | none | |
+| 20. The first hour | WORKED getting under way from the start page; BROKE around it | `help` is refused on the page; most plain words for the boat are refused without the right ones being named; `come aboard` from the launch answers "You are aboard already, on the quarterdeck"; beginning another game from the harbour threw away an unsaved one without a word | 1; the last is 2 |
+
+**Across all, what player B would weigh first:** in scenarios that give the ship an intent, five minutes after the start "the captain" (the player's own person) takes the ship over and overrides orders the player has already given; he stands aside only at the next order; the start does not say so.
