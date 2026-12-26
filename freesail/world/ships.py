@@ -2360,6 +2360,15 @@ class Vessels:
             if not crew.awake:
                 far_tick(crew)
                 continue
+            if crew.__dict__.get("manned_tick") == world.clock.tick:
+                # a boat manned in this very second, by a station's order at its sample (the
+                # stations are sampled inside the tick): her first second is the next one, as
+                # it is when the player mans her between two ticks, and as it is when a replay
+                # gives that order again by its acts, between two ticks. She had this second
+                # too in play and by the transcripts, and not by the acts, so that a model's
+                # `go to the boat` replayed to another log by that road (found with carried
+                # fault 167, the same on the trunk at 0335b5bf).
+                continue
             # her tick is the World's own with her current (package 84, step 6)
             with world.as_hull(crew):
                 world.tick()

@@ -1450,13 +1450,18 @@ class Harness:
             kind = stations.kind_of(st.name) if stations is not None else None
         except Exception:  # noqa: BLE001
             kind = None
-        from freesail.agents.agent import PASSENGER, PASSENGER_BRIEF, VISITOR_DOMAIN
+        from freesail.agents.agent import BOAT_DOMAIN, PASSENGER, PASSENGER_BRIEF, VISITOR_DOMAIN
 
         if st.domain is not None and st.domain == VISITOR_DOMAIN:
             # a visitor (package 82), the names in the situation (package 117)
             from freesail.world.movement import VISITOR_BRIEF
 
             brief = VISITOR_BRIEF.format(person=PERSON_WORDS)
+        elif st.domain is not None and st.domain == BOAT_DOMAIN:
+            # one who commands his own ship's boat (carried fault 167)
+            from freesail.world.movement import BOAT_BRIEF
+
+            brief = BOAT_BRIEF.format(person=PERSON_WORDS)
         elif (st.name == OFFICER or kind == OFFICER) and st.domain is not None:
             # the person by the code's words, the names in the situation (package 117)
             from freesail.agents.agent import officer_brief
@@ -4678,6 +4683,10 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        # in a manned boat, who has her now that this station is held again (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
         self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
@@ -5572,6 +5581,10 @@ class Harness:
                     by=by,
                 )
             )
+        # in a manned boat, who has her now that this station is nobody's (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
 
     def _in_the_game(self) -> bool:
         return any(h is self for _hull, h in harnesses_of(game_of(self.world)))
