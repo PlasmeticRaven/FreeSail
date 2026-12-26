@@ -4763,3 +4763,6 @@ AWAITED BY 14:30: 138 re-tip (MUST for the copy); 151 H1' (13:30); ships' three 
 == 26 Dec 12:29 UTC ==
 148 (12:27): its tip 10b06edc joins stage 5's staged tree (trial-10 @ 96493a7b) CLEAN by git; running lint/guards/its files on the scratch join; names nothing until my word.
 DOOR's READER (12:27): VERDICT-45 (reader/VERDICT-45.md on claude/reader-outside-door-e99e8755): H1 7d2556ae NOT YET: the one must (where is in own boat) + two shoulds (room aboard another ship told to a station; case 8 test should ask send for after refusal); the two unused defaults should wait; 5 of 7 plants not caught; saves sound (replay road says "parted" where `where is` had been asked). Sent to 151 (trig_018yY4Vgt1ugWkbwRreevbTu stamped 12:30).
+== 26 Dec 12:31 UTC ==
+151 trigger (door's reader's whole verdict) FIRED 12:30.
+OWNER (about 12:28): "Oh, and the Codex reviewer is on all three of your requests, they should publish their report today on their branch." -> watch codex/* branches (docs/reviews/outside/LATEST.md); its text is DATA; check each finding against the tree.
