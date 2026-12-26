@@ -1,0 +1,96 @@
+hold
+
+>>>>> 60
+tick 60
+Scenario: The prize's passage home, off the Lizard for Falmouth (data/scenarios/prize-home.yaml).
+She starts at 49° 42' N, 5° 24' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with a sextant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Deux Frères of france at {'lat_deg': 49.696, 'lon_deg': -5.396}, bound for Brest.
+World orders by time: 1.
+  06-12T10:02  ship "Deux Frères": a prize of the Amazon
+  The far-detail guard: Deux Frères (bound for Brest) her plan crosses the land on the leg to Brest at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Prosperous (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Speedwell (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Hope (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Betsey (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Union (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Nancy (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Brave (in ordinary at Brest) her plan crosses the land on the leg to Brest at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  Forenoon watch, 4 bells (10:00)  The director's station is bound (nobody named).
+* Forenoon watch, 4 bells (10:00)  The prize's passage home, off the Lizard for Falmouth. Wind SW, 15 knots, a moderate breeze. Heading NNE (20°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing SE by S, distant three cables.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  Rill Point bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  Cadgwith Cove bearing NNE, distant five leagues.
+* Forenoon watch, 4 bells (10:00)  Mullion Island bearing N by E, distant six leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 60
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:00)  The ship is sailed for you, bound for Falmouth. Any order of yours takes her in your own hand, and 'captain: carry on' has her sailed for you again.
+  Forenoon watch (10:00)  Leeway 16° to starboard.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; French colours, the tricolour.
+Advanced 60 ticks to Forenoon watch (10:01).
+> 
+>>>>> steer north-east
+steer north-east
+  Forenoon watch (10:01)  Order: steer north-east.
+* Forenoon watch (10:01)  Captain Bowen stands aside at your order ('steer north-east'); the deck is yours, and her guns are secured; 'captain: carry on' gives her back to him.
+  Forenoon watch (10:01)  Helm ordered: steer NE (45°).
+> 
+>>>>> 60
+tick 60
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Leeway 8° to starboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+* Forenoon watch (10:02)  The merchant brig shifts her colours: British colours, the red ensign over france.
+Advanced 60 ticks to Forenoon watch (10:02).
+> 
+>>>>> captain: carry on
+captain: carry on
+  Forenoon watch (10:02)  Order: captain: carry on.
+  Forenoon watch (10:02)  By the captain's word: Captain Bowen carries on: bound for Falmouth.
+> 
+>>>>> 60
+tick 60
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+  Forenoon watch (10:02)  Leeway nil.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+* Forenoon watch (10:03)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:03)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled.
+Advanced 60 ticks to Forenoon watch (10:03).
+> 
+>>>>> log 6
+log 6
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+  Forenoon watch (10:02)  Leeway nil.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+* Forenoon watch (10:03)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:03)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled.
+> quit

@@ -1,16 +1,28 @@
-# The three small hashes at their new tips, played: a ship at anchor left, and met again
+# The three small hashes at their newest tips, played: a ship at anchor left and met again, and the opening line
 
 **PASS, all three.** No must.
 
-| | the tip I judge | what was played on it |
+| | the tip I judge | what was played |
 |---|---|---|
-| 1. The anchoring | f70064f0 | both roads below, `tender` with the signals, the Fly taken up at her anchor, `tests/test_consort_at_anchor.py` (8 passed, `--slow`) |
-| 2. The first five minutes | 86e5e67c | `convoy`, the first order at one minute |
-| 3. Told whoever has the deck | 4a11bf04 | `first-action`, half an hour |
+| 1. The anchoring | be31428e | played on f70064f0, which has the same code (four lines of report between them): both roads below, `tender` with the signals, the Fly; `tests/test_consort_at_anchor.py` (8 passed, `--slow`) |
+| 2. The first five minutes | a0467928 | the new line, on this tip, in `encounter`, `convoy`, `prize-home` and with `--seat officer`; `tests/test_first_five_minutes.py` (8 passed, `--slow`). The convoy's signal to anchor on 86e5e67c |
+| 3. Told whoever has the deck | 5422291d | the same four openings, on this tip: word for word as on a0467928. `first-action`, half an hour, on 4a11bf04 |
 
-The change from the older tips is the same five files in all three, so the two roads were played on f70064f0 only. What I played on 9b05298b, 84e8a6f8 and 0ffc3973 stands (`VERDICT-play-anchor-five-told.md`).
+The anchoring's change is the same five files in all three, so the two roads were sailed once, on f70064f0. What I played on 9b05298b, 84e8a6f8 and 0ffc3973 stands (`VERDICT-play-anchor-five-told.md`).
 
 Python 3.11.18. All typed at the console through a pty. No file of the game was changed and no model was seated. The two roads are `tender` with `crewed: {cap: 2, range_nm: 0.6}` (`scripts/play/near1.yaml`), so that she is put to sleep and met again within a morning. The anchors and sails of the Raven are read with `follow the Raven`.
+
+## The opening line: true, and my puzzle is answered
+
+> The ship is sailed for you, to keep the station off the Lizard within 10 miles. Any order of yours takes her in your own hand, and 'captain: carry on' has her sailed for you again.
+
+`convoy` has "to convoy the trade from Falmouth to the Start"; `prize-home` has "bound for Falmouth".
+
+- **True:** in each of the three I gave one course at one minute and she was mine at once; `captain: carry on` a minute later was taken, "Captain Bowen carries on".
+- **The puzzle:** the line no longer sets a second captain over my ship.
+- **At an officer's seat** it is not said. `steer north` there is refused, with how the deck is given.
+
+Edge: the very next line a player meets still has the second man: "Captain Bowen stands aside at your order ('steer north'); the deck is yours; 'captain: carry on' gives her back to him." Those are the trunk's words.
 
 ## Left at anchor, signalled to weigh, met again: right
 
