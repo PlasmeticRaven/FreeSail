@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/tender.yaml
+## visit first, so that her captain is known to us; then our boat fetches him
+tick 300
+go to the boat
+come alongside the Raven
+tick 200
+who is aboard
+go to the boat
+come alongside
+tick 240
+send the boat to the Raven for Mr Wheeler
+tick 1400
+who is aboard
+the ship
+where is the master
+send the boat to the Raven with Mr Pearce
+who has the deck

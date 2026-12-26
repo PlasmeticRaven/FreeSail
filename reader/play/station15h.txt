@@ -1,0 +1,14 @@
+#! --scenario data/scenarios/tender.yaml
+## the stranding again, with a glass between the going down and the first order, and the word asked of the captain
+SEAT Tom captain of Raven
+tick 300
+Tom: submit_order text=go to the boat
+tick 600
+Tom: submit_order text=easy all
+tick 60
+Tom: submit_order text=steer north east
+tick 60
+Tom: submit_order text=the ship
+tick 60
+Tom: submit_order text=say Give way together.
+tick 60

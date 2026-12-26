@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## the book has it: No. 91, 'the captain to come aboard the flag'
+make the signal: the captain to come aboard the flag
+tick 300
+the signals
+make the signal No. 91
+make the signal No. 91 to the Raven
+tick 600
+the people
+the boat
+what is in sight

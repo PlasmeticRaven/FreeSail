@@ -1,0 +1,220 @@
+Scenario: The squadron promoting in station (data/scenarios/squadron.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 3.
+  frigate Medusa of britain at 49 28.2 N 5 32.7 W, patrolling off the Lizard within 10 miles.
+  brig-sloop Nimble of britain at 49 28.1 N 5 32.9 W, patrolling off the Lizard within 10 miles.
+  cutter Sparrow of britain at 49 27.9 N 5 33.1 W, patrolling off the Lizard within 10 miles.
+* Forenoon watch, 4 bells (10:00)  The squadron promoting in station. Wind W, 14 knots, a moderate breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A ship on the starboard bow, bearing SW, distant three miles.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A brig on the starboard bow, bearing SW, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A cutter on the starboard bow, bearing SW, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+
+## a frigate in company, fully crewed, her captain the stand-in
+
+>>> SEAT Tom captain of Medusa
+   <Tom is told, reason> the start
+
+>>> tick 120
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:00)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:00)  Helm ordered: bear away a point; steer S by W (189°).
+  Forenoon watch (10:00)  Leeway 1° to starboard.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:01)  Steady on S by W (189°).
+  Forenoon watch (10:01)  Leeway 1° to larboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Forenoon watch (10:02).
+
+>>> Tom: submit_order text=the station
+
+>>> hail the Medusa: What ship is that?
+  Forenoon watch (10:02)  Order not carried out ('hail the Medusa: What ship is that?'): Nothing in sight answers to 'medusa'; the strangers: a ship on the starboard bow, bearing SW, distant three miles: standing to the northward (N by E), under plain sail; a brig on the starboard bow, bearing SW, distant two miles: standing to the northward (N), under plain sail; a cutter on the starboard bow, bearing SW, distant two miles: standing to the northward (N), under plain sail.
+
+>>> tick 60
+  Forenoon watch (10:02)  Leeway 7° to larboard.
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+   <Tom is told, reason> the interval
+   <Tom's tool> The station: her station on Medusa in the Channel squadron, not yet taken up.
+Advanced 60 ticks to Forenoon watch (10:03).
+
+>>> what is in sight
+  Forenoon watch (10:03)  What is in sight: Sail ho! A ship on the starboard bow, bearing SW, distant two miles; Sail ho! A brig on the starboard bow, bearing SW, distant two miles; Sail ho! A cutter on the starboard bow, bearing SW, distant two miles; Godolphin Hill bearing N by E, distant 17 leagues.
+
+>>> make the signal to heave to
+  Forenoon watch (10:03)  Order: make the signal to heave to.
+  Forenoon watch (10:03)  Bend on the signal: No. 64, bring to (No. 64, bring to, the British numerary book; a minute to run it up).
+
+>>> Tom: submit_order text=the signals
+
+>>> tick 300
+  Forenoon watch (10:03)  Bend on the signal: No. 64, bring to.
+  Forenoon watch (10:03)  Laid aloft and loosed the main topgallant.
+  Forenoon watch (10:03)  Leeway 15° to larboard.
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (10:03)  Not hands enough on deck to brace the main royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (10:03)  Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (10:03)  Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (10:03)  Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Forenoon watch (10:03)  Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+* Forenoon watch (10:03)  Sail is made and she is steered S by W (189°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 71° on the starboard bow.
+* Forenoon watch (10:03)  Set the mainsail.
+  Forenoon watch (10:03)  Only five hands to the main royal yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+   <Tom is told, reason> the interval
+   <Tom's tool> The signals: none.
+* Forenoon watch (10:04)  Set the main topsail.
+* Forenoon watch (10:04)  Set the mizzen topsail.
+  Forenoon watch (10:04)  Leeway 14° to larboard.
+* Forenoon watch (10:04)  Braced twelve yards to the wind; 59° from square.
+* Forenoon watch (10:04)  The signal is up: No. 64, bring to.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' loaded: trim to the course, bearings, the morning sight, the pilot boards, the pilot put off, the pilot off, under way again, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen: on passage (keep the station off the Lizard within 10 miles); his book 'on passage' loaded: trim to the course, bearings, the morning sight, the pilot boards, the pilot put off, the pilot off, under way again, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen's plan for keep the station off the Lizard within 10 miles: 49 53.7 N 5 26.7 W.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+* Forenoon watch (10:05)  By the captain, on passage: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:05)  Shaped a course for 49° 54' N, 5° 27' W: N by account, 24 miles. Allowing the ebb, a knot and a half to the SW, steer NNE to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NNE (24°) lies across the wind from her head, by the stern; she is worn round for it. Stations for wearing ship.
+* Forenoon watch (10:05)  All hands! (to wear ship)
+* Forenoon watch (10:05)  Belayed setting the fore topsail: stations for wearing ship.
+* Forenoon watch (10:05)  Belayed setting the fore topgallant: stations for wearing ship.
+* Forenoon watch (10:05)  Belayed setting the main topgallant: stations for wearing ship.
+* Forenoon watch (10:05)  Belayed setting the mizzen topgallant: stations for wearing ship.
+* Forenoon watch (10:05)  Belayed setting the spanker: stations for wearing ship.
+  Forenoon watch (10:05)  Stand by to wear ship. Up helm; brace in the after yards.
+  Forenoon watch (10:05)  Stations for wearing ship.
+  Forenoon watch (10:05)  Leeway 6° to larboard.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:06)  The ship abeam to starboard, bearing SW by W, standing to the northward (N by E), under plain sail, shows British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+  Forenoon watch (10:06)  The glass on the ship abeam to starboard: under way on the larboard tack, with the wind abeam.
+* Forenoon watch (10:06)  By the captain, on passage: showing the private signal (a strange sail within signal distance).
+  Forenoon watch (10:06)  'Make the signal' will follow 'wear ship', which the hands are still at (a blue flag at the mizen topmast head; the table for June 1805).
+  Forenoon watch (10:06)  Leeway 6° to starboard.
+  Forenoon watch (10:06)  Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+  Forenoon watch (10:06)  All hands on deck.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:07)  The brig right astern, bearing SW by W, standing to the north-eastward (NE by N), under plain sail, shows British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+  Forenoon watch (10:07)  The glass on the brig right astern: under way on the larboard tack, with the wind on the quarter, shortening sail.
+* Forenoon watch (10:07)  By the captain, on passage: showing the private signal (a strange sail within signal distance).
+  Forenoon watch (10:07)  'Make the signal' will follow 'wear ship', which the hands are still at (a blue flag at the mizen topmast head; the table for June 1805).
+  Forenoon watch (10:07)  Leeway 8° to starboard.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:08)  The cutter hoists the answering pendant.
+Advanced 300 ticks to Forenoon watch (10:08).
+
+>>> Tom: submit_order text=answer the signal
+
+>>> tick 60
+  Forenoon watch (10:08)  Leeway 4° to starboard.
+   <Tom is told, reason> the interval
+   <Tom's tool> Bend on the signal: the answering pendant (to the signal read, bring to).
+* Forenoon watch (10:09)  The brig hoists the answering pendant.
+Advanced 60 ticks to Forenoon watch (10:09).
+
+>>> Tom: submit_order text=heave to
+
+>>> tick 60
+  Forenoon watch (10:09)  Steady on NNE (24°).
+* Forenoon watch (10:09)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:09)  Twelve yards to be braced to the wind, 97° on the larboard quarter, abaft the beam; the braces wait their turn, behind work the hands are still at; trimming the sheets of the fore topmast staysail and the jib.
+  Forenoon watch (10:09)  Bracing the yards: some of it waits its turn, behind 'wear ship', which the hands are still at.
+* Forenoon watch (10:09)  Bracing the yards: not hands enough for all at once; the hands take the sails in turn.
+  Forenoon watch (10:09)  Not hands enough on deck to trim the jib; the hands are wearing ship.
+   <Tom is told, reason> the interval
+   <Tom's tool> By the captain: heaving to. It waits its turn behind 'make the signal'.
+Advanced 60 ticks to Forenoon watch (10:10).
+
+>>> Tom: submit_order text=make the signal: enemy in sight
+
+>>> tick 300
+  Forenoon watch (10:10)  Leeway 3° to starboard.
+   <Tom is told, reason> a notable event: The signal is up: the answering pendant.
+   <Tom's tool> 'Make the signal' will follow 'heave to', which the hands are still at (No. 1, enemy in sight, the British numerary book; a minute to run it up). It waits its turn behind 'heave to'.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:11)  The ship hoists the answering pendant.
+* Forenoon watch (10:11)  Wore ship; braced for the course ordered on the larboard tack, heading NNE (24°).
+  Forenoon watch (10:11)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:11)  Bend on the signal: the private signal.
+  Forenoon watch (10:11)  Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+  Forenoon watch (10:11)  Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+  Forenoon watch (10:11)  Leeway 2° to starboard.
+  Forenoon watch (10:11)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:11)  Set the spanker.
+  Forenoon watch (10:11)  Only two hands to the fore topmast staysail; the rest are setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+  Forenoon watch (10:11)  Man the fore topmast staysail sheet.
+* Forenoon watch (10:11)  Set the fore topsail.
+  Forenoon watch (10:11)  Man the jib sheet.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:12)  The glass on the brig on the larboard quarter: under way on the larboard tack, with the wind abeam, shortening sail.
+* Forenoon watch (10:12)  The signal is up: the private signal.
+  Forenoon watch (10:12)  Bend on the signal: the private signal.
+  Forenoon watch (10:12)  Leeway 1° to starboard.
+* Forenoon watch (10:12)  Braced twelve yards to the wind; 33° from square.
+  Forenoon watch (10:12)  Steady on NNE (24°).
+* Forenoon watch (10:12)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:12)  Braced twelve yards to the wind, 85° on the larboard beam; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (10:12)  Trimmed the sheets of the fore topmast staysail and the jib; 57° off the centreline.
+* Forenoon watch (10:12)  The signal is up: the private signal.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:13)  Set the fore topgallant.
+* Forenoon watch (10:13)  Braced twelve yards to the wind; 45° from square.
+* Forenoon watch (10:13)  Set the main topgallant.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:14)  Set the mizzen topgallant.
+   <Tom is told, reason> a notable event: Hove to on the larboard tack, main topsail to the mast, helm a-lee.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:15)  The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+* Forenoon watch (10:15)  The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+* Forenoon watch (10:15)  The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+* Forenoon watch (10:15)  The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+* Forenoon watch (10:15)  The brig answers the private signal rightly: one of ours.
+Advanced 300 ticks to Forenoon watch (10:15).
+
+>>> the signals
+  Forenoon watch (10:15)  The signals: flying: No. 64, bring to (answered by medusa, nimble, sparrow); flying: the private signal, a blue flag at the mizen topmast head (answered by medusa, nimble, sparrow); flying: the private signal, a blue flag at the mizen topmast head (answered by medusa, nimble, sparrow); The brig hoists the answering pendant; The ship hoists the answering pendant; The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff; The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff; The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff; The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.

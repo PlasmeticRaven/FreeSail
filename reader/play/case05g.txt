@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/prize-home.yaml
+tick 150
+## go aboard the prize myself and speak to the prize master
+heave to
+tick 960
+go to the boat
+come alongside the Deux Frères
+tick 900
+where am I
+who is aboard
+the prize crew
+the prisoners
+tell Mr Ward to steer for Plymouth
+tick 120
+the ship
+come aboard
+tick 900
+where am I
+the boat

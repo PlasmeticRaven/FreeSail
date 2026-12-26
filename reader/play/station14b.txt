@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/first-passage.yaml
+## the report said aloud, and an order the captain gives him the leave for
+SEAT Ned officer
+set plain sail
+tick 900
+you have the deck
+Ned: submit_order text=say to the captain: All plain sail is set, sir, and she goes along well.
+tick 60
+tell the officer to take in the topgallants
+Ned: submit_order text=take in the topgallants
+tick 400
+the sails
+I have the deck
+tick 60
+who has the deck
+Ned: submit_order text=steer south
+tick 60

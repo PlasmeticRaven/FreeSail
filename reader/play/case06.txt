@@ -1,0 +1,28 @@
+#! --scenario data/scenarios/tender.yaml
+## visit first; then her mate comes in HER boat by the directors form
+tick 300
+go to the boat
+come alongside the Raven
+tick 200
+who is aboard
+go to the boat
+come alongside
+tick 240
+send the boat to the Raven with Mr Pearce
+world: person: "Mr Green" goes aboard the Amazon by the boat
+tick 120
+the boat
+what is in sight
+tick 600
+where is Mr Pearce
+where is Mr Green
+go on deck
+say to Mr Green: Good morning, sir.
+tick 600
+the boat
+send the boat to the Raven for Mr Pearce
+world: person: "Mr Green" goes aboard the Raven by the boat
+tick 1500
+where is Mr Pearce
+where is Mr Green
+the boat

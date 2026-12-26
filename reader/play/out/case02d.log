@@ -1,0 +1,222 @@
+Scenario: The convoy (data/scenarios/convoy.yaml).
+She starts at 49° 45' N, 5° 12' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 4.
+  merchant brig Nancy of britain at 49 44.4 N 5 11.4 W, in company with the ship.
+  merchant brig Two Brothers of britain at 49 44.2 N 5 12.6 W, in company with the ship.
+  merchant brig Providence of britain at 49 43.8 N 5 11.0 W, in company with the ship.
+  merchant brig Friendship of britain at 49 43.6 N 5 12.2 W, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  The convoy. Wind NE, 12 knots, a moderate breeze. Heading ESE (115°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE by S, distant eight cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing SSW, distant eight cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE by S, distant nine cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing S, distant two miles.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing N, distant five leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing N, distant four leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+[?12l[?25h> 
+
+## at sea, in company: bring the convoy to, and visit one of them
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail, the mainsail and the fore topsail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the main topgallant; the watch is setting the foresail, the mainsail and the fore topsail.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:00)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:00)  Helm ordered: bear away a point; steer SE by E (126°).
+  Forenoon watch (10:00)  Leeway 1° to larboard.
+  Forenoon watch (10:00)  Steady on SE by E (126°).
+  Forenoon watch (10:01)  Leeway 1° to starboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:02)  Leeway 4° to starboard.
+  Forenoon watch (10:02)  Cast off the gaskets and cleared away the brails of the spanker.
+* Forenoon watch (10:02)  A merchant brig, deep laden is within hail, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topsail.
+* Forenoon watch (10:02)  Set the jib.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the mainsail.
+  Forenoon watch (10:02)  Only seven hands to the fore royal yard; the rest are setting the foresail, the fore topsail and the spanker and at other work.
+* Forenoon watch (10:02)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (10:02)  Not hands enough on deck to brace the main topsail yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+  Forenoon watch (10:02)  Not hands enough on deck to brace the main topgallant yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+  Forenoon watch (10:02)  Not hands enough on deck to brace the main royal yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+* Forenoon watch (10:02)  Sail is made and she is steered SE by E (126°): the watch braces her yards for the course. Braced eight yards for the course steered, the wind to come, 73° on the larboard bow.
+* Forenoon watch (10:02)  Her sails lifting, the wind 73° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  Forenoon watch (10:03)  Leeway 7° to starboard.
+* Forenoon watch (10:03)  Set the foresail.
+  Forenoon watch (10:03)  Only four hands to the main topgallant yard; the rest are setting the fore topsail and the spanker, bracing the fore yard, and at other work.
+  Forenoon watch (10:03)  Only nine hands to the main topsail; the rest are setting the fore topsail and the spanker, bracing the fore royal yard, and at other work.
+  Forenoon watch (10:03)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:04)  Only eight hands to the fore topgallant; the rest are setting the fore topsail, the main topsail and the spanker and at other work.
+  Forenoon watch (10:04)  Hands aloft to loose the fore topgallant.
+* Forenoon watch (10:04)  Braced eight yards to the wind; 57° from square.
+  Forenoon watch (10:04)  Only nine hands to the main topgallant; the rest are setting the fore topsail, the main topsail and the fore topgallant and at other work.
+  Forenoon watch (10:04)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:05)  The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+  Forenoon watch (10:05)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' loaded: trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen: on passage (convoy the trade from Falmouth to the Start); his book 'on passage' loaded: trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen's plan for convoy the trade from Falmouth to the Start: 50 11.9 N 3 34.6 W; the Start.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+* Forenoon watch (10:05)  By the captain, on passage: shaping a course for 50 11.9 n 3 34.6 w.
+  Forenoon watch (10:05)  Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE (47°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+Advanced 300 ticks to Forenoon watch (10:05).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:05)  What is in sight: Sail ho! The Nancy, a merchant brig, deep laden on the starboard bow, bearing SE by S, distant two cables; Sail ho! The Two Brothers, a merchant brig, deep laden abeam to starboard, bearing SW, distant four cables; Sail ho! The Providence, a merchant brig, deep laden on the starboard bow, bearing SE by S, distant five cables; Sail ho! The Friendship, a merchant brig, deep laden on the starboard bow, bearing S by W, distant a mile; the Lizard bearing N, distant five leagues; the Beast bearing N, distant four leagues; Rill Point bearing N by W, distant five leagues; Cadgwith Cove bearing N, distant four leagues; and 17 more in sight.
+
+>>> make the signal to heave to
+make the signal to heave to
+  Forenoon watch (10:05)  Order: make the signal to heave to.
+  Forenoon watch (10:05)  The book 'on passage' unloaded: the leg, trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen stands aside at your order ('make the signal to heave to') and his book 'on passage' struck; the deck is yours; 'captain: carry on' gives her back to him.
+  Forenoon watch (10:05)  Bend on the signal: No. 13, the convoy to bring to (No. 13, the convoy to bring to, the British convoy book; a minute to run it up).
+
+>>> heave to
+heave to
+  Forenoon watch (10:05)  Order: heave to.
+
+>>> tick 900
+tick 900
+  Forenoon watch (10:05)  Bend on the signal: No. 13, the convoy to bring to.
+  Forenoon watch (10:05)  'Heave to' will follow 'make the signal', which the hands are still at.
+* Forenoon watch (10:05)  A merchant brig, deep laden is within hail, standing to the north-eastward (NE), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:05)  Leeway 6° to starboard.
+  Forenoon watch (10:05)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:06)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, close-hauled, under plain sail.
+  Forenoon watch (10:06)  Steady, full and by, the wind 62° on the larboard bow.
+  Forenoon watch (10:06)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:06)  The signal is up: No. 13, the convoy to bring to.
+* Forenoon watch (10:07)  Set the spanker.
+  Forenoon watch (10:07)  Leeway 7° to starboard.
+  Forenoon watch (10:07)  Laid aloft and loosed the main topgallant.
+  Forenoon watch (10:07)  Standing order 'keep her full': order not carried out ('bear away one point'): She is hove to; fill away before giving her a course.
+* Forenoon watch (10:07)  Set the fore topsail.
+  Forenoon watch (10:08)  The glass on the merchant brig abeam to starboard: hove to on the starboard tack.
+* Forenoon watch (10:08)  A merchant brig, deep laden is within hail, lying to; British colours, the red ensign.
+  Forenoon watch (10:08)  Leeway 8° to starboard.
+* Forenoon watch (10:09)  The merchant brig hoists the answering pendant.
+* Forenoon watch (10:09)  The merchant brig hoists the answering pendant.
+* Forenoon watch (10:09)  The merchant brig hoists the answering pendant.
+* Forenoon watch (10:09)  The merchant brig hoists the answering pendant.
+* Forenoon watch (10:09)  Set the main topsail.
+  Forenoon watch (10:09)  Hauled up the courses; eased off the spanker sheet.
+  Forenoon watch (10:09)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:09)  Hands to the after braces; heave to.
+  Forenoon watch (10:09)  Leeway 12° to starboard.
+  Forenoon watch (10:10)  The glass on the merchant brig on the starboard bow: hove to on the larboard tack, main topsail aback.
+  Forenoon watch (10:10)  The glass on the merchant brig on the starboard bow: hove to on the larboard tack, main topsail aback.
+* Forenoon watch (10:10)  Hove to on the larboard tack, main topsail to the mast, helm a-lee.
+  Forenoon watch (10:10)  Leeway 19° to starboard.
+  Forenoon watch (10:11)  The glass on the merchant brig on the starboard quarter: hove to on the larboard tack, main topsail aback.
+  Forenoon watch (10:11)  Leeway 23° to starboard.
+* Forenoon watch (10:12)  Set the fore topgallant.
+* Forenoon watch (10:12)  Set the main topgallant.
+  Forenoon watch (10:13)  The glass on the merchant brig abeam to starboard: hove to on the larboard tack.
+  Forenoon watch (10:13)  Leeway 24° to starboard.
+Advanced 900 ticks to Forenoon watch (10:20).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:20)  What is in sight: Sail ho! The Nancy, a merchant brig, deep laden on the starboard quarter, bearing WSW, distant three cables; Sail ho! The Providence, a merchant brig, deep laden abeam to starboard, bearing SSW, distant two cables; Sail ho! The Two Brothers, a merchant brig, deep laden on the starboard quarter, bearing W by S, distant four cables; Sail ho! The Friendship, a merchant brig, deep laden on the starboard quarter, bearing SW, distant eight cables; the Lizard bearing N, distant five leagues; the Beast bearing N, distant four leagues; Rill Point bearing N by W, distant five leagues; Cadgwith Cove bearing N, distant four leagues; and 17 more in sight.
+
+>>> go to the boat
+go to the boat
+* Forenoon watch (10:20)  The launch hoisted out and manned: her coxswain and 8 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Forenoon watch (10:20)  Captain Bowen went aboard the sail.
+
+>>> come alongside the Nancy
+come alongside the Nancy
+  Forenoon watch (10:20)  Order not carried out ('come alongside the Nancy'): The Nancy has no captain of her own to receive a visitor; there is no going aboard her.
+
+>>> tick 1200
+tick 1200
+* Forenoon watch (10:21)  Sail ho! A brig-sloop of war, ten ports a side on the larboard bow, bearing ESE, distant a cable.
+* Forenoon watch (10:21)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing SW by W, distant three cables.
+* Forenoon watch (10:21)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SSW, distant three cables.
+* Forenoon watch (10:21)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing W by S, distant six cables.
+* Forenoon watch (10:21)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SW, distant six cables.
+  Forenoon watch (10:21)  The glass on the brig-sloop of war on the larboard bow: hove to on the larboard tack, main topsail aback.
+  Forenoon watch (10:21)  The brig-sloop of war makes a signal: two flags at the main.
+  Forenoon watch (10:21)  The glass on the merchant brig abeam to starboard: hove to on the larboard tack, main topsail aback.
+  Forenoon watch (10:21)  The glass on the merchant brig on the starboard bow: hove to on the larboard tack, main topsail aback.
+  Forenoon watch (10:21)  The glass on the merchant brig abeam to starboard: hove to on the larboard tack.
+  Forenoon watch (10:21)  The glass on the merchant brig on the starboard bow: hove to on the larboard tack.
+* Forenoon watch (10:22)  The brig-sloop of war's signal is No. 13, the convoy to bring to.
+Advanced 1200 ticks to Forenoon watch (10:40).
+
+>>> where am I
+where am I
+  Forenoon watch (10:40)  Where am i: in the Harpy's launch, the oars in.
+
+>>> who is aboard
+who is aboard
+  Forenoon watch (10:40)  The people: Mr Lawson, coxswain: on the quarterdeck.
+
+>>> tell the captain to keep closer
+tell the captain to keep closer
+  Forenoon watch (10:40)  Order: tell the captain to keep closer.
+* Forenoon watch (10:40)  The captain to the captain: keep closer (nobody holds the station; the words are kept in its journal for whoever takes it)
+
+>>> go to the boat
+go to the boat
+  Forenoon watch (10:40)  Order not carried out ('go to the boat'): You are in the Harpy's launch already.
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:40)  Order: come alongside.
+  Forenoon watch (10:40)  Pulling for the Harpy, four cables off; alongside, she is hoisted in.
+
+>>> tick 1200
+tick 1200
+  Forenoon watch (10:40)  Leeway 14° to starboard.
+  Forenoon watch (10:41)  Leeway nil.
+* Forenoon watch (10:50)  The captain has the command again; Mr Pearce gives it back.
+  Forenoon watch (10:51)  The boat on the larboard quarter is out of sight.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 1200 ticks to Forenoon watch, 6 bells (11:00).
+
+>>> where am I
+where am I
+  Forenoon watch, 6 bells (11:00)  Where am i: aboard the Harpy, on the deck.
+
+>>> the boat
+the boat
+  Forenoon watch, 6 bells (11:00)  The boat: the launch at the booms.

@@ -1,0 +1,21 @@
+#! --scenario data/scenarios/tender.yaml
+## the officer sent ashore, and home again
+SEAT Ned officer
+tick 300
+send the boat ashore with Mr Pearce
+tick 1500
+Ned: submit_order text=where am I
+tick 60
+where is Mr Pearce
+Ned: submit_order text=go to the tavern
+tick 60
+Ned: submit_order text=where am I
+tick 60
+Ned: submit_order text=come aboard
+tick 60
+the boat
+tick 1800
+Ned: submit_order text=where am I
+tick 60
+you have the deck
+where is Mr Pearce

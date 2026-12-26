@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/encounter.yaml
+tick 60
+world: ship "Renard": struck to the ship
+tick 120
+what is in sight
+heave to
+take possession of the Renard
+tick 60
+the prize
+tick 900
+the prize
+the people
+where is Mr Ward
+the prisoners
+take six of the prisoners aboard
+tick 600
+the prisoners

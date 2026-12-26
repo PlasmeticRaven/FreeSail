@@ -1,0 +1,30 @@
+#! --scenario data/scenarios/tender.yaml
+## visit first, so that her captain is known to us; then our boat fetches him
+tick 300
+go to the boat
+come alongside the Raven
+tick 200
+who is aboard
+go to the boat
+come alongside
+tick 240
+where am I
+send the boat to the Raven for Mr Wheeler
+tick 1400
+the boat
+where is Mr Wheeler
+go on deck
+say to Mr Wheeler: You are welcome aboard, sir. Weigh at six and follow me to Plymouth.
+ask Mr Wheeler how his ship does
+tell Mr Wheeler to weigh at six
+tick 60
+send the boat to the Raven with Mr Wheeler
+tick 1800
+where is Mr Wheeler
+the boat
+go to the boat
+come alongside the Raven
+tick 1200
+where am I
+who is aboard
+the ship

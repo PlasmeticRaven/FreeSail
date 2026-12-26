@@ -1,0 +1,145 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+## visit first, so that her captain is met; then bid him to us
+
+>>> go to the boat
+go to the boat
+* Morning watch (05:05)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Morning watch (05:05)  Captain Bowen went aboard the sail.
+
+>>> come alongside the Raven
+come alongside the Raven
+  Morning watch (05:05)  Order: come alongside the Raven.
+  Morning watch (05:05)  Pulling for the Raven, two cables off; alongside, Captain Bowen goes aboard her.
+
+>>> tick 240
+tick 240
+  Morning watch (05:05)  Leeway 1° to larboard.
+* Morning watch (05:06)  Sail ho! A frigate on the starboard quarter, bearing SW, distant a cable.
+* Morning watch (05:06)  Sail ho! A cutter right ahead, bearing ENE, distant two cables.
+  Morning watch (05:06)  The glass on the frigate on the starboard quarter: at anchor.
+  Morning watch (05:06)  The glass on the cutter right ahead: hove to on the larboard tack, foresail to windward.
+  Morning watch (05:06)  Leeway nil.
+  Morning watch (05:08)  Captain Bowen went aboard the Raven.
+* Morning watch (05:08)  The Amazon's launch alongside the Raven; Captain Bowen went aboard her, the boat lying on her oars alongside.
+Advanced 240 ticks to Morning watch (05:09).
+
+>>> who is aboard
+who is aboard
+  Morning watch (05:09)  The people: Mr Wheeler, master: in command, on the quarterdeck. Mr Green, mate: on the quarterdeck. Mr Duncan, boatswain: on the deck. Chas. Watson, boy: on the quarterdeck.
+
+>>> say to the captain: Pray come aboard the Amazon, Mr Wheeler.
+say to the captain: Pray come aboard the Amazon, Mr Wheeler.
+  Morning watch (05:09)  Order: say to the captain: Pray come aboard the Amazon, Mr Wheeler..
+  Morning watch (05:09)  Captain Bowen, a visitor of the Amazon, on the quarterdeck, to the captain: Pray come aboard the Amazon, Mr Wheeler.
+
+>>> ask Mr Wheeler to come aboard the Amazon
+ask Mr Wheeler to come aboard the Amazon
+  Morning watch (05:09)  Order: ask Mr Wheeler to come aboard the Amazon.
+  Morning watch (05:09)  Captain Bowen, a visitor of the Amazon, on the quarterdeck, asks the captain: come aboard the Amazon?
+
+>>> tell the captain to come aboard the Amazon
+tell the captain to come aboard the Amazon
+  Morning watch (05:09)  Order: tell the captain to come aboard the Amazon.
+  Morning watch (05:09)  Captain Bowen, a visitor of the Amazon, on the quarterdeck, to the captain: come aboard the Amazon
+
+>>> tick 60
+tick 60
+  Morning watch (05:09)  Leeway 27° to starboard.
+* Morning watch (05:10)  By the captain, on passage: heaving to (a free intent, the Amazon's tender: lie in Brixham road in her company and carry her orders: no plan to sail by).
+Advanced 60 ticks to Morning watch (05:10).
+
+>>> go to the boat
+go to the boat
+  Morning watch (05:10)  Captain Bowen went aboard the boat.
+
+>>> come alongside
+come alongside
+  Morning watch (05:10)  Order: come alongside.
+  Morning watch (05:10)  Pulling for the Amazon, two cables off; alongside, she is hoisted in.
+
+>>> tick 420
+tick 420
+  Morning watch (05:10)  Leeway 10° to starboard.
+* Morning watch (05:11)  Sail ho! A cutter standing out from the land abeam to starboard, bearing NNW, distant two miles.
+  Morning watch (05:11)  The glass on the cutter right astern: heaving to.
+  Morning watch (05:11)  Leeway nil.
+  Morning watch (05:14)  The cutter abeam to starboard, bearing NNW, standing to the southward (S by W), under plain sail, shows British colours, the red ensign.
+  Morning watch (05:14)  The glass on the cutter abeam to starboard: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Morning watch (05:14)  The captain has the command again; Mr Pearce gives it back.
+  Morning watch (05:15)  The cutter on the starboard bow, bearing NNW, standing to the southward (S), under plain sail, shows British colours, the red ensign.
+  Morning watch (05:15)  The glass on the cutter on the starboard bow: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Morning watch (05:15)  The cutter on the starboard bow bears down on us.
+  Morning watch (05:15)  The boat abeam to starboard is out of sight.
+Advanced 420 ticks to Morning watch (05:17).
+
+>>> where am I
+where am I
+  Morning watch (05:17)  Where am i: aboard the Amazon, on the deck.
+
+>>> where is Mr Wheeler
+where is Mr Wheeler
+  Morning watch (05:17)  Order not carried out ('where is Mr Wheeler'): Nobody aboard answers to 'Mr Wheeler', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> send the boat to the Raven for Mr Wheeler
+send the boat to the Raven for Mr Wheeler
+* Morning watch (05:17)  The launch away for the Raven, for Mr Wheeler; alongside her in some 10 minutes, back in some 25.
+  Morning watch (05:17)  Order: send the boat to the Raven for Mr Wheeler.
+
+>>> world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+  Morning watch (05:17)  Your world order 'person: "Mr Wheeler" goes aboard the Amazon by the boat': not carried out: Mr Wheeler holds the captain's station (the player at the prompt); the director moves no held person: his holder goes aboard by his own word.
+World order (the owner): not carried out: Mr Wheeler holds the captain's station (the player at the prompt); the director moves no held person: his holder goes aboard by his own word.
+
+>>> tick 600
+tick 600
+  Morning watch (05:20)  The glass on the cutter on the starboard quarter: under way on the larboard tack, with the wind on the quarter.
+  Morning watch (05:20)  The cutter right ahead, bearing NNW, is the Torbay pilot's cutter, standing to the south-eastward (SSE), under plain sail; British colours, the red ensign.
+  Morning watch (05:20)  The glass on the Torbay pilot's cutter right ahead: under way, running before it, under plain sail.
+  Morning watch (05:25)  The glass on the cutter on the starboard quarter: under way, running before it.
+  Morning watch (05:26)  The launch alongside the Raven.
+Advanced 600 ticks to Morning watch (05:27).
+
+>>> the people
+the people
+  Morning watch (05:27)  The people: Captain Bowen: on the deck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> where is Mr Wheeler
+where is Mr Wheeler
+  Morning watch (05:27)  Order not carried out ('where is Mr Wheeler'): Nobody aboard answers to 'Mr Wheeler', and the chart has no mark of that name; 'the people' lists the people.

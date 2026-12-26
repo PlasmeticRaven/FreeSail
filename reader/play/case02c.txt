@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## with the letter: the captain carries it himself
+write a letter to the captain of the Raven: "Weigh at six and follow me to Plymouth. Bowen."
+tick 310
+go on deck
+go to the boat
+come alongside the Raven
+tick 420
+who is aboard
+give the letter to the captain
+give the letter to Mr Wheeler
+tick 60
+tell the captain to weigh and follow me to Plymouth
+tick 300
+the ship
+go to the boat
+come alongside
+tick 500
+where am I

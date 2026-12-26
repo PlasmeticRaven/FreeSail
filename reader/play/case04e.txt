@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/tender.yaml --seat captain --ship Raven
+## the same visit from the other side: the player is the Raven's captain and calls on the Amazon
+tick 60
+where am I
+the boats
+go to the boat
+come alongside the Amazon
+tick 420
+where am I
+who is aboard
+say to the captain: Captain Wheeler of the Raven, sir, come aboard for your orders.
+tick 60
+go to the boat
+come alongside
+tick 420
+where am I
+the ship
+who has the deck
+tick 60

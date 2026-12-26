@@ -1,0 +1,18 @@
+#! --scenario data/scenarios/captive.yaml
+## our ship is taken: the officer's station
+SEAT Ned officer
+tick 60
+you have the deck
+tick 240
+where am I
+Ned: submit_order text=where am I
+tick 60
+Ned: submit_order text=steer north
+tick 60
+Ned: submit_order text=say to the captain: What is to be done with us, sir?
+tick 60
+the people
+the stations
+say to the captain: I give you my parole, sir
+tick 120
+where am I

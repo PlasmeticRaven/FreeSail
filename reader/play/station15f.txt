@@ -1,0 +1,18 @@
+#! --scenario data/scenarios/squadron.yaml
+## a frigate in company, fully crewed, her captain the stand-in
+SEAT Tom captain of Medusa
+tick 120
+Tom: submit_order text=the station
+hail the Medusa: What ship is that?
+tick 60
+what is in sight
+make the signal to heave to
+Tom: submit_order text=the signals
+tick 300
+Tom: submit_order text=answer the signal
+tick 60
+Tom: submit_order text=heave to
+tick 60
+Tom: submit_order text=make the signal: enemy in sight
+tick 300
+the signals

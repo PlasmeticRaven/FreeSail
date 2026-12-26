@@ -1,0 +1,54 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+where am I
+the ship
+the cable
+the boat
+## the primer, chapter 26: go to the boat
+go to the launch
+where am I
+what is in sight
+in sight
+give way
+tick 60
+the speed
+where am I
+## pull clear and round the ship
+pull for NE
+tick 180
+where am I
+where is the ship
+the speed
+pull for S
+tick 180
+pull for SW
+tick 120
+lie on your oars
+tick 60
+where am I
+the wind
+## the sail
+step the mast
+tick 60
+set the lug
+tick 120
+steer north
+tick 120
+the speed
+where am I
+helm down
+take in the lug
+tick 30
+unstep the mast
+tick 30
+come alongside
+tick 300
+where am I
+tick 300
+where am I
+the boat
+the ship
+the cable
+who has the deck
+set the mizzen topsail
+tick 60

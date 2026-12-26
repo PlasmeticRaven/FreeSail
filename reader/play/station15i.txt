@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/tender.yaml
+## does the stand-in captain of the tender see our signal?
+SEAT Tom captain of Raven
+tick 120
+make the signal: the captain to come aboard the flag
+tick 240
+Tom: submit_order text=the signals
+tick 60
+Tom: read_log since_tick=100
+tick 60
+the signals

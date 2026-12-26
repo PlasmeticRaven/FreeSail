@@ -1,0 +1,76 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+## an officer moved to the tender for good
+
+>>> transfer Mr Russell to the Raven
+transfer Mr Russell to the Raven
+  Morning watch (05:05)  Order not carried out ('transfer Mr Russell to the Raven'): The Raven lies beyond a boat's reach of you.
+
+>>> transfer Mr Russell and four hands to the Raven
+transfer Mr Russell and four hands to the Raven
+  Morning watch (05:05)  Order not carried out ('transfer Mr Russell and four hands to the Raven'): The Raven lies beyond a boat's reach of you.
+
+>>> tick 900
+tick 900
+  Morning watch (05:09)  Pitching a little.
+Advanced 900 ticks to Morning watch (05:20).
+
+>>> where is Mr Russell
+where is Mr Russell
+  Morning watch (05:20)  Where is Mr Russell: Mr Russell, on the quarterdeck.
+
+>>> the ship
+the ship
+  Morning watch (05:20)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 264 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> world: person: "Mr Pascoe" goes aboard the Raven by the boat
+world: person: "Mr Pascoe" goes aboard the Raven by the boat
+* Morning watch (05:20)  The launch away for the Raven with Mr Pascoe; alongside her in some 10 minutes, back in some 25.
+  Morning watch (05:20)  Your world order 'person: "Mr Pascoe" goes aboard the Raven by the boat': The launch away for the Raven with Mr Pascoe; alongside her in some 10 minutes, back in some 25.
+
+>>> tick 900
+tick 900
+  Morning watch, 3 bells (05:30)  3 bells.
+  Morning watch (05:30)  The launch alongside the Raven.
+  Morning watch (05:30)  Mr Pascoe went aboard the Raven.
+Advanced 900 ticks to Morning watch (05:35).
+
+>>> where is Mr Pascoe
+where is Mr Pascoe
+  Morning watch (05:35)  Where is Mr Pascoe: Mr Pascoe, on the quarterdeck.

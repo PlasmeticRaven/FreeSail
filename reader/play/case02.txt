@@ -1,0 +1,31 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+hail the Raven
+tick 60
+go to the boat
+pull for the Raven
+tick 120
+come alongside the Raven
+tick 300
+where am I
+tick 60
+who is aboard
+say to the captain: Good morning, sir. I am come to give you your orders.
+tick 60
+ask the captain what water he has
+tick 60
+the ship
+what is in sight
+set the mainsail
+## take leave
+say to the captain: Good day to you, sir.
+go to the boat
+where am I
+come alongside
+tick 300
+where am I
+tick 120
+the boat
+who is aboard
+the ship
+who has the deck

@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/tender.yaml
+## the stranded captain: can the player help?
+SEAT Tom captain
+tick 300
+Tom: submit_order text=go to the boat
+tick 60
+where am I
+come alongside
+tick 180
+Tom: submit_order text=where am I
+tick 60
+the boat

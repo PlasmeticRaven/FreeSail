@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+hail the Raven: captain, come aboard
+tick 300
+signal the Raven to send her captain aboard
+tick 300
+send the boat to the Raven for her captain
+tick 900
+who is aboard
+the visitors
+where is the captain of the Raven

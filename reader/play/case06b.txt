@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/tender.yaml
+## both boats out, and both home
+tick 300
+go to the boat
+come alongside the Raven
+tick 240
+go to the boat
+come alongside
+tick 300
+send the boat to the Raven with Mr Pearce
+world: person: "Mr Green" goes aboard the Amazon by the boat
+tick 1600
+the boat
+say Good morning, Mr Green.
+send the boat to the Raven for Mr Pearce
+world: person: "Mr Green" goes aboard the Raven by the boat
+tick 2700
+the boat
+where is Mr Pearce
+say Is Mr Green gone?

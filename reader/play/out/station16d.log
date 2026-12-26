@@ -1,0 +1,69 @@
+Scenario: The captive, aboard the captor for Brest (data/scenarios/captive.yaml).
+She starts at 48° 54' N, 5° 12' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with a sextant.
+She is of britain.
+The ports: brest, falmouth, plymouth.
+Other sail on the sea at the start: 1.
+  frigate Didon of france at {'lat_deg': 48.904, 'lon_deg': -5.202}, bound for Brest.
+World orders by time: 1.
+  06-12T14:02  ship "the ship": struck to the Didon
+  Afternoon watch, 4 bells (14:00)  The director's station is bound (nobody named).
+* Afternoon watch, 4 bells (14:00)  The captive, aboard the captor for Brest. Wind SW, 15 knots, a moderate breeze. Heading SE by S (150°).
+* Afternoon watch, 4 bells (14:00)  Sail ho! A frigate on the larboard quarter, bearing NNW, distant three cables.
+* Afternoon watch, 4 bells (14:00)  Ushant bearing S by E, distant twelve leagues.
+* Afternoon watch, 4 bells (14:00)  The light on Ushant bearing S by E, distant nine leagues.
+  Afternoon watch, 4 bells (14:00)  The glass on the frigate on the larboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+FreeSail console. Seed 7. Afternoon watch, 4 bells (14:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## taken: may the same person's station be had again?
+
+>>> SEAT Ned officer
+  Afternoon watch, 4 bells (14:00)  The officer of the watch takes the station (the stand-in Ned, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+   <Ned is told, reason> the start
+
+>>> tick 300
+* Afternoon watch (14:01)  A frigate is within hail, standing to the southward (S by W), under plain sail; French colours, the tricolour.
+   <Ned is told, reason> the interval
+! Afternoon watch (14:02)  The colours are struck (to the Didon): the guns fall silent and she lies to for her captor.
+   <saved: the officer of the watch stood down: the officer of the watch's station is unbound: taken in the prize>
+  Afternoon watch (14:02)  The officer of the watch's station is unbound: taken in the prize.
+  Afternoon watch (14:02)  The master's station is unbound: taken in the prize.
+  Afternoon watch (14:02)  The second officer's station is unbound: taken in the prize.
+  Afternoon watch (14:02)  The third officer's station is unbound: taken in the prize.
+  Afternoon watch (14:02)  The captain's station is bound (Mr Gordon).
+! Afternoon watch (14:02)  Taken possession of by the Didon's people: Mr Gordon has the command, 21 of theirs work her; the company, 264, prisoners confined below. Her colours over ours. She is for Brest, in company.
+* Afternoon watch (14:02)  The guns are cast loose and provided (40 of them).
+  Afternoon watch (14:02)  All hands on deck.
+* Afternoon watch (14:03)  Captain Lowe, in the cabin: Votre parole, monsieur: Captain Bowen, your sword is returned you. Will you give me your word not to attempt the ship nor to leave her without my leave?
+Advanced 300 ticks to Afternoon watch (14:05).
+   <Ned has left the station: released: stood down by the ship: the officer of the watch's station is unbound: taken in the prize>
+
+>>> RESEAT Ned
+   <Ned is told, reason> seated again
+   The officer of the watch takes the station again, the second seating.
+
+>>> tick 60
+   <Ned is told, reason> the deck, given by Mr Gordon
+Advanced 60 ticks to Afternoon watch (14:06).
+
+>>> Ned: submit_order text=where am I
+
+>>> tick 60
+* Afternoon watch (14:06)  Wearing ship at quarters: 112 hands taken from the bow chasers and the guns, Nos. 6 to 17 and 19; the guns go on short-handed.
+  Afternoon watch (14:06)  Stations for wearing ship.
+   <Ned is told, reason> the interval
+   <Ned's tool> Where am i: no people are kept: the ship is not in a world.
+Advanced 60 ticks to Afternoon watch (14:07).
+
+>>> Ned: read_journal
+
+>>> tick 60
+* Afternoon watch (14:07)  The small arms are served out: the boarders with their cutlasses and pistols, the pikes in the racks along the gangways, the muskets of the stand of arms to the small-arms men.
+   <Ned is told, reason> the interval
+   <Ned's tool> {'journal': "the officer of the watch's; 3 entries, the latest at Afternoon watch (14:06)", 'kind': 'all', 'entries': [{'tick': 360, 'stamp': 'Afternoon watch (14:06)', 'kind': 'agent.deck', 'text': 'Took the deck from Mr Gordon.'}, {'tick': 300, 'stamp': 'Afternoon watch (14:05)', 'kind': 'agent.stationed', 'text': "Seated again, the second seating; the station, held by the stand-in Ned, had stood down by the ship: the officer of the watch's station is unbound: taken in the prize."}, {'tick': 120, 'stamp': 'Afternoon watch (14:02)', 'kind': 'agent.stopped', 'text': "Stood down by the ship: the officer of the watch's station is unbound: taken in the prize.", 'by': 'the stand-in Ned (who held
+Advanced 60 ticks to Afternoon watch (14:08).
+
+>>> where is Mr Pearce
+  Afternoon watch (14:08)  Order not carried out ('where is Mr Pearce'): Nobody aboard answers to 'Mr Pearce', and the chart has no mark of that name; 'the people' lists the people.

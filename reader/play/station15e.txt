@@ -1,0 +1,25 @@
+#! --scenario data/scenarios/tender.yaml
+## the visit by the other road: her captain has himself sent in her boat
+SEAT Tom captain of Raven
+tick 240
+Tom: submit_order text=send the boat to the Amazon with Mr Powell
+tick 60
+the people
+tick 660
+Tom: submit_order text=where am I
+tick 60
+where is Mr Powell
+Tom: submit_order text=say to the captain: Come aboard for your orders, sir.
+tick 60
+say to the captain of the Raven: Weigh at six and follow me.
+say to Mr Powell: Weigh at six and follow me.
+say Weigh at six and follow me, Mr Powell.
+tick 60
+Tom: submit_order text=come aboard
+tick 900
+Tom: submit_order text=where am I
+tick 60
+Tom: submit_order text=fill away
+tick 60
+Tom: submit_order text=keep station on the Amazon
+tick 60

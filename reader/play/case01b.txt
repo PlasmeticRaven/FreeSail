@@ -1,0 +1,16 @@
+#! --scenario data/scenarios/tender.yaml
+## another boat, and one of my own officers in charge of the errand
+tick 300
+go to the first cutter
+where am I
+pull for the Raven
+tick 60
+where is the Amazon
+come alongside
+tick 240
+go to the jolly boat
+where am I
+come alongside
+tick 60
+the boats
+the boat

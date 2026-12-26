@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/tender.yaml
+## case 1 for a stand-in captain of our own ship, the player looking on
+SEAT Tom captain
+tick 300
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=give way
+tick 60
+Tom: submit_order text=pull for the Raven
+tick 60
+Tom: submit_order text=come alongside the Raven
+tick 400
+Tom: submit_order text=where am I
+tick 60
+Tom: submit_order text=come aboard
+tick 300
+Tom: submit_order text=where am I
+tick 60
+the people

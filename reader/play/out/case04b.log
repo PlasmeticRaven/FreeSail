@@ -1,0 +1,145 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> make the signal for the captain to come aboard
+make the signal for the captain to come aboard
+  Morning watch (05:05)  Order not carried out ('make the signal for the captain to come aboard'): 'for the captain to come aboard' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', 'make the signal: enemy in sight bearing NW', 'make the signal No. 16').
+
+>>> make the signal: captains repair on board
+make the signal: captains repair on board
+  Morning watch (05:05)  Order not carried out ('make the signal: captains repair on board'): 'captains repair on board' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', 'make the signal: enemy in sight bearing NW', 'make the signal No. 16').
+
+>>> the signal book
+the signal book
+  Morning watch (05:05)  Order not carried out ('the signal book'): 'the signal' is a question and takes nothing after it; 'book' was not understood.
+
+>>> send the boat to the Raven for Mr Wheeler
+send the boat to the Raven for Mr Wheeler
+  Morning watch (05:05)  Order not carried out ('send the boat to the Raven for Mr Wheeler'): Nobody aboard the Raven answers to 'mr wheeler'; the boat is not sent.
+
+## no way for a player to bid her captain come: the director's own form, primer chapter 26
+
+>>> world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+  Morning watch (05:05)  Your world order 'person: "Mr Wheeler" goes aboard the Amazon by the boat': not carried out: Nobody named Mr Wheeler is among the people; make him first: 'person: make "Mr Wheeler", ...'.
+World order (the owner): not carried out: Nobody named Mr Wheeler is among the people; make him first: 'person: make "Mr Wheeler", ...'.
+
+>>> tick 120
+tick 120
+Advanced 120 ticks to Morning watch (05:07).
+
+>>> the boat
+the boat
+  Morning watch (05:07)  The boat: the launch at the booms.
+
+>>> what is in sight
+what is in sight
+  Morning watch (05:07)  What is in sight: the Thatcher bearing N by W, distant three miles: a danger; Sail ho! The Raven, a cutter abeam to starboard, bearing ENE, distant two cables; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant three miles; Dartmouth bearing SW, distant four miles; and 4 more in sight.
+
+>>> tick 600
+tick 600
+  Morning watch (05:09)  Pitching a little.
+Advanced 600 ticks to Morning watch (05:17).
+
+>>> the people
+the people
+  Morning watch (05:17)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> where is Mr Wheeler
+where is Mr Wheeler
+  Morning watch (05:17)  Order not carried out ('where is Mr Wheeler'): Nobody aboard answers to 'Mr Wheeler', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> say to Mr Wheeler: Good morning, sir; you are welcome aboard.
+say to Mr Wheeler: Good morning, sir; you are welcome aboard.
+  Morning watch (05:17)  Order not carried out ('say to Mr Wheeler: Good morning, sir; you are welcome aboard.'): Nobody aboard is known by the words 'mr wheeler good morning sir you are welcome aboard', to have a word said to him: 'say to the master ...', 'say to the lookout ...'. 'say <words>' alone is heard by all who are near you.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:18).
+
+>>> ask Mr Wheeler how his ship does
+ask Mr Wheeler how his ship does
+  Morning watch (05:18)  Order not carried out ('ask Mr Wheeler how his ship does'): 'ask mr wheeler how his ship does' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:19).
+
+>>> tell Mr Wheeler to weigh at six and follow me
+tell Mr Wheeler to weigh at six and follow me
+  Morning watch (05:19)  Order not carried out ('tell Mr Wheeler to weigh at six and follow me'): 'tell mr wheeler to weigh at six and follow me' is not an order this ship understands; did you mean 'tell the master' or 'tell the lookout'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:20).
+
+>>> send the boat to the Raven with Mr Wheeler
+send the boat to the Raven with Mr Wheeler
+  Morning watch (05:20)  Order not carried out ('send the boat to the Raven with Mr Wheeler'): Nobody aboard answers to 'mr wheeler'; the boat is not sent. The people: Captain Bowen, Mr Pearce, Mr Pascoe, Mr Russell, Mr Harvey, Mr Kemp, Mr Porter, Mr Chambers, Mr Gardner, Mr Bailey, Mr Davies, Mr Oliver, Mr Ward, Mr Morris, Mr Jarvis, Mr Harper, Sergeant Stewart.
+
+>>> world: person: "Mr Wheeler" goes aboard the Raven by the boat
+world: person: "Mr Wheeler" goes aboard the Raven by the boat
+  Morning watch (05:20)  Your world order 'person: "Mr Wheeler" goes aboard the Raven by the boat': not carried out: Nobody named Mr Wheeler is among the people; make him first: 'person: make "Mr Wheeler", ...'.
+World order (the owner): not carried out: Nobody named Mr Wheeler is among the people; make him first: 'person: make "Mr Wheeler", ...'.
+
+>>> tick 1500
+tick 1500
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 1500 ticks to Morning watch (05:45).
+
+>>> where is Mr Wheeler
+where is Mr Wheeler
+  Morning watch (05:45)  Order not carried out ('where is Mr Wheeler'): Nobody aboard answers to 'Mr Wheeler', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> hail the Raven
+hail the Raven
+  Morning watch (05:45)  Order not carried out ('hail the Raven'): She is beyond hail, 10.5 cables off; within four cables she may be spoken by the trumpet.
+
+>>> the people
+the people
+  Morning watch (05:45)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> tick 600
+tick 600
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+Advanced 600 ticks to Morning watch (05:55).
+
+>>> the boat
+the boat
+  Morning watch (05:55)  The boat: the launch at the booms.

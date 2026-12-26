@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/convoy.yaml
+## at sea, in company: bring the convoy to, and visit one of them
+tick 300
+what is in sight
+make the signal to heave to
+heave to
+tick 900
+what is in sight
+go to the boat
+come alongside the Nancy
+tick 1200
+where am I
+who is aboard
+tell the captain to keep closer
+go to the boat
+come alongside
+tick 1200
+where am I
+the boat

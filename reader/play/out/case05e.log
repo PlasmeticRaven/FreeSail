@@ -1,0 +1,760 @@
+Scenario: The encounter (data/scenarios/encounter.yaml).
+She starts at 49° 51' N, 5° 12' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 2.
+  cutter Renard of france at 49 49.5 N 5 14.5 W, cruising off the Lizard within 10 miles.
+  merchant brig Two Brothers of britain at 49 48.0 N 5 11.5 W, bound for Falmouth.
+* Forenoon watch, 4 bells (10:00)  The encounter. Wind W, 14 knots, a moderate breeze. Heading SW (225°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A cutter right ahead, bearing SW, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A brig on the larboard bow, bearing S by E, distant three miles.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing N, distant three leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing N, distant two leagues.
+* Forenoon watch, 4 bells (10:00)  Rill Point bearing N by W, distant three leagues.
+* Forenoon watch, 4 bells (10:00)  Cadgwith Cove bearing N by E, distant two leagues.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+[?12l[?25h> 
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:00)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:00)  Helm ordered: bear away a point; steer SW by S (214°).
+  Forenoon watch (10:00)  Leeway 1° to starboard.
+Advanced 60 ticks to Forenoon watch (10:01).
+
+>>> world: ship "Renard": struck to the Amazon
+world: ship "Renard": struck to the Amazon
+  Forenoon watch (10:01)  Your world order 'ship "Renard": struck to the Amazon': Renard struck to Amazon: Mr Ward and 15 hands aboard her, 30 of her people prisoners, bound for Falmouth.
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:01)  Steady on SW by S (214°).
+  Forenoon watch (10:01)  Leeway 1° to larboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+  Forenoon watch (10:02)  The cutter on the starboard bow, bearing SW, lying to, shows British colours, the red ensign over france.
+  Forenoon watch (10:02)  The glass on the cutter on the starboard bow: heaving to.
+Advanced 60 ticks to Forenoon watch (10:02).
+
+>>> heave to
+heave to
+  Forenoon watch (10:02)  Order: heave to.
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:02)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+  Forenoon watch (10:02)  Leeway 11° to larboard.
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+Advanced 60 ticks to Forenoon watch (10:03).
+
+>>> the ship
+the ship
+  Forenoon watch (10:03)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 249 souls by the muster. Commanding: Captain Bowen, kings-ship; the intent: keep the station off the Lizard within 10 miles; nobody at the captain's station; the deck the captain's own, by his rules. The ports of her voyage: Falmouth, Plymouth and Brest.
+
+>>> take possession of her
+take possession of her
+  Forenoon watch (10:03)  Order not carried out ('take possession of her'): No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:03)  Laid aloft and loosed the main topgallant.
+  Forenoon watch (10:03)  Leeway 55° to larboard.
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+Advanced 60 ticks to Forenoon watch (10:04).
+
+>>> the prize
+the prize
+  Forenoon watch (10:04)  The prize: the Renard, struck, under Mr Ward with a prize crew of 15 and 30 prisoners, for Falmouth, in company, bearing SW, 1.9 miles.
+
+>>> tick 1200
+tick 1200
+* Forenoon watch (10:04)  Set the main topsail.
+* Forenoon watch (10:04)  Set the mizzen topsail.
+  Forenoon watch (10:04)  Leeway 37° to larboard.
+* Forenoon watch (10:05)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:05)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled.
+  Forenoon watch (10:05)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:05)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:05)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:05)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 10 miles. Allowing the ebb, two knots and a half to the W, steer NW by W to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NW by W (302°) lies too near the wind to be laid; she is worn round and kept full and by on the larboard tack. 'Wear ship' will follow 'heave to', which waits its turn.
+  Forenoon watch (10:05)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:05)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:05)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:05)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:05)  The glass aloft makes out the cutter abeam to starboard, bearing SW by W: a cutter, lying to; British colours, the red ensign over france.
+* Forenoon watch (10:05)  Belayed setting the fore topgallant (the fore topgallant left sheeted home and not hoisted), setting the main topgallant (the main topgallant left loosed and hanging from the yard) and setting the mizzen topgallant (the mizzen topgallant left furled).
+  Forenoon watch (10:05)  Hands to the fore topgallant clewlines and buntlines.
+  Forenoon watch (10:05)  Hands to the main topgallant clewlines and buntlines.
+  Forenoon watch (10:05)  Shortening sail: some of it waits its turn, behind 'set the fore topsail', which the hands are still at, and 'heave to', which waits its turn.
+  Forenoon watch (10:05)  'Wear ship' will follow 'heave to', which waits its turn.
+* Forenoon watch (10:05)  By standing order 'more of her': making her out.
+  Forenoon watch (10:05)  The glass aloft makes out the cutter abeam to starboard, bearing SW by W: a cutter, lying to; British colours, the red ensign over france.
+  Forenoon watch (10:05)  Leeway 4° to larboard.
+* Forenoon watch (10:05)  Set the fore topsail.
+* Forenoon watch (10:05)  Set the spanker.
+  Forenoon watch (10:05)  Hauled up the courses; brailed up the spanker.
+  Forenoon watch (10:05)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:05)  Hands to the after braces; heave to.
+  Forenoon watch (10:06)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:06)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:06)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:06)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:06)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:06)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:06)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:06)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 10 miles. Allowing the ebb, two knots and a half to the W, steer NW by W to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NW by W (299°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. 'Tack ship' will follow 'heave to', which the hands are still at.
+  Forenoon watch (10:06)  'Tack ship' will follow 'heave to', which the hands are still at.
+  Forenoon watch (10:06)  Clewed up the fore topgallant.
+  Forenoon watch (10:06)  Clewed up the main topgallant.
+  Forenoon watch (10:06)  Leeway 11° to larboard.
+  Forenoon watch (10:07)  The glass on the cutter on the starboard bow: hove to on the larboard tack.
+  Forenoon watch (10:07)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:07)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:07)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:07)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:07)  The glass aloft makes out the cutter on the starboard bow, bearing SW by W: a cutter, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:07)  By standing order 'more of her': making her out.
+  Forenoon watch (10:07)  The glass aloft makes out the cutter on the starboard bow, bearing SW by W: a cutter, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:07)  Took in the fore topgallant; hanging in the gear.
+* Forenoon watch (10:07)  Took in the main topgallant; hanging in the gear.
+  Forenoon watch (10:07)  Leeway 17° to larboard.
+  Forenoon watch (10:08)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:08)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:08)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:08)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:08)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:08)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:08)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:08)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 10 miles. Allowing the ebb, two knots and a half to the W, steer NW by N to make it good, a point and a quarter of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NW by N (327°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. 'Tack ship' will follow 'heave to', which the hands are still at.
+  Forenoon watch (10:08)  'Tack ship' will follow 'heave to', which the hands are still at.
+  Forenoon watch (10:08)  Leeway 18° to larboard.
+* Forenoon watch (10:08)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+* Forenoon watch (10:08)  All hands! (to reef the fore topsail)
+  Forenoon watch (10:08)  All hands reef the fore topsail.
+  Forenoon watch (10:08)  All hands reef the main topsail.
+  Forenoon watch (10:08)  All hands reef the mizzen topsail.
+  Forenoon watch (10:08)  Only 53 hands to wear ship; the rest are reefing the fore topsail, the main topsail and the mizzen topsail.
+  Forenoon watch (10:08)  Stand by to wear ship. Up helm; brace in the after yards.
+  Forenoon watch (10:08)  Stations for wearing ship.
+  Forenoon watch (10:09)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:09)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:09)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:09)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:09)  The glass aloft makes out the cutter on the starboard bow, bearing SW by W: a cutter, standing to the eastward (E by S), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:09)  By standing order 'more of her': making her out.
+  Forenoon watch (10:09)  The glass aloft makes out the cutter on the starboard bow, bearing SW by W: a cutter, standing to the eastward (E by S), under plain sail; British colours, the red ensign over france.
+  Forenoon watch (10:09)  Leeway 16° to larboard.
+  Forenoon watch (10:10)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:10)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:10)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:10)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:10)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:10)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:10)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:10)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 10 miles. Allowing the ebb, two knots and a half to the W, steer NW to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NW (313°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:10)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:10)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:10)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:10)  Leeway 4° to larboard.
+  Forenoon watch (10:10)  All hands on deck.
+  Forenoon watch (10:10)  Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+  Forenoon watch (10:11)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:11)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:11)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:11)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:11)  The glass aloft makes out the cutter on the starboard quarter, bearing SW by W: a cutter, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:11)  By standing order 'more of her': making her out.
+  Forenoon watch (10:11)  The glass aloft makes out the cutter on the starboard quarter, bearing SW by W: a cutter, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign over france.
+  Forenoon watch (10:11)  Leeway 6° to starboard.
+  Forenoon watch (10:12)  The glass on the cutter right astern: wearing.
+  Forenoon watch (10:12)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:12)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:12)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:12)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:12)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 10 miles. Allowing the ebb, two knots and a half to the W, steer NW by W to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NW by W (305°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:12)  Leeway 12° to starboard.
+  Forenoon watch (10:13)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:13)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:13)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:13)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:13)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:13)  By standing order 'more of her': making her out.
+  Forenoon watch (10:13)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign over france.
+  Forenoon watch (10:13)  Laid out and passed the earings of the fore topsail.
+  Forenoon watch (10:13)  Laid out and passed the earings of the main topsail.
+  Forenoon watch (10:13)  Laid out and passed the earings of the mizzen topsail.
+  Forenoon watch (10:13)  Leeway 16° to starboard.
+  Forenoon watch (10:14)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:14)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:14)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:14)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:14)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:14)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:14)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:14)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, a point and three quarters of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (292°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:14)  Leeway 18° to starboard.
+  Forenoon watch (10:15)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:15)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:15)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:15)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:15)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE by N), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:15)  By standing order 'more of her': making her out.
+  Forenoon watch (10:15)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE by N), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:15)  Reefed the fore topsail; now set, 1 reef.
+* Forenoon watch (10:15)  Reefed the main topsail; now set, 1 reef.
+* Forenoon watch (10:15)  Reefed the mizzen topsail; now set, 1 reef.
+  Forenoon watch (10:15)  Leeway 24° to starboard.
+  Forenoon watch (10:16)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:16)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:16)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:16)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:16)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:16)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:16)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:16)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, two points and a quarter of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (288°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:16)  Leeway 20° to starboard.
+  Forenoon watch (10:17)  The glass on the cutter on the larboard quarter: under way on the larboard tack, with the wind on the quarter, shortening sail.
+  Forenoon watch (10:17)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:17)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:17)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:17)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:17)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE), under plain sail; British colours, the red ensign over france.
+* Forenoon watch (10:17)  By standing order 'more of her': making her out.
+  Forenoon watch (10:17)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE), under plain sail; British colours, the red ensign over france.
+  Forenoon watch (10:17)  Leeway 14° to starboard.
+  Forenoon watch (10:17)  Steady on NNW (338°).
+* Forenoon watch (10:17)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:17)  Twelve yards to be braced to the wind, 59° on the larboard bow, the after yards two degrees sharper; the braces wait their turn, behind work the hands are still at; trimming the sheets of the fore topmast staysail and the jib.
+  Forenoon watch (10:17)  Bracing the yards: some of it waits its turn, behind 'wear ship', which the hands are still at.
+* Forenoon watch (10:17)  Bracing the yards: not hands enough for all at once; the hands take the sails in turn.
+  Forenoon watch (10:17)  Not hands enough on deck to trim the jib; the hands are wearing ship.
+  Forenoon watch (10:18)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:18)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:18)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:18)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:18)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:18)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:18)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:18)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, a point and a quarter of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (289°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:18)  Leeway 11° to starboard.
+  Forenoon watch (10:19)  Penzance bearing NW by N, distant seven leagues.
+  Forenoon watch (10:19)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:19)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:19)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:19)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:19)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:19)  By standing order 'more of her': making her out.
+  Forenoon watch (10:19)  The glass aloft makes out the cutter on the larboard quarter, bearing SW: a cutter, standing to the north-eastward (NE), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:19)  Leeway 10° to starboard.
+* Forenoon watch (10:19)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:19)  Helm ordered: bear away a point; steer N by W (349°).
+  Forenoon watch (10:20)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:20)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:20)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:20)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:20)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:20)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:20)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:20)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (291°) lies too near the wind to be laid; she is wearing, and is kept full and by on the larboard tack as she comes round.
+  Forenoon watch (10:20)  Leeway 8° to starboard.
+* Forenoon watch (10:20)  Wore ship; braced sharp up on the larboard tack, heading NNW (338°), full and by.
+  Forenoon watch (10:20)  Ready about. Helm's a-lee; ease off the head sheets.
+  Forenoon watch (10:20)  All hands about ship.
+  Forenoon watch (10:20)  Standing orders 'keep her full' and 'by the wind' (both the captain's) give contrary orders on the helm; the later stands.
+* Forenoon watch (10:20)  By standing order 'by the wind': keeping her full and by.
+  Forenoon watch (10:20)  Helm ordered: keep her full and by.
+  Forenoon watch (10:21)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:21)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:21)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:21)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:21)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NE), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:21)  By standing order 'more of her': making her out.
+  Forenoon watch (10:21)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NE), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:21)  Leeway 6° to starboard.
+  Forenoon watch (10:22)  The glass on the cutter on the larboard quarter: under way on the larboard tack, with the wind on the quarter.
+  Forenoon watch (10:22)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:22)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:22)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:22)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:22)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:22)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:22)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:22)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (293°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:22)  Steady, full and by, the wind 59° on the larboard bow.
+* Forenoon watch (10:22)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:22)  Trimming the sheets of the fore topmast staysail and the jib; the yards are being trimmed already, 12 still to brace taking the new angle.
+  Forenoon watch (10:22)  Bracing the yards: some of it waits its turn, behind the same work, which waits for hands.
+  Forenoon watch (10:23)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:23)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:23)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:23)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:23)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NNE), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:23)  By standing order 'more of her': making her out.
+  Forenoon watch (10:23)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NNE), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:23)  Leeway 5° to starboard.
+  Forenoon watch (10:24)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:24)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:24)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:24)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:24)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:24)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:24)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:24)  Shaped a course for 49° 54' N, 5° 27' W: WNW by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (290°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+Advanced 1200 ticks to Forenoon watch (10:24).
+
+>>> the prize
+the prize
+  Forenoon watch (10:24)  The prize: the Renard, struck, under Mr Ward with a prize crew of 15 and 30 prisoners, for Falmouth, in company, bearing SW by S, 1.1 miles.
+
+>>> where is the master's mate
+where is the master's mate
+  Forenoon watch (10:24)  Where is the master's mate: Mr Morris, on the quarterdeck.
+
+>>> the prisoners
+the prisoners
+  Forenoon watch (10:24)  The prisoners: no prisoners.
+
+>>> take six of the prisoners aboard
+take six of the prisoners aboard
+  Forenoon watch (10:24)  Order not carried out ('take six of the prisoners aboard'): No prize of ours lies within a boat's pull (1 mile); 'take the prisoners aboard' wants one close aboard, or a ship named.
+
+>>> tick 1500
+tick 1500
+  Forenoon watch (10:24)  Steady, full and by, the wind 61° on the larboard bow.
+* Forenoon watch (10:24)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:24)  Trimming the sheets of the fore topmast staysail and the jib; the yards are being trimmed already, 12 still to brace taking the new angle.
+  Forenoon watch (10:24)  Bracing the yards: some of it waits its turn, behind the same work, which waits for hands.
+* Forenoon watch (10:25)  By the captain, keeping station: shortening sail (the squadron's book).
+  Forenoon watch (10:25)  Shorten sail: Shortening sail: not hands enough for all at once; the hands take the sails in turn. Not hands enough on deck to reef the main topsail; the hands are tacking ship. Not hands enough on deck to reef the mizzen topsail; the hands are tacking ship. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant: The fore topgallant is in the gear; there is nothing to take in; the main topgallant: The main topgallant is in the gear; there is nothing to take in; the mizzen topgallant is already furled.
+  Forenoon watch (10:25)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:25)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:25)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:25)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:25)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NE by N), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:25)  Shortening sail: not hands enough for all at once; the hands take the sails in turn.
+  Forenoon watch (10:25)  Not hands enough on deck to reef the main topsail; the hands are tacking ship.
+  Forenoon watch (10:25)  Not hands enough on deck to reef the mizzen topsail; the hands are tacking ship.
+* Forenoon watch (10:25)  By standing order 'more of her': making her out.
+  Forenoon watch (10:25)  The glass aloft makes out the cutter on the larboard quarter, bearing SW by S: a cutter, standing to the north-eastward (NE by N), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:26)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:26)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:26)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:26)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:26)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:26)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:26)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:26)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, half a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (289°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:26)  Steady, full and by, the wind 60° on the larboard bow.
+* Forenoon watch (10:26)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:26)  Trimming the sheets of the fore topmast staysail and the jib; the yards are being trimmed already, 12 still to brace taking the new angle.
+  Forenoon watch (10:26)  Bracing the yards: some of it waits its turn, behind the same work, which waits for hands.
+  Forenoon watch (10:27)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:27)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:27)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:27)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:27)  The glass aloft makes out the cutter on the larboard quarter, bearing SSW: a cutter, standing to the north-eastward (NE by N), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:27)  By standing order 'more of her': making her out.
+  Forenoon watch (10:27)  The glass aloft makes out the cutter on the larboard quarter, bearing SSW: a cutter, standing to the north-eastward (NE by N), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:28)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:28)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:28)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:28)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:28)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:28)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:28)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:28)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 9 miles. Allowing the ebb, two knots and a half to the W, steer WNW to make it good, half a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (288°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:28)  Steady, full and by, the wind 60° on the larboard bow.
+* Forenoon watch (10:28)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:28)  Trimming the sheets of the fore topmast staysail and the jib; the yards are being trimmed already, 12 still to brace taking the new angle.
+  Forenoon watch (10:28)  Bracing the yards: some of it waits its turn, behind the same work, which waits for hands.
+  Forenoon watch (10:29)  The glass on the cutter on the larboard quarter: under way on the larboard tack, with the wind abeam.
+  Forenoon watch (10:29)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:29)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:29)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:29)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:29)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:29)  By standing order 'more of her': making her out.
+  Forenoon watch (10:29)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+! Forenoon watch (10:29)  Missed stays: she hung in stays and would not come round. Up helm; square the yards; flatten in the head sheets.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+  Forenoon watch, 5 bells (10:30)  By standing order 'tend the sheets': trimming the sheets.
+  Forenoon watch, 5 bells (10:30)  Trimming the sheets of the fore topmast staysail and the jib.
+  Forenoon watch, 5 bells (10:30)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch, 5 bells (10:30)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch, 5 bells (10:30)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch, 5 bells (10:30)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch, 5 bells (10:30)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch, 5 bells (10:30)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch, 5 bells (10:30)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch, 5 bells (10:30)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 9 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (286°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:30)  Trimming the sheets: some of it waits its turn, behind the same work, which waits for hands.
+  Forenoon watch (10:30)  Leeway 4° to starboard.
+* Forenoon watch (10:30)  Squared the yards; she fell off on the larboard tack, to try again or to wear.
+  Forenoon watch (10:30)  Ready about. Helm's a-lee; ease off the head sheets.
+  Forenoon watch (10:30)  All hands about ship.
+  Forenoon watch (10:31)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:31)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:31)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:31)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:31)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:31)  By standing order 'more of her': making her out.
+  Forenoon watch (10:31)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:31)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:31)  Helm ordered: bear away a point; steer SW (227°).
+  Forenoon watch (10:31)  Leeway 17° to starboard.
+! Forenoon watch (10:31)  Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.
+  Forenoon watch (10:32)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:32)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:32)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:32)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:32)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:32)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:32)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:32)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. She has no way on to work an allowance by: the ebb, two knots and a quarter to the W is not allowed for in the course; shape it again when she has gathered way. W by N (285°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+* Forenoon watch (10:32)  Squared the yards; she fell off on the larboard tack, to try again or to wear.
+  Forenoon watch (10:32)  Man the fore topmast staysail sheet.
+  Forenoon watch (10:32)  Man the jib sheet.
+  Forenoon watch (10:32)  All hands reef the fore topsail.
+  Forenoon watch (10:32)  Only 33 hands to the main topsail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:32)  All hands reef the main topsail.
+  Forenoon watch (10:32)  Leeway 55° to starboard.
+  Forenoon watch (10:32)  Man the fore topmast staysail sheet.
+  Forenoon watch (10:32)  Only 21 hands to the mizzen topsail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:32)  All hands reef the mizzen topsail.
+  Forenoon watch (10:33)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:33)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:33)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:33)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:33)  The glass aloft makes out the cutter on the starboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:33)  By standing order 'more of her': making her out.
+  Forenoon watch (10:33)  The glass aloft makes out the cutter on the starboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:33)  Trimmed the sheets of the fore topmast staysail and the jib; 60° off the centreline.
+  Forenoon watch (10:33)  Man the jib sheet.
+* Forenoon watch (10:33)  Braced twelve yards to the wind; 56° to 64° from square.
+  Forenoon watch (10:33)  Man the fore topmast staysail sheet.
+  Forenoon watch (10:33)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:33)  Leeway 16° to starboard.
+  Forenoon watch (10:33)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+* Forenoon watch (10:34)  A cutter is within hail, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:34)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:34)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:34)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:34)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:34)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:34)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:34)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:34)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer WNW to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. WNW (296°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:34)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:34)  Man the fore topmast staysail sheet.
+  Forenoon watch (10:34)  Trimmed the sheets of the fore topmast staysail and the jib; 41° to 60° off the centreline.
+  Forenoon watch (10:34)  Man the jib sheet.
+  Forenoon watch (10:34)  Leeway 10° to starboard.
+  Forenoon watch (10:35)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:35)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:35)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:35)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:35)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:35)  By standing order 'more of her': making her out.
+  Forenoon watch (10:35)  The glass aloft makes out the cutter on the larboard quarter, bearing S by W: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:35)  Man the fore topmast staysail sheet.
+  Forenoon watch (10:35)  Leeway 6° to starboard.
+  Forenoon watch (10:35)  Trimmed the sheets of the fore topmast staysail and the jib; 28° to 42° off the centreline.
+  Forenoon watch (10:35)  Man the jib sheet.
+  Forenoon watch (10:35)  Man the fore topmast staysail sheet.
+* Forenoon watch (10:36)  By the captain, investigating a stranger: setting plain sail (the squadron's book).
+  Forenoon watch (10:36)  The glass on the cutter on the larboard quarter: under way on the larboard tack, with the wind abeam; trimming the mainsail; trimming the foresail.
+  Forenoon watch (10:36)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:36)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:36)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:36)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:36)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:36)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:36)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:36)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (283°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:36)  Man the foresail sheets; let go the clewlines and buntlines.
+  Forenoon watch (10:36)  Man the mainsail sheets; let go the clewlines and buntlines.
+  Forenoon watch (10:36)  Man the fore topgallant sheets; let go the clewlines and buntlines.
+  Forenoon watch (10:36)  Man the main topgallant sheets; let go the clewlines and buntlines.
+* Forenoon watch (10:36)  Setting plain sail: not hands enough for all at once; the hands take the sails in turn.
+  Forenoon watch (10:36)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:36)  Steady, full and by, the wind 53° on the larboard bow.
+* Forenoon watch (10:36)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:36)  Braced twelve yards to the wind, 54° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the jib; the sheet of the fore topmast staysail stands as trimmed.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the main topgallant yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the main royal yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the mizzen topsail yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the mizzen topgallant yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the mizzen royal yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Not hands enough on deck to brace the crossjack yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (10:36)  Let go the brails of the spanker.
+  Forenoon watch (10:36)  Let go the main topgallant clewlines and buntlines.
+  Forenoon watch (10:36)  Let go the foresail clewlines and buntlines.
+  Forenoon watch (10:36)  Let go the mainsail clewlines and buntlines.
+  Forenoon watch (10:36)  Let go the fore topgallant clewlines and buntlines.
+  Forenoon watch (10:36)  Laid out and passed the earings of the fore topsail.
+  Forenoon watch (10:36)  Only seven hands to the main topgallant yard; the rest are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:36)  Laid out and passed the earings of the main topsail.
+  Forenoon watch (10:37)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:37)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:37)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:37)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:37)  The glass aloft makes out the cutter right astern, bearing S by E: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:37)  By standing order 'more of her': making her out.
+  Forenoon watch (10:37)  The glass aloft makes out the cutter right astern, bearing S by E: a cutter, standing to the northward (N by E), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:37)  Trimmed the sheets of the fore topmast staysail and the jib; 25° to 30° off the centreline.
+  Forenoon watch (10:37)  Man the jib sheet.
+  Forenoon watch (10:37)  Laid out and passed the earings of the mizzen topsail.
+  Forenoon watch (10:37)  Leeway 7° to starboard.
+  Forenoon watch (10:38)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:38)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:38)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:38)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:38)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:38)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:38)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:38)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (281°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:38)  Steady, full and by, the wind 53° on the larboard bow.
+* Forenoon watch (10:38)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:38)  Braced ten yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; the sheets of the fore topmast staysail and the jib stand as trimmed; the yards are being trimmed already.
+  Forenoon watch (10:38)  Only seven hands to the main yard; the rest are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Not hands enough on deck to brace the main topsail yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Not hands enough on deck to brace the main topgallant yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Not hands enough on deck to brace the main royal yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Not hands enough on deck to brace the mizzen topsail yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Not hands enough on deck to brace the mizzen topgallant yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:38)  Trimmed the sheets of the fore topmast staysail and the jib; 25° to 28° off the centreline.
+  Forenoon watch (10:38)  Man the jib sheet.
+* Forenoon watch (10:38)  Braced twelve yards to the wind; 56° to 64° from square.
+* Forenoon watch (10:38)  Reefed the fore topsail; now set, 2 reefs.
+  Forenoon watch (10:38)  Hands aloft to loose the mizzen topgallant.
+* Forenoon watch (10:38)  Reefed the main topsail; now set, 2 reefs.
+  Forenoon watch (10:38)  Leeway 9° to starboard.
+  Forenoon watch (10:39)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:39)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:39)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:39)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:39)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by E: a cutter, standing to the northward (N by W), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:39)  By standing order 'more of her': making her out.
+  Forenoon watch (10:39)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by E: a cutter, standing to the northward (N by W), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:39)  Reefed the mizzen topsail; now set, 2 reefs.
+  Forenoon watch (10:39)  Piped down; the starboard watch has the deck.
+* Forenoon watch (10:39)  Braced ten yards to the wind; 56° to 64° from square.
+* Forenoon watch (10:39)  Set the foresail.
+* Forenoon watch (10:39)  Set the mainsail.
+  Forenoon watch (10:39)  Leeway 11° to starboard.
+  Forenoon watch (10:40)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:40)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:40)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:40)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:40)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:40)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:40)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:40)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, a point and a quarter of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (278°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:40)  Trimmed the sheets of the fore topmast staysail and the jib; 25° to 26° off the centreline.
+  Forenoon watch (10:40)  Man the jib sheet.
+  Forenoon watch (10:40)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:40)  Set the spanker.
+  Forenoon watch (10:40)  Steady, full and by, the wind 52° on the larboard bow.
+* Forenoon watch (10:40)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:40)  Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the jib; the sheet of the fore topmast staysail stands as trimmed.
+  Forenoon watch (10:40)  Man the spanker sheet.
+  Forenoon watch (10:40)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (10:40)  Trimmed the jib sheet; 20° off the centreline.
+  Forenoon watch (10:40)  Man the jib sheet.
+  Forenoon watch (10:40)  Leeway 9° to starboard.
+  Forenoon watch (10:41)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:41)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:41)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:41)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:41)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by E: a cutter, standing to the north-westward (NW), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:41)  By standing order 'more of her': making her out.
+  Forenoon watch (10:41)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by E: a cutter, standing to the north-westward (NW), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:41)  Braced twelve yards to the wind; 56° to 64° from square.
+  Forenoon watch (10:42)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:42)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:42)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:42)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:42)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:42)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:42)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:42)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (279°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:42)  Steady, full and by, the wind 49° on the larboard bow.
+* Forenoon watch (10:42)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:42)  Braced twelve yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the fore topmast staysail; the sheet of the jib stands as trimmed.
+  Forenoon watch (10:42)  Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+  Forenoon watch (10:42)  Man the fore topmast staysail sheet.
+* Forenoon watch (10:42)  Set the main topgallant.
+  Forenoon watch (10:42)  Leeway 8° to starboard.
+* Forenoon watch (10:42)  Set the mizzen topgallant.
+  Forenoon watch (10:43)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:43)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:43)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:43)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:43)  The glass aloft makes out the cutter on the starboard quarter, bearing SE: a cutter, standing to the north-westward (NW by W), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:43)  By standing order 'more of her': making her out.
+  Forenoon watch (10:43)  The glass aloft makes out the cutter on the starboard quarter, bearing SE: a cutter, standing to the north-westward (NW by W), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:43)  Trimmed the sheets of the jib and the spanker; 21° to 25° off the centreline.
+  Forenoon watch (10:43)  Man the spanker sheet.
+* Forenoon watch (10:43)  Set the fore topgallant.
+* Forenoon watch (10:43)  Braced twelve yards to the wind; 56° to 64° from square.
+  Forenoon watch (10:43)  Leeway 7° to starboard.
+  Forenoon watch (10:44)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:44)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:44)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:44)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:44)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:44)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:44)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:44)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (279°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:44)  Steady, full and by, the wind 50° on the larboard bow.
+* Forenoon watch (10:44)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:44)  Braced twelve yards to the wind, 50° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the jib; the sheets of the spanker and the fore topmast staysail stand as trimmed.
+  Forenoon watch (10:44)  Man the jib sheet.
+  Forenoon watch (10:44)  Trimmed the sheets of the fore topmast staysail and the spanker; 22° to 25° off the centreline.
+  Forenoon watch (10:44)  Leeway 6° to starboard.
+* Forenoon watch (10:45)  By the captain, keeping station: shortening sail (the squadron's book).
+  Forenoon watch (10:45)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. Hands to the mizzen topgallant clewlines and buntlines. All hands reef the fore topsail. All hands reef the main topsail. Shortening sail: not hands enough for all at once; the watch takes the sails in turn. Hands to the mainsail clewlines and buntlines. Not hands enough on deck to reef the foresail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled.
+  Forenoon watch (10:45)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:45)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:45)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:45)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:45)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by S: a cutter, standing to the north-westward (NW), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:45)  Hands to the fore topgallant clewlines and buntlines.
+  Forenoon watch (10:45)  Hands to the main topgallant clewlines and buntlines.
+  Forenoon watch (10:45)  Hands to the mizzen topgallant clewlines and buntlines.
+* Forenoon watch (10:45)  All hands! (to reef the fore topsail)
+  Forenoon watch (10:45)  All hands reef the fore topsail.
+  Forenoon watch (10:45)  Only 17 hands to the main topsail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:45)  All hands reef the main topsail.
+* Forenoon watch (10:45)  Shortening sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:45)  Hands to the mainsail clewlines and buntlines.
+* Forenoon watch (10:45)  Not hands enough on deck to reef the foresail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:45)  Hands to the spanker brails and halyards.
+* Forenoon watch (10:45)  By standing order 'more of her': making her out.
+  Forenoon watch (10:45)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by S: a cutter, standing to the north-westward (NW), under reefed topsails; British colours, the red ensign over france.
+  Forenoon watch (10:45)  Trimmed the jib sheet; 22° off the centreline.
+* Forenoon watch (10:45)  Braced twelve yards to the wind; 56° to 64° from square.
+  Forenoon watch (10:45)  Only 24 hands to the mizzen topsail; the rest are taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:45)  All hands reef the mizzen topsail.
+  Forenoon watch (10:45)  Only one hand to the foresail; the rest are taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:45)  All hands reef the foresail.
+  Forenoon watch (10:46)  The glass on the cutter on the starboard quarter: under way, running before it.
+  Forenoon watch (10:46)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:46)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:46)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:46)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:46)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:46)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:46)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:46)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (278°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:46)  Clewed up the mizzen topgallant.
+  Forenoon watch (10:46)  Clewed up the fore topgallant.
+  Forenoon watch (10:46)  Clewed up the main topgallant.
+  Forenoon watch (10:46)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:46)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:46)  Steady, full and by, the wind 50° on the larboard bow.
+* Forenoon watch (10:46)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:46)  Braced twelve yards to the wind, 50° on the larboard bow, the after yards two degrees sharper; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (10:46)  Only four hands to the main topsail yard; the rest are taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+* Forenoon watch (10:46)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (10:46)  Not hands enough on deck to brace the main royal yard; the watch is taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Not hands enough on deck to brace the mizzen topsail yard; the watch is taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Not hands enough on deck to brace the mizzen topgallant yard; the watch is taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Not hands enough on deck to brace the mizzen royal yard; the watch is taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Not hands enough on deck to brace the crossjack yard; the watch is taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Leeway 5° to starboard.
+  Forenoon watch (10:46)  Only four hands to the main topgallant yard; the rest are taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  All hands on deck.
+  Forenoon watch (10:46)  Only four hands to the main royal yard; the rest are taking in the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+  Forenoon watch (10:46)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:47)  The Longships light bearing NW by W, distant seven leagues.
+  Forenoon watch (10:47)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:47)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:47)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:47)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:47)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by S: a cutter, standing to the north-westward (NW by N), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:47)  By standing order 'more of her': making her out.
+  Forenoon watch (10:47)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by S: a cutter, standing to the north-westward (NW by N), under reefed topsails; British colours, the red ensign over france.
+* Forenoon watch (10:47)  Took in the mizzen topgallant; hanging in the gear.
+* Forenoon watch (10:47)  Took in the fore topgallant; hanging in the gear.
+* Forenoon watch (10:47)  Took in the main topgallant; hanging in the gear.
+  Forenoon watch (10:47)  Only seven hands to the crossjack yard; the rest are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:47)  Clewed up the mainsail.
+* Forenoon watch (10:47)  Took in the mainsail; hanging in the gear.
+  Forenoon watch (10:47)  Settled the foresail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:48)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:48)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:48)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:48)  The book 'keeping station' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:48)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:48)  Captain Bowen: keeping station (keep the station off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:48)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:48)  Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 8 miles. Allowing the ebb, two knots and a quarter to the W, steer W by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. W by N (276°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+  Forenoon watch (10:48)  Steady, full and by, the wind 50° on the larboard bow.
+* Forenoon watch (10:48)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:48)  Braced eleven yards to the wind, 51° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail; the sheets of the spanker and the jib stand as trimmed; the yard is being trimmed already.
+  Forenoon watch (10:48)  Not hands enough on deck to brace the mizzen topgallant yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:48)  Not hands enough on deck to brace the mizzen royal yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:48)  Not hands enough on deck to brace the crossjack yard; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:48)  Not hands enough on deck to trim the fore topmast staysail; the hands are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+* Forenoon watch (10:48)  Braced twelve yards to the wind; 56° to 64° from square.
+  Forenoon watch (10:48)  Only five hands to the mizzen topgallant yard; the rest are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+* Forenoon watch (10:48)  Took in the spanker.
+  Forenoon watch (10:49)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:49)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:49)  Captain Bowen: investigating a stranger (keep the station off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:49)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:49)  The glass aloft makes out the cutter on the starboard quarter, bearing SE by S: a cutter, standing to the north-westward (NW by W), under reefed topsails; British colours, the red ensign over france.
+Advanced 1500 ticks to Forenoon watch (10:49).
+
+>>> the prisoners
+the prisoners
+  Forenoon watch (10:49)  The prisoners: no prisoners.
+
+>>> the prize
+the prize
+  Forenoon watch (10:49)  The prize: the Renard, struck, under Mr Ward with a prize crew of 15 and 30 prisoners, for Falmouth, in company, bearing SE by S, 0.6 miles.

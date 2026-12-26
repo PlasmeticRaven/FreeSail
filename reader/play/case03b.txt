@@ -1,0 +1,29 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## the letter, written as chapter 14 has it, in Mr Pearce's hand
+write a letter to Mr Wheeler: "Weigh at six and follow me to Plymouth. Bowen."
+write a letter to the captain of the Raven: "Weigh at six and follow me to Plymouth. Bowen."
+tick 330
+go on deck
+give the letter to Mr Pearce
+tick 60
+tell Mr Pearce to carry the letter to the Raven and bring me her answer
+send the boat to the Raven with Mr Pearce
+tick 700
+where is Mr Pearce
+where is the letter
+the people
+tick 700
+the boat
+hail the Raven
+send the boat to the Raven for Mr Pearce
+tick 1500
+where is Mr Pearce
+ask Mr Pearce what the captain of the Raven said
+where is the letter
+the things
+the boat
+## does the Raven do as she was told?
+tick 1500
+what is in sight
+hail the Raven: what is your intention?

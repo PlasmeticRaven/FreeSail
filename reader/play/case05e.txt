@@ -1,0 +1,18 @@
+#! --scenario data/scenarios/encounter.yaml
+tick 60
+world: ship "Renard": struck to the Amazon
+tick 60
+heave to
+tick 60
+the ship
+take possession of her
+tick 60
+the prize
+tick 1200
+the prize
+where is the master's mate
+the prisoners
+take six of the prisoners aboard
+tick 1500
+the prisoners
+the prize

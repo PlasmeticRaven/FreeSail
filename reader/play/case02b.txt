@@ -1,0 +1,21 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+go to the boat
+come alongside the Raven
+tick 240
+where am I
+## 'come aboard' sends hers for you, says the refusal aboard her
+come aboard
+tick 1500
+where am I
+the boat
+go to the boat
+send the boat to the Raven with Mr Pearce
+hoist in the boat
+come alongside
+tick 1200
+the boat
+what is in sight
+tick 1200
+the boat
+send the boat ashore

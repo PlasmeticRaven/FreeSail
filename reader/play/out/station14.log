@@ -1,0 +1,182 @@
+Scenario: A first passage (data/scenarios/first-passage.yaml).
+* Morning watch, 8 bells (04:00)  A first passage. Wind N, 15 knots, a moderate breeze. Heading WNW (293°).
+FreeSail console. Seed 7. Morning watch, 8 bells (04:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+>>> SEAT Ned officer
+  Morning watch, 8 bells (04:00)  The officer of the watch takes the station (the stand-in Ned, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+   <Ned is told, reason> the start
+
+>>> the stations
+  Morning watch, 8 bells (04:00)  The stations: the watcher (nobody named); the officer of the watch (Mr Pearce), held by the stand-in Ned, through the local runner; the captain (Captain Bowen); the master (Mr Harvey); the lookout (nobody named); the passenger (nobody named); the second officer (Mr Pascoe); the third officer (Mr Russell).
+
+>>> set plain sail
+  Morning watch, 8 bells (04:00)  Order: set plain sail.
+
+>>> tick 600
+  Morning watch (04:00)  Hands aloft to loose the foresail.
+  Morning watch (04:00)  Hands aloft to loose the mainsail.
+  Morning watch (04:00)  Hands aloft to loose the fore topsail.
+  Morning watch (04:00)  Hands aloft to loose the main topsail.
+  Morning watch (04:00)  Hands aloft to loose the mizzen topsail.
+  Morning watch (04:00)  Hands aloft to loose the fore topgallant.
+  Morning watch (04:00)  Hands aloft to loose the main topgallant.
+  Morning watch (04:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Morning watch (04:00)  Hands aloft to loose the mizzen topgallant.
+  Morning watch (04:00)  Clear away the fore topmast staysail; man the halyards.
+  Morning watch (04:00)  Clear away the jib; man the halyards.
+  Morning watch (04:00)  Only eight hands to the spanker; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Morning watch (04:00)  Hands to the spanker halyards and outhaul.
+   <Ned is told, reason> the interval
+  Morning watch (04:01)  Laid aloft and loosed the main topsail.
+  Morning watch (04:01)  Laid aloft and loosed the mizzen topsail.
+  Morning watch (04:01)  Laid aloft and loosed the foresail.
+  Morning watch (04:01)  Laid aloft and loosed the mainsail.
+  Morning watch (04:01)  Laid aloft and loosed the fore topsail.
+   <Ned is told, reason> the interval
+  Morning watch (04:02)  Cast off the gaskets and cleared away the brails of the spanker.
+  Morning watch (04:02)  Laid aloft and loosed the fore topgallant.
+* Morning watch (04:02)  Set the fore topmast staysail.
+* Morning watch (04:02)  Set the jib.
+   <Ned is told, reason> a notable event: Set the fore topmast staysail.
+   <Ned is told, reason> the interval
+  Morning watch (04:03)  Laid aloft and loosed the main topgallant.
+* Morning watch (04:03)  Set the foresail.
+* Morning watch (04:03)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Morning watch (04:03)  Not hands enough on deck to brace the main yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the main topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the main topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the main royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (04:03)  Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+* Morning watch (04:03)  Sail is made and she is steered WNW (293°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 76° on the starboard bow.
+* Morning watch (04:03)  Set the mainsail.
+  Morning watch (04:03)  Only four hands to the main yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+   <Ned is told, reason> a notable event: Set the foresail.
+   <Ned is told, reason> the interval
+* Morning watch (04:04)  Set the main topsail.
+* Morning watch (04:04)  Set the mizzen topsail.
+   <Ned is told, reason> a notable event: Set the main topsail.
+  Morning watch (04:04)  Leeway 59° to larboard.
+   <Ned is told, reason> the interval
+* Morning watch (04:05)  Braced twelve yards to the wind; 54° from square.
+   <Ned is told, reason> a notable event: Braced twelve yards to the wind; 54° from square.
+  Morning watch (04:05)  Laid aloft and loosed the mizzen topgallant.
+* Morning watch (04:05)  Set the fore topsail.
+   <Ned is told, reason> a notable event: Set the fore topsail.
+  Morning watch (04:05)  Leeway 17° to larboard.
+   <Ned is told, reason> the interval
+  Morning watch (04:06)  Leeway 9° to larboard.
+* Morning watch (04:06)  Set the spanker.
+   <Ned is told, reason> a notable event: Set the spanker.
+   <Ned is told, reason> the interval
+* Morning watch (04:07)  Her sails lifting, the wind 52° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+   <Ned is told, reason> a notable event: Her sails lifting, the wind 52° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  Morning watch (04:07)  Leeway 5° to larboard.
+* Morning watch (04:07)  Set the fore topgallant.
+   <Ned is told, reason> a notable event: Set the fore topgallant.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+  Morning watch (04:09)  Leeway 6° to larboard.
+* Morning watch (04:09)  Set the main topgallant.
+   <Ned is told, reason> a notable event: Set the main topgallant.
+   <Ned is told, reason> the interval
+Advanced 600 ticks to Morning watch (04:10).
+
+>>> Mr Pearce, you have the deck
+  Morning watch (04:10)  Order: Mr Pearce, you have the deck.
+* Morning watch (04:10)  Mr Pearce, you have the deck. The officer of the watch has the deck; the captain's standing orders are his night orders.
+
+>>> Ned: submit_order text=who has the deck
+
+>>> tick 60
+   <Ned is told, reason> the deck, given by the captain
+  Morning watch (04:10)  Who has the deck: Mr Pearce, first lieutenant, has the deck since Morning watch (04:10) (the stand-in Ned, through the local runner).
+   <Ned's tool> Who has the deck: Mr Pearce, first lieutenant, has the deck since Morning watch (04:10) (the stand-in Ned, through the local runner).
+  Morning watch (04:10)  Leeway 5° to larboard.
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (04:11).
+
+>>> Ned: say The wind is steady, sir; she goes along well.
+
+>>> tick 60
+  Morning watch (04:11)  Leeway 4° to larboard.
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (04:12).
+
+>>> tell the officer to steer west by north
+  Morning watch (04:12)  Order: tell the officer to steer west by north.
+* Morning watch (04:12)  The captain to the officer of the watch: steer west by north. The officer of the watch may steer west by north, by the captain's word.
+
+>>> Ned: submit_order text=steer west by north
+
+>>> tick 120
+   <Ned is told, reason> a word from the captain
+  Morning watch (04:12)  By the officer of the watch, at the captain's word: steering west by north.
+  Morning watch (04:12)  Helm ordered: steer W by N (281°).
+   <Ned's tool> Helm ordered: steer W by N (281°).
+  Morning watch (04:12)  Leeway 3° to larboard.
+   <Ned is told, reason> the interval
+  Morning watch (04:13)  Steady on W by N (281°).
+   <Ned is told, reason> the interval
+Advanced 120 ticks to Morning watch (04:14).
+
+>>> the heading
+  Morning watch (04:14)  The heading: W by N (280°).
+
+>>> ask the officer how she steers
+  Morning watch (04:14)  Order: ask the officer how she steers.
+  Morning watch (04:14)  Asked the officer of the watch: how she steers?
+   <Ned is told, reason> a question from the captain
+   <Ned is told, question> how she steers
+
+>>> Ned: answer text=She steers easy, sir.
+
+>>> tick 60
+   <Ned is told, reason> a question from the captain
+   <Ned is told, question> how she steers
+* Morning watch (04:14)  [officer of the watch] She steers easy, sir.
+   <Ned's tool> Heard.
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (04:15).
+
+>>> Ned: submit_order text=take in the royals
+
+>>> tick 120
+   <Ned is told, reason> the interval
+  Morning watch (04:16)  Order not carried out ('take in the royals'): Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down.
+   <Ned's tool> Order not carried out ('take in the royals'): Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down.
+* Morning watch (04:16)  Set the mizzen topgallant.
+   <Ned is told, reason> a notable event: Set the mizzen topgallant.
+   <Ned is told, reason> the interval
+Advanced 120 ticks to Morning watch (04:17).
+
+>>> Ned: hand_over note=All well; steering west by north, plain sail set.
+
+>>> tick 60
+   <Ned is told, reason> the interval
+* Morning watch (04:18)  [officer of the watch] Handover note, handing over the deck: All well; steering west by north, plain sail set.
+* Morning watch (04:18)  The officer of the watch hands over the deck and stays at the station; the captain has it.
+   <Ned's tool> The deck is handed over with your note, and you stay at your station, off watch (the deck given back, the station kept). The captain may give you the deck again. To stand down from the station, stand_down(note); to withdraw, opt_out.
+Advanced 60 ticks to Morning watch (04:18).
+
+>>> who has the deck
+  Morning watch (04:18)  Who has the deck: Mr Pearce, first lieutenant, is at the station, off watch; the captain has the deck (the stand-in Ned, through the local runner); told: steer west by north; by the captain's word may steer west by north.
+
+>>> the stations
+  Morning watch (04:18)  The stations: the watcher (nobody named); the officer of the watch (Mr Pearce), held by the stand-in Ned, through the local runner; the captain (Captain Bowen); the master (Mr Harvey); the lookout (nobody named); the passenger (nobody named); the second officer (Mr Pascoe); the third officer (Mr Russell).
+
+>>> steer north west
+  Morning watch (04:18)  Order: steer north west.
+  Morning watch (04:18)  Helm ordered: steer NW (315°).
+
+>>> tick 60
+  Morning watch (04:18)  Leeway 4° to larboard.
+* Morning watch (04:18)  Her sails lifting, the wind 48° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+   <Ned is told, reason> a notable event: Her sails lifting, the wind 48° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+! Morning watch (04:18)  Taken aback: the sails pressed against the masts and she lost her way.
+   <Ned is told, reason> a urgent event: Taken aback: the sails pressed against the masts and she lost her way.
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (04:19).

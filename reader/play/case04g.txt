@@ -1,0 +1,15 @@
+#! --scenario data/scenarios/tender.yaml --seat captain --ship Raven
+the ship
+set the mainsail
+tick 60
+go to the boat
+come alongside the Amazon
+tick 240
+go to the boat
+come alongside
+tick 240
+where am I
+the ship
+steer north
+tick 400
+the ship

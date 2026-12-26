@@ -1,0 +1,115 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+>>> SEAT Tom captain of Raven
+   <Tom is told, reason> the start
+
+>>> tick 120
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+   <Tom is told, reason> the interval
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:02).
+
+>>> Tom: submit_order text=fill away
+
+>>> tick 120
+   <Tom is told, reason> the interval
+   <Tom's tool> Filled away, on her own voyage again (bound for Torbay).
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:04).
+
+>>> Tom: stand_down note=Lying off Brixham, the Amazon at anchor to the south-west.
+
+>>> tick 120
+   <Tom is told, reason> the interval
+   <saved: the captain stood down: its own word>
+  Morning watch (05:05)  The glass on the cutter abeam to starboard: under way on the larboard tack, close-hauled, under plain sail.
+Advanced 120 ticks to Morning watch (05:06).
+   <Tom has left the station: released: stood down by the captain: its own word>
+
+>>> the stations
+  Morning watch (05:06)  The stations: the watcher (nobody named); the officer of the watch (Mr Pearce); the captain (Captain Bowen); the master (Mr Harvey); the lookout (nobody named); the passenger (nobody named); the second officer (Mr Pascoe); the third officer (Mr Russell).
+
+>>> what is in sight
+  Morning watch (05:06)  What is in sight: the Thatcher bearing N by W, distant three miles: a danger; Sail ho! The Raven, a cutter abeam to starboard, bearing NE by N, distant five cables; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant three miles; Dartmouth bearing SW, distant four miles; and 4 more in sight.
+
+>>> hail the Raven
+  Morning watch (05:06)  Order not carried out ('hail the Raven'): She is beyond hail, 4.4 cables off; within four cables she may be spoken by the trumpet.
+
+>>> tick 600
+  Morning watch (05:09)  Pitching a little.
+Advanced 600 ticks to Morning watch (05:16).
+
+>>> RESEAT Tom
+   <Tom is told, reason> seated again
+   The captain takes the station again, the second seating.
+
+>>> tick 60
+   <Tom is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:17).
+
+>>> Tom: submit_order text=where am I
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> Where am i: aboard the Raven, on the quarterdeck.
+Advanced 60 ticks to Morning watch (05:18).
+
+>>> Tom: read_journal
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> {'journal': "the captain's; 4 entries, the latest at Morning watch (05:18)", 'kind': 'all', 'entries': [{'tick': 1080, 'stamp': 'Morning watch (05:18)', 'kind': 'agent.deck', 'text': 'The deck is mine again (an order given).'}, {'tick': 960, 'stamp': 'Morning watch (05:16)', 'kind': 'agent.stationed', 'text': 'Seated again, the second seating; the station, held by the stand-in Tom, had stood down by the captain: its own word.'}, {'tick': 300, 'stamp': 'Morning watch (05:05)', 'kind': 'agent.stopped', 'text': 'Stood down by the captain: its own word.', 'by': 'the stand-in Tom (who held this station before you)'}, {'tick': 300, 'stamp': 'Morning watch (05:05)', 'kind': 'agent.handover', 'text'
+Advanced 60 ticks to Morning watch (05:19).
+
+>>> Tom: submit_order text=heave to
+
+>>> tick 120
+   <Tom is told, reason> the interval
+   <Tom's tool> Hove to (the far body lies to, drifting a knot to leeward).
+  Morning watch (05:20)  The glass on the cutter on the starboard bow: hove to on the larboard tack.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:21).
+
+>>> hail the Raven: are you there?
+  Morning watch (05:21)  Order not carried out ('hail the Raven: are you there?'): She is beyond hail, 18.0 cables off; within four cables she may be spoken by the trumpet.
+
+>>> tick 60
+   <Tom is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:22).
+
+>>> Tom: submit_order text=hail the Amazon: Here, sir
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('hail the Amazon: Here, sir'): She is beyond hail, 18.2 cables off; within four cables she may be spoken by the trumpet.
+Advanced 60 ticks to Morning watch (05:23).

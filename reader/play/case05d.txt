@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## an officer moved to the tender for good
+transfer Mr Russell to the Raven
+transfer Mr Russell and four hands to the Raven
+tick 900
+where is Mr Russell
+the ship
+world: person: "Mr Pascoe" goes aboard the Raven by the boat
+tick 900
+where is Mr Pascoe

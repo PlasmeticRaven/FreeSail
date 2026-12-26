@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/convoy.yaml
+## at sea, in company: the mate sent to one of them, and fetched
+tick 300
+make the signal to heave to
+heave to
+tick 900
+the people
+send the boat to the Nancy with the master
+tick 1200
+where is the master
+the boat
+tick 900
+send the boat to the Nancy for the master
+tick 2400
+where is the master
+the boat
+the people

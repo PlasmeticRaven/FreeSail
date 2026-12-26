@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/tender.yaml
+## the officer let go by the captain, and back; then the token of leaving is not tried
+SEAT Ned officer
+tick 240
+you have the deck
+tick 60
+stand down the officer
+tick 60
+who has the deck
+the stations
+tick 300
+RESEAT Ned
+tick 60
+you have the deck
+Ned: submit_order text=where am I
+tick 120
+Ned: read_journal
+tick 60
+who has the deck

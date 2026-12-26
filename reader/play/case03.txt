@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+send the boat to the Raven with Mr Pearce with a message: weigh at six and follow me to Plymouth
+send the boat to the Raven with Mr Pearce
+tick 60
+the boat
+tick 300
+where is Mr Pearce
+the boat
+tick 600
+where is Mr Pearce
+the boat
+send the boat to the Raven for Mr Pearce
+tick 900
+where is Mr Pearce
+the boat
+## a letter
+send the boat to the Raven with a letter: weigh at six and follow me to Plymouth
+tick 900
+the boat

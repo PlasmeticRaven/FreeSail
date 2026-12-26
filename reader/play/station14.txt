@@ -1,0 +1,25 @@
+#! --scenario data/scenarios/first-passage.yaml
+SEAT Ned officer
+the stations
+set plain sail
+tick 600
+Mr Pearce, you have the deck
+Ned: submit_order text=who has the deck
+tick 60
+Ned: say The wind is steady, sir; she goes along well.
+tick 60
+tell the officer to steer west by north
+Ned: submit_order text=steer west by north
+tick 120
+the heading
+ask the officer how she steers
+Ned: answer text=She steers easy, sir.
+tick 60
+Ned: submit_order text=take in the royals
+tick 120
+Ned: hand_over note=All well; steering west by north, plain sail set.
+tick 60
+who has the deck
+the stations
+steer north west
+tick 60

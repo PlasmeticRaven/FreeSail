@@ -1,0 +1,181 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+>>> SEAT Ned officer
+  Morning watch, 2 bells (05:00)  The officer of the watch takes the station (the stand-in Ned, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+   <Ned is told, reason> the start
+
+>>> tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+   <Ned is told, reason> a notable event: The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Ned is told, reason> a notable event: Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> send the boat to the Raven with Mr Pearce
+* Morning watch (05:05)  The launch away for the Raven with Mr Pearce; alongside her in some 8 minutes, back in some 21.
+  Morning watch (05:05)  Order: send the boat to the Raven with Mr Pearce.
+
+>>> tick 300
+   <Ned is told, reason> a notable event: The launch away for the Raven with Mr Pearce; alongside her in some 8 minutes, back in some 21.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+  Morning watch (05:09)  Pitching a little.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 300 ticks to Morning watch (05:10).
+
+>>> Ned: submit_order text=where am I
+
+>>> tick 60
+   <Ned is told, reason> the interval
+  Morning watch (05:11)  Where am i: in the Amazon's boat.
+   <Ned's tool> Where am i: in the Amazon's boat.
+Advanced 60 ticks to Morning watch (05:11).
+
+>>> tick 420
+   <Ned is told, reason> the interval
+  Morning watch (05:12)  The launch alongside the Raven.
+  Morning watch (05:12)  Mr Pearce went aboard the Raven.
+   <Ned is told, reason> a notable event: Mr Pearce came aboard from the Amazon's boat.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 420 ticks to Morning watch (05:18).
+
+>>> Ned: submit_order text=where am I
+
+>>> tick 60
+   <Ned is told, reason> the interval
+   <Ned's tool> Where am i: aboard the Raven, on the quarterdeck, a visitor, of the Amazon, standing as the officer of the watch, of the Amazon, aboard the Raven.
+Advanced 60 ticks to Morning watch (05:19).
+
+>>> Ned: submit_order text=say to the captain: The captain desires you will weigh at six, sir.
+
+>>> tick 60
+   <Ned is told, reason> the interval
+   <Ned's tool> The officer of the watch, of the amazon, aboard the raven (Mr Pearce), on the quarterdeck, to the captain: The captain desires you will weigh at six, sir. (nobody holds the station; the words are kept in its journal for whoever takes it)
+Advanced 60 ticks to Morning watch (05:20).
+
+>>> Ned: submit_order text=who is aboard
+
+>>> tick 60
+   <Ned is told, reason> the interval
+   <Ned's tool> The people: Mr Powell, master: in command, on the quarterdeck. Mr Wood, mate: on the quarterdeck. Mr Williams, boatswain: on the deck. Owen King, boy: on the quarterdeck.
+Advanced 60 ticks to Morning watch (05:21).
+
+>>> where is Mr Pearce
+  Morning watch (05:21)  Where is Mr Pearce: Mr Pearce, on the quarterdeck.
+
+>>> hail the Raven: Mr Pearce, come back
+* Morning watch (05:21)  Hailed a cutter by the trumpet: 'Mr Pearce, come back'.
+* Morning watch (05:21)  A cutter answers the hail: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'.
+  Morning watch (05:21)  Order: hail the Raven: Mr Pearce, come back.
+  Morning watch (05:21)  Hailed a cutter by the trumpet: 'Mr Pearce, come back'. A cutter answers: 'The Raven of Bristol, from Bristol for Torbay, in ballast.'
+
+>>> tick 60
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:22).
+
+>>> Ned: submit_order text=come aboard
+
+>>> tick 60
+   <Ned is told, reason> the interval
+   <Ned's tool> By the officer of the watch, of the amazon, aboard the raven: coming aboard.
+Advanced 60 ticks to Morning watch (05:23).
+
+>>> tick 1500
+   <Ned is told, reason> a notable event: The boat away for the frigate with Mr Pearce; alongside her in some 11 minutes, back in some 27.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+* Morning watch (05:25)  The launch alongside from the Raven and hoisted in.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+  Morning watch, 3 bells (05:30)  3 bells.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+* Morning watch (05:33)  Mr Pearce came aboard from the Amazon's boat.
+   <Ned is told, reason> a notable event: Mr Pearce came aboard from the Amazon's boat.
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Ned is told, reason> the interval
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+   <Ned is told, reason> the interval
+Advanced 1500 ticks to Morning watch (05:48).
+
+>>> Ned: submit_order text=where am I
+
+>>> tick 60
+   <Ned is told, reason> the interval
+  Morning watch (05:49)  Where am i: aboard the Amazon, on the quarterdeck.
+   <Ned's tool> Where am i: aboard the Amazon, on the quarterdeck.
+Advanced 60 ticks to Morning watch (05:49).
+
+>>> you have the deck
+  Morning watch (05:49)  Order: you have the deck.
+* Morning watch (05:49)  Mr Pearce, you have the deck. The officer of the watch has the deck; the captain's standing orders are his night orders.
+
+>>> tick 60
+   <Ned is told, reason> the deck, given by the captain
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Morning watch (05:50).
+
+>>> Ned: submit_order text=heave the lead
+
+>>> tick 60
+   <Ned is told, reason> the interval
+  Morning watch (05:51)  By the officer of the watch: heaving the lead.
+   <Ned's tool> By the officer of the watch: heaving the lead.
+Advanced 60 ticks to Morning watch (05:51).

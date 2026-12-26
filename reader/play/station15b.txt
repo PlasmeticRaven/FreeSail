@@ -1,0 +1,17 @@
+#! --scenario data/scenarios/tender.yaml
+## the way back from the boat, for the stand-in captain who cannot command her
+SEAT Tom captain of Raven
+tick 60
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=give way
+tick 60
+Tom: submit_order text=pull for the Amazon
+tick 60
+Tom: submit_order text=come aboard
+tick 60
+Tom: submit_order text=the boat alongside
+tick 300
+Tom: submit_order text=where am I
+tick 60
+what is in sight

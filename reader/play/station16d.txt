@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/captive.yaml
+## taken: may the same person's station be had again?
+SEAT Ned officer
+tick 300
+RESEAT Ned
+tick 60
+Ned: submit_order text=where am I
+tick 60
+Ned: read_journal
+tick 60
+where is Mr Pearce

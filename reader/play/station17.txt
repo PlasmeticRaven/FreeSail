@@ -1,0 +1,23 @@
+#! --scenario data/scenarios/tender.yaml
+SEAT Tom captain of Raven
+tick 120
+Tom: submit_order text=fill away
+tick 120
+Tom: stand_down note=Lying off Brixham, the Amazon at anchor to the south-west.
+tick 120
+the stations
+what is in sight
+hail the Raven
+tick 600
+RESEAT Tom
+tick 60
+Tom: submit_order text=where am I
+tick 60
+Tom: read_journal
+tick 60
+Tom: submit_order text=heave to
+tick 120
+hail the Raven: are you there?
+tick 60
+Tom: submit_order text=hail the Amazon: Here, sir
+tick 60

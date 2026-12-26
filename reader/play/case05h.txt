@@ -1,0 +1,14 @@
+#! --scenario data/scenarios/prize-home.yaml
+## the prize master hailed from close by
+tick 150
+heave to
+tick 780
+hail the Deux Frères
+hail the Deux Frères: Mr Ward, heave to
+hail the Deux Frères: steer for Plymouth
+say to Mr Ward: heave to
+tick 300
+the prize
+send the boat to the Deux Frères for Mr Ward
+tick 60
+the boat

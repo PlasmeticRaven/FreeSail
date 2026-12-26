@@ -1,0 +1,18 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## one letter, given into the officer's hand, and he is sent with it
+write a letter to the captain of the Raven: "Weigh at six and follow me to Plymouth. Bowen."
+tick 310
+go on deck
+give the letter to Mr Pearce
+send the boat to the Raven with Mr Pearce
+tick 700
+the people
+where is the letter
+hail the Raven: is Mr Pearce with you?
+hail the Raven: have you my letter?
+## does she answer, or do it?
+tick 600
+the messages
+the letters
+tick 60

@@ -1,0 +1,129 @@
+Following the Raven.
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home: Raven at full detail. Wind NW, 14 knots, a moderate breeze. Heading NNW (336°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW, distant two miles.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+* Morning watch, 2 bells (05:00)  Hope's Nose bearing N, distant three miles.
+  Morning watch, 2 bells (05:00)  Raven at full detail: her company mustered, her captain Mr Powell in command (on passage).
+* Morning watch, 2 bells (05:00)  Raven at far detail: beyond the range of the ship, her body is the plan's; a station here works it in the plan layer's shape (a course shaped, sail as a state, heaving to, the chase, the intent) until she is near again.
+  Morning watch, 2 bells (05:00)  Following the Raven.
+FreeSail console. Seed 609627938. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## the same visit from the other side: the player is the Raven's captain and calls on the Amazon
+
+>>> tick 60
+tick 60
+* Morning watch (05:00)  Her sails aback; she had no way on to lose.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:01)  Sail ho! A frigate right astern, bearing SW by W, distant two cables.
+  Morning watch (05:01)  The glass on the frigate right astern: at anchor.
+Advanced 60 ticks to Morning watch (05:01).
+
+>>> where am I
+where am I
+  Morning watch (05:01)  Where am i: aboard the Raven, on the quarterdeck.
+
+>>> the boats
+the boats
+  Morning watch (05:01)  The boats: the boat (15 ft, 4 oars, 5 hands), the punt (12 ft, 4 oars, 5 hands).
+
+>>> go to the boat
+go to the boat
+* Morning watch (05:01)  The boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Powell.
+  Morning watch (05:01)  Mr Powell went aboard the sail.
+
+>>> come alongside the Amazon
+come alongside the Amazon
+  Morning watch (05:01)  Order: come alongside the Amazon.
+  Morning watch (05:01)  Pulling for the Amazon, two cables off; alongside, Mr Powell goes aboard her.
+
+>>> tick 420
+tick 420
+  Morning watch (05:01)  Leeway 2° to starboard.
+  Morning watch (05:01)  A gust: 16 knots, the mean 14.
+* Morning watch (05:02)  Sail ho! A cutter on the larboard quarter, bearing E, distant a cable.
+* Morning watch (05:02)  Sail ho! A frigate right ahead, bearing SW, distant two cables.
+  Morning watch (05:02)  The glass on the cutter on the larboard quarter: hove to on the larboard tack, foresail to windward.
+  Morning watch (05:02)  The glass on the frigate right ahead: at anchor.
+  Morning watch (05:02)  Leeway nil.
+* Morning watch (05:04)  Land ahead, fine on the larboard bow, six cables: she is standing into it.
+  Morning watch (05:04)  Mr Powell went aboard the frigate.
+* Morning watch (05:04)  The Raven's boat alongside the Amazon; Mr Powell went aboard her, the boat lying on her oars alongside.
+Advanced 420 ticks to Morning watch (05:08).
+
+>>> where am I
+where am I
+  Morning watch (05:08)  Where am i: aboard the Amazon, on the quarterdeck, a visitor, of the Raven.
+
+>>> who is aboard
+who is aboard
+  Morning watch (05:08)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> say to the captain: Captain Wheeler of the Raven, sir, come aboard for your orders.
+say to the captain: Captain Wheeler of the Raven, sir, come aboard for your orders.
+  Morning watch (05:08)  Order: say to the captain: Captain Wheeler of the Raven, sir, come aboard for your orders..
+  Morning watch (05:08)  Mr Powell, a visitor of the Raven, on the quarterdeck, to the captain: Captain Wheeler of the Raven, sir, come aboard for your orders.
+
+>>> tick 60
+tick 60
+  Morning watch (05:09)  Pitching a little.
+Advanced 60 ticks to Morning watch (05:09).
+
+>>> go to the boat
+go to the boat
+  Morning watch (05:09)  Mr Powell went aboard the boat.
+
+>>> come alongside
+come alongside
+  Morning watch (05:09)  Order: come alongside.
+  Morning watch (05:09)  Pulling for the Raven, two cables off; alongside, she is hoisted in.
+
+>>> tick 420
+tick 420
+  Morning watch (05:09)  Leeway 2° to larboard.
+  Morning watch (05:10)  Leeway nil.
+* Morning watch (05:13)  The Berry Head bearing S, steady and closing: distant five cables.
+  Morning watch (05:13)  The book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, shorten sail for weather, the pilot boards, the pilot aboard, the pilot put off, the pilot off, under way again.
+* Morning watch (05:13)  Mr Powell: on passage (the Amazon's tender: lie in Brixham road in her company and carry her orders); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, shorten sail for weather, the pilot boards, the pilot aboard, the pilot put off, the pilot off, under way again.
+* Morning watch (05:13)  By the captain, on passage: heaving to (a free intent, the Amazon's tender: lie in Brixham road in her company and carry her orders: no plan to sail by).
+  Morning watch (05:13)  Hauled flat aft the mainsail sheet; the foresail sheet to windward; braced the topsail aback; helm a-lee.
+  Morning watch (05:13)  Hands to the braces; heave to.
+  Morning watch (05:14)  The boat on the larboard quarter is out of sight.
+Advanced 420 ticks to Morning watch (05:16).
+
+>>> where am I
+where am I
+  Morning watch (05:16)  Where am i: aboard the Raven, on the quarterdeck.
+
+>>> the ship
+the ship
+  Morning watch (05:16)  The ship: Raven, an armed cutter; a merchantman of Britain. Her guns: 6 12-pounder carronades. Her people: 30 souls by the muster. Commanding: Mr Powell, merchant; the intent: the Amazon's tender: lie in Brixham road in her company and carry her orders; on passage; nobody at the captain's station; the deck the captain's own, by his rules.
+
+>>> who has the deck
+who has the deck
+  Morning watch (05:16)  Who has the deck: no officer of the watch is stationed; the captain has the deck.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:17).

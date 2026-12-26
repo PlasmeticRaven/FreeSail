@@ -1,0 +1,21 @@
+#! --scenario data/scenarios/tender.yaml
+## her captain fetched to us; we send him home; is he in command there again?
+tick 300
+go to the boat
+come alongside the Raven
+tick 240
+go to the boat
+come alongside
+tick 300
+send the boat to the Raven for Mr Wheeler
+tick 1500
+say Good morning, Mr Wheeler; you are welcome aboard.
+send the boat to the Raven with Mr Wheeler
+tick 2600
+the boat
+go to the boat
+come alongside the Raven
+tick 1500
+where am I
+who is aboard
+the ship

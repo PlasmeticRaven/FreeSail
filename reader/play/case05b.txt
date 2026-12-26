@@ -1,0 +1,27 @@
+#! --scenario data/scenarios/prize-home.yaml
+tick 150
+where is Mr Ward
+the people
+heave to
+hail the Deux Frères: heave to
+tick 240
+the prize
+transfer Mr Russell and six hands to the Deux Frères
+send the boat to the Deux Frères with Mr Russell
+tick 700
+where is Mr Russell
+the prize
+## go and see for myself
+the boat
+tick 600
+go to the boat
+come alongside the Deux Frères
+tick 500
+where am I
+who is aboard
+the prize crew
+the prisoners
+tell the captain to steer north
+tell Mr Ward to heave to
+tick 60
+the ship

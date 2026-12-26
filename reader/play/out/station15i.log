@@ -1,0 +1,72 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## does the stand-in captain of the tender see our signal?
+
+>>> SEAT Tom captain of Raven
+   <Tom is told, reason> the start
+
+>>> tick 120
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+   <Tom is told, reason> the interval
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:02).
+
+>>> make the signal: the captain to come aboard the flag
+  Morning watch (05:02)  Order: make the signal: the captain to come aboard the flag.
+  Morning watch (05:02)  Bend on the signal: No. 91, the captain to repair on board the admiral (No. 91, the captain to repair on board the admiral, the British numerary book; a minute to run it up).
+
+>>> tick 240
+  Morning watch (05:02)  Bend on the signal: No. 91, the captain to repair on board the admiral.
+   <Tom is told, reason> the interval
+* Morning watch (05:03)  The signal is up: No. 91, the captain to repair on board the admiral.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 240 ticks to Morning watch (05:06).
+
+>>> Tom: submit_order text=the signals
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> The signals: The frigate makes a signal: two flags at the main; The frigate's signal is No. 91, the captain to repair on board the admiral.
+Advanced 60 ticks to Morning watch (05:07).
+
+>>> Tom: read_log since_tick=100
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> {'since_tick': 100, 'lines': [{'tick': 240, 'stamp': 'Morning watch (05:04)', 'severity': 'routine', 'kind': 'signal.seen', 'text': 'The frigate makes a signal: two flags at the main.'}, {'tick': 300, 'stamp': 'Morning watch (05:05)', 'severity': 'notable', 'kind': 'signal.read', 'text': "The frigate's signal is No. 91, the captain to repair on board the admiral."}, {'tick': 420, 'stamp': 'Morning watch (05:07)', 'severity': 'routine', 'kind': 'query.reading', 'text': "The signals: The frigate makes a signal: two flags at the main; The frigate's signal is No. 91, the captain to repair on board the admiral."}], 'omitted': 0}
+Advanced 60 ticks to Morning watch (05:08).
+
+>>> the signals
+  Morning watch (05:08)  The signals: flying: No. 91, the captain to repair on board the admiral.

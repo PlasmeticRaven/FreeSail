@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/prize-home.yaml
+tick 60
+the prize
+tick 90
+the prize
+the people
+the prisoners
+where is Mr Pearce
+the prize crew
+## does the prize master obey?
+hail the Deux Frères
+hail the Deux Frères: heave to
+hail the Deux Frères: follow me to Falmouth
+tick 300
+what is in sight
+make the signal to heave to
+tick 600
+what is in sight
+the prize

@@ -1,0 +1,26 @@
+#! --scenario data/scenarios/tender.yaml
+SEAT Ned officer
+tick 300
+send the boat to the Raven with Mr Pearce
+tick 300
+Ned: submit_order text=where am I
+tick 60
+tick 420
+Ned: submit_order text=where am I
+tick 60
+Ned: submit_order text=say to the captain: The captain desires you will weigh at six, sir.
+tick 60
+Ned: submit_order text=who is aboard
+tick 60
+where is Mr Pearce
+hail the Raven: Mr Pearce, come back
+tick 60
+Ned: submit_order text=come aboard
+tick 60
+tick 1500
+Ned: submit_order text=where am I
+tick 60
+you have the deck
+tick 60
+Ned: submit_order text=heave the lead
+tick 60

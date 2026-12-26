@@ -1,0 +1,21 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+## visit first, so that her captain is met; then bid him to us
+go to the boat
+come alongside the Raven
+tick 240
+who is aboard
+say to the captain: Pray come aboard the Amazon, Mr Wheeler.
+ask Mr Wheeler to come aboard the Amazon
+tell the captain to come aboard the Amazon
+tick 60
+go to the boat
+come alongside
+tick 420
+where am I
+where is Mr Wheeler
+send the boat to the Raven for Mr Wheeler
+world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+tick 600
+the people
+where is Mr Wheeler

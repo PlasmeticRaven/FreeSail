@@ -1,0 +1,28 @@
+#! --scenario data/scenarios/tender.yaml
+tick 300
+make the signal for the captain to come aboard
+make the signal: captains repair on board
+the signal book
+send the boat to the Raven for Mr Wheeler
+## no way for a player to bid her captain come: the director's own form, primer chapter 26
+world: person: "Mr Wheeler" goes aboard the Amazon by the boat
+tick 120
+the boat
+what is in sight
+tick 600
+the people
+where is Mr Wheeler
+say to Mr Wheeler: Good morning, sir; you are welcome aboard.
+tick 60
+ask Mr Wheeler how his ship does
+tick 60
+tell Mr Wheeler to weigh at six and follow me
+tick 60
+send the boat to the Raven with Mr Wheeler
+world: person: "Mr Wheeler" goes aboard the Raven by the boat
+tick 1500
+where is Mr Wheeler
+hail the Raven
+the people
+tick 600
+the boat
