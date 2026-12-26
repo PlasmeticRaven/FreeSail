@@ -4860,3 +4860,8 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - The command's line "Under 3.12 test processes have died on the owner's PC" points at the wrong culprit if the machine is the cause; "a Python of its own" would not cure the deaths: say so when that choice is put to the owner. Words to change when the cause is known.
 - 152's own cloud check on 7aea1599 (run 2822) began 18:26; 152 reads it, writes only if red.
 - Nudges 829, 830 recorded (trunk docs tip 01ff19619). Ships: owner's copy made and tried, no fault; fast tier on the PC 14,024 passed, 11 failed (none the game's by its account); MACHINE SUSPECTED (access violations under 3.11.9 too). Next nudge 831.
+
+## 26 Dec 20:11 UTC: TRUNK CHECK 51982031093 on be78f8265: ONE RED ON GITHUB WINDOWS (fault 505; nudge 831, docs tip 2a8cccfb2)
+- windows fast shard 1: 1 failed (tests/test_director_door.py::test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up[opt_out], last line: director not told NO_YES_WORDS in 3 tendings; consent conduct held), 4507 passed, 61 skipped. Log: $S/check-51982031093/win1.log. linux shard 1 SUCCESS. Other four jobs queued/in progress: READ WHEN ENDED.
+- 148 asked (trigger stamped 20:12) for a short answer now, mend next week. Ships asked by nudge 831 to run it x20 on the owner's PC only if cheap.
+- Next nudge 832. Next fault 506. Next truth 7-1151.
