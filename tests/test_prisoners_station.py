@@ -23,7 +23,6 @@ import json
 
 import pytest
 
-from freesail.agents import call, reply
 from freesail.agents import director as D
 from freesail.agents.agent import captain, officer
 from freesail.api.session import ship_factory
@@ -34,8 +33,7 @@ from tests.test_boat_command import Bid
 from tests.test_crews import hove_to_world
 
 FURET = (
-    'ship: a brig "Furet" of France at 49 30.2 N 5 30 W, bound for Brest, '
-    "intent: bound for Brest"
+    'ship: a brig "Furet" of France at 49 30.2 N 5 30 W, bound for Brest, intent: bound for Brest'
 )
 TAKEN = 'ship "Furet": a prize of the Amazon'
 
@@ -90,11 +88,12 @@ def test_truth_7_1138_a_station_stays_with_its_person_when_his_ship_is_taken(mad
         assert hull.stations.holder(h.station.name) is man and h._home[1].name == post
         assert man.hull == hull.id and man.confined_to == "cabin"
         told = words_told(b)
-        assert "Your ship is taken. The Amazon has possession of her, and you are a prisoner" in told
-        assert "confined to the cabin of the Furet" in told
+        assert "Your ship is taken. The Amazon has possession of her" in told
+        assert "and you are a prisoner, confined to the cabin of the Furet" in told
         assert "You are free to leave the station now, or at any time after, by stand_down" in told
         line = b.told()
-        assert f"{man.name}, {man.role} of the Furet, a prisoner aboard the Furet, in the cabin" in line
+        who = f"{man.name}, {man.role} of the Furet"
+        assert f"{who}, a prisoner aboard the Furet, in the cabin" in line
         refused = b.order("fill away")
         assert "may not fill away" in refused and "a prisoner gives no order of any ship" in refused
         assert "a prisoner" in b.order("where am i")
@@ -111,36 +110,36 @@ def test_truth_7_1138_a_prisoner_may_leave_the_station_at_once(made):
     w, hull, cap, off = scene(made)
     assert w.world_order(TAKEN).data.get("result") == "done"
     w.run(15)
-    left: list[int] = []
-
-    def act(_last, _turns):
-        if not left:
-            left.append(1)
-            return reply("", call("stand_down", note="I leave the station, a prisoner."))
-        return reply("")
-
-    off.h.model.replies = [act]
-    w.run(25)
+    off.leaves = True
+    for _ in range(60):
+        w.run(1)
+        if off.h.agent.released:
+            break
     assert off.h.agent.released and "its own word" in str(off.h.agent.released_reason)
     assert not cap.h.agent.released
 
 
 def test_truth_7_1138_his_ship_retaken_his_station_is_his_own_again(made):
-    """A French ship retakes her: her people are prisoners no longer, each station is its post in
-    her again and is told so, and her captain's order is carried out as his own."""
+    """She is retaken: her people are prisoners no longer, each station is its post in her again
+    and is told so, and her captain's order is carried out as his own. No order of the director's
+    retakes a prize (the prisoners' rising is a draw of the hour), so the retaking is made by
+    `prizes.retake` in the test's hand, as the rising makes it."""
+    from freesail.world import prizes
+
     w, hull, cap, off = scene(made)
-    aigle = 'ship: a frigate "Aigle" of France at 49 30.4 N 5 30 W, bound for Brest'
-    assert w.world_order(aigle).data.get("result") == "done"
     cman = hull.people.captain
     assert w.world_order(TAKEN).data.get("result") == "done"
     w.run(15)
     assert movement.is_a_prisoners(cap.h.station)
-    assert w.world_order('ship "Furet": a prize of the Aigle').data.get("result") == "done"
+    with w.as_hull(hull):
+        prizes.retake(w, w.vessels.find("Furet"), by="her own people", how="retaken")
     w.run(15)
     assert cman.confined_to == "" and hull.stations.holder("captain") is cman
-    assert cap.h.station.name == "captain" and not cap.h.visiting and hull.agents["captain"] is cap.h
+    assert cap.h.station.name == "captain" and not cap.h.visiting
+    assert hull.agents["captain"] is cap.h
     assert off.h.station.name == "officer of the watch" and not off.h.visiting
     assert "Your ship is retaken" in words_told(cap) and "Your ship is retaken" in words_told(off)
+    assert "prisoner" not in cap.order("come on deck")  # free of the cabin, by his own word
     answer = cap.order("fill away")
     assert "may not" not in answer and "By the captain" in answer, answer
 
