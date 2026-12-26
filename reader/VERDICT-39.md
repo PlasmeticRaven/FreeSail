@@ -49,7 +49,7 @@ The probes are in `reader/probes/p40`.
 
 - **My case** (TRIED). The ship taken, saved a minute after and opened in the same build: her marks are as in play, the load says nothing, and she is the one never saved, place for place and line for line, for five hours, making sail in company at the fourth (`same2.py`).
 - **The trunk's saves** (TRIED). Of the same case: her rules' captain has her, and the load says so truly, once. Every other row of the table above is as it was: the captain visiting, in his boat, ashore, at home, none, and a model's officer as prize master.
-- **The new test** (TRIED). Without the mend the case with a rules' officer of ours fails; the one with a model's officer passes without it, and is there to hold what was right. The file, slow ones in: ten and more passed, none failed, and the last was still running when I wrote this.
+- **The new test** (TRIED). Without the mend the case with a rules' officer of ours fails; the one with a model's officer passes without it, and is there to hold what was right. The file, slow ones in: passed.
 
 Edges, one line each:
 

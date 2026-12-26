@@ -24,7 +24,7 @@ The cutter Sherbourne of milestone 5c, `m5c-cutter-tick34091` (she comes down), 
 
 ## 4. The mended tests
 
-- **The pins** of the days and the trials each keep the old figure in their note. The two trials whose pins moved had not ended here when I wrote this.
+- **The pins** of the days and the trials each keep the old figure in their note. The two trials whose pins moved (`test_captain_trials.py`, the stranger and the thick weather) pass.
 - **`test_letters.py`** now lays the two roads' logs side by side, all but the height, where it held one digest for both: it still holds every line, moment and word.
 - **`test_deck_places.py`** held one table for the eye and the rig. It holds two, the rig's as it was to the last figure. I took her own height from the lookout's again, and then had other ships look from the old place: each is caught.
 - **`test_lookout.py`, `test_hull_schooner.py`, `test_rig_classing.py`:** a figure and a key named, and nothing more let through (READ).
