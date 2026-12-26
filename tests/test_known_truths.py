@@ -21496,6 +21496,9 @@ def test_truth_7_622_the_gun_deck_answers_true_of_the_guns_and_the_deck_is_said_
     e = _said(w, "beat to quarters")
     assert e.kind == "crew.quarters" and secured()
     assert "The guns are secured: 'cast loose the guns' to serve them." in e.text, e.text
+    # the beat is the player's hand from the first minute (carried fault 488): she is given
+    # back, for the next order to stand Mr Bowen aside with her guns secured
+    _said(w, "captain: carry on")
     w.run(300)
     answers = []
     for order in (
@@ -21513,7 +21516,7 @@ def test_truth_7_622_the_gun_deck_answers_true_of_the_guns_and_the_deck_is_said_
         assert not a.text.startswith("The guns are firing"), a.text
         assert "loaded and run out" not in a.text, a.text
     aside = [x for x in w.log if x.kind == "captain.aside"]
-    assert aside and "the deck is yours, and her guns are secured" in aside[0].text, aside
+    assert aside and "the deck is yours, and her guns are secured" in aside[-1].text, aside
     # the lines the guns' own standing orders gave at the beat are true too
     by_book = [x for x in w.log if x.kind in ("guns.aim", "guns.load") and x.tick <= 180]
     assert by_book and all("The guns are secured" in x.text for x in by_book), by_book
@@ -21526,6 +21529,7 @@ def test_truth_7_622_the_gun_deck_answers_true_of_the_guns_and_the_deck_is_said_
     # is run out, and name the order; and nothing fires on them
     w = _harbour_game("data/scenarios/first-action.yaml")
     _said(w, "beat to quarters")
+    _said(w, "captain: carry on")  # he has her while the range closes, as he had (fault 488)
     w.run(520)
     _said(w, "engage her to starboard")
     w.run(3300)
@@ -21572,6 +21576,7 @@ def test_truth_7_628_engage_casts_the_guns_loose_and_the_reviewers_own_orders_fi
     w = _harbour_game("data/scenarios/first-action.yaml")
     w.run(120)
     _said(w, "beat to quarters")
+    _said(w, "captain: carry on")  # he has her while the range closes, as he had (fault 488)
     w.run(300)
     e = _said(w, "engage her to starboard")
     assert e.kind == "guns.engage", e.text

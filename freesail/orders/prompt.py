@@ -137,6 +137,8 @@ def _elsewhere(ship: Any, world: Any, phrase: str, rows: list[Any]) -> Result | 
         return None
     where = knowledge.where_words(rows[0])
     walk = knowledge.walk_words(senses, tuple(getattr(rows[0], "where", None) or ()), "have it")
+    if getattr(world, "begun_with", None) is None:
+        walk = ""  # a game of a save from before is answered as it was, or its replay parts there
     words = f"{where}; you are {senses.words()}{walk}"
     return (
         KIND,

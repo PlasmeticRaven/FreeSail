@@ -581,6 +581,8 @@ def test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands_are_at(tmp_pat
     w = _challenge_world(tmp_path, intent=STATION)
     w.run(100)
     assert w.submit("wear ship").kind != "order.rejected"
+    # the order is the player's hand from the first minute (carried fault 488): she is given back
+    assert w.submit("captain: carry on").kind == "captain.carry_on" and w.captain.commands
     w.run(400)
     answering = [
         e for e in w.log if e.kind == "order.accepted" and "answering the private signal" in e.text

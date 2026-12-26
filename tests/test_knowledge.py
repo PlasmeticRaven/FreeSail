@@ -279,9 +279,8 @@ def test_a_reading_asked_where_it_is_not_to_be_had_is_answered_with_where():
     assert w.submit("go below").kind == "captain.below"
     e = w.submit("what is the depth")
     assert e.kind == "query.reading" and e.data.get("elsewhere") is True
-    his = "you are in the cabin: come on deck to have it."  # and how he comes to it
-    assert e.text == f"The depth: the lead is cast on deck; {his}"
-    assert w.submit("the speed").text == f"The speed: the log is hove on deck; {his}"
+    assert e.text == "The depth: the lead is cast on deck; you are in the cabin."
+    assert w.submit("the speed").text == "The speed: the log is hove on deck; you are in the cabin."
     glass = w.submit("the glass").text
     assert glass.startswith("The glass:") and "you are in the cabin" not in glass
     heading = w.submit("the heading").text

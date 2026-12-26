@@ -37,5 +37,12 @@ its replay is the game it was (the officer's reader found the word alone without
 **Shared core:** `captains.py`, `signalling.py`, and beyond them `reckoning.py` (whose person is moved),
 `orders/__init__.py` (the word) and `orders/prompt.py` (the refusal's ending).
 
-**Tests:** `tests/test_told_whoever_has_the_deck.py`, nine; truths 7-373's and 7-457's words (`tests/test_knowledge.py`,
-`tests/test_flags.py`) take the refusal's new ending.
+**Tests:** `tests/test_told_whoever_has_the_deck.py`, nine. The refusal's new ending is not given in a game of a
+save from before (the officer's reader: "go below", "what is the depth" on the trunk, and the replay told the
+player that his game was another).
+
+**Tests whose scene leaned on the first five minutes** (fault 488: a player's order in them did not take her).
+Found by running every test with both an errand and a player's order. What each protects is as it was; the scene
+says `captain: carry on` after the order, and her captain commands as he did:
+`test_truth_7_886_...` (the reply goes up at once whatever the hands are at), `test_truth_7_622_...` (the gun
+deck answers true of the guns), `test_truth_7_628_...` (engage casts the guns loose).

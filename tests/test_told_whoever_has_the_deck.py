@@ -92,6 +92,9 @@ def test_a_game_of_a_save_from_before_goes_on_by_the_rules_it_had():
     w = _begun(30)
     w.begun_with = None  # as a save from before has it: the count is not in it
     assert w.submit("captain: stand aside").kind == "order.rejected" and w.captain.commands
+    w.submit("go below")
+    assert w.submit("the enemy").text.endswith("you are in the cabin.")  # and not how he comes up
+    w.submit("come on deck")
     w.submit("steer north")
     if not w.captain.aside:  # by the old rule an order of the first five minutes was no hand
         w.run(300)
