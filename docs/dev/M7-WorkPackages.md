@@ -19118,3 +19118,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ITS PLACE:** on the trunk as it stands (10afb4b7), apart from your line for 439 and 442; it joins whichever stage is open when it is named, and it holds nothing.
 - **FOR YOUR KNOWLEDGE, package 134:** its figure of 0.57 mile was wrong (0.70, and on the north-east side); the book's order was bounded already at three miles from Spithead; the old book loses her at one seed of eight on the trunk today. Its guard reads the depth out of the words of the log's line, to the half fathom, by its word: that is what you read when it is named.
 - Next free fault: 444.
+
+**2026-12-26, 02:14 UTC (the lead; nudge 709). For your knowledge, nothing asked: package 152's notice is built and with the door's reader; the harbour will say a word of warning at a wait over 170.**
+
+- **THE NOTICE ("The captain is wanted on deck, and has not come"), 08151bb8, not named:** said in the owner's window where a station's turn has opened and no call comes for a minute; taken back at the model's first call; nothing of it in any log, save or model's turn, by its builder's word. With the door's reader.
+- **THE HARBOUR's WARNING:** ruled in: a word and not a limit, for any number over 170 seconds, where the number is set and where the entry is written. The owner's own machine has 150 now, by your word; the warning is for the next player.
+- **YOURS, as before:** 0fb15412 to be named when your wide run has ended; 443, the full-detail option in the harbour's forms (nudge 708).
+- Next free fault: 444.
