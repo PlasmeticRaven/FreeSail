@@ -594,14 +594,14 @@ features:
     kind: anchorage
     name: Tarifa road
     modern: the anchorage east of the Isla de las Palomas
-    lat_deg: 36.0060
-    lon_deg: -5.5980
+    lat_deg: 36.00230
+    lon_deg: -5.59520
     height_m: 0
     depth_fathoms: 16
     bottom: "sand"
     source: "Tofiño 1787, 'Punta del Camorro', pp. 8 to 9: the great ships may anchor in good weather in 16 to 20 brazas E of the isle, before the sea gate; small craft between the isle and the town, sheltered from SW by NW to NE; Purdy 1826, p. 3: 15 to 18 fathoms; p. 353: the anchorage near Tarifa is not secure"
     says: "Tarifa road, east of the isle before the sea gate, in sixteen to twenty brazas: good in fair weather and no more."
-    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms"
+    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms; moved 480 m south-south-east, into 16.4 fathoms, his 16 to 20 brazas (9.8 before) (package 147, the depth sweep)"
 
   - id: camorro-point
     kind: headland
@@ -1038,14 +1038,14 @@ features:
     kind: anchorage
     name: Tangier road
     modern: the bay of Tangier
-    lat_deg: 35.7879
-    lon_deg: -5.7941
+    lat_deg: 35.78530
+    lon_deg: -5.79040
     height_m: 0
     depth_fathoms: 9
     bottom: "sand, with the hard roots of great weeds and broken coral"
     source: "Tofiño 1787, 'Punta de Malabata', pp. 22 to 23: the bay of Tangier with commodious anchorage for any vessel in 10 to 13 brazas, sand, before the city, keeping Malabata on Europa Point to clear the shoal in its bottom; moor NW and SE with the longest cable NW, and buoy the cables, for the hard roots of great weeds in the ground; Purdy 1826, p. 5: 9 to 12 fathoms, broken coral all over the bay, the best spot 9 1/2 fathoms; easterly winds send a heavy swell in"
     says: "Tangier road before the town in nine or ten fathoms, sand: buoy your cables, for the bottom's weed-roots and coral chafe them, and the Levanter sends a heavy swell in."
-    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth"
+    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth; then 440 m south-east, into 9.1 fathoms, Purdy's best spot and his 10 to 13 brazas (4.5 before), and onto the line of Malabata on Europa Point (package 147, the depth sweep)"
 
   - id: tangier-bay-mouth
     kind: road

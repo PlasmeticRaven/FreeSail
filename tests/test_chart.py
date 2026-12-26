@@ -1514,7 +1514,7 @@ def test_the_recipe_form_the_checks_and_a_region_build_that_leaves_the_rest_unto
 # ---------------------------------------------------------------------------
 
 THE_RACE = Position(49.70, -2.06)
-GUERNSEY_GREAT_ROAD = Position(49.4570, -2.5215)
+GUERNSEY_GREAT_ROAD = Position(49.4579, -2.5161)
 
 
 def test_the_channel_east_passes_its_checks_and_cites_its_sources(capsys):
@@ -1766,7 +1766,7 @@ def test_the_depths_in_biscay_norths_roads_and_the_period_patch_at_aix():
     whole = load_chart(WHOLE)
     assert whole.level_at(Position(47.495, -2.98)) == 3
     assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.495, -2.98)) < 12 * units.FATHOM
-    assert 8 * units.FATHOM * 0.5 < whole.depth_at(Position(47.357, -3.142)) < 15 * units.FATHOM
+    assert 8 * units.FATHOM < whole.depth_at(Position(47.3629, -3.1369)) < 15 * units.FATHOM
     # package 147, step 4 (fault 130): old + 1.0, 9.1 m; now 7.1 m
     assert whole.depth_at(Position(45.988, -1.1365)) == pytest.approx(5 * 1.624 - 1.0, abs=0.1)
     # and the corridor cut between his soundings (the lead's ruling of 2026-12-21, 21:29): five
@@ -1917,7 +1917,7 @@ def test_the_depths_in_portugals_roads_and_the_period_patch_at_cadiz():
     cascais = Position(38.691, -9.41)
     assert whole.level_at(cascais) == 3
     assert 8 * braza * 0.5 < whole.depth_at(cascais) < 20 * braza
-    assert whole.depth_at(Position(37.092, -8.655)) > 10.0  # the bay of Lagos
+    assert whole.depth_at(Position(37.0876, -8.6504)) > 10.0  # the bay of Lagos
     assert whole.depth_at(Position(38.704, -9.145)) > 5.0  # before Lisbon
     channel = Position(36.5130, -6.2555)
     # package 147, step 4 (fault 130): old + 0.4, Puntales 7.6 m and the Cabezuela 3.2 m;

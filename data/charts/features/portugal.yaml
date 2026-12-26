@@ -1063,13 +1063,14 @@ features:
     kind: anchorage
     name: the bay of Lagos
     modern: the bay of Lagos
-    lat_deg: 37.0920
-    lon_deg: -8.6550
+    lat_deg: 37.08760
+    lon_deg: -8.65040
     height_m: 0
     depth_fathoms: 14.6
     bottom: "clean sand"
     source: "Tofiño 1789, p. 96: in summer a ship may lie in the bay of Lagos, very capacious and clean, ten brazas within a cable of the point; sheltered from the first and fourth quadrants, the rest on the shore; ships of the line best in twenty brazas E N E of the point a mile off; a frigate nearer in, in sixteen; a small vessel in eight before the city, with some shelter from the south-west"
     says: "The bay of Lagos, clean and capacious: a frigate lies in sixteen brazas within the point of Piedade, sheltered from the westward."
+    fix: 'moved 640 m south-east, into 13.7 fathoms, a braza short of the frigate''s sixteen (10.0 before), a mile from the point; the ship of the line''s twenty are not on the chart within a mile of it (package 147, the depth sweep)'
 
   - id: lagos-town-road
     kind: anchorage

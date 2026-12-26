@@ -332,14 +332,14 @@ features:
   kind: anchorage
   name: the road of Almeria
   modern: off Almería
-  lat_deg: 36.825
-  lon_deg: -2.462
+  lat_deg: 36.82160
+  lon_deg: -2.46780
   height_m: 0
   depth_fathoms: 11.4
   bottom: sand, strewn with ballast stones
   source: 'Tofiño 1787, p. 48: the road runs from the Punta del Torrejon to the river''s point 2 miles E 12° S; to lie clear and sheltered from the E wind moor SSW of the bastion of the Santísima Trinidad (the city''s E angle) in 10 to 15 brazas sand 3/4 mile from the beach; more convenient for frigates and xebecs SW and WSW of it in 8 to 10, the smaller in 5 or 6 before the guard-house, with a line ashore; all the best of it sown with ballast stones thrown over by the loading ships, hurtful to the cables; good plentiful water at the city''s fountains; Purdy 1826, pp. 14 to 15'
   says: Almeria road south-south-west of the Trinity bastion in ten to fifteen brazas, sand; the ground strewn with ballast stones that chafe the cables.
-  fix: 3/4 mile SSW of the old city's E angle by Tofiño; 12 1/2 brazas (11.4 fathoms)
+  fix: '3/4 mile SSW of the old city''s E angle by Tofiño; 12 1/2 brazas (11.4 fathoms); then 640 m south-west, into 12.2 fathoms, his 10 to 15 brazas (8.2 before, south of the bastion and too near in); the bastion''s place is by judgement, the chart having none: 36.8385 N 2.4610 W, the old city''s east angle (package 147, the depth sweep)'
 - id: almeria-bay-road
   kind: road
   name: the bay of Almería off the Point of Torrejón

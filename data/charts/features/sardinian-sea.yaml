@@ -219,14 +219,14 @@ features:
     kind: anchorage
     name: the bay of Collo
     modern: 'the bay of Collo'
-    lat_deg: 36.9964
-    lon_deg: 6.5848
-    fix: 'moved 460 m to the grid''s water of half the pilot''s depth'
+    lat_deg: 36.99293
+    lon_deg: 6.58718
+    fix: 'moved 460 m to the grid''s water of half the pilot''s depth; then 440 m south-south-east, into twelve fathoms with the town north-west by west; Bérard''s mosque NNW cannot be kept, for on that line the chart has seven at the most: its ground off the town is shoaler than the survey of 1913 has it, 10 and 11 fathoms two cables off (carried fault 415) (package 147, the depth sweep)'
     height_m: 0
-    depth_fathoms: 13
+    depth_fathoms: 12
     bottom: mud
     source: 'Berard 1837, p. 118: the bay of Collo gives shelter from the NW round to the W; small craft before the town sheltered from almost all winds; a bottom of very good holding; anchor in 14 and 15 brasses of mud, the mosque bearing NNW; the north-easters send in a great swell; Purdy 1840, p. xxxv: good shelter for small vessels with N.W. and westerly winds, the ground holds well; Derrotero 1849, p. 257: 15 to 18 brazas sand and mud; Lamberti 1844, p. 228: moored to the shore in 14 braccia, weed and gravel'
-    says: 'The bay of Collo, thirteen fathoms of mud of very good holding, sheltered from the westerlies; a north-easter sends in a great swell.'
+    says: 'The bay of Collo, twelve fathoms of mud of very good holding, sheltered from the westerlies; a north-easter sends in a great swell.'
 
   # ---------------------------------------------------------------------------
   # Stora and Cape de Fer (the harbour patch stora)
