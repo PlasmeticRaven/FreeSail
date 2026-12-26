@@ -1,0 +1,156 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+..........x............................................................. [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+.................................................F...................... [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+.........................................................F.............. [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+.......................x................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_______ test_truth_7_1129_an_older_games_marks_are_plays[home_and_again] _______
+[gw0] linux -- Python 3.11.18 /tmp/claude-0/s/987104554682/scratchpad/venv311/bin/python
+
+scene = <function _home_and_again at 0x7f6084cf3e20>, older = (True, False)
+said = "The X's captain's station is held, and an older build left it marked so that nobody commanded her. The rules-based captain stands in now till the first order, and neither trades nor sails her from port."
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw0/test_truth_7_1129_an_older_gam0')
+
+    @pytest.mark.parametrize("scene, older, said", SCENES, ids=[s[0].__name__[1:] for s in SCENES])
+    def test_truth_7_1129_an_older_games_marks_are_plays(scene, older, said, tmp_path):
+>       w, x, _h = scene()
+                   ^^^^^^^
+
+tests/test_captain_away_at_load.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _home_and_again() -> Scene:
+        """Let go aboard us, by one who had the deck, and seated again at home."""
+        w, x, h = _away()
+        h.door_act("stand_down", "to rest", "its own word")
+        movement.put_aboard(w, x.people.captain, x)
+        movement.station_with_its_person(h)
+        h.reseat(Fake([Reply()], loop=True), identity="another", door="runner")
+        h.save_fn = lambda *_: None
+>       assert not h.visiting and h.world is x and not h.agent.deck
+E       AssertionError: assert (not False and Hull('X') is Hull('X') and not True)
+E        +  where False = <freesail.agents.harness.Harness object at 0x7f6080c29b90>.visiting
+E        +  and   Hull('X') = <freesail.agents.harness.Harness object at 0x7f6080c29b90>.world
+E        +  and   True = AgentState(station=Station(name='captain', authority=<Authority.CAPTAIN: 'captain'>, policy=SamplingPolicy(every_s=300...[], heard=[], word_reason='', question_reason='', empty_noted=0, report_duty_told=False, hails_told={}, hails_heard=[]).deck
+E        +    where AgentState(station=Station(name='captain', authority=<Authority.CAPTAIN: 'captain'>, policy=SamplingPolicy(every_s=300...[], heard=[], word_reason='', question_reason='', empty_noted=0, report_duty_told=False, hails_told={}, hails_heard=[]) = <freesail.agents.harness.Harness object at 0x7f6080c29b90>.agent
+
+tests/test_captain_away_at_load.py:104: AssertionError
+_ test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick _
+[gw0] linux -- Python 3.11.18 /tmp/claude-0/s/987104554682/scratchpad/venv311/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw0/test_truth_7_901_a_strike_betw0')
+
+    def test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick(tmp_path):
+        world, renard, struck = strike_scene()
+        fired = [e.tick for e in world.log if e.kind == "action.fired"]
+        assert struck in fired  # the station struck in the tick of the cutter's broadside
+        after = [t for t in fired if t > struck]
+        struck_seen = [e.tick for e in world.log if e.kind == "action.enemy_struck"]
+        assert after and struck_seen and struck_seen[0] == after[0]  # one broadside more, then
+        loaded, report, _ = save_and_load(world, tmp_path, "strike.json")
+        assert report.road == replay.BY_TRANSCRIPT
+        again = [e.tick for e in loaded.log if e.kind == "action.fired"]
+>       assert again == fired  # every broadside of the play, the one after the strike's tick too
+        ^^^^^^^^^^^^^^^^^^^^^
+E       assert [1080, 1140, ...20, 1380, ...] == [1260, 1320, ...00, 1560, ...]
+E         
+E         At index 0 diff: 1080 != 1260
+E         Left contains 6 more items, first extra item: 1560
+E         Use -v to get more diff
+
+tests/test_replies_placed.py:256: AssertionError
+xdist groups: 34 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 421
+============================= slowest 40 durations =============================
+1710.69s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+1401.36s call     tests/test_sail_keys.py::test_nothing_served_holds_a_vessels_id_or_a_name_the_deck_has_not_had
+853.72s call     tests/test_known_truths.py::test_truth_7_294_the_frigate_sails_from_gibraltar_to_port_mahon_by_her_short_book
+425.77s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12-heading]
+410.75s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-20-38]
+352.54s call     tests/test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book
+333.84s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-fake]
+288.47s call     tests/test_captain_away.py::test_fault_439_for_twenty_hours_awake_and_asleep
+269.33s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[42]
+256.50s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_a_day_of_the_owners_sea_lays_no_passage_again_and_again
+216.27s call     tests/test_known_truths.py::test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_and_hails_home
+212.83s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-fake]
+195.41s setup    tests/test_captain_trials.py::test_the_station_is_to_seaward_of_its_place_and_the_stranger_is_chased@test_captain_trials.py::station_stranger
+191.40s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door
+178.20s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-20-38]
+166.03s call     tests/test_known_truths.py::test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_the_hour
+157.33s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-rochefort-ordinary]
+154.79s setup    tests/test_captain_trials.py::test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it@test_captain_trials.py::station_lee_shore
+148.46s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-ordinary]
+132.52s call     tests/test_chart_audit.py::test_the_full_sweep_is_the_known_list_exactly
+120.34s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-an order his seat refuses]
+116.27s call     tests/test_mends_109.py::test_every_form_of_the_directors_table_dry_runs_as_it_is_performed
+114.84s call     tests/test_checkpoint.py::test_a_checkpoint_that_does_not_belong_is_passed_over_for_the_replay@test_checkpoint.py::saved
+111.44s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-an anchorage]
+107.54s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-rochefort-ordinary]
+106.93s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-rules]
+100.85s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-lorient-ordinary]
+99.47s call     tests/test_known_truths.py::test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_the_ordnance_free
+92.62s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-fake]
+85.11s call     tests/test_known_truths.py::test_truth_7_399_the_recorded_passages_name_their_sails_as_before
+74.59s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-ferrol-ordinary]
+73.51s call     tests/test_crews.py::test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_it
+71.72s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[her-service]
+70.64s call     tests/test_captain_away.py::test_fault_439_at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone
+66.95s call     tests/test_known_truths.py::test_truth_7_370_a_captain_in_the_cabin_reads_the_cabins_and_not_the_decks
+66.33s call     tests/test_laid_afloat.py::test_the_berth_counts_over_the_four_regions@fault_38_berths
+64.44s call     tests/test_reckoning.py::test_the_same_seed_gives_the_same_account_and_a_replay_the_same_digest
+63.84s call     tests/test_mends_126.py::test_truth_7_779_her_spar_shifted_she_makes_no_less_way_and_is_no_more_often_aback[seventy-four-fore.topmast-fore.topsail]
+62.62s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 light]
+62.20s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[one of before]
+=========================== short test summary info ============================
+FAILED tests/test_captain_away_at_load.py::test_truth_7_1129_an_older_games_marks_are_plays[home_and_again]
+FAILED tests/test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick
+2 failed, 3493 passed, 2 xfailed in 5739.78s (1:35:39)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 4869 of 16297 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
