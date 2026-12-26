@@ -556,14 +556,14 @@
 
   $("btn-desktop-show").addEventListener("click", function () {
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value }).then(function (r) {
-      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
+      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes.") + (r.long_wait ? "\n" + r.long_wait : ""));
       $("btn-desktop-write").disabled = false;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
   $("btn-desktop-write").addEventListener("click", function () {
     if (!window.confirm("Write these entries into the desktop client's file? The file as it is now is kept beside it (.bak).")) return;
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value, write: true }).then(function (r) {
-      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
+      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + (r.long_wait ? "\n" + r.long_wait : "") + "\n\n" + r.text);
       $("btn-desktop-write").disabled = true;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });

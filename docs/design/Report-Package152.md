@@ -366,6 +366,12 @@ The measure's point 4, for a client that does not bring its model back. Built by
 
 **Planted faults:** thirteen, one at a time. Ten were caught. One, a reply that did not count as a coming, was hidden because the bridge always looks for an unread turn before it replies; a test now replies at the API without looking. Two change nothing that can be seen, since a second check stands behind each (which seats are counted; the minute begun only once).
 
+## The harbour's word on a wait the chat would cut
+
+On the lead's ruling of 26 December 2026. A setting of 14330 seconds had been found where the app's own file said 150: the next entry the harbour wrote would have had every quiet stand-by in the chat cut. Now, for any number over 170, the harbour says *The desktop client's wait is 14330 seconds. The app's chat cuts a call at 180 seconds and closes the bridge with it; 150 is under that.* It says it when the settings are kept, and under the entries when they are shown and when they are written. The field's help says the 180 and the 150 too, and that an empty field is 50.
+
+**A word and not a limit:** the number is kept and written as it was set, since the Code tab reads the same entry and has held a call for longer. In `settings.py`: `long_wait_words` and `DESKTOP_WAIT_MOST_S`; two lines in `harbour.py` and two in `harbour.js`. `Harness.md` says it, and says too that a cut in the chat shortens the wait in the Code tab for the same entry, until the game is started again.
+
 ## The join of step 2 with the ships session's merged tip (312261d2)
 
 **One conflict of text,** in `harness.py`, at the end of `reseat` and the head of `_reseat_now`. Both sides' lines stand whole: mine adds an argument (the captain has the ship), theirs the station's going home with its person and the journal of whoever has it now.

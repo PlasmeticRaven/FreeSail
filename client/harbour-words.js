@@ -122,7 +122,7 @@ window.freesailHarbourWords = {
   "[data-set=\"places.desktop_config\"]": "The desktop client's own settings file, where the entries for the stations are written. Empty: where the client keeps it, which is the only file the client reads (or, if the variable FREESAIL_DESKTOP_CONFIG is set, the file it names, which the client does not read).",
   "[data-set=\"doors.desktop.model_name\"]": "The model the desktop client runs, exactly as its menu shows it. The game asks each model by its name.",
   "[data-set=\"doors.desktop.command\"]": "The command that starts Python on this machine.",
-  "[data-set=\"doors.desktop.wait\"]": "How many seconds a tool of the desktop client waits for the game before it answers.",
+  "[data-set=\"doors.desktop.wait\"]": "How many seconds a tool of the desktop client waits for the game before it answers. Empty: 50. The app's chat cuts a call at 180 seconds; 150 is under it.",
   "[data-set=\"doors.codex.model\"]": "The exact model ID for a Codex session you start from Stations. FreeSail uses it for consent.",
   "[data-set=\"doors.codex.executable\"]": "The path to the Codex CLI, if the harbour cannot find it on PATH.",
   "#t-claude-station": "A station the table above does not list, by its name as the game knows it: a session of your own Claude Code program is started to ask for it.",
