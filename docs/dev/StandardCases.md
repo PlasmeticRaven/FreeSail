@@ -110,3 +110,7 @@ One row for each case as it is played. Filled by the readers who play them; the 
 | 20. The first hour | WORKED getting under way from the start page; BROKE in part beyond | `help` is refused on the page and no refusal names the library; the plain words for the boat fail and no answer names the right ones (494); beginning another game from the harbour throws the running one away without a word (493) | 1; the last is 2 |
 
 **Across the cases, what player B would mend first:** the captain who takes the player's ship after five minutes, over orders already given (carried fault 488, traced and built by the ships session the same hour); then `chase`; possession after a fight; the prize into port; the boat order that strands people; the captor who cannot reach port; the pilot; refusals that name the right word, and `help` on the page; a warning before a new game replaces an unsaved one.
+
+**Played again since (kept short; the first playing's table above is not rewritten):**
+
+- **Case 12, a prize brought home, on the trunk at 6caa97d2c (26 December 2026, 13:57 UTC; player A, the console, seeds 7 and 8, nothing ordered, run to 04:00; `reader/PRIZE-HOME-6caa97d2.md` on `claude/reader-standard-cases-a` at 89b0b00f7): WORKED as far as played.** The prize parts company in the afternoon, makes her own way into Falmouth and anchors; her log names the court and its day. Not yet: our own deck told that she is brought in; an order that sends her in; the court sat and the purse changed (seven days on, not played).
