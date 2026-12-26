@@ -111,3 +111,12 @@ def test_the_game_opens_again_as_it_was_and_an_older_save_by_the_rule_it_had(tmp
     path.write_text(json.dumps(older), encoding="utf-8")
     old = replay.replay(older, ship_factory)
     assert not old.captain.aside and _his(old, 300) and not _said(old, "captain.has_her")
+
+
+@pytest.mark.parametrize("name", ["encounter", "captive"])
+def test_it_is_said_in_the_players_own_ship_and_in_no_other(name):
+    """The officer's reader: it stood in every ship's log that came to full detail, and in the
+    captor's it was untrue, "any order of yours takes her in your own hand"."""
+    w = _begun(name, 200)
+    others = [h for i, h in w.hulls.items() if i != w.players.id and h.log is not None]
+    assert others and not [e for h in others for e in h.log if e.kind == "captain.has_her"]

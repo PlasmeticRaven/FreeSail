@@ -71,7 +71,7 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
     _refuse_by_who_and_where(ship, text)
     if world_channel.recognises(text):
         said = " ".join(text.lower().split()).rstrip(".")
-        if said in ("captain: stand aside", "captain, stand aside"):
+        if said == "captain: stand aside" and _begun_counted(ship):
             _refuse_a_captive(ship)  # and the other word, beside it
             return _stand_aside(ship)
         if said in ("captain: carry on", "captain, carry on"):
@@ -592,6 +592,15 @@ def _refuse_a_captive(ship: Any) -> None:
     said = captive_at_prompt(ship)
     if said:
         raise OrderError(said)
+
+
+def _begun_counted(ship: Any) -> bool:
+    """Whether her game was begun by a build that has the word `captain: stand aside`
+    (`World.begun_with`): in a save from before, the word typed was refused, and its replay
+    would part from the game where it was typed."""
+    from freesail.orders.prompt import world_of
+
+    return getattr(world_of(ship), "begun_with", None) is not None
 
 
 def _stand_aside(ship: Any) -> tuple[str, str, dict[str, Any]]:

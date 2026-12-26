@@ -24,9 +24,11 @@ the log says "... works the day's work where he stands."
 is yours". Refused in words where he stands aside already, or she has no intent.
 
 **Saves.** A save with no `begun_with` (of any build before 488) keeps the master's old hours and says no
-more of a reply than its build did, by the same mark: its replay is the game it was.
+more of a reply than its build did, by the same mark, and `captain: stand aside` is refused in it as it was:
+its replay is the game it was (the officer's reader found the word alone without the rule).
 
 **Shared core:** `captains.py`, `signalling.py`, and beyond them `reckoning.py` (whose person is moved),
 `orders/__init__.py` (the word) and `orders/prompt.py` (the refusal's ending).
 
-**Tests:** `tests/test_told_whoever_has_the_deck.py`, six.
+**Tests:** `tests/test_told_whoever_has_the_deck.py`, seven; truth 7-373's words in `tests/test_knowledge.py` take the
+refusal's new ending.

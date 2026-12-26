@@ -120,7 +120,7 @@ def _with_words(ship: Any, phrase: str, said: str, raw: str) -> Result:
 def _elsewhere(ship: Any, world: Any, phrase: str, rows: list[Any]) -> Result | None:
     """A reading asked by a person it is not to be had by where he stands (package 65; the
     place's knowledge): the answer says where it is to be had and not the figure ("The
-    depth: to be had on deck (the lead is cast on deck); you are in the cabin."). None when
+    depth: the lead is cast on deck; you are in the cabin: come on deck to have it."). None when
     any of the rows is his there, when nobody in particular asks (a standing order's
     `when`, the rules captain, a call with no actor), or under `knowledge: all`."""
     from freesail.world import knowledge

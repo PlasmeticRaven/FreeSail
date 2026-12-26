@@ -47,6 +47,17 @@ the world still. `tests/test_consort_at_anchor.py`, eight.
 hours of daylight, where on the trunk she sailed about with no anchor down. One with nowhere to go stays till
 she is told.
 
+**Pinned days:** none moves. No figure of any test that was there before is changed by this, nor by the two
+hashes above it (the first five minutes; told whoever has the deck).
+
+**One set of decisions for the two captains,** asked by the lead: 20 methods are written twice, 348 lines in
+`Captain` and 351 in `FarCaptain`. The eight or nine that only look and judge could be one in a small hash
+each; `_work`, `_plan` and `_in_port` are a package. Standard cases 9, 10, 11 and 15 would show it.
+
+**One road still by itself** (the officer's reader): `crews.station_world`, by which `--ship` at a door and a
+seat in another ship make a ship at full detail that has no World yet, does not come to `crews.promote`, and
+she has no anchor down. The same on the trunk; its mend is one line, tried by the reader.
+
 **Beside it, not built:** `hail the Raven: come to an anchor` brings back her name and port and does
 nothing (package 151's: a captain who can be asked). In `tender` as shipped, `keep station on the Amazon`
 is refused for a seated captain by the scenario's own cap: two words, once 443 is on the trunk.

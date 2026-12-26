@@ -82,3 +82,24 @@ def test_noon_comes_and_the_captain_is_where_the_player_left_him(hers):
     w.submit("go below")
     refused = w.submit("the enemy").text
     assert "you are in the cabin: come on deck to have it" in refused, refused
+
+
+def test_a_game_of_a_save_from_before_goes_on_by_the_rules_it_had():
+    """Its replay is the game it was: the word was refused, the answer not judged while the player
+    had her, and her captain below at noon while the rules captain had her."""
+    from freesail.world.knowledge import players_person
+
+    w = _begun(30)
+    w.begun_with = None  # as a save from before has it: the count is not in it
+    assert w.submit("captain: stand aside").kind == "order.rejected" and w.captain.commands
+    w.submit("steer north")
+    if not w.captain.aside:  # by the old rule an order of the first five minutes was no hand
+        w.run(300)
+        w.submit("steer north")
+    assert w.captain.aside
+    w.run(1200 - w.clock.tick)
+    assert _said(w, "signal.private_reply") and not _said(w, "signal.private_judged")
+    w.submit("captain: carry on")
+    w.run(7200 + 600 - w.clock.tick)
+    assert w.people.effective_place(players_person(w)) == "gunroom"
+    assert not _said(w, "master.works_here")

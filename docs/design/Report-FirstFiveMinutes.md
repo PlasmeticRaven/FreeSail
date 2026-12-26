@@ -27,7 +27,8 @@ in `prize-home`: "..., bound for Falmouth. ...". It says the errand, in the scen
 opening he has not looked about him and is doing nothing yet. It was said first of Captain Bowen, who is
 the player's own person (the play reader: "the line has me taking my own ship from myself"); the words at
 his standing aside have the same two men in them, and are left. Not said at a seat that has her not: an
-officer's order is refused, and does not take her.
+officer's order is refused, and does not take her. Nor in any ship's log but the player's own (the
+officer's reader: in `captive` it stood in the captor's, where no order of the player's takes her).
 
 **She is the player's, and nobody steers after.** In `dispatches-falmouth`, which begins in narrow water,
 one order in the first minute and no other puts her ashore; "Land ahead ...: she is standing into it" is
@@ -39,4 +40,4 @@ rule it had, and has no opening line. Tried on one game of `encounter` ("steer n
 430): its save opens to the same log, digest for digest, the captain aside; the same save with the count
 taken out is replayed with the captain taking her at the fifth minute, as that build played it.
 
-**Tests:** `tests/test_first_five_minutes.py`, eight.
+**Tests:** `tests/test_first_five_minutes.py`, ten.

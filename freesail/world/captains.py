@@ -2991,10 +2991,15 @@ class Captain(Judgement):
     def _say_who_has_her(self) -> None:
         """One line at the opening of a game whose ship has an intent: that she is sailed for the
         player, what for, and how she is taken in hand and given back. It was said nowhere. Of the
-        ship and not of a second man, for her captain is the player's own person; and not said at
-        a seat that has her not (an officer's order is refused, and does not take her)."""
+        ship and not of a second man, for her captain is the player's own person; not said at a
+        seat that has her not (an officer's order is refused, and does not take her); and not in
+        another ship's log, a captor's among them, where no order of the player's takes her."""
+        from freesail.world.hulls import players_id
+
         self._said_who_has_her = True
         if getattr(self.world, "begun_with", None) is None or not self.commands:
+            return
+        if str(getattr(self.world, "id", "")) != players_id(self.world):
             return
         seat = getattr(self.world, "player_seat", None)
         if seat is not None and str(getattr(seat.station, "name", "")) != "captain":
