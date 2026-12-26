@@ -4729,3 +4729,8 @@ CHECK-IN ARMED 12:32 (send_later, 38 min from 11:54).
 Shard 4 re-run trigger FIRED 11:56.
 SHIPS NEWEST TIPS (11:55): item 8 = d932eee0a; 488 = a6f1499d3; third = 431f7d581 (chart builds above this). Since be31428e/5422291d: TWO LINES of tests/test_crews.py (test_a_ship_the_player_or_a_man_of_his_is_in_is_not_put_out_with_him: setting gives her plan with her place); no code. MENDED TEST -> officer's reader judges (trig_01PP1vW5G4hYXKhAREF5BqhV stamped 11:59); chart told (trig_01GUYcUbENayXRHU2oAy3ayd stamped 11:59). Play reader NOT re-told (code identical to a0467928-era tips).
 OWNER TO SHIPS on the PC trial of the Windows command, as relayed by the ships session: "Yes, after I play" (it begins when both the owner's games are closed; waits for 152's newer hash).
+== 26 Dec 12:01 UTC ==
+Officer's reader + chart triggers FIRED 11:59.
+SHARD 3 (Sonnet) DONE AND READ BY ME: log fetched to scratchpad/shards5b/shard-3.log from claude/shard-stage5b-3 @ 2c5e1cb5c: "2450 passed, 1 skipped, 1 xfailed in 3356.56s (0:55:56)", exit 0, no FAILED/ERROR, the one skip = tests/test_hull_brig.py:612 f5be9110 not in this checkout (known kind). GREEN.
+152 (11:53): second commit above d8a3bed9 coming in ~1 h with my 11:17 points; 7-284 listed as "Fails on this PC's Python only" (GREEN WITH NOTES) when failing by its own 3.11 assertion (carried fault 146), RED otherwise; test_known_truths.py split in parts. Fine as it is.
+STAGE 5 LINUX SHARDS: 3 GREEN (Sonnet, read). 0,1,2 Sonnet running (bg wait); 4 Sonnet re-run from 11:56 + GitHub since 11:43; 5 GitHub since 10:30.
