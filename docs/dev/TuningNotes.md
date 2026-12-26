@@ -49339,6 +49339,15 @@ The first five gain "Two minutes going astern and she has not paid off: 'box her
 - **An order to take a sail in waits behind its own sheet's trim** (carried fault 108): in 35 kn the xebec's main is three minutes and a half in coming. Every ship's trims are concerned, not the watch's haul here, which gives way.
 - **The refusal reads her sheets the other way too** (carried faults 36, 69 and 113): a ship by the wind with her sheets eased is still refused. Read by the head, as here, it would let her tack; it is the owner's settled word, and is left.
 
+## Carried fault 282: a ship woken a second time believes herself where she is (2026-12-23)
+
+`crews._to_full` lays her log-board down (`navigation.bring_up`) before her account is set, and begins her next board at her waking (`reckoning.last_step_tick`). The report is `docs/design/Report-CarriedFault282.md`.
+
+- **No number is set or changed.** The doubt she wakes with is `PROMOTION_ACCOUNT_SIGMA_NM`, as it was.
+- **How far out she woke, before and after:** an hour asleep, 6.0 miles and 0.0. Asleep from her noon for two hours, 13.0 and under a quarter of a mile. In a day of dispatches-falmouth seven wakings, 6.1 to 55.9 and 0.1 at the most.
+- **The days that move:** squadron, encounter, convoy-six and dispatches-falmouth, of the 49 shipped scenarios. In the other 45 no ship is woken a second time.
+- **The pins:** none moved. Truths 7-240, 7-320, 7-321, 7-360, 7-385, 7-400 and 7-484 wake a ship a second time and pass as they are written.
+
 ## Package 134, the planner in port: carried fault 135 (the lead's list of 18 December, 06:31 UTC, and the ruling of 16:28 UTC)
 
 **The fault.** `Planner.legs_for` sailed a destination port's from-sea track whole, wherever she lay. The crewed stranger of `tests/test_ports.py` lies in Carrick Road, bound for Falmouth. So does the Fly of `tests/test_ship_changed.py`. Both were planned out past Pendennis Point and back.
@@ -50240,3 +50249,32 @@ Counted again. Of the 1,325 pairs none differs from before the round (seven did,
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
+
+### The casts let be for the anchor: two passages moved (carried fault 313, 2026-12-26)
+
+An order to anchor lets be the casts in its way (Report-CarriedFault313.md). Two passages of the known truths part from the trunk by it, each later than the hours that 313's report had sailed, and the lead's whole run 334 went red by them. With 313 alone taken out of bac12d8e both come back to the trunk's log, digest for digest.
+
+**The merchant passage: the pins measured again.** At her anchor in the Bay of Brest she swings to and fro across the book's mark for letting go (package 147, step 2b-ii), and "the mark in the Bay" orders the anchor each time. Where a cast was in hand the order waited for it a minute and a half, and then failed: "Could not come to an anchor: she is at anchor already". Now it is refused at once, for the same reason, and a refusal just said is not said again.
+
+| Tick | The trunk's lines | Now |
+|---|---|---|
+| 117900 | taken; waits for the lead; failed at 117988 | refused at once: one line for three |
+| 120000 | taken; waits; failed at 120089 | none, the refusal having been said |
+| 120900 | taken; waits; failed at 120987 | none |
+| 123393 | refused at once, no cast in hand | none |
+| 124200 | taken; waits; failed at 124293 | none |
+| 126000 | taken; waits; failed at 126090 | refused at once: one line for three |
+
+The other 3,141 lines are the same, and so are every tick, the three anchorings (57, 100336, 116006) and her end: 48.327275 N, 4.494187 W, heading 5.832736, way -0.088575.
+
+| Pin | Old | New |
+|---|---|---|
+| `GATE_5C_MERCHANT_LINES` (the passage and truth 77; truth 78's is twelve more) | 3157 | 3143 |
+| `GATE_5C_MERCHANT_DIGEST` (the passage and truth 77) | `df9e0d2e3f011897` | `71b4e45674df76f9` |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78) | `9ab5c2beb3aca2a3` | `992d9707ce333a87` |
+
+**The Downs to Spithead: the book mended, and no pin.** Truth 7-279's frigate anchors at St Helens by night. A cast in hand is let be, so her anchor is let go 30 seconds sooner (78488 for 78518), the casts after it fall otherwise, and at daylight her account is half a mile from where she lies, where the trunk's was a quarter. Her book shaped the course for the mark between the Dean and the Warner once, as she got under way, and turned her for Spithead within half a mile of that mark. She went by to the north-east of it at 0.70 of a mile, was never turned, and took the ground below Gosport at tick 93103.
+
+The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+
+At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
