@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-25, 00:38 UTC (MERGED to the trunk: the chart's step 0, package 148's two tests-only commits, the chart's walk; the trunk's code is be8fab3c; whole run 316 read job by job; St Malo staged on it and its whole run 317 started, so no code goes on the trunk until that is read; merge the trunk into what you name next). Nudge number: 518.
+Latest note: 2026-12-26, 00:57 UTC (THE PROBE's END AND THE OWNER's 170 ARE RECORDED, as you relayed them. MY CAUTION, which I put to the owner myself: 170 is ten seconds under a cut that takes the program, and until the kept seat is in the owner's copy the seat with it; 150 would leave thirty. Change nothing unless the owner asks; if a seat drops at a stand-by in the owner's next session, look at this first and tell me. The view's one hash 77f9816b: your PASS on its words is recorded; the view's reader has the delta. The stage is as in nudge 695.) Nudge number: 696.

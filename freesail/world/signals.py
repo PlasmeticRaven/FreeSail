@@ -852,8 +852,17 @@ class Locker:
             del self.made[:-40]
         return h
 
-    def haul_down(self, tick: int, book: str | None = None) -> list[Hoist]:
-        down = [h for h in self.flying if h.down is None and (book is None or h.book == book)]
+    def haul_down(self, tick: int, book: str | None = None, to: str = "") -> list[Hoist]:
+        """The hoists flying hauled down: those of the book, or the signals made to one ship (and
+        not the private signal shown her, nor an answer), where said."""
+        own = ("private", "reply", "answer")
+        down = [
+            h
+            for h in self.flying
+            if h.down is None
+            and (book is None or h.book == book)
+            and (not to or h.to == to and h.book not in own)
+        ]
         for h in down:
             h.down = tick
         self.flying = [h for h in self.flying if h.down is None]

@@ -25,15 +25,14 @@ source: "Tofiño 1787 pp. 24-27 (the coast of Africa, the Almina, the road); Pur
 datum: unverified
 
 outer_road:
-  feature: ceuta-off-the-almina
   name: off the Almina
   lat_deg: 35.9100
   lon_deg: -5.3050
 anchorage:
   feature: ceuta-road
   name: Ceuta road
-  lat_deg: 35.8953
-  lon_deg: -5.3145
+  lat_deg: 35.89784
+  lon_deg: -5.31239
 mooring:
   name: the lesser bay under the walls
   lat_deg: 35.8937

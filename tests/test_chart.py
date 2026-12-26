@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -2936,3 +2937,95 @@ def test_truth_7_1005_every_block_raises_gebcos_fill_and_fault_149s_start_dries(
     assert whole.depth_at(road) == pytest.approx(3 * 1.624 - 1.3, abs=0.05)
     aground = Position(48 + 43.859 / 60, -(4 + 1.221 / 60))  # EMODnet's own cell, 0.4 m
     assert whole.depth_at(aground) == pytest.approx(0.4, abs=0.15)
+
+
+def test_truth_7_1122_every_regions_index_is_its_features_files_own(manifest):
+    """The chart finds a mark by place through each region's index (`Chart.nearby`: what lies about
+    a ship, the lead's words for the ground), and by name without it. A build writes the index; a
+    features file changed without a build leaves it behind, and then the mark answers to its name
+    and is not there: thirteen outer roads stood so for a day (carried fault 369). So every index
+    is held to its file by the tool's own `build_index`, and the manifest's count of the features,
+    and of each kind, with it."""
+    tool = build_tool()
+    regions = {k: v for k, v in manifest["regions"].items() if v.get("features")}
+    assert len(regions) > 20
+    for region, entry in regions.items():
+        written = yaml.safe_load((CHARTS / entry["features"]).read_text(encoding="utf-8"))
+        features = written["features"]
+        index = json.loads((CHARTS / entry["index"]).read_text(encoding="utf-8"))
+        assert index == tool.build_index(features), (region, "write the index again")
+        kinds: dict[str, int] = {}
+        for f in features:
+            kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+        assert entry["feature_count"] == len(features), (region, len(features))
+        assert entry["features_by_kind"] == kinds, region
+
+
+def test_truth_7_1124_a_roads_sentence_gives_the_depth_of_its_own_figure(manifest):
+    """Where the sentence that a road says to the player gives its depth in words, one of the depths
+    is the road's own figure, within half a fathom: brazas and brasses by their length. A captain
+    lets go by the figure and a player reads the words; ten roads of 277 had the one and the other
+    apart ("nine fathoms and more" for 12, "twenty brazas" for 14). A road whose sentence gives no
+    depth is passed over, and they are counted."""
+    ones = "one two three four five six seven eight nine".split()
+    number = {w: i + 1 for i, w in enumerate(ones)}
+    teens = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+    number |= {w: i + 10 for i, w in enumerate(teens.split())}
+    for i, ten in enumerate("twenty thirty forty fifty sixty".split()):
+        number[ten] = 10 * (i + 2)
+        number |= {f"{ten}-{w}": 10 * (i + 2) + k + 1 for k, w in enumerate(ones)}
+    parts = {"and a half": 0.5, "and a quarter": 0.25, "and three quarters": 0.75}
+    fathoms = {"fathom": 1.0, "braza": 1.6718 / 1.8288, "brasse": 1.624 / 1.8288, "passa": 1.0}
+    word = "|".join(sorted(number, key=len, reverse=True))
+    one = rf"({word})(?: ({'|'.join(parts)}))?"
+    said = re.compile(
+        rf"\b{one}(?:,? (?:to|or|and) {one})?(?:,? (?:to|or|and) {one})? ({'|'.join(fathoms)})s?\b",
+        re.IGNORECASE,
+    )
+    held, silent, apart = 0, 0, []
+    for entry in manifest["regions"].values():
+        if not entry.get("features"):
+            continue
+        written = yaml.safe_load((CHARTS / entry["features"]).read_text(encoding="utf-8"))
+        for f in written["features"]:
+            if f["kind"] not in ("anchorage", "road") or f.get("depth_fathoms") is None:
+                continue
+            spans = []
+            for m in said.finditer(f["says"]):
+                *g, unit = m.groups()
+                least = [
+                    (number[g[i].lower()] + parts.get((g[i + 1] or "").lower(), 0.0))
+                    * fathoms[unit.lower()]
+                    for i in (0, 2, 4)
+                    if g[i]
+                ]
+                spans.append((min(least), max(least)))
+            if not spans:
+                silent += 1
+                continue
+            held += 1
+            own = float(f["depth_fathoms"])
+            if not any(low - 0.5 <= own <= high + 0.5 for low, high in spans):
+                apart.append((f["id"], own, f["says"]))
+    assert not apart
+    assert held >= 277 and silent <= 56, (held, silent)
+
+
+def test_truth_7_1125_a_marks_ground_is_a_ground_or_is_not_given(manifest):
+    """The lead brings up a mark's `bottom:` for three miles about it, and a captain says it of his
+    berth: "on unstated; the best berth in 7 or 8 brazas". Ten marks said there that their pilot
+    gives no ground. A mark whose pilots give none gives none, and the lead answers by the depth.
+    So each names a ground that an anchor's holding is reckoned by (`GROUND_HOLDING`), or chalk;
+    or says how it is, good, clean or rough; or that none is found at the depth it gives."""
+    from freesail.physics.anchor import GROUND_HOLDING
+
+    said = [k for k, _ in GROUND_HOLDING] + ["chalk", "good", "excellent", "clean", "rough"]
+    said += ["no ground at", "no soundings"]
+    grounds = {}
+    for entry in manifest["regions"].values():
+        if entry.get("features"):
+            written = yaml.safe_load((CHARTS / entry["features"]).read_text(encoding="utf-8"))
+            grounds |= {f["id"]: str(f["bottom"]) for f in written["features"] if "bottom" in f}
+    assert len(grounds) > 350
+    assert not {k: v for k, v in grounds.items() if "stated" in v.lower()}
+    assert not {k: v for k, v in grounds.items() if not any(w in v.lower() for w in said)}

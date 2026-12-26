@@ -2166,7 +2166,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     that has routine lines has exactly one roll-up, closed at the hour, whose count is its
     routine lines; and nothing is dropped. Measured: 29 roll-ups for 29 hours, the day's
     routine lines summed in them (the counts in docs/dev/TuningNotes.md, M4c)."""
-    from freesail.core.events import KEPT_ACTORS, STATION_ACTORS, Event, Rollup, kept, rollup
+    from freesail.core.events import KEPT_ACTORS, Event, Rollup, kept, rollup
 
     world, _, _ = gate_day
     log = world.log.all()
@@ -2175,7 +2175,8 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     rolls = [x for x in shown if isinstance(x, Rollup)]
     assert lines == [e for e in log if kept(e)]
     assert all(
-        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS | STATION_ACTORS for e in lines
+        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or world.is_station(e.actor)
+        for e in lines
     )
     hours = sorted({e.ship_time.replace(minute=0, second=0) for e in log if not kept(e)})
     assert [r.start for r in rolls] == hours
@@ -6587,7 +6588,12 @@ def test_truth_7b_104_a_player_without_food_or_sleep_reads_the_urgent_lines_and_
     )
     assert answers["drink"].text.startswith("You drink at the scuttle-butt")
     assert answers["sleep at night"].text.startswith("You turn in below, in the cabin.")
-    assert said[-1][1:] == ("notable", "You wake, rested, on the quarterdeck.")
+    # carried fault 314 (the owner, 24 December 2026): rested, he wakes where he slept. OLD: "You
+    # wake, rested, on the quarterdeck."
+    assert said[-1][1:] == (
+        "notable",
+        "You wake, rested, in the cabin. Say 'come on deck' when you will come up.",
+    )
     cap = world.people.captain
     assert world.needs.words(cap) == "" and not cap.needs.asleep
     # an unseated person's needs never show
@@ -18503,7 +18509,8 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
     anchorage of the coast in a northerly; the brief's phrase is not pinned.)"""
     from freesail.world.geo import bearing_and_distance
 
-    road = (42.2566, 3.1783)  # features/gulf-of-lion.yaml's `rosas-road`
+    # features/gulf-of-lion.yaml's `rosas-road` (old: 42.2566, 3.1783, before carried fault 352)
+    road = (42.25368, 3.17506)
     w = _cat_at(
         *road,
         datetime(1805, 6, 17, 12, 0),
@@ -18511,7 +18518,7 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
         wind_speed_kn=20.0,
         ship_heading_deg=0.0,
     )
-    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 7.7 m at the berth
+    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 13.0 m at the berth (7.7 before)
     w.submit("let go the best bower")
     w.run(600)
     assert any(e.kind == "ship.brought_up" for e in w.log)
@@ -18852,7 +18859,8 @@ def test_truth_7_513_bougies_road_lies_under_the_cape_sheltered_west_and_open_to
     from freesail.world.geo import bearing_and_distance
     from freesail.world.ports import load_port, port_files
 
-    road = (36.7560, 5.1021)  # features/sardinian-sea.yaml's `bougie-road`
+    # features/sardinian-sea.yaml's `bougie-road` (old: 36.7560, 5.1021, before carried fault 352)
+    road = (36.75089, 5.10743)
     w = _barb_at(*road, datetime(1805, 6, 20, 12, 0))
     assert 5.0 < w.chart.depth_at(w.position) < 25.0
     _, to_cape = bearing_and_distance(w.position, w.chart.feature("cape-carbon").position)
