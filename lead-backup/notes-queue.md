@@ -4238,3 +4238,9 @@ Nudge 709 pushed. NEXT NUDGE 710. NEXT FREE FAULT 444.
 Nudge 710 pushed. NEXT NUDGE 711. NEXT FREE FAULT 445.
 444 = the harbour's cap and range are not in the save (replay by orders/acts plays at the scenario's numbers). SHIPS builds 443 in TWO COMMITS on trunk 10afb4b7: (1) forms; (2) the record for new games (saves: two readers incl. 138's builder + whole run). REMAINDER to rule later: an opening under other settings (should the save govern?).
 0fb15412: ONE MORE COMMIT coming above (home to a ship taken up he is told; signal flying as he left made again is hers): when ships sends the hash -> send the delta to officer's reader + 138's builder.
+
+== 26 Dec 02:23 UTC ==
+Nudge 711 pushed. NEXT NUDGE 712. NEXT FREE FAULT 445.
+THE ONE HASH = 65d8d899 (claude/ships-scratch-captain-away-5; 439 + 442 + hold + told at coming home; Captain.taken_up saved); NOT NAMED; delta sent 02:22 to officer's reader + 138's builder. 
+443 IS 259 (owner asked 23 Dec; never built; I asked the owner a second time today: MY LAPSE; TOLD THE OWNER in closing 02:23). Lesson: BEFORE NUMBERING A WISH, GREP THE WORDS, not only the number.
+152: warning 5341223b with the door's reader (02:20) together with the notice 08151bb8; one hash to be named for notice+warning+words (hand-started ci without Windows after its run on 68d85c45 ends).
