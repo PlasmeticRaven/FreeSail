@@ -50,10 +50,11 @@ DESKTOP_CONFIG_ENV = "FREESAIL_DESKTOP_CONFIG"
 DOORS = ("desktop", "api", "local", "codex", "claude")
 PACES = ("rule", "lockstep", "free")
 # The view's parts (package 135, step 3b; the lead's nudges 205 and 208): each part the new view
-# draws, on or off, every part on by default as the owner played the pilot. A part not yet built
-# is read and changes nothing until its step draws it. The view itself is not among them: the
-# default view is the owner's to switch (nudge 206), and until then it is a tester's key.
+# draws, on or off, every part on by default as the owner played the pilot. The first is the view
+# itself, on since the owner's word of 26 December 2026: off, the game's page opens in the plain
+# drawing of her, which `?view=plain` in its address gives for one page.
 VIEW_PARTS = (
+    "new_view",
     "light",
     "shadows",
     "lanterns",

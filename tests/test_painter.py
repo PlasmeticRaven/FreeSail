@@ -31,7 +31,7 @@ from freesail import units  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.agents.remote import DeskError  # noqa: E402
 from freesail.api import queries  # noqa: E402
-from freesail.ui.server import Driver, create_app  # noqa: E402
+from freesail.ui.server import PICTURE_DEFAULT, Driver, create_app  # noqa: E402
 from tests.test_between_hulls import _brig_alongside  # noqa: E402
 
 WEIGHTS = "made-up-model-Q4, for the painter's seats"
@@ -270,9 +270,8 @@ def _agents(console: Any) -> None:
     pictures.set_painter(console.world, console.painter)
 
 
-def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
-    tmp_path,
-):
+@pytest.mark.parametrize("picture", ["plain", PICTURE_DEFAULT])
+def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(tmp_path, picture):
     """A squadron's captains on three hulls (the frigate the player follows, and two brigs of
     their own) each ask the chart and the ship's view. Every request the painter hands its
     browser is the asking station's own hull's: her id, her ship's name and drawing, her own
@@ -286,7 +285,11 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
     driver.add_listener(lambda m: sent.append(json.loads(json.dumps(m))))
     canvas = Canvas(5, 4)
     app = create_app(
-        driver, consent_records=_consent(tmp_path), saves_dir=tmp_path / "s", canvas=canvas
+        driver,
+        consent_records=_consent(tmp_path),
+        saves_dir=tmp_path / "s",
+        canvas=canvas,
+        picture=picture,
     )
     with driver.lock:
         own = queries.reckoning_block(w)
@@ -317,7 +320,15 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
             assert got["track"] == want["track"], ship
         drawing = next(a["ship"] for a in mine if a["view"] == "ship")
         assert drawing and drawing["name"] == name, ship
-        assert next(a for a in mine if a["view"] == "ship")["facing"] == 90.0
+        view = next(a for a in mine if a["view"] == "ship")
+        if picture == "plain":  # from off her starboard beam; else from her deck, looking that way
+            assert view["facing"] == 90.0 and "aim" not in view
+        else:
+            assert (
+                view["gl"]
+                and view["aim"]["deck"]
+                and view["aim"]["stand"]["place"] == "quarterdeck"
+            )
     # no station aboard another hull is served the player's: not her name, not her account
     frigate = reckonings[""]
     for ship in ("X", "Y"):
