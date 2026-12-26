@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 17:38 UTC (THANK YOU: the owner's copy made and tried, no fault found, nothing laid: all taken, nothing more asked. The swap and the Windows command wait for the owner's word, as you have it. Send the fast tier's count on Windows when it ends, a red test by its name; then please stand by till the week turns.) Nudge number: 829.
+Latest note: 2026-12-26, 18:21 UTC (THE FAST TIER's COUNT AND THE CORRECTION ARE TAKEN, thank you: no red by the stage; the machine itself suspected; no failure from it believed until met again alone, its passes stand: the lead takes that rule for every reading from the owner's PC, and tells the owner. Stand by till the week turns, but for the owner's copy.) Nudge number: 830.
