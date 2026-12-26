@@ -61,7 +61,7 @@ Changed in one way, and truer: one who stands by for a sounding is woken when a 
 ## 5. Saves
 
 Made on the trunk (7c6b3c17), opened on beb32bf4a by the checkpoint and by replay; all four open, say which build wrote them, and go on.
-- **A schooner off Orotava, "at anchor" as she sails, refused in the deep.** On the trunk she has no anchor down two hours later. By the checkpoint she is properly anchored in 34 minutes. By replay she is off the road still at the end of two and a half hours, not falsely at anchor.
+- **A schooner off Orotava, "at anchor" as she sails, refused in the deep.** On the trunk she has no anchor down two hours later. By the checkpoint he orders her anchor with ground under her 34 minutes on, and it holds her by the fortieth. By replay she is off the road still at the end of two and a half hours, not falsely at anchor.
 - **The thick day at 12,600, the order given and the anchor not yet down.** Anchored and in port by both roads.
 
 A third, made on beb32bf4a just after a refusal: gone on with, by checkpoint and by replay, one digest at the end.
