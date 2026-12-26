@@ -634,12 +634,20 @@ def _without(d, word: str) -> None:
         _without(v, word)
 
 
-def test_an_older_save_opened_by_its_checkpoint_keeps_the_mark_for_what_was_played(tmp_path):
+def test_an_older_save_opened_by_its_checkpoint_keeps_the_mark_for_what_was_played(
+    tmp_path, monkeypatch
+):
+    from freesail.core.world import World
+
     w = at_sea("topsail-schooner", 13)
     w.run(120)
     path = tmp_path / "older.json"
-    replay.save_to_file(w, path)
-    path.write_text(json.dumps(_of_a_build_before(w.save())), encoding="utf-8")
+    # written by the older build, the save and the checkpoint that knows it by what it holds
+    saved = World.save
+    with monkeypatch.context() as m:
+        m.setattr(World, "save", lambda self: _of_a_build_before(saved(self)))
+        replay.save_to_file(w, path)
+    assert "wakes_below_from" not in json.loads(path.read_text(encoding="utf-8"))
     copy, report = replay.load_report(path, ship_factory)
     assert report.how == "checkpoint", report.words
     assert copy.wakes_below_from == w.clock.tick + 1 == copy.save()["wakes_below_from"]

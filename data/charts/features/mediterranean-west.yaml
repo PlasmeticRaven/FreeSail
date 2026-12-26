@@ -143,10 +143,9 @@ features:
   lon_deg: -4.615
   height_m: 0
   depth_fathoms: 8.2
-  bottom: not stated by Tofiño ('buen fondeadero'); off a low beach, Purdy
   source: 'Tofiño 1787, pp. 32 to 33: good anchorage for any class of vessel all along the beach, the usual E of the castle in 8 to 10 brazas under its guns, farther out if no enemy is feared; sheltered from the first quadrant''s winds, to be left with the rest; water in a river a little NE of the castle; Purdy 1826, p. 11: 7 to 9 fathoms off a low beach, or 10 and 12 farther off'
   says: Frangerola road, east of the castle in eight to ten brazas under its guns; good with the wind off the land, and to be left with any other.
-  fix: east of the castle off the beach; 9 brazas, the middle of Tofiño's 8 to 10 (8.2 fathoms); moved 25 m to the nearest water of the tiles holding half the pilot's depth (7.5 m)
+  fix: east of the castle off the beach; 9 brazas, the middle of Tofiño's 8 to 10 (8.2 fathoms); moved 25 m to the nearest water of the tiles holding half the pilot's depth (7.5 m); the ground given by none of the pilots read (Tofiño has only 'buen fondeadero')
 - id: torre-bermeja-rock
   kind: rock
   name: the rock off Torre Bermeja
@@ -259,10 +258,10 @@ features:
   lon_deg: -3.686
   height_m: 0
   depth_fathoms: 8.7
-  bottom: not stated by Tofiño; oaze and sand, Purdy
+  bottom: ooze and sand
   source: 'Tofiño 1787, ''Fondeaderos de Almuñecar'', pp. 38 to 39: the point of San Christobal of high rocks running out 230 toesas, with a beach either side; the E one shelters from westerlies, anchoring in 9 or 10 brazas about 1 1/2 cables from the rocks, ready to weather the point (which is bold) if the wind goes E; the W one only for small craft in 7 brazas; both only for a need, E and SE winds frequent and strong; water easy in the town; Purdy 1826, p. 12: ''on the east of this is anchoring ground, 12 fathoms, oaze and sand'''
   says: Almuñecar road east of the point of St. Christopher in nine or ten brazas, a road for need only, the Levant being frequent and strong here.
-  fix: a cable and a half E of the point's rocks by Tofiño; 9 1/2 brazas (8.7 fathoms); moved 150 m to the nearest water of the tiles holding half the pilot's depth (8.0 m)
+  fix: a cable and a half E of the point's rocks by Tofiño; 9 1/2 brazas (8.7 fathoms); moved 150 m to the nearest water of the tiles holding half the pilot's depth (8.0 m); the ground is Purdy's, Tofiño giving none
 - id: motril-road
   kind: anchorage
   name: the road of Salobreña, under the Peñon
@@ -791,10 +790,9 @@ features:
   lon_deg: -3.025
   height_m: 0
   depth_fathoms: 25.1
-  bottom: a bank (placer); its ground not stated
   source: 'Tofiño 1787, ''Alboran'', p. 45: on the E side it has a bank on which one may anchor, and ships have, in 25 to 30 brazas; Purdy 1826, p. 14 (footnote): ''anchoring ground off the east end in from 25 to 30 fathoms'''
   says: Alboran's anchorage on the bank off its east end in twenty-five to thirty brazas; the current sets east.
-  fix: off the island's E end beyond the islet, JUDGEMENT; 27 1/2 brazas, the middle of Tofiño's 25 to 30 (25.1 fathoms); moved 25 m to the nearest water of the tiles holding half the pilot's depth (23.0 m)
+  fix: off the island's E end beyond the islet, JUDGEMENT; 27 1/2 brazas, the middle of Tofiño's 25 to 30 (25.1 fathoms); moved 25 m to the nearest water of the tiles holding half the pilot's depth (23.0 m); the ground given by none of the pilots read
 - id: cala-iris
   kind: anchorage
   name: Cala Iris
@@ -825,10 +823,9 @@ features:
   lon_deg: -4.3056
   height_m: 0
   depth_fathoms: 11
-  bottom: not stated (the boats' channel inside, 'fondo limpio')
   source: 'Tofiño 1787, pp. 57 to 58: one or two ships may anchor in case of necessity, entering by the west, there being room and depth for them; but the need must be most urgent (an order, superior enemies, sinking after a fight); close the eastern coast one or two miles with winds of the first quadrant, then round to the western part of the Peñón passing one or two ship''s breadths off it without fear, for at the first distance there are 12 brazas and at the second 14; fire a gun and boats come out from the place to tow before the westerly current sets the ship to leeward'
   says: 'The anchorage under the Penon de Velez, only for urgent need: twelve to fourteen brazas a ship''s breadth or two off its western side; fire a gun for the boats to tow.'
-  fix: west of the rock, by Tofiño's words; 12 to 14 brazas (11 to 12.8 fathoms); JUDGEMENT; moved 195 m to the nearest water of the tiles holding half the pilot's depth (10.1 m)
+  fix: west of the rock, by Tofiño's words; 12 to 14 brazas (11 to 12.8 fathoms); JUDGEMENT; moved 195 m to the nearest water of the tiles holding half the pilot's depth (10.1 m); the ground given by none of the pilots read
 - id: alhucemas
   kind: island
   name: Alhucemas
@@ -923,10 +920,9 @@ features:
   lon_deg: -2.895
   height_m: 0
   depth_fathoms: 25
-  bottom: not stated
   source: 'Tofiño 1787, p. 62: the large vessels anchor east of the presidio, half a league to a league off, in 20 to 35 brazas, always ready to make sail at the first sign of a Levanter, with which the currents, thrown back by the front of land that follows Cape Tres Forcas, are apt to set those struggling to weather it to windward [sic: ''sacar á Barlovento'']'
   says: 'Melilla road, half a league to a league east of the place in twenty to thirty-five brazas: be ready to weigh at the first sign of a Levanter.'
-  fix: two miles east of the place, between Tofiño's half league and league; 20 to 35 brazas (18 to 32 fathoms)
+  fix: two miles east of the place, between Tofiño's half league and league; 20 to 35 brazas (18 to 32 fathoms); the ground given by none of the pilots read
 - id: monte-carama
   kind: hill
   name: the Carama
