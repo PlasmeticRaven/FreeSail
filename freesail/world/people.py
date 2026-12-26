@@ -1481,6 +1481,11 @@ class People:
             cap = getattr(self.world, "captain", None)
             if cap is None or not cap.commands:
                 return False
+            if self.command_passed_to:
+                # the command has passed (a death, or a prize master put into a prize): he who
+                # has it, and not the man the file names, who may be a prisoner in her cabin
+                # ("Mr Winslow, master: in command, in the cabin", package 151)
+                return self.captain is p
             return self.holder("captain") is p
         return harness.station.person == p.name and bool(harness.agent.deck)
 
@@ -1530,10 +1535,33 @@ class People:
                 )
                 role += f" of {port.name}" if port is not None else ""
             out.append(f"{p.name}{role}: {self.state_words(p)}{self.keeping_words(p)}.")
+        for m, prize in self.prize_masters():
+            her = self._her_name(str(prize.id))
+            out.append(f"{m.name}, {m.role}: away in {her}, her prize master.")
         for p in self.visitors():
             # whoever is aboard her and not of her company (package 151, step 1: a visitor who
             # held no station was in no list of his host's, and nobody could find him)
             out.append(f"{self.visitor_words(p)}: {place_words(p.where)}.")
+        return out
+
+    def prize_masters(self) -> list[tuple[Person, Any]]:
+        """(the man, the prize's hull) of each prize master who went from this ship and has his
+        prize still: of her company now, and in her (`prizes._put_master`)."""
+        from freesail.world.movement import hull_of
+        from freesail.world.prizes import is_prize, record_of
+
+        out = []
+        for p in self.registry.persons():
+            home = str(p.home or "")
+            if home == self.hull_id or getattr(p, "dead", False) or str(p.hull or "") != home:
+                continue
+            prize = hull_of(self.world, home)
+            vessel = getattr(prize, "vessel", None)
+            rec = record_of(vessel) if vessel is not None else None
+            if rec is None or not is_prize(vessel):
+                continue
+            if str(rec.get("master_home") or "") == self.hull_id and rec.get("master_id") == p.id:
+                out.append((p, prize))
         return out
 
     def _a_boat(self) -> Any:
@@ -1644,6 +1672,37 @@ class People:
         if p is None:
             v = self.find_aboard(words)  # one aboard her who is not of her company
             if v is None:
+                key = " ".join(str(words).lower().split()).removeprefix("the ")
+                for m, prize in self.prize_masters():
+                    name = m.name.lower()
+                    if key and (name == key or name.endswith(" " + key)):
+                        # one of ours gone into a prize of ours as her prize master: he is of
+                        # her now, and was "nobody aboard" to the ship that sent him
+                        her = self._her_name(str(prize.id))
+                        state = f"aboard her, {place_words(m.where)}"
+                        return m.to_dict() | {
+                            "place": m.where,
+                            "words": f"{m.name}, prize master of {her}, {state}",
+                            "state": state,
+                            "outline": "",
+                        }
+                dealings = getattr(self.world, "dealings", None)
+                for o in self.registry.persons() if dealings is not None else ():
+                    name = o.name.lower()
+                    if o.home == self.hull_id or o.hull is not None or o.where != "boat":
+                        continue
+                    if not (key and (name == key or name.endswith(" " + key))):
+                        continue
+                    if dealings.has_in_a_boat(o.id, (o.home,)):
+                        # another ship's man in OUR boat, coming or going: he was nobody
+                        role = f"{o.role} of " if o.role else "of "
+                        who = f"{o.name}, {role}{self._her_name(str(o.home))}"
+                        return o.to_dict() | {
+                            "place": "boat",
+                            "words": f"{who}, in the boat",
+                            "state": "in the boat",
+                            "outline": "",
+                        }
                 return None
             return v.to_dict() | {
                 "place": v.where,

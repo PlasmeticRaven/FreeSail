@@ -20,9 +20,11 @@ lieutenant, a lieutenant, the mate, the senior midshipman, then the senior petty
 the muster drawn as a person), which also answers who leads on when the boarders' officer
 falls (`party_leader`, `combat/boarding.py`, package 97's paragraph). The prize master is
 rehomed to her (`Registry.rehome`: he commands her, she is his ship while he has her) and
-his harness or the player's seat follows him into her `captain`'s station. Where a hull is
-wanting the counts go on the record alone (`far` possession), and a far prize made a hull
-later has her muster cut to the counts (`fill_far_prize`).
+his harness or the player's seat follows him into her `captain`'s station. A prize with no
+hull whose captor has one is given hers at the taking (package 151: one road for a prize's
+company, where she was manned "on the record" and her prize master stood on his own
+quarterdeck). Where the captor has no hull either the counts go on the record alone (`far`
+possession), and a far prize made a hull has her muster cut to the counts (`fill_far_prize`).
 
 **The rising** (`minute`): while her prisoners outnumber her prize crew's fit men by
 `RISING_ODDS`, the prize crew is tired (`RISING_FATIGUE`, or `RISING_HOURS` since the taking),
@@ -668,6 +670,18 @@ def possess(
         promote(world, captor)
         captor.dealing_tick = tick
         captor_hull = _hull(captor)
+    if captor_hull is not None and prize_hull is None:
+        # ONE ROAD FOR A PRIZE's COMPANY (package 151; the standard cases' first playing, case
+        # 5): a prize with no hull was manned "on the record", her prize master's name written
+        # and the man left standing on his own quarterdeck, her prisoners a count and no people.
+        # She is given her hull here, asleep as a ship beyond the range is, so that she is
+        # manned as a prize close aboard is: her prize master in her and of her, his men her
+        # crew, her own company prisoners in her
+        from freesail.world.crews import make_hull
+
+        prize_hull = make_hull(world, prize)
+        prize_hull.awake = False
+        prize.detail = "far"
     doctrine = _doctrine(captor)
     nation_was = str(prize.nation)
     role_was = str(getattr(prize, "role", "") or "")
@@ -779,25 +793,6 @@ def possess(
         )
         if master is not None:
             _put_master(world, master, captor_hull, prize_hull, record)
-    elif captor_hull is not None:
-        # the prize a far record: his men go over on the record, kept on his hull for her
-        # hull when the cap makes it (`fill_far_prize`)
-        men = _draw_prize_crew(captor_hull, n, party)
-        _take_out(captor_hull, men)
-        kept = captor_hull.ship.extra.setdefault("prize_crews", {})
-        kept[str(prize.id)] = list(men)
-        record["crew"] = len(men)
-        master = _master_not_refused(
-            world,
-            prize,
-            master if master is not None else prize_master(captor_hull, doctrine, party),
-            captor_hull,
-            doctrine,
-            party,
-        )
-        if master is not None:
-            record["master"] = master.name
-            record["master_id"] = master.id
     else:
         record["crew"] = n
         if prize_hull is not None:

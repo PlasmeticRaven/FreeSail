@@ -417,6 +417,17 @@ def execute(ship: Any, order: Order) -> Result:
                 f"({BOAT_BETWEEN_NM:g} mile); close her first."
             )
         _boat_ready(world)
+        from freesail.world.musters import draw
+
+        if getattr(world, "ship", None) is not None and not draw(world, 1):
+            # a prize crew of nobody (carried fault 490; the standard cases' second playing,
+            # case 11: "Mr Pearce and 0 hands", and she was retaken two hours on): every fit
+            # seaman is at work this minute, and the order says so and sends nobody
+            raise OrderError(
+                f"No hands can be spared for a prize crew this minute: every fit seaman is at "
+                f"work. The {_called(world, mark, words)} lies struck; give the order again when "
+                "the work in hand is done, or belay it."
+            )
         rec = P.possess(world, own, mark, by="taken possession of", said=False)
         return (
             "prize.taken",

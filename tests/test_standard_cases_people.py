@@ -182,3 +182,69 @@ def test_case_8_a_refused_boat_leaves_everybody_where_he_was():
     home = said(w, "where is Mr Pearce")
     assert "in the boat" not in home and "ashore" not in home, home
     assert "in the boat" not in said(w, "the people")
+
+
+def test_case_5_a_prize_is_one_ship_with_one_company_by_both_decks():
+    """The `prize-home` scenario, whose prize is taken before she has a hull. From our deck: the
+    prize under Mr Ward with eight men and sixteen prisoners; Mr Ward is found, in her, her prize
+    master, and our list says he is away in her. From hers: Mr Ward in command and nobody else,
+    her own master a prisoner in her cabin, sixteen prisoners, a prize crew of eight. The first
+    playing had Mr Ward on our quarterdeck and not in her, "Commanding: Mr Winslow,
+    prize-master", "no prisoners" by her reading and sixteen by ours."""
+    args = server_parser().parse_args(["--scenario", "data/scenarios/prize-home.yaml"])
+    w = prepare_game(args, say=lambda _line: None)
+    ours = until(w, "the prize", "taken, under Mr Ward", most=600)
+    assert "a prize crew of eight and 16 prisoners" in ours, ours
+    found = said(w, "where is Mr Ward")
+    assert "Mr Ward, prize master of the Deux Frères, aboard her, on the quarterdeck" in found
+    assert "Mr Ward, master's mate: away in the Deux Frères, her prize master." in said(
+        w, "the people"
+    )
+    assert "no prisoners" in said(w, "the prisoners")  # none in OUR hold
+    prize = w.vessels.find("Deux Frères").crew
+    assert prize is not None
+    with w.as_hull(prize):
+        people = said(w, "the people")
+        prisoners = said(w, "the prisoners")
+        crew = said(w, "the prize crew")
+        ship = said(w, "the ship")
+    assert "Mr Ward, master's mate: in command, on the quarterdeck." in people, people
+    assert "Mr Winslow, master: in the cabin." in people, people
+    assert people.count("in command") == 1
+    assert "16 prisoners, confined below" in prisoners and "Mr Winslow in the cabin" in prisoners
+    assert "a prize crew of eight of the Amazon's" in crew and "under Mr Ward" in crew
+    assert "Commanding: Mr Ward, prize-master" in ship, ship
+    registry = w.registry
+    assert len([p for p in registry.persons() if p.name == "Mr Ward"]) == 1
+    # more men are hers to have from her captor (the lead's ruling of 26 December): the order is
+    # not refused as another ship's to man, nor by the Admiralty's-order rule, which stands for
+    # a consort; under way it says what the boat wants
+    more = w.submit("transfer Mr Russell and six hands to the Deux Frères")
+    assert "not yours to man" not in more.text and "Admiralty" not in more.text, more.text
+    assert "heave to or come to an anchor before the boat is hoisted out" in more.text, more.text
+
+
+def test_case_11_a_prize_crew_of_nobody_is_refused_in_words_and_sent_when_hands_are_free():
+    """Carried fault 490 (the second playing, case 11: "Mr Pearce and 0 hands", and the prize was
+    retaken two hours on). With every fit seaman at work, `take possession of her` is refused in
+    words that say why and what to do, and nothing is taken; the work done, the same order sends
+    a prize master and men. The hands are put to work here by the test's hand on the muster (the
+    playing met it with all hands splicing after the action), and freed the same way."""
+    from freesail.world import prizes as P
+    from tests.test_prizes import _struck_brig
+
+    w, brig, _hull = _struck_brig()
+    crew = w.ship.extra["crew"]
+    busy = [s for s in crew.sailors if s.fit and s.at is None]
+    for s in busy:
+        s.at = "the splicing"
+    out = w.submit("take possession of her")
+    assert out.kind == "order.rejected", out.text
+    assert "No hands can be spared for a prize crew this minute" in out.text
+    assert "give the order again when the work in hand is done" in out.text
+    assert not P.is_prize(brig)
+    for s in busy:
+        s.at = None
+    out = w.submit("take possession of her")
+    assert out.kind == "prize.taken", out.text
+    assert P.record_of(brig)["crew"] >= 1
