@@ -3126,6 +3126,10 @@ class Captain(Judgement):
             self._say_who_has_her()
         if not self.commands:
             self._seen_log = len(world.log)
+            if world.clock.tick % JUDGE_EVERY_S == 0:
+                from freesail.world import signalling
+
+                signalling.told_on_deck(self)
             return
         tick = world.clock.tick
         if tick - self.last_judged < JUDGE_EVERY_S and self.last_judged >= 0:

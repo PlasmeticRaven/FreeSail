@@ -136,7 +136,8 @@ def _elsewhere(ship: Any, world: Any, phrase: str, rows: list[Any]) -> Result | 
     if senses.everything or any(knowledge.reading_here(r, senses) for r in rows):
         return None
     where = knowledge.where_words(rows[0])
-    words = f"{where}; you are {senses.words()}"
+    walk = knowledge.walk_words(senses, tuple(getattr(rows[0], "where", None) or ()), "have it")
+    words = f"{where}; you are {senses.words()}{walk}"
     return (
         KIND,
         _sentence(phrase, words),
