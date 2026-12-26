@@ -1,6 +1,6 @@
 # The milestone plan, in outline
 
-*The lead's page, begun 25 December 2026 at the owner's word that day: "This can also be probably alleviated with a clear milestone plan, at least in outline, focusing what is currently under development and as a reference point for each worker or reader." **PROPOSED until the owner has agreed the gates** (`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, which gives the reasons); kept current by the lead alone. Every brief to a builder or a reader names this page.*
+*The lead's page, begun 25 December 2026 at the owner's word that day: "This can also be probably alleviated with a clear milestone plan, at least in outline, focusing what is currently under development and as a reference point for each worker or reader." **AGREED BY THE OWNER, 26 December 2026, about 04:50 UTC, word for word: "Your 5 milestone decisions can be adopted as proposed."** (the five are section 6 of `docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, which gives the reasons: the close-out plan; the old unplayed steps; the three gates as drawn here; the rule for new findings and for readers, now rule 8 of `docs/gates/README.md`; the questions waiting for the owner brought in sittings of about nine); kept current by the lead alone. Every brief to a builder or a reader names this page.*
 
 ## How to use this page
 
@@ -12,8 +12,8 @@
 
 | Milestone | State |
 |---|---|
-| 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is owed. |
-| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages owed; the list to be discharged into milestone 8's backlog. |
+| 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is DRAFTED (26 December; `claude/closeout-m6-m7`), with the lead for checking. |
+| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages DRAFTED (26 December), with the list of 24 November gone through line by line; with the lead for checking. The index of carried faults is being made (`claude/closeout-fault-index`). |
 | 8, "the ship and her people" | Open. Gate 8a passed, with notes, 24 December 2026. **Gate 8b is the gate now open.** |
 | After 8 | The world that moves and the career; then the player's first hours. Not begun; no work is taken from them now. |
 
@@ -62,17 +62,23 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 
 ## Gate 8c: the ship fights and is kept
 
-**In it:** the fight's and damage control's evolutions, fire and the magazine (77); the warrant officers' stations, the gunner first (87); a raking fire (132); a privateer's and a merchantman's own people (124); the log read back as it was shown (122); the fight's known faults, to be listed by number before it opens; people and boats (151); the anchor's cable.
+**In it:** the fight's and damage control's evolutions, fire and the magazine (77); the warrant officers' stations, the gunner first (87); a raking fire (132); a privateer's and a merchantman's own people (124); the log read back as it was shown (122); the fight's known faults, to be listed by number before it opens (so far, from milestone 7's list: 452 the cutter aback, 453 `give chase`, 458 the prize doctrine's unread keys, 460 a model captor's parole and landing; and 448); people and boats (151, with fault 15); the anchor's cable.
+
+**In its walk, from the old gates never played (the owner's decision 2 of 26 December):** a model captain of another ship, seated by the seat hook; the regatta, with a model and with the director above it; one long passage (Funchal to Angra). The rest of the old gates' unplayed steps are struck as overtaken by later play (`docs/dev/M6-CloseOut.md`, `docs/dev/M7b-CloseOut.md`, `docs/dev/M7-CloseOut.md`). Beside the walk, the lead's own measure of six ships against six, which milestone 7's fourth sub-gate asked for and no record shows.
 
 **It is passed when** the owner has fought an action through from sighting to prize, with a warrant officer's station seated, damage control used, a boat sent to take possession, and a model commanding the other ship.
 
 ## Gate 8d: her people and her handling (closes milestone 8)
 
-**In it:** the crew made true (skill, fatigue, morale); fine control of the sails and the gybe (78b); a ship left and taken up again (the rest of package 60); succession (131); the cold; the review of the orders system; the tests' and the boundary's structural work finished.
+**In it:** the crew made true (skill, fatigue, morale); fine control of the sails and the gybe (78b); a ship left and taken up again (the rest of package 60); succession (131); the cold; the review of the orders system; the tests' and the boundary's structural work finished; from milestone 7's list: the helm kept as for headway while she goes astern (14), the studding-sail booms in 32 knots (456) and leeway under reduced sail (457), the last two the physics and so the owner's.
 
 ## Beside the gates
 
-The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut.
+The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut. With them, numbered at the closing of milestones 6 and 7: the roach (461, the view), Brest's reach (463, the chart), the rule for the deep-sea tiles (the chart's depth sweep).
+
+## After milestone 8
+
+Placed at the closing of milestones 6 and 7, so that none is lost: the player's first hours (459 the time's compression, 454 the first passage aback, package 65b, sight across land 78a, the views by what a person knows 99); the world that moves and the career (the rest of 51, a course laid clear of the land 61 with 462 and 464, the news 455, packages 92, 123, 103b and the ship's configuration of 96); milestone 7c, the data made true across the years (with fault 41 and the datum offsets).
 
 ## What is found on the way
 
