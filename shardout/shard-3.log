@@ -1,0 +1,163 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+F....................................................................... [ 76%]
+........................................................................ [ 78%]
+.....................................................F.................. [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____________ test_a_diff_of_her_physics_keys_against_git_shows_none ____________
+[gw2] linux -- Python 3.11.18 /tmp/venv311/bin/python
+
+doc = {'ship': {'name': 'Sherbourne', 'rig': 'cutter', 'era_notes': "H.M. armed cutter Sherbourne (Slade's design, built at ...'area_m2': 34, ...}, {'id': 'fore.staysail', 'class': 'jibheaded', 'stay': 'fore.stay', 'area_m2': 28, ...}, ...], ...}
+
+    def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
+        done = subprocess.run(
+            ["git", "show", f"{BASE}:data/ships/cutter.yaml"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if done.returncode != 0:
+            pytest.skip(f"the base commit {BASE} cannot be read here")
+        filed = yaml.safe_load(done.stdout.decode("utf-8"))
+        hull = {key: v for key, v in doc["hull"].items() if key != "profile"}
+        # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
+        assert (filed["hull"].get("helm"), hull.pop("helm", None)) == HELM_A3
+        assert hull == filed["hull"]
+        assert list(doc["hull"])[:-2] == list(filed["hull"])  # the existing keys keep their order
+        assert list(doc["hull"])[-2:] == ["helm", "profile"]
+        assert list(doc) == list(filed)
+        # of the ship's own keys her source note alone is reworded; and (package 75, SW-4:
+        # Build-Ships.md §8.1, §8.2, §16.1, old beside new) her descriptions land in her own file,
+        # where she had none: the King's cutter's, the index's words, and the table's three new rows of
+        # her hull, each with its fit and roles and no glass words, the one key SW-4 writes
+        assert "descriptions" not in filed["ship"]
+        assert list(doc["ship"]) == [*filed["ship"], "descriptions"]
+        assert {
+            key: (d.get("what"), d["fit"], d["roles"]) for key, d in doc["ship"]["descriptions"].items()
+        } == {
+            "cutter": ("a cutter", "carronades", ["cruiser", "kings-ship"]),
+            "revenue cutter": (None, "long guns", ["revenue"]),
+            "hired armed cutter": (None, "long guns", ["cruiser"]),
+            "coasting cutter": (None, "unarmed", ["merchant"]),
+        }
+        new_keys = ("era_notes", "descriptions")
+        assert {key: v for key, v in doc["ship"].items() if key not in new_keys} == {
+            key: v for key, v in filed["ship"].items() if key != "era_notes"
+        }
+        for section in filed:
+            if section in ("ship", "hull", "armament"):
+                continue
+>           assert doc[section] == filed[section], section
+E           AssertionError: spars
+E           assert [{'id': 'main....0, ...}, ...] == [{'id': 'main....0, ...}, ...]
+E             
+E             At index 0 diff: {'id': 'main.mast', 'class': 'mast', 'x_m': 1.5, 'rake_deg': 5.2, 'height_m': 16.1, 'rating_kn': 202.4, 'lookout_m': 16.1} != {'id': 'main.mast', 'class': 'mast', 'x_m': 1.5, 'rake_deg': 5.2, 'height_m': 16.1, 'rating_kn': 202.4}
+E             Use -v to get more diff
+
+tests/test_hull_cutter.py:467: AssertionError
+_________ test_a_diff_of_her_files_physics_keys_against_git_shows_none _________
+[gw0] linux -- Python 3.11.18 /tmp/venv311/bin/python
+
+doc = {'ship': {'name': 'Éclair', 'rig': 'lugger', 'era_notes': "L'Éclair, a French gun-lugger of the war taken in 1795 and ..., 'mast': 'main.topmast', ...}, {'id': 'jib', 'class': 'jibheaded', 'stay': 'jib.stay', 'area_m2': 32, ...}, ...], ...}
+
+    def test_a_diff_of_her_files_physics_keys_against_git_shows_none(doc):
+        """Everything the physics reads in her file, its spars, sails, lines and every hull key but the
+        profile, as it stood at the commit the step was cut from."""
+        old = _before()
+        if old is None:
+            pytest.skip(f"no git history for {BEFORE} here; HULL_AS_FILED holds the hull's figures")
+        assert "profile" not in old["hull"]
+        hull = {k: v for k, v in doc["hull"].items() if k != "profile"}
+        # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
+        assert (old["hull"].get("helm"), hull.pop("helm", None)) == HELM_A3
+        assert hull == old["hull"]
+        for section in ("spars", "sails", "lines", "groups", "aliases"):
+>           assert doc[section] == old[section], section
+E           AssertionError: spars
+E           assert [{'id': 'fore....6, ...}, ...] == [{'id': 'fore....6, ...}, ...]
+E             
+E             At index 2 diff: {'id': 'main.mast', 'class': 'mast', 'x_m': -0.7, 'rake_deg': 4.8, 'height_m': 18.8, 'rating_kn': 120.6, 'lookout_m': 17.15} != {'id': 'main.mast', 'class': 'mast', 'x_m': -0.7, 'rake_deg': 4.8, 'height_m': 18.8, 'rating_kn': 120.6}
+E             Use -v to get more diff
+
+tests/test_hull_lugger.py:626: AssertionError
+xdist groups: 31 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 347
+============================= slowest 40 durations =============================
+1726.51s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-fake]
+793.27s setup    tests/test_via.py::test_the_frigate_passes_ushant_and_finisterre_on_their_hands_on_the_whole_chart@test_via.py::frigate_via
+454.20s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12]
+445.44s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[convoy-station-rules]
+419.47s call     tests/test_known_truths.py::test_truth_7_559_the_brig_from_gibraltar_heaves_to_off_mogador_by_her_short_book
+411.40s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-20-38]
+399.58s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[errand-rules]
+382.61s call     tests/test_checkpoint.py::test_truth_7_797_every_shipped_scenario_saved_loads_by_its_checkpoint_and_holds_no_path
+347.38s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-25]
+337.04s call     tests/test_observer.py::test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks
+331.57s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[101]
+321.35s call     tests/test_known_truths.py::test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter
+272.99s call     tests/test_known_truths.py::test_truth_7_656_a_far_ship_sent_to_a_position_lies_to_there_until_her_next_order
+272.36s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-12-heading]
+269.39s call     tests/test_date_and_war.py::test_the_date_is_a_reading_in_words_and_closes_every_stations_line
+239.52s call     tests/test_wardroom_doors.py::test_the_rules_based_captain_gives_a_seated_officer_the_deck_and_takes_it_back_to_evade
+237.51s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-20-38]
+183.92s call     tests/test_known_truths.py::test_truth_7_436_every_gun_of_every_file_is_placed_by_the_one_rule_and_the_checker_is_clean
+171.45s setup    tests/test_captain_trials.py::test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns@test_captain_trials.py::station_gale
+149.07s call     tests/test_known_truths.py::test_truth_7_329_the_boat_lost_is_sent_nowhere_manned_by_nobody_and_replaced_at_the_yard
+121.84s call     tests/test_knowledge.py::test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_by_both_roads
+119.77s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_sails_on_for_portsmouth
+115.37s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[checkpoint-a key the door refuses]
+108.23s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-cadiz-ordinary]
+92.67s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[None]
+82.00s call     tests/test_director.py::test_every_world_order_form_has_examples_that_parse_and_that_the_game_performs
+80.33s call     tests/test_director_limits.py::test_what_the_door_performs_is_exactly_what_was_judged_or_nothing
+78.56s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-fake]
+77.67s call     tests/test_prizes.py::test_a_rising_put_down_puts_the_prisoners_in_irons_for_a_day_and_the_odds_rule_holds
+67.38s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[journal]
+64.25s call     tests/test_known_truths.py::test_truth_7b_106_the_business_fisherman_on_the_same_ground_brings_home_the_same_catch@test_known_truths.py::gerrans_seine
+63.09s call     tests/test_captain_trials.py::test_the_players_hand_replays_with_him_aside
+58.39s call     tests/test_mends_126.py::test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the_gale
+57.59s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 working]
+55.22s call     tests/test_boat_names.py::test_a_boat_sent_for_a_visiting_captain_brings_him_and_not_her_own[replayed]
+54.63s call     tests/test_known_truths.py::test_truth_7b_105_the_smacks_seine_fills_her_well_the_catch_sells_at_falmouth_and_spoils_kept@test_known_truths.py::gerrans_seine
+53.35s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[40 miles off-a station]
+52.77s call     tests/test_sail_keys_orders.py::test_a_save_of_ticks_from_before_the_cots_rule_replays_as_it_was_played[transcript]
+52.33s call     tests/test_prize_scenarios.py::test_a_passage_with_the_player_taken_and_the_parole_exchanged_replays_by_both_roads
+48.88s call     tests/test_flag_drawings.py::test_dress_ship_hangs_her_flags_until_undress_ship_sunset_or_the_colours_coming_down
+=========================== short test summary info ============================
+FAILED tests/test_hull_cutter.py::test_a_diff_of_her_physics_keys_against_git_shows_none@test_hull_cutter.py::doc
+FAILED tests/test_hull_lugger.py::test_a_diff_of_her_files_physics_keys_against_git_shows_none@test_hull_lugger.py::doc
+2 failed, 2552 passed in 5690.13s (1:34:50)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 4869 of 16297 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
