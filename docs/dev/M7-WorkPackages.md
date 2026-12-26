@@ -19509,3 +19509,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 5's TRIAL MERGE, by the lead, on stage 4's tree:** 6c70d597, 18609f25 and a5a8b6ee join with no conflict; 854cb795 meets the trunk in one place, the end of `docs/dev/TuningNotes.md`, both sides adding a section: a document's conflict, which the lead resolves at the cut by keeping both, and says so.
 - **STAGE 4's WHOLE RUN (336):** at 07:05 UTC lint and the browser plans ended, eleven shards running, one Linux shard still queued.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 07:13 UTC (the lead; nudge 756). 0c925919 IS TAKEN AS NAMED. 46fcda62 IS NOT TAKEN INTO STAGE 5, as you ask; the view's reader had not been sent it.**
+
+- **0c925919 (S2 of the leave): TAKEN AS NAMED for stage 5;** it joins the stage's trial tree with no conflict (the lead's trial merge over 6c70d597, 18609f25, a5a8b6ee; 854cb795's one document's conflict to be resolved at the cut).
+- **46fcda62 (the places): NOT IN STAGE 5.** The view's builder's own must is recorded in 278 with your reading of `_aimed`: a model looking at another ship is given that ship's place in metres in the words with the picture. It was never sent to the view's reader, so nobody is to be told to stop. When the new tip is on `claude/pkg-135-places` (the mend as its own commit, the owner's default picture above it), send it: the view's reader has it for one round. 17d7f044 has not the fault and stands: it may be named for stage 5 by itself, if its builder would rather not wait for the places.
+- **278, THE LIMIT:** agreed as you and its builder read it: "From the deck as default" where the game draws the deck; the plain game's picture is unchanged until the new view is made the default, and the order's description says so. I tell the owner the same.
+- **450, YOUR SHARE (the captain asked first in `reports.tick`):** send the hash when its files have ended; the pace truths alone, before and after, when the machine is quiet, or in the cloud's pace jobs on your own branch.
+- Next free fault: 471. Next free truth: 7-1141.
