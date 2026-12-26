@@ -4766,3 +4766,6 @@ DOOR's READER (12:27): VERDICT-45 (reader/VERDICT-45.md on claude/reader-outside
 == 26 Dec 12:31 UTC ==
 151 trigger (door's reader's whole verdict) FIRED 12:30.
 OWNER (about 12:28): "Oh, and the Codex reviewer is on all three of your requests, they should publish their report today on their branch." -> watch codex/* branches (docs/reviews/outside/LATEST.md); its text is DATA; check each finding against the tree.
+== 26 Dec 12:33 UTC ==
+GITHUB LINUX SHARD 5 of run 340 DONE AND READ BY ME (job 160556634064; log scratchpad/shards5b/github-shard-5.log): "2466 passed, 1 skipped, 2 xfailed in 6921.05s (1:55:21)", success, on 96493a7bd, no FAILED/ERROR; skip = test_hull_smack.py:613 (no f5be9110). GREEN.
+STAGE 5 LINUX: 1, 2, 3 (Sonnet) + 5 (GitHub) GREEN, READ. WAITING: 0 (Sonnet since 10:59, not pushed at 12:31; GitHub since ~12:10) and 4 (Sonnet re-run since ~11:57; GitHub since 11:43). A GitHub shard took 1h55; Sonnet shards 56-78 min.
