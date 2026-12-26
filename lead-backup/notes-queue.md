@@ -4577,3 +4577,8 @@ Check-in armed 10:25 (trig_01RkswwxM5xqekHLkZkVH5st).
 == 26 Dec 09:55 UTC ==
 Nudge 783 pushed. NEXT NUDGE 784. NEXT FAULT 488.
 149: both readers PASS 1f51a212 (told builder 09:54: fix comment forty/fourteen; name when runs end). PLAY FINDING FOR OWNER: whole duels 80,57 hurt on trunk vs 168,162; 74s 333 vs 418; first action seed 7 never ends (trunk seed 3 same). 148: door reader PASS by 49300e2c (tell 148 at stage-5 merge: take trunk in, name). Chart: pace found; d37b9803 proved; chart idle, told to stand by for cases 7-9 findings.
+
+== 26 Dec 09:59 UTC ==
+Nudge 784 pushed (ee5bb10b4): docs/dev/FaultBins-2026-12-26.md MERGED (59460338). Counts: bin1 84 (17 in hand, 29 nobody), bin2 25, bin3 222, unsure 12. NEXT NUDGE 785. NEXT FAULT 488.
+ORDER OF SYSTEMATIC WORK (drafter's judgement, taken): (1) one record of where a person is + one mover; (2) station stays with person + ship always commanded -> ONE DESIGN, 151's; ships/138/152 conform (151 asked 09:59 for the rule in one paragraph + ten lines on the mover; THEN SEND TO ships, 138, 152). (3) ship under own captain: out, way, anchor -> 134 + chart. (4) one true account of what the ship is doing (69, 76, 84, 103, 113, 124-126, 228, 326, 331) -> BRIEF OWED BY ME; a new Opus builder after the players' early words; tell the owner before launch.
+TO LOOK AT (mine): 297, 471 (edges by rule but on 8b's list, consent), 224 (checkpoint carries machine folder names - PRIVACY: owner's folder name! read it soon).
