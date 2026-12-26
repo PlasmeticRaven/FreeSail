@@ -2569,8 +2569,9 @@ class Dealings:
         if job.kind == "prize_court":
             # the prize court's sentence on a prize lying here (package 74, step 5)
             from freesail.world import prize_court as PC
+            from freesail.world.hulls import world_of
 
-            prize = world.vessels.get(str(job.payload.get("prize") or ""))
+            prize = world_of(world).vessels.get(str(job.payload.get("prize") or ""))
             if prize is not None and not getattr(prize, "done", False):
                 PC.sentence(world, prize, port)
             return
