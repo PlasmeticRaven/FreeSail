@@ -1,0 +1,193 @@
+hold
+
+>>>>> 2220
+tick 2220
+Scenario: The Fly at her anchor (/tmp/claude-0/s/747709406941/scratchpad/pl/fly.n1.yaml).
+She starts at 50° 10' N, 5° 02' W, on the chart of channel-west.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth.
+Other sail on the sea at the start: 1.
+  schooner Fly of britain at 50 09.9 N 5 02.3 W, bound for Falmouth.
+World orders by time: 2.
+  06-10T10:05  ship "Fly": in ordinary at Falmouth
+  06-10T10:35  command: a new command for the master: the schooner "Fly" at Falmouth
+* Forenoon watch, 4 bells (10:00)  The Fly at her anchor. Wind SW, 10 knots, a gentle breeze. Heading SW (225°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing S, distant a mile: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A topsail schooner on the starboard bow, bearing WSW, distant a cable.
+* Forenoon watch, 4 bells (10:00)  The land about Trefusis Point close aboard abeam to starboard, bearing WNW, distant three cables.
+* Forenoon watch, 4 bells (10:00)  Trefusis Point bearing W by N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  Mylor Point bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing SSW, distant a mile.
+  Forenoon watch, 4 bells (10:00)  The glass on the topsail schooner on the starboard bow: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 2220
+  Forenoon watch (10:00)  Stand clear of the cable; stream the buoy! Let go the best bower in seven fathoms; veering to thirty-five fathoms, five times the depth.
+* Forenoon watch (10:00)  The best bower let go in seven fathoms; thirty-five fathoms of cable veered.
+* Forenoon watch (10:01)  A topsail schooner is within hail, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign.
+* Forenoon watch (10:02)  Brought up by the best bower in seven fathoms and a half, thirty-five fathoms of cable; Riding by the best bower, head to wind.
+  Forenoon watch (10:05)  The glass on the topsail schooner on the larboard bow: at anchor.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 2220 ticks to Forenoon watch (10:37).
+> 
+>>>>> go to the boat
+go to the boat
+* Forenoon watch (10:37)  The boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Bowen.
+  Forenoon watch (10:37)  Mr Bowen went aboard the sail.
+> 
+>>>>> come alongside the Fly
+come alongside the Fly
+  Forenoon watch (10:37)  Order: come alongside the Fly.
+  Forenoon watch (10:37)  Pulling for the Fly, two cables off; alongside, Mr Bowen goes aboard her.
+> 
+>>>>> 900
+tick 900
+  Forenoon watch (10:37)  Leeway 2° to starboard.
+* Forenoon watch (10:38)  Sail ho! A cutter right astern, bearing NNW, distant a cable.
+* Forenoon watch (10:38)  Sail ho! A topsail schooner right ahead, bearing S by E, distant a cable.
+  Forenoon watch (10:38)  The glass on the cutter right astern: at anchor.
+  Forenoon watch (10:38)  The glass on the topsail schooner right ahead: at anchor.
+  Forenoon watch (10:38)  Leeway nil.
+  Forenoon watch (10:40)  Mr Bowen went aboard the Fly.
+* Forenoon watch (10:40)  The Sherbourne's boat alongside the Fly; Mr Bowen went aboard her, the boat lying on her oars alongside.
+  Forenoon watch (10:40)  Standing order 'tend the sheets': order not carried out ('trim the sheets'): She is at anchor; 'trim the sheets' must wait till she weighs.
+  Forenoon watch (10:40)  By standing order 'bearings': taking a bearing of the land.
+  Forenoon watch (10:40)  Trefusis Point bore NW by W, six cables by estimation: the account moved three cables to the S.
+  Forenoon watch (10:40)  By standing order 'bearings': taking a fix.
+  Forenoon watch (10:40)  Fixed by cross bearings: Mylor Point N by E, Falmouth WSW, St Anthony's Head SSE; the lines met within five cables. 50° 10' N, 5° 02' W by the fix, good to three cables, the fix the poorer figure; the account kept, within a cable of it.
+  Forenoon watch (10:40)  Standing orders 'bearings' and 'pilot water' (both the captain's) give contrary orders on the reckoning; the later stands.
+  Forenoon watch (10:40)  Standing orders 'bearings' and 'pilot water' (both the captain's) give contrary orders on the reckoning; the later stands.
+  Forenoon watch (10:40)  By standing order 'pilot water': taking a bearing of the land.
+  Forenoon watch (10:40)  Trefusis Point bore NW by W, six cables by estimation: the account kept.
+  Forenoon watch (10:40)  By standing order 'pilot water': taking a fix.
+  Forenoon watch (10:40)  Fixed by cross bearings: Mylor Point NNE, Falmouth W by S, St Anthony's Head SSE; the lines met within six cables. 50° 10' N, 5° 02' W by the fix, good to three cables, the fix the poorer figure; the account kept, within half a cable of it.
+  Forenoon watch (10:40)  By standing order 'the lead in pilot water': heaving the lead.
+  Forenoon watch (10:40)  The book 'on passage' unloaded: trim to the course, trim on a shift, tend the sheets, bearings, pilot water, the lead in pilot water, the anchorage, shorten sail for weather, the pilot boards, the pilot aboard, the pilot put off, the pilot off, under way again.
+* Forenoon watch (10:40)  Mr Hussey: in port (bound for Falmouth).
+  Forenoon watch (10:40)  A hand into the chains with the lead.
+  Forenoon watch (10:40)  Steady on SW (225°).
+* Forenoon watch (10:41)  Quarter less six; good holding ground. The account kept.
+Advanced 900 ticks to Forenoon watch (10:52).
+> 
+>>>>> where am I
+where am I
+  Forenoon watch (10:52)  Where am i: aboard the Fly, on the quarterdeck, a visitor, of the Sherbourne.
+> 
+>>>>> take command of her
+take command of her
+* Forenoon watch (10:52)  Mr Hussey gives up her command to Mr Bowen, and his book 'in port' is struck.
+  Forenoon watch (10:52)  The captain's station is bound (Mr Bowen).
+  Forenoon watch (10:52)  Order: take command of her.
+  Forenoon watch (10:52)  Mr Bowen takes command of the Fly; the Sherbourne is laid up at Falmouth.
+> 
+>>>>> 1800
+tick 1800
+  Forenoon watch (10:54)  The boat on the starboard quarter is out of sight.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 1800 ticks to Forenoon watch (11:22).
+> 
+>>>>> the ground tackle
+the ground tackle
+  Forenoon watch (11:22)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: down, 72 fathoms out.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> the position
+the position
+  Forenoon watch (11:22)  The reckoning: 50° 10' N, 5° 02' W by account; the tide allowed: none while she rides at anchor.
+> 
+>>>>> 3600
+tick 3600
+  Forenoon watch, 7 bells (11:30)  7 bells.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch, 8 bells (12:00)  8 bells.
+Advanced 3600 ticks to Afternoon watch (12:22).
+> 
+>>>>> the ground tackle
+the ground tackle
+  Afternoon watch (12:22)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: down, 72 fathoms out.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> the position
+the position
+  Afternoon watch (12:22)  The reckoning: 50° 10' N, 5° 02' W by account; the tide allowed: none while she rides at anchor.
+> 
+>>>>> weigh
+weigh
+  Afternoon watch (12:22)  Order: weigh.
+> 
+>>>>> 2400
+tick 2400
+* Afternoon watch (12:22)  All hands! (to weigh anchor)
+  Afternoon watch (12:23)  All hands on deck.
+  Afternoon watch (12:29)  Mr Hussey came on deck, the day's work done.
+  Afternoon watch, 1 bell (12:30)  1 bell.
+  Afternoon watch (12:36)  The cable is up and down.
+* Afternoon watch (12:37)  The best bower is aweigh.
+  Afternoon watch (12:37)  Leeway 11° to larboard.
+  Afternoon watch (12:38)  The best bower up to the bows; avast heaving, pawl the capstan. Hook the cat.
+* Afternoon watch (12:44)  The best bower catted and fished; she is under way.
+  Afternoon watch (12:44)  Piped down; the larboard watch has the deck.
+* Afternoon watch (12:49)  Mylor Point bearing N by E, steady and closing: distant seven cables.
+* Afternoon watch (12:52)  Land right astern, four cables: she is setting down on it.
+  Afternoon watch (12:55)  Rame Head bearing E by N, distant nine leagues.
+  Afternoon watch, 2 bells (13:00)  2 bells.
+Advanced 2400 ticks to Afternoon watch (13:02).
+> 
+>>>>> the ground tackle
+the ground tackle
+  Afternoon watch (13:02)  The best bower, 11 cwt, 240 fathoms of 12-inch cable: at the bows.
+The small bower, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The sheet anchor, 11 cwt, 120 fathoms of 12-inch cable: at the bows.
+The stream anchor, 3 cwt, 120 fathoms of 8-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 6-inch cable: at the bows.
+> 
+>>>>> set plain sail
+set plain sail
+  Afternoon watch (13:02)  Order: set plain sail.
+> 
+>>>>> 900
+tick 900
+  Afternoon watch (13:02)  Hands to the foresail halyards and outhaul.
+  Afternoon watch (13:02)  Hands to the mainsail halyards and outhaul.
+* Afternoon watch (13:02)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Afternoon watch (13:02)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  Afternoon watch (13:02)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  Afternoon watch (13:02)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  Afternoon watch (13:03)  Cast off the gaskets and cleared away the brails of the foresail.
+  Afternoon watch (13:03)  Cast off the gaskets and cleared away the brails of the mainsail.
+! Afternoon watch (13:05)  Land close right astern, a cable! She will be on it in two minutes.
+* Afternoon watch (13:05)  Set the foresail.
+  Afternoon watch (13:05)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  Afternoon watch (13:05)  Hands aloft to loose the fore topsail.
+* Afternoon watch (13:05)  Her sails aback; she had no way on to lose.
+  Afternoon watch (13:06)  Laid aloft and loosed the fore topsail.
+* Afternoon watch (13:07)  Sail ho! A cutter standing out from the land on the larboard bow, bearing S by W, distant three miles.
+* Afternoon watch (13:07)  Set the mainsail.
+  Afternoon watch (13:07)  Only six hands to the fore topgallant; the rest are setting the fore topsail.
+  Afternoon watch (13:07)  Hands aloft to loose the fore topgallant.
+  Afternoon watch (13:07)  Only four hands to the fore staysail; the rest are setting the fore topsail and the fore topgallant.
+  Afternoon watch (13:07)  Clear away the fore staysail; man the halyards.
+! Afternoon watch (13:07)  She has taken the ground aft, on mud: one fathom and a half of water by the chart, and she draws 11 feet; she struck at two knots, heeling 0 degrees, the tide rising.
+* Afternoon watch (13:07)  She took the ground on the flood; the master thinks she will float as it makes.
+* Afternoon watch (13:10)  Set the fore topsail.
+  Afternoon watch (13:10)  Clear away the jib; man the halyards.
+* Afternoon watch (13:10)  Fore topsail taken aback.
+  Afternoon watch (13:11)  Laid aloft and loosed the fore topgallant.
+* Afternoon watch (13:12)  Set the jib.
+* Afternoon watch (13:12)  Set the fore staysail.
+Advanced 900 ticks to Afternoon watch (13:17).
+> 
+>>>>> the position
+the position
+  Afternoon watch (13:17)  The reckoning: 50° 10' N, 5° 02' W by account; the tide allowed: none while she rides at anchor.
+> quit

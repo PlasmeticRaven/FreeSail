@@ -1,0 +1,133 @@
+hold
+
+>>>>> 60
+tick 60
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 60
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+Advanced 60 ticks to Morning watch (05:01).
+> 
+>>>>> where is the Raven
+where is the Raven
+  Morning watch (05:01)  Order not carried out ('where is the Raven'): Nobody aboard answers to 'the Raven', and the chart has no mark of that name; 'the people' lists the people.
+> 
+>>>>> 7200
+tick 7200
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+  Morning watch (05:09)  Pitching a little.
+  Morning watch, 3 bells (05:30)  3 bells.
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+* Morning watch (05:59)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+  Morning watch, 5 bells (06:30)  5 bells.
+  Morning watch (06:51)  A gust: 17 knots, the mean 13.
+  Morning watch (06:52)  A gust: 17 knots, the mean 14.
+  Morning watch (06:59)  A gust: 16 knots, the mean 14.
+  Morning watch, 6 bells (07:00)  Clear, fine; the glass 30.19; a moderate sea, pitching a little.
+  Morning watch, 6 bells (07:00)  6 bells.
+Advanced 7200 ticks to Morning watch (07:01).
+> 
+>>>>> the Raven
+the Raven
+  Morning watch (07:01)  Order not carried out ('the Raven'): 'the raven' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> 
+>>>>> where is the Raven
+where is the Raven
+  Morning watch (07:01)  Order not carried out ('where is the Raven'): Nobody aboard answers to 'the Raven', and the chart has no mark of that name; 'the people' lists the people.
+> 
+>>>>> send the boat to the Raven with Mr Pearce
+send the boat to the Raven with Mr Pearce
+  Morning watch (07:01)  Order not carried out ('send the boat to the Raven with Mr Pearce'): The Raven is three miles and a half off, beyond a boat's pull (1 mile); close her first.
+> 
+>>>>> 1800
+tick 1800
+  Morning watch (07:16)  A gust: 16 knots, the mean 13.
+  Morning watch (07:24)  A gust: 17 knots, the mean 14.
+  Morning watch (07:29)  A gust: 19 knots, the mean 15.
+  Morning watch, 7 bells (07:30)  7 bells.
+Advanced 1800 ticks to Morning watch (07:31).
+> 
+>>>>> where is Mr Pearce
+where is Mr Pearce
+  Morning watch (07:31)  Where is Mr Pearce: Mr Pearce, on the quarterdeck.
+> 
+>>>>> send the boat to the Raven for Mr Pearce
+send the boat to the Raven for Mr Pearce
+  Morning watch (07:31)  Order not carried out ('send the boat to the Raven for Mr Pearce'): The Raven is four miles off, beyond a boat's pull (1 mile); close her first.
+> 
+>>>>> 1800
+tick 1800
+  Morning watch (07:32)  A gust: 19 knots, the mean 15.
+  Forenoon watch, 8 bells (08:00)  Clear, fine; the glass 30.20, steady since the morning watch; a moderate sea, pitching a little.
+  Forenoon watch, 8 bells (08:00)  Eight bells. The starboard watch relieved the deck.
+  Forenoon watch, 8 bells (08:00)  8 bells.
+  Forenoon watch (08:00)  A gust: 16 knots, the mean 14.
+Advanced 1800 ticks to Forenoon watch (08:01).
+> 
+>>>>> where is Mr Pearce
+where is Mr Pearce
+  Forenoon watch (08:01)  Where is Mr Pearce: Mr Pearce, on the quarterdeck.
+> 
+>>>>> make the signal to weigh
+make the signal to weigh
+  Forenoon watch (08:01)  Order: make the signal to weigh.
+  Forenoon watch (08:01)  Bend on the signal: No. 158, weigh (No. 158, weigh, the British numerary book; a minute to run it up).
+> 
+>>>>> 1800
+tick 1800
+  Forenoon watch (08:01)  Bend on the signal: No. 158, weigh.
+* Forenoon watch (08:02)  The signal is up: No. 158, weigh.
+  Forenoon watch (08:25)  A gust: 15 knots, the mean 12.
+  Forenoon watch (08:28)  A gust: 15 knots, the mean 12.
+  Forenoon watch, 1 bell (08:30)  1 bell.
+Advanced 1800 ticks to Forenoon watch (08:31).
+> 
+>>>>> the Raven
+the Raven
+  Forenoon watch (08:31)  Order not carried out ('the Raven'): 'the raven' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> 
+>>>>> 1800
+tick 1800
+  Forenoon watch (08:32)  A gust: 16 knots, the mean 13.
+  Forenoon watch, 2 bells (09:00)  Clear, fine; the glass 30.19; a moderate sea, pitching a little.
+  Forenoon watch, 2 bells (09:00)  2 bells.
+Advanced 1800 ticks to Forenoon watch (09:01).
+> 
+>>>>> the Raven
+the Raven
+  Forenoon watch (09:01)  Order not carried out ('the Raven'): 'the raven' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+> quit

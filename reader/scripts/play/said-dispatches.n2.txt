@@ -1,0 +1,81 @@
+hold
+
+>>>>> 20
+tick 20
+Scenario: The dispatches, Falmouth to Plymouth (data/scenarios/dispatches-falmouth.yaml).
+She starts at 50° 10' N, 5° 02' W, on the chart of channel-west.
+The weather: From SW, 15 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, veering 1 point and freshening;
+  From SW by W, 17 knots (a fresh breeze) at 14:00 on 12 June, veering 2 points and easing;
+  to W by S, 12 knots (a moderate breeze) at 00:00 on 13 June.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The purse holds £400.
+A thing: a sealed packet, in the captain's keeping, from the Custom House.
+The ports: falmouth, plymouth.
+  The far-detail guard: Endeavour (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Prosperous (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Ann (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  Morning watch, 2 bells (05:00)  The director's station is bound (nobody named).
+* Morning watch, 2 bells (05:00)  The dispatches, Falmouth to Plymouth. Wind SW, 15 knots, a moderate breeze. Heading S by W (190°).
+* Morning watch, 2 bells (05:00)  The land about Trefusis Point close aboard abeam to larboard, bearing ESE, distant three cables.
+* Morning watch, 2 bells (05:00)  Trefusis Point bearing WNW, distant five cables.
+* Morning watch, 2 bells (05:00)  Pendennis Point bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  Mylor Point bearing N by E, distant a mile.
+* Morning watch, 2 bells (05:00)  Falmouth bearing WSW, distant a mile.
+* Morning watch, 2 bells (05:00)  St Anthony's Head bearing SE by S, distant two miles.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 20
+* Morning watch (05:00)  Mr Bowen has the ship, to trade copper ore from Falmouth to Plymouth; any order of yours takes her from him, and 'captain: carry on' gives her back.
+Advanced 20 ticks to Morning watch (05:00).
+> 
+>>>>> steer south
+steer south
+  Morning watch (05:00)  Order: steer south.
+* Morning watch (05:00)  Mr Bowen stands aside at your order ('steer south'); the deck is yours; 'captain: carry on' gives her back to him.
+  Morning watch (05:00)  Helm ordered: steer S (180°); S (180°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by.
+> 
+>>>>> 400
+tick 400
+* Morning watch (05:04)  Two minutes in irons, going astern, and she will not pay off: box her off!
+* Morning watch (05:04)  All hands! (to box off)
+  Morning watch (05:04)  Keep the helm a-lee.
+  Morning watch (05:04)  Box her off!
+  Morning watch (05:05)  Her head falls off.
+  Morning watch (05:05)  Her after sails take; keep her full and by.
+  Morning watch (05:05)  All hands on deck.
+* Morning watch (05:06)  Boxed her off; trimmed on the starboard tack, full and by.
+  Morning watch (05:06)  Piped down; the larboard watch has the deck.
+  Morning watch (05:06)  Leeway 28° to larboard.
+Advanced 400 ticks to Morning watch (05:07).
+> 
+>>>>> 1200
+tick 1200
+  Morning watch (05:07)  Leeway 12° to larboard.
+  Morning watch (05:08)  By the master's tide the ebb makes: allowing a knot and a half to the S by W.
+  Morning watch (05:08)  Leeway 16° to larboard.
+  Morning watch (05:09)  Leeway 22° to larboard.
+  Morning watch (05:10)  Leeway 24° to larboard.
+  Morning watch (05:11)  Leeway 18° to larboard.
+  Morning watch (05:12)  Leeway 20° to larboard.
+  Morning watch (05:13)  Leeway 24° to larboard.
+  Morning watch (05:14)  Leeway 22° to larboard.
+  Morning watch (05:15)  Leeway 19° to larboard.
+  Morning watch (05:16)  Leeway 21° to larboard.
+  Morning watch (05:17)  Leeway 24° to larboard.
+  Morning watch (05:18)  Leeway 21° to larboard.
+  Morning watch (05:19)  Leeway 20° to larboard.
+  Morning watch (05:20)  Leeway 23° to larboard.
+  Morning watch (05:21)  Leeway 22° to larboard.
+* Morning watch (05:22)  Land right ahead, a cable: she is standing into it.
+  Morning watch (05:22)  Leeway 19° to larboard.
+  Morning watch (05:23)  Leeway 20° to larboard.
+  Morning watch (05:24)  Leeway 23° to larboard.
+  Morning watch (05:25)  Leeway 22° to larboard.
+  Morning watch (05:26)  Leeway 19° to larboard.
+! Morning watch (05:27)  Land close ahead, fine on the larboard bow, a cable! She will be on it in three minutes.
+Advanced 1200 ticks to Morning watch (05:27).
+> quit

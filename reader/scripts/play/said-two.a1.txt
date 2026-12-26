@@ -1,0 +1,100 @@
+hold
+
+>>>>> 120
+tick 120
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: at anchor.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 120
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, at anchor; British colours, the red ensign.
+Advanced 120 ticks to Morning watch (05:02).
+> 
+>>>>> send the boat to the Raven with Mr Pearce
+send the boat to the Raven with Mr Pearce
+* Morning watch (05:02)  The launch away for the Raven with Mr Pearce; alongside her in some 8 minutes, back in some 20.
+  Morning watch (05:02)  Order: send the boat to the Raven with Mr Pearce.
+> 
+>>>>> 30
+tick 30
+Advanced 30 ticks to Morning watch (05:02).
+> 
+>>>>> make the signal for a boat
+make the signal for a boat
+  Morning watch (05:02)  Order not carried out ('make the signal for a boat'): 'for a boat' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', 'make the signal: enemy in sight bearing NW', 'make the signal No. 16').
+> 
+>>>>> 60
+tick 60
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 60 ticks to Morning watch (05:03).
+> 
+>>>>> hail the Raven: send a boat
+hail the Raven: send a boat
+* Morning watch (05:03)  Hailed a cutter by the trumpet: 'send a boat'.
+* Morning watch (05:03)  A cutter answers the hail: 'Aye aye: heaving to.'.
+  Morning watch (05:03)  Order: hail the Raven: send a boat.
+  Morning watch (05:03)  Hailed a cutter by the trumpet: 'send a boat'. A cutter answers: 'Aye aye: heaving to.'
+> 
+>>>>> 2400
+tick 2400
+  Morning watch (05:09)  Pitching a little.
+  Morning watch (05:09)  The launch alongside the Raven.
+  Morning watch (05:09)  Mr Pearce went aboard the Raven.
+* Morning watch (05:22)  The launch alongside from the Raven and hoisted in.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 2400 ticks to Morning watch (05:43).
+> 
+>>>>> where is Mr Pearce
+where is Mr Pearce
+  Morning watch (05:43)  Where is Mr Pearce: Mr Pearce, on the quarterdeck.
+> 
+>>>>> send the boat to the Raven for Mr Pearce
+send the boat to the Raven for Mr Pearce
+* Morning watch (05:43)  The launch away for the Raven, for Mr Pearce; alongside her in some 8 minutes, back in some 20.
+  Morning watch (05:43)  Order: send the boat to the Raven for Mr Pearce.
+> 
+>>>>> 1800
+tick 1800
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:51)  The launch alongside the Raven.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+* Morning watch (05:59)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+* Morning watch (06:03)  The launch alongside from the Raven and hoisted in.
+  Morning watch (06:03)  Mr Pearce came aboard from the boat.
+Advanced 1800 ticks to Morning watch (06:13).
+> 
+>>>>> where is Mr Pearce
+where is Mr Pearce
+  Morning watch (06:13)  Where is Mr Pearce: Mr Pearce, on the deck.
+> quit

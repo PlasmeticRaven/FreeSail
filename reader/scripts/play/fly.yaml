@@ -1,0 +1,22 @@
+name: The Fly at her anchor
+seed: 7
+start: 1805-06-10T10:00
+position: {lat_deg: 50.1655, lon_deg: -5.0360}
+region: channel-west
+nation: britain
+ship:
+  file: DIR/data/ships/cutter.yaml
+  name: Sherbourne
+  heading_deg: 225
+wind: {from_deg: 225, knots: 10, gustiness: 0.0, variability: 0.0}
+papers:
+  chart: {year: 1804}
+  almanac: 1805
+ports: [falmouth, plymouth]
+ships:
+  - {id: fly, description: schooner, name: Fly, nation: britain, position: 50 09.9 N 5 02.3 W, goal: "bound for Falmouth", intent: "bound for Falmouth"}
+world_orders:
+  - {at: 1805-06-10T10:05, order: 'ship "Fly": in ordinary at Falmouth'}
+  - {at: 1805-06-10T10:35, order: 'command: a new command for the master: the schooner "Fly" at Falmouth'}
+orders:
+  - let go the best bower
