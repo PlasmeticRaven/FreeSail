@@ -4562,3 +4562,14 @@ Ships told (nudge 781): mend b032062e vs bc9255de (7-901, 7-905 g), one new tip 
 151 (09:21): Rover = prisoners' own coast (my ruling stands); no boat landing on a coast in game; RELEASE_ASKED_WORDS revised -> OWED TO OWNER (with RELEASED_ON_PAROLE_WORDS). 151 is building road A now.
 148: 49300e2c -> door's reader (09:37) one delta 51448efb..49300e2c.
 Lookouts: ships put the choice to the owner directly (four biggest up one mast vs all seven as they are) -> V-g68.
+
+== 26 Dec 09:51 UTC ==
+Nudge 782 pushed (10f971778): StandardCases.md + rule 10. NEXT NUDGE 783. NEXT FAULT 488. NEXT TRUTH 7-1151.
+OWNER (about 09:43) APPROVED the four changes + asked: a reader PLAYS the standard cases TODAY, bucketed list; and real playtests besides the owner incl. seated models (PLAN OWED: a real model seated only on owner's sign-in).
+LAUNCHED 09:47 (Opus 5.6): PLAYER A = session_01XooV47AHA1ea39BJbbwi5r (cases 1-6, 14-17; claude/reader-standard-cases-a); PLAYER B = session_01XooV47VCCVYsvtiVrHAo81 (cases 7-13, 18-20; claude/reader-standard-cases-b). Early words due ~11:20.
+RE-SORT: index's drafter (session_01XooV49c51AgGTcden3a3Wh) asked 09:50 -> docs/dev/FaultBins-2026-12-26.md on claude/closeout-fault-index.
+151 told 09:50: one mover + cases 1-6,16,17 first (each an end-to-end scripted test); taking/road A/landed/487 after; ten lines on the mover owed.
+138 told 09:51: pass ships' mended scene f495685f (7-901, 7-905 g); re-tip waits for ships' NEW tip.
+STAGE 5 (seven pieces): WHOLE RUN 340 = 51930004420 on claude/trial-10 at 96493a7bd5285a13c3ea2e874e050b3cbbede066 (tree 7fbe206f), dispatched 09:44:44. Local early-warning run: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5b-changed-files.log.
+Ships (09:47): the failing scene leaned on 442; tests-only mend f495685f above 2f556582; ships now runs 1,091 slow tests never run with its piece, then fast tier, then known truths on the join; names a tip for next stage only after.
+Check-in armed 10:25 (trig_01RkswwxM5xqekHLkZkVH5st).
