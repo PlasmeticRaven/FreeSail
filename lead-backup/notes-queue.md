@@ -4623,3 +4623,8 @@ Owner's 10:28 words now in CarriedForward. NEXT NUDGE 793. NEXT FAULT 489.
 Ships (10:32): captain-away piece CONFORMS to 151's rule; two extras (kept as he left her; said in captain's name) -> 151. Fault 488 BUILT one commit above item 8 (neither sent); opening line approved as it reads. 1,035/1,091 none failed. Order in crews.py: item 8, 488, then 151's H5.
 Nudge 793 pushed. NEXT NUDGE 794. NEXT FAULT 489.
 Triggers: 138 trig_01W7pE9gw3prSB3N91JKMzFU (stamped 10:34), 152 trig_01HRx7Pn7hrsbNZkrBTsgmkH (10:34), 151 reworded (10:35); first 151 version trig_01NFCJCgRajKkUPYacUv62Sv DISABLED (it called 'kept as he left her' the owner's ruling, unread).
+== 26 Dec 10:37 UTC ==
+Triggers FIRED 10:35: 138 (rule paragraph, who-has-the-ship, five lines), 152 (rule paragraph, five lines), 151 (ships' two extras).
+Ships (10:35): two facts right, plus "AND HAS THE DECK"; marks written in 4 places by hand (harness.py x2, movement.py, prizes.py), read in 15 (6 files); SMALL HASH after captain-away piece AND after 151's H2 -> YES (nudge 794). Its machine lost 3 test workers 10:25-10:32 (11 going beside owner's game) -> one run at a time. Item 8 = d5307c255 not pushed -> told to PUSH; no whole run now. 488 one commit above.
+Nudge 794 pushed. NEXT NUDGE 795. NEXT FAULT 489.
+OWNER's LIST so far: AGREED & scheduled: 151's H1-H5; ships' item 8; 488; marks worked out (ships, after H2). NOT BEGUN, size asked: Captain/FarCaptain one set of decisions. OWNER DECIDES: pinned days by digest -> orders+events by tick/kind/actor.
