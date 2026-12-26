@@ -203,7 +203,7 @@
 | 164 | one prompt holds every ship's captain | OPEN | package 138 | 8c | RULED as proposed | entry says |
 | 165 | person "in the boat" in cabin | OPEN | nobody (the world's orders) | 8c | RULED as proposed | entry says |
 | 166 | work-in-hand reading never changes | OPEN | package 139 | 8d | RULED as proposed | entry says |
-| 167 | officer cannot command his launch | IN HAND: d0947089 with two musts mended above it (139ad663, passed by the ships session; 5164012b, with the officer's reader); not merged | package 151 | 8c |  | entry says |
+| 167 | officer cannot command his launch | IN HAND: d0947089 with 139ad663 and 5164012b (tip f9293e62), passed by both readers 26 December; to be joined with the trunk after stage 5; not merged | package 151 | 8c |  | entry says |
 | 168 | planner goes between two marks | MENDED: 834c1245, merged | package 134 | none given |  | entry says |
 | 169 | withdrawal waits behind a held call | MENDED: 4f2b537a, merged | package 148 | none given |  | git log |
 | 170 | one passage in five is refused | OPEN | package 134 (passage-finding) | later |  | entry says |
@@ -508,7 +508,7 @@
 | 469 | word from the boat stands by checkpoint | OPEN | nobody | later |  | entry says (added by the lead, 26 December) |
 | 470 | start form's hint untrue of saves | OPEN | ships session | beside the gates |  | entry says (added by the lead, 26 December) |
 | 471 | unreadable consent record counts as none | OPEN | package 148, after 261 | 8b |  | entry says (added by the lead, 26 December) |
-| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089 and again in 5164012b (a consort's boat), with its reader; not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089 and 5164012b, passed by its reader 26 December; not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
 | 473 | no water, bread or rest in a boat | OPEN | package 151, with its step 5 | 8c |  | entry says (added by the lead, 26 December) |
 | 474 | model captain's boat does not know her own ship by name | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |
 | 475 | `go ashore` in the boat: "the master does not leave the ship" | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |

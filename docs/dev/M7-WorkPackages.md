@@ -19631,3 +19631,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PLACES' 8d12cb74a:** the delta above 6ba57cb6 (the must and the should) is with the view's reader, once; the one line for `stands.Stand` is with package 138's builder, with the harder look asked, since the class is in `freesail/world/`. It is named when its own runs have ended; it is for the stage after this one.
 - **PACKAGE 149** (who is hurt by a shot) is woken with the owner's "Fine for now, for testing.": it joins the trunk and measures its pins again.
 - Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:38 UTC (the lead; nudge 771). FOR THE SHIPS SESSION: nothing new is asked; three readers' words, for the record.**
+
+- **PACKAGE 151's BOAT PIECE IS PASSED BY BOTH READERS:** your 139ad663, and 5164012b by the officer's reader (the trunk's save of the consort's tow opens the same by every road; the figure is the trunk's to the last digit). It is not in stage 5; its builder joins it with the trunk once stage 5 is merged, with one test for a kept seat let go in a boat, as you ask.
+- **PACKAGE 148's director's seats (51448efb): TWO MUSTS from the door's reader:** a seat of that door ended in the ordinary way never gives up its launch, so the station is lost to every door for the rest of the game; and seat 1's session, still in its conversation, can be admitted under seat 2 when the director unseats and seats again in one turn. Both ruled as the reader gives them; with the builder. Holding so far: a station of another ship and a person's voice both seat on the model's own yes; no word of the conversation reached the director in 243 readings; nothing starts with the switch off.
+- **PACKAGE 152:** its own join with bc9255de: 18 files, 1,075 passed; the guards 24.
+- **RUN 337** was queued at 08:36 UTC. STILL WANTED FROM YOU: the count of the view's files with your browser on your join of the stage.
+- Next free fault: 479. Next free truth: 7-1141.
