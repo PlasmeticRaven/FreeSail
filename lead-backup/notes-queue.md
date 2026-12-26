@@ -4573,3 +4573,7 @@ RE-SORT: index's drafter (session_01XooV49c51AgGTcden3a3Wh) asked 09:50 -> docs/
 STAGE 5 (seven pieces): WHOLE RUN 340 = 51930004420 on claude/trial-10 at 96493a7bd5285a13c3ea2e874e050b3cbbede066 (tree 7fbe206f), dispatched 09:44:44. Local early-warning run: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5b-changed-files.log.
 Ships (09:47): the failing scene leaned on 442; tests-only mend f495685f above 2f556582; ships now runs 1,091 slow tests never run with its piece, then fast tier, then known truths on the join; names a tip for next stage only after.
 Check-in armed 10:25 (trig_01RkswwxM5xqekHLkZkVH5st).
+
+== 26 Dec 09:55 UTC ==
+Nudge 783 pushed. NEXT NUDGE 784. NEXT FAULT 488.
+149: both readers PASS 1f51a212 (told builder 09:54: fix comment forty/fourteen; name when runs end). PLAY FINDING FOR OWNER: whole duels 80,57 hurt on trunk vs 168,162; 74s 333 vs 418; first action seed 7 never ends (trunk seed 3 same). 148: door reader PASS by 49300e2c (tell 148 at stage-5 merge: take trunk in, name). Chart: pace found; d37b9803 proved; chart idle, told to stand by for cases 7-9 findings.
