@@ -606,14 +606,21 @@ class Registry:
         self.companies[hid] = company
         return self.by_home[hid]
 
-    def unregister(self, hull_id: str) -> None:
+    def unregister(self, hull_id: str, keep: Any = ()) -> None:
         """A hull gone (her World dropped at the demotion): her persons out of the registry
-        with the things they keep and the things lying in her."""
+        with the things they keep and the things lying in her. `keep`: those of her company
+        who were not in her when she went (aboard another ship, ashore, in a boat), who are
+        somebody still and stay in the registry under her id, a ship that is no more (package
+        151, step 1; the brief's point 1: a captain aboard another ship when his own went down
+        was in no list after)."""
         persons = self.by_home.pop(hull_id, [])
         self.companies.pop(hull_id, None)
         if hull_id in self.hulls:
             self.hulls.remove(hull_id)
-        ids = {p.id for p in persons}
+        kept = [p for p in persons if any(p is k for k in keep)]
+        if kept:
+            self.by_home[hull_id] = kept  # in `persons()` still, of a hull that is gone
+        ids = {p.id for p in persons if not any(p is k for k in kept)}
         self.things = [
             t
             for t in self.things
@@ -829,9 +836,10 @@ class People:
         self._build()
         return self.registry.persons()
 
-    def discharge(self) -> None:
-        """This hull's persons and things out of the registry (her World dropped)."""
-        self.registry.unregister(self.hull_id)
+    def discharge(self, keep: Any = ()) -> None:
+        """This hull's persons and things out of the registry (her World dropped), but those
+        of her company who were not in her (`Registry.unregister`)."""
+        self.registry.unregister(self.hull_id, keep)
 
     # -- building -------------------------------------------------------------------
 

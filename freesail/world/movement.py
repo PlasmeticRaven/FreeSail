@@ -1138,6 +1138,14 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
             # own ship lies within a boat's pull; else the words say the way
             home = hull_of(world, home_id)
             if home is None:
+                lost = lost_ship(world, home_id)
+                if lost is not None:
+                    raise OrderError(
+                        f"You are aboard the {bare_name(hull_of(world, person.hull))}, and "
+                        f"your own ship, the {lost['name']}, {lost['how']}: there is no ship "
+                        "of yours to go back to. Whoever has you aboard may land you ('go "
+                        "ashore' where she lies in a port) or carry you where he is bound."
+                    )
                 raise OrderError(
                     f"You are aboard the {hull_name(hull_of(world, person.hull))}; your own "
                     "ship has no hull on this sea to go back to."
@@ -1208,6 +1216,84 @@ def _home_in_the_boat(world: Any, boat: Any, person: Any) -> tuple[str, str, dic
         raise OrderError(f"You are in {hull_name(boat)}, and she is not your own ship's boat.")
     text = boats.come_alongside(_game(world), boat, "")
     return "boat.alongside", text, {"boat": str(boat.id), "people": [person.id]}
+
+
+# WHAT A MODEL IS TOLD WHEN ITS PERSON's OWN SHIP IS LOST WHILE HE IS OUT OF HER, and when its
+# person is lost with the ship he is in (carried fault 216; the owner, 26 December 2026: "the
+# station staying with the person with it, the station only ending if the person dies"). THE
+# WORDS AT A PERSON's DEATH ARE THE OWNER's TO SETTLE, and both are kept here in one place: the
+# builder's proposal, put to the owner through the lead before any play copy has them.
+SHIP_LOST_WORDS = (
+    "Your own ship, the {ship}, {how}. You were not in her: you are {where}, and your station "
+    "is yours still, where you are. You have no ship to go back to; whoever has you aboard "
+    "may land you or carry you where he is bound."
+)
+LOST_WITH_HER_WORDS = (
+    "the {ship} {how} with {person} in her, and he is lost with her: a station ends when its "
+    "person dies, and only then"
+)
+LOST_SHIPS_KEY = "lost_ships"  # on the registry: {her id: {"name", "tick", "how"}}
+
+
+def lost_ship(world: Any, hull_id: str) -> dict[str, Any] | None:
+    """What is kept of a ship that is no more, for the people of hers who are somebody still:
+    her name, when and how she went. None for a hull that is on the sea, or was never one."""
+    registry = getattr(_game(world), "registry", None)
+    table = getattr(registry, "__dict__", {}).get(LOST_SHIPS_KEY) or {}
+    return table.get(str(hull_id or ""))
+
+
+def at_her_end(world: Any, vessel: Any, hull: Any) -> list[Any]:
+    """A vessel gone from the world (`crews.release_done`): WHO OF HER COMPANY IS SOMEBODY STILL.
+    Everyone of hers who was not in her (aboard another ship, ashore, in a boat) stays in the
+    world, of a ship that is no more, where he is; a model that holds one is told his ship is
+    gone, and so is the deck he stands on. Where she SANK, whoever was in her is lost with her,
+    of whatever company, until a ship that goes down can be left by her boats (step 5): his
+    station ends, the model told why. The company was discharged whole, wherever each man was,
+    and no station was told anything. Returns those to keep in the registry."""
+    from freesail.core.events import Severity
+
+    game = _game(world)
+    registry = getattr(game, "registry", None)
+    hid = str(getattr(hull, "id", "") or "")
+    if registry is None or not hid:
+        return []
+    company = list(registry.by_home.get(hid, ()))
+    name = bare_name(hull)
+    sunk = getattr(vessel, "sunk", None) is not None
+    how = "has gone down" if sunk else "is gone from the sea"
+    kept = [p for p in company if not getattr(p, "dead", False) and str(p.hull or "") != hid]
+    if is_boat_hull(hull):
+        return kept  # a boat hoisted in or lost: her people are moved or lost by that road
+    if kept or sunk:
+        registry.__dict__.setdefault(LOST_SHIPS_KEY, {})[hid] = {
+            "name": name,
+            "tick": int(game.clock.tick),
+            "how": how,
+        }
+    if sunk:
+        for p in [p for p in registry.aboard(hid) if not getattr(p, "dead", False)]:
+            held = harness_of(game, p)
+            p.dead, p.hull, p.where = True, None, "lost"
+            if held is not None:
+                why = LOST_WITH_HER_WORDS.format(ship=name, how=how, person=p.name)
+                held[1].stand_down(why, by="the sea")
+    for p in kept:
+        here = hull_of(game, getattr(p, "hull", None))
+        where = where_words(game, p) if here is None else f"aboard the {bare_name(here)}"
+        held = harness_of(game, p)
+        if held is not None:
+            words = SHIP_LOST_WORDS.format(ship=name, how=how, where=where)
+            held[1].add_word(words, "your own ship is lost")
+        if here is not None:
+            here.record(
+                Severity.NOTABLE,
+                "person.ship_lost",
+                f"The {name} {how}: {p.name}, of her, is aboard us still, with no ship of his "
+                "own to go back to.",
+                data={"person": p.name, "ship": hid, "sunk": sunk},
+            )
+    return kept
 
 
 def in_no_boat_at_load(world: Any) -> list[str]:
@@ -2151,13 +2237,17 @@ def where_am_i(world: Any, person: Any) -> str:
     if here is not None and home_id and str(here.id) != home_id:
         home = hull_of(world, home_id)
         of = f", of the {hull_name(home)}" if home is not None else ""
+        lost = lost_ship(world, home_id) if home is None else None
+        if lost is not None:
+            of = f", of the {lost['name']}, which {lost['how']}"
         # his station there, by its own name, his ship's and hers (package 82b, item 2)
         held = harness_of(world, person) or seat_of_person(world, person)
         station = ""
         if held is not None and isinstance(getattr(held[1], "_home", None), tuple):
             if not getattr(held[1], "no_post", False):
                 post = own_post(held[1], person)[1]
-                station = f", standing as the {visitor_words(post, home or home_id, here)}"
+                whose = home or (lost["name"] if lost is not None else home_id)
+                station = f", standing as the {visitor_words(post, whose, here)}"
         return f"aboard the {hull_name(here)}, {words}, a visitor{of}{station}"
     if here is not None:
         return f"aboard the {hull_name(here)}, {words}"

@@ -730,7 +730,10 @@ def release_done(world: World) -> None:
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
-            people.discharge()
+            from freesail.world.movement import at_her_end
+
+            # who of her company is somebody still, and who went with her (package 151)
+            people.discharge(keep=at_her_end(world, v, crew))
         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
