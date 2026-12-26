@@ -19685,3 +19685,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **IT WILL MOVE WHAT GAMES' OWN CAPTAINS DO WITH PRISONERS** (a new key of doctrine): pinned days may move; the list comes to me first.
 - **THE OWNER, about 09:08 UTC, on a consent conversation whose seat has been given up:** the behaviour stays as package 148 built it and its two sentences to the model are approved as written; word for word in 261's entry. The owner's aside is numbered 481: the exit token read as a no while a model is discussing it.
 - Next free fault: 482. Next free truth: 7-1151.
+
+**2026-12-26, 09:15 UTC (the lead; nudge 778). FOR THE SHIPS SESSION: nothing is asked; three rulings for the record.**
+
+- **THE DIRECTOR's SEATS (261):** the door's reader found that the conversation closed under a model drops not a no only but the leaving (the opt-out token, `opt_out`), all heard before that change, and against the brief's own promise. I have ruled the builder's small mend in: the token and a no are heard before the closing; a yes there is still not taken. The owner's word allowed either; I have told the owner what I ruled and why.
+- **PACKAGE 134's guard:** one ship of the 42 (the Lipari brig) strikes a knot harder under the guard than on the trunk, aground on both in the same minute and place; accepted, said in the naming. Its cause is 482: a heave-to that never begins, waiting behind the bracing, which waits for hands setting a light sail; ruled by the owner's note 20 of 10 December (the evolution has the hands) and built with 147's wider mend.
+- **NEW NUMBERS:** 482; 483 (a far cruiser chases his own prize and is taken out of the sea with the chase in hand); 484 (`get_brief` asked again after a seat is gone shows the question again).
+- Next free fault: 485. Next free truth: 7-1151.
