@@ -5,12 +5,12 @@ differs, by its kind.
     py -3.11 tools/lookout_days.py --out DIR            all six
     py -3.11 tools/lookout_days.py --out DIR octant     one (`--list` names them)
 
-The days are the tests' own (`tests/test_known_truths.py`, `tests/test_captain_trials.py`), sailed by
-the tests' own functions; the seventh pin, the merchant passage at seed 7, is truth 77's day. A
-differing line is one of three kinds:
+The days are the tests' own (`tests/test_known_truths.py`, `tests/test_captain_trials.py`), sailed
+by the tests' own functions; the seventh pin, the merchant passage at seed 7, is truth 77's day.
+A differing line is one of three kinds:
 
-- **the height**: the same moment, kind, actor and words, and in its data the lookout's height of eye
-  differs and nothing else;
+- **the height**: the same moment, kind, actor and words, and in its data the lookout's height of
+  eye differs and nothing else;
 - **a sighting**: a line of the lookout's in one log and not in the other, or at another moment;
 - **other**: anything else.
 
