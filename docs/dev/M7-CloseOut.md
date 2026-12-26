@@ -5,10 +5,14 @@ what was never played, what it handed on, and its list of 24 November gone throu
 the form of `M4-CloseOut.md`. Not a gate: the owner closed the milestone on 24 November 2026.
 Written 26 December 2026 from the records, read at the trunk's b61bb6d5; nothing was run for it.
 
-"The carried list" is `docs/dev/CarriedForward-M7.md`. Gates 8b, 8c and 8d are those of
-`docs/dev/MilestonePlan.md`, **a page itself proposed until the owner has agreed it.** The rows
-marked **PROPOSED** are the lead's, from `docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, section
-2. The names of models, and which model built or played what, are left out of this page.
+**The placings.** On 26 December 2026, about 04:50 UTC, the owner decided the five points of
+`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`: "Your 5 milestone decisions can be adopted as
+proposed." Rows marked **AGREED** rest on that word. Rows marked **THE LEAD, 26 December** are the
+lead's placings of that day. Carried faults 451 to 465 and the gates' lists of
+`docs/dev/MilestonePlan.md` are on the trunk since dcd66ed3.
+
+"The carried list" is `docs/dev/CarriedForward-M7.md`. Gates 8b, 8c and 8d are the plan's. The names
+of models, and which model built or played what, are left out of this page.
 
 ## Where milestone 7 ended
 
@@ -120,7 +124,7 @@ And on step 9:
 
 **The four sub-gates of the specification**, 7a to 7d (`TechnicalSpec-M7.md`, section 30): a
 single-ship action; signals and the convoy; the regimes; six ships against six. None has a page, a
-run or a verdict that was found.
+run or a verdict that was found. **Gate M7 stood for all four (AGREED).**
 
 ## What was never played
 
@@ -136,16 +140,19 @@ run or a verdict that was found.
 So what the owner has not seen, by the carried list's section 2, is a model at war with the owner's
 ship under the revised brief, "through to a parole asked by a model". A record of it since was not
 found. A model that takes a prisoner still has no orders for parole or for landing one; no later
-mend was found.
+mend was found. It is carried fault 460 since 26 December, for gate 8c, whose walk has a model
+commanding the other ship.
 
 **Of the interim gate's items.** Fifteen items and two judgements (J1, the lee ports and the roll;
 J2, a ship hove to that forereaches). No run of them as items was found, and no ruling on J1 or J2.
+Both go to the owner, among the questions waiting, in the sittings of about nine (the lead, 26
+December).
 Items 9 and 10, the lead seated blind and at the director's seat, have kin in the lead's two plays
 of 18 November, which were made alone and not with the owner.
 
 **Of the sub-gates.** Fights, signals, convoys and squadrons were played (24 October, 25 to 27
 October, 5 November; the folders of those dates under `docs/playtests/`). The six against six and its
-measure: not found.
+measure: not found; it is now the lead's own measure, beside gate 8c's walk.
 
 ## Milestone 7's list, discharged
 
@@ -161,7 +168,7 @@ Faults numbered 16 and up came later, and are milestone 8's.
 
 | Line | Kind | Where |
 |---|---|---|
-| 1. The first passage teaches the time's compression | MOVED | No number. Placed by the owner with the player's first hours, after milestone 8 (decision 79) |
+| 1. The first passage teaches the time's compression | MOVED | Carried fault 459. Placed by the owner with the player's first hours, after milestone 8 (decision 79) |
 | 2. A game can be ended from the harbour | MENDED | Package 126, part one, 27 November, 7bc7de20 |
 | 3. Fog comes on and clears over a time | MENDED | The same |
 | 4. The game's own captain replaces a spar carried away | MENDED | Package 126, part two, 27 November, 1a55c9c2 |
@@ -170,16 +177,16 @@ Faults numbered 16 and up came later, and are milestone 8's.
 
 | Line | Kind | Where |
 |---|---|---|
-| 1. Handed back in a fight, the cutter can lie aback for an hour | MOVED | No number. "The fight's known faults" (`docs/DesignProposal.md`, section 11): gate 8c, whose list by number is still to be made |
-| 2. `give chase` sets one course and does not follow | MOVED | No number. The same: gate 8c. Still so on 22 December (`docs/gates/gate-m8a.md`, "Known before you start") |
-| 3. The first passage, begun without bracing up, lies aback a quarter of an hour | MOVED | No number, no gate. No later state found |
-| 4. A game with a model seated loads by replay | MENDED | Its known causes, one by one: package 129, 29 November, af670a32 (carried fault 16); then faults 204 and 223, whose commits f260ba19 and 2c508488 reached the trunk by 1ff800cf, 26 December. **Inferred** from the history and the code: the two entries do not say they are mended, and nobody was found to have tried it since |
-| 5. No road of news carries what far ships do | MOVED | No number, no gate. The news is in the career study's brief (package 92), after milestone 8; that this line goes with it is inferred |
+| 1. Handed back in a fight, the cutter can lie aback for an hour | MOVED | Carried fault 452: gate 8c, with the fight's known faults |
+| 2. `give chase` sets one course and does not follow | MOVED | Carried fault 453: gate 8c, with the same. Still so on 22 December (`docs/gates/gate-m8a.md`, "Known before you start") |
+| 3. The first passage, begun without bracing up, lies aback a quarter of an hour | MOVED | Carried fault 454: after milestone 8, with the player's first hours. No later state found |
+| 4. A game with a model seated loads by replay | MENDED | Its known causes, one by one: package 129, 29 November, af670a32 (carried fault 16); then faults 204 and 223, whose commits f260ba19 and 2c508488 reached the trunk by 1ff800cf, 26 December. **Inferred** from the history and the code: the two entries do not say they are mended, and nobody was found to have tried it since. Package 138's builder was asked on 26 December whether a case is left |
+| 5. No road of news carries what far ships do | MOVED | Carried fault 455: after milestone 8, with the career study (package 92), whose brief has the news |
 | 6. A privateer's or a merchantman's people are the ship file's | MOVED | Package 124, not begun: gate 8c |
 | 7. The log read back is judged by where the player stands now; `fill away` ordered twice | MOVED | Package 122, not begun: gate 8c |
-| 8. The studding-sail booms stand an hour of 32 knots | MOVED | No number, no gate. No measure of their wear found |
-| 9. Leeway under reduced sail shrinks where the sources have it grow | MOVED | No number, no gate. Still so on 22 December (`gate-m8a.md`). The owner's note 11 on gate 8a asks for a trial of leeway; it waits for the owner (`docs/playtests/2026-12-24-owner-gate-notes/TRIAGE.md`) |
-| 10. Six keys of the prize doctrine that nothing reads | MOVED | No number, no gate. Still so, read in the code on 26 December: two are named in comments, none is read |
+| 8. The studding-sail booms stand an hour of 32 knots | MOVED | Carried fault 456: gate 8d. It is the physics, and so the owner's. No measure of their wear found |
+| 9. Leeway under reduced sail shrinks where the sources have it grow | MOVED | Carried fault 457: gate 8d. It is the physics, and so the owner's. Still so on 22 December (`gate-m8a.md`). The owner's note 11 on gate 8a asks for a trial of leeway; it waits for the owner (`docs/playtests/2026-12-24-owner-gate-notes/TRIAGE.md`) |
+| 10. Six keys of the prize doctrine that nothing reads | MOVED | Carried fault 458: gate 8c, with the prize's work. Still so, read in the code on 26 December: two are named in comments, none is read |
 
 **The older faults** (section 4; the numbers are the carried list's own)
 
@@ -194,12 +201,12 @@ Faults numbered 16 and up came later, and are milestone 8's.
 | 7. A dire strain warning held back by a lesser | MENDED | Package 127, 572133ac |
 | 8. The smack's cast names a topsail that stays furled | MENDED | Package 127, 572133ac |
 | 9. A waiting `set the topsail` never taken up | MENDED | Package 127, 572133ac |
-| 10. Five ships draw a gun outside their side | MOVED | Fault 10, for the ships' session. No gate. It is of the old view; whether the new one shows it was not found |
+| 10. Five ships draw a gun outside their side | MOVED | Fault 10: with the view. It is of the old view; the view's builder is asked whether the new one shows it, before the new view is made the default |
 | 11. The merchant brig and the bilander never complete a tack in fifteen minutes | CLOSED | Package 125, 6790dd87, with nothing built: with sail set and one trim they come round 12 and 14 times of 15 |
 | 12. `lie a-try` not taken under the game's captain | MENDED | Package 126, part two, 1a55c9c2 |
 | 13. `clear for action` says the boats are towing when they are not | MENDED | Package 127, 572133ac |
-| 14. The helm kept as for headway while she goes astern | MOVED | Fault 14, "not yet placed". No gate. The sweep of 21 December tried it once and did not get it |
-| 15. A boat stove by a shot can still be sent ashore | MOVED | Fault 15. No hand, no gate. The order still asks only whether she is lost or away, read in the code on 26 December |
+| 14. The helm kept as for headway while she goes astern | MOVED | Fault 14: gate 8d, her handling. The sweep of 21 December tried it once and did not get it |
+| 15. A boat stove by a shot can still be sent ashore | MOVED | Fault 15: package 151, people and boats, which is gate 8c's. The order still asks only whether she is lost or away, read in the code on 26 December |
 
 **The count:**
 
@@ -210,13 +217,19 @@ Faults numbered 16 and up came later, and are milestone 8's.
 | The older faults | 15 | 10 | 3 | 2 |
 | **All** | **29** | **14** | **13** | **2** |
 
-**Of the thirteen moved:** four have a gate, 8c (the ten's lines 1, 2, 6 and 7); one has a milestone
-and no gate (the owner's line 1). Eight have no gate: the ten's 3, 5, 8, 9 and 10, and faults 10, 14
-and 15. Eight have no number of any kind: the owner's 1, and the ten's 1, 2, 3, 5, 8, 9 and 10. Until
-those have one, "moved under its number" is not yet true of them.
+**Of the thirteen moved,** each has a number and a place since 26 December. The lead
+numbered eight of them that day, 452 to 459, and placed faults 10, 14 and 15; lines 6 and 7 of the
+ten were already packages.
 
-**When the lead and the owner accept this table, milestone 7's list is discharged.** Faults found
-since are milestone 8's.
+| Where | Lines |
+|---|---|
+| Gate 8c, the ship fights and is kept | The ten's 1 (452), 2 (453), 6 (package 124), 7 (package 122) and 10 (458); fault 15, with package 151 |
+| Gate 8d, her people and her handling | The ten's 8 (456) and 9 (457), the physics and so the owner's; fault 14 |
+| With the view, before the new one is the default (gate 8b) | Fault 10 |
+| After milestone 8 | The owner's 1 (459) and the ten's 3 (454), with the player's first hours; the ten's 5 (455), with package 92 |
+
+**The table is accepted by the lead, 26 December 2026, and given to the owner to read. With that,
+milestone 7's list is discharged.** Faults found since are milestone 8's.
 
 ## What else was handed on, and where it stands
 
@@ -249,25 +262,26 @@ the closing.
 
 | Left behind | Is it so? | Where it stands | Placing |
 |---|---|---|---|
-| Sub-gates 7a to 7d have no record | So: no page, run or verdict was found for any | The milestone closed at gate M7 | **PROPOSED:** say in the close-out that gate M7 stood for all four |
+| Sub-gates 7a to 7d have no record | So: no page, run or verdict was found for any | The milestone closed at gate M7 | **AGREED:** gate M7 stood for all four |
 
-**Found while drafting, for the lead to place; no placing is proposed for them:**
+**Found while drafting, and placed by the lead, 26 December:**
 
-- The eight lines above with no number.
-- Package 65b, the follow-up to the place's knowledge: booked at 65's close (`M7-WorkPackages.md`,
-  "Package 65, steps 7 and 8"), in no row of its own and not on the carried list. The sweep said so
-  on 21 December.
-- The orders a model wants for parole and for landing prisoners: in section 2 of the carried list,
-  with no number.
-- The interim gate's two judgements, J1 and J2: no ruling found.
-- The six against six and its measure.
+| Found | Placed |
+|---|---|
+| Eight lines of the list above that had no number | Carried faults 452 to 459 |
+| Package 65b, the follow-up to the place's knowledge: booked at 65's close (`M7-WorkPackages.md`, "Package 65, steps 7 and 8"), in no row of its own and not on the carried list | After milestone 8, with the player's first hours |
+| The orders a model wants for parole and for landing prisoners: in section 2 of the carried list, with no number | Carried fault 460, gate 8c |
+| The interim gate's two judgements, J1 and J2: no ruling found | To the owner, in the sittings of about nine |
+| The six against six and its measure | The lead's own measure, beside gate 8c's walk |
 
 ## Not found, and inferred
 
-- **Not found:** a record for 7a to 7d; a run of the interim gate's items; a ruling on J1 or J2; the
-  measure of six against six; a model asking parole of the owner; a later state for the ten's lines
-  3 and 8; whether fault 10 shows in the new view; a gate for faults 10, 14 and 15. Looked in:
+- **Not found:** a record for 7a to 7d (agreed: gate M7 stood for them); a run of the interim gate's
+  items; a ruling on J1 or J2 (now put to the owner); the measure of six against six (now the lead's);
+  a model asking parole of the owner (now in gate 8c's walk, with fault 460); a later state for the
+  ten's lines 3 and 8; whether fault 10 shows in the new view (now asked of the view's builder). A
+  gate for faults 10, 14 and 15 was not found either; the lead placed them on 26 December. Looked in:
   `docs/gates/`, `docs/playtests/`, the specification, the carried list, the sweep, the M7 package
   page (searched, not read through), and the history.
-- **Inferred:** that the ten's line 4 is mended, from the history and the code; that its line 5 goes
-  with package 92, from that package's row.
+- **Inferred:** that the ten's line 4 is mended, from the history and the code (package 138's
+  builder is asked). That its line 5 goes with package 92 was inferred, and is now the lead's placing.

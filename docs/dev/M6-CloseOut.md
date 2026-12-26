@@ -5,8 +5,12 @@ words, what was never played, and what it handed on and where that stands. In th
 `M4-CloseOut.md`. Not a gate: the owner closed the milestone on 24 November 2026, with milestone
 7. Written 26 December 2026 from the records, read at the trunk's b61bb6d5; nothing was run for it.
 
-The rows marked **PROPOSED** are the lead's, from
-`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, section 2(b). The owner has not ruled on them.
+**The placings.** On 26 December 2026, about 04:50 UTC, the owner decided the five points of
+`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`: "Your 5 milestone decisions can be adopted as
+proposed." Rows marked **AGREED** rest on that word. Rows marked **THE LEAD, 26 December** are the
+lead's placings of that day. Carried faults 451 to 465 and the gates' lists of
+`docs/dev/MilestonePlan.md` are on the trunk since dcd66ed3.
+
 The names of models, and which model built or played what, are left out of this page.
 
 ## Where milestone 6 ended
@@ -119,11 +123,18 @@ so, and with later play beside it, the count is smaller:
 So five have some later play behind them (4, 6, 9, 10, and 11 in half), and three have none that was
 found: 7, 12 with a model, and 13.
 
+**What becomes of them (AGREED).** Three things go into the walk of gate 8c: a model captain of
+another ship (item 9), seated by the seat hook, so that item 13 rides it (the lead's addition); the
+regatta (item 12), with a model and with the director above it; and one long passage, Funchal to
+Angra (item 7). The rest are struck as overtaken by later play. The table is the evidence, and it
+has none for the smack: that half of item 11 is struck without a later play found. The plan strikes
+the older gates' other unplayed steps with them, gate 6a's among these.
+
 ## What was handed on, and where it stands
 
 | Handed on | Where it went | State |
 |---|---|---|
-| The untried items of gate 6c | Gate 7b (decision 50) | Never run there; the table above |
+| The untried items of gate 6c | Gate 7b (decision 50) | Never run there. Three things in gate 8c's walk, the rest struck: above |
 | The captain's sea sense, from the owner's notes on 6c | M7b's package 58 | Mended in part: merged 23 October, 58b at eeb56cda. The station gale's grounding was left to package 88, merged 31 October |
 | The frigate's missing staysails | M7b's package 57 | Mended, 17 October, a903f9f7 |
 | The Goulet on a flood | Package 43b | Mended: 43b at 6e1259d0, then 58b at eeb56cda; its cases are no longer expected failures (`docs/dev/M7b-WorkPackages.md`, "Package 58b as merged") |
@@ -137,8 +148,8 @@ found: 7, 12 with a model, and 13.
 | Signals, the hail, combat, prizes, health | Milestone 7 | Built (`docs/dev/M7-CloseOut.md`) |
 | A model at the gunner's, carpenter's or surgeon's station | Package 87 | Open: not begun. Gate 8c |
 | The platform difference in recorded passages (from M5) | M7b's package 69 | See `docs/dev/M7b-CloseOut.md` |
-| The datum offsets at three ports (from M5) | None named | Not found by that name. Carried fault 41 (Oporto and Lisbon, for milestone 7c) is near it |
-| The round cut in the foot of the square sails, the roach (the owner, 10 October) | "the vessel library (M8) or the viewer's next pass" (`TechnicalSpec-M6.md`, section 30) | Not found since, by that word, in the carried list or in M7's packages |
+| The datum offsets at three ports (from M5) | None named | Not found by that name. Taken by the lead, 26 December, as the matter of carried fault 41 (Oporto and Lisbon), and with it to milestone 7c |
+| The round cut in the foot of the square sails, the roach (the owner, 10 October) | "the vessel library (M8) or the viewer's next pass" (`TechnicalSpec-M6.md`, section 30) | Not found by that word before 26 December. Now carried fault 461, beside the gates, with the view |
 
 ## What milestone 6 left that is in no list today
 
@@ -146,23 +157,27 @@ The proposal's rows for milestone 6, each checked.
 
 | Left behind | Is it so? | Where it stands | Placing |
 |---|---|---|---|
-| The cold review of the orders system, deferred by the owner on 16 October | It was so. It is in no carried fault. Since 25 December it is in `MilestonePlan.md` under gate 8d, a page itself proposed | Not begun | **PROPOSED:** with milestone 8's end gate, beside fine sail control |
-| The rule for the deep-sea tiles | So. Two passing mentions only: `TechnicalSpec-M7b.md`, lines 2022 and 2314 | What the rule was to be: not found | **PROPOSED:** give it to the chart session's depth sweep |
-| A player seated as captain of another ship: the save replays only the parent ship's stations (`TechnicalSpec-M6.md`, line 1528) | **Not so today, by the records.** Package 84 made a save hold every hull's stations and a replay give them to her; package 82 built the player's own seat there and its replay (`TechnicalSpec-M7b.md`, section 12) | Mended: 84 whole at 1a2dbbb8, 82 whole at 452810e1. Read, not tried | **PROPOSED:** number it as a carried fault; package 138's builder says whether it still holds. The drafter's note: it looks fit to strike |
-| "Not built", the first: the Goulet by the pilot's conn (`TechnicalSpec-M6.md`, line 367) | **Not so today** | Mended by 43b and 58b, as above | **PROPOSED:** read and number, or strike if overtaken. The drafter's note: overtaken |
-| "Not built", the second (line 395): the station's circle through the land is met by a line of the book and not by a mark round it; after a gale the frigate is aback by turns for an hour | So, for the circle: `M6-WorkPackages.md` says it again at package 45's merge, and nothing later was found. For the hour aback, whether 45c and 58b ended it was not found | Open | **PROPOSED:** read and number, or strike if overtaken |
-| Eight steps of the gate's walk never played | In part: see the table above | Three with no later play found | **PROPOSED:** do not play an old gate again. Fold three into the walk of milestone 8's middle gate (a model captain of another ship; the regatta; one long passage); strike the rest as overtaken by later play |
+| The cold review of the orders system, deferred by the owner on 16 October | It was so. It is in no carried fault. Since 25 December it is in `MilestonePlan.md` under gate 8d | Not begun | **AGREED:** with milestone 8's end gate, 8d, beside fine sail control |
+| The rule for the deep-sea tiles | So. Two passing mentions only: `TechnicalSpec-M7b.md`, lines 2022 and 2314 | What the rule was to be: not found | **AGREED:** given to the chart session's depth sweep, beside the gates |
+| A player seated as captain of another ship: the save replays only the parent ship's stations (`TechnicalSpec-M6.md`, line 1528) | **Not so today, by the records.** Package 84 made a save hold every hull's stations and a replay give them to her; package 82 built the player's own seat there and its replay (`TechnicalSpec-M7b.md`, section 12) | Mended: 84 whole at 1a2dbbb8, 82 whole at 452810e1. Read, not tried | **AGREED** that it be numbered and asked: carried fault 465, asked of package 138's builder on 26 December. Struck if it is ended; gate 8b, with the saves, if not |
+| "Not built", the first: the Goulet by the pilot's conn (`TechnicalSpec-M6.md`, line 367) | **Not so today** | Mended by 43b and 58b, as above | **THE LEAD, 26 December:** struck as overtaken, on the evidence of 43b and 58b |
+| "Not built", the second (line 395): the station's circle through the land is met by a line of the book and not by a mark round it; after a gale the frigate is aback by turns for an hour | So, for the circle: `M6-WorkPackages.md` says it again at package 45's merge, and nothing later was found. For the hour aback, whether 45c and 58b ended it was not found | Open | **THE LEAD, 26 December:** carried fault 464, after milestone 8 with package 61; the hour aback to be tried once on the trunk first |
+| Eight steps of the gate's walk never played | In part: see the table above | Three with no later play found | **AGREED:** no old gate is played again; three things go into gate 8c's walk and the rest are struck, as said under that table |
 
 **Found while drafting, and in no list that was found:** the roach of the square sails, above; and
 two open points of package 43b's record (`M6-WorkPackages.md`): the lugger that beats sixty-one
 times and never passes her sea-route mark, and Brest's reach measured from Bertheaume. Package 58
-was briefed for the first; its record does not name it. No placing is proposed for these.
+was briefed for the first; its record does not name it. **THE LEAD, 26 December:** the roach is
+carried fault 461, with the view; the lugger is 462, after milestone 8 with package 61; Brest's reach
+is 463, the chart session's.
 
 ## Not found, and inferred
 
 - **Not found:** a separate verdict on 6a, 6b or 6c; a record of play for 6a's items 5, 6, 7, 8, 10
-  and 12; for 6c, items 7, 12 with a model, 13, and the smack; what the deep-sea tiles' rule was;
-  the roach's later history; the datum offsets by that name. Looked in: `docs/gates/`,
-  `docs/playtests/`, the specifications of M6, M7b and M7, the three package pages, the carried list.
+  and 12; for 6c, items 7, 12 with a model, 13, and the smack (7, 12 and 13 are now in gate 8c's
+  walk); what the deep-sea tiles' rule was; the roach's later history (now fault 461); the datum
+  offsets by that name (now with fault 41); whether the hour aback after a gale has ended (now with
+  fault 464). Looked in: `docs/gates/`, `docs/playtests/`, the specifications of M6, M7b and M7, the
+  three package pages, the carried list.
 - **Inferred:** that package 128 inherits the battery's cost, from its subject; that faults 97 and 99
   are the drawn coast's, from their words.

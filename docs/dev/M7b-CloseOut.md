@@ -5,10 +5,13 @@ run, and what it left and where that stands. In the form of `M4-CloseOut.md`. No
 closed it on 24 November 2026, with milestone 7. Written 26 December 2026 from the records, read at
 the trunk's b61bb6d5; nothing was run for it.
 
-The rows marked **PROPOSED** are the lead's, from
-`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`, section 2(b), or from
-`docs/dev/CarriedForward-M7.md`, section 9. The owner has not ruled on them. The names of models,
-and which model built or played what, are left out of this page.
+**The placings.** On 26 December 2026, about 04:50 UTC, the owner decided the five points of
+`docs/dev/Milestones-6-7-8-Proposal-2026-12-25.md`: "Your 5 milestone decisions can be adopted as
+proposed." Rows marked **AGREED** rest on that word. Rows marked **THE LEAD, 26 December** are the
+lead's placings of that day. Carried faults 451 to 465 and the gates' lists of
+`docs/dev/MilestonePlan.md` are on the trunk since dcd66ed3.
+
+The names of models, and which model built or played what, are left out of this page.
 
 ## Where milestone 7b ended
 
@@ -86,6 +89,11 @@ section 6.2). Its findings, with what later records add:
 The eight untried items of gate 6c, sent here by decision 50, were not run here either:
 `docs/dev/M6-CloseOut.md` has them one by one.
 
+**What becomes of these steps.** The regatta with a director above it goes into gate 8c's walk
+(**AGREED**). The plan strikes the rest of the older gates' unplayed steps "as overtaken by later
+play". For three of these no later play was found: a local model directing, the catch sold, and the
+owner's play of a world with no player's ship.
+
 ## What was handed on, and where it stands
 
 | Handed on | Where it went | State |
@@ -102,30 +110,33 @@ The eight untried items of gate 6c, sent here by decision 50, were not run here 
 ## What milestone 7b left that is in no list today
 
 The proposal's rows for 7b. The four leftovers do stand in a list (`CarriedForward-M7.md`, section
-9); what is missing is the owner's word on it. That section says of itself: "The placing below is the
-lead's proposal and the owner's to change". No later confirming word was found, but for the strikes
-of 24 December in the note under the table.
+9), which says of itself: "The placing below is the lead's proposal and the owner's to change". The
+proposal the owner adopted asked for the four to be confirmed or changed, and did not say which. So
+the placings here are given as the lead's.
 
 | Left behind | Is it so? | Where it stands | Placing |
 |---|---|---|---|
-| The rest of 51: the director's chart, the focus, the logs by kind and by a range of ticks | So: not confirmed | Not begun (`docs/dev/BacklogSweep-2026-12-21.md`, section 2) | **PROPOSED:** the world that moves and the career |
-| 61: a course laid clear of the land | So: not confirmed | Not begun as a package. Pieces are built: the headland search is merged (`docs/dev/M7-WorkPackages.md`, "Package 134: the headland search"). Carried faults 135, 149 to 152, 168 and 170 are named with it by the sweep | **PROPOSED:** the world that moves and the career, with the design package on how far the land goes |
-| 69: the passages that differ on Windows | So: not confirmed as placed | Done but not marked, by the sweep: the pins are kept by system. Carried fault 88 is left. The harbour's banner test: not checked by the sweep | **PROPOSED:** milestone 8's structural work, the test suite's package |
-| 55: the solo director | So: not confirmed | The revision is done and the gate closed. A world with no player's ship exists (`data/scenarios/the-channel-observed.yaml`); the sweep infers that this meets it | **PROPOSED:** with the rest of 51 |
-| The regatta with a director above it (from 6c and 7b) | So: in no later list | Never played | **PROPOSED:** with the regatta, in the walk of milestone 8's middle gate |
+| The rest of 51: the director's chart, the focus, the logs by kind and by a range of ticks | So: not confirmed by 25 December | Not begun (`docs/dev/BacklogSweep-2026-12-21.md`, section 2) | **THE LEAD, 26 December:** after milestone 8, the world that moves and the career |
+| 61: a course laid clear of the land | So: not confirmed by 25 December | Not begun as a package. Pieces are built: the headland search is merged (`docs/dev/M7-WorkPackages.md`, "Package 134: the headland search"). Carried faults 135, 149 to 152, 168 and 170 are named with it by the sweep | **THE LEAD, 26 December:** after milestone 8, the world that moves and the career, with carried faults 462 and 464 |
+| 69: the passages that differ on Windows | So: not confirmed by 25 December | Done but not marked, by the sweep: the pins are kept by system. Carried fault 88 is left. The harbour's banner test: not checked by the sweep | **THE LEAD, 26 December:** struck, by the reading below; carried fault 88 stays |
+| 55: the solo director | So: not confirmed by 25 December | The revision is done and the gate closed. A world with no player's ship exists (`data/scenarios/the-channel-observed.yaml`); the sweep infers that this meets it | **THE LEAD, 26 December:** struck, by the reading below |
+| The regatta with a director above it (from 6c and 7b) | So: in no later list | Never played | **AGREED:** in gate 8c's walk, with the regatta |
 
-**A later word that bears on 69 and 55.** The sweep of 21 December proposed striking both. On 24
+**The word that bears on 69 and 55.** The sweep of 21 December proposed striking both. On 24
 December the owner wrote (`docs/gates/gate-m8a.md`, the verdict): "Agreed for most of the ruled
 consolidations and strikes, except the ship collision package, which can be kept in the backlog
-archive for consideration." The page names no other exception. Whether "most" takes in 69 and 55 is
-the owner's to say; the strikes were not seen applied in the packages' tables.
+archive for consideration." The page names no other exception. **The lead reads it as it is
+written:** one exception is named, the collision package, and no other; so the strikes of 69 and 55
+are agreed. Carried fault 88, the merchant passage's brig aground on Windows, stays. The strikes
+were not seen applied in the packages' tables.
 
 ## Not found, and inferred
 
 - **Not found:** a page or a run of gate 7b; the owner's own words for the freeze of 23 October; an
-  answer on dropping the regatta with a director; a directed passage on a local model; the catch
-  sold; the owner's play of a world with no player's ship; the owner's word on the four placings.
-  Looked in: `docs/gates/`, `docs/playtests/`, `docs/DesignProposal.md`, the M7b and M7 package
-  pages, the carried list.
+  answer on dropping the regatta with a director (answered 26 December: it is in gate 8c's walk); a
+  directed passage on a local model; the catch sold; the owner's play of a world with no player's
+  ship; the owner's own word on the placing of 51 and 61, one by one (69 and 55 are struck, by the
+  lead's reading above). Looked in: `docs/gates/`, `docs/playtests/`, `docs/DesignProposal.md`, the
+  M7b and M7 package pages, the carried list.
 - **Inferred:** that package 89 cures Horta's tide, from its rule. The sweep's own inference on 55 is
   marked as the sweep's.
