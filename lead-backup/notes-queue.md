@@ -4638,3 +4638,6 @@ SIX TRIGGERS FIRED 10:41 (play reader, officer's reader, 134, chart, 151, 138). 
 READING NOW: d5307c255 + aa505e835 (play reader plays; officer's reader saves/replay).
 == 26 Dec 10:46 UTC ==
 Ships (10:44): 495 traced (verdict only in rules captain's minute, signalling.near_minute) -> small hash above 488; gunroom at noon = master works reckoning below 12:00-12:30 (first-action cutter) -> FAULT 496, its mend ruled yes (lead; kin of owner's note 14 / fault 314); `captain: stand aside` same hash. Nudge 797 pushed. NEXT NUDGE 798. NEXT FAULT 497. FaultIndex 496 rows; OPEN 309.
+== 26 Dec 10:46 UTC ==
+152 (10:37): its line differs from 151's rule in ONE place: captain's station kept/held while he is away visiting -> nobody commands his ship up to 30 min (Captain.commands needs not seated or stand_in; played at e6c9b3d4; trunk same by reading) -> to ships in nudge 798 (pushed 40848c7e0). Its lines: (a1) who commands kept twice (_sync_captain / _tell_his_own_ship); (a2) where a station is from several records; (a3) kept in three marks; (b1) test_the_line_lets_go_a_prizes_captain_by_the_post_he_has_in_her -> asked of 151 (trigger trig_01WdiU2Lu7zc6DjwEbEUwL5B stamped 10:47); (b2) words out of date. e6c9b3d4 push check run 2765: two of three Linux green at 10:37.
+NEXT NUDGE 799. NEXT FAULT 497.
