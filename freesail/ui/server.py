@@ -169,7 +169,6 @@ from freesail.ui.console import (
     eased_words,
     give_director_brief,
     give_director_word,
-    lay_the_starts_crewed,
     live_world_order,
     loaded_words,
     player_seat_for,
@@ -2036,7 +2035,6 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
         begin(world, scenario_file)
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
-    lay_the_starts_crewed(world, args)
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)

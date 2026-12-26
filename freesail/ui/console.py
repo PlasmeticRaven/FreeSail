@@ -1212,14 +1212,6 @@ def crewed_by_the_start(args: argparse.Namespace) -> dict[str, Any]:
         raise SystemExit(str(e)) from None
 
 
-def lay_the_starts_crewed(world: World, args: argparse.Namespace) -> None:
-    """The start's budget laid on the game in hand, new or opened from a save, over the
-    scenario's (`crews.settings`, `crews.stationed_always`); nothing where nothing is said."""
-    crewed = crewed_by_the_start(args)
-    if crewed:
-        world.crewed_settings = crewed  # type: ignore[attr-defined]
-
-
 def start_world(args: argparse.Namespace) -> tuple[World, Any]:
     """The World a driver starts with, from its command line (shared with the server):
     `--load SAVE` takes a save up at its last tick, from its checkpoint or by a replay
@@ -1234,6 +1226,11 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
 
     if getattr(args, "until", None) is not None and not getattr(args, "load", None):
         raise SystemExit("--until is a tick of a save: say --load SAVE --until TICK.")
+    # Of a new game it is written into the scenario, over the file's own, as the business is: the
+    # save has it, and every road of a load plays the game as it was played (carried fault 444:
+    # laid on the World alone, a replay of the orders knew nothing of it). On a save opened it is
+    # laid on the World: the scenario is the game's as it was begun.
+    crewed = crewed_by_the_start(args)
     if getattr(args, "load", None):
         # from the checkpoint beside the save when it belongs to it (package 33a: seconds
         # for a day's save), else by replaying the journal; another build's game with a
@@ -1257,6 +1254,8 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
         world.load_report = report  # type: ignore[attr-defined]
+        if crewed:
+            world.crewed_settings = crewed  # type: ignore[attr-defined]
         return world, None
     if getattr(args, "scenario", None):
         from freesail.world.scenarios import load_scenario, make_scenario_world
@@ -1268,11 +1267,15 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             sf.scenario.ship_heading_deg = args.heading
         if getattr(args, "business", None):  # the server's flag (package 59), over the file's
             sf.scenario.business = args.business
+        if crewed:
+            sf.scenario.crewed = {**(sf.scenario.crewed or {}), **crewed}
         return make_scenario_world(sf, seed=args.seed, ship=args.ship), sf
     seed = args.seed if args.seed is not None else DEFAULT_SEED
     scenario = Scenario()
     if getattr(args, "business", None):
         scenario.business = args.business
+    if crewed:
+        scenario.crewed = crewed
     if args.wind:
         d, s = args.wind.split(",")
         scenario.wind_from_deg, scenario.wind_speed_kn = float(d), float(s)
@@ -1472,7 +1475,6 @@ def main(argv: list[str] | None = None) -> int:
         begin(world, scenario_file)
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
-    lay_the_starts_crewed(world, args)
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))
