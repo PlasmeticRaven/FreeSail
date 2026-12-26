@@ -48,6 +48,8 @@ import sys
 import threading
 import time
 import tomllib
+import traceback
+import unicodedata
 import urllib.parse
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
@@ -101,6 +103,7 @@ def pytest_collection_modifyitems(config, items):
     if done:
         config.hook.pytest_deselected(items=[i for i in items if i.nodeid in done])
         items[:] = [i for i in items if i.nodeid not in done]
+    put(collected=[i.nodeid for i in items])
 
 
 def pytest_collectreport(report):
@@ -504,6 +507,7 @@ class Ran:
 
     tests: dict[str, tuple[str, str]] = field(default_factory=dict)  # id: (outcome, why)
     whole: set[str] = field(default_factory=set)  # of those, the files that did not load
+    collected: set[str] | None = None  # the tests it had to run; None where it died before that
     during: str = ""  # the test it was running when it went
     died: bool = False
 
@@ -521,6 +525,8 @@ def read_journal(path: Path, code: int, log: str, said: str) -> Ran:
             continue
         if "begun" in told:
             out.during = told["begun"]
+        elif "collected" in told:
+            out.collected = set(told["collected"])
         elif "end" in told:
             end = told["end"]
         else:
@@ -555,39 +561,72 @@ class Result:
     pythons: list[str] = field(default_factory=list)  # GitHub's Python alone can pass it
     died: list[str] = field(default_factory=list)  # the process died, and the rest passed
     unended: list[str] = field(default_factory=list)  # the process died twice
+    collected: set[str] = field(default_factory=set)
+    answered: set[str] = field(default_factory=set)
     unmeasured: bool = False  # the picture's speed, for want of a browser
 
     @property
+    def never(self) -> int:
+        """The tests that were to be run and have no outcome."""
+        return len(self.collected - self.answered)
+
+    @property
     def word(self) -> str:
-        if self.failed or self.unended or not self.passed:
-            return "RED"
+        cut = bool(self.never or self.unended)
+        if self.failed:
+            return "RED, AND NOT FINISHED" if cut else "RED"
+        if cut or not self.passed:
+            return "NOT FINISHED"
         return "GREEN WITH NOTES" if self.once or self.pythons else "GREEN"
 
 
 class Scrubber:
     """The PC's folders and its user's name taken out of a text that may be sent on: the
     checkout's and the copy's paths are made relative, the home folder is `~`, and so is any
-    other user's folder and the name wherever it stands as a word."""
+    other user's folder and the name wherever it stands as a word.
+
+    `within` takes the name out wherever it stands, inside a longer word too: for the parts that
+    come of the PC, a branch's name and what a test was given (`test`). Not for a test's file and
+    function, which are the repository's own words: a user named Mark would spoil
+    `test_a_mark_is_seen`, and the gap would tell the name."""
 
     def __init__(self, trees: Sequence[Path], home: Path, user: str = ""):
         self.rules: list[tuple[re.Pattern[str], str]] = []
+        names = {home.name, user} - {""}
+        forms = {unicodedata.normalize(f, n) for n in names for f in ("NFC", "NFD")}
+        # as Python writes a letter that is not plain, once and twice over, and as an address does
+        escaped = {n.encode("unicode_escape").decode() for n in forms}
+        escaped |= {n.replace("\\", "\\\\") for n in escaped} | {
+            urllib.parse.quote(n) for n in forms
+        }
+        for form in sorted(escaped - forms, key=len, reverse=True):
+            self.rules.append((re.compile(re.escape(form), re.I), "~"))
         for tree in trees:
             self._folder(str(tree), "")
         self._folder(str(home), "~")
         # any person's folder, however the drive is written, and short names (`NAME~1`)
-        self.rules.append(
-            (
-                re.compile(
-                    r"""(?:[A-Za-z]:|/mnt/\w|/\w)?[\\/]+(?:Users|home)[\\/]+[^\\/:*?"'<>|\r\n]+""",
-                    re.I,
-                ),
-                "~",
-            )
-        )
+        folder = r"""(?:[A-Za-z]:|/mnt/\w|/\w)?[\\/]+(?:Users|home)[\\/]+[^\\/:*?"'<>|\r\n]+"""
+        self.rules.append((re.compile(folder, re.I), "~"))
         self.rules.append((re.compile(r"pytest-of-[^\\/\s\"']+", re.I), "pytest-of-~"))
-        for name in {home.name, user} - {""}:
-            for form in {name, urllib.parse.quote(name)}:
-                self.rules.append((re.compile(rf"(?<!\w){re.escape(form)}(?!\w)", re.I), "~"))
+        for name in forms:
+            self.rules.append((re.compile(rf"(?<!\w){re.escape(name)}(?!\w)", re.I), "~"))
+        self.anywhere = [
+            # (a name of one or two letters is in half the words there are: ended by no letter)
+            re.compile(
+                re.escape(n) if len(n) > 2 else rf"(?<![^\W\d_]){re.escape(n)}(?![^\W\d_])", re.I
+            )
+            for n in forms
+        ]
+
+    def within(self, text: str) -> str:
+        text = self(text)
+        for pattern in self.anywhere:
+            text = pattern.sub("~", text)
+        return text
+
+    def test(self, name: str) -> str:
+        own, bracket, given = name.partition("[")
+        return own + bracket + self.within(given)
 
     def _folder(self, path: str, to: str) -> None:
         parts = [re.escape(p) for p in re.split(r"[\\/]+", path.rstrip("\\/"))]
@@ -613,6 +652,11 @@ def short_result(version: str, whole: bool, python: str, done: Result, minutes: 
         f"Version: {version}",
         f"Python: {python}",
         f"Tests: {'the whole suite' if whole else 'the fast tests'}, in {minutes:.0f} minutes",
+        f"Collected: {len(done.collected)}, answered for: {len(done.collected & done.answered)}"
+        + (
+            f". {done.never} {'test was' if done.never == 1 else 'tests were'} never run"
+            * bool(done.never)
+        ),
         f"Passed: {done.passed}" + (f" ({', '.join(more)})" if more else ""),
         f"Failed: {len(done.failed)}",
         *(f"  {name}" for name in done.failed),
@@ -620,7 +664,7 @@ def short_result(version: str, whole: bool, python: str, done: Result, minutes: 
     for names, words in (
         (done.once, "Failed once, and passed when run again alone"),
         (done.pythons, "Fails on this PC's Python only, by the test's own words"),
-        (done.unended, "The test process died twice, so some of these tests were not run"),
+        (done.unended, "The test process died twice, so the tests left in it were never run"),
         (
             done.died,
             "The test process died, and what was left passed when run again (the machine's)",
@@ -764,6 +808,8 @@ def run_tests(
 
     def take(job: Job, ran: Ran) -> list[str]:
         """What it did, counted; its tests that have ended."""
+        done.collected |= ran.collected or set()
+        done.answered |= {name for name, (did, _why) in ran.tests.items() if did != "cut"}
         for name, (did, why) in ran.tests.items():
             if did == "failed" and other_python and PYTHONS_OWN.get(name, "\0") in why:
                 done.pythons.append(name)
@@ -791,6 +837,7 @@ def run_tests(
             done.died.append(name)
     if failed:
         say(f"  {len(failed)} failed: once more, each alone...")
+    # (run again alone, a test is no other test: what was collected and answered for stands)
     for n, (name, (line, one_test)) in enumerate(sorted(failed.items())):
         if n >= ALONE_AT_MOST:
             done.failed.append(f"{name} (not tried again: too many failed)")
@@ -809,6 +856,10 @@ def run_tests(
     return done
 
 
+def _user() -> str:
+    return os.environ.get("USERNAME") or os.environ.get("USER") or ""
+
+
 def _python_words(tree: Path) -> tuple[str, bool]:
     """This PC's Python, and whether GitHub's is another."""
     mine, theirs = ".".join(map(str, sys.version_info[:3])), github_python(tree)
@@ -817,7 +868,7 @@ def _python_words(tree: Path) -> tuple[str, bool]:
 
 
 def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path = ROOT) -> int:
-    """The whole of it: 0 for green, with notes or without; 1 for red."""
+    """The whole of it: 0 for green, with notes or without; 1 for any other."""
     if asked:
         _named(asked)  # (before the lock: a name that is none is refused whatever else is running)
     out = root / OUT_NAME
@@ -828,9 +879,17 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
             sha, how = find_version(asked, root)
             version, tree = f"{sha[:10]} ({how})", own / "copy"
             say("Making a copy of that version...")
-            made = git("worktree", "add", "--force", "--detach", str(tree), sha, root=root)
+            made = git(
+                # (an empty folder for its hooks: the person's own are not run)
+                *("-c", f"core.hooksPath={own / 'tmp'}"),
+                *("worktree", "add", "--force", "--detach", str(tree), sha),
+                root=root,
+            )
             if made.returncode:
-                raise Refused("The copy of that version could not be made. Is the disk full?")
+                raise Refused(
+                    "The copy of that version could not be made. The disk may be full, or this "
+                    "folder too many folders down for Windows, which limits a path's length."
+                )
         tests, picture = github_lines(tree, whole)
         if needs := missing(tree, _installed):
             raise Refused(_wants(needs))
@@ -839,9 +898,8 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
         many = at_once(os.cpu_count())
         into = out / time.strftime("%Y-%m-%d-%H%M%S")
         into.mkdir()
-        user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
-        scrub = Scrubber([tree, own, root], Path.home(), user)
-        say(scrub(f"Testing {version}, on Python {python}."))
+        scrub = Scrubber([tree, own, root], Path.home(), _user())
+        say(scrub(f"Testing {scrub.within(version)}, on Python {python}."))
         say(
             f"{'The whole suite takes many hours' if whole else 'The fast tests take hours'} on a "
             f"small machine, less on a big one; {many} files are run at a time. Ctrl+C stops it."
@@ -860,8 +918,12 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
                     )
                     # a PC with no browser for it is no fault of the version's: said, and not
                     # held against it
-                    done.unmeasured = drawn.word == "RED" and not drawn.failed + drawn.unended
+                    done.unmeasured = not (
+                        drawn.passed or drawn.failed or drawn.once or drawn.unended
+                    )
                     done.passed += drawn.passed
+                    done.collected |= drawn.collected
+                    done.answered |= drawn.answered
                     for kind in ("failed", "once", "died", "unended"):
                         mine = getattr(done, kind)
                         mine += [name for name in getattr(drawn, kind) if name not in mine]
@@ -869,7 +931,9 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
                 runner.stop()
                 raise
         minutes = (time.monotonic() - began) / 60
-        short = scrub(short_result(version, whole, python, done, minutes))
+        for kind in ("failed", "once", "pythons", "died", "unended"):
+            setattr(done, kind, [scrub.test(name) for name in getattr(done, kind)])
+        short = scrub(short_result(scrub.within(version), whole, python, done, minutes))
         (into / "short-result.txt").write_text(short + "\n", encoding="utf-8")
         rule = "-" * 64
         say(f"\n{rule}\n{short}\n{rule}\n")
@@ -878,7 +942,7 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
             f"them.\nThe whole log is in {OUT_NAME}\\{into.name}. It has this PC's folders in it: "
             "keep it here, and do not send it."
         )
-        return 1 if done.word == "RED" else 0
+        return 0 if done.word.startswith("GREEN") else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -892,8 +956,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
 
+    scrub = Scrubber([ROOT], Path.home(), _user())
+
     def say(words: str) -> None:
-        print(words, flush=True)
+        print(scrub(words), flush=True)
 
     try:
         return run_version(asked.version, asked.whole, say)
@@ -901,8 +967,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         say(str(why))
         return 2
     except KeyboardInterrupt:
-        say("Stopped, at your word. Nothing is left running.")
+        say("Stopped, at your word.")
         return 130
+    except Exception as wrong:  # a fault of this tool's own: its traceback has the PC's folders
+        at = [f.lineno for f in traceback.extract_tb(wrong.__traceback__) if f.filename == __file__]
+        name = f"tool-fault-{time.strftime('%Y-%m-%d-%H%M%S')}.txt"
+        kept = (
+            f" All of it is in {OUT_NAME}\\{name}, which has this PC's folders in it: keep it here."
+        )
+        try:
+            (ROOT / OUT_NAME).mkdir(exist_ok=True)
+            (ROOT / OUT_NAME / name).write_text(traceback.format_exc(), encoding="utf-8")
+        except OSError:
+            kept = ""
+        say(
+            f"This tool itself went wrong ({type(wrong).__name__}, line {at[-1]}), and there "
+            f"is no result. This line may be sent on.{kept}"
+        )
+        return 3
 
 
 if __name__ == "__main__":

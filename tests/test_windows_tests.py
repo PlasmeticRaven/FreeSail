@@ -171,6 +171,33 @@ def test_the_homes_name_is_in_nothing_that_may_be_sent(text, clean):
 # -- a run, from its beginning to its end -------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    "text, clean",
+    [
+        ("tests/t.py::test_y[a_mark_b]", "tests/t.py::test_y[a_~_b]"),
+        ("tests/t.py::test_y[mark2-xMarkx]", "tests/t.py::test_y[~2-x~x]"),
+        # the repository's own words are not the PC's
+        ("tests/test_mark.py::test_a_mark_is_seen", "tests/test_mark.py::test_a_mark_is_seen"),
+    ],
+)
+def test_the_name_inside_a_longer_word_of_what_a_test_was_given(text, clean):
+    from pathlib import PureWindowsPath as P
+
+    scrub = W.Scrubber([], P(r"C:\Users\Mark"), "mark")
+    assert scrub.test(text) == clean and scrub(scrub.test(text)) == clean
+    assert scrub.within("work_marks") == "work_~s"
+
+
+@pytest.mark.parametrize(
+    "text", [r"a[Jos\xe9]", r"C:\\Users\\Jos\\xe9\\x", "a José b", "Jose\u0301", "Jos%C3%A9"]
+)
+def test_a_name_with_an_accent_however_it_is_written(text):
+    from pathlib import PureWindowsPath as P
+
+    scrub = W.Scrubber([], P(r"C:\Users\José"), "")
+    assert "jos" not in scrub(scrub.test(text)).lower()  # (as the short result is made)
+
+
 def test_a_home_that_is_in_no_users_folder():
     from pathlib import PureWindowsPath as P
 
@@ -257,7 +284,7 @@ def checkout(tmp_path, monkeypatch):
     _git(tmp_path, "clone", "-q", str(theirs), str(work))
     _git(work, "checkout", "-q", "-b", "broken")
     (work / "tests" / "test_b.py").write_text(
-        f"import pytest\n@pytest.mark.parametrize('at', [{str(home / 'x')!r}])\n"
+        f"import pytest\n@pytest.mark.parametrize('at', [{str(home / 'x') + ' xplanted-name_2'!r}])\n"
         "def test_bad(at): assert not at, __file__\n"
     )
     _git(work, "add", "-A")
@@ -330,6 +357,7 @@ def test_another_version_in_a_copy_of_its_own(checkout):
         ("0" * 40, "There is no version"),
         ("--upload-pack=x", "is not the name of a branch"),
         ("a b", "is not the name of a branch"),
+        ("a..b", "is not the name of a branch"),
     ],
 )
 def test_a_version_that_does_not_exist_is_refused_in_words(checkout, asked, said):
@@ -351,6 +379,69 @@ def test_a_commit_by_its_number_and_a_branch_github_has_not(checkout):
         W.find_version("broken", checkout)
 
 
+def test_a_branch_with_the_persons_name_in_it_is_said_without(checkout):
+    _git(checkout, "branch", "xplanted-name2")
+    hook = checkout / ".git" / "hooks" / "post-checkout"
+    hook.parent.mkdir(exist_ok=True)
+    hooked = checkout / "windows-tests" / "hooked"
+    hook.write_text(f"#!/bin/sh\necho x > '{hooked.as_posix()}'\n")
+    hook.chmod(0o755)
+    said: list[str] = []
+    W.run_version("xplanted-name2", False, said.append, checkout)
+    assert "(x~2, as this PC has it" in said[1] and "planted" not in "\n".join(said)
+    assert not hooked.exists()  # the person's own hook is not run
+    _nothing_left(checkout)
+
+
+def test_ctrl_c_ends_the_test_processes_and_clears_the_folder(checkout, monkeypatch):
+    (checkout / "tests" / "test_s.py").write_text(
+        "import time\nfrom pathlib import Path\n"
+        "def test_s():\n    Path('windows-tests/begun').write_text('x')\n    time.sleep(300)\n"
+    )
+    wait = W.concurrent.futures.wait
+
+    def at_the_prompt(*a, **k):
+        if (checkout / "windows-tests" / "begun").exists():
+            raise KeyboardInterrupt
+        return wait(*a, **k)
+
+    monkeypatch.setattr(W.concurrent.futures, "wait", at_the_prompt)
+    began = W.time.monotonic()
+    with pytest.raises(KeyboardInterrupt):
+        W.run_version("", False, lambda _t: None, checkout)
+    assert W.time.monotonic() - began < 120  # (it waits for its processes: they were ended)
+    assert [p.name for p in checkout.parent.iterdir()] == [checkout.name]
+
+
+def test_on_windows_a_process_is_ended_with_all_it_started(monkeypatch):
+    asked = []
+
+    class Going:
+        pid = 77
+
+        def kill(self):
+            asked.append("kill")
+
+    monkeypatch.setattr(W.subprocess, "run", lambda words, **k: asked.append(words))
+    with monkeypatch.context() as m:
+        m.setattr(W.sys, "platform", "win32")
+        W._end(Going())
+    assert asked == [["taskkill", "/T", "/F", "/PID", "77"], "kill"]
+
+
+def test_a_fault_of_the_tools_own_is_one_line_with_no_folder_in_it(checkout, monkeypatch, capsys):
+    """A bare traceback has the home folder in it, and is just what a person would send."""
+    (checkout / "pyproject.toml").write_text("this is [no toml")
+    monkeypatch.setattr(W, "ROOT", checkout)
+    monkeypatch.setattr(W.run_version, "__defaults__", (checkout,))
+    assert W.main([]) == 3
+    said = capsys.readouterr()
+    assert "TOMLDecodeError, line" in said.out and "may be sent on" in said.out
+    assert "Traceback" not in said.out + said.err and "planted" not in said.out + said.err
+    (kept,) = (checkout / "windows-tests").glob("tool-fault-*.txt")
+    assert "Traceback" in kept.read_text(encoding="utf-8")
+
+
 def test_a_folder_it_did_not_make_is_left_and_one_it_left_is_cleared(checkout):
     beside = checkout.parent / "FreeSail-windows-tests"
     beside.mkdir()
@@ -370,6 +461,10 @@ def test_one_run_at_a_time(checkout):
     with W.one_at_a_time(checkout / "windows-tests"):
         with pytest.raises(W.Refused, match="one run at a time"):
             W.run_version("", False, lambda _t: None, checkout)
+        # but a name that is none is refused as itself: the last test here starts the tool in the
+        # folder that is being tested, and was told this in its place (its reader, 2026-12-26)
+        with pytest.raises(W.Refused, match="is not the name of a branch"):
+            W.run_version("a b", False, lambda _t: None, checkout)
     assert W.run_version("", False, lambda _t: None, checkout) == 0
 
 
@@ -425,12 +520,30 @@ def test_a_process_that_died_is_told_apart_from_a_test_that_failed(checkout, mon
     [
         ("once", "Failed: 1\n  tests/test_c.py::test_2_once\n"),
         ("slow", "Failed: 1\n  tests/test_e.py::test_6_slow\n"),
-        ("dies", "The test process died twice, so some of these tests were not run: 1\n  tests/"),
     ],
 )
-def test_what_goes_wrong_twice_is_red(checkout, monkeypatch, too, said):
+def test_what_fails_twice_is_red(checkout, monkeypatch, too, said):
     short = _shaky(checkout, monkeypatch, too)
     assert short.startswith("FREESAIL WINDOWS TESTS: RED\n") and said in short
+
+
+def test_a_process_that_dies_twice_leaves_the_run_not_finished_and_the_count_said(
+    checkout, monkeypatch
+):
+    """Neither green nor red (the lead, 2026-12-26): the test it died in is not called a failed
+    one, and what was never run is counted, so that no short result hides it."""
+    short = _shaky(checkout, monkeypatch, "dies")
+    assert short.startswith("FREESAIL WINDOWS TESTS: NOT FINISHED\n")
+    # it died in the third of five, and the last two were never come to
+    assert "\nCollected: 10, answered for: 7. 3 tests were never run\n" in short
+    assert (
+        "Failed: 0\n" in short and "were never run: 1\n  tests/test_c.py, in test_3_dies\n" in short
+    )
+
+
+def test_what_fails_twice_beside_a_process_that_dies_twice(checkout, monkeypatch):
+    short = _shaky(checkout, monkeypatch, "dies once")
+    assert short.startswith("FREESAIL WINDOWS TESTS: RED, AND NOT FINISHED\n")
 
 
 def test_a_test_known_to_want_githubs_python_is_red_for_any_other_reason(checkout, monkeypatch):
@@ -453,8 +566,10 @@ def test_the_tests_that_want_githubs_python_are_there_and_say_so():
         ({"once": ["a"]}, "GREEN WITH NOTES"),
         ({"pythons": ["a"]}, "GREEN WITH NOTES"),
         ({"failed": ["a"], "once": ["b"]}, "RED"),
-        ({"unended": ["a"]}, "RED"),
-        ({"passed": 0}, "RED"),
+        ({"unended": ["a"]}, "NOT FINISHED"),
+        ({"collected": {"a", "b"}, "answered": {"a"}}, "NOT FINISHED"),  # however it came about
+        ({"collected": {"a", "b"}, "answered": {"b"}, "failed": ["b"]}, "RED, AND NOT FINISHED"),
+        ({"passed": 0}, "NOT FINISHED"),
     ],
 )
 def test_the_colour_and_every_name_said(more, word):
