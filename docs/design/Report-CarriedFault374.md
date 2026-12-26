@@ -6,9 +6,10 @@ Found by the chart's reader on 25 December 2026, with the marks of sixteen outer
 
 - **The fault.** A captain bound in stops short of the port for his tide or his wind, and orders his anchor there. He never asked whether there was ground within his cable. Refused, he ordered it again at his next look, and all the while his state said "at anchor" as she sailed on.
 - **It is not only the new marks.** The trunk has it today at roads it already marks: off Orotava, by night, a schooner ordered her anchor 201 times in five hours and was refused every time.
-- **The mend.** He asks what the forecastle would say of the water where he is. If she can anchor, he anchors. If not, he stands on for the road itself and anchors over the first ground that serves. Come up with the road and still without ground, he lies to, and looks again every glass.
+- **The mend.** He asks whether there is ground for her where he is, by the water as he knows it: the last cast of the lead, or the chart at his own account. If there is, he anchors. If not, he stands on for the road itself and anchors over the first ground that serves. Come up with the road and still without ground, he lies to, and looks again every glass.
 - **Near the land he takes her way off first.** With the shore close ahead of him he lies to before he anchors, and over the deep he stands on no nearer the shore than she needs to lose her way. Without this the guard left two runs of twelve off La Palma worse than the trunk; with it none is (section 3a).
 - **An order to heave to waits for no cast of the lead** (carried fault 413), as an order to anchor does not since 313 (section 3b).
+- **He is never told the true depth.** As first pushed, the guard asked the forecastle for it every minute. That was a road to the world's truth and is taken out (section 2a answers the lead's question).
 - **It holds by that question, at every port, and by no list.** The anchorage itself is asked like the roads: there he ordered his anchor in the deep once, was refused, and gave no order more (section 3a).
 - **His state is "at anchor" when the anchor holds her,** and never before.
 - **With it go the chart's three marks** that waited for it: Gibraltar's, Tarifa's and Ceuta's outer roads.
@@ -29,7 +30,7 @@ He counts the road as reached a mile and a half off. The bottom there can be far
 
 ## 2. What he does now
 
-- **He asks the forecastle's own question** (`no_anchoring_here`, in `freesail/evolutions/scripts.py`): the anchor he would let go, its cable, and the water under the ship at that minute. It is the same rule by which the order is refused, so the two cannot differ.
+- **He asks the forecastle's own rule** (`no_anchoring_in`, in `freesail/evolutions/scripts.py`): the anchor he would let go and its cable. The depth is his to bring to it, from what he knows (section 2a). It is the same rule by which the order is refused.
 - **She can anchor there:** he gives the order, as before.
 - **She cannot, and the road is still before her:** the road is not yet reached for him. He stands on for it, as he did from farther off, and asks again every minute. Most roads have good ground at the mark, and there he anchors, nearer in than he used to.
 - **She cannot, and he is come up with the road** (within a quarter of a mile): he orders "heave to" once, and the log gives both reasons: "the tide does not serve to enter Gibraltar, and no anchoring ground here: ...". He fills away as soon as she drives over ground that serves. When half an hour is out he fills away too, if she has driven off the road, to stand for it again; if she is at it still, he lies to for another. That is standing off and on, as ships did there.
@@ -46,7 +47,44 @@ He counts the road as reached a mile and a half off. The bottom there can be far
 
 - **A prize** goes no farther than the road, having few hands (carried fault 221). Where the road itself is too deep for her cable she is taken on to the anchorage, as she is at a port with no road marked. Of the 127 ports that is Gibraltar alone, by the chart, once its mark is back. Without this a prize sent in there would have been left without an order off Europa.
 
-It is one new question, one new wait, one look ahead of her, one filling away and one place where the state is set, in `freesail/world/captains.py`; `freesail/world/brains.py` passes the prize's cable to the planner. **Nothing new is kept in a save.** A save made while she lies to off Tarifa, opened by its checkpoint and by replay and sailed on two hours, ends in the same log and the same place as the game that was never saved.
+It is one new question, one new wait, one look ahead of her, one filling away and one place where the state is set, in `freesail/world/captains.py`; `freesail/world/brains.py` passes the prize's cable to the planner. **The saves,** a game saved with what he was told of the ground on him and opened by its checkpoint and by replay, were the same on the commits first pushed, and are being tried again on this one.
+
+## 2a. What he knows of the water
+
+**The lead's question:** `_no_ground` asked the forecastle for the true depth every minute with no cast hove. Is that the same road to the truth?
+
+**It is, and it is mended.** A player in the same place has the chart at the ship's account, the lead, and the answer to an order really given: "come to an anchor" is refused in the deep, with the depth. A player who gives no order and heaves no lead is told nothing. The captain was told every minute, in silence. Now he knows what that player knows (`Captain._no_ground`):
+
+1. **The lead.** The last cast governs till she has run a cable from it by account, and at his next look however far she has run. "No bottom at a hundred and twenty fathoms" is no ground. "No bottom at twenty" by the hand lead says there is twenty at least. A lead that her way kept from the bottom says nothing.
+2. **The chart, at his account,** with the tide by the master's own reckoning. Both may be out, and in the Strait they are out by a mile in an hour.
+3. **The answer to an order he has given.** Where the chart gives him ground he orders the anchor. If the forecastle refuses it, he was told the depth, as the player is, and it is in the log. He lays his chart right by that figure, lies to, and heaves the deep-sea lead. He does not give the order again till he has ground by what he then knows.
+4. **The lookout.** Land hailed where his chart has water for twice as far shows that his account is out, so the deep his chart gives him is not to be believed. He gives the order, and has his answer.
+
+What 3 and 4 told him is put by when an observation moves his account by more than a cable, when an anchor order is carried out, or when he is bound elsewhere.
+
+**`Planner._ground_at`** reads the sounding pricked at the mark (`chart.least_depth_along`, as `_room_ahead` does). `chart.depth_at(` is not in the file. The list in `test_nothing_in_captains_reads_the_worlds_truth_by_any_road` is longer by one word, `water_depth`, which is the road the guard took; nothing is taken from it.
+
+**Two things were tried and are not in it.** Both left a run worse than the trunk:
+
+- Refused, he went by the lead alone. Off Orotava she drove ashore in the fourteen minutes of the deep-sea cast.
+- He stood on for a cast of the hand lead before he lay to on the chart's word. Off Europa the frigate struck at four knots and a half.
+
+**In thick weather, with his account set wrong on purpose,** ten runs old and new: sight a cable, night, twelve knots of wind, five hours or till she is brought up or aground. Nothing puts his account right there but the lead.
+
+| Port | His account is out by | Orders to anchor (refused): old | New | Falsely "at anchor", minutes: old | New | Ended: old | New |
+|---|---|---|---|---|---|---|---|
+| La Palma | 0.4 miles to the NW by W | 29 (25) | 2 (1) | 44 | 0 | at her anchor, minute 89 | at her anchor, minute 118 |
+| La Palma | 0.4 miles to the SE by E | 8 (7) | 1 (0) | 10 | 0 | aground at six knots, no anchor down, minute 49 | aground at one knot and a half, the anchor going, minute 54 |
+| La Palma | 0.5 miles to the SW by S | 13 (12) | 1 (0) | 17 | 0 | at her anchor, minute 55 | at her anchor, minute 56 |
+| La Palma | 0.8 miles to the NW by W | 78 (52) | 2 (1) | 188 | 0 | at her anchor, minute 232 | at her anchor, minute 118 |
+| Gibraltar | 0.6 miles to the NE | 21 (20) | 1 (0) | 25 | 0 | at her anchor, minute 56 | at her anchor, minute 71 |
+| Gibraltar | 0.6 miles to the SW | 8 (7) | 1 (0) | 12 | 0 | at her anchor, minute 72 | at her anchor, minute 84 |
+| Gibraltar | 0.6 miles to the NW | 21 (20) | 1 (1) | 25 | 0 | at her anchor, minute 81 | off the port still, no harm |
+| Tarifa | 0.6 miles to the N | 69 (64) | 2 (1) | 92 | 0 | at her anchor, minute 195 | at her anchor, minute 259 |
+| Tarifa | 0.8 miles to the E | 1 (0) | 1 (0) | 11 | 0 | at her anchor, minute 85 | at her anchor, minute 85 |
+| Tarifa | 0.6 miles to the S | 1 (0) | 1 (0) | 11 | 0 | at her anchor, minute 92 | at her anchor, minute 92 |
+
+None is worse by the ground. In one, off Gibraltar, she is not in at the end of the five hours, where the old captain's twenty-first order was carried out.
 
 ## 3. At the roads
 
@@ -54,42 +92,44 @@ Twenty-five runs, each sailed old and new: from four miles off, at 20:00, 12 kno
 
 | Port | Ship | Wind | Orders to anchor (refused): old | New | Falsely: old | New | The anchor held her, from the road: old | New |
 |---|---|---|---|---|---|---|---|---|
-| Ceuta | schooner | 330° | 25 (24) | 1 (0) | 29 | 0 | minute 65, 1.55 miles | minute 54, 0.8 miles |
 | Ceuta | schooner | foul | 0 (0) | 0 (0) | 0 | 0 | not in the five hours | not in the five hours |
-| Funchal | schooner | foul | 13 (12) | 1 (0) | 18 | 0 | minute 47, 0.36 miles | minute 47, 0.09 miles |
+| Ceuta | schooner | 330° | 25 (24) | 2 (1) | 29 | 0 | minute 65, 1.55 miles | minute 235, 0.7 miles |
+| Funchal | schooner | foul | 13 (12) | 1 (0) | 18 | 0 | minute 47, 0.36 miles | minute 47, 0.05 miles |
 | Gibraltar | schooner | foul | 0 (0) | 0 (0) | 0 | 0 | not in the five hours | not in the five hours |
-| Orotava | schooner | foul | 201 (201) | 1 (0) | 201 | 0 | not in the five hours | minute 98, 0.25 miles |
-| Ponta Delgada | schooner | foul | 7 (6) | 1 (0) | 12 | 0 | minute 42, 0.35 miles | minute 42, 0.32 miles |
+| Orotava | schooner | foul | 201 (201) | 2 (1) | 201 | 0 | not in the five hours | minute 98, 0.25 miles |
+| Ponta Delgada | schooner | foul | 7 (6) | 1 (0) | 12 | 0 | minute 42, 0.35 miles | minute 44, 0.12 miles |
 | Syracuse | schooner | foul | 4 (4) | 0 (0) | 4 | 0 | not in the five hours | not in the five hours |
-| Tarifa | schooner | foul | 133 (102) | 1 (0) | 261 | 0 | not in the five hours | minute 280, 0.68 miles |
-| Ustica | schooner | foul | 10 (9) | 1 (0) | 16 | 0 | not in the five hours, aground | minute 48, 0.32 miles |
+| Tarifa | schooner | foul | 133 (102) | 2 (1) | 261 | 0 | not in the five hours | minute 282, 0.81 miles |
+| Ustica | schooner | foul | 10 (9) | 1 (0) | 16 | 0 | not in the five hours, aground | minute 49, 0.23 miles |
 | Valletta | schooner | foul | 1 (0) | 1 (0) | 6 | 0 | minute 176, 1.94 miles | minute 176, 1.94 miles |
-| Ajaccio | schooner | fair | 10 (9) | 1 (0) | 15 | 0 | minute 98, 0.74 miles | minute 98, 0.73 miles |
+| Ajaccio | schooner | fair | 10 (9) | 2 (1) | 15 | 0 | minute 98, 0.74 miles | minute 98, 0.97 miles |
 | Ceuta | schooner | fair | 1 (0) | 1 (0) | 9 | 0 | minute 110, 1.91 miles | minute 110, 1.91 miles |
-| Genoa | schooner | fair | 3 (2) | 1 (0) | 9 | 0 | minute 47, 1.09 miles | minute 54, 0.59 miles |
+| Genoa | schooner | fair | 3 (2) | 1 (0) | 9 | 0 | minute 47, 1.09 miles | minute 57, 0.38 miles |
 | Gibraltar | schooner | fair | 7 (6) | 1 (0) | 11 | 0 | minute 50, 1.42 miles | minute 55, 1.46 miles |
 | Lipari | schooner | fair | 19 (18) | 1 (0) | 23 | 0 | minute 59, 0.01 miles, aground | minute 61, 0.18 miles, aground |
 | Messina | schooner | fair | 0 (0) | 0 (0) | 0 | 0 | not in the five hours, aground | not in the five hours, aground |
 | Santa Cruz de Tenerife | schooner | fair | 0 (0) | 0 (0) | 0 | 0 | not in the five hours, aground | not in the five hours, aground |
-| Syracuse | schooner | fair | 8 (7) | 1 (0) | 13 | 0 | minute 47, 0.86 miles | minute 47, 0.86 miles |
+| Syracuse | schooner | fair | 8 (7) | 2 (1) | 13 | 0 | minute 47, 0.86 miles | minute 58, 1.1 miles |
 | Tarifa | schooner | fair | 134 (133) | 1 (0) | 138 | 0 | minute 192, 6.49 miles | minute 238, 1.1 miles |
-| Funchal | frigate | foul | 15 (14) | 1 (0) | 20 | 0 | minute 49, 0.34 miles | minute 53, 0.32 miles |
+| Funchal | frigate | foul | 15 (14) | 1 (0) | 20 | 0 | minute 49, 0.34 miles | minute 50, 0.23 miles |
 | Syracuse | frigate | foul | 0 (0) | 0 (0) | 0 | 0 | not in the five hours | not in the five hours |
 | Ustica | frigate | foul | 12 (11) | 1 (0) | 17 | 0 | minute 48, 0.22 miles | minute 51, 0.15 miles |
-| Ceuta | frigate | fair | 83 (71) | 1 (0) | 151 | 0 | not in the five hours | minute 53, 0.57 miles |
+| Ceuta | frigate | fair | 83 (71) | 3 (2) | 151 | 0 | not in the five hours | minute 185, 1.7 miles |
 | Gibraltar | frigate | fair | 10 (9) | 1 (0) | 15 | 0 | minute 49, 1.06 miles | minute 49, 1.07 miles |
-| Tarifa | frigate | fair | 72 (69) | 1 (0) | 89 | 0 | minute 141, 5.14 miles | minute 81, 1.65 miles |
+| Tarifa | frigate | fair | 72 (69) | 3 (3) | 89 | 0 | minute 141, 5.14 miles | not in the five hours |
 
-- **All told:** 768 orders to anchor of which 707 were refused, and 1,057 minutes falsely at anchor. Now 19 orders, none refused, and not one minute.
-- **In six runs he gives no order now:** she does not come to the road in the five hours, or takes the ground first. Five of them are the same old and new. In the sixth, Syracuse by the foul wind, the old captain ordered his anchor four times in the deep, and was falsely at anchor for four minutes.
-- **No run is worse.** Ustica took the ground on the old captain, and does not now. At Lipari she touches in both: at two knots as the anchor went on the old captain; now at half a knot, an hour after her anchor held her.
+- **All told:** 768 orders to anchor of which 707 were refused, and 1,057 minutes falsely at anchor. Now 28 orders, ten of them refused, and not one minute.
+- **The ten refusals** are in seven runs, at the edge of the deep, where his chart or his account was out. As first pushed, the guard had none, for he was told the true depth. He gives no order twice on the same knowledge.
+- **None is worse by the ground.** Ustica took the ground on the old captain, and does not now. At Lipari she touches in both: at two knots as the anchor went on the old captain; now at half a knot, an hour after her anchor held her.
+- **Two bring up much later than they did, and one of them not in the five hours.** The frigate for Tarifa with a fair wind lies off the road for the five hours, refused three times, and is never over ground that would hold her. The old captain gave 72 orders there, and at last an anchor held her after 141 minutes, five miles from the road. The schooner for Ceuta with the wind at 330° has her anchor down at minute 235, seven cables from the road, where the old captain had it down at minute 65, a mile and a half off. Neither takes any harm.
+- **In seven runs she has no anchor down at the end or takes the ground first.** Six of them are the same old and new, save that at Syracuse, by the foul wind, the old schooner ordered her anchor four times in the deep, and was falsely at anchor for four minutes.
 - **Two take the ground under way, old and new alike,** before any order to anchor: Messina on the Braccio of San Raineri at four knots, and Tenerife at five knots and a half, five miles from the road. The guard has no part in it. Those are of the finding of the passage, and are not mended here.
 
 ## 3a. At an anchorage: Santa Cruz de la Palma
 
 The chart session's captain counted himself at anchor there in 200 fathoms. The road is ninety metres from the shore, with a hundred fathoms and more half a mile off it. A schooner from four miles off, 12 knots of wind, seed 7, six hours; by night she stops for the tide or the dark, by day she goes straight in if the tide serves.
 
-"Trunk" is this tree without the three commits. The column with rule 1 alone was sailed without 413. Speeds are those at which she took the ground, in the order she took it; after the first she floated off again. "No" is that she never touched in the six hours.
+"Trunk" is this tree without the three commits. The column with rule 1 alone was sailed without 413. It and the one before it were sailed with the guard as first pushed, when he was told the true depth; the last column is sailed again on the commit named. Speeds are those at which she took the ground, in the order she took it; after the first she floated off again. "No" is that she never touched in the six hours.
 
 | Begun | Wind | Trunk: orders (refused), minutes falsely "at anchor" | Trunk | The guard alone | The guard and rule 1 | **As named: the guard, both rules, and 413** |
 |---|---|---|---|---|---|---|
@@ -102,17 +142,17 @@ The chart session's captain counted himself at anchor there in 200 fathoms. The 
 | 20:00 | SE (fair) | 15 (14), 20 | one knot | one knot; half a knot; half a knot | two knots; half a knot | **half a knot; one knot** |
 | 20:00 | N | 9 (8), 12 | six knots as the anchor went | six knots as the anchor went | no | **no** |
 | 20:00 | E | 13 (12), 17 | one knot | one knot; half a knot; half a knot | one knot as the anchor went | **no** |
-| 20:00 | S | 8 (7), 11 | six knots as the anchor went | six knots and a half as the anchor went | one knot | **one knot** |
+| 20:00 | S | 8 (7), 11 | six knots as the anchor went | six knots and a half as the anchor went | one knot | **no** |
 | 20:00 | SW | 7 (6), 9 | six knots and a half as the anchor went | four knots and a half as the anchor went | one knot | **one knot** |
 | 20:00 | W | 20 (10), 54 | no | no | no | **no** |
 
-In every run but the trunk's he gives one order to anchor, none is refused, and he is never falsely at anchor.
+As named, in every one of the twelve he gives one order to anchor, none is refused, and he is never falsely at anchor.
 
-**No run is worse than the trunk's in the column named.** Ten of the twelve took the ground on the trunk, eight of them at five knots or more. As named five do, none above one knot, and in each of the five she is at her anchor.
+**No run is worse than the trunk's in the column named.** Ten of the twelve took the ground on the trunk, eight of them at five knots or more. As named four do, none above one knot, and in each of the four she is at her anchor.
 
 **Why both rules are in.** The guard alone left two runs worse than the trunk: the wind north by day (safe on the trunk, two knots and a half) and south by night (six knots, six and a half). Rule 1 cures both. But rule 1 alone leaves a third worse: the fair wind by night, two knots where the trunk struck at one. Rule 2 cures that.
 
-**What else was tried on the one run,** the wind north by day, before the way-off rule was let in: her course shaped at every look (she struck at four knots) or at the order only (one and a half); easy sail (two knots), and again after the passage book had set plain sail (six); the two together (six, or aground with no way on her); and asking every five seconds, which changes nothing, for the depth under her is read once a minute. None cured it.
+**What else was tried on the one run,** the wind north by day, before the way-off rule was let in: her course shaped at every look (she struck at four knots) or at the order only (one and a half); easy sail (two knots), and again after the passage book had set plain sail (six); the two together (six, or aground with no way on her); and asking every five seconds, which changes nothing, for the depth under her was read once a minute. None cured it.
 
 **That run was safe on the trunk by luck.** The old captain ordered his anchor a dozen times and shaped his course as often, and let go with the shore forty yards off. With the wind ten or twenty degrees to the west of north the trunk struck at six knots; as named she strikes at one knot in the first, and is safe in the second.
 
@@ -140,7 +180,7 @@ Gibraltar's and Tarifa's outer roads, as the chart had them at 2981e981, and Ceu
 
 | Test | On the old captain |
 |---|---|
-| Tarifa by night: he stands on over the deep to the road, and anchors there at his first order | fails: his order is refused, and given again |
+| Tarifa by night: he stands on over the deep to the road, and anchors there; he may be refused once, at the edge of it | fails: his order is refused, and given again |
 | Gibraltar by night, over the deep water: he lies to at the road, is told once why, lies to for another glass while she is at it, and anchors when ground serves | fails: he never lies to |
 | Gibraltar by day with the wind out of the bay: he stands off and on at the road till ground serves | fails: he never stands off and on |
 | A prize is not brought to lie in a road without ground | fails: she is brought to lie in the road off Europa |
@@ -151,17 +191,28 @@ Gibraltar's and Tarifa's outer roads, as the chart had them at 2981e981, and Ceu
 | La Palma from four miles off, the wind north by day: she is safe at her anchor | **passes: it keeps what the trunk had.** With the guard alone it fails |
 | Come up with the anchorage and still without ground: he lies to, glass by glass, and stands back if she has driven off | fails: he orders the anchor in the deep |
 | Hove to for the pilot he fills away to stand on; hove to by another's order he does not | fails: he orders the anchor in the deep |
+| He knows the water by the chart and the lead: the sea's own depth changed under her changes nothing; a cast within a cable governs; a lead kept from the bottom says nothing | cannot be asked of him |
+| Land hailed where his chart has none, and the deep is not believed, till an observation puts his account right | cannot be asked of him |
+| What the forecastle tells him he lays his chart right by | cannot be asked of him |
+| In fog off La Palma, his account four cables nearer the shore than she is: refused once, he lies to and sounds, and the lead finds him ground | fails: ordered and refused again and again, "at anchor" as she sails |
 
 The second was red when it was first run with 413 under the guard, on 25 December at 21:54: until then it had been run with the guard alone and with the way-off rule, and not with 413. With 413 the heave-to waits for no cast, so she lies to a little farther out, and ground comes under her twelve minutes later, in the second glass and not in the first. The test had asked that he anchor before the first glass was out. It now asks what its words said: that no minute with ground under her goes by before the order, and that the order comes within the glass then running and not at its end. A captain who looks for ground only at the end of a glass fails it.
 
 - Before: `assert len(let) == 1 and let[0].tick < glass`, where `glass` is the end of the first.
-- Now: `assert len(let) == 1`; `assert all(m[4] for m, _ in lay)`, where `lay` is every minute before the order and `m[4]` is why she could not have anchored in it; and `assert let[0].tick < lay[-1][1]`, the end of the glass then running.
+- Now: `assert len(let) == 1`; `assert all(no for _, _, no in lay)`, where `lay` is every minute before the order and `no` is why he holds that there is no ground; and `assert let[0].tick < lay[-1][1]`, the end of the glass then running.
 
-In the first three, and in those at La Palma, his state is tried at every minute, and is never "at anchor" or "in port" while nothing holds the ground. Each part of the three commits is being taken out in turn, 33 breakages, and what each does to the tests is written here when they have ended.
+**Changed again with the mend of section 2a,** in the three tests in the Strait, for he goes by his account now and the stream there sets it a mile out in the hour:
+
+- His place is found for him each minute (`found=True`), so that they try the rule and not his reckoning.
+- Where they asked that no order be refused, two ask that one be refused at the most. The chart and the sea differ there by a fathom or two at the edge of the deep.
+- The first asked that he anchor within half a mile of the road, and asks a mile and a half: he takes the first ground that serves, as he is meant to.
+- The third asked for two orders to heave to. It asks for one or more, and that he fill away again to look for ground.
+
+In the first three, and in those at La Palma, his state is tried at every minute, and is never "at anchor" or "in port" while nothing holds the ground. Each part of the guard is being taken out in turn, 48 breakages, and what each does to the tests is written here when they have ended.
 
 ## 6. The shipped days
 
-**Being sailed when this page was first pushed,** old beside new, and written in here when they have ended: the days that move, and in how many a captain is "at anchor" by his state on the trunk while nothing holds his ship.
+**Being sailed when this page was pushed,** old beside new, and written in here when they have ended: the days that move, and in how many a captain is "at anchor" by his state on the trunk while nothing holds his ship.
 
 ## 7. The pins that moved
 
@@ -200,14 +251,15 @@ A prize let go ten miles off Falmouth, seed 7, her captain free and her captain 
 | Awake all the way | free | yes | sits, condemned | £2,143 |
 | The same | held | no, but within ten minutes of his having her back | sits, condemned | £2,143 |
 
-The court goes by the prize lying in the port and not by that mark. In every run its day was set within a minute of her anchor holding, and the seven days were then cut short by hand. The one difference: asleep, with the court done, a prize with a free captain is gone from the sea, and one whose captain is held lies at her anchor till he has her back. That is the ships session's rule for any ship with a station held.
+The court goes by the prize lying in the port and not by that mark. In every run its day was set within a minute of her anchor going down, and the seven days were then cut short by hand. The one difference: asleep, with the court done, a prize with a free captain is gone from the sea, and one whose captain is held lies at her anchor till he has her back. That is the ships session's rule for any ship with a station held.
 
 ## 10. The checks
 
-On the three commits, laid on 404 and the one hash of the prize (bac12d8e), 25 December:
+On the commit of 26 December ("he knows the ground by chart and lead, not by the true depth"), which stands above the three of 25 December:
 
-- **Its own tests and those beside it,** with their slow tests (`test_road_too_deep`, `test_anchor_first`, `test_prize_home`, `test_company_left_asleep`, `test_ports`): 225 passed.
-- **Beside the ships session's mend of 381,** which changes neighbouring lines of `Captain._leg_reached`: `test_crews` and `test_captain_trials` with their slow tests, 64 passed, 381's four cases and the pinned trial of section 7 among them.
+- **`tests/test_captains.py`, whole, with its slow tests,** and `tests/test_road_too_deep.py` the same: 70 passed. The test that went red on 75929e35, `test_nothing_in_captains_reads_the_worlds_truth_by_any_road`, is among them.
+- **The files beside them,** with their slow tests (`test_anchor_first`, `test_prize_home`, `test_company_left_asleep`, `test_ports`, `test_crews`, `test_captain_trials`, `test_brains`): 289 passed, the pinned trial of section 7 among them.
 - **Lint:** clean.
+- **The runs of sections 2a, 3 and 3a** were sailed on this commit's code.
 
-**Not yet run when this page was first pushed,** and to be run before the hash is named: the breakages, a save made while she lies to on this base, the shipped days, the chart session's 42 captains, the guards that read the whole tree, and `tests/test_trials_144.py` with its slow tests. **Not to be run here:** the known truths, the gate days, Windows.
+**Not yet run when this page was pushed,** and to be run before the hash is named: the breakages, the saves, the shipped days, the chart session's 42 captains, the guards that read the whole tree, `tests/test_trials_144.py` with its slow tests, and the whole of `tests/test_known_truths.py` with its slow tests (the lead's rule of 26 December). **Not to be run here:** Windows.
