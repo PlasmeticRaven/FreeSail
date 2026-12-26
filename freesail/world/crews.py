@@ -334,6 +334,9 @@ def make_hull(world: World, vessel: Any) -> Any:
         from freesail.combat.far_action import far_damage_into_parts
 
         far_damage_into_parts(hull, vessel.damage)
+    from freesail.world.prizes import prize_hull_made
+
+    prize_hull_made(world, vessel, hull)  # a prize is one ship with one company (package 151)
     return hull
 
 

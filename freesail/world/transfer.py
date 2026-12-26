@@ -640,7 +640,16 @@ def _his_to_man(root: Any, hull: Any) -> bool:
     if hull is getattr(root, "players", None):
         return True
     left = set(root.__dict__.get(HULLS_LEFT) or ())
-    return hid in left or bool(given_to(root, hid))
+    if hid in left or bool(given_to(root, hid)):
+        return True
+    # his own prize (package 151; the standard cases' first playing, case 5: "The Deux Frères
+    # is not yours to man", of the player's own prize in company)
+    from freesail.world.prizes import is_prize, record_of
+
+    vessel = getattr(hull, "vessel", None)
+    rec = record_of(vessel) if vessel is not None else None
+    players = str(getattr(getattr(root, "players", None), "id", "") or "")
+    return bool(rec) and is_prize(vessel) and str(rec.get("master_home") or "") == players
 
 
 def _company_his(giver: Any, receiver: Any) -> None:

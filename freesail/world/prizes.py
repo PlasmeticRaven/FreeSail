@@ -659,6 +659,18 @@ def possess(
         promote(world, captor)
         captor.dealing_tick = tick
         captor_hull = _hull(captor)
+    if captor_hull is not None and prize_hull is None and getattr(prize, "brain", None) is not None:
+        # ONE ROAD FOR A PRIZE's COMPANY (package 151; the standard cases' first playing, case
+        # 5): a prize with no hull was manned "on the record", her prize master's name written
+        # and the man left standing on his own quarterdeck, her prisoners a count and no people.
+        # She is given her hull here, asleep as a ship beyond the range is, so that she is
+        # manned as a prize close aboard is: her prize master in her and of her, his men her
+        # crew, her own company prisoners in her
+        from freesail.world.crews import make_hull
+
+        prize_hull = make_hull(world, prize)
+        prize_hull.awake = False
+        prize.detail = "far"
     doctrine = _doctrine(captor)
     nation_was = str(prize.nation)
     role_was = str(getattr(prize, "role", "") or "")
@@ -904,7 +916,52 @@ def _lines(world: Any, captor: Any, prize: Any, record: dict[str, Any], said: bo
         )
 
 
-def fill_far_prize(hull: Any, record: dict[str, Any], nation_was: str, tick: int) -> None:
+def prize_hull_made(world: Any, prize: Any, hull: Any) -> None:
+    """A prize taken while she had no hull, given one now (`crews.make_hull`): SHE IS ONE SHIP
+    WITH ONE COMPANY from her first second as a hull (package 151; the standard cases' first
+    playing, case 5). Her captor's men who went over on the record are her crew
+    (`prize_crews`, kept on his hull for this), her prize master is the captor's own person,
+    moved into her and of her, and her own company are her prisoners, confined in her. This was
+    written at the taking as what would happen "when the cap makes it" and was called by
+    nothing: she was made with her whole own muster at work and her own master "in command",
+    "no prisoners" by her own reading and sixteen by her captor's, and the prize master stood
+    on his own ship's quarterdeck."""
+    record = record_of(prize)
+    if record is None or not is_prize(prize) or hull.ship.extra.get("prisoners") is not None:
+        return
+    world = _root(world)
+    captor_hull = _hull(_captor_vessel(world, record))
+    men: list[Any] = []
+    master = None
+    if captor_hull is not None and captor_hull is not hull:
+        men = list((captor_hull.ship.extra.get("prize_crews") or {}).pop(str(prize.id), []))
+        people = getattr(captor_hull, "people", None)
+        mid = str(record.get("master_id") or "")
+        for p in list(getattr(people, "people", None) or []):
+            here = str(getattr(p, "hull", "") or "") == str(captor_hull.id)
+            if mid and p.id == mid and here and not getattr(p, "dead", False):
+                master = p
+    nation_was = str(record.get("nation_was") or prize.nation)
+    took = captor_hull.ship.extra.get("crew") if captor_hull is not None else None
+    issued = took.next_number() if took is not None else None
+    fill_far_prize(hull, record, nation_was, int(world.clock.tick), men=men, issued=issued)
+    if master is not None:
+        # the captor's own man, and not a second of his name made from words
+        made = next((p for p in hull.people.people if p.id == "prize_master"), None)
+        if made is not None and hasattr(hull.people, "remove"):
+            hull.people.remove(made)
+        _put_master(world, master, captor_hull, hull, record)
+    prize.prize = record
+
+
+def fill_far_prize(
+    hull: Any,
+    record: dict[str, Any],
+    nation_was: str,
+    tick: int,
+    men: list[Any] | None = None,
+    issued: int | None = None,
+) -> None:
     """A far prize made a hull (or taken with no captor's hull): her file's muster cut to
     the prize crew's count by the bill's order (the trimmers and the helm first), the rest
     her prisoners confined below, her named few confined, a prize master of the captor's
@@ -920,9 +977,16 @@ def fill_far_prize(hull: Any, record: dict[str, Any], nation_was: str, tick: int
     ]
     hands.sort(key=lambda s: (-_rating_rank(s)[0], s.id))
     keep = hands[:n]
+    if men:
+        # her captor's own men, who went over on the record: they work her, and every man of
+        # her own company is a prisoner
+        keep = list(men)
+        n = len(keep)
     keep_ids = {s.id for s in keep}
-    rest = [s for s in crew.sailors if s.id not in keep_ids]
-    new_crew = Crew(ship_name=str(crew.ship_name), sailors=list(keep), issued=crew.next_number())
+    rest = list(crew.sailors) if men else [s for s in crew.sailors if s.id not in keep_ids]
+    # her captor's men are numbered by his books, as a near prize's are (package 115 D4)
+    numbered = issued if men and issued is not None else crew.next_number()
+    new_crew = Crew(ship_name=str(crew.ship_name), sailors=list(keep), issued=numbered)
     _watches(new_crew.sailors)
     old_crew = Crew(
         ship_name=str(crew.ship_name),

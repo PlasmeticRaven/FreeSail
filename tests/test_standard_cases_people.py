@@ -138,3 +138,37 @@ def test_case_8_a_refused_boat_leaves_everybody_where_he_was():
     home = said(w, "where is Mr Pearce")
     assert "in the boat" not in home and "ashore" not in home, home
     assert "in the boat" not in said(w, "the people")
+
+
+def test_case_5_a_prize_is_one_ship_with_one_company_by_both_decks():
+    """The `prize-home` scenario, whose prize is taken before she has a hull. From our deck: the
+    prize under Mr Ward with eight men and sixteen prisoners; Mr Ward is found, in her, her prize
+    master, and our list says he is away in her. From hers: Mr Ward in command and nobody else,
+    her own master a prisoner in her cabin, sixteen prisoners, a prize crew of eight. The first
+    playing had Mr Ward on our quarterdeck and not in her, "Commanding: Mr Winslow,
+    prize-master", "no prisoners" by her reading and sixteen by ours."""
+    args = server_parser().parse_args(["--scenario", "data/scenarios/prize-home.yaml"])
+    w = prepare_game(args, say=lambda _line: None)
+    ours = until(w, "the prize", "taken, under Mr Ward", most=600)
+    assert "a prize crew of eight and 16 prisoners" in ours, ours
+    found = said(w, "where is Mr Ward")
+    assert "Mr Ward, prize master of the Deux Frères, aboard her, on the quarterdeck" in found
+    assert "Mr Ward, master's mate: away in the Deux Frères, her prize master." in said(
+        w, "the people"
+    )
+    assert "no prisoners" in said(w, "the prisoners")  # none in OUR hold
+    prize = w.vessels.find("Deux Frères").crew
+    assert prize is not None
+    with w.as_hull(prize):
+        people = said(w, "the people")
+        prisoners = said(w, "the prisoners")
+        crew = said(w, "the prize crew")
+        ship = said(w, "the ship")
+    assert "Mr Ward, master's mate: in command, on the quarterdeck." in people, people
+    assert "Mr Winslow, master: in the cabin." in people, people
+    assert people.count("in command") == 1
+    assert "16 prisoners, confined below" in prisoners and "Mr Winslow in the cabin" in prisoners
+    assert "a prize crew of eight of the Amazon's" in crew and "under Mr Ward" in crew
+    assert "Commanding: Mr Ward, prize-master" in ship, ship
+    registry = w.registry
+    assert len([p for p in registry.persons() if p.name == "Mr Ward"]) == 1
