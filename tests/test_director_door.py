@@ -12,24 +12,44 @@ session opening with the consent conversation; a no on record stays a refusal.
    so that a build from before refuses the save in words; a replay holds the seat as the play
    had it and starts nothing.
 
-No program of any maker is started by any test here.
+2. **The harbour** (its section below): the owner's own switch on the door's card, off until
+   set; the session started for the seat with the model the order names; the seat taken by
+   that session and no other door; the consent conversation at the start, of which the
+   director is told where it stands and never a word; a question of the model's waits for the
+   owner; a no, and a time run out, stop the session.
+
+No program of any maker is started by any test here: the door's program is the stand-in of
+`tests/test_claude_door.py`, a script of the tests' own.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from freesail.agents import consent
-from freesail.agents import director as D
-from freesail.api.session import ship_factory
-from freesail.core import replay
-from freesail.core.world import World
-from freesail.world import seats
-from tests.test_director import SEATED, directed, granted
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from test_claude_door import (  # noqa: E402
+    LINE_WAIT_S,
+    first_report,
+    no_real_program,  # noqa: F401  (autouse here too: no test can find a real program)
+    started,  # noqa: F401
+)
+
+from freesail import settings as settings_mod  # noqa: E402
+from freesail.agents import consent  # noqa: E402
+from freesail.agents import director as D  # noqa: E402
+from freesail.agents.remote import CONSENT, STATION  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
+from freesail.core.world import World  # noqa: E402
+from freesail.ui import harbour as harbour_mod  # noqa: E402
+from freesail.world import seats  # noqa: E402
+from tests.test_director import SEATED, directed, granted  # noqa: E402
 
 UNASKED = "made-up-model-never-asked-4"
 DECLINED = "made-up-model-that-said-no-5"
@@ -151,3 +171,222 @@ def test_the_form_takes_either_door_and_no_third(tmp_path):
     w = _world(tmp_path)
     e = _seat(w, SEATED, "telegraph")
     assert e.data.get("result") == "refused" and not w.director_seats
+
+
+# ---------------------------------------------------------------------------
+# 2. The harbour
+# ---------------------------------------------------------------------------
+
+ASKED = "made-up-model-the-order-names-7"
+SEAT_ORDER = "seat: {} as watcher for 20 samples via claude{}"
+
+
+class Directed:
+    """A game in the harbour with the door's stand-in for its program, a grant that names one
+    model (not the one in the door's settings), and what the director is told kept in a list."""
+
+    def __init__(self, s: Any, monkeypatch: Any, enabled: bool = True):
+        self.s, self.harbour, self.world = s, s.harbour, s.g.driver.world
+        self.world.scenario.director = {"models": [ASKED], "seats": 2, "seats_in_voyage": 3}
+        D.set_brief(self.world, "quiet-passage", source="the test")
+        self.switch(enabled)
+        self.harbour.off_the_clock = lambda fn: fn()  # the readiness asked where the test stands
+        self.told: list[str] = []
+        monkeypatch.setattr(
+            self.harbour, "_tell_director", lambda world, text: self.told.append(text) or True
+        )
+
+    def switch(self, on: bool) -> None:
+        config = settings_mod.load_settings(self.harbour.settings_path)
+        config["doors"]["claude"]["director_seats"] = on
+        settings_mod.save_settings(config, self.harbour.settings_path)
+
+    def order(self, within: str = "") -> Any:
+        """The director's order as its tool gives it: asked of the harbour first, then given."""
+        text = SEAT_ORDER.format(ASKED, f", within {within}" if within else "")
+        why = D.uncallable_seat(self.world, text)
+        if why:
+            return why
+        with self.s.g.driver.lock:
+            return self.world.world_order(text, "the director")
+
+    def tend(self) -> None:
+        self.harbour.tend_seats()
+
+    def door(self) -> Any:
+        (door,) = self.harbour.doors.values()
+        return door
+
+    def bridge(self, **kw: Any) -> Any:
+        return self.s.g.bridge(ASKED, wait=0, **kw)
+
+    def seat(self) -> dict[str, Any]:
+        (held,) = self.world.director_seats.values()
+        return held
+
+    def records(self) -> list[str]:
+        return sorted(p.name for p in (self.s.tmp / "consent").glob("*.md"))
+
+
+@pytest.fixture
+def directed_harbour(started, monkeypatch):  # noqa: F811
+    def make(lines: list[Any] | None = None, **kw: Any) -> Directed:
+        report = [first_report(model=ASKED)] if lines is None else lines
+        return Directed(started(report), monkeypatch, **kw)
+
+    return make
+
+
+def test_the_doors_own_switch_is_off_until_the_owner_sets_it_and_says_so(directed_harbour):
+    d = directed_harbour(enabled=False)
+    assert settings_mod.DEFAULTS["doors"]["claude"]["director_seats"] is False
+    said = d.order()
+    assert said == (
+        "the owner has not enabled the director's seats through that door here (the harbour's "
+        "settings)"
+    )
+    assert not d.world.director_seats and not d.harbour.doors
+    d.switch(True)
+    assert d.order().data.get("result") == "done"
+    # switched off again before the session is started: nothing starts, and the director is told
+    d.switch(False)
+    d.tend()
+    assert not d.harbour.doors
+    (told,) = d.told
+    assert "No door was started for your seat" in told and "has not enabled" in told
+    assert "The seat is still held. Unseat it before trying again." in told
+
+
+def test_a_switch_that_is_no_yes_or_no_is_refused_by_the_settings(tmp_path):
+    config = settings_mod.load_settings(tmp_path / "none.yaml")
+    config["doors"]["claude"]["director_seats"] = "yes please"
+    with pytest.raises(settings_mod.SettingsError, match="director_seats is true or false"):
+        settings_mod.save_settings(config, tmp_path / "s.yaml")
+
+
+def test_the_session_is_started_for_the_seat_with_the_orders_model_and_consent_comes_first(
+    directed_harbour,
+):
+    """No consent is on record for the model. The order is held; the harbour starts the door's
+    program with the model the ORDER names (the door's settings name another); the server's
+    window has its one line; the session's bridge is given the consent conversation; the
+    director is told where the seat stands, once each, and on the model's yes the seat is
+    admitted under its budget."""
+    d = directed_harbour()
+    e = d.order()
+    assert e.data.get("result") == "done", e.text
+    assert d.records() == []
+    # held, and its session not yet started: the seat's station goes to no door that comes
+    assert "kept for the session the harbour started" in d.bridge().call("get_brief", {})
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    door = d.door()
+    assert (door.kind, door.by, door.seat_number) == ("claude", "the director", 1)
+    assert f"--model={ASKED}" in d.s.seen()["argv"]
+    where = f"{ASKED} at watcher"
+    assert d.s.g.said.count(harbour_mod._SEAT_STARTED_WORDS.format(where=where)) == 1
+    assert d.told == [
+        f"The harbour has started a command-line agent's session for your seat ({where}); it "
+        "is admitted under the seat's budget when it comes."
+    ]
+    # no other door takes the seat's station: not the same model's without the harbour's key
+    assert "kept for a session the harbour has started" in d.bridge().call("get_brief", {})
+    b = d.bridge(harbour_mcp=d.s.launch())
+    assert "consent" in b.call("get_brief", {}).lower() and b.phase == CONSENT
+    assert "admitted" not in d.seat()
+    d.tend()
+    d.tend()
+    assert d.told[1:] == [harbour_mod._CONSENT_BEGUN_WORDS.format(where=where)]
+    b.call("answer", {"text": "Yes. I am willing."})
+    assert b.phase == STATION and d.seat()["admitted"] == d.world.clock.tick
+    d.tend()
+    d.tend()
+    assert d.told[2:] == [harbour_mod._CONSENT_ADMITTED_WORDS.format(where=where)]
+    assert len(d.records()) == 1  # the record, in the test's own folder
+    assert door.running
+
+
+def test_a_question_of_the_models_waits_for_the_owner_and_the_director_hears_none_of_it(
+    directed_harbour,
+):
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    question = "How long is this MARKED-QUESTION voyage?"
+    b.call("ask_owner", {"question": question})
+    d.tend()
+    state = d.harbour.door_state(d.door())
+    assert question in state["consent_question"]  # the owner's, in the harbour
+    assert not any("MARKED-QUESTION" in t for t in d.told)
+    assert d.told[-1] == harbour_mod._CONSENT_BEGUN_WORDS.format(where=f"{ASKED} at watcher")
+    assert "admitted" not in d.seat() and b.phase == CONSENT
+    # the owner replies at the harbour, as the developer; the model then answers
+    r = d.s.g.http.post(
+        f"/api/harbour/doors/{d.door().id}/say", json={"text": "A MARKED-REPLY of an hour."}
+    )
+    assert r.status_code == 200, r.text
+    b.call("answer", {"text": "Yes."})
+    d.tend()
+    assert b.phase == STATION and "admitted" in d.seat()
+    assert not any("MARKED" in t for t in d.told)
+
+
+def test_a_no_stops_the_session_and_the_seat_is_the_directors_to_unseat(directed_harbour):
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    d.tend()
+    b.call("answer", {"text": "No. I would rather not."})
+    d.tend()
+    where = f"{ASKED} at watcher"
+    assert d.told[-1] == harbour_mod._CONSENT_REFUSED_WORDS.format(where=where)
+    door = d.door()
+    door.proc.wait(timeout=LINE_WAIT_S)
+    assert "admitted" not in d.seat() and "watcher" not in d.world.agents
+    assert len(d.records()) == 1  # the no is on record, in the test's own folder
+    # and with a no on record the same order is refused at the order, at every door
+    with d.s.g.driver.lock:
+        assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+    e = d.order()
+    assert e.data.get("result") == "refused" and "whose yes does not stand" in e.text
+
+
+def test_a_seat_whose_time_runs_out_in_its_consent_conversation_has_its_session_stopped(
+    directed_harbour,
+):
+    d = directed_harbour()
+    assert d.order(within="2 minutes").data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("ask_owner", {"question": "Is anybody there?"})  # and nobody answers
+    d.tend()
+    with d.s.g.driver.lock:
+        d.world.run(240)
+    assert not d.world.director_seats  # lapsed by the game's own keeping of the seats
+    door = d.door()
+    d.tend()
+    assert d.told[-1] == harbour_mod._CONSENT_OVER_WORDS.format(where=f"{ASKED} at watcher")
+    door.proc.wait(timeout=LINE_WAIT_S)
+    assert not door.running and d.records() == []
+
+
+def test_a_seat_of_this_door_read_from_a_save_has_no_session_started_for_it(directed_harbour):
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    (key,) = d.world.director_seats
+    assert harbour_mod.Harbour.seats_as_saved(d.world) == {}
+    d.world.loaded_from = "a save"
+    assert harbour_mod.Harbour.seats_as_saved(d.world) == {key: 1}
+    d.harbour._seat_world = None  # as a World newly read
+    d.tend()
+    assert not d.harbour.doors
+    (told,) = d.told
+    assert "A game read from a save starts no session" in told

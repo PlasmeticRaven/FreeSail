@@ -154,7 +154,14 @@ DEFAULTS: dict[str, Any] = {
         "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
         # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
         # name as its program knows it, and the program's full path where it is not found
-        "claude": {"model": "", "executable": "", "effort": DEFAULT_CLAUDE_EFFORT},
+        # `director_seats`: the owner's own switch for a director's seats through this door
+        # (carried fault 261), off until the owner turns it on in the harbour
+        "claude": {
+            "model": "",
+            "executable": "",
+            "effort": DEFAULT_CLAUDE_EFFORT,
+            "director_seats": False,
+        },
     },
     "view": {
         **{part: True for part in VIEW_PARTS},
@@ -529,6 +536,12 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Claude Code door's {name} must be text.")
         out["doors"]["claude"][name] = value.strip()
+    if not isinstance(out["doors"]["claude"].get("director_seats", False), bool):
+        raise SettingsError(
+            "The Claude Code door's director_seats is true or false: whether the director may "
+            "start seats through it."
+        )
+    out["doors"]["claude"]["director_seats"] = bool(out["doors"]["claude"].get("director_seats"))
     out["doors"]["codex"]["effort"] = codex_effort(
         out["doors"]["codex"].get("effort", DEFAULT_CODEX_EFFORT)
     )

@@ -549,6 +549,8 @@ class Desk:
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
         self._harbour_mcp_waiting: set[str] = set()
+        # the launches the harbour started for a director's seat, each with its seat's key
+        self._harbour_mcp_seats: dict[str, str] = {}
         # the regatta's rule (package 44; spec M6 §21): a model whose consent is not on
         # record (no record that proceeds, a re-ask or a drill due) is refused in words,
         # and no consent conversation is begun; the question is put in a game, not a race
@@ -582,13 +584,20 @@ class Desk:
         return self._mcp_game[1]
 
     def reserve_harbour_mcp(
-        self, station: str, ship: str, model: str, admitted: bool = True
+        self,
+        station: str,
+        ship: str,
+        model: str,
+        admitted: bool = True,
+        director_seat: str = "",
     ) -> str:
         """A launch the player begins from the harbour through a command-line agent: bound
         to one voyage, station and model, and answered with the key its bridge must show.
         `admitted` False for a launch the harbour has yet to admit (a door that first
         reads its program's own report of the session): the game gives such a launch no
-        station, and nothing of the game's, until `admit_harbour_mcp`."""
+        station, and nothing of the game's, until `admit_harbour_mcp`. `director_seat`, the
+        key of the director's seat the harbour starts the session for (carried fault 261):
+        the launch is then that seat's own, and the one door admitted under it."""
         with self.lock:
             parent = world = self.world()
             vessel_id = ""
@@ -604,6 +613,12 @@ class Desk:
             if make is None:
                 raise DeskError(404, f"There is no station '{station}' aboard.")
             self._check_player_station(parent, world, station)
+            if director_seat:
+                from freesail.world.orders import director_seats
+
+                held = director_seats(parent).get(director_seat) or {}
+                if held.get("door") != "claude" or held.get("model") != model:
+                    raise DeskError(409, "The director holds no such seat at this door.")
             # the game's one rule, before anything is started: a model that left this
             # game for good is sent no invitation in it (the refusal is the owner's to
             # read, and no program is started)
@@ -620,6 +635,8 @@ class Desk:
                 raise DeskError(409, "A model is already taking or holding this station.")
             key = _new_key()
             self._harbour_mcp[key] = parent, station, vessel_id, model
+            if director_seat:
+                self._harbour_mcp_seats[key] = director_seat
             if not admitted:
                 self._harbour_mcp_waiting.add(key)
             return key
@@ -682,6 +699,7 @@ class Desk:
         with self.lock:
             self._harbour_mcp.pop(launch, None)
             self._harbour_mcp_waiting.discard(launch)
+            self._harbour_mcp_seats.pop(launch, None)
             seat = self.harbour_mcp_seat(launch)
             if seat is not None and not seat.released:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
@@ -774,9 +792,16 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
+            started_for = self._harbour_mcp_seats.get(launch, "")
+            if seats_mod.agent_reservation(parent, vessel_id, name, "claude") is not None and (
+                not started_for or started_for != director_seat
+            ):
+                # a seat the director asked for through the second command-line door is
+                # taken by the session the harbour started for it, and by no other door
+                raise DeskError(409, "This station is kept for the session the harbour started.")
             if launch:
                 self._check_player_station(parent, world, name)
-                if director_seat:
+                if director_seat and started_for != director_seat:
                     raise DeskError(409, "This station is reserved for a director's seat.")
             # the kind of session the station is told, from what is true of it (package
             # 42b): a race at the regatta; a captain, of this ship or another, has no human
@@ -1093,10 +1118,10 @@ class Desk:
             # admitted under the seat (package 67): its budget counted from here, an input
             # after the seating so that a replay counts from the same point
             from freesail.world.orders import director_seats
-            from freesail.world.seats import admit
+            from freesail.world.seats import AGENT_DOORS, admit
 
             held = director_seats(seat.parent).get(seat.director_seat)
-            if held is not None and (held.get("door") != "codex" or "admitted" not in held):
+            if held is not None and (held.get("door") not in AGENT_DOORS or "admitted" not in held):
                 held = admit(seat.parent, seat.director_seat, samples_at)
             if held is not None:
                 seat.words = (
