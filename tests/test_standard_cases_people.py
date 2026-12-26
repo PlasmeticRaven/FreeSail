@@ -46,10 +46,9 @@ def test_case_3_an_officer_sent_across_is_said_to_be_where_he_is_and_comes_home(
     w.run(120)
     assert "Mr Pearce, in the boat" in said(w, "where is Mr Pearce")
     assert "Mr Pearce, first lieutenant: in the boat." in said(w, "the people")
-    until(w, "where is Mr Pearce", "Mr Pearce, aboard the Raven, on the quarterdeck")
-    assert "Mr Pearce, first lieutenant: aboard the Raven, on the quarterdeck." in said(
-        w, "the people"
-    )
+    until(w, "where is Mr Pearce", "Mr Pearce, aboard the Raven.")
+    # the ship, and not the room he is in aboard her: nobody on our deck can see that
+    assert "Mr Pearce, first lieutenant: aboard the Raven." in said(w, "the people")
     sent = w.submit("send for Mr Pearce")
     assert sent.kind == "order.rejected" and "he cannot be sent for from here" in sent.text
     assert "'send the boat to the Raven for Mr Pearce' fetches him" in sent.text
@@ -176,6 +175,9 @@ def test_case_8_a_refused_boat_leaves_everybody_where_he_was():
     assert refused.kind == "order.rejected" and "away already" in refused.text, refused.text
     assert said(w, "where is Mr Ward") == before
     assert "in the boat" not in before
+    # ...and in the ship still, by her own word for him: he is sent for and comes
+    sent = w.submit("send for Mr Ward")
+    assert sent.kind != "order.rejected" and "Mr Ward" in sent.text, sent.text
     until(w, "the boat", "at the booms", most=7200)
     home = said(w, "where is Mr Pearce")
     assert "in the boat" not in home and "ashore" not in home, home

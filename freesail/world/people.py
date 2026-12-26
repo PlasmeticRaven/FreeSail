@@ -1376,7 +1376,9 @@ class People:
             her = self._her_name(str(p.hull))
             if other is not None and is_boat_hull(other):
                 return f"away in {her}"
-            return f"aboard {her}" + (f", {place_words(p.where)}" if other is not None else "")
+            # the ship, and not the room he is in aboard her, which nobody on this deck can
+            # see (the door's reader's should of 7d2556ae)
+            return f"aboard {her}"
         if not p.aboard and p.where == "shore":
             # ashore at his port, at one of its places (package 53; spec M7b §14)
             from freesail.world.movement import ashore_words

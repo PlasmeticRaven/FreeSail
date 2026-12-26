@@ -13,6 +13,11 @@
 #
 # No source on file names a pilot here: the boat and its people JUDGEMENT.
 # Prices FROM MEMORY or JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Smyth's bearing and depth are
+# kept, south-west of the town in 7 to 12 fathoms: from 5.1 fathoms, 640 m south-west into 7.5,
+# and the figure is that, for eight and a half. He has it about a mile off: it is a mile and a
+# half from the chart's mark of the town, and seven cables from the shore.
 
 id: licata
 name: Alicata
@@ -23,20 +28,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: licata-road
   name: the road of Alicata
-  lat_deg: 37.0888
-  lon_deg: 13.9214
-  depth_fathoms: 8.5
+  lat_deg: 37.08410
+  lon_deg: 13.91720
+  depth_fathoms: 7.5
 anchorage:
   feature: licata-road
   name: the road of Alicata
-  lat_deg: 37.0888
-  lon_deg: 13.9214
+  lat_deg: 37.08410
+  lon_deg: 13.91720
 mooring:
   feature: licata-road
-  name: the road of Alicata, a mile off
-  lat_deg: 37.0888
-  lon_deg: 13.9214
-  depth_fathoms: 8.5
+  name: the road of Alicata, a mile and a half off
+  lat_deg: 37.08410
+  lon_deg: 13.91720
+  depth_fathoms: 7.5
   bottom: mud
 shore:
   feature: licata
@@ -62,7 +67,7 @@ pilot:
   words:
     channel: "Stand in by the lead, bringing the flagstaff of the sea castle well east of the Fonducello hillock. The Salso has a bar of nearly a mile before its mouth with a heavy surf in southerly winds; the bank off Point Tenda has seven fathoms and slight overfalls."
     marks: "Alicata under its hill, the old Ecnomus; the sea castle with its flagstaff and the upper castle; the round white tower of Palu on the brow of the hill to the west."
-    anchorage: "About a mile south-west of the town in seven to twelve fathoms, eight and a half of mud the berth; buoy the cables in light winds. In winter the road is open to every wind from east round south to west."
+    anchorage: "About a mile south-west of the town in seven to twelve fathoms, seven and a half of mud the berth; buoy the cables in light winds. In winter the road is open to every wind from east round south to west."
     tide: "No tide to reckon on: the currents of this coast rise a foot or two with the wind, a north-wester setting them strongly to the south-east."
 
 tide:

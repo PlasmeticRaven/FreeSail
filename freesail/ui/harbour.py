@@ -1695,6 +1695,7 @@ class Harbour:
         crewed = game.get("crewed") or {}
         args.crewed_cap = number("crewed_cap", int, crewed.get("cap"))
         args.crewed_range = number("crewed_range", float, crewed.get("range_nm"))
+        args.crewed_stationed = choices.get("crewed_stationed") or crewed.get("stationed") or None
         business = str(choices.get("business") or "").strip().lower()
         if business not in ("", "on", "off"):
             raise HarbourError("The business is on, off, or as the scenario says.")
@@ -2058,6 +2059,7 @@ class Harbour:
             "text": json.dumps(doc, indent=2, ensure_ascii=False) + "\n",
             "written": False,
             "named": bool(((s.get("doors") or {}).get("desktop") or {}).get("model_name")),
+            "long_wait": settings_mod.long_wait_words(s),
         }
         if write:
             try:
@@ -3219,7 +3221,10 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 raise HarbourError(str(e), 409) from None
             if h.view_to_driver() and h.started:
                 h.driver.emit_snapshot()  # the open pages drawn anew, the clock held or not
-            return {"path": str(path), "settings": h.settings(), "said": said}
+            kept = h.settings()
+            long_wait = settings_mod.long_wait_words(kept)
+            said += [long_wait] if long_wait else []
+            return {"path": str(path), "settings": kept, "said": said}
 
         return call(save)
 

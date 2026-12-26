@@ -525,8 +525,17 @@ def test_every_ports_road_and_anchorage_has_its_note_of_the_bottom():
                 bare.append((pid, label))
     # Morlaix's note is its river's anchorage in channel-west's features file (the lead
     # rebuilt channel-west's index from the file at 39a's merge); its outer road and the
-    # town's mooring have none until a period source gives the bottom there
-    assert bare == [("morlaix", "outer_road"), ("morlaix", "mooring")]
+    # town's mooring have none until a period source gives the bottom there. Nor has Le Palais:
+    # its road said "sand and mud" with no source, and no pilot read gives one (package 147, the
+    # depth sweep); an anchor holds there as it did, for the two grounds' mean is the unknown's
+    assert bare == [
+        ("le-palais", "outer_road"),
+        ("le-palais", "anchorage"),
+        ("le-palais", "mooring"),
+        ("morlaix", "outer_road"),
+        ("morlaix", "mooring"),
+    ]
+    assert A.ground_factor("sand and mud") == pytest.approx(A.ground_factor(""))
     brest = w.ports.ports["brest"]
     assert w.chart.bottom_near(brest.mooring.position) == "mud"
     assert w.chart.feature("brest-road").bottom == "mud"
