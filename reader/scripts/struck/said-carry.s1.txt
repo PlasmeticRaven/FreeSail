@@ -1,0 +1,319 @@
+hold
+
+>>>>> 5
+tick 5
+Scenario: The first action (data/scenarios/first-action.yaml).
+She starts at 49° 48' N, 5° 18' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  cutter Renard of france at 49 46.9 N 5 16.4 W, cruising off the Lizard within 10 miles.
+* Forenoon watch, 4 bells (10:00)  The first action. Wind W, 12 knots, a moderate breeze. Heading S (180°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A cutter on the larboard bow, bearing SE, distant two miles.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing NNE, distant four leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing NNE, distant four leagues.
+* Forenoon watch, 4 bells (10:00)  Rill Point bearing N by E, distant four leagues.
+* Forenoon watch, 4 bells (10:00)  Cadgwith Cove bearing NNE, distant three leagues.
+* Forenoon watch, 4 bells (10:00)  Mullion Island bearing N by E, distant four leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the cutter on the larboard bow: under way on the larboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The book fitted to her rig, for she carries no studdingsails nor royals: 'night routine' left out; 'morning sail' left out; 'shorten sail for weather' without its studdingsails and royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "open fire": when the range is under 2 cables then fire as they bear.
+  Forenoon watch, 4 bells (10:00)  Standing order 'open fire' entered in the book: when the range is under 2 cables then fire as they bear.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "long shot": when the range exceeds 20 cables then hold your fire.
+  Forenoon watch, 4 bells (10:00)  Standing order 'long shot' entered in the book: when the range exceeds 20 cables then hold your fire.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "return her fire": at she opens fire then fire as they bear.
+  Forenoon watch, 4 bells (10:00)  Standing order 'return her fire' entered in the book: at she opens fire then fire as they bear.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "she strikes": at the enemy strikes then cease firing.
+  Forenoon watch, 4 bells (10:00)  Standing order 'she strikes' entered in the book: at the enemy strikes then cease firing.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "the colours": at the colours struck then cease firing.
+  Forenoon watch, 4 bells (10:00)  Standing order 'the colours' entered in the book: at the colours struck then cease firing.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "the aim": at quarters then aim at her hull.
+  Forenoon watch, 4 bells (10:00)  Standing order 'the aim' entered in the book: at quarters then aim at her hull.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "the charge": at quarters then load with round shot.
+  Forenoon watch, 4 bells (10:00)  Standing order 'the charge' entered in the book: at quarters then load with round shot.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 12 standing orders; 'standing orders' lists them.
+[?12l[?25h> hold
+Clock held.
+> tick 5
+  Forenoon watch (10:00)  Hands to the mainsail halyards and outhaul.
+  Forenoon watch (10:00)  Only five hands to the foresail; the rest are setting the mainsail.
+  Forenoon watch (10:00)  Clear away the foresail; man the halyards.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the topsail; the watch is setting the mainsail and the foresail.
+* Forenoon watch (10:00)  The ship is sailed for you, to cruise off the Lizard within 10 miles. Any order of yours takes her in your own hand, and 'captain: carry on' has her sailed for you again.
+Advanced 5 ticks to Forenoon watch (10:00).
+> 
+>>>>> beat to quarters
+beat to quarters
+  Forenoon watch (10:00)  Order: beat to quarters.
+* Forenoon watch (10:00)  Mr Bowen stands aside at your order ('beat to quarters'); the deck is yours, and her guns are secured; 'captain: carry on' gives her back to him.
+  Forenoon watch (10:00)  Beat to quarters! Quarters: three gun crews manned, the trimmers 9, the helm 1, the powder 4. Six of the guns' hands at the work in hand, to go to their guns as it is done. The guns are secured: 'cast loose the guns' to serve them.
+> 
+>>>>> cast loose the guns
+cast loose the guns
+  Forenoon watch (10:00)  Order: cast loose the guns.
+> 
+>>>>> fire as they bear
+fire as they bear
+  Forenoon watch (10:00)  Order: fire as they bear.
+  Forenoon watch (10:00)  Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns. The guns are being cast loose; they are served when it is done.
+> 
+>>>>> 595
+tick 595
+* Forenoon watch (10:00)  All hands! (to beat to quarters)
+  Forenoon watch (10:00)  Cast loose the guns!
+* Forenoon watch (10:00)  Setting the jib at quarters: two hands taken from No. 3 gun; the guns go on short-handed.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+* Forenoon watch (10:00)  By standing order 'the aim': aiming at her hull.
+  Forenoon watch (10:00)  So ordered already: laid for her hull. The guns are being cast loose; they are served when it is done.
+* Forenoon watch (10:00)  By standing order 'the charge': loading with round shot.
+  Forenoon watch (10:00)  So ordered already: loading with round shot. The guns are being cast loose; they are served when it is done.
+  Forenoon watch (10:00)  Leeway 1° to larboard.
+  Forenoon watch (10:00)  Cast off the gaskets and cleared away the brails of the mainsail.
+  Forenoon watch (10:01)  The cutter on the larboard bow, bearing SE, is a cutter, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign.
+* Forenoon watch (10:01)  The cutter shifts her colours: British colours, the red ensign.
+* Forenoon watch (10:01)  The cutter on the larboard bow stands towards us.
+  Forenoon watch (10:01)  Leeway 6° to larboard.
+* Forenoon watch (10:01)  Set the jib.
+* Forenoon watch (10:01)  Setting the topsail at quarters: five hands taken from the guns, Nos. 1 to 3; the guns go on short-handed.
+  Forenoon watch (10:01)  Only eleven hands to the topsail; the rest are setting the mainsail and the foresail and casting loose the guns.
+  Forenoon watch (10:01)  Hands aloft to loose the topsail.
+  Forenoon watch (10:01)  All hands on deck.
+* Forenoon watch (10:02)  Set the mainsail.
+  Forenoon watch (10:03)  Leeway 7° to larboard.
+  Forenoon watch (10:03)  Laid aloft and loosed the topsail.
+* Forenoon watch (10:03)  The guns are cast loose and provided (6 of them).
+* Forenoon watch (10:03)  Set the foresail.
+  Forenoon watch (10:04)  Leeway 3° to larboard.
+  Forenoon watch (10:05)  Leeway 2° to larboard.
+* Forenoon watch (10:06)  Set the topsail.
+* Forenoon watch (10:06)  Bracing the topgallant yard at quarters: four hands taken from the guns, Nos. 2 to 3; the guns go on short-handed.
+* Forenoon watch (10:06)  Sail is made and she is steered S (180°): the watch braces her yards for the course. Braced three yards for the course steered, the wind to come, 68° on the starboard bow.
+* Forenoon watch (10:06)  Her sails lifting, the wind 67° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  Forenoon watch (10:07)  The glass on the cutter abeam to larboard: under way on the larboard tack, close-hauled.
+* Forenoon watch (10:07)  The cutter shifts her colours: French colours, the tricolour.
+* Forenoon watch (10:07)  The cutter abeam to larboard beats to quarters: her drum is heard.
+* Forenoon watch (10:07)  Braced three yards to the wind; 54° to 58° from square.
+! Forenoon watch (10:08)  The cutter abeam to larboard runs out her guns.
+Advanced 595 ticks to Forenoon watch (10:10).
+> 
+>>>>> captain: carry on
+captain: carry on
+  Forenoon watch (10:10)  Order: captain: carry on.
+  Forenoon watch (10:10)  By the captain's word: Mr Bowen carries on: cruise off the Lizard within 10 miles.
+> 
+>>>>> 300
+tick 300
+  Forenoon watch (10:10)  The book 'keeping station' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:10)  The book 'keeping station' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:10)  The book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:10)  Mr Bowen: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+* Forenoon watch (10:10)  By the captain, keeping station: shaping a course for 49 53.7 n 5 26.7 w.
+  Forenoon watch (10:10)  Shaped a course for 49° 54' N, 5° 27' W: NW by N by account, 8 miles. Allowing the ebb, two knots and a half to the W, steer N by W to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. N by W (344°) lies across the wind's eye from her head; she is put about for it. All hands about ship.
+  Forenoon watch (10:10)  The book 'keeping station' unloaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to the station, a sail on the station, trim to the course, bearings, the morning sight.
+  Forenoon watch (10:10)  The book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:10)  Mr Bowen: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+* Forenoon watch (10:10)  By the captain, investigating a stranger: making her out.
+  Forenoon watch (10:10)  The glass aloft makes out the cutter on the larboard quarter, bearing NE by E: a cutter, standing to the northward (NNW), under plain sail; French colours, the tricolour.
+* Forenoon watch (10:10)  By the captain, investigating a stranger: showing the private signal (a strange sail within signal distance).
+  Forenoon watch (10:10)  'Make the signal' will follow 'tack ship', which the hands are still at (a blue flag at the mizen topmast head; the table for June 1805).
+* Forenoon watch (10:10)  Tacking ship at quarters: six hands taken from the guns, Nos. 2 to 3; the guns go on short-handed.
+  Forenoon watch (10:10)  Ready about. Helm's a-lee; ease off the head sheets; haul aft the mainsail sheet.
+  Forenoon watch (10:10)  All hands about ship.
+* Forenoon watch (10:10)  By standing order 'more of her': making her out.
+  Forenoon watch (10:10)  The glass aloft makes out the cutter on the larboard quarter, bearing NE by E: a cutter, standing to the northward (NNW), under plain sail; French colours, the tricolour.
+  Forenoon watch (10:10)  Leeway 3° to larboard.
+* Forenoon watch (10:10)  By standing order 'keep her full': bearing away one point.
+  Forenoon watch (10:10)  Helm ordered: bear away a point; steer NW by W (304°).
+  Forenoon watch (10:10)  Let go and haul. Draw jib; trim aft the head sheets.
+  Forenoon watch (10:11)  The book 'investigating a stranger' unloaded: close the stranger, more of her, trim to the course.
+  Forenoon watch (10:11)  The book 'chasing' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:11)  The book 'chasing' loaded: keep her bearing, more of her, trim to the course.
+* Forenoon watch (10:11)  Mr Bowen: chasing (cruise off the Lizard within 10 miles); his book 'chasing' loaded: keep her bearing, more of her, trim to the course.
+* Forenoon watch (10:11)  By the captain, chasing: chasing the cutter.
+  Forenoon watch (10:11)  Gave chase to a cutter abeam to starboard, bearing NE by E; NE by E (53°): she is going about, and the course is given her as she comes round.
+  Forenoon watch (10:11)  Leeway 27° to starboard.
+  Forenoon watch (10:12)  The book 'chasing' unloaded: keep her bearing, more of her, trim to the course.
+  Forenoon watch (10:12)  The book 'engaging' has a standing order 'open fire', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'engaging' has a standing order 'long shot', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'engaging' has a standing order 'return her fire', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'engaging' has a standing order 'she strikes', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:12)  The book 'engaging' has a standing order 'the colours', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+* Forenoon watch (10:12)  Mr Bowen: engaging (cruise off the Lizard within 10 miles).
+* Forenoon watch (10:12)  By the captain, engaging: casting loose the guns (an enemy in range).
+* Forenoon watch (10:12)  By the captain, engaging: loading with round shot.
+  Forenoon watch (10:12)  The guns are loading with round shot already.
+* Forenoon watch (10:12)  By the captain, engaging: aiming at her hull.
+  Forenoon watch (10:12)  The guns are laid for her hull already.
+* Forenoon watch (10:12)  By the captain, engaging: firing on the down roll.
+  Forenoon watch (10:12)  Fire on the down-roll (for her hull): the gun captains wait for it.
+* Forenoon watch (10:12)  By the captain, engaging: engaging her to starboard (the enemy in range).
+  Forenoon watch (10:12)  Engage a cutter to starboard: the mark a cutter, the starboard battery.
+* Forenoon watch (10:12)  By the captain, engaging: holding your fire (until she is within the book's range).
+  Forenoon watch (10:12)  Hold your fire: no gun fires but by name or at the word.
+* Forenoon watch (10:12)  By the captain, engaging: serving out the small arms (to be ready to board or be boarded).
+* Forenoon watch (10:12)  By the captain, engaging: steering 14 (to keep the enemy on the engaged beam).
+  Forenoon watch (10:12)  Helm ordered: steer N by E (14°); N by E (14°): she is going about, and the course is given her as she comes round.
+  Forenoon watch (10:12)  'Cast loose the guns' will follow 'tack ship', which the hands are still at.
+  Forenoon watch (10:12)  Serve out the small arms! The gunner's party at the arms chests: cutlasses, boarding pikes, pistols and tomahawks from the stand of arms.
+  Forenoon watch (10:12)  Leeway 6° to starboard.
+  Forenoon watch (10:13)  Leeway 1° to starboard.
+* Forenoon watch (10:13)  Tacked; braced up for the course ordered on the larboard tack, heading N by E (14°).
+  Forenoon watch (10:13)  Bend on the signal: the private signal.
+  Forenoon watch (10:13)  Steady on N by E (14°).
+* Forenoon watch (10:14)  The signal is up: the private signal.
+* Forenoon watch (10:14)  Could not cast loose the guns: the guns are cast loose already.
+Advanced 300 ticks to Forenoon watch (10:15).
+> 
+>>>>> strike the colours
+strike the colours
+! Forenoon watch (10:15)  The colours are struck (by the captain's order): the guns fall silent and she lies to for her captor.
+* Forenoon watch (10:15)  Mr Bowen: struck (cruise off the Lizard within 10 miles).
+* Forenoon watch (10:15)  By the captain, struck: heaving to (the colours struck).
+  Forenoon watch (10:15)  Order: strike the colours.
+* Forenoon watch (10:15)  Mr Bowen stands aside at your order ('strike the colours') and his book 'struck' struck; the deck is yours; 'captain: carry on' gives her back to him.
+  Forenoon watch (10:15)  The colours are struck: the ensign comes down and the guns fall silent; she lies to for a cutter. What follows (the prize crew, the prisoners, the captive's channel) is not in this game yet.
+> 
+>>>>> 900
+tick 900
+* Forenoon watch (10:15)  Heaving to at quarters: four hands taken from No. 3 gun; the guns go on short-handed.
+  Forenoon watch (10:15)  Hauled flat aft the mainsail sheet; the foresail sheet to windward; braced the topsail aback; helm a-lee.
+  Forenoon watch (10:15)  Hands to the braces; heave to.
+  Forenoon watch (10:15)  Leeway 2° to starboard.
+* Forenoon watch (10:15)  By standing order 'the colours': ceasing firing.
+  Forenoon watch (10:15)  The guns are silent already.
+* Forenoon watch (10:15)  By standing order 'the colours': ceasing firing.
+  Forenoon watch (10:15)  The guns are silent already.
+* Forenoon watch (10:16)  The cutter makes a reply: a chequered blue and white flag at the fore topmast head, with the ensign at the mizen peak.
+! Forenoon watch (10:16)  The cutter answers the private signal wrong: a stranger under false colours, an enemy.
+  Forenoon watch (10:16)  Leeway 16° to starboard.
+* Forenoon watch (10:16)  Hove to on the larboard tack, topsail to the mast, helm a-lee.
+  Forenoon watch (10:19)  The glass on the cutter on the starboard bow: tacking.
+* Forenoon watch (10:20)  The small arms are served out: the boarders with their cutlasses and pistols, the pikes in the racks along the gangways, the muskets of the stand of arms to the small-arms men.
+* Forenoon watch (10:21)  The cutter on the starboard bow stands towards us.
+  Forenoon watch (10:24)  The glass on the cutter on the starboard bow: heaving to.
+  Forenoon watch (10:25)  The officer of the watch's station is unbound: taken in the prize.
+  Forenoon watch (10:25)  The master's station is unbound: taken in the prize.
+  Forenoon watch (10:25)  The captain's station is bound (Mr Rose).
+! Forenoon watch (10:25)  Taken possession of by the Renard's people: Mr Rose has the command, six of theirs work her; the company, 30, prisoners confined below. Her colours over ours. She is for Brest, parting company.
+* Forenoon watch (10:25)  Hove to on the starboard tack, topsail to the mast, helm a-lee.
+* Forenoon watch (10:26)  Mr Webster, in the cabin: Votre parole, monsieur: Mr Bowen, your sword is returned you. Will you give me your word not to attempt the ship nor to leave her without my leave?
+  Forenoon watch (10:26)  Fill away; man the braces.
+  Forenoon watch (10:26)  'Fill away' will follow the same work, which the hands are still at.
+  Forenoon watch (10:26)  Fallen off; braced the topsail full.
+* Forenoon watch (10:27)  Filled away on the starboard tack; braced full and steering SSW (202°).
+* Forenoon watch (10:27)  Could not fill away: She is not hove to.
+  Forenoon watch (10:28)  Braced three yards to the wind, 96° on the starboard quarter, abaft the beam; trimming the sheets of the mainsail, the foresail and the jib.
+  Forenoon watch (10:28)  Only seven hands to the topsail yard; the rest are bracing the square sail yard.
+* Forenoon watch (10:28)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (10:28)  Not hands enough on deck to trim the mainsail; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:28)  Not hands enough on deck to trim the foresail; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:28)  Not hands enough on deck to trim the jib; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:29)  Man the mainsail sheet.
+* Forenoon watch, 5 bells (10:30)  Braced three yards to the wind; 34° from square.
+  Forenoon watch, 5 bells (10:30)  Man the foresail sheet.
+  Forenoon watch, 5 bells (10:30)  Man the jib sheet.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 900 ticks to Forenoon watch, 5 bells (10:30).
+> 
+>>>>> where am I
+where am I
+  Forenoon watch, 5 bells (10:30)  Where am i: aboard the Renard, in the cabin, a prisoner, his parole asked, of the Sherbourne.
+> 
+>>>>> the sails
+the sails
+  Forenoon watch, 5 bells (10:30)  The sails: the main sail set; the main gaff topsail furled; the square sail furled; the topsail set; the topgallant furled; the fore staysail set; the jib set.
+> 
+>>>>> the enemy
+the enemy
+  Forenoon watch, 5 bells (10:30)  The enemy: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> 
+>>>>> a sail in sight
+a sail in sight
+  Forenoon watch, 5 bells (10:30)  A sail in sight: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> 
+>>>>> 1800
+tick 1800
+  Forenoon watch (10:30)  Trimmed the sheets of the foresail, the jib and the mainsail; 52° to 59° off the centreline.
+* Forenoon watch (10:56)  Mr Webster, in the cabin: Monsieur, il me faut votre réponse: your parole, sir, or the gunroom under a sentry.
+  Forenoon watch (10:57)  Trimming the sheets of the mainsail, the foresail and the jib.
+  Forenoon watch (10:57)  Man the mainsail sheet.
+  Forenoon watch (10:57)  Man the foresail sheet.
+  Forenoon watch (10:57)  Man the jib sheet.
+  Forenoon watch (10:57)  Trimmed the sheets of the foresail, the jib and the mainsail; 53° to 56° off the centreline.
+  Forenoon watch (10:59)  Braced three yards to the wind, 70° on the starboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+  Forenoon watch (10:59)  Only seven hands to the topsail yard; the rest are bracing the square sail yard.
+* Forenoon watch (10:59)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (10:59)  Not hands enough on deck to trim the mainsail; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:59)  Not hands enough on deck to trim the foresail; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:59)  Not hands enough on deck to trim the jib; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (10:59)  Man the mainsail sheet.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 1800 ticks to Forenoon watch, 6 bells (11:00).
+> 
+>>>>> where am I
+where am I
+  Forenoon watch, 6 bells (11:00)  Where am i: aboard the Renard, in the cabin, a prisoner, his parole asked, of the Sherbourne.
+> 
+>>>>> the sails
+the sails
+  Forenoon watch, 6 bells (11:00)  The sails: the main sail set; the main gaff topsail furled; the square sail furled; the topsail set; the topgallant furled; the fore staysail set; the jib set.
+> 
+>>>>> the enemy
+the enemy
+  Forenoon watch, 6 bells (11:00)  The enemy: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> 
+>>>>> a sail in sight
+a sail in sight
+  Forenoon watch, 6 bells (11:00)  A sail in sight: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> 
+>>>>> 1800
+tick 1800
+* Forenoon watch (11:00)  Braced three yards to the wind; 54° to 58° from square.
+  Forenoon watch (11:00)  Man the foresail sheet.
+  Forenoon watch (11:00)  Man the jib sheet.
+  Forenoon watch (11:01)  Trimmed the sheets of the foresail, the jib and the mainsail; 37° to 39° off the centreline.
+  Forenoon watch (11:27)  Trimming the sheets of the foresail and the jib; the sheet of the mainsail stands as trimmed.
+  Forenoon watch (11:27)  Man the foresail sheet.
+  Forenoon watch (11:27)  Man the jib sheet.
+  Forenoon watch (11:27)  Trimmed the sheets of the jib and the foresail; 33° off the centreline.
+  Forenoon watch (11:27)  Braced three yards to the wind, 61° on the starboard bow; trimming the sheets of the mainsail; the sheets of the foresail and the jib stand as trimmed.
+  Forenoon watch (11:27)  Only seven hands to the topsail yard; the rest are bracing the square sail yard.
+* Forenoon watch (11:27)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Forenoon watch (11:27)  Not hands enough on deck to trim the mainsail; the watch is bracing the square sail yard and the topsail yard.
+  Forenoon watch (11:28)  Man the mainsail sheet.
+* Forenoon watch (11:28)  Braced three yards to the wind; 54° to 58° from square.
+  Forenoon watch (11:29)  Trimmed the mainsail sheet; 36° off the centreline.
+  Forenoon watch, 7 bells (11:30)  7 bells.
+Advanced 1800 ticks to Forenoon watch, 7 bells (11:30).
+> 
+>>>>> where am I
+where am I
+  Forenoon watch, 7 bells (11:30)  Where am i: aboard the Renard, in the cabin, a prisoner, his parole asked, of the Sherbourne.
+> 
+>>>>> the sails
+the sails
+  Forenoon watch, 7 bells (11:30)  The sails: the main sail set; the main gaff topsail furled; the square sail furled; the topsail set; the topgallant furled; the fore staysail set; the jib set.
+> 
+>>>>> the enemy
+the enemy
+  Forenoon watch, 7 bells (11:30)  The enemy: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> 
+>>>>> a sail in sight
+a sail in sight
+  Forenoon watch, 7 bells (11:30)  A sail in sight: to be had on deck or aloft; you are in the cabin: come on deck to have it.
+> quit
