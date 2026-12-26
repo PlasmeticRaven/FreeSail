@@ -1148,21 +1148,50 @@ def station_brief_text(world: Any) -> str:
     return "\n\n".join([*parts, PLAYERS_BRIEF_WHERE])
 
 
+# The same of the second command-line agent's door (carried fault 261; the owner, 26 December
+# 2026), said only where the owner has switched the director's seats through it on. What is
+# its own: a model with no consent on record may be asked for, and the director is told where
+# the seat stands and nothing of the conversation.
+SECOND_COMMAND_LINE_SEAT_BRIEF = (
+    "In this game the harbour can also start a seat's door through its second command-line "
+    "agent: add 'via claude' after the budget and before any 'within' ('seat: <the model's "
+    "exact name> as lookout for 20 samples via claude, within an hour'), and the harbour "
+    "starts a fresh session of that agent for the seat, and gives it the game's bridge as a "
+    "tool server. The same grant and the same budgets apply, and such a seat costs the owner "
+    "too. A model whose consent is not on record may be asked for at this door, and at no "
+    "other: its session opens with the consent conversation, which is the model's and the "
+    "owner's and is not yours to speak in or to read. You are told that the seat is in its "
+    "consent conversation, and then that it is admitted or that it is not; if the model asks "
+    "the owner something, the seat waits for the owner. A model whose record is a no is "
+    "refused. A session that cannot join is told to you, and the seat is then yours to unseat "
+    "before you try again. The owner's grant allows {at_once} model seats at a time and "
+    "{voyage} over this voyage, for these models, each by its exact name: {models}."
+)
+
+
 def command_line_seat_words(world: Any) -> str:
     """`COMMAND_LINE_SEAT_BRIEF` with the owner's grant, where the harbour beside this World
     would start such a seat now (the owner's switch set and the program found) and the
     grant names a model; "" everywhere else: no World, no harbour (the console, a replay),
-    the door not enabled, no grant."""
+    the door not enabled, no grant. The second door's words likewise, each door's by its own
+    switch, the first door's first."""
     if world is None:
         return ""
     doors = _SEAT_DOORS.get(world_of(world))
-    refusal = getattr(doors, "codex_seat_refusal", None)
-    if not callable(refusal):
-        return ""
-    try:
-        if refusal() is not None:
-            return ""
-    except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+    enabled = []
+    for asked, words in (
+        ("codex_seat_refusal", COMMAND_LINE_SEAT_BRIEF),
+        ("claude_seat_refusal", SECOND_COMMAND_LINE_SEAT_BRIEF),
+    ):
+        refusal = getattr(doors, asked, None)
+        if not callable(refusal):
+            continue
+        try:
+            if refusal() is None:
+                enabled.append(words)
+        except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+            continue
+    if not enabled:
         return ""
     grant = director_grant(world)
     models = [str(m) for m in (grant.get("models") or [])]
@@ -1170,7 +1199,9 @@ def command_line_seat_words(world: Any) -> str:
         return ""
     at_once = int(grant.get("seats", 1) or 0)
     voyage = int(grant.get("seats_in_voyage", at_once) or 0)
-    return COMMAND_LINE_SEAT_BRIEF.format(at_once=at_once, voyage=voyage, models=", ".join(models))
+    return "\n\n".join(
+        words.format(at_once=at_once, voyage=voyage, models=", ".join(models)) for words in enabled
+    )
 
 
 def players_brief_words(world: Any) -> str:

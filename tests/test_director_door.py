@@ -18,6 +18,10 @@ session opening with the consent conversation; a no on record stays a refusal.
    director is told where it stands and never a word; a question of the model's waits for the
    owner; a no, and a time run out, stop the session.
 
+3. **What the director is told of the door** (its section below): its brief speaks of
+   `via claude` only where the owner's switch is on and the program found, beside the other
+   door's words or without them; and the harness page says what is built.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -390,3 +394,83 @@ def test_a_seat_of_this_door_read_from_a_save_has_no_session_started_for_it(dire
     assert not d.harbour.doors
     (told,) = d.told
     assert "A game read from a save starts no session" in told
+
+
+# ---------------------------------------------------------------------------
+# 3. What the director is told of the door
+# ---------------------------------------------------------------------------
+
+
+class Doors:
+    """A harbour's answers for the two command-line doors, as the director's brief asks them."""
+
+    def __init__(self, first: str | None, second: str | None):
+        self.first, self.second = first, second
+
+    def codex_seat_refusal(self) -> str | None:
+        return self.first
+
+    def claude_seat_refusal(self) -> str | None:
+        return self.second
+
+
+def _said_of_doors(w: World) -> str:
+    brief = D.station_brief_text(w)
+    said = brief[len(f"{D.DIRECTOR_BRIEF}\n\n{D.SEAT_AND_CHANNEL_BRIEF}\n\n") :]
+    return said[: said.index(D.PLAYERS_BRIEF_WHERE)].strip()
+
+
+def test_the_brief_speaks_of_this_door_only_where_the_owner_has_switched_it_on(tmp_path):
+    w = granted(directed(), tmp_path, seats=2, seats_in_voyage=5)
+    plain = f"{D.DIRECTOR_BRIEF}\n\n{D.SEAT_AND_CHANNEL_BRIEF}\n\n{D.PLAYERS_BRIEF_WHERE}"
+    off = "the owner has not enabled it"
+    D.set_seat_doors(w, Doors(off, off))
+    assert D.station_brief_text(w) == plain and "via claude" not in plain
+    D.set_seat_doors(w, Doors(off, None))
+    said = _said_of_doors(w)
+    assert said.startswith("In this game the harbour can also start a seat's door through its")
+    assert "add 'via claude' after the budget and before any 'within'" in said
+    assert "via codex" not in said and said.count("In this game") == 1
+    assert "allows 2 model seats at a time and 5 over this voyage" in said and SEATED in said
+    # what is this door's own: a model never asked, and the director's place in its consent
+    assert "A model whose consent is not on record may be asked for at this door" in said
+    assert "is not yours to speak in or to read" in said
+    assert "A model whose record is a no is refused." in said
+    for word in ("subscription", "plan", "sign-in", "account", "Claude", "Anthropic"):
+        assert word not in said, word
+    # both doors enabled: each door's words, the first door's first
+    D.set_seat_doors(w, Doors(None, None))
+    both = _said_of_doors(w)
+    assert both.index("via codex") < both.index("via claude") and both.count("In this game") == 2
+    # the other door alone: its words as they were, and none of this door's
+    D.set_seat_doors(w, Doors(None, off))
+    assert "via claude" not in _said_of_doors(w) and "via codex" in _said_of_doors(w)
+    # a harbour from before, which has no answer for this door: nothing is said of it
+    D.set_seat_doors(w, type("Older", (), {"codex_seat_refusal": lambda self: None})())
+    assert "via claude" not in _said_of_doors(w) and "via codex" in _said_of_doors(w)
+    D.set_seat_doors(w, None)
+    assert D.station_brief_text(w) == plain
+
+
+def test_no_grant_or_no_model_in_it_and_the_brief_says_nothing_of_either_door(tmp_path):
+    w = granted(directed(), tmp_path)
+    D.set_seat_doors(w, Doors(None, None))
+    w.scenario.director = {"models": [], "seats": 2}
+    assert "via c" not in D.station_brief_text(w)
+    w.scenario.director = {}
+    assert "via c" not in D.station_brief_text(w)
+
+
+def test_the_harness_page_says_what_is_built_and_no_longer_that_it_is_not():
+    page = (Path(__file__).resolve().parents[1] / "docs" / "agents" / "Harness.md").read_text(
+        encoding="utf-8"
+    )
+    assert "The director cannot start a seat through this door" not in page
+    assert "via claude, within an hour" in page
+    assert "**the director may start seats through this door**" in page
+    assert "The director never speaks in the conversation and is shown none of it" in page
+    card = (Path(__file__).resolve().parents[1] / "client" / "harbour.html").read_text(
+        encoding="utf-8"
+    )
+    assert 'data-set="doors.claude.director_seats" type="checkbox"' in card
+    assert "the director may start seats through this door" in card
