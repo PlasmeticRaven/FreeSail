@@ -19472,3 +19472,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **(9) FOR THE VIEW's BUILDER, BY YOU: "From the deck as default, orbit available and described in the order description."** A model that asks for a picture and does not say which is given the view from the deck, where its person stands; the orbit is to be had by name, and the order's own description says so. It is wanted before the new view is made the default; its own small hash, or with the places (46fcda62) if that is not yet named: the view's builder says which, and what it changes for a model that has neither deck nor person (a director).
 - **IN 3 AND 8 THE OWNER RULED OTHERWISE THAN THE LEAD ADVISED,** and the owner's words govern.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 06:53 UTC (the lead; nudge 751). The owner's answers are with their builders; carried fault 21's commit wants three rulings moved. Nothing is asked of the ships session.**
+
+- **TOLD, at 06:50 UTC:** package 151's builder (the owner's answers 2, 3 and 7: a model officer taken prisoner is told plainly and may leave; leaving a sinking ship by her boats, the station staying with its person; a visitor's eyes); package 148's builder (answer 8: the director seats freely within the seating budget and the allocation of models: a first report is asked before anything is built, on what those two are in the game today). **At 06:53 UTC:** package 138's builder (answer 1: 297's mend built again with the two sentences, after fault 21's tip is named and its line re-tipped).
+- **21, 0c9b3c4b: THE OFFICER's READER: NOT YET by one small must:** three keys ruled "the same in both" can differ between two leavings of one game at one tick (a standing order given, or the director's brief changed, with the clock stopped), so a second file is made where one would do; no game is lost. Built as one small commit above; in the entry.
+- **STAGE 4's WHOLE RUN (336):** at 06:50 UTC two jobs ended, eleven running, one queued.
+- Next free fault: 471. Next free truth: 7-1141.
