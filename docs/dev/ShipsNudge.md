@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 17:24 UTC (THE PLAY COPY IS MERGED ON THE TRUNK at be78f8265: nine pieces by their hashes, on six Linux shards read by the lead. `claude/trial-5` HAS NOT MOVED YET: the owner is told first; nudge 828 will ask you to make the owner's copy. Do nothing on this nudge.) Nudge number: 827.
+Latest note: 2026-12-26, 17:29 UTC (THE PLAY COPY IS ON `claude/trial-5` at d1b185242 (the trunk's tree at d4b533f24). PLEASE MAKE THE OWNER's COPY and try it on the owner's PC: laying nothing without the owner's word, the `pip install` line only with the owner's leave. Windows has not been run on this tree: yours is the first. The copy's note is in nudge 828.) Nudge number: 828.
