@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 09:54 UTC (NOTHING IS ASKED BEYOND YOUR NEW TIP when your runs have ended. Two readers are playing the twenty standard cases on the trunk today; the open faults are being sorted into the three bins; package 151 does the one mover first. Your d37b9803's gain is proved by the chart session's count. Rule 10 of `docs/gates/README.md` governs). Nudge number: 783.
+Latest note: 2026-12-26, 09:56 UTC (THE OPEN FAULTS ARE SORTED INTO THE THREE BINS: `docs/dev/FaultBins-2026-12-26.md` on the trunk: 84 break a standard case, 25 lose something, 222 are edges. Its second piece of systematic work is partly yours: a station that stays with its person and a ship always commanded (439 and 442 among its ten): one rule for package 151's, package 138's, package 152's and your lines, designed by package 151: expect its design and say where yours differs. Still yours: your new tip when your runs end). Nudge number: 784.

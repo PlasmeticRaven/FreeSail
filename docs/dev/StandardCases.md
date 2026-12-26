@@ -70,6 +70,10 @@ Each is played for the player at the prompt and, where it says so, for a seated 
 
 20. **A new game from the start page.** Start a game, get under way, and begin one case from each group above, with nothing the player needed to know that the game did not say.
 
+## The open faults against these cases
+
+`docs/dev/FaultBins-2026-12-26.md` (the index's drafter, 26 December 2026, from the entries, nothing played) sorts the 343 faults then open or in hand: 84 break a standard case, 25 lose something in ordinary play, 222 are edges, 12 unsure. By the case each breaks first: into port and ashore 18; our own ship taken and a captain in company 7 each; a visit, a ship taken and an officer of the watch 6 each. Its judgement: four pieces of systematic work would clear about 46 of the 84: one record of where every person is with one mover; a station that stays with its person and a ship always commanded; a ship under her own captain going out, finding her way and anchoring; one true account of what the ship is doing. What the players find in play outranks that page.
+
 ## The table
 
 One row for each case as it is played. Filled by the readers who play them; the first playing is of the trunk's code of 26 December 2026.
