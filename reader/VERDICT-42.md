@@ -18,7 +18,7 @@ Come aboard again, on 57f1f5a9: the ship's view is back with her caption and but
 `test_with_no_rig_to_draw_neither_view_keeps_the_last_ship` fails on f508a86d's client (six things still shown) and passes on 57f1f5a9. It fakes the server's answer; the play above is the real one.
 
 ## The mended tests (READ and TRIED)
-The four mended files' tests and the frame's, run whole on 57f1f5a9 with two workers: 216, none failed. Faults planted in a scratch copy, each put back:
+The four mended files run whole on 57f1f5a9 with two workers: 214, none failed; `test_ship_gl_frame.py` whole: 23 passed. Faults planted in a scratch copy, each put back:
 
 | Test | What it protects | Still? | The plain road beside it? |
 |---|---|---|---|
