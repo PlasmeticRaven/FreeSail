@@ -1190,6 +1190,11 @@ def test_fault_443_a_ship_with_a_station_held_is_kept_in_full_by_the_starts_choi
     assert not stationed_always(port.driver.world)
     saved = port.driver.save("begun-without")
     assert begun(**tender) and not begun(**tender, crewed_stationed="by the cap")
+    # and the form's word for nothing chosen says whose choice is then taken (the view's reader)
+    page = client.get("/harbour").text
+    said = page[page.index('<select id="s-crewed-stationed">') :]
+    assert '<option value="">as your settings or the scenario say</option>' in said[:200]
+    assert begun(**tender, crewed_stationed="")
     # a save opened has them too, and one opened with nothing said is as it was saved
     assert begun(load=Path(saved.data["path"]).name)
     kept("")
