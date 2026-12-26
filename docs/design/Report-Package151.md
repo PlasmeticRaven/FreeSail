@@ -243,6 +243,32 @@ format clean.
 her and a man of her ship aboard whom nobody holds has no word that brings her home but another
 ship's: that is step 2's sixth point (a station let go with nobody at it).
 
+### 8c. The officer's reader's must on d0947089: the boat's second moved another boat's (26 December)
+
+**The must.** Section 5's change (carried fault 472: a boat manned by a station's order has her
+first second the tick after) marked EVERY boat, whoever manned her. A consort's boat manned by her
+own standing order, which fires at the same place of the tick in play and in every replay and
+needed no mending, lost a second she had on the trunk: she and her ship lay elsewhere from then,
+and a save made on the trunk replayed otherwise by the acts. Worse than the trunk, tried by the
+reader on both trees and by the builder after it.
+
+**The mend**, the reader's own: `boats.man_boat` marks `manned_tick` only where a station is
+acting (`acts.acting_station`). A standing order's firing, a rule's and an order at the prompt
+man her as they always did.
+
+**Its test**, `test_truth_7_1137_a_consorts_boat_manned_by_her_own_standing_order_keeps_her_second`:
+the Nancy hove to, crewed, given `standing order "tow": every 5 minutes then tow her with the
+boat` by the director's hand; her boat is manned at tick 425 and, 700 seconds into the scene,
+lies at 49.51093970101372 N, 5.502651837933627 W, A FIGURE PINNED FROM THE TRUNK at 0335b5bf
+(TRIED there, Linux, Python 3.11), held within 5e-8 of a degree; and the game replays to the same
+logs by the transcript and by the acts. With the condition taken out she lies at 49.51093947566818
+N, 5.5026514769974995 W, 2.3e-7 and 3.6e-7 of a degree off, and the test fails (at its first
+assertion, that she is not marked; the position alone would fail it too, by those figures). The
+longer scene the reader named (`every glass`, the boat manned at tick 1925) was tried by hand on
+both trees and gives the trunk's figures again, to the last digit, with the mend.
+
+A model's own `go to the boat` is still the same by both roads (truth 7-1137's first test).
+
 ### 9. Not built in this hash, and left for the steps
 
 - A man carried in a boat keeps the visitor's brief and the visitor's words of refusal ("may not

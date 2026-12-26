@@ -258,8 +258,17 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     hull = make_hull(world, vessel)
     hull.__dict__["boat_of"] = str(ship_hull.id)
     hull.__dict__["boat_id"] = str(spec.id)
-    # the second she was manned in is not hers (`Vessels.tick_crews`)
-    hull.__dict__["manned_tick"] = int(world.clock.tick)
+    # manned by a STATION's order at its sample, the second she was manned in is not hers
+    # (`Vessels.tick_crews`): a replay by the acts gives that order again between two ticks. A
+    # standing order's firing, a rule's or the player's hand mans her at the same place of the
+    # tick in play and in every replay, and she has that second as she always had: marked
+    # whoever manned her, a consort's boat manned for her own standing tow lost a second she had
+    # on the trunk, and a save of the trunk's replayed otherwise by the acts (the officer's
+    # reader's must on d0947089, 26 December 2026).
+    from freesail.core import acts
+
+    if acts.acting_station(_root(world)) or acts.acting_station(world):
+        hull.__dict__["manned_tick"] = int(world.clock.tick)
     hull.ship.name = name
     # hoisted out with her mast unstepped and laid along the thwarts: the oars first, the
     # lug when 'step the mast' and 'set the lug' are given (the period's practice)
