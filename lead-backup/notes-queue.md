@@ -4155,3 +4155,13 @@ Nudge 697 pushed. NEXT NUDGE 698. NEXT FREE FAULT 442 (441 = rules captain's acc
 Stage 3 recut PREPARED in $S/wtStage3b (trunk facecabdb + 29c4e423 + 059b89f2 + e4c975a3; tree 1f9fc2cb; lint clean; guards 16 passed); trace4 + rulings file running (logs trace4-stage3b.log, stage3b-rulings.log). Whole run goes on claude/trial-8 (free; trial-7 has run 334's Linux 2 still running) when BOTH readers of 059b89f2 (ships; door's reader, briefed 01:01) have no must.
 134 answered 01:06 (book mend: go on; pins passed by ships; guard's third source stands on condition; 441; three Strait tests = two readers). Chart session STILL TO BE TOLD of the book mend (spithead.orders, its 79b) with my next message to it.
 Owner chose 150 s (as relayed): takes hold at next restart.
+
+== 26 Dec 01:13 UTC ==
+Nudge 698 pushed (1350924a5). NEXT NUDGE 699. NEXT FREE FAULT 442.
+STAGE 3b ($S/wtStage3b, tree 1f9fc2cb): guards 16 passed; trace4 FOUR KNOWN TRUTHS PASS (exit 0); rulings file running (stage3b-rulings.log). 059b89f2 readers: SHIPS = PASS no must (01:11; file whole on Windows ended too); DOOR's READER awaited (briefed 01:01; second round 7f4d0d13 queued 01:12). WHEN door's reader has no must + rulings file green: lanepush wtStage3b to claude/trial-8 with [skip ci], dispatch whole-suite with Windows, check runs?head_sha, tell ships/138/chart. (wtStage3b is on docs tip facecabdb; trunk docs moved since: tree equality is outside docs.)
+OWNER ASKED 01:09: is the current play copy good or make a new one on trial-5? ANSWERED: play on the copy in hand; new copy on trial-5 only after 433+must, 434, 437, 438, 439 merged (stage after the third); I tell the owner before trial-5 moves. (trial-5 = f9af62e7 of 19 Dec.)
+OWNER (as relayed, masthead's view): lookout's place; larger ships higher where historical: ruled in 352: one place a ship, highest kept as post; table upward with sources; own named hash.
+Ships on 4bcec5c3: read, no must so far (15 of 15; two scenes right); verdict when day's sail + owner's 127 ended. Officer's reader briefed 01:12 (f6bc02c7, d2e75909, 4bcec5c3).
+View's 77f9816b NOT YET (VERDICT-31, "the land are in the way"): sent to view's builder by nudge 698; new hash above it -> view's reader.
+148: red check; own test mended 7f4d0d13 (door's reader, one reader); names on Linux push check of naming commit. 138: 4bcec5c3 named; line tip 0c9f61d1; script not added. 134 answered 01:06.
+CHART SESSION still to be told: spithead.orders book mend by 134.
