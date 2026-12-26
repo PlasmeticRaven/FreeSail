@@ -1829,8 +1829,10 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_servers_painte
         assert len(images) == 1 and images[0].mime_type == "image/png"
         assert base64.standard_b64decode(images[0].data) == png(6, 5)
     assert "The chart by the ship's account" in text(chart) and "6 by 5 pixels" in text(chart)
-    assert "seen from the starboard beam" in text(ship)
-    assert [a["view"] for a in asked] == ["chart", "ship"] and asked[1]["facing"] == 90.0
+    # from where the captain stands, the default since 26 December 2026 (from off her before)
+    assert "What is seen from her deck, looking to starboard" in text(ship)
+    assert [a["view"] for a in asked] == ["chart", "ship"]
+    assert asked[1]["gl"] and asked[1]["aim"]["deck"]
     # each drawn from the station's own ship: her id, her name, her drawing
     assert {a["hull"] for a in asked} == {g.world.own.id}
     assert {a["snapshot"]["ship"]["name"] for a in asked} == {g.world.ship.name}
