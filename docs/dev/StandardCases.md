@@ -1,0 +1,79 @@
+# The standard cases
+
+*Begun by the lead, 26 December 2026, on the owner's word of that morning. The owner amends this list; it is the owner's game.*
+
+## Why this page
+
+The owner, 26 December 2026, about 09:33 UTC, word for word:
+
+> "Man, you really are checking some edge cases, huh. Is it perhaps not more important to make sure that the standard cases work before tracing every edge case for every feature? I mean this mostly in reference to things like boats and travel between ships or to various places in the world being extremely brittle, and people and stations not being very durable or generalized in the world, and these problems existing whilst hundreds of "faults" are found and stacked up. It seems like we should be able to solve these things fairly rapidly at a basic systematic level so that they function in their standard cases, without worrying about all the edge cases first. Could we figure out where this obsession with very dubious faults comes from? Are you truly using your judgement to decide what is and isn't a fault? Feel free to push back if you don't agree."
+
+And, about 09:43 UTC, to the lead's four proposed changes, word for word:
+
+> "I like your idea there for a standard-cases list, and, even further, I think we should organize real playtests besides myself including seated models where relevant, as it is true that I am the only one for the most part seeing "real play", and that is clearly where things are showing up that aren't evident or prioritized just from design and contained testing. At the least, a reader should actually play these standard cases today and give a bucketed list of the faults it finds most important in actual play in each standard case.
+>
+> Otherwise, your changes are approved as proposed."
+
+So: the ordinary things a player and a seated model do are written down here, played from end to end, and kept working before any corner is chased. A fault that breaks one of them outranks everything else on the list of carried faults.
+
+## What a standard case is
+
+An ordinary journey of play, begun and ended as a player would begin and end it, by the game's own door and its own orders, with nothing done by a test's hand. Not one behaviour: the whole of it, there and back. It is PLAYED, and it has a scripted end-to-end test that plays it the same way.
+
+## The three bins for anything found
+
+1. **BREAKS A STANDARD CASE:** a case below cannot be carried through as a player would carry it, or the game says something untrue on the way.
+2. **LOSES SOMETHING, IN ORDINARY PLAY:** a ship, a save, a purse; or the conduct of a model's consent goes wrong on a road that ordinary play takes.
+3. **EDGE:** everything else, however true. It is written down in one line and holds nothing; it is not scheduled, not put to the owner, and gets no reading of its own.
+
+Only the first two are scheduled or hold a hash.
+
+## The cases
+
+Each is played for the player at the prompt and, where it says so, for a seated model. "A model" here is played by the game's own stand-in model in a reader's hands; a real model is seated only by the owner, or by a plan the owner has agreed.
+
+### People and boats
+
+1. **The captain in the ship's own boat.** Go down into the boat, command her (oars, sail, helm), pull clear and round, come back aboard. The ship is as she was left, the deck the captain's again.
+2. **A visit to another ship.** Be pulled to a ship lying near, come alongside, come aboard as a visitor, be received, speak with her captain, take leave, and be back aboard one's own ship.
+3. **An officer sent across.** Send an officer in the boat to another ship with a message; it is delivered; the officer and the answer come back.
+4. **A visitor received.** Another ship's captain comes to us in that ship's boat, comes aboard, is received, speaks, leaves; that ship has its captain back.
+5. **A person moved for good.** A prize master and prize crew put into a prize; an officer or a passenger moved from one ship to another: then of that ship: named, placed and obeyed there, and gone from the first.
+6. **Two boats out at once.** Ours to her and hers to us in the same hour: each carries its own people and both come home.
+
+### Ports and places
+
+7. **Into port and ashore.** Come in, anchor, go ashore (or send the boat with somebody), go to a place there (the quay, the agent, the tavern), do its business, come back aboard, weigh and sail.
+8. **A person ashore found again.** Somebody left or sent ashore is found, sent for, and brought back aboard.
+9. **A passage.** Sail from one port to another and arrive where the game says, the people and the stores aboard as they should be.
+
+### Ships in company, and prizes
+
+10. **A ship met.** Sight her, close her, hail her, learn who she is, and deal with her by that name afterwards (an order, a question, a signal).
+11. **A ship taken.** Chase, fight, she strikes; take possession; a prize master and crew are aboard her; her people are prisoners where they should be.
+12. **A prize brought home.** Send her to a port, or keep her in company; she arrives; her prisoners are landed; the court sits; the purse changes.
+13. **Our own ship taken.** The player's person is a prisoner, and the game goes on truly from there (carried aboard the captor, parole, landed).
+
+### Stations: a seated model
+
+14. **An officer of the watch aboard us.** A model takes the watch, reports, takes an order from the captain and carries it out, hands the deck back.
+15. **A captain of a ship in company.** A model commands a consort: keeps company, answers a hail and a signal, and does cases 1, 2 and 4 from its own side.
+16. **A station that leaves its ship.** The model's person goes into a boat, aboard another ship, or ashore; or its ship is taken: the station is still that person's and can still act truly where the person is.
+17. **A station let go and taken again.** The model leaves or is paused; the ship carries on under her own captain; the station comes back to the same person.
+
+### Saves
+
+18. **Saved and opened in the middle.** In the middle of cases 1, 2, 7, 11 and 15: save, leave, open: the same place, people and logs, and the journey can be finished.
+19. **An older save.** A save of the last gate's build opens on today's trunk and plays on.
+
+### The first hour
+
+20. **A new game from the start page.** Start a game, get under way, and begin one case from each group above, with nothing the player needed to know that the game did not say.
+
+## The table
+
+One row for each case as it is played. Filled by the readers who play them; the first playing is of the trunk's code of 26 December 2026.
+
+| Case | Player at the prompt | A seated model | What broke, first thing first | Bin |
+|---|---|---|---|---|
+| 1 to 20 | not yet played | not yet played | | |
