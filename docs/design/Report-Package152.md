@@ -341,6 +341,31 @@ Only `docs/agents/Harness.md` changes, in section 3:
 
 **The measure, as it stands in the app's chat.** By the figures a stand-by at 150 seconds is not cut, and a cut costs no station and no second brief. But the model is still woken every 150 seconds, where the measure asks that it not be woken till something comes. In the Code tab hours look possible by the pages, and 300 seconds have been shown.
 
+## The notice: a station that is wanted, and whose model has not come
+
+The measure's point 4, for a client that does not bring its model back. Built by itself, above step 4, on the lead's ruling of 26 December 2026. In `remote.py`: `Desk._turn_is_open`, `has_not_come`, `_has_come`, `_call_is_answered` and three small ones, and four fields of the seat; the minute is `kept.WANTED_S`.
+
+**What the owner sees.** Once in the game's terminal, *FreeSail: The captain is wanted on deck, and has not come.*; and the same words at the end of the station's line, on the page and at the prompt, for as long as it is so. On another ship the station is named with her. What ended the wait is not said, and neither is a program or a maker.
+
+**What the minute is measured from: the opening of the station's turn**, by the real clock, and only a turn that opened while no call of the model's was being answered. That is a turn that a held wait brought (the wait ends in the same moment), and one that opened when nobody was waiting: the wait had come back with nothing, or had been cut, and the model did not go on. The harness looks at an open turn again and again, and that does not begin the minute anew.
+
+**What counts as coming:** any call of the model's that reaches the game, a read as well as an order, and a new program that asks for the station.
+
+**Said once, and taken back.** At the first call the words go from the station's line, and the terminal says *the captain has come*. The turn is then in the model's hands, and nothing more is said of it, however long the model thinks. The next turn that nobody comes to is said again. If the station is let go meanwhile, the words go with it, and nothing is said of a coming.
+
+**Nothing of it is in the game.** It is the desk's memory, the terminal and the station's line. A test looks for the words in the log, the journal, the transcript, the model's turns, what the bridge was sent, the save and every file written, and finds them nowhere; the log's digest is the same before and after, and the game replays by both roads.
+
+**For whom:** the seats the desk keeps when their door closes, so a model at a chat client's door, its door open or closed. Not a session the harbour started, a runner's or the API's door (whose program brings the model back itself), a director's seat, or a consent conversation.
+
+**The trials were not run for it,** by the lead's condition: it changes nothing a station is told and nothing of when one is woken. By reading: the harness is not touched; the signal it gives the door wakes the door's wait as it did, before anything else is done; and no answer to a door has a new field.
+
+**What it does not do:**
+- A model that has taken its turn and then goes quiet in the middle of it is not told of: from outside it cannot be told from one that is thinking.
+- A model that is standing by with no call open is not told of until a turn opens. Until then it is not wanted.
+- A chat model that has just been given its turn by a held wait and thinks for more than a minute before its first call is said not to have come. The words are taken back when it calls.
+
+**Planted faults:** thirteen, one at a time. Ten were caught at first. One, a reply that did not count as a coming, was hidden because the bridge always looks for an unread turn before it replies; a test now replies at the API without looking. Two change nothing that can be seen, since a second check stands behind each (which seats are counted; the minute begun only once).
+
 ## The join of step 2 with the ships session's merged tip (312261d2)
 
 **One conflict of text,** in `harness.py`, at the end of `reseat` and the head of `_reseat_now`. Both sides' lines stand whole: mine adds an argument (the captain has the ship), theirs the station's going home with its person and the journal of whoever has it now.
