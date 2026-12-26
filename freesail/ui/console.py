@@ -766,6 +766,10 @@ class Console(FaultKeeper):
             return True
         if cmd == "quit" or cmd == "exit":
             return False
+        if self.desk is not None and (let_go := self.desk.owner_lets_go(line)) is not None:
+            # a kept station let go by the owner, on whatever ship (package 152)
+            self._print(let_go)
+            return True
         if cmd == "help":
             self._print(HELP)
         elif cmd == "hold" and not args:
