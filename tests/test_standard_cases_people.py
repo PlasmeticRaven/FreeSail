@@ -1,0 +1,119 @@
+"""The standard cases of people and boats, played by orders alone, there and back
+(`docs/dev/StandardCases.md`; the owner's word of 26 December 2026: "we should be able to solve
+these things ... at a basic systematic level so that they function in their standard cases").
+
+Each test is one case as a player plays it at the prompt of the `tender` scenario (the frigate
+Amazon at anchor, the cutter Raven two cables off): the orders, the time between them, and what
+the game says at each step of where everybody is. Nothing is done by the test's hand. What these
+hold is the one fact the first playing found untrue in cases 3, 4 and 6: `where is`, `the people`
+and `send for` say which ship, or which boat, a person is in, a visitor as one of our own.
+"""
+
+from __future__ import annotations
+
+from freesail.ui.server import prepare_game, server_parser
+
+
+def tender():
+    args = server_parser().parse_args(["--scenario", "data/scenarios/tender.yaml"])
+    w = prepare_game(args, say=lambda _line: None)
+    w.run(300)
+    return w
+
+
+def said(w, words):
+    out = w.submit(words)
+    return out.text
+
+
+def until(w, words, wanted, most=3600, step=30):
+    """The reading asked every half minute until it says what is wanted; the last answer."""
+    for _ in range(most // step):
+        answer = said(w, words)
+        if wanted in answer:
+            return answer
+        w.run(step)
+    raise AssertionError(f"{words!r} never said {wanted!r}; the last: {answer}")
+
+
+def test_case_3_an_officer_sent_across_is_said_to_be_where_he_is_and_comes_home():
+    """Mr Pearce sent to the Raven in the launch: in the boat, then aboard the Raven, by `where
+    is` and by the list; `send for` says he is aboard her and how he is fetched; the boat comes
+    home without him; fetched, he is in the boat and then aboard us again. He was "on the
+    quarterdeck", ours, throughout."""
+    w = tender()
+    assert w.submit("send the boat to the Raven with Mr Pearce").kind == "order.accepted"
+    w.run(120)
+    assert "Mr Pearce, in the boat" in said(w, "where is Mr Pearce")
+    assert "Mr Pearce, first lieutenant: in the boat." in said(w, "the people")
+    until(w, "where is Mr Pearce", "Mr Pearce, aboard the Raven, on the quarterdeck")
+    assert "Mr Pearce, first lieutenant: aboard the Raven, on the quarterdeck." in said(
+        w, "the people"
+    )
+    sent = w.submit("send for Mr Pearce")
+    assert sent.kind == "order.rejected" and "he cannot be sent for from here" in sent.text
+    assert "'send the boat to the Raven for Mr Pearce' fetches him" in sent.text
+    raven = w.vessels.find("Raven").crew
+    with w.as_hull(raven):
+        hers = said(w, "the people")
+    # as her deck names us: she has not had our name, and says "the frigate"
+    assert (
+        "Mr Pearce, first lieutenant of the frigate, a visitor aboard: on the quarterdeck" in hers
+    )
+    until(w, "the boat", "the launch at the booms")
+    assert "aboard the Raven" in said(w, "where is Mr Pearce")  # she came home without him
+    assert w.submit("send the boat to the Raven for Mr Pearce").kind == "order.accepted"
+    until(w, "where is Mr Pearce", "Mr Pearce, in the boat")
+    until(w, "the boat", "the launch at the booms")
+    home = said(w, "where is Mr Pearce")
+    assert "aboard the Raven" not in home and "in the boat" not in home, home
+    with w.as_hull(raven):
+        assert "Mr Pearce" not in said(w, "the people")
+
+
+def test_case_4_a_visitor_fetched_is_found_listed_and_sent_home():
+    """Her master fetched to us in our launch: he is found by `where is`, he is in our list as a
+    visitor, `send for` knows him, and his own ship says he is aboard us; sent home, he is in
+    her again and in no list of ours. He "came aboard" and then nobody aboard answered to
+    him."""
+    w = tender()
+    # her people are nobody until she has a hull (the first playing's case 4, item 3: not mended
+    # here), and a first boat to her to make one would take the half hour in which she drifts
+    # out of a boat's pull (its item 8, the ships session's). So she is opened as the harbour's
+    # door opens a ship for a station, which is an input of the game and no hand on her people
+    from freesail.world import crews
+
+    raven = crews.ship_opened(w, "Raven")[1]
+    master = raven.people.captain.name
+    assert w.submit(f"send the boat to the Raven for {master}").kind == "order.accepted"
+    found = until(w, f"where is {master}", "a visitor aboard")
+    assert f"{master}, master of the Raven, a visitor aboard" in found, found
+    assert f"{master}, master of the Raven, a visitor aboard:" in said(w, "the people")
+    assert "Nobody aboard answers" not in w.submit(f"send for {master}").text
+    with w.as_hull(raven):
+        assert f"{master}, master: aboard the frigate" in said(w, "the people")
+    until(w, "the boat", "the launch at the booms")
+    back = w.submit(f"send the boat to the Raven with {master}")
+    assert back.kind == "order.accepted", back.text
+    until(w, "the boat", "the launch at the booms")
+    assert master not in said(w, "the people")
+    with w.as_hull(raven):
+        hers = said(w, "the people")
+    assert f"{master}, master: in command, on the quarterdeck." in hers, hers
+
+
+def test_case_1_in_her_own_boat_the_list_says_who_is_in_her_and_who_has_her():
+    """The captain gone down into the launch: her list has her coxswain at the yoke lines and
+    the captain in the stern sheets, who has her; nobody is "a visitor aboard" his own ship's
+    boat, nor on a quarterdeck she has not; and the ship's list says he is away in her."""
+    w = tender()
+    frigate = w.players
+    me = frigate.people.captain.name
+    assert w.submit("go to the boat").kind != "order.rejected"
+    w.run(5)
+    listed = said(w, "the people")
+    assert f"{me}: in the stern sheets, and has her." in listed, listed
+    assert "at the yoke lines" in listed
+    assert "a visitor" not in listed and "quarterdeck" not in listed, listed
+    with w.as_hull(frigate):
+        assert f"{me}: away in the Amazon's launch" in said(w, "the people")
