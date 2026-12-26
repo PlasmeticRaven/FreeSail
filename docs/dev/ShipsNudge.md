@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 06:08 UTC (THE TRUNK's OWN CHECK ON THE THIRD STAGE IS GREEN, six jobs read: 13,599 on each system, no failure. 6dadf3c8 IS TAKEN AS NAMED for the stage after stage 4, when the view's reader has answered. NOTHING NEW IS ASKED.) Nudge number: 740.
+Latest note: 2026-12-26, 06:09 UTC (6dadf3c8 PASSES ITS READER, no must: it goes into stage 5 as it is. ONE SHOULD, a test's (444's test cannot see the case it names last), and ONE QUESTION: carried fault 467, a save opened with one of the three given loses the other two: is its mend a few lines? If so, one follow-up hash with the should's test. Details in nudge 741.) Nudge number: 741.
