@@ -4707,3 +4707,7 @@ SONNET SESSIONS: 5 shards (10:58) + H1 runner (11:30). NEXT NUDGE 808. NEXT FAUL
 == 26 Dec 11:43 UTC ==
 152 + chart's reader triggers FIRED 11:40.
 148 (11:40): 493 BUILT above 49300e2c on claude/pkg-148-outside-door: ee8403fe, 399a3938, 18902b18, 10b06edc (all [skip ci]); one test changed (test_harbour 7-772 helper clicks the second button); page help sentence (494's page part) PASSED by me. RULED (trigger trig_01R2BTLYAYzeCPh5utXqUPhz stamped 11:43): rides with 261; after stage 5 merge it merges trunk in above 10b06edc and names ONE tip (no skip ci); door's reader reads delta above 49300e2c after H1. No cherry-picks ever. Asked which browser its session ran browser tests with.
+== 26 Dec 11:45 UTC ==
+148 trigger FIRED 11:43.
+SHIPS NEWEST TIPS (11:42): item 8 = be31428e5 (f70064f0 + report only); 488 = a0467928c (opening line reworded: "The ship is sailed for you, to ...; Any order of yours takes her in your own hand, and 'captain: carry on' has her sailed for you again."; not said at officer's seat); third = 5422291d9 (by merge). By my diff since last tips: captains.py 13 lines, test, reports. Triggers stamped 11:46: play reader trig_01K77fN1MiUGaZhm95XiTfpP; officer's reader trig_01WhDjoQ6fLMbBD2R2CddkHu; chart trig_01MDgwUsEZNzTXLvwYe8Cdrd (build above 5422291d). Ships will try the Windows command third (after item 8's run and the two Pythons side by side); has asked the owner for the time.
+Cloud shards 0-4: no branches pushed yet at 11:43. GitHub run 340: Linux shard 5 running since 10:30; Windows shard 1 running since 11:25.
