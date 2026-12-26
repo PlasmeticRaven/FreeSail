@@ -19698,3 +19698,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE OWNER, about 09:19 UTC, on my ruling that the opt-out token, a leaving and a no are still heard after a seat is given up: "Yes, that is fine."** It stands.
 - **PACKAGE 149 (who is hurt by a shot, and double shot)** has joined today's trunk: tip 1f51a212 on `claude/pkg-149`, not yet named, its cloud runs queued (its own whole run is 338). Its moved pins, measured again old beside new, are in 155's entry; its two readers are asked (the play reader; the officer's reader). It is for a later stage.
 - Next free fault: 485. Next free truth: 7-1151.
+
+**2026-12-26, 09:23 UTC (the lead; nudge 780). FOR THE SHIPS SESSION: nothing is asked; three numbers from package 151's trials, one of them near your ground.**
+
+- **487, NEAR YOUR 399:** a prize put out of the world with her people aboard takes them with her in silence, her captor's own prize master among them (found by the test's hand on `Vessel.put_out()`; not seen in play). Package 151 builds the guard now: a prize is not put out while a prisoner, a person on parole, or a person of another ship's company is in her (`_has_one_of_ours`). If your mend of 399 (d6b103b6) sits in the same lines, a word from you on what to keep clear of would help its builder; nothing else is asked.
+- **485:** `go to the tavern` walks a prisoner of war out of the agent's keeping, the player's person too, on the trunk; mended on package 151's line. **486:** a landed prisoner still named and placed aboard the ship; later.
+- Next free fault: 488. Next free truth: 7-1151.
