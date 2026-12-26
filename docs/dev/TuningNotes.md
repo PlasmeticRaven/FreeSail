@@ -50283,3 +50283,19 @@ Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform
 Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within three hours at three of the six on either tree: 1, 2 and 7 before, 1, 2 and 5 after.
 
 **Found and left** (outside the package): a long gun within about an eighth of its point blank (46 m for an 18-pounder) is reckoned "high", because the quoin's most depression carries a fifth of point blank and `Battery._discharge` calls a reach over half as far again as the range high; so round shot aimed at the hull at pistol shot goes mostly into the rigging, before and after this package.
+
+**The pins measured again on the joined tree (26 December 2026).** The trunk of 26 December (7316786) beside this package joined to it. Every figure is 22 December's on both trees, so none is put back and none is moved further.
+
+| Truth | The trunk, 26 December | Joined |
+|---|---|---|
+| The first action, seed 7 | strikes at 6180 | nobody strikes by 17:00 |
+| The same, seed 1 (what 7-133, 7-148, 7-161 and 7-183 play now) | 7860, 138 rounds | 6780, 147 rounds |
+| Seeds 2, 3, 4 and 5 | 1560; none; none; none | 1560; none; none; 2580 |
+| 7-634, the mend ordered after the tackles were rove | 3252 s | 3732 s |
+| 7-905 f, asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+| The count: two frigates, hurt and rounds a fight | 202.1; 429.9 | 233.2; 472.2 |
+| The count: the cutter and the schooner | 26.8; 163.4 | 33.0; 217.5 |
+| The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
+
+The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
