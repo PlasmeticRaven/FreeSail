@@ -1143,6 +1143,42 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "in_one_second_his_words_and_his_boat_go_by_the_order_they_were_given_in",
             )
         ),
+        # carried fault 442: who stands in for a captain, and the signals of before: a consort under
+        # orders for an hour (10 to 17 s, 2026-12-26)
+        "test_signal_long_past.py::test_a_signal_long_hauled_down_is_let_be",
+        "test_signal_long_past.py::test_one_still_flying_is_answered_and_obeyed",
+        "test_signal_long_past.py::test_left_hove_to_what_flew_as_he_went_is_his_and_what_is_made_"
+        "again_is_hers",
+        # carried fault 439: a captain aboard another ship, his own sailed for hours, and loaded by
+        # four roads (10 to 60 s, 2026-12-25)
+        *(
+            f"test_captain_away.py::test_fault_439_{t}"
+            for t in (
+                "away_her_rules_captain_sails_her_by_his_intent",
+                "left_hove_to_she_is_where_he_left_her",
+                "left_hove_to_she_is_kept_so_by_every_road_of_a_load",
+                "for_twenty_hours_awake_and_asleep",
+                "let_go_aboard_us_he_takes_her_up_as_his_own",
+                "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
+                "a_signal_to_her_since_is_obeyed",
+                "home_to_a_ship_that_was_taken_up_he_is_told_why",
+                "let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too",
+                "why_a_ship_left_lying_is_not_left_so",
+                "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
+                "taken_while_he_is_away_she_is_her_new_captains",
+            )
+        ),
+        *(
+            f"test_captain_away_from_a_prize.py::test_fault_439_{t}"
+            for t in (
+                "our_officers_prize_left_hove_to_beside_us_lies_there",
+                "our_officers_prize_is_taken_up_for_an_enemy_of_ours",
+                "a_prize_is_not_kept_lying_for_her_old_captain_our_prisoner",
+                "our_prisoner_is_not_counted_as_one_who_has_her",
+                "taken_while_her_captain_is_away_she_is_kept_for_him_no_longer",
+                "an_order_over_his_head_that_runs_out_leaves_her_kept_as_he_left_her",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",

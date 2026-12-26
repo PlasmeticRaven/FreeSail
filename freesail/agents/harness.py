@@ -1164,6 +1164,12 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
+        told = cap.her_captain_is_back()
+        if told:
+            deck = (
+                "The deck is yours again" if a.deck else "He commands still, till you give an order"
+            )
+            a.notices.append(f"{told} {deck}.")
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
@@ -1173,22 +1179,54 @@ class Harness:
         he let it go aboard another, and she was marked as held for good, away and at home, with
         nobody to command her (carried fault 391)."""
         from freesail.agents.agent import CAPTAIN
+        from freesail.world.hulls import world_of
         from freesail.world.movement import hull_of, own_post
 
         if not self.visiting:
             return
         ship, post = own_post(self)
-        cap = getattr(hull_of(self.world, ship), "captain", None)
+        hers = hull_of(self.world, ship)
+        cap = getattr(hers, "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
+        others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
+        if any(h._is_captains and not h.agent.released for h in others):
+            return  # taken while he is away, and another has her: the marks are his who has her
+        # and that other may be aboard another ship himself: let go, one marks nothing while a model
+        # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
+        # rules' captain was free to trade and to end her voyage)
+        holder = hers.stations.holder(CAPTAIN)
+
+        def has_her(h: Any) -> bool:
+            # her captain's post is his, and he the man who holds it: not her old captain, a
+            # prisoner aboard her captor, whose post it was before a prize master had it
+            theirs, held = own_post(h)
+            mine = holder is None or holder.name == str(h.station.person or "")
+            return mine and theirs == ship and held.name == CAPTAIN
+
+        everyone = [h for _, h in harnesses_of(world_of(self.world)) if h is not self]
+        others = [h for h in everyone if h.visiting and not h.agent.released]
+        if not has_her(self) and not self.agent.released:
+            if not any(map(has_her, others)):
+                cap.seated = cap.stand_in = cap.station_paused = False  # she is her prize master's
+            return
+        if self.agent.released and any(map(has_her, others)):
+            return
         was, cap.seated = cap.seated, not self.agent.released
-        if not cap.seated:
-            cap.stand_in = cap.station_paused = False
+        # and while he is aboard another her rules' captain has her, by his intent, awake, paused
+        # or silent: her deck is not his to order from there, and she ran on with nobody to command
+        # her (carried fault 439). He stands in as for any station held: he neither trades, nor
+        # ends her voyage, nor sails her from port; and aside when her captain is home
+        cap.stand_in = cap.seated
+        cap.station_paused = bool(cap.seated and self.agent.paused)
+        if cap.seated:
+            cap.her_captain_goes()  # and hove to or at anchor she is kept as he left her
+        else:
+            cap.her_captain_is_back(let_go=True)
         if was and not cap.seated:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
-            hers = hull_of(self.world, ship)
             # of a captain with no intent it is not so: he gives her no order
             then = (
                 "the rules-based captain commands her"
