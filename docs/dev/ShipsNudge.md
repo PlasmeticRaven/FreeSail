@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 06:38 UTC (NOTHING IS ASKED. The questions waiting for the owner are on the trunk in three sittings: `docs/dev/OwnerQuestions-2026-12-26.md`; if a question that holds work of yours or of the view's builder is missing from it, say so in a line. What stands for you is in nudge 747.) Nudge number: 748.
+Latest note: 2026-12-26, 06:47 UTC (THE OWNER HAS ANSWERED THE FIRST SITTING, ALL TEN; the words are in nudge 750. ONE IS FOR THE VIEW's BUILDER, BY YOU, word for word: "From the deck as default, orbit available and described in the order description.": the picture a model has when it does not say which; wanted before the new view is made the default. Your machine's failing under load is recorded and my rulings on your runs are in nudge 749.) Nudge number: 750.

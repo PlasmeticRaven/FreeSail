@@ -8,6 +8,8 @@
 
 ## The first sitting: what holds work now
 
+**ANSWERED, ALL TEN, BY THE OWNER (26 December 2026, about 06:45 UTC).** "As proposed" is of the lead's advice written under the question. In 3 and 8 the owner ruled otherwise than the advice, and the owner's words govern.
+
 ### 1. What a model is told when it leaves and the save fails
 
 **Today.** When a model leaves its station, for good or by standing down, the game saves itself and tells the model so. If the disk is full or the file cannot be written, the words it is told, "The game is saved", are not true.
@@ -27,6 +29,8 @@
 
 **The lead's advice:** (i) YES and (ii) YES: today's words are untrue in that case, and a model that is leaving should be told the truth and that nothing more is asked of it. (iii) NO: leave the log's line; changing it moves every recorded log that has a leaving, for a sentence no model reads at the door.
 
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "As proposed."**
+
 ### 2. A model officer taken prisoner with the ship
 
 **Today.** When a ship strikes and is taken, her captain keeps the station and goes aboard the captor as a prisoner. Every other station of hers is stood down.
@@ -43,6 +47,8 @@
 **Faults:** 257.
 
 **The lead's advice:** YES, told plainly at that moment and free to leave at once; AND a sentence is added to the consent brief at its next revision, in the owner's words, saying that a model's person may be taken prisoner and what it is then told. Nobody is asked again now. It is the owner's alone to say; the lead leans this way because the model is told before anything is asked of it and loses nothing by leaving.
+
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "As proposed."**
 
 ### 3. A station whose ship is lost
 
@@ -65,6 +71,8 @@
 
 **The lead's advice:** THE FIRST NOW, THE SECOND LATER. Today a model waits on a ship that is gone and is never told: that should end at once, whichever way the station goes in the end. The owner's own words lean to the station staying with its person, and that comes with the leaving of a sinking ship by her boats (package 151's later steps).
 
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "Rather than building it once just to change it, we build leaving the sinking ship by boat and the station staying with the person with it, the station only ending if the person dies."**
+
 ### 4. A tack or a wear that waits for the lead
 
 **Today.** A ship told to tack or to wear while a cast of the lead is in hand waits for the cast to end. In one case tried, a turn away from danger waited 33 seconds for the lead and then more than four minutes for the bracing of the yards.
@@ -83,6 +91,8 @@
 
 **The lead's advice:** YES. A turn away from danger should not wait for a cast of the lead; it is the same reasoning as for the anchor and the heave-to.
 
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "As proposed."**
+
 ### 5. Who is hurt by a shot, and double shot made real
 
 **Today.** On the trunk the captain is always the first of the officers hurt, and double shot does nothing of its own in a close fight. Package 149 has built both mends. In its count of 120 ships' fights, frigate against frigate, the captain was hurt in 44, where it had been 81, and killed in 14, where it had been 29. In that fight 15 in a hundred more men are hurt in all; in the small ships' fights 23 in a hundred more, and there the one who commands falls more often (hurt in 59 of 120, where it was 23). Double shot is strong at pistol shot and loses to round shot at a cable.
@@ -99,6 +109,8 @@
 **Faults:** 155, 156.
 
 **The lead's advice:** YES, so that it may go to its last reading. The frigates' figures answer the owner's note of 19 December (the captain hurt in 44 of 120 where it was 81). ONE FIGURE TO LOOK AT BEFORE SAYING YES: in the small ships the one who commands is hurt in 59 of 120 where it was 23. On a deck with few people that may be right, but it is a large move the other way.
+
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "Fine for now, for testing."**
 
 ### 6. What the ship tells a station about its own orders
 
@@ -117,6 +129,8 @@
 
 **The lead's advice:** YES. It is the owner's own diagnosis of 17 December made into three small truths, and each is a sentence the game serves that is not so today.
 
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "As proposed."**
+
 ### 7. What a visitor may read aboard another ship
 
 **Today.** A captain who visits another ship can read everything her own officers can: her reckoning and chart, her private signal, her magazine, her stores and her purse.
@@ -133,6 +147,8 @@
 **Faults:** 133.
 
 **The lead's advice:** YES. A visitor has a visitor's eyes; what her captain shows is shown. It is the intention's own line: the player earns what is known. Package 151 is told at once, since it is building where each person is.
+
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "As proposed."**
 
 ### 8. The director asking for a seat through the command-line door
 
@@ -153,6 +169,8 @@
 **Faults:** 261.
 
 **The lead's advice:** (i) EACH BY A PRESS: every such seat spends on the owner's own account, and the owner's word on that door is that the player uses it on the player's own account for the player's own play. (ii) YES: the consent conversation first, as for any seat. (iii) YES.
+
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "A director should be able to seat freely by the seating budget and model allocation, the consent can be completed by the director starting or the player."**
 
 ### 9. The picture a model is given by default
 
@@ -175,6 +193,8 @@
 
 **The lead's advice:** FROM THE DECK, WHERE ITS PERSON STANDS, with the view from outside to be had by name. It is the owner's own line of 24 December (the position of a person defines the view), and what a person there would truly see. The primer should say in one sentence that the other picture exists, since one model said a picture of all the ships from above would have helped it most.
 
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "From the deck as default, orbit available and described in the order description."**
+
 ### 10. A captain who sails backwards in a fight, and the test that did not see it
 
 **Today.** In the first action, the game's own captain of the King's cutter can come up too close to the wind and lie going astern for many minutes, doing nothing about it. The test that says this never happens passes because it sails one seed. Over eight seeds it happened at one with no sea, for 24 minutes, and at three with a sea, for up to 37.
@@ -191,6 +211,8 @@
 **Faults:** 286.
 
 **The lead's advice:** YES. The sea for every ship is the owner's own order, and "good enough" is the owner's measure for the game's own captains. On one condition, which keeps what the test protects: the test is changed to say what is true over the eight seeds (how many lie going astern, and for how long), so that it cannot get worse unseen; and the fault keeps its number in gate 8c.
+
+**THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "Yes."**
 
 ## The second sitting: the physics
 
