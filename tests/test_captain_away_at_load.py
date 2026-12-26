@@ -178,6 +178,36 @@ def test_truth_7_1129_a_prizes_old_captain_our_prisoner_does_not_hold_her(stood_
     assert hers.log.digest() == x.log.digest() and game.log.digest() == w.log.digest()
 
 
+@pytest.mark.parametrize("ours", ["a rules' officer of ours", "a model's officer of ours"])
+def test_truth_7_1129_a_ship_we_take_is_opened_as_she_was_saved(ours, tmp_path):
+    """Taken with a model at her captain's station: he is confined in her cabin, and one of ours
+    commands. Opened in the same build she was marked as held by the prisoner, so that nobody
+    commanded her, and the load blamed an older build for it. As one marked so, she is mended."""
+    w, vessel, x = _brig_alongside()
+    h = _held_by(x, CAPTAIN, "her old captain")
+    w.world_order("person: Mr Ward comes aboard as officer of the watch")
+    model = ours.startswith("a model")
+    if model:
+        _held_by(w, "officer of the watch", "our officer")
+    ward = w.stations.holder("officer of the watch")
+    prizes.possess(w, w.vessels.find("Amazon"), vessel, by="a test", master=ward, said=False)
+    w.run(60)
+    him = _him(w, h)
+    assert him.confined_to and x.stations.holder(CAPTAIN) is ward and not h.agent.released
+    play, commands = _marks(x), x.captain.commands
+    assert play[0] is model
+    game, hers, words = _opened(w, tmp_path / "own.json")
+    assert _marks(hers) == play and not words
+    if not model:
+        x.captain.seated, x.captain.stand_in = True, False
+        _game, hers, words = _opened(w, tmp_path / "older.json")
+        assert _marks(hers) == play and hers.captain.commands is commands
+        assert len(words) == 1 and "held by one who has it no longer, and nobody" in words[0]
+    game.run(600)
+    w.run(600)
+    assert game.log.digest() == w.log.digest()
+
+
 def test_truth_7_1129_one_at_home_with_his_deck_is_not_touched(tmp_path):
     w, x, _h = _home_with_the_deck()
     assert _marks(x) == (True, False, False)
