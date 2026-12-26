@@ -19479,3 +19479,8 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **21, 0c9b3c4b: THE OFFICER's READER: NOT YET by one small must:** three keys ruled "the same in both" can differ between two leavings of one game at one tick (a standing order given, or the director's brief changed, with the clock stopped), so a second file is made where one would do; no game is lost. Built as one small commit above; in the entry.
 - **STAGE 4's WHOLE RUN (336):** at 06:50 UTC two jobs ended, eleven running, one queued.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 06:58 UTC (the lead; nudge 752). The owner has settled the two questions on the director's seats through the command-line door (261); package 148's builder begins. Nothing is asked of the ships session.**
+
+- **261:** package 148's builder's first report found that the seating budget and the allocation of models both exist already (the scenario's grant), and named two readings of the owner's sentence on consent. THE OWNER CHOSE, about 06:55 UTC: the consent conversation is begun by the director's starting of the seat and its developer's side is the owner's alone (a model that asks a question waits for the owner at the harbour; the director never speaks in it); and the door has its own switch, off until the owner sets it. The choice refused: a director answering another model's questions in its consent. In the entry, and in the owner's standing words. Four commits; the first is the shared core.
+- Next free fault: 471. Next free truth: 7-1141.

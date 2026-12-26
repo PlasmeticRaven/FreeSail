@@ -172,6 +172,8 @@
 
 **THE OWNER'S ANSWER (26 December 2026, about 06:45 UTC), word for word: "A director should be able to seat freely by the seating budget and model allocation, the consent can be completed by the director starting or the player."**
 
+**AND, about 06:55 UTC, to two questions the builder's first report raised, each a choice taken among those put:** on the consent of a model with no record: "You only: The director's order starts the session and the model gets the consent conversation in full, in your words. If the model simply answers, it completes with nobody present. If the model asks a question, it waits for you at the harbour; the director never speaks in it and is told only that the seat is in its consent conversation, then admitted, refused or timed out." On the door's own switch: "Own switch: Off until you turn it on once in the harbour; after that the director seats freely within the scenario's grant (seats at once, seats in the voyage, the named models). It means a scenario someone else wrote cannot start sessions on your account just by carrying a grant. The other command-line door already works this way."
+
 ### 9. The picture a model is given by default
 
 **Today.** The new view is agreed as the default, for the player and for a model. It can now give a model more than one picture: the ship seen from outside, as the player's orbit shows her; the view from her own deck; or a sail or a mark in sight, looked at alone.
