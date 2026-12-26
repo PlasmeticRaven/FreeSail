@@ -4499,3 +4499,11 @@ AFTER MERGE OF STAGE 5: tell 151 (join w/ trunk: acts.py named_now inside passin
 Nudge 771 pushed (9815820cb). NEXT NUDGE 772. NEXT FAULT 479.
 138 (08:40): stands.Stand in LEFT_OFF (8d12cb74a): YES IT IS RIGHT. Read: made only in stands.where / stands.players; two callers (api/queries.py l.282; ship_view in agents/tools.py) turn it at once into a plain dict; nothing keeps/caches. Tried on 8d12cb74a (tender.yaml, stand-in painter from the deck, no model): snapshot + stations' picture with player on quarterdeck, tops, cabin, galley, and lookout's from masthead; walk ~90,000 objects no Stand; checkpoint named nothing of world.stands; opened again same log digest. NOT tried: real browser picture; a model's station seated. TO RECORD in 278 with the next nudge.
 151 boat piece passed by both readers (told 08:38). 148 has two musts (told 08:38). Run 337 queued at 08:38.
+
+== 26 Dec 08:45 UTC ==
+Nudge 772 pushed (d8c9d2439). NEXT NUDGE 773. NEXT FAULT 479.
+OWNER (about 08:42), verbatim: "For the words on being taken: We should include in the statement that freedom is possible and that the confinement is not interminable. This also included in the design, such that a station taken prisoner can actually be freed either by the ship being retaken or the captive being freed by other means." -> recorded (owner's words bullet, 257, 460); to 151 at 08:45 word for word: revise TAKEN_PRISONER_WORDS; DESIGN NOTE first on roads to freedom; REVISED WORDS BACK TO OWNER BEFORE USE.
+Chart session (08:36): 4 pace floors red on Linux on its machine; trunk 6-12% slower than before third stage (450); d37b9803 no slower (gain unproved) -> ships may name it. Chart has my word (08:44) to profile 7bc346cc vs 0335b5bf, measuring only.
+Ships: view's files with its browser on its join: 746/746, counts for c3576a04 (gap closed).
+138: stands.Stand YES (recorded).
+Run 337 queued 08:38. Local run ~31% at 08:39, 0 failures.
