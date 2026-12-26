@@ -41,6 +41,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p41` | verdict 40: the lookouts' heights | `two.py`, every ship file by each road that gives the height; `sight.py`, a sail raised from four ships; `old.py`, an older save opened as a player opens it |
 | `p42` | verdict 39, added: the taken ship's marks | `ways.py`, her old captain's model silent, paused, let go, seated again; `back.py` and `after.py`, the ship retaken; `p40/later.py`, saved an hour and two after |
 | `p43` | verdict 41: the new view as the default | `opens.py`, what the page opens in by each settings file, with WebGL and with none; `clock.py`, the game's clock beside a real page on few cores; `model.py`, how long a model's picture holds the game; `near.py`, who is close aboard at a scenario's start |
-| `p44/` | V42 | `boat.py`: down into the launch on the page, both views, the page opened again there, the lug set; `back.py`: down and back aboard, from off her and from the deck |
+| `p44` | verdicts 42 and 43 | `boat.py`: down into the launch on the page, both views, the page opened again there, the lug set; `back.py`: down and back aboard, from off her and from the deck; `home.py`, a captain seated again at home by this build, saved and loaded |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
