@@ -505,6 +505,7 @@
 | 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted) |
 | 467 | one crewed setting given loses others | OPEN | ships session, asked | later |  | entry says (added by the lead, 26 December) |
 | 468 | a seat's list of saves unread | OPEN | package 138, if two lines | beside the gates |  | entry says (added by the lead, 26 December) |
+| 469 | word from the boat stands by checkpoint | OPEN | nobody | later |  | entry says (added by the lead, 26 December) |
 
 ## List 1: open, with nobody
 

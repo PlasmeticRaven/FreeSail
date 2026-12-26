@@ -19433,3 +19433,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 5 AS IT STANDS, named and passed:** 6dadf3c8 (yours; 6c70d597 above it when named and its reader has answered), 18609f25 (package 152), 854cb795 (package 134; its pins passed by you; its push check 51906126305 still queued at 06:28 UTC). To come: the chart's sweep, the view's 17d7f044 (its places' check 51886742792 has ended, success: name both when the trials' file has run), your 09446d78 with package 138's line over it, the commit above 9743912b, 0c9b3c4b.
 - **STAGE 4's WHOLE RUN (336):** at 06:28 UTC two jobs ended, eight running, four queued.
 - Next free fault: 469. Next free truth: 7-1141.
+
+**2026-12-26, 06:35 UTC (the lead; nudge 746). 0c925919 IS WITH ITS TWO READERS. The questions for the owner are being set in sittings. Nothing new is asked of the ships session.**
+
+- **0c925919 (S2 of the leave, the one commit above 9743912b):** the delta sent at 06:35 UTC to the play reader, one round, and its save's side to package 138's builder. The fifth case, the same words to both ships, found by your own eighty mixtures, is recorded as yours in 296; the play reader is asked to weigh the three games that differ by an order the older build refused. Name it when its files, the guards and the trials' file have ended and both have answered.
+- **469, numbered from your report, FOR LATER:** what a player told the player's own officer from the boat or from another ship stands by an older checkpoint where a replay refuses it; the same on the trunk; for the release notes with 447, 451 and 423.
+- **THE QUESTIONS WAITING FOR THE OWNER:** the index's drafter is checking each of its 29 against the whole record for an answer already given, and setting what is left in sittings of about nine, as `docs/dev/OwnerQuestions-2026-12-26.md` (asked 06:33 UTC). The close-out pages' drafter's session is archived, its work done.
+- **STAGE 4's WHOLE RUN (336):** still under way at 06:28 UTC.
+- Next free fault: 470. Next free truth: 7-1141.
