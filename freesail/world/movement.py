@@ -1296,6 +1296,29 @@ def at_her_end(world: Any, vessel: Any, hull: Any) -> list[Any]:
     return kept
 
 
+def boats_settled_at_load(world: Any) -> list[str]:
+    """For the door that loads a checkpoint: a held station an older build left in its own ship's
+    boat with a visitor's voice and no command of her (carried faults 167 and 478). Who has each
+    manned boat is settled as the game is taken up, and the load says so; nothing where every
+    boat has her commander written already."""
+    from freesail.world.boats import ship_of
+
+    game = _game(world)
+    said: list[str] = []
+    for boat in list((getattr(game, "hulls", None) or {}).values()):
+        if not is_boat_hull(boat) or ship_of(game, boat) is None:
+            continue
+        was = boat_commander(game, boat)
+        settle_boat(game, boat)
+        now = boat_commander(game, boat)
+        if now and now != was:
+            said.append(
+                f"{now} was in {hull_name(boat)} with no command of her, as an older build left "
+                "him: she is his to command, and 'come aboard' takes him home."
+            )
+    return said
+
+
 def in_no_boat_at_load(world: Any) -> list[str]:
     """For the door that loads a checkpoint: a person an older build left "in the boat" when it had
     taken another man for him (carried fault 303), and whom no boat has: every word was refused him.
@@ -1685,6 +1708,13 @@ def settle_boat(world: Any, boat: Any) -> None:
         elif p is not commander and commands_her_boat(seat.station):
             station = visiting_station(boat, p, policy, post)
         else:
+            continue
+        was_name = str(seat.station.name)
+        if station.name != was_name:
+            # a station an older build named with the boat's article doubled (carried fault
+            # 478: taken up by its checkpoint): carried to its name as it is now
+            seat.move_to(boat, station, seat._home)
+            _unbind_visit(boat, p, f"{p.name} has her", was_name)
             continue
         seat.station = seat.agent.station = station  # the same name: her `agents` hold it still
         if hasattr(seat, "_told"):
