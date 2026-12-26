@@ -1238,8 +1238,33 @@ def test_fault_444_what_the_start_gives_a_game_is_in_its_save(port, client):
     # a save opened under others: hers from there on, and what it was begun with before it
     path, played = saved("begun-without")
     assert played == [(3, 4.0, False)] * 3
-    assert of(begun(load=path.name, **given)) == (6, 5.0, True)
-    assert saved("played-on")[1] == [(6, 5.0, True)] * 3
+    world = begun(load=path.name, **given)
+    opened = world.clock.tick
+    assert of(world) == (6, 5.0, True) and opened > 0
+    path, played = saved("played-on")
+    assert played == [(6, 5.0, True)] * 3
+    # and from when: the numbers at the end say nothing of it (the view's reader on 6dadf3c8)
+    inputs = replay.load_file(path)["inputs"]
+    assert [e["tick"] for e in inputs if "crewed_settings" in e] == [opened]
+
+
+def test_fault_467_a_save_opened_with_one_of_the_three_keeps_the_others(port, client):
+    """Begun at a cap of 6 within 5 miles and "always", and opened with a cap alone. OLD: the range
+    and the choice were the scenario's again, and nothing said so."""
+    from freesail.world.crews import settings, stationed_always
+
+    def begun(**said: Any) -> tuple[Any, ...]:
+        r = client.post("/api/harbour/start", json={**said, "lose_unsaved": True})
+        assert r.status_code == 200, r.text
+        return (*settings(port.driver.world)[:2], stationed_always(port.driver.world))
+
+    given = {"crewed_cap": 6, "crewed_range": 5, "crewed_stationed": "always"}
+    assert begun(ship="data/ships/cutter.yaml", **given) == (6, 5.0, True)
+    port.driver.tick(60)
+    name = Path(port.driver.save("begun").data["path"]).name
+    assert begun(load=name, crewed_cap=2) == (2, 5.0, True)
+    assert begun(load=name, crewed_stationed="by the cap") == (6, 5.0, False)
+    assert begun(load=name) == (6, 5.0, True)
 
 
 def test_fault_443_the_maker_writes_it_only_where_it_is_chosen(port, client):
