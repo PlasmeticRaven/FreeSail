@@ -253,7 +253,17 @@ def _story(vessel: Any, tick: int, words: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+# What her people read he answers and obeys in the minute it was read. One newly made her captain
+# first looks after five (`captains.JUDGE_FIRST_S`), and loses nothing by it: older than that and a
+# minute more, and hauled down, it was another's to answer (carried fault 442).
+LONG_PAST_S = 360
+
+
 def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
+    """The signals read aboard her since he last looked, each handled once. While a model has her
+    captain's station nobody looks here, and they wait: he who stands in for a captain paused,
+    silent or away aboard another ship looks first at them all. He takes up those still flying and
+    lets the rest be; he obeyed every one, hours old, in one second."""
     own = _own_id(cap)
     books = _books(cap)
     for entry in locker.log:
@@ -270,6 +280,8 @@ def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
                 if mine.by == own and mine.book not in ("answer", "reply") and mine.down is None:
                     mine.answered_by.add(sender)
             continue
+        if tick - int(entry.get("tick", tick)) > LONG_PAST_S and not h.flying(tick):
+            continue  # made to whoever had her then, and long hauled down
         if kind == "signal.private":
             _answer_challenge(cap, locker, h, sender, tick, near)
             continue
