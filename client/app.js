@@ -77,6 +77,12 @@
 
   function drawShip(outs) {
     if (!state.ship || !state.snapshot || !svg) return;
+    var began = performance.now();
+    drawHer(outs);
+    if (performance.now() - began > SLOW_DRAWING_MS) askLine(); // before any more is drawn
+  }
+
+  function drawHer(outs) {
     var snap = state.snapshot;
     var facing = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(snap.ship.tack);
     state.action.facing = facing;
@@ -294,7 +300,7 @@
           shipsSeen.getting[s.key] = false;
           if (!graph) return askFailed(tries, Date.now());
           shipsSeen.graphs[s.key] = graph;
-          if (glView.on) drawShip();
+          if (glView.on) drawNext();
         })
         .catch(function () {
           shipsSeen.getting[s.key] = false;
@@ -362,7 +368,7 @@
           }
           var from = C.runs[served.tick] || C.run;
           C.drawn = { served: served, from: from.slice(), mesh: null, turn: 0, at: [0, 0] };
-          if (glView.on) drawShip();
+          if (glView.on) drawNext();
         })
         .catch(function () {
           C.asking = false;
@@ -382,9 +388,10 @@
   // SUN_EASE_S of the game's clock from the minute it stands for, and never past it, so that
   // the drawn sun runs up to a minute behind the served. Only a sun served the minute after the
   // last is eased to; on a fresh page, or with the clock moved on by more than a minute or back,
-  // the served sun is drawn at once. In her own axes it is turned by her served heading.
+  // the served sun is drawn at once. The minutes of snapshots let go (`letGo`) count as served: a
+  // slow page eases across them all. In her own axes it is turned by her served heading.
   var SUN_EASE_S = 60;
-  var sunEase = { from: null, to: null, at: null };
+  var sunEase = { from: null, to: null, at: null, come: null };
 
   /** The game's tick of the whole minute a snapshot's sun stands for: its tick less the
    *  seconds of the ship's clock (`ship_time`, which keeps the start and the tick together). */
@@ -402,18 +409,28 @@
     return { bearing: E.from.bearing + turn * k, altitude: E.from.altitude + (E.to.altitude - E.from.altitude) * k };
   }
 
+  function sunServed(snap) {
+    var s = snap.sun;
+    return s && typeof s.bearing_deg === "number" && typeof s.altitude_deg === "number" ? s : null;
+  }
+
   /** A snapshot's sun taken: eased to from the sun drawn now where it is the next minute's,
    *  else drawn at once. */
   function takeSun(snap) {
-    var s = snap.sun, E = sunEase;
-    if (!s || typeof s.bearing_deg !== "number" || typeof s.altitude_deg !== "number") return;
+    var s = sunServed(snap), E = sunEase;
+    if (!s) return;
     var at = sunMinute(snap);
     if (E.to && at === E.at) return;
     var to = { bearing: s.bearing_deg, altitude: s.altitude_deg };
-    var next = E.to && at - E.at === SUN_EASE_S;
+    var next = E.to && (at - E.come === SUN_EASE_S || at === E.come);
     E.from = next ? sunDrawn(gameNow(snap)) : to;
     E.to = to;
-    E.at = at;
+    E.at = E.come = at;
+  }
+
+  /** The sun of a snapshot let go: its minute served, where it is the one after the last. */
+  function passSun(snap) {
+    if (sunServed(snap) && sunMinute(snap) - sunEase.come === SUN_EASE_S) sunEase.come += SUN_EASE_S;
   }
 
   /** Whether the drawn sun is still on its way to the served one. */
@@ -495,6 +512,7 @@
    *  when nothing moves. */
   function clothFrame() {
     glView.clothRaf = null;
+    if (asking) return startCloth(); // newer word may be waiting: not the old moment again
     var snap = state.snapshot;
     if (!glView.on || !snap) return;
     var t = gameNow(snap);
@@ -911,6 +929,7 @@
   function actionFrame() {
     var A = state.action;
     A.raf = null;
+    if (asking) return startAction(); // as `clothFrame`
     var snap = state.snapshot;
     if (!state.ship || !snap || !svg) return;
     var d = state.driver || {};
@@ -981,13 +1000,24 @@
         state.ship = graph;
         $("ship-name").textContent = shipTitle(graph);
         document.title = "FreeSail · " + graph.name;
-        drawShip();
+        drawNext();
       })
       .catch(function () {
         state.shipFetching = null;
       });
   }
 
+  /** A snapshot let go undrawn: a newer one had come before the page could draw it. What it holds
+   *  that no later one says again is kept: a point of her track, her run by which the coast is
+   *  placed, and its minute of the sun. All else is drawn from the newest against the one last
+   *  drawn (`onSnapshot`), so that a gun fired in between is still seen to have fired. */
+  function letGo(snap) {
+    seaMap.record(snap);
+    coastRun(snap);
+    passSun(snap);
+  }
+
+  /** The newest snapshot taken and drawn, against the one drawn before it. */
   function onSnapshot(snap) {
     var prev = state.snapshot;
     noteAction(prev, snap);
@@ -1036,15 +1066,70 @@
 
   // -- the server ------------------------------------------------------------------
 
+  // The page takes in all that its line has before it draws (carried fault 256; `line.js`). What
+  // comes is taken in, and the line asked for more; when it answers that it has none, the newest
+  // snapshot taken in is drawn, and the line asked again. So each picture is of the newest moment
+  // sent when it was begun, and the page is behind the game by its own drawing and no more, at
+  // whatever speed the game runs.
+  // - `newest`: the newest snapshot taken in and not yet drawn, and when the page last had none.
+  // - `asking`: the line is asked and has not answered. What the page would draw of itself
+  //   meanwhile, the picture's next frame or a drawing come from the game (`drawNext`), waits for
+  //   the answer: it is a moment's, but a browser gives a page that draws without a pause its
+  //   next frame first, and the old moment was drawn again and again with a newer one waiting. For
+  //   the same reason the line is asked after any drawing that took longer than SLOW_DRAWING_MS,
+  //   whatever it was for. What the player does (a drag, a key) is drawn at once, as before.
+  // - A game that sent faster than the page took in would never be drawn, so after HEAR_MOST_MS of
+  //   taking in it is drawn all the same.
+  // Both times are judgement: three frames of a screen's sixty a second, and half a second.
+  var SLOW_DRAWING_MS = 50, HEAR_MOST_MS = 500;
+  var line = null, newest = null, newestSince = 0, asked = 0, asking = false, drawingOwed = false;
+
+  function askLine() {
+    if (!line || asking) return;
+    asking = true;
+    asked += 1;
+    line.ask(asked);
+  }
+
+  /** Her view drawn anew for something come from the game: now, or when the line has answered. */
+  function drawNext() {
+    if (asking) drawingOwed = true;
+    else drawShip();
+  }
+
   function connect() {
     var proto = location.protocol === "https:" ? "wss:" : "ws:";
     // the game's mark in the address (package 115): the server opens its socket to its own page alone
-    var ws = new WebSocket(proto + "//" + location.host + "/ws?page=" + encodeURIComponent(window.freesailMark || ""));
-    ws.onopen = function () {
+    asking = false;
+    asked = 0;
+    line = root.Line.open(proto + "//" + location.host + "/ws?page=" + encodeURIComponent(window.freesailMark || ""), function (m) {
+      if (m.open) return opened();
+      // an answer to an earlier ask, read late, is taken in and is not the one waited for
+      if (m.closed || m.to === asked) asking = false;
+      var come = m.come || [], draws = false;
+      try {
+        come.forEach(hearText);
+        draws = !!newest && ((!asking && !come.length) || performance.now() - newestSince > HEAR_MOST_MS);
+        if (draws) {
+          var snap = newest;
+          newest = null;
+          drawingOwed = false; // it is drawn with it
+          onSnapshot(snap);
+        } else if (drawingOwed && !asking && !come.length) {
+          drawingOwed = false;
+          drawShip();
+        }
+      } finally {
+        if (m.closed) closed();
+        else if (come.length || draws) askLine();
+      }
+    });
+    function opened() {
       $("status").textContent = "connected";
       $("status").className = "ok";
-    };
-    ws.onclose = function () {
+    }
+    function closed() {
+      line = null;
       $("status").textContent = "disconnected; retrying";
       $("status").className = "bad";
       // a server started again has a new mark (package 115): the page's own address gives
@@ -1058,43 +1143,62 @@
           connect();
         }, connect);
       }, 2000);
-    };
-    ws.onmessage = function (msg) {
-      var data = JSON.parse(msg.data);
-      if (data.type === "hello") {
-        state.ship = data.ship && !data.ship.undrawn ? data.ship : null;
-        state.shipFor = followedId(data.snapshot) || "";
-        state.shipUndrawn = !!(data.ship && data.ship.undrawn);
-        var observer = data.snapshot && data.snapshot.observer; // no ship followed (package 82)
-        document.title = "FreeSail · " + (data.ship ? data.ship.name : observer ? "no ship followed" : "point ship");
-        $("ship-name").textContent = data.ship
-          ? data.ship.undrawn ? data.ship.name + ": " + data.ship.undrawn : shipTitle(data.ship)
-          : observer ? "no ship followed (the observer's view)" : "point ship";
-        log.clear();
-        seaMap.setMarks(data.marks || []); // the player's pencil, kept with the game (37n)
-        state.driver = data.snapshot.driver || state.driver;
-        // the log as the server shows it now: rolled up at 60x and above (spec M4 §20)
-        data.log.forEach(function (e) {
-          log.add(e);
-        });
-        onSnapshot(data.snapshot);
-      } else if (data.type === "event") {
-        if (data.event.kind === "query.director_log") openDirectorLog(data.event);
-        else if (data.event.kind === "query.director_word") channelSaid(data.event);
-        else log.add(data.event);
-      } else if (data.type === "channel") {
-        addChannelLine(data.line);
-      } else if (data.type === "rollup") {
-        log.addRollup(data.rollup);
-      } else if (data.type === "snapshot") {
-        onSnapshot(data.snapshot);
-      } else if (data.type === "marks") {
-        seaMap.setMarks(data.marks);
-      } else if (data.type === "restart") {
-        // a new game taken up from the harbour (package 59): the page reads it from its start
-        location.reload();
-      }
-    };
+    }
+  }
+
+  function snapshotCome(snap) {
+    if (newest) letGo(newest);
+    else newestSince = performance.now();
+    newest = snap;
+  }
+
+  /** One message as it came; one the page trips on is no reason to lose those with it. */
+  function hearText(text) {
+    try {
+      hear(JSON.parse(text));
+    } catch (e) {
+      setTimeout(function () {
+        throw e;
+      });
+    }
+  }
+
+  /** One message of the game's: a log line or a mark at once, a snapshot when all are in. */
+  function hear(data) {
+    if (data.type === "hello") {
+      newest = null; // a game's before its line was lost
+      state.ship = data.ship && !data.ship.undrawn ? data.ship : null;
+      state.shipFor = followedId(data.snapshot) || "";
+      state.shipUndrawn = !!(data.ship && data.ship.undrawn);
+      var observer = data.snapshot && data.snapshot.observer; // no ship followed (package 82)
+      document.title = "FreeSail · " + (data.ship ? data.ship.name : observer ? "no ship followed" : "point ship");
+      $("ship-name").textContent = data.ship
+        ? data.ship.undrawn ? data.ship.name + ": " + data.ship.undrawn : shipTitle(data.ship)
+        : observer ? "no ship followed (the observer's view)" : "point ship";
+      log.clear();
+      seaMap.setMarks(data.marks || []); // the player's pencil, kept with the game (37n)
+      state.driver = data.snapshot.driver || state.driver;
+      // the log as the server shows it now: rolled up at 60x and above (spec M4 §20)
+      data.log.forEach(function (e) {
+        log.add(e);
+      });
+      snapshotCome(data.snapshot);
+    } else if (data.type === "event") {
+      if (data.event.kind === "query.director_log") openDirectorLog(data.event);
+      else if (data.event.kind === "query.director_word") channelSaid(data.event);
+      else log.add(data.event);
+    } else if (data.type === "channel") {
+      addChannelLine(data.line);
+    } else if (data.type === "rollup") {
+      log.addRollup(data.rollup);
+    } else if (data.type === "snapshot") {
+      snapshotCome(data.snapshot);
+    } else if (data.type === "marks") {
+      seaMap.setMarks(data.marks);
+    } else if (data.type === "restart") {
+      // a new game taken up from the harbour (package 59): the page reads it from its start
+      location.reload();
+    }
   }
 
   // -- the page's own pictures, for a measure (package 45; package 135, step 2) ----------

@@ -17,6 +17,7 @@ from freesail.combat import action
 from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.world import prizes as P
+from freesail.world.captains import FREE
 from freesail.world.geo import destination
 from tests.test_brains import FRIGATE, make_world, put, world_at
 from tests.test_squadrons import STATION_INTENT
@@ -441,6 +442,68 @@ def test_the_cut_out_prize_parts_for_brest_under_her_prize_crew_and_a_cruiser_re
     assert any("retaken (Sprightly coming up)" in words for _, words in prey.story)
     assert any("the Nancy retaken" in words for _, words in pv.story)
     assert cutter.brain.state in ("chasing", "cruising", "on passage", None)
+
+
+@pytest.mark.parametrize(
+    ("ports", "words", "kind"),
+    [
+        (["falmouth", "plymouth"], "keep company with the Hasard", FREE),
+        (["falmouth", "plymouth", "brest"], "carry the prize to Brest", "passage"),
+    ],
+)
+def test_a_merchantman_with_no_captain_of_her_own_is_taken_and_the_game_goes_on(ports, words, kind):
+    """Carried fault 315: a merchantman of a convoy has her goal and no captain (package 72).
+    Taken by a French frigate with no port open to him she is given the words "keep company
+    with the Hasard", which no form reads; the captain made for her read them strictly, and
+    the game stopped at that second for good. They are a free intent, as they are for a ship
+    who had a captain, and she keeps his company; with a port open to him, his passage to it."""
+    w = make_world(
+        7,
+        FRIGATE,
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="channel-west",
+            ports=ports,
+            nation="britain",
+        ),
+    )
+    w.crewed_settings = {"cap": 0}
+    prey = put(
+        w,
+        "merchant brig",
+        "britain",
+        {"lat_deg": 49.3, "lon_deg": -5.5},
+        "bound for the Start",
+        name="Prosperous",
+    )
+    captor = put(
+        w,
+        "frigate",
+        "france",
+        {"lat_deg": 49.3, "lon_deg": -5.51},
+        "cruising off the Lizard within 20 miles",
+        intent="keep the station off the Lizard within 20 miles",
+        name="Hasard",
+    )
+    assert prey.brain is None and captor.brain is not None
+    for _ in range(15):
+        w.run(60)
+        if P.is_prize(prey):
+            break
+    rec = P.record_of(prey)
+    assert rec and rec["captor"] == captor.id
+    assert rec["goal"] == ("brest" if "brest" in ports else "")
+    assert prey.nation == "france" and prey.role == P.PRIZE_MASTER_ROLE
+    assert prey.intent_words == words and prey.brain.intent.words == words
+    assert prey.brain.intent.kind == kind and prey.brain.role == P.PRIZE_MASTER_ROLE
+    w.run(1800)
+    assert w.fault is None and P.is_prize(prey) and not prey.done
+    assert rec["company"] and prey.state == "in company" and _nm(captor, prey) < 6.0
 
 
 # -- the save -------------------------------------------------------------------------------------

@@ -121,13 +121,18 @@ def codex_effort(value: Any, *, default: str = DEFAULT_CODEX_EFFORT) -> str:
     return word
 
 
+# Whether a ship with a station held aboard is kept at full detail however far off (carried fault
+# 443), as `world.crews.crewed_settings_of` reads a scenario's `crewed: {stationed: ...}`.
+CREWED_STATIONED = ("always", "by the cap")
+
 DEFAULTS: dict[str, Any] = {
     "server": {"host": "127.0.0.1", "port": 8000, "open_browser": True},
     "game": {
         "seat": "",  # '' the captain at the prompt; officer, master, lookout, director, ...
         "compression": 1.0,
         "pace": "rule",  # the pace rule; lockstep; free (free-running)
-        "crewed": {"cap": None, "range_nm": None},  # None: the build machine's
+        # None: the build machine's; '' as the scenario says (`CREWED_STATIONED`)
+        "crewed": {"cap": None, "range_nm": None, "stationed": ""},
     },
     "places": {
         "saves": "",  # '' the settings' own place, saves/
@@ -506,9 +511,15 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         game["crewed"] = {
             "cap": None if crewed.get("cap") in (None, "") else int(crewed["cap"]),
             "range_nm": None if crewed.get("range_nm") in (None, "") else float(crewed["range_nm"]),
+            "stationed": " ".join(str(crewed.get("stationed") or "").lower().split()),
         }
     except (TypeError, ValueError):
         raise SettingsError("The crewed budget's cap and range are numbers.") from None
+    if game["crewed"]["stationed"] not in ("", *CREWED_STATIONED):
+        raise SettingsError(
+            "A ship with a station held is kept at full detail 'always' or 'by the cap' "
+            f"(`game.crewed.stationed`), not '{crewed['stationed']}'."
+        )
     for door in out["doors"]:
         if door not in DOORS:
             raise SettingsError(f"There is no door '{door}'; the doors: {', '.join(DOORS)}.")
@@ -913,6 +924,10 @@ ENTRY_PREFIX = "freesail-"
 # The bridge's wait in a desktop entry, seconds (`mcp_server.MCP_WAIT_S`, kept here so that
 # the settings need not load the MCP SDK): under the clients' sixty (package 68).
 DESKTOP_WAIT_S = 50.0
+# The desktop client's chat cuts a held call at 180 seconds (measured on 26 December 2026,
+# package 152) and closes the bridge's program with it; ten seconds under that is the longest
+# wait that is not remarked on
+DESKTOP_WAIT_MOST_S = 170.0
 MODEL_NAME_PLACEHOLDER = "SET THE MODEL'S EXACT NAME HERE"
 
 
@@ -922,6 +937,19 @@ def entry_name(station: str, ship: str = "") -> str:
     words = [station] + ([ship] if ship else [])
     slug = "-".join(re.sub(r"[^a-z0-9]+", "-", w.lower()).strip("-") for w in words)
     return ENTRY_PREFIX + slug
+
+
+def long_wait_words(settings: Mapping[str, Any]) -> str:
+    """What the harbour says of a desktop client's wait that its chat would cut, as the number
+    is kept and as an entry is written with it; "" for one that is under. A word and no limit:
+    the client's Code tab, which reads the same entry, has held a call for longer."""
+    wait = float(((settings.get("doors") or {}).get("desktop") or {}).get("wait") or 0.0)
+    if wait <= DESKTOP_WAIT_MOST_S:
+        return ""
+    return (
+        f"The desktop client's wait is {wait:g} seconds. The app's chat cuts a call at 180 "
+        "seconds and closes the bridge with it; 150 is under that."
+    )
 
 
 def desktop_entry(

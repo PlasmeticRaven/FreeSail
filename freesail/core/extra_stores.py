@@ -104,6 +104,10 @@ FAULT_ROWS: frozenset[tuple[str, str]] = frozenset()
 
 REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.agents.seat", "'player_seat'"): (WORLD, "wardroom"),
+    ("freesail.api.sail_keys", "FROM_HIS_COT"): (
+        GONE,
+        "api.sail_keys _as_the_giver takes it out in its finally, the order read at the door",
+    ),
     ("freesail.api.sail_keys", "ORDER_ACTOR"): (
         GONE,
         "api.sail_keys _as_the_giver takes it out in its finally, the order read at the door",

@@ -41,7 +41,7 @@
 name: The Gulf of Lion, from the Maddalena to look into Toulon and back
 seed: 7
 start: 1805-05-20T17:00
-position: {lat_deg: 41.1870, lon_deg: 9.3790}   # Agincourt Sound (features/ligurian-sea.yaml's `agincourt-sound`)
+position: {lat_deg: 41.1870, lon_deg: 9.3790}   # Agincourt Sound (features/ligurian-sea.yaml's `agincourt-sound` till package 147's depth sweep, which has the mark 480 m to the west-north-west)
 chart: atlantic-east
 nation: britain
 ship:

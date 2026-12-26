@@ -595,13 +595,27 @@ class Water:
                     words = lookout.sail_name(f"sail:{vessel.id}", "")
                 except Exception:  # noqa: BLE001
                     words = ""
-            words = words or vessel.name
+            words, kind = words or vessel.name, "action.enemy_sunk"
+            data = {"id": vessel.id}
+            # a ship of the player's own company is known to him, and no enemy (carried fault
+            # 221: his prize went down as "A merchant brig", under the enemy's key)
+            from freesail.world.hulls import players_id
+            from freesail.world.prizes import is_prize, record_of
+
+            sets = getattr(parent, "squadrons", None)
+            sq = sets.of(vessel.id) if sets is not None else None
+            if is_prize(vessel) and record_of(vessel).get("captor") == players_id(parent):
+                words, kind = f"the prize {vessel.name}", "prize.lost"
+                data |= {"prize": vessel.id, "how": "gone down"}
+            elif sq is not None and players_id(parent) in sq.members:
+                words, kind = vessel.name, "squadron.lost"
+                data |= {"squadron": sq.id}
             parent.record(
                 Severity.URGENT,
-                "action.enemy_sunk",
+                kind,
                 f"{words[:1].upper()}{words[1:]} has gone down; her people are in the water "
                 "and her boats.",
-                data={"id": vessel.id},
+                data=data,
             )
 
     def _hold_foundered(self) -> None:
