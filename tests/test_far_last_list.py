@@ -229,23 +229,27 @@ def test_a_change_of_hands_ends_every_relation_held_on_her():
 
 @pytest.mark.parametrize("held", ["spoken", "given up"])
 def test_a_cruiser_who_spoke_a_ship_or_gave_her_up_retakes_her_from_the_enemy(held):
-    """The case caught: the British Amethyst cruising 0.6 miles north of a British merchant brig
+    """The case caught: the British Amethyst cruising half a mile south of a British merchant brig
     she has spoken (or whose chase she has given up), the brig then taken by a French frigate
     that leaves the sea: the Amethyst never looked at her again, and never retook her. Now the
     taking makes her a stranger to the Amethyst, who retakes her by coming up at 180, as a
-    cruiser that knew nothing of her does. Old (20a8e2e3): never retaken in half an hour."""
+    cruiser that knew nothing of her does. Old (20a8e2e3): never retaken in half an hour.
+
+    The Amethyst lies in the brig's way to Brest: her captor gone from the sea, the brig is let go
+    of his company and sails for it (carried fault 404). While she kept station on nobody the
+    Amethyst lay 0.6 miles to the north of her."""
     w = world_at(49.5, -5.5)
     w.crewed_settings = {"cap": 0}
     w.submit("heave to")
     w.run(60)
     here = destination(w.position, 180.0, 2.0 * units.NAUTICAL_MILE)
     brig = put(w, "merchant brig", "britain", _at(here), "bound for Falmouth", "bound for Falmouth")
-    north = destination(here, 0.0, 0.6 * units.NAUTICAL_MILE)
+    south = destination(here, 180.0, 0.5 * units.NAUTICAL_MILE)
     am = put(
         w,
         "frigate",
         "britain",
-        _at(north),
+        _at(south),
         "cruising off the Lizard within 20 miles",
         intent="cruise off the Lizard within 20 miles",
         name="Amethyst",
