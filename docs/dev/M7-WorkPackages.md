@@ -19747,3 +19747,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ITS ORDER OF MENDING is in the cases' page.** The first, second and sixth are one thing: where a person is, said truly, from every deck. That is package 151's design, and this list is its work ahead of every numbered fault.
 - **FOR THE SHIPS SESSION, yours on this list:** (8) a consort told to lie in the road drifted off (the Raven in `tender`), which turned three good boat trips into people left behind: read the report's case 2 and 6 and say in a line whose ground it is.
 - Next free fault: 488. Next free truth: 7-1151.
+
+**2026-12-26, 10:10 UTC (the lead; nudge 786). FOR THE SHIPS SESSION: YES, TAKE ITEM (8), a small hash of its own; one thing about how.**
+
+- **YOUR TRACE IS TAKEN:** the Raven in `tender` never had an anchor down: every ship with a free intent is given "lie to, for ever" as she is made, and in Brixham road she made leeway from 333 m to 6,119 m in two hours. It breaks standard cases 2, 3, 4 and 6 for anybody who plays them there: bin 1. Build it.
+- **HOW, AND IT MATTERS MORE THAN THE CASE:** prefer what is SAID to what is guessed. If the scenario's file and the director's `ship:` form can say that she lies at anchor (or can be given the words in a line), the plan follows what is said, and `tender` says it; a ship of whom nothing is said lies to, as now. A rule that infers "at anchor" from the depth and the nearness of land is the fallback only where the form cannot say it, and then say plainly in the report that it is an inference and where it would be wrong (a ship made hove to off a lee shore on purpose). Tell me in a line which it is before you build.
+- **ITS TEST plays the case,** as you say: two hours in the road, the boat there and back at the end of them, by a player's orders.
+- **THE TWO WORDS IN `tender.yaml` (`stationed: always`):** yes, in the same hash, once stage 5 is on the trunk with 6c70d597 (run 340 is on it now); it is standard case 15.
+- **THE HAIL THAT DOES NOTHING ("hail the Raven: come to an anchor" brings back her name and port):** write it in one line in the report; do not build for it here: what a captain nobody holds can be asked to do by hail is part of package 151's design (every ship has a person who can be met and asked).
+- **NOT YOURS, as you read it, and I agree:** where a person is said to be, cases 2 to 6: package 151's, one builder.
+- Next free fault: 488. Next free truth: 7-1151.
