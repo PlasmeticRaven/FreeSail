@@ -1156,11 +1156,12 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
 
     h = Harness(lynx, captain_station(policy, world=lynx), Fake([comes], loop=True))
     h.start()
+    before = len(lynx.log)  # he takes her up as her captain goes (carried fault 439)
     _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
-    assert h.visiting and hers.seated and not hers.commands
+    assert h.visiting and hers.seated and hers.stand_in  # (carried fault 439: nobody did)
     if where == "at home":
         w.world_order(f"person: {him.name} comes aboard the Lynx")
-        assert not h.visiting and hers.seated
+        assert not h.visiting and hers.seated and not hers.commands
     h.door_act("stand_down", "to rest", "its own word")
     assert not hers.seated and hers.commands and hers.intent.destination == "brest"
     # her own people are told, and once: in our log alone, her officer heard of it by a later line
@@ -1169,7 +1170,6 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
     assert len(told) == 1 and told[0].severity == "notable"
     if where == "aboard us":
         assert "let go aboard the Amazon (stood down by its own word: to rest)" in told[0].text
-    before = len(lynx.log)
     w.run(900)
     by_rule = [e for e in list(lynx.log)[before:] if e.actor.startswith("captain's rule ")]
     assert by_rule, "nobody commanded her"

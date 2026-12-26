@@ -1012,7 +1012,15 @@ def heard_at_load(world: Any) -> list[str]:
         if name == CAPTAIN:  # a prize's master, given leave as our officer: he needs none now
             a.end_leave()
             continue
-        lapsed, taken_again = _heard_again(ship, a, name)
+        lapsed, taken_again, guests = _heard_again(ship, a, name)
+        if guests:
+            said = (
+                f"Leave given the {name} of the {ship.name} by one who was not her captain has "
+                f"lapsed: {'; '.join(guests)}. An older build took it for her captain's. It is to "
+                "be asked of her captain."
+            )
+            out.append(said)
+            a.notices.append(said)
         if lapsed:
             why = (
                 "It was given before the station was last taken again, and ended with the one "
@@ -1063,7 +1071,105 @@ def _officers_held(world: Any) -> Iterator[tuple[Any, Any]]:
             yield from ((ship, h) for h in held if _gives_orders(h.agent) and not h.agent.released)
 
 
-def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool]:
+def _her_captains_voice(root: Any, hull: Any, word: Any) -> bool:
+    """Whether the player's word at this ship's prompt was her captain's as it was given: in his own
+    ship, or following her from another. To one aboard her as a visitor, in a boat or ashore the
+    prompt is his own, and it gives no leave (`movement.person_of_actor`): an older build took it
+    for her captain's. By the logs' lines of where he went, for its save has nothing else of it; and
+    by his name in them, for an id is a post, and each ship's captain has the same (the play's
+    reader on 83f6895b)."""
+    from freesail.world import knowledge
+
+    me = knowledge.players_person(root)
+    home = str(getattr(me, "home", "") or "")
+    here = str(getattr(hull, "id", "") or "")
+    if me is None or not home or here == home:
+        return True
+    in_her = re.compile(rf" with (?:(?!, for ).)*\b{re.escape(me.name)}\b")
+    where, since = home, -1
+    for h in (getattr(root, "hulls", None) or {}).values():
+        for e in h.log:
+            if not since <= e.tick <= word.tick:
+                continue
+            data = e.data or {}
+            if data.get("person") == me.name and e.kind in ("person.aboard", "person.ashore"):
+                then = str(data.get("ship") or h.id) if e.kind == "person.aboard" else ""
+            elif e.kind == "boat.away" and in_her.search(e.text.split(";")[0]):
+                then = ""
+            elif e.kind == "boat.stood_down" and me.name in (data.get("people") or ()):
+                then = str(h.id)
+            else:
+                continue
+            if e.tick < word.tick or _came_first(root, h, e, hull, word):
+                where, since = then, e.tick
+    return where not in ("", here)
+
+
+def _came_first(root: Any, h: Any, e: Any, hull: Any, word: Any) -> bool:
+    """Whether a line of one ship's log came before a word at another's prompt in the same second:
+    the clock stopped, any number of orders fall in one. What the second itself brought came before
+    every order in it; what an order brought, by the order of the save's inputs, which alone has
+    both ships'. Where they do not show it, it came after, and his word stands."""
+    of_the_word = _input_of(root, hull, word)
+    sent = _input_of(root, h, e)
+    if sent is None:
+        return e.kind != "boat.away"  # (a boat goes by an order)
+    return of_the_word is not None and sent < of_the_word
+
+
+# An order that moves him there and then
+_MOVES_HIM = re.compile(r"\b(aboard|ashore|land|boat|quay|board)\b")
+
+
+def _followed_then(root: Any, n: int) -> str:
+    """The ship followed as the save's input `n` was given, whose order it is where it names none
+    (the same words to both ships in one second are told apart by it alone): by the last `follow`
+    among the inputs, or where the prompt has gone with the player's person since."""
+    inputs = root.inputs
+    where, since = str(getattr(root.first_hull, "id", "") or ""), -1
+    for x in inputs[:n]:
+        said = x.get("line") or {}
+        if said.get("kind") == "driver.follow":
+            where, since = str((said.get("data") or {}).get("ship") or ""), int(x["tick"])
+    for h in root.hulls.values():
+        for e in h.log:
+            if e.kind == "hull.followed" and since < e.tick < inputs[n]["tick"]:
+                where, since = str(h.id), e.tick
+    return where
+
+
+def _input_of(root: Any, ship: Any, line: Any) -> int | None:
+    """The place among the save's inputs of the order that a line of her log is of: an order's own
+    line; a word told, whose order's line is the last before it; and what an order brings about,
+    which is written before the order's line (a boat's going: both the readers of 9743912b)."""
+    second = [x for x in ship.log if x.tick == line.tick]
+    here = next(i for i, x in enumerate(second) if x is line)
+    orders = [
+        (i, _plain((x.data or {}).get("order") or ""))
+        for i, x in enumerate(second)
+        if x.kind.startswith("order.") and _speaks_for_him(x.actor)
+    ]
+    if line.kind == "agent.told":
+        of = [x for x in orders if x[0] <= here and x[1].startswith("tell ")][-1:]
+    else:
+        of = [x for x in orders if x[0] >= here][:1]
+        if line.kind.startswith("person.") and not (of and _MOVES_HIM.search(of[0][1])):
+            of = []
+    if not of:
+        return None
+    at, order = of[0]
+    nth = sum(1 for i, x in orders if x == order and i < at)
+    among = [
+        i
+        for i, x in enumerate(getattr(root, "inputs", None) or ())
+        if x.get("tick") == line.tick
+        and _plain(x.get("order") or "") == order
+        and str(x.get("ship") or _followed_then(root, i)) == str(ship.id)
+    ]
+    return among[min(nth, len(among) - 1)] if among else None
+
+
+def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool, list[str]]:
     """The leave of a station whose checkpoint is from before it was kept as he spoke: what he was
     told in one list and what he was allowed by name in another, with nothing to say which came
     last. The log has each in its turn, whoever spoke for him: the captain at the prompt, a standing
@@ -1074,8 +1180,9 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
     A model captain's words, his answers among them, are in neither list, and only the log shows
     that there were any: what was given before the last of them may have been taken back by it. That
     lapses, and so does whatever the log does not date (the lead's ruling of 24 December 2026: a
-    leave taken back never stands again after a load). Returns the orders whose leave has lapsed,
-    and whether that is because the station has been taken again since."""
+    leave taken back never stands again after a load). And so does what the player gave as a visitor
+    aboard her, which a replay refuses. Returns the orders whose leave has lapsed, whether that is
+    because the station has been taken again since, and those whose leave was a visitor's."""
     from freesail.agents.agent import Grant
     from freesail.orders.errors import OrderError
     from freesail.orders.prompt import world_of
@@ -1089,18 +1196,19 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
     agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
     agent.allowances = {}
     if not left and not named:
-        return [], False
-    turns: list[tuple[str, Any, str]] = []  # ("told" | "may" | "may not", the grant, his words)
+        return [], False, []
+    # ("told" | "may" | "may not", the grant, his words, whether he spoke as her captain)
+    turns: list[tuple[str, Any, str, bool]] = []
     dated, unkept, taken_again = set(), False, False
     mine = mine or str(getattr(getattr(agent, "station", None), "name", "") or "")
     # her own log: what he said to another ship's officer, following her, is in that ship's
-    world = world_of(ship)
-    hulls = (getattr(world, "hulls", None) or {}).values()
-    hers = next((h for h in hulls if getattr(h, "ship", None) is ship), world)
+    root = world_of(ship)
+    hulls = (getattr(root, "hulls", None) or {}).values()
+    hull = next((h for h in hulls if getattr(h, "ship", None) is ship), root)
     # from the last word back, to where the station was last taken again: what was said to the last
     # holder is not his (the door's reader, 24 December). What is between two words found was said
     # between them
-    for e in reversed(list(hers.log) if hers is not None else []):
+    for e in reversed(list(hull.log) if hull is not None else []):
         data = e.data or {}
         if e.kind == "agent.stationed" and data.get("station") == mine and data.get("seating"):
             taken_again = True
@@ -1118,7 +1226,8 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
             words = _plain(str(data.get("words") or ""))
             at = next((i for i in reversed(range(len(left))) if _plain(left[i]) == words), -1)
             if at >= 0:
-                turns += [("told", None, w) for w in reversed(left[at:])]
+                hers = e.actor != "captain" or _her_captains_voice(root, hull, e)
+                turns += [("told", None, w, hers) for w in reversed(left[at:])]
                 left = left[:at]
         elif e.kind in ("order.accepted", "order.rejected") and _speaks_for_him(e.actor):
             to = allowed_in(ship, str(data.get("order") or ""))
@@ -1135,22 +1244,37 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
             # it is as he said it
             kept = grant if grant in named else Grant(grant.verb)
             if kept in named or kind == "may not":
-                turns.append((kind, grant, words))
+                hers = e.actor != "captain" or _her_captains_voice(root, hull, e)
+                turns.append((kind, grant, words, hers))
                 dated.add(kept)
     turns.reverse()
     vocab, lapsed = load_vocabulary(), [g.said() for g in named if g not in dated]
     with leave.remembering():
         if unkept or not taken_again:
             lapsed += [x.text for x in leave.leaves(ship, vocab, left) if x.text not in lapsed]
-        for kind, grant, words in turns:
-            if kind == "told":
-                _his_word(ship, agent, words)
-            elif kind == "may":
-                allow_by_name(ship, agent, grant, words)
-            else:
-                gone = [g for g in agent.grants if grant.key and g.key == grant.key]
-                disallow_by_name(ship, agent, grant, words, gone)
-    return lapsed, taken_again
+        _hear_the_turns(ship, agent, turns)
+        stood = [x.text for x in _kept(agent)]
+        if all(hers for *_, hers in turns):
+            return lapsed, taken_again, []
+        # and again without the visitor's: of what his words alone gave, nothing stands; and what
+        # they ended stands no more by it
+        agent.bidden, agent.leaves, agent.ordered, agent.heard_upto = [], [], [], 0
+        agent.allowances = {}
+        _hear_the_turns(ship, agent, [t for t in turns if t[3]])
+        _keep(agent, [x for x in _kept(agent) if x.text in stood])
+        his = {x.text for x in _kept(agent)}
+    return lapsed, taken_again, [x for x in stood if x not in his]
+
+
+def _hear_the_turns(ship: Any, agent: Any, turns: list[tuple[str, Any, str, bool]]) -> None:
+    for kind, grant, words, _hers in turns:
+        if kind == "told":
+            _his_word(ship, agent, words)
+        elif kind == "may":
+            allow_by_name(ship, agent, grant, words)
+        else:
+            gone = [g for g in agent.grants if grant.key and g.key == grant.key]
+            disallow_by_name(ship, agent, grant, words, gone)
 
 
 def _speaks_for_him(actor: Any) -> bool:
