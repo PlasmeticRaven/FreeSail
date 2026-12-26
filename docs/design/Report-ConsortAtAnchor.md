@@ -43,6 +43,10 @@ bower on the ground):
 our boat takes Mr Pearce to her and fetches him home; at `make the signal to weigh` she weighs, and is in
 the world still. `tests/test_consort_at_anchor.py`, eight.
 
+**Meant, and met by the play reader:** a merchant said to lie at anchor with no intent did not weigh in three
+hours of daylight, where on the trunk she sailed about with no anchor down. One with nowhere to go stays till
+she is told.
+
 **Beside it, not built:** `hail the Raven: come to an anchor` brings back her name and port and does
 nothing (package 151's: a captain who can be asked). In `tender` as shipped, `keep station on the Amazon`
 is refused for a seated captain by the scenario's own cap: two words, once 443 is on the trunk.
