@@ -106,7 +106,7 @@ found" means none in the folders under `docs/playtests/`.
 | 12, the replay by acts | No record found |
 
 **Of gate 6c's thirteen items.** The proposal counts eight never played: 4, 6, 7 and 9 to 13. The
-gate's own page says that for items 1 to 7 the October runs "stand for those he has run". Read
+gate's own page says that for items 1 to 7 the October runs stand for the steps already run by the owner. Read
 so, and with later play beside it, the count is smaller:
 
 | Item | At gate 6c | Elsewhere in the records |

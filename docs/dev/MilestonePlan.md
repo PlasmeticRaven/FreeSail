@@ -12,8 +12,8 @@
 
 | Milestone | State |
 |---|---|
-| 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is DRAFTED (26 December; `claude/closeout-m6-m7`), with the lead for checking. |
-| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages DRAFTED (26 December), with the list of 24 November gone through line by line; with the lead for checking. The index of carried faults is being made (`claude/closeout-fault-index`). |
+| 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is `docs/dev/M6-CloseOut.md` (merged 26 December; with the owner to read). |
+| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages `docs/dev/M7b-CloseOut.md` and `docs/dev/M7-CloseOut.md` (merged 26 December; with the owner to read): the list of 24 November gone through line by line, 14 mended, 13 moved each under a number or a package with a gate, 2 closed. The index of carried faults is being made (`claude/closeout-fault-index`). |
 | 8, "the ship and her people" | Open. Gate 8a passed, with notes, 24 December 2026. **Gate 8b is the gate now open.** |
 | After 8 | The world that moves and the career; then the player's first hours. Not begun; no work is taken from them now. |
 
@@ -64,7 +64,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 
 **In it:** the fight's and damage control's evolutions, fire and the magazine (77); the warrant officers' stations, the gunner first (87); a raking fire (132); a privateer's and a merchantman's own people (124); the log read back as it was shown (122); the fight's known faults, to be listed by number before it opens (so far, from milestone 7's list: 452 the cutter aback, 453 `give chase`, 458 the prize doctrine's unread keys, 460 a model captor's parole and landing; and 448); people and boats (151, with fault 15); the anchor's cable.
 
-**In its walk, from the old gates never played (the owner's decision 2 of 26 December):** a model captain of another ship, seated by the seat hook; the regatta, with a model and with the director above it; one long passage (Funchal to Angra). The rest of the old gates' unplayed steps are struck as overtaken by later play (`docs/dev/M6-CloseOut.md`, `docs/dev/M7b-CloseOut.md`, `docs/dev/M7-CloseOut.md`). Beside the walk, the lead's own measure of six ships against six, which milestone 7's fourth sub-gate asked for and no record shows.
+**In its walk, from the old gates never played (the owner's decision 2 of 26 December):** a model captain of another ship, seated by the seat hook; the regatta, with a model and with the director above it; one long passage (Funchal to Angra). The rest of the old gates' unplayed steps are struck by that decision: most are overtaken by later play; for some no later play was found (the smack sailed by the owner; a quiet passage directed by a local model; the catch sold; the owner's own play of a world with no player's ship; several steps of gate 6a), and they are struck all the same, said here so that it is known (`docs/dev/M6-CloseOut.md`, `docs/dev/M7b-CloseOut.md`, `docs/dev/M7-CloseOut.md`). Beside the walk, the lead's own measure of six ships against six, which milestone 7's fourth sub-gate asked for and no record shows.
 
 **It is passed when** the owner has fought an action through from sighting to prize, with a warrant officer's station seated, damage control used, a boat sent to take possession, and a model commanding the other ship.
 

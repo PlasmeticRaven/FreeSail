@@ -246,8 +246,8 @@ the closing.
 | 60, steps 3 to 5 | Held at the owner's word. Gate 8d |
 | 78a, sight across land | Open: placed with the player's first hours |
 | 78, ships colliding | Dropped from the milestone by the owner, 10 November; "kept in the backlog archive for consideration", 24 December |
-| 80, prizes and the continuation | Open in its row. The sweep of 21 December holds it overtaken by 74 and 117, but for cutting out by the boats, and proposed striking it; the owner agreed to "most" of the strikes on 24 December, and none was seen applied |
-| 91, the viewer's light and air | Open in its row. The sweep proposed striking it once the new view is in |
+| 80, prizes and the continuation | Open in its row. The sweep of 21 December holds it overtaken by 74 and 117, but for cutting out by the boats, and proposed striking it; the owner agreed to "most" of the strikes on 24 December, and none was seen applied. **THE LEAD, 26 December, by the same reading as for 69 and 55 (one exception named, the collision package): STRUCK, but for cutting out by the boats, which goes to package 151, people and boats** |
+| 91, the viewer's light and air | Open in its row. The sweep proposed striking it once the new view is in. **THE LEAD, 26 December, by the same reading: STRUCK on the day the new view is made the default, and not before** |
 | 92, the career study; 123, the corsair; 103b, what play owns | Open: the world that moves and the career |
 | 96, the deeper layer: a ship's configuration as one thing | Designed, not built. The same milestone |
 | 99, the views by what a person knows | Held by the owner, 9 November. Placed with the first hours |
