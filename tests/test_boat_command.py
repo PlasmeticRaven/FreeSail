@@ -604,3 +604,27 @@ def test_a_captain_an_older_build_left_in_his_boat_has_her_when_the_game_is_take
     assert len(held) == 1 and movement.commands_her_boat(held[0].station)
     assert held[0].station.name == "captain, of the nancy, aboard the nancy's jolly boat"
     assert old not in bboat.agents
+
+
+def test_a_visiting_captain_going_down_into_his_own_boat_is_told_his_own_ship_by_name(ships):
+    """The Nancy's captain, a held station, pulls to the frigate in his own jolly boat and goes
+    aboard her; going down into his boat again from the frigate's deck he is told that `come
+    aboard` takes him back to the NANCY, whose boat she is, and it does. He was told "back to
+    the Amazon", the ship he was leaving (the play of 7d2556ae, cases 2 and 15): the act was
+    right and its words were not."""
+    w, v = H.scene(ships)
+    hull = nancy(w)
+    cap = Bid(w, hull, captain)
+    me = hull.people.captain
+    cap.order("go to the boat")
+    cap.order("out oars")
+    for _ in range(6):  # her own lookout makes the frigate out within the minute
+        if "Order not carried out" not in cap.order("come alongside the frigate"):
+            break
+        w.run(20)
+    until(w, lambda: me.hull == w.players.id, "he never boarded the frigate")
+    went = cap.order("go to the boat")
+    assert "'come aboard' takes you back to the Nancy" in went, went
+    assert "back to the Amazon" not in went and "back to the frigate" not in went
+    cap.order("come aboard")
+    until(w, lambda: me.hull == hull.id, "he never came home to the Nancy")

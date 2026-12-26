@@ -3069,7 +3069,11 @@ class Dealings:
         """A person of the boat's by his id and his ship; None where there is none, and never her
         own man of the post for him. `of` None, a list of a build from before that kept no ships:
         her own man, but where he is in a ship and one other of the id is in none, that one."""
-        own = self.world.people.find(pid)
+        # her own man of that ID, and not of those words: `find` reads words, and the second man
+        # of a post ("masters_mate_2") answered to none, so that he was put in the boat and never
+        # taken out of her, "in the boat" for good (the standard cases' play of 7d2556ae, case 8)
+        company = list(getattr(self.world.people, "people", None) or ())
+        own = next((p for p in company if p.id == pid), None) or self.world.people.find(pid)
         registry = getattr(self.world, "registry", None)
         same = [p for p in (registry.persons() if registry is not None else ()) if p.id == pid]
         if of is None:

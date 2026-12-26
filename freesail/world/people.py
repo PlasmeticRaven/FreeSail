@@ -1549,6 +1549,14 @@ class People:
         nobody on a quarterdeck she has not, and who has her (her coxswain "on the quarterdeck"
         and her own captain "a visitor aboard: on the deck", the standard cases' player of 26
         December 2026)."""
+
+        return [f"{who}: {state}." for _p, who, state in self._in_the_boat(boat)]
+
+    def _in_the_boat(self, boat: Any) -> list[tuple[Person, str, str]]:
+        """(the man, who he is, where he sits) of everybody in a manned boat: the ONE account of
+        it, which the list, `where is` and `send for` all give (the second reading of 7d2556ae:
+        the list was right and `where is` called her own captain "a visitor aboard, on the
+        deck")."""
         from freesail.world.boats import ship_of
         from freesail.world.movement import boat_commander
 
@@ -1560,7 +1568,7 @@ class People:
             if getattr(p, "dead", False):
                 continue
             if p.home == self.hull_id:
-                out.append(f"{p.name}, {p.role or 'of her crew'}: at the yoke lines.")
+                out.append((p, f"{p.name}, {p.role or 'of her crew'}", "at the yoke lines"))
                 continue
             if p.home == ship_id:
                 role = "" if p.role in ("captain", "commander", "") else f", {p.role}"
@@ -1568,7 +1576,7 @@ class People:
             else:
                 who = self.visitor_words(p).removesuffix(" aboard")
             what = ", and has her" if p.name == has_her else ""
-            out.append(f"{who}: in the stern sheets{what}.")
+            out.append((p, who, f"in the stern sheets{what}"))
         return out
 
     def visitors(self) -> list[Person]:
@@ -1619,6 +1627,19 @@ class People:
         return f", {names} in his keeping"
 
     def where_is(self, words: str) -> dict[str, Any] | None:
+        boat = self._a_boat()
+        if boat is not None:
+            # in a boat: the same words the list gives, for whoever of her people is named
+            named = self.find(words) or self.find_aboard(words)
+            for p, who, state in self._in_the_boat(boat):
+                if p is named:
+                    return p.to_dict() | {
+                        "place": "boat",
+                        "words": f"{who}, {state}",
+                        "state": state,
+                        "outline": "",
+                    }
+            return None
         p = self.find(words)
         if p is None:
             v = self.find_aboard(words)  # one aboard her who is not of her company
@@ -1709,6 +1730,11 @@ class People:
         is occupied, ashore, in the boat or sick, or when nobody answers to the words."""
         from freesail.orders.errors import OrderError
 
+        if self._a_boat() is not None:
+            raise OrderError(
+                "Nobody is sent for in a boat: whoever is in her sits within reach of your "
+                "voice ('the people' says who)."
+            )
         p = self.find(words)
         if p is None:
             p = self.find_aboard(words)  # a visitor aboard her is hers to send for
