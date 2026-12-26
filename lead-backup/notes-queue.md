@@ -4718,3 +4718,6 @@ BROWSER IN CLOUD SESSIONS (148, 11:43): machine's Chromium at /opt/pw-browsers (
 == 26 Dec 11:50 UTC ==
 151 trigger (H1 NOT YET, three musts) FIRED 11:49.
 VIEW's READER (11:48): VERDICT 38: PASS for b99d9011 (404's rule; reader/VERDICT-38.md on claude/reader-view-game-side): no must; for a PLAYER's convoy the rule does nothing (brigs lie to and wait on both trees); under another ship's lead the seven go in to Falmouth instead of over Cornwall; the moved day is truer; saves open. Second reader (officer's: the three re-laid tests) still owed. Tell 134.
+== 26 Dec 11:52 UTC ==
+CHART's READER (11:49): VERDICT-24 (reader/VERDICT-24.md @ a400d42a on claude/reader-chart-2bii): NOT YET for d8a3bed9 (Windows tests): M1 the bare command can never be GREEN (its own test meets the run's lock); M2 a dead process told as one failed test, tests never run not told; my four of 11:17 not in; should: unexpected exception prints bare traceback with home folder (I make it a must). Holds: scrub, removes only its own folder, workflow test. -> 152 trigger trig_01LHWh9RmpRujfgdSV4hLSvn (stamped 11:52). Ships told NOT to try d8a3bed9 (nudge 808 pushed). NEXT NUDGE 809. NEXT FAULT 497.
+SHARD SESSIONS: all five alive (shard 4 checked: RUNNING, connected, sonnet-5-6); none pushed yet. GitHub run 340: Linux shards 5 (since 10:30) and 4 (since 11:43) running; Windows 1 running.
