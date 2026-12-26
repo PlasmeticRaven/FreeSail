@@ -4308,3 +4308,7 @@ SHIPS: 28309653 files 1,502/1,502; waits push check 51890103597. 4b6f5967 wide r
 Nudge 722 pushed. NEXT NUDGE 723. NEXT FREE FAULT 449 (448 = a prize keeps her old nation to her own judgement; later with the prize's work).
 OFFICER's READER early word (03:49) on the one hash: its own must cured; TWO MUSTS on prizes (M1 own officer's prize taken up for our own frigate; M2 prize held hove to for a prisoner captain). RULED: mends (1)+(2) taken; (3) not here: the WATCH alone judges by the nation she was given (captor AND captor's consorts not hostile). Ships (722): ONE MORE COMMIT above 4b6f5967; build now; HOLD the wide run until the reader's whole VERDICT-38. Reader told 03:52 to send the whole verdict first.
 => 4b6f5967 IS NOT YET. 138 must NOT re-tip yet. Stage 4's 439/442 piece slips.
+
+== 26 Dec 04:02 UTC ==
+Nudge 723 pushed. NEXT NUDGE 724. NEXT FREE FAULT 450 (449 = a wait that is no number in a hand-edited settings file: later).
+DOOR's READER VERDICT-39 (03:59): notice 08151bb8 PASS + warning 5341223b PASS; one should (words in Harness.md about a held call's turn being counted): 152 told 04:01: one commit of words above 5341223b; ONE HASH to be named; send the words' hash to the door's reader.
