@@ -4192,3 +4192,10 @@ Nudge 703 pushed. NEXT NUDGE 704. NEXT FREE FAULT 443.
 152 NAMED 68d85c45 (step 2 + kept seat; on trunk 7e5ae56e + 29c4e423; check with Windows 51877688411 to read: Linux shards = its name; Windows: 7-999 cases + planking known). d046eeee (mended test last_line) -> two readers: door's reader + journals' reader (briefed 01:38). 152 asked what steps 3 and 4 would now be (probe ended) BEFORE building: RULE when it answers.
 Door's reader queue: 7f4d0d13 (148), d046eeee (152). Officer's reader: d2e75909, 4bcec5c3, rest of f6bc02c7; then ONE hash from ships (442 + hove-to).
 STAGE AFTER (stage 4) pieces so far: 138's line (+ ships' hash for 439/442/hove-to when named), 152's 68d85c45, 148's name (pending), view's hash (must pending), chart's sweep (fourth patch pending), 134's three (pending).
+
+== 26 Dec 01:45 UTC ==
+Nudge 704 pushed. NEXT NUDGE 705. NEXT FREE FAULT 443.
+152 RULED 01:44: step 3 (task form) LATER; step 4 = words in Harness.md, one docs-only commit above 68d85c45 = THE HASH TO BE NAMED; the notice ("The captain is wanted on deck, and has not come") = its own hash, lighter gate, door's reader. Asked of ships (nudge 704): (1) is 150 in the game's own setting doors.desktop.wait or only the app's file; (2) client names of Chat and Code tab + progress asked -> pass the two lines to 152.
+OWNER TOLD (to tell in closing): in Chat the measure is not met to the letter: woken every 150 s on a quiet watch.
+442 now at 9782feb1 (six minutes; claude/ships-scratch-captain-away-3; 2c27d150 dropped); 439's must building above it (hold with a watch); ONE hash -> officer's reader + 138 merges it.
+Run 335 at 01:42: lint green; 5 shards running, 8 jobs still queued (runners slow).
