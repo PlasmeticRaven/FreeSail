@@ -16,7 +16,23 @@ def rd(quiet,most):
 def say(l): os.write(m,(l+'\n').encode())
 g=rd(2.5,60); say('hold'); rd(.6,5)
 n=0
+PT='N,NbE,NNE,NEbN,NE,NEbE,ENE,EbN,E,EbS,ESE,SEbE,SE,SEbS,SSE,SbE,S,SbW,SSW,SWbS,SW,SWbW,WSW,WbS,W,WbN,WNW,NWbW,NW,NWbN,NNW,NbW'.split(',')
+W={'a':1,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10}
+def cables(t):
+    n=W.get(t.split()[0],0)+(0.5 if 'half' in t else 0); return n*(1 if 'cable' in t else 10)
+def close(want,most):   # steer for the Raven by the bearing the game gives, till she is within so many cables
+    for k in range(most):
+        say('a sail in sight'); g=rd(.7,20); q=re.search(r'the Raven, [^.]*?bearing ([A-Z]+(?: by [A-Z])?), distant ([a-z ]+?),',g)
+        if q:
+            if cables(q[2])<=want: return
+            d=PT.index(q[1].replace(' by ','b'))*11.25; o=(d-315+180)%360-180
+            if abs(o)<67: d=(315-68)%360 if o<0 else 23
+            say(f'steer {d:.0f}'); rd(.6,20)
+        say('tick 180'); t0=time.time(); g=''
+        while 'Advanced ' not in g and time.time()-t0<300: g+=rd(.5,20)
 for l in rest:
+    if l.startswith('!close'):
+        T.write(f'\n>>>>> (steering for the Raven till within {l.split()[1]} cables)\n'); close(float(l.split()[1]),int(l.split()[2])); continue
     T.write(f'\n>>>>> {l}\n')
     if l.isdigit():
         say(f'tick {l}'); t0=time.time(); g=''

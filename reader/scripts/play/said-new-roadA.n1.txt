@@ -1,0 +1,510 @@
+hold
+
+>>>>> 120
+tick 120
+Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/747709406941/scratchpad/pl/near1.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: at anchor.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 120
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, at anchor; British colours, the red ensign.
+Advanced 120 ticks to Morning watch (05:02).
+> 
+>>>>> weigh
+weigh
+  Morning watch (05:02)  Order: weigh.
+> 
+>>>>> 1500
+tick 1500
+* Morning watch (05:02)  All hands! (to weigh anchor)
+  Morning watch (05:02)  All hands up anchor! Man the bars; heave round.
+  Morning watch (05:03)  All hands on deck.
+  Morning watch (05:05)  The messenger passed, the bars shipped and swiftered; heave round!
+  Morning watch (05:09)  Pitching a little.
+  Morning watch (05:12)  The cable is up and down.
+* Morning watch (05:13)  The best bower is aweigh.
+  Morning watch (05:14)  The best bower up to the bows; avast heaving, pawl the capstan. Hook the cat.
+* Morning watch (05:20)  The best bower catted and fished; she is under way.
+  Morning watch (05:20)  Piped down; the larboard watch has the deck.
+* Morning watch (05:20)  The Berry Head bearing SSE, steady and closing: distant five cables.
+* Morning watch (05:25)  Land right astern, four cables: she is setting down on it.
+Advanced 1500 ticks to Morning watch (05:27).
+> 
+>>>>> set plain sail
+set plain sail
+  Morning watch (05:27)  Order: set plain sail.
+> 
+>>>>> steer 34
+steer 34
+  Morning watch (05:27)  Order: steer 34.
+  Morning watch (05:27)  Helm ordered: steer NE by N (34°).
+> 
+>>>>> 2400
+tick 2400
+  Morning watch (05:27)  Hands aloft to loose the foresail.
+  Morning watch (05:27)  Hands aloft to loose the mainsail.
+  Morning watch (05:27)  Hands aloft to loose the fore topsail.
+  Morning watch (05:27)  Hands aloft to loose the main topsail.
+  Morning watch (05:27)  Hands aloft to loose the mizzen topsail.
+  Morning watch (05:27)  Hands aloft to loose the fore topgallant.
+  Morning watch (05:27)  Hands aloft to loose the main topgallant.
+  Morning watch (05:27)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Morning watch (05:27)  Hands aloft to loose the mizzen topgallant.
+  Morning watch (05:27)  Clear away the fore topmast staysail; man the halyards.
+  Morning watch (05:27)  Clear away the jib; man the halyards.
+  Morning watch (05:27)  Only eight hands to the spanker; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Morning watch (05:27)  Hands to the spanker halyards and outhaul.
+  Morning watch (05:28)  Laid aloft and loosed the mizzen topsail.
+  Morning watch (05:28)  Laid aloft and loosed the main topsail.
+  Morning watch (05:28)  Laid aloft and loosed the foresail.
+  Morning watch (05:28)  Laid aloft and loosed the mainsail.
+  Morning watch (05:28)  Laid aloft and loosed the fore topsail.
+! Morning watch (05:29)  Land close on the starboard quarter, a cable! She will be on it in three minutes.
+  Morning watch (05:29)  Cast off the gaskets and cleared away the brails of the spanker.
+  Morning watch (05:29)  Laid aloft and loosed the fore topgallant.
+* Morning watch (05:29)  Set the fore topmast staysail.
+* Morning watch (05:29)  Set the jib.
+  Morning watch, 3 bells (05:30)  3 bells.
+  Morning watch (05:30)  Laid aloft and loosed the main topgallant.
+  Morning watch (05:30)  Leeway 56° to starboard.
+* Morning watch (05:30)  Set the foresail.
+* Morning watch (05:30)  Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+  Morning watch (05:30)  Not hands enough on deck to brace the main yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the main topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the main topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the main royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+  Morning watch (05:30)  Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+* Morning watch (05:30)  Sail is made and she is steered NE by N (34°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 72° on the larboard bow.
+* Morning watch (05:30)  Set the mainsail.
+  Morning watch (05:30)  Only four hands to the main yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+* Morning watch (05:31)  Set the mizzen topsail.
+  Morning watch (05:31)  Only four hands to the main topgallant yard; the rest are setting the fore topsail, the main topsail and the fore topgallant and at other work.
+* Morning watch (05:31)  Set the main topsail.
+  Morning watch (05:31)  Only four hands to the mizzen royal yard; the rest are setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+  Morning watch (05:31)  Leeway 13° to starboard.
+* Morning watch (05:32)  Sail ho! A cutter standing out from the land abeam to larboard, bearing NNW, distant two miles.
+* Morning watch (05:32)  Braced twelve yards to the wind; 58° from square.
+  Morning watch (05:32)  Laid aloft and loosed the mizzen topgallant.
+  Morning watch (05:32)  Leeway 11° to starboard.
+* Morning watch (05:32)  Set the fore topsail.
+  Morning watch (05:33)  Leeway 6° to starboard.
+* Morning watch (05:33)  Set the spanker.
+  Morning watch (05:34)  She is easy in it.
+* Morning watch (05:34)  Set the fore topgallant.
+  Morning watch (05:35)  Leeway 7° to starboard.
+* Morning watch (05:36)  Set the main topgallant.
+  Morning watch (05:37)  Leeway 6° to starboard.
+  Morning watch (05:37)  Steady on NE by N (34°).
+  Morning watch (05:38)  Leeway 4° to starboard.
+  Morning watch (05:41)  The cutter on the larboard bow, bearing NNW, standing to the eastward (E by S), under plain sail, shows British colours, the red ensign.
+  Morning watch (05:41)  The glass on the cutter on the larboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+  Morning watch (05:43)  By the master's reckoning she is in the open Channel: allowing the flood, a knot and a half to the NE.
+* Morning watch (05:43)  Set the mizzen topgallant.
+  Morning watch (05:44)  Leeway 3° to starboard.
+  Morning watch (05:47)  The cutter on the larboard bow, bearing NNW, is the Torbay pilot's cutter, standing to the eastward (E), under plain sail; British colours, the red ensign.
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+  Morning watch (05:52)  Leeway 4° to starboard.
+  Morning watch (05:53)  Leeway 3° to starboard.
+  Morning watch (05:56)  The glass on the Torbay pilot's cutter on the larboard bow: under way, running before it, under plain sail.
+* Morning watch (05:59)  The cutter hailed: a pilot for Torbay, if you will take him.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, easy.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+  Morning watch (06:00)  Hove the log: four knots and a half.
+  Morning watch (06:01)  The glass on the Torbay pilot's cutter on the larboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+  Morning watch (06:02)  Leeway 4° to starboard.
+Advanced 2400 ticks to Morning watch (06:07).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch (06:07)  A sail in sight: in sight: The Torbay pilot's cutter on the larboard bow, bearing NNW, distant a cable, standing to the north-eastward (NE), under plain sail, and 1 more.
+> 
+>>>>> follow the Raven
+follow the Raven
+Following the Raven.
+> 
+>>>>> log 2
+log 2
+  Morning watch (06:05)  Raven asleep at far detail: beyond the range of the ship, her body is the plan's and her hull keeps as she left it, to wake unchanged when she is near again.
+  Morning watch (06:07)  Following the Raven.
+> 
+>>>>> follow the ship
+follow the ship
+Following the Amazon.
+> 
+>>>>> wear ship
+wear ship
+  Morning watch (06:07)  Order: wear ship.
+> 
+>>>>> 480
+tick 480
+* Morning watch (06:07)  All hands! (to wear ship)
+  Morning watch (06:07)  Stand by to wear ship. Up helm; brail up the spanker; brace in the after yards.
+  Morning watch (06:07)  Stations for wearing ship.
+  Morning watch (06:07)  Leeway 3° to starboard.
+  Morning watch (06:08)  Leeway 7° to larboard.
+  Morning watch (06:08)  All hands on deck.
+  Morning watch (06:08)  Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+  Morning watch (06:09)  The glass on the Torbay pilot's cutter right astern: under way, running before it, under plain sail.
+* Morning watch (06:09)  The cutter hailed again: a pilot for Torbay, if you will take him. Unanswered, she will bear away for Torbay.
+  Morning watch (06:09)  Leeway 9° to larboard.
+  Morning watch (06:10)  Leeway 11° to larboard.
+  Morning watch (06:11)  Leeway 7° to larboard.
+  Morning watch (06:12)  Leeway 8° to larboard.
+  Morning watch (06:12)  By the wind. Haul out the spanker!
+  Morning watch (06:13)  Leeway 10° to larboard.
+  Morning watch (06:14)  The glass on the Torbay pilot's cutter abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+  Morning watch (06:14)  Leeway 9° to larboard.
+* Morning watch (06:14)  Wore ship; braced sharp up on the starboard tack, heading W by S (253°).
+  Morning watch (06:14)  Piped down; the larboard watch has the deck.
+Advanced 480 ticks to Morning watch (06:15).
+> 
+>>>>> (steering for the Raven till within 15 cables)
+a sail in sight
+  Morning watch (06:15)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant a cable, standing to the westward (WSW), under plain sail, and 1 more.
+> tick 180
+  Morning watch (06:15)  Leeway 6° to larboard.
+  Morning watch (06:15)  Steady on W by S (253°).
+  Morning watch (06:16)  Leeway 4° to larboard.
+Advanced 180 ticks to Morning watch (06:18).
+> a sail in sight
+  Morning watch (06:18)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant a cable, standing to the westward (WSW), under plain sail, and 1 more.
+> tick 180
+* Morning watch (06:19)  The cutter bore away for Torbay, her hail unanswered; no pilot will come off from Torbay for six hours.
+Advanced 180 ticks to Morning watch (06:21).
+> a sail in sight
+  Morning watch (06:21)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant two cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:24).
+> a sail in sight
+  Morning watch (06:24)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant two cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:27).
+> a sail in sight
+  Morning watch (06:27)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant two cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+  Morning watch (06:29)  The glass on the cutter on the larboard bow: at anchor.
+  Morning watch, 5 bells (06:30)  5 bells.
+Advanced 180 ticks to Morning watch, 5 bells (06:30).
+> a sail in sight
+  Morning watch, 5 bells (06:30)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant three cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:33).
+> a sail in sight
+  Morning watch (06:33)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant three cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:36).
+> a sail in sight
+  Morning watch (06:36)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NNW, distant three cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:39).
+> a sail in sight
+  Morning watch (06:39)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NW by N, distant four cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:42).
+> a sail in sight
+  Morning watch (06:42)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NW by N, distant four cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+  Morning watch (06:44)  By the master's reckoning she is in Torbay: allowing the ebb, nothing to the SSW.
+Advanced 180 ticks to Morning watch (06:45).
+> a sail in sight
+  Morning watch (06:45)  A sail in sight: in sight: The Torbay pilot's cutter abeam to starboard, bearing NW by N, distant five cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+* Morning watch (06:46)  The Ore Stone bearing N, steady and closing: distant two miles.
+* Morning watch (06:48)  Hope's Nose bearing N, steady and closing: distant two miles.
+Advanced 180 ticks to Morning watch (06:48).
+> a sail in sight
+  Morning watch (06:48)  A sail in sight: in sight: The Torbay pilot's cutter on the starboard bow, bearing NW, distant five cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+Advanced 180 ticks to Morning watch (06:51).
+> a sail in sight
+  Morning watch (06:51)  A sail in sight: in sight: The Torbay pilot's cutter on the starboard bow, bearing NW, distant six cables, standing to the westward (W by S), under plain sail, and 1 more.
+> tick 180
+  Morning watch (06:51)  A gust: 17 knots, the mean 13.
+  Morning watch (06:51)  Leeway 5° to larboard.
+* Morning watch (06:52)  The Thatcher bearing N by W, steady and closing: distant two miles.
+  Morning watch (06:52)  A gust: 17 knots, the mean 14.
+  Morning watch (06:53)  Leeway 4° to larboard.
+Advanced 180 ticks to Morning watch (06:54).
+> a sail in sight
+  Morning watch (06:54)  A sail in sight: in sight: the Raven, a cutter abeam to larboard, bearing S, distant eight cables, at anchor, and 1 more.
+> 
+>>>>> make the signal to weigh
+make the signal to weigh
+  Morning watch (06:54)  Order: make the signal to weigh.
+  Morning watch (06:54)  Bend on the signal: No. 158, weigh (No. 158, weigh, the British numerary book; a minute to run it up).
+> 
+>>>>> 600
+tick 600
+  Morning watch (06:54)  Bend on the signal: No. 158, weigh.
+* Morning watch (06:55)  The signal is up: No. 158, weigh.
+  Morning watch (06:58)  The glass on the Torbay pilot's cutter abeam to starboard: under way on the larboard tack, close-hauled, under plain sail.
+  Morning watch (06:58)  The cutter abeam to larboard is out of sight.
+  Morning watch (06:59)  A gust: 16 knots, the mean 14.
+  Morning watch (06:59)  Leeway 5° to larboard.
+  Morning watch, 6 bells (07:00)  Clear, fine; the glass 30.19; a moderate sea, easy.
+  Morning watch, 6 bells (07:00)  6 bells.
+  Morning watch (07:00)  Leeway 4° to larboard.
+  Morning watch (07:00)  Hove the log: five knots.
+  Morning watch (07:03)  Leeway 5° to larboard.
+Advanced 600 ticks to Morning watch (07:04).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch (07:04)  A sail in sight: in sight: The Torbay pilot's cutter on the starboard quarter, bearing N by E, distant a mile, standing to the northward (NNE), under plain sail.
+> 
+>>>>> follow the Raven
+follow the Raven
+Following the Raven.
+> 
+>>>>> log 2
+log 2
+* Morning watch (06:57)  The frigate's signal is No. 158, weigh.
+  Morning watch (07:04)  Following the Raven.
+> 
+>>>>> the ground tackle
+the ground tackle
+  Morning watch (07:04)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+> 
+>>>>> follow the ship
+follow the ship
+Following the Amazon.
+> 
+>>>>> (steering for the Raven till within 5 cables)
+a sail in sight
+  Morning watch (07:04)  A sail in sight: in sight: The Torbay pilot's cutter on the starboard quarter, bearing N by E, distant a mile, standing to the northward (NNE), under plain sail.
+> tick 180
+  Morning watch (07:07)  Rolling easily.
+  Morning watch (07:07)  The glass on the cutter on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+Advanced 180 ticks to Morning watch (07:07).
+> a sail in sight
+  Morning watch (07:07)  A sail in sight: in sight: A cutter standing out from the land on the starboard quarter, bearing N by E, distant a mile, standing to the north-westward (NW), under plain sail.
+> tick 180
+Advanced 180 ticks to Morning watch (07:10).
+> a sail in sight
+  Morning watch (07:10)  A sail in sight: in sight: A cutter standing out from the land on the starboard quarter, bearing N by E, distant a mile, standing to the westward (W by S), under plain sail.
+> tick 180
+  Morning watch (07:13)  The glass on the cutter on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+Advanced 180 ticks to Morning watch (07:13).
+> a sail in sight
+  Morning watch (07:13)  A sail in sight: in sight: A cutter standing out from the land on the starboard quarter, bearing NNE, distant two miles, standing to the northward (N), under plain sail.
+> tick 180
+* Morning watch (07:15)  Land ahead, fine on the larboard bow, seven cables: she is standing into it.
+  Morning watch (07:15)  The cutter on the starboard quarter is out of sight.
+Advanced 180 ticks to Morning watch (07:16).
+> a sail in sight
+  Morning watch (07:16)  A sail in sight: not in sight.
+> tick 180
+  Morning watch (07:16)  A gust: 16 knots, the mean 13.
+  Morning watch (07:16)  Leeway 4° to larboard.
+Advanced 180 ticks to Morning watch (07:19).
+> a sail in sight
+  Morning watch (07:19)  A sail in sight: not in sight.
+> tick 180
+  Morning watch (07:20)  The Start bearing SSW, distant three leagues.
+! Morning watch (07:21)  Land close ahead, fine on the starboard bow, three cables! She will be on it in three minutes.
+Advanced 180 ticks to Morning watch (07:22).
+> a sail in sight
+  Morning watch (07:22)  A sail in sight: not in sight.
+> tick 180
+! Morning watch (07:23)  She has taken the ground forward: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at five knots and a half, heeling 4 degrees, the tide falling.
+* Morning watch (07:23)  The carpenter reports her strained on the ground and making water.
+* Morning watch (07:23)  She took the ground on the ebb: she will not float before the flood, and the master makes it half past five in the evening by the epitome.
+  Morning watch (07:24)  A gust: 17 knots, the mean 14.
+Advanced 180 ticks to Morning watch (07:25).
+> a sail in sight
+  Morning watch (07:25)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:28).
+> a sail in sight
+  Morning watch (07:28)  A sail in sight: not in sight.
+> tick 180
+  Morning watch (07:29)  A gust: 19 knots, the mean 15.
+  Morning watch, 7 bells (07:30)  7 bells.
+Advanced 180 ticks to Morning watch (07:31).
+> a sail in sight
+  Morning watch (07:31)  A sail in sight: not in sight.
+> tick 180
+  Morning watch (07:32)  A gust: 19 knots, the mean 15.
+Advanced 180 ticks to Morning watch (07:34).
+> a sail in sight
+  Morning watch (07:34)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:37).
+> a sail in sight
+  Morning watch (07:37)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:40).
+> a sail in sight
+  Morning watch (07:40)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:43).
+> a sail in sight
+  Morning watch (07:43)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:46).
+> a sail in sight
+  Morning watch (07:46)  A sail in sight: not in sight.
+> tick 180
+  Morning watch (07:49)  She is easy in it.
+Advanced 180 ticks to Morning watch (07:49).
+> a sail in sight
+  Morning watch (07:49)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:52).
+> a sail in sight
+  Morning watch (07:52)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:55).
+> a sail in sight
+  Morning watch (07:55)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Morning watch (07:58).
+> a sail in sight
+  Morning watch (07:58)  A sail in sight: not in sight.
+> tick 180
+  Forenoon watch, 8 bells (08:00)  Clear, fine; the glass 30.20, steady since the morning watch; a moderate sea, easy.
+  Forenoon watch, 8 bells (08:00)  Eight bells. The starboard watch relieved the deck.
+  Forenoon watch, 8 bells (08:00)  8 bells.
+  Forenoon watch (08:00)  A gust: 16 knots, the mean 14.
+Advanced 180 ticks to Forenoon watch (08:01).
+> a sail in sight
+  Forenoon watch (08:01)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Forenoon watch (08:04).
+> a sail in sight
+  Forenoon watch (08:04)  A sail in sight: not in sight.
+> tick 180
+  Forenoon watch (08:06)  Rolling easily.
+Advanced 180 ticks to Forenoon watch (08:07).
+> a sail in sight
+  Forenoon watch (08:07)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Forenoon watch (08:10).
+> a sail in sight
+  Forenoon watch (08:10)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Forenoon watch (08:13).
+> a sail in sight
+  Forenoon watch (08:13)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Forenoon watch (08:16).
+> a sail in sight
+  Forenoon watch (08:16)  A sail in sight: not in sight.
+> tick 180
+Advanced 180 ticks to Forenoon watch (08:19).
+> 
+>>>>> 120
+tick 120
+Advanced 120 ticks to Forenoon watch (08:21).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Forenoon watch (08:21)  A sail in sight: not in sight.
+> 
+>>>>> follow the Raven
+follow the Raven
+Following the Raven.
+> 
+>>>>> log 6
+log 6
+  Morning watch (06:44)  The cutter on the starboard bow, bearing N by E, is the Torbay pilot's cutter, standing to the westward (W by S), under plain sail; British colours, the red ensign.
+  Morning watch (06:56)  The frigate makes a signal: three flags at the main.
+* Morning watch (06:57)  The frigate's signal is No. 158, weigh.
+  Morning watch (07:04)  Following the Raven.
+  Morning watch (07:04)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+  Forenoon watch (08:21)  Following the Raven.
+> 
+>>>>> the ground tackle
+the ground tackle
+  Forenoon watch (08:21)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+> 
+>>>>> the sails
+the sails
+  Forenoon watch (08:21)  The sails: the main sail furled; the main gaff topsail furled; the square sail furled; the topsail furled; the topgallant furled; the fore staysail furled; the jib furled.
+> 
+>>>>> follow the ship
+follow the ship
+Following the Amazon.
+> 
+>>>>> 900
+tick 900
+  Forenoon watch (08:25)  A gust: 15 knots, the mean 12.
+  Forenoon watch (08:28)  A gust: 15 knots, the mean 12.
+  Forenoon watch, 1 bell (08:30)  1 bell.
+  Forenoon watch (08:32)  A gust: 16 knots, the mean 13.
+Advanced 900 ticks to Forenoon watch (08:36).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Forenoon watch (08:36)  A sail in sight: not in sight.
+> 
+>>>>> follow the Raven
+follow the Raven
+Following the Raven.
+> 
+>>>>> the ground tackle
+the ground tackle
+  Forenoon watch (08:36)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+> 
+>>>>> the sails
+the sails
+  Forenoon watch (08:36)  The sails: the main sail furled; the main gaff topsail furled; the square sail furled; the topsail furled; the topgallant furled; the fore staysail furled; the jib furled.
+> 
+>>>>> log 8
+log 8
+  Morning watch (07:04)  Following the Raven.
+  Morning watch (07:04)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+  Forenoon watch (08:21)  Following the Raven.
+  Forenoon watch (08:21)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+  Forenoon watch (08:21)  The sails: the main sail furled; the main gaff topsail furled; the square sail furled; the topsail furled; the topgallant furled; the fore staysail furled; the jib furled.
+  Forenoon watch (08:36)  Following the Raven.
+  Forenoon watch (08:36)  The best bower, 4 cwt, 240 fathoms of 9.5-inch cable: down, 46 fathoms out.
+The small bower, 4 cwt, 120 fathoms of 9.5-inch cable: at the bows.
+The kedge, 1 cwt, 120 fathoms of 5-inch cable: at the bows.
+  Forenoon watch (08:36)  The sails: the main sail furled; the main gaff topsail furled; the square sail furled; the topsail furled; the topgallant furled; the fore staysail furled; the jib furled.
+> quit

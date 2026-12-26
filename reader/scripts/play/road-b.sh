@@ -1,0 +1,3 @@
+cd $S/$1; ulimit -v 4000000; P="timeout 1500 $S/venv/bin/python $S/pl/play2.py"
+$P $S/pl/near1.yaml $S/pl/roadB2.$1 --follow -- 120 "make the signal to weigh" 60 "weigh" 1800 "follow the Raven" "the ground tackle" "follow the ship" "set plain sail" "steer 34" 2400 "follow the Raven" "log 2" "follow the ship" "wear ship" 480 "!close 20 15" "make the signal to anchor" 420 "bearing of the Raven" "a sail in sight" "follow the Raven" "log 2" "follow the ship" "!close 5 25" 60 "a sail in sight" "follow the Raven" "log 6" "the ground tackle" "the sails" "the position" "follow the ship" 900 "a sail in sight" "follow the Raven" "the ground tackle" "the sails" "the position" "log 5"
+echo done > $S/pl/r5.$1.done

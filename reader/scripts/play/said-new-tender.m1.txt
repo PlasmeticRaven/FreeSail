@@ -1,0 +1,127 @@
+hold
+
+>>>>> 1800
+tick 1800
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: at anchor.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> hold
+Clock held.
+> tick 1800
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, at anchor; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+  Morning watch (05:09)  Pitching a little.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 1800 ticks to Morning watch, 3 bells (05:30).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch, 3 bells (05:30)  A sail in sight: in sight: the Raven, a cutter abeam to starboard, bearing NE by N, distant two cables, at anchor.
+> 
+>>>>> 1800
+tick 1800
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+* Morning watch (05:59)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+Advanced 1800 ticks to Morning watch, 4 bells (06:00).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch, 4 bells (06:00)  A sail in sight: in sight: the Raven, a cutter abeam to starboard, bearing NE by N, distant two cables, at anchor.
+> 
+>>>>> make the signal to weigh
+make the signal to weigh
+  Morning watch, 4 bells (06:00)  Order: make the signal to weigh.
+  Morning watch, 4 bells (06:00)  Bend on the signal: No. 158, weigh (No. 158, weigh, the British numerary book; a minute to run it up).
+> 
+>>>>> 900
+tick 900
+  Morning watch (06:00)  Bend on the signal: No. 158, weigh.
+* Morning watch (06:01)  The signal is up: No. 158, weigh.
+  Morning watch (06:04)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+* Morning watch (06:04)  The cutter hoists the answering pendant.
+Advanced 900 ticks to Morning watch (06:15).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch (06:15)  A sail in sight: in sight: the Raven, a cutter on the starboard quarter, bearing E, distant three cables, lying to.
+> 
+>>>>> weigh
+weigh
+  Morning watch (06:15)  Order: weigh.
+> 
+>>>>> 1800
+tick 1800
+* Morning watch (06:15)  All hands! (to weigh anchor)
+  Morning watch (06:15)  All hands up anchor! Man the bars; heave round.
+  Morning watch (06:16)  All hands on deck.
+  Morning watch (06:18)  The messenger passed, the bars shipped and swiftered; heave round!
+  Morning watch (06:25)  The cable is up and down.
+* Morning watch (06:26)  The best bower is aweigh.
+  Morning watch (06:27)  The best bower up to the bows; avast heaving, pawl the capstan. Hook the cat.
+  Morning watch, 5 bells (06:30)  5 bells.
+* Morning watch (06:32)  The Berry Head bearing SSE, steady and closing: distant five cables.
+* Morning watch (06:33)  The best bower catted and fished; she is under way.
+  Morning watch (06:33)  Piped down; the larboard watch has the deck.
+* Morning watch (06:35)  Land right astern, four cables: she is setting down on it.
+! Morning watch (06:43)  Land close right astern, a cable! She will be on it in three minutes.
+Advanced 1800 ticks to Morning watch (06:45).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch (06:45)  A sail in sight: in sight: the Raven, a cutter abeam to starboard, bearing ENE, distant six cables, lying to.
+> 
+>>>>> make the signal to anchor
+make the signal to anchor
+  Morning watch (06:45)  Order: make the signal to anchor.
+  Morning watch (06:45)  Bend on the signal: No. 157, anchor (No. 157, anchor, the British numerary book; a minute to run it up).
+> 
+>>>>> 900
+tick 900
+  Morning watch (06:45)  Bend on the signal: No. 157, anchor.
+* Morning watch (06:46)  The signal is up: No. 157, anchor.
+! Morning watch (06:46)  She has taken the ground aft, on mud and clay: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at two knots and a half, heeling 0 degrees, the tide falling.
+* Morning watch (06:46)  She took the ground on the ebb: she will not float before the flood, and the master makes it half past five in the evening by the epitome.
+  Morning watch (06:48)  The glass on the cutter abeam to starboard: at anchor.
+* Morning watch (06:49)  The cutter hoists the answering pendant.
+  Morning watch (06:51)  A gust: 17 knots, the mean 13.
+  Morning watch (06:52)  A gust: 17 knots, the mean 14.
+  Morning watch (06:59)  A gust: 16 knots, the mean 14.
+  Morning watch, 6 bells (07:00)  Clear, fine; the glass 30.19; a moderate sea, pitching a little.
+  Morning watch, 6 bells (07:00)  6 bells.
+Advanced 900 ticks to Morning watch, 6 bells (07:00).
+> 
+>>>>> a sail in sight
+a sail in sight
+  Morning watch, 6 bells (07:00)  A sail in sight: in sight: the Raven, a cutter abeam to starboard, bearing ENE, distant six cables, at anchor.
+> quit
