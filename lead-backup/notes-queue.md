@@ -4532,3 +4532,9 @@ Run 336: Linux 4 green; Win 1, 2 red by the one kept-seat test only; Win 3 runni
 Nudge 777 pushed. NEXT NUDGE 778. NEXT FAULT 482. NEXT TRUTH 7-1151.
 OWNER (about 09:08) verbatim on a no in a conversation whose seat is given up: "...Overall, I don't mind the current sentences being given and the behavior remaining the same in this situation." (whole in 261 + owner's words bullet) -> behaviour stays; SEAT_GONE_WORDS + NO_ANSWER_TAKEN_WORDS APPROVED; my must (bridge's untrue line) stands. Told 148 + door's reader 09:11. LESSON: an edge case of this size: rule and tell, don't ask. Fault 481 (exit token read as a no while discussed) numbered, later.
 151: road A design answered 09:10 (yes, six changes). OWED TO OWNER: the two model-facing sentences for A (RELEASE_ASKED_WORDS revised by builder, RELEASED_ON_PAROLE_WORDS) -> show when the builder sends the revised one. Rover's landing place: builder to read.
+
+== 26 Dec 09:15 UTC ==
+Nudge 778 pushed. NEXT NUDGE 779. NEXT FAULT 485. NEXT TRUTH 7-1151.
+148: e5a0f3dc (bridge's sentence mended). Door's reader N1 (token/opt_out/no dropped; heard at 51448efb) -> I RULED the small mend in (09:15) despite owner's "don't mind behaviour remaining": TOLD OWNER (mine to overrule). One commit above e5a0f3dc to come -> send its hash to door's reader. 148 takes trunk in before naming (mcp_server.py is 152's too).
+134: Lipari brig accepted (said in naming); 482 (heave-to waits behind sail-setting/bracing; owner's note 20) built with 147's wider mend after its three; 483 Rattler chases own prize; 404 b99d9011 one of three jobs green.
+484: get_brief again after seat gone.
