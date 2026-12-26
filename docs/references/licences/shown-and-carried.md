@@ -85,15 +85,13 @@ rests on it. A test (`tests/test_credits.py`) holds both against the data itself
 **The scans of period works are on the list too.** The works are out of copyright by their age, and
 only figures and words are read from them; no image is held. It is the terms of whoever put the scan
 up that are unclear for a game, or open for a use that is not commercial. The test above does not
-read these five rows.
+read these three rows.
 
 | The scans | their terms | what rests on them |
 |---|---|---|
 | the Internet Archive, for the scans of period works | unclear for a game: access is "for scholarship and research purposes only" (`scans-read.md`) | the period charts and pilots read there, all out of copyright by their age; which, is in `docs/references/Charts.md` and `scans-read.md` |
 | of these, the Archive's own scan of Greenvile Collins, *Great Britain's Coasting Pilot*, 1693 (`bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693`) | unclear, as the row above: the item names no licence and no rights holder | the soundings of eleven rivers and pools at Falmouth and Plymouth, the flat under Pendennis, the foreshore of the Royal William Yard (`data/charts/overrides/channel-west/falmouth-helford.yaml` and `plymouth-cawsand.yaml`), the soundings of the Dart (`data/charts/overrides/channel-mid/dartmouth-torbay.yaml`), and fifteen of the named waters' bands (`tools/chart_waters.yaml`) |
 | the David Rumsey Map Collection's scans of Bellin, at the Internet Archive and on the collection's own pages: 1764 (Rumsey 6903.538, the Isle of Bas; 6903.359, Plymouth; 6903.572, the Charente) and 1773 (12066.036, the coast about Brest) | open for a use that is not commercial: CC BY-NC-SA 3.0, the credit asked for; "contact ... for commercial use" (`scans-read.md`, which has the collection's other, wider words) | the depths of Roscoff's patches, the marks of the channel of Bas and their names (`roscoff.yaml`, `features/channel-west.yaml`); the Penfeld, the Aulne, the shore of St Marc and Île Longue's outline, 27 points read off by hand (`brest-iroise.yaml`, `data/charts/ground/channel-west.yaml`); the road of Aix's three depths (`overrides/biscay-north/aix-basque-roads.yaml`); of Plymouth's, nothing |
-| Google's scan of Harvard's copy of the *Ordnance Instructions for the United States Navy*, 1860, at the Internet Archive (`ordnanceinstruc00ordngoog`) | the work is free; Google's front page asks for a use of its files that is not commercial (`gunnery-works.md`) | the limits set to double shot, with Douglas's (`freesail/combat/shot.py`); figures alone, no file kept |
-| the Bavarian State Library's scan of Jeffers, *Naval Gunnery*, 1850 (`bsb11765869`) | the work is free; the digital copy is for a use that is not commercial (`gunnery-works.md`) | two mentions in support of double shot's figures (`freesail/combat/shot.py`); no figure rests on it alone, and no file is kept |
 
 What would take the place of eOceanic's levels and of Puertos del Estado's from open sources is
 worked out in `docs/design/Report-Package147.md`, "Fault 179's measure".

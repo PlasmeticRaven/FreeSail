@@ -598,6 +598,13 @@ HEAD_SAYS = (
 )
 
 
+# carried fault 356: what her file gained, the sentence in the mast's note and the mast's own key
+LOOKOUT_SAYS = (
+    " Her lookout stands at the hounds, where her shrouds end (judgement).",
+    "  lookout_m: 10.1\n",
+)
+
+
 def test_her_file_but_for_her_lines_is_what_it_was_against_git(raw):
     """A diff of her file against the commit before her lines: `hull.profile` added last of the
     hull's keys, with its notes, and not a byte else (Build-Ships.md §5.0 principle 8, §5.6). SW-4,
@@ -625,6 +632,12 @@ def test_her_file_but_for_her_lines_is_what_it_was_against_git(raw):
     assert (words.pop("fit"), words.pop("roles")) == ("unarmed", ["fisherman"])
     # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
     assert (before["hull"].get("helm"), after["hull"].pop("helm", None)) == HELM_A3
+    # package 135 (carried fault 356), old beside new: what her lookout stands on, one key of her
+    # mast's, which the lookout and the view from the masthead read alone, taken out here only
+    (was_mast,), (mast,) = (
+        [s for s in d["spars"] if s["id"] == "main.mast"] for d in (before, after)
+    )
+    assert (was_mast.get("lookout_m"), mast.pop("lookout_m", None)) == (None, 10.1)
     assert after == before
     assert list(after) == list(before)
     # and in her text the same three, the bill and the armament between her people and her hold
@@ -641,6 +654,10 @@ def test_her_file_but_for_her_lines_is_what_it_was_against_git(raw):
     # package 90, A3: her helm's two lines, the note and the key, just before her lines
     assert now.count(HELM_A3_LINES) == 1 and now.index(HELM_A3_LINES) < now.index("  # Her lines")
     now = now.replace(HELM_A3_LINES, "")
+    # package 135: her lookout's key, and its sentence in the mast's note
+    for said in LOOKOUT_SAYS:
+        assert now.count(said) == 1, said
+        now = now.replace(said, "")
     start = now.index("  # Her lines, drawn only")
     end = now.index("spars:\n", start)
     assert now[:start] + now[end:] == was

@@ -81,6 +81,7 @@
       <div class="form-actions"><button id="btn-b-all" type="button">see all the games</button></div>
     </div>
     <p id="b-words" class="words" hidden></p>
+    <div class="form-actions"><button id="btn-b-sure" type="button" hidden>begin it, losing what is not saved</button></div>
   </div>
 </section>
 
@@ -142,6 +143,7 @@
       <label class="check wide from from-scenario"><input id="s-tests" type="checkbox"> show the scenarios kept for tests and gates</label>
     </form>
     <pre id="start-words" class="words" hidden></pre>
+    <div class="form-actions"><button id="btn-start-sure" type="button" hidden>start it, losing what is not saved</button></div>
   </div>
 </section>
 
@@ -437,7 +439,8 @@
         <label class="wide">The desktop client's file <input data-set="places.desktop_config" type="text"></label>
       </fieldset>
       <fieldset class="wide" id="st-view"><legend>The new view of the ship</legend>
-        <p class="note wide">Each part the new view draws, on or off (the view is behind its tester's key until it is made the default). A switch in the page's address wins over its setting for that page. A part not yet built is kept here, and drawn as set when it is built. With the guns' flashes or the smoke off, the fixed view still shows the older drawn smoke of today's view beneath it, and the orbit shows none: off is the new view's own drawing left out, not every flash and puff.</p>
+        <p class="note wide">The new view itself, and each part it draws, on or off. With the first box unticked the game's page opens in the plain drawing of her; ?view=plain at the end of the page's address does it for that page alone. A switch in the address wins over its setting for that page. With the guns' flashes or the smoke off, the fixed view still shows the older drawn smoke of the plain view beneath it, and the orbit shows none: off is the new view's own drawing left out, not every flash and puff.</p>
+        <label class="check"><input data-set="view.new_view" type="checkbox"> the new view</label>
         <label class="check"><input data-set="view.light" type="checkbox"> the light</label>
         <label class="check"><input data-set="view.shadows" type="checkbox"> the shadows</label>
         <label class="check"><input data-set="view.lanterns" type="checkbox"> her lanterns</label>
@@ -466,6 +469,7 @@
         <label>Model's exact name <input data-set="doors.claude.model" type="text" placeholder="exactly as the program reports it"></label>
         <label>Reasoning effort <input data-set="doors.claude.effort" type="text" placeholder="medium"></label>
         <label class="wide">Claude Code executable <input data-set="doors.claude.executable" type="text" placeholder="optional full path to the program"></label>
+        <label class="check wide"><input data-set="doors.claude.director_seats" type="checkbox"> the director may start seats through this door, within the scenario's grant</label>
         <p class="note wide">For your own play, on your own subscription: sign the Claude Code program in yourself, in a terminal; the harbour handles no key and no sign-in. It starts your own program for one station and admits the session only when the program's own first report shows no tools but the game's (and the program's own way to end the conversation), no key, and no add-ons but the program's own built-in parts. This project has not run the program: watch your first session's pane.</p>
       </fieldset>
       <fieldset class="wide"><legend>The API door</legend>

@@ -41,7 +41,7 @@ The gun deck's orders are of two kinds. The standing intentions the battery keep
 | Order | What it sets |
 |---|---|
 | `engage her to starboard` / `engage the brig to larboard` / `engage on both sides` | the mark and the side; 'her' is the nearest enemy who may be fought (not struck, nobody's prize); with none in sight the order is refused, and a sail named is engaged as named; once her own colours are struck it is refused |
-| `load with round shot` / `chain` / `grape` / `double` / `a blank cartridge` | the charge the guns take from now (a loaded gun keeps its charge until fired; a swivel takes round or grape); `double shot the guns` is the same as `load with double shot` ("Double shot", below) |
+| `load with round shot` / `chain` / `grape` / `double` / `a blank cartridge` | the charge the guns take from now (a loaded gun keeps its charge until fired; a swivel takes round or grape) |
 | `aim at her hull` / `her rigging` / `between wind and water` | the aim's doctrine: where the hits are allotted |
 | `fire as they bear` / `fire by divisions` / `hold your fire` | the firing's doctrine: each gun as it is loaded and bears (the period's independent fire); the forward and the after division by turns; no gun but by name or at the word |
 | `fire on the up roll` / `fire on the down roll` | the gun captain's moment: the up-roll for the rigging, the down-roll for the hull |
@@ -72,21 +72,11 @@ Each shot is laid for the range by its gun captain, the quoin answering only so 
 
 The minute's line of your own fire is notable (marked `*`) when a shot struck her or when it opened the fire on her, and routine when the minute's shot all fell short, over or wide; the line of shot that struck you is notable, and urgent (`!`) when it killed a man or carried away a spar or the helm. So a station standing by until *a notable event* in action is woken for what matters, a hit, a strike, a change of state, and not for every discharge at the clock's pace; at quarters the trimmers' bracing yard by yard is routine too, and a trim's one line for all the yards notable as ever.
 
-### Double shot
-
-`double shot the guns` has two round shot loaded on each cartridge. The two leave the gun the slower, so that they carry eight tenths as far; they part as they go; and each strikes or misses by itself. Within pistol shot nearly all of both go home, and a broadside so loaded does near twice the work of one of round shot on her hull and her people. A little further off the second ball only spoils the first: a long 18-pounder does better with one ball beyond some 260 yards, a long 6-pounder beyond some 200, and a 32-pounder carronade, which was never made for it, beyond some 120. Past two cables double shot is shot thrown away, and beyond eight tenths of a gun's random shot it all falls short; the guns fire it all the same, so load with round shot in time. It costs two shot from the locker a round, and the loading is a little the slower. The Admiralty would have it "restrained as much as possible"; the time for it was the first broadside, loaded at leisure and kept for close action. The log says it by its name:
-
-```
-* Forenoon watch (10:04)  Three guns double-shotted at a cutter: four shot struck her and two wide.
-```
-
-Where the locker has not two round shot a gun left, the guns take one and the gunner says so.
-
 `the enemy` reads the mark in the lookout's words with her range in cables by his estimate; `the range` compares in the standing dialect (`when the range is under 2 cables then fire as they bear`).
 
 ## The damage
 
-No second model of the ship exists for the fight. A hit is a change of state the game already has: a line shot away comes down as a parted line does, a spar shot away is cleared as a wreck is, a sail holed draws the less, a gun dismounted is out of the bill, the wheel shot away (or the tiller, in a hull steered by one) loses you the helm until the relieving tackles are rove, a shot hole is written with its place against the waterline for the well to read when the water comes (chapter 25), and the men at the part struck are killed and wounded in the muster, off the bill: a shot aloft or across the deck finds those who are on deck, and one into the hull or between wind and water those who are below, the likelier the nearer they stand to it (chapter 25). The carpenter's and the boatswain's report:
+No second model of the ship exists for the fight. A hit is a change of state the game already has: a line shot away comes down as a parted line does, a spar shot away is cleared as a wreck is, a sail holed draws the less, a gun dismounted is out of the bill, the wheel shot away (or the tiller, in a hull steered by one) loses you the helm until the relieving tackles are rove, a shot hole is written with its place against the waterline for the well to read when the water comes (chapter 25), and the men at the part struck are killed and wounded in the muster, off the bill. The carpenter's and the boatswain's report:
 
 ```
 the damage
@@ -124,7 +114,7 @@ What follows the colours down (possession taken, the prize crew, the prisoners) 
 
 ## The first action
 
-`data/scenarios/first-action.yaml`: the King's cutter *Sherbourne* cruising off the Lizard on a June forenoon, the French privateer cutter *Renard* a mile and a half to the south-east. Played by the rules captains alone at seed 1, the privateer opens at long shot at 10:12; the King's cutter closes, returns her fire at 10:17, and the colours come down at 11:53 with four of thirty hurt, a gun dismounted and six shot holes. At seed 7, the file's own, neither has struck by five in the afternoon, and the King's cutter has lost her topmast. At a cable the same two cutters settle it in three minutes. Nothing pre-defines which: the range the captains keep decides it, and the seed.
+`data/scenarios/first-action.yaml`: the King's cutter *Sherbourne* cruising off the Lizard on a June forenoon, the French privateer cutter *Renard* a mile and a half to the south-east. Played by the rules captains alone at seed 7, the privateer engages at 10:07 and opens at long shot at 10:13; the King's cutter closes, returns her fire, and the colours come down at 11:43 with four of thirty hurt and seven shot holes. At a cable the same two cutters settle it in three minutes. Nothing pre-defines which: the range the captains keep decides it, and the seed.
 
 ## Practice at the great guns
 
@@ -176,4 +166,4 @@ The gunner fills no more cartridges until he is ordered; the magazine shut.
 
 ## Where to read more
 
-Douglas, *A Treatise on Naval Gunnery* (1820; the second edition of 1829 for double shot), for the exercise of the guns and the effect of shot; the Admiralty's Regulations (1808 printing, appendix No. 29) on two shot to a round; Lavery, *The Arming and Fitting of English Ships of War*, for the guns and their carriages; the Establishments and Winfield for what each class carried; Falconer for the words; every figure is in the files with its source or marked judgement.
+Douglas, *A Treatise on Naval Gunnery* (1820), for the exercise of the guns and the effect of shot; Lavery, *The Arming and Fitting of English Ships of War*, for the guns and their carriages; the Establishments and Winfield for what each class carried; Falconer for the words; every figure is in the files with its source or marked judgement.

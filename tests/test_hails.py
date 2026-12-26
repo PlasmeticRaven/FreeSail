@@ -1173,7 +1173,8 @@ def test_a_visitor_who_stands_down_leaves_his_ship_to_her_book_and_himself_to_th
 
 
 def test_a_captain_in_his_own_manned_boat_has_left_his_ship_to_answer_for_herself(ships):
-    """The boat is a hull of her own while she is manned, and he a visitor's station in her."""
+    """The boat is a hull of her own while she is manned, and he in her, away from his ship: her
+    commander since carried fault 167's mend (old: "and he a visitor's station in her")."""
     w, v = scene(ships)
     go = reply("", call("submit_order", text="go to the boat"), call("stand_by", until="a glass"))
     h = seat_nancy(w, captain, once(go))

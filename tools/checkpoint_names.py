@@ -766,7 +766,6 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.combat.action._LazyStream",
         "freesail.combat.far.FarShip",
         "freesail.combat.far.Round",
-        "freesail.combat.places.Place",
         "freesail.combat.shot.Ballistics",
         "freesail.core.moon.Moon",
         "freesail.evolutions.expr.Env",

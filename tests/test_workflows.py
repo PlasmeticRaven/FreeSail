@@ -9,6 +9,7 @@ files call. The runs that showed them on the runners are named in the package's 
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -31,15 +32,25 @@ def _workflow(name: str) -> dict:
 
 def _holds(condition: str, event: str, ref: str = "", **inputs: bool) -> bool:
     """A job's `if:` worked for one event, by the expression's own words: `&&`, `||`, `!`,
-    `==`, `startsWith`, and the names `github.event_name`, `github.ref`, `inputs.<name>`
+    `==`, `!=`, `startsWith`, and the names `github.event_name`, `github.ref`, `inputs.<name>`
     (an input not given at the event is empty, which is false)."""
     words = " ".join(condition.split())
     words = re.sub(r"inputs\.(\w+)", lambda m: repr(bool(inputs.get(m.group(1), False))), words)
     words = words.replace("github.event_name", repr(event)).replace("github.ref", repr(ref))
     words = words.replace("&&", " and ").replace("||", " or ")
     words = re.sub(r"!(?!=)", " not ", words)
-    assert re.fullmatch(r"[\w\s'\"()/.,=-]+", words), words  # nothing else is in it
+    assert re.fullmatch(r"[\w\s'\"()/.,=!-]+", words), words  # nothing else is in it
     return bool(eval(words, {"__builtins__": {}}, {"startsWith": str.startswith}))  # noqa: S307
+
+
+def _systems(expression: str, event: str, **inputs: bool) -> list[str]:
+    """The systems of a matrix whose `os` is `<condition> && fromJSON('[...]')`, one after
+    another with `||`, the last without a condition: the first whose condition holds."""
+    inside = expression.strip().removeprefix("${{").removesuffix("}}")
+    for m in re.finditer(r"(?:(.*?) && )?fromJSON\('(\[.*?\])'\)(?: \|\| |\s*$)", inside):
+        if m[1] is None or _holds(m[1], event, **inputs):
+            return json.loads(m[2])
+    raise AssertionError(expression)
 
 
 def _matches(pattern: str, branch: str) -> bool:
@@ -238,20 +249,76 @@ def test_the_whole_suite_runs_the_windows_fast_tier_at_a_dispatch_unless_switche
     condition = whole["jobs"]["windows-fast"]["if"]
     assert _holds(condition, "workflow_dispatch", windows_fast=True)
     assert not _holds(condition, "workflow_dispatch", windows_fast=False)
-    assert not _holds(condition, "schedule")  # the Saturday run is as it was
+    assert not _holds(condition, "schedule")  # the daily run is the slow shards'
     # with the slow shards on Windows too, they run both tiers there: the fast tier is
     # not run a second time
     assert not _holds(condition, "workflow_dispatch", windows_fast=True, windows=True)
     assert not _holds(condition, "workflow_dispatch", windows_fast=False, windows=True)
-    # what was there is untouched: the slow shards' Windows switch, off by default, the
-    # schedule, and the six shards' systems by the event
     assert asked["windows"]["type"] == "boolean" and asked["windows"]["default"] is False
-    assert whole["on"]["schedule"] == [{"cron": "41 2 * * 6"}]
     slow = whole["jobs"]["slow"]
     assert slow["strategy"]["matrix"]["shard"] == [0, 1, 2, 3, 4, 5]
-    assert slow["strategy"]["matrix"]["os"] == (
-        "${{ github.event_name == 'schedule' && fromJSON('[\"windows-latest\"]') || "
-        'inputs.windows && fromJSON(\'["ubuntu-24.04", "windows-latest"]\') || '
-        "fromJSON('[\"ubuntu-24.04\"]') }}"
-    )
-    assert "if" not in slow
+
+
+LINUX, WINDOWS = "ubuntu-24.04", "windows-latest"
+
+
+@pytest.mark.parametrize(
+    "event, inputs, systems, linux_jobs, windows_fast",
+    [
+        # as it was: a dispatch as the boxes stand, with the Windows shards, without any Windows
+        ("workflow_dispatch", {"windows_fast": True}, [LINUX], True, True),
+        (
+            "workflow_dispatch",
+            {"windows": True, "windows_fast": True},
+            [LINUX, WINDOWS],
+            True,
+            False,
+        ),
+        ("workflow_dispatch", {}, [LINUX], True, False),
+        # Windows alone, on any version: its six shards and its pace tests, and nothing of Linux
+        ("workflow_dispatch", {"linux": False, "windows": True}, [WINDOWS], False, False),
+        (
+            "workflow_dispatch",
+            {"linux": False, "windows": True, "windows_fast": True},
+            [WINDOWS],
+            False,
+            False,
+        ),
+        # and its fast tier alone; and nothing at all
+        ("workflow_dispatch", {"linux": False, "windows_fast": True}, [], False, True),
+        ("workflow_dispatch", {"linux": False}, [], False, False),
+        # the schedule, which gives no input
+        ("schedule", {"linux": False}, [WINDOWS], False, False),
+    ],
+)
+def test_the_whole_suite_runs_on_the_systems_it_is_asked_for(
+    event, inputs, systems, linux_jobs, windows_fast
+):
+    """The owner's word of 2026-12-26 (docs/gates/README.md, rule 11): the Windows shards by
+    themselves at a dispatch, and every day."""
+    jobs = _workflow("whole-suite.yml")["jobs"]
+    assert set(jobs) == {"lint", "windows-fast", "slow", "browser", "pace"}
+    inputs = {"linux": True, **inputs}
+    for name in ("lint", "browser"):
+        assert jobs[name]["runs-on"] == LINUX
+        assert _holds(jobs[name]["if"], event, **inputs) is linux_jobs, name
+    assert _holds(jobs["windows-fast"]["if"], event, **inputs) is windows_fast
+    for name in ("slow", "pace"):
+        # (`always()`: the pace tests run after a red shard too, and not where no shard was asked)
+        condition = jobs[name]["if"].replace("always() && ", "")
+        assert _holds(condition, event, **inputs) is bool(systems), name
+        if systems:
+            assert _systems(jobs[name]["strategy"]["matrix"]["os"], event, **inputs) == systems
+    assert "always()" in jobs["pace"]["if"] and "always()" not in jobs["slow"]["if"]
+
+
+def test_the_whole_suites_schedule_is_daily_and_its_linux_switch_is_on():
+    whole = _workflow("whole-suite.yml")
+    assert whole["on"]["schedule"] == [{"cron": "41 2 * * *"}]
+    linux = whole["on"]["workflow_dispatch"]["inputs"]["linux"]
+    assert linux["type"] == "boolean" and linux["default"] is True
+    # a run of Windows alone and a stage's own run on one branch: neither ends the other
+    group = whole["concurrency"]["group"]
+    apart = group.split("${{")[-1].split("}}")[0].removesuffix("&& '-windows' || '' ")
+    assert _holds(apart, "workflow_dispatch", linux=False)
+    assert not _holds(apart, "workflow_dispatch", linux=True) and not _holds(apart, "schedule")
