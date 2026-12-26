@@ -4494,3 +4494,8 @@ Places 8d12cb74a (claude/pkg-135-places; not named): delta 6ba57cb6..01522a83b -
 OWNER ASKED: prisoner's words (151) - no answer yet.
 Push checks read: 854cb795's 51906126305 green (4,198/4,323/5,056). Still queued/running: e6c9b3d4 51917099446, 6c70d597 51907688771, a5a8b6ee 51912109361, 2f556582 51919113493, a26241ad 51913620716 (dispatch w/ Windows), ca2cb4058 51920775242 -> READ WHEN ENDED.
 AFTER MERGE OF STAGE 5: tell 151 (join w/ trunk: acts.py named_now inside passing_over), 152 (one test: kept seat let go in a boat), 138 (re-tip), owner; read trunk check.
+
+== 26 Dec 08:40 UTC ==
+Nudge 771 pushed (9815820cb). NEXT NUDGE 772. NEXT FAULT 479.
+138 (08:40): stands.Stand in LEFT_OFF (8d12cb74a): YES IT IS RIGHT. Read: made only in stands.where / stands.players; two callers (api/queries.py l.282; ship_view in agents/tools.py) turn it at once into a plain dict; nothing keeps/caches. Tried on 8d12cb74a (tender.yaml, stand-in painter from the deck, no model): snapshot + stations' picture with player on quarterdeck, tops, cabin, galley, and lookout's from masthead; walk ~90,000 objects no Stand; checkpoint named nothing of world.stands; opened again same log digest. NOT tried: real browser picture; a model's station seated. TO RECORD in 278 with the next nudge.
+151 boat piece passed by both readers (told 08:38). 148 has two musts (told 08:38). Run 337 queued at 08:38.
