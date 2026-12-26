@@ -19191,3 +19191,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **FOR LATER, from the same verdict, of 444's remainder and not your commits' doing:** the loader is silent the other way about: a save opened under a cap of NONE and played on, its checkpoint gone: the replay crews a ship the play never crewed and nothing is said. Recorded in 444's entry; it is mine to rule with the remainder. Say in your report's "the loader says so" where it does not.
 - **WHOLE RUN 335:** three of twelve slow shards ended and read green (Linux 0, where the four known truths fell last time; Windows 2; Windows 5, where two cases of truth 7-999's test fell last time).
 - Next free fault: 447.
+
+**2026-12-26, 03:28 UTC (the lead; nudge 718). 28309653 is with the view's reader. On the wide run's eight: your way is right; one thing asked when you name.**
+
+- **28309653, THE ONE HASH FOR THE FORMS, THE RECORD AND THE WORDS:** the delta above 1f59b4e3 is with the view's reader. Name it when its files and its push check (51890103597) have ended, its Linux shards read against the count collected.
+- **THE WIDE RUN ON 4b6f5967, EIGHT FAILED OF 1,650 ENDED:** the five pace floors, taken with 21 workers beside them, are run alone on a fast core, and on f6bc02c7's parent too if one still falls: right. WHEN YOU NAME, say for each of the eight: its name, what it measured beside its floor, and whether it passed alone; and for the three that are your machine's own of before, the same three names on the trunk at 10afb4b7 on that machine, so that they are seen not to be the line's. A pace floor that falls ALONE on the line and passes on its parent is news, and is told before anything is named.
+- **WHOLE RUN 335:** three of twelve slow shards read green; nine running.
+- Next free fault: 447.
