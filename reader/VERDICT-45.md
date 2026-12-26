@@ -2,6 +2,8 @@
 
 The delta f9293e62..7d2556ae. Python 3.11, Linux. Played by orders at the game's own door in `tender`, `captive` and `encounter`, on the trunk (4c35b8e4), on f9293e62 and on the hash. Stations were the repository's stand-in; no real model and no agent program was started.
 
+**PASS by 1bd2fb1c, the mend: the end of this file.**
+
 **NOT YET by 7d2556ae: one must, on standard case 1, with a small mend that I tried. The rest of the work does what it says, and a station is told truer things than on the trunk.**
 
 ## The must
@@ -215,3 +217,19 @@ r('''            p = self.find_aboard(words)  # a visitor aboard her is hers to 
 ''')
 open(p,'w').write(s)
 ```
+
+---
+
+# The mend, 7d2556ae..1bd2fb1c
+
+**PASS by 1bd2fb1c.** No must. The two shoulds of the reading above stand, as shoulds.
+
+- **The must is mended.** In the boat, for the player and for a captain's station: `where is Captain Bowen` "in the stern sheets, and has her"; the coxswain "at the yoke lines"; `send for` refused, "Nobody is sent for in a boat". The list and `where is` agree for each man asked after, and the ship's own list has the captain "away in the Amazon's launch".
+- **Out of hail.** The Raven's captain, a station, to his mate aboard us: "Mr Wood is aboard the frigate, and you are on the quarterdeck: he is out of hail", where it was "Mr Wood is on the deck". Said without the room, as I would have the list say it.
+- **The second man of a post, and the boat's own ship named:** by the new tests, run and planted.
+- **Should 1 stands:** the Raven's captain's station is still told "Mr Wood, mate: aboard the frigate, in the cabin".
+- **Should 2 stands:** the refused boat's mend with the man's hull not put back still passes all the tests. The game itself is right there: after the refusal `send for Mr Ward` brings him to the cabin.
+- **Plants.** Caught, each by its own test: `where is` not of the boat; `send for` let through in a boat; the man aboard another ship on "our" quarterdeck; the second man of a post lost; the boat's man told the wrong ship. Not caught: should 2.
+- Not held against it, as ruled: `where is the captain` in a boat answers for the coxswain.
+
+**What ran:** the two files of the standard cases and people, and `test_boat_command`, slow tests with them: 25 passed. **Not checked:** the merge of the trunk under it, the page in a browser, Windows, a real model.
