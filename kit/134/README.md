@@ -1,5 +1,7 @@
 # Package 134's kit
 
+**A new session begins with `Handover-Package134.md`, beside this page.**
+
 For whoever takes this work on, or this session on a new machine. Nothing here is part of the game, and nothing here is named. Every commit carries `[skip ci]`.
 
 The scripts only read a tree and print, or write a result beside themselves. They expect a scratch directory at `/scratch` with a Python environment in `/scratch/venv311`, and are run **from the root of the tree to be tried** (`cd <tree>; python /scratch/<script>`). Many are first tries kept for their method; the ones worth knowing are below.
