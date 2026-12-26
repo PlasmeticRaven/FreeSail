@@ -1163,6 +1163,9 @@ FAR_SHAPE_WORDS = (
 COARSE_OBJECTS = frozenset(
     {"person", "port", "free", "needs", "query", "book", "allowance", "station"}
 )
+# ...and two of the prize's orders, which are words said and a boat's errand (package 151, road
+# A): a parole asked of a prisoner, and a prisoner released on his
+COARSE_VERBS = frozenset({"ask the parole of", "release on parole"})
 COARSE_WORDS = (
     "go ashore, come aboard and hire a waterman",
     "go to a place ashore, say, ask and tell, give and take",
@@ -1465,15 +1468,19 @@ def _needs_no_physics(crew: CrewedWorld, text: str) -> bool:
         return True
     if books.recognises(text):
         return True
+    from freesail.orders.prize import parole_form
+
     vocab = load_vocabulary()
     try:
-        order = parse(ship, text, vocab)
+        order = parse(ship, parole_form(text), vocab)
     except OrderError:
         try:
             return prompt.answer_unparsed(ship, text, vocab) is not None
         except OrderError:
             return False
     if order.verb in vocab.readings:
+        return True
+    if order.verb in COARSE_VERBS:
         return True
     spec = vocab.verbs.get(order.verb)
     return spec is not None and spec.object in COARSE_OBJECTS

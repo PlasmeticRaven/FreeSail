@@ -221,6 +221,14 @@ def take_up(
 
     if is_boat_hull(hull):
         raise CommandError(f"The {_name(hull)} is a boat; go aboard the ship you take command of.")
+    parole = getattr(person, "paroled", None)
+    if parole:
+        # one released on his parole (package 151, road A) takes no post until he is exchanged
+        raise CommandError(
+            f"You have given your parole to the {parole.get('by') or 'ship that took you'} not "
+            f"to serve again until you are exchanged: you take no command, the {_name(hull)}'s "
+            "nor another's, until an exchange frees you of it."
+        )
     refused = _his_to_take(root, person, hull)
     if refused:
         raise CommandError(refused)

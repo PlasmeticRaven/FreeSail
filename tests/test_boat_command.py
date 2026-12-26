@@ -49,7 +49,7 @@ class Bid:
     """A station of the scripted fake's that gives the orders it is bid, one at each sample, and
     otherwise only looks: `order(words)` gives one and returns the door's answer to it."""
 
-    def __init__(self, w, hull, station):
+    def __init__(self, w, hull, station, policy=None):
         self.w, self.bid = w, []
 
         def act(_last, _turns):
@@ -62,7 +62,7 @@ class Bid:
 
         self.leaves, self.act = False, act
 
-        policy = SamplingPolicy.in_lockstep(EVERY, "notable", "urgent")
+        policy = policy or SamplingPolicy.in_lockstep(EVERY, "notable", "urgent")
         self.h = Harness(
             hull, station(policy, world=hull), Fake([act], loop=True), save=lambda _w, _why: None
         )

@@ -912,13 +912,14 @@ def _nation_of_hull(hull: Any) -> str:
 
 
 def prisoners_nation(world: Any, holder: Any, person: Any = None) -> str:
-    """The nation of a prisoner: his own ship's, else the holder's record's."""
-    root = _root(world)
-    home = _hull_of(root, getattr(person, "home", None)) if person is not None else None
-    if home is not None and _nation_of_hull(home):
-        return _nation_of_hull(home)
+    """The nation of a prisoner: by the holder's record of them, else his own ship's (a prize
+    wears her captor's nation from the taking)."""
     pris = _prisoners(holder)
-    return str(getattr(pris, "nation", "") or "")
+    said = str(getattr(pris, "nation", "") or "")
+    if said:
+        return said
+    home = _hull_of(_root(world), getattr(person, "home", None)) if person is not None else None
+    return _nation_of_hull(home) if home is not None else ""
 
 
 def _neutral(nations: Any, nation: str, a: str, b: str) -> bool:
@@ -1021,13 +1022,16 @@ def french_surplus(captor_hull: Any, holder: Any) -> int | None:
 
 
 def _kept_for_the_exchange(holder: Any, person: Any) -> bool:
-    """Art. 38: the captured captain and one principal officer of each prize are kept."""
+    """Art. 38: the captured captain and one principal officer of each prize are kept. Her
+    captain is the one of that role, or in a merchantman, who has none, the first of her named
+    (her master); the principal officer is the next after him."""
     home = str(getattr(person, "home", "") or "")
     same = [p for p in _captives_aboard(holder) if str(getattr(p, "home", "") or "") == home]
-    if getattr(person, "role", "") == "captain":
-        return True
-    officers = [p for p in same if getattr(p, "role", "") != "captain"]
-    return bool(officers) and officers[0] is person
+    captain = next((p for p in same if getattr(p, "role", "") == "captain"), None)
+    if captain is None and same:
+        captain = same[0]
+    officers = [p for p in same if p is not captain]
+    return person is captain or (bool(officers) and officers[0] is person)
 
 
 def check_release(world: Any, captor_hull: Any, holder: Any, person: Any) -> dict[str, Any]:
@@ -1293,8 +1297,28 @@ def minute(hull: Any) -> None:
         return
     dealings = getattr(hull, "dealings", None)
     port = dealings.in_port() if dealings is not None else None
-    if port is not None:
+    if port is not None and lands_to_the_agent(root, hull, port):
         land_prisoners(root, hull, port)
+
+
+def lands_to_the_agent(world: Any, hull: Any, port: Any) -> bool:
+    """Whether a hull lying in the port gives her prisoners over to its agent for prisoners: in a
+    port of the nation that holds them, or an ally's (the Regulations, p. 413). In a neutral's
+    port, or the prisoners' own, no agent of the captor's is there to take them (package 151,
+    the lead's ruling of 26 December 2026): they were landed to "the agent for prisoners" of
+    whatever port she lay in within the minute, a neutral's as her own. There they are kept
+    aboard, and may be released on their parole at the quay (`release_place`)."""
+    from freesail.world.prizes import is_prize, record_of
+
+    nations = getattr(_root(world), "nations", None)
+    vessel = getattr(hull, "vessel", None)
+    holds = _nation_of_hull(hull)
+    if vessel is not None and is_prize(vessel):
+        holds = str((record_of(vessel) or {}).get("captor_nation") or "") or holds
+    of_port = str(getattr(port, "nation", "") or "")
+    if not holds or not of_port or nations is None:
+        return True
+    return of_port == holds or nations.allied(of_port, holds)
 
 
 # -- the cartel ------------------------------------------------------------------------------------
