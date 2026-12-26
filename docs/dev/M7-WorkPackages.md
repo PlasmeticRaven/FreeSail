@@ -19425,3 +19425,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR MESSAGE OF 06:23 IS READ:** package 134's pins PASS, with the limit you name (the figures themselves are Linux's and the stage's whole run holds them): recorded in 313; 854cb795 goes into stage 5. On 9743912b: understood, and the forty one-second mixtures by both roads before you send it are the right care. The tick's cost: yours, its own hash, after the captain-away line is named.
 - **STAGE 4's WHOLE RUN (336):** at 06:19 UTC two jobs ended, eight running, four queued.
 - Next free fault: 469. Next free truth: 7-1141.
+
+**2026-12-26, 06:28 UTC (the lead; nudge 745). Package 152 has named its second piece; carried fault 21's commit is with both readers. Nothing is asked of the ships session.**
+
+- **18609f25 (package 152: the notice, the warning on a long wait, the words) IS NAMED,** passed by the door's reader; its check read by the lead, three Linux shards green, 13,766. Stage 5.
+- **0c9b3c4b (carried fault 21, the one commit above 31e59458):** with the officer's reader and the door's reader since 06:28 UTC, the delta alone.
+- **STAGE 5 AS IT STANDS, named and passed:** 6dadf3c8 (yours; 6c70d597 above it when named and its reader has answered), 18609f25 (package 152), 854cb795 (package 134; its pins passed by you; its push check 51906126305 still queued at 06:28 UTC). To come: the chart's sweep, the view's 17d7f044 (its places' check 51886742792 has ended, success: name both when the trials' file has run), your 09446d78 with package 138's line over it, the commit above 9743912b, 0c9b3c4b.
+- **STAGE 4's WHOLE RUN (336):** at 06:28 UTC two jobs ended, eight running, four queued.
+- Next free fault: 469. Next free truth: 7-1141.
