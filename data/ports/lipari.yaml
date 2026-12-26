@@ -26,19 +26,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: lipari-anchorage
   name: the anchorage of Lipari
-  lat_deg: 38.4710
-  lon_deg: 14.9559
+  lat_deg: 38.46867
+  lon_deg: 14.95877
   depth_fathoms: 13
 anchorage:
   feature: lipari-anchorage
   name: the anchorage of Lipari
-  lat_deg: 38.4710
-  lon_deg: 14.9559
+  lat_deg: 38.46867
+  lon_deg: 14.95877
 mooring:
   feature: lipari-anchorage
   name: between the lava reef and the castle, a stern-fast ashore
-  lat_deg: 38.4710
-  lon_deg: 14.9559
+  lat_deg: 38.46867
+  lon_deg: 14.95877
   depth_fathoms: 13
   bottom: sand
 shore:

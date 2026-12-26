@@ -1178,24 +1178,17 @@ class Harness:
         if not self.visiting:
             return
         ship, post = own_post(self)
-        hers = hull_of(self.world, ship)
-        cap = getattr(hers, "captain", None)
+        cap = getattr(hull_of(self.world, ship), "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
-        others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
-        if any(h._is_captains and not h.agent.released for h in others):
-            return  # taken while he is away, and another has her: the marks are his who has her
         was, cap.seated = cap.seated, not self.agent.released
-        # and while he is aboard another her rules' captain has her, by his intent, awake, paused
-        # or silent: her deck is not his to order from there, and she ran on with nobody to command
-        # her (carried fault 439). He stands in as for any station held: he neither trades, nor
-        # ends her voyage, nor sails her from port; and aside when her captain is home
-        cap.stand_in = cap.seated
-        cap.station_paused = bool(cap.seated and self.agent.paused)
+        if not cap.seated:
+            cap.stand_in = cap.station_paused = False
         if was and not cap.seated:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
+            hers = hull_of(self.world, ship)
             # of a captain with no intent it is not so: he gives her no order
             then = (
                 "the rules-based captain commands her"
