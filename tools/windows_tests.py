@@ -6,11 +6,18 @@
 
 **What is run is GitHub's own line.** The options are read out of the workflow files of the
 version under test (`fast-tier.yml`; `whole-suite.yml` with `--whole`), worked as a Windows
-runner works them, and stand nowhere here: an option changed there is changed here. Three
-things differ, and no more: every shard is run in one go, the number of workers (the PC's
-cores less two, so that a game beside it is not starved), and where the results are written.
-A line that this file cannot read is refused in words, and never guessed at. GitHub's pace
-tests, which are informative there, are left out.
+runner works them, and stand nowhere here: an option changed there is changed here. A line
+that this file cannot read is refused in words, and never guessed at. What is not GitHub's is
+how the tests are dealt out: there to the workers of one run (`SPREAD`, the options left out
+here), here each file to a process of its own, `AT_ONCE` of them together, a file that takes
+long in several parts, dealt by the shards' own means. GitHub's pace tests, which are
+informative there, are left out.
+
+**A process that dies is not a test that fails** (the lead, 2026-12-26: the owner's PC loses test
+processes, whatever they are running, and one that dies must not spoil its neighbours). Every
+test is written down as it ends (`JOURNAL`). A process that died is run once more, by itself,
+for the tests it had not ended; a test that failed is run once more alone. Each of these is
+said by name in the result, with both its outcomes: nothing is tried again unsaid.
 
 **What is touched.** One folder beside the checkout, `NAME-windows-tests`, which holds the copy
 of the other version (a git worktree) and the tests' own temporary files, and is removed at
@@ -25,19 +32,23 @@ log has both, and stays where it is.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import contextlib
 import importlib.metadata
+import json
+import math
 import os
 import re
 import shlex
 import shutil
+import signal
 import stat
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 import urllib.parse
-import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -54,6 +65,70 @@ WHOLE = ("whole-suite.yml", "slow")
 # of files that are written elsewhere here
 ON_WINDOWS = {"runner.os": "Windows", "inputs.slow": "", "matrix.shard": "0"}
 SPARE_CORES = 2
+AT_ONCE = 4  # test processes together (the number the owner's PC has been worked with)
+PART_S = 1200.0  # a file dearer than this, by the timing table, is run in parts of about it
+ALONE_AT_MOST = 60  # failed tests run once more alone; with more, the version is broken
+# GitHub's options that deal the tests to workers, and name its result file: each with a value
+SPREAD = ("-n", "--dist", "--max-worker-restart", "--junitxml")
+# The tests that can pass on GitHub's Python alone, by their own word: (the test, what it says).
+# Only a failure in those words is the Python's; any other of the same test is a failure.
+PYTHONS_OWN = {
+    "tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge": (
+        "bounds are counts of CPython 3.11's instructions and calls"
+    ),
+}
+# What each test process writes down, a line as each thing happens: a test begun, a test ended
+# with its outcome, a file that could not be loaded, and the end. So a process that dies leaves
+# what it had done and what it was doing. Given to pytest as a plugin (`-p`).
+JOURNAL_NAME = "windows_tests_journal"
+JOURNAL = """
+import json, os, pathlib, pytest
+
+PATH = pathlib.Path(os.environ["WINDOWS_TESTS_JOURNAL"])
+DONE = PATH.with_suffix(".done")
+SEEN = {}
+
+
+def put(**what):
+    with open(PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(what) + "\\n")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_collection_modifyitems(config, items):
+    yield
+    done = set(json.loads(DONE.read_text(encoding="utf-8"))) if DONE.exists() else set()
+    if done:
+        config.hook.pytest_deselected(items=[i for i in items if i.nodeid in done])
+        items[:] = [i for i in items if i.nodeid not in done]
+
+
+def pytest_collectreport(report):
+    if report.failed:
+        put(test=report.nodeid, did="failed", why=str(report.longrepr)[-2000:], whole=True)
+
+
+def pytest_runtest_logstart(nodeid, location):
+    put(begun=nodeid)
+
+
+def pytest_runtest_logreport(report):
+    did, why = SEEN.get(report.nodeid, ("passed", ""))
+    if report.failed:
+        crash = getattr(report.longrepr, "reprcrash", None)  # the error's own words, no source
+        did, why = "failed", why + (crash.message if crash else report.longreprtext)[-4000:]
+    elif report.skipped and did != "failed":
+        did = "expected" if hasattr(report, "wasxfail") else "skipped"
+    SEEN[report.nodeid] = did, why
+    if report.when == "teardown":
+        put(test=report.nodeid, did=did, why=why)
+        del SEEN[report.nodeid]
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session, exitstatus):
+    put(end=int(session.exitstatus))
+"""
 
 
 class Refused(Exception):
@@ -115,18 +190,35 @@ def _plain(text: str) -> str:
 
 @dataclass
 class Line:
-    """One pytest line of GitHub's: its options as written there, and its environment."""
+    """One pytest line of GitHub's: its options as written there, its environment, and whether
+    its tests may be dealt out in shards."""
 
     options: list[str]
     env: dict[str, str]
+    shards: bool
 
-    def command(self, junit: Path, workers: int) -> list[str]:
-        """The line as it is run here: this Python, these workers, this junit file."""
-        out = list(self.options)
-        if "-n" in out:
-            out[out.index("-n") + 1] = str(workers)
-        out[out.index("--junitxml") + 1] = str(junit)
-        return [sys.executable, "-m", "pytest", *out]
+    def command(self, *what: str) -> list[str]:
+        """The line as it is run here, for a file or for one test: every option of GitHub's but
+        those that spread the tests over workers."""
+        kept, words = [], iter(self.options)
+        for word in words:
+            if word in SPREAD:
+                next(words, None)
+            elif word.split("=")[0] not in SPREAD and not word.startswith("tests/"):
+                kept.append(word)
+        if "no:cacheprovider" not in kept:  # (several processes would write one cache)
+            kept += ["-p", "no:cacheprovider"]
+        return [sys.executable, "-m", "pytest", "-p", JOURNAL_NAME, *kept, *what]
+
+
+def github_python(tree: Path) -> str:
+    """The Python that GitHub's Windows job runs the version's tests on, as `3.11`."""
+    try:
+        text = (tree / WORKFLOWS / FAST[0]).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    found = re.search(r"python-version:\s*[\"']?([\d.]+)", text)
+    return found[1] if found else ""
 
 
 def github_lines(tree: Path, whole: bool) -> tuple[Line, Line | None]:
@@ -155,9 +247,7 @@ def github_lines(tree: Path, whole: bool) -> tuple[Line, Line | None]:
             words = shlex.split(text)
             if words[:3] != ["python", "-m", "pytest"]:
                 continue
-            line = Line(words[3:], env)
-            if line.options.count("--junitxml") != 1:
-                raise Refused(f"GitHub's line in {name} names no one result file.")
+            line = Line(words[3:], env, "FREESAIL_SHARD" in (job.get("env") or {}))
             (tests if "-n" in words else picture).append(line)
     if len(tests) != 1 or len(picture) > 1:
         raise Refused(f"GitHub's line for the tests was not found in {name}, or not once.")
@@ -187,12 +277,17 @@ def _commit(name: str, root: Path) -> str:
     return found.stdout.strip() if found.returncode == 0 else ""
 
 
-def find_version(asked: str, root: Path = ROOT) -> tuple[str, str]:
-    """(the commit, what is to be said of it) of a branch, a tag or a commit: GitHub's as it is
-    now where GitHub has the name, else this PC's. The PC's own branches are not moved."""
+def _named(asked: str) -> str:
     name = asked.strip().removeprefix("origin/")
     if not name or name.startswith("-") or re.search(r"[\s~^:?*\[\\]|\.\.", name):
         raise Refused(f"'{asked}' is not the name of a branch or a commit.")
+    return name
+
+
+def find_version(asked: str, root: Path = ROOT) -> tuple[str, str]:
+    """(the commit, what is to be said of it) of a branch, a tag or a commit: GitHub's as it is
+    now where GitHub has the name, else this PC's. The PC's own branches are not moved."""
+    name = _named(asked)
     said = git("ls-remote", "origin", f"refs/heads/{name}", f"refs/tags/{name}", root=root)
     theirs = {ref: sha for sha, ref in (row.split("\t") for row in said.stdout.splitlines())}
     whole = re.fullmatch(r"[0-9a-fA-F]{40}", name)
@@ -237,7 +332,7 @@ def this_version(root: Path = ROOT) -> str:
 # -- the folder of its own ----------------------------------------------------------------
 
 
-def _remove(folder: Path) -> bool:
+def _remove(folder: Path, waits: Sequence[float] = (0, 1, 2, 4)) -> bool:
     """The folder gone, a file that is read-only too (git's own are, on Windows), with a few
     tries for one that a program just ended has not let go."""
 
@@ -246,7 +341,7 @@ def _remove(folder: Path) -> bool:
         remove(path)
 
     how: dict[str, Any] = {"onexc" if sys.version_info >= (3, 12) else "onerror": writable}
-    for wait in (0, 1, 2, 4):
+    for wait in waits:
         time.sleep(wait)
         with contextlib.suppress(OSError):
             shutil.rmtree(folder, **how)
@@ -390,55 +485,83 @@ def reads_its_own_game(tree: Path, env: dict[str, str]) -> dict[str, str]:
 
 
 @dataclass
+class Job:
+    """One test process's work: a file, or a part of it, or one test."""
+
+    line: Line
+    what: str
+    part: int = 0
+    parts: int = 1
+
+    @property
+    def said(self) -> str:
+        return self.what + (f" (part {self.part + 1} of {self.parts})" if self.parts > 1 else "")
+
+
+@dataclass
+class Ran:
+    """What one test process did, out of what it wrote down."""
+
+    tests: dict[str, tuple[str, str]] = field(default_factory=dict)  # id: (outcome, why)
+    whole: set[str] = field(default_factory=set)  # of those, the files that did not load
+    during: str = ""  # the test it was running when it went
+    died: bool = False
+
+
+def read_journal(path: Path, code: int, log: str, said: str) -> Ran:
+    out, end = Ran(), None
+    try:
+        rows = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        rows = []
+    for row in rows:
+        try:
+            told = json.loads(row)
+        except ValueError:  # cut in the writing
+            continue
+        if "begun" in told:
+            out.during = told["begun"]
+        elif "end" in told:
+            end = told["end"]
+        else:
+            out.tests[told["test"]] = (told["did"], told["why"])
+            out.during = ""
+            if told.get("whole"):
+                out.whole.add(told["test"])
+    failed = any(did == "failed" for did, _why in out.tests.values())
+    if end is None or code not in range(6):
+        out.died = True
+        if out.during and re.search(r"^\++ Timeout \++\s*$", log, re.M):
+            # its time ran out, and pytest-timeout ends the process with it: a test that failed
+            out.tests[out.during] = ("failed", "its time ran out")
+            out.during, out.died = "", False
+            out.tests[f"{said}, after that test"] = ("cut", "")
+    elif code not in (0, 5) and not failed:
+        # red for a reason that is no test's own: the log has it
+        out.tests[said] = ("failed", "the run ended in an error")
+        out.whole.add(said)
+    return out
+
+
+@dataclass
 class Result:
+    """The tests of one run by what became of them."""
+
     passed: int = 0
     skipped: int = 0
     expected: int = 0  # known failures, marked so in the tests
-    failed: list[str] = field(default_factory=list)
-    finished: bool = True
+    failed: list[str] = field(default_factory=list)  # and not passed when tried again
+    once: list[str] = field(default_factory=list)  # failed, and passed when run again alone
+    pythons: list[str] = field(default_factory=list)  # GitHub's Python alone can pass it
+    died: list[str] = field(default_factory=list)  # the process died, and the rest passed
+    unended: list[str] = field(default_factory=list)  # the process died twice
+    unmeasured: bool = False  # the picture's speed, for want of a browser
 
     @property
-    def green(self) -> bool:
-        return self.finished and not self.failed and self.passed > 0
-
-
-def _name(case: ET.Element, tree: Path) -> str:
-    """A test as pytest names it, `tests/test_x.py::test_y`, out of a junit case."""
-    name = re.sub(r"@[^\]]*$", "", case.get("name") or "")
-    where = (case.get("classname") or "").split("@")[0]
-    if not where:  # a file that could not be read at all: its dotted name stands alone
-        where, name = name, "(the whole file: it could not be loaded)"
-    dotted = where.split(".")
-    for n in range(len(dotted), 0, -1):
-        if (tree.joinpath(*dotted[:n]).with_suffix(".py")).is_file():
-            return "::".join(["/".join(dotted[:n]) + ".py", *dotted[n:], name])
-    return "::".join([".".join(dotted), name]).strip(":")
-
-
-def read_result(junit: Path, code: int, tree: Path) -> Result:
-    """What a run did, by its result file and pytest's own last word: 0 all passed, 1 some
-    failed, 5 none run; any other is a run that did not come to its end."""
-    out = Result(finished=code in (0, 1, 5))
-    try:
-        cases = list(ET.parse(junit).getroot().iter("testcase"))
-    except (OSError, ET.ParseError):
-        out.finished = False
-        return out
-    for case in cases:
-        skipped = case.find("skipped")
-        if case.find("failure") is not None or case.find("error") is not None:
-            name = _name(case, tree)
-            if name not in out.failed:
-                out.failed.append(name)
-        elif skipped is None:
-            out.passed += 1
-        elif skipped.get("type") == "pytest.xfail":
-            out.expected += 1
-        else:
-            out.skipped += 1
-    if code == 1 and not out.failed:
-        out.finished = False  # red for a reason that is no test's: the log has it
-    return out
+    def word(self) -> str:
+        if self.failed or self.unended or not self.passed:
+            return "RED"
+        return "GREEN WITH NOTES" if self.once or self.pythons else "GREEN"
 
 
 class Scrubber:
@@ -481,88 +604,222 @@ class Scrubber:
         return text
 
 
-def short_result(
-    version: str, whole: bool, tests: Result, picture: Result | None, minutes: float
-) -> str:
+def short_result(version: str, whole: bool, python: str, done: Result, minutes: float) -> str:
     """The few lines for the person, and for whoever they send them to."""
-    failed = tests.failed + [
-        f for f in (picture.failed if picture else []) if f not in tests.failed
-    ]
-    unfinished = not tests.finished or bool(picture and not picture.finished)
-    unmeasured = (
-        picture is not None and picture.finished and not picture.passed + len(picture.failed)
-    )
-    # a PC with no browser for it is no fault of the version's: said, and not held against it
-    green = tests.green and (picture is None or picture.green or unmeasured)
-    more = [f"{tests.skipped} not run on this PC"] if tests.skipped else []
-    more += [f"{tests.expected} known and expected to fail"] if tests.expected else []
+    more = [f"{done.skipped} not run on this PC"] if done.skipped else []
+    more += [f"{done.expected} known and expected to fail"] if done.expected else []
     lines = [
-        "FREESAIL WINDOWS TESTS: " + ("GREEN" if green else "RED"),
+        f"FREESAIL WINDOWS TESTS: {done.word}",
         f"Version: {version}",
+        f"Python: {python}",
         f"Tests: {'the whole suite' if whole else 'the fast tests'}, in {minutes:.0f} minutes",
-        f"Passed: {tests.passed + (picture.passed if picture else 0)}"
-        + (f" ({', '.join(more)})" if more else ""),
-        f"Failed: {len(failed)}",
-        *(f"  {name}" for name in failed),
+        f"Passed: {done.passed}" + (f" ({', '.join(more)})" if more else ""),
+        f"Failed: {len(done.failed)}",
+        *(f"  {name}" for name in done.failed),
     ]
-    if unfinished:
-        lines.append("The run did not come to its end, so some tests may not have been run.")
-    elif not green and not failed:
-        lines.append("No test passed: nothing was run.")
-    if unmeasured:
+    for names, words in (
+        (done.once, "Failed once, and passed when run again alone"),
+        (done.pythons, "Fails on this PC's Python only, by the test's own words"),
+        (done.unended, "The test process died twice, so some of these tests were not run"),
+        (
+            done.died,
+            "The test process died, and what was left passed when run again (the machine's)",
+        ),
+    ):
+        if names:
+            lines += [f"{words}: {len(names)}", *(f"  {name}" for name in names)]
+    if not done.passed:
+        lines.append("No test passed.")
+    if done.unmeasured:
         lines.append("The picture's speed was not measured: the tests found no browser for it.")
     return "\n".join(lines)
 
 
-def _run(
-    command: list[str], tree: Path, env: dict[str, str], log: Any, say: Callable[[str], None]
-) -> int:
-    """One line of GitHub's run in the tree, all it says written to the log, and how far it has
-    come said at each tenth."""
-    log.write("\n> " + " ".join(command) + "\n")
-    tenth = 0
-    with subprocess.Popen(
-        command,
-        cwd=tree,
-        env=env,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    ) as going:
-        try:
-            for text in going.stdout or ():
-                log.write(text)
-                log.flush()
-                done = re.search(r"\[\s*(\d+)%\]\s*$", text)
-                if done and int(done[1]) // 10 > tenth:
-                    tenth = int(done[1]) // 10
-                    say(f"  {tenth * 10}% done, {time.strftime('%H:%M')}")
-        except BaseException:
-            _end(going)
-            raise
-        return going.wait()
+def jobs_of(tree: Path, line: Line) -> list[Job]:
+    """A job for each test file, the dearest first by the version's own table of times; one
+    that takes long in parts, which `tests/conftest.py` deals as it deals GitHub's shards."""
+    cost: dict[str, float] = {}
+    with contextlib.suppress(OSError):
+        for row in (tree / "tests" / "timings.csv").read_text(encoding="utf-8").splitlines():
+            seconds, _, key = row.partition(",")
+            with contextlib.suppress(ValueError):
+                file = key.split("::")[0]
+                cost[file] = cost.get(file, 0.0) + float(seconds)
+    here = tree / "tests"
+    files = {p for pattern in ("test_*.py", "*_test.py") for p in here.rglob(pattern)}
+    names = sorted(p.relative_to(tree).as_posix() for p in files)
+    out = []
+    for name in sorted(names, key=lambda n: -cost.get(n, 0.0)):
+        parts = max(1, math.ceil(cost.get(name, 0.0) / PART_S)) if line.shards else 1
+        out += [Job(line, name, part, parts) for part in range(parts)]
+    return out
 
 
-def _end(going: subprocess.Popen[str]) -> None:
-    """The run stopped, with its workers: the programs this tool started, and no other."""
+class Runner:
+    """The test processes of one run: started, listened to, ended, and written to the log."""
+
+    def __init__(self, tree: Path, own: Path, env: dict[str, str], log: Any):
+        self.tree, self.own, self.env, self.log = tree, own, env, log
+        self.lock, self.live = threading.Lock(), set[subprocess.Popen[str]]()
+        self.stopped, self.count = False, 0
+        plug = own / "plug"
+        plug.mkdir()
+        (plug / f"{JOURNAL_NAME}.py").write_text(JOURNAL, encoding="utf-8")
+        self.path = os.pathsep.join(filter(None, [env.get("PYTHONPATH", ""), str(plug)]))
+
+    def run(self, job: Job, done: Sequence[str] = ()) -> Ran:
+        """One job in a process of its own, but for the tests that are `done` already."""
+        with self.lock:
+            if self.stopped:
+                return Ran(died=True)
+            self.count += 1
+            place = self.own / "tmp" / str(self.count)
+        place.mkdir()
+        journal, out = place / "journal.txt", place / "out.txt"
+        if done:
+            journal.with_suffix(".done").write_text(json.dumps(list(done)), encoding="utf-8")
+        temp = place / "t"
+        temp.mkdir()
+        env = {**self.env, **job.line.env, "PYTHONPATH": self.path}
+        env.update({name: str(temp) for name in ("TMP", "TEMP", "TMPDIR")})
+        env["WINDOWS_TESTS_JOURNAL"] = str(journal)
+        if job.parts > 1:
+            env["FREESAIL_SHARD"] = f"{job.part}/{job.parts}"
+        command = job.line.command(job.what)
+        with open(out, "wb") as into:
+            going = subprocess.Popen(
+                command,
+                cwd=self.tree,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=into,
+                stderr=subprocess.STDOUT,
+                start_new_session=sys.platform != "win32",
+            )
+            with self.lock:
+                self.live.add(going)
+                if self.stopped:
+                    _end(going)
+            code = going.wait()
+        text = out.read_text(encoding="utf-8", errors="replace")
+        ran = read_journal(journal, code, text, job.said)
+        with self.lock:
+            self.live.discard(going)
+            self.log.write(f"\n> {job.said}: {' '.join(command)}\n{text}\n[ended with {code}]\n")
+            self.log.flush()
+        _remove(place, (0,))  # (what is still in use goes with the folder, at the end)
+        return ran
+
+    def all(self, jobs: Sequence[Job], at_once: int, say: Callable[[str], None]) -> list[Ran]:
+        """Several at once, and how far they have come said at each tenth."""
+        out: dict[int, Ran] = {}
+        with concurrent.futures.ThreadPoolExecutor(at_once) as pool:
+            waiting = {pool.submit(self.run, job): n for n, job in enumerate(jobs)}
+            try:
+                while waiting:
+                    # (by the second, so that Ctrl+C is heard on Windows)
+                    ended, _ = concurrent.futures.wait(
+                        waiting, 1.0, return_when=concurrent.futures.FIRST_COMPLETED
+                    )
+                    before = len(out) * 10 // len(jobs)
+                    for one in ended:
+                        out[waiting.pop(one)] = one.result()
+                    if (now := len(out) * 10 // len(jobs)) > before:
+                        say(f"  {now * 10}% of the test files done, {time.strftime('%H:%M')}")
+            except BaseException:
+                self.stop()
+                pool.shutdown(wait=True, cancel_futures=True)
+                raise
+        return [out[n] for n in range(len(jobs))]
+
+    def stop(self) -> None:
+        with self.lock:
+            self.stopped = True
+            for going in self.live:
+                _end(going)
+
+
+def _end(going: subprocess.Popen[Any]) -> None:
+    """A test process stopped, with what it started: this tool's own, and no other."""
     if sys.platform == "win32":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(going.pid)], capture_output=True)
     else:
-        going.terminate()
-    with contextlib.suppress(subprocess.TimeoutExpired):
-        going.wait(20)
-    going.kill()
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(going.pid, signal.SIGKILL)
+    with contextlib.suppress(OSError):
+        going.kill()
 
 
-def workers(cores: int | None) -> int:
-    return max(1, (cores or 1) - SPARE_CORES)
+def at_once(cores: int | None) -> int:
+    return min(AT_ONCE, max(1, (cores or 1) - SPARE_CORES))
+
+
+def run_tests(
+    runner: Runner, jobs: Sequence[Job], many: int, other_python: bool, say: Callable[[str], None]
+) -> Result:
+    """The jobs, then what died once more for what it had not ended, then what failed once more
+    alone; and what became of each."""
+    done = Result()
+    failed: dict[str, tuple[Line, bool]] = {}  # (its line, and whether it can be named to pytest)
+
+    def take(job: Job, ran: Ran) -> list[str]:
+        """What it did, counted; its tests that have ended."""
+        for name, (did, why) in ran.tests.items():
+            if did == "failed" and other_python and PYTHONS_OWN.get(name, "\0") in why:
+                done.pythons.append(name)
+            elif did == "failed":
+                failed[name] = (job.line, name not in ran.whole)
+            elif did != "cut":
+                setattr(done, did, getattr(done, did) + 1)
+        return [name for name, (did, _why) in ran.tests.items() if did != "cut"]
+
+    again: list[tuple[Job, list[str], str, bool]] = []
+    for job, ran in zip(jobs, runner.all(jobs, many, say), strict=True):
+        ended = take(job, ran)
+        cut = any(did == "cut" for did, _why in ran.tests.values())
+        if ran.died or cut:
+            again.append((job, ended, ran.during, cut))
+    if again:
+        say(f"  {len(again)} broken off: once more, one at a time, for what was left...")
+    for job, ended, during, cut in again:
+        name = job.said + (f", in {during.split('::', 1)[-1]}" if during else "")
+        ran = runner.run(job, ended)
+        ended = take(job, ran)
+        if ran.died or any(did == "cut" for did, _why in ran.tests.values()):
+            done.unended.append(name)
+        elif not cut:
+            done.died.append(name)
+    if failed:
+        say(f"  {len(failed)} failed: once more, each alone...")
+    for n, (name, (line, one_test)) in enumerate(sorted(failed.items())):
+        if n >= ALONE_AT_MOST:
+            done.failed.append(f"{name} (not tried again: too many failed)")
+            continue
+        job = next((j for j in jobs if j.said == name), None) if not one_test else None
+        ran = runner.run(job or Job(line, name))
+        did = {d for d, _why in ran.tests.values()}
+        if ran.died:
+            done.failed.append(f"{name} (and the test process died when it was run again alone)")
+        elif "passed" in did and did <= {"passed", "skipped", "expected"}:
+            done.once.append(name)
+        elif "failed" in did:
+            done.failed.append(name)
+        else:
+            done.failed.append(f"{name} (and could not be run again alone)")
+    return done
+
+
+def _python_words(tree: Path) -> tuple[str, bool]:
+    """This PC's Python, and whether GitHub's is another."""
+    mine, theirs = ".".join(map(str, sys.version_info[:3])), github_python(tree)
+    other = bool(theirs) and theirs.split(".")[:2] != mine.split(".")[:2]
+    return mine + (f", where GitHub's is {theirs}" if other else ""), other
 
 
 def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path = ROOT) -> int:
-    """The whole of it: 0 for green, 1 for red."""
+    """The whole of it: 0 for green, with notes or without; 1 for red."""
+    if asked:
+        _named(asked)  # (before the lock: a name that is none is refused whatever else is running)
     out = root / OUT_NAME
     with one_at_a_time(out), own_folder(root, say) as own:
         tree = root
@@ -578,30 +835,41 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
         if needs := missing(tree, _installed):
             raise Refused(_wants(needs))
         env = reads_its_own_game(tree, environment(tree, own / "tmp", tests))
-        n = workers(os.cpu_count())
+        python, other_python = _python_words(tree)
+        many = at_once(os.cpu_count())
         into = out / time.strftime("%Y-%m-%d-%H%M%S")
         into.mkdir()
         user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
         scrub = Scrubber([tree, own, root], Path.home(), user)
-        say(scrub(f"Testing {version}."))
+        say(scrub(f"Testing {version}, on Python {python}."))
         say(
             f"{'The whole suite takes many hours' if whole else 'The fast tests take hours'} on a "
-            f"small machine, less on a big one; {n} are run at a time here. Ctrl+C stops it."
+            f"small machine, less on a big one; {many} files are run at a time. Ctrl+C stops it."
         )
-        began, timed = time.monotonic(), None
+        began = time.monotonic()
         with open(into / "whole-log.txt", "w", encoding="utf-8") as log:
             log.write(f"{version}\nPython {sys.version}\n")
-            junit = into / "tests.xml"
-            code = _run(tests.command(junit, n), tree, env, log, say)
-            done = read_result(junit, code, tree)
-            if picture is not None:
-                say("  The picture's speed, alone...")
-                junit = into / "picture.xml"
-                alone = {**env, **picture.env}
-                code = _run(picture.command(junit, n), tree, alone, log, say)
-                timed = read_result(junit, code, tree)
+            runner = Runner(tree, own, env, log)
+            try:
+                done = run_tests(runner, jobs_of(tree, tests), many, other_python, say)
+                if picture is not None:
+                    say("  The picture's speed, alone...")
+                    file = next(w for w in picture.options if w.startswith("tests/"))
+                    drawn = run_tests(
+                        runner, [Job(picture, file)], 1, other_python, lambda _t: None
+                    )
+                    # a PC with no browser for it is no fault of the version's: said, and not
+                    # held against it
+                    done.unmeasured = drawn.word == "RED" and not drawn.failed + drawn.unended
+                    done.passed += drawn.passed
+                    for kind in ("failed", "once", "died", "unended"):
+                        mine = getattr(done, kind)
+                        mine += [name for name in getattr(drawn, kind) if name not in mine]
+            except BaseException:
+                runner.stop()
+                raise
         minutes = (time.monotonic() - began) / 60
-        short = scrub(short_result(version, whole, done, timed, minutes))
+        short = scrub(short_result(version, whole, python, done, minutes))
         (into / "short-result.txt").write_text(short + "\n", encoding="utf-8")
         rule = "-" * 64
         say(f"\n{rule}\n{short}\n{rule}\n")
@@ -610,7 +878,7 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
             f"them.\nThe whole log is in {OUT_NAME}\\{into.name}. It has this PC's folders in it: "
             "keep it here, and do not send it."
         )
-        return 0 if "TESTS: GREEN" in short.splitlines()[0] else 1
+        return 1 if done.word == "RED" else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

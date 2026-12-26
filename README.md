@@ -58,15 +58,18 @@ py tools\windows_tests.py                      this folder as it stands
 py tools\windows_tests.py BRANCH-OR-COMMIT     another version, by its name on GitHub
 ```
 
-It runs the fast tests that GitHub runs on Windows. They are many, and take hours on a small machine (about three on one of GitHub's), less on a PC with more cores. Add `--whole` for the whole suite, which takes longer still. You may play the game meanwhile: two of the PC's cores are left free. Ctrl+C stops it. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
+It runs the fast tests that GitHub runs on Windows. They are many, and take hours on a small machine, less on a PC with more cores. Add `--whole` for the whole suite, which takes longer still. You may play the game meanwhile: four test files are run at a time at the most, and two of the PC's cores are left free. Ctrl+C stops it. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
 
 It ends with a few lines between two rules:
 
-- **GREEN**: every test that ran passed. Nothing more is wanted of you.
-- **RED**: at least one test failed, each named there, or the run did not come to its end. **Send the lead the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`.
-- Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
+- **GREEN**: every test that ran passed. That is good evidence, and nothing more is wanted of you.
+- **GREEN WITH NOTES**: no test failed twice, but one failed once and passed when it was run again alone, or one can pass only on GitHub's version of Python. Each is named. **Worth sending.**
+- **RED**: a test failed twice, or its file could not be run to its end. Each is named. **Send it.**
+- **"The test process died"**, with a file's name after it: the PC lost the program that was running those tests, and what was left of them passed when it was run again. That is the machine's doing and not the game's, and by itself it does not change the colour.
 
-One test, `tests/test_picture_gl.py`, measures how fast a picture is drawn, and a busy PC may fail it. If it alone is red, run the tests again with the game closed.
+**What to send the lead is the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`. Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
+
+One test, in `tests/test_picture_gl.py`, measures how fast a picture is drawn, and a busy PC may fail it. If it alone is red, run the tests again with the game closed.
 
 If a line is printed that begins `py -m pip install`, the PC's Python wants a tool that this version's tests use: type that line, and try again.
 

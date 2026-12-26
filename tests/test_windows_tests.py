@@ -35,34 +35,69 @@ W = _tool()
 @pytest.mark.parametrize(
     "whole, wanted",
     [
-        (
-            False,
-            "-n 6 --dist loadgroup -rfEs --timeout 3600 --max-worker-restart 0 "
-            "--timeout-method thread --junitxml HERE",
-        ),
+        (False, ["-rfEs", "--timeout", "3600", "--timeout-method", "thread"]),
         (
             True,
-            "-n 6 --dist loadgroup --slow -m|not pace|-rfEs -p no:cacheprovider --durations=40 "
-            "--durations-min=20 --timeout 3600 --max-worker-restart 0 --timeout-method thread "
-            "--junitxml HERE",
+            ["--slow", "-m", "not pace", "-rfEs", "-p", "no:cacheprovider", "--durations=40"]
+            + ["--durations-min=20", "--timeout", "3600", "--timeout-method", "thread"],
         ),
     ],
 )
 def test_the_line_is_githubs_windows_shards(whole, wanted):
-    """Word for word, as the workflow stands today (`test_workflows.py` holds the fast tier's)."""
+    """Option for option, as the workflow stands today, but for those that spread one run's tests
+    over workers: here each file has a process of its own (the lead, 2026-12-26)."""
     tests, picture = W.github_lines(ROOT, whole)
-    words = [
-        w for part in wanted.split("|") for w in ([part] if part == "not pace" else part.split())
-    ]
-    assert tests.command(Path("HERE"), 6) == [sys.executable, "-m", "pytest", *words]
-    assert tests.env == {"PYTHONUTF8": "1"}  # and no shard: all of them are run
+    theirs = [*tests.options]
+    for spread in ("-n auto", "--dist loadgroup", "--max-worker-restart 0"):
+        name, value = spread.split()
+        at = theirs.index(name)
+        assert theirs[at + 1] == value
+        del theirs[at : at + 2]
+    assert theirs == [*wanted, "--junitxml", "junit-shard-0.xml"]
+    head = [sys.executable, "-m", "pytest", "-p", W.JOURNAL_NAME]
+    cache = [] if whole else ["-p", "no:cacheprovider"]
+    assert tests.command("tests/test_x.py") == [*head, *wanted, *cache, "tests/test_x.py"]
+    assert tests.env == {"PYTHONUTF8": "1"} and tests.shards
     assert (
-        picture.command(Path("HERE"), 6)[3:]
+        picture.command("tests/test_picture_gl.py")[5:]
         == (
-            "--slow -m pace -rfEs -p no:cacheprovider --timeout 600 --junitxml HERE "
-            "tests/test_picture_gl.py"
+            "--slow -m pace -rfEs -p no:cacheprovider --timeout 600 tests/test_picture_gl.py"
         ).split()
     )
+    assert not any(w.startswith("tests/") for w in picture.command())
+    assert W.github_python(ROOT) == "3.11"
+
+
+def test_every_test_file_is_run_and_a_dear_one_in_parts():
+    line = W.github_lines(ROOT, False)[0]
+    jobs = W.jobs_of(ROOT, line)
+    files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").rglob("*.py")}
+    assert {j.what for j in jobs} == {
+        f for f in files if f.split("/")[-1].startswith("test_") or f.endswith("_test.py")
+    }
+    truths = [j for j in jobs if j.what == "tests/test_known_truths.py"]
+    assert len(truths) > 2 and jobs[0] is truths[0]  # the dearest first
+    assert [(j.part, j.parts) for j in truths] == [(n, len(truths)) for n in range(len(truths))]
+    line.shards = False  # a version from before the shards
+    assert all(j.parts == 1 for j in W.jobs_of(ROOT, line))
+
+
+def test_a_files_parts_are_the_whole_of_it(tmp_path):
+    """Dealt by the game's own `tests/conftest.py`, as GitHub's shards are."""
+    (tmp_path / "tmp").mkdir()
+    line = W.github_lines(ROOT, False)[0]
+    line.options += ["--collect-only"]
+    env = W.environment(ROOT, tmp_path, line)
+    with open(tmp_path / "log", "w+", encoding="utf-8") as log:
+        runner = W.Runner(ROOT, tmp_path, env, log)
+        for parts in (1, 3):
+            for part in range(parts):
+                assert not runner.run(W.Job(line, "tests/test_workflows.py", part, parts)).died
+        log.seek(0)
+        whole, *dealt = log.read().split("\n> ")[1:]
+    ids = [{row for row in text.splitlines() if "::" in row} for text in (whole, *dealt)]
+    assert len(ids[0]) > 10 and all(ids[1:]) and set.union(*ids[1:]) == ids[0]
+    assert sum(map(len, ids[1:])) == len(ids[0])
 
 
 def _workflows(tmp_path: Path, name: str, old: str, new: str) -> Path:
@@ -77,8 +112,8 @@ def _workflows(tmp_path: Path, name: str, old: str, new: str) -> Path:
 @pytest.mark.parametrize("name, whole", [("fast-tier.yml", False), ("whole-suite.yml", True)])
 def test_an_option_changed_in_the_workflow_is_changed_here(tmp_path, name, whole):
     tree = _workflows(tmp_path, name, "-n auto --dist loadgroup", "-n auto --dist load --planted 7")
-    options = W.github_lines(tree, whole)[0].command(Path("j"), 3)
-    assert options[3:9] == ["-n", "3", "--dist", "load", "--planted", "7"]
+    options = W.github_lines(tree, whole)[0].command("tests/test_x.py")
+    assert options[5:7] == ["--planted", "7"] and "--dist" not in options
 
 
 @pytest.mark.parametrize(
@@ -94,9 +129,9 @@ def test_a_line_it_cannot_read_is_refused_and_not_guessed_at(tmp_path, old, new,
         W.github_lines(_workflows(tmp_path, "fast-tier.yml", old, new), False)
 
 
-@pytest.mark.parametrize("cores, wanted", [(None, 1), (1, 1), (2, 1), (4, 2), (16, 14)])
-def test_two_cores_are_left_to_the_game(cores, wanted):
-    assert W.workers(cores) == wanted
+@pytest.mark.parametrize("cores, wanted", [(None, 1), (1, 1), (2, 1), (4, 2), (16, 4)])
+def test_two_cores_are_left_to_the_game_and_no_more_than_four_files_run(cores, wanted):
+    assert W.at_once(cores) == wanted
 
 
 # -- what may be sent on ------------------------------------------------------------------
@@ -150,6 +185,38 @@ def _git(where: Path, *words: str) -> str:
     return done.stdout.strip()
 
 
+# a file whose tests are what the owner's PC makes of them: each says in its own folder how many
+# times it has been run, and one named by SHAKY_TOO does the same thing the second time
+SHAKY = """
+import os, sys, time
+from pathlib import Path
+import pytest
+
+def times(name):
+    with open(f"runs-{name}", "a") as f:
+        f.write("x")
+    return len(Path(f"runs-{name}").read_text())
+
+def bad(name):
+    return times(name) == 1 or name in Path("too").read_text().split()
+
+"""
+DIES = """
+def test_1_before(): assert times("before") == 1
+def test_2_once(): assert not bad("once")
+def test_3_dies():
+    if bad("dies"): os._exit(99)
+def test_4_after(): assert times("after") == 1
+def test_5_python(): assert sys.version_info[0] == 2, Path("words").read_text()
+"""
+SLOW = """
+@pytest.mark.timeout(1)
+def test_6_slow():
+    if bad("slow"): time.sleep(60)
+def test_7_last(): assert times("last") == 1
+"""
+
+
 @pytest.fixture
 def checkout(tmp_path, monkeypatch):
     """A small game of its own, in a folder under a planted home, with a GitHub beside it that
@@ -196,6 +263,12 @@ def checkout(tmp_path, monkeypatch):
     _git(work, "add", "-A")
     _git(work, "commit", "-q", "-m", "two")
     _git(work, "push", "-q", "origin", "broken")
+    _git(work, "checkout", "-q", "-b", "shaky", "main")
+    (work / "tests" / "test_c.py").write_text(SHAKY + DIES)
+    (work / "tests" / "test_e.py").write_text(SHAKY + SLOW)
+    _git(work, "add", "-A")
+    _git(work, "commit", "-q", "-m", "three")
+    _git(work, "push", "-q", "origin", "shaky")
     monkeypatch.setattr(W.Path, "home", staticmethod(lambda: home))
     monkeypatch.setenv("USERNAME", "planted-name")
     monkeypatch.setenv("FREESAIL_SHARD", "0/3")
@@ -222,6 +295,8 @@ def test_this_folder_as_it_stands(checkout):
     assert short.startswith("FREESAIL WINDOWS TESTS: GREEN\n") and short in "\n".join(said) + "\n"
     assert "(main), this folder as it stands\n" in short and "NOT COMMITTED" not in short
     assert "Passed: 1 (2 not run on this PC)\nFailed: 0\n" in short
+    python = ".".join(map(str, sys.version_info[:3]))
+    assert f"\nPython: {python}" in short and f"on Python {python}" in said[0]
     assert "The picture's speed was not measured" in short
     assert "keep it here, and do not send it" in said[-1]
     _nothing_left(checkout)
@@ -309,37 +384,92 @@ def test_a_python_without_what_the_tests_want_is_told_the_line_and_nothing_is_in
     assert "installs nothing" in str(why.value) and W.missing(ROOT, lambda n: "1") != []
 
 
-def test_a_run_that_did_not_come_to_its_end_is_red(tmp_path):
-    junit = tmp_path / "j.xml"
-    ok = '<testsuites><testsuite><testcase classname="tests.t" name="a"/></testsuite></testsuites>'
-    junit.write_text(ok)
-    good = W.read_result(junit, 0, ROOT)
-    assert good.green
-    for code, there in ((2, True), (3, True), (1, True), (0, False)):
-        done = W.read_result(junit if there else tmp_path / "none.xml", code, ROOT)
-        short = W.short_result("v", False, done, None, 1.0)
-        assert "TESTS: RED" in short and "did not come to its end" in short, code
-    # the picture's time counts where it was measured, and a miss of it is named once
-    late = W.Result(failed=["tests/test_picture_gl.py::test_budget"])
-    short = W.short_result("v", False, good, late, 1.0)
-    assert "TESTS: RED" in short and "Failed: 1\n  tests/test_picture_gl.py::test_budget" in short
+def _shaky(checkout, monkeypatch, too: str = "", words: str = "counts of Python 2's own") -> str:
+    """The shaky version tried: the short result."""
+    monkeypatch.setitem(W.PYTHONS_OWN, "tests/test_c.py::test_5_python", "counts of Python 2's own")
+    monkeypatch.setattr(W, "github_python", lambda _tree: "2.7")
+    made = W.jobs_of
+
+    def jobs_of(tree, line):
+        (tree / "too").write_text(too)
+        (tree / "words").write_text(words)
+        return made(tree, line)
+
+    monkeypatch.setattr(W, "jobs_of", jobs_of)
+    W.run_version("shaky", False, lambda _t: None, checkout)
+    _nothing_left(checkout)
+    return _short(checkout)
 
 
-def test_a_failed_tests_name_is_pytests_own(tmp_path):
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "test_x.py").write_text("")
-    junit = tmp_path / "j.xml"
-    junit.write_text(
-        '<testsuites><testsuite><testcase classname="tests.test_x.TestY" name="test_z[a.b]">'
-        '<failure/></testcase><testcase classname="tests.test_x@group" name="test_q"><error/>'
-        "</testcase><testcase classname='' name='tests.test_x'><error/></testcase>"
-        "</testsuite></testsuites>"
-    )
-    assert W.read_result(junit, 1, tmp_path).failed == [
-        "tests/test_x.py::TestY::test_z[a.b]",
-        "tests/test_x.py::test_q",
-        "tests/test_x.py::(the whole file: it could not be loaded)",
-    ]
+def test_a_process_that_died_is_told_apart_from_a_test_that_failed(checkout, monkeypatch):
+    """The owner's PC loses test processes, whatever they run (the lead, 2026-12-26): what one had
+    not ended is run once more, what failed is run once more alone, and each is said by name. The
+    tests it had ended are not run again: `before` and the rest say so themselves."""
+    short = _shaky(checkout, monkeypatch)
+    assert short.startswith("FREESAIL WINDOWS TESTS: GREEN WITH NOTES\n")
+    assert "where GitHub's is 2.7\n" in short
+    # test_good, before, dies (the second time), after, last
+    assert "Passed: 5 (2 not run on this PC)\nFailed: 0\n" in short
+    assert (
+        "Failed once, and passed when run again alone: 2\n"
+        "  tests/test_c.py::test_2_once\n  tests/test_e.py::test_6_slow\n"
+        "Fails on this PC's Python only, by the test's own words: 1\n"
+        "  tests/test_c.py::test_5_python\n"
+        "The test process died, and what was left passed when run again (the machine's): 1\n"
+        "  tests/test_c.py, in test_3_dies\n"
+    ) in short
+
+
+@pytest.mark.parametrize(
+    "too, said",
+    [
+        ("once", "Failed: 1\n  tests/test_c.py::test_2_once\n"),
+        ("slow", "Failed: 1\n  tests/test_e.py::test_6_slow\n"),
+        ("dies", "The test process died twice, so some of these tests were not run: 1\n  tests/"),
+    ],
+)
+def test_what_goes_wrong_twice_is_red(checkout, monkeypatch, too, said):
+    short = _shaky(checkout, monkeypatch, too)
+    assert short.startswith("FREESAIL WINDOWS TESTS: RED\n") and said in short
+
+
+def test_a_test_known_to_want_githubs_python_is_red_for_any_other_reason(checkout, monkeypatch):
+    short = _shaky(checkout, monkeypatch, words="the work is more than it was")
+    assert "TESTS: RED\n" in short and "Failed: 1\n  tests/test_c.py::test_5_python\n" in short
+
+
+def test_the_tests_that_want_githubs_python_are_there_and_say_so():
+    for name, words in W.PYTHONS_OWN.items():
+        file, test = name.split("::")
+        text = (ROOT / file).read_text(encoding="utf-8")
+        assert f"def {test}(" in text and words in text
+
+
+@pytest.mark.parametrize(
+    "more, word",
+    [
+        ({}, "GREEN"),
+        ({"died": ["a"]}, "GREEN"),  # the machine's, and said
+        ({"once": ["a"]}, "GREEN WITH NOTES"),
+        ({"pythons": ["a"]}, "GREEN WITH NOTES"),
+        ({"failed": ["a"], "once": ["b"]}, "RED"),
+        ({"unended": ["a"]}, "RED"),
+        ({"passed": 0}, "RED"),
+    ],
+)
+def test_the_colour_and_every_name_said(more, word):
+    done = W.Result(**{"passed": 3, **more})
+    short = W.short_result("v", False, "3.12.0", done, 1.0).splitlines()
+    assert short[0] == f"FREESAIL WINDOWS TESTS: {word}"
+    names = [n for names in more.values() if isinstance(names, list) for n in names]
+    assert all(f"  {name}" in short for name in names)
+
+
+def test_a_file_that_cannot_be_loaded_is_red_by_its_name(checkout):
+    (checkout / "tests" / "test_d.py").write_text("import no_such_module_here\n")
+    assert W.run_version("", False, lambda _t: None, checkout) == 1
+    short = _short(checkout)
+    assert "Failed: 1\n  tests/test_d.py\n" in short and "NOT COMMITTED" in short
 
 
 def test_its_results_are_never_committed_and_its_command_line_answers():
@@ -353,3 +483,19 @@ def test_its_results_are_never_committed_and_its_command_line_answers():
     )
     assert got.returncode == 2 and "is not the name of a branch" in got.stdout
     assert "Traceback" not in got.stderr
+
+
+def test_a_run_that_ended_in_an_error_of_no_tests_is_red_by_its_files_name(tmp_path):
+    """The game's `tests/conftest.py` fails a run for reasons of its own: no test is named."""
+    journal = tmp_path / "journal.txt"
+    journal.write_text('{"test": "tests/t.py::a", "did": "passed", "why": ""}\n{"end": 1}\n{"cut')
+    ran = W.read_journal(journal, 1, "", "tests/t.py")
+    assert not ran.died and ran.tests["tests/t.py"][0] == "failed" and ran.whole == {"tests/t.py"}
+    assert W.read_journal(journal, 0, "", "tests/t.py").tests == {"tests/t.py::a": ("passed", "")}
+    # ended, and then lost as it closed: every test of it is known, and it is said all the same
+    assert W.read_journal(journal, 3221225477, "", "tests/t.py").died
+
+
+def test_an_option_that_spreads_tests_is_left_out_however_it_is_written():
+    line = W.Line(["--dist=loadgroup", "-n=4", "--timeout=5"], {}, True)
+    assert line.command("x")[5:] == ["--timeout=5", "-p", "no:cacheprovider", "x"]
