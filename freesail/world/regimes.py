@@ -142,6 +142,11 @@ class BerthFigures:
     cable_m: float
 
 
+# what a hull whose figures cannot be read raises, from her file or from herself: the planner's
+# two askers (`brains.berth_figures_of`, `Captain._berth_figures`) take it as her figures unknown
+FIGURES_UNREAD = (OSError, AttributeError, TypeError, ValueError, KeyError)
+
+
 def figures_of_ship(ship: Any, anchor: Any = None) -> BerthFigures:
     """A ship's figures for her berth, by the anchor named (the one the take-up lets go) or
     else the first she could let go."""

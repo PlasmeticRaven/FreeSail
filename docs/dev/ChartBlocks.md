@@ -52,8 +52,11 @@ region's, its tide and its weather are rows in tables that already reach its wat
 3. **The features file** `data/charts/features/<region>.yaml`, in the form of
    `channel-west.yaml` (its head says the rules: positions in the modern frame, checked
    against the coast and the shoalest cells; heights for the horizon; a light's `lit`
-   dates; `dries_m` for a danger's head; `says` the line the log can say). Every id is
-   unique across the manifest (`check_region` refuses a clash), every source in the
+   dates; `dries_m` for a danger's head; `says` the line the log can say; `also` other
+   names it goes by, for the orders alone). Every id is
+   unique across the manifest (`check_region` refuses a clash), no `also` is a name another
+   feature has in any region (refused too, whichever of the two is the block's: the chart
+   would give the order to one of them without a word), every source in the
    references' form (`docs/references/README.md`: a work and its year, a section and a
    page; or a named modern reference), and the lights dated so that 1805 sees what 1805
    had. A danger's `extent_m` is a radius within which its head stands solid
@@ -93,9 +96,19 @@ region's, its tide and its weather are rows in tables that already reach its wat
    (fathoms, feet, brasses, metres), its `datum` in words and `datum_above_chart_datum_m`
    (the sheet's low water above the chart's LAT, in metres, from the modern tables: a
    number, which the check refuses when it is absent, since package 39b; before, a
-   missing key was read as nought and passed), its `control_points` with their residuals,
-   and its `patches` (depth, drying, land, sea polygons). Where the datum's height cannot
-   be read, there is no patch: the port file says `datum: unverified` instead. SHOM's
+   missing key was read as nought and passed), `datum_above_sure` (package 147: how sure
+   that height is, one of `VERIFIED`, `AT SECOND HAND`, `FROM MEMORY` and `JUDGEMENT`,
+   without which the check refuses the file), its `control_points` with their residuals,
+   and its `patches` (depth, drying, land, sea polygons; a river's `ways`, below). **The
+   sounding's sign**: a sounding `d` taken at a low water standing `above` over the chart's
+   datum is ground at `above - d`, so the sheet's depth is shoaler on the chart by `above`,
+   and a drying height `h` stands at `h + above` (package 147's step 4: built at
+   `-(d + above)`, every patch lay too deep by twice the difference; truth 7-1017 reads
+   every patch of every region from the built tiles). Where the datum's height cannot
+   be read, there is no patch: the port file says `datum: unverified` instead. **A sheet's
+   own terms are read on its source's pages** and kept under `docs/references/licences/`
+   before anything is taken from it (the owner's word of 2026-12-22;
+   `docs/design/Method-Coastline-Heights.md`, section 8). SHOM's
    Références Altimétriques Maritimes are readable from the build network as the WFS
    layer `RAM_BDD_WLD_WGS84G_WFS:ram_3857` of `services.data.shom.fr/INSPIRE/wfs`
    (GeoJSON, every station's NM, PMVE, BMVE; Licence Ouverte 2.0): the French and
@@ -309,7 +322,17 @@ region's, its tide and its weather are rows in tables that already reach its wat
    entries dated alike, so that the same arrays give the same bytes: from 39e on a
    rebuild's byte-identity means array-identity, and a tile that changed in its bytes
    changed in its arrays. The tiles written before it keep their bytes (numpy's
-   `savez_compressed` dated each entry with the clock) until they are rebuilt.
+   `savez_compressed` dated each entry with the clock) until they are rebuilt. **Every tile's
+   record holds its bytes and its SHA-256** (package 147), which the audit's check (i) reads
+   the files against, and a build stops at a tile of another region that is not its record's.
+   **A region rebuilt loses its heights**: the land's heights were held on the last build's
+   land, so the build drops their layer from the manifest and says so, and each of the region's
+   pieces is built again after it (`tools/build_heights.py --piece ...`; without them the view
+   there has no hills, and the heights' truths fail). **A region with a ground file**
+   (`data/charts/ground/`) is built with it as it stands; a change of an override, of the tide's
+   table or of the land model that could move it wants the three runs of "A harbour's waters"
+   below. The manifest is moved into place at the build's end, so a build that dies leaves the
+   last one, whose checksums then tell which tiles it had written.
 10. **The tuning notes' section** and the report to the lead, as every package.
 
 ## The checks a block must pass
@@ -327,9 +350,9 @@ the tool refusing to build on a failure:
 - **every feature's source in the references' form**: a work and its year, or a named
   reference (Trinity House, an encyclopaedia page with its date read, the modern chart,
   the study, an RMG or SHOM record);
-- **the harbour patches' datum stated**: every override has `datum` and
+- **the harbour patches' datum stated**: every override has `datum`,
   `datum_above_chart_datum_m`, a number (since package 39b: before, a missing key was
-  read as nought and passed);
+  read as nought and passed), and `datum_above_sure` (package 147);
 - **the fetch box covers the tiles whole** (packages 39a and 39b): every level-2 tile
   that meets the bounds, the seam's included, and every harbour's level-3 tile lies
   within `fetch`;
@@ -349,6 +372,64 @@ the tool refusing to build on a failure:
   raise, also shows the fault the raise mends: GEBCO's land, its heights above mean sea
   level read as above LAT, stands as ground that dries, and at high water springs the
   model floods the marsh behind a dyke.
+
+## A harbour's waters, its ways and its ground (package 147, as built)
+
+A harbour's patch has three things beside its polygons, wanted where the grids are too coarse
+for a river or have drowned the hills.
+
+- **The waters, named first** (`tools/chart_waters.yaml`; the audit's check (j)): each river,
+  pool and sound a ship may want, with a point in it, a point in the water outside it, the
+  band its least depth on the best way in must fall in, and the sheet that says so. Write
+  them before the patch is touched: a raise of the land can leave every road and berth as
+  deep as it was and shut a river at its narrows (step 4 left fourteen of twenty-five shut).
+- **The ways** (`ways:` in the harbour's override): a river cut along its own line, from the
+  open water inward, `[lat, lon]` a bend and `[lat, lon, depth]` a sounding. Each piece stands
+  at the sounding nearest along the line, and the pieces part midway between. The way is
+  joined at every level whatever its width, and takes its sheet's depth whether the grid is
+  shoaler or deeper. Its bed between the channel and the shore is the ground file's, and no
+  bed's bank is laid in the channel of a way before it. A river outside every harbour's patch
+  is cut in the region's 3" cells, with no bed (the Aulne, the Dart). Truth 7-1017c reads
+  every way back from the tiles at its own soundings.
+- **The ground** (`data/charts/ground/<region>.yaml`, written by `tools/marks_ground.py`, never
+  by hand but for each entry's terms): what the chart holds as water and the period had as
+  land. A body holding a mark, a trim of a polygon drawn over a hillside, an island by its
+  sheet's outline, and a harbour's high shores; and as water, the beds of the ways. The rule
+  for the shores opens the hills by 45 m, so **an islet narrower than ninety metres is not
+  found by it**: name it as a body. A body outside every harbour says `level: 2`. What the land
+  model has not either is a `kind: land` patch by a harbour (the castle of the Taureau), and in the
+  open sea an islet's own ground by its feature, `grid_lacks: true` (below). **Ground given in a
+  fairway moves ships.** Land is a shore to the captains' planner, which keeps three miles off it;
+  a rock is a danger to a ship's guard, which puts her about for one the planner let her line pass
+  a cable from. So after any such ground read a table of passages, old beside new, and sail truth
+  7-200 (the Eddystone was tried both ways in package 147 and taken out both times).
+- **The marks stand on ground.** An islet, a headland, a castle or a lighthouse whose source
+  has it above the highest tide can be sailed over where the grid has it as water: the
+  audit's check (g) finds each one in a region whose land has its heights (`g-drowned`), and truth 7-1087
+  holds channel-west to it. Where the mark itself is off its islet, move the mark, and keep the old
+  point in its source; then sail the pinned days, for a mark moved is a fix moved.
+
+The ground is derived from the chart as it stands without it, so a change of an override that
+touches it is three runs, in this order (`--region` and the harbours as for any build):
+
+    python tools/build_charts.py --region <region> ... --no-ground
+    python tools/marks_ground.py --region <region> --cache <the land model's tiles>
+    python tools/build_charts.py --region <region> ...
+
+and then the region's heights, piece by piece (`tools/build_heights.py`). The manifest lists the
+ground a build laid, and the ground tool refuses a region that lists any, so a skipped first run
+is told; it refuses too a tile that is not the manifest's and a tile of the land model that is
+not in its cache. Where a way was added or moved it writes the ways' beds first and asks for the
+first two runs again, the chart it read having been cut to the old ones. The ground raises the chart and never lowers it.
+
+Made ground later than the period goes back to water as a patch's polygon, `kind: sea` at a
+sounding or `kind: drying` where the sheet has a flat, and never by the ground file.
+
+**What guards a built region, and where.** The count of each harbour's land (truth 7-1012) and the coast drawn
+afresh and compared (7-1013) stand over channel-west alone: a cell of water made dry elsewhere, recorded and
+redrawn, is found by no test. Each other region gains both with its own heights' step. The tools themselves are
+held by `tests/test_chart_tools.py`, rule by rule, and by `tests/test_chart_build.py`, which builds one small made
+region from end to end in five seconds: run both after any change of a tool.
 
 ## The seam, and GEBCO's fill (package 39a)
 
@@ -529,8 +610,10 @@ mouth patched at his soundings; his sheets of the islands (t. V nos. 39 and 40, 
 6903.526 and .527) are coastal charts at four common leagues to the scale, with no plan
 of a road, and no patch rests on them. Mackenzie's survey of the coast east of Plymouth
 was not found from this machine (the RMG's collection search answered the keywords
-with unrelated objects); Dartmouth's patch rests on Imray 1874's depths in the Dart,
-which EMODnet's grid smooths to two or three metres. The directions are Faden 1793 (in
+with unrelated objects); Dartmouth's patch rested on Imray 1874's depths in the Dart,
+which EMODnet's grid smooths to two or three metres (package 147 found Collins's sheet of
+1693, and laid the river in its own bed at his soundings: carried fault 266). The directions
+are Faden 1793 (in
 period exactly, with Captain Dobree's directions for the islands), White 1835 (his own
 survey of the islands from 1813) and Imray 1874; the lights' dates from Trinity House's
 pages and the French encyclopaedia's (the Casquets 30 October 1724, Portland 1716, the
@@ -933,7 +1016,7 @@ A block that mends a listed finding takes its entry out (the slow tier fails on 
 finding no longer found) and lowers a count's ceiling where it shrinks it. The list is
 findings owned, never a way round a failure.
 
-What the eight checks ask of a block, so that it comes in clean: (a) its bounds on its
+What the checks ask of a block, so that it comes in clean: (a) its bounds on its
 tiles' edges where open water lies beyond, and abutting its neighbours' exactly (no water
 of its tiles that no region's bounds hold; no two regions claiming one box); (b) no water
 of its bounds that only the corridor answers, and its coast meeting its neighbours' at the
@@ -945,7 +1028,9 @@ higher than the file has it), its shore by the land, its depths within the band 
 grid's or the spot on its sounding, and its way in and out clear of the land by the game's
 own guard (`tracks:` where a straight line is not); (g) no mark of the land afloat nor
 danger ashore beyond the grid's grain, an islet the grid lacks given as one, every light
-dated; (h) its scenario starting on its water.
+dated; (h) its scenario starting on its water; (i) its tiles, the depth's and the
+heights', on the disk as the manifest records them; (j) every water it names in `tools/chart_waters.yaml` joined to the
+water outside it, at a least depth its sheet bears out.
 
 **A port's `tracks:` are the way the land allows, not a sounded channel.** The game's guard
 (`ships.land_crossing`) judges land only, a cable's grain, and skips a cable at each end of a

@@ -702,14 +702,14 @@ features:
     kind: anchorage
     name: the road of Belém
     modern: the Tagus off Belém
-    lat_deg: 38.69272
-    lon_deg: -9.20442
+    lat_deg: 38.68723
+    lon_deg: -9.21600
     height_m: 0
     depth_fathoms: 13.7
     bottom: "ooze"
     source: "Tofiño 1789, p. 88: steer for the castle of Belém, where she anchors in fifteen or eighteen brazas and waits to be visited by the health office"
-    says: "The road of Belém, fifteen to eighteen brazas, where every ship waits for the health office."
-    fix: "moved 100 m to water of 12.5 m in the block's tiles"
+    says: "The road of Belém off the castle, in fifteen to eighteen brazas, where every ship waits for the health office."
+    fix: 'moved 100 m to water of 12.5 m in the block''s tiles; then 1,180 m west-south-west to the castle of Belém itself, three cables south of it, in Tofiño''s fifteen brazas (package 147, carried fault 352: a ship swung there into the shoal of the north shore, 15 m off)'
 
   - id: lisbon
     kind: town
@@ -1063,13 +1063,14 @@ features:
     kind: anchorage
     name: the bay of Lagos
     modern: the bay of Lagos
-    lat_deg: 37.0920
-    lon_deg: -8.6550
+    lat_deg: 37.08760
+    lon_deg: -8.65040
     height_m: 0
     depth_fathoms: 14.6
     bottom: "clean sand"
     source: "Tofiño 1789, p. 96: in summer a ship may lie in the bay of Lagos, very capacious and clean, ten brazas within a cable of the point; sheltered from the first and fourth quadrants, the rest on the shore; ships of the line best in twenty brazas E N E of the point a mile off; a frigate nearer in, in sixteen; a small vessel in eight before the city, with some shelter from the south-west"
     says: "The bay of Lagos, clean and capacious: a frigate lies in sixteen brazas within the point of Piedade, sheltered from the westward."
+    fix: 'moved 640 m south-east, into 13.7 fathoms, a braza short of the frigate''s sixteen (10.0 before), a mile from the point; the ship of the line''s twenty are not on the chart within a mile of it (package 147, the depth sweep)'
 
   - id: lagos-town-road
     kind: anchorage

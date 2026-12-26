@@ -36,6 +36,7 @@ source: "Tofiño 1787 pp. 152-153 (the mole and lantern, the city, the bay, the 
 datum: unverified
 
 outer_road:
+  feature: algiers-bay-road
   name: the bay of Algiers
   lat_deg: 36.7900
   lon_deg: 3.1300

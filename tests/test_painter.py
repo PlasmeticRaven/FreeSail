@@ -31,7 +31,7 @@ from freesail import units  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.agents.remote import DeskError  # noqa: E402
 from freesail.api import queries  # noqa: E402
-from freesail.ui.server import Driver, create_app  # noqa: E402
+from freesail.ui.server import PICTURE_DEFAULT, Driver, create_app  # noqa: E402
 from tests.test_between_hulls import _brig_alongside  # noqa: E402
 
 WEIGHTS = "made-up-model-Q4, for the painter's seats"
@@ -113,7 +113,8 @@ def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
     canvas = Canvas(5, 4)
     P.set_painter(w, Painter(canvas))
     if going:
-        order = f"send the boat to the {w.ship.name} with the captain"
+        w.run(60)  # the brig's lookout raises the frigate: her name is not had on his deck
+        order = "send the boat to the frigate with the captain"
     else:
         M.put_aboard(w, captain, w.own)
         assert h.visiting
@@ -145,6 +146,30 @@ def test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure(
         (asked,) = canvas.asked
         assert asked["view"] == "ship" and asked.get("from_boat") is True
         assert asked["snapshot"]["ship"]["name"] == ("X" if going else w.ship.name)
+    finally:
+        P.set_painter(w, None)
+
+
+def test_a_man_in_a_boat_sees_her_from_the_boat_where_a_game_draws_the_deck():
+    """What is seen from the deck is a picture's default (the owner on carried fault 278), and he
+    is on none: with no word more, or the orbit by name, she is seen from his boat as before, and a
+    thing to look at is refused in words."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.ui.painter import ORBIT, Painter
+
+    w, h, _captain, canvas = _in_a_boat(True)
+    P.set_painter(w, Painter(canvas, gl=True, orbit=ORBIT))
+    try:
+        for args in ({}, {"orbit": "yes"}):
+            view = T.call(h.world, h.station.name, "ship_view", args)
+            assert "picture" in view and view["readings"] == {}, view
+            asked = canvas.asked[-1]
+            assert asked.get("from_boat") is True and "aim" not in asked and "orbit" not in asked
+        drawn = len(canvas.asked)
+        told = T.call(h.world, h.station.name, "ship_view", {"focused_on": w.ship.name})
+        assert told["words"].startswith("From the boat there is no deck to look from"), told
+        assert len(canvas.asked) == drawn
     finally:
         P.set_painter(w, None)
 
@@ -245,9 +270,8 @@ def _agents(console: Any) -> None:
     pictures.set_painter(console.world, console.painter)
 
 
-def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
-    tmp_path,
-):
+@pytest.mark.parametrize("picture", ["plain", PICTURE_DEFAULT])
+def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(tmp_path, picture):
     """A squadron's captains on three hulls (the frigate the player follows, and two brigs of
     their own) each ask the chart and the ship's view. Every request the painter hands its
     browser is the asking station's own hull's: her id, her ship's name and drawing, her own
@@ -261,7 +285,11 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
     driver.add_listener(lambda m: sent.append(json.loads(json.dumps(m))))
     canvas = Canvas(5, 4)
     app = create_app(
-        driver, consent_records=_consent(tmp_path), saves_dir=tmp_path / "s", canvas=canvas
+        driver,
+        consent_records=_consent(tmp_path),
+        saves_dir=tmp_path / "s",
+        canvas=canvas,
+        picture=picture,
     )
     with driver.lock:
         own = queries.reckoning_block(w)
@@ -292,7 +320,15 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
             assert got["track"] == want["track"], ship
         drawing = next(a["ship"] for a in mine if a["view"] == "ship")
         assert drawing and drawing["name"] == name, ship
-        assert next(a for a in mine if a["view"] == "ship")["facing"] == 90.0
+        view = next(a for a in mine if a["view"] == "ship")
+        if picture == "plain":  # from off her starboard beam; else from her deck, looking that way
+            assert view["facing"] == 90.0 and "aim" not in view
+        else:
+            assert (
+                view["gl"]
+                and view["aim"]["deck"]
+                and view["aim"]["stand"]["place"] == "quarterdeck"
+            )
     # no station aboard another hull is served the player's: not her name, not her account
     frigate = reckonings[""]
     for ship in ("X", "Y"):
@@ -428,7 +464,7 @@ def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_ow
     from tests.test_between_hulls import _run_until, _seat, _stages
 
     w, b, hull = _brig_alongside()
-    stage, act = _stages(w.ship.name)
+    stage, act = _stages()
     h = _seat(hull, act)
     captain = hull.people.captain
     canvas = Canvas(5, 4)
@@ -500,15 +536,18 @@ STUB_PAINTER_JS = """
 """
 
 
-def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused_at_once(
-    tmp_path,
+def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_itself_alone(
+    tmp_path, monkeypatch, capsys
 ):
     """The lead's nudge 258, item 3, in the pre-installed Chromium: a paint that never resolves
     is cut off by the page's own bound inside the tool's wait, in words that hand over nothing
-    of the browser's own, and the browser draws the next; a page that never returns (its
-    thread held) is refused after the tool's wait, and every picture after it refused at once
-    in the same words, never waiting its full time again. Its page reaches nothing outside its
-    own files (the hardening). Skipped where Playwright or a browser for it is missing."""
+    of the browser's own, and the browser draws the next; a page that does not return in time
+    (its thread held) is refused after the tool's wait, a picture asked while it is still held is
+    refused at once, never waiting its full time, and once it is let go the next is drawn: a late
+    picture costs that picture alone (nudge 444). A page held past `HELD_S` is said to have
+    stopped, to whoever asks and once on the server's window (nudge 446). Its page reaches
+    nothing outside its own files (the hardening). Skipped where Playwright or a
+    browser for it is missing."""
     import shutil
     import time
 
@@ -530,7 +569,7 @@ def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused
         # Each time below is a claim with a margin far past the machine's speed (carried fault
         # 139, the lead's nudge 268; measured and planted in docs/dev/TuningNotes.md).
         # never resolved: cut off by the page's bound (2.4 s of the tool's 3 s), inside the
-        # tool's wait (the page's failure, not the wedged words), the browser free for the next
+        # tool's wait (the page's failure, not the late words), the browser free for the next
         t0 = time.monotonic()
         hung = canvas.draw({"view": "hang"}, 3.0)
         assert hung == "The painter could not draw it: its page failed to draw this picture"
@@ -539,18 +578,75 @@ def test_a_painters_page_that_never_answers_is_bounded_and_one_wedged_is_refused
         # reaching outside its files: refused, by its content policy or by its browser
         reach = canvas.draw({"view": "reach"}, 5.0)
         assert isinstance(reach, dict) and reach["record"]["fetched"] == ["refused", "refused"]
-        # wedged: refused after the tool's whole wait (1 s), and not after the page's three
-        # seconds (the wedged words, not the page's late picture), then at once: nothing more is
-        # handed to the page, and the refusal comes in a quarter of a second
+        # late: refused after the tool's whole wait (1 s), and not after the page's three seconds
+        # (the late words, not the page's late picture), then at once while the page is held:
+        # nothing more is handed to it, and the refusal comes in a quarter of a second
         t0 = time.monotonic()
-        wedged = canvas.draw({"view": "loop"}, 1.0)
-        assert wedged == painter_mod.WEDGED_WORDS.format(wait=1.0), wedged
+        late = canvas.draw({"view": "loop"}, 1.0)
+        assert late == painter_mod.LATE_WORDS.format(wait=1.0), late
         assert 0.9 < time.monotonic() - t0 < 3.0
         t0 = time.monotonic()
-        assert canvas.draw({"view": "ok"}, 5.0) == wedged
+        assert canvas.draw({"view": "ok"}, 5.0) == painter_mod.BUSY_WORDS
         assert canvas._jobs.empty() and time.monotonic() - t0 < 0.25
+        assert "stopped answering" not in capsys.readouterr().err
+        # held past the time a browser is given: stopped, said to each and once on the window
+        monkeypatch.setattr(painter_mod, "HELD_S", 0.5)
+        for _ in range(2):
+            assert canvas.draw({"view": "ok"}, 5.0) == painter_mod.STOPPED_WORDS
+        assert capsys.readouterr().err.count("has stopped answering") == 1
+        # let go: the next is drawn, its own and not the late one's, and so is the one after
+        assert canvas._late is not None
+        canvas._late.exception(timeout=30.0)
+        for _ in range(2):
+            after = canvas.draw({"view": "ok"}, 5.0)
+            assert isinstance(after, dict) and after["record"] == {"view": "ok"}, after
     finally:
         canvas.close()
+
+
+def test_the_new_views_picture_is_waited_for_longer_and_a_held_painter_reads_nothing(monkeypatch):
+    """Nudge 446: the new view's picture of the ship is waited for ten seconds, the plain one and
+    the chart five as before; and while the painter's page is held, a picture is refused before her
+    snapshot is read, for the World's lock is held while it is."""
+    from freesail.agents import pictures as P
+    from freesail.api import queries
+    from freesail.api.session import make_world
+    from freesail.ui import painter as painter_mod
+
+    w = make_world(7, "data/ships/brig.yaml")
+    waited: list[tuple[str, float]] = []
+
+    class Canvas:
+        why = ""
+
+        def held(self) -> str:
+            return self.why
+
+        def wants_chart(self, key: str) -> bool:
+            return False
+
+        def draw(self, request, wait_s):
+            waited.append((request["view"], wait_s))
+            return "not drawn"
+
+    seat = P.Seat(None, "own", "captain")
+    for gl, ship_wait in ((False, P.PAINT_WAIT_S), (True, P.PAINT_WAIT_GL_S)):
+        waited.clear()
+        p = painter_mod.Painter(canvas=Canvas(), gl=gl)
+        for view in (P.SHIP, P.CHART):
+            assert p.paint_for(w, seat, view, "", "now") == "not drawn", p.last_fault
+        assert waited == [(P.SHIP, ship_wait), (P.CHART, P.PAINT_WAIT_S)]
+    assert (P.PAINT_WAIT_S, P.PAINT_WAIT_GL_S) == (5.0, 10.0)
+
+    def read(*_a, **_k):
+        raise AssertionError("her snapshot was read for a picture that cannot be drawn")
+
+    monkeypatch.setattr(queries, "snapshot", read)
+    p.canvas.why = painter_mod.BUSY_WORDS
+    waited.clear()
+    for view in (P.SHIP, P.CHART):
+        assert p.paint_for(w, seat, view, "", "now") == painter_mod.BUSY_WORDS
+    assert waited == [] and p.last_fault == ""
 
 
 def test_the_painters_page_asks_for_its_own_files_alone():

@@ -76,6 +76,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +84,7 @@ import yaml
 
 from freesail import units
 from freesail.world import ordnance
+from freesail.world.chart import _name_key
 from freesail.world.geo import Position, bearing_and_distance, parse_position
 from freesail.world.people import Message
 
@@ -531,6 +533,12 @@ class Port:
     # Each mark a feature by its id or a position pricked on the chart, in the directions'
     # words; a port without them is approached by its outer road and anchorage alone.
     tracks: dict[str, list[str]] = field(default_factory=dict)
+    # What a track's own data says of it (`track_notes`, package 147, step 4): by the
+    # track's name, the least depth at the chart's datum along it (`least_m`, which
+    # `tests/test_ports.py` holds to the chart's) and the tide it is sailed on, in words
+    # (`tide`: a tide-port's river; a passage for the tide only). Read by no planner yet
+    # (carried fault 149: the rules captains' reading of draught and tide, after the gate).
+    track_notes: dict[str, dict[str, Any]] = field(default_factory=dict)
     # The port's reach (package 45, Part B item 3c): at anchor within this many miles of
     # its roads or mooring she is in port and does her business by the boat (`reach_nm`
     # in the file; `IN_PORT_NM` by default: Falmouth's outer road and Carrick Road are
@@ -676,6 +684,13 @@ def _off_the_leg(a: Position, b: Position, p: Position) -> tuple[float, float]:
     return abs(px * dy - py * dx) / math.sqrt(length2), share
 
 
+@lru_cache(maxsize=1024)
+def _port_keys(port_id: str, name: str) -> tuple[str, ...]:
+    """What a port is found by (`Ports.find`), as the chart matches a name: her id's words
+    and her name, remembered, since an intent's reader asks it of every port in turn."""
+    return tuple(k for k in (_name_key(port_id.replace("-", " ")), _name_key(name)) if k)
+
+
 def port_files(root: Path = PORTS_DIR) -> dict[str, Path]:
     return {p.stem: p for p in sorted(root.glob("*.yaml"))}
 
@@ -684,6 +699,39 @@ class UnreadableMark(ValueError):
     """A track mark neither a feature of the chart nor a position in the dialect's form
     (the chart session's tracks step, the lead's ruling of 2026-11-14: a mark the planner
     cannot read was skipped without a word, so a file described legs no ship sailed)."""
+
+
+TRACK_NOTE_KEYS = ("least_m", "tide")
+
+
+def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str, dict[str, Any]]:
+    """A port file's `track_notes` (package 147, step 4): by a track the file has, its
+    `least_m` (a number, the least depth at the chart's datum along it) and its `tide` (words);
+    a ValueError in words for a note of a track the file has not, or a key not these."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{where}: 'track_notes' is not a mapping")
+    out: dict[str, dict[str, Any]] = {}
+    for which, note in raw.items():
+        which = str(which)
+        if which not in tracks:
+            raise ValueError(f"{where}: a track note for '{which}', a track the file has not")
+        if not isinstance(note, dict) or not note:
+            raise ValueError(f"{where}: the '{which}' track's note is not a mapping")
+        odd = sorted(str(k) for k in note if k not in TRACK_NOTE_KEYS)
+        if odd:
+            raise ValueError(
+                f"{where}: the '{which}' track's note has {', '.join(odd)}; a note says "
+                f"{' and '.join(TRACK_NOTE_KEYS)}"
+            )
+        entry: dict[str, Any] = {}
+        if "least_m" in note:
+            entry["least_m"] = float(note["least_m"])
+        if "tide" in note:
+            entry["tide"] = " ".join(str(note["tide"]).split())
+        out[which] = entry
+    return out
 
 
 def _check_track_marks(tracks: dict[str, list[str]], where: str) -> None:
@@ -783,6 +831,7 @@ def load_port(
     nations = _nations(doc.get("nation"), where)
     tracks = {str(k): [str(m) for m in (v or [])] for k, v in (doc.get("tracks") or {}).items()}
     _check_track_marks(tracks, where)
+    track_notes = _track_notes(doc.get("track_notes"), tracks, where)
     return Port(
         reach_nm=float(doc.get("reach_nm", IN_PORT_NM)),
         id=str(doc.get("id") or p.stem),
@@ -808,6 +857,7 @@ def load_port(
         news=[str(x) for x in (state.get("news") or [])],
         path=where,
         tracks=tracks,
+        track_notes=track_notes,
         state=port_state,
         blockade=blockade,
         places=tuple(dict(x) for x in (doc.get("places") or []) if isinstance(x, dict)),
@@ -1057,9 +1107,18 @@ def _port_state(
 # ---------------------------------------------------------------------------
 
 
-# `BoatState`'s fields of package 60's transfer (the company moved by the boat), left out of a
-# checkpoint while empty.
-_TRANSFER_FIELDS = ("hands", "joining", "loads", "load_no", "load_of")
+# `BoatState`'s fields of package 60's transfer (the company moved by the boat) and the ships her
+# people are of, left out of a checkpoint while empty.
+_TRANSFER_FIELDS = (
+    "hands",
+    "joining",
+    "loads",
+    "load_no",
+    "load_of",
+    "people_of",
+    "landing_of",
+    "fetching_of",
+)
 
 
 @dataclass
@@ -1100,6 +1159,14 @@ class BoatState:
     # many; plain class defaults, so a checkpoint from before loads
     hands: tuple[Any, ...] = ()
     joining: tuple[str, ...] = ()
+    # on an errand to another ship, the ship each of `people`, `landing` and `fetching` is of, in
+    # their order. An id is a man's post's, the same in every ship ("captain"): held by it alone, a
+    # boat sent for a visiting captain brought away the captain of the ship she was sent to, and of
+    # two boats out at once each set down the other's man (carried fault 303). Beside the ids and
+    # not in them, so that a build from before reads the lists as it did, and loses nobody
+    people_of: tuple[str, ...] = ()
+    landing_of: tuple[str, ...] = ()
+    fetching_of: tuple[str, ...] = ()
     loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = ()
     load_no: int = 0
     load_of: int = 0
@@ -1113,6 +1180,12 @@ class BoatState:
             if not state.get(key):
                 state.pop(key, None)
         return state
+
+    def each(self, which: str) -> list[tuple[str, str | None]]:
+        """The persons of `people`, `landing` or `fetching`, each his id and the ship he is of;
+        None for the ship where the boat was not told it (a checkpoint from before)."""
+        ids, of = getattr(self, which), getattr(self, f"{which}_of")
+        return list(zip(ids, of if len(of) == len(ids) else (None,) * len(ids), strict=True))
 
     def words(self, towed: bool = False, too_fast: bool = False) -> str:
         """Her state in words; `towed`, a boat towed astern on her painter (package 90, A4),
@@ -1188,7 +1261,6 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
         "_muster_recruits",
         "_note_lay_in",
         "_passengers",
-        "_people_back",
         "_pilot_boards",
         "_pilot_leaves",
         "_put_off_at_anchor",
@@ -1381,9 +1453,15 @@ class Ports:
         return port.blockaded_by
 
     def find(self, words: str) -> Port | None:
-        key = " ".join(str(words).lower().split()).removeprefix("the ")
+        """The port of that name or that id, read as the chart reads its own names
+        (`chart._name_key`): the case, the accents, the punctuation and a leading `the`
+        disregarded in the words and in the port's name alike (carried fault 341: struck off
+        the words alone, `the Goletta, the road of Tunis` was the name of no port)."""
+        key = _name_key(words)
+        if not key:
+            return None
         for port in self.ports.values():
-            if key in (port.id, port.name.lower()):
+            if key in _port_keys(port.id, port.name):
                 return port
         return None
 

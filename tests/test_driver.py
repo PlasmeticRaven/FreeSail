@@ -1444,14 +1444,22 @@ def test_the_drivers_sheet_keeps_the_gaffs_range_by_every_route_on_its_boom():
     assert not yard_trim.sheet_geometry(ship, ship.sails[COURSE]).boomed
 
 
-def test_reefing_the_driver_is_refused():
+def test_reefing_the_driver_is_refused_naming_the_shift_that_shortens_it():
     """Ext §17.2-§17.3: Steel names no reef band in the driver; `_sail_check` refuses "reef" on
-    a sail with none."""
+    a sail with none, and says how it is shortened: by the smaller sail bent in its place, the
+    order named carried out given next (package 90, X-9; the lead's nudge 297). Old: "The mizzen
+    driver has no reef bands; it is set whole or not at all.\""""
     ship = frigate_with_driver(bent=True)
-    _set_and_drawing(ship)
+    runner = _set_and_drawing(ship)
     assert _refusal(ship, "reef the driver") == (
-        "The mizzen driver has no reef bands; it is set whole or not at all."
+        "The driver has no reef bands; it is shortened by the mizzen, in the sail room: 'shift the "
+        "driver for the mizzen' shifts it."
     )
+    assert ship.sails[COURSE].area_m2 < ship.sails[DRIVER].area_m2
+    orders.handle(ship, "shift the driver for the mizzen")
+    _run(runner, ship)
+    assert ship.sails[DRIVER].state is SailState.UNBENT
+    assert ship.sails[COURSE].is_set
 
 
 def test_the_words_of_the_driver_in_the_sail_room_and_of_plain_sail_with_it_bent():

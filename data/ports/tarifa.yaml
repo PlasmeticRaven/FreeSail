@@ -17,6 +17,10 @@
 #
 # The stance. Tarifa is Spain's: hostile to a King's ship in June 1805, open to a
 # neutral. Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, east
+# of the isle before the sea gate in 16 to 20 brazas: from 9.8 fathoms, 480 m south-south-east
+# into 16.4.
 
 id: tarifa
 name: Tarifa
@@ -31,8 +35,8 @@ outer_road:
 anchorage:
   feature: tarifa-road
   name: Tarifa road
-  lat_deg: 36.0060
-  lon_deg: -5.5980
+  lat_deg: 36.00230
+  lon_deg: -5.59520
 mooring:
   name: between the isle and the town
   lat_deg: 36.0090

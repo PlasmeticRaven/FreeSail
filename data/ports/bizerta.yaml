@@ -16,6 +16,10 @@
 # The datum: UNVERIFIED; the canal and lake as the modern French arsenal dredged them are the grid's.
 #
 # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
+#
+# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's words are kept,
+# a long mile east of the bastion of the Marina, 9 or 10 brazas: from 4.1 fathoms north-east of
+# the town, 840 m east-south-east into 8.5.
 
 id: bizerta
 name: Bizerta
@@ -26,19 +30,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: bizerta-road
   name: the bay of Bizerta
-  lat_deg: 37.2849
-  lon_deg: 9.8990
+  lat_deg: 37.28170
+  lon_deg: 9.90760
   depth_fathoms: 8
 anchorage:
   feature: bizerta-road
   name: the road of Bizerta
-  lat_deg: 37.2849
-  lon_deg: 9.8990
+  lat_deg: 37.28170
+  lon_deg: 9.90760
 mooring:
   feature: bizerta-road
   name: east of the Marina bastion, a long mile off
-  lat_deg: 37.2849
-  lon_deg: 9.8990
+  lat_deg: 37.28170
+  lon_deg: 9.90760
   depth_fathoms: 8
   bottom: fine sand and weed
 shore:

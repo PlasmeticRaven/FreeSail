@@ -37,18 +37,18 @@ datum: unverified
 outer_road:
   feature: porto-de-cabras
   name: Porto de Cabras
-  lat_deg: 28.4958
-  lon_deg: -13.8528
+  lat_deg: 28.49353
+  lon_deg: -13.85156
   depth_fathoms: 8
 anchorage:
   feature: porto-de-cabras
   name: Porto de Cabras
-  lat_deg: 28.4958
-  lon_deg: -13.8528
+  lat_deg: 28.49353
+  lon_deg: -13.85156
 mooring:
   name: the barks' road off the yellow sand
-  lat_deg: 28.4958
-  lon_deg: -13.8528
+  lat_deg: 28.49550
+  lon_deg: -13.85180
   bottom: sand, the ground about it rocky and foul
   deep_draught_ft: 14    # judgement: a bark's road
 shore:

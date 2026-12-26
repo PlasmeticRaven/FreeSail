@@ -967,18 +967,20 @@ def test_truth_7_689_taken_aback_her_great_yard_strains_by_the_wind_and_nothing_
 # measure. The great yard's is a second's, as her head passes through the wind's eye before "let
 # go and haul" (29 s); her topsail's cloth is at the same moment (31 s), her mizen yard's as its
 # lateen is shifted (177 s).
-OWN_TACK_22 = {"main.lateen_yard": 0.73, "main.topsail": 0.55, "mizzen.lateen_yard": 0.52}
+# her great yard 0.73 -> 0.61, her mizen yard 0.52 -> 0.51 (X-9, docs/dev/TuningNotes.md)
+OWN_TACK_22 = {"main.lateen_yard": 0.61, "main.topsail": 0.55, "mizzen.lateen_yard": 0.51}
 
 
 def test_truth_7_689_her_own_tack_in_22_knots_kept_full_and_by_strains_no_part_to_its_rating():
     """T-9's clause (Tar-D §13; the lead's nudge 121, item 1): kept full and by in 22 knots, as
     her seamen keep her (`keep her full`, the primer's chapter 2), `tack ship` is taken and tacks
     her, and no part comes to its rating: nothing is warned and nothing carries away. Measured
-    (seed 7): she lies 83.4 degrees off at 7.07 kn, is tacked in 685 s, and the greatest loads
-    over their ratings are her great yard's 0.73, her topsail's cloth 0.55 and her mizen yard's
-    0.52 (`OWN_TACK_22`). Old: "her own tack in 22 knots strains nothing", JUDGEMENT, unwritten
-    while `tack ship` refused her on the scenario's compass course (her report §23.4, corrected
-    in §25.1)."""
+    (seed 7): she lies 64.6 degrees off at 6.08 kn, is tacked in 677 s, and the greatest loads
+    over their ratings are her great yard's 0.61, her topsail's cloth 0.55 and her mizen yard's
+    0.51 (`OWN_TACK_22`); before her sheets were trimmed for her own rig (X-9), 71.7 degrees at
+    6.79 kn, 680 s and 0.755, 0.56 and 0.52. Old: "her own tack in 22 knots strains nothing",
+    JUDGEMENT, unwritten while `tack ship` refused her on the scenario's compass course (her
+    report §23.4, corrected in §25.1)."""
     from freesail.physics.strain import strain_state
     from tests.test_known_truths import make, settle
 
@@ -1264,9 +1266,11 @@ def test_clearing_for_action_gives_no_time_to_her_boat_towing_astern(tmp_path):
 def test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lies_to():
     """The lead's nudge 43 (A1a's `HeaveToScript.check`, read by what she carries): with her
     great lateen and mizen set and her topsail and jib furled, `heave to` is refused in the
-    words "No head sail is set to haul to windward, nor a topsail to lay aback." Under plain
-    sail, by the wind on the starboard tack in 15 kn, she heaves to with her topsail to the
-    mast and lies to inside truth 12's band, 60 degrees off at 0.8 kn after fifteen minutes.
+    words "No head sail is set to haul to windward, nor a topsail to lay aback", and, as she lies
+    going astern, with what lets her bear away (`scripts.scud_instead`; before nudge 306 the
+    refusal ended at "aback."). Under plain sail, by the wind on the starboard tack in 15 kn, she
+    heaves to with her topsail to the mast and lies to inside truth 12's band, 60 degrees off at
+    0.8 kn after fifteen minutes.
     Measured, not asserted: with her topsail and lateens set and her jib furled she does not
     lie to ("she would not lie to ..."), falling off to the quarter with sternway."""
     from tests.test_known_truths import make, off_wind, settle
@@ -1279,7 +1283,8 @@ def test_her_heave_to_asks_what_she_carries_and_hove_to_under_plain_sail_she_lie
     w.run(60)
     failed = [e.text for e in w.log if e.tick >= t0 and e.kind == "evolution.failed"]
     assert failed == [
-        "Could not heave to: No head sail is set to haul to windward, nor a topsail to lay aback."
+        "Could not heave to: No head sail is set to haul to windward, nor a topsail to lay aback; "
+        "'take in the mizzen lateen' lets her pay off, then 'scud'."
     ]
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
     settle(

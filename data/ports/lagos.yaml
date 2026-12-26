@@ -21,6 +21,12 @@
 # The stance. Portuguese, neutral in June 1805: open to all. The King's ships watered and
 # victualled in the bay (judgement for the period); prices FROM MEMORY or JUDGEMENT, in
 # sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost, a braza of the depth. Tofiño has a frigate in 16 brazas, 14.6 fathoms, and ships of the
+# line in 20, a mile ENE of the point: the mark is 640 m south-east of where it was, a mile from
+# the point, in 13.7 (10.0 before), and there are no twenty brazas within that mile. The figure
+# stands at his sixteen. No survey read says why; the shortfall may be the grid's.
 
 id: lagos
 name: Lagos
@@ -31,13 +37,13 @@ datum: unverified
 outer_road:
   feature: lagos-road
   name: the bay of Lagos
-  lat_deg: 37.0920
-  lon_deg: -8.6550
+  lat_deg: 37.08760
+  lon_deg: -8.65040
 anchorage:
   feature: lagos-road
   name: the bay of Lagos
-  lat_deg: 37.0920
-  lon_deg: -8.6550
+  lat_deg: 37.08760
+  lon_deg: -8.65040
 mooring:
   feature: lagos-town-road
   name: the anchorage before Lagos

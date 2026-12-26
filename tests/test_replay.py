@@ -252,7 +252,7 @@ def test_a_save_and_its_checkpoint_carry_the_builds_stamp(tmp_path):
     data = original.save()
     stamp = data["build"]
     assert stamp == world_mod.build_stamp() == replay.stamp_of(data)
-    assert stamp["name"] == world_mod.BUILD_NAME == "m7"
+    assert stamp["name"] == world_mod.BUILD_NAME == "m8a"
     assert len(stamp["rules"]) == 16 and int(stamp["rules"], 16) >= 0
     assert data["format"] == world_mod.SAVE_FORMAT == 1
     assert data["engine"] == world_mod.ENGINE_VERSION == "0.0.1"
@@ -315,16 +315,22 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     (root / "data" / "charts" / "heights" / "LICENCE.md").write_bytes(b"the notice, amended\n")
     fourth = world_mod.fingerprint_of(root)
     assert fourth not in (first, second, third)
-    third = fourth
+    # and so is a file of the same suffix outside the heights' folder (a reader's plant of
+    # 2026-12-18: the exclusion made by the suffix alone, under all of data/, lived)
+    (root / "data" / "x.npz").write_bytes(b"\x08")
+    fifth = world_mod.fingerprint_of(root)
+    assert fifth not in (first, second, third, fourth)
+    third = fifth
     (root / "freesail" / "b.py").rename(root / "freesail" / "c.py")
     assert world_mod.fingerprint_of(root) not in (first, second, third)
     # this tree's own, worked afresh, and what it costs counted in the files it reads
     # (package 128, step 3, line 5: it was timed, under half a second, and failed on the
     # cloud's busy runners on both systems on 3 December): every rule and every data file
     # once, no tile of the chart nor of its heights and nothing of the caches; and worked
-    # once a process. Package 147 (the heights' tiles out, the lead's 2026-12-18, 06:34): 825
-    # files and 29,291,850 bytes read on the trunk at 3f57d99b, 744 and 22,846,734 after (the
-    # 81 tiles out, 6,445,443 bytes; their notice stays in)
+    # once a process. Package 147 (the heights' tiles out, the lead's 2026-12-18, 06:34): on the
+    # trunk at 76c976ea, 829 files and 29,436,415 bytes with the heights' tiles and 748 and
+    # 22,990,972 without (the 81 tiles out, 6,445,443 bytes; their notice stays in); 825 and
+    # 744 at 3f57d99b
     kept = world_mod.rules_fingerprint()
     here = Path(world_mod.__file__).resolve().parents[2]
     tiles = here / "data" / "charts" / "tiles"

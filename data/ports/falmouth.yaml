@@ -43,12 +43,24 @@ anchorage:
   name: Carrick Road
 mooring:
   name: the harbour off the town
-  lat_deg: 50.1545      # off the town's quay, within Falmouth bank (Imray p. 90: 3 fathoms,
-  lon_deg: -5.0560      # shoaling to one at Flushing); the frigate, drawing 15 ft, moors
-  depth_fathoms: 3      # in Carrick Road instead (`deep_draught_ft`)
+  # Package 147, step 4 (the lead's ruling of 2026-12-18; fault 130): on the inner
+  # harbour's patch off the town's quay, two fathoms at low water of springs (Imray p. 90:
+  # three fathoms at the entrance of the channel to the anchorage, "gradually decreasing ...
+  # to one fathom at the town of Flushing"), 3.1 m at the chart's datum with the sheet's
+  # low water 0.6 m over it (FROM MEMORY); 4.0 m at the game's low water of mean springs,
+  # 3.7 m at 1805's lowest. Old: 50.1545 N 5.0560 W on the docks' foreshore patch (a
+  # judged fathom and a half, 2.1 m at the datum), 3 fathoms and 15 ft, which read Imray's
+  # entrance as the berth. On the chart before (3.3 m there) a schooner, a brig and a
+  # corvette floated at the lowest of the tide, by 0.62, 0.42 and 0.14 m; on the patch at its
+  # own sounding all three take the ground at low water.
+  lat_deg: 50.1560
+  lon_deg: -5.0630
+  depth_fathoms: 1.7    # the chart's 3.1 m at its datum
   bottom: mud
-  deep_draught_ft: 15   # a ship drawing more moors in the anchorage (White p. 26: frigates
-                        # not drawing more than 18 feet pass within the Black Rock at half tide)
+  deep_draught_ft: 11   # what the berth holds with half a metre under her at low water of
+                        # springs: the schooner (10.8 ft) moors here, the brig, the corvette
+                        # and the frigate in Carrick Road (old: 15, White p. 26's frigates
+                        # within the Black Rock at half tide, a passage and not a berth)
 shore:
   feature: falmouth-town
   name: the quay at Falmouth

@@ -40,6 +40,22 @@ figaronautisme.com with Ifremer's figures for the Iroise, read 2026-10-01; the a
 themselves were NOT READ, and the file says so where a timing rests on a summary alone.
 No image, table or text of any of these is copied: the figures are the facts.
 
+**Three of the tide's sources reserve their use** (carried fault 179; the pages read 2026-12-22). The owner keeps
+them, cited, and will resolve them if the game is ever sold (his ruling of that day); they are on the one list in
+`licences/shown-and-carried.md`. What open figures would put in their place is measured in
+`docs/design/Report-Package147.md`, "Fault 179's measure".
+- eOceanic's harbour pages, which give the UKHO's mean heights at Falmouth, Plymouth and St Mary's and
+  the summaries of the stream atlases: "personal, non-commercial use only ... must not be reproduced,
+  distributed, or modified without express written consent". The UKHO's own site allows no reproduction
+  of its content without permission.
+- Puertos del Estado's REDMAR reports (nineteen Spanish gauges' mean levels and the Cadiz patch's
+  datum): the terms are in Charts.md, beside the block that took them.
+- The Instituto Hidrográfico's site allows private or informative use, not commercial; its one figure here
+  was taken from EPSG's record 10393, whose terms allow it with the acknowledgement the manifest gives.
+
+The constituents themselves (M2, S2, N2) are TICON's at every gauge (CC BY 4.0): each gauge's `record`
+names the tide gauge's record TICON worked from, not a source read here.
+
 ## The captain's tide: the establishments
 
 `data/tides/establishments.yaml` has two tables. `norie` is the establishment of the

@@ -19,9 +19,27 @@ dependencies = [
 # pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
 # 128, step 2), where a test that waits for ever held its worker to the job's six hours.
 # pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
-# so that each worker runs its dearest tests first (package 128, step 2); an older one runs
-# every test still, by its own order.
-dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "pillow>=10"]
+# so that each worker runs its dearest tests first (package 128, step 2).
+# THE TEST TOOLS ARE PINNED (package 128, step 3; the lead, 2026-12-22), as ruff is: what
+# finds the tests, deals them to workers, runs them and judges them is changed by a commit
+# and never by a release. pytest-xdist 3.9.0 reached every cloud job between two runs of one
+# hash that day and changed how groups are dealt; only a test written the same day noticed.
+# The versions are those the cloud's green jobs installed on 2026-12-22, on Linux and on
+# Windows (docs/design/Report-Package128-Pins.md): pytest, its two plugins, execnet (the
+# road xdist deals tests to its workers by) and pluggy (which calls every hook, pytest's and
+# the conftest's, in its order). tests/test_pins.py holds each to its pin, and the running
+# environment to them. To bring an environment to the pins, the one command again:
+# python -m pip install -e ".[dev,server,agents]"
+dev = [
+    "pytest==9.2.0",
+    "pytest-xdist==3.9.0",
+    "pytest-timeout==2.4.0",
+    "execnet==2.1.2",
+    "pluggy==1.7.0",
+    "ruff==0.15.8",
+    "freesail[agents]",
+    "pillow>=10",
+]
 # opentelemetry-api is fastapi's own dependency, capped here on 2026-12-04: its 1.46.0, released
 # that day, makes the arguments of `get_logger` after the name keyword-only, and fastapi 0.165.1,
 # then the latest, passes them by position in its telemetry middleware, so every request to the

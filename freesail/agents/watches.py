@@ -33,9 +33,11 @@ def held_officers(world: Any) -> list[Any]:
     not released and not paused), the officer of the watch's own first."""
     from freesail.agents.agent import officer_stations
 
-    out = []
+    out: list[Any] = []
     agents = getattr(world, "agents", None) or {}
     seat = getattr(world, "player_seat", None)
+    if not agents and seat is None:
+        return out  # nobody is seated at any of hers: asked at every tick (`reports.tick`)
     for name in officer_stations(world):
         held = agents.get(name)
         if held is None and seat is not None and seat.station.name == name:

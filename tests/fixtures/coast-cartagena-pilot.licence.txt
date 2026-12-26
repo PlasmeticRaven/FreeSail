@@ -29,10 +29,28 @@ WHAT IT REQUIRES OF A DERIVED PRODUCT LIKE THIS ONE
 - Do not suggest that the work is endorsed by the provider, the licensor or any body in
   charge of the Copernicus programme.
 - Anyone given the right to redistribute the heights must be bound by the same terms.
-- The data come as they are, with no warranty; the user bears the risk of using them.
-- The provider keeps its intellectual property rights; the licence gives no right to
-  its trade marks or logos beyond naming the Copernicus WorldDEM-30 in these terms.
 - A breach lets the licensor end the licence, and all rights under it with it.
+
+ITS ARTICLE 7, WARRANTY AND LIABILITY, WHOLE (its last sentence the indemnity, which binds
+whoever uses these heights)
+"The Copernicus WorldDEM-30 is made available to the Users 'as is'. The User uses it under
+its own responsibility. Neither the Licensor nor any other legal entities in charge of the
+Copernicus programme or the delivery of Copernicus data and information under the Copernicus
+programme nor the Provider may be held liable for any type of damages resulting from the use
+of the Copernicus WorldDEM-30. The User will protect the Licensor and these legal entities and
+the Provider against any liability claim resulting from its use of the Copernicus
+WorldDEM-30."
+
+ITS ARTICLE 9, THE RIGHTS AND THE TRADE MARKS
+The provider keeps its intellectual property rights, and the user receives no IPR title in
+the data; "This Licence does not confer any right to the use of the Provider's trademarks or
+logos unless explicitly authorized by the Provider. The use of the trade mark WorldDEM is
+authorised when used in the context of these terms and conditions and referring to Copernicus
+WorldDEM-30." The licence's footnote: "Copernicus is a trade mark owned by the European Union,
+WorldDEM is a trade mark owned by Airbus Defence and Space GmbH."
+
+The licence's other articles as the game read them: docs/references/licences/
+copernicus-dem-glo-30.md.
 
 SOURCE TILES
 Copernicus DEM GLO-30 Public (the Copernicus WorldDEM-30, 1 arc-second digital surface
@@ -48,6 +66,16 @@ and to which the open-data registry's entry for the dataset points.
 
 THE GAME'S OWN DATA IN THIS FILE
 The land mask and the coast lines come from the game's chart (region mediterranean-west),
-which its manifest records as made from the EMODnet Bathymetry DTM 2024 (Creative Commons
-Attribution 4.0) with the GEBCO 2025 Grid (public domain) under it; their attribution is
-the chart's own, in its manifest.
+made from two sources, each credited here whole as its licence asks:
+- EMODnet Bathymetry DTM 2024, under the Creative Commons Attribution 4.0 International
+  licence (its text: docs/references/licences/cc-by-4.0.txt): "EMODnet Bathymetry Consortium
+  (2024): EMODnet Digital Bathymetry (DTM 2024),
+  https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1, licensed under the Creative
+  Commons Attribution 4.0 International licence (CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/); changed here: resampled to the chart's grids
+  and merged with other sources. Do not use for navigation."
+- The GEBCO 2025 Grid, in the public domain (its terms: docs/references/licences/
+  gebco-terms-of-use.md): "GEBCO Compilation Group (2025) GEBCO 2025 Grid
+  (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29), placed in the public domain by GEBCO's
+  terms of use; not to be used for navigation."
+The same words stand in the chart's manifest (data/charts/manifest.yaml), each source's entry.

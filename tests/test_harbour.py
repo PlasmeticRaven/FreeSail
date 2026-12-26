@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -31,11 +32,12 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
+import yaml
 
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
-from own_page import PageClient  # noqa: E402
+from own_page import GAME_IN_THE_PAGE, PAGE_OPEN_MS, PageClient, close_served  # noqa: E402
 
 from freesail import settings as S  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
@@ -535,7 +537,7 @@ def test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has
 
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     tabs = re.findall(r'<button type="button" data-tab="[a-z]+"[^>]*>([^<]+)</button>', page)
-    assert tabs == ["begin", "game", "stations", "scenario maker", "settings"]
+    assert tabs == ["begin", "game", "stations", "scenario maker", "settings", "credits"]
     first = yaml_name(SCENARIOS / "first-passage.yaml")
     for words in (
         (ROOT / "docs" / "primer" / "01-the-ship.md").read_text(encoding="utf-8"),
@@ -568,6 +570,67 @@ def test_the_shelves_file_names_only_scenarios_that_are_there_and_each_once():
     there = {p.stem for p in SCENARIOS.glob("*.yaml")}
     assert set(named) <= there, sorted(set(named) - there)
     assert all(s["says"] for shelf in Harbour.shelves(None) for s in shelf["scenarios"])
+
+
+def test_a_region_s_demonstration_says_so_where_a_player_picks_and_no_other_scenario_does():
+    """The owner's word of 22 December 2026: the regions' own proving scenarios, and the passage
+    made to prove the regions joined, are marked as demonstrations, in the file's head and where
+    a player picks, each in the words that are true of it. The begin panel's list shows
+    the shelf, the name and, of the one chosen, its line; the scenario maker's shows the shelf
+    and the name alone: so the mark is on both the shelf and the line. What is held is that the
+    three agree, both ways, over every scenario of the game; and that the marked are those whose
+    heads say "not a gate's", as each region's scenario has said since it was made. So one with no
+    mark anywhere fails, and so does a finished one with all three marks. (A new region's scenario
+    whose head leaves those words out would still pass unmarked.) That she may not arrive is said
+    of all but those whose head names the truth that sails her to her end, and that truth is one
+    that loads her."""
+    from freesail.ui.harbour import Harbour
+
+    truths = (ROOT / "tests" / "test_known_truths.py").read_text(encoding="utf-8")
+    # what a head says it is a demonstration of, beside what its line says it was made to show
+    shows = {
+        "THE REGION": "the region",
+        "A PASSAGE ACROSS THE REGIONS": "a passage across the regions",
+    }
+    marked: dict[str, str] = {}  # each marked scenario, with the words its line ends in
+    no_gates: set[str] = set()
+    for path in SCENARIOS.glob("*.yaml"):
+        head = path.read_text(encoding="utf-8").split("\nname:")[0]
+        said = " ".join(line.lstrip("#").strip() for line in head.splitlines())
+        if "not a gate's" in said:
+            no_gates.add(path.stem)
+        if "demonstration of" in said.lower():
+            of = said.removeprefix("A DEMONSTRATION OF ").split(",")[0]
+            words = "not a finished scenario: left to her own orders, she may not arrive."
+            if held := re.search(
+                r"held by truth (\d+)-(\d+) \(tests/test_known_truths\.py\)", said
+            ):
+                words = "not a finished scenario."
+                test = truths.split(f"\ndef test_truth_{held[1]}_{held[2]}_")[1:]
+                sails = [t.split("\ndef ")[0] for t in test]
+                assert any(f'"{path.name}"' in t and "ship.aground" in t for t in sails), path.stem
+            assert of in shows and said.startswith(f"A DEMONSTRATION OF {of}, {words}"), path.stem
+            marked[path.stem] = f"Made to show {shows[of]}, {words}"
+    assert marked
+    assert set(marked) == no_gates
+    shelves = {s["id"]: s for s in Harbour.shelves(None)}
+    assert set(marked) == {s["file"] for s in shelves["demonstrations"]["scenarios"]}
+    assert shelves["demonstrations"]["title"] == "Demonstrations"
+    assert not shelves["demonstrations"]["hidden"]
+    # as the page is given them: the shelf and the line of each, by the harbour's own sorting
+    port = Harbour.__new__(Harbour)
+    entries = [
+        {"path": f"data/scenarios/{p.stem}.yaml", "name": p.stem, "own": False}
+        for p in SCENARIOS.glob("*.yaml")
+    ]
+    port._shelve(entries)
+    for entry in entries:
+        name = Path(entry["path"]).stem
+        assert (entry["shelf"] == "demonstrations") == (name in marked), name
+        if name in marked:
+            assert entry["says"].endswith(" " + marked[name]), name
+        else:
+            assert "finished scenario" not in entry["says"], name
 
 
 def _started_while_a_page_asks(port, choices: dict[str, Any]) -> tuple[dict, list[dict]]:
@@ -792,6 +855,32 @@ def _ended_while_a_page_asks(port) -> list[dict]:
     for asker in askers:
         asker.join(5)
     return seen
+
+
+def test_the_end_of_a_game_names_a_save_that_several_seats_left_once(
+    port, client, tmp_path, monkeypatch
+):
+    """Nudge 454: the stations of a squadron stood down in one second leave one game, and it is
+    one file; the end of the game says its name once, and another save's beside it."""
+    from types import SimpleNamespace
+
+    begun = client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200
+    h = client.app.state.harbour
+    seats = {k: SimpleNamespace(saves=["old.json"], released=True) for k in ("a", "b", "c")}
+    monkeypatch.setattr(h.driver.desk, "seats", dict(seats))
+    door = SimpleNamespace(id="d", running=True)
+    monkeypatch.setattr(h, "doors", {"d": door})
+
+    def stopped(_id: str) -> None:
+        door.running = False
+        for k, name in (("a", "one"), ("b", "one"), ("c", "another")):
+            seats[k].saves.append(str(tmp_path / f"{name}.json"))
+
+    monkeypatch.setattr(h, "stop_door", stopped)
+    ended = client.post("/api/harbour/end", json={"lose_unsaved": True})
+    assert ended.status_code == 200, ended.text
+    assert ended.json()["lines"][-1].endswith("was saved as one, another, among your saves.")
 
 
 def test_truth_7_771_a_page_that_asks_while_a_game_ends_finds_one_whole_game_or_none(port, client):
@@ -1040,6 +1129,182 @@ def test_the_settings_are_kept_from_the_form_and_a_key_is_refused(port, client):
     assert "api_key" not in port.settings_path.read_text(encoding="utf-8")
 
 
+def test_what_this_build_does_not_know_is_said_and_costs_no_other_setting(port, client):
+    """The settings' file names a section and a part of the view this build has not: the harbour
+    comes up on the file's other settings, not on its defaults, and says what it passed over
+    (nudge 334, carried fault 234); kept again from the form, the file has them still."""
+    s = client.get("/api/harbour/settings").json()["settings"]
+    s["doors"]["api"]["model"], s["view"]["shadows"] = PLACEHOLDER, False
+    client.post("/api/harbour/settings", json={"settings": s})
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n") + "weather:\n  gusts: 3\n",
+        encoding="utf-8",
+    )
+    for compression in (1.0, 2.0):
+        got = client.get("/api/harbour/settings").json()
+        assert got["error"] == "" and got["settings"] == s
+        assert got["passed_over"].startswith("This build does not know view.rain, weather, ")
+        s["game"]["compression"] = compression
+        r = client.post("/api/harbour/settings", json={"settings": s})
+        assert r.status_code == 200 and r.json()["said"] == []
+        kept = yaml.safe_load(port.settings_path.read_text(encoding="utf-8"))
+        assert kept["weather"] == {"gusts": 3} and kept["view"]["rain"] is True
+
+
+def test_fault_443_a_ship_with_a_station_held_is_kept_in_full_by_the_starts_choice(port, client):
+    """`crewed: {stationed: always}`, till now a scenario file's alone, is a choice of the start's
+    form and of the settings: the form's before the settings', the settings' before the
+    scenario's; nothing said, as the scenario says. It is taken when a game is started and when a
+    save is opened; the settings kept anew change nothing of the game in play."""
+    from freesail.world.crews import settings, stationed_always
+
+    def begun(**said: Any) -> bool:
+        r = client.post("/api/harbour/start", json={**said, "lose_unsaved": True})
+        assert r.status_code == 200, r.text
+        return stationed_always(port.driver.world)
+
+    def kept(word: str) -> None:
+        s = client.get("/api/harbour/settings").json()["settings"]
+        s["game"]["crewed"]["stationed"] = word
+        assert client.post("/api/harbour/settings", json={"settings": s}).status_code == 200
+
+    tender = {"scenario": "data/scenarios/tender.yaml"}
+    port.place.mkdir(parents=True, exist_ok=True)
+    says = (SCENARIOS / "tender.yaml").read_text(encoding="utf-8")
+    assert says.count("crewed: {cap: 0}") == 2  # (its comment, and the line)
+    always = says.replace("\ncrewed: {cap: 0}", "\ncrewed: {cap: 5, stationed: always}")
+    (port.place / "always.yaml").write_text(always, encoding="utf-8")
+    own = {"scenario": str(port.place / "always.yaml")}
+    assert not begun(**tender) and begun(**own)
+    assert begun(**tender, crewed_stationed="always")
+    assert settings(port.driver.world)[0] == 0  # the scenario's cap stands beside the choice
+    assert not begun(**own, crewed_stationed="by the cap")
+    r = client.post("/api/harbour/start", json={**tender, "crewed_stationed": "sometimes"})
+    assert r.status_code == 400 and "'always' or 'by the cap'" in r.json()["detail"]
+    # the settings': no game in play is changed by them, and the next has them
+    assert not begun(**tender)
+    kept("always")
+    assert not stationed_always(port.driver.world)
+    port.driver.tick(60)
+    assert not stationed_always(port.driver.world)
+    saved = port.driver.save("begun-without")
+    assert begun(**tender) and not begun(**tender, crewed_stationed="by the cap")
+    # and the form's word for nothing chosen says whose choice is then taken (the view's reader)
+    page = client.get("/harbour").text
+    said = page[page.index('<select id="s-crewed-stationed">') :]
+    assert '<option value="">as your settings or the scenario say</option>' in said[:200]
+    assert begun(**tender, crewed_stationed="")
+    # a save opened has them too, and one opened with nothing said is as it was saved
+    assert begun(load=Path(saved.data["path"]).name)
+    kept("")
+    assert not begun(load=Path(saved.data["path"]).name)
+
+
+def test_fault_444_what_the_start_gives_a_game_is_in_its_save(port, client):
+    """The cap, the range and the choice of 443, of the form or the settings: an input of the game
+    at its place (carried fault 264), so that every road of a load has them, of a new game and of a
+    save opened under others and played on. A game begun with nothing said has no word of them."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+    from freesail.world.crews import settings, stationed_always
+
+    def of(world: Any) -> tuple[Any, ...]:
+        return (*settings(world)[:2], stationed_always(world))
+
+    def begun(**said: Any) -> Any:
+        r = client.post("/api/harbour/start", json={**said, "lose_unsaved": True})
+        assert r.status_code == 200, r.text
+        return port.driver.world
+
+    def saved(name: str) -> tuple[Path, list[tuple[Any, ...]]]:
+        """The save, and what each road of a load plays it at."""
+        port.driver.tick(120)
+        path = Path(port.driver.save(name).data["path"])
+        data = replay.load_file(path)
+        games = [replay.load_report(path, ship_factory)[0]] + [
+            replay.replay(data, ship_factory, road=road)
+            for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+        ]
+        return path, [of(game) for game in games]
+
+    given = {"crewed_cap": 6, "crewed_range": 5, "crewed_stationed": "always"}
+    for start in ({"scenario": "data/scenarios/tender.yaml"}, {"ship": "data/ships/cutter.yaml"}):
+        world = begun(**start, **given)
+        assert of(world) == (6, 5.0, True) and saved("given")[1] == [(6, 5.0, True)] * 3
+    # a part of them alone: the rest the file's own; and nothing said, no word of it in the inputs
+    assert of(begun(scenario="data/scenarios/tender.yaml", crewed_range=7)) == (0, 7.0, False)
+    assert not [e for e in begun(ship="data/ships/cutter.yaml").inputs if "crewed_settings" in e]
+    # a save opened under others: hers from there on, and what it was begun with before it
+    path, played = saved("begun-without")
+    assert played == [(3, 4.0, False)] * 3
+    world = begun(load=path.name, **given)
+    opened = world.clock.tick
+    assert of(world) == (6, 5.0, True) and opened > 0
+    path, played = saved("played-on")
+    assert played == [(6, 5.0, True)] * 3
+    # and from when: the numbers at the end say nothing of it (the view's reader on 6dadf3c8)
+    inputs = replay.load_file(path)["inputs"]
+    assert [e["tick"] for e in inputs if "crewed_settings" in e] == [opened]
+
+
+def test_fault_467_a_save_opened_with_one_of_the_three_keeps_the_others(port, client):
+    """Begun at a cap of 6 within 5 miles and "always", and opened with a cap alone. OLD: the range
+    and the choice were the scenario's again, and nothing said so."""
+    from freesail.world.crews import settings, stationed_always
+
+    def begun(**said: Any) -> tuple[Any, ...]:
+        r = client.post("/api/harbour/start", json={**said, "lose_unsaved": True})
+        assert r.status_code == 200, r.text
+        return (*settings(port.driver.world)[:2], stationed_always(port.driver.world))
+
+    given = {"crewed_cap": 6, "crewed_range": 5, "crewed_stationed": "always"}
+    assert begun(ship="data/ships/cutter.yaml", **given) == (6, 5.0, True)
+    port.driver.tick(60)
+    name = Path(port.driver.save("begun").data["path"]).name
+    assert begun(load=name, crewed_cap=2) == (2, 5.0, True)
+    assert begun(load=name, crewed_stationed="by the cap") == (6, 5.0, False)
+    assert begun(load=name) == (6, 5.0, True)
+
+
+def test_fault_443_the_maker_writes_it_only_where_it_is_chosen(port, client):
+    path = "data/scenarios/tender.yaml"
+    got = client.get("/api/harbour/scenario", params={"path": path}).json()
+    assert got["fields"]["crewed"] == {"cap": 0}
+    said = {"fields": got["fields"], "source": got["path"], "name": "as-it-was"}
+    assert client.post("/api/harbour/scenario", json=said).status_code == 200
+    was = (SCENARIOS / "tender.yaml").read_bytes()
+    assert (port.place / "as-it-was.yaml").read_bytes() == was
+    fields = dict(got["fields"], crewed={"cap": 6, "stationed": "always"})
+    said = {"fields": fields, "source": got["path"], "name": "kept"}
+    assert client.post("/api/harbour/scenario", json=said).status_code == 200
+    from freesail.world.scenarios import load_scenario
+
+    made = load_scenario(str(port.place / "kept.yaml"))
+    assert made.scenario.crewed == {"cap": 6, "stationed": "always"}
+
+
+def test_a_refused_settings_file_is_kept_over_only_on_the_players_word(port, client):
+    """The harbour up on its defaults because the file was refused: "keep the settings" is answered
+    409 with what would be lost and writes nothing; on the word (`replace`) they are kept and the
+    old file is named beside them (carried fault 234)."""
+    held = f"game:\n  pace: tidal\ndoors:\n  api:\n    model: {PLACEHOLDER}\n"
+    port.settings_path.write_text(held, encoding="utf-8")
+    got = client.get("/api/harbour/settings").json()
+    assert "The pace is one of" in got["error"]
+    r = client.post("/api/harbour/settings", json={"settings": got["settings"]})
+    assert r.status_code == 409
+    assert (
+        "The file's own game.pace, doors.api.model would be lost to the game." in r.json()["detail"]
+    )
+    assert port.settings_path.read_text(encoding="utf-8") == held
+    r = client.post("/api/harbour/settings", json={"settings": got["settings"], "replace": True})
+    assert r.status_code == 200 and client.get("/api/harbour/settings").json()["error"] == ""
+    (words,) = r.json()["said"]
+    aside = [p for p in port.settings_path.parent.glob("settings-*.yaml") if str(p) in words]
+    assert len(aside) == 1 and aside[0].read_text(encoding="utf-8") == held
+
+
 def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, client):
     path = port.tmp / "Claude" / "claude_desktop_config.json"
     path.parent.mkdir(parents=True)
@@ -1063,6 +1328,102 @@ def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, clien
     assert state["desktop"]["entries"] == ["freesail-captain", "freesail-director"]
     none = client.post("/api/harbour/desktop", json={"stations": []})
     assert none.status_code == 400
+    # the file the settings name here is not the desktop client's own, which is the only
+    # one the client reads: the answers say so, each naming the client's own, so that
+    # the page does not tell a player to start the client again as if that would serve
+    own = str(S.clients_own_desktop_config())
+    assert own != str(path)
+    assert shown["clients_own"] == own == written["clients_own"]
+    assert state["desktop"]["clients_own"] == own
+    # (named by the settings' place: the page then says only what the game knows)
+    assert shown["place_by"] == written["place_by"] == state["desktop"]["place_by"] == "settings"
+
+
+@pytest.mark.parametrize("wait", [None, 50, 150, 170, 171, 14330])
+def test_a_wait_the_clients_chat_would_cut_is_remarked_on_and_kept(port, client, wait):
+    """Package 152: said where the number is kept and where an entry is shown and written, for
+    any over 170 seconds; and it is a word, so the number goes into the entry as it was set."""
+    s = client.get("/api/harbour/settings").json()["settings"]
+    s["doors"]["desktop"]["wait"] = wait
+    r = client.post("/api/harbour/settings", json={"settings": s}).json()
+    assert r["settings"]["doors"]["desktop"]["wait"] == wait
+    words = (
+        f"The desktop client's wait is {wait} seconds. The app's chat cuts a call at 180 seconds "
+        "and closes the bridge with it; 150 is under that."
+        if wait and wait > 170
+        else ""
+    )
+    assert r["said"] == ([words] if words else [])
+    for write in (False, True):
+        body = {"stations": ["captain"], "write": write}
+        out = client.post("/api/harbour/desktop", json=body).json()
+        args = out["entries"]["freesail-captain"]["args"]
+        assert args[args.index("--wait") + 1] == str(wait or 50)
+        assert out["long_wait"] == words and out["written"] is write
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    for mark in ('"Written to "', "would read as below"):
+        (line,) = [x for x in script.splitlines() if mark in x]
+        assert '(r.long_wait ? "\\n" + r.long_wait : "")' in line
+
+
+def test_the_page_does_not_say_to_restart_the_client_for_a_file_the_client_never_reads():
+    """The door's reader, on bca3207b and then on c3af4e1e. With the entries written to
+    a file that the variable names, the page said "Quit the desktop client fully and
+    start it again", and no tools appeared: there it now says the client does not read
+    the file and that starting it again will not serve. For a place the settings name
+    it says only what the game knows: that it is not where the client keeps its file by
+    default, and that a restart serves if it is the player's client's file. Where the
+    file is the client's own, the old sentence. The field's help says the same."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    (written,) = [line for line in script.splitlines() if '"Written to "' in line]
+    assert (
+        '(r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start '
+        'it again.")'
+    ) in written
+    (shown,) = [line for line in script.splitlines() if "would read as below" in line]
+    assert "r.clients_own ?" in shown and "notTheClients(r, false)" in shown
+    (by_settings,) = [x for x in script.splitlines() if 'r.place_by === "settings"' in x]
+    assert by_settings.strip() == (
+        'if (r.place_by === "settings") return "This is not where the desktop client keeps '
+        'its file unless you have moved it (by default " + r.clients_own + ")." + (written ? '
+        "\" If it is your client's file, quit the client fully and start it again; if it is "
+        'not, the client does not read it." : "");'
+    )
+    (by_variable,) = [x for x in script.splitlines() if "FREESAIL_DESKTOP_CONFIG unset" in x]
+    assert by_variable.strip() == (
+        'return "This is not where the desktop client keeps its file (" + r.clients_own + "), '
+        "and the client does not read it: the entries serve only if you copy them into the "
+        "client's own file, or leave this place empty and the variable "
+        'FREESAIL_DESKTOP_CONFIG unset and write them there." + (written ? " Starting the '
+        'client again will not bring these stations in." : "");'
+    )
+    words = (ROOT / "client" / "harbour-words.js").read_text(encoding="utf-8")
+    assert (
+        "Empty: where the client keeps it, which is the only file the client reads (or, if "
+        "the variable FREESAIL_DESKTOP_CONFIG is set, the file it names, which the client "
+        "does not read)."
+    ) in words
+
+
+def test_a_stations_row_knows_the_door_started_for_it_by_the_desks_name():
+    """The door's reader, on c87779c1: the door started for the officer's row is named
+    as the desk names the station, "officer of the watch", and the page looked for the
+    row's own word, so the row said "the game's own" and offered a second door while
+    one was starting. The page finds a row's door as it finds a row's seat: by the
+    station's name or its beginning, on the same ship."""
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    assert (
+        "  function doorAt(d, station, ship) {\n"
+        '    var st = String(d.station || "").toLowerCase();\n'
+        '    return (st === station || st.indexOf(station) === 0) && String(d.ship || "") '
+        "=== ship;\n"
+        "  }\n"
+    ) in script
+    # both places that ask whether a row has a running door ask it so, and none by the
+    # station's whole name alone
+    assert script.count("doorAt(d, ") == 3 and "d.station === " not in script  # (and itself)
+    assert 'return d.state === "running" && doorAt(d, station, ship);' in script
+    assert 'return doorAt(d, parts[0], parts[1]) && d.state === "running";' in script
 
 
 def test_the_shortcut_is_shown_before_it_is_written(client):
@@ -1107,8 +1468,7 @@ class Live:
         return {"x-freesail-page": self.port.app.state.guard.token, "origin": self.url}
 
     def close(self) -> None:
-        self.server.should_exit = True
-        self.thread.join(timeout=15)
+        close_served(self.server, self.thread, seconds=15)
 
 
 def _until(test: Any, seconds: float = 60.0) -> Any:
@@ -1406,7 +1766,9 @@ def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never
     assert lines[0].startswith("== The ")
 
 
-def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tmp_path):
+def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
+    tmp_path, monkeypatch
+):
     """The stop joins the reader before it closes her itself: a reader a little behind
     (held here at her last words, and let go from another thread once the stop waits for
     it) writes those words first and the closing line after them, never the closing line
@@ -1415,8 +1777,16 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     her), the closing line still follows what she said."""
     import threading
 
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
+    # The stop gives her `STOP_WAIT_S` to answer its Ctrl-C and end, and then ends her: six
+    # seconds in the game, which a machine loaded with other jobs may not give a process
+    # that has only to print a line and go (the test failed so once, beside other jobs:
+    # ended before her last words, she had none). The test asks in what ORDER her lines
+    # stand, not how soon she goes: its own bound on that wait is the test's, sixty
+    # seconds, and a quiet machine waits none of it.
+    monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 60.0)
     up, held, joining = threading.Event(), threading.Event(), threading.Event()
 
     class SlowDoor(Door):
@@ -2105,6 +2475,48 @@ def _save_in_the_maker(pg) -> None:
     pg.wait_for_function("window.freesailHarbour.busy === false", timeout=SAVE_ANSWERED_MS)
 
 
+def test_fault_443_in_the_browser_it_is_chosen_in_all_three_places(browser_page):
+    """The settings, the start's form and the scenario maker, as a player finds them."""
+    pg, live, port, errors = browser_page
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    # the settings, and the start's form filled from them
+    pg.click("nav.tabs button[data-tab=settings]")
+    chosen = '#settings [data-set="game.crewed.stationed"]'
+    assert pg.input_value(chosen) == ""
+    pg.select_option(chosen, "always")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function(
+        "document.getElementById('st-words').textContent.indexOf('Kept in') === 0", timeout=60_000
+    )
+    assert S.load_settings(port.settings_path)["game"]["crewed"]["stationed"] == "always"
+    pg.reload()
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    assert pg.input_value("#s-crewed-stationed") == "always"
+    # the maker: chosen, the key is written beside the cap and the closed part's line says it (one
+    # saved with nothing chosen is the file as it was: the four scenarios' round trip)
+    pg.click("nav.tabs button[data-tab=maker]")
+    sea = "#maker fieldset[data-part=sea]"
+    line = f"{sea} [data-line=sea]"
+    pg.select_option("#m-pick", "data/scenarios/smack-falmouth.yaml")
+    pg.click("#btn-m-read")
+    pg.wait_for_function(
+        "document.getElementById('m-source').textContent.indexOf('smack-falmouth') >= 0"
+    )
+    assert "however far off" not in pg.inner_text(line)
+    pg.click(f"{sea} > legend")
+    assert pg.input_value('#maker [data-field="crewed.stationed"]') == ""
+    pg.fill('#maker [data-field="crewed.cap"]', "6")
+    pg.select_option('#maker [data-field="crewed.stationed"]', "always")
+    pg.fill("#m-name", "always")
+    _save_in_the_maker(pg)
+    got = port.harbour.read_scenario(str(port.place / "always.yaml"))
+    assert got["fields"]["crewed"] == {"cap": 6, "stationed": "always"}
+    said = pg.text_content(line)
+    assert "crewed ships: 6 at once within four miles, and one with someone seated aboard" in said
+    assert "however far off" in said and not errors
+
+
 def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(
     browser_page, monkeypatch
 ):
@@ -2159,9 +2571,7 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(
     assert new == old.replace("\nseed: 7\n", "\nseed: 11\n")
     # the game's page reads the game started
     pg.goto(live.url + "/")
-    pg.wait_for_function(
-        "document.getElementById('status').textContent === 'connected'", timeout=30_000
-    )
+    pg.wait_for_function(GAME_IN_THE_PAGE, timeout=PAGE_OPEN_MS)
     assert "schooner" in pg.inner_text("#ship-name")
     assert errors == []
 
@@ -2931,11 +3341,14 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     assert made == [200, 200]
     master = pg.locator("#t-stations tr[data-row='master|']")
     raven = pg.locator("#t-stations tr[data-row='captain|Raven']")
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ".indexOf('asked, not yet answered (made-up-a)') === 0",
-        timeout=10_000,
-    )
+    # both rows waited for: the two posts are answered one after the other, and a reading of
+    # the state that falls between them draws the master's row and leaves the Raven's to the next
+    for row, name in (("master|", "made-up-a"), ("captain|Raven", "made-up-b")):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            f".indexOf('asked, not yet answered ({name})') === 0",
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "asked, not yet answered (made-up-b)"
     assert master.locator(".t-start").is_disabled() and raven.locator(".t-start").is_disabled()
     own = pg.locator("#t-stations tr[data-row='captain|'] .t-held").inner_text()
@@ -2944,11 +3357,13 @@ def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered
     for held in [s for s in desk.seats.values() if s.model_name.startswith("made-up-")]:
         with port.driver.lock:
             desk.release(held.station, "stopped by the test", held.key, held.ship)
-    pg.wait_for_function(
-        "document.querySelector(\"#t-stations tr[data-row='master|'] .t-held\").textContent"
-        ' === "the game\'s own"',
-        timeout=10_000,
-    )
+    # and both again, for the two are released one after the other
+    for row in ("master|", "captain|Raven"):
+        pg.wait_for_function(
+            f"document.querySelector(\"#t-stations tr[data-row='{row}'] .t-held\").textContent"
+            ' === "the game\'s own"',
+            timeout=10_000,
+        )
     assert raven.locator(".t-held").inner_text() == "the game's own"
     assert not master.locator(".t-start").is_disabled()
     assert not raven.locator(".t-start").is_disabled()
@@ -3124,6 +3539,11 @@ def test_the_settings_say_the_models_they_can_call_and_the_seated_doors_fold():
         S.check_settings({"doors": {"api": {"seat_budget_tokens": "lots"}}})
 
 
+# The longest the test waits for a stop the harbour makes on a thread of its own: a bound
+# on a wait for an event, never a time slept
+STOP_WAIT_S = 60.0
+
+
 def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_seat_goes(
     tmp_path, monkeypatch
 ):
@@ -3151,6 +3571,11 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
     )
     started: list[dict[str, Any]] = []
     stopped: list[str] = []
+    # the harbour stops a seat's door on a thread of its own (a stopping door may take
+    # seconds, and the clock is not held for it): the test waits for the stop as an
+    # event, within a bound, and does not look for it on the line after the tending
+    # (carried fault 311: on a slow runner the look came first, and found nothing)
+    a_stop = threading.Event()
 
     class FakeDoor:
         def __init__(self, ident: str, argv: list[str]):
@@ -3160,6 +3585,7 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         def stop(self) -> None:
             stopped.append(self.id)
             self.running = False
+            a_stop.set()
 
     def start_door(kind, station, ship="", *, seat="", seat_model="", by=""):
         argv = port.harbour.door_argv(kind, station, ship, seat_model=seat_model)
@@ -3207,10 +3633,21 @@ def test_the_harbour_starts_a_seats_door_as_the_directors_and_stops_it_when_the_
         assert argv[argv.index("--station") + 1] == "officer of the watch"
         assert argv[argv.index("--budget-tokens") + 1] == "0.25"
         assert "--ship" not in argv
+        # The threads are looked at before the seat is given up: every thread begun after
+        # this look is waited out before the stops are counted, so that a second stop is
+        # seen whichever tending made it, the first among them. (The driver's own clock
+        # tends the seats too in this test, every tenth of a second, beside the test's
+        # own tendings: a stop may be begun by either.)
+        before = set(threading.enumerate())
         assert D.direct(w, "unseat: officer, the passage is quiet", by="the test").startswith(
             "Done"
         )
         port.harbour.tend_seats()
+        assert a_stop.wait(STOP_WAIT_S), "the seat went and its door was never stopped"
+        # and once: a further tending starts no second stop
+        port.harbour.tend_seats()
+        for thread in set(threading.enumerate()) - before:
+            thread.join(STOP_WAIT_S)
         assert stopped == ["d1"]
         # a door of the owner's own, from the page, carries no seat's flags and no mark
         assert "--budget-tokens" not in port.harbour.door_argv("api", "watcher")
@@ -3287,6 +3724,10 @@ def test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_
         pg.click("nav.tabs button[data-tab=game]")
         pg.select_option("#s-scenario", "data/scenarios/first-action.yaml")
         pg.click("#btn-start")
+        # the game in play was played on a minute and not saved: the start asks, and the
+        # player who means it presses the second button (carried fault 493)
+        pg.wait_for_selector("#btn-start-sure:not([hidden])", timeout=10_000)
+        pg.click("#btn-start-sure")
         pg.wait_for_function(
             "document.getElementById('g-title').textContent === 'The first action'",
             timeout=60_000,
@@ -3433,9 +3874,14 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
     pg.uncheck('[data-set="view.shadows"]')
     pg.uncheck('[data-set="view.coast"]')
     pg.select_option('[data-set="view.hull_light"]', "smooth")
+    # the most ships drawn (the owner, 2026-12-22): empty until set, then the driver's at once
+    assert pg.input_value('[data-set="view.ships_most"]') == ""
+    assert port.harbour.driver.ships_most is None
+    pg.fill('[data-set="view.ships_most"]', "7")
     pg.click("#btn-settings-save")
     pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
     view = port.harbour.settings()["view"]
+    assert view["ships_most"] == 7 == port.harbour.driver.ships_most
     assert [p for p in S.VIEW_PARTS if not view[p]] == ["shadows", "coast"]
     assert view["hull_light"] == "smooth"
     served = pg.evaluate("() => fetch('/api/harbour/view').then(r => r.json())")
@@ -3443,10 +3889,87 @@ def test_in_the_browser_the_views_parts_are_set_in_the_settings_and_read_back(br
         "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "shadows": False, "coast": False},
         "hull_light": "smooth",
     }
+    assert not pg.is_visible("#st-refusal")
+    # a part only a later build knows is said to the player, and the rest stands as kept (n334)
+    text = port.settings_path.read_text(encoding="utf-8")
+    port.settings_path.write_text(
+        text.replace("view:\n", "view:\n  rain: true\n"), encoding="utf-8"
+    )
     pg.reload()
     pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
     pg.click("nav.tabs button[data-tab=settings]")
     assert not pg.is_checked('[data-set="view.shadows"]')
     assert pg.is_checked('[data-set="view.light"]')
     assert pg.input_value('[data-set="view.hull_light"]') == "smooth"
+    assert pg.input_value('[data-set="view.ships_most"]') == "7"
+    assert pg.inner_text("#st-refusal").startswith("This build does not know view.rain, ")
     assert not errors
+
+
+def test_in_the_browser_the_view_draws_as_many_ships_as_the_player_sets(browser_page):
+    """The owner's change of 2026-12-22 (carried fault 270), end to end: six ships in sight of a
+    game whose own number is four, the clock held. The page draws the nearest four; the setting kept
+    at six, all six, two of them past the world's own number; and at two, the nearest two: each as
+    it is kept, on the page already open."""
+    from test_brains import put
+
+    from freesail import units
+    from freesail.api import queries
+    from freesail.world.geo import destination
+
+    pg, live, port, errors = browser_page
+    port.harbour.start({"scenario": "data/scenarios/encounter.yaml"})  # the clock held
+    d = port.driver
+    with d.lock:
+        w = d.world
+        w.crewed_settings = {"cap": 1}  # so that the world's own number is the least, four
+        for i, cables in enumerate((14.0, 8.0, 20.0, 11.0, 17.0, 6.0)):
+            off = destination(w.position, 60.0 * i, cables * units.CABLE)
+            where = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+            put(w, "merchant brig", "britain", where, "bound for Falmouth", name=f"Brig {i}")
+        w.run(61)
+        near = [s["key"] for s in queries.snapshot(w, 6)["ships"]]
+    assert len(near) == 6
+    pg.goto(live.url + "/?view=webgl")
+    pg.wait_for_function("window.FreeSailApp && FreeSailApp.state.snapshot", timeout=60_000)
+    if not pg.evaluate("() => window.ShipGL.available()"):
+        pytest.skip("this Chromium gives no WebGL2")
+    drawn = "(keys) => JSON.stringify(FreeSailApp.shipsDrawn()) === JSON.stringify(keys)"
+    pg.wait_for_function(drawn, arg=near[:4], timeout=60_000)
+    keep = """(most) => fetch("/api/harbour/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings: { view: { ships_most: most } } }),
+    }).then((r) => r.status)"""
+    for most in (6, 2):
+        assert pg.evaluate(keep, most) == 200
+        assert d.ships_most == most
+        pg.wait_for_function(drawn, arg=near[:most], timeout=60_000)
+    assert not errors
+
+
+def test_in_the_browser_a_refused_settings_file_is_kept_over_only_on_a_second_button(browser_page):
+    """Carried fault 234: the settings' file refused, the form stands on the defaults. "keep the
+    settings" writes nothing, says what would be lost and shows a second button; that one keeps
+    the form's settings and names the old file's copy; and it is gone again."""
+    pg, live, port, errors = browser_page
+    held = f"game:\n  pace: tidal\ndoors:\n  api:\n    model: {PLACEHOLDER}\n"
+    port.settings_path.write_text(held, encoding="utf-8")
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=settings]")
+    assert "The pace is one of" in pg.inner_text("#st-refusal")
+    assert not pg.is_visible("#btn-settings-sure")
+    pg.click("#btn-settings-save")
+    pg.wait_for_selector("#btn-settings-sure:not([hidden])", timeout=10_000)
+    assert "game.pace, doors.api.model would be lost to the game" in pg.inner_text("#st-refusal")
+    assert port.settings_path.read_text(encoding="utf-8") == held
+    pg.click("#btn-settings-sure")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    (aside,) = port.settings_path.parent.glob("settings-*.yaml")
+    assert aside.name in pg.inner_text("#st-words")
+    assert aside.read_text(encoding="utf-8") == held
+    assert port.harbour.settings()["game"]["pace"] == "rule"
+    assert not pg.is_visible("#btn-settings-sure") and not pg.is_visible("#st-refusal")
+    # the browser's own line for the 409, and nothing of the page's
+    assert all("409" in e for e in errors), errors

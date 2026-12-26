@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-18, 21:38 UTC (THE VIEW'S C, THE PAGE: pass with findings; TWO MUSTS before step 9: a failing ask is asked again on every frame, 78 times in five seconds: a back-off; a far ship goes hull down only while a coast is drawn: the earth's curve always. One test of where a ship is drawn, from the scene's own objects. The stand-in shore off Falmouth reads as a flat grey bar: two pictures for the owner with the next report. Package 148's follow-up merged; carried fault 148 written; a brief for the floor of waking written, not launched). Nudge number: 292.
+Latest note: 2026-12-26, 17:24 UTC (THE PLAY COPY IS MERGED ON THE TRUNK at be78f8265: nine pieces by their hashes, on six Linux shards read by the lead. `claude/trial-5` HAS NOT MOVED YET: the owner is told first; nudge 828 will ask you to make the owner's copy. Do nothing on this nudge.) Nudge number: 827.

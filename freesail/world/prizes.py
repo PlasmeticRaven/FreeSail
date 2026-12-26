@@ -600,7 +600,10 @@ def _give_intent(world: Any, vessel: Any, words: str, role: str) -> None:
     if brain is None and str(getattr(vessel, "id", "")) == players_id(world):
         brain = None  # the player's ship is awake always: no far brain for her (60: his now)
     elif brain is None:
-        brain = FarCaptain(_root(world), vessel, words, role=role)
+        # words no form reads ("keep company with the Hasard") are a free intent here as they
+        # are below: read strictly, a prize with no captain of her own stopped the game at the
+        # second she was taken (carried fault 315)
+        brain = FarCaptain(_root(world), vessel, words, role=role, free=True)
         vessel.brain = brain
         vessel.intent_words = brain.intent_words
     elif brain is not None:
@@ -629,6 +632,8 @@ def _give_intent(world: Any, vessel: Any, words: str, role: str) -> None:
         except ValueError:
             cap.set_intent(words, free=True)
         cap._stranger = None
+        # let go from her set as a prize, or a prize's captor's, she goes in as neither now
+        cap._business.pop("from_company", None)
 
 
 def possess(
@@ -857,6 +862,13 @@ def _put_master(world: Any, master: Any, captor_hull: Any, prize_hull: Any, reco
     if people is not None:
         people.command_passed_to = master.id
     _bind_captain(prize_hull, master)
+    captain = getattr(prize_hull, "captain", None)
+    if captain is not None:
+        # left lying by her old captain, aboard another ship as she was taken, she is kept for him
+        # no longer (carried fault 439), nor marked by him: her prize master has her, and a model at
+        # his station marks her anew as it follows him
+        captain.her_captain_is_back(let_go=True)
+        captain.seated = captain.stand_in = captain.station_paused = False
     _station_follows(world, master, prize_hull, "captain")
     prize_hull.record(
         Severity.NOTABLE,
@@ -1185,6 +1197,29 @@ def _captor_vessel(world: Any, rec: dict[str, Any]) -> Any:
     return sea.get(str(rec.get("captor") or "")) if sea is not None else None
 
 
+def master_ours_again(world: Any, prize: Any) -> Any:
+    """A prize's end, by whatever road (burnt, retaken, lost, sentenced and gone): her master who is
+    out of her is of the ship he came from again, wherever he is, and his seat with him (the
+    lead's nudge 559). One aboard her is the road's own to bring home, or a prisoner in her.
+    Returns him; None where there is none such."""
+    from freesail.world.movement import seat_of_a_prize_gone
+
+    rec = record_of(prize) or {}
+    hid, home = str(prize.id), str(rec.get("master_home") or rec.get("captor") or "")
+    registry = getattr(world, "registry", None)
+    if registry is None or not rec.get("master") or not home or home == hid:
+        return None
+    for p in registry.persons():
+        if p.name != rec["master"] or str(p.home or "") != hid or str(p.hull or "") == hid:
+            continue
+        if getattr(p, "dead", False):
+            return None
+        registry.rehome(p, home)
+        seat_of_a_prize_gone(world, p)
+        return p
+    return None
+
+
 def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
     """Her named few unconfined and her stations hers again; the prize master a prisoner in
     her cabin, his station stood down by the handover's rule, rehomed to his ship."""
@@ -1197,6 +1232,9 @@ def _free_people(world: Any, hull: Any, rec: dict[str, Any], tick: int) -> None:
     master_id = str(rec.get("master_id") or "")
     registry = getattr(world, "registry", None)
     master = None
+    vessel = getattr(hull, "vessel", None)
+    if vessel is not None:
+        master_ours_again(world, vessel)  # one out of her is no prisoner in her
     for p in list(people.people):
         if p.id == master_id and p.name == rec.get("master"):
             master = p
@@ -1286,6 +1324,7 @@ def burn(world: Any, captor: Any, prize: Any, *, how: str = "burnt", said: bool 
             back.sailors.extend(men)
             back.reindex()
         taken = int(rec.get("prisoners", 0))
+    master_ours_again(world, prize)  # where he was out of her
     rec["manned"] = False
     rec["fate"] = (how, tick)
     prize.prize = rec
@@ -1512,7 +1551,9 @@ def _court_minute(hull: Any, vessel: Any, rec: dict[str, Any], tick: int) -> Non
     """The prize court's road for a prize hull (the design's §5.2): lying in a port open to
     her captor's nation she queues the port's job `prize_court`, due in the court's days by
     the port's nation; a ship retaken by her own nation's cruiser queues the salvage sentence
-    the same; the reserved fourth is paid when its day comes."""
+    the same; the reserved fourth is paid when its day comes. A day gone by with no sentence
+    and no job left to pass it (a save of a prize struck off asleep, carried fault 372) is set
+    again."""
     from freesail.world import prize_court as PC
     from freesail.world.ports import Job
 
@@ -1522,12 +1563,16 @@ def _court_minute(hull: Any, vessel: Any, rec: dict[str, Any], tick: int) -> Non
         if due is not None and tick >= int(due):
             PC.pay_reserved(world, vessel)
         return
-    if rec.get("court_due") is not None:
-        return
+    dealings = getattr(hull, "dealings", None)
+    due = rec.get("court_due")
+    if due is not None and (
+        tick < int(due)
+        or any(j.kind == "prize_court" for j in getattr(dealings, "jobs", None) or ())
+    ):
+        return  # the day is set; past, and nothing left to keep it, it is set again below
     salvage = bool(rec.get("recaptor")) and not is_prize(vessel)
     if not is_prize(vessel) and not salvage:
         return
-    dealings = getattr(hull, "dealings", None)
     port = dealings.in_port() if dealings is not None else None
     if port is None:
         return

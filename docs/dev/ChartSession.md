@@ -15,7 +15,7 @@ A long-lived cloud session that holds the chart's work as the ships session hold
 ships': it knows the how-to, the audit and the sources, briefs and runs the chart's
 builders, rules on their measurement reports by the how-to, and brings the lead one audited
 hash for each step. The lead reviews, tries and merges by that hash, and writes the
-as-merged record. The owner may open the session and speak to it directly; his words there
+as-merged record. The owner may open the session and speak to it directly; the owner's words there
 win over this brief, and the session writes them into its notes and tells the lead.
 
 ## Its ground
@@ -48,8 +48,8 @@ Read each where it stands before working; the words here are pointers, not the r
   Islands, the Mediterranean filled out gradually, and "the whole Atlantic is eventually
   coming", to be planned for. **The stopping point:** chart expansion stops with packages
   105, 106a and 106b; then the audit (111), the owner's play, and package 107 (the ports
-  filled out on the blocks already built) if he wants it. **No block beyond those is built
-  or booked without his word.**
+  filled out on the blocks already built) if the owner wants it. **No block beyond those is built
+  or booked without the owner's word.**
 - **Nothing is booked from the audit until package 111 is closed** (the owner, 2026-11-13);
   what it leaves is gathered then into one proposal, the water-level question measured
   first.
@@ -308,7 +308,7 @@ shores afloat 2: packages 32 to 79d, 79d's the most); the marks 25 (afloat 20, a
 **Where each package stands (as the trunk records it):** 105 step 1 merged, steps 2 and 3
 on `claude/pkg-105`; 106a built on `claude/pkg-106a`, not merged; 111 step 1 merged, step 2
 to come; 106b and 112 approved, briefed, and wait for the lead's word at 106a's merge; 107
-not yet, by the owner; no block beyond 105, 106a and 106b without his word.
+not yet, by the owner; no block beyond 105, 106a and 106b without the owner's word.
 
 **Seen in the reading, for the lead (none mended; nothing of this session's built):**
 

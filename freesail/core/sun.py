@@ -57,6 +57,8 @@ __all__ = [
     "SERVED_ALTITUDE_STEP_DEG",
     "SERVED_BEARING_STEP_DEG",
     "SERVED_EVERY_S",
+    "SERVED_NIGHT",
+    "SERVED_NIGHT_DEG",
     "SUNRISE_ZENITH_DEG",
     "TWILIGHT",
     "Sun",
@@ -88,6 +90,19 @@ METRES_PER_DEGREE = 60.0 * units.nm_to_m(1.0)
 SERVED_ALTITUDE_STEP_DEG = 0.1
 SERVED_BEARING_STEP_DEG = 1.0
 SERVED_EVERY_S = 60
+# What nobody aboard can see gives nobody her place (the lead's rulings, nudges 334 and 365: an hour
+# of the sun served by night, fitted to its path, gave her latitude within 1.6 miles and her
+# longitude within 1.0, and an hour of twilight within a mile). So the sun is served from where she
+# truly is only while it is there to be seen, up and in weather that shows it. Under the horizon, or
+# hidden, it is served as seen from the place by her own account, which the page is served already:
+# it tells nobody anything they have not got, it moves as smoothly as the sun, and a mile of error
+# in the account is a sixtieth of a degree of it, which no eye can see.
+# With that sun more than SERVED_NIGHT_DEG under the horizon one fixed value is served,
+# `SERVED_NIGHT`: from there the view is full night, whatever the sun's height or bearing
+# (`lightOf`, client/shipgl.js). The first ruling said about 18 degrees, the last twilight's end; in
+# the Channel in June, where that hour was read, the sun never goes so low.
+SERVED_NIGHT_DEG = 7.0
+SERVED_NIGHT = (0, -18.0)
 
 DAY = "day"
 TWILIGHT = "twilight"
@@ -205,6 +220,25 @@ class Sun:
         bearing = int(bearing * SERVED_BEARING_STEP_DEG) % 360
         altitude = round(self.elevation_deg(at, ship_x_m) / SERVED_ALTITUDE_STEP_DEG)
         return bearing, round(altitude * SERVED_ALTITUDE_STEP_DEG, 6)
+
+    def served_to_her(
+        self,
+        when: datetime,
+        ship_x_m: float,
+        account: tuple[float, float],
+        hidden: bool = False,
+    ) -> tuple[int, float]:
+        """The sun as served to her: `served` from where she truly is while it is up and the
+        weather shows it; else (under the horizon, or `hidden`) from `account`, the place by her
+        own account, as her latitude and the degrees she has made east of the start meridian, and
+        `SERVED_NIGHT` once that sun is more than SERVED_NIGHT_DEG under the horizon."""
+        if not hidden and self.phase(served_moment(when), ship_x_m) == DAY:
+            return self.served(when, ship_x_m)
+        latitude, east = account
+        over = Sun(latitude)
+        x = east * METRES_PER_DEGREE * math.cos(math.radians(latitude))
+        bearing, altitude = over.served(when, x)
+        return SERVED_NIGHT if altitude < -SERVED_NIGHT_DEG else (bearing, altitude)
 
     def phase(self, when: datetime, ship_x_m: float = 0.0) -> str:
         """'day', 'twilight' or 'night' at `when`: the `daylight` reading."""

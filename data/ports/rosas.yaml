@@ -41,19 +41,19 @@ datum: unverified   # no period sheet read with its datum
 outer_road:
   feature: rosas-road
   name: the bay of Rosas
-  lat_deg: 42.2566
-  lon_deg: 3.1783
+  lat_deg: 42.25368
+  lon_deg: 3.17506
   depth_fathoms: 8
 anchorage:
   feature: rosas-road
   name: the bay of Rosas
-  lat_deg: 42.2566
-  lon_deg: 3.1783
+  lat_deg: 42.25368
+  lon_deg: 3.17506
 mooring:
   feature: rosas-road
   name: under the eastern shore of Rosas bay
-  lat_deg: 42.2566
-  lon_deg: 3.1783
+  lat_deg: 42.25368
+  lon_deg: 3.17506
   depth_fathoms: 8
   bottom: loose mud
 shore:

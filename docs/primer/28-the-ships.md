@@ -86,9 +86,11 @@ Her company is nine: six hands in two watches of three, the cook, the master and
 ```orders bilander plain-sail
 take in the mainsail
 set the mainsail
-dip the mainsail
+# rejected: dip the mainsail
 furl the mainsail
 ```
+
+The refusal: "The mainsail lies to leeward of its mast already." The dip by itself is for a settee that a shift of the wind has left against its mast.
 
 ## The *Diana*
 

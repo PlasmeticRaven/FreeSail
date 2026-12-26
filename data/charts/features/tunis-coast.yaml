@@ -131,9 +131,9 @@ features:
     kind: anchorage
     name: the road of Tabarka
     modern: 'the anchorage east of Tabarka island'
-    lat_deg: 36.9593
-    lon_deg: 8.7713
-    fix: 'moved 498 m to the grid''s water of half the pilot''s depth'
+    lat_deg: 36.96100
+    lon_deg: 8.77470
+    fix: 'moved 498 m to the grid''s water of half the pilot''s depth; then 360 m east-north-east, into 7.2 fathoms, Bérard''s 7 to 9 brasses, nine tenths of a mile from the island; the Derrotero''s half a mile cannot be kept, for the chart has a fathom at the most there (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 8
     bottom: fine sand with weed
@@ -264,9 +264,9 @@ features:
     kind: anchorage
     name: the road of Bizerta
     modern: 'the bay of Bizerte east of the old town'
-    lat_deg: 37.2849
-    lon_deg: 9.8990
-    fix: 'moved 971 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the modern port''s works are the grid''s land'
+    lat_deg: 37.28170
+    lon_deg: 9.90760
+    fix: 'moved 971 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the modern port''s works are the grid''s land; then 840 m east-south-east, into 8.5 fathoms, the Derrotero''s 9 or 10 brazas, and east of the bastion as he has it, where it stood north-east (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 8
     bottom: fine sand and weed
@@ -336,9 +336,9 @@ features:
     kind: anchorage
     name: the road of Porto Farina
     modern: 'the anchorage off Ghar el Melh, south of Cap Farina'
-    lat_deg: 37.1524
-    lon_deg: 10.2469
-    fix: 'moved 1,724 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the shore has silted since the period'
+    lat_deg: 37.14680
+    lon_deg: 10.25000
+    fix: 'moved 1,724 m, beyond the rule''s reach, to the nearest water of half the pilot''s depth: the shore has silted since the period; then 680 m south-south-east, into 5.4 fathoms, the Derrotero''s five or six (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 5
     bottom: fine sand
@@ -384,9 +384,9 @@ features:
     kind: anchorage
     name: the road of Tunis
     modern: 'the bay of Tunis off La Goulette'
-    lat_deg: 36.8260
-    lon_deg: 10.3400
-    fix: 'placed by Purdy''s bearings made true (his magnetic NNE 1/2 E or NE by N for Cape Carthage, NW by W to W for the Goletta, the variation about 17 W then): the cape 10 and the Goletta 254 true; the grid''s 6.1 m, half the pilot''s depth and more (the modern bay shoaler)'
+    lat_deg: 36.81380
+    lon_deg: 10.34070
+    fix: 'placed by Purdy''s bearings made true (his magnetic NNE 1/2 E or NE by N for Cape Carthage, NW by W to W for the Goletta, the variation about 17 W then): the cape 10 and the Goletta 254 true; the grid''s 6.1 m, half the pilot''s depth and more (the modern bay shoaler); then 1,360 m south, into five fathoms, Purdy''s five to six: the cape 7 true, four degrees short of his bearing, and the Goletta 278, within his (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 5
     bottom: soft mud

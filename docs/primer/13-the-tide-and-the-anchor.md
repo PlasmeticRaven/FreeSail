@@ -92,9 +92,13 @@ The anchors are named as the forecastle names them: `the best bower` (the starbo
 
 One order does the whole of Luce's evolution (ch. XXXIV, 'Having a leading wind, to run in and anchor'): all hands are called, the studding sails, royals, topgallants and courses come in, the helm goes down for the stronger of the wind and the tide (she is brought head to a stream over a knot and a half, else head to wind), the topsails are clewed up and the jib hauled down as she comes to, and when her way over the ground is gone, "Stand clear of the cable! Stream the buoy! Let go the best bower!" The cable is veered roundly to five times the depth the lead calls, as far as the cable bent allows; when it comes taut and her way is stopped she is brought up, the spanker is brailed up, and all hands furl sail and square the yards.
 
-```orders frigate plain-sail
+These are three ways to do it, one or another and never one after another: a line `# or` begins the block again, here and below.
+
+```orders frigate plain-sail road
 come to an anchor
+# or
 come to an anchor with the small bower
+# or
 come to an anchor in twelve fathoms
 ```
 
@@ -126,16 +130,20 @@ best bower to the flood, wind and tide together.
 
 **The deep road.** The roads of the directions lie in three to seventeen fathoms (Carrick Road seven to seventeen, Bertheaume eight to twelve, the Bay of Brest eight to sixteen); Falconer's anchoring ground is "neither too deep, too shallow, nor rocky", the first because "the cable bears too nearly perpendicular, and is thereby apt to jerk the anchor out of the ground", and Luce has the cable double-bitted before "anchoring in deep water, as at Madeira", which he names as the exception it was. So an anchor goes in more than twenty fathoms with a fourth warning, "46 fathoms and a half is deep water to anchor in: the roads lie in seventeen fathoms and less, and here she rides on a steep cable and will be long heaving it in."; and an anchor whose whole cable gives less than three times the depth, the old rule of scope and the least a ship rides by, is not let go at all, in words that name the anchor that would reach: "no anchoring ground here: 46 fathoms and a half, and the small bower's a hundred and twenty fathoms of cable give less than three times the depth, the least she will ride by; the best bower has 240 fathoms". The best bower, with two cables spliced, reaches into eighty fathoms; the others into forty.
 
-```orders frigate
+```orders frigate road
 let go the anchor
+# or
 let go the best bower in twenty fathoms
+# or
 let go the best bower and veer to sixty fathoms
-let go the best bower with sixty fathoms
+# or
 come to an anchor in twelve fathoms and veer to fifty fathoms
-let go the second anchor
-veer cable
-veer twenty fathoms
+# or
+let go the best bower with sixty fathoms
 veer to ninety fathoms
+veer twenty fathoms
+veer cable
+let go the second anchor
 # rejected: veer to the moon
 ```
 
@@ -143,7 +151,7 @@ veer to ninety fathoms
 
 **`heave in`** is the capstan's order for less cable: `heave in to seventy fathoms` to a scope, `heave in ten fathoms` so much, either with an anchor's name. It stops short of the depth: to heave the anchor off the ground say `weigh`, and for a short stay `heave short`, which takes no number (a number after it is answered with `heave in to`). Moored, heaving in on one cable veers the other as she comes over, and the line says so.
 
-```orders frigate
+```orders frigate road
 let go the best bower and veer to eighty fathoms
 let go the second anchor
 veer the small bower to ninety fathoms
@@ -173,7 +181,8 @@ While it goes on there is no second urgent line. A notable one says how far she 
 
 Two readings tell you how she rides. `the anchor` says down, riding to which tide by which anchor with how much cable out, or aweigh, catted, at the bows, lost, or aground and where. `the cable` says the scope, bar-taut or slack, and the strain against its rating, which is the number the dialect compares (`when the cable exceeds the rating then veer cable`). Both stand in `state` while she is at anchor.
 
-```orders frigate
+```orders frigate road
+let go the best bower
 back the anchor
 # rejected: heave short the kedge
 ```
@@ -186,13 +195,19 @@ back the anchor
 
 With two anchors down, `weigh the small bower` weighs that one and leaves her riding by the other: the other's cable is veered as she comes over the anchor she is heaving up, and the last line says how she is left, "The small bower catted and fished; she rides by the best bower, sixty fathoms out." `weigh` alone weighs the anchor she rides by. If the cable that is to hold her meanwhile is too short to let her come over the anchor, the order is refused in words that say what would do it: "the best bower cannot be hove up while the small bower holds her: to come over it she must have a hundred and ten fathoms of the small bower's cable, which is a hundred fathoms in all. Weigh the small bower first, or unmoor; she rides by the best bower".
 
-```orders frigate
+```orders frigate road
+let go the best bower
 heave short
-weigh
-cat and fish the anchor
-weigh the small bower
 # rejected: weigh twenty fathoms
+weigh
+# rejected: cat and fish the anchor
+# or
+let go the best bower
+let go the small bower
+weigh the small bower
 ```
+
+The last refusal is for want of an anchor to secure: `weigh` has catted and fished it already.
 
 **At anchor she is still a ship.** Sail may be furled, handed or loosed to dry, the yards squared or braced, the topgallant masts and yards sent down or swayed up, a line rove: `furl all sail`, `square the yards`, `brace the yards square`, `loose sails to dry` are taken at anchor and aground as at sea. What waits till she weighs is the helm and the manoeuvres: `steer`, `keep her full`, the conning words, `trim sails`, `tack`, `wear`, `heave to`, `fill away` and their like are answered "She is at anchor; 'steer' must wait till she weighs." (or, aground, "till she floats").
 

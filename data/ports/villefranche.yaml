@@ -23,14 +23,14 @@ datum: unverified   # no period sheet read; SHOM's RAM gives Nice's NM 0.54 m ab
 outer_road:
   feature: villefranche-road
   name: the road of Villa Franca
-  lat_deg: 43.7040
-  lon_deg: 7.3137
+  lat_deg: 43.70300
+  lon_deg: 7.31547
   depth_fathoms: 10
 anchorage:
   feature: villefranche-road
   name: the road of Villa Franca
-  lat_deg: 43.7040
-  lon_deg: 7.3137
+  lat_deg: 43.70300
+  lon_deg: 7.31547
   depth_fathoms: 10
 mooring:
   name: under the citadel
@@ -109,7 +109,8 @@ closed_to: []
 # game's land guard passes in and out; read against the pilot's channel: up the middle of
 # the bay by its leading mark, as the pilot has it.
 # Its least depth along the way, by the grid at its datum, the true least of its surface
-# along each leg (the chart session's tracks step; old: read every 2 m): 15.0 m,
+# along each leg (the chart session's tracks step; old: read every 2 m): 15.6 m
+# (15.0 m from the road's old mark, package 147),
 # drawn through water of 3 m and more on every leg.
 # The tracks before, which the guard refused:
 #   to_sea: [villefranche-road, 43 40 N 7 18 E]

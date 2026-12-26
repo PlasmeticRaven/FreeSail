@@ -37,19 +37,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: scilla-anchorage
   name: the bay of Scilla
-  lat_deg: 38.2535
-  lon_deg: 15.7100
+  lat_deg: 38.25474
+  lon_deg: 15.71029
   depth_fathoms: 12
 anchorage:
   feature: scilla-anchorage
   name: the bay of Scilla
-  lat_deg: 38.2535
-  lon_deg: 15.7100
+  lat_deg: 38.25474
+  lon_deg: 15.71029
 mooring:
   feature: scilla-anchorage
   name: the bay of Scilla
-  lat_deg: 38.2535
-  lon_deg: 15.7100
+  lat_deg: 38.25474
+  lon_deg: 15.71029
   depth_fathoms: 12
   bottom: sand
 shore:

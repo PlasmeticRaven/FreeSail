@@ -49,11 +49,20 @@ outer_road:
   lon_deg: -2.27528
   depth_fathoms: 8
 anchorage:
-  # package 111 (the lead's ruling): moved onto its sounding, off the mark st-malo-road
+  # Package 147 (carried faults 134 and 184): in the channel's middle, six fathoms at low water of
+  # springs. Faden, p. 40: "under the city, where you cast anchor in 6 or 7 fathoms water"; White,
+  # p. 86, between the rocks and the town: "here you will never have less water than 30 feet", with
+  # the Conchée in sight to the westward of the Petit Bé and the Fort Royal between the Grand Bé and
+  # the walls, as they stand from here. Old: 400 m east (48.64532 N 2.03813 W, package 111), 150 m off
+  # the strand that dries, where a merchant brig's swinging circle touched at the lowest of the tide
+  # by 1.1 m, and a captain who let go late lay on the strand. Here she has 3.3 m under her all
+  # round, a frigate 2.2 and a 74 0.3. The chart's mark of the road is laid on it (carried fault
+  # 363): a captain measures his distance to that mark.
+  feature: st-malo-road
   name: the road of St Malo
   lat_deg: 48.64532
-  lon_deg: -2.03813
-  depth_fathoms: 4.5
+  lon_deg: -2.04358
+  depth_fathoms: 6
   bottom: sand
 mooring:
   name: the strand under the town
@@ -85,7 +94,7 @@ pilot:
   words:
     channel: "The port is barred by shelves of sand and rock that dry at low water; there are four passages. At low water take the Great Gate or the Little Gate, west of Cézembre: for the Great Gate bring the huge black rock at the north side of the town in a line with Paramé steeple and leave the beacon of the Jardin on the larboard hand; for the Little Gate keep a cable off Cézembre and leave the beacon mast on the rock under water to larboard. The Conchée passage, east of Cézembre, is for high water."
     marks: "The great church of St Malo over the walls, the Grand and Little Bay rocks north-west of the city, the high white Conchée with its battery, Cézembre with its convent hidden on the south side; bring the little tower at the end of the town in a line with St Servan steeple to run up to the road."
-    anchorage: "Anchor in the road under the city in four or five fathoms; ships that go in under the town lie dry on the sand at every tide, sheltered from all winds. The road of Dinard across the river is better sheltered from the westerly winds; the road of Solidor before St Servan is the ships of war's, eighteen feet at the most."
+    anchorage: "Anchor in the road under the city in six or seven fathoms; ships that go in under the town lie dry on the sand at every tide, sheltered from all winds. The road of Dinard across the river is better sheltered from the westerly winds; the road of Solidor before St Servan is the ships of war's, eighteen feet at the most."
     tide: "The tide rises very fast here, five fathoms and more at springs; it is high water about six at full and change, and the tides are east and west. Come in on the flood, by the Gates at low water if you must."
 
 tide:
@@ -142,7 +151,30 @@ crew_pool:
 
 closed_to: []                    # the table's war with Britain makes the stance
 
+# In from the sea to her outer road, the bay of La Fresnaye, where a ship waits "for the tide to go
+# up to St. Malo, or to take a pilot" (Faden 1793, p. 41); and from the bay by the Grande Porte,
+# "when you come from the west, or from Cape de Frehel", the beacon of the Jardin "which you leave
+# on the larboard side" (p. 40). White 1835, p. 85: "The only navigable channels into St. Malo at
+# low water are those of La Grande and La Petite Porte." The pilot conns her along the inner track
+# (`in`), so the channel's marks stand there, as Brest's and Lisbon's do.
+#
+# Package 147, carried fault 184. Old: a track over Cézembre itself, on ground that dries 8.7 m, so
+# that the game's guard let no ship in or out. The first mend had the channel in `from_sea` and
+# never named the bay: a ship was sent on to it from her anchor, over the land, so that none could
+# be made bound for her; and a captain went in without waiting for the tide, the pilot would not
+# take the conn, and she took the ground.
+#
+# The marks are laid in the chart's own water. The first stands four miles off the land, beyond the
+# captains' offing (`captains.OFFING_NM`), where a passage from sea joins it, between Guernsey and
+# Jersey or west of them; her leg to the bay keeps four cables and more off Cape Fréhel. The last
+# mark of `in` is within the channel, half a mile short of the road, and the planner lays the
+# anchorage after it (where the chart's own mark of the road stands now; it stood by the strand, in
+# 4.1 m).
 tracks:
-  to_sea: [st-malo-road, 48 39 N 2 03 W, 48 40 N 2 04 W, 48 41 N 2 05 W]
-  from_sea: [48 41 N 2 05 W, 48 40 N 2 04 W, 48 39 N 2 03 W, st-malo-road]
-  in: [st-malo-road]
+  to_sea: [48 38.99 N 2 02.93 W, 48 39.80 N 2 04.28 W, 48 40.37 N 2 06.11 W, 48 41.10 N 2 06.90 W, 48 44.50 N 2 11.00 W]
+  from_sea: [48 44.50 N 2 15.00 W, baie-de-la-fresnaye]
+  in: [48 41.10 N 2 06.90 W, 48 40.37 N 2 06.11 W, 48 39.80 N 2 04.28 W, 48 38.99 N 2 02.93 W]
+track_notes:
+  from_sea: {least_m: 7.47}
+  in: {least_m: 5.84, tide: "the bay is where the tide is waited for, and its own mouth holds 5.8 m at the datum; the Grande Porte holds 6.2 m, and a cable to one side of it 0.4 to 1.4 m; the last leg holds 9.0 m, and the road 9.8"}
+  to_sea: {least_m: 6.16}

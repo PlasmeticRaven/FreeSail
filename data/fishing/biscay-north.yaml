@@ -3,11 +3,10 @@
 # The form is data/fishing/channel-west.yaml's. The sardine was the chief fishery of the
 # south Breton coast, taken in drift nets by day with salted cod's roe ('rogue') thrown to
 # raise the shoal, from undecked boats (the Musée de la Pêche, Concarneau, read
-# 2026-10-17 at artsandculture.google.com: in the eighteenth century "50% of the entire
-# French production volume", the sardine "first fished using roe (salted cod eggs) with
-# different types of nets"); the season of summer and autumn and every yield judgement,
-# no period page reached for them (Duhamel du Monceau's Traité des pêches and Robin's
-# Pêcheurs bretons sous l'Ancien régime are the sources to read next).
+# 2026-10-17 at artsandculture.google.com, which gives the roe, the nets, and half of all
+# France's catch in the eighteenth century); the season of summer and autumn and every
+# yield judgement, no period page reached for them (Duhamel du Monceau's Traité des pêches
+# and Robin's Pêcheurs bretons sous l'Ancien régime are the sources to read next).
 
 region: biscay-north
 grounds:

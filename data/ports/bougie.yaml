@@ -27,19 +27,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: bougie-road
   name: the bay of Bougie
-  lat_deg: 36.7560
-  lon_deg: 5.1021
+  lat_deg: 36.75089
+  lon_deg: 5.10743
   depth_fathoms: 7
 anchorage:
   feature: bougie-road
   name: the road of Bougie
-  lat_deg: 36.7560
-  lon_deg: 5.1021
+  lat_deg: 36.75089
+  lon_deg: 5.10743
 mooring:
   feature: bougie-road
   name: before the marabout, south of the cape
-  lat_deg: 36.7560
-  lon_deg: 5.1021
+  lat_deg: 36.75089
+  lon_deg: 5.10743
   depth_fathoms: 7
   bottom: soft mud
 shore:

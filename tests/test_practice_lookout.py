@@ -117,8 +117,10 @@ def test_the_cask_lost_in_the_haze_says_so():
 
 
 class _Haze:
-    """The weather's visibility alone, for the lookout (`World.conditions` is None under a
-    pinned wind; the look reads `visibility_nm` and nothing else of it here)."""
+    """The weather's visibility, for the lookout (`World.conditions` is None under a pinned
+    wind), and the words the sun is asked for by every minute; nothing else is read here."""
+
+    sky, weather = "thick", "haze"
 
     def __init__(self, nm: float) -> None:
         self.visibility_nm = nm

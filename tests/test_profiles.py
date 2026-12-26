@@ -75,6 +75,8 @@ PARTS = {
     "ports": {"upper": [[-8.0, 2.2, 4.5], [0.0, 2.1, 4.9], [8.0, 2.3, 4.0]]},
     "port_size": {"upper": [0.8, 0.7]},
     "head": [[20.6, 0.5], [22.0, 3.0], [22.4, 4.6]],
+    "head_top": [[20.6, 4.0], [22.4, 4.6]],
+    "head_spar": [[21.0, 4.1], [26.0, 5.0]],
     "breadth_line": [[-12.0, 1.4, 4.4], [0.0, 1.0, 5.1], [12.0, 1.6, 4.1]],
     "sections": [
         [-9.0, -2.0, 3.0],
@@ -87,7 +89,16 @@ PARTS = {
     "floor": [[-10.0, -3.6, 1.2], [0.0, -3.8, 2.0], [10.0, -3.4, 1.0]],
     "rabbet": [[-18.0, -4.2, 0.2], [16.0, -4.1, 0.2]],
 }
-SHAPE_PARTS = ("head", "breadth_line", "sections", "channel_wales", "floor", "rabbet")
+SHAPE_PARTS = (
+    "head",
+    "head_top",
+    "head_spar",
+    "breadth_line",
+    "sections",
+    "channel_wales",
+    "floor",
+    "rabbet",
+)
 # Her form as a builder gives it, a figure past the centimetre and a count as a float among it,
 # and her marks out of the profile's order.
 FORM = {
@@ -187,11 +198,13 @@ def _on_the_side(gen, off: dict | None = None) -> dict:
 # -- hull_profile takes the six lines of points ----------------------------------------------
 
 
-def test_hull_profile_takes_the_six_shape_lines_and_not_the_form_or_the_marks(gen):
+def test_hull_profile_takes_the_eight_shape_lines_and_not_the_form_or_the_marks(gen):
     p = gen.hull_profile(
         RAIL,
         BREADTH,
         head=[[20.6, 0.504], [22.0, 3.0]],
+        head_top=PARTS["head_top"],
+        head_spar=PARTS["head_spar"],
         sections=PARTS["sections"],
         breadth_line=PARTS["breadth_line"],
         rabbet=PARTS["rabbet"],

@@ -248,8 +248,9 @@ def test_a_cruiser_makes_out_the_frigate_an_enemy_of_a_bigger_class_and_hauls_of
 def test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail(far_only):
     """Two vessels: the French brig-sloop closes the British schooner (a smaller class,
     an enemy once her colours are made out), chases her to hailing distance and speaks
-    her; the merchant hauls off meanwhile; spoken, both go on their way, and the line
-    says so when the player's lookout has them in sight."""
+    her; the merchant hauls off meanwhile; spoken, both go on their way. She is his prize by
+    then, and he asks his own prize no question: our lookout has both in sight, and our log has
+    no hail (nudges 565 and 573; a cruiser heard to speak a merchant is the next test's)."""
     w = world_at(49.5, -5.5)
     w.submit("set plain sail")
     w.submit("heave to")
@@ -296,9 +297,43 @@ def test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail(fa
     assert b.brain.history[-1][0] == 2400
     assert P.is_prize(s) and s.nation == "france"
     assert "evading" in ss and "struck" in ss
-    assert [e for e in w.log if e.kind == "sail.spoke"] or not any(
-        f"sail:{x}" in getattr(w.lookout, "_sails_seen", {}) for x in (b.id, s.id)
-    )
+    assert s.under_orders_of == b.id
+    assert all(f"sail:{x}" in w.lookout._sails_seen for x in (b.id, s.id))
+    assert not [e.text for e in w.log if e.kind == "sail.spoke"]
+
+
+@pytest.mark.parametrize(
+    ("nation", "goal", "ship"),
+    (
+        ("britain", "cruise off the Lizard within 20 miles", "His Majesty's sloop"),
+        ("france", "bound for Brest", "The French national sloop"),
+    ),
+    ids=("a British cruiser", "a French cruiser"),
+)
+def test_a_cruiser_comes_up_with_a_merchant_of_no_company_of_hers_and_is_heard_to_speak_her(
+    far_only, nation, goal, ship
+):
+    """A cruiser's speaking still caught (the lead's word, nudge 573), by sailing it: a merchant
+    of her own nation, under nobody's orders, stripped of her way as in the test before. She
+    closes her, speaks her within hail, and our log has the hail and the answers, once; the
+    merchant is no prize, and goes on her way."""
+    w = world_at(49.5, -5.5)
+    w.submit("set plain sail")
+    w.submit("heave to")
+    falmouth = "bound for Falmouth"
+    s = put(w, "merchant brig", nation, "49 37 N 5 35 W", falmouth, falmouth, name="Betsey")
+    b = put(w, "brig-sloop", nation, "49 35 N 5 39 W", goal, goal, name="Renard")
+    s.sailing_factor = 0.1
+    for _ in range(12):
+        w.run(300)
+        if s.id in b.brain.spoken_ids:
+            break
+    assert s.id in b.brain.spoken_ids and b.id in s.brain.spoken_ids
+    assert not P.is_prize(s) and not s.under_orders_of
+    spoke = [e.text for e in w.log if e.kind == "sail.spoke"]
+    assert len(spoke) == 1, spoke
+    assert "hails her, and the words carry across the water: 'What ship is that?' " in spoke[0]
+    assert "'The Betsey of " in spoke[0] and f"'{ship} Renard. And what ship is that?" in spoke[0]
 
 
 # -- the far-detail guard, the scenario and the world order ------------------------------

@@ -83,7 +83,9 @@ def test_the_hail_names_a_sail_in_sight_and_not_a_far_one_and_a_wreck_is_no_sail
     assert far.kind == "order.rejected" and "beyond hail" in far.text
     # a rig word with nothing of it in sight
     none = w.submit("hail the brig")
-    assert none.kind == "order.rejected" and "Nothing in sight answers to 'the brig'" in none.text
+    # the words quoted in one form whatever order said them (the lead's nudge 290,
+    # `lookout.quoted_words`): was "'the brig'"
+    assert none.kind == "order.rejected" and "Nothing in sight answers to 'brig'" in none.text
 
 
 def test_captain_carry_on_at_the_prompt_is_the_players_own_hand_given_back():

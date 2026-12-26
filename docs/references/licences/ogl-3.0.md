@@ -1,6 +1,6 @@
 # Open Government Licence v3.0
 
-Read from https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ on 2026-09-30. The licence of the UKHO's INSPIRE layers (limits, routeing, wrecks); none of them is in the tiles of this build, and the UKHO's survey bathymetry is under its own licence, not read (see docs/references/Charts.md).
+Read from https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ on 2026-09-30. The licence of two things named in docs/references/Charts.md. The UKHO's INSPIRE layers (limits, routeing, wrecks): none of them is in the tiles of this build, and the UKHO's survey bathymetry is under its own licence, not read. And the Ordnance Survey's triangulation archive, whose page (https://www.ordnancesurvey.co.uk/geodesy-positioning/legacy-data/trig-search, read 2026-12-22) says "This data, which is no longer maintained, is available for use under Open Government Licence Terms": twenty-three of its heights are read by hand into tests/test_heights.py. The licence asks for the source's own statement where it gives one, and the Ordnance Survey's is "Contains OS data © Crown copyright [and database right] [year]" (its page of copyright acknowledgments, read the same day): it stands in the chart's attribution (the manifest's source `os_trig_archive`).
 
 You are encouraged to use and re-use the Information that is available under this licence freely and flexibly, with only a few conditions.
 

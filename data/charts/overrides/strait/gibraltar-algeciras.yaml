@@ -36,6 +36,7 @@ source: "Tofiño 1786, the plan's soundings about the Isla Verde (N) and the tow
 units: brazas
 datum: "low water of springs (the sheet states none; read as the period's surveys took it), JUDGEMENT"
 datum_above_chart_datum_m: 0.3
+datum_above_sure: JUDGEMENT   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
 control_points:
   - {name: "Torre y Punta del Carnero (F)", sheet_px: [3142, 12087], lat_deg: 36.0772, lon_deg: -5.4264, residual_m: 120, source: "the encyclopaedia's 'Faro de Punta Carnero' (es, read 2026-10-10)"}
   - {name: "Punta de Europa, the tip", sheet_px: [7990, 9890], lat_deg: 36.1106, lon_deg: -5.3442, residual_m: 76, source: "the tiles' southernmost land at Europa"}
@@ -45,12 +46,12 @@ patches:
     kind: depth
     depth: 4
     polygon: [[36.1347, -5.4371], [36.1288, -5.4347], [36.1252, -5.4328], [36.1215, -5.4327], [36.1187, -5.4337], [36.1171, -5.4365], [36.1160, -5.4330], [36.1180, -5.4275], [36.1350, -5.4275]]
-    note: "the sheet's 3 P, 4, 5, 6 1/2, 7 and 9 east and north-east of the isle, 4 brazas the least of them but the 3 on a rock; the modern grid's port fill there and its shoaling water east of it"
+    note: "It stands at the least of several soundings, and is to be cut so that each piece holds its own, as the road of Aix was (the lead's ruling of 2026-12-21, 21:56). The sheet's 3 P, 4, 5, 6 1/2, 7 and 9 east and north-east of the isle, 4 brazas the least of them but the 3 on a rock; the modern grid's port fill there and its shoaling water east of it"
   - name: the water before the town and inside the Green Island
     kind: sea
     depth: 2
     polygon: [[36.1346, -5.4417], [36.1291, -5.4412], [36.1273, -5.4403], [36.1260, -5.4388], [36.1237, -5.4385], [36.1214, -5.4389], [36.1204, -5.4400], [36.1186, -5.4388], [36.1171, -5.4365], [36.1187, -5.4337], [36.1215, -5.4327], [36.1252, -5.4328], [36.1288, -5.4347], [36.1347, -5.4371]]
-    note: "the sheet's 2, 2 1/2, 3 and 4 close before the town and the river of La Miel and between the isle and the Torre de Villa Vieja, the 1 brazas on the chains of rock off the isle left to the isle's own patch; 2 brazas the least of the common soundings"
+    note: "It stands at the least of several soundings, and is to be cut so that each piece holds its own, as the road of Aix was (the lead's ruling of 2026-12-21, 21:56). The sheet's 2, 2 1/2, 3 and 4 close before the town and the river of La Miel and between the isle and the Torre de Villa Vieja, the 1 brazas on the chains of rock off the isle left to the isle's own patch; 2 brazas the least of the common soundings"
   - name: the Green Island
     kind: land
     height_m: 10

@@ -3,14 +3,14 @@ and `in sweeps`, with their synonyms (`data/vocabulary.yaml`), known and refused
 
 A player who knows the xebec carries sixteen sweeps was told "'out sweeps' is not an order this
 ship understands. An order begins with a verb such as set, take in, ..." and sent hunting
-through verbs (her report §15.2). The orders are now the grammar's, and each is refused as the
-game refuses a thing a ship holds and cannot yet work: what she carries, read from her file
-(`ShipSpec.sweeps` and her fit's own `sweeps`), and that working them is not yet in the game, as
-the primer says of club-hauling (chapter 5) and the boats' work of a foundered ship
-(`orders.damage`). A ship that files none is told she carries none, as one with no fishing gear
-or no marines is (`orders.fishing`, `orders.fight`). No sweep is worked, no man is called and
-nothing of hers changes: step A7 builds the thrust, the men and the orders' work
-(Design-Package90-Engine.md §5), and these words are replaced by it.
+through verbs (her report §15.2). The orders are now the grammar's, and each is refused as a
+seaman would say it: what she carries, read from her file (`ShipSpec.sweeps` and her fit's own
+`sweeps`), that they are kept lashed inboard, and what she does instead (the lead's nudge 303,
+should 5; the words offered by the xebec's builder). No reason is given, for none would be true:
+her people's bill has men at the sweeps. A ship that files none is told she carries none, as one
+with no fishing gear or no marines is (`orders.fishing`, `orders.fight`). No sweep is worked, no
+man is called and nothing of hers changes: step A7 builds the thrust, the men and the orders'
+work (Design-Package90-Engine.md §5), and these words are replaced by it.
 """
 
 from __future__ import annotations
@@ -27,11 +27,8 @@ OUT_SWEEPS = "out sweeps"
 IN_SWEEPS = "in sweeps"
 SWEEP_VERBS = frozenset({OUT_SWEEPS, IN_SWEEPS})
 
-# What a ship with sweeps is told: they are not yet worked, and what she does meanwhile.
-NOT_YET_WORKED = (
-    "working them is not yet in the game, and in a calm she lies at her drift as any sailing "
-    "ship does"
-)
+# What a ship with sweeps is told: they are not worked, and what she does meanwhile.
+KEPT_INBOARD = "kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes"
 
 
 def sweeps_carried(ship: Any) -> int:
@@ -55,16 +52,10 @@ def execute(ship: Any, order: Order) -> tuple[str, str, dict[str, Any]]:
         spec = getattr(ship, "spec", None)
         if getattr(spec, "oars", None) is not None:
             raise OrderError("She carries no sweeps: a boat pulls her oars ('give way').")
-        if getattr(spec, "sweeps", None) is None:
-            raise OrderError("She carries no sweeps: her file lists none.")
-        fit = getattr(ship, "fit", None)
-        if not fit:
-            # a `sweeps:` section of none and no fits: her file's own count is nought (the
-            # reader's minor finding on the words' hash: told "her fit '' lists none")
-            raise OrderError("She carries no sweeps: her file lists none.")
-        raise OrderError(f"She carries no sweeps as she is fitted: her fit '{fit}' lists none.")
+        if getattr(ship, "fit", None) and getattr(spec, "sweeps", None) is not None:
+            raise OrderError("She carries no sweeps as she is now fitted.")
+        raise OrderError("She carries no sweeps.")
     men = int(ship.spec.sweeps.men_each)
-    carried = f"{count_words(n)} sweeps, {count_words(men)} men to each"
-    if order.verb == IN_SWEEPS:
-        raise OrderError(f"Her {carried}, are inboard: {NOT_YET_WORKED}.")
-    raise OrderError(f"She carries {carried}, but {NOT_YET_WORKED}.")
+    raise OrderError(
+        f"Her {count_words(n)} sweeps, {count_words(men)} men to each, are {KEPT_INBOARD}."
+    )

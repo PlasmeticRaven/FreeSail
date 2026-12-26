@@ -4,7 +4,7 @@ A ticked, text-first sailing simulation of a late-age-of-sail ship, controlled t
 
 **Players of every kind are welcome, agents among them.** An AI agent that chooses to play for its own sake is as much this game's audience as any person. The doors it plays through are described in `docs/agents/Harness.md`, the invitation it is owed in `docs/agents/ConsentBrief.md`, and the terms are the same for it as for anyone (see Licence, at the end).
 
-Status: the last gate passed is m5c, on 8 October 2026 (`docs/gates/gate-m5c.md`). Milestone 6's gates were not passed: m6a stands open, m6a-2 was not cut, and m6c was run in part (`docs/gates/gate-m6c.md`), its untested items deferred to a gate that was not run. Milestone 7's interim gate is a draft and was not run (`docs/gates/gate-m7-interim.md`). **Milestone 7's gate was cut on 19 November 2026 as the build `m7`, and cut again under the same name on 20 November** (`docs/gates/gate-m7.md`, release `gate-m7`, branch `gates/m7`): the owner plays the trunk as it stands, and the milestone is closed where it stands at his verdict. A cold review of the whole was made on 14 November 2026 (`docs/reviews/ColdReview-M7.md`); new work is held while what it found unsafe or untrue is mended. The gate process and every gate's report are in `docs/gates/`.
+Status: the last gate passed is m5c, on 8 October 2026 (`docs/gates/gate-m5c.md`). Milestone 6's gates were not passed: m6a stands open, m6a-2 was not cut, and m6c was run in part (`docs/gates/gate-m6c.md`), its untested items deferred to a gate that was not run. Milestone 7's interim gate is a draft and was not run (`docs/gates/gate-m7-interim.md`). **Milestone 7's gate was cut on 19 November 2026 as the build `m7`, and cut again under the same name on 20 November** (`docs/gates/gate-m7.md`, release `gate-m7`, branch `gates/m7`): the owner plays the trunk as it stands, and the milestone is closed where it stands at the owner's verdict. **Milestone 8's first gate was cut on 22 December 2026 as the build `m8a`** (`docs/gates/gate-m8a.md`, branch `gates/m8a`, release `gate-m8a`): the new view, the Western Channel's land and the lateen ships; its verdict is the owner's and is pending. A cold review of the whole was made on 14 November 2026 (`docs/reviews/ColdReview-M7.md`); new work is held while what it found unsafe or untrue is mended. The gate process and every gate's report are in `docs/gates/`.
 
 ## Running it
 
@@ -17,7 +17,7 @@ py -m pip install -e ".[dev,server,agents]"     # once (python3 in place of py o
 py -m freesail                                  # the harbour: start a game in the browser
 ```
 
-`py -m freesail` starts the game's server and opens **the harbour** in the browser (packages 59 and 96; `docs/design/Design-Harbour.md`; `docs/agents/Harness.md` §22). It opens on **begin**: one game to start with, *A first passage* (the primer's chapter 7, `docs/primer/07-a-first-passage.md`), the primer's four lessons, and your newest saved game; a button starts its game and opens the ship. Its other tabs: **game**, every game by shelf (the scenarios kept for tests and gates behind a tick box), what the chosen one is said before it is started, your station, the ship you are aboard and the clock, the rest behind a step, and a saved game taken up from a list; **scenario maker**, a scenario as a sheet of folded parts (the day and its year, your ship and her fit, the start, her papers, her people, the weather, the other ships each on a card and their squadrons, the ports, the orders, the stations and the director's grant), proved as the game loads it and written in the file's own form, unchanged where nothing changed; **stations**, who is where in the game in play, a door started at a station with one of the models the settings name, and the desktop client's entries written one per station; **settings**, each with a sentence of what it is (`%APPDATA%\FreeSail\settings.yaml` on Windows; no key is ever in it). The clock is held at the start until you say `go`. The game in play is ended from the harbour by *end the game* under it, the harbour kept: if anything has passed since it was last saved, the harbour says so and ends it only when you say so again. The commands below are the same game by hand:
+`py -m freesail` starts the game's server and opens **the harbour** in the browser (packages 59 and 96; `docs/design/Design-Harbour.md`; `docs/agents/Harness.md` §22). It opens on **begin**: one game to start with, *A first passage* (the primer's chapter 7, `docs/primer/07-a-first-passage.md`), the primer's four lessons, and your newest saved game; a button starts its game and opens the ship. Its other tabs: **game**, every game by shelf (the scenarios kept for tests and gates behind a tick box), what the chosen one is said before it is started, your station, the ship you are aboard and the clock, the rest behind a step, and a saved game taken up from a list; **scenario maker**, a scenario as a sheet of folded parts (the day and its year, your ship and her fit, the start, her papers, her people, the weather, the other ships each on a card and their squadrons, the ports, the orders, the stations and the director's grant), proved as the game loads it and written in the file's own form, unchanged where nothing changed; **stations**, who is where in the game in play, a door started at a station with one of the models the settings name, and the desktop client's entries written one per station; **settings**, each with a sentence of what it is (`%APPDATA%\FreeSail\settings.yaml` on Windows; no key is ever in it); **credits**, the chart's sources and the game's notices, kept out of the way of play. The clock is held at the start until you say `go`. The game in play is ended from the harbour by *end the game* under it, the harbour kept: if anything has passed since it was last saved, the harbour says so and ends it only when you say so again. The commands below are the same game by hand:
 
 ```
 python -m pip install -e ".[dev]"
@@ -48,6 +48,37 @@ In the console, driver commands (`hold`, `go`, `time 30`, `tick 600`, `state`, `
 - `docs/references/`: public-domain seamanship texts and a chapter map from Luce to game systems.
 - `docs/gates/`: the milestone gate process and one gate report per milestone, written for a non-programmer to check live.
 - `docs/InitialDesignBrainstorm.txt`: the original brainstorm the proposal responds to.
+
+## The Windows tests, on any version
+
+For the Windows PC the game is played on. Open the game's folder (the one with this file in it) in File Explorer, type `cmd` in the address bar and press Enter: that opens a Command Prompt there. Then type one of these:
+
+```
+py tools\windows_tests.py                      this folder as it stands
+py tools\windows_tests.py BRANCH-OR-COMMIT     another version, by its name on GitHub
+```
+
+It runs the fast tests that GitHub runs on Windows. **How long that takes on your PC is not known until a first run has told; it may be an hour or more.** (On GitHub's four cores it is about three hours in all.) Half of the PC's cores are used, and the first lines say how many test files that is at a time. Add `--whole` for the whole suite, which takes much longer.
+
+You may use the PC meanwhile, but a heavy game beside the tests will slow both. Ctrl+C stops it.
+
+The game is made for Python 3.11. Under another version the command says so and goes on; under 3.12, test processes have died on this PC, and one that dies is run again once and is said. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
+
+It ends with a few lines between two rules:
+
+- **GREEN**: every test that ran passed. That is good evidence, and nothing more is wanted of you.
+- **GREEN WITH NOTES**: no test failed twice, but one failed once and passed when it was run again alone, or one can pass only on GitHub's version of Python, or a test process died and what was left of its tests passed when run again. Each is named. **Worth sending.**
+- **RED**: a test failed, and failed again when it was run alone. Each is named. **Send it.**
+- **NOT FINISHED**: neither green nor red. Some tests were never run, and the lines say how many. **Send it**, and run it again when you like.
+- **"The test process died"**, with a file's name after it: the PC lost the program that was running those tests, and what was left of them passed when it was run again. That is the machine's doing and not the game's. **If you see it, first try the same command with `--at-once 4` after it**, which runs four test files at a time and loads the PC less.
+
+**What to send the lead is the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`. Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
+
+One test, in `tests/test_picture_gl.py`, measures how fast a picture is drawn, and a busy PC may fail it. If it alone is red, run the tests again with the game closed.
+
+If the tool itself goes wrong it says so in one line, which may be sent too.
+
+If a line is printed that begins `py -m pip install`, the PC's Python wants a tool that this version's tests use: type that line, and try again.
 
 ## Licence
 

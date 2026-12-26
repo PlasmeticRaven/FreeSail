@@ -693,7 +693,15 @@ def test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_he
         for sid in ("main.lateen", "mizzen.lateen", "main.bouffette")
     }
     polacres = {(path, sid) for path in POLACRES for sid in ("fore.lateen", "mizzen.lateen")}
-    assert found == tartanes | polacres  # old: the tartanes' alone, before her two files
+    # package 90, the xebec's builder: her two files' three lateens and three small lateens
+    xebecs = {
+        (path, f"{mast}.{sail}")
+        for path in XEBECS
+        for mast in ("fore", "main", "mizzen")
+        for sail in ("lateen", "small_lateen")
+    }
+    # old: the tartanes' alone, before the polacre's two files; and hers, before the xebec's two
+    assert found == tartanes | polacres | xebecs
 
 
 def test_reader_4_a_square_rig_with_her_fore_yards_shot_away_is_told_no_order_over_the_breeze():

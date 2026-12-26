@@ -35,6 +35,7 @@ datum: unverified   # no harbour patch; the grid's depths stand
 # pilot and the flood; the anchorage the river within the entrance, Faden's; the mooring
 # the quays of the town, three leagues up, which dry.
 outer_road:
+  feature: morlaix-bay-offing
   name: the offing of Morlaix bay
   lat_deg: 48.7000
   lon_deg: -3.8800
@@ -49,9 +50,14 @@ mooring:
   name: the quays of Morlaix
   lat_deg: 48.5800
   lon_deg: -3.8290
-  depth_fathoms: -1.5  # dries: the town's quays are tidal (judgement)
+  depth_fathoms: -1.5  # the period's: the town's quays are tidal and dry (judgement). This chart has forty metres of hill there
   bottom: mud
-  deep_draught_ft: 10  # judgement: the coasters go up on the flood; a ship lies in the river below
+  # The coasters of the period went up to these quays on the flood, and the pilot said so till package
+  # 147's play reader found him wrong of this chart, where they stand on forty metres of hill, near
+  # two miles above the last of the river's bed: no ship reaches them at any tide (her boat goes to
+  # them for the prices and comes back, as the game's boats do). His words come back when the river is
+  # cut, a step after package 147's gate.
+  deep_draught_ft: 10  # judgement: a ship lies in the river below
 shore:
   name: the quay at Morlaix
   lat_deg: 48.5780
@@ -75,7 +81,7 @@ pilot:
   words:
     channel: "From the eastward bring the horned rock off Lannion river east of you three miles and steer west-south-west for the eastern point of the bay till within a mile of its rocks; then south by west for the small island off the point on the east side of the river's mouth. Leave all the rocks with beacons on the larboard hand and the Reguel islands and Women's Island on the starboard."
     marks: "The castle of the Taureau on its rock in the mouth of the river; the two spires of St Pol de Léon to the westward, with the Isle of Bas between them seen from the sea."
-    anchorage: "From the small island proceed up till you are above the point on the other side, and anchor in six or seven fathoms. The town's quays are three leagues up and dry; the coasters go up on the flood."
+    anchorage: "From the small island proceed up till you are above the point on the other side, and anchor in six or seven fathoms. The town's quays are three leagues up and dry, and no ship goes up to them: she lies in the river below."
     tide: "The flood comes from the north-west. It is high water about a quarter past five at full and change, and the springs rise four fathoms: it is a tide-port, like every port of this coast."
 
 tide:
@@ -127,7 +133,22 @@ closed_to: []
 #   to_sea: [morlaix-river, 48 42 N 3 53 W]
 #   from_sea: [48 42 N 3 53 W, morlaix-river]
 #   in: [morlaix-river]
+# Package 147, step 4 (the lead's ruling of 2026-12-18, 23:18): A TIDE-PORT'S RIVER (Faden
+# p. 44: "they are all tide-ports"). The way past the Taureau re-laid by one mark west of
+# the castle, 48 40.62 N 3 53.49 W, in place of 48 40.90 N 3 53.37 W and 48 40.67 N
+# 3 53.07 W (in) and 48 41.07 N 3 53.33 W (to_sea), which brushed the castle's rock, which
+# EMODnet is silent on: with GEBCO's fill raised to the datum there they held 1.0 to 1.6 m
+# (3.0 to 3.9 m before). The least depth the way holds: 2.8 m at the datum (`track_notes`
+# below), where the river of Morlaix's anchorage holds 8 m; a merchant brig of 3.5 m keeps
+# 0.2 m under her keel at the year's lowest tide (0.94 m over the datum), a ship drawing
+# more waits for the flood.
 tracks:
-  to_sea: [48 41.07 N 3 53.33 W, 48 41.62 N 3 53.37 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
+  to_sea: [48 40.62 N 3 53.49 W, 48 41.62 N 3 53.33 W, 48 42.00 N 3 52.80 W, 48 45.00 N 3 52.80 W]
   from_sea: [48 45.00 N 3 52.80 W, 48 42.00 N 3 52.80 W]
-  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.90 N 3 53.37 W, 48 40.67 N 3 53.07 W, morlaix-river]
+  in: [48 42.00 N 3 52.80 W, 48 41.62 N 3 53.33 W, 48 40.62 N 3 53.49 W, morlaix-river]
+# What each track's own data says of it (freesail/world/ports.py `track_notes`): its least
+# depth at the chart's datum as the planner sails it (tests/test_ports.py holds it to the
+# chart's), and its tide.
+track_notes:
+  in: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}
+  to_sea: {least_m: 2.76, tide: "a tide-port's river (Faden p. 44: 'they are all tide-ports'): where the way holds less than her draught at the hour, a ship waits for the flood"}

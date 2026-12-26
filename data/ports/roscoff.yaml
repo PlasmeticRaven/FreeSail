@@ -62,6 +62,27 @@ outer_road:
 anchorage:
   feature: batz-road
   name: the road of the Isle of Bas
+  # The water the road holds, and by what sheet (package 147, step 4; the lead's ruling of
+  # 2026-12-18, 23:18, under the owner's word of 17 December, "a road should only hold the
+  # draught that it really could"). Bellin's sheet of 1764 sounds the road three brasses at
+  # low water: the Dépôt's brasse of 1.624 m (UNVERIFIED) at low water of spring tides (the
+  # Dépôt's practice, UNVERIFIED for Bellin), 4.87 m under that low water, which stands
+  # 1.30 m over the chart's datum (SHOM's RAM, AT SECOND HAND): 3.6 m at the datum, about
+  # two fathoms (by the game's own low water of springs there, 1.41 m, it would be 3.5 m).
+  # At the game's low water of mean springs 5.0 m, some sixteen feet; at 1805's lowest tide
+  # (0.93 m over the datum) 4.5 m. A master lets go with a fathom under her keel at low water
+  # (freesail/evolutions/scripts.py `too_little_water`): at the springs a ship of ten feet,
+  # no more; of the year's days a schooner of 3.3 m has her fathom on 285, a merchant brig
+  # of 3.5 m on 256, a frigate of 4.6 m on 92 (the smack, the lugger and the cutter on every
+  # day), and a ship of the line on none. Kept so by the owner's word of 2026-12-19 ("We may
+  # keep Bellin's depth there, and consider that reasonably only some of the ships currently
+  # modelled would be berthing there frequently, or going in to the road itself"); Norie
+  # 1839 p. 148: "frequented only by smugglers and fishermen". Faden's "4 fathoms at low
+  # water" and La Barre's "three to four" are the pilots' words, a brasse deeper than the
+  # sheet. No source read names a berth for a deeper ship (Faden, Imray, La Barre; Bellin's
+  # six brasses west of the road are the channel's sounding, not an anchorage): she lies in
+  # the road, as the period's ships did.
+  depth_fathoms: 2
 mooring:
   name: the harbour of Roscoff
   lat_deg: 48.7249       # the basin east of the town, as Bellin draws it, georeferenced (the
@@ -92,8 +113,29 @@ pilot:
   words:
     channel: "The western passage is the easier. Come to the end of the isle within cannon-shot, where a single rock stands about a third of the way to the main: that is the Lavandière. Steer close by it, as near as an oar's length, keeping it on the starboard side and the Couillon, a rock under water twice a ship's length from it, on the larboard. Within them haul a little toward the island and put a man on the mizzen yard for the two rocks near the shore; the water is very clear here. The eastern passage by Roscoff is for high water only and with a pilot; at low tide there is no passing at all."
     marks: "The church of Roscoff with its lantern belfry stands over the harbour at the channel's eastern end; the Isle Verte lies off the town. The Lavandière at the western entrance is your mark going in, kept close aboard to starboard; about the middle of the isle you will see a great cove with several houses on it."
-    anchorage: "Anchor over against the cove in the middle of the isle, in three or four fathoms at low water on sand, sheltered from the sea by the island. The harbour of Roscoff dries at low water and is for vessels that take the ground; a ship lies in the road."
+    anchorage: "Anchor over against the cove in the middle of the isle, in three brasses at low water of the springs, some sixteen feet, on sand, sheltered from the sea by the island; a ship drawing above ten feet lies here at the neaps, not at the springs. The harbour of Roscoff dries at low water and is for vessels that take the ground; a ship lies in the road."
     tide: "The tide sets west a quarter south and east a quarter north through the channel; it is high water at the Isle of Bas about five o'clock at full and change, and the springs rise three and twenty feet. Take the western passage on the flood."
+
+# The channel's two passages, as marks to read and not yet to plan by (package 147, step 2b-ii;
+# the lead's ruling of 2026-12-17). A captain bound here still comes to the outer road and stands
+# straight in to the anchorage, which is the western passage; no captain takes the eastern (the
+# rules captains' reading of draught and tide is carried fault 149). The eastern runs from the
+# road by the narrows, where Bellin sounds half a brasse twice, and out between the Roche Piguet
+# and the Pierre Blanche, where he sounds twelve, to the open water toward the bay of Morlaix: a
+# lane fifty metres wide that nowhere dries. (Until the second reading of step 2b-ii it was laid
+# north of the Roche Piguet, over the bank, on ground that dries 1.2 m.)
+tracks:
+  western: [batz-western-entrance, batz-road]
+  eastern: [batz-road, 48 44.19 N 3 59.88 W, 48 44.14 N 3 59.58 W, 48 44.01 N 3 59.49 W, 48 44.09 N 3 58.91 W, 48 43.90 N 3 58.50 W, 48 43.91 N 3 57.30 W]
+# Each one's least depth at the chart's datum (tests/test_ports.py holds it to the chart's), and
+# its tide; below nothing is ground that dries.
+track_notes:
+  western: {least_m: 3.6, tide: "at every tide, for a ship the road will hold (Faden p. 46: 'the western passage is easier than the eastern')"}
+  # The figures are the chart's, half a metre under her on its best way, by the game's tide in
+  # June 1805: low water 0.9 m at the springs and 3.3 at the neaps, high water 9.3 and 6.9. So
+  # Faden's "no passing at all" holds at a spring's low water for all but a boat, and at a neap's
+  # for a schooner and upward.
+  eastern: {least_m: 0.2, tide: "for the tide only (Faden p. 45: 'at high water you have 7 or 8 fathoms, but at low tide there is no passing at all, on account of the multitude of rocks ... you ought always to take a pilot'). By depth alone a lugger wants 2.3 m of tide, a cutter 2.8, a brig 3.7, a frigate 4.8, which June has for about half its hours, and a seventy-four 6.7, for under a third; but the pilots call the channel dangerous at any tide, and none speaks of a ship of force in it"}
 
 tide:
   establishment: Morlaix         # the epitome's nearest row (data/tides/establishments.yaml has no Roscoff; Morlaix 5h 15m, Norie's 'a quarter past five' for Roscou)

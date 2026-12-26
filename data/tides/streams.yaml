@@ -246,6 +246,31 @@ areas:
       strongest_h: -3.0
       judgement: [set, rates, hour]
       source: "JUDGEMENT throughout: no stream worth the reckoning within the bay (Imray 1874, 'Tor Bay', pp. 67 to 68, gives it none)"
+  # Package 147 (carried fault 266), the same as Torbay's: the Dart lay in the open Channel's area, and
+  # its stream, 1.4 knots at the low water of a spring, ran W S W across the river and through both
+  # its hills, so that a ship going out under topsails could not make the bend by Kingswear.
+  # THE LIMIT: the river's own ebb and flood are NOT here. They run up and down three reaches, and an
+  # area has one straight axis; so a ship has no help from the ebb going out, nor the flood in. A
+  # later hand with areas that bend, or one to a reach, may give them.
+  # THE EDGE, tried: the southern side is the line of the Blackstone and Froward Point, 110 m outside
+  # the Range's anchorage. It is a step and no taper, 0.01 to 1.39 knots at a spring's strongest, as
+  # Torbay's and every area's here is. A ship along the coast a mile off has the Channel's stream whole.
+  - id: dartmouth
+    chart: channel-west
+    name: the Dart and the Range
+    polygon: [[50.3335, -3.62], [50.3335, -3.542], [50.390, -3.542], [50.390, -3.62]]
+    axis_deg: 337
+    spring_kn: 0.2
+    neap_kn: 0.1
+    phase_h: -3.0
+    source: "JUDGEMENT: Imray 1874, 'Dartmouth', p. 73: the Range 'with very little tide', and within it 'the stream turns with the tide on shore' (p. 72); the harbour's own, which the committee of 1858 calls 'moderate' (the same page's note), runs up and down a river of three reaches, and no one axis has it: so it is held as slack as the Range. The axis is the mouth's, the timing a harbour's"
+    book:
+      set: NNW
+      spring_kn: 0.0
+      neap_kn: 0.0
+      strongest_h: -3.0
+      judgement: [set, rates, hour]
+      source: "JUDGEMENT throughout: 'very little tide' in the Range (Imray 1874, p. 73)"
   - id: scilly-and-lands-end
     chart: channel-west
     name: between Scilly and the Land's End
@@ -338,7 +363,7 @@ areas:
     spring_kn: 2.0
     neap_kn: 1.0
     phase_h: -3.0
-    source: "Parc naturel régional d'Armorique, Document d'objectifs Natura 2000 Rade de Brest, tome 1, état des lieux (2014), p. 28: 'En situation de vive eau, ils dépassent 4 nœuds dans le goulet et 2 nœuds au centre de la rade'; p. 29 (after Salomon and Breton, IFREMER 1996): the flood's jet from the Goulet east-north-east, the greater part bending south for the centre and the south-east of the rade toward the Aulne, the ebb setting almost uniformly toward the Goulet; p. 35: at the pointe des Espagnols, coefficient 85, above 4 knots flood and ebb, the flood's axis toward the île Ronde still above 2 knots, falling sharply beyond and very weak in the anses; FVA, Livret Naviguide voile-aviron 50, Rade de Brest (2019), p. 3: 'les courants ne dépassent dans la rade que rarement, et localement, les 2 nœuds'. The spring rate the centre's 2 knots; the neaps half of it, the axis (the flood into the rade's middle, E) and the hour the Goulet's, JUDGEMENT; SHOM's atlas of the roads not read"
+    source: "Parc naturel régional d'Armorique, Document d'objectifs Natura 2000 Rade de Brest, tome 1, état des lieux (2014), p. 28: 'En situation de vive eau, ils dépassent 4 nœuds dans le goulet et 2 nœuds au centre de la rade'; p. 29 (after Salomon and Breton, IFREMER 1996): the flood's jet from the Goulet east-north-east, the greater part bending south for the centre and the south-east of the rade toward the Aulne, the ebb setting almost uniformly toward the Goulet; p. 35: at the pointe des Espagnols, coefficient 85, above 4 knots flood and ebb, the flood's axis toward the île Ronde still above 2 knots, falling sharply beyond and very weak in the anses. The spring rate the centre's 2 knots; the neaps half of it, the axis (the flood into the rade's middle, E) and the hour the Goulet's, JUDGEMENT; SHOM's atlas of the roads not read"
     book:
       set: E by S
       spring_kn: 2.0

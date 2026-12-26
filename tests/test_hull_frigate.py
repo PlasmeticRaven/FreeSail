@@ -505,8 +505,11 @@ ITEM_37 = {
 def without_the_drawing(doc):
     """Her document with what her lines may touch taken out: the profile, and each gun's `deck`
     and `height_m`. Each height is read by nothing in the engine (Build-Ships.md §5.3), so every
-    key the physics, the gunnery or the crew reads remains, calibres and numbers and places."""
+    key the physics, the gunnery or the crew reads remains, calibres and numbers and places. And
+    a lower mast's `top` (package 135), read by the views and the eye in it alone."""
     doc["hull"].pop("profile", None)
+    for mast in (s for s in doc["spars"] if s["class"] == "mast"):
+        mast.pop("top", None)
     for fit in doc["armament"]["fits"].values():
         for gun in fit["guns"]:
             gun.pop("deck", None)

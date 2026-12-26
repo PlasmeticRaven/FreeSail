@@ -100,8 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     first, _ = ap.parse_known_args(argv)
     settings_path = Path(first.settings).expanduser() if first.settings else None
+    passed_over: list[str] = []
     try:
-        settings = settings_mod.load_settings(settings_path)
+        settings = settings_mod.load_settings(settings_path, passed_over)
         error = ""
     except settings_mod.SettingsError as e:
         settings, error = copy.deepcopy(settings_mod.DEFAULTS), str(e)
@@ -117,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         free_running=game.get("pace") == "free",
         crewed_cap=crewed.get("cap"),
         crewed_range=crewed.get("range_nm"),
+        crewed_stationed=crewed.get("stationed") or None,
         saves=str(settings_mod.place(settings, "saves", path)),
         consent_records=consent_records_place(places, path),
     )
@@ -127,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             setattr(args, name, str(Path(value).expanduser().resolve()))
     os.chdir(ROOT)
 
-    import uvicorn
+    import uvicorn  # noqa: F401  (missing, said before a game is made; run in `run_server`)
 
     from freesail.core.world import Scenario, World
     from freesail.ui.console import DEFAULT_SEED
@@ -147,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         ease_on_station=args.ease_on_station,
         free_running=args.free_running,
+        follow=args.follow,
     )
     url = f"http://localhost:{args.port}"
     harbour = Harbour(
@@ -165,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         say=server.say_to_terminal,
         harbour=harbour,
         hosts=(args.host,),
+        picture=args.picture,
     )
     host = "localhost" if args.host in ("127.0.0.1", "0.0.0.0") else args.host
     page = f"http://{host}:{args.port}/harbour"
@@ -174,6 +178,8 @@ def main(argv: list[str] | None = None) -> int:
     for line in server.elsewhere_words(app.state.guard, args.host, args.port, "/harbour"):
         print(line, flush=True)
     print(f"The settings: {path}" + (f" (not read: {error})" if error else ""))
+    for line in passed_over:
+        print(line)
     print(
         "The clock is held until the driver says go (the game page's button, or 'go' at "
         "its order line)."
@@ -183,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
         print(taken, flush=True)
     if not args.no_browser and srv.get("open_browser", True):
         threading.Timer(1.5, webbrowser.open, args=(page,)).start()
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    server.run_server(app, args.host, args.port)
     return 0
 
 

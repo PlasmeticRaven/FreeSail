@@ -85,6 +85,7 @@ SPHERE: dict[str, str] = {
     "snapshot.strangers.items[].estimate_m": "seen from her: the eye's estimate of her distance",
     "snapshot.strangers.items[].estimate": "seen from her: the eye's estimate in words",
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
+    "snapshot.stand.place": "which place of hers he looks from: the deck, the tops, by its id",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
@@ -97,6 +98,7 @@ PLANE: dict[str, str] = {
     "snapshot.ship.x": "her run east from the start on the plane: exempt, the plane is no globe",
     "snapshot.ship.y": "her run north from the start on the plane: exempt, the plane is no globe",
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
+    "snapshot.stand.place": "which place of hers he looks from: the deck, the tops, by its id",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
@@ -114,6 +116,7 @@ OBSERVER: dict[str, str] = {
     "snapshot.lookout.items[].estimate_m": "seen from the view: the eye's estimate",
     "snapshot.lookout.items[].estimate": "seen from the view: the eye's estimate in words",
     "snapshot.knowledge.place": "the observer's: everything, in words",
+    "snapshot.stand.place": "the observer's eye: the quarterdeck of a ship followed, by its id",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
@@ -547,9 +550,9 @@ def _code(path: Path) -> str:
 def test_the_webgl_view_reads_neither_ship_x_nor_ship_y():
     """The view is drawn about her (nudge 168): neither the WebGL renderer nor the page names
     her run from the start. A search of the words only, a tripwire: the true guard is the
-    server's, which sends no true place (the tests above), and the sun's stand-in is held to her
-    reckoning by value, a true place planted in the snapshot (tests/test_ship_gl.py,
-    `test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun`, step 1b)."""
+    server's, which sends no true place (the tests above), and the sun drawn is held to the sun
+    served by value, a true place planted in the snapshot (tests/test_ship_gl.py,
+    `test_the_sun_drawn_is_the_sun_served_and_no_true_place_moves_it`)."""
     for name in ("shipgl.js", "app.js"):
         code = _code(CLIENT / name)
         found = re.findall(r"\bship\s*(?:\.\s*[xy]\b|\[\s*[\"'][xy][\"']\s*\])", code)
@@ -649,6 +652,9 @@ def test_her_rounds_are_served_as_her_batterys_with_no_place():
     world = scenario_world("encounter")
     snap = queries.snapshot(world)
     assert snap["rounds"] == [] and not [g for g in snap["guns"] if "last_fired_tick" in g]
+    # a signal's gun is fired only from a gun cast loose and empty (the lead's nudge 288)
+    for g in world.ship.guns.values():
+        g.cast_loose, g.loaded = True, None
     tick = world.clock.tick
     up = Hoist(
         book="night",
@@ -785,8 +791,9 @@ def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path
 def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
     """Package 135, step 7: the coast the page reads (`GET /api/coast`), by value through the
     game's own app off Cartagena: the rings' metres, counts and arrays and the tick, nothing
-    else; no latitude or longitude, no degree, no name or id of the chart's features. On the
-    endless plane there is no coast to serve."""
+    else (each ring's middle from her in whole metres, within half a cell of the ring beyond:
+    her place in one cell of an unnamed grid); no latitude or longitude, no degree, no name or
+    id of the chart's features. On the endless plane there is no coast to serve."""
     import json
 
     from freesail.api import viewer_coast
@@ -804,7 +811,11 @@ def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
     assert served == viewer_coast.coast_view(world)
     assert set(served) == {"tick", "rings"} and served["rings"]
     for ring in served["rings"]:
-        assert set(ring) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+        assert set(ring) == {"half_m", "cell_m", "mid_m", "n", "kinds", "heights_dm"}
+        cells = [r[1] for r in viewer_coast.RINGS]
+        beyond = cells[min(cells.index(ring["cell_m"]) + 1, len(cells) - 1)]
+        assert len(ring["mid_m"]) == 2
+        assert all(isinstance(m, int) and abs(m) <= beyond / 2 for m in ring["mid_m"])
     text = json.dumps(served)
     assert not re.search(r'"(lat|lon|deg|box|south|north|west|east|name|id)', text)
     for f in world.chart.features.values():

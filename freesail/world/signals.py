@@ -567,6 +567,11 @@ class Colours:
     # night, hauled down by the hour once she is no longer at quarters where nothing has moved
     # them since (`colours_after_quarters`); None else, and in a checkpoint from before
     held_for_action: int | None = None
+    # package 135 (the lead's nudge 297): how the hour moved them, while nothing has moved them
+    # since ("at sunset", "at sunrise", "the sun being set"), for what another ship's lookout says
+    # of it; "" where an order, the action or the scenario moved them, and in a checkpoint from
+    # before
+    hour_words: str = ""
 
     @property
     def shows(self) -> bool:
@@ -618,16 +623,17 @@ class Colours:
 
 def set_colours(colours: Colours, nations: Any, state: str, nation_id: str, tick: int) -> None:
     """The colours changed: the state, the nation shown and its words from the table. Any
-    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`), which
-    stand only while nothing has moved them since; the hour's own setters set theirs after
-    (package 135, step 3; the game reader's nudge 280: an order to hoist them and one to haul
-    them down on the tick the sun hauled them down read as down by the hour, and they went up
-    at sunrise against the order)."""
+    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`,
+    `hour_words`), which stand only while nothing has moved them since; the hour's own setters
+    set theirs after (package 135, step 3; the game reader's nudge 280: an order to hoist them
+    and one to haul them down on the tick the sun hauled them down read as down by the hour, and
+    they went up at sunrise against the order)."""
     if state not in COLOURS_STATES:
         raise ValueError(f"no colours state '{state}'")
     colours.state = state
     colours.since = int(tick)
     colours.by_hour, colours.hour_state, colours.held_for_action = None, "", None
+    colours.hour_words = ""
     if state in ("none", "struck"):
         return
     colours.nation = str(nation_id or colours.nation)
@@ -817,6 +823,10 @@ class Locker:
     # the day the first lieutenant last reminded the captain of a day his nation keeps
     # (package 102, step 5: 'YYYY-MM-DD'); '' for none, left out of the pickle while ''
     day_said: str = ""
+    # package 135: the stranger the captain's next challenge is meant for, by her id, while his
+    # order is being given (`signalling._challenge_strangers`): his order names no ship, so that
+    # the log tells no name the deck has not had. '' at every other time, and never in the pickle
+    in_hand: str = ""
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the dressing only while she is dressed (package
@@ -827,6 +837,7 @@ class Locker:
             state.pop("dressed_since", None)
         if not state.get("day_said"):
             state.pop("day_said", None)
+        state.pop("in_hand", None)
         return state
 
     def next_serial(self) -> int:
@@ -841,8 +852,17 @@ class Locker:
             del self.made[:-40]
         return h
 
-    def haul_down(self, tick: int, book: str | None = None) -> list[Hoist]:
-        down = [h for h in self.flying if h.down is None and (book is None or h.book == book)]
+    def haul_down(self, tick: int, book: str | None = None, to: str = "") -> list[Hoist]:
+        """The hoists flying hauled down: those of the book, or the signals made to one ship (and
+        not the private signal shown her, nor an answer), where said."""
+        own = ("private", "reply", "answer")
+        down = [
+            h
+            for h in self.flying
+            if h.down is None
+            and (book is None or h.book == book)
+            and (not to or h.to == to and h.book not in own)
+        ]
         for h in down:
             h.down = tick
         self.flying = [h for h in self.flying if h.down is None]
@@ -874,6 +894,24 @@ class Locker:
 
     def flying_now(self, tick: int) -> list[Hoist]:
         return [h for h in self.flying if h.flying(tick)]
+
+
+def gun_heard(body: Any, h: Hoist) -> bool:
+    """Whether a signal of `body`'s has been given as far as its guns go: a signal in fog is its
+    guns and nothing else, so it is heard from the first of them fired, and one of which none was
+    fired is read by nobody (the lead's ruling, nudge 334: a ship with her guns secured was told
+    "No gun fired for the signal", and the next ship heard three). A ship whose guns the game
+    does not work, a far body's, is heard as her signal says."""
+    if h.book != "fog" or h.guns_fired:
+        return True
+    crew = getattr(body, "crew", None)
+    return not (h.unfired_said or (crew is not None and getattr(crew, "awake", True)))
+
+
+def flying_to_read(body: Any, locker: Locker, tick: int) -> list[Hoist]:
+    """The signals `body` has flying as another ship's people may read them: those of fog only
+    as their guns are fired (`gun_heard`)."""
+    return [h for h in locker.flying_now(tick) if gun_heard(body, h)]
 
 
 def locker_of(ship: Any) -> Locker:
@@ -1066,7 +1104,8 @@ def read_flying(
     light: 'she makes a signal' when a hoist is first seen, its meaning `read_s` later
     when the reader holds the sender's book (her own root, or a captured one), and the
     private signal's words by their form; nothing beyond the flags' range. A fog signal
-    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`."""
+    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`.
+    `hoists` are what she has given to be read (`flying_to_read`)."""
     out: list[Seen] = []
     nm = distance_m / units.NAUTICAL_MILE
     for h in hoists:
@@ -1371,6 +1410,12 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
         if plan and plan[0][0] == "anchor":
             vessel.plan = list(vessel.saved_plan or [])
             vessel.saved_plan = None
+        brain = getattr(vessel, "brain", None)
+        if not vessel.plan and brain is not None:
+            brain.planned = (
+                False  # nothing put by: laid afresh, for a plan of none is a voyage over
+            )
+            brain._plan()
         return "weighed"
     if low.startswith("steer "):
         words = low.removeprefix("steer ").strip()
@@ -1505,7 +1550,7 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
             # over (the lead's nudge 244; `colours_after_quarters`)
             colours.held_for_action = colours.since
             return None
-        return _hauled_down_by_the_hour(world, colours, tick, "The colours hauled down at sunset.")
+        return _hauled_down_by_the_hour(world, colours, tick, "at sunset")
     down = down_by_the_hour(colours)
     was = getattr(colours, "hour_state", "") or "shown"
     colours.by_hour, colours.hour_state = None, ""
@@ -1514,6 +1559,7 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
         return None
     nation = colours.nation if was == "false" else colours.nation or own_nation(world)
     set_colours(colours, nations, was, nation, tick)
+    colours.hour_words = "at sunrise"
     _flags_follow(world)
     return "The colours hoisted at sunrise."
 
@@ -1572,18 +1618,23 @@ def colours_after_quarters(world: Any, daylight: str) -> str | None:
     colours.held_for_action = None
     if daylight == DAY or colours.since != held or colours.state not in ("shown", "false"):
         return None
-    words = "The colours hauled down, the sun being set."
-    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick), words)
+    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick), "the sun being set")
 
 
-def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, words: str) -> str:
+def said_by_the_hour(done: str, hour_words: str) -> str:
+    """What was done with the colours, with how the hour did it: "hauled down at sunset",
+    "hauled down, the sun being set"."""
+    return f"{done}{'' if hour_words.startswith('at ') else ','} {hour_words}"
+
+
+def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, hour_words: str) -> str:
     """Her colours, her own or false, hauled down by the hour, the state they were in kept to
-    hoist again at sunrise (`colours_by_the_hour`); the line given, said."""
+    hoist again at sunrise (`colours_by_the_hour`); her own line, as the hour has it."""
     was = colours.state
     set_colours(colours, getattr(world, "nations", None), "none", colours.nation, tick)
-    colours.by_hour, colours.hour_state = tick, was
+    colours.by_hour, colours.hour_state, colours.hour_words = tick, was, hour_words
     _flags_follow(world)
-    return words
+    return said_by_the_hour("The colours hauled down", hour_words) + "."
 
 
 def _flags_follow(world: Any) -> None:
@@ -1954,12 +2005,20 @@ def _gun_moment(h: Hoist, k: int, times: tuple[int, ...], every: int) -> int | N
     return h.breaks_out + (k // n) * every + times[k % n]
 
 
+def _fit_for_a_signal(gun: Any, shut: Any) -> bool:
+    """Whether a signal's gun may be fired from `gun` (the lead's rule, nudge 288): it serves,
+    its port is open, it is cast loose, its hands at it, and it is not loaded, so that it is
+    fired with its powder alone. A secured gun, or one loaded with shot, fires no signal: the
+    view does not draw what could not happen (carried fault 120)."""
+    return bool(gun.serves and gun.id not in shut and gun.cast_loose and gun.loaded is None)
+
+
 def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
-    """The guns a signal is fired from: her guns whose ports are open on her lee side, the
-    side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else every
-    open gun of hers; none where she has none."""
+    """The guns a signal is fired from: her guns fit for it (`_fit_for_a_signal`) on her lee
+    side, the side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else
+    every gun of hers fit for it; none where none is."""
     shut = getattr(battery, "_shut", frozenset())
-    open_guns = [g for g in ship.guns.values() if g.serves and g.id not in shut]
+    open_guns = [g for g in ship.guns.values() if _fit_for_a_signal(g, shut)]
     heel = float(getattr(getattr(ship, "dyn", None), "heel", 0.0) or 0.0)
     lee = "starboard" if heel > 0.0 else "larboard"
     pool = [g for g in open_guns if g.side == lee] or open_guns
@@ -1969,11 +2028,13 @@ def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
 def fire_signal_guns(world: Any) -> None:
     """Each gun of her signals flying (the night book's, the fog book's, the private
     signal's) fired by the game at its moment (package 135, step 4; the lead's ruling 4 of
-    nudge 165): the gunner's, with powder alone, from her open guns to leeward in turn,
-    foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and nothing of
-    her engagement touched, and no line said while they fire, the signal's own line having
+    nudge 165): the gunner's, with powder alone, from her guns cast loose and empty to leeward
+    in turn, foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and
+    nothing of her engagement touched, and no line said while they fire, the signal's own line
+    having
     named its guns. A gun due with none of hers to fire it (she carries none, every one is
-    dismounted or wrecked, or the sea shuts every port) is told once a signal in true words
+    dismounted or wrecked, the sea shuts every port, none is cast loose, or every one cast loose
+    is loaded) is told once a signal in true words
     (`signal.unfired`); a gun is fired when one is found, at that tick. Each tick of this
     World's ship, after the action's."""
     ship = world.ship
@@ -2015,6 +2076,13 @@ def _unfired_why(ship: Any, battery: Any) -> str:
     """Why no gun of hers can fire a signal's gun: the words of `signal.unfired`."""
     if battery is None:
         return "she carries no gun"
-    if not any(g.serves for g in ship.guns.values()):
+    serving = [g for g in ship.guns.values() if g.serves]
+    if not serving:
         return "every gun of hers is dismounted or wrecked"
-    return "the sea shuts every port"
+    shut = getattr(battery, "_shut", frozenset())
+    open_guns = [g for g in serving if g.id not in shut]
+    if not open_guns:
+        return "the sea shuts every port"
+    if not any(g.cast_loose for g in open_guns):
+        return "no gun of hers is cast loose to fire it"
+    return "every gun of hers cast loose is loaded"

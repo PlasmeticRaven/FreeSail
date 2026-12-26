@@ -521,6 +521,20 @@ DOORS_THAT_BUILD_A_REPLY = {
     ("freesail/agents/repl.py", "parse_reply"): "every part of a reply typed at the REPL",
     ("freesail/agents/mcp_server.py", "_aside"): "one call, its raw the call whole",
     ("freesail/agents/mcp_server.py", "_call_seated"): "the token in an unknown argument",
+    ("freesail/agents/mcp_server.py", "_way_out"): (
+        "a way out beside a held call (tests/test_mcp_server.py): the token in a note, in "
+        "a say and in an argument the tool does not take"
+    ),
+    ("freesail/agents/mcp_server.py", "_for_good_after_stop"): (
+        "a leaving for good sent after the session's consent conversation closed with no "
+        "station (tests/test_mcp_server.py): opt_out with final, the token in its reason, "
+        "its raw the call whole"
+    ),
+    ("freesail/agents/mcp_server.py", "_is_way_out"): (
+        "a call sent while a long result's parts are unread (tests/test_mcp_server.py): "
+        "the token in a note, in an argument the tool does not take, and as the name of "
+        "an argument given null, each leaves at once and is not answered with a part"
+    ),
     ("freesail/agents/mcp_server.py", "_hand_back"): "say and stand_by, their raw the call",
     ("freesail/agents/mcp_server.py", "_ask_owner"): "a question to the owner, with the token",
     ("freesail/agents/remote.py", "reply"): "the agent API's reply, in turn and out of it",

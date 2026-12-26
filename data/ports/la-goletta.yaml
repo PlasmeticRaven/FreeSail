@@ -21,6 +21,11 @@
 # The datum: UNVERIFIED; the modern canal and port of La Goulette in the grid.
 #
 # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Purdy's (W. Smith's) depth is
+# kept, 5 to 6 fathoms, and the Goletta between north-west by west and west by compass: from 3.3
+# fathoms, 1,360 m south into 5.0. Cape Carthage bears 7 degrees true, four short of his
+# north-north-east half east. The bay has shoaled since: his depth lies farther out.
 
 id: la-goletta
 name: the Goletta, the road of Tunis
@@ -31,19 +36,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: tunis-road
   name: the bay of Tunis
-  lat_deg: 36.8260
-  lon_deg: 10.3400
+  lat_deg: 36.81380
+  lon_deg: 10.34070
   depth_fathoms: 5
 anchorage:
   feature: tunis-road
   name: the road of Tunis
-  lat_deg: 36.8260
-  lon_deg: 10.3400
+  lat_deg: 36.81380
+  lon_deg: 10.34070
 mooring:
   feature: tunis-road
   name: off the Goletta, moored east and west
-  lat_deg: 36.8260
-  lon_deg: 10.3400
+  lat_deg: 36.81380
+  lon_deg: 10.34070
   depth_fathoms: 5
   bottom: soft mud
 shore:

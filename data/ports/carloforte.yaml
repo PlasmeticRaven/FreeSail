@@ -23,6 +23,10 @@
 # The stance. The King of Sardinia's (the nations table, `sardinia`), neutral to a King's ship;
 # decision 67: the French holding of 1793 written as dated rows. Prices FROM MEMORY or JUDGEMENT,
 # sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Smyth's words are kept, between
+# Sant'Antioco and Carloforte in 6 or 7 fathoms: from 3.0 fathoms close under the town, 1,240 m
+# south-east into 6.2. The Admiralty's survey of 1913 (p. 694) sends deep ships there too.
 
 id: carloforte
 name: Carloforte
@@ -36,19 +40,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: carloforte-road
   name: the road of St. Pietro
-  lat_deg: 39.1380
-  lon_deg: 8.3198
+  lat_deg: 39.13170
+  lon_deg: 8.33170
   depth_fathoms: 6
 anchorage:
   feature: carloforte-road
   name: the road of St. Pietro
-  lat_deg: 39.1380
-  lon_deg: 8.3198
+  lat_deg: 39.13170
+  lon_deg: 8.33170
 mooring:
   feature: carloforte-road
   name: "off Carloforte, between St. Pietro and Sant'Antioco"
-  lat_deg: 39.1380
-  lon_deg: 8.3198
+  lat_deg: 39.13170
+  lon_deg: 8.33170
   depth_fathoms: 6
   bottom: weed
 shore:

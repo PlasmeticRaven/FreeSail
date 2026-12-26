@@ -95,13 +95,12 @@ def whose_order(ship: Any) -> str:
     captain's order", and so was a reckoning he set). The World keeps the order's actor
     on the ship while its handler runs (`core.world.ORDER_ACTOR`); a standing order's
     firing is the captain's book's, and reads as his, as it did."""
-    from freesail.core.events import STATION_ACTORS
-
-    actor = str((getattr(ship, "extra", None) or {}).get("order_actor") or "")
+    extra = getattr(ship, "extra", None) or {}
+    actor = str(extra.get("order_actor") or "")
     # the player's seat at a station gives orders under the station's actor with a word
     # after it (package 40; `agents.seat`): the lines say they were the station's
     station = actor.split(" (", 1)[0]
-    return f"{station}'s" if station in STATION_ACTORS else "the captain's"
+    return f"{station}'s" if extra.get("order_by_station") else "the captain's"
 
 
 def call_all_hands(ship: Ship, order: Order) -> Result:

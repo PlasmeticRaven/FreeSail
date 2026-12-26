@@ -349,7 +349,10 @@ her by the old rule, the mean luff and its margin (four knots and more, never ab
 (`FULL_AND_BY_MOST`, seven points apparent), the mean luff of yards braced for a quartering
 wind having kept her "full and by" at a hundred and thirty degrees onto the Dodman; the
 watch braces sharp up for a helm kept full and by with the yards for another wind
-(`scripts._brace_up_for_the_helm`, `helm.brace_up`), once an episode. *The pilot*
+(`scripts._brace_up_for_the_helm`, `helm.brace_up`), once an episode, and hauls whole lateens'
+sheets in for him to her close-hauled point by her own canvas
+(`scripts._haul_lateens_in_for_the_helm`, `helm.haul_in`, said once for each time she is put
+full and by; package 90, X-9). *The pilot*
 (`world/ports.py`): aboard within his port's ground and in sight of his marks he fixes her,
 the account brought to the truth with a cable's doubt every five minutes and said once
 (`port.pilot_fix`); his warnings name the hand to leave the danger on; `let the pilot
@@ -2211,6 +2214,12 @@ winning over it, the build machine's three and four the defaults, the demotion t
 beyond the range, a ship in dealings with the player still first; and the compression runs
 to 1000 (M4 §20 said 300), the drivers easing to what the tick gives with crewed ships
 beside and to 1x while a model's sample is open as before.
+
+**As built, after the gate of milestone 8a (carried fault 443; the owner's word).** Whether a ship
+with a station held aboard is kept at full detail however far off (`crewed: {stationed: always}`,
+package 84) is a choice of the harbour's settings (`game.crewed.stationed`), of its start's form and
+of the scenario maker, and `--crewed-stationed` on the console and the server, as the cap and the
+range are; the cap counts her as before.
 
 ## 28. Packages (outline; the heavy ones to Fable)
 

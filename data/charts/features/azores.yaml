@@ -339,13 +339,14 @@ features:
     kind: anchorage
     name: Angra Road
     modern: the anchorage east of Monte Brasil
-    lat_deg: 38.6440
-    lon_deg: -27.2160
+    lat_deg: 38.63990
+    lon_deg: -27.21230
     height_m: 0
-    depth_fathoms: 32
+    depth_fathoms: 27.5
     bottom: "sand"
     source: "Tofiño 1789, 'Isla Tercera', p. 204: ships of some size and all ships of war anchor east of Monte del Brasil in 30 or 40 brazas, sand, and must be ready to make sail the moment a wind from the second or third quadrant is announced; merchant ships moor in four within the line of the castles of San Antonio and San Sebastian, open to the second and part of the third quadrant, and in winter are often lost on the coast"
     says: "Angra Road: a ship of war anchors east of Monte Brasil in thirty or forty brazas on sand, ready to put to sea at the first of a southerly or south-easterly; the merchants moor within, between the castles, and lose ships there in winter."
+    fix: 'moved 560 m south-east, into 27.6 fathoms, Tofiño''s 30 brazas, and the figure is his 30 where it was 35 (18.7 fathoms before); the water of that depth lies east-south-east of Monte Brasil and not east (package 147, the depth sweep)'
 
   - id: ilheus-das-cabras
     kind: island
@@ -611,13 +612,14 @@ features:
     kind: anchorage
     name: Fayal Road
     modern: the road of Horta
-    lat_deg: 38.5300
-    lon_deg: -28.6070
+    lat_deg: 38.53050
+    lon_deg: -28.60010
     height_m: 0
     depth_fathoms: 34
     bottom: "sand and small shell"
     source: "Tofiño 1789, 'Isla del Fayal', pp. 222 to 224: the regular anchorage is before the Villa de Orta, the best of all the islands for its easy entrance and its shelter, except from N to N E and from S E to S W; to sail at once on those winds anchor in 35 or 40 brazas, sand, about a mile and a quarter from the town, the Punta de Yoao Diaz a little open of Espalamaca and the line of the college and the Carmen a little open, the college to the south; in summer in 25 brazas, and smaller vessels nearer the town in 15 or 20; all the bottom from mid-channel toward Fayal sand and small shell, but rock under the sand off Espalamaca toward the Magdalena islets and from the Guia to the bank"
     says: "Fayal Road, the best in the islands: a mile and a quarter off the town in thirty-five or forty brazas on sand, ready to sail if it comes on to blow from the south-east; in summer closer in, in twenty-five."
+    fix: 'moved 600 m east, into 34.4 fathoms, his 35 or 40 brazas, a mile and a third from the town (21.7 and a mile before) (package 147, the depth sweep)'
 
   - id: fayal-bank
     kind: shoal

@@ -17,10 +17,11 @@ milestone 0 point ship (no parts): the part lists are then empty.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from freesail import units
-from freesail.api import readings, viewer_flags, viewer_guns, viewer_ships
+from freesail.api import readings, viewer_flags, viewer_guns, viewer_sea, viewer_ships
 from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
@@ -31,6 +32,7 @@ from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, Sail, SailState, Spar, booms, sail_room
 from freesail.ship.schema import PROFILE_KEYS, STERN_KEYS, HullForm, HullProfile
+from freesail.world import stands
 from freesail.world.boats import boat_place, boats_in_tow_now, served_boats
 
 
@@ -221,8 +223,9 @@ def knowledge_block(world: World) -> dict[str, Any]:
     }
 
 
-def snapshot(world: World) -> dict[str, Any]:
-    """The state a view redraws from. SI units; see spec §9.4.
+def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
+    """The state a view redraws from. SI units; see spec §9.4. `ships_most` is the most ships in
+    sight served for the WebGL view, None for the world's own number (`viewer_ships.most_served`).
 
     The instrument values (the wind, the apparent wind, the heading, the speed, the
     leeway, the heel, the helm, the bell, each sail's state and every part's strain)
@@ -258,9 +261,13 @@ def snapshot(world: World) -> dict[str, Any]:
         # draw at that bearing and distance from the account; never her position
         "strangers": r["strangers"],
         # the ships in sight as the WebGL view draws them (package 135, step 6): the nearest
-        # four, each where she truly lies from her while she is seen, under a key of her own,
+        # so many, each where she truly lies from her while she is seen, under a key of her own,
         # her name only as made out (`viewer_ships`); none on the plane or for an observer
-        "ships": viewer_ships.ships(world),
+        "ships": viewer_ships.ships(world, ships_most),
+        # the seaway as the WebGL view draws it (package 135, step 8): each wave by its phase at
+        # her middle, modulo a turn, carried by her way through the water, and her motion's
+        # served values (`viewer_sea`); never her way over the ground; None without the sea
+        "seaway": viewer_sea.seaway(world),
         # the captain's chart (spec M5 §17, package 33a): the reckoned position brought up
         # to now and its ellipse, the track by account, the noons, the bearings taken, the
         # soundings with their ground, the master; None on the plane. The truth's position
@@ -270,6 +277,9 @@ def snapshot(world: World) -> dict[str, Any]:
         # what the player's person has where he stands (package 65, step 4; decision 59):
         # the rows not to be had there, each with where it is, for the instruments pane
         "knowledge": knowledge_block(world),
+        # package 135 (the deck view's places): where the player stands in the ship shown, for the
+        # view from her deck; None where the ship is not seen from it, or he is in another
+        "stand": stands.served(world, stands.players(world)),
     }
     # On the sphere the ship's plane metres from the start are the truth's track, and the
     # chart is drawn about the reckoning; they leave the snapshot with the position.
@@ -318,6 +328,9 @@ def snapshot(world: World) -> dict[str, Any]:
         "tack": d.tack,
         "helm_mode": d.helm_mode.value,
         "target_heading": d.target_heading,
+        # an anchor down, or aground: her speed through the water is the stream's past her, and
+        # the page carries the land by none of it (package 135, step 9); only while she is
+        **({"held": True} if _held_to_the_ground(ship) else {}),
     }
     out["wind"]["apparent_angle"] = r["apparent_wind_angle"]
     out["wind"]["apparent_speed"] = r["apparent_wind_speed"]
@@ -442,7 +455,8 @@ def agents_state(world: World) -> list[dict[str, Any]]:
     return [agent.snapshot() for agent in world.agents.values()]
 
 
-def _spar_entry(s: Spar) -> dict[str, Any]:
+def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
+    top = tops.get(s.id)  # a lower mast's, from her file (package 135): none where she has none
     return {
         "id": s.id,
         "class": s.cls,
@@ -456,6 +470,7 @@ def _spar_entry(s: Spar) -> dict[str, Any]:
         "rake": s.rake,
         "rating_kn": s.rating_kn,
         "rigged_out": s.rigged_out,  # studding sail booms, a driver's boom; true for the rest
+        **({"top": asdict(top)} if top is not None else {}),
     }
 
 
@@ -501,6 +516,12 @@ def _settee_sheet_side(ship: Any, s: Sail) -> dict[str, str]:
     if not r.held_to_windward or r.side is None:
         return {}
     return {"sheet_side": "starboard" if r.side > 0 else "larboard"}
+
+
+def _held_to_the_ground(ship: Ship) -> bool:
+    """Whether she has an anchor down or has taken the ground."""
+    tackle = ship.extra.get("ground_tackle")
+    return bool(ship.extra.get("aground") or (tackle is not None and tackle.at_anchor()))
 
 
 def _only_when_true(s: Sail, *keys: str) -> dict[str, bool]:
@@ -591,7 +612,8 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     """Everything a drawing needs to build the ship once: parts, dimensions, roles.
 
     Spars carry their class, `x_m` (root spars only; a child spar stands at its
-    parent's x), `height_m`, `length_m`, parent, side and brace angle. Sails
+    parent's x), `height_m`, `length_m`, parent, side and brace angle, and a lower mast her
+    `top` where she has one (package 135: its height, breadth and length). Sails
     carry class, roles, area, state, reefs, sheet angle and centre height.
     The hull carries its principal dimensions, and its profile where the file gives one
     (package 75: the side, the decks and the ports; absent otherwise), with the hull as drawn
@@ -617,11 +639,12 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     # SW-1)
     fit = getattr(ship, "fit_spec", None)
     action = viewer_guns.served(profile, ship.guns.values(), getattr(fit, "charges", None))
+    tops = {s.id: s.top for s in ship.spec.spars if s.top is not None}
     return {
         "name": ship.name,
         "rig": ship.spec.rig,
         "hull": hull,
-        "spars": [_spar_entry(s) for s in ship.spars.values()],
+        "spars": [_spar_entry(s, tops) for s in ship.spars.values()],
         "sails": [_sail_entry(s) for s in ship.sails.values()],
         "lines": [_line_entry(ln) for ln in ship.lines.values()],
         "groups": {g: list(m) for g, m in ship.groups.items()},

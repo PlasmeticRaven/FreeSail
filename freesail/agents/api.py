@@ -114,6 +114,7 @@ from freesail.agents.tools import tokens as tools_tokens
 __all__ = [
     "DOOR_WORDS",
     "KEY_ENV",
+    "OTHER_DOORS_KEY_ENV",
     "KEY_SHAPES",
     "KEYRING_ACCOUNT",
     "KEYRING_SERVICE",
@@ -138,6 +139,10 @@ OPENROUTER_ACCOUNT = "openrouter"
 # that where the key came from is said).
 KEY_ENV: tuple[str, ...] = ("FREESAIL_API_KEY", "ANTHROPIC_API_KEY")
 OPENROUTER_KEY_ENV: tuple[str, ...] = ("FREESAIL_OPENROUTER_KEY", "OPENROUTER_API_KEY")
+# Every name of the environment in which a door of the game's own reads a key: this door's
+# two dialects (the local runner reads none). The one list of them: a session of an outside
+# program is started without these (`Harbour.agent_ready`), since they are not its to hold.
+OTHER_DOORS_KEY_ENV: tuple[str, ...] = KEY_ENV + OPENROUTER_KEY_ENV
 
 # The shapes of a key, for the scans (the door's own before it writes an exchange, and the
 # test that greps the repository and the records): the SDK's prefix, OpenRouter's, and a
@@ -146,7 +151,8 @@ KEY_SHAPES: tuple[re.Pattern[str], ...] = (
     re.compile("sk" + r"-ant-[A-Za-z0-9_\-]{8,}"),
     re.compile("sk" + r"-or-[A-Za-z0-9_\-]{8,}"),
     re.compile(r"(?i)\bbear" + r"er\s+[A-Za-z0-9._~+/=\-]{16,}"),
-    re.compile(r"(?i)x-api-" + r"key\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{16,}"),
+    # as a line of a request, and as Python prints the headers' dictionary
+    re.compile(r"(?i)x-api-" + r"key['\"]?\s*[:=]\s*b?['\"]?[A-Za-z0-9_\-]{16,}"),
 )
 
 # The most tokens one reply may run to, thinking included (`max_tokens`; `--max-reply`).

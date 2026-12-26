@@ -33,13 +33,13 @@ outer_road:
 anchorage:
   feature: lampedusa-harbour
   name: the harbour of Lampedusa
-  lat_deg: 35.4978
-  lon_deg: 12.6015
+  lat_deg: 35.49454
+  lon_deg: 12.60338
 mooring:
   feature: lampedusa-harbour
-  name: the harbour of Lampedusa, fasts to the rocks
-  lat_deg: 35.4978
-  lon_deg: 12.6015
+  name: the mouth of the harbour of Lampedusa
+  lat_deg: 35.49454
+  lon_deg: 12.60338
   depth_fathoms: 5.5
   bottom: soft mud
 shore:
@@ -113,7 +113,7 @@ closed_to: []
 # grid's deepest from the anchorage to open water (a search on a 10 m lattice), every leg
 # clear of the land by the game's guard. The old straight leg from the harbour to the road crossed the grid's
 # shoal at the harbour's mouth (0.4 m): out south by the mouth's deeper side first. Least: the
-# harbour to 35 29.489 N 12 36.012 E 6.4 m; on to the road 27.5 m; the road to 35 27 N 12 36 E
+# harbour to 35 29.489 N 12 36.012 E 10.4 m (6.4 m from its old mark, package 147); on to the road 27.5 m; the road to 35 27 N 12 36 E
 # 44.5 m; the way in from the sea ends at the road, and the inner track goes on by the mark
 # (old: the track from the sea ran on to the harbour, and the business's way in went from the
 # harbour back out to its road and in again across the shoal).

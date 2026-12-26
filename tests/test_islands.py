@@ -31,7 +31,7 @@ WHOLE = "atlantic-east"
 ISLANDS = ["madeira", "azores"]
 ISLANDS_PORTS = ["funchal", "porto-santo", "angra", "ponta-delgada", "horta"]
 FUNCHAL_ROAD = {"lat_deg": 32.6380, "lon_deg": -16.9060}
-ANGRA_ROAD = {"lat_deg": 38.6440, "lon_deg": -27.2160}
+ANGRA_ROAD = {"lat_deg": 38.6399, "lon_deg": -27.2123}
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
 

@@ -126,7 +126,24 @@ TRIAL_STATION_STRANGER_LINES = 820  # 818 at package 133 (796 at 84 step 6; 787 
 # package 135, step 3 (her colours by the hour, the line above): was 44c4e7636c10355d
 # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the merged
 # tree: a705bbf489e4fde2, the same day (step 3's 843b7eacc0707614, the trunk's 77e6037f2107c3f8).
-TRIAL_STATION_STRANGER_DIGEST = "a705bbf489e4fde2"  # (c1d54413006885aa at SW-4)
+# package 135, the sails' keys: was 77e6037f2107c3f8; one line of the 819, her captain's order at
+# 9,720, which told the log the brig's true name before anybody aboard had had it ("showing the
+# private signal to palinure") and names no ship now; every other line and her place at the end
+# the same (TuningNotes, Package 135, the sails' keys)
+# merged with step 3's hash, sailed again on the merged tree: ebef78a326bbf017 for
+# a705bbf489e4fde2, the keys' a2cb7fe8314d8572 and the line of her colours at sunset
+TRIAL_STATION_STRANGER_DIGEST = (
+    # (c1d54413006885aa at SW-4); package 90, the waits said as they are (the lead's nudge
+    # 259, item (b)), words alone: the wait at 69863 is "... behind 'wear ship', which the
+    # hands are still at, and the same work, which waits for hands." for "... behind 'wear
+    # ship' and the same work, which the hands are still at."; the 819 lines, every tick
+    # and kind the same: was 77e6037f2107c3f8 on the trunk `465cf6da`
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: the ships' day line for line, her colours hauled down at sunset (57697) added;
+    # and step 9's with the one wait at 69863 in the ships' words. cb2dfddcfabaffdc on the ships'
+    # side, ebef78a326bbf017 on step 9
+    "13a84c7dcab42a71"
+)
 
 
 @pytest.fixture(scope="module")
@@ -211,10 +228,17 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 58b: 864 lines and 4cb58e9ec1ab55c0, aground at 41415; the tree before it
 # (872aa61) gives 857 and cefe2cf5136fb4d9, aground at 44332 (the pin was stale before 58b)
 # package 127: 26 turn-waits, 1 fill-away (1722 before), the states unmoved
+# package 88 (1014 on c168c51, aground 42394; 909 at 57); 1750 for 1749 by the lead's nudge 263:
+# the standing order's `shorten sail` refused at 38935 says what she stands under, which has
+# changed since its last refusal, where the list's lines were the same words and went unsaid
+# package 90, how she lies read and not remembered (the lead's nudge 351): 1750 before; the standing
+# order's refusal at 26581 says she lies to where the last said she did not, so it is said again
 # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
 # nudge 239): 1750, the colours hauled down at sunset (57582), the sun's own lines; every other
 # line the same (1749 before)
-TRIAL_STATION_GALE_LINES = 1750  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
+# package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+# joined tree: 1752, the ships' 1751 and the colours hauled down at sunset (57582)
+TRIAL_STATION_GALE_LINES = 1752
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -246,7 +270,40 @@ TRIAL_STATION_GALE_DIGEST = (
     # lines at the same ticks, one text changed: the standing order's `shorten sail` refused at
     # 25124, hove to, ends "..., which it leaves on her; she lies to by the main topsail." for
     # "...; 'take in the main topsail' takes it in.", the topsail she lay by
-    "d9d5429cec85c15f"
+    # Package 90, over the storm line (the lead's nudge 303, must 1), words alone:
+    # d9d5429cec85c15f on the words' hash c8934de7, 1a2908e3c931ca17 now; the same 1750 lines at
+    # the same ticks, two texts changed: the standing order's `shorten sail` refused at 28800 and
+    # 50040 says what she stands under and the order that serves ("...; 'take in the main topsail'
+    # takes it in."), where it gave the list's lines, each already done
+    # Package 90, how she lies read and not remembered (the lead's nudge 351), words and one line:
+    # 1a2908e3c931ca17 before, 545c63c8c33d23be now; the standing order's `shorten sail` refused at
+    # 25124, lying a-try, ends "...; she lies with her head four points and a half from the wind,
+    # with two knots of sternway: out of her lie." for "..., which it leaves on her; she lies to by
+    # the main topsail."; at 26581 she lies to again, and is told so (1751 lines for 1750, every
+    # other line the same at the same tick)
+    # Package 90, out of her lie she is told her foresail (the lead's nudges 366 and 367), words
+    # alone: 545c63c8c33d23be before, 20aa9bf9a5c6b733 now; the same 1751 lines at the same ticks,
+    # one text changed: the refusal at 25124, lying a-try, ends "...: out of her lie; 'set the
+    # foresail' and then 'fill away' fills her, and she stands on, but the foresail may split in the
+    # gusts." for "...: out of her lie."
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (57582); every other line the same: was
+    # e33d489c0666e887, f3142a6028431da4 on step 3
+    # step 3 merged with the trunk at cc672108: both changes, 1750 lines, the trunk's day with the
+    # colours hauled down at sunset (57582) and step 3's with the wear's sternway (36704): was
+    # ae39c66eeca93425 on the trunk and f3142a6028431da4 on step 3
+    # Package 147, step 4 (GEBCO's fill raised in the western Channel, fault 149): three lines a
+    # minute sooner, the land ahead at 7260 ("right ahead", for "fine on the larboard bow" at
+    # 7320) and with it the book's order and the putting about at 7261 (7321); the same 1749
+    # lines, her end the same to the bit: was ae39c66eeca93425
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 8083965e04057929 on the chart's step,
+    # eee052c5279e5ab0 on step 9
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with the ships' words alone, the refusals of `shorten sail` and the
+    # three waits of the braces, 1752 lines; every other line and figure the same. 20aa9bf9a5c6b733
+    # on the ships' side, 979460a9e738ace3 on step 9
+    "f124558b58d8c6d5"
 )
 
 
@@ -334,18 +391,24 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # storm canvas alone until 37800 (aback 19 minutes in the day, 41 before); hove to again at
 # 41940 (41880), on passage and beating at 51480 and 51540 as before, keeping station at
 # 71340 (68940); never aground; 1597 lines and ed48ca3d61e52f20
-# package 88: 1561 lines and 6e88e97cbdffac7b; the trunk before it (c168c51) gives 1597 and
+# package 88: 1561 lines; the trunk before it (c168c51) gives 1597 and
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
+# package 90, how she lies read and not remembered (the lead's nudge 351): 1591 before; the standing
+# order's refusal at 25124 says she has fallen off, eight points from the wind and sagging at two
+# knots, for "she lies to by the main topsail.", and at 26581, nine points off, it says so again
+# (its digest was kept beside this and asserted nowhere, and was no longer what the day gives: taken
+# out by the lead's nudge 372. The states, the grounding and the lines are the pins.)
 # package 135, step 3: 1592 lines for 1591, her colours hauled down at sunset (57651) by the
 # lead's ruling 3; every other line the same, the digest here ed2d603670162bf4 before and
 # f2bcbafd225aaca0 after (not asserted, below; TuningNotes, step 3)
-TRIAL_STATION_LEE_SHORE_LINES = 1592  # 1591 before 135 step 3 (1597 at 58b; 57: 1669)
-TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
-# 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
-# Package 90, the words' follow-up: the same refusal at 25124 moved as the station gale's, the same
-# 1591 lines; the digest, not asserted, moves with it
+# package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+# joined tree: 1593, the ships' 1592 and the colours hauled down at sunset (57651)
+# package 90's X-9 (b93e4b04) on that tree: 1594, with one line in, at 55632, "Two minutes going
+# astern and she has not paid off: 'box her off' fills her.", the order her captain gives two
+# minutes after; every other line the same
+TRIAL_STATION_LEE_SHORE_LINES = 1594
 
 
 @pytest.fixture(scope="module")
@@ -364,11 +427,8 @@ def test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it(station_lee_s
     assert states(w) == TRIAL_STATION_LEE_SHORE_STATES
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert len(w.log) == TRIAL_STATION_LEE_SHORE_LINES
-    # the digest is not asserted (the lead at package 88's merge, 2026-10-31): a digest is
-    # the machine's, and this trial's differs by machine with the states and the line count
-    # the same (the cloud 1ecbc08a61efb132, the builder's container 6e88e97cbdffac7b);
-    # the states, the grounding and the lines are the pins
-    assert len(w.log.digest()) >= 16  # the digest is read, for the figure in a failure's log
+    # no digest is pinned (the lead at package 88's merge, 2026-10-31): it is the machine's, and
+    # this trial's differed by machine with the states and the line count the same
 
 
 # -- the merchant on her passage ----------------------------------------------------------
@@ -463,7 +523,10 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # tree: 1355 (step 3's 1348, the trunk's 1354): the trunk's day line for line with step 3's colours
 # line added (down 57820), and step 3's with package 136's its seven lines of the lookout and the
 # report; every other line, tick and figure the same.
-TRIAL_TRADE_STRANGER_LINES = 1355  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
+# package 90's X-9 (b93e4b04), on package 90's ships and package 135's step 9 joined: 1356, with one
+# line in, at 725, "Two minutes going astern and she has not paid off: 'box her off' fills her.",
+# said of the schooner; every other line the same
+TRIAL_TRADE_STRANGER_LINES = 1356  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -490,6 +553,9 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # lines as above
     # package 136, pass 2: was b671f1c835ad9076; the seven lines of the lookout and the report
     # above, every other line, tick and figure the same (TuningNotes, Package 136, pass 2)
+    # package 147, step 2b-ii (the Mewstone at its own rock, 650 m south of its old point): one
+    # line, "The Mewstone bearing N by E, distant four leagues." at 46080 for "bearing N" at
+    # 47400; every other line, her states and her end the same to the bit: was 0b1dc5860e8812ab
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -507,7 +573,17 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 135, step 3, merged with package 136 (the trunk at 21cb4e84), sailed again on the
     # merged tree: b19cdf22cb1015db, the same day (step 3's 41d9f99dada4391e, the trunk's
     # 0b1dc5860e8812ab).
-    "b19cdf22cb1015db"
+    # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
+    # tree: the chart's day line for line, the colours added; 19b89421b9738236 on the chart's step,
+    # b19cdf22cb1015db on step 9
+    # package 90's X-9 (b93e4b04), on package 90's ships and package 135's step 9 joined, sailed on
+    # Linux on the joined tree: one line in, at 725, "Two minutes going astern and she has not paid
+    # off: 'box her off' fills her.", said of the schooner, whose captain boxes her off two minutes
+    # after; every other line the same, and without X-9 the joined tree gives b271c7aa447c96a4
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 71086bd222bea759
+    "ffa9bd03f95016fa"
 )
 
 
@@ -651,10 +727,23 @@ TRIAL_TRADE_THICK_DIGEST = (
     # package 128, step 3, with it (the trunk at 74cea572 merged): the tide's patch alone gave
     # 4e1d7d2275373371 (427 lines) and package 136 alone 2a7827a0c5c7f9f1 (431 lines); the day
     # with both in, the 429 lines above
+    # package 90, no driver named where she has none (the lead's nudge 259, item (f)), words
+    # alone: the veer at 12918 is "Veered to sixty-five fathoms.", without "; brail up the
+    # spanker.", the schooner having none; the 431 lines, every tick and kind the same: was
+    # 2a7827a0c5c7f9f1 on the trunk `465cf6da`
+    # the two together (package 90's words with the trunk at 42815c28, package 128's tide in):
+    # the same veer at 12918 without the brail, the 429 lines, every tick and kind the same: was
+    # ef35633f381e890a on the trunk `42815c28`, 44af0558b35bb389 on the words hash before it
     # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it),
     # sailed again on the merged tree: 874691eb314a7cdd, the same day (step 3's 5352bffc8784e977,
     # the trunk's ef35633f381e890a).
-    "874691eb314a7cdd"
+    # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
+    # joined tree: step 9's day with the veer at 12918 in the ships' words; every other line and
+    # figure the same. a3e04f3c6228d31d on the ships' side, 874691eb314a7cdd on step 9
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 4603ff694a4b1e21
+    "721994a9550babff"
 )
 
 

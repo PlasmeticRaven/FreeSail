@@ -56,6 +56,7 @@ __all__ = [
     "handle",
     "read_kind",
     "recognises",
+    "rules_drafted",
 ]
 
 SHEET, MANIFEST, NOTE = "standing orders", "manifest", "note"
@@ -201,21 +202,55 @@ def _starts_a_rule(line: str) -> bool:
     return line.lower().startswith("standing order") or _NAMED.match(line) is not None
 
 
+def _one_a_rule(lines: list[str]) -> list[str]:
+    """A sheet's lines, one to a standing order: a standing order's own `;` between its orders
+    (`then take in the royals; take in the topgallants`) is the order's, so that a segment that
+    begins no new order is the tail of the one before it. Another book's lines as they are."""
+    if not lines or not _starts_a_rule(lines[0]):
+        return lines
+    merged: list[str] = []
+    for seg in lines:
+        if merged and not _starts_a_rule(seg):
+            merged[-1] = f"{merged[-1]}; {seg}"
+        else:
+            merged.append(seg)
+    return merged
+
+
+def _as_a_rule(line: str) -> str | None:
+    """A sheet's line as the standing order it is, the words `standing order` put before the
+    short form (`"x": ...`); None for a line that is none."""
+    if line.lower().startswith("standing order"):
+        return line
+    return f"standing order {line.strip()}" if _NAMED.match(line) else None
+
+
+def _lines_of(after: str) -> list[str]:
+    """The lines after a draft's colon."""
+    return [" ".join(x.split()) for x in after.removeprefix(":").split(";") if x.strip()]
+
+
+def rules_drafted(text: str) -> list[str]:
+    """The standing orders the words of a draft would put in a sheet, each as the sentence it is
+    given by; [] for any other words. Read and nothing done: the door judges each as it judges
+    one given by itself (`api.sail_keys.door_order`)."""
+    verb, phrase = _matched(text)
+    if verb != "draft a book" or phrase is None:
+        return []
+    try:
+        _name, after = _title(_after_phrase(text, phrase), phrase)
+    except OrderError:
+        return []
+    rules = [_as_a_rule(line) for line in _one_a_rule(_lines_of(after))]
+    return [] if None in rules else [r for r in rules if r]  # a line that is none: a note's
+
+
 def read_kind(ship: Any, lines: list[str]) -> tuple[str, list[str]]:
     """What a book's lines make it, and the lines as kept: a sheet (each line a standing
     order, read by the standing grammar), a manifest (each a bargain, read as the market
     reads one) or a note. OrderError in words for a sheet's or a manifest's line the ship
     cannot read."""
-    if lines and _starts_a_rule(lines[0]):
-        # a standing order's own `;` between its orders (`then take in the royals; take in
-        # the topgallants`) is the order's: a segment that begins no new order is its tail
-        merged: list[str] = []
-        for seg in lines:
-            if merged and not _starts_a_rule(seg):
-                merged[-1] = f"{merged[-1]}; {seg}"
-            else:
-                merged.append(seg)
-        lines = merged
+    lines = _one_a_rule(lines)
     if lines and all(_BARGAIN.match(x) for x in lines):
         from freesail.orders import port
 
@@ -228,12 +263,10 @@ def read_kind(ship: Any, lines: list[str]) -> tuple[str, list[str]]:
         return MANIFEST, kept
     sheet = []
     for line in lines:
-        if line.lower().startswith("standing order"):
-            sheet.append(line)
-        elif _NAMED.match(line):
-            sheet.append(f"standing order {line.strip()}")
-        else:
+        rule = _as_a_rule(line)
+        if rule is None:
             return NOTE, lines
+        sheet.append(rule)
     from freesail.standing import grammar as standing
 
     for line in sheet:
@@ -327,7 +360,7 @@ def _draft(
         raise OrderError(
             f"There is a book '{title}' in the library already; give the new one another title."
         )
-    lines = [" ".join(x.split()) for x in after[1:].split(";") if x.strip()]
+    lines = _lines_of(after)
     if not lines:
         raise OrderError(f"The book '{title}' wants some lines after the colon.")
     kind, kept = read_kind(ship, lines)

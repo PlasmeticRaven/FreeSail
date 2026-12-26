@@ -12,6 +12,8 @@ verb: reef
 applies_to: {class: lateen}
 params: {reefs: 1}
 preconditions:
+  - check: "sail.state not in [furled, loosed, in_the_gear] or sail.reef_bands == 0"
+    reason: "The {sail} is {state}; it must be set to be reefed: 'set the {sail}, one reef' sets it so."
   - {check: sail.state == set, reason: "The {sail} is {state}; it must be set to be reefed."}
   - {check: sail.reef_bands > 0, reason: "The {sail} has no reef bands."}
   - {check: sail.reefs < sail.reef_bands, reason: "The {sail} is close reefed already.", done: true}

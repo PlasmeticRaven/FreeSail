@@ -10,6 +10,13 @@
 #
 # The stance. The fortress of the Kingdom of Naples on its promontory: the King of Naples', neutral by the treaty of 1801 with France until the French occupation of 1806: neutral to a King's ship, to an American and to a Frenchman, open to his own.
 # No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilots' is
+# lost, the bearing. Purdy has 10 to 12 fathoms north and north-west of the town, and the
+# Derrotero 12 to 14 brazas two cables off the land north of it: on this chart that water lies
+# north-east of the town, and the mark is there, 320 m east-south-east of where it was, in 10.2
+# (5.3 before). The Admiralty's survey of 1916 has 6 1/2 half a mile to the northward, as the
+# chart has.
 
 id: gaeta
 name: Gaeta
@@ -20,14 +27,14 @@ datum: unverified   # no period sheet read; no published level read
 outer_road:
   feature: gaeta-road
   name: the road of Gaeta
-  lat_deg: 41.2206
-  lon_deg: 13.5879
+  lat_deg: 41.21940
+  lon_deg: 13.59140
   depth_fathoms: 11
 anchorage:
   feature: gaeta-road
   name: the road of Gaeta
-  lat_deg: 41.2206
-  lon_deg: 13.5879
+  lat_deg: 41.21940
+  lon_deg: 13.59140
   depth_fathoms: 11
 mooring:
   # package 111 (the lead's ruling): moved onto its sounding, off the mark gaeta-port
@@ -60,7 +67,7 @@ pilot:
   words:
     channel: "Round the promontory of the Orlando tower and haul up north of the town; go no farther in than half the length of the walls, for the rocks under water and the shoaling all at once."
     marks: "The Orlando tower on the summit of the promontory; the cleft of the Trinity mount; the fortress and the town on its point; Monte Circeo far to the north-west."
-    anchorage: "Anchor north of the town in ten to twelve fathoms, oozy ground over mud, spacious and sheltered from the west and south; only the winds from north-east to east trouble it. The galleys lie stern to the walls."
+    anchorage: "Anchor north-east of the town in ten to twelve fathoms, oozy ground over mud, spacious and sheltered from the west and south; only the winds from north-east to east trouble it. The galleys lie stern to the walls."
     tide: "There is no tide to speak of."
 
 tide:

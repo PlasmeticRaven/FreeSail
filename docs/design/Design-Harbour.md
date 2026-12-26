@@ -40,7 +40,7 @@ The last column says where I found it. "maker" is the scenario maker's tab; "sta
 | 8 | How fast the clock runs (compression) | Page | start form; `--time` |
 | 9 | The pace: the pace rule, lockstep, or free-running | Page | start form "Pace"; `--lockstep`, `--free-running` |
 | 10 | The clock eased to 1x when a station is sampled or speaks | Page | start form tick box; `--ease-on-station` |
-| 11 | How many other ships are fully crewed at once, and within how many miles | Page | start form "Crewed cap", "Crewed range"; `--crewed-cap`, `--crewed-range` |
+| 11 | How many other ships are fully crewed at once, and within how many miles; whether one with someone seated aboard is however far off (carried fault 443) | Page | start form "Ships fully crewed at once", "Within (miles)", "A ship with someone seated aboard"; `--crewed-cap`, `--crewed-range`, `--crewed-stationed` |
 | 12 | The sea's business (trade, fishermen, cruisers) on or off over the scenario | Page | start form "Business"; `--business` |
 | 13 | A director's brief given at the start | Page | start form "Director's brief"; `--director-brief` |
 | 14 | A book of standing orders read at the start | Page | start form "Standing orders"; `--standing-orders` |
@@ -150,7 +150,7 @@ The last column says where I found it. "maker" is the scenario maker's tab; "sta
 | 86 | The business on or off | Page | maker "Business"; `business` |
 | 87 | The business thinner or thicker (a number) | File | `business: 0.5` |
 | 88 | The crewed budget written into the scenario | Page | maker; `crewed.cap`, `crewed.range_nm` |
-| 89 | Ships kept crewed while on their station | File | `crewed.stationed` (`world/crews.py`) |
+| 89 | A ship with someone seated aboard kept fully crewed however far off | Page | maker; `crewed.stationed` (`world/crews.py`; the page since carried fault 443) |
 | 90 | Which ports are in play | Page | maker "Ports", a list of ids typed; `ports` |
 | 91 | A port's state at the start: closed to a nation, blockaded and by whom, letters waiting, news | File | `ports` as a mapping (`closed_to`, `state`, `blockade`, `letters`, `news`). The maker greys the field out |
 | 92 | Orders to the world by the clock | Page | maker's world orders table, as a line of text; `world_orders` |
@@ -428,6 +428,7 @@ The Play tab's list is no longer alphabetical. It is six shelves, each with a li
 | **With a director** (5) | A model above the game shaping the voyage; needs a model's door | directed-passage, dispatches-falmouth, captive, prize-home, the-channel-observed |
 | **Kept for tests and gates** (7), not shown | The gates' days and the acceptance walks | gate-4c-day, gate-5a-day, gate-5b-passage, gate-5b-passage-schooner, gate-5b-passage-thick, squadron, tender |
 
+- **As it stands since 22 December 2026:** the sixteen passages made to prove the regions, falmouth-to-corunna among them, have a shelf of their own, **Demonstrations**, last of those shown, by the owner's word that each region's own be marked a demonstration for now. That the word covers falmouth-to-corunna, which is no region's own, is the lead's ruling (nudge 319), the owner's to overturn. Passages keeps naval-cruise, and its line is now "A ship, a sea and a station to keep, off the mouth of the Channel." The table above is the sorting as first proposed.
 - The last shelf is shown only when a tick box at the foot of the list, "show the scenarios kept for tests and gates", is set. The owner needs them at a gate; a newcomer does not see them.
 - **Your own scenarios** are a seventh shelf, first in the list when there are any.
 - Each scenario shows one sentence under its name: what ship, where, and what there is to do. Today that sentence exists only as a comment at the head of each file, written for the builders.

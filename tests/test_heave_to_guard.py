@@ -736,7 +736,7 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
                 0,
                 "order.rejected",
                 "Order not carried out ('heave to'): She will not lie to under her lateens: there "
-                "is no sail to bring her to.",
+                "is no sail to bring her to; 'scud' runs her before the wind instead.",
             ),
         ),
         "counts": {"order.rejected": 1},
@@ -1217,7 +1217,7 @@ HEAVE_TO_LINES: dict[str, dict[str, Any]] = {
                 0,
                 "order.rejected",
                 "Order not carried out ('heave to'): She will not lie to under her lateens: there "
-                "is no sail to bring her to.",
+                "is no sail to bring her to; 'scud' runs her before the wind instead.",
             ),
         ),
         "counts": {"order.rejected": 1},
@@ -1235,8 +1235,9 @@ def test_each_of_todays_files_heave_to_is_said_as_it_was(name):
     holding it. The polacre's two are held here beside the twenty-two (her builder's merge of the
     heave-to, 2026-12-18); old: not held here, her own truths alone holding them. And the xebec's
     two (her builder's merge of the words hash, 2026-12-18), each refused in words, her lateens no
-    sail to bring her to, and left 67.5 degrees off at her way; old: not held here, her own test
-    alone holding the King's (`tests/test_xebec.py`)."""
+    sail to bring her to, `scud` named (the engine's words' follow-up; old: none named), and left
+    67.5 degrees off at her way; old: not held here, her own test alone holding the King's
+    (`tests/test_xebec.py`)."""
     assert (ROOT / "data" / "ships" / f"{name}.yaml").exists(), name
     held = HEAVE_TO_LINES[name]
     now = heave_to_record(name)

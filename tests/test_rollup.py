@@ -452,7 +452,7 @@ def test_a_stations_own_words_are_never_rolled_up():
     count leaves them out. (Since decision 60 a reply's prose is a note in the journal and
     no line of the play; the station's lines in the log are what it says in the world: an
     answer, a `say`, a hail.)"""
-    from freesail.core.events import STATION_ACTORS, kept
+    from freesail.core.events import kept
 
     world = World(seed=7, scenario=Scenario(gustiness=0.0, variability=0.0))
     world.compression = 300
@@ -474,7 +474,7 @@ def test_a_stations_own_words_are_never_rolled_up():
     said = [e for e in world.log if e.kind == "agent.said"]
     assert said and all(e.actor == "the watcher" for e in said)
     assert not [e for e in world.log if e.kind == "agent.note"]
-    assert "the watcher" in STATION_ACTORS and all(kept(e) for e in said)
+    assert world.is_station("the watcher") and all(kept(e) for e in said)
     shown = rollup(world.log.all(), 300, so_far=True)
     lines = [x for x in shown if isinstance(x, Event)]
     rolls = [x for x in shown if isinstance(x, Rollup)]
@@ -482,5 +482,25 @@ def test_a_stations_own_words_are_never_rolled_up():
     assert rolls and sum(r.count for r in rolls) + len(lines) == len(world.log)
     assert not any("the watcher said" in r.text for r in rolls)
     # a station defined later (an officer) is kept the same way, with nothing added here
-    Station("second lieutenant", Authority.NONE, SamplingPolicy.periodic(1800), 14400, "x")
-    assert "the second lieutenant" in STATION_ACTORS
+    second = Station("second lieutenant", Authority.NONE, SamplingPolicy.periodic(1800), 14400, "x")
+    assert not kept(world.record("routine", "agent.said", "Aye.", actor="the second lieutenant"))
+    Harness(world, second, Fake([Reply()], loop=True), save=None)
+    assert kept(world.record("routine", "agent.said", "Aye, sir.", actor="the second lieutenant"))
+
+
+def test_the_players_own_lines_at_a_station_are_kept_as_a_models_there_are():
+    """The player at the officer's station is logged as "the officer of the watch (the player)":
+    a routine line of his went into the hour's roll-up at speed, where a model's was shown (the
+    play reader, 23 December, with carried fault 295). A hand of no station's is rolled up."""
+    from freesail.agents.seat import seat_actor, seat_player
+    from freesail.core.events import kept
+    from tests.test_officer import chart_world
+
+    world = chart_world()
+    his = seat_player(world, "officer of the watch").station.name
+
+    def line(actor: str):
+        return world.record("routine", "query.reading", "The wind: SW.", actor=actor)
+
+    assert kept(line(f"the {his}")) and kept(line(seat_actor(his)))
+    assert not kept(line("sim")) and not kept(line("the sailmaker (the player)"))

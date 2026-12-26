@@ -365,7 +365,9 @@ def test_make_her_out_sends_a_glass_aloft_and_give_chase_puts_the_helm_for_her_b
     e = w.submit("give chase")
     assert e.kind == "order.rejected" and "No sail in sight to chase" in e.text
     # a brig at five miles: the eye says a sail; the glass, half as far again, her rig
-    put(w, "merchant brig", 90.0, 5.0, "bound for 49 36 N 4 00 W")
+    brig = put(w, "merchant brig", 90.0, 5.0, "bound for 49 36 N 4 00 W")
+    # (the eye has her rig at four miles and no farther: the owner's walk once held it by chance)
+    assert [brig.made_out(nm * units.NAUTICAL_MILE)[0] for nm in (3.9, 4.1)] == [1, 0]
     w.run(60)
     assert w.readings["strangers"]["items"][0]["made_out"] == 0
     e = w.submit("make her out")

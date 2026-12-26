@@ -384,6 +384,10 @@ a station there wakes), and answered by her body:
   read by the table's nation words ("His Majesty's", "of Falmouth", a French name), which
   recognises him to that captain.
 
+A ship makes no such hail to one of her own company (`signalling.one_company`: under one
+another's orders, under one commander's, or of one squadron or convoy), and answers one of
+them with no question back (`hail.of_one_company`; the lead's ruling, nudge 565).
+
 Between two rules captains the standard exchange (name, port, destination, news) is written
 to both logs once when they come within hail, in each one's words for the other, and both
 read the stances (`spoken`, as the lookout keeps it; the nation by the words, which a liar

@@ -237,8 +237,12 @@ def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
 class DemMosaic:
     """The model's surface across several tiles of either width: bilinear between the
     samples, in arc-seconds of latitude and longitude; a place with no tile reads 0 (the
-    sea's tiles are absent). Each tile's last column and row are its own (the next tile's
-    first are not joined across), as the bucket gives them."""
+    sea's tiles are absent). Between a tile's last column and the next tile's first (and its
+    last row and the first row of the tile to the south) the surface is read across the
+    seam, from the neighbour's own samples at the same latitude (or along its own columns at
+    the same longitude, the two widths differing across 50 N) where the neighbour is held;
+    where it is not, the tile's own last column or row stands (package 147, 2b-i: the
+    lead's reader of the data found the seam's samples repeated, up to 5.9 m off)."""
 
     def __init__(self, tiles: list[DemTile]):
         self.tiles: dict[tuple[int, int], DemTile] = {}
@@ -260,20 +264,37 @@ class DemMosaic:
             sel = (north == n) & (west == w)
             if not sel.any():
                 continue
-            h, wd = t.values.shape
+            h = t.values.shape[0]
+            x = lon[sel]
             r = n * 3600.0 - lat[sel]
-            c = (lon[sel] - w * 3600.0) / t.col_sec
             r0 = np.clip(np.floor(r).astype(int), 0, h - 1)
-            c0 = np.clip(np.floor(c).astype(int), 0, wd - 1)
-            r1 = np.minimum(r0 + 1, h - 1)
-            c1 = np.minimum(c0 + 1, wd - 1)
             fr = np.clip(r - r0, 0.0, 1.0)
-            fc = np.clip(c - c0, 0.0, 1.0)
-            v = t.values
-            out[sel] = (
-                v[r0, c0] * (1 - fr) * (1 - fc)
-                + v[r0, c1] * (1 - fr) * fc
-                + v[r1, c0] * fr * (1 - fc)
-                + v[r1, c1] * fr * fc
-            )
+            upper = self._along(t, n, w, r0, x)
+            lower = upper.copy()
+            inside = r0 + 1 < h
+            if inside.any():
+                lower[inside] = self._along(t, n, w, r0[inside] + 1, x[inside])
+            south = self.tiles.get((n - 1, w))
+            if south is not None and (~inside).any():
+                lower[~inside] = self._along(
+                    south, n - 1, w, np.zeros(int((~inside).sum()), int), x[~inside]
+                )
+            out[sel] = upper * (1 - fr) + lower * fr
         return out
+
+    def _along(self, t: DemTile, n: int, w: int, rows: np.ndarray, lon: np.ndarray) -> np.ndarray:
+        """A row of a tile read at longitudes (seconds), linear between its columns, across
+        its eastern seam into the next tile's first column where that tile is held."""
+        wd = t.values.shape[1]
+        c = (lon - w * 3600.0) / t.col_sec
+        c0 = np.clip(np.floor(c).astype(int), 0, wd - 1)
+        fc = np.clip(c - c0, 0.0, 1.0)
+        left = t.values[rows, c0]
+        right = left.copy()
+        inside = c0 + 1 < wd
+        if inside.any():
+            right[inside] = t.values[rows[inside], c0[inside] + 1]
+        east = self.tiles.get((n, w + 1))
+        if east is not None and (~inside).any():
+            right[~inside] = east.values[rows[~inside], 0]
+        return left * (1 - fc) + right * fc

@@ -28,6 +28,7 @@ from __future__ import annotations
 import base64
 import math
 import time
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -36,8 +37,11 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
 
+from own_page import PAGE_OPEN_MS  # noqa: E402
 from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import chromium, decode, held_game, open_page  # noqa: E402
+
+TWO_FRAMES = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +71,7 @@ WATCH = """() => {
       facing, heel,
       orbit: o.orbit ? {tilt: o.orbit.tilt, zoom: o.orbit.zoom} : null,
       light: o.light ? Array.from(o.light) : null, shadow: o.shadow, lanterns: o.lanterns,
-      haze: o.haze || 0,
+      haze: o.haze || 0, waves: !!o.waves,
       lamps: made && made.light ? made.light.lamps.length : null,
       hullLight: made ? made.mesh.hullLight : null, made: !!made,
       served: window.FreeSailApp.state.snapshot.sun,
@@ -388,9 +392,157 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         assert not pg.errors
     finally:
         pg.close()
-    plain = open_page(gl_browser, gl_game, "")
+    plain = open_page(gl_browser, gl_game, "?view=plain")
     try:
         assert [c["hidden"] for c in controls(plain)] == [True, True]
+    finally:
+        plain.close()
+
+
+# what the view was last drawn from where it is her deck, the panel's words and the glass's tube
+DECK_WATCH = """() => {
+  const G = window.ShipGL, real = G.render;
+  G.render = function (c, sk, facing, heel, o) {
+    window.__deck = o.deck ? {at: o.deck.at, turn: o.deck.turn, rise: o.deck.rise,
+                              glass: o.deck.glass} : null;
+    window.__orbit = o.orbit ? {tilt: o.orbit.tilt, zoom: o.orbit.zoom} : null;
+    return real.apply(this, arguments);
+  };
+}"""
+DECK = """() => {
+  window.FreeSailApp.drawShip();
+  const G = window.ShipGL, b = document.getElementById('btn-view-deck');
+  return {deck: window.__deck, orbit: window.__orbit, hidden: b.hidden, button: b.textContent,
+          pressed: b.getAttribute('aria-pressed'), fov: G.DECK_FOV, powers: G.GLASS_POWERS,
+          tube: !document.getElementById('ship-glass').hidden,
+          band: document.getElementById('ship-caption').textContent,
+          high: document.getElementById('ship-gl').clientHeight};
+}"""
+
+
+# the page handed its own snapshot again with the player's stand and his place's words as given
+STOOD = """([stand, place]) => {
+  const App = window.FreeSailApp, s = JSON.parse(JSON.stringify(App.state.snapshot));
+  s.stand = stand;
+  s.knowledge = Object.assign({}, s.knowledge, {place: place});
+  App.take(s);
+  const b = document.getElementById('btn-view-deck');
+  return {disabled: b.disabled, title: b.title};
+}"""
+
+
+def test_the_view_from_her_deck_is_from_where_the_player_stands(gl_browser, gl_game):
+    """The lead's nudge 516: old, the quarterdeck wherever he was. Gone below he is taken from the
+    view, and the control says where he is."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(DECK_WATCH)
+        pg.click("#btn-view-deck")
+        assert "from her deck, looking ahead" in pg.evaluate(DECK)["band"]
+        low = pg.evaluate(DECK)["deck"]["at"][2]
+        for stand, says, over in (
+            ({"place": "deck"}, "from her forecastle", low - 1),
+            ({"place": "tops", "mast": "fore.mast"}, "from her fore top", low + 8),
+            ({"place": "tops", "mast": "main.mast"}, "from her main top", low + 8),
+            ({"place": "masthead", "eye_m": 35.9, "mast": "main.mast"}, "from her masthead", 35.8),
+        ):
+            pg.evaluate(STOOD, [stand, "aboard"])
+            got = pg.evaluate(DECK)
+            assert f"{says}, looking ahead" in got["band"], got["band"]
+            assert got["deck"]["at"][2] > over, (says, got["deck"])
+        below = pg.evaluate(STOOD, [None, "in the cabin"])
+        got = pg.evaluate(DECK)
+        assert got["deck"] is None and "viewed from" in got["band"]
+        assert below["disabled"] and pg.evaluate(STOOD, [None, "in the cabin"]) == {
+            "disabled": True,
+            "title": "you are in the cabin: she is seen from the deck",
+        }
+        up = pg.evaluate(STOOD, [{"place": "quarterdeck"}, "on the quarterdeck"])
+        assert not up["disabled"] and "from where you stand" in up["title"]
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+def test_the_view_from_her_deck_looks_round_and_takes_up_the_glass(gl_browser, gl_game):
+    """The owner's notes 6 and 7 of 10 December, and his words of the 23rd: the eye fixed on her
+    quarterdeck at a man's height, turned freely by dragging and held short of straight up and down,
+    a power of the glass to each step of the wheel. The control takes the player to the deck and
+    back to the view as it was; the plain view has none."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(DECK_WATCH)
+        off = pg.evaluate(DECK)
+        assert (off["hidden"], off["button"], off["deck"]) == (False, "from the deck", None)
+        pg.click("#btn-view-deck")
+        first = pg.evaluate(DECK)
+        look = first["deck"]
+        assert (look["turn"], look["rise"], look["glass"]) == (0, 0, 0) and look["at"][1] == 0
+        assert first["button"] == "leave the deck" and first["pressed"] == "true"
+        assert "from her deck, looking ahead" in first["band"] and not first["tube"]
+        assert [x["hidden"] for x in controls(pg)] == [True, True]
+        assert "Drag to look round from the deck" in pg.inner_text("#ship-orbit-words")
+        # what is under the pointer stays under it: a pixel is its share of the height of view
+        box = pg.locator("#ship-gl").bounding_box()
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+        def drag(dx, dy):
+            pg.mouse.move(cx, cy)
+            pg.mouse.down()
+            pg.mouse.move(cx + dx, cy + dy, steps=4)
+            pg.mouse.up()
+            return pg.evaluate(DECK)
+
+        px = first["fov"] / first["high"]
+        moved = drag(-100, 40)
+        assert moved["deck"]["turn"] == pytest.approx(100 * px)
+        assert moved["deck"]["rise"] == pytest.approx(40 * px)
+        assert moved["deck"]["at"] == look["at"] and pg.is_hidden("#ship-orbit-words")
+        assert "from the bow to starboard" in moved["band"]
+        # held short of straight up and down, however far it is dragged
+        for way, held in ((1, 80), (-1, -80)):
+            for _ in range(12):
+                got = drag(0, way * (box["height"] / 2 - 4))
+            assert math.degrees(got["deck"]["rise"]) == pytest.approx(held)
+
+        # the wheel: a power at each step, no more than the glass has, and put down again
+        def wheel(dy, want):
+            pg.mouse.move(cx, cy)
+            pg.mouse.wheel(0, dy)
+            pg.wait_for_function(
+                "(g) => (window.FreeSailApp.drawShip(), window.__deck.glass === g)", arg=want
+            )
+            return pg.evaluate(DECK)
+
+        for want in (1, 2):
+            got = wheel(-120, want)
+            assert (
+                got["tube"]
+                and f"through the glass, {got['powers'][want - 1]} times" in (got["band"])
+            )
+        pg.mouse.wheel(0, -120)
+        assert pg.evaluate(DECK)["deck"]["glass"] == 2
+        turned = drag(-100, 0)["deck"]["turn"] - got["deck"]["turn"]
+        assert turned == pytest.approx(100 * px / got["powers"][1])  # finer by the glass's power
+        assert not (wheel(120, 1) and wheel(120, 0))["tube"]
+        # a double-click looks ahead again; the keys turn it a point
+        pg.mouse.dblclick(cx, cy)
+        assert pg.evaluate(DECK)["deck"] == look
+        pg.keyboard.press("]")
+        assert pg.evaluate(DECK)["deck"]["turn"] == pytest.approx(math.radians(11.25))
+        # and back to the view from off her, as it was
+        pg.click("#btn-view-deck")
+        back = pg.evaluate(DECK)
+        assert back["deck"] is None and back["orbit"] == pytest.approx(off["orbit"])
+        assert (back["button"], back["tube"]) == ("from the deck", False)
+        assert "viewed from" in back["band"]
+        assert [x["hidden"] for x in controls(pg)] == [False, False]
+        assert not pg.errors
+    finally:
+        pg.close()
+    plain = open_page(gl_browser, gl_game, "?view=plain")
+    try:
+        assert plain.is_hidden("#btn-view-deck") and plain.is_hidden("#ship-glass")
     finally:
         plain.close()
 
@@ -494,36 +646,77 @@ def _within(v: float, ends: list[float], turn: bool) -> bool:
     return min(ends) - 1e-6 <= v <= max(ends) + 1e-6
 
 
-def _standing(seen: list[dict]) -> list[tuple[int, int]]:
-    """Each snapshot that stood whole in `seen` (neither the first, whose start may be missed,
-    nor the last, which stands on past it): the frames the page's loop drew while it stood (its
-    frames less the one drawn as it was taken), and the browser's animation frames in that time
-    (from its first frame to the next snapshot's)."""
-    groups: list[list[dict]] = []
-    for s in seen:
-        if not groups or s["tick"] != groups[-1][0]["tick"]:
-            groups.append([])
-        groups[-1].append(s)
-    return [
-        (len(g) - 1, nxt[0]["frames"] - g[0]["frames"])
-        for g, nxt in zip(groups[1:-1], groups[2:], strict=True)
-    ]
-
-
-LOOP_FRAMES_LEAST = 3  # the loop's frames while each of two whole snapshots stood, at least
+# One snapshot of a running clock, a minute on from the page's last and its sun a degree on, taken
+# by hand while the game is held and sends none, and no ask of the page's answered (the coast's
+# answer draws too): what is drawn after it is drawn by the page's own loop. At the ship's own pace
+# the view's clock steps to it at once, and the sun has its whole minute to go; and the page's
+# clock goes on a fiftieth of a second with each of the browser's frames, however long the machine
+# is over one. So a sound loop draws a new sun in every frame but the first few.
+ONE_STANDS = """() => {
+  const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+  const ms = performance.now(), frames = window.__frames;
+  performance.now = () => ms + 20 * (window.__frames - frames);
+  s.tick += 60;
+  s.sun = {bearing_deg: s.sun.bearing_deg + 1, altitude_deg: s.sun.altitude_deg};
+  s.driver = {...s.driver, running: true, compression: 1, snapshot_every: 1};
+  window.fetch = () => new Promise(() => {});
+  A.take(s);
+  window.__seen = [];
+  window.__stood = window.__frames;
+}"""
+LOOP_FRAMES = 30  # the browser's animation frames waited for while one snapshot stands
 LOOP_SHARE_LEAST = 0.5  # the share of the browser's animation frames the loop drew in, at least
 
 
+# The page's clock turned by hand: from a held game, five snapshots a game minute apart at
+# sixty times, each the page's own last one with its sun a degree on and SUN_RISE up, the first
+# far enough on to be drawn at once, and the view drawn at each tenth of a real second between
+# them, however long the machine is in drawing it. The suns drawn, a list for each snapshot.
+SUN_RISE = 0.3
+SUNS_BY_HAND = """(rise) => {
+  const A = window.FreeSailApp, held = JSON.parse(JSON.stringify(A.state.snapshot));
+  const suns = [], drawn = [], first = Math.floor(held.tick / 60) + 60;
+  let ms = performance.now();
+  performance.now = () => ms;
+  A.take({...held, driver: {...held.driver, running: false}});
+  for (let k = 0; k < 5; k++) {
+    const s = JSON.parse(JSON.stringify(held));
+    s.tick = 60 * (first + k);
+    s.ship_time = held.ship_time.replace(/\\d\\d:\\d\\d(\\.\\d+)?$/, 10 + k + ":00");
+    s.sun = {bearing_deg: 100 + k, altitude_deg: 20 + rise * k};
+    s.driver = {...held.driver, running: true, compression: 60, snapshot_every: 60};
+    window.__seen = [];
+    A.take(s);
+    for (let i = 0; i < 9; i++) { ms += 100; A.drawShip(); }
+    ms += 100;
+    suns.push(s.sun);
+    drawn.push(window.__seen);
+  }
+  delete performance.now;
+  return {suns, drawn};
+}"""
+
+
 def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_browser, tmp_path):
-    """The clock's audit for step 3 (the pilot's V-g18, as a test): the one thing that moves on
-    the game's clock is the sun as it eases. Held, every frame draws the same sun, to the bit.
+    """The clock's audit for step 3 (the pilot's V-g18, as a test), of the sun as it eases; the
+    later steps' own tests hold what else moves on the game's clock (the smoke, the cloth, the
+    seaway). Held, every frame draws the same sun, to the bit.
     Running at sixty times, a game minute a second, every sun drawn lies between the suns the
-    game served it from, and never past the last served (the lead's ruling, nudge 237); and it
-    moves. The page's own loop draws it between the snapshots, not the snapshots alone: while
-    each of two whole snapshots stood it drew three frames or more, and over the whole snapshots
-    it drew in half the browser's animation frames or more, whatever the machine's pace (the
-    reader's nudge 279: the loop gone, slowed to a frame every three seconds, or stopping after
-    one frame, fails it; docs/dev/TuningNotes.md)."""
+    game has served since the clock was let go, and never past the last served (the lead's ruling,
+    nudge 237). How far behind the last it may be is not asked here: the bearing is served in whole
+    degrees and stands for some minutes, and each minute's sun is eased to from the one drawn, so
+    the sun drawn comes ever nearer to suns served alike and is not yet on them: a slow page by
+    more, and any page by a little (nudge 421; docs/dev/TuningNotes.md). That is asked with the
+    page's clock turned by hand (below), of that minute's own two.
+    The page's own loop draws it between the snapshots, not the snapshots alone: while one of
+    a running clock stands and no other comes, it draws on, in half the browser's animation
+    frames or more, a sun that has moved in as many (the reader's nudge 279: the loop gone,
+    slowed to a frame every three seconds, or stopping after one frame, fails it; so does a loop
+    that draws one sun over and over, nudge 394).
+    And it moves: eased between the suns, not stepped. The page's clock is turned by hand, a
+    tenth of a second a frame, and each frame's sun is a small way on from the last one's.
+    Both were counted in the live run and leaned on the machine's speed (nudge 370;
+    docs/dev/TuningNotes.md)."""
     game = LiveGame(tmp_path)
     try:
         game.driver.hold()
@@ -535,7 +728,10 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
         held = pg.evaluate("() => window.__seen.map(s => s.light)")
         assert held and all(h == held[0] for h in held)
         pg.evaluate(ANIMATION_FRAMES)
-        pg.evaluate("() => { window.__seen = []; }")
+        # the sun she was held under, which the first of the run's is eased from
+        first = pg.evaluate(
+            "() => { window.__seen = []; return window.FreeSailApp.state.snapshot.sun; }"
+        )
         game.driver.go()
         # four seconds, four game minutes, and on until the page has drawn more than twenty
         # frames over four snapshots, within a minute: a tripwire against a page that draws none,
@@ -549,28 +745,45 @@ def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_
             time.sleep(0.25)
         game.driver.hold()
         seen = pg.evaluate("() => window.__seen")
+        pg.wait_for_function("() => !window.FreeSailApp.state.driver.running", timeout=60_000)
+        pg.evaluate(ONE_STANDS)
+        stood = f"() => window.__frames - window.__stood >= {LOOP_FRAMES}"
+        pg.wait_for_function(stood, timeout=60_000)
+        by_loop, passed = pg.evaluate(
+            "() => [window.__seen.map(s => s.light), window.__frames - window.__stood]"
+        )
+        by_hand = pg.evaluate(SUNS_BY_HAND, SUN_RISE)
         pg.close()
     finally:
         game.close()
     assert len(seen) > 20
-    served: list[dict] = []
+    served = [first]
     for s in seen:
-        if not served or s["served"] != served[-1]:
+        if s["served"] != served[-1]:
             served.append(s["served"])
-        last = served[-3:]
-        assert _within(_bearing(s), [x["bearing_deg"] for x in last], turn=True), (s, last)
-        assert _within(_altitude(s), [x["altitude_deg"] for x in last], turn=False), (s, last)
-    assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
-    drawn = {round(_altitude(s), 6) for s in seen} | {round(_bearing(s), 6) for s in seen}
-    assert len(drawn) > len(served) + 2, "eased between, not stepped"
-    # the page's own loop, counted while single snapshots stood
-    standing = _standing(seen)
-    assert sum(loop >= LOOP_FRAMES_LEAST for loop, _ in standing) >= 2, standing
-    loop, passed = sum(x for x, _ in standing), sum(y for _, y in standing)
-    assert loop >= LOOP_SHARE_LEAST * passed, standing
+        assert _within(_bearing(s), [x["bearing_deg"] for x in served], turn=True), (s, served)
+        assert _within(_altitude(s), [x["altitude_deg"] for x in served], turn=False), (s, served)
+    # the suns served go one way about, so the last of them is the bound no drawn sun has passed
+    turns = [b["bearing_deg"] - a["bearing_deg"] for a, b in pairwise(served)]
+    assert all(turn >= 0.0 for turn in turns), served
+    anew = {(s["served"]["bearing_deg"], s["served"]["altitude_deg"]) for s in seen}
+    assert len(anew) >= 2, "the clock ran three game minutes: the sun served anew"
+    moved = len({tuple(s) for s in by_loop})
+    assert len(by_loop) >= LOOP_SHARE_LEAST * passed, (len(by_loop), passed)
+    assert moved >= LOOP_SHARE_LEAST * passed, ("the loop draws a sun that moves", moved, passed)
+    # by hand: from the second minute on every sun is the next minute's, and is eased to
+    frames = [s for minute in by_hand["drawn"][1:] for s in minute]
+    assert len(frames) == 40
+    for sun, rise in ((_altitude, SUN_RISE), (_bearing, 1.0)):
+        steps = [sun(b) - sun(a) for a, b in pairwise(frames)]
+        # the clock runs a tenth of a second behind: the first frame is at the first sun still
+        assert all(0.0 < step <= 0.2 * rise for step in steps[1:]), "eased between, not stepped"
+    for (was, now), minute in zip(pairwise(by_hand["suns"]), by_hand["drawn"][1:], strict=True):
+        for s in minute[1:]:
+            assert was["altitude_deg"] - 0.2 * SUN_RISE < _altitude(s) < now["altitude_deg"]
 
 
-# The harbour's view table (step 3b): each part step 3 built, set off in the settings file and
+# The harbour's view table (step 3b): each part of the view, set off in the settings file and
 # read by the page when it opens, under the address switches. Each later step adds its part to
 # `PARTS_BUILT` and to these tests.
 PARTS_BUILT = (
@@ -583,9 +796,10 @@ PARTS_BUILT = (
     "cloth",
     "ships",
     "coast",
+    "seaway",
 )
-# hashes B's and C's parts (steps 4 to 7) as the page holds them, by their switches' names
-B_PARTS = ("flash", "smoke", "cloth", "ships", "coast")
+# hashes B's, C's and D's parts (steps 4 to 8) as the page holds them, by their switches' names
+B_PARTS = ("flash", "smoke", "cloth", "ships", "coast", "sea")
 SETTINGS_READ = "() => window.FreeSailApp.parts() !== null"
 
 
@@ -603,7 +817,7 @@ def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
     she shows a stern lantern, the hull's light and the press, and the table it read."""
     pg = open_page(gl_browser, gl_game, "?view=webgl" + query)
     try:
-        pg.wait_for_function(SETTINGS_READ, timeout=30_000)
+        pg.wait_for_function(SETTINGS_READ, timeout=PAGE_OPEN_MS)
         pg.evaluate(WATCH)
         opts = pg.evaluate(MESH_OPTS)
         last = pg.evaluate(LAST)
@@ -615,6 +829,7 @@ def _drawn(gl_browser: Any, gl_game: Any, query: str = "") -> dict[str, Any]:
             "lanterns": lit["lanterns"],
             "hull": last["hullLight"],
             "aback": opts[-1]["aback"],
+            "waves": last["waves"],
             "parts": pg.evaluate("() => window.FreeSailApp.parts()"),
             "b": {
                 k: v
@@ -639,7 +854,9 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
         "lanterns": "stern lantern",
         "hull": "flat",
         "aback": True,
+        "waves": True,
         "parts": {
+            "new_view": True,
             "light": True,
             "shadows": True,
             "lanterns": True,
@@ -651,18 +868,19 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
             "coast": True,
             "seaway": True,
         },
-        "b": {"flash": True, "smoke": True, "cloth": True, "ships": True, "coast": True},
+        "b": dict.fromkeys(B_PARTS, True),
     }
     _view_settings(
         tmp_path, monkeypatch, {**dict.fromkeys(PARTS_BUILT, False), "hull_light": "smooth"}
     )
     got = _drawn(gl_browser, gl_game)
-    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
+    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback", "waves")} == {
         "light": False,
         "shadow": False,
         "lanterns": None,
         "hull": "smooth",
         "aback": False,
+        "waves": False,
     }
     assert got["b"] == dict.fromkeys(B_PARTS, False)
 
@@ -680,13 +898,65 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
         {"light": False, "lanterns": False, "smoke": False, "hull_light": "smooth"},
     )
     got = _drawn(gl_browser, gl_game, "&light=1&shadow=0&lanterns=stern&hull=flat&smoke=1&flash=0")
-    assert got["b"] == {"flash": False, "smoke": True, "cloth": True, "ships": True, "coast": True}
+    assert got["b"] == {**dict.fromkeys(B_PARTS, True), "flash": False}
     assert (got["light"], got["shadow"], got["lanterns"], got["hull"]) == (
         True,
         False,
         "stern lantern",
         "flat",
     )
+
+
+def test_the_plain_view_chosen_in_the_harbour_is_what_the_page_opens_in(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """The new view is the first of the harbour's boxes, ticked by default (the owner's word of 26
+    December 2026). Unticked, it is kept in the settings file, and every page of the game opens in
+    the plain drawing of her, with no notice and none of the new view's buttons, until it is ticked
+    again; `?view=webgl` in the address wins over it for that page, as the other parts' switches
+    do."""
+    plain = "!!document.getElementById('ship-gl').hidden"
+    _view_settings(tmp_path, monkeypatch, {"new_view": False})
+    for query, is_plain in (("", True), ("?view=webgl", False)):
+        pg = open_page(gl_browser, gl_game, query)
+        try:
+            pg.wait_for_function(f"{plain} === {str(is_plain).lower()}")
+            assert [c["hidden"] for c in controls(pg)] == [is_plain, is_plain]
+            assert pg.is_hidden("#btn-view-deck") is is_plain and pg.is_hidden("#ship-notice")
+            assert not pg.errors
+        finally:
+            pg.close()
+
+
+def test_with_no_rig_to_draw_neither_view_keeps_the_last_ship(gl_browser, gl_game):
+    """The player gone down into a boat under oars, the page is told she has no rig to draw: the
+    canvas, its caption, its buttons and its hint are put away with the plain drawing. Old: the last
+    picture of the ship stood under the boat's name, with the ship's caption over it. Followed back
+    to the ship, she is drawn again."""
+    pg = open_page(gl_browser, gl_game)
+    seen = """() => ['ship-gl', 'ship-caption', 'ship-orbit-words', 'btn-view-eye', 'btn-view-lock',
+      'btn-view-deck'].filter(id => !document.getElementById(id).hidden)"""
+    follow = """(undrawn) => {
+      const A = window.FreeSailApp, given = window.fetch;
+      if (undrawn) window.fetch = (u, o) => String(u).endsWith('/api/ship')
+        ? Promise.resolve(new Response(JSON.stringify({name: "the launch", undrawn: undrawn})))
+        : given(u, o);
+      A.state.shipFor = 'another';  // as the drivers follow another hull
+      A.take(A.state.snapshot);
+      window.fetch = given;
+    }"""
+    try:
+        assert pg.evaluate(seen)[:2] == ["ship-gl", "ship-caption"]
+        pg.evaluate(follow, "a boat under oars, with no rig to draw")
+        pg.wait_for_function("document.getElementById('ship-name').textContent.includes('oars')")
+        assert pg.evaluate(seen) == []
+        assert pg.evaluate("document.getElementById('ship-view').childElementCount") == 0
+        pg.evaluate(follow, None)
+        pg.wait_for_function("!document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(seen)[:2] == ["ship-gl", "ship-caption"]
+        assert not pg.errors
+    finally:
+        pg.close()
 
 
 def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
@@ -701,24 +971,28 @@ def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
     assert (on["shadow"], on["aback"]) == (True, True)
 
 
-def test_a_setting_for_a_part_not_yet_built_is_read_and_changes_nothing(
+def test_the_seaways_setting_takes_the_sea_off_and_nothing_else(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
-    """The part a later step builds (the seaway; hashes B and C have built the flashes, the
-    smoke, the flags as cloth, the ships in sight and the coast) set off is read by the page,
-    and nothing it draws changes (nudge 208)."""
-    later = ["seaway"]
-    _view_settings(tmp_path, monkeypatch, dict.fromkeys(later, False))
-    got = _drawn(gl_browser, gl_game)
-    assert [p for p, on in got["parts"].items() if not on] == later
-    assert got["b"] == dict.fromkeys(B_PARTS, True)
-    assert {k: got[k] for k in ("light", "shadow", "lanterns", "hull", "aback")} == {
-        "light": True,
-        "shadow": True,
-        "lanterns": "stern lantern",
-        "hull": "flat",
-        "aback": True,
-    }
+    """The seaway set off in the harbour's settings (step 8): the waves of the served sea run in
+    the orbit's water with it on, and none with it off; every other part is drawn as it was, and
+    `&sea=1` wins over the setting for that page. While the seaway was still to be built, this
+    test held that its setting was read and changed nothing (nudge 208). No part of the view's
+    table waits for its step now, and one that did would be missed here."""
+    from freesail.settings import VIEW_PARTS
+
+    assert {"new_view", *PARTS_BUILT} == set(VIEW_PARTS)
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "none" / "settings.yaml"))
+    on = _drawn(gl_browser, gl_game)
+    assert on["waves"] and on["b"] == dict.fromkeys(B_PARTS, True)
+    _view_settings(tmp_path, monkeypatch, {"seaway": False})
+    off = _drawn(gl_browser, gl_game)
+    assert [p for p, set_on in off["parts"].items() if not set_on] == ["seaway"]
+    assert not off["waves"] and off["b"] == {**dict.fromkeys(B_PARTS, True), "sea": False}
+    seen = ("light", "shadow", "lanterns", "hull", "aback")
+    assert {k: off[k] for k in seen} == {k: on[k] for k in seen}
+    back = _drawn(gl_browser, gl_game, "&sea=1")
+    assert back["waves"] and back["b"] == on["b"]
 
 
 # what the view is handed of the coast at each draw (step 7)
@@ -766,6 +1040,10 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
         pg.evaluate(TEN_SECONDS_ON)
         carried = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
         assert carried["at"] == pytest.approx([-10 * 6 * 1852 / 3600, 0.0], abs=1e-6)
+        # held to the ground, an anchor down, the six knots are the stream's: the land stands
+        pg.evaluate(TEN_SECONDS_ON.replace("A.take(s)", "s.ship.held = true; A.take(s)"))
+        stood = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
+        assert stood["at"] == pytest.approx(carried["at"], abs=1e-6)
         assert not pg.errors
     finally:
         pg.close()
@@ -773,7 +1051,9 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
     try:
         off.evaluate(COAST_WATCH)
         off.evaluate("() => window.FreeSailApp.drawShip()")
-        off.wait_for_timeout(500)
+        # not a fixed wait (the lead's nudge 292, should): the coast is asked within a draw, so
+        # two frames drawn after it are the later effect any ask would have come before
+        off.evaluate(TWO_FRAMES)
         assert off.evaluate("() => window.__coast") == [None]
         assert off.evaluate("() => window.FreeSailApp.coastDrawn()") is None
         asked = off.evaluate("() => window.__asked")

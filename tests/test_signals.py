@@ -262,8 +262,124 @@ def test_any_setting_of_the_colours_ends_the_hours_marks():
         c = S.Colours()
         S.set_colours(c, nations, "shown", "france", 7)
         c.by_hour, c.hour_state, c.held_for_action = 7, "shown", 7
+        c.hour_words = "at sunset"
         S.set_colours(c, nations, state, "france", 7)
         assert (c.by_hour, c.hour_state, c.held_for_action) == (None, "", None), state
+        assert c.hour_words == "", state
+
+
+def _with_a_french_cutter(hour: int, minute: int):
+    """The King's cutter of the action truths (`_a_night_action`'s) on 12 June 1805, sunset at
+    20:07:31, a crewed French cutter a third of a cable off her beam: (the World, the other
+    ship's vessel, the other ship's World)."""
+    import dataclasses
+    import math
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from tests.test_known_truths import SEED, _a_cutter_crewed, _action_scenario
+
+    start = datetime(1805, 6, 12, hour, minute)
+    scenario = dataclasses.replace(_action_scenario(), start_time=start)
+    w = make_world(SEED, "data/ships/cutter.yaml", scenario)
+    heading = float(w.ship.heading)
+    v, enemy = _a_cutter_crewed(w, math.degrees(heading) + 90.0, 60.0, nation="france")
+    enemy.ship.dyn.heading = heading
+    return w, v, enemy
+
+
+def _seen_of_her_colours(w, v) -> list[tuple[str, str, str]]:
+    """What the log has of another ship's colours: each line's kind, its severity and its
+    words."""
+    return [
+        (e.kind, e.severity.value, e.text)
+        for e in w.log
+        if e.kind.startswith("colours.") and e.data.get("own") is False and e.data["id"] == v.id
+    ]
+
+
+def test_another_ships_colours_moved_by_the_hour_say_so_and_wake_no_station():
+    """The lead's nudge 297, on the owner's note 7 of 21 December: "A ship in sight hauling down
+    their colours at sunset during an action might read as their colours being struck by a model
+    reading the log." In the owner's game off Brest three stations were each woken at sunset by
+    "The Brest pilot's cutter hauls down her colours.", notable. By the hour the line says the
+    hour, is the hour's kind and routine, and ends no stand-by for a ship's hauling down her
+    colours; by an order it is what it was."""
+    from freesail.api import readings
+
+    hauls = readings.EVENTS["she hauls down her colours"]
+    w, v, enemy = _with_a_french_cutter(20, 3)
+    w.run(600)
+    assert any(e.kind == "sun.set" for e in w.log)
+    ((kind, severity, words),) = _seen_of_her_colours(w, v)
+    assert (kind, severity) == ("colours.hour", "routine")
+    assert words.endswith(" hauls down her colours at sunset."), words
+    # and up again by the hour, as the sun's rising has them
+    assert S.colours_by_the_hour(enemy, rising=True) == "The colours hoisted at sunrise."
+    w.run(120)
+    _down, (kind, severity, words) = _seen_of_her_colours(w, v)
+    assert (kind, severity) == ("colours.hour", "routine")
+    assert " hoists her colours at sunrise: French colours" in words, words
+    assert not [e for e in w.log if e.kind == hauls.kind and hauls.test(e.data)]
+    # by an order in the night she hauls them down for another cause: notable, as by day
+    enemy.submit("haul down the colours")
+    w.run(120)
+    assert _seen_of_her_colours(w, v)[-1][:2] == ("colours.changed", "notable")
+    # by day, by her captain's order: notable and worded as before, and the stand-by ends
+    d, v, enemy = _with_a_french_cutter(14, 0)
+    d.run(120)
+    assert enemy.submit("haul down the colours").kind == "colours.changed"
+    d.run(120)
+    ((kind, severity, words),) = _seen_of_her_colours(d, v)
+    assert (kind, severity) == ("colours.changed", "notable")
+    assert words.endswith(" hauls down her colours."), words
+    assert [e for e in d.log if e.kind == hauls.kind and hauls.test(e.data)]
+
+
+@pytest.mark.parametrize("read_her", ("at sunset", "by day alone", "never by day"))
+def test_another_nations_colours_hoisted_by_the_hour_are_news(read_her):
+    """Step 9's reader: a ship seen under French colours, which has British ones bent on in the
+    night, hoists them at sunrise by the hour; the line was the hour's, routine, as if they were
+    the colours the sun had hauled down. The hour's line is for the same colours up again; another
+    nation's than she was last seen to show is notable, by whatever hand, whether her colours were
+    seen to come down or it was too thick to read them. And of a stranger met by night with none
+    flying, whom nobody has seen show any, the colours the sun hoists are the first word of her
+    nation: they were told as routine, and a station waiting on her slept through it (the lead's
+    nudge 334, must 2)."""
+    w, v, enemy = _with_a_french_cutter(20, 3)
+    look, read = w.lookout, type(w.lookout)._colours_changed
+    fid = "sail:" + v.id
+
+    def thick():  # a rig and no more is to be made out of her
+        look._colours_changed = lambda vessel, fid, level: read(look, vessel, fid, 1)
+
+    if read_her == "never by day":
+        thick()
+    w.run(120)
+    said = getattr(look, "_colours_said", {})
+    assert said.get(fid) == (None if read_her == "never by day" else ("france", "shown"))
+    if read_her == "by day alone":
+        thick()
+    w.run(480)
+    if read_her == "never by day":  # she is met now, the sun set and her colours down
+        look.__dict__.pop("_colours_changed")
+    w.run(120)
+    seen = _seen_of_her_colours(w, v)
+    assert [x[0] for x in seen] == (["colours.hour"] if read_her == "at sunset" else [])
+    colours = S.locker_of(enemy.ship).colours
+    assert S.down_by_the_hour(colours)
+    if read_her == "never by day":
+        assert look._colours_said[fid][0] is None and not look._colours_nation
+        hoisted = "French colours"
+    else:
+        colours.nation = "britain"  # others bent on in the dark, the hour's marks left as they are
+        hoisted = "British colours"
+    assert S.colours_by_the_hour(enemy, rising=True) == "The colours hoisted at sunrise."
+    look.__dict__.pop("_colours_changed", None)
+    w.run(120)
+    kind, severity, words = _seen_of_her_colours(w, v)[-1]
+    assert (kind, severity) == ("colours.changed", "notable"), words
+    assert hoisted in words, words
 
 
 def _a_night_action(by_day: str | None = None, by_night: str | None = None, strike=False):
@@ -832,7 +948,9 @@ def test_the_hail_names_the_sail_with_or_without_the_colon():
         assert e.kind == "order.rejected" and "A hail is the lookout's" in e.text, words
     assert w.submit("say to the watcher all is well").kind == "agent.told"
     e = w.submit("hail the cutter what ship")
-    assert e.kind == "order.rejected" and "Nothing in sight answers to 'the cutter'" in e.text
+    # the words quoted in one form (nudge 290, `lookout.quoted_words`): was "'the cutter'"; the
+    # closing quote still holds the head to the sail's words alone
+    assert e.kind == "order.rejected" and "Nothing in sight answers to 'cutter'" in e.text
     # the head never crosses a colon or a comma (the lead's finding at the review of
     # items 1 and 2): a word to a station that names a sail after the colon is the
     # station's, and the lookout's hail of the deck that names one is his
@@ -888,7 +1006,8 @@ def test_the_hail_is_read_in_any_capitals_by_her_rate_and_with_her_article():
         assert e.kind == "order.rejected" and "A hail is the lookout's" in e.text, words
         assert "'hail the <sail>: <words>'" in e.text, words
     e = w.submit("hail a cutter what ship")
-    assert e.kind == "order.rejected" and "Nothing in sight answers to 'a cutter'" in e.text
+    # one quoted form (nudge 290): was "'a cutter'"
+    assert e.kind == "order.rejected" and "Nothing in sight answers to 'cutter'" in e.text
     # a brig in sight, and the lookout's report of one is his report
     seat = seat_player(w, "lookout", door="browser")
     e = seat.route("hail a brig two points on the lee bow")

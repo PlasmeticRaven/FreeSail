@@ -17,7 +17,10 @@ name: gate release
 # release run of gate m7 was five hours and fifty-eight minutes into its checks when it
 # was stopped), so they are sharded as the whole suite is (the owner, 2026-11-20:
 # "Sharding the release is fine"). The pace tests are not a gate here, as they are not
-# there: their floors are the build machine's, not a shared runner's.
+# there: their floors are the build machine's, not a shared runner's. One of them is: the
+# owner's limit for a model's picture, measured alone on the first shard's machine once its
+# shard has ended, as the whole suite measures it (nudge 430), so that no release goes out
+# with it unmeasured.
 #
 # Every runner is pinned to ubuntu-24.04 as the whole suite's are (the lead, 2026-11-20):
 # the floating image is 26.04, whose libm differs in the last place, and nine recorded
@@ -79,6 +82,20 @@ jobs:
       # worker (`--dist loadgroup`), without the pace tests.
       - name: Both tiers, this shard, without the pace tests
         run: python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider
+      # After the shard, so that what the shard runs is what it was.
+      - name: A browser for the picture's budget
+        if: "!cancelled() && matrix.shard == 0"
+        run: python -m playwright install --with-deps chromium
+      - name: The picture's budget, alone on the first shard's machine
+        # whole-suite.yml's own step, said there: serial, whatever the shard said; it gates,
+        # and none collected or a skip fails it
+        if: "!cancelled() && matrix.shard == 0"
+        env:
+          FREESAIL_SHARD: ""
+        run: |
+          python -m pytest --slow -m pace -rfEs -p no:cacheprovider --timeout 600 \
+            --junitxml junit-budget.xml tests/test_picture_gl.py
+          python tools/test_census.py browser-skips --junit junit-budget.xml
 
   # Writing is given here too only because a called workflow is held to what its caller
   # gives, read when the run is read and before any `if:`: the downloads' publishing job
