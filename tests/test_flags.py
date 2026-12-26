@@ -350,4 +350,4 @@ def test_the_flags_of_command_come_down_by_their_names_and_the_flags_read_what_f
     w.submit("go below")
     e = w.submit("haul down the jack")
     assert e.kind == "order.rejected" and "go on deck to give an order of the deck" in e.text
-    assert w.submit("the flags").text.endswith("you are in the cabin.")
+    assert w.submit("the flags").text.endswith("you are in the cabin: come on deck to have it.")

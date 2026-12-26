@@ -70,7 +70,11 @@ def handle(ship: Ship, text: str) -> tuple[str, str, dict[str, Any]]:
 
     _refuse_by_who_and_where(ship, text)
     if world_channel.recognises(text):
-        if " ".join(text.lower().split()).rstrip(".") in ("captain: carry on", "captain, carry on"):
+        said = " ".join(text.lower().split()).rstrip(".")
+        if said == "captain: stand aside" and _begun_counted(ship):
+            _refuse_a_captive(ship)  # and the other word, beside it
+            return _stand_aside(ship)
+        if said in ("captain: carry on", "captain, carry on"):
             # the player's own hand given back (decision 41): `captain: carry on` is the
             # player's word to the rules-based captain standing aside at his order, not a
             # world order to the scenario, though it wears the captain channel's form (the
@@ -550,7 +554,10 @@ def _whose_order(ship: Any, text: str) -> tuple[str, str]:
 
     if world_channel.recognises(text):
         said = " ".join(text.lower().split()).rstrip(".")
-        return ("carry on", "the captain") if said.endswith("carry on") else ("", "")
+        for word in ("carry on", "stand aside"):
+            if said.endswith(word):
+                return word, "the captain"
+        return "", ""
     if said := standing.recognises(text):
         return said, "standing"
     if standing.bare_book_sentence(ship, text) is not None:
@@ -585,6 +592,30 @@ def _refuse_a_captive(ship: Any) -> None:
     said = captive_at_prompt(ship)
     if said:
         raise OrderError(said)
+
+
+def _begun_counted(ship: Any) -> bool:
+    """Whether her game was begun by a build that has the word `captain: stand aside`
+    (`World.begun_with`): in a save from before, the word typed was refused, and its replay
+    would part from the game where it was typed."""
+    from freesail.orders.prompt import world_of
+
+    return getattr(world_of(ship), "begun_with", None) is not None
+
+
+def _stand_aside(ship: Any) -> tuple[str, str, dict[str, Any]]:
+    """`captain: stand aside` at the prompt, the other word to `carry on`: the player's hand with
+    no order of the ship's in it. The World puts him aside as at any (`Captain.player_hand`)."""
+    from freesail.orders.prompt import world_of
+
+    captain = getattr(world_of(ship), "captain", None)
+    if captain is None or not captain.active:
+        raise OrderError("She has no rules-based captain to stand aside; the ship is yours.")
+    if captain.aside:
+        raise OrderError(f"{captain.name} stands aside already; the ship is yours.")
+    if not captain.commands:
+        raise OrderError(f"{captain.name} has not the ship to stand aside from.")
+    return "captain.stand_aside", "The deck is yours.", {"verb": "captain: stand aside", "level": 1}
 
 
 def _carry_on(ship: Any) -> tuple[str, str, dict[str, Any]]:

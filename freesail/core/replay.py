@@ -674,6 +674,8 @@ def build_world(
     # and not once the game is played on from it
     world.__dict__["_replaying"] = True
     left_out.begin(world, data)
+    begun = data.get("begun_with")  # none in a save from before: played by the rule it had
+    world.begun_with = int(begun) if begun is not None else None
     if data.get("crewed_settings"):  # set before the first input, in no input (carried fault 264)
         world.crewed_settings = dict(data["crewed_settings"])
     # where each station fell asleep where he stood in play, by the save's journals (package

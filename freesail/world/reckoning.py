@@ -4211,10 +4211,10 @@ class Navigation:
         """The master below for a piece of the day's working (the day's work, a time
         sight's, a lunar's clearing): True when he goes. Where he is the player's own
         person with the deck his (a vessel whose master commands, the player at her
-        prompt, no rules captain commanding her for him), no routine moves him: he works it
-        where he stands and the log says so (the lead's ruling of 2026-11-14 on package 115
-        D4 (c); the cold review's 5.3 item 6). A master who commands under a rules captain,
-        and every master who does not command, goes below as he always did."""
+        prompt, whether a rules captain commands her for him or not: carried fault 496), no
+        routine moves him: he works it where he stands and the log says so (the lead's ruling
+        of 2026-11-14 on package 115 D4 (c); the cold review's 5.3 item 6). Every master who
+        does not command goes below as he always did."""
         world = self.world
         if self._players_own(world):
             self.master.occupy(self.where_the_master_stands(), until, what)
@@ -4274,7 +4274,11 @@ class Navigation:
             and bool(getattr(captain, "commands", False))
             and not getattr(captain, "aside", False)
         )
-        return not handed
+        # the player's own person is moved by no routine, a rules captain commanding her for him
+        # or not (carried fault 496: at noon after a fight he was in the gunroom, unordered, and
+        # the enemy was refused him). A game of a save from before goes on by the rule it had
+        ours = person is not None and getattr(person, "mirror", None) is self.master
+        return not handed or (ours and getattr(world, "begun_with", None) is not None)
 
     def slate(self) -> tuple[str, dict[str, Any]]:
         """`work my reckoning` (package 40b; spec M6 §5): the master's slate since the

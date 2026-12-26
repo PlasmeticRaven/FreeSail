@@ -634,7 +634,35 @@ def _challenge_strangers(cap: Any, locker: S.Locker, p: Any, tick: int, near: bo
         return
 
 
-def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
+def told_on_deck(cap: Any) -> None:
+    """The reply to a private signal judged and told where her rules captain has not the deck: the
+    player has it, or a station (carried fault 495: a stranger's wrong answer was logged, and that
+    it was wrong was told only to the captain by the rules). The verdict alone, by the signal book
+    as he makes it; what he would do by it, the hands to quarters, the hail, the next nation's
+    signal, is not done over the head of whoever has her. A game of a save from before says it no
+    more than that build did, or its replay would part by the line (`World.begun_with`)."""
+    if getattr(_root_world(cap), "begun_with", None) is None:
+        return
+    locker = _locker(cap)
+    waiting = any(
+        isinstance(c, dict)
+        and k != "__succession__"
+        and not c.get("verdict")
+        and not c.get("closed")
+        for k, c in locker.challenges.items()
+    )
+    if not waiting:
+        return
+    from freesail.world.captains import Perception
+
+    _judge_challenges(
+        cap, locker, Perception.read(cap.world), int(cap.world.clock.tick), told_only=True
+    )
+
+
+def _judge_challenges(
+    cap: Any, locker: S.Locker, p: Any, tick: int, told_only: bool = False
+) -> None:
     """Each challenge awaiting its answer: the reply hoist flying from that ship judged
     against the table, or none after the wait; the stranger recognised by the verdict.
 
@@ -667,7 +695,8 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
         if judged_by is None:
             continue
         if c.get("verdict"):
-            _watch_open(cap, locker, p, c, sid, body, judged_by, light, tick)
+            if not told_only:
+                _watch_open(cap, locker, p, c, sid, body, judged_by, light, tick)
             continue
         if _hailed_right(cap, sid):
             # answered our hail rightly while the signal's clock ran (the lead's item 3)
@@ -695,7 +724,7 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
         verdict = S.judge_private(locker, judged_by, light, sid, reply, tick, wait)
         if verdict is None:
             continue
-        if verdict == "none" and c.get("queue"):
+        if verdict == "none" and c.get("queue") and not told_only:
             _next_in_succession(cap, locker, c, sid, light, tick, held)
             continue
         shown = body.nation_shown if hasattr(body, "nation_shown") else None
@@ -782,7 +811,7 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
         if doubt:
             data["doubt"] = True
         _record(cap, tick, "signal.private_judged", text, data)
-        if doubt:
+        if doubt and not told_only:
             _wary(cap, c, sid)
 
 

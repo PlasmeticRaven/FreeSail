@@ -574,10 +574,12 @@ class FarCaptain(Judgement):
             return
         if self.intent.kind == FREE:
             # a free intent (2026-10-26): no legs to lay, and a plan with none is a voyage
-            # done; she lies to where she is until her captain's station sails her
-            self.vessel.plan = [("lie_to", math.inf)]
+            # done; she lies to where she is until her captain's station sails her, and at her
+            # anchor where she lies at one (the tender in Brixham road, standard cases 2 to 6)
+            if not (self.vessel.plan and self.vessel.plan[0][0] == "anchor"):
+                self.vessel.plan = [("lie_to", math.inf)]
+                self.vessel.saved_plan = None
             self.vessel.cycle = False
-            self.vessel.saved_plan = None
             self.vessel.tack = 0.0
             self.planned = True
             return
@@ -814,7 +816,10 @@ class FarCaptain(Judgement):
             tries = int(self._business.get(WEIGH_TRIES, 0)) if weighed >= entered else 0
             wait = min(AT_ANCHOR_LEAST_S * 2**tries, AT_ANCHOR_MOST_S)
             clear = p.visibility not in ("a mile", "a cable")
-            if clear and p.daylight == "day" and p.tick - max(entered, weighed) >= wait:
+            # a free intent is none he sails by, and he has nowhere to weigh for: she lies there
+            # till she is told to weigh, by a signal, an order or her captain's station
+            bound = self.intent is None or self.intent.kind != FREE
+            if bound and clear and p.daylight == "day" and p.tick - max(entered, weighed) >= wait:
                 if self._weigh():
                     self._business[WEIGHED] = p.tick
                     self._business[WEIGH_TRIES] = tries + 1
@@ -1280,7 +1285,11 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
         return True
     was = vessel.state
     business = brain._business
-    if state in _DETOUR_STATES and was not in _DETOUR_STATES and not business.get(PASSAGE_HELD):
+    # at her anchor already, by a signal or as she was put there, what she goes on with is put by
+    # as she came to it, and her anchor is not put by over it (she weighed to her anchor again)
+    lying = state in ("at anchor", "in port") and vessel.plan[:1] and vessel.plan[0][0] == "anchor"
+    kept = business.get(PASSAGE_HELD) or (lying and vessel.saved_plan)
+    if state in _DETOUR_STATES and was not in _DETOUR_STATES and not kept:
         vessel.saved_plan = list(vessel.plan)
     if state in _PLAN_STATES:
         # package 75 (the review's mends): the passage held when she went engaging from a plan

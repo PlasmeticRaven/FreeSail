@@ -79,7 +79,9 @@ ship's motion are kept with it (spec M5 §4; `sea` above overrides either way).
                                      # with `intent:` her rules-based captain sails her; with
                                      # `free_intent:` (any words) a model at her captain's
                                      # station is told its goal, and the rules-based captain
-                                     # keeps her lying to (2026-10-27); `role:` the book her
+                                     # keeps her lying to (2026-10-27); `lies: at anchor`, with
+                                     # either or neither but `intent:`, puts her at her anchor
+                                     # where she is till she is told to weigh; `role:` the book her
                                      # captain sails by, one of her description's roles
                                      # (package 75: the merchant brig's merchant, packet or
                                      # indiaman), refused at the load in words otherwise
@@ -663,7 +665,13 @@ def load_scenario(path: str | Path) -> ScenarioFile:
         raise ScenarioError(
             f"{where}, ships: a list of {{id, description, name, nation, position, goal}}."
         )
-    from freesail.world.ships import DESCRIPTIONS, _role_of_spec, description, description_key
+    from freesail.world.ships import (
+        DESCRIPTIONS,
+        _role_of_spec,
+        description,
+        description_key,
+        said_at_anchor,
+    )
 
     for i, s in enumerate(ships_raw):
         if not isinstance(s, dict):
@@ -684,6 +692,10 @@ def load_scenario(path: str | Path) -> ScenarioFile:
                 raise ScenarioError(f"{where}, ships {i + 1}: {e}") from None
         if s.get("position") is None or not str(s.get("goal") or "").strip():
             raise ScenarioError(f"{where}, ships {i + 1}: a ship needs a position and a goal.")
+        try:
+            said_at_anchor(s)
+        except ValueError as e:
+            raise ScenarioError(f"{where}, ships {i + 1}: {e}.") from None
         # a free intent (2026-10-27): her goal in any words, for a model at her captain's
         # station; the rules-based captain does not sail by it
         if s.get("free_intent") is not None:
@@ -1014,6 +1026,7 @@ def begin(world: World, sf: ScenarioFile) -> int:
     for text in sf.orders:
         world.submit(text)
         n += 1
+    world.begun_with = len(world.inputs)  # what follows is the player's (carried fault 488)
     return n
 
 
