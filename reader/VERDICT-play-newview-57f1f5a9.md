@@ -73,7 +73,7 @@ What a player on such a machine does meet:
 ## For later (the same on the trunk 6caa97d2c)
 
 - In the launch the instruments say "you are on the quarterdeck; every reading is yours here", while `where am I` says "in the Amazon's launch".
-- Lying alongside the Raven in the launch, `come aboard` is refused: "You are aboard already, on the quarterdeck." (Seen on 57f1f5a9; not tried on the trunk.) `come alongside the Raven` does it.
+- Lying alongside the Raven in the launch, `come aboard` is refused: "You are aboard already, on the quarterdeck." (Seen on 57f1f5a9; not tried on the trunk.) From lying off, `come alongside the Raven` puts me aboard; I did not try it from alongside.
 
 ## Not played
 
