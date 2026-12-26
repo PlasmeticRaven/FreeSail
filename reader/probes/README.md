@@ -38,5 +38,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p37` | verdict 37: the view from where a person stands | `told.py`, the words of every sail and mark from the four places; `shots.py`, the pictures, and those 17d7f044 also draws; `nogl.py`, a browser with no WebGL2; `who.py`, an officer who goes to another ship, and the captain aloft and below |
 | `p39` | verdict 38: a convoy whose leader is gone in | `play.py`, the player as commodore takes the convoy in to Falmouth; `day.py` and `last.py`, the shipped days with a convoy, a save made and opened; `rev.py`, a leader who is not gone in; `replayed.py`, a set let go, saved, and loaded by every road |
 | `p40` | verdict 39: what the load says of a prize's old captain | `make.py`, games played and saved by an older build; `openit.py` and `who.py`, what is said and who has her as each is opened; `same2.py`, a prize with her old captain confined aboard, saved and opened, beside the game never saved |
+| `p41` | verdict 40: the lookouts' heights | `two.py`, every ship file by each road that gives the height; `sight.py`, a sail raised from four ships; `old.py`, an older save opened as a player opens it |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
