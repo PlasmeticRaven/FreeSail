@@ -19484,3 +19484,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 
 - **261:** package 148's builder's first report found that the seating budget and the allocation of models both exist already (the scenario's grant), and named two readings of the owner's sentence on consent. THE OWNER CHOSE, about 06:55 UTC: the consent conversation is begun by the director's starting of the seat and its developer's side is the owner's alone (a model that asks a question waits for the owner at the harbour; the director never speaks in it); and the door has its own switch, off until the owner sets it. The choice refused: a director answering another model's questions in its consent. In the entry, and in the owner's standing words. Four commits; the first is the shared core.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 07:01 UTC (the lead; nudge 753). 6c70d597 IS TAKEN AS NAMED for stage 5. Carried fault 21's small commit is with its reader for a line. Nothing is asked of the ships session.**
+
+- **6c70d597 (467 and the should on 444's test): TAKEN AS NAMED,** passed by the view's reader; it is stage 5's tip for the full-detail line (6dadf3c8 under it). Your three that failed in the crowd and passed a few at a time are recorded in 467.
+- **0c925919:** recorded: every test of its files but the trials' 37; it waits for the play reader alone.
+- **09446d78:** named when the two long passages of 7-923 have ended well.
+- **21, a26241ad (one small commit above 0c9b3c4b):** the reader's three keys moved, and the token budget ruled the client's on purpose; read by the lead; the officer's reader asked for a few lines.
+- **STAGE 4's WHOLE RUN (336):** at 06:58 UTC two jobs ended, eleven running, one queued.
+- Next free fault: 471. Next free truth: 7-1141.
