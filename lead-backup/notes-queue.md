@@ -4647,3 +4647,8 @@ NEXT NUDGE 799. NEXT FAULT 497.
 RULED (nudge 799, pushed): marks hash = ONE hash, ships', after H2; 138's builder second reader; first test = 152's gap.
 NEXT NUDGE 800. NEXT FAULT 497.
 OWNER's SHORT LIST (to write as a page when 134/chart/view answer): AGREED: H1-H5 (151); item 8, 488, 495+496+stand aside (ships); marks worked out (ships, after H2). CANDIDATES not begun: Captain/FarCaptain one judgement; where the player is kept 3x (138); station's place from several records (152, after H2); journal two names (138); kept in three marks (152, smoothing). OWNER DECIDES: pinned days by digest -> orders+events.
+== 26 Dec 10:51 UTC ==
+SHIPS NAMED f495685f (captain away 439/442 + S2 + strike scene; head of claude/ships-scratch-captain-away-9) FOR STAGE 6 in place of 2f556582: 1,091 slow ended, 1,090 passed, 1 xfail; push check 51930206007 (1 Linux green, 2 running). 138's YES on the scene (10:00) verified in transcript and passed on (nudge 800, pushed 3cf65f6c0). 152's gap CLOSED by ships' play on the join. THIRD HASH 9ea6774c6 on claude/ships-scratch-told-whoever (495, 496, stand aside; 7 files/188; check 51936736463), one above aa505e83; stat'ed by me.
+Triggers stamped 10:51: play reader trig_016CDJdPxi9wUdhqQxt9Wtj9; officer's reader trig_01XbvxKzgh9tUtzahCi6ULu5; 138 trig_01A9uuv7fn9b8FF7ywYt8smx (re-tip over f495685f; second reader of marks hash; 493 still asked).
+STAGE 6 CANDIDATES: f495685f (named) -> 138 re-tip over it; d37b9803; 151's f9293e62 joined + H1; places 8d12cb74a; 148's 49300e2c joined; 149's 1f51a212; 134's; ships' d5307c255, aa505e835, 9ea6774c6 when read+named.
+NEXT NUDGE 801. NEXT FAULT 497. TELL 152 with its next message: its gap closed by ships' play.
