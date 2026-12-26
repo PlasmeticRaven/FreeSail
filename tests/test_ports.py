@@ -2851,6 +2851,53 @@ def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the
     assert off < (0.5 if goes_in else 1.5), round(off, 2)
 
 
+def test_every_port_is_found_by_its_own_name_and_by_its_id_and_an_intent_reads_it_so():
+    """Carried fault 341: the article was struck off the words and not off the port's name,
+    so that `the Goletta, the road of Tunis` was the name of no port, and `the Road of
+    Hyeres` the chart's mark and not the port. Every port of the files, over the whole chart,
+    by its name and its id, however they are written, is itself and no other; and a voyage
+    written from its name, as the world's business writes one, is a voyage to the port."""
+    from freesail.world.captains import read_intent
+
+    w = make_world(
+        7,
+        SCHOONER,
+        Scenario(
+            start_time=datetime(1805, 6, 12, 10, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            position={"lat_deg": 49.5, "lon_deg": -5.5},
+            region="atlantic-east",  # every region of the chart
+            ports=sorted(PT.port_files()),
+            nation="britain",
+        ),
+    )
+    ports = list(w.ports.ports.values())
+    assert len(ports) == len(PT.port_files())
+    for port, other in zip(ports, [*ports[1:], ports[0]], strict=True):
+        bare = port.name.removeprefix("the ")
+        for words in (port.name, port.name.upper(), bare, port.id, port.id.replace("-", " ")):
+            assert w.ports.find(words) is port, (port.id, words)
+        for words in (bare, port.id):
+            assert w.ports.find(f"  the {words}") is port, (port.id, words)
+        for form in ("bound for {}", "run home to {}", "carry this letter to {}"):
+            assert read_intent(w, form.format(port.name)).destination == port.id
+        intent = read_intent(w, f"trade 40 tons of tin from {port.name} to {other.name}")
+        assert (intent.origin, intent.destination) == (port.id, other.id)
+    for name, pid in {
+        "the Goletta, the road of Tunis": "la-goletta",
+        "the Road of Hyeres": "hyeres",
+        "the Mole of Girgenti": "girgenti",
+        "the Havre": "le-havre",
+        "the Gulf of Palmas": "gulf-of-palmas",
+        "Le Havre": "le-havre",
+        "Port-Mahon": "port-mahon",
+    }.items():
+        assert w.ports.find(name) is w.ports.ports[pid]
+    for nobody in ("", "the", "...", "Nowhere, of no chart", "the road"):
+        assert w.ports.find(nobody) is None
+
+
 # The three outer roads of 127 that the chart has no mark for: places to wait under sail.
 # Gibraltar's lies in 151 fathoms and Tarifa's in 67; Ceuta's in 30, with 151 a mile and a half off,
 # where a captain counts it reached. With a mark there one who comes by night or on the wrong tide
