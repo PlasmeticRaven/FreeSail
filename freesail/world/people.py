@@ -1362,6 +1362,17 @@ class People:
         return words
 
     def _state_words(self, p: Person) -> str:
+        if p.aboard and p.home == self.hull_id and str(p.hull) != self.hull_id:
+            # one of her company who is in another hull (package 151, step 1; the squadron's game:
+            # Mr Murray "on the quarterdeck" of the Nimble while he stood in the San Josef, and
+            # every list, `say to`, `send for` and the director misled by it)
+            from freesail.world.movement import hull_of, is_boat_hull
+
+            other = hull_of(self.world, str(p.hull))
+            her = self._her_name(str(p.hull))
+            if other is not None and is_boat_hull(other):
+                return f"away in {her}"
+            return f"aboard {her}" + (f", {place_words(p.where)}" if other is not None else "")
         if not p.aboard and p.where == "shore":
             # ashore at his port, at one of its places (package 53; spec M7b §14)
             from freesail.world.movement import ashore_words
@@ -1512,7 +1523,46 @@ class People:
                 )
                 role += f" of {port.name}" if port is not None else ""
             out.append(f"{p.name}{role}: {self.state_words(p)}{self.keeping_words(p)}.")
+        for p in self.visitors():
+            # whoever is aboard her and not of her company (package 151, step 1: a visitor who
+            # held no station was in no list of his host's, and nobody could find him)
+            out.append(f"{self.visitor_words(p)}: {place_words(p.where)}.")
         return out
+
+    def visitors(self) -> list[Person]:
+        """The living persons in this hull now who are not of her company: visitors and
+        prisoners brought aboard, as the registry has them."""
+        return [
+            p
+            for p in self.registry.aboard(self.hull_id)
+            if p.home != self.hull_id and not getattr(p, "dead", False)
+        ]
+
+    def _her_name(self, hull_id: str) -> str:
+        """Another hull as this deck names her (`boats._called_hull`: a name it has had, else as
+        her lookout makes her out), with her article; a ship that is no more by the name kept of
+        her; "another ship" where there is neither."""
+        from freesail.world.boats import _called_hull, is_boat
+        from freesail.world.movement import bare_name, hull_name, hull_of, lost_ship
+
+        other = hull_of(self.world, hull_id)
+        if other is None:
+            lost = lost_ship(self.world, hull_id)
+            return f"the {lost['name']}" if lost is not None else "another ship"
+        if is_boat(other):
+            return hull_name(other)  # "the Nancy's jolly boat": named for her ship
+        mine = hull_of(self.world, self.hull_id)
+        if mine is None:
+            return f"the {bare_name(other)}"
+        said = str(_called_hull(self.world, mine, other))
+        return said if said.lower().startswith(("the ", "a ", "an ")) else f"the {said}"
+
+    def visitor_words(self, p: Person) -> str:
+        """'Mr Murray, lieutenant of the Nimble, a visitor aboard' (or 'a prisoner aboard')."""
+        role = f"{p.role} of " if p.role else "of "
+        held = getattr(p, "confined_to", "") or getattr(p, "liberty", ())
+        as_what = "a prisoner" if held else "a visitor"
+        return f"{p.name}, {role}{self._her_name(str(p.home))}, {as_what} aboard"
 
     def keeping_words(self, p: Person) -> str:
         """', a sealed packet in his keeping' (package 53b): the things a person keeps, as
@@ -1529,7 +1579,15 @@ class People:
     def where_is(self, words: str) -> dict[str, Any] | None:
         p = self.find(words)
         if p is None:
-            return None
+            v = self.find_aboard(words)  # one aboard her who is not of her company
+            if v is None:
+                return None
+            return v.to_dict() | {
+                "place": v.where,
+                "words": f"{self.visitor_words(v)}, {place_words(v.where)}",
+                "state": place_words(v.where),
+                "outline": "",
+            }
         return p.to_dict() | {
             "place": self.effective_place(p),
             "words": f"{p.name}, {self.state_words(p)}{self.keeping_words(p)}",
@@ -1611,7 +1669,9 @@ class People:
 
         p = self.find(words)
         if p is None:
-            names = ", ".join(x.name for x in self.all)
+            p = self.find_aboard(words)  # a visitor aboard her is hers to send for
+        if p is None:
+            names = ", ".join(x.name for x in [*self.all, *self.visitors()])
             raise OrderError(f"Nobody aboard answers to '{words}'; the people are {names}.")
         captain = self.captain
         if p is captain:
@@ -1628,6 +1688,14 @@ class People:
             raise OrderError("You are the captain; there is no sending for yourself.")
         if not p.aboard:
             raise OrderError(f"{p.name} is {place_words(p.where)}; he cannot be sent for.")
+        if str(p.hull) != self.hull_id:
+            # aboard another ship: said so, with the order that fetches him (he read as "on the
+            # quarterdeck already" of his own ship while he stood in another)
+            her = self._her_name(str(p.hull))
+            raise OrderError(
+                f"{p.name} is {self._state_words(p)}; he cannot be sent for from here. 'send "
+                f"the boat to {her} for {p.name}' fetches him."
+            )
         if p.sick:
             raise OrderError(f"{p.name} is sick in the sick berth; the surgeon has him.")
         if p.occupied:
