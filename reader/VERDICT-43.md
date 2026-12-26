@@ -47,3 +47,10 @@ The skip is meant for a boat manned by a station's order at its sample; `man_boa
 
 - Who should command, and the words, by your brief. An older build with this hash's save.
 - A boat manned by a rules' captain's own judgement: I found no such order in the captains' books or code (read).
+
+# ADDED: the delta 139ad663..5164012b: PASS
+
+- **M1 is closed.** The trunk's save of the consort's tow, made on 0335b5bfd: on 5164012b the same at the save and two minutes on, every log and place, by the checkpoint, the transcript and the acts. My longer scene in play is the trunk's to the last figure.
+- **(a) still holds.** A model's `go to the boat`, two stations in her either way about, and a save in the very second: the same by all three roads.
+- **The band is a catch, and the figure is the trunk's** (`pin.py`): on 0335b5bfd and here the boat lies on the pinned figure to its last digit. With the condition out she lies 4.5 and 7.2 bands off, and the test fails by its figure alone, the mark not asked for. The test's comment says the lost second moved her "some hundreds of times that"; it is four and a half and seven. A word to mend when the file is next open.
+- Ran: `test_boat_command`, `test_boat_hull`, `test_boat_towed`: 24 passed. `ruff` clean on the two files.
