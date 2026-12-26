@@ -3066,13 +3066,28 @@ class Captain(Judgement):
 
     def strike_state(self) -> None:
         """The colours struck (package 70; `combat.action.strike`): the machine enters
-        `struck`, whose book is empty and whose work is to lie to for her captor."""
+        `struck`, whose book is empty and whose work is to lie to for her captor. She lies to
+        whoever has the deck, as the line of it says: with the player's or a station's she sailed
+        on, and her captor chased her and never came up (standard case 13, in `first-action`)."""
         if self.state == "struck":
             return
         if self.active and self.commands:
             self._enter("struck")
-        else:
-            self.state = "struck"
+            return
+        self.state = "struck"
+        root = getattr(self.world, "parent", None) or self.world
+        if getattr(root, "begun_with", None) is not None:  # a save from before: as it was played
+            self._lie_to_struck()
+
+    def _lie_to_struck(self) -> None:
+        """Her colours down, she is hove to for her captor, once, where she is not lying already."""
+        manoeuvre = str(self.world.readings.value("manoeuvre_in_hand") or "")
+        lying = manoeuvre in ("hove to", "heaving to") or bool(
+            (getattr(self.world.ship, "extra", None) or {}).get("hove_to")
+        )
+        if not lying and not self._business.get("struck_lying_to"):
+            self._business["struck_lying_to"] = True
+            self.give("heave to", why="the colours struck")
 
     # -- an order over his head (spec M7b §3; package 62) ------------------------------
 
@@ -3522,13 +3537,7 @@ class Captain(Judgement):
             self._engage_now(Perception.read(world))
         elif state == "struck":
             # the colours down: she lies to for her captor (package 70; what follows is 74's)
-            manoeuvre = str(world.readings.value("manoeuvre_in_hand") or "")
-            lying = manoeuvre in ("hove to", "heaving to") or bool(
-                (getattr(world.ship, "extra", None) or {}).get("hove_to")
-            )
-            if not lying and not self._business.get("struck_lying_to"):
-                self._business["struck_lying_to"] = True
-                self.give("heave to", why="the colours struck")
+            self._lie_to_struck()
 
     # -- the doctrine's transitions: `Judgement` (the mixin shared with the far body) --
 

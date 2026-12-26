@@ -103,3 +103,28 @@ def test_a_game_of_a_save_from_before_goes_on_by_the_rules_it_had():
     w.run(7200 + 600 - w.clock.tick)
     assert w.people.effective_place(players_person(w)) == "gunroom"
     assert not _said(w, "master.works_here")
+
+
+def test_our_colours_struck_from_the_players_deck_she_lies_to_and_is_taken():
+    """Standard case 13 as the owner plays it: the guns cleared away at the start, and the colours
+    struck. "She lies to for the enemy" was said and she sailed on, the Renard chasing her for an
+    hour and a half and never up with her: she was hove to only where the rules captain had her."""
+    w = _begun(0)
+    for order in ("beat to quarters", "cast loose the guns", "fire as they bear"):
+        w.submit(order)
+    w.run(700)
+    assert w.captain.aside and w.own is w.__dict__["_own"]
+    assert "she lies to for" in w.submit("strike the colours").text
+    w.run(300)
+    assert w.readings.value("manoeuvre_in_hand") in ("hove to", "heaving to")
+    w.run(2100)
+    assert w.own is not w.__dict__["_own"], "she is not taken"
+
+
+def test_a_save_from_before_strikes_as_it_was_played():
+    w = _begun(60)
+    w.begun_with = None
+    w.captain.aside = True  # the player's hand, by the older rule given after five minutes
+    w.submit("strike the colours")
+    assert w.captain.state == "struck"
+    assert not [e for e in w.log if "the colours struck" in e.text and "heaving to" in e.text]

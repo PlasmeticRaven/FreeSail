@@ -20,6 +20,13 @@ the log says "... works the day's work where he stands."
 - The refusal of a reading not to be had where he is says how he comes to it: "to be had on deck or aloft;
   you are in the cabin: come on deck to have it."
 
+**Our colours struck from the player's deck** (met by truth 7-798 on the first five minutes' mend). "She lies
+to for the enemy" was said, and she was hove to only where the rules captain had her: with the deck the
+player's she sailed on, and in `first-action` the Renard chased her for an hour and a half and never came up.
+Older than the first five minutes' mend, which puts every player who gives an early order on that road. Now
+she is hove to whoever has her (`Captain._lie_to_struck`, one rule for both roads), and the player is aboard
+the Renard at 2160 s having struck at 900, at 3240 having struck at 1200, at 1360 having struck at 700.
+
 **`captain: stand aside`,** beside `captain: carry on`: "Mr Bowen stands aside at your order ...; the deck
 is yours". Refused in words where he stands aside already, or she has no intent.
 
@@ -30,5 +37,5 @@ its replay is the game it was (the officer's reader found the word alone without
 **Shared core:** `captains.py`, `signalling.py`, and beyond them `reckoning.py` (whose person is moved),
 `orders/__init__.py` (the word) and `orders/prompt.py` (the refusal's ending).
 
-**Tests:** `tests/test_told_whoever_has_the_deck.py`, seven; truth 7-373's words in `tests/test_knowledge.py` take the
-refusal's new ending.
+**Tests:** `tests/test_told_whoever_has_the_deck.py`, nine; truths 7-373's and 7-457's words (`tests/test_knowledge.py`,
+`tests/test_flags.py`) take the refusal's new ending.
