@@ -323,6 +323,24 @@ A stand-in client that declares tasks and one that does not, over stdio with a r
 
    How the game knows: the bridge has been given a turn (or the client has fetched the task that holds it), and no call has come for a minute. That is as true of a held call as of a task, so it serves a place that gives no tasks too.
 
+### 3.8 Placed for later (the lead, 26 December 2026)
+
+The probe's trial has ended (the ships session's, as the lead gave it; I have not seen the log). **The app's chat declares no tasks,** so the task form would bring it nothing, and by the pages an entry in the app's own file is given none in the Code tab either. No place the owner plays from today would use it. The design above stays for a client that declares tasks. The notice of 3.7, point 2, needs none and is built by itself.
+
+## Step 4: the long hold, in words
+
+What the trial measured: in the chat a held call was cut at 180.0 seconds, and a second later the app closed the door's program and started it again; the model made its next call by itself. In the Code tab a call was held for 300 seconds, to its end.
+
+Only `docs/agents/Harness.md` changes, in section 3:
+
+- **"How long a call is held", old:** "the harbour writes `"--wait", "50"` into every desktop entry it makes. **Why 50:** the desktop and Claude Code clients of the Western Islands run (October 2026) cut a tool call at sixty seconds whatever the progress notes say, and each cut cost the model its whole station brief again".
+- **New:** the same, but "unless its settings say another number"; **"Why 50 when nothing is set:** some clients cut a tool call at a minute", with that run as the example, in the past; and a pointer to the next paragraph.
+- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
+
+**No code.** The setting is there already (`doors.desktop.wait`), and the default stays 50, for clients that cut at a minute. No key of the app's is recommended: its timeout key was not tried. **Not tried either:** the bridge itself in the real app at 150 seconds, and a real cut met by the kept station.
+
+**The measure, as it stands in the app's chat.** By the figures a stand-by at 150 seconds is not cut, and a cut costs no station and no second brief. But the model is still woken every 150 seconds, where the measure asks that it not be woken till something comes. In the Code tab hours look possible by the pages, and 300 seconds have been shown.
+
 ## The join of step 2 with the ships session's merged tip (312261d2)
 
 **One conflict of text,** in `harness.py`, at the end of `reseat` and the head of `_reseat_now`. Both sides' lines stand whole: mine adds an argument (the captain has the ship), theirs the station's going home with its person and the journal of whoever has it now.
@@ -490,7 +508,7 @@ Six conflicts, all in `harness.py` at that act and settled so; the trunk brought
 
 ### The runs before the name
 
-On Linux with Python 3.11. The commit named is `d046eeee` with this part of the report added, and nothing else.
+On Linux with Python 3.11. The commit named is `d046eeee` with words added to this report and to `docs/agents/Harness.md` (step 4), and nothing else.
 
 | What | On | Result |
 |---|---|---|
