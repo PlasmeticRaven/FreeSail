@@ -4172,3 +4172,12 @@ Nudge 700 pushed. NEXT NUDGE 701. NEXT FREE FAULT 442.
 Door's reader VERDICT-36 PASS on 059b89f2; its second round (148's 7f4d0d13) in hand. Chart told 01:18 (Girgenti must; spithead book notice). 148/138 corrected 01:18 (419 = 907a22c6 on trunk).
 MY SLIPS this hour: e4c975a3 called "the lookout's" to the owner (it is the chart's 352, 26 ports' marks) - corrected to owner 01:19; masthead word misfiled under 352 -> moved to 356.
 Run 334 (trial-7): Linux shard 2 was still running at 01:01; read it when ended (not needed for any gate).
+
+== 26 Dec 01:25 UTC ==
+CHART answered 01:20 (received 01:24): no reason against the spithead.orders mend; CONDITION: the new standing order holds only SHORT of the mark (bound e.g. "and the distance to Spithead is over 2.8 miles"; do not widen the half mile: No Man's Land sand 2.0-2.6 fm from 0.57 mile SW of the mark, she draws 2.5); sent to 134 by the chart too; MADE MINE to 134 (trigger stamped 01:27). Girgenti taken as ruled; fourth patch waits for the reader's verdict on the 22 roads; play reader's should = THE SENTENCE (San Fiorenzo only left). Known truths --slow on sweep tree 03b5c405 running since 00:53 (924 tests, 293 slow), no failure so far.
+TO RECORD in nudge 701: the above into 313's and 352's entries.
+
+== 26 Dec 01:29 UTC ==
+Nudge 701 pushed. NEXT NUDGE 702. NEXT FREE FAULT 443. 442 = GRAVE: a stand-in obeys old signals (ships; built 2c27d150 one commit above f6bc02c7 on claude/ships-scratch-captain-away-2; check 51877423878; NOT NAMED: wide run + known truths --slow first). Asked: (a) late readers by right (asleep/far/prize); (b) signals with no flying state; (c) known truths count. Reader: officer's reader with 439 (brief when named). 138 merges it into its line when named (TELL 138). NO PLAY COPY until 433+must, 434, 437, 438, 439, 442 merged.
+Ships PASS on 4bcec5c3 (purse 6,000 kept; owner's 127: 112 open as played; 5 ships of 4 saves uncommanded now commanded). Officer's reader still to report on f6bc02c7, d2e75909, 4bcec5c3.
+134 told 01:27: the order holds only short of the mark (chart's condition).
