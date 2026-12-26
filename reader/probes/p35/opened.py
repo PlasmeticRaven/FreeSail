@@ -8,7 +8,7 @@ from freesail.api.session import ship_factory
 def dig(w): return "".join(h.log.digest()[:4] for _, h in sorted(w.hulls.items())), (*K.settings(w)[:2], K.stationed_always(w))
 for p in sorted(Path(sys.argv[1]).glob("*.json")):
     for ck in (True, False):
-        for f in ([], ["--crewed-cap", "0"]):
+        for f in ([], ["--crewed-cap", "0"], ["--crewed-range", "2"], ["--crewed-stationed", "always"]):
             d = Path(tempfile.mkdtemp()); q = d / p.name; shutil.copy(p, q)
             c = p.with_name(p.stem + ".checkpoint")
             if ck and c.exists(): shutil.copy(c, d / c.name)
