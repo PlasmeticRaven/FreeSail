@@ -1,4 +1,4 @@
-# Carried fault 374: a captain who stops where his cable cannot reach, and 413: a heave-to that waits for the lead
+# Carried fault 374: a captain who stops where his cable cannot reach, with 413 and 147: orders that wait for the lead
 
 Found by the chart's reader on 25 December 2026, with the marks of sixteen outer roads (package 147, carried fault 369). Built by package 134's builder, laid on carried faults 221, 372 and 313.
 
@@ -8,7 +8,7 @@ Found by the chart's reader on 25 December 2026, with the marks of sixteen outer
 - **It is not only the new marks.** The trunk has it today at roads it already marks: off Orotava, by night, a schooner ordered her anchor 201 times in five hours and was refused every time.
 - **The mend.** He asks whether there is ground for her where he is, by the water as he knows it: the last cast of the lead, or the chart at his own account. If there is, he anchors. If not, he stands on for the road itself and anchors over the first ground that serves. Come up with the road and still without ground, he lies to, and looks again every glass.
 - **Near the land he takes her way off first.** With the shore close ahead of him he lies to before he anchors, and over the deep he stands on no nearer the shore than she needs to lose her way. Without this the guard left two runs of twelve off La Palma worse than the trunk; with it none is (section 3a).
-- **Refused short of the place, he stands on for it,** and a cast of his own that waits for hands never holds her lying to. The chart session's 42 captains found both (section 3c).
+- **Refused short of the place, he stands on for it.** And an order of his to fill away, or to put her about for the land, no longer waits behind a cast of his own that has no hands (carried fault 147). The chart session's 42 captains found both (section 3c).
 - **An order to heave to waits for no cast of the lead** (carried fault 413), as an order to anchor does not since 313 (section 3b).
 - **He is never told the true depth.** As first pushed, the guard asked the forecastle for it every minute. That was a road to the world's truth and is taken out (section 2a answers the lead's question).
 - **It holds by that question, at every port, and by no list.** The anchorage itself is asked like the roads: there he ordered his anchor in the deep once, was refused, and gave no order more (section 3a).
@@ -168,7 +168,7 @@ The rule above orders "heave to" with the shore close ahead, and the order waite
 
 - **The mend.** `heave_to` is one more name where the casts are let be for an anchoring (`LETS_CASTS_BE`, in `freesail/evolutions/runner.py`). The log says "Belayed heaving the lead: the hands are wanted to heave to."
 - **A station that stands by for the cast** is told and woken, as for the anchor (`cast_let_be`, in `freesail/api/readings.py`; it was `let_be_for_the_anchor`).
-- **Not a tack and not a wear:** a captain who sounds as he comes about would lose every cast. And a heave-to that waits for sail being set waits still.
+- **Not a tack and not a wear, in this commit.** The owner has answered since that they too go ahead of the lead (section 3c, at the end). A heave-to that waits for sail being set waits still.
 - **Off Falmouth at four knots,** the lead just ordered: the frigate and the schooner began to heave to 87 seconds after the order. Now it is in the next second.
 - **Off La Palma,** the twelve runs of section 3a and the four with the wind near north were sailed again with both rules and without 413. In six of the sixteen a heave-to waited behind a cast, seven times in all, for 14 to 87 seconds; at five knots she runs two hundred and forty yards in the longest. In none had she struck before the heave-to was begun, and the runs that take the ground are the same six with 413 and without. So it is not 413 that keeps her off here. It takes away a wait that could put her ashore, and it is no more than that.
 - **What becomes of the cast, for a player:** order the lead and then "heave to", and the lead is put away. The log says so. Order it again when she lies to.
@@ -178,7 +178,7 @@ The lead put this cost to the owner, whose word on 25 December is: "Yes, a heave
 
 ## 3c. The chart session's 42 captains, and two runs that were worse
 
-The chart session has a list of 42 captains of a merchant brig, bound in to fourteen ports in twelve knots of wind, each sailed for six hours or till she takes the ground. On the guard as it was joined with 404 (d4cff521) two took the ground that had not on the trunk. Both are mended here, each by a rule of the captain's own.
+The chart session has a list of 42 captains of a merchant brig, bound in to fourteen ports in twelve knots of wind, each sailed for six hours or till she takes the ground. On the guard as it was joined with 404 (d4cff521) two took the ground that had not on the trunk. Both are mended here: the first in the guard itself, the second as carried fault 147, in a commit of its own.
 
 **Ceuta, the brig, wind 119°, no sail set and four knots of way.** His chart gave him ground a mile short of the road, and he ordered his anchor. The forecastle refused it: a hundred and twelve fathoms. He hove to there and then, though the road lay before him. The heave-to wants the sails set and the yards braced, and with six or seven men to a watch it was eighteen minutes before she was hove to; she sailed ashore at five knots, thirty-nine minutes from the start.
 
@@ -187,8 +187,10 @@ The chart session has a list of 42 captains of a merchant brig, bound in to four
 
 **Scilla, the brig, wind 233°.** She lies to off the road, and he orders the deep-sea lead to find ground. There are three hands to spare, and the cast is never begun. Six minutes later a fix puts his account right and he orders her filled away. That order waits behind the cast, and the cast waits for hands: she drives ashore in thirty-four minutes.
 
-- **The mend:** he calls off his own cast, if it still waits for hands, before he fills away (`_fills_away`). A cast that is begun is let end, and a cast that another ordered is not his to call off.
-- **It is not enough for this one ship.** Saved from that, she beats for an hour and a half more. Then the same thing befalls her in a rule that is the trunk's: on a long leg he orders the deep-sea lead every hour (package 58b), it waits for hands, and a minute later the land is right ahead at seven cables and his order to put her about waits behind the cast. She strikes. The commit above this one has him call off his cast there too. The trunk's own captain does not come to that place: his account is out, and he steers away from the port.
+- **It befalls her a second time.** Saved from that, she beats for an hour and a half more. On a long leg a captain orders the deep-sea lead every hour (package 58b). It waits for hands; a minute later the land is right ahead at seven cables, and his order to put her about waits behind the cast. She strikes. That rule is the trunk's. The trunk's own captain does not come to that place, for his account is out and he steers away from the port.
+- **The mend (carried fault 147):** he calls off his own cast of the deep-sea lead, if it still waits for hands, before he fills away and before he puts her about for the land or a danger (`_leaves_his_cast`). A cast that is begun is let end, and a cast that another ordered is not his to call off. The log says it: "belaying heaving the deep sea lead (the land, right ahead, bearing SE by S, seven cables)".
+- **A third place had the same fault,** found by reading. Brought to for a cast on a long leg, he gives it a quarter of an hour and then fills away, and that order waited behind the cast that never came. It is mended by the same line. The log said "the cast had" there, and says now that there was none.
+- **What the owner has answered** is wider: a tack or a wear goes ahead of any cast of the lead, whoever orders it (26 December, "As proposed"). That is a rule of the hands' work and not of the captain, and is a commit of its own after this.
 
 @@CAP42
 
@@ -216,8 +218,8 @@ Gibraltar's and Tarifa's outer roads, as the chart had them at 2981e981, and Ceu
 | What the forecastle tells him he lays his chart right by | cannot be asked of him |
 | Refused short of the anchorage he stands on for it; with the shore too close, or come up with it, he heaves to; lying to already, he lies to for another glass | cannot be asked of him |
 | Ceuta, the brig: refused a mile short of the road she is not hove to there; she anchors in the road and is there an hour later | fails: his order is refused nineteen times |
-| A cast of his that waits for hands is called off when he fills away; another's is not, and the work at the sails goes on | cannot be asked of him |
-| The same when he puts her about for the land (the commit above) | cannot be asked of him |
+| 147: a cast of his that waits for hands is called off when he fills away; another's is not, and the work at the sails goes on | cannot be asked of him |
+| 147: the same when he puts her about for the land, and when she was brought to for a cast and gets none | cannot be asked of him |
 | In fog off La Palma, his account four cables nearer the shore than she is: refused once, he lies to and sounds, and the lead finds him ground | fails: ordered and refused again and again, "at anchor" as she sails |
 
 The second was red when it was first run with 413 under the guard, on 25 December at 21:54: until then it had been run with the guard alone and with the way-off rule, and not with 413. With 413 the heave-to waits for no cast, so she lies to a little farther out, and ground comes under her twelve minutes later, in the second glass and not in the first. The test had asked that he anchor before the first glass was out. It now asks what its words said: that no minute with ground under her goes by before the order, and that the order comes within the glass then running and not at its end. A captain who looks for ground only at the end of a glass fails it.
@@ -242,11 +244,11 @@ The second was red when it was first run with 413 under the guard, on 25 Decembe
 
 The trunk's captain fails all three, before and now.
 
-In the first three, and in those at La Palma, his state is tried at every minute, and is never "at anchor" or "in port" while nothing holds the ground. Each part of the guard is being taken out in turn, 54 breakages, and what each does to the tests is written here when they have ended.
+In the first three, and in those at La Palma, his state is tried at every minute, and is never "at anchor" or "in port" while nothing holds the ground. @@MUT
 
 ## 6. The shipped days
 
-**Being sailed when this page was pushed,** old beside new, and written in here when they have ended: the days that move, and in how many a captain is "at anchor" by his state on the trunk while nothing holds his ship.
+@@DAYS
 
 ## 7. The pins that moved
 
@@ -289,13 +291,24 @@ The court goes by the prize lying in the port and not by that mark. In every run
 
 ## 10. The checks
 
-On the commit of 26 December ("he knows the ground by chart and lead, not by the true depth"), which stands above the three of 25 December:
+On the commit named (beb32bf4a), 26 December:
 
-- **`tests/test_captains.py`, whole, with its slow tests,** and `tests/test_road_too_deep.py` the same: 70 passed. The test that went red on 75929e35, `test_nothing_in_captains_reads_the_worlds_truth_by_any_road`, is among them.
-- **The files beside them,** with their slow tests (`test_anchor_first`, `test_prize_home`, `test_company_left_asleep`, `test_ports`, `test_crews`, `test_captain_trials`, `test_brains`): 289 passed, the pinned trial of section 7 among them.
-- **The guards that read the whole tree:** 38 passed, on the join with 404 (d4cff521).
-- **The saves** of section 2: twenty, all the same, on d4cff521.
+- **`tests/test_captains.py` and `tests/test_road_too_deep.py`,** whole, with their slow tests: 76 passed. `test_nothing_in_captains_reads_the_worlds_truth_by_any_road`, which went red on 75929e35, is among them.
+- **The slow tests of the captains' other files:** @@SLOW
+- **The guards that read the whole tree:** @@GUARDS
+- **The trials with models** (`tests/test_trials_144.py`, with its slow tests): @@TRIALS
+- **The fast tier:** @@CHECK
+- **The breakages:** section 5.
+- **The shipped days:** section 6.
+- **The runs** of section 2a (thick weather), section 3 (the roads), section 3a (La Palma) and section 3c (the 42 captains) @@RUNS
 - **Lint:** clean.
-- **The runs of sections 2a, 3 and 3a** were sailed on this commit's code.
 
-**Not yet run when this page was pushed,** and to be run before the hash is named: the breakages, the shipped days, the chart session's 42 captains, `tests/test_trials_144.py` with its slow tests, and the whole of `tests/test_known_truths.py` with its slow tests (the lead's rule of 26 December). **Not to be run here:** Windows.
+On d4cff521, before the two mends of section 3c, neither of which writes anything new in a save but the mark of his own cast:
+
+- **The saves** of section 2: twenty, all the same.
+
+On 803fc6a7, before the join with 404:
+
+- **The files beside its own,** with their slow tests (`test_anchor_first`, `test_prize_home`, `test_company_left_asleep`, `test_ports`, `test_crews`, `test_captain_trials`, `test_brains`): 289 passed, the pinned trial of section 7 among them.
+
+**Not run here:** `tests/test_known_truths.py` with its slow tests, two hours for one hash, which rides the whole run of the stage (the lead's rule 9, as amended on 26 December). **Not run:** Windows.

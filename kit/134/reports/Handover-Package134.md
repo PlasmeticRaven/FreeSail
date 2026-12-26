@@ -17,9 +17,10 @@ All begin `claude/pkg-134`. "Named" means reported to the lead as ready.
 | `-waking` | 0d43046d | 315 and 341: ships asleep and awake, names that no longer stop the game. Joined there with the chart session's mend | Named and taken into the lead's stages |
 | `-prize` | 70e94d2b | 221 and 372: a prize goes home by herself, her court sits and her captor is paid | All of it is in `-anchor`. Push nothing more here |
 | `-inport` | b6114b25 | 170's guards: no plan is sailed across the land, and a ship near her port finds her way in. 282 with it, which has since gone into `-anchor` | Pushed. @@GUARDS |
-| `-anchor` | 854cb795 | **The one hash:** 315, 341, 282, the prize (221, 372), 313, "gone in", over the trunk's 7e5ae56e, with the ships session's 29c4e423. Named 25 December, 22:19, as bac12d8e, and cut into the third stage. Whole run 334 went red there by four known truths, all by 313, so the third stage goes on without it. Mended above in one commit: the frigate's book from the Downs to Spithead, and the merchant passage's pins measured again | Named 26 December, 06:11, and taken in bac12d8e's place, 06:14, for the fifth stage |
-| `-company395` | 49498654, and its report above it | 395: a far ship out of her set is not lost from the sea. 404 above it: a convoy is let go when her commodore is done with the sea. Joined with the one hash | @@STATE395 |
-| `-road374` | 803fc6a7, and its report above it | 374: a captain asks before he orders his anchor, with the chart's three marks. In four commits: the guard, 413 (a heave-to goes before the lead), the way-off rule, and the must of 23:27 (he knows the ground by chart and lead). Laid on the one above and on the chart session's 52b30ddd | @@GUARDSTATE |
+| `-anchor` | 854cb795 | **The one hash:** 315, 341, 282, the prize (221, 372), 313, "gone in", over the trunk's 7e5ae56e, with the ships session's 29c4e423. Named 25 December, 22:19, as bac12d8e, and cut into the third stage. Whole run 334 went red there by four known truths, all by 313, so the third stage goes on without it. Mended above in one commit: the frigate's book from the Downs to Spithead, and the merchant passage's pins measured again | Named 26 December, 06:11, and taken in bac12d8e's place, 06:14, for the fifth stage. Its push check (51906126305) is green: 13,577 passed, 144 skipped, one expected failure |
+| `-company395` | b99d9011, and its report above it | 395: a far ship out of her set is not lost from the sea. 404 above it: a convoy is let go when her commodore is done with the sea. Joined with the one hash, and package 128's test of the retaking has its scene laid anew | @@STATE395 |
+| `-road374` | beb32bf4a, and its report above it | 374: a captain asks before he orders his anchor, with the chart's three marks. In six commits: the guard, 413 (a heave-to goes before the lead), the way-off rule, the must of 23:27 (he knows the ground by chart and lead), refused short of the road he stands on for it, and the first part of 147 (he calls off a cast of his own that has no hands). Laid on the one above and on the chart session's 52b30ddd | @@GUARDSTATE |
+| @@TACK147 | | 147, the wider mend: any order to tack or to wear goes ahead of a cast of the lead. Laid on the guard | |
 | `-reach` | bb1a8c82 | 330 and 354: a danger reaches as far as its own size | Pushed. @@REACH |
 | `-track` | @@TRACKTIP | 344 and 349, part (i): the ways out of port. Laid on the guard | @@TRACK |
 | `-design` | (this page's branch) | The rulings, the design pages, this page | Documents only |
@@ -42,28 +43,29 @@ The branches stand on one another: 404 on `-anchor`, the guard on 404, part (i) 
 2. **The one hash's must,** 854cb795 above bac12d8e. Its readers were done with bac12d8e; the known truths were not, and nobody had run them. Taken by the lead on 26 December, 06:14, and in the fifth stage, whose whole run is its Windows. The merchant passage's pins wait to be passed by the ships session. The Fortitude's loss in `dispatches-falmouth` is 370's and is not held against it; the pace it uncovered is 450, the ships session's.
 3. **395, grave,** a far ship who leaves her set by any road is gone from the sea; **and 404,** a convoy whose commodore is done with the sea sails on for ever. @@NOW395
 4. **374's guard, with three marks** (Gibraltar, Tarifa, Ceuta). Two readers. @@GUARD374
-5. **Part (i), 344 with 349:** the way out of a port. Two readers. @@PARTI
-6. **The web pages (358) and the measuring scripts** ride the lead's first combined stage. Nothing is owed on them but what a reader finds.
+5. **147, the wider mend,** by the owner's answer of 26 December: an order to tack or to wear goes ahead of a cast of the lead, and the cast is dropped and said to be dropped. A small hash of its own above the guard. The wait behind the bracing of the yards is not in it.
+6. **Part (i), 344 with 349:** the way out of a port. Two readers. @@PARTI
+7. **The web pages (358) and the measuring scripts** ride the lead's first combined stage. Nothing is owed on them but what a reader finds.
 
 ### After gate 8b, or when the lead calls for it
 
-7. **370, a hash of its own, two readers, a whole run.** Any ship, awake or asleep, bound in or out: a plan laid afresh begins with the first mark still before her.
+8. **370, a hash of its own, two readers, a whole run.** Any ship, awake or asleep, bound in or out: a plan laid afresh begins with the first mark still before her.
    - *The lead's one rule:* where her way is known it is kept, from the captain to the sleeping ship and back; where it is not known, the plan begins with the first mark still before her. Each half built once.
    - *Half is built.* `Planner.joining_the_track` (asked for a prize let go, and for the way out where a file gives a figure) is the rule where her way is not known. The far body of a ship let go is handed her captain's marks once, at the falling asleep, if he is steering by them (`Captain.marks_he_steers_by`) and the line to the next is clear of the land. 370 widens both to every ship. Do not lay a second rule beside them.
    - *My sketch.* In `legs_for`, join the approach where she is nearer than its first mark. On going to sleep, hand over `marks_he_steers_by()` for every ship, with the same question of the land. Awake, a captain back from a chase, or whose station a model has given up, takes up his old marks wherever she has got to: the same rule cures him. On waking, find the sleeper's next mark among the captain's new legs by its place.
    - *The lead's measure, all five:* at anchor in the outer road with a trader bound in, four winds and three ports of different shapes, woken at four miles; put to sleep inside the track and woken, twice over; the brig at sea who had passed her first mark; a ship who has passed no mark lays the track as today; a trunk save with a ship half-way up a track. And the count of days, old beside new, one line each.
    - *Try here too:* a ship that wakes or sleeps in the channel of a port with a figure (part (i)'s reader asked).
-8. **The reach** (330, 354): bb1a8c82 is green, and its nine days are in. @@REACHLEFT Two readers. It moves the gale trial's pin, f124558b58d8c6d5 to 42250baab0efbaf0, by one new field and by no line of the log; the pin is ours to move. If its hash moves, tell the chart session.
-9. **316 with 364,** by the seven shipped days that have a ship asleep at noon.
-10. **360,** a commit of its own above the reach. It changes nine ports.
-11. **The guards** (170's near-port part): the end of their gate, their report's last paragraph, then named, two readers.
-12. **The design note** `Design-ComeToHerAnchor.md` (357, 359, 367, 371, and 374 beside them) goes to the lead for the owner. Two commits after the ruling, and none before. Beside it, not in it: a frigate told to blockade Gibraltar or Tarifa was 12 and 21 miles off her station after eight hours (the chart's reader). The Strait's stream is enough to do it. Whether a captain on a station stems it is ours to ask.
-13. **312:** four days for Brest old beside new, its slow truth, its report. Two readers. It changes the same three places as 374's guard: lay it above that.
-14. **317,** one line, with the 49 days old and new. Then the course rounded to a whole point, which moves the weighing at 75 ports.
-15. **The pilot's berth with 347's words:** one reader, and one who plays it. The leave for 347 is for the pilot's words alone.
-16. **The rest as it stood:** the mays under 240, 221 and 341; 350 and 351 when they are placed. Last, the errand (163, 177) and 183.
+9. **The reach** (330, 354): bb1a8c82 is green, and its nine days are in. @@REACHLEFT Two readers. It moves the gale trial's pin, f124558b58d8c6d5 to 42250baab0efbaf0, by one new field and by no line of the log; the pin is ours to move. If its hash moves, tell the chart session.
+10. **316 with 364,** by the seven shipped days that have a ship asleep at noon.
+11. **360,** a commit of its own above the reach. It changes nine ports.
+12. **The guards** (170's near-port part): the end of their gate, their report's last paragraph, then named, two readers.
+13. **The design note** `Design-ComeToHerAnchor.md` (357, 359, 367, 371, and 374 beside them) goes to the lead for the owner. Two commits after the ruling, and none before. Beside it, not in it: a frigate told to blockade Gibraltar or Tarifa was 12 and 21 miles off her station after eight hours (the chart's reader). The Strait's stream is enough to do it. Whether a captain on a station stems it is ours to ask.
+14. **312:** four days for Brest old beside new, its slow truth, its report. Two readers. It changes the same three places as 374's guard: lay it above that.
+15. **317,** one line, with the 49 days old and new. Then the course rounded to a whole point, which moves the weighing at 75 ports.
+16. **The pilot's berth with 347's words:** one reader, and one who plays it. The leave for 347 is for the pilot's words alone.
+17. **The rest as it stood:** the mays under 240, 221 and 341; 350 and 351 when they are placed. Last, the errand (163, 177) and 183.
 
-**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 147, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 235 (a consort who is no prize, aground after her leader anchors), 405, 407, 412 and 435, which are for later; nor 414 to 418, which are placed elsewhere; nor 436, which is judged with the design note. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
+**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 235 (a consort who is no prize, aground after her leader anchors), 405, 407, 412 and 435, which are for later; nor 414 to 418, which are placed elsewhere; nor 436, which is judged with the design note. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
 
 ## 3. How a captain works, in the code
 
@@ -148,6 +150,9 @@ What took longest to learn. Files are under `freesail/`.
 
 42. **A list of tests drawn up by file names misses the scene that has moved.** 404 changed what becomes of a ship whose leader is gone. I found two tests that stood on it in package 75's file, named eighteen files more by their titles, and left out the one that has the same scene in package 128's. The push check found it. Search the tests for the state that your change touches (here a captor struck from the sea, `.done = True`) and run every file that has it, with the slow ones.
 
+43. **Order waits behind order, and a cast that has no hands holds all of them.** Each way of the deck that a captain takes (to anchor, to heave to, to fill away, to put about) waited in turn behind a cast of the lead that was never begun, and each was found by a ship lost. When one order is let go first, ask it of every other that he gives.
+44. **The log of a day shows the player's ship.** The comparer of the shipped days reads her log and the ships in full detail. A mend for far ships moves them and it says "the same". `far404.py` writes every ship down, asleep or awake.
+
 ## 6. Reporting
 
 The lead is told by message, and reads one of a page or less. Lead with the hash and the word REPORTED when naming. Say what was not run. Check every figure in the message against the file it came from before sending: a wrong one has had to be taken back twice.
@@ -225,6 +230,9 @@ By fault. A quotation is the lead's own words; the rest is my summary of a longe
 | 441, two runs worse in time in the Strait | The frigate for Tarifa and the schooner for Ceuta, with the guard in. For later, not built | 26 December, 01:06 |
 | The guard's three Strait tests | Mended tests, so both readers of the guard read them: the ships session and one cloud reader. Section 5 of its report says what each caught before and catches now | 26 December, 01:06 |
 | The third stage | Cut again without our piece. Ours goes in the stage after. "YOU NEED NOT MERGE THE TRUNK IN TO NAME: name on what your line stands on now." The lead makes the trial merge, and asks for a join only if one is wanted | 26 December, 01:06 |
+| 147, a turn that waits for the lead | The owner, asked whether an order to tack or to wear should go ahead of a cast of the lead: "As proposed." The captain's own line (he calls off his own waiting cast when he puts her about, and when he fills away) stands in the guard's line of commits. The rule for every such order is "a small hash of its own AFTER your three". "The wait behind the bracing of the yards is a second matter and is not settled by it." | 26 December, 08:17 |
+| The 42 captains | "no ship of the 42 worse off than the trunk has her; sail all 42 on the final code with the trunk's own 42 beside them" | 26 December, 08:17 |
+| 404's naming | A push check still queued is stood in for by the stage's whole run: name it and say so. Say too, of the twelve days with a set, whether any ship far off lies elsewhere under 854cb795 than on the trunk | 26 December, 08:17 |
 | 435, a prize beating home with the wind nearly ahead | She gains nothing. With passage-finding for far ships. Not built | 22:28 |
 | 436, aground by night before any order to anchor | A schooner with a fair wind at Messina and at Santa Cruz de Tenerife, the same on the trunk. With the design note, where it is written down. Not built | 22:28 |
 | A prize whose captain is held and stood in for | Sailed with the guard's line, as asked: her court sits and pays all the same, and she is marked arrived when her captain has her back. Section 9 of the guard's report. Nothing built | 22:28 |

@@ -77,8 +77,8 @@ Each name ends with the commit it applies to.
 | `pilot_berth_and_fault347_on_bb1a8c82.patch` | Two commits: the pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on the reach. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
-| `fault313_the_must_on_6b11dff6.patch` | The one hash's must: the frigate's book and the merchant's pins. Kept here only till it is pushed on `claude/pkg-134-anchor`. |
-| `part1_344_on_374.patch` | Part (i) with its two readers' mends, on the guard's 803fc6a7. It goes on the guard's join with 404 as it is. `G344p.sh` is its gate. |
+| `part1_0695a345_on_beb32bf4.patch` | Part (i) with its two readers' mends, on the guard's tip beb32bf4a. `G344p.sh` is its gate; not yet run on this tip. |
+| `fault147_a_turn_before_the_lead_on_beb32bf4.patch` | 147, the wider mend: a tack or a wear goes ahead of a cast of the lead. On the guard's tip. `W2.sh` and `M4.sh` are its gate; not yet run. |
 
 No longer here, for they are on branches of their own: the reach (330, 354) on `claude/pkg-134-reach`; the prize, 313 and the one hash on `claude/pkg-134-anchor`; 395 with 404 on `claude/pkg-134-company395`; the guard of 374 with 413 on `claude/pkg-134-road374`.
 

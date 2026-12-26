@@ -1,6 +1,6 @@
 """Fault 374: each part of the guard taken out in turn, in a copy of the tree, and which tests fail."""
 import os, subprocess, sys, shutil
-S = "/scratch"
+S = "/tmp/claude-0/s/216819874483/scratchpad"
 T, M = f"{S}/top", f"{S}/m374b"
 P = "freesail/world/captains.py"; B = "freesail/world/brains.py"
 src = {f: open(f"{T}/{f}").read() for f in (P, B)}  # and the new parts of the must's mend
@@ -61,6 +61,7 @@ MUT = [
  ("a cast that waits keeps her lying to", P, '        self._leaves_his_cast(why)\n        self.give("fill away", why=why)', '        self.give("fill away", why=why)'),
  ("he calls off anybody's cast", P, '        if not self._business.pop("his_cast", False):\n            return\n', ''),
  ("a cast that waits keeps her from going about", P, '        self._leaves_his_cast(f"{what}{by}")\n', ''),
+ ("brought to for a cast that gets no hands, she waits for it", P, 'self._fills_away("the cast had" if had else "no cast in a quarter of an hour")', 'self.give("fill away", why="the cast had" if had else "no cast in a quarter of an hour")'),
  ("every mark has ground for a prize", P, 'return pricked is None or pricked[0] <=', 'return True or pricked[0] <='),
 ]
 for n, (name, f, a, b) in enumerate(MUT):
@@ -68,7 +69,7 @@ for n, (name, f, a, b) in enumerate(MUT):
 if len(sys.argv) > 1 and sys.argv[1] == "check": sys.exit(print(len(MUT), "ready"))
 only = [int(x) for x in sys.argv[1:]]
 def run(name, slow):
-    what = ["tests/test_anchor_first.py", "-k", "413"] if name.startswith("413") else ["tests/test_road_too_deep.py", "tests/test_prize_home.py", "-k", "374 or put_about"]
+    what = ["tests/test_anchor_first.py", "-k", "413"] if name.startswith("413") else ["tests/test_road_too_deep.py", "tests/test_prize_home.py", "-k", "374 or 147"]
     r = subprocess.run([f"{S}/venv311/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", *(["-n", "2", "--slow", "-m", "slow"] if slow else []), *what], cwd=M, capture_output=True, text=True)
     return r.returncode, [l.split("::")[-1][:90] for l in r.stdout.splitlines() if l.startswith("FAILED")]
 for n, (name, f, a, b) in enumerate(MUT):

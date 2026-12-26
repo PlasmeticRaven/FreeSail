@@ -1,3 +1,38 @@
+From 0695a34531d81b3108bb244855cc592e5f9f3d63 Mon Sep 17 00:00:00 2001
+From: package 134
+Date: Sat, 26 Dec 2026 03:30:34 +0000
+Subject: [PATCH] Carried fault 344, part (i) of 287: a port's channel is
+ sailed by its marks
+
+A captain at his berth had "passed" every mark within two miles before the
+anchor was up, and shaped his course for the first one beyond; where the
+channel bends, that course goes over the land. A port's file may now say how
+near the marks of its channel are passed (`track_notes`: `reached_nm` for the
+track, `reached_at` for one mark), from a tenth of a mile to a half.
+
+The way to sea begins at the first mark still before her
+(`Planner.joining_the_track`, `Planner.fair_to`): the same asking as the prize
+let go off a port makes. She is not turned back for a mark behind her. The
+berth is no mark of the way to sea, which mends carried fault 349: at Torbay
+and Weymouth a captain weighed and let go again where he lay.
+
+A figure that is no number, that falls on no mark of a channel, or that no
+captain could sail by is refused by its file, its track and its mark.
+
+No port's file carries a figure yet. Report:
+docs/design/Report-CarriedFault344.md.
+
+---
+ docs/design/Report-CarriedFault344.md | 139 ++++++++++
+ freesail/world/brains.py              |   5 +-
+ freesail/world/captains.py            | 167 ++++++++++--
+ freesail/world/ports.py               | 148 ++++++++++-
+ tests/conftest.py                     |  19 ++
+ tests/test_captains.py                | 370 ++++++++++++++++++++++++++
+ tests/test_ports.py                   | 127 +++++++++
+ 7 files changed, 940 insertions(+), 35 deletions(-)
+ create mode 100644 docs/design/Report-CarriedFault344.md
+
 diff --git a/docs/design/Report-CarriedFault344.md b/docs/design/Report-CarriedFault344.md
 new file mode 100644
 index 000000000..94c5c18ef
@@ -161,7 +196,7 @@ index 2d29a64e5..0a3559924 100644
          return _plan_of_legs(legs) + road
  
 diff --git a/freesail/world/captains.py b/freesail/world/captains.py
-index 9166dca88..ffd78b019 100644
+index 600d0a2fe..360b6fb44 100644
 --- a/freesail/world/captains.py
 +++ b/freesail/world/captains.py
 @@ -1323,9 +1323,9 @@ def _is_kings_ship(world: Any) -> bool:
@@ -333,9 +368,9 @@ index 9166dca88..ffd78b019 100644
      def _anchorage_leg(self, port: Any) -> Leg:
          """The arrival's anchorage leg, as the port's inner track gives it (`_port_track`:
          reached within half a mile), or as the plan appends it where the track has none."""
-@@ -4611,13 +4676,50 @@ class Captain(Judgement):
+@@ -4613,13 +4678,50 @@ class Captain(Judgement):
                  # hove to for the pilot, and he is aboard: nobody else fills her away here
-                 self.give("fill away", why=f"the pilot aboard, to stand on for {leg.words}")
+                 self._fills_away(f"the pilot aboard, to stand on for {leg.words}")
                  return
 +        if "ship.under_way" in kinds and leg.kind == "channel":
 +            self._shape_leg()
@@ -384,7 +419,7 @@ index 9166dca88..ffd78b019 100644
      def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
          """A prize let go, on her last leg to the port's road with a few hands (carried fault
          221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
-@@ -4796,7 +4898,9 @@ class Captain(Judgement):
+@@ -4798,7 +4900,9 @@ class Captain(Judgement):
          the leg's own direction, from the mark before it."""
          if leg.kind == "via":
              pass  # a mark sailed by (package 45) is left on its hand, however far off
@@ -395,7 +430,7 @@ index 9166dca88..ffd78b019 100644
              return False
          nav = getattr(self.world, "navigation", None)
          here = nav.account_now() if nav is not None else None
-@@ -5083,6 +5187,11 @@ class Captain(Judgement):
+@@ -5117,6 +5221,11 @@ class Captain(Judgement):
              )
          self._advance()
          if self.leg_i < len(self.legs):
@@ -407,7 +442,7 @@ index 9166dca88..ffd78b019 100644
              self._shape_leg()
          else:
              what = self.intent.words if self.intent else "nothing more"
-@@ -5149,7 +5258,8 @@ class Captain(Judgement):
+@@ -5183,7 +5292,8 @@ class Captain(Judgement):
              )
              self.legs = []
          if self._business.get("from_company"):
@@ -417,7 +452,7 @@ index 9166dca88..ffd78b019 100644
              if self._business["from_company"] == PRIZE:
                  self.legs = planner.no_farther_than_the_road(self.legs, figures)
          self.leg_i = 0
-@@ -5182,12 +5292,17 @@ class Captain(Judgement):
+@@ -5216,12 +5326,17 @@ class Captain(Judgement):
              return
          leg = self.legs[self.leg_i]
          self.leg_shaped_tick = self.world.clock.tick
@@ -435,7 +470,7 @@ index 9166dca88..ffd78b019 100644
          if self._inner_leg():
              # the entry judged leg by leg (package 45, item 3a): the legs he can reach
              self._entry_stop = self._entry_stop_for(p)
-@@ -5213,6 +5328,10 @@ class Captain(Judgement):
+@@ -5247,6 +5362,10 @@ class Captain(Judgement):
                  "allowing": dict(shaped.get("allowing") or {}),
              }
  
@@ -654,10 +689,10 @@ index 64295a3fc..eed031d00 100644
  
  PORT_STATES = ("open", "blockaded")
 diff --git a/tests/conftest.py b/tests/conftest.py
-index c09436117..0cbf13159 100644
+index 83d395696..05ed84ff3 100644
 --- a/tests/conftest.py
 +++ b/tests/conftest.py
-@@ -520,6 +520,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
+@@ -522,6 +522,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
              for w in ("225.0", "135.0", "0.0")
          ),
          "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
@@ -1202,3 +1237,6 @@ index 21a34459b..2dabf37db 100644
  def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
      """Package 147, step 4 (the lead's rulings of 2026-12-18, 23:18; the owner's word of 17
      December: "a road should only hold the draught that it really could"): the road of Bas
+-- 
+2.43.0
+
