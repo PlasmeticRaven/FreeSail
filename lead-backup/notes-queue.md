@@ -4291,3 +4291,6 @@ Nudge 718 pushed. NEXT NUDGE 719. NEXT FREE FAULT 447.
 
 == 26 Dec 03:32 UTC ==
 RUN 335: FIVE slow shards READ GREEN: Linux 0 (2,285 p, 3 sk), Linux 5 (3,280 p, 1 sk, 2 xf), Windows 2 (2,561 p, 2 sk, 1 xf), Windows 4 (2,387 p, 3 sk, 4 xf), Windows 5 (3,280 p, 1 sk, 2 xf). Skips all of the known kinds (no f5be9110 history; the trial's launcher is bash). SEVEN running: Linux 1, 2, 3, 4; Windows 0, 1, 3. The 03:32 check-in had not arrived at 03:32: RE-ARM when it does (one chain).
+
+== 26 Dec 03:34 UTC ==
+Nudge 719 pushed. NEXT NUDGE 720. NEXT FREE FAULT 447. Check-in re-armed (35 min).
