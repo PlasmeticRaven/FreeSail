@@ -4511,3 +4511,9 @@ Run 337 queued 08:38. Local run ~31% at 08:39, 0 failures.
 == 26 Dec 08:46 UTC ==
 SHIPS NAMED d37b980354fe8e3a3e94695d82d01439779492f0 FOR STAGE 6 (share of 450; one commit on 0335b5bf; head of claude/ships-scratch-reports-450; check 51915486857 - READ WHEN ENDED). Play reader PASS; its files+guards 428/428; no slower (chart's figures), gain not proved; does NOT cure 450; chart's profile findings in ships' lines (movement.out_of_hearing first place to look) go back to ships. Windows measure still owed. TO RECORD in 450 with next nudge.
 STAGE 6 CANDIDATES: d37b9803 (named); 151's joined tip (after stage 5 merges); places 8d12cb74a (when named + view's reader's delta pass; Stand line has yes); 138's re-tipped line (433+must, 434, 437, 438); 148's 261 pieces (after two musts mended + delta read); 134's 404 b99d9011 (when named + reader) and guard; 149's joined tip (two readers).
+
+== 26 Dec 08:53 UTC ==
+Nudges 773, 774 pushed. NEXT NUDGE 775. NEXT FAULT 480. NEXT TRUTH 7-1151 (7-1141..7-1150 given to 151).
+151's DESIGN NOTE (257 entry): roads to freedom: A release on parole (captor's order; + ask parole -> 460), B exchange by agent ashore. PUT TO OWNER (my advice: both, A first; words served only when A is in). REVISED WORDS before owner. AWAIT OWNER. 151 told 08:52: build neither; read the period (Regulations 1806); go on with step 1; try landed prisoner / prize comes in / 263(c).
+TELL 138: 151's line at the load sits beside with_no_captain_at_load in core/replay.load_report (478) - a join point.
+148: verdict 44, three musts + three shoulds sent 08:48. Places delta PASS (8d12cb74a awaits its builder's name). d37b9803 NAMED for stage 6.
