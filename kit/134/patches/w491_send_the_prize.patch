@@ -1,0 +1,381 @@
+diff --git a/data/vocabulary.yaml b/data/vocabulary.yaml
+index c0626a0af..7330fdb1e 100644
+--- a/data/vocabulary.yaml
++++ b/data/vocabulary.yaml
+@@ -1845,7 +1845,9 @@ verbs:
+   # of her` puts a prize master and a prize crew aboard a ship struck within a boat's pull
+   # and brings her people to the hold as prisoners; `take the prisoners aboard` (or `take
+   # six of the prisoners aboard`) brings them into our hold by the boat; `burn the prize`
+-  # and `scuttle the prize` a prize not worth manning, her people taken aboard first.
++  # and `scuttle the prize` a prize not worth manning, her people taken aboard first. `send the
++  # prize to Falmouth` (or `send the prize in`) parts her from us to make her own way into port
++  # (carried fault 491).
+   take possession of:
+     synonyms: [take possession, send the prize crew aboard, send a prize crew aboard, man the prize,
+                put a prize crew aboard, put a prize crew into, board the prize, take possession of the prize]
+@@ -1864,6 +1866,10 @@ verbs:
+     synonyms: [scuttle her, sink the prize, sink her, scuttle]
+     object: prize
+     level: 1
++  send the prize:
++    synonyms: [send in the prize, order the prize, send her in, order the prize master]
++    object: prize
++    level: 1
+   # Package 60 (docs/design/Design-ShipBought.md §2.6): the player's person takes command of
+   # a ship that is his to take (given him by the director's word in this step), aboard her;
+   # the old ship laid up or left to her officer by the tail (`orders/command.py`).
+diff --git a/docs/primer/27-the-prize.md b/docs/primer/27-the-prize.md
+index d3d09c905..7d6956a21 100644
+--- a/docs/primer/27-the-prize.md
++++ b/docs/primer/27-the-prize.md
+@@ -25,6 +25,15 @@ The boat crosses with a prize master and a prize crew, and the log says what was
+ 
+ **In company she follows you, and looks to nothing else.** She steers by where you are, and not by the land, so do not take her close under it. Two leagues off the port she is for, or with the land within three miles of her, or as soon as you come to an anchor, or within two miles of a port's roads or its mooring, though you only pass it, she parts company and makes her own way ("Deux Frères parts company, to make her own way into Falmouth"). Looking into a port of the enemy's does not part you. A prize taken as near the land as that is let go within the minute. If your deck cannot make her out as she goes, by night or in thick weather, the log tells you of it when it can. With her few hands she takes in sail a league short of the road, goes no farther than the outer road, and lies there at her anchor till the court has sat.
+ 
++**You may send her in yourself**, at any distance from the port, and go about your own business:
++
++```
++send the prize to Falmouth
++send the prize in
++```
++
++The first names the port, which must be one open to your nation; the second sends her to the port she is for already. She parts company there and then ("The Deux Frères is ordered into Falmouth: she parts company, to make her own way"), and her prize master takes her to the outer road by his own passage. With more prizes than one, say which: `send the prize Deux Frères to Falmouth`; where none is named the nearest is meant. The order goes by hail or by signal, so she must be made out from the deck. One that has parted from you already may be sent to another port while you can still see her, but not when she lies in port for the court.
++
+ **The outer road is open to the sea.** In a fresh breeze or a gale blowing on shore she may come to her anchor there and still be driven aground. If it blows so, keep her out with you, well over two leagues off, till it takes off.
+ 
+ **A prize with a model at her captain's station** is not let go so. She keeps her station on you, and her captain is told once that the land is close, once that you are close off a port, and once that you have gone in; and of each again, if she has stood well off and comes back to it. What she does then is for whoever has the command of her. Left alone, she will follow you on to a rock.
+diff --git a/freesail/orders/prize.py b/freesail/orders/prize.py
+index 7551e1797..7b7308708 100644
+--- a/freesail/orders/prize.py
++++ b/freesail/orders/prize.py
+@@ -8,6 +8,7 @@
+     burn the prize                  a prize not worth manning burnt: her people taken
+     burn the <ship>                 aboard, the prize crew home, the vessel gone
+     scuttle the prize               the same, sunk
++    send the prize [the <ship>] to <port> | in   parted from us to make her own way into port
+ 
+ Replies are `(kind, log_text, data)` like every verb's.
+ """
+@@ -31,8 +32,11 @@ PRIZE_VERBS: tuple[str, ...] = (
+     "take the prisoners aboard",
+     "burn the prize",
+     "scuttle the prize",
++    "send the prize",
+ )
+ 
++# the ship, where one is named, and the port: "Medusa to Falmouth", "into Falmouth", "in"
++_SENT = re.compile(r"^(?P<ship>.*?)\s*\b(?:(?:in\s+)?(?:into|to|for)\s+(?P<port>.+)|in)$", re.I)
+ _N_OF = re.compile(r"^(?P<n>[\w-]+)\s+of\s+(?:the\s+)?prisoners", re.I)
+ _HER_WORDS = frozenset({"", "her", "him", "the prize", "the enemy", "the chase", "the ship", "it"})
+ 
+@@ -199,9 +203,70 @@ def sail_words(verb: str, words: str) -> str:
+     """The words of a prize's order that name the ship ("" where it names none by them)."""
+     if verb == "say to the court":
+         return ""
++    if verb == "send the prize":
++        return _sent_words(words)[0]
+     return _prisoners_from(words)[1] if verb == "take the prisoners aboard" else words
+ 
+ 
++def _sent_words(words: str) -> tuple[str, str]:
++    """(the ship, the port) of `send the prize`'s words, "" for the one not named."""
++    m = _SENT.match(" ".join(words.split()).rstrip(" ."))
++    if m is None:
++        return words, ""
++    return m["ship"].strip(" ,"), (m["port"] or "").strip(" ,")
++
++
++def _send_in(world: Any, own: Any, words: str, verb: str) -> Result:
++    """`send the prize to Falmouth` (carried fault 491): a prize of ours, the nearest still in
++    company where none is named, let go from our company to make her own way into the port the
++    order says, or the one she is for already. She goes as the set lets a prize go off her port
++    (`Squadron.let_go_in`), and at any distance from it: by her prize master's own passage, to the
++    outer road, where the court sits on her. The order goes by hail or by signal, so she must be
++    made out from the deck."""
++    from freesail.world import prizes as P
++
++    said, to = _sent_words(words)
++    prize = ship_said(world, said, verb)
++    mine = P.prizes_of(world, str(own.id))
++    if prize is None and not mine:
++        raise OrderError("We have no prize to send in.")
++    if prize is None:
++        prize = min(
++            mine,
++            key=lambda v: (not (P.record_of(v) or {}).get("company"), _distance_nm(world, v)),
++        )
++    if prize not in mine:
++        raise OrderError(f"The {_called(world, prize, said)} is no prize of ours.")
++    record, root = P.record_of(prize) or {}, P._root(world)
++    ports = root.ports
++    if record.get("court_due"):
++        raise OrderError(f"The {prize.name} is in already, and lies there for the court to sit.")
++    port = ports.find(to) if to else ports.ports.get(str(record.get("goal") or ""))
++    if port is None:
++        where = f"'{to}' is no port of the world" if to else "She is for no port"
++        raise OrderError(f"{where}; say 'send the prize to' and the port.")
++    if not P._open(ports, port, str(own.nation)):
++        raise OrderError(f"{port.name} is not open to us; no court would sit on her there.")
++    company, goes_there = root.squadrons.of(prize.id), record.get("goal") == port.id
++    if company is None and goes_there:
++        raise OrderError(f"The {prize.name} is parted from us already, bound for {port.name}.")
++    lookout = getattr(world, "lookout", None)
++    if lookout is None or lookout.made_out(str(prize.id)) is None:
++        raise OrderError(
++            f"The {prize.name} is not to be seen from the deck; no order can be got to her."
++        )
++    if company is not None:
++        company.let_go_in(root, str(prize.id), f"to make her own way into {port.name}", told=True)
++    if not goes_there:
++        P.send_to(root, prize, port)
++    parts = "she parts company, to make" if company is not None else "she is to make"
++    return (
++        "prize.sent_in",
++        f"The {prize.name} is ordered into {port.name}: {parts} her own way.",
++        {"verb": verb, "level": 1, "prize": str(prize.id), "port": str(port.id)},
++    )
++
++
+ def _boat_ready(world: Any) -> None:
+     dealings = getattr(world, "dealings", None)
+     boat = getattr(dealings, "boat", None)
+@@ -301,4 +366,6 @@ def execute(ship: Any, order: Order) -> Result:
+         how = "burnt" if verb == "burn the prize" else "scuttled"
+         text = P.burn(world, own, prize, how=how, said=False)
+         return "prize.burnt", text, {"verb": verb, "level": 1, "prize": str(prize.id), "how": how}
++    if verb == "send the prize":
++        return _send_in(world, own, words, verb)
+     raise OrderError(f"'{verb}' is no order of the prize's.")
+diff --git a/freesail/orders/sails.py b/freesail/orders/sails.py
+index 4a1cb6617..ab2842f6b 100644
+--- a/freesail/orders/sails.py
++++ b/freesail/orders/sails.py
+@@ -272,6 +272,7 @@ _FINDERS: dict[str, tuple[Callable[..., list[str]], Callable[..., list[str]]]] =
+     "take the prisoners aboard": (_prize_words, _prize),
+     "burn the prize": (_prize_words, _prize),
+     "scuttle the prize": (_prize_words, _prize),
++    "send the prize": (_prize_words, _prize),
+     "pull for": (_pull_words, _pull),
+     "come alongside": (_alongside_words, _come_alongside),
+     "send the boat": (_send_words, _send),
+diff --git a/freesail/world/prizes.py b/freesail/world/prizes.py
+index 9221e89a3..085c1fa93 100644
+--- a/freesail/world/prizes.py
++++ b/freesail/world/prizes.py
+@@ -590,6 +590,18 @@ def _set_colours(world: Any, vessel: Any, nation_id: str, over: str, tick: int)
+         damage.pop("struck_tick", None)
+ 
+ 
++def send_to(world: Any, prize: Any, port: Any) -> None:
++    """A prize parted from her captor's company sent by the captor to another port than she was for
++    (`send the prize to Falmouth`; carried fault 491): she goes in there as one let go does."""
++    from freesail.world.captains import PRIZE
++
++    _give_intent(world, prize, f"carry the prize to {port.name}", PRIZE_MASTER_ROLE)
++    record_of(prize)["goal"] = port.id
++    captain = getattr(_hull(prize), "captain", None)
++    if captain is not None:
++        captain._business["from_company"] = PRIZE
++
++
+ def _give_intent(world: Any, vessel: Any, words: str, role: str) -> None:
+     """Her brain's intent and role set anew (a brain made where she had none), and her
+     hull's captain's with them."""
+diff --git a/freesail/world/squadrons.py b/freesail/world/squadrons.py
+index 2671b0348..2159140d7 100644
+--- a/freesail/world/squadrons.py
++++ b/freesail/world/squadrons.py
+@@ -659,12 +659,7 @@ class Squadron:
+                 self._forget_told(m)
+             why = self._own_way_in(world, m, body)
+             if why:
+-                self.leave(world, m, why)
+-                self.made[f"sent in {m}"] = tick  # spoken of till she is in (`_sent_in`)
+-                self.made[f"parted {m}: {why}"] = tick  # and told when she is seen to go
+-                brain = getattr(body, "brain", None)
+-                if brain is not None:
+-                    brain.planned, brain.state = False, None
++                self.let_go_in(world, m, why)
+                 continue
+             if _aground(body):
+                 lines += self._aground_lines(world, m)
+@@ -1326,6 +1321,19 @@ class Squadron:
+                     del self.made[key]
+         return lines
+ 
++    def let_go_in(self, world: Any, vid: str, why: str, told: bool = False) -> None:
++        """A prize let go to find her own way in, by the set's own rule (`_own_way_in`) or by her
++        captor's order (`send the prize to Falmouth`; carried fault 491), whose answer has `told`
++        of her going already."""
++        tick = int(world.clock.tick)
++        self.leave(world, vid, why)
++        self.made[f"sent in {vid}"] = tick  # spoken of till she is in (`_sent_in`)
++        if not told:
++            self.made[f"parted {vid}: {why}"] = tick  # and told when she is seen to go
++        brain = getattr(_body(world, vid), "brain", None)
++        if brain is not None:
++            brain.planned, brain.state = False, None
++
+     def _own_way_in(self, world: Any, vid: str, body: Any) -> str:
+         """Why a prize at full detail is let go to find her own way in, or "" (carried fault
+         221). A ship in company steers by her leader's bearing and distance and by nothing
+diff --git a/tests/test_prize_home.py b/tests/test_prize_home.py
+index 0c5b782e0..b8ac79ca7 100644
+--- a/tests/test_prize_home.py
++++ b/tests/test_prize_home.py
+@@ -600,6 +600,123 @@ def test_fault_221_a_prize_let_go_and_joined_again_is_a_prize_of_the_set(off_fal
+     assert "an older save's" not in [leg.words for leg in prize.captain.legs]
+ 
+ 
++@pytest.mark.parametrize(
++    "order",
++    [
++        "send the prize to Falmouth",  # player B's own words, twice refused (case 12)
++        "send the prize into Falmouth",
++        "send the prize in",
++        "send her in",
++        "send the prize the Deux Frères to Falmouth",
++    ],
++)
++def test_fault_491_the_prize_is_sent_in_by_an_order(off_falmouth, order):
++    """Standard case 12: a prize ten miles off the port she is for parts company at her captor's
++    word, and her prize master lays his own passage to the outer road, as one let go by the set's
++    rule does. The answer tells of it, and the log says it no second time. OLD (854cb795): "Send
++    the prize" was no order at all, and she followed her captor wherever that ship went."""
++    w, prize, sq = _read(off_falmouth)
++    n = len(w.log)
++    e = w.submit(order)
++    assert (e.kind, e.text) == (
++        "prize.sent_in",
++        f"The {PRIZE} is ordered into Falmouth: she parts company, to make her own way.",
++    )
++    assert e.data["prize"] == prize.id and e.data["port"] == "falmouth"
++    assert str(prize.id) not in sq.members and str(prize.id) not in sq.prizes
++    w.run(300)
++    captain = prize.captain
++    assert captain.let_go_for("falmouth") == C.PRIZE and captain.legs[-1].kind == "road"
++    assert captain.state in ("on passage", "beating")
++    assert "for Falmouth, parted" in w.readings.words("prize")
++    assert "squadron.parted" not in [e.kind for e in list(w.log)[n:]]
++    assert w.submit(order).text.endswith(
++        f"The {PRIZE} is parted from us already, bound for Falmouth."
++    )
++
++
++def test_fault_491_sent_to_another_port_she_is_bound_there(off_falmouth):
++    """In company, or parted already for the port she was for: her intent, her record and the
++    passage she lays are the port's that the order names."""
++    w, prize, sq = _read(off_falmouth)
++    w.submit("send the prize in")
++    w.run(120)
++    e = w.submit("send the prize to Plymouth")
++    assert e.text == f"The {PRIZE} is ordered into Plymouth: she is to make her own way."
++    other, hers, his = _read(off_falmouth)
++    e = other.submit("send the prize to Plymouth")
++    assert e.text.endswith("into Plymouth: she parts company, to make her own way.")
++    assert str(hers.id) not in his.members
++    for world, brig in ((w, prize), (other, hers)):
++        world.run(300)
++        assert brig.vessel.prize["goal"] == brig.captain.intent.destination == "plymouth"
++        assert brig.captain.let_go_for("plymouth") == C.PRIZE
++        assert brig.captain.legs[-1].kind == "road"
++        assert "for Plymouth, parted" in world.readings.words("prize")
++
++
++@pytest.mark.parametrize(
++    ("order", "words"),
++    [
++        ("send the prize to Brest", "Brest is not open to us; no court would sit on her there."),
++        ("send the prize to Nowhere", "'nowhere' is no port of the world; say"),
++        ("send the prize the Medusa to Falmouth", "No ship named 'the medusa' is in sight."),
++    ],
++)
++def test_fault_491_the_order_refused_changes_nothing(off_falmouth, order, words):
++    w, prize, sq = _read(off_falmouth)
++    e = w.submit(order)
++    assert e.kind == "order.rejected" and words in e.text, e.text
++    assert str(prize.id) in sq.members and prize.vessel.prize["goal"] == "falmouth"
++
++
++def test_fault_491_no_order_is_got_to_a_prize_that_is_not_seen(off_falmouth, monkeypatch):
++    w, prize, sq = _read(off_falmouth)
++    monkeypatch.setattr(type(w.lookout), "made_out", lambda self, vessel_id: None)
++    e = w.submit("send the prize to Falmouth")
++    assert e.text.endswith("is not to be seen from the deck; no order can be got to her.")
++    assert str(prize.id) in sq.members
++    P.record_of(prize.vessel)["captor"] = "another"  # and one who has none has none to send
++    assert w.submit("send the prize in").text.endswith("We have no prize to send in.")
++    assert w.submit(f"send the prize {PRIZE} in").text.endswith("is no prize of ours.")
++
++
++def test_fault_491_sent_in_while_a_model_commands_her_he_is_told(off_falmouth):
++    """Her captain's station held, she is of the company no more and the holder is told where she
++    is ordered: the rest is the holder's to order, as when a set detaches her."""
++    w, prize, sq = _read(off_falmouth)
++    _a_model_at_her_captains_station(prize)
++    n = len(prize.log)
++    assert w.submit("send the prize to Falmouth").kind == "prize.sent_in"
++    assert [e.text for e in list(prize.log)[n:] if e.kind == "prize.parted"] == [
++        "We are of the company no more: to make our own way into Falmouth. The order to keep our "
++        "station stands till our captain ends it."
++    ]
++    assert str(prize.id) not in sq.members
++
++
++@pytest.mark.slow
++def test_fault_491_as_shipped_the_prize_sent_in_comes_to_her_road():
++    """Standard case 12, `prize-home` as shipped with the one order given at its beginning, ten
++    leagues out: she makes her own passage, lies in Falmouth's outer road within nine hours, and
++    the court's day is set on her."""
++    scenario = load_scenario("data/scenarios/prize-home.yaml")
++    w = make_scenario_world(scenario)
++    begin(w, scenario)
++    w.run(240)
++    assert w.submit("send the prize to Falmouth").kind == "prize.sent_in"
++    prize = next(v for v in w.vessels.vessels if v.name == PRIZE)
++    while w.clock.tick < 32400 and prize.state != "in port":
++        w.run(600)
++        ship = getattr(prize.crew, "ship", None)
++        assert not (getattr(ship, "extra", None) or {}).get("aground"), w.clock.tick
++    road = w.dealings.ports["falmouth"].outer_road.position
++    assert prize.state == "in port"
++    assert bearing_and_distance(prize.position, road)[1] < 1.0 * units.NAUTICAL_MILE
++    w.run(3600)
++    assert P.record_of(prize).get("court_due")
++
++
+ def _brought_in_asleep(w, prize, mark="outer_road"):
+     """Put to far detail with a mile to go, she comes to her anchor in Falmouth's outer road, or
+     the anchorage, and the court's day is set on her there: the port's jobs for it."""
+diff --git a/tests/test_sail_keys_orders.py b/tests/test_sail_keys_orders.py
+index fcf185d42..939aec101 100644
+--- a/tests/test_sail_keys_orders.py
++++ b/tests/test_sail_keys_orders.py
+@@ -144,6 +144,7 @@ KEYED = {
+     "take the prisoners aboard": "take the prisoners aboard from {}",
+     "burn the prize": "burn the prize {}",
+     "scuttle the prize": "scuttle {}",
++    "send the prize": "send the prize {} to Falmouth",
+     "send the boat": "send the boat to {} with the master",
+     "hail": "hail {}: what ship is that?",
+ }
+@@ -681,6 +682,7 @@ PRIZE_ORDERS = (
+     "take the prisoners aboard from the {}",
+     "scuttle the {}",
+     "burn the prize the {}",
++    "send the prize the {} to Falmouth",
+ )
+ 
+ 
+diff --git a/tests/test_visitor_ashore.py b/tests/test_visitor_ashore.py
+index f4ebba0aa..a0e8fbd07 100644
+--- a/tests/test_visitor_ashore.py
++++ b/tests/test_visitor_ashore.py
+@@ -866,6 +866,7 @@ HERS: dict[str, set[str] | None] = {
+         "take the prisoners aboard",
+         "burn the prize",
+         "scuttle the prize",
++        "send the prize",
+     },
+     "standing": None,
+     "station": None,  # to one ashore with him a word is let by the man, not by the verb

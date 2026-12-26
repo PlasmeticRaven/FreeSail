@@ -1,0 +1,851 @@
+diff --git a/docs/design/Report-CarriedFault453.md b/docs/design/Report-CarriedFault453.md
+new file mode 100644
+index 000000000..453e13990
+--- /dev/null
++++ b/docs/design/Report-CarriedFault453.md
+@@ -0,0 +1,59 @@
++# Carried fault 453: the helm keeps after the chase
++
++Package 134, 26 December. Standard case 10 (a ship met), bin 1. A hash of its own, above 491. New: `freesail/orders/chase.py`. Changed: `freesail/orders/navigation.py`, `fight.py` and `freesail/core/world.py`.
++
++## 1. The fault
++
++`chase the brig` put the helm for her once. Nothing kept it there:
++
++1. **A standing order took the course without a word.** Player B's frigate chased a brig to the south-south-east. Five minutes later the starting book's `keep her full` bore away a point in a squall, and she stood off to the northward for half an hour.
++2. **The order given again steered wide of her.** The lead off her bearing was worked from her bearing at the last such order, however old: the brig right ahead, and "the course led 60 degrees to larboard of her".
++3. **Found in the mending: a bearing that kept steady lost its lead.** The lead is what holds the bearing steady; the order put her for the bearing itself instead, and the next order had to find the lead again.
++
++## 2. What she does now
++
++The chase is held in the ship, as a station is, and the helm works it every two minutes from the lookout's bearing and his estimate of her distance, never from the truth:
++
++- **a course that differs by half a point is laid afresh, and said:** "The helm keeps after the brig, bearing ESE, drawing forward 3 degrees since the last, the course led 22 degrees to larboard of her";
++- **a standing order's point or two, and `keep her full`, do not end it:** the helmsman nurses her through the squall and goes back after the brig;
++- **any other order at the helm ends it, whoever gives it, and that is said:** "The chase of the brig is given up for it." So do `keep station` and coming to an anchor;
++- **lost to sight,** the helm stands as it is until she is seen again, and that is said once;
++- **within a cable, or before the next minute at the rate she nears,** she is come up with, and the chase is done: the helm is laid for the course she steers, or to pass her if she lies to. `lay her aboard` stands on past the cable, as its own words always said;
++- **the order given again** for the same sail changes nothing;
++- **a bearing more than ten minutes old** gives no lead, and a steady bearing keeps the lead there is.
++
++## 3. Four roads that followed a chase, and how many are left
++
++| The road | Now |
++|---|---|
++| The player's order: one course, and left | the held chase |
++| The books' order (`cruiser`, `kings-ship`, `revenue`), given again every glass and at each sail made out | the same held chase: given again it changes nothing |
++| A rules' captain's order, given again every few minutes (`captains.py`) | the same held chase: given again it changes nothing. His renewals are left in his code, since the ships session is in that file; they can be taken out there |
++| A far ship's leg after a ship (`ships.py`) | left: a far ship has no helm, no lookout and no order. She is moved by a plan |
++
++**Two are left, one near and one far.**
++
++## 4. Case 10, played
++
++`encounter` as shipped, `chase the brig` given at 10:05 and nothing more said to the helm. The brig is two miles off and makes six knots.
++
++| | The trunk's order | Now |
++|---|---|---|
++| Under plain sail | 5.4 miles off after half an hour, and not within four for two hours | never more than two and a half miles off; a mile off from 11:25. The brig is as fast as she is |
++| `make all sail` given with it | not played | **come up with at 11:21, a cable off** |
++
++## 5. The naval cruise's own test
++
++@@CRUISE
++
++## 6. The tests
++
++New, `tests/test_chase.py`: the helm keeps after her with no other order; a book's point does not end the chase and the captain's does; five orders at the helm that end it, and four others that do not; the order given again; the old bearing; the steady bearing; lost to sight; come up with, under way and lying to; and `lay her aboard`.
++
++A chase in hand is kept in a save: its row in `freesail/core/extra_stores.py`, and a new world of the checkpoint's census that plays it (`tools/checkpoint_names.py`, "chase").
++
++**What was run:** @@RUN
++
++## 7. What moves
++
++@@MOVES
+diff --git a/docs/design/Report-CarriedFault491.md b/docs/design/Report-CarriedFault491.md
+new file mode 100644
+index 000000000..6b0f83376
+--- /dev/null
++++ b/docs/design/Report-CarriedFault491.md
+@@ -0,0 +1,39 @@
++# Carried fault 491: `send the prize to Falmouth`
++
++Package 134, 26 December. Standard case 12 (a prize brought home), bin 1. A hash of its own, above 492. The order is in `freesail/orders/prize.py`; it parts her by the road that 221 made (`squadrons.py`).
++
++## 1. The fault
++
++There was no plain way to send a prize in. Player B tried `send the prize to Falmouth`, `send the prize into Falmouth`, `tell Mr Ward to go in and anchor` and `say to Mr Ward: go to Falmouth`, and all four were refused. The prize was let go only by rule: two leagues off her port, with the land close, or with her captor at an anchor. A captor who had other business had to sail her home himself, and two prizes of player B's never came in.
++
++## 2. The order
++
++| What is said | What it does |
++|---|---|
++| `send the prize to Falmouth`, `send her into Falmouth` | she parts company and is bound for that port |
++| `send the prize in`, `send her in` | the same, for the port she is for already |
++| `send the Deux Frères to Plymouth` | by her name, or by the key of her sail at the page |
++
++She answers at once, "The Deux Frères is ordered into Falmouth: she parts company, to make her own way", and her prize master sails her in by his own passage, near or far, to the outer road, where the court sits on her.
++
++**It is refused in words, and nothing is changed,** where we have no prize; the ship named is none of ours; the port is not known, or is not open to our nation; she is in already, or parted already for that port; or she cannot be made out from the deck, for the order goes by hail or by signal.
++
++**One road where there were two:** the set's own rule for letting a prize go and this order now part her by one function, `Squadron.let_go_in`. Nothing of the rule's behaviour changes. A prize with a model at her captain's station is told of the order, as she is told of the rule.
++
++## 3. Case 12, played to its end
++
++`prize-home` as shipped, the order given at 10:04, 29 miles off:
++
++@@COURT
++
++## 4. The tests
++
++- `tests/test_prize_home.py`: the prize sent in by each form of the order; sent to another port she is bound there; each refusal, and that it changes nothing; no order got to a prize that is not seen; a model at her captain's station is told; and, slow, `prize-home` as shipped: sent in at once, she comes to her road alone and the court is named.
++- `tests/test_sail_keys_orders.py` and `tests/test_visitor_ashore.py`: the order's row in the two tables that every order with a ship in it must stand in.
++- The primer's chapter 27 has a paragraph and the two forms.
++
++**What was run:** @@RUN
++
++## 5. What moves
++
++No shipped day gives the order, so none moves by it. `tests/test_prizes.py` and the rest of `tests/test_prize_home.py` hold the rule's own road, unchanged.
+diff --git a/docs/primer/15-other-sail.md b/docs/primer/15-other-sail.md
+index d37b63bb6..a02bfbaba 100644
+--- a/docs/primer/15-other-sail.md
++++ b/docs/primer/15-other-sail.md
+@@ -57,7 +57,9 @@ The tiers' distances are judgement on the period's day glass at sea.
+ 
+ `make her out` sends a glass aloft for the nearest sail, or for the one you name by what the tops have called her (`make out the brig`, `make out the stranger`), and answers at once with what the distance allows: the glass reaches half as far again as the eye, so a sail at five miles is a brig to the glass and a sail to the eye, and a sail at nine miles is nothing more to either, hull down. The answer is the same line the lookout would give in time, and the event `a stranger's colours made out` fires for the book when it is her colours the glass makes out.
+ 
+-`give chase` (also `chase the stranger`, `chase the brig`) puts the helm for her bearing, which is Luce's rule for a chaser, to keep the chase on the same compass bearing and so attain her in the shortest time (Luce 1884 p. 553). Given again for the same sail, it reads how her bearing has drawn since the last order and leads the course off the bearing by what brings the drift to nothing, worked from the drift, the lookout's estimate of her distance and your own speed and course, as the master would work it on the slate; the line says how far the bearing drew and how far the course is led, and it never puts her head nearer the wind than she lies close-hauled. It is a helm order and no more: the chase runs on at her plan's speed, you make what sail you please, and the book gives the order again every glass and as the tops make out more of her, which is how the naval cruise's book chases its stranger. Within four cables of a vessel the log says she is within hail, with her course and her colours: the hail is chapter 23's, the guns chapter 22's and the boat sent to her chapter 26's, and the prize chapter 27's.
++`give chase` (also `chase the stranger`, `chase the brig`) puts the helm for her bearing and keeps it after her, which is Luce's rule for a chaser, to keep the chase on the same compass bearing and so attain her in the shortest time (Luce 1884 p. 553). Every two minutes the helm reads how her bearing has drawn since the last and leads the course off the bearing by what brings the drift to nothing, worked from the drift, the lookout's estimate of her distance and your own speed and course, as the master would work it on the slate; a course that differs by half a point is laid afresh, and the line says how far the bearing drew and how far the course is led ("The helm keeps after the brig, bearing ESE, drawing forward 2 degrees since the last, the course led 15 degrees to larboard of her."). It never puts her head nearer the wind than she lies close-hauled, and it gives nothing over a tack or a wear in hand.
++
++The chase stands until it is given up, and that is said. Any other order at the helm gives it up ("The chase of the brig is given up for it."), and so does coming to an anchor; `keep her full` and a point or two from a standing order do not, being the helmsman's nursing. Lost to sight, she is stood after as the helm lies until she is seen again. A cable off you are come up with her: the helm is laid for the course she steers, or to pass her if she lies to, and the chase is done; `lay her aboard` (chapter 25) stands on past the cable. The chase runs on at her plan's speed, you make what sail you please, and to give the order again for the same sail changes nothing. Within four cables of a vessel the log says she is within hail, with her course and her colours: the hail is chapter 23's, the guns chapter 22's and the boat sent to her chapter 26's, and the prize chapter 27's.
+ 
+ ```orders frigate plain-sail
+ # rejected: make her out
+@@ -123,7 +125,7 @@ Two passages ship with the game: **the merchant passage** (`data/scenarios/merch
+ | `a sail in sight` | `the stranger`, `the pilot cutter` | in sight or not, with the nearest sail's words |
+ | `make her out` | `make out the sail`, `make out the stranger`, `make out the brig`, `send a glass aloft`, `what is she` | a glass aloft: her rig, her course, her colours, as the distance allows |
+ | `the glass on the brig` | `the glass on`, `glass on`, `put the glass on`, `train the glass on`, `the glass to` | what the glass shows of her manoeuvre and her work, by the tiers of her distance; every station may ask it |
+-| `give chase` | `chase`, `chase the stranger`, `chase the brig`, `stand after her` | the helm put for her bearing, led by the bearing's drift when given again |
++| `give chase` | `chase`, `chase the stranger`, `chase the brig`, `stand after her` | the helm put for her bearing and kept after her, led by the bearing's drift, until another order at the helm or a cable off |
+ | `take a bearing of the stranger` | `take a bearing of the sail`, `take a bearing of the brig` | a bearing of a sail, for the master's account |
+ | `at a sail sighted` | `at sail ho`, `at a sail made out`, `at a stranger's colours made out`, `at a sail lost`, `at a sail within hail`, `at the pilot's hail`, `at the cargo aboard`, `at the turn to the flood`, `at the turn to the ebb`, `at the course shaped`, `at steady on the course`, `at the pilot asks to be put off` | the events, for the book |
+ 
+diff --git a/freesail/core/extra_stores.py b/freesail/core/extra_stores.py
+index 50521f937..49a956218 100644
+--- a/freesail/core/extra_stores.py
++++ b/freesail/core/extra_stores.py
+@@ -235,6 +235,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
+     ),
+     ("freesail.evolutions.scripts", "WATCH_BRACED"): (WORLD, "scenario lesson-falmouth.yaml 600"),
+     ("freesail.evolutions.trim", "'trim.sheet_geometry'"): (WORLD, "practice"),
++    ("freesail.orders.chase", "CHASE"): (WORLD, "chase"),
+     ("freesail.orders.crew", "WATCH_CALLS"): (
+         WANTING,
+         "the watch called by an officer's order while the watch below sleeps",
+diff --git a/freesail/core/world.py b/freesail/core/world.py
+index ad02a127f..55841377d 100644
+--- a/freesail/core/world.py
++++ b/freesail/core/world.py
+@@ -2588,7 +2588,7 @@ class World:
+             captain.player_hand(text)
+         if kind == "evolution.started" and not data.get("failed"):
+             # the evolution runner writes its own "started" line; avoid saying it twice
+-            self._after_order()
++            self._after_order(text, actor)
+             return accepted
+         # notable by its kind, or because the order's own result says so (package 37d: a
+         # fix that moved the account more than a mile; `data["notable"]`)
+@@ -2599,7 +2599,7 @@ class World:
+             # the lines that follow the order's own (package 100: a letter's words shown its
+             # reader after the line that says he read it)
+             self.record(line_severity, line_kind, line_text, actor=actor, data=line_data)
+-        self._after_order()
++        self._after_order(text, actor)
+         return event
+ 
+     def _first_reading_of_the_wind(self) -> bool:
+@@ -2639,9 +2639,13 @@ class World:
+         self.inputs.append({"tick": self.clock.tick, "line": line})
+         return self.record(sev, kind, text, actor="driver", data=dict(data or {}))
+ 
+-    def _after_order(self) -> None:
+-        """An order was carried out and logged: the agents may act on it now (a question
++    def _after_order(self, text: str, actor: str) -> None:
++        """An order was carried out and logged: a chase the helm keeps after ends for another
++        order at the helm (`orders/chase.py`), and the agents may act on it now (a question
+         put by `ask` is answered on the tick it was asked, spec M4 §12)."""
++        from freesail.orders import chase
++
++        chase.after_order(self, text, actor)
+         for agent in list(self.agents.values()):
+             agent.on_order()
+ 
+@@ -3023,6 +3027,10 @@ class World:
+             from freesail.world.prizes import minute as prize_minute
+ 
+             prize_minute(self.own)
++            # the chase the helm keeps after (`orders/chase.py`; carried fault 453)
++            from freesail.orders import chase
++
++            chase.minute(self)
+             if self.is_followed and self.__dict__.get("court_martial"):
+                 # a court martial sitting (package 74, step 6): dissolved in words where
+                 # its accused is dead or gone from the world; a shared part of the tick, run
+diff --git a/freesail/orders/chase.py b/freesail/orders/chase.py
+new file mode 100644
+index 000000000..e87736365
+--- /dev/null
++++ b/freesail/orders/chase.py
+@@ -0,0 +1,228 @@
++"""A chase kept by the helm (carried fault 453; standard case 10, a ship met).
++
++    give chase                  the helm put for the stranger in sight, and kept after her
++    chase the brig              the same, for the sail named
++    lay her aboard              the same, and closer than a chase comes
++
++A chase was one course, laid at the order and left: any later order at the helm took it without a
++word, a standing order's among them, and the lead off her bearing was worked from the bearing at
++the last such order, however long ago that was. It is held now as a station is
++(`orders/station.py`), in the ship's `extra`, and worked afresh every two minutes from the
++lookout's bearing and estimate (`navigation._chase_course`: his figures, never the truth):
++
++- the course is laid anew when it differs by half a point from the one last laid, or when her head
++  has strayed two points from it; nothing is ordered over a tack or a wear in hand;
++- by the wind she is kept full and by, and a chase plainly on the other side of the eye is gone
++  about for, as the order itself does;
++- a point given by the books (`keep her full`: bear away one point) is the helmsman's nursing, and
++  the chase stands; any other order at the helm, whoever gives it, ends the chase, and that is
++  said;
++- lost to sight, the helm stands as it is until she is seen again, and that is said;
++- within a cable, or before the next minute at the rate she nears, she is come up with: the helm
++  is laid for the course she steers, or to pass her where she lies to, and that is said. To lay
++  her aboard it stands on.
++"""
++
++from __future__ import annotations
++
++import math
++from typing import Any
++
++from freesail import units
++from freesail.orders.errors import OrderError
++
++__all__ = ["CHASE", "after_her", "after_order", "begin", "in_hand", "minute"]
++
++CHASE = "chase"  # the store in the ship's `extra`
++# How often it is worked, seconds: the books' own figure for a station (`keep your station`).
++EVERY_S = 120
++# The course laid anew when it differs by half a point from the last (the pilot's figure,
++# `dealings.PILOT_CONN_TURN_RAD`), or when her head has strayed two points (the station's).
++RELAY_DEG = 5.625
++STRAYED_DEG = 22.5
++# Come up with: a cable, by the lookout's estimate (judgement: inside every hail and every boat's
++# pull, and as near as a ship is brought to another that she does not mean to touch).
++CLOSE_M = 1.0 * units.CABLE
++# One come up with that lies to, or at her anchor, is passed with four points of a berth: from a
++# cable off, two thirds of a cable (judgement).
++PASS_DEG = 45.0
++# The orders that go after her themselves, and those that end the chase though the books' table of
++# the parts an order touches does not call them the helm's
++AFTER_HER = ("give chase", "lay her aboard", "fill away")
++ENDING = ("come to an anchor", "let go the anchor", "keep station", "put her about")
++
++
++def in_hand(ship: Any) -> dict[str, Any] | None:
++    """The chase the helm keeps after, or None."""
++    held = (getattr(ship, "extra", None) or {}).get(CHASE)
++    return held if isinstance(held, dict) else None
++
++
++def begin(world: Any, sighting: Any, course_deg: float, who: str) -> None:
++    """The helm has been put for her by the order: she is kept after from here."""
++    world.ship.extra[CHASE] = {
++        "id": str(sighting.feature.modern),
++        "called": _the(who),
++        "ordered": float(course_deg),
++        "last": int(world.clock.tick),
++        "said": "",
++        "far_m": None,  # her distance by his estimate a minute ago
++        "aboard": False,
++    }
++
++
++def _the(who: str) -> str:
++    """'a brig' of the order's line is 'the brig' after it."""
++    head, _, rest = who.partition(" ")
++    return f"the {rest}" if head in ("a", "an") else who
++
++
++def after_her(ship: Any, vid: str) -> dict[str, Any] | None:
++    """The chase in hand, where it is of this ship, she is in sight and the helm lies for her:
++    the order for it given again changes nothing."""
++    held = in_hand(ship)
++    if held is None or held["id"] != str(vid) or held["said"]:
++        return None
++    heading = units.rad_to_deg(float(ship.heading)) % 360.0
++    return held if abs(_diff(heading, float(held["ordered"]))) < STRAYED_DEG else None
++
++
++def _record(world: Any, kind: str, text: str, notable: bool, **data: Any) -> None:
++    from freesail.core.events import Severity
++
++    world.record(Severity.NOTABLE if notable else Severity.ROUTINE, kind, text, data=data)
++
++
++def _is_nursing(verb: str, manner: frozenset[tuple[str, str]]) -> bool:
++    return verb == "keep her full" or any(k == "points" for k, _ in manner)
++
++
++def after_order(world: Any, text: str, actor: str) -> None:
++    """An order was carried out: another order at the helm ends the chase, and it is said. The
++    books' points and full-and-by do not (`_is_nursing`), nor does filling away to go after her."""
++    held = in_hand(world.ship)
++    if held is None:
++        return
++    from freesail.core.world import CAPTAIN_RULE_PREFIX
++    from freesail.standing.runtime import ACTOR_PREFIX, HELM, action_parts
++
++    parts = action_parts(world.ship, text)
++    if parts.verb in AFTER_HER or not (HELM in parts.parts or parts.verb in ENDING):
++        return
++    if actor.startswith(ACTOR_PREFIX) and _is_nursing(parts.verb, parts.manner):
++        return
++    world.ship.extra.pop(CHASE, None)
++    # said where somebody may think it stands: the captain's own rules know what they order
++    _record(
++        world,
++        "chase.given_up",
++        f"The chase of {held['called']} is given up for it.",
++        notable=not actor.startswith(CAPTAIN_RULE_PREFIX),
++        id=held["id"],
++    )
++
++
++def _sighting(world: Any, vid: str) -> Any:
++    from freesail.orders.station import _sighting_of
++
++    return _sighting_of(world, vid)
++
++
++def minute(world: Any) -> None:
++    """Once a minute: whether she is come up with; and every `EVERY_S` the course for her."""
++    ship = world.ship
++    held = in_hand(ship)
++    if held is None or getattr(world, "lookout", None) is None:
++        return
++    tick = int(world.clock.tick)
++    if world.at_anchor or ship.extra.get("aground"):
++        ship.extra.pop(CHASE, None)
++        why = "she is at her anchor" if world.at_anchor else "she is aground"
++        _record(world, "chase.given_up", f"The chase of {held['called']} is ended: {why}.", True)
++        return
++    from freesail.orders import navigation as N
++
++    if ship.extra.get("helm_lost"):
++        return
++    if N.manoeuvre_in_hand(ship) is not None or N.COURSE_PENDING in ship.extra:
++        return
++    s = _sighting(world, held["id"])
++    if s is None:
++        if held["said"] != "lost":
++            held["said"], held["far_m"] = "lost", None
++            text = f"{held['called']} is lost to sight; the helm stands as it is, after her."
++            _record(world, "chase.lost", text[:1].upper() + text[1:], True, id=held["id"])
++        return
++    # come up with, or before the next minute at the rate she nears
++    far, was = s.estimate_m, held["far_m"]
++    held["far_m"] = None if far is None else float(far)
++    if far is not None and not held["aboard"]:
++        nears = max(0.0, was - float(far)) if was is not None else 0.0
++        if float(far) - nears <= CLOSE_M:
++            _come_up(world, held, s)
++            return
++    if tick - int(held["last"]) < EVERY_S:
++        return
++    held["last"], held["said"] = tick, ""
++    held["called"] = _the(world.lookout.sail_name(s.feature.id, s.feature.name))
++    course, words = N._chase_course(world, s)
++    heading = units.rad_to_deg(float(ship.heading)) % 360.0
++    if (
++        abs(_diff(course, float(held["ordered"]))) < RELAY_DEG
++        and abs(_diff(course, heading)) < STRAYED_DEG
++    ):
++        return
++    helm = _lay(ship, course)
++    if helm is None:
++        return
++    held["ordered"] = course
++    point = units.point_name(math.radians(float(s.bearing_deg)))
++    text = f"The helm keeps after {held['called']}, bearing {point}{words}. {helm}".rstrip()
++    data = {"id": held["id"], "course_deg": round(course, 1)}
++    _record(world, "chase.kept", text, abs(_diff(course, heading)) >= STRAYED_DEG, **data)
++
++
++def _lay(ship: Any, course_deg: float) -> str | None:
++    """The helm put for a course as the order puts it: its words, None where it was refused."""
++    from freesail.orders import navigation as N
++
++    try:
++        judged = N.judge_course(ship, math.radians(course_deg), helm_order=False)
++        if judged.branch == "helm":
++            return N.steer_degrees(ship, course_deg)[1]
++        words, _ = N.carry_out(ship, judged)
++    except OrderError:
++        return None  # tried again when it is worked next
++    return f"{words} ({judged.words})".strip()
++
++
++def _come_up(world: Any, held: dict[str, Any], s: Any) -> None:
++    """She is come up with, and the chase is done. The helm is laid for the course she steers,
++    where the tops have made it out; one that lies to or at her anchor steers none, and is
++    passed."""
++    from freesail.orders.station import _cables, _course_clamped, _flag_course_deg, _root
++    from freesail.world.lookout import relative_words
++
++    ship = world.ship
++    ship.extra.pop(CHASE, None)
++    heading = units.rad_to_deg(float(ship.heading)) % 360.0
++    bearing = float(s.bearing_deg)
++    hers = _flag_course_deg(world, held["id"], s)
++    body = _root(world).vessels.get(held["id"])
++    lies = str(getattr(body, "sail_state", "") or "")
++    helm, how = None, ""
++    if hers is not None and lies in ("lying to", "at anchor"):
++        off = _diff(heading, bearing)
++        how = f" She is {lies}, and we stand past her."
++        if abs(off) < PASS_DEG:
++            helm = _lay(ship, _course_clamped(world, bearing + math.copysign(PASS_DEG, off))[0])
++    elif hers is not None:
++        helm = _lay(ship, _course_clamped(world, hers)[0])
++        how = " The helm for the course she steers."
++    where = f"{_cables(float(s.estimate_m))} {relative_words(math.radians(bearing - heading))}"
++    text = f"We are come up with {held['called']}, {where}: the chase is done.{how}"
++    _record(world, "chase.up", f"{text} {helm or ''}".rstrip(), True, id=held["id"])
++
++
++def _diff(a: float, b: float) -> float:
++    return units.rad_to_deg(units.wrap_pi(math.radians(a - b)))
+diff --git a/freesail/orders/fight.py b/freesail/orders/fight.py
+index 0c7d95373..7d131cc88 100644
+--- a/freesail/orders/fight.py
++++ b/freesail/orders/fight.py
+@@ -205,6 +205,7 @@ def execute(ship: Any, order: Order) -> Result:
+     # -- the fight on deck ---------------------------------------------------------------------
+     if verb == "lay her aboard":
+         from freesail.orders import navigation
++        from freesail.orders.chase import CHASE
+ 
+         # the chase in hand is kept, else the nearest stranger: the mark engaged is she in
+         # an action (the lookout's name for her is no mark of his to find by)
+@@ -212,6 +213,7 @@ def execute(ship: Any, order: Order) -> Result:
+         chase = replace(order, verb="give chase", verb_phrase="give chase", object=which)
+         kind, text, more = navigation.execute(ship, chase)
+         ship.extra["laying_aboard"] = int(world.clock.tick)  # and by no order refused
++        ship.extra[CHASE]["aboard"] = True  # the helm stands on past the chase's cable
+         text = (
+             "To lay her aboard: "
+             + text
+diff --git a/freesail/orders/navigation.py b/freesail/orders/navigation.py
+index cd792855d..ab7e6af6c 100644
+--- a/freesail/orders/navigation.py
++++ b/freesail/orders/navigation.py
+@@ -214,8 +214,12 @@ def _position_in(words: str) -> Any:
+ # close-hauled, when she is put close-hauled on the tack nearer the course (judgement).
+ CHASE_LEAD_MAX_DEG = 70.0
+ CHASE_CROSSED_DEG = 45.0
+-CHASE_STEADY_DEG = 0.5  # a drift below this is 'the bearing steady'
++CHASE_STEADY_DEG = 0.5  # a drift below this is 'the bearing steady', and her lead is kept
+ CHASE_MIN_INTERVAL_S = 60.0  # two orders within a minute read no drift
++# nor do two bearings ten minutes apart, whatever either ship has done between (carried fault 453:
++# a brig right ahead was led by sixty degrees from a bearing half an hour old); the helm takes one
++# every two minutes while the chase is in hand (`orders/chase.py`)
++CHASE_STALE_S = 600.0
+ # package 71: a chase within the close-hauled angle on the other side of the wind's eye
+ # is gone about for (False: 45c's law, the tack she is on held; the bisection's switch)
+ CHASE_TACKS_FOR_HER = True
+@@ -240,27 +244,32 @@ def _chase_course(world: Any, sighting: Any) -> tuple[float, str]:
+     chases[fid] = (tick, bearing) if run is None else (tick, bearing, run[0], run[1])
+     words = ""
+     course = bearing
+-    if last is not None and tick - last[0] >= CHASE_MIN_INTERVAL_S:
++    if last is not None and CHASE_MIN_INTERVAL_S <= tick - last[0] <= CHASE_STALE_S:
+         drift = units.rad_to_deg(units.wrap_pi(math.radians(bearing - last[1])))
+         way = (
+             "aft"
+             if (drift > 0) == (units.wrap_pi(math.radians(bearing - heading_deg)) < 0)
+             else "forward"
+         )
+-        if abs(drift) < CHASE_STEADY_DEG:
+-            words = ", the bearing steady"
+-        elif abs(drift) > CHASE_CROSSED_DEG:
++        steady = abs(drift) < CHASE_STEADY_DEG
++        if abs(drift) > CHASE_CROSSED_DEG:
+             words = (
+                 f", drawing {way} {abs(drift):.0f} degrees since the last: she has crossed, "
+                 "and the course is laid for her bearing again"
+             )
+         else:
+-            words = f", drawing {way} {abs(drift):.0f} degrees since the last"
++            # a bearing that keeps steady keeps the lead she has: it is what holds it steady (she
++            # was put for the bearing itself, and lost it: carried fault 453)
++            words = (
++                ", the bearing steady"
++                if steady
++                else f", drawing {way} {abs(drift):.0f} degrees since the last"
++            )
+             lead = drift
+             dyn = getattr(world.ship, "dyn", None)
+             speed = float(dyn.speed) if dyn is not None else 0.0
+             estimate = getattr(sighting, "estimate_m", None)
+-            if estimate and speed > 0.1:
++            if (estimate or steady) and speed > 0.1:
+                 dt = float(tick - last[0])
+                 rate = math.radians(drift) / dt  # rad/s, clockwise
+                 if run is not None and len(last) >= 4:
+@@ -271,12 +280,13 @@ def _chase_course(world: Any, sighting: Any) -> tuple[float, str]:
+                     own_across = (de * math.cos(mean) - dn * math.sin(mean)) / dt
+                 else:
+                     own_across = speed * math.sin(math.radians(heading_deg - bearing))
+-                across = (float(estimate) * rate + own_across) / speed
++                across = (float(estimate or 0.0) * rate + own_across) / speed
+                 lead = units.rad_to_deg(math.asin(max(-0.95, min(0.95, across))))
+             lead = max(-CHASE_LEAD_MAX_DEG, min(CHASE_LEAD_MAX_DEG, lead))
+             course = (bearing + lead) % 360.0
+-            side = "starboard" if lead > 0 else "larboard"
+-            words += f", the course led {abs(lead):.0f} degrees to {side} of her"
++            if abs(lead) >= 1.0:
++                side = "starboard" if lead > 0 else "larboard"
++                words += f", the course led {abs(lead):.0f} degrees to {side} of her"
+     # never nearer the wind than she lies close-hauled
+     wind_from = units.rad_to_deg(float(world.wind.direction_from)) % 360.0
+     closest = units.rad_to_deg(close_hauled_true_angle(world.ship))
+@@ -297,6 +307,20 @@ def _chase_course(world: Any, sighting: Any) -> tuple[float, str]:
+     return course, words
+ 
+ 
++def _chase_data(
++    verb: str, sighting: Any, course: float, relative: str, helm: dict[str, Any]
++) -> dict[str, Any]:
++    return {
++        "verb": verb,
++        "level": 1,
++        "id": sighting.feature.modern,
++        "bearing_deg": round(sighting.bearing_deg, 1),
++        "course_deg": round(course, 1),
++        "relative": relative,
++        "helm": helm,
++    }
++
++
+ # ---------------------------------------------------------------------------
+ # The helm through the wind (package 37m; the owner's ruling 3 of 2026-10-09, spec M6 §31,
+ # decision 39): one judgement of a course against her head and the wind, shared by
+@@ -2213,6 +2237,8 @@ def execute(ship: Any, order: Order) -> Result:
+ 
+         return station.execute(ship, order)
+     if verb == "give chase":
++        from freesail.orders import chase
++
+         world = _world_with_lookout(ship)
+         lookout = world.lookout
+         sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
+@@ -2255,6 +2281,11 @@ def execute(ship: Any, order: Order) -> Result:
+         relative = relative_words(math.radians(sighting.bearing_deg) - heading)
+         point = units.point_name(math.radians(sighting.bearing_deg))
+         who = lookout.sail_name(sighting.feature.id, sighting.feature.name)
++        held = chase.after_her(ship, sighting.feature.modern)
++        if held is not None:
++            # the helm is after her already, and has her last bearing: the order changes nothing
++            words = f"Gave chase to {who} {relative}, bearing {point}: the helm keeps after her."
++            return "helm.set", words, _chase_data(verb, sighting, held["ordered"], relative, {})
+         course, drift_words = _chase_course(world, sighting)
+         judged = judge_course(ship, math.radians(course), helm_order=False)
+         if judged.branch == "helm":
+@@ -2266,16 +2297,8 @@ def execute(ship: Any, order: Order) -> Result:
+             drift_words += f"; {judged.words}"
+         words = f"Gave chase to {who} {relative}, bearing {point}{drift_words}. {helm_text}"
+         words = words.rstrip()
+-        data = {
+-            "verb": verb,
+-            "level": 1,
+-            "id": sighting.feature.modern,
+-            "bearing_deg": round(sighting.bearing_deg, 1),
+-            "course_deg": round(course, 1),
+-            "relative": relative,
+-            "helm": helm_data,
+-        }
+-        return "helm.set", words, data
++        chase.begin(world, sighting, course, who)
++        return "helm.set", words, _chase_data(verb, sighting, course, relative, helm_data)
+     # the longitude's orders (package 33b)
+     if verb == "take a sight for the longitude":
+         nav = _navigation(ship)
+diff --git a/tests/test_chase.py b/tests/test_chase.py
+new file mode 100644
+index 000000000..fe0824ab8
+--- /dev/null
++++ b/tests/test_chase.py
+@@ -0,0 +1,197 @@
++"""A chase the helm keeps after (carried fault 453; standard case 10, a ship met;
++`freesail/orders/chase.py`).
++
++As shipped, a frigate given `chase the brig` was laid for her once: the starting book's `keep her
++full` took the course in the next squall without a word, and the order given again half an hour
++after led her sixty degrees off a brig right ahead. The chase is held as a station is, worked every
++two minutes from the lookout's bearing, and ends for an order at the helm, and that is said.
++"""
++
++from __future__ import annotations
++
++import math
++from types import SimpleNamespace
++
++import pytest
++
++from freesail import units
++from freesail.orders import chase
++from freesail.orders import navigation as N
++from freesail.world.geo import Position, bearing_and_distance, destination
++from tests.test_ships import events, put, world_at
++
++
++def _set_going(heading: float = 90.0):
++    """The frigate under plain sail with way on her, the wind NW and her course a run."""
++    w = world_at(heading=heading)
++    w.submit("set plain sail")
++    w.ship.dyn.u = units.knots_to_ms(5.0)
++    return w
++
++
++def _chasing(bearing: float = 90.0, miles: float = 3.0, goal: str = "bound for 49 30 N 4 20 W"):
++    w = _set_going()
++    v = put(w, "merchant brig", bearing, miles, goal, name="Ann")
++    w.run(60)
++    e = w.submit("give chase")
++    assert e.kind == "helm.set", e.text
++    assert chase.in_hand(w.ship) is not None
++    return w, v
++
++
++def _run_to(w, kind: str, seconds: int = 1500) -> None:
++    for _ in range(seconds):
++        w.run(1)
++        if events(w, kind):
++            return
++    raise AssertionError(f"no {kind}: {[e.text for e in w.log][-12:]}")
++
++
++def _stands(v, course_deg: float) -> None:
++    """She stands on a course, for a place far along it."""
++    v.plan = [("steer", destination(v.position, course_deg, 60 * units.NAUTICAL_MILE))]
++
++
++def _off_deg(w, v) -> float:
++    """How far her head lies from the chase's true bearing, degrees."""
++    bearing, _ = bearing_and_distance(w.position, v.position)
++    return abs(units.rad_to_deg(units.wrap_pi(math.radians(bearing) - float(w.ship.heading))))
++
++
++def test_fault_453_the_helm_keeps_after_her_without_another_order():
++    w, v = _chasing()
++    # she hauls up across the frigate's bows: the course laid at the order would pass astern
++    _stands(v, 45.0)
++    w.run(1500)
++    kept = events(w, "chase.kept")
++    assert kept, [e.text for e in w.log][-20:]
++    assert kept[0].text.startswith("The helm keeps after the ")
++    assert ", the course led " in kept[0].text and "Helm ordered: " in kept[0].text
++    assert "led" in kept[-1].text or "steady" in kept[-1].text, kept[-1].text
++    assert chase.in_hand(w.ship) is not None
++    assert _off_deg(w, v) <= N.CHASE_LEAD_MAX_DEG + 5.0
++
++
++def test_fault_453_a_point_borne_away_by_the_book_does_not_end_the_chase():
++    w, _v = _chasing()
++    w.submit("bear away one point", actor="standing order 'keep her full'")
++    w.submit("keep her full", actor="standing order 'keep her full'")
++    assert chase.in_hand(w.ship) is not None
++    assert not events(w, "chase.given_up")
++    # the captain's own point does
++    w.submit("bear away one point")
++    assert chase.in_hand(w.ship) is None
++    [given_up] = events(w, "chase.given_up")
++    assert given_up.text.startswith("The chase of the ") and "is given up for it." in given_up.text
++    assert given_up.severity.value == "notable"
++
++
++@pytest.mark.parametrize(
++    "order",
++    ["steer E", "keep her full and by", "wear ship", "heave to", "shape a course for Brest"],
++)
++def test_fault_453_another_order_at_the_helm_ends_the_chase_and_it_is_said(order):
++    w, _v = _chasing()
++    w.submit(order)
++    assert chase.in_hand(w.ship) is None, order
++    assert len(events(w, "chase.given_up")) == 1
++    w.run(180)
++    assert not events(w, "chase.kept")
++
++
++def test_fault_453_an_order_that_is_not_the_helms_leaves_the_chase():
++    w, _v = _chasing()
++    for order in ("set the topgallants", "heave the log", "make her out", "beat to quarters"):
++        w.submit(order)
++    assert chase.in_hand(w.ship) is not None
++    assert not events(w, "chase.given_up")
++
++
++def test_fault_453_the_order_given_again_for_the_same_sail_changes_nothing():
++    w, _v = _chasing()
++    w.run(130)
++    course = float(w.ship.dyn.target_heading)
++    e = w.submit("give chase")
++    assert e.text.endswith("the helm keeps after her."), e.text
++    assert float(w.ship.dyn.target_heading) == course
++    assert len(events(w, "chase.given_up")) == 0
++
++
++def test_fault_453_a_bearing_half_an_hour_old_gives_no_lead():
++    w, _v = _chasing()
++    w.submit("steer E")  # the chase given up
++    lookout = w.lookout
++    lookout._chases = {k: (c[0] - 1500, c[1] - 30.0) for k, c in lookout._chases.items()}
++    e = w.submit("give chase")
++    assert "since the last" not in e.text and "led" not in e.text, e.text
++    assert _off_deg_of(e) < 1.0
++
++
++def _nearest_m(w, v, seconds: int = 180) -> float:
++    """How near the two ships come in the minutes after."""
++    near = math.inf
++    for _ in range(seconds):
++        w.run(1)
++        near = min(near, bearing_and_distance(w.position, v.position)[1])
++    return near
++
++
++def _off_deg_of(e) -> float:
++    return abs(float(e.data["course_deg"]) - float(e.data["bearing_deg"]))
++
++
++def test_fault_453_a_bearing_that_keeps_steady_keeps_its_lead():
++    """The lead she has is what holds the bearing steady, and it is kept. OLD: she was put for the
++    bearing itself, and lost it."""
++    w = _set_going(90.0)
++    her = SimpleNamespace(
++        feature=SimpleNamespace(id="a brig", modern="a brig"), bearing_deg=60.0, estimate_m=5000.0
++    )
++    course, words = N._chase_course(w, her)
++    assert (course, words) == (60.0, "")
++    w.run(120)
++    course, words = N._chase_course(w, her)
++    assert words.startswith(", the bearing steady, the course led ") and "starboard" in words
++    assert abs(course - 90.0) < 8.0, (course, words)
++
++
++def test_fault_453_lost_to_sight_is_said_once_and_the_helm_stands():
++    w, v = _chasing()
++    course = float(w.ship.dyn.target_heading)
++    v.position = Position(v.position.lat_deg + 1.0, v.position.lon_deg)
++    w.run(300)
++    lost = events(w, "chase.lost")
++    assert len(lost) == 1 and lost[0].text.endswith("; the helm stands as it is, after her.")
++    assert float(w.ship.dyn.target_heading) == course
++    assert chase.in_hand(w.ship) is not None
++
++
++def test_fault_453_a_cable_off_the_chase_is_done_and_one_lying_to_is_passed():
++    w, v = _chasing(miles=0.4)
++    v.plan = [("lie_to", math.inf)]
++    _run_to(w, "chase.up")
++    [up] = events(w, "chase.up")
++    assert "We are come up with the " in up.text and "the chase is done" in up.text
++    assert chase.in_hand(w.ship) is None
++    # she lies to right ahead: she is passed, and not run down
++    assert "She is lying to, and we stand past her. Helm ordered: steer " in up.text, up.text
++    assert _nearest_m(w, v) > 60.0
++
++
++def test_fault_453_to_lay_her_aboard_the_helm_stands_on_past_the_cable():
++    w, v = _chasing(miles=0.4)
++    v.plan = [("lie_to", math.inf)]
++    e = w.submit("lay her aboard")
++    assert e.text.startswith("To lay her aboard: "), e.text
++    w.run(900)
++    assert not events(w, "chase.up")
++
++
++def test_fault_453_come_up_with_one_under_way_the_helm_is_for_the_course_she_steers():
++    w, v = _chasing(miles=0.4)
++    _stands(v, 90.0)
++    v.sailing_factor = 0.5
++    _run_to(w, "chase.up", 3600)
++    [up] = events(w, "chase.up")
++    assert "the chase is done. The helm for the course she steers. Helm ordered: steer " in up.text
++    assert abs(units.rad_to_deg(float(w.ship.dyn.target_heading)) - 90.0) <= 11.25, up.text
+diff --git a/tools/checkpoint_names.py b/tools/checkpoint_names.py
+index 3d665a3e4..e409477f7 100644
+--- a/tools/checkpoint_names.py
++++ b/tools/checkpoint_names.py
+@@ -174,7 +174,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
+         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
+     out += [("world", i) for i in range(len(WORLDS))]
+     out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
+-    out += [("lateens",), ("astern",), ("book",), ("spars",)]
++    out += [("lateens",), ("astern",), ("book",), ("spars",), ("chase",)]
+     return out
+ 
+ 
+@@ -515,6 +515,42 @@ def astern_world():
+     return world
+ 
+ 
++def chase_world():
++    """The frigate under plain sail after a brig four miles off (carried fault 453): the chase is
++    kept by the helm, in the ship's `extra`, until another order at the helm or a cable's
++    distance ends it; five minutes."""
++    from freesail.api.session import make_world
++    from freesail.core.world import Scenario
++    from freesail.world.geo import destination
++    from freesail.world.ships import vessel_from_spec
++
++    world = make_world(
++        7,
++        str(ROOT / "data" / "ships" / "frigate-36.yaml"),
++        Scenario(
++            wind_speed_kn=12.0,
++            position={"lat_deg": 49.6, "lon_deg": -5.4},
++            region="channel-west",
++            ship_heading_deg=90.0,
++            ship_speed_kn=5.0,
++        ),
++    )
++    world.submit("set plain sail")
++    world.vessels.serial += 1
++    spec = {
++        "description": "merchant brig",
++        "name": "Ann",
++        "nation": "britain",
++        "position": destination(world.position, 90.0, 7408.0),
++        "goal": "bound for 49 30 N 4 20 W",
++    }
++    world.vessels.add(vessel_from_spec(world, spec, world.vessels.serial))
++    world.run(60)
++    world.submit("give chase")
++    world.run(300)
++    return world
++
++
+ def census_of_orders():
+     from freesail.core import replay
+ 
+@@ -561,6 +597,7 @@ MADE = {
+     "orders": ("the everyday orders", orders_world),
+     "book": ("a book drafted", book_world),
+     "spars": ("the topgallant yards coming down", spars_world),
++    "chase": ("a chase kept by the helm", chase_world),
+     "lateens": ("a lateen ship kept full and by", lateens_world),
+     "astern": ("a lateen ship taken aback on her course", astern_world),
+ }

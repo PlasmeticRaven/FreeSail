@@ -1,0 +1,477 @@
+diff --git a/data/squadrons/convoy.yaml b/data/squadrons/convoy.yaml
+index 072c52eb6..64e830023 100644
+--- a/data/squadrons/convoy.yaml
++++ b/data/squadrons/convoy.yaml
+@@ -70,17 +70,17 @@ rules:
+     rearm: day
+     source: "the convoy instructions' night orders (from memory)"
+   - key: pace
+-    on: member astern
++    on: outsailing a ship astern
+     order: shorten sail
+     near_only: true
+     repeat_minutes: 20
+-    rearm: all in station
++    rearm: the set keeps up
+     source: "the convoy to sail at the rate of the dullest sailer: the commodore shortens sail for a ship astern of her station (the instructions, from memory)"
+   - key: pace_on
+-    on: all in station
+-    order: set plain sail
++    on: the set keeps up
++    do: make sail again
+     near_only: true
+-    rearm: member astern
++    rearm: outsailing a ship astern
+     source: "and makes sail again when his convoy is closed up; judgement"
+   - key: anchor
+     on: commander in port
+diff --git a/data/squadrons/squadron.yaml b/data/squadrons/squadron.yaml
+index 2d7812a1b..b2a81c449 100644
+--- a/data/squadrons/squadron.yaml
++++ b/data/squadrons/squadron.yaml
+@@ -39,15 +39,15 @@ rules:
+     rearm: day
+     source: "the Regulations 1806 on the lights of ships in company"
+   - key: pace
+-    on: member astern
++    on: outsailing a ship astern
+     order: shorten sail
+     near_only: true
+     repeat_minutes: 20
+-    rearm: all in station
++    rearm: the set keeps up
+     source: "the 1799 book, No. 50: the ships ahead to shorten sail; the flag keeps the line closed up; judgement"
+   - key: pace_on
+-    on: all in station
+-    order: set plain sail
++    on: the set keeps up
++    do: make sail again
+     near_only: true
+-    rearm: member astern
++    rearm: outsailing a ship astern
+     source: "judgement"
+diff --git a/docs/design/Report-CarriedFault492.md b/docs/design/Report-CarriedFault492.md
+new file mode 100644
+index 000000000..40cc2a36a
+--- /dev/null
++++ b/docs/design/Report-CarriedFault492.md
+@@ -0,0 +1,59 @@
++# Carried fault 492: a captor waits for his prize by the pace of the set, and not by three reefs
++
++Package 134, 26 December. Standard cases 12 (a prize brought home) and 13 (our own ship taken), bin 1. A hash of its own, above the guard (374). The code is in `freesail/world/squadrons.py` and `freesail/orders/station.py`, and one rule of each book, `data/squadrons/squadron.yaml` and `convoy.yaml`.
++
++## 1. The fault
++
++The Didon takes the player's ship at 14:00 off the north of Ushant and is bound for Brest, 40 miles by the way she has to go, in a moderate breeze from the south-west. Her commander's book tells him to shorten sail for a ship astern of her station, and to do it again every twenty minutes while one is. **On the trunk he was under three reefs, without topgallants or driver, before 17:00, and lay beating off the Isle Vierge two nights later.** His prisoners were never landed, and the player's captivity had no end.
++
++Two things did it, and either alone was enough:
++
++1. **The rule asked only whether a ship was astern of her station, never how fast he was going.** Beating, she always is: her station is laid along his heading, and swings from one side of him to the other at every tack. So he shortened, twenty minutes after twenty minutes, whatever way he had left. He was to make sail again when every ship was in her station, which was never; and `set plain sail` would have left the three reefs in.
++2. **His prize shortened sail too.** She is told "ahead of her station" each time he goes about, for the same swing, and takes in a reef to drop back. Making sail again she set plain sail, which leaves the reefs in: she was slower for good, and he then waited for the slower ship.
++
++## 2. Where one job was done by two roads, and which stays
++
++| The job | The roads there were | What stays |
++|---|---|---|
++| Waiting for a ship astern | Far off, the set's pace: the speed of the slowest member, a twentieth or a tenth under it (`pace_cap_kn`). Near, the book's `shorten sail`, repeated without end | **The set's pace, near and far.** Near, he shortens sail while he makes more than the pace, and not else. The order is still the book's, given by the same rule |
++| Which ships set the pace | Every member but the player's ship | Every member, and the player's ship when she is a prize in company |
++| Making sail again after waiting | The commander's `set plain sail`; the station's `set plain sail` | **One function, `station.sail_made_again`, for both:** the reefs shaken out, then plain sail. Reefs a ship had for the weather before she dropped back stay in |
++
++He makes sail again when every ship is in her station, as before; when he has made less than nine tenths of the pace for ten minutes; and when there is nobody to wait for: she has parted, or the slowest is as quick as he is. What the weather took in is left to his own rules, as before.
++
++A ship out of her station altogether and more abeam of it than ahead no longer shortens sail to drop back: it brought her no nearer.
++
++## 3. Does the Didon reach Brest
++
++@@BREST
++
++The last leg alone, begun off Ushant at 23:00 with her prize parted (a scene of my own, `captive` moved on):
++
++| Code | What becomes of her |
++|---|---|
++| The trunk (10f97177) | Anchors after 2 h 58 m and is **aground two minutes later**, in distress |
++| The guard with this hash | Anchors after 2 h 37 m in twelve fathoms; the captive and the prisoners are landed at Brest; brought up at 2 h 53 m |
++
++So case 13 wants both: this hash for the passage, and the guard for the anchorage.
++
++## 4. Case 12, the prize brought home
++
++The same rule took the Amazon to three reefs with the Deux Frères astern. Now she shortens sail while the prize is the slower ship, once in twenty minutes and to the prize's pace, and makes it again later in the day. The prize parts company in the afternoon in both. **It is no worse than the trunk, and it is not what brings a prize home;** the order to send her in (491) is.
++
++## 5. The tests
++
++In `tests/test_squadrons.py`, by the fault's number:
++
++- he shortens sail for a ship astern while he outsails the set's pace, and not under it;
++- he makes sail again when he drops under it (with the reefs in, and without), and when there is nobody to wait for;
++- not when the weather took the sail in, nor in stays, nor at an anchor;
++- the player's ship, a prize astern, sets the pace like any other;
++- out of her station and abeam of it a ship does not shorten sail; ahead of it, and near it, she does;
++- the reefs taken in to drop back are shaken out again, and those taken in for the weather are not;
++- slow, standard case 13: `captive` as shipped with the parole given, 48 hours, the Didon at Brest and never aground.
++
++**What was run:** @@RUN
++
++## 6. What moves
++
++@@MOVES
+diff --git a/freesail/orders/station.py b/freesail/orders/station.py
+index 754c4311e..86507be75 100644
+--- a/freesail/orders/station.py
++++ b/freesail/orders/station.py
+@@ -422,7 +422,12 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
+     sail_words = ""
+     short = int(held.get("short") or 0)
+     last_sail = int(held.get("sail_tick", -(10**9)))
+-    if along < -SAIL_STEP_M and short < SHORT_STEPS and tick - last_sail >= SHORT_EVERY_S:
++    reefs = _topsail_reefs(ship)
++    before = int(held.get("reefs") or 0) if short else reefs  # reefed for the weather, not for this
++    # abeam of it and out of her station altogether, she is not ahead: the flag beating, the
++    # station swings across with every tack, and dropping back brings her no nearer to it
++    ahead = along < -SAIL_STEP_M and not (out and -along < distance * math.sqrt(0.5))
++    if ahead and short < SHORT_STEPS and tick - last_sail >= SHORT_EVERY_S:
+         from freesail.orders import handle
+ 
+         try:
+@@ -435,7 +440,9 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
+         from freesail.orders import handle
+ 
+         try:
+-            _, sail_words, _ = handle(ship, "set plain sail")
++            for order in sail_made_again(reefs if not before else 0):
++                _, words, _ = handle(ship, order)
++                sail_words = f"{sail_words} {words}".strip()
+             short = 0
+             last_sail = tick
+         except OrderError:
+@@ -457,6 +464,7 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
+         course=course,
+         ordered=course if turned else ordered,
+         short=short,
++        reefs=before,
+         sail_tick=last_sail,
+         pressed=pressed,
+         out=out,
+@@ -498,6 +506,20 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
+     return kind, " ".join(lines), data
+ 
+ 
++def sail_made_again(reefs: int) -> tuple[str, ...]:
++    """The orders by which sail shortened to wait for others is made again, the station's and the
++    commander's by his book (`squadrons.py`): `shorten sail` takes a reef in the topsails at each
++    step, and `set plain sail` leaves the reefs as they stand, so they are shaken out first
++    (carried fault 492: a prize dropped back once sailed reefed ever after, and her captor, held
++    to her pace, reefed for her)."""
++    return (*(("shake out the reefs in the topsails",) if reefs else ()), "set plain sail")
++
++
++def _topsail_reefs(ship: Any) -> int:
++    sails = (ship.sails.get(sid) for sid in (getattr(ship, "groups", {}) or {}).get("topsails", []))
++    return max((int(getattr(s, "reefs", 0) or 0) for s in sails if s is not None), default=0)
++
++
+ def _cables(m: float) -> str:
+     from freesail.world.geo import distance_words
+ 
+diff --git a/freesail/world/squadrons.py b/freesail/world/squadrons.py
+index 8d3fa7ed2..24eb31ea1 100644
+--- a/freesail/world/squadrons.py
++++ b/freesail/world/squadrons.py
+@@ -108,6 +108,11 @@ ORDER_IS_THE_PLAYERS = (
+     "ordered till he carries on."
+ )
+ SEPARATED_NM = 10.0
++# A commander under sail his book has shortened makes sail again when he has made less than so
++# much of the set's pace for so many minutes (carried fault 492; judgement: a tenth under it is
++# about what the last reef took off her, and ten minutes are longer than a tack).
++UNDER_THE_PACE = 0.9
++UNDER_THE_PACE_MINUTES = 10
+ 
+ # The states of a member's machine that mean she is at her station (the plan states map
+ # to it: `plan_state_of`).
+@@ -615,13 +620,12 @@ class Squadron:
+             m for d in self.divisions.values() if d.detached for m in (d.leader, *d.members)
+         }
+         for m in self.others():
+-            if m in detached or m == PLAYER_ID:
++            if m in detached or (m == PLAYER_ID and m not in self.prizes):
+                 continue
+             body = _body(world, m)
+             if body is None or getattr(body, "done", False):
+                 continue
+-            plan = getattr(body, "plan", None) or []
+-            if not plan or plan[0][0] != "station":
++            if not _in_station_leg(body) and not (m == PLAYER_ID and body.state == IN_COMPANY):
+                 continue  # on a detour of her own: she does not set the pace
+             kn = float(body.pace_kn(course_deg, wind_from_deg, wind_kn))
+             if best is None or kn < best:
+@@ -877,6 +881,8 @@ class Squadron:
+             m for m, off in self.off_station_m.items() if off > 3.0 * tol and self._behind(world, m)
+         ]
+         in_station = all(off <= 2.0 * tol for off in self.off_station_m.values())
++        in_station = in_station and bool(self.off_station_m)
++        outsails, keeps_up = self._by_the_pace(world, cap, p, in_station)
+         from freesail.world.signals import light_now
+ 
+         state = str(getattr(cap, "state", "") or "")
+@@ -887,7 +893,9 @@ class Squadron:
+             "enemy_lost": not enemies or nearest_nm > close_nm * 1.5,
+             "threatened": threatened,
+             "astern": astern,
+-            "in_station": in_station and bool(self.off_station_m),
++            "outsails": outsails,
++            "keeps_up": keeps_up,
++            "reefs": int(getattr(p, "topsail_reefs", 0) or 0),
+             "light": light_now(world),
+             "state": state,
+             "wind_kn": float(getattr(p, "wind_kn", 0.0) or 0.0),
+@@ -896,6 +904,44 @@ class Squadron:
+             "stragglers": list(self.stragglers),
+         }
+ 
++    def _by_the_pace(self, world: Any, cap: Any, p: Any, in_station: bool) -> tuple[bool, bool]:
++        """(he outsails the set, the set keeps up with him): the commander's way through the water
++        against the set's pace, the one figure his far body is held to (`pace_cap_kn`; carried
++        fault 492). Near, his book shortened sail every twenty minutes while a ship was astern of
++        her station, whatever way he made: beating with a prize she is never in it, for the
++        station swings with every tack, and the captor went under three reefs in a moderate breeze
++        and never fetched his port. Now he shortens sail only while he makes more than the set's
++        pace. He makes it again when all are in station; when he has made less than
++        `UNDER_THE_PACE` of it for `UNDER_THE_PACE_MINUTES`; and when there is nobody to wait for.
++        A ship as quick as his own is nobody to wait for: she comes up by working, not by his
++        taking in. But sail the weather took in is his own rules' to give back
++        (`Captain._weather_work`); and in stays, wearing, lying to or at an anchor, his way tells
++        him nothing."""
++        body, tick = _body(world, self.commander), int(world.clock.tick)
++        busy = str(getattr(p, "manoeuvre", "") or "none") != "none"
++        fast = getattr(p, "anchor_down", False) or getattr(p, "aground", False)
++        if body is None or busy or fast or getattr(cap, "state", "") in ("in port", "at anchor"):
++            return False, False
++        wind_from, wind_kn = (
++            float(getattr(p, k, 0.0) or 0.0) for k in ("wind_from_deg", "wind_kn")
++        )
++        # by the wind he lies some degrees nearer it than his far body beats, where the polars give
++        # next to nothing: the pace asked for is the set's at the angle he would beat at
++        off = units.rad_to_deg(units.wrap_pi(math.radians(float(body.heading_deg) - wind_from)))
++        off = math.copysign(max(abs(off), body.polar.beat_deg(wind_kn)), off)
++        pace = self.pace_cap_kn(world, (wind_from + off) % 360.0, wind_from, wind_kn)
++        own = body.polar.speed_kn(off, wind_kn) * body.sailing_factor
++        if pace is not None and pace >= own * self.pace_factor:
++            pace = None  # the slowest is as quick as he: less sail on him brings her up no sooner
++        way = float(getattr(p, "speed_kn", 0.0) or 0.0)
++        weather = bool((getattr(cap, "_business", None) or {}).get("gale_met"))
++        slow = "rule:pace" in self.made and (pace is None or way < UNDER_THE_PACE * pace)
++        if weather or not slow:
++            self.made.pop("under the pace", None)
++            return pace is not None and way > pace, in_station and not weather
++        since = self.made.setdefault("under the pace", tick)
++        return False, in_station or tick - since >= UNDER_THE_PACE_MINUTES * 60
++
+     def _behind(self, world: Any, vid: str) -> bool:
+         body = _body(world, vid)
+         at = self._stations.get(vid)
+@@ -917,10 +963,10 @@ class Squadron:
+             return not percept["stragglers"]
+         if name == "straggler threatened":
+             return bool(percept["threatened"])
+-        if name == "member astern":
+-            return bool(percept["astern"])
+-        if name == "all in station":
+-            return bool(percept["in_station"])
++        if name == "outsailing a ship astern":
++            return bool(percept["astern"]) and bool(percept["outsails"])
++        if name == "the set keeps up":
++            return bool(percept["keeps_up"])
+         if name == "night":
+             return percept["light"] == "night"
+         if name == "day":
+@@ -963,7 +1009,12 @@ class Squadron:
+             self._stations_tick = -1
+             self._note(world, f"{self.formation} by the book")
+         do = rule.get("do")
+-        if do == "cover" and percept["threatened"]:
++        if do == "make sail again":
++            from freesail.orders.station import sail_made_again
++
++            for order in sail_made_again(percept["reefs"]):
++                lines.extend(self._give(world, cap, kind, order, ""))
++        elif do == "cover" and percept["threatened"]:
+             straggler, enemy = percept["threatened"][0]
+             self._cover(world, cap, straggler, enemy)
+         elif do == "recall":
+diff --git a/tests/test_squadrons.py b/tests/test_squadrons.py
+index 21de88369..d26a186c9 100644
+--- a/tests/test_squadrons.py
++++ b/tests/test_squadrons.py
+@@ -7,11 +7,14 @@ the director's forms."""
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
++
+ import pytest
+ 
+ from freesail import units
+ from freesail.world import squadrons as Q
+ from freesail.world.geo import bearing_and_distance, destination
++from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+ from tests.test_brains import put, world_at
+ 
+ STATION_INTENT = "keep the station off the Lizard within 10 miles"
+@@ -313,6 +316,156 @@ def test_a_crewed_commodore_shortens_sail_by_his_book_when_a_member_falls_astern
+     assert said, [e.text[:80] for e in harpy.crew.log if "captain" in e.kind][-5:]
+ 
+ 
++def _a_near_commodore(way: float, **changes):
++    """The commodore at full detail with a ship astern of her station, making so much of the set's
++    pace; what his book has him order is kept in the list and not carried out."""
++    w, sq, harpy = convoy_world(brains=(True, False), cap=3)
++    here = w.position
++    for v in w.vessels.vessels:
++        b, d = bearing_and_distance(here, v.position)
++        v.position = destination(here, b, max(d - 3.5 * units.NAUTICAL_MILE, 600.0))
++    w.run(180)
++    cap, p, kind = sq._commander(w)
++    assert kind != "far" and cap.state == "on passage"
++    pace = sq.pace_cap_kn(w, harpy.heading_deg, p.wind_from_deg, p.wind_kn)
++    p = replace(p, manoeuvre="none", speed_kn=way * pace, **changes)
++    given = []
++    cap.give = lambda order, why="": given.append(order)
++    sq._commander = lambda world: (cap, p, kind)
++    sq.off_station_m = {m: 5.0 * units.CABLE for m in sq.others()}
++    sq._behind = lambda world, vid: True
++    sq.made.pop("rule:pace", None)
++    return w, sq, cap, given
++
++
++def _minutes(w, sq, n):
++    for _ in range(n):
++        w.clock.tick += 60
++        sq._commanders_minute(w)
++
++
++def test_fault_492_a_commander_waits_for_a_ship_astern_by_the_sets_pace():
++    """A ship astern of her station, his book has him shorten sail while he makes more than the
++    set's pace, and not else. OLD (854cb795): shortened every twenty minutes while one was astern,
++    whatever way he made."""
++    w, sq, _cap, given = _a_near_commodore(1.1)
++    _minutes(w, sq, 45)
++    assert given == ["shorten sail"] * 3
++    w, sq, _cap, given = _a_near_commodore(0.95)
++    _minutes(w, sq, 45)
++    assert given == []
++
++
++@pytest.mark.parametrize("reefs", [0, 2])
++def test_fault_492_he_makes_sail_again_when_he_drops_under_the_sets_pace(reefs):
++    """Ten minutes under nine tenths of it: the reefs his book took in are shaken out, for `set
++    plain sail` leaves them as they stand, and plain sail is set. OLD: not till every ship was in
++    her station, and then with the reefs in."""
++    w, sq, _cap, given = _a_near_commodore(0.8, topsail_reefs=reefs)
++    sq.made["rule:pace"] = w.clock.tick
++    _minutes(w, sq, 10)
++    assert given == []
++    _minutes(w, sq, 30)
++    out = ["shake out the reefs in the topsails"] if reefs else []
++    assert given == [*out, "set plain sail"] and "rule:pace" not in sq.made
++
++
++def test_fault_492_he_makes_sail_again_when_there_is_nobody_to_wait_for():
++    w, sq, _cap, given = _a_near_commodore(1.1)
++    _minutes(w, sq, 1)
++    for m in sq.others():
++        sq.leave(w, m, "the test")
++    _minutes(w, sq, 12)
++    assert given == ["shorten sail", "set plain sail"]
++
++
++@pytest.mark.parametrize("what", ["the weather", "in stays", "at an anchor"])
++def test_fault_492_sail_is_not_made_again_out_of_season(what):
++    """What the weather took in is his own rules' to give back, and in stays or at an anchor his way
++    tells him nothing."""
++    changes = {"in stays": {"manoeuvre": "tacking"}, "at an anchor": {"anchor_down": True}}
++    w, sq, cap, given = _a_near_commodore(0.5)
++    p = replace(sq._commander(w)[1], **changes.get(what, {}))
++    sq._commander = lambda world: (cap, p, "near")
++    if what == "the weather":
++        cap._business["gale_met"] = True
++    sq.made["rule:pace"] = w.clock.tick
++    _minutes(w, sq, 60)
++    assert given == []
++
++
++def test_fault_492_the_players_ship_a_prize_astern_sets_the_pace_like_any_other():
++    """Standard case 13, `captive` as shipped: the Didon waits for the player's ship by that
++    ship's pace. OLD: she was left out of it, and the set of two had no pace at all."""
++    sf = load_scenario("data/scenarios/captive.yaml")
++    w = make_scenario_world(sf)
++    begin(w, sf)
++    w.run(360)
++    sq = w.squadrons.commanded_by("didon")
++    assert sq.prizes == {Q.PLAYER_ID}
++    pace = sq.pace_cap_kn(w, 150.0, 225.0, 15.0)
++    his = w.players.vessel.pace_kn(150.0, 225.0, 15.0)
++    assert pace == pytest.approx(his * sq.pace_factor)
++
++
++def _keeping_station(monkeypatch, bearing: float, miles: float, reefs: int = 0, held=None):
++    """The player's cutter on a reach to the north, told to keep station two cables astern of a
++    brig so far off on that bearing, both standing north: the orders for sail it gives."""
++    import freesail.orders as O
++    from freesail.orders import station
++
++    w = world_at(49.5, -5.5, ship="data/ships/cutter.yaml", ship_heading_deg=0.0, ship_speed_kn=5.0)
++    at = destination(w.position, bearing, miles * units.NAUTICAL_MILE)
++    place = {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg}
++    b = put(w, "merchant brig", "britain", place, "bound for 50 30 N 5 30 W", name="Nancy")
++    w.run(60)
++    b.heading_deg = 0.0
++    w.ship.dyn.heading = 0.0
++    flag = b.id
++    w.ship.extra["station"] = {"flag": flag, "called": "the brig", "ordered": 0.0, **(held or {})}
++    given = []
++    monkeypatch.setattr(station, "_topsail_reefs", lambda ship: reefs)
++    monkeypatch.setattr(O, "handle", lambda ship, order: (given.append(order), order, {}))
++    spec = {"flag": flag, "where": "astern", "cables": 2.0}
++    station._work(w, spec, by_order=False)
++    return given, w.ship.extra["station"]
++
++
++def test_fault_492_out_of_her_station_and_abeam_of_it_a_ship_does_not_shorten_sail(monkeypatch):
++    """The Didon's prize, four miles to leeward of her, was "ahead of her station" at each of the
++    Didon's tacks, and took in a reef each time. A ship ahead of it does shorten."""
++    assert _keeping_station(monkeypatch, 100.0, 4.0)[0] == []
++    assert _keeping_station(monkeypatch, 170.0, 4.0)[0] == ["shorten sail"]
++    assert _keeping_station(monkeypatch, 130.0, 0.5)[0] == ["shorten sail"]  # and near it
++
++
++@pytest.mark.parametrize(("before", "out"), [(0, ["shake out the reefs in the topsails"]), (1, [])])
++def test_fault_492_the_reefs_taken_in_to_drop_back_are_shaken_out_again(monkeypatch, before, out):
++    """OLD: plain sail alone, the reefs left in. Those she had for the weather stay."""
++    held = {"short": 1, "reefs": before, "sail_tick": -3600}
++    given, after = _keeping_station(monkeypatch, 0.0, 0.4, reefs=1, held=held)
++    assert given == [*out, "set plain sail"]
++    assert after["short"] == 0
++
++
++@pytest.mark.slow
++def test_fault_492_the_captor_brings_the_captive_to_brest():
++    """Standard case 13, `captive` as shipped with the parole given, as player B played it: the
++    Didon beats round Ushant and anchors at Brest. OLD (854cb795): under three reefs in a moderate
++    breeze within two hours, and after forty still beating off the Isle Vierge."""
++    sf = load_scenario("data/scenarios/captive.yaml")
++    w = make_scenario_world(sf)
++    begin(w, sf)
++    w.run(240)
++    w.submit("say to the captain: I give you my parole, sir")
++    didon = w.vessels.get("didon")
++    while w.clock.tick < 48 * 3600 and didon.state not in ("in port", "at anchor"):
++        w.run(600)
++        assert not (didon.crew.ship.extra or {}).get("aground"), w.clock.tick
++    road = w.dealings.ports["brest"].outer_road.position
++    assert bearing_and_distance(didon.position, road)[1] < 6.0 * units.NAUTICAL_MILE
++
++
+ def test_an_enemy_made_out_closes_the_convoy_round_the_commodore_with_no_model_seated():
+     """A French privateer schooner under British colours within two miles of the convoy:
+     the commodore challenges her with the private signal, her bluff is wrong, she is an

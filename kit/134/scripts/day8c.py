@@ -101,7 +101,7 @@ if hasattr(K.Captain, "_lie_short") and hasattr(K.Captain, "_stands_on") and has
     if hasattr(K.Captain, "_lies_to_first"):
         lf1 = K.Captain._lies_to_first
         def first(self, why, p):
-            ground = self._no_ground() is None; r = lf1(self, why, p)
+            ground = self._no_ground(p) is None; r = lf1(self, why, p)
             if r: note("374 lies to first", self.world.ship.name, "over ground, the shore close" if ground else "no ground", why)
             return r
         K.Captain._lies_to_first = first

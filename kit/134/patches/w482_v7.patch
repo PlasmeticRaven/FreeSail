@@ -630,3 +630,238 @@ index 4a612cb08..ec337883a 100644
      assert w.submit("tack").kind == "order.accepted"
      w.run(120)
      failed = [x for x in w.log.all()[n0:] if x.kind in ("evolution.failed", "ship.fell_off")]
+diff --git a/tests/test_hands_for_a_turn.py b/tests/test_hands_for_a_turn.py
+new file mode 100644
+index 000000000..4c7642d6c
+--- /dev/null
++++ b/tests/test_hands_for_a_turn.py
+@@ -0,0 +1,229 @@
++"""An order to tack, to wear or to heave to has the hands (carried fault 482; the owner, 10 December
++2026: "When a job does not need every hand, it should not force a queue, unless it is an evolution
++which must have it, like tacking, wearing, or heaving to"). It waits for what it needs itself, the
++bracing and the setting of other sail are let be for it, and what is let be is said."""
++
++from __future__ import annotations
++
++import pytest
++
++from freesail import units
++from freesail.evolutions.scripts import sails_a_heave_to_waits_for
++from freesail.ship.parts import SailState, ground_tackle
++from tests.test_anchor_first import (
++    BRIG,
++    FRIGATE,
++    MERCHANT_BRIG,
++    SCHOONER,
++    at_work,
++    give,
++    lines,
++    under_way,
++)
++
++HEADS = ("set the fore topmast staysail", "set the jib")
++
++
++def under(ship, *sails, helm="steer full and by"):
++    """Off Falmouth, the wind on her larboard side, under these sails, with way on her and her watch
++    idle."""
++    w = under_way(ship)
++    for sail in sails:
++        w.ship.sails[sail].state = SailState.SET
++    w.submit("trim sails")
++    w.submit(helm)
++    while at_work(w):
++        assert w.clock.tick < 1200
++        w.run(20)
++    assert w.ship.dyn.u > units.knots_to_ms(1.0)
++    return w
++
++
++def under_topsails(ship=MERCHANT_BRIG, **helm):
++    """The merchant brig, her watch of seven, under her topsails, a staysail and the driver."""
++    sails = ("fore.topsail", "main.topsail", "fore.topmast_staysail", "main.spanker")
++    return under(ship, *sails, **helm)
++
++
++def work_on(w, eid):
++    """The subjects of the work of one kind, in hand or waiting."""
++    return [i.subject_id for i in w.ship.extra["evolutions"].instances if i.evo.id == eid]
++
++
++def standing(w):
++    return sorted(s.id for s in w.ship.sails.values() if s.is_set)
++
++
++def sails_till(w, kind, seconds):
++    """She sails till a line of `kind`; the seconds that was, or None if there is none in time."""
++    since = w.clock.tick
++    for _ in range(seconds // 5):
++        w.run(5)
++        if any(e.kind == kind and e.tick > since for e in list(w.log)[-40:]):
++            return w.clock.tick - since
++    return None
++
++
++def test_fault_482_a_heave_to_waits_for_no_light_sail_and_for_no_brace():
++    """As off Lipari with the shore five minutes ahead: the watch setting the main topgallant sail,
++    another to be set, eight yards to be braced for the course, and the lead ordered. She is being
++    hove to in the next second, what is let be is said, and she lies to inside three minutes. OLD:
++    it would "follow 'brace the fore yard', which waits for hands", and was begun 755 seconds
++    after."""
++    w = under_topsails()
++    give(w, "set the main topgallant", "set the fore topgallant", "brace sharp up")
++    assert len(work_on(w, "brace")) == 8
++    give(w, "heave the lead", "heave to")
++    w.run(1)
++    assert {k: i.waiting for k, i in at_work(w).items()} == {"heave_to": False}
++    assert sorted(lines(w, "Belayed")) == [
++        "Belayed bracing the yards: the hands are wanted to heave to.",
++        "Belayed heaving the lead: the hands are wanted to heave to.",
++        "Belayed setting the fore topgallant: she is to heave to, and it is not wanted to lie to "
++        "under.",
++        "Belayed setting the main topgallant: she is to heave to, and it is not wanted to lie to "
++        "under.",
++    ]
++    assert sails_till(w, "ship.hove_to", 180)
++    w.run(300)
++    assert "main.topgallant" not in standing(w) and not at_work(w)
++
++
++def test_fault_482_the_sail_she_does_not_need_to_lie_to_is_put_off_till_she_fills():
++    """Under her main topsail alone, the rest going up, she waits for her jib and for no more, lies
++    to under the two, and has the others when she fills away. The work in hand says so meanwhile.
++    OLD: she waited for them all."""
++    w = under(MERCHANT_BRIG, "main.topsail", helm="steady")
++    give(w, "set the fore topsail", *HEADS, "set the spanker", "brace sharp up", "heave to")
++    w.run(1)
++    assert sails_a_heave_to_waits_for(w.ship) == {"jib"} and not work_on(w, "brace")
++    assert sails_till(w, "ship.hove_to", 400)
++    w.run(1200)
++    assert "hove_to" in w.ship.extra and standing(w) == ["jib", "main.topsail"]
++    put_off = [
++        "setting the fore topsail (put off till she fills away)",
++        "setting the fore topmast staysail (put off till she fills away)",
++        "setting the spanker (put off till she fills away)",
++    ]
++    assert w.readings["work_in_hand"]["waiting"] == put_off
++    give(w, "fill away")
++    w.run(1200)
++    assert {"fore.topsail", "fore.topmast_staysail", "main.spanker"} <= set(standing(w))
++    assert not at_work(w)
++
++
++def test_fault_482_a_sail_put_off_and_ordered_again_is_set_as_she_lies():
++    """The captain's word is for now: the fore topsail put off, and then ordered while she lies to,
++    goes up, in a brig of war who has hands for it."""
++    w = under(BRIG, "main.topsail", "jib", helm="steady")
++    give(w, "set the fore topsail", "heave to")
++    assert sails_till(w, "ship.hove_to", 600)
++    w.run(300)
++    assert "fore.topsail" not in standing(w) and work_on(w, "set_square") == ["fore.topsail"]
++    give(w, "set the fore topsail")
++    w.run(400)
++    assert "hove_to" in w.ship.extra
++    assert "fore.topsail" in standing(w) and not work_on(w, "set_square")
++
++
++@pytest.mark.parametrize(
++    "ship, anchor", [(BRIG, "let go the anchor"), (MERCHANT_BRIG, "come to an anchor")]
++)
++def test_fault_482_a_sail_put_off_is_not_set_over_her_anchor(ship, anchor):
++    """She anchors from where she lies to: the sail put off till she fills is let be, and said. (The
++    brig of war for `let go the anchor`: the merchant brig's watch of seven has not hands for it
++    while four keep her sheets, here as before.)"""
++    w = under(ship, "main.topsail", "jib", helm="steady")
++    give(w, "set the fore topsail", "heave to")
++    assert sails_till(w, "ship.hove_to", 400)
++    give(w, anchor)
++    w.run(1200)
++    assert ground_tackle(w.ship).down()
++    assert "fore.topsail" not in standing(w) and not work_on(w, "set_square")
++    said = [
++        words for words in lines(w, "Belayed setting the fore topsail") if "her anchor" in words
++    ]
++    assert len(said) == 1
++
++
++def test_fault_482_what_a_heave_to_waits_for():
++    """By what stands and what is going up, no hands having begun."""
++
++    def waits(ship, stands, *orders, wind_kn=10.0):
++        w = under_way(ship, wind_kn)
++        for sail in stands:
++            w.ship.sails[sail].state = SailState.SET
++        give(w, *orders)
++        return sails_a_heave_to_waits_for(w.ship)
++
++    tops = ("fore.topsail", "main.topsail")
++    # nothing that is not going up, and nothing that stands
++    assert waits(MERCHANT_BRIG, tops) == set()
++    assert waits(MERCHANT_BRIG, (*tops, "jib"), "set the fore topmast staysail") == set()
++    # the topsail to the mast, and not the other
++    both = ("set the fore topsail", "set the main topsail")
++    assert waits(MERCHANT_BRIG, ("jib",), *both) == {"main.topsail"}
++    # the jib, and with none to come the staysail and all else that she lies to under
++    assert waits(MERCHANT_BRIG, tops, *HEADS) == {"jib"}
++    assert waits(MERCHANT_BRIG, ("main.topsail",), HEADS[0], both[0]) == {
++        "fore.topmast_staysail",
++        "fore.topsail",
++    }
++    # the driver when it blows, but where a square sail full abaft the one aback would have it
++    # brailed up
++    assert waits(MERCHANT_BRIG, (*tops, "jib"), "set the spanker") == set()
++    assert waits(MERCHANT_BRIG, (*tops, "jib"), "set the spanker", wind_kn=20.0) == {"main.spanker"}
++    assert waits(FRIGATE, (*tops, "jib"), "set the spanker", wind_kn=20.0) == {"mizzen.spanker"}
++    ship = (*tops, "jib", "mizzen.topsail")
++    assert waits(FRIGATE, ship, "set the spanker", wind_kn=20.0) == set()
++    # a fore-and-after lies to under all of hers, as before
++    assert waits(SCHOONER, (), "set plain sail") >= {"fore.sail", "main.sail", "jib"}
++
++
++def test_fault_482_a_wear_waits_for_no_light_sail_and_for_no_brace():
++    """The hands come down from the topgallant yard for it, and go up again when she has worn."""
++    w = under_topsails()
++    give(w, "set the main topgallant", "brace sharp up")
++    w.run(20)
++    give(w, "wear")
++    w.run(1)
++    assert not at_work(w)["wear"].waiting and not work_on(w, "brace")
++    assert "Belayed bracing the yards: the hands are wanted to wear." in lines(w, "Belayed")
++    assert sails_till(w, "ship.wore", 900)
++    w.run(700)
++    assert "main.topgallant" in standing(w) and not at_work(w)
++
++
++def test_fault_482_a_tack_waits_only_for_the_yards_that_have_sail_on_them():
++    """She is stayed from by the wind: her two topsail yards are braced first, by the hands who were
++    setting the topgallant sail; the yards with no sail set are let be. OLD: she waited for all
++    eight, and they for the topgallant sail."""
++    w = under_topsails()
++    give(w, "set the main topgallant", "brace sharp up", "tack")
++    w.run(1)
++    assert sorted(work_on(w, "brace")) == ["fore.topsail.yard", "main.topsail.yard"]
++    assert lines(w, "Belayed") == [
++        "Belayed bracing the yards with no sail set: the hands are wanted to tack.",
++        "Belayed setting the main topgallant: the hands are wanted to tack.",
++    ]
++    assert at_work(w)["tack"].waiting
++    assert any(not i.waiting for i in w.ship.extra["evolutions"].instances if i.evo.id == "brace")
++
++
++def test_fault_482_a_tack_that_would_be_refused_as_she_is_lets_no_work_be():
++    """The wind on her beam she cannot be tacked, and the work before it may mend that: she waits
++    for it all, as before."""
++    w = under_topsails(helm="steady")
++    give(w, "set the main topgallant", "brace sharp up", "tack")
++    w.run(1)
++    assert len(work_on(w, "brace")) == 8 and not lines(w, "Belayed")
++
++
++def test_fault_482_hands_that_are_not_wanted_go_on_with_the_sail():
++    """A brig of war has hands for both: nothing is taken from the topgallant sails as she wears."""
++    w = under_topsails(BRIG)
++    give(w, "set the main topgallant", "heave to")
++    w.run(1)
++    now = at_work(w)
++    assert not now["heave_to"].waiting and not now["set_square"].paused
++    assert not lines(w, "Belayed")
