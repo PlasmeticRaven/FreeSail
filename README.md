@@ -49,6 +49,27 @@ In the console, driver commands (`hold`, `go`, `time 30`, `tick 600`, `state`, `
 - `docs/gates/`: the milestone gate process and one gate report per milestone, written for a non-programmer to check live.
 - `docs/InitialDesignBrainstorm.txt`: the original brainstorm the proposal responds to.
 
+## The Windows tests, on any version
+
+For the Windows PC the game is played on, in an ordinary Command Prompt, in the game's folder (the one with this file in it):
+
+```
+py tools\windows_tests.py                      this folder as it stands
+py tools\windows_tests.py BRANCH-OR-COMMIT     another version, by its name on GitHub
+```
+
+It runs the fast tests that GitHub runs on Windows. They are many, and take hours on a small machine (about three on one of GitHub's), less on a PC with more cores. Add `--whole` for the whole suite, which takes longer still. You may play the game meanwhile: two of the PC's cores are left free. Ctrl+C stops it. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
+
+It ends with a few lines between two rules:
+
+- **GREEN**: every test that ran passed. Nothing more is wanted of you.
+- **RED**: at least one test failed, each named there, or the run did not come to its end. **Send the lead the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`.
+- Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
+
+One test, `tests/test_picture_gl.py`, measures how fast a picture is drawn, and a busy PC may fail it. If it alone is red, run the tests again with the game closed.
+
+If a line is printed that begins `py -m pip install`, the PC's Python wants a tool that this version's tests use: type that line, and try again.
+
 ## Licence
 
 FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0: the file `LICENSE` holds its terms and the notice that goes with every copy. It may not be sold or used commercially without the leave of the FreeSail authors. The chart's data and the libraries a download carries are the work of others and keep their own licences (`docs/references/licences`; a download's `licences` folder).
