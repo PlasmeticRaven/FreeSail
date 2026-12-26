@@ -50621,6 +50621,36 @@ Counted again. Of the 1,325 pairs none differs from before the round (seven did,
 
 **An officer told with his order that the hands are too few, and woken when they come (carried fault 368, 25 December).** The answer to a station's order asks for the hands as the work's own manning asks (`Runner.hands_for`), and lets them go again. Set beside what the log said two seconds after, over 216 orders at random by day in seven ships (114 of them the frigate's; the brig, the merchant brig, the cutter, the topsail schooner, the lugger and the xebec): told "not hands enough" 36 times, and so it was each time; slow 3 times, the same; never told where it was not so. Three more were short and not told, `reef the topsails` in the frigate each time, which calls all hands and says that. The order carries the mark of the station told, set where the order is given and not in the tool, so that a game replayed by its stations' acts has it too; as the hands come to the first of it a line says so (`evolution.manned`), which ends his stand-by whatever it is until. The cutter's officer who ordered the topgallants behind the mainsail and stood by for eight bells was woken 180 s after; before, by nothing until a danger or the bell. The answer READS WHAT THE MANNING LEFT on the work (whether it waits for hands, and its own line of why), and asks for no hands of its own: the work has asked for them as it was given (the view's reader on c8a82e03: a second asking was a copy that could drift, and 3 of 702 orders were told nothing though part of their work waited, since it stood behind older work too). Work that waits BEHIND OTHER WORK is answered so ("It waits its turn behind 'brace the square sail yard'."), and nothing is foretold of its hands; where its turn comes and there are not the hands, the log's own line of it carries whom it is for and ends his stand-by then. The mark is of him who gave the order and of that seating of his: it ends when he leaves the station. Over 140 orders at random that made work, in five ships, 66 stood for want of hands: 55 were told in the answer, 10 at their turn, and one had called all hands (the door's reader on c8a82e03: 89 of 184 stood behind other work and were told by nothing). The lines the log had are as they were. A game saved before this in which a station's order waited for hands has the new line when it is REPLAYED, and says that it parted; by its checkpoint it goes on as it was, the work given before unmarked.
 
+
+### The casts let be for the anchor: two passages moved (carried fault 313, 2026-12-26)
+
+An order to anchor lets be the casts in its way (Report-CarriedFault313.md). Two passages of the known truths part from the trunk by it, each later than the hours that 313's report had sailed, and the lead's whole run 334 went red by them. With 313 alone taken out of bac12d8e both come back to the trunk's log, digest for digest.
+
+**The merchant passage: the pins measured again.** At her anchor in the Bay of Brest she swings to and fro across the book's mark for letting go (package 147, step 2b-ii), and "the mark in the Bay" orders the anchor each time. Where a cast was in hand the order waited for it a minute and a half, and then failed: "Could not come to an anchor: she is at anchor already". Now it is refused at once, for the same reason, and a refusal just said is not said again.
+
+| Tick | The trunk's lines | Now |
+|---|---|---|
+| 117900 | taken; waits for the lead; failed at 117988 | refused at once: one line for three |
+| 120000 | taken; waits; failed at 120089 | none, the refusal having been said |
+| 120900 | taken; waits; failed at 120987 | none |
+| 123393 | refused at once, no cast in hand | none |
+| 124200 | taken; waits; failed at 124293 | none |
+| 126000 | taken; waits; failed at 126090 | refused at once: one line for three |
+
+The other 3,141 lines are the same, and so are every tick, the three anchorings (57, 100336, 116006) and her end: 48.327275 N, 4.494187 W, heading 5.832736, way -0.088575.
+
+| Pin | Old | New |
+|---|---|---|
+| `GATE_5C_MERCHANT_LINES` (the passage and truth 77; truth 78's is twelve more) | 3157 | 3143 |
+| `GATE_5C_MERCHANT_DIGEST` (the passage and truth 77) | `df9e0d2e3f011897` | `71b4e45674df76f9` |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78) | `9ab5c2beb3aca2a3` | `992d9707ce333a87` |
+
+**The Downs to Spithead: the book mended, and no pin.** Truth 7-279's frigate anchors at St Helens by night. A cast in hand is let be, so her anchor is let go 30 seconds sooner (78488 for 78518), the casts after it fall otherwise, and at daylight her account is half a mile from where she lies, where the trunk's was a quarter. Her book shaped the course for the mark between the Dean and the Warner once, as she got under way, and turned her for Spithead within half a mile of that mark. She went by to the north-east of it at 0.70 of a mile, was never turned, and took the ground below Gosport at tick 93103.
+
+The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+
+At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
+
 ## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
 
 Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
@@ -50815,3 +50845,58 @@ The other 3,141 lines are the same, and so are every tick, the three anchorings 
 The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
 
 At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
+
+## Package 135: where each ship's lookout stands (carried fault 356, 26 December 2026)
+
+A ship's file may name what her lookout stands on, `lookout_m` on one mast, metres above the deck.
+The eye is 1.65 m over it. Without the key, or with that mast gone, the eye is at the topmast head
+as before (`lookout.masthead`, `lookout.rig_head`). Fourteen files have it, by the owner's "Yes, all
+ten" (V-g66) and "Yes, four go up" (V-g68); the sources are in `docs/design/Table-Lookouts.md`.
+
+| Ship | The lookout's eye above the water, old | New |
+|---|---|---|
+| three-decker | 49.99 m | 59.54 |
+| seventy-four | 43.76 | 52.31 |
+| sixty-four | 40.22 | 47.97 |
+| razee | 38.69 | 46.44 |
+| the two schooners | 29.0 | 19.68 |
+| lugger | 24.9 | 19.8 |
+| cutter | 22.6 | 18.65 |
+| hermaphrodite brig | 29.95, on the main mast | 26.24, on the fore |
+| the two tartanes | 17.29 | 10.5 |
+| smack | 14.85 | 12.5 |
+| the two xebecs | 18.53 | 18.24 |
+
+**What does not move:** how far off a ship is seen and the measure of her length in a fight
+(`ships.rig_height_m`), which had been one figure with the eye. The game's own ships look out from
+the new place too (`Vessel.eye_m`).
+
+**Seven pinned days move, all the topsail schooner's.** The height of the eye is written beside each
+sighting, and the day's digest has it in it. With the new heights everywhere and the old figure in
+that one record, all seven give their old digests: no sighting comes later on any of them.
+
+| The day | Old | New |
+|---|---|---|
+| truth 77, the merchant half; the merchant passage at seed 7 | `df9e0d2e3f011897` | `01773d235488be99` |
+| truth 78, the fake captain's passage | `9ab5c2beb3aca2a3` | `804f7e6a90da350e` |
+| the schooner on an intent alone at seed 7 | `22afe7363d153f4c` | `a49527a213ef77e4` |
+| the schooner with her octant, the log every two hours | `3180be129f92d576` | `7f98014aae32a359` |
+| the merchant hauls off from a privateer | `71086bd222bea759` | `ffa9bd03f95016fa` |
+| in thick weather the merchant runs for the road | `4603ff694a4b1e21` | `721994a9550babff` |
+
+**Joined with carried fault 313** (package 134's 854cb795, which moves the first two of these days by
+fourteen lines fewer), measured again on the joined tree by `tools/lookout_days.py`: each differs from
+313's day by the height in 49 lines and by nothing else.
+
+| The day | 313 alone | 356 alone | The two joined |
+|---|---|---|---|
+| truth 77, the merchant half; the merchant passage at seed 7 (3,143 lines) | `71b4e45674df76f9` | `01773d235488be99` | `3e3f59d4ea4004b0` |
+| truth 78, the fake captain's passage (3,155 lines) | `992d9707ce333a87` | `804f7e6a90da350e` | `0a2ae20df1292f30` |
+
+**An older save keeps its own lookout.** `pre-100-step-2-letter-in-hand` opens from its checkpoint to
+its old digests, the eye at 29.0 m. Its journal alone, replayed, is sailed by today's file: the
+digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, and
+`tests/test_letters.py` holds the two logs to the same lines, moments and words.
+
+**Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
+beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.

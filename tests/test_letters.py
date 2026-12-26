@@ -475,12 +475,18 @@ OLD_LETTER_SAVE = "pre-100-step-2-letter-in-hand"
 OLD_LETTER_SAVE_TICK = 8140
 OLD_LETTER_SAVE_DIGEST = "8325f8d7bfd115a8599d9beed207c7cf0a4961aa4137312de0cb8dacedcfdb25"
 OLD_LETTER_RUN_ON_DIGEST = "ba062f9d0951f132bf6539a473953ddf90794153ae718e7755e4ae81a5a615fc"
+# Its journal alone replayed: the schooner of today's file, whose lookout stands on her crosstrees
+# (carried fault 356). The checkpoint's ship keeps the place she was saved with. The two logs are
+# the same but for the height written beside each sighting: were the two above
+OLD_LETTER_REPLAYED_DIGEST = "908db138c2e1b72f1589eb1d23f96122a7947c9616b0b9969131de10a149b6f4"
+OLD_LETTER_REPLAYED_ON_DIGEST = "d3a50f6bd8bf9249abc291d660c44022242b61bdb6da94eda1cc058407e2c620"
 
 
 def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_its_old_digests():
     """The old `Message` in the messenger's hand of a checkpoint written before step 2 is
     made a thing at the load; the world carries on to the trunk's digest, the letter read at
-    the door and in the captain's keeping; the journal alone replays to the same digests."""
+    the door and in the captain's keeping; the journal alone replays to the same lines at the same
+    moments, the lookout of today's file at his own height in them."""
     from pathlib import Path
 
     from freesail.core.replay import load_report
@@ -507,6 +513,14 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
         shutil.copy(save, alone)
         again, rep = load_report(alone, ship_factory, replay_anyway=True)
         assert rep.how == "replay"
-        assert again.log.digest() == OLD_LETTER_SAVE_DIGEST
+        assert again.log.digest() == OLD_LETTER_REPLAYED_DIGEST
         again.run(600)
-        assert again.log.digest() == OLD_LETTER_RUN_ON_DIGEST
+        assert again.log.digest() == OLD_LETTER_REPLAYED_ON_DIGEST
+
+    def said(w):
+        return [
+            (e.tick, e.kind, e.text, {k: v for k, v in e.data.items() if k != "height_of_eye_m"})
+            for e in w.log
+        ]
+
+    assert said(again) == said(world)

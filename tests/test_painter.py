@@ -150,6 +150,30 @@ def test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure(
         P.set_painter(w, None)
 
 
+def test_a_man_in_a_boat_sees_her_from_the_boat_where_a_game_draws_the_deck():
+    """What is seen from the deck is a picture's default (the owner on carried fault 278), and he
+    is on none: with no word more, or the orbit by name, she is seen from his boat as before, and a
+    thing to look at is refused in words."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.ui.painter import ORBIT, Painter
+
+    w, h, _captain, canvas = _in_a_boat(True)
+    P.set_painter(w, Painter(canvas, gl=True, orbit=ORBIT))
+    try:
+        for args in ({}, {"orbit": "yes"}):
+            view = T.call(h.world, h.station.name, "ship_view", args)
+            assert "picture" in view and view["readings"] == {}, view
+            asked = canvas.asked[-1]
+            assert asked.get("from_boat") is True and "aim" not in asked and "orbit" not in asked
+        drawn = len(canvas.asked)
+        told = T.call(h.world, h.station.name, "ship_view", {"focused_on": w.ship.name})
+        assert told["words"].startswith("From the boat there is no deck to look from"), told
+        assert len(canvas.asked) == drawn
+    finally:
+        P.set_painter(w, None)
+
+
 def test_two_hulls_stations_each_drawn_her_own_and_refused_the_others(tmp_path):
     """The fast tier's guard (the lead's nudge 258, item 2): the frigate's captain and a
     brig's, each through the desk against the stand-in canvas, ask the chart and the ship's

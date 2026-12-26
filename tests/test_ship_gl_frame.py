@@ -420,6 +420,50 @@ DECK = """() => {
 }"""
 
 
+# the page handed its own snapshot again with the player's stand and his place's words as given
+STOOD = """([stand, place]) => {
+  const App = window.FreeSailApp, s = JSON.parse(JSON.stringify(App.state.snapshot));
+  s.stand = stand;
+  s.knowledge = Object.assign({}, s.knowledge, {place: place});
+  App.take(s);
+  const b = document.getElementById('btn-view-deck');
+  return {disabled: b.disabled, title: b.title};
+}"""
+
+
+def test_the_view_from_her_deck_is_from_where_the_player_stands(gl_browser, gl_game):
+    """The lead's nudge 516: old, the quarterdeck wherever he was. Gone below he is taken from the
+    view, and the control says where he is."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(DECK_WATCH)
+        pg.click("#btn-view-deck")
+        assert "from her deck, looking ahead" in pg.evaluate(DECK)["band"]
+        low = pg.evaluate(DECK)["deck"]["at"][2]
+        for stand, says, over in (
+            ({"place": "deck"}, "from her forecastle", low - 1),
+            ({"place": "tops", "mast": "fore.mast"}, "from her fore top", low + 8),
+            ({"place": "tops", "mast": "main.mast"}, "from her main top", low + 8),
+            ({"place": "masthead", "eye_m": 35.9, "mast": "main.mast"}, "from her masthead", 35.8),
+        ):
+            pg.evaluate(STOOD, [stand, "aboard"])
+            got = pg.evaluate(DECK)
+            assert f"{says}, looking ahead" in got["band"], got["band"]
+            assert got["deck"]["at"][2] > over, (says, got["deck"])
+        below = pg.evaluate(STOOD, [None, "in the cabin"])
+        got = pg.evaluate(DECK)
+        assert got["deck"] is None and "viewed from" in got["band"]
+        assert below["disabled"] and pg.evaluate(STOOD, [None, "in the cabin"]) == {
+            "disabled": True,
+            "title": "you are in the cabin: she is seen from the deck",
+        }
+        up = pg.evaluate(STOOD, [{"place": "quarterdeck"}, "on the quarterdeck"])
+        assert not up["disabled"] and "from where you stand" in up["title"]
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 def test_the_view_from_her_deck_looks_round_and_takes_up_the_glass(gl_browser, gl_game):
     """The owner's notes 6 and 7 of 10 December, and his words of the 23rd: the eye fixed on her
     quarterdeck at a man's height, turned freely by dragging and held short of straight up and down,

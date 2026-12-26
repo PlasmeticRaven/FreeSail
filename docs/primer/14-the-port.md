@@ -489,7 +489,7 @@ away or lost.
 | `go below` | `go to the cabin` | the captain to his cabin; anyone else to his berth below |
 | `come on deck` | `come up`, `go on deck` | to the quarterdeck (the deck for the boatswain and the idlers' chiefs) |
 | `go to the gunroom` | `go to the hold`, `go into the tops`; ashore `go to the market`, `go to the tavern` | anywhere aboard but the captain's cabin; ashore, the port's places |
-| `go aloft` | `go up aloft` | into the tops |
+| `go aloft` | `go up aloft` | into the tops; a vessel that has none says what she has |
 | `go ashore` | `step ashore` | by the boat, landed at the quay in port |
 | `the places ashore` | `the port's places`, `what is ashore` | the port's places, what is done in each and who is found there |
 | `come aboard` | `return aboard` | the boat sent for you at the quay |
