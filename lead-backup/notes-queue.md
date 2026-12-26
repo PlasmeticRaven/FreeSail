@@ -4675,3 +4675,6 @@ STAGE 5 MERGES WHEN: cloud shards 0-4 (Sonnet sessions, launched 10:58) + GitHub
 Ships (11:10): carries the Windows machine (Python 3.12.0; loses test processes not by load; pass good, failure rerun alone; owner has BIOS steps). Item 8: four failures all the double laying, pass on 9b05298b; running 1,624 on 9b05298b, then known truths.
 Nudge 803 pushed. NEXT NUDGE 804. NEXT FAULT 497.
 TELL 152: PC Python 3.12.0 vs game's 3.11 (7-284 fails there always); PC loses test processes -> each file in own process.
+== 26 Dec 11:16 UTC ==
+LOCAL EARLY-WARNING RUN on wtStage5b ENDED: exit 0, no FAILED/ERROR (44 changed test files, slow in; log scratchpad/stage5b-changed-files.log).
+152 (11:11): takes the Windows-only piece; builds as ONE COMMIT ABOVE e6c9b3d4 on claude/pkg-152-door-stand-by (cannot push elsewhere) -> YES, no cherry-pick; merges by hash after stage 5. e6c9b3d4 push check green (13,621 passed, by its reading). Trigger trig_011MofYLhmgJcei28zzoHxcU (reworded; stamped 11:17): PC Python 3.12.0 / 7-284; process deaths vs failures; three kinds in the short result (failed twice RED; failed once passed alone = GREEN WITH NOTES; process died). First version trig_017ZmzUXeL1ivLNk5979J7Tv DISABLED.
