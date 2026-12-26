@@ -707,6 +707,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.api.viewer_guns.GunFigure",
         "freesail.api.viewer_guns.Placing",
         "freesail.api.viewer_guns.Port",
+        "freesail.api.viewer_sea.Lent",
         "freesail.api.viewer_sea.SeaCarry",
         "freesail.api.viewer_ships._Copies",
     ),
