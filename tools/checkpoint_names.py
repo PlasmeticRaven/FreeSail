@@ -713,6 +713,9 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
     "what stopped a game's clock, on its World: a stopped game has no checkpoint": (
         "freesail.core.fault.Fault",
     ),
+    "a leaving's save that the disk refused, kept beside the World and never on it": (
+        "freesail.core.owed.SaveOwed",
+    ),
     "a replay's own, made for one replay and let go with it, and on no World at any time": (
         "freesail.core.note_books.OldNotes",
     ),

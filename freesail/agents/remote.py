@@ -126,6 +126,7 @@ from freesail.agents.model import (
     served_tokens_of,
 )
 from freesail.core import fault as fault_mod
+from freesail.core import owed
 from freesail.world.hulls import world_of
 
 if TYPE_CHECKING:
@@ -275,31 +276,24 @@ CONSENT, STATION, STOPPED = "consent", "station", "stopped"
 
 def _save_in(
     folder: Path, say: Callable[[str], None], world: Any, reason: str, seat: Seat | None = None
-) -> str:
+) -> str | None:
     """A station's game saved in the desk's folder under its own name, whichever ship the station
     is of, and never over another game's (`replay.own_save_path`): the file, which is kept with
-    the seat's (`Seat.saves`, for the words at the game's end). Whoever runs the game is told once
-    it is written, with the digest, so that a replay of the file can be checked against it (the
+    the seat's once it is written (`Seat.saves`, for the words at the game's end). Whoever runs the
+    game is told then, with the digest, so that a replay of the file can be checked against it (the
     console's `replay` prints the same sixteen characters). Where the disk will not take it they
-    are told on the server's window and the path is let go: at the end no file is named that is
-    not there."""
+    are told on the server's window, and it is tried again (`core.owed`)."""
     from freesail.core import replay as replay_mod
 
-    path = replay_mod.own_save_path(world, folder)
-
-    def told(whole: Any, alone: str) -> None:
+    def told(path: Path, whole: Any, alone: str) -> None:
         digest = whole.log.digest()[:16]
         say(f"FreeSail: saved to {path} ({reason}); the log's digest is {digest}. {alone}".strip())
+        if seat is not None:
+            seat.saves.append(str(path))
 
-    def failed(e: OSError) -> None:
-        say(f"FreeSail: the game could not be saved to {path} ({reason}): {e}.")
-        if seat is not None and str(path) in seat.saves:
-            seat.saves.remove(str(path))
-
-    written = str(replay_mod.save_to_file(world, path, then=told, failed=failed, folder=True))
-    if seat is not None:
-        seat.saves.append(written)
-    return written
+    return owed.save_at_a_leaving(
+        world, reason, lambda w: replay_mod.own_save_path(w, folder), say, told, folder=True
+    )
 
 
 # What a model is told when it has left the consent conversation, and when it left it for
@@ -311,6 +305,12 @@ LEFT_TOLD = "You have left the conversation; it is recorded, and no station is o
 LEFT_FOR_GOOD_TOLD = (
     "You have left the conversation for good; it is recorded as final, no station is "
     "offered, and this model is not asked again in this game."
+)
+# After "The station is released: ...", while the save its leaving asked is owed (`core.owed`;
+# carried fault 297: the owner's words, 26 December 2026)
+NOT_SAVED_WORDS = (
+    "The game could not be saved just now. Your leaving stands in the game as it runs, whoever "
+    "runs it has been told, and the save is being tried again. Nothing more is asked of you here."
 )
 # What a door without the launch's key is told at a station the harbour started a session
 # for (a bridge of the player's own configuration, another client).
@@ -687,7 +687,7 @@ class Desk:
             if seat is not None and not seat.released:
                 self.release(seat.station, "its session ended", seat.key, seat.ship)
 
-    def _default_save(self, world: Any, reason: str) -> str:
+    def _default_save(self, world: Any, reason: str) -> str | None:
         return _save_in(self.saves_dir, self.say, world, reason)
 
     # -- stationing ------------------------------------------------------------------
@@ -1149,8 +1149,8 @@ class Desk:
         self.changed()
         return self._answer(seat, since) | {"since": since, "attached": True, "key": seat.key}
 
-    def _saver(self, seat: Seat) -> Callable[[Any, str], str]:
-        def save(world: Any, reason: str) -> str:
+    def _saver(self, seat: Seat) -> Callable[[Any, str], str | None]:
+        def save(world: Any, reason: str) -> str | None:
             return _save_in(self.saves_dir, self.say, world, reason, seat)
 
         return save
@@ -1627,10 +1627,10 @@ class Desk:
         h = seat.harness
         if seat.phase == STOPPED or h is None:
             return seat.words or "No station is offered in this session."
-        return (
-            f"The station is released: {full_stop(h.agent.released_reason)} The game is "
-            "saved; nothing more is asked of you here."
-        )
+        released = f"The station is released: {full_stop(h.agent.released_reason)}"
+        if owed.unsaved(h):
+            return f"{released} {NOT_SAVED_WORDS}"
+        return f"{released} The game is saved; nothing more is asked of you here."
 
     # -- the owner's word, the release --------------------------------------------------
 

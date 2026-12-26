@@ -220,7 +220,7 @@ from freesail.agents.model import (
 )
 from freesail.api import readings as R
 from freesail.api import signal_readings
-from freesail.core import acts
+from freesail.core import acts, owed
 from freesail.core.events import (
     ASKED_AGAIN_KEPT,
     Event,
@@ -5387,8 +5387,11 @@ class Harness:
             if note
             else "no note was left (none is asked without the deck), "
         )
+        saved = "is saved"
+        if owed.unsaved(self):  # (the owner's words, 26 December 2026: carried fault 297)
+            saved = "could not be saved just now and is being tried again"
         return (
-            f"You have stood down ({LEAVING_WORDS['stand down']}): the game is saved, "
+            f"You have stood down ({LEAVING_WORDS['stand down']}): the game {saved}, "
             f"{noted}and the station is released. It may be taken again in this game by "
             "this model or by another, and no consent question is put to a model whose "
             "yes still stands."
@@ -5552,7 +5555,9 @@ class Harness:
         and "the game is saved" was said when nothing was written; the agent API's desk
         gives the World its saves, `remote.Desk.mark`, kept beside the World in
         `DEFAULT_SAVERS` and never on it, so that a checkpoint holds no desk); a World with
-        neither is saved in memory only, as a test's is."""
+        neither is saved in memory only, as a test's is. One the disk refuses is owed (`core.owed`,
+        carried fault 297)."""
+        owed.leaves(self)
         if self.save_fn is not None:
             self.last_save = self.save_fn(self.world, reason)
             return

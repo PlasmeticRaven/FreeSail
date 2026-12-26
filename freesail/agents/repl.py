@@ -69,6 +69,7 @@ so in words and the question is put at the interactive door.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import shlex
 import sys
@@ -91,6 +92,7 @@ from freesail.agents.fake import Transcript
 from freesail.agents.model import MODEL, OPERATOR, Reply, ToolCall, Turn, opt_out_in
 from freesail.api import readings as R
 from freesail.core import fault as fault_mod
+from freesail.core import owed
 from freesail.core import replay as replay_mod
 from freesail.core.world import Scenario, World
 
@@ -431,16 +433,56 @@ def _station(args: argparse.Namespace, world: World | None = None) -> Station:
     return make_bound(make, name, policy, world)
 
 
-def _save_fn(path: str, beside: dict[str, Any] | None = None):
-    def save(world: World, reason: str) -> str:
-        def told(_whole: World, alone: str) -> None:
-            if alone:
-                # to whoever runs it, and not into what the model is served
-                print(f"Saved to {path}. {alone}", file=sys.stderr)
+def _released_line(h: Any) -> str:
+    return f"== The station is released: {h.agent.released_reason}. =="
 
-        return str(replay_mod.save_to_file(world, path, then=told, beside=beside))
+
+def _on_the_window(words: str) -> None:
+    """To whoever runs this door. A window that is gone, or on the full disk itself, is nothing of
+    the model's (carried fault 297)."""
+    with contextlib.suppress(Exception):
+        print(words, file=sys.stderr, flush=True)
+
+
+def _told(path: str):
+    def told(_whole: World, alone: str) -> None:
+        if alone:
+            # to whoever runs it, and not into what the model is served
+            _on_the_window(f"Saved to {path}. {alone}")
+
+    return told
+
+
+def _save_fn(path: str):
+    def save(world: World, reason: str) -> str | None:
+        return owed.save_at_a_leaving(
+            world,
+            reason,
+            lambda _w: path,
+            lambda words: print(words, file=sys.stderr, flush=True),
+            lambda written, whole, alone: _told(str(written))(whole, alone),
+        )
 
     return save
+
+
+def _saved_at_the_end(
+    world: World, path: str, h: Any, beside: dict[str, Any] | None = None
+) -> None:
+    """The game saved as this door ends. A disk that will not take it ends the door with an error,
+    but not where its model has left, which is answered all the same (carried fault 297). One that
+    has just left, its leaving's own save written, has nothing more to be saved."""
+    a = h.agent
+    saved = isinstance(h.last_save, str) and not owed.unsaved(h)
+    if a.released and saved and a.released_tick == world.clock.tick:
+        return
+    try:
+        replay_mod.save_to_file(world, path, then=_told(path), beside=beside)
+    except Exception as e:
+        if not a.released:
+            raise
+        said = f"FreeSail: the game could not be saved to {path} as this door ends: {e}. "
+        _on_the_window(said + "What is in no earlier save is lost.")
 
 
 # The shelf at this door (package 28d): each turn is printed once and stays with the
@@ -582,13 +624,16 @@ def run_interactive(
         # said to the station as at every door, the game saved to its last whole second, and
         # the run ended: there is nothing more for this door to do in it
         model.show_new(h.turns)
-        replay_mod.save_to_file(world, args.save)
+        _saved_at_the_end(world, args.save, h)
+        if h.agent.released:
+            print(_released_line(h), file=out, flush=True)
         return EXIT_STOPPED
     if model.closed and not h.agent.released:
         h.stand_down("the terminal closed", by="the terminal")
     model.show_new(h.turns)
+    owed.tried_again(world, last=True)  # this door ends as its model leaves
     if h.agent.released:
-        print(f"== The station is released: {h.agent.released_reason}. ==", file=out, flush=True)
+        print(_released_line(h), file=out, flush=True)
     return 3 if h.agent.released else 0
 
 
@@ -604,7 +649,7 @@ def _ticked(world: World, save: str) -> bool:
             raise
         path = fault_mod.written(world, fault, Path(save).parent)
         where = f"What went wrong is written in {path}." if path else fault.trace
-        print(f"FreeSail: the clock is stopped by a fault. {where}", file=sys.stderr, flush=True)
+        _on_the_window(f"FreeSail: the clock is stopped by a fault. {where}")
         fault_mod.tell_stations(world)
         return False
     return True
@@ -874,15 +919,17 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
     # when it was paused goes into the save as it is written, once (carried fault 162: a second
     # writing in place left half a file where it was cut short, and a checkpoint not its own)
     paused = {"repl": {"paused_since": paused_since}} if h.agent.paused else None
-    _save_fn(args.save, paused)(world, "the call's end")
+    _saved_at_the_end(world, args.save, h, paused)
     text = _since_last_reply(h.turns)
     if before:
         text = f"{before}\n\n{text}"
     if fault_mod.fault_of(world) is not None:
+        if h.agent.released:
+            text += f"\n\n{_released_line(h)}"
         _write_sample(args, text)  # its last turn is the game's word that the clock is stopped
         return EXIT_STOPPED
     if h.agent.released:
-        text += f"\n\n== The station is released: {h.agent.released_reason}. =="
+        text += f"\n\n{_released_line(h)}"
         if args.load and heard_after:
             text += f"\n\n== {heard_after} =="
     elif h.agent.paused:

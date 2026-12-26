@@ -82,6 +82,7 @@ from freesail.agents.seat import seat_player
 from freesail.agents.tools import glass_from_below
 from freesail.api import queries
 from freesail.core import fault as fault_mod
+from freesail.core import owed
 from freesail.core import replay as replay_mod
 from freesail.core.events import Event, RollupView, Severity, Shown, for_the_record
 from freesail.core.world import UNLOGGED_KINDS, Scenario, World
@@ -204,17 +205,18 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
         )
     model = fake_mod.narrator()
 
-    def save(w: World, reason: str) -> str:
-        path = agent_save_path(w)
-
-        def told(whole: World, alone: str) -> None:
+    def save(w: World, reason: str) -> str | None:
+        def told(path: Path, whole: World, alone: str) -> None:
             if out is not None:
                 # the digest, so a replay of the file can be checked against it (`replay`)
                 said = f"Saved to {path} ({reason}); the log's digest is "
                 said += f"{whole.log.digest()[:16]}. {alone}"
                 print(said.strip(), file=out, flush=True)
 
-        return str(replay_mod.save_to_file(w, path, then=told))
+        def say(words: str) -> None:
+            print(words, file=out or sys.stderr, flush=True)
+
+        return owed.save_at_a_leaving(w, reason, agent_save_path, say, told)
 
     existing = world.agents.get("watcher")
     if existing is not None:
@@ -331,11 +333,13 @@ def give_director_brief(world: World, words: str, source: str) -> list[str]:
 
 def check_agents_unattended(world: World) -> None:
     """The driver's half of the unattended bound (spec M4 §11): ten real minutes of a
-    pause with no answer stands the agent down. Called from the drivers' clock loops."""
+    pause with no answer stands the agent down. Called from the drivers' clock loops. And a
+    leaving's save that could not be written is tried again (`core.owed`)."""
     from freesail.agents.harness import all_agents
 
     for _name, agent, _w in all_agents(world):
         agent.check_unattended()
+    owed.tried_again(world)
 
 
 # The pace rule (spec M6 §12; decision 39, ruling 2; package 41). The owner's testing
@@ -1134,7 +1138,12 @@ class Console(FaultKeeper):
 
     def close(self) -> None:
         """The console's own leaving: the painter's browser stopped with it (the lead's nudge
-        258: `--agents-port` made a painter the console never closed)."""
+        258: `--agents-port` made a painter the console never closed), and a leaving's save that is
+        owed tried once more."""
+        owed.ended(self.world)
+        if owed.is_owed(self.world):
+            with self.lock:
+                owed.tried_again(self.world, last=True)
         if self.painter is not None:
             self.painter.close()
             self.painter = None

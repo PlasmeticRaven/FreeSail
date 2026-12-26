@@ -129,6 +129,7 @@ from freesail.agents.agent import DIRECTOR
 from freesail.agents.tools import glass_from_below
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
 from freesail.core import fault as fault_mod
+from freesail.core import owed
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -1061,6 +1062,7 @@ class Driver(FaultKeeper):
     def start(self) -> None:
         if self._thread is None:
             self._stop.clear()
+            owed.begun(self.world)
             self._start_clock()
 
     def stop(self) -> None:
@@ -1068,6 +1070,10 @@ class Driver(FaultKeeper):
         if self._thread is not None:
             self._thread.join(timeout=2.0)
             self._thread, self._thread_ended = None, False
+        owed.ended(self.world)
+        if owed.is_owed(self.world):  # a leaving's save, once more
+            with self.lock:
+                owed.tried_again(self.world, last=True)
 
     # -- a new game in place (package 59: the harbour) ---------------------------------
 
@@ -1086,6 +1092,8 @@ class Driver(FaultKeeper):
         with self.lock:
             self.running = False
             old = self.world
+            owed.tried_again(old, last=True)  # a leaving's save, once more
+            owed.begun(world)
             if self._on_event in self._log._subscribers:
                 self._log.unsubscribe(self._on_event)
             old_needs = getattr(old, "needs", None)

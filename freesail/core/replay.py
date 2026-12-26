@@ -208,6 +208,18 @@ WANTS_ASKING = (
 OLD_KEPT = "{why}, and without it this game would not load unasked; the older save stands"
 
 
+class OlderKept(OSError):
+    """A save refused its place for the older one's sake (`OLD_KEPT`)."""
+
+
+def free_name(path: Path) -> Path:
+    """The first of "...-2", "...-3" after a save's name that is free."""
+    n = 2
+    while os.path.exists(free := path.with_name(f"{path.stem}-{n}{path.suffix}")):
+        n += 1
+    return free
+
+
 def save_and_say(
     world: World,
     path: str | Path,
@@ -232,10 +244,12 @@ def save_and_say(
     save is moved first, so that a death between the moves leaves a checkpoint the loader knows
     was not written with the save (`matches`). Under a new name there is nothing to keep, and
     the save is in its place before the checkpoint is taken."""
+    from freesail.core import owed
     from freesail.world.hulls import at_rest
 
     with at_rest(world) as game:  # a station's door hands over its hull (carried fault 223)
         path, said = _saved(game, Path(path), checkpoint, beside)
+        owed.paid(game)
         if checkpoint and not said and game.__dict__.get("_in_a_second"):
             said = A_SECOND_SHORT
         return path, said
@@ -277,7 +291,7 @@ def _saved(
     if said and new[0] != new[1] and path.is_file() and not _replays(held):
         _cleared(*new)
         why = said.split(", so")[0]
-        raise OSError(
+        raise OlderKept(
             errno.ENOSPC if said == NO_ROOM else errno.EACCES,
             OLD_KEPT.format(why=why[0].lower() + why[1:]),
             str(path),
