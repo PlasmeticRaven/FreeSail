@@ -2215,6 +2215,12 @@ beyond the range, a ship in dealings with the player still first; and the compre
 to 1000 (M4 §20 said 300), the drivers easing to what the tick gives with crewed ships
 beside and to 1x while a model's sample is open as before.
 
+**As built, after the gate of milestone 8a (carried fault 443; the owner's word).** Whether a ship
+with a station held aboard is kept at full detail however far off (`crewed: {stationed: always}`,
+package 84) is a choice of the harbour's settings (`game.crewed.stationed`), of its start's form and
+of the scenario maker, and `--crewed-stationed` on the console and the server, as the cap and the
+range are; the cap counts her as before.
+
 ## 28. Packages (outline; the heavy ones to Fable)
 
 In waves, written for the owner's approval in turn, each launched on his word:

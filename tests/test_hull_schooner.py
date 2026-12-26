@@ -431,14 +431,20 @@ def test_the_generators_report_says_what_her_notes_do_not(tmp_path):
 
 def physics_view(doc: dict) -> dict:
     """What the physics, the gunnery and the crews read of a file: the hull's figures but its
-    profile, the spars, the sails, and the guns but for §5.3's height and deck."""
+    profile, the spars but a lower mast's `top` (package 135: the views' and the eye's in it) and
+    its `lookout_m` (how high her lookout's eye is), the sails, and the guns but for §5.3's height
+    and deck."""
     hull = {k: v for k, v in doc["hull"].items() if k != "profile"}
     fits = {}
     for name, fit in (doc.get("armament") or {}).get("fits", {}).items():
         fits[name] = [
             {k: v for k, v in gun.items() if k not in ("height_m", "deck")} for gun in fit["guns"]
         ]
-    return {"hull": hull, "spars": doc["spars"], "sails": doc["sails"], "fits": fits}
+    spars = [
+        {k: v for k, v in s.items() if s["class"] != "mast" or k not in ("top", "lookout_m")}
+        for s in doc["spars"]
+    ]
+    return {"hull": hull, "spars": spars, "sails": doc["sails"], "fits": fits}
 
 
 # The hull's figures as filed before her hull (`gen_ships.schooner`, read by the physics), so that

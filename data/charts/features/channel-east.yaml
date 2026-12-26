@@ -1129,12 +1129,12 @@ features:
     kind: anchorage
     name: the road of Dunkirk
     modern: Rade de Dunkerque
-    lat_deg: 51.0619
-    lon_deg: 2.3691
+    lat_deg: 51.06360
+    lon_deg: 2.35740
     height_m: 0
-    depth_fathoms: 8
+    depth_fathoms: 7
     bottom: clay mixed with sand
-    fix: "moved 660 m north to the grid's 7.4 m, inside the Brack"
+    fix: "moved 660 m north to the grid's 7.4 m, inside the Brack; then 840 m west-north-west, to Faden's western berth, in 6.8 fathoms, his 6, 7 or 8: it stood in four, in neither of his two; the berth close to the jetties is dry or shoal on this chart by the modern port; the ground is what he gives for the eastern berth, he naming none for this (package 147, the depth sweep)"
     source: "Faden 1793, 'Dunkirk', p. 2: the road lies behind the Brack, a sand-bank which extends parallel to the shore 6 miles east and west and shelters ships from a N W, north and N E wind; you may anchor to the east of Dunkirk almost close to the jetties in 9 or 10 fathoms, very good holding ground, clay mixed with sand; and to the west in 6, 7 or 8 fathoms"
     says: "The road of Dunkirk inside the Brack, seven to ten fathoms on clay and sand, the bank breaking the sea from the north."
 
@@ -1636,12 +1636,12 @@ features:
     kind: anchorage
     name: the Little Road of Havre
     modern: off Sainte-Adresse and the Havre
-    lat_deg: 49.4949
-    lon_deg: 0.0792
+    lat_deg: 49.49380
+    lon_deg: 0.07450
     height_m: 0
     depth_fathoms: 3.5
     bottom: pebbles and oysters on clay
-    fix: "moved 460 m to the grid's 3.6 m"
+    fix: "moved 460 m to the grid's 3.6 m; then 360 m west-south-west, into 3.4 fathoms, De Gaulle's three or four, still halfway from the Hève to the town (package 147, the depth sweep)"
     source: "Faden 1793, 'Directions for the Roads of Havre, by Mons. De Gaulle', pp. 18 to 19: the Little Road but half a league from the harbour, S S E from Cape la Heve; halfway between La Heve and Havre anchor in 3 or 4 fathoms at low water; the bottom all pebbles and oysters on clay, good hold, but cables are cut in a very little time, and ships moor there only for one tide"
     says: "The Little Road of Havre between the Hève and the town, three or four fathoms on pebbles and oysters that cut a cable: a berth for one tide, to wait the water for the harbour."
 

@@ -1,3 +1,536 @@
+# Package 135, the page keeps to the present (carried fault 256, nudge 431; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 7e468210, on
+`pkg-135-present`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+However slow a page is to draw, it now draws the newest moment the game has sent. With 1.2 s added
+to each drawing at sixty times, it stays one to two drawings behind, where it was 18 game minutes
+behind after half a minute and still falling back. A hold shows in 3.9 s, where it took 73.
+
+## 1. The cause was not where it was booked
+
+The snapshots did not wait in the page. The browser kept them: it hands a page that draws without a
+pause one or two messages between pictures. So the mend that was asked for, the newest drawn and
+the old let go, was not enough by itself: I built it first and measured it, and the page still fell
+back. **The page's socket is now read in a worker** (`client/line.js`, new). That is the part for
+the reader to look at hardest, with how the page asks it (`client/app.js`, from `askLine` to
+`hear`).
+
+## 2. Your two questions
+
+- **Is anything said or shown once lost with a snapshot let go?** Log lines, a gun's flash in the
+  plain view, her track, the coast's place and the sun's easing are kept, each with a test. An
+  alarm's easing stands in every later snapshot. A flag hoisted and hauled down between two pictures
+  is not drawn; the log has its line.
+- **Does Hold show the held moment at once?** As soon as the drawing in hand ends and its own is
+  made.
+
+## 3. What else is changed
+
+- **A line that closes** first gives what it still holds, so that the word to read a new game is not
+  lost. With the game down the worker's own file is not to be had: that counts as a closed line,
+  and the page tries again as before.
+- **One message the page trips on** no longer costs those that came with it.
+- `tools/browser_probe.py` listened on the page's socket; it now listens on its worker.
+
+## 4. The join with bf528fc7, made
+
+**The trunk at a4f597bc is taken in here, and with it two of its new tests are changed.** Its
+no-frames test and its test of a page that does not open held the game's messages back at the page's
+own socket, which this branch moves into the worker. On the joined tree as it stood the second
+failed, and the first passed with nothing held back. Both now hold them back at the worker, and
+both pass. With the opening planted to look by frames alone, the first fails, as it should.
+
+**So 2bac0093 is not to be merged by itself:** it turns that second test red. No file of the
+client's is changed by the merge. Run on the joined tree, none failed and none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_page_present`, `test_ship_gl` and its files `_frame`, `_rounds`; the harbour, the page's keys and credits, the pictures, `test_browser_skips`, `test_workflows` | 209 |
+| `test_browser_probe` | 13 |
+
+## 5. What was run at 2bac0093
+# Package 135, the sea drawn aboard any ship followed (carried fault 260, nudge 434; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 4dced91f, on
+`pkg-135-aboard`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+Aboard any ship the view follows, the sea is now drawn and she rolls and heaves on it, as aboard the
+player's own. No ship's motion, log or place is changed by it.
+
+![Aboard the Two Brothers off Cartagena, the same minute: the trunk above, this commit
+below](pictures/package135-sea-aboard/aboard-the-brig-before-and-after.webp)
+
+## 1. What was built
+
+One file of the game changes, `freesail/api/viewer_sea.py`; no page file does.
+
+- **The first hull's sea is lent to her,** with a motion of her own particulars as built. Both are
+  kept beside the World. Nothing is set on `world.sea`, `world.motion` or any ship's `extra`.
+- **When the first ship is lost,** a copy of her sea is carried on under the followed ship's mean
+  wind. Her own stands as it stopped.
+- **Where the first hull keeps no sea,** none is served. The words of the sea aboard her are as they
+  were: no reading changes.
+
+## 2. The moment the followed ship changes
+
+**The page holds no sea over.** It draws the newest snapshot's, so any jump would be in what is
+served. There would have been one: a hull's waves are drawn by her own seed, and would have begun
+at no particular place. They are now the first hull's waves, laid from the ship last followed by the
+distance between the two, and the water is the same to 0.7 mm in a sea of 1.07 m.
+
+**One thing seen there and not mended, older than this:** for the quarter of a second the page takes
+to fetch the new ship's drawing, it draws the last ship's hull at the new one's heel (three pictures
+in the run logged). It is the page's, and small, and I have left it.
+# Package 135, the lugs and the settee clear of their raked masts (carried fault 253; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 2d45e2e1, on `pkg-135-lugs`,
+one commit and this report's words. It is the owner's ruling of 5 December (V-l, built on package
+90's branch at 69c257d0), brought onto today's view. The reports below this one stand where this one
+does not speak.
+
+## In a line
+
+The lugger's lugs and the bilander's settee now hang clear beside their raked masts, in both views.
+Their yards swing as they did, and no other ship's drawing moves at all.
+
+![The lugger with her sheets eased 45 degrees, the trunk on the left and this branch on the right:
+the WebGL view from her starboard bow and from nearly ahead, the plain view from the same bow and
+from leeward](pictures/package135-lugs/the-luggers-lugs-before-and-after.webp)
+
+## 1. What was wrong, and what was built
+
+A lug swung about an upright line through its slings. A mast raked aft stands forward of that line
+below the slings, so the cloth there came through the mast to windward. The cloth and its yard now
+swing together about the mast's own raked line (`lugCut` in `client/projection.js`, one function).
+
+**The WebGL view had been hiding this,** by bending the main and mizen lugs round their masts at
+every sheet from 20 to 88 degrees. It now has none to bend.
+
+## 2. What moves, and the polacre
+
+Every ship file was drawn by the trunk and by this commit in 1,040 poses: both tacks, five sheets,
+each lug on either hand, aback and not.
+
+- **24 of the 26 files do not move, to the last digit.** Both polacres are among them, so the fore
+  clew of V-g55 is where the owner passed it.
+- **The lugger:** her lugs, lug topsails and taille-vent, with their yards and gear.
+- **The bilander:** her settee, with its yard and gear.
+
+**V-g53 holds.** Each yard swings by the whole of its sheet's angle, to 0.01 degrees, and a new test
+holds it for every lug and settee. One thing to know: as the swing is about a raked line, it looks a
+little less from above. With the sheets at 52 degrees the fore yard stands at 51, the main at 50 and
+the mizen at 47.
+
+## 3. What was run
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser; none failed and
+none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_page_present` (new) | 8 |
+| `test_browser_probe` | 13 |
+| `test_ship_gl` and its files `_cloth`, `_scene`, `_lateen`, `_ports` | 149 |
+| `test_ship_gl_frame`, `_rounds`, `_ships`, `test_seaway` | 42 |
+| `test_harbour`, `test_page_keys`, `test_page_credits`, `test_ship_gl_depth`, `test_sail_keys_doors`, `test_rollup`, `test_in_world`, `test_conftest_lists` | 220 |
+| `test_server`, `test_view_payload`, `test_clock_fault`, `test_workflows`, `test_browser_skips`, `test_conftest_lists` | 166 |
+| `test_pictures`, `test_picture_gl` | 15 |
+
+Lint is clean. Twelve plants each fail (the notes have the list). **Not run:** the whole suite, any
+other browser than Chromium, Windows, and the long days, since no file of the game's own is changed.
+Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 6. Left
+
+- **The page's rate on a slow machine is no better,** only its moment. It draws as few pictures as
+  it did.
+- **The WebGL's flash** lives 0.15 s of the game's clock, so a slow page misses most of them, as
+  before.
+| `test_seaway_aboard` (new), `test_seaway`, `test_sea`, `test_parity`, `test_view_payload`, `test_aboard_another`, `test_follow_out_of_play`, `test_server` | 143 |
+| `test_hulls`, `test_between_hulls`, `test_crews`, `test_ship_gl_ships`, `test_ship_gl_scene` | 58 |
+| `test_browser_probe` | 13 |
+| `test_pictures`, `test_picture_gl`, `test_painter`, `test_in_world`, `test_conftest_lists` | 126 |
+
+Lint is clean. Eleven plants each fail (the notes have the list). **Not run:** the whole suite,
+Windows and the long days. Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 4. For its reader
+
+- **No pinned day can move by it:** the function is called only for a snapshot, and
+  `test_serving_it_changes_nothing_of_the_game` sails two worlds alike for ten minutes, one served
+  the sea at each step and one never: the same digests, places, ways and streams of chance on every
+  hull, and the same first sea and motion. The long days were not sailed for it.
+- **After a load** a sea long stopped is made up by the wind as it is then, there being no record of
+  the wind between.
+- **A model seated on another ship** has the sea in its picture too, since its picture is made from
+  the same snapshot. Its words of the sea stay empty, as ruled.
+- **Not built:** carried fault 267, that those ships' guns and hulls do not feel the sea.
+| `test_view_geometry`, whole | 1,703 |
+| `test_ship_gl` and its files `_lateen`, `_ports`, `_cloth`, `_depth`, `_ships`, `_frame`, `_rounds`, `_scene` | 205 |
+| `test_harbour`, `test_page_keys`, `test_pictures`, `test_picture_gl`, `test_in_world` | 192 |
+
+Lint is clean. **Not run:** the whole suite, any other browser than Chromium, Windows, and the long
+days, since no file of the game's own is changed. Carried fault 146 stands: truth 7-284 on Python
+3.13, not run for this.
+
+## 4. For its reader
+
+- **No reader's verdict on V-l is known to me.** Please read it as new.
+- **The first commit's message calls this carried fault 254,** by my mistake: it is the second half
+  of 253. The message is pushed and stands.
+- **Its joining:** the code and its tests went onto today's trunk with no conflict. The one conflict
+  was in the notes, where the boat's passages came with it and were left out.
+- **A new browser test,** `test_a_lug_swings_with_its_sheet_and_hangs_clear_of_its_mast`. Ten plants
+  each fail (the notes have the list).
+- **Left in the plain view:** from leeward the lugger's fore mast, and at some sheets her main, is
+  still painted over its lug. That is the painter's order, as before, and not the sail's place.
+- **Not built, for the lead and the owner:** the lugger's fixed frame does not hold her lugs. Her
+  topsails stand 5 to 8% above it, as before, and with her sheets eased past 50 degrees her lugs now
+  reach up to 21% past its sides, where they reached 7%. The mend would rescale her in every state.
+# Package 135, the xebec in the new view (carried fault 246, items 1 and 5; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at a7921a3f, on `pkg-135-xebec`,
+three commits and this report's words. Item 4, her beak and boomkin, is on `pkg-135-bows`. Items 2
+and 3 are proposed in section 4 and not built. The reports below this one stand where this one does
+not speak.
+
+## In a line
+
+The xebecs' mizen yard now swings out over the rail and no longer through the bulwark, with its
+whole swing kept. The pale specks on her dark side are gone, from every ship. Her light band is no
+longer streaked by the wale under it.
+
+| Commit | What | Which view |
+|---|---|---|
+| 21f6a07e | item 1: the mizen yard over her rail | both |
+| aeae0267 | item 5: her plates meet at their seams | the new view |
+| 9b53506b | her light band over her wale, found on the way; my own step 1's fault | the new view |
+
+## 1. The mizen yard over her rail
+
+![The King's xebec with her mizen sheeted out 61 degrees, the trunk beside this branch, in the lit
+view and in the plain view](pictures/package135-xebec/the-mizen-yard-before-and-after.webp)
+
+Her mizen stands far aft, where her bulwark is high, and from about 25 degrees the yard's foot went
+through her planks. The foot is now lifted over the rail as the yard comes to it and let down again
+as it is hauled in, by turning the yard about its slings in its own sail's plane.
+
+- **V-g53 holds:** the yard's swing is her sheet's angle at every whole degree.
+- **The worst place:** 0.95 m under the rail before, 0.19 m over it now.
+- **What it costs:** the peak stands up to 1.4 m lower, and the slings up to 0.7 m higher.
+- **Whom it moves:** of 4,368 poses, every whole lateen of every file at every degree, the two
+  xebecs' mizen and nothing else.
+- **Still so:** the sail's lower corner hangs a little under her rail outside her, as cloth may.
+
+## 2. Her plates, and the pale specks
+
+![The xebec, the lugger, the razee and the cutter close to, the trunk beside this
+branch](pictures/package135-xebec/her-plates-and-her-band-before-and-after.webp)
+
+The specks were the sky seen through her. Her side is laid in strips, and along a seam one strip
+had a corner where its neighbour had a straight edge, so the two missed by a hair. Every ship had
+them; hers is black and showed them. Each strip now has its neighbours' corners.
+
+- **Holes in the 26 hulls, six views of each:** 626 before, 6 now. Five of the six are the ends of
+  true gaps with sky beside them. One lies between the bilander's figurehead and her knee.
+- **What it costs:** a ship is laid slower the first time she is drawn. The seventy-four, the
+  largest, takes about 130 ms here where she took 55. Her plates are then kept, and every later
+  laying takes what it took.
+- **The tester's smooth light** (`&hull=smooth`) runs a little otherwise over some hulls, and more
+  evenly. The game's own light does not.
+
+## 3. Her light band over her wale
+
+The new view laid the wale and the band at one height off her side, so where a wale runs up under a
+band the two showed through each other. The band is now over the wale, as in the plain view, and
+the ports over the band. The cutter had 366 such points in six views, the sixty-four 272, the razee
+150 and the coastguard's tartane 132; each has none now.
+
+**Left as found:** the last metre of the sixty-four's wale, where it sweeps up into her counter, is
+hidden by her own side in the new view. The trunk has it too.
+
+## 4. Proposed for items 2 and 3, and not built
+
+The pictures are drafts, made by moving what is drawn. Nothing of them is in the code.
+
+### Her pendant through her main sail
+
+![Her pendant as it is, laid along the sail, and flown from the yard's
+peak](pictures/package135-xebec/proposed-her-pendant-off-her-sail.webp)
+
+Her pendant flies from her main truck, and her main sail rises far above it, so the pendant goes
+through the cloth. Two ways:
+
+- **(a) Along the sail:** it stays at the truck, and where the sail stands in its way it lies along
+  the cloth. No flag's place changes. From leeward the sail hides most of it.
+- **(b) At the yard's peak:** clear of the sail and seen from both sides. It moves the flag to a
+  place her file does not name.
+
+**I would take (a),** since (b) says a thing about how xebecs flew it. I found no source for that in
+the project's references, nor in one search of the web. If a source has it at the peak, (b) is the
+better picture.
+
+### The railed platform over her stern
+
+![Her stern as it is drawn, and with a draft of her
+platform](pictures/package135-xebec/proposed-the-platform-over-her-stern.webp)
+
+Her design has it, from *Liebre*'s plan: railed with balusters, 3.90 m beyond her stern, its end at
+x -23.18 with the rail about 5.1 m up. Her mizen's clew is already cut to it. Her file has no key to
+say it with, so the view leads the sheet to her taffrail.
+
+- **The proposal:** one optional key of the profile, drawn only, like the two of the bows' hash. It
+  would be filed by the generator, with the sheet led to its end.
+- **Judged, and to be marked so:** its breadth (6.0 m at her stern and 4.8 at its end in the
+  draft), its floor's height, and its underside. No bracket is drawn under it.
+- **It touches the schema,** so it wants two readings. It is best begun once the bows' hash is on
+  the trunk.
+
+## 5. What was run
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser. None failed:
+
+| Tests | On | Passed |
+|---|---|---|
+| `test_ship_gl_plates`, `_ports`, `_depth`, `_ships` | the three commits | 106 |
+| `test_ship_gl` and its files `_cloth`, `_frame`, `_lateen`, `_rounds`, `_scene`; the harbour, the page's keys, the pictures | the three commits | 256 |
+| `test_view_geometry`, whole | item 1's code, on the trunk at b58bd681 | 1,700 |
+
+The two later commits do not touch the file the last row tests. 24 faults were planted, one at a
+time: 11 in the yard, 10 in the plates and 3 in the band. All are caught. Two of the plates' were
+missed at first: one plant was too weak and was made stronger, and one showed a hole in my test,
+now mended.
+
+**Not run:** the whole suite, any other browser than Chromium, Windows, and the long days, since no
+file of the game's own is changed. Carried fault 146 stands: truth 7-284 on Python 3.13, not run
+for this.
+
+## 6. For its reader
+
+One reader is asked, for the view alone. For the lead and the owner: which of (a) and (b) for the
+pendant, and whether the platform is to be built.
+# Package 135, the bows: the polacre's and the xebec's (V-g48, carried fault 86; report)
+
+The pilot's builder, 23 December 2026, for the lead. On the trunk at 4c4bbd82, on `pkg-135-bows`,
+one commit. It is the owner's ruling of 12 December (V-g48), and the fourth item of carried fault
+246. The reports below this one stand where this one does not speak.
+
+## In a line
+
+The polacre's bowsprit now comes out through her stem with her head stays set up to it, and the
+xebec has her long rising beak with the boomkin along it, in both views. No other ship is drawn
+otherwise, and no figure any ship sails or fights by has moved.
+
+![The bows of the polacre and the xebec, the trunk beside this branch, from the beam and from the
+bow, in the lit view and in the plain
+view](pictures/package135-bows/the-two-bows-before-and-after.webp)
+
+## 1. The polacre
+
+The view stood every rising bowsprit on the stem head. Hers leaves her stem 1.5 m under it. A
+bowsprit is now drawn through the stem where all of this is filed, whatever the ship is called:
+
+- two or more head sails are tacked along one line, each within 5 cm of it;
+- that line runs from the spar's place at her stem, by its length, to its end's height;
+- it leaves her stem more than half a metre under the stem head. Without this last the ships of the
+  line and the frigates would be caught too; theirs leaves within 0.1 m of it.
+
+Her spar's heel is at her fore mast, steeved 14.9° where her file has 15. Her three head stays land
+at their sails' tacks, and a bobstay runs from the spar's end to the beak's point. A stay to a spar
+that is wrecked or sent down is not drawn.
+
+## 2. The xebec
+
+Her file could not say what her bow is: it had one line for the head, and the view closed that level
+back to the stem. **Her two files now give three lines,** by the generator:
+
+| Line | Hers | Marked |
+|---|---|---|
+| `head_m`, the beak's underside | (16.62, 0.00) to (21.92, 2.09) | judged |
+| `head_top_m`, its upper edge | (16.29, 1.50) to (21.92, 2.09) | stand-in, as it was |
+| `head_spar_m`, the boomkin's middle line | (16.27, 1.60) to (25.78, 2.43) | judged |
+
+- **The underside is no source's.** Her slide draws the upper edge alone. The owner was told so with
+  the pictures, and it is now in her own report's list of judgements (section 2.3, item 18).
+- **The boomkin's `height_m` stays 1.15.** Her windage reads it.
+
+## 3. The two new keys, for the reading
+
+`head_top_m` and `head_spar_m` are **optional, and drawn only**. Every ship's load reads the schema,
+so each of these was tried:
+
+| What | Result |
+|---|---|
+| The generator's 26 ship files | 24 byte for byte; the two xebecs' differ by the three lines and their marks |
+| A file without the keys | loads as before, for every file (`test_hull_form.py`) |
+| A save and a checkpoint made before the keys, a xebec aboard | load, and sail on to the same log and place |
+| Both xebecs under plain sail and wearing, 45 minutes, on the trunk and here | the same log and place |
+| Who reads the keys | the schema, the form and the server, held by a test |
+
+- **That last test had a hole, mended here.** It took the first six of the schema's shape keys by
+  count, so new ones could have pushed old ones out of its sight. It takes the schema's own list
+  now.
+- **Another ship seen from a deck** is served the two keys, as she is served the line of her head.
+  They are what an eye sees of her. The list that holds what is served has them.
+
+## 4. What did not move
+
+All 26 files were drawn by the trunk and by this commit in 1,040 poses: both tacks, five sheets,
+either hand, full and aback. **22 are the same to the last figure.** The two polacres and the two
+xebecs differ in the pieces of their bows alone: no sail, mast, yard or gun.
+
+## 5. What was run
+
+Here, on Linux with four cores and Python 3.13, the slow tier with the browser:
+
+| What | Result |
+|---|---|
+| `tests/test_view_geometry.py`, whole | 1,761 passed |
+| the lit view's files, the harbour, the page's keys and the pictures | 285 passed |
+| the browser's plans and ships in sight, whole | 32 passed |
+| 35 files: hull form, every ship's own, what is served, checkpoint | 2,771 passed, 1 failed |
+
+**The one failure is mine, and mended.** The list of what is served of another ship had not the two
+new keys. It has them now, and its file is among the 32 that passed on the finished tree. The other
+three runs were on the same code, before that list, the notes and the pictures were added. One test
+in the last row is expected to fail, as on the trunk.
+
+The rows of old tests that move are in the notes, old beside new. 22 faults were planted, one at a
+time, and each was caught. **Not run:** the whole suite, any other browser than Chromium, Windows,
+and the long days. Carried fault 146 stands: truth 7-284 on Python 3.13, not run for this.
+
+## 6. For its readers
+
+- **Two readings are asked,** one for the shared core: the schema, and what is served.
+- **No other ship's stays are drawn.** They are drawn where the file says where they land, and only
+  the polacres' does.
+- **Still open of carried fault 246:** the King's pendant through her main sail, and the platform
+  over her stern. The mizen yard's foot and the pale specks are mended on a hash of their own,
+  `pkg-135-xebec`.
+# Package 135, her boat drawn astern in both views (carried fault 253, nudge 428; report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at 57d3aef6, on
+`pkg-135-boat`. The reports below this one stand where this one does not speak.
+
+## In a line
+
+Veer the boat astern and she is drawn there, towing on her painter; hoist her in and she goes. The
+view is rescaled in a step each time, and the page need not be loaded again. It holds in the plain
+view and in the WebGL.
+
+## 1. December's work, as it was read
+
+ca45d94a and 770cc05e went on without a conflict, and nothing in them is redesigned: she is drawn
+while her served `place` is "in_tow", and her frame holds her box only then (the owner's B-7). Their
+passage of the notes, with its reader's findings, is brought in whole
+(`docs/dev/TuningNotes.md`, "The boat's viewer list").
+
+## 2. What I added, because today's view needed it
+
+December's drawing was made for a level view on a flat sea. The WebGL view now opens in the orbit,
+which looks down on her over a moving one. Three things are new, and are for the reader to look at
+hardest:
+
+1. **She floats on the drawn water.** She rose with the ship and not with the water under her, by up
+   to 1.5 m in 18 knots of wind, her sides standing half a metre and less out of it. She now lies on
+   the water's own line where she is (`afloatOf`).
+2. **She has an inside.** From above she was a hollow hoop with the sea showing through. She has the
+   inner faces of her sides and her bottom boards now, seen from above alone. Their size is my
+   judgement, for the look.
+3. **The pointer finds a thing where it is drawn.** An old fault met on the way: in a sea, the words
+   under the pointer were found as if the ship had not risen or fallen (`lastPass`).
+
+The plain view and the fixed WebGL view draw none of the inside and have no sea to float her on.
+
+## 3. The pictures
+
+`docs/design/pictures/package135-boat/`, each a strip of three: her boat aboard, veered astern, and
+hoisted in again, on one page never loaded again. The brig and the cutter, each in the plain view
+(`-plain`), the WebGL as it opens (`-webgl`) and the fixed WebGL (`-webgl-fixed`). Each ship is hove
+to before the boat is hoisted in, so her sails differ in the third. `boat_looks.py` makes them.
+
+**What the step costs the eye:** as the WebGL opens, the ship is drawn at 0.79 of her size (the
+smack) to 0.95 (the razee) while the boat tows. The notes have every ship.
+
+## 4. What was run
+
+Each file whole, with the slow tests, one worker, on the tree this report is committed with
+(Python 3.13, Linux, the browser there). None failed and none was skipped.
+
+| Files | Passed | Time |
+|---|---|---|
+| `test_view_geometry.py` | 1,727 | 21 min 54 s |
+| `test_ship_gl.py`, `_boat`, `_frame`, `_lateen`, `_ports` | 135 | 5 min 53 s |
+| `test_ship_gl_cloth.py`, `_depth`, `_rounds`, `_scene`, `_ships`, `test_seaway.py`, `test_view_payload.py` | 84 | 8 min 59 s |
+| `test_harbour.py`, `test_page_keys.py`, `test_pictures.py`, `test_conftest_lists.py`, `test_in_world.py`, `test_workflows.py`, `test_browser_skips.py` | 190 | 8 min 4 s |
+| `test_picture_gl.py`, alone, the budget with it | 13 | 1 min 17 s |
+
+**Not run:** the whole suite, Windows, and the long days. The page and its drawing are all that is
+changed; no rule of the game, no ship file and nothing served is touched. **Carried fault 146**
+stands: truth 7-284 on Python 3.13.
+
+## 5. Left
+
+- **The boat on her booms** is not drawn while she is aboard, and the rescale is a step and not
+  eased: both as December left them, the second by the owner's B-7.
+- **One water line serves all the boats in tow.** No ship tows two today. If one ever does, each
+  wants its own.
+- **She keeps in line astern.** She does not yaw or sheer on her painter, nor roll across the sea.
+- **Carried fault 146,** said again as asked: truth 7-284 on Python 3.13.
+# Package 135: what runs past the orbit's eye is drawn (carried fault 284) (report)
+
+The pilot's builder, 23 December 2026, for the lead. One commit on the trunk at f44d9cde, as nudge
+446 placed it. One reader: the view's. The reports below this one stand.
+
+## In a line
+
+With the wheel right in, a sail, a side or a yard that ran on past the eye was not drawn at all, and
+what lay beyond it was seen through it. It is drawn now, on every ship.
+
+![The seventy-four's sails with the eye close in: on the left the nearest sail wants a wedge and two
+lines are gone; on the right they are
+drawn](pictures/package135-eye/a-seventy-four-s-sail-past-the-eye-before-and-after.webp)
+
+## 1. What was asked, and what was found
+
+- **It is met in the trunk's own orbit,** which the fault had left open. With her working sail set
+  and the wheel at or near its nearest, it shows on 18 of the 26 ships' files.
+- **The pilots' mend (73dc929d) is right in the main, and I did not take it as it stands.** It draws
+  every face, but it lets a yard show through a sail as much as a metre and a half before it: the
+  tartane's lateen yard, the brig's gaff. One term of it is changed, and that is gone.
+- **For the owner's play copy,** which has the pilots' mend: the same few words of `onEye` would
+  take the yards back behind the sails.
+
+The measures and the reason are in `docs/dev/TuningNotes.md`, at its end.
+
+## 2. The tests
+
+`tests/test_ship_gl_eye.py`, three tests in about 25 seconds:
+
+- **every ship's file:** wherever a ray from the eye meets first a face that runs past it, that
+  face is drawn, or something nearer;
+- **a spar behind a board and past the eye,** built by hand, two ways: seen before the board and
+  never through it.
+
+Planted, each fails all three: the trunk's old depth, and the pilots' nudge.
+
+## 3. What was run
+
+On this commit's code, none failed and none was skipped:
+
+| Tests | Passed |
+|---|---|
+| `test_ship_gl` and its files `_frame`, `_rounds`, `_scene`, `_ships`, `_cloth` and `_eye`; `test_seaway` | 141 |
+| `test_ship_gl_depth`, `_lateen`, `_ports`; the harbour, the page's keys, the pictures, `test_browser_skips`, `test_workflows` | 169 |
+
+**Not run:** the whole suite, Windows and the long days. Carried fault 146 stands (truth 7-284 on
+Python 3.13).
+
 # Package 135, hash D: step 9, the model's picture at the pilot's standard (report)
 
 The pilot's builder, 19 to 22 December 2026, for the lead. Hash D holds steps 8 and 9 on hash C
@@ -6878,3 +7411,100 @@ this file.
   - no test failed, erred or was skipped. The container restarted once while they ran: the
     slow file in hand, `tests/test_range_audit.py`, was cut off and run again whole. No file
     was run again after a failure.
+
+---
+
+## To the ships session: how the work is shared (24 December 2026)
+
+The pilot's builder's answer to the owner's note. Nothing is started.
+
+**No sibling is asked for now.** What has built up is not building but reading: seven pieces are
+built and pushed (the boat, 256, the lugs, 260's part A, the bows, the xebec, 284), and none is
+merged.
+
+**What could be split off cleanly,** since it touches none of the drawing's files:
+
+- **The land in the view:** 242 (one file, `freesail/api/viewer_coast.py`; a draft is kept), the
+  twelve marks low from afar, the 1-second heights in all three rings, the coast's 404. It sits
+  well with the chart session, or with a sibling after the chart's pass on the rocks' heads and
+  sizes, for 242 raises each rock by those figures.
+- **285,** the picture's tool in two halves: the doors' builder's, for it is the lock and not the
+  drawing.
+- **259,** the maker's flag for a stationed hull: whoever is next in the harbour's page.
+- **The deck view's places** (where a person can be, how they get there, what they may order from
+  there): with package 151's one record of where each person is.
+
+**What I would keep:** whatever is drawn in `shipgl.js`, `projection.js` and `scene.js`: the seven
+above, 333, 334 and the smooth motion of note 15, the furled sails (283), 246's items 2 and 3, the
+view's half of 278 (5), and the deck view's drawing half (which places have a point in the ship's
+drawing to look from). Two builders in those files would meet at every merge: 284 and the boat
+already do, and so do the bows and the xebec. I can write the deck view's proposal, or that half.
+
+**When a sibling would help:** if the land is wanted at the same time as 333, 334 and the furled
+sails. A sibling brings a machine of its own, and the browser's tests are what my time goes on.
+
+**Subagents:** at most one at a time, as a fresh reader of a hash before I name it. It would not
+stand for your reader. They share this machine, so they would not hasten the tests.
+
+**What I would have otherwise:**
+
+1. **The seven merged as one join, with one whole run,** once their readers have passed them. I made
+   such a join of six on 23 December, and its geometry and browser tests passed; it would be made
+   again on today's trunk with 284 in it. Each of the seven joins today's trunk alone without a
+   conflict.
+2. **A report file for each piece.** Every two of the seven conflict in this one file, and only two
+   pairs conflict in the game's code. I would begin with the next piece.
+3. **A message when something is placed with me.** The trunk's nudges do not wake me: 333, 334 and
+   the gate's passing I read only today, on opening your note.
+4. **A word that two things reached you,** since I do not find them on the trunk's record: 284 at
+   d4720be3, for the view's reader, and the furled sails' proposal at 23ee8c9a, for the owner.
+
+---
+
+## To the ships session: 284's two mends side by side, and the deck view's places (25 December 2026)
+
+**The deck view's proposal is written:** `docs/design/Proposal-DeckView-Places.md`, on this branch.
+
+**Of 284's two mends, mine (d4720be3) should stand.** Both draw every face that runs past the eye.
+The view pilots' (7a04c070) also lets a spar show through a sail before it. Tried on the pilots' own
+tree, 64381aa2, with nothing changed but `onEye`:
+
+| Tried | 7a04c070 | d4720be3 |
+|---|---|---|
+| my three tests, in the orbit | all three fail | all three pass |
+| the pilots' test of 72 ways, from the deck | not run again by me | passes |
+| from the quarterdeck and the poop, 26 ships, 500,930 points | no spar through a sail | the same |
+| 120 eyes on deck and aloft, 41.5 million pixels: a thing nearer by 0.2 m or more not drawn | 22,241 | 6 |
+
+Most of the 22,241 lie within 0.6 m of the eye, where little is lost. At 213 of them, farther off, a
+lateen yard shows through its own sail. **So nothing is wrong enough to hold the pilots:** from the
+deck the two look alike, and it is the orbit, with the wheel right in, that shows the difference.
+
+**What the join then carries for 284:** these two lines in place of the pilots' two, the comment
+over them, and `tests/test_ship_gl_eye.py`. The pilots' `place` and their test of 72 ways stay.
+
+```
+"float onEye(float m, float by) { float n = uClip.x; float f = uClip.y; float k = m - by > n ? by / (m - by) : 0.0;",
+"  return ((f + n) * m - 2.0 * n * f * (1.0 + k)) / ((f - n) * uEye); }",
+```
+
+**Does one of the seven touch the shared core?** None changes how a ship moves or what is saved. The
+nearest is **the bows:** two optional keys, drawn only, in the ship files' own schema
+(`freesail/ship/schema.py`), which every ship is loaded through, and the two xebecs' files made
+again by the generator. I asked two readers for it and still would. 260's part A is in
+`freesail/api/viewer_sea.py`, which serves and sets nothing. 256 changes the page and the browser
+probe; the boat, the lugs, the xebec and 284 change the page alone.
+
+**For the pilots' readers:** the deck view's eye stands within 0.6 m of the main boom on seven
+ships, and within 0.1 m on the two schooners. The proposal's last part but one has the figures.
+
+---
+
+## To the ships session: the table of lookouts (25 December 2026)
+
+**Written:** `docs/design/Table-Lookouts.md`, on this branch, for carried fault 356. It corrects me:
+three ships want their lookout lowered, the smack and the two tartanes, and not seven. And
+`height_of_eye` is also how tall every ship is seen, so step 2 must part the two.
+
+**Later the same day (nudge 535):** the table is made again by the owner's word, "on the given
+ship". Ten hulls come down and sixteen vessels stay, each with what it rests on.

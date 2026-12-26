@@ -53,6 +53,7 @@ from freesail.world.places import (
     PLACES,
     Places,
     find_port_place,
+    has_tops,
     place_words,
     port_places,
 )
@@ -838,6 +839,19 @@ def _duty_allows(world: Any, person: Any, place_id: str) -> str | None:
     return None
 
 
+def _no_tops(world: Any) -> str | None:
+    """Why nobody goes into the tops of a ship whose file gives her none (package 135, the deck
+    view's places), naming the places she has on deck and aloft; None where she has one. A world
+    whose ship has no file (a bare rig in a test) keeps the place, as it was."""
+    ship = getattr(world, "ship", None)
+    if getattr(getattr(ship, "spec", None), "spars", None) is None or has_tops(ship):
+        return None
+    return (
+        f"The {ship.name} has no tops. On deck she has the quarterdeck and the deck; aloft, her "
+        "masthead is the lookout's."
+    )
+
+
 def _deck_kept(world: Any, person: Any, place_id: str) -> str | None:
     """Why a man with the deck does not go below (package 65; the lead's ruling of
     2026-10-31: the period's officer of the watch did not leave the deck, and a man with the
@@ -946,6 +960,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
         place_id = _on_deck(person, world)
     elif verb == "go aloft":
         place_id = "tops"
+        why = _no_tops(world)
+        if why is not None:
+            raise OrderError(why)
     else:
         low = words.lower().removeprefix("the ").strip()
         if _names_a_boat(world, person, low):
@@ -971,7 +988,10 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
                     "'go ashore' first, and the boat lands you at the quay."
                 )
             if found is None:
-                aboard = ", ".join(p.name for p in PLACES.values() if p.aboard)
+                bare = _no_tops(world) is not None
+                aboard = ", ".join(
+                    p.name for p in PLACES.values() if p.aboard and not (bare and p.id == "tops")
+                )
                 raise OrderError(
                     f"'{words}' is no place aboard; the places are {aboard}. Say 'go to the "
                     "gunroom', 'go below', 'come on deck'."
@@ -984,6 +1004,9 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
                     "'go ashore' goes by the boat."
                 )
             place_id = found.id
+            why = _no_tops(world) if place_id == "tops" else None
+            if why is not None:
+                raise OrderError(why)
     why = _duty_allows(world, person, place_id)
     if why is not None:
         raise OrderError(why)
@@ -1188,6 +1211,64 @@ def with_no_captain_at_load(world: Any) -> list[str]:
             f"The {hull_name(hull)}'s captain's station was let go in an older build, which left "
             f"it marked as held, and nobody commanded her. {then}"
         )
+    return out
+
+
+def with_a_captain_at_load(world: Any) -> list[str]:
+    """...and the other way about (carried faults 433 and 439): a ship whose captain's station a
+    model has, and her rules' captain marked by an older build otherwise than this one marks him.
+    He was not told of a captain seated again (carried fault 381, mended since at the seating), and
+    till the first order he traded with that captain's purse; or he was marked as held while that
+    captain was away aboard another ship, and nobody commanded her. Every station held is told of
+    again here as play tells him of it (`Harness._sync_captain`), and the load says so where that
+    moved his marks: in a game of this build's it moves none. Her log has no line of it. One who
+    has the station no longer, a prize's old captain who is our prisoner, is not taken to hold her.
+
+    The marks are the same where the station was let go and he rightly commands her: it is asked of
+    the seats, as above, so that the two never speak of one ship. The player's own seat never marks
+    him, in this build or before it, and is not looked at."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import harnesses_of
+
+    out = []
+    for _hull, h in list(harnesses_of(world)):
+        if h.agent.released or not h.started:
+            continue
+        ship, post = own_post(h)
+        hers = hull_of(world, ship)
+        cap = getattr(hers, "captain", None)
+        if post.name != CAPTAIN or cap is None:
+            continue
+        seated, stood_in = cap.seated, cap.stand_in
+        h._sync_captain()
+        if (cap.seated, cap.stand_in) == (seated, stood_in) or (seated and not cap.active):
+            continue
+        if not cap.seated:
+            # he has not her station, though it was his: a prize's old captain, our prisoner
+            alone = "" if stood_in else ", and nobody commanded her"
+            has = " The rules-based captain has her." if cap.active else ""
+            out.append(
+                f"The {hull_name(hers)}'s captain's station was marked by an older build as held "
+                f"by one who has it no longer{alone}.{has}"
+            )
+            continue
+        said = f"The {hull_name(hers)}'s captain's station is held, and an older build left it "
+        if not cap.active:
+            out.append(f"{said}marked as held by nobody. It is marked as held now.")
+            continue
+        if not seated:
+            was = "as held by nobody, so that the rules-based captain went on with her business. He"
+        elif not stood_in:
+            was = "so that nobody commanded her. The rules-based captain"
+        else:
+            was = "as if its holder had not the deck. The rules-based captain"
+        till = "while her captain is away" if is_a_visitors(h.station) else "till the first order"
+        now = (
+            f"stands in now {till}, and neither trades nor sails her from port"
+            if cap.stand_in
+            else "stands aside now"
+        )
+        out.append(f"{said}marked {was} {now}.")
     return out
 
 

@@ -13,7 +13,7 @@
 | Milestone | State |
 |---|---|
 | 6 (with 6a, 6b, 6c) | Closed by the owner, 24 November 2026. Its close-out page is `docs/dev/M6-CloseOut.md` (merged 26 December; with the owner to read). |
-| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages `docs/dev/M7b-CloseOut.md` and `docs/dev/M7-CloseOut.md` (merged 26 December; with the owner to read): the list of 24 November gone through line by line, 14 mended, 13 moved each under a number or a package with a gate, 2 closed. The index of carried faults is `docs/dev/FaultIndex.md` (merged 26 December): one row for each number, its state, whose it is, its gate. |
+| 7 and 7b | Closed, with a list, by the owner, 24 November 2026. Close-out pages `docs/dev/M7b-CloseOut.md` and `docs/dev/M7-CloseOut.md` (merged 26 December; with the owner to read): the list of 24 November gone through line by line, 14 mended, 13 moved each under a number or a package with a gate, 2 closed. The index of carried faults is `docs/dev/FaultIndex.md` (merged 26 December): one row for each number, its state, whose it is, its gate. The questions waiting for the owner are `docs/dev/OwnerQuestions-2026-12-26.md`: 29, in three sittings (what holds work now; the physics; the designs and the rest). |
 | 8, "the ship and her people" | Open. Gate 8a passed, with notes, 24 December 2026. **Gate 8b is the gate now open.** |
 | After 8 | The world that moves and the career; then the player's first hours. Not begun; no work is taken from them now. |
 
@@ -75,7 +75,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 
 ## Beside the gates
 
-The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut. With them, numbered at the closing of milestones 6 and 7: the roach (461, the view), Brest's reach (463, the chart), the rule for the deep-sea tiles (the chart's depth sweep).
+The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut. With them, numbered at the closing of milestones 6 and 7: the roach (461, the view). Brest's reach (463) is closed as written: "in port" has gone by the nearest of a port's marks since package 45. The rule for the deep-sea tiles is found and STRUCK from the sweep (the chart session, 26 December: write the 3-second tiles only within ten miles of land; it saves download size and nothing else; 22 MB of 318 could go, as a small step of its own if the download's size ever matters).
 
 ## After milestone 8
 

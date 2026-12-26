@@ -623,6 +623,9 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
 # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
 # 08:00): it is delivered now, not skipped.
 IN_FLIGHT = "while your call was on its way"
+# What it says when a cast that would have brought what it was taken for is let be for an anchor
+# (carried fault 313); the line that says so follows.
+LET_BE = "a cast let be"
 # The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
 WANTS_HANDS = "there are not the hands for your order"
 
@@ -1171,6 +1174,12 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
+        told = cap.her_captain_is_back()
+        if told:
+            deck = (
+                "The deck is yours again" if a.deck else "He commands still, till you give an order"
+            )
+            a.notices.append(f"{told} {deck}.")
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
@@ -1180,22 +1189,54 @@ class Harness:
         he let it go aboard another, and she was marked as held for good, away and at home, with
         nobody to command her (carried fault 391)."""
         from freesail.agents.agent import CAPTAIN
+        from freesail.world.hulls import world_of
         from freesail.world.movement import hull_of, own_post
 
         if not self.visiting:
             return
         ship, post = own_post(self)
-        cap = getattr(hull_of(self.world, ship), "captain", None)
+        hers = hull_of(self.world, ship)
+        cap = getattr(hers, "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
+        others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
+        if any(h._is_captains and not h.agent.released for h in others):
+            return  # taken while he is away, and another has her: the marks are his who has her
+        # and that other may be aboard another ship himself: let go, one marks nothing while a model
+        # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
+        # rules' captain was free to trade and to end her voyage)
+        holder = hers.stations.holder(CAPTAIN)
+
+        def has_her(h: Any) -> bool:
+            # her captain's post is his, and he the man who holds it: not her old captain, a
+            # prisoner aboard her captor, whose post it was before a prize master had it
+            theirs, held = own_post(h)
+            mine = holder is None or holder.name == str(h.station.person or "")
+            return mine and theirs == ship and held.name == CAPTAIN
+
+        everyone = [h for _, h in harnesses_of(world_of(self.world)) if h is not self]
+        others = [h for h in everyone if h.visiting and not h.agent.released]
+        if not has_her(self) and not self.agent.released:
+            if not any(map(has_her, others)):
+                cap.seated = cap.stand_in = cap.station_paused = False  # she is her prize master's
+            return
+        if self.agent.released and any(map(has_her, others)):
+            return
         was, cap.seated = cap.seated, not self.agent.released
-        if not cap.seated:
-            cap.stand_in = cap.station_paused = False
+        # and while he is aboard another her rules' captain has her, by his intent, awake, paused
+        # or silent: her deck is not his to order from there, and she ran on with nobody to command
+        # her (carried fault 439). He stands in as for any station held: he neither trades, nor
+        # ends her voyage, nor sails her from port; and aside when her captain is home
+        cap.stand_in = cap.seated
+        cap.station_paused = bool(cap.seated and self.agent.paused)
+        if cap.seated:
+            cap.her_captain_goes()  # and hove to or at anchor she is kept as he left her
+        else:
+            cap.her_captain_is_back(let_go=True)
         if was and not cap.seated:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
-            hers = hull_of(self.world, ship)
             # of a captain with no intent it is not so: he gives her no order
             then = (
                 "the rules-based captain commands her"
@@ -1798,6 +1839,9 @@ class Harness:
                 found = self._matched_in(part, new)
                 if found is not None:
                     woke = found[0]
+            if woke is None:
+                gone = self._let_be_in(part, watches[i][0] if i in watches else None, new)
+                woke = None if gone is None else f"{LET_BE}: {gone.text}"
             if woke is not None:
                 return f"{woke} (one of: {sb.words})" if several else woke
         if getattr(sb, "bound", None) and any(
@@ -1991,6 +2035,30 @@ class Harness:
                     return f"a {e.severity.value} event: {e.text}", e
         return None
 
+    def _let_be_in(self, sb: StandBy, cond: Any, lines: list[Event]) -> Event | None:
+        """The line that says a cast was let be for an anchor (carried fault 313) which would
+        have brought what this stand-by waits for: its event, or a reading its condition
+        (`cond`) is judged by. It ends the wait as the thing itself would have. OLD (96c23cc1):
+        an officer who had ordered the lead hove and stood by until a sounding slept through
+        the anchoring, and had no turn before the next eight bells."""
+        waited = (*((sb.event,) if sb.event else ()), *(getattr(cond, "rows", ()) or ()))
+        return next(
+            (
+                e
+                for e in lines
+                if R.let_be_for_the_anchor(waited, e.kind, e.data or {}) and self._reaches(e)
+            ),
+            None,
+        )
+
+    def _let_be_in_flight(self, sb: StandBy, cond: Any, lines: list[Event]) -> str | None:
+        """The same for a stand-by just taken: a cast let be while the model's call was on
+        its way ends it at once, and says so (`_in_flight`)."""
+        gone = self._let_be_in(sb, cond, lines)
+        if gone is None:
+            return None
+        return f"{LET_BE}: {gone.text} ({_stamp(gone)}, {IN_FLIGHT})"
+
     def _heard_between(self, e: Event) -> bool:
         """Whether the line is a word said between people that this station heard (package
         52; spec M7b §15): a word told, a question, an answer or a person's words, said by
@@ -2079,11 +2147,16 @@ class Harness:
                 kept[i] = (cond, memory)
                 if holds and due is None:
                     due = self._as_the_officers_call(cond, f"{part.words}, which holds now")
+                if due is None:
+                    due = self._let_be_in_flight(part, cond, lines)
                 continue
             if out_of_turn and part.severity is not None:
                 continue
+            if due is not None:
+                continue
             found = self._matched_in(part, lines)
-            if found is None or due is not None:
+            if found is None:
+                due = self._let_be_in_flight(part, None, lines)
                 continue
             words, e = found
             if part.event is not None:

@@ -136,13 +136,14 @@ spars:
   length_m: 8.2
   height_m: 14.7
   rating_kn: 37.8
-# the main mast 70 ft heel to head, 3.455 of the breadth (Forfait 1788 Table VII p. 75, the 60-pied lougre), 62 ft above the deck; the heel 5.3 ft below the water-line (0.26 B, Fincham 1843 p. 61); stationed 2.4 ft abaft the middle (Forfait); raking 4.8 deg (1 in to the foot, Forfait). A few shrouds a side with runners (BASTAQUE, Willaumez 1831), the lee ones slacked to trim the lug (Forfait p. 53). Provisional (truth 9), see gen_ships.py. Rating: main.lug, main.topsail in 55 kn -> 120.6 kN.
+# the main mast 70 ft heel to head, 3.455 of the breadth (Forfait 1788 Table VII p. 75, the 60-pied lougre), 62 ft above the deck; the heel 5.3 ft below the water-line (0.26 B, Fincham 1843 p. 61); stationed 2.4 ft abaft the middle (Forfait); raking 4.8 deg (1 in to the foot, Forfait). A few shrouds a side with runners (BASTAQUE, Willaumez 1831), the lee ones slacked to trim the lug (Forfait p. 53). Provisional (truth 9), see gen_ships.py. Her lookout stands at so that the eye is level with the lower masthead (judgement). Rating: main.lug, main.topsail in 55 kn -> 120.6 kN.
 - id: main.mast
   class: mast
   x_m: -0.7
   rake_deg: 4.8
   height_m: 18.8
   rating_kn: 120.6
+  lookout_m: 17.15
 # the main lug's yard 34.0 ft (0.573 of the length, Forfait Table VII), slung at a third of its length and peaked at 65 degrees to the mast (Forfait p. 53: 60 to 70), hoisted to a foot below the sheave; no braces and no lifts ('les ralingues en font l'office', Forfait p. 53). Provisional (truth 9), see gen_ships.py. Rating: main.lug in 45 kn -> 66.9 kN.
 - id: main.lug_yard
   class: lug_yard

@@ -219,6 +219,23 @@ class Places:
         return [f"{p.name[:1].upper()}{p.name[1:]}: {p.description}." for p in PLACES.values()]
 
 
+def has_tops(ship: Any) -> bool:
+    """Whether her file gives any lower mast a top (package 135, `schema.SparSpec.top`)."""
+    spars = getattr(getattr(ship, "spec", None), "spars", None) or ()
+    return any(getattr(s, "top", None) is not None for s in spars)
+
+
+def tops_standing(ship: Any) -> list[str]:
+    """The lower masts whose tops stand, by id, the foremost first: a mast carried away, or cleared
+    away after, takes its top with it."""
+    if not has_tops(ship):
+        return []
+    topped = [s for s in ship.spec.spars if getattr(s, "top", None) is not None]
+    topped.sort(key=lambda s: -(s.x_m or 0.0))
+    masts = (ship.spars.get(s.id) for s in topped)
+    return [m.id for m in masts if m is not None and not (m.wrecked or m.sent_down)]
+
+
 # ---------------------------------------------------------------------------
 # The port's places (spec M7b §14; package 53)
 # ---------------------------------------------------------------------------

@@ -580,7 +580,10 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # Linux on the joined tree: one line in, at 725, "Two minutes going astern and she has not paid
     # off: 'box her off' fills her.", said of the schooner, whose captain boxes her off two minutes
     # after; every other line the same, and without X-9 the joined tree gives b271c7aa447c96a4
-    "71086bd222bea759"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 71086bd222bea759
+    "ffa9bd03f95016fa"
 )
 
 
@@ -737,7 +740,10 @@ TRIAL_TRADE_THICK_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the veer at 12918 in the ships' words; every other line and
     # figure the same. a3e04f3c6228d31d on the ships' side, 874691eb314a7cdd on step 9
-    "4603ff694a4b1e21"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 4603ff694a4b1e21
+    "721994a9550babff"
 )
 
 

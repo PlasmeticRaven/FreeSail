@@ -278,14 +278,15 @@ def _save_in(
     folder: Path, say: Callable[[str], None], world: Any, reason: str, seat: Seat | None = None
 ) -> str:
     """A station's game saved in the desk's folder under its own name, whichever ship the station
-    is of: the file, which is kept with the seat's (`Seat.saves`, for the words at the game's end).
-    Whoever runs the game is told once it is written, with the digest, so that a replay of the file
-    can be checked against it (the console's `replay` prints the same sixteen characters). Where
-    the disk will not take it they are told on the server's window and the path is let go: at the
-    end no file is named that is not there."""
+    is of, and never over another game's (`replay.own_save_path`): the file, which is kept with
+    the seat's (`Seat.saves`, for the words at the game's end). Whoever runs the game is told once
+    it is written, with the digest, so that a replay of the file can be checked against it (the
+    console's `replay` prints the same sixteen characters). Where the disk will not take it they
+    are told on the server's window and the path is let go: at the end no file is named that is
+    not there."""
     from freesail.core import replay as replay_mod
 
-    path = folder / replay_mod.save_name(world)
+    path = replay_mod.own_save_path(world, folder)
 
     def told(whole: Any, alone: str) -> None:
         digest = whole.log.digest()[:16]
@@ -404,6 +405,13 @@ class Seat:
     # the owner's asking again (`ask_again`) was met as this seating began: every program that
     # follows its door's says it anew, and it is asked once for a seating. In the desk's memory
     asked_again: bool = False
+    # a turn opened while no call was being answered, and none has come since: from when, on
+    # the desk's clock; whether the owner has been told; the open turn it is reckoned for; and
+    # whether a clock runs (package 152; `Desk._turn_is_open`)
+    wanted_at: float | None = None
+    wanted_told: bool = False
+    turn_seen: Any = None
+    wanted_clock: bool = False
     # the director's seat the door is admitted under (package 67; `world.seats.match`),
     # its key on the parent World, and the World it is held on; "" for none
     director_seat: str = ""
@@ -984,6 +992,7 @@ class Desk:
                 seat.words = why
                 self._take_station(seat, record)
             self._file(seat)
+            self._call_is_answered(seat)
             self.changed()
             answer = self._answer(seat, 0) | {"since": 0, "key": seat.key}
             if reconnected and seat.phase == STATION:
@@ -1076,7 +1085,7 @@ class Desk:
     def _take_station(self, seat: Seat, record: consent.Record) -> None:
         world = seat.world
         note = (self._note(seat, record) + self._seat_note(seat)).strip()
-        model = RemoteModel(seat.bump)
+        model = RemoteModel(lambda: self._turn_is_open(seat))
         existing = home_harness(world, seat.station)
         samples_at = 0
         budget = self._budget_tokens(seat)
@@ -1226,6 +1235,82 @@ class Desk:
             if h.save_fn is not None:
                 h.save_fn(h.world, f"the {seat.station}'s door closed: {reason}")
         self.say(f"FreeSail: {self.kept_words(seat)}")
+
+    # -- a station whose turn is open and whose model does not come (package 152) ---------
+
+    # A client may let its model go quiet: a held call was cut, or came back, and nothing
+    # brings the model to the next one. Nobody aboard can know it, so the owner's own window
+    # says it, once. It is a notice of the door: in no log, journal, transcript or save, and
+    # told to no station.
+
+    def _turn_is_open(self, seat: Seat) -> None:
+        """The harness asks the door for a reply, at the turn's opening and at every look after
+        it: the open wait is ended, and from a new turn's opening the minute runs."""
+        seat.bump()
+        turn = seat.harness.open_sample if seat.harness is not None else None
+        if turn is None or turn is seat.turn_seen or not self._keeps(seat):
+            return
+        seat.turn_seen = turn
+        if seat.wanted_at is None:
+            seat.wanted_at = time.monotonic()
+            self._wanted_clock(seat, kept.WANTED_S)
+
+    def _wanted_clock(self, seat: Seat, seconds: float) -> None:
+        if seat.wanted_clock:
+            return  # (one for a seat: it looks again when it has run)
+        seat.wanted_clock = True
+        clock = threading.Timer(
+            seconds, _look_for_the_holder, (weakref.ref(self), weakref.ref(seat))
+        )
+        clock.daemon = True
+        clock.start()
+
+    def has_not_come(self, seat: Seat) -> None:
+        """The clock has run: the owner is told, where the turn is open still and no call has
+        come for the whole of the time."""
+        with self.lock:
+            seat.wanted_clock = False
+            if seat.wanted_at is None or seat.wanted_told:
+                return
+            if not self._is_wanted(seat):
+                seat.wanted_at = None  # the turn is over by another road
+                return
+            left = seat.wanted_at + kept.WANTED_S - time.monotonic()
+            if left > 0:
+                self._wanted_clock(seat, left)
+                return
+            seat.wanted_told = True
+            self.say(f"FreeSail: {self._wanted_words(seat)}")
+            self.changed()
+
+    def _is_wanted(self, seat: Seat) -> bool:
+        return (
+            any(s is seat for s in self.seats.values())
+            and self._keeps(seat)
+            and seat.floor == "model"
+        )
+
+    def _wanted_words(self, seat: Seat) -> str:
+        return f"The {self._whose(seat)} is wanted on deck, and has not come."
+
+    def _whose(self, seat: Seat) -> str:
+        """The post, and on another ship than the player's hers."""
+        ship, post, name = self._post_of(seat.harness)
+        return post if ship == harness_mod.hull_id_of(self.world()) else f"{post} of the {name}"
+
+    def _has_come(self, seat: Seat) -> None:
+        """A call of the model's has come: the notice is taken back, where it was given."""
+        seat.wanted_at = None
+        if seat.wanted_told:
+            seat.wanted_told = False
+            self.say(f"FreeSail: the {self._whose(seat)} has come.")
+            self.changed()
+
+    def _call_is_answered(self, seat: Seat) -> None:
+        """The game's answer to a call is ready. A turn that is open is in it, or was read
+        before it, and is the model's to take in its own time."""
+        seat.wanted_at = None
+        seat.turn_seen = seat.harness.open_sample if seat.harness is not None else None
 
     def _unkeep(self, seat: Seat) -> None:
         seat.kept_until = None
@@ -1420,6 +1505,7 @@ class Desk:
         """Another program of the same model asks for a station that is held: it is given the
         seating's key, so that it can leave, and nothing else of the station's, until it has
         answered (`_taken_up`). What the ship cannot wait to have said comes with the question."""
+        self._has_come(seat)
         if seat.asking is None:
             seat.key_before = seat.key
         seat.key = _new_key()
@@ -1499,6 +1585,7 @@ class Desk:
         says that the door behind the station changed."""
         since = 0
         stopped = self.stopped_words()
+        self._has_come(seat)
         seat.key = _new_key()
         seat.door = door
         seat.client = " ".join(str(body.get("client") or "").split()) or seat.client
@@ -1531,6 +1618,7 @@ class Desk:
             f"FreeSail: {seat.who} takes up the {seat.station}'s station again; the door "
             "that held it before is no longer answered."
         )
+        self._call_is_answered(seat)
         seat.bump()
         self.changed()
         return self._answer(seat, since) | {"since": since, "attached": True, "key": seat.key}
@@ -1562,6 +1650,9 @@ class Desk:
                 seat = self._seat(name, key, ship)
                 if wait > 0:
                     seat.held_at = time.monotonic()  # a call held open (package 68)
+                else:  # a call of the model's has the bridge look for a turn it has not read
+                    self._has_come(seat)
+                    self._call_is_answered(seat)
                 stream = seat.stream()
                 n = max(0, min(int(since or 0), len(stream)))
                 now = time.monotonic()
@@ -1618,6 +1709,7 @@ class Desk:
                     seat.hold.over = True
                     self.cuts.saw(self._door_of(seat), float(body["client_cut"] or 0.0))
                 return self._answer(seat, before)
+            self._has_come(seat)
             # (what is given for the word is the model's: the token in it is a leaving)
             takes_up = "take_up" in body and opt_out_in(reply) is None
             if takes_up and seat.phase == CONSENT:
@@ -1663,6 +1755,7 @@ class Desk:
                 out = self._cut_off(seat, cut, reply)
             else:
                 out = self._station_reply(seat, reply)
+            self._call_is_answered(seat)
             self.changed()
             return self._answer(seat, before) | out
 
@@ -2248,6 +2341,9 @@ class Desk:
             )
             if gone is not None and not h.agent.released:
                 d["line"] = f"{d['line']} {self.kept_words(gone)}"  # on the page and the prompt
+            for s in self.seats.values():
+                if s.harness is h and s.wanted_told and self._is_wanted(s):
+                    d["line"] = f"{d['line']} {self._wanted_words(s)}"
             out.append(d)
         for seat in self.seats.values():
             if seat.phase == STATION or (not seat.ship and seat.station in world.agents):
@@ -2452,6 +2548,14 @@ def _time_is_up(desk: Any, seat: Any, until: float) -> None:
     d, s = desk(), seat()
     if d is not None and s is not None:
         d.time_is_up(s, until)
+
+
+def _look_for_the_holder(desk: Any, seat: Any) -> None:
+    """A minute has run since a turn opened (`Desk._turn_is_open`), where the game is still
+    there."""
+    d, s = desk(), seat()
+    if d is not None and s is not None:
+        d.has_not_come(s)
 
 
 def _reconnected(seat: Seat | None, model_name: str) -> bool:

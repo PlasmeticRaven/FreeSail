@@ -58,7 +58,8 @@ from __future__ import annotations
 import functools
 import math
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -100,7 +101,9 @@ __all__ = [
     "actor_for",
     "load_doctrine",
     "load_tracks",
+    "first_read",
     "plain_position",
+    "port_words",
     "read_intent",
     "role_for",
     "size_of_words",
@@ -577,6 +580,10 @@ RUNNING_DEG = 135.0
 # berth of two or three miles), a charted danger a mile (`chart.DANGER_PASS_NM`'s kin).
 OFFING_NM = 3.0
 DANGER_BERTH_NM = 1.0
+# A prize let go from her set with a few hands is brought to an easy sail this near the road, by
+# her account (carried fault 221; `Captain._ease_in`; judgement: half an hour's sail)
+PRIZE = "prize-master"
+EASY_SAIL_NM = 3.0
 # A planner's search stops after this many headlands have been cleared on one leg.
 PLANNER_ROUNDS = 6
 # In port, by the captain's account: at anchor within this of the port's roads (the
@@ -1085,6 +1092,35 @@ def read_intent(world: Any, words: str, free: bool = False) -> Intent:
     )
 
 
+def port_words(port: Any, given: str = "") -> tuple[str, ...]:
+    """What a port may be called in an intent the world writes for a captain, the name first
+    and the id after it; the id alone where the port is not in this world's list."""
+    names = (str(port.name), str(port.id)) if port is not None else (str(given),)
+    return tuple(dict.fromkeys(n for n in names if n.strip()))
+
+
+def first_read(
+    world: Any, said: Iterable[str], destination: str = "", origin: str = ""
+) -> tuple[str, str]:
+    """The first of these words that a captain reads as an intent, for `destination` and from
+    `origin` where they are given, and "" after it; or "" and why the first of them was not.
+    The world's own business writes a voyage in words from a port's name, and gives it to a
+    captain in the tick, where words that no form reads, or a name the chart gives to
+    another place, are no one's to answer and stopped the game (carried fault 341): it asks
+    here first, and a voyage with no words is passed over with a line in her story."""
+    why = ""
+    for words in said:
+        try:
+            intent = read_intent(world, words)
+        except ValueError as e:
+            why = why or str(e)
+            continue
+        if destination in ("", intent.destination) and origin in ("", intent.origin):
+            return words, ""
+        why = why or f"'{words}' names another place to the chart"
+    return "", why or "it has no name"
+
+
 def _place_id(world: Any, words: str) -> str:
     """A port's id, a feature's id or a pricked position's words, for a place named in an
     intent; refused in words when the chart knows no such place."""
@@ -1504,6 +1540,49 @@ class Planner:
             if crosses:
                 return False
         return True
+
+    def joining_the_track(self, start: Position, legs: list[Leg]) -> list[Leg]:
+        """The plan of a ship let go from her set within a port's approach (carried fault 221),
+        taken up at the farthest mark in of the port's own track that she can join: one she is
+        nearer than the mark before it is, by a line clear by a mile of the shore and the
+        dangers (`DANGER_BERTH_NM`), but for the first mile and the last, her own water and the
+        mark's; and that crosses no land in those either. Where a point of land alone bars her
+        from one, she is under it, and no line of hers is clear by a mile: the next mark out
+        serves if the line to it crosses neither land nor danger. Laid whole, the prize five
+        miles off Falmouth went ten miles back for the first mark of its track. The plan as it
+        was where she is outside the track, or no line is clear. OLD (96c23cc1): nothing was
+        asked of a line under two miles, and a ship off Rame Head was sent to Cawsand Bay over
+        Penlee Point."""
+        from freesail.world.ships import land_crossing
+
+        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
+        road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+        barred = False
+        for i in range(road, 0, -1):
+            mark, before = legs[i], legs[i - 1]
+            if not (mark.port and before.port):
+                break
+            off = bearing_and_distance(start, mark.position)[1]
+            if off >= bearing_and_distance(before.position, mark.position)[1]:
+                continue
+            if self.clear(start, mark.position, berth, berth, own):
+                if not land_crossing(self.world, start, [("to", mark.position)]):
+                    return legs[i:]
+                barred = True
+            elif barred and self.clear(start, mark.position, 0.0, 0.0):
+                return legs[i:]
+        return legs
+
+    def no_farther_than_the_road(self, legs: list[Leg]) -> list[Leg]:
+        """The plan ended in the port's outer road, for a prize let go with a few hands
+        (carried fault 221): eight men were five minutes bringing her to off Falmouth's
+        entrance, and she drove upon the Black Rock in it. She lies in the road, and within half
+        a mile of it, for a pilot and hands to take her farther. A port with no outer road on
+        its track is made as by anyone."""
+        for i, leg in enumerate(legs):
+            if leg.kind == "road":
+                return [*legs[:i], replace(leg, reached_nm=0.5)]
+        return legs
 
     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
         """The marks between two points at sea: none when the straight line keeps clear;
@@ -2141,6 +2220,34 @@ STIMULI: tuple[str, ...] = (
 )
 
 
+# The hold on a ship left lying by her captain, who is aboard another (`Captain.her_captain_goes`)
+TILL_HE_IS_BACK = 1 << 60
+LYING_TO = ("hove to", "heaving to")
+TAKEN_UP = "{0}: {1}; he takes her up, her captain aboard another ship."
+# What his doctrine leaves her passage for in which she is not left lying, and its words
+NOT_LEFT_LYING = {
+    "aground": "she is aground",
+    "hostile stranger": "a hostile stranger is near",
+    "overmatched": "a superior force is near",
+    "enemy in range": "an enemy is within range",
+}
+
+
+def till_he_is_back(until: int | None) -> bool:
+    """Whether a hold is that one (its tick may be moved between a ship's clock and the sea's)."""
+    return until is not None and until > TILL_HE_IS_BACK // 2
+
+
+def lying_how(world: Any) -> str:
+    """How a ship lies whose captain goes from her: "hove to", "at anchor", or "" under way."""
+    vessel = getattr(world, "vessel", None)
+    if vessel is not None and getattr(world, "shape", "full") == "far":
+        plan = getattr(vessel, "plan", None) or [("", 0.0)]
+        return {"lie_to": "hove to", "anchor": "at anchor"}.get(str(plan[0][0]), "")
+    p = Perception.read(world)
+    return "at anchor" if p.anchor_down else "hove to" if p.manoeuvre in LYING_TO else ""
+
+
 class Judgement:
     """The brain's judgement, shared by the two bodies (spec M6 §4, "one brain, two
     bodies"; package 43): the weather's trend and the doctrine's transitions on a
@@ -2293,6 +2400,74 @@ class Judgement:
             return False
         then = next(d for t, d, _ in log if log[-1][0] - t <= span)
         return log[-1][1] >= then - units.NAUTICAL_MILE
+
+    def may_not_lie(self, p: Perception, since: int = 0) -> str:
+        """Why a ship left lying by her captain may not be left so, "" where she may: aground; an
+        enemy or a superior force, by his doctrine's own rows; a signal of her commander's to her,
+        made since; and hove to, a gale, or the land or a danger under her lee within the distance
+        at which he puts about for one ahead (`danger_ahead_nm`)."""
+        d = self.doctrine
+        self._watching = True
+        try:
+            for t in d.from_state("on passage") if d is not None else ():
+                if t.on in NOT_LEFT_LYING and self._stimulus(t.on, p):
+                    return NOT_LEFT_LYING[t.on]
+        finally:
+            del self._watching
+        from freesail.world import signalling
+
+        if signalling.signalled_since(self, p.tick, since):
+            return "a signal is made to her"
+        if p.anchor_down:
+            return ""
+        th = d.threshold if d is not None else (lambda k, v=None: v)
+        if p.wind_kn >= float(th("gale_kn", 34)):
+            return "it blows a gale"
+        reach = float(th("danger_ahead_nm", 1.5))
+        if p.lee_land_nm is not None and p.lee_land_nm <= reach:
+            return "the land is close under her lee"
+        what = self._danger_under_her_lee(p, reach)
+        return f"{what} is close under her lee" if what else ""
+
+    # this watch asks, and no other judgement (a class default, and never kept)
+    _watching: bool = False
+
+    def _enemy_of_a_prize(self, s: dict[str, Any]) -> bool | None:
+        """Whether a sail is an enemy to a prize left lying, None where the watch does not ask or
+        she is none. She is judged for by the nation she was given as she was taken: her captor, and
+        every sail under that nation's colours, is none, whatever passed between them before she
+        struck; one under the colours of a nation at war with it is, and one of any other that has
+        fired on her. (By her own judgement a prize goes on being of the nation she was: our frigate
+        was a hostile stranger to our own prize. That is carried fault 448.)"""
+        if not self._watching:
+            return None
+        from freesail.world.prizes import is_prize, record_of
+
+        her = getattr(self, "vessel", None) or getattr(self.world, "vessel", None)
+        if her is None or not is_prize(her):
+            return None
+        sid, shows = str(s.get("id") or ""), str(s.get("nation") or "")
+        if sid == str(record_of(her).get("captor") or "") or shows in ("", str(her.nation)):
+            return False
+        if self._fired_on_by(sid) or sid in (getattr(self, "pirates", None) or ()):
+            return True
+        return bool(self.world.nations.at_war(shows, str(her.nation)))
+
+    def _danger_under_her_lee(self, p: Perception, reach_nm: float) -> str:
+        """The nearest charted danger to leeward of a ship lying to, by the chart at her account
+        (a far body has none, and is where she is); "" for none."""
+        world, vessel = self.world, getattr(self, "vessel", None)
+        chart, nav = getattr(world, "chart", None), getattr(world, "navigation", None)
+        here = vessel.position if vessel is not None else nav.account_now() if nav else None
+        figures = self._berth_figures()
+        if chart is None or here is None or figures is None or p.wind_from_deg is None:
+            return ""
+        from freesail.api.readings import AHEAD_ABEAM_M
+
+        reach, to = reach_nm * units.NAUTICAL_MILE, (p.wind_from_deg + 180.0) % 360.0
+        wants = figures.draught_m + 1.0
+        found = chart.dangers_ahead(here, to, reach, AHEAD_ABEAM_M, tide_m=0.0, wants_m=wants)
+        return min(found, key=lambda t: t[1])[0].name if found else ""
 
     def _transitions(self, p: Perception) -> None:
         if self.doctrine is None or self.state is None:
@@ -2874,6 +3049,15 @@ class Captain(Judgement):
             and getattr(self, "over_head_until", None) is None
         )
 
+    @property
+    def held(self) -> bool:
+        """Whether her captain's station is held by another than these rules: a model with the
+        deck, or the player's own hand on her. What her captain should judge is then left to
+        whoever holds it, and he is told of it (carried fault 221)."""
+        return self.active and (
+            (self.seated and not self.stand_in) or bool(getattr(self, "aside", False))
+        )
+
     def book_words(self) -> str:
         if self.state is not None:
             return f"his book '{self.state}'"
@@ -2931,18 +3115,110 @@ class Captain(Judgement):
         intent`), under which he keeps the role and the doctrine of her service he had
         (package 86's fold-in, the review's finding: a King's cutter or tender had fallen to
         the merchant's doctrine)."""
+        was = self.intent.destination if self.intent is not None else ""
         self.intent = read_intent(self.world, words, free)
         self.intent_words = " ".join(words.split())
         if not (self.intent.kind == FREE and self.role):
             self.role = role_for(self.world, self.intent, self.scenario_role, self.sub_type_role)
         self.doctrine = load_doctrine(self.role)
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again(same_port=self.intent.destination == was)
         self.error = ""
         if self.state is not None:
             self._leave(self.state)
             self.state = None
         return f"the captain's intent: {self.intent.words}"
+
+    def _begin_again(self, same_port: bool = True) -> None:
+        """His business put by, to plan afresh from where she is; but that she was let go from
+        her set to find her own way in is remembered while she is bound for the same port
+        (carried fault 221): forgotten, the plan was the port's whole track, and she stood out
+        to sea for its first mark, ten miles behind her."""
+        let_go = self._business.get("from_company") if same_port else None
+        self._business = {"from_company": let_go} if let_go else {}
+
+    def told_asleep(self, intent: Intent, words: str) -> None:
+        """A voyage her far brain took up while her hull slept (`brains.FarCaptain.set_intent`:
+        her cargo sold and another bought, her catch run home, her set lost), told to him as an
+        order gives it to him awake: the marks he had laid, the port he had weighed from and his
+        business were the voyage's before, and are put by. Told of none of it, he kept them: let
+        go of a set off Falmouth, a merchant who sold there, traded out and was bound for Falmouth
+        again was sent from Plymouth by his two last marks, across the land."""
+        was = self.intent.destination if self.intent is not None else ""
+        self.intent, self.intent_words = intent, words
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+        self._departing, self._entry_stop, self._waiting_at_road = "", None, False
+        self._begin_again(same_port=intent.destination == was)
+
+    def of_a_set_asleep(self) -> None:
+        """Joined to a set while her hull slept (`brains.FarCaptain._enter`): in company, as he
+        would be awake, the marks of her own passage and the word that he was let go to make it
+        given up for her station, so that he is let go afresh from where the set has taken her."""
+        self.state = "in company"
+        self._strike_his_marks()
+        self._business.pop("from_company", None)
+
+    def _strike_his_marks(self) -> None:
+        """The marks of her own passage put by when she comes into company or parts from it (the
+        set takes her where it goes): his next plan is laid from where she is then."""
+        self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
+
+    def marks_he_steers_by(self) -> tuple[Leg, ...]:
+        """The marks of his passage still to pass, while he is steering by them: she is his to
+        sail (`commands`) and he is on passage or beating. None where another has her (an order
+        over his head, the player's hand, a model at his station: his state may stand as it
+        was), where he has left his passage for a chase, a gale, a shelter or an anchor, where
+        she is aground, or before his first judgement: she goes another way then, and marks laid
+        for the old one may have the land before them. What is handed to her far body when she is
+        put to sleep (`brains.FarCaptain.fold_back`)."""
+        if not self.commands or self.state not in ("on passage", "beating"):
+            return ()
+        return tuple(self.legs[self.leg_i :])
+
+    def let_go_for(self, port: str) -> Any:
+        """Whether he was let go from his set to find his own way into this port (carried
+        fault 221), and `PRIZE` for a prize: his to know awake, and her far brain's to ask
+        while she sleeps (`brains.FarCaptain._let_go_off_her_port`)."""
+        bound = self.intent is not None and self.intent.destination == port
+        return self._business.get("from_company") if bound else None
+
+    def leave_company(self, why: str = "") -> None:
+        """She is of her set no more (carried fault 221): the book of `in company` struck, and
+        her own passage laid from where she is at his next judgement. Untold of it, she kept
+        her station on her late leader by the last order of her book, and followed the
+        leader ashore, whatever order had parted them. Where his station is held (`held`)
+        nothing of hers is struck: the holder is told, and the rest is the holder's to order.
+        A model whose door is silent is told too, and reads it when it looks again; and so is
+        she whose captain stands aside, or has an order over his head, his book struck already:
+        her passage is his to lay from where she is when he has her again. The marks he had
+        laid before are struck in any state but one, awake and on her own passage, where they are
+        the marks he steers by: asleep his state is what it was when he fell asleep, and she was
+        carried on by the set from there."""
+        out_of_his_hands = self.state is None and (
+            self.held or getattr(self, "over_head_until", None) is not None
+        )
+        crew = getattr(getattr(self.world, "vessel", None), "crew", None)
+        if out_of_his_hands or not getattr(crew, "awake", True):
+            self._strike_his_marks()
+        if self.state != "in company" and not out_of_his_hands:
+            return
+        if self.held or self.seated or out_of_his_hands:
+            ours = why.replace("make her own", "make our own").replace(": she makes", ": we make")
+            told = "We are of the company no more" + (f": {ours}." if ours else ".")
+            if not out_of_his_hands and self.held:
+                told += " The order to keep our station stands till our captain ends it."
+            kind = "prize.parted" if self.role == PRIZE else "ship.parted"
+            self.world.record(Severity.URGENT, kind, told)
+        if self.held and not out_of_his_hands:
+            self._business["parted"] = True  # hers to act on when she is his again (`tick`)
+            return
+        self._business.pop("parted", None)
+        if self.state is not None:
+            self._leave(self.state)
+            self.state = None
+            self._strike_his_marks()
+        getattr(self.world.ship, "extra", {}).pop("station", None)
+        self._business["from_company"] = PRIZE if self.role == PRIZE else True
 
     def player_hand(self, text: str) -> None:
         """The player's hand on an intent scenario (decision 41): an order of the ship's
@@ -3019,7 +3295,7 @@ class Captain(Judgement):
             raise ValueError(f"{self.name} is not standing aside; he commands her.")
         self.aside = False
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again()
         self.last_judged = -1
         return f"{self.name} carries on: {self.intent.words if self.intent else ''}"
 
@@ -3061,12 +3337,120 @@ class Captain(Judgement):
         is, his plan worked afresh at his next judgement, as at `captain: carry on`."""
         if self.over_head_until is None:
             return
+        if self.left and not till_he_is_back(self.over_head_until):
+            # her captain left her lying while it was on: kept so till he is back
+            self._keep_her_lying()
+            return
         self.over_head_until = None
         self.over_head_order = ""
         self.over_head_event = ""
         self.legs, self.leg_i, self.leg_shaped_tick = [], 0, None
-        self._business = {}
+        self._begin_again()
         self.last_judged = -1
+
+    # -- left lying by her captain, who is aboard another ship ----------------------------
+
+    # how he left her: "hove to" or "at anchor", in which she is kept, or "" for under way, and
+    # for one taken up since; None while he is not away (a class default, as the hold's)
+    left: str | None = None
+    left_at: int = 0
+    taken_up: str = ""  # that she was taken up from lying so, when and why, for her captain
+    left_book: tuple[str, ...] = ()  # the lines in force in her standing book as he left her
+
+    def her_captain_goes(self) -> None:
+        """Her captain, a model's, is aboard another ship, and this one stands in for him. Under
+        way she is sailed on by his intent. Hove to or at anchor she is kept as he left her till he
+        is back (the lead's ruling on carried fault 439): no course is laid nor her anchor weighed,
+        by the hold that an order over his head has, his book standing. He laid his course at once,
+        and a ship hove to with the mark across the wind wore round for it and was gone."""
+        if self.left is not None:
+            return
+        self.left, self.left_at = lying_how(self.world), int(self.world.clock.tick)
+        self.left_book = self._lines_in_force()
+        if self.left and self.over_head_until is None:
+            self._keep_her_lying()
+
+    def _lines_in_force(self) -> tuple[str, ...]:
+        book = getattr(getattr(self.world, "standing", None), "book", None)
+        rules = getattr(book, "rules", None) or ()
+        return tuple(sorted(str(r.name) for r in rules if not r.belayed))
+
+    def _keep_her_lying(self) -> None:
+        """The hold laid, on her far body too while she is asleep."""
+        order = f"lie {self.left} till her captain is back"
+        self.over_head_until, self.over_head_order = TILL_HE_IS_BACK, order
+        self.over_head_event = ""
+        brain = self._asleep()
+        if brain is not None and brain.over_head is None:
+            brain.over_his_head(order, TILL_HE_IS_BACK, ([], None, ""))
+
+    def her_captain_is_back(self, let_go: bool = False) -> str:
+        """He is home: the hold is out, and nothing else is touched; what he is to be told, if she
+        is not as he left her. Or he has let his station go aboard the other ship: she is this
+        one's own from now, and he takes her up."""
+        if self.left is None:
+            return ""
+        told, had = self.taken_up, set(self.left_book)
+        if told:
+            now = set(self._lines_in_force())
+            more, less = "; ".join(sorted(now - had)), "; ".join(sorted(had - now))
+            told += f" In her standing book since you left her: {more}." if more else ""
+            told += f" No longer in it: {less}." if less else ""
+            told += "" if more or less else " Her standing book is as you left it."
+        self.left, self.taken_up, self.left_book = None, "", ()
+        if till_he_is_back(self.over_head_until):
+            self.over_head_until, self.over_head_order = None, ""
+            brain = self._asleep()
+            if brain is not None and till_he_is_back((brain.over_head or {}).get("until")):
+                brain.take_up_again() if let_go else setattr(brain, "over_head", None)
+            if let_go:
+                self._afresh()
+        return told
+
+    def _tell_him(self, why: str) -> None:
+        """That she was taken up, kept for her captain's coming home."""
+        at = self.world.clock.stamp()
+        self.taken_up = (
+            f"You left her {self.left}. While you were away the rules-based captain took her up "
+            f"({at}): {why}."
+        )
+        self.left = ""
+
+    def _asleep(self) -> Any:
+        """The far brain of her ship while she is asleep, None while she is awake."""
+        if getattr(self.world, "shape", "full") != "far":
+            return None
+        return getattr(getattr(self.world, "vessel", None), "brain", None)
+
+    def _afresh(self) -> None:
+        """His state entered anew at his next judgement, as by one who fills her away."""
+        if self.state is not None:
+            self._leave(self.state)
+            self.state = None
+        self.last_judged = -1
+
+    def _left_lying_no_longer(self) -> bool:
+        """Kept so, he looks once a minute whether she may be (`Judgement.may_not_lie`), and takes
+        her up by his own judgement where she may not; said in her log, with why."""
+        world = self.world
+        if not till_he_is_back(self.over_head_until) or world.clock.tick % JUDGE_EVERY_S:
+            return False
+        p = Perception.read(world)
+        # (aground at her anchor, at low water, she is at it still)
+        lying = p.anchor_down if self.left == "at anchor" else p.manoeuvre in LYING_TO
+        lying = lying or p.aground
+        why = self.may_not_lie(p, self.left_at) if lying else f"she is {self.left} no longer"
+        if not why:
+            return False
+        world.record(
+            Severity.NOTABLE,
+            "captain.plan",
+            TAKEN_UP.format(self.name, why),
+            actor=actor_for(self.state or "on passage"),
+        )
+        self._tell_him(why)
+        self._afresh()
+        return True
 
     def _hold_event_came(self) -> bool:
         """The event the hold was named until come to her (package 66), read once a minute
@@ -3089,7 +3473,9 @@ class Captain(Judgement):
         transitions, and work the state."""
         world = self.world
         until = getattr(self, "over_head_until", None)
-        if until is not None and (world.clock.tick >= until or self._hold_event_came()):
+        if until is not None and (
+            world.clock.tick >= until or self._hold_event_came() or self._left_lying_no_longer()
+        ):
             self.take_up_again()
         if not self.commands:
             self._seen_log = len(world.log)
@@ -3104,6 +3490,18 @@ class Captain(Judgement):
         self._seen_log = len(world.log)
         p = Perception.read(world)
         self._read_trend(p)
+        of_a_set = bool(getattr(getattr(world, "vessel", None), "squadron", ""))
+        if self._business.get("parted") and self.state == "in company":
+            # parted from her set while another held his station, and his again (`leave_company`)
+            if of_a_set:
+                del self._business["parted"]  # of a set again, or of another
+            else:
+                self.leave_company()
+        elif of_a_set and self._business.pop("from_company", None):
+            # let go from her set, and of one again: her own passage given up for her station
+            if self.state in ("on passage", "beating"):
+                self._leave(self.state)
+                self.state = None
         if self.state is None:
             self._enter(self._first_state(p))
         self._transitions(p)
@@ -3216,6 +3614,8 @@ class Captain(Judgement):
             self._leave(old)
         self.state = state
         self._state_entered = world.clock.tick
+        if state == "in company":
+            self._strike_his_marks()
         lines = self._book_lines(state)
         runtime = getattr(world, "standing", None)
         loaded = []
@@ -4348,6 +4748,15 @@ class Captain(Judgement):
             self._shape_leg(why="the pilot gave her up")
             return
         dist = self._distance_by_account(leg)
+        if self._business.get("from_company"):
+            if p.manoeuvre in ("tacking", "wearing"):
+                # let go in stays, the course shaped then was lost when she was about, and she
+                # sailed off full and by (carried fault 221): it is shaped when she is about
+                self._business["about"] = True
+            elif self._business.pop("about", False):
+                self._shape_leg(why="she is about")
+            if dist is not None:
+                self._ease_in(leg, dist, p)
         if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
             self._leg_reached(leg, p)
             return
@@ -4357,6 +4766,42 @@ class Captain(Judgement):
         relay = self._stream_changed(p, events, leg)
         if relay:
             self._shape_leg(why=relay)
+
+    def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
+        """A prize let go, on her last leg to the port's road with a few hands (carried fault
+        221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
+        light sails, and with the wind abeam or abaft it brings her to topsails and jib (by the
+        wind she would not lie her course under them). Under plain sail she ran by the road at
+        seven knots, her seven men at the lead and the braces, and on to the Black Rock."""
+        b = self._business
+        if b.get("from_company") != PRIZE or leg.kind != "road" or leg is not self.legs[-1]:
+            return
+        if dist_nm <= EASY_SAIL_NM and not b.get("easy_sail"):
+            b["easy_sail"] = True
+            for words in self._more_than_topsails(leg, p):
+                self.give(f"take in the {words}", why="near the road, and few hands to her")
+
+    def _more_than_topsails(self, leg: Leg, p: Perception) -> list[str]:
+        """The sails he takes in for the road, of those she has set: royals and topgallants;
+        and with the wind free for the leg the courses and the staysails too, the jib set to
+        balance her. None for a ship with no square topsail set."""
+        sails = getattr(self.world.ship, "sails", None) or {}
+        up = {str(k): s for k, s in sails.items() if getattr(s, "is_set", False)}
+        square = {k.rsplit(".", 1)[-1] for k, s in up.items() if not s.is_fore_and_aft}
+        if "topsail" not in square:
+            return []
+        out = [f"{name}s" for name in ("royal", "topgallant") if name in square]
+        here = self.world.navigation.account_now()
+        off = p.wind_from_deg is not None and abs(
+            units.wrap_pi(
+                math.radians(bearing_and_distance(here, leg.position)[0] - p.wind_from_deg)
+            )
+        )
+        if off >= math.pi / 2.0:
+            out += ["courses"] if "course" in square else []
+            stay = any(k.endswith("staysail") for k in up)
+            out += ["staysails"] if stay and "jib" in up else []
+        return out
 
     def _stream_changed(self, p: Perception, events: list[Any], leg: Leg) -> str:
         """Why the leg is to be laid again for the stream (package 58b, item 1), or "": the
@@ -4529,6 +4974,10 @@ class Captain(Judgement):
     def _leg_reached(self, leg: Leg, p: Perception) -> None:
         world = self.world
         if leg.kind == "road":
+            if self.leg_i == len(self.legs) - 1:
+                self.give("come to an anchor", why=f"in {leg.words}, and no farther without hands")
+                self._advance()
+                return
             port = self._port_of(leg.port)
             if port is not None and not self._tide_serves(port, p, "enter"):
                 self._waiting_at_road = True
@@ -4633,6 +5082,10 @@ class Captain(Judgement):
                 actor=actor_for(self.state or "on passage"),
             )
             self.legs = []
+        if self._business.get("from_company"):
+            self.legs = planner.joining_the_track(start, self.legs)
+            if self._business["from_company"] == PRIZE:
+                self.legs = planner.no_farther_than_the_road(self.legs)
         self.leg_i = 0
         said = "; ".join(lg.words for lg in self.legs) or "no legs"
         self.world.record(
@@ -5700,6 +6153,9 @@ class Captain(Judgement):
         return min(items, key=lambda s: s.get("estimate_m") or math.inf)
 
     def _is_enemy(self, s: dict[str, Any]) -> bool:
+        prize = self._enemy_of_a_prize(s)
+        if prize is not None:
+            return prize
         known = self._known_enemy(s)  # package 71: the shot, the private signal, the hail
         if known is not None:
             return known

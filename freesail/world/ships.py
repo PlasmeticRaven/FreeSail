@@ -610,15 +610,29 @@ def description(key: str) -> dict[str, Any]:
 
 @functools.lru_cache(maxsize=32)
 def rig_height_m(ship_file: str) -> float:
-    """The height of a vessel's masthead above the water from her ship file, which
-    decides her horizon (truth 67): the deck's height plus the tallest chain of masts."""
+    """The height of a vessel's rig above the water from her ship file, which decides how far she
+    is seen over the horizon (truth 67): the deck's height plus the tallest chain of masts."""
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+    from freesail.world.lookout import rig_head
+
+    try:
+        return float(rig_head(Ship(load_spec(ship_file)))[0])
+    except Exception:  # a file not found or not a rig: a small vessel's masthead (judgement)
+        return 15.0
+
+
+@functools.lru_cache(maxsize=32)
+def eye_height_m(ship_file: str) -> float:
+    """The height of a vessel's lookout's eye above the water from her ship file, which decides how
+    far she sees (package 135): the same place as a player's lookout has in a ship of that file."""
     from freesail.ship.graph import Ship
     from freesail.ship.loader import load_spec
     from freesail.world.lookout import height_of_eye
 
     try:
         return float(height_of_eye(Ship(load_spec(ship_file))))
-    except Exception:  # a file not found or not a rig: a small vessel's masthead (judgement)
+    except Exception:  # as `rig_height_m`
         return 15.0
 
 
@@ -909,6 +923,14 @@ class Vessel:
         if self.height_override_m is not None:
             return self.height_override_m
         return rig_height_m(self.ship_file)
+
+    @property
+    def eye_m(self) -> float:
+        """Her lookout's eye above the water; a vessel whose height the scenario or a port gives
+        looks out from that."""
+        if self.height_override_m is not None:
+            return self.height_override_m
+        return eye_height_m(self.ship_file)
 
     @classmethod
     def boat_of(cls, port_id: str, spec: dict[str, Any], **kw: Any) -> Vessel:
@@ -2040,6 +2062,7 @@ _FAR_LINES_SEEN_AT: dict[str, int] = {
     "regime.sortie": 2,
     "squadron.straggler": 1,
     "squadron.in_station": 1,
+    "squadron.aground": 1,
     "squadron.lost": 1,
     "squadron.parted": 1,
 }
@@ -2382,8 +2405,8 @@ class Vessels:
     ) -> list[dict[str, Any]]:
         """The sail in sight from a vessel's masthead, in the form the captain's
         `strangers` reading gives (package 43, `captains.Perception.of_vessel`): every
-        other vessel and the player's ship within the horizon her rig's height and the
-        other's give, within the player's visibility, by day (at night close aboard, as
+        other vessel and the player's ship within the horizon her lookout's eye and the
+        other's rig give, within the player's visibility, by day (at night close aboard, as
         the land is), each made out at the lookout's distances by eye (the glass aloft for
         the one her captain has in hand), her nation when her colours are shown and made
         out, `spoken` for a sail spoken; the distance is her truth, nearest first."""
@@ -2394,7 +2417,7 @@ class Vessels:
         conditions = getattr(world, "conditions", None)
         vis_nm = float(conditions.visibility_nm) if conditions is not None else math.inf
         daylight = str(world.daylight)
-        pos, eye = vessel.position, vessel.height_m
+        pos, eye = vessel.position, vessel.eye_m
         heading = math.radians(vessel.heading_deg)
         items: list[dict[str, Any]] = []
         self.player_shadow(world)  # the followed hull's vessel brought up to her truth

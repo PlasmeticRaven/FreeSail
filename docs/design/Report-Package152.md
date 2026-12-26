@@ -335,11 +335,42 @@ Only `docs/agents/Harness.md` changes, in section 3:
 
 - **"How long a call is held", old:** "the harbour writes `"--wait", "50"` into every desktop entry it makes. **Why 50:** the desktop and Claude Code clients of the Western Islands run (October 2026) cut a tool call at sixty seconds whatever the progress notes say, and each cut cost the model its whole station brief again".
 - **New:** the same, but "unless its settings say another number"; **"Why 50 when nothing is set:** some clients cut a tool call at a minute", with that run as the example, in the past; and a pointer to the next paragraph.
-- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
+- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; that a number over the client's cut is worse than a small one (added above the notice, on the lead's word: a setting of 14330 was found on the machine it was tried on); what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
 
 **No code.** The setting is there already (`doors.desktop.wait`), and the default stays 50, for clients that cut at a minute. No key of the app's is recommended: its timeout key was not tried. **Not tried either:** the bridge itself in the real app at 150 seconds, and a real cut met by the kept station.
 
 **The measure, as it stands in the app's chat.** By the figures a stand-by at 150 seconds is not cut, and a cut costs no station and no second brief. But the model is still woken every 150 seconds, where the measure asks that it not be woken till something comes. In the Code tab hours look possible by the pages, and 300 seconds have been shown.
+
+## The notice: a station that is wanted, and whose model has not come
+
+The measure's point 4, for a client that does not bring its model back. Built by itself, above step 4, on the lead's ruling of 26 December 2026. In `remote.py`: `Desk._turn_is_open`, `has_not_come`, `_has_come`, `_call_is_answered` and three small ones, and four fields of the seat; the minute is `kept.WANTED_S`.
+
+**What the owner sees.** Once in the game's terminal, *FreeSail: The captain is wanted on deck, and has not come.*; and the same words at the end of the station's line, on the page and at the prompt, for as long as it is so. On another ship the station is named with her. What ended the wait is not said, and neither is a program or a maker.
+
+**What the minute is measured from: the opening of the station's turn**, by the real clock, and only a turn that opened while no call of the model's was being answered. That is a turn that a held wait brought (the wait ends in the same moment), and one that opened when nobody was waiting: the wait had come back with nothing, or had been cut, and the model did not go on. The harness looks at an open turn again and again, and that does not begin the minute anew.
+
+**What counts as coming:** any call of the model's that reaches the game, a read as well as an order, and a new program that asks for the station.
+
+**Said once, and taken back.** At the first call the words go from the station's line, and the terminal says *the captain has come*. The turn is then in the model's hands, and nothing more is said of it, however long the model thinks. The next turn that nobody comes to is said again. If the station is let go meanwhile, the words go with it, and nothing is said of a coming.
+
+**Nothing of it is in the game.** It is the desk's memory, the terminal and the station's line. A test looks for the words in the log, the journal, the transcript, the model's turns, what the bridge was sent, the save and every file written, and finds them nowhere; the log's digest is the same before and after, and the game replays by both roads.
+
+**For whom:** the seats the desk keeps when their door closes, so a model at a chat client's door, its door open or closed. Not a session the harbour started, a runner's or the API's door (whose program brings the model back itself), a director's seat, or a consent conversation.
+
+**The trials were not run for it,** by the lead's condition: it changes nothing a station is told and nothing of when one is woken. By reading: the harness is not touched; the signal it gives the door wakes the door's wait as it did, before anything else is done; and no answer to a door has a new field.
+
+**What it does not do:**
+- A model that has taken its turn and then goes quiet in the middle of it is not told of: from outside it cannot be told from one that is thinking.
+- A model that is standing by with no call open is not told of until a turn opens. Until then it is not wanted.
+- A chat model that has just been given its turn by a held wait and thinks for more than a minute before its first call is said not to have come. The words are taken back when it calls.
+
+**Planted faults:** thirteen, one at a time. Ten were caught. One, a reply that did not count as a coming, was hidden because the bridge always looks for an unread turn before it replies; a test now replies at the API without looking. Two change nothing that can be seen, since a second check stands behind each (which seats are counted; the minute begun only once).
+
+## The harbour's word on a wait the chat would cut
+
+On the lead's ruling of 26 December 2026. A setting of 14330 seconds had been found where the app's own file said 150: the next entry the harbour wrote would have had every quiet stand-by in the chat cut. Now, for any number over 170, the harbour says *The desktop client's wait is 14330 seconds. The app's chat cuts a call at 180 seconds and closes the bridge with it; 150 is under that.* It says it when the settings are kept, and under the entries when they are shown and when they are written. The field's help says the 180 and the 150 too, and that an empty field is 50.
+
+**A word and not a limit:** the number is kept and written as it was set, since the Code tab reads the same entry and has held a call for longer. In `settings.py`: `long_wait_words` and `DESKTOP_WAIT_MOST_S`; two lines in `harbour.py` and two in `harbour.js`. `Harness.md` says it, and says too that a cut in the chat shortens the wait in the Code tab for the same entry, until the game is started again.
 
 ## The join of step 2 with the ships session's merged tip (312261d2)
 
@@ -519,6 +550,19 @@ On Linux with Python 3.11. The commit named is `d046eeee` with words added to th
 | Lint and format | d046eeee | clean |
 
 The one expected to fail is the trunk's own mark in `tests/test_agents.py`; this package marks none. Between 6f30f8a4 and d046eeee only the probe's test and this report changed. The third part of the fast tier was cut once by a time limit of the machine it ran on, with no failure to there, and was run again from its start; the number is the second run's.
+
+### The runs of the notice and the harbour's word
+
+Named together, above step 4. On Linux with Python 3.11, on 5341223b, which holds both; the commit named adds words to `docs/agents/Harness.md` and to this report, and nothing else.
+
+| What | Result |
+|---|---|
+| 33 files of the doors, the desk, the harbour, the settings, consent and replays, with their slow tests | 1,587 collected: 1,586 passed, 1 expected to fail (the trunk's own mark in `tests/test_agents.py`), none skipped |
+| The captains, crews, a door that follows its person and the visits between hulls: 5 files with their slow tests | 187 passed |
+| The guards over the whole tree, by name | 24 passed |
+| Lint and format | clean |
+
+The door's reader passed the notice by 08151bb8 and the harbour's word by 5341223b, with one sentence of the guide to put right: the turn that a held call brings back is counted too, and the guide had said that it was not. It is put right.
 
 ### Carried fault 414, tried and placed for later
 

@@ -73,13 +73,15 @@ SERVED = frozenset(
 DRAWN = frozenset(
     """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
-    hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m hull.profile.section_m
+    hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
+    hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m
     hull.profile.decks_m hull.profile.ports_m hull.profile.port_size_m
     hull.profile.form.head hull.profile.form.stern.type hull.profile.form.stern.knuckle_z_m
     hull.profile.form.stern.transom_hb_m hull.profile.form.stern.round_up_m
     hull.profile.form.stern.lights_m hull.profile.form.stern.galleries_m
     spars.id spars.class spars.x_m spars.height_m spars.length_m spars.parent spars.side
     spars.brace_angle spars.rake spars.rigged_out
+    spars.top.height_m spars.top.breadth_m spars.top.length_m
     sails.id sails.class sails.roles sails.area_m2 sails.x_m sails.centre_height_m
     sails.reef_bands sails.reef_factor sails.side sails.state sails.reefs sails.sheet_angle
     sails.dipping sails.flying sails.sheeted_to sails.corners_m sails.settee sails.cut_at_mast

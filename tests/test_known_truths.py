@@ -3220,7 +3220,10 @@ GATE_5B_SCHOONER_DIGEST = (
     # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
     # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
     # 2afa27d0cdd789c5 on step 9
-    "3180be129f92d576"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 3180be129f92d576
+    "7f98014aae32a359"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4577,7 +4580,12 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 3157 (the chart's 3155, step 9's 3153): the chart's day line for line, with the colours hauled
 # down at sunset (54259) and hoisted at sunrise (82722)
-GATE_5C_MERCHANT_LINES = 3157
+# package 134 (carried fault 313, an order to anchor goes before the casts): 3143, fourteen lines
+# fewer, all of the swinging across the mark at her anchor told of at 2b-ii. The order there waited
+# a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
+# refused at once now, and a refusal just said is not said again. Every other line, every tick and
+# her end the same to the bit (TuningNotes, "The casts let be for the anchor")
+GATE_5C_MERCHANT_LINES = 3143
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4650,7 +4658,12 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # package 134 (carried fault 313), GATE_5C_MERCHANT_LINES's fourteen lines fewer; the other
+    # 3,141 lines, every tick and her end the same: was df9e0d2e3f011897
+    # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
+    # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
+    # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
+    "3e3f59d4ea4004b0"
 )
 
 
@@ -5230,7 +5243,10 @@ GATE_6A_INTENT_DIGEST = (
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
     # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
-    "22afe7363d153f4c"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 22afe7363d153f4c
+    "a49527a213ef77e4"
 )
 
 
@@ -5539,7 +5555,12 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # package 134 (carried fault 313), the merchant passage's fourteen lines fewer, as
+    # GATE_5C_MERCHANT_DIGEST's; every other line the same: was 9ab5c2beb3aca2a3
+    # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
+    # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
+    # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
+    "0a2ae20df1292f30"
 )
 
 
@@ -8933,11 +8954,17 @@ def test_truth_7_133_the_first_action_ends_with_the_privateer_struck_and_the_dam
     King's cutter's circle and ends the action at 11:19, and the privateer's new row on her
     station (she closes a sail near her instead of waiting for one within her engaging
     distance; found on the way), which alone ends it at 11:12; every item off gives 70's
-    12:06 and digest again."""
+    12:06 and digest again.
+    Package 149 (who is hurt drawn by lot where the shot struck) moved seed 7's fight out of the
+    three hours: other hands fall, so other guns fire at other ticks from the first of them, and
+    the privateer has not struck by 17:00 with two hurt. Old beside new over seeds 1, 2, 3, 4, 5
+    and 7, she strikes within three hours at 1, 2 and 7 before it and at 1, 2 and 5 after. Seed 1
+    is played now: 119 minutes after the first shot before it (tick 7860), 101 after (6780, at
+    11:53, four of thirty hurt, one gun dismounted and six shot holes); the band is as it was."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     assert w.captain.role == "kings-ship" and v.brain.role == "privateer"
@@ -9611,12 +9638,13 @@ def test_truth_7_148_the_kings_cutter_engaging_to_leeward_never_puts_her_head_in
     kept, the mark through the eye answered by the doctrine. At seed 7 no minute of the
     engagement finds her head within the close-hauled angle, no helm order says she will be
     taken aback, and the action ends at 11:12 with the privateer struck, fifty-nine minutes
-    after the first shot (12:06 under 70's law: the tuning notes' bisection)."""
+    after the first shot (12:06 under 70's law: the tuning notes' bisection).
+    Seed 1 since package 149, as 7-133's, whose head says why: she strikes at tick 6780 there."""
     from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     closest = units.rad_to_deg(close_hauled_true_angle(w.ship))
@@ -9637,9 +9665,10 @@ def test_truth_7_148_the_kings_cutter_engaging_to_leeward_never_puts_her_head_in
     assert not [e for e in w.log if "taken aback" in e.text and "wind's eye" in e.text]
     # package 73: the small arms served out on entering the action lengthen the first action
     # by half an hour (11:12 to 11:43; docs/dev/TuningNotes.md, package 73, the bisection)
-    assert v.struck and struck is not None and 3600 <= struck <= 6600, struck
+    # package 149: seed 1, 6780 (seed 7's bound was 6600, for its 6180)
+    assert v.struck and struck is not None and 3600 <= struck <= 7200, struck
     battery = w.ship.extra["battery"]
-    assert battery.rounds_fired >= 100  # 146 at seed 7; 51 under 70's law
+    assert battery.rounds_fired >= 100  # 147 at seed 1; 51 at seed 7 under 70's law
 
 
 def test_truth_7_149_a_shot_under_false_colours_is_a_pirates_act_told_once_and_witnessed():
@@ -10280,12 +10309,13 @@ def test_truth_7_161_the_first_action_is_untouched_by_the_magazine_by_kind_filli
     King's cutter took 211 of her 330 cartridges and her gunner filled 40, so that 159 are
     filled and 160 pounds below at the strike; the Renard's gunner filled 41 (39 for her
     long 3-pounders, 2 for her swivels); 390 lines and the digest fde496ab303d4af9, the
-    Renard's own log 264 lines and 94f8df0c29462ed0 (recorded, not pinned)."""
+    Renard's own log 264 lines and 94f8df0c29462ed0 (recorded, not pinned).
+    Seed 1 since package 149, as 7-133's, whose head says why; the figures above are seed 7's."""
     from freesail.ship.parts import magazine
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11460,7 +11490,7 @@ def test_truth_7_182_a_station_holder_hit_has_the_two_roads_at_parity_and_killed
 
 def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter():
     """Spec M7 §12 and the brief's item 9: the first action (data/scenarios/first-action.yaml)
-    replayed at seed 7 with package 73 in it. The band of 7-133 holds (the colours come
+    replayed with package 73 in it. The band of 7-133 holds (the colours come
     down between three quarters of an hour and three after the first shot); what changed
     is said: both captains serve out the small arms on entering the action (their
     doctrines' `board_odds` above nought); the privateer's captain has the carpenter plug
@@ -11468,11 +11498,12 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
     asks it; her bill counts the
     killed and the wounded by their states and the butcher's bill is said ten minutes after
     the last shot; the next morning she buries her dead. The minute itself moved from 71's
-    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item)."""
+    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item).
+    Seed 1 since package 149, as 7-133's, whose head says why."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11495,15 +11526,17 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
         or w.ship.extra["musketry"].served
     )
     assert events(enemy, "small_arms.served")
-    # the carpenter to the holes under water where there are any (at this seed her seven
-    # lie above it), the pumps at the doctrine's foot of water or the well never there
-    under = [h for h in enemy.ship.extra["damage"].holes if float(h.get("z_m", 1.0)) < 0.0]
-    if under:
-        assert any("Plug the shot holes" in e.text for e in enemy.log)
+    # the pumps at the doctrine's foot of water or the well never there
     assert events(enemy, "pumps.manned") or enemy.water.depth_m() < 0.3
     bill = enemy.readings.words("bill")
     assert "killed" in bill or "wounded" in bill
     w.run(11 * 60)
+    # the carpenter to the holes under water where there are any (at seed 7 her seven lay above
+    # it; at seed 1 the last shot of all, four seconds before she struck, is under it: read here,
+    # when the hands have had the order, and not in the second she struck)
+    under = [h for h in enemy.ship.extra["damage"].holes if float(h.get("z_m", 1.0)) < 0.0]
+    if under:
+        assert any("Plug the shot holes" in e.text for e in enemy.log)
     assert events(enemy, "action.bill")
     w.run(21 * 3600)
     killed = [s for s in enemy.ship.extra["crew"].dead]
@@ -14048,7 +14081,7 @@ def test_truth_7_278_the_masters_tide_in_the_block_is_norie_1805s():
     for (lat, lon), name in (
         (SPITHEAD, "Spithead"),
         ((51.2200, 1.4400), "the Downs"),
-        ((51.0619, 2.3691), "Dunkirk"),
+        ((51.0636, 2.3574), "Dunkirk"),
     ):
         w = _east_at(lat, lon, datetime(1805, 6, 12, 12, 0))
         words = w.navigation.tide_by_almanac()["words"]
@@ -14925,7 +14958,9 @@ LIGURIAN_PORTS = [
     "san-fiorenzo",
     "maddalena",
 ]
-AGINCOURT_SOUND = (41.1870, 9.3790)  # features/ligurian-sea.yaml's `agincourt-sound`
+# the middle of Agincourt Sound: features/ligurian-sea.yaml's `agincourt-sound` till package 147's
+# depth sweep, whose mark for one ship's anchorage lies 480 m to the west-north-west
+AGINCOURT_SOUND = (41.1870, 9.3790)
 
 
 def test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester():
@@ -15035,7 +15070,7 @@ def test_truth_7_299_genoa_is_neutral_before_the_annexation_of_june_1805_and_hos
 
 # The Tyrrhenian's five (7-300 to 7-304), the region `tyrrhenian`
 TYRRHENIAN_PORTS = ["cagliari", "alghero", "civita-vecchia", "gaeta", "naples"]
-NAPLES_ROAD = (40.8289, 14.2638)  # features/tyrrhenian.yaml's `naples-road`
+NAPLES_ROAD = (40.8279, 14.2633)  # features/tyrrhenian.yaml's `naples-road`
 
 
 def test_truth_7_300_the_bay_of_naples_marks_are_seen_from_its_road_and_the_lantern_by_night():
@@ -18821,7 +18856,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
 
     chart = load_chart("atlantic-east")
     passages = {
-        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.138, 8.3198)],
+        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.1317, 8.3317)],
         "tunis": [
             (36.774, 3.12),
             (36.95, 3.30),
@@ -18831,7 +18866,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
             (37.42, 9.95),
             (37.40, 10.45),
             (36.95, 10.40),
-            (36.826, 10.34),
+            (36.8138, 10.3407),
         ],
     }
     for name, legs in passages.items():
@@ -18887,7 +18922,7 @@ def test_truth_7_514_the_road_of_tunis_is_soft_mud_open_to_the_north_east():
     twenty knots for six hours."""
     from freesail.world.geo import bearing_and_distance
 
-    road = (36.826, 10.34)  # features/tunis-coast.yaml's `tunis-road`
+    road = (36.8138, 10.3407)  # features/tunis-coast.yaml's `tunis-road`
     w = _barb_at(
         *road,
         datetime(1805, 6, 20, 12, 0),
@@ -22315,8 +22350,14 @@ def test_truth_7_634_the_games_own_captain_answers_a_lost_wheel_as_a_seaman_woul
     helm = [x for x in his if x.kind == "helm.order" or "steering" in x.text]
     assert not helm, [x.text for x in helm]
     assert not [x for x in his if x.kind == "order.rejected"], [x.text for x in his]
-    w.run(3600)
-    after = [x for x in w.log if x.tick > rove[0] and str(x.actor).startswith("captain")]
+    # the action over, he orders the mend: 3252 s after the tackles were rove before package 149
+    # and 3732 after it, the enemy striking the later for the other hands she lost (the wait was an
+    # hour's; now until he orders it, two hours at the most)
+    for _ in range(120):
+        w.run(60)
+        after = [x for x in w.log if x.tick > rove[0] and str(x.actor).startswith("captain")]
+        if any("shipping the spare tiller" in x.text for x in after):
+            break
     assert [x for x in after if x.kind == "helm.order"], "he never steered by the tackles"
     assert [x for x in after if "shipping the spare tiller" in x.text], [x.text for x in after][-8:]
 

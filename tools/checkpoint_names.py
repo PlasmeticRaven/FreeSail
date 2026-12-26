@@ -709,8 +709,10 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.api.viewer_guns.GunFigure",
         "freesail.api.viewer_guns.Placing",
         "freesail.api.viewer_guns.Port",
+        "freesail.api.viewer_sea.Lent",
         "freesail.api.viewer_sea.SeaCarry",
         "freesail.api.viewer_ships._Copies",
+        "freesail.world.stands.Stand",
     ),
     "what stopped a game's clock, on its World: a stopped game has no checkpoint": (
         "freesail.core.fault.Fault",
@@ -764,6 +766,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.combat.action._LazyStream",
         "freesail.combat.far.FarShip",
         "freesail.combat.far.Round",
+        "freesail.combat.places.Place",
         "freesail.combat.shot.Ballistics",
         "freesail.core.moon.Moon",
         "freesail.evolutions.expr.Env",

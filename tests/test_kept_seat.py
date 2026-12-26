@@ -67,7 +67,7 @@ class Seated:
         if at == "officer":
             assert self.g.world.submit("you have the deck").kind == "agent.deck"
         self.b.serve("stand_by", {"until": "eight bells"})
-        assert self.h.agent.has_deck == (at == "officer") and self.h.agent.standing_by
+        assert self.h.agent.has_deck == (at in ("officer", "captain")) and self.h.agent.standing_by
 
     def program(self, wait: float = 0.0) -> tuple[M.Bridge, str]:
         """Another bridge, as a client starts one, and its first result."""
@@ -1127,6 +1127,7 @@ def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_p
     from tests.test_between_hulls import _brig_alongside, _run_until
 
     w, brig, hull = _brig_alongside()
+    w.run(60)  # the brig's lookout raises the frigate: her name is not had on his deck
     g = Game(tmp_path, world=w)
     record = consent.Record(WEIGHTS, "t", "2026-09-26", consent.YES, answer="Yes.", drill="passed")
     record.write(tmp_path / "consent")
@@ -1138,8 +1139,8 @@ def test_a_visiting_captains_station_kept_and_let_go_replays_by_both_roads(tmp_p
     b = program()
     assert BRIEF in read_whole(b, b.serve("state", {}))
     h, him = hull.agents["captain"], hull.people.captain
-    words = f"send the boat to the {w.ship.name} with the captain"
-    b.serve("submit_order", {"text": words})
+    said = b.serve("submit_order", {"text": "send the boat to the frigate with the captain"})
+    assert "not carried out" not in said
     _run_until(w, lambda: him.hull == w.own.id and h.visiting, 1.5)
     b.close()
     seat = g.driver.desk.seats[h.ident]
@@ -1306,3 +1307,188 @@ def test_the_line_for_our_own_ship_by_her_id_is_a_plain_one(tmp_path):
     said = g.driver.desk.owner_lets_go("stand down the watcher of the ship")
     assert said == "The watcher's station of the X is let go, at your word."
     assert g.world.own.agents["watcher"].agent.released and not h.agent.released
+
+
+# -- a turn is open and nobody comes: the owner's window says so ---------------------------
+
+WANTED = "The officer of the watch is wanted on deck, and has not come."
+COME = "FreeSail: the officer of the watch has come."
+
+
+def _wake(s: Seated) -> None:
+    """The captain's question opens the officer's turn."""
+    s.g.world.submit("ask the officer how the ship lies")
+    assert s.h.floor == "model"
+
+
+def _a_minute_goes(s: Seated) -> None:
+    """The seat's clock runs out with the whole minute gone, as its thread would have it."""
+    with s.desk.lock:
+        if s.seat.wanted_at is not None:
+            s.seat.wanted_at -= kept.WANTED_S
+    s.desk.has_not_come(s.seat)
+
+
+def _told(s: Seated) -> int:
+    return s.g.said.count(f"FreeSail: {WANTED}")
+
+
+@pytest.mark.parametrize("door", ["quiet", "closed"])
+def test_a_turn_nobody_comes_to_is_said_once_and_taken_back(s, door):
+    """The model's last wait came back with nothing, and its client did not bring it to the next
+    (or closed the door): the minute is counted from the turn's opening."""
+    if door == "closed":
+        s.b.close()
+    began = time.monotonic()
+    assert s.seat.wanted_at is None  # standing by is no turn: he is not wanted
+    _wake(s)
+    assert s.seat.wanted_at >= began and kept.WANTED_S == 60
+    was = s.seat.wanted_at
+    s.desk.has_not_come(s.seat)  # looked at too soon
+    s.g.driver.tick(30)  # and the harness's own looks do not begin the minute again
+    assert not _told(s) and WANTED not in s.desk.lines()[0] and s.seat.wanted_at == was
+    _a_minute_goes(s)
+    assert _told(s) == 1 and WANTED in s.desk.lines()[0]
+    assert any(WANTED in row["line"] for row in s.g.driver.snapshot()["agents"])
+    s.g.world.submit("ask the officer whether the ship is in soundings")
+    _a_minute_goes(s)
+    s.desk.has_not_come(s.seat)
+    assert _told(s) == 1  # once for a wait
+    b = s.b
+    if door == "closed":
+        b, _ = s.program()
+    else:
+        b.serve("state", {})
+    assert s.g.said.count(COME) == 1 and WANTED not in s.desk.lines()[0]
+    if door == "closed":
+        b.serve("take_up", {"word": s.word})
+    _a_minute_goes(s)
+    assert _told(s) == 1  # the turn is in his hands: how long he thinks is his own affair
+    # another wait that ends unanswered is said again
+    b.serve("say", {"text": "She lies easy."})
+    if s.h.floor == "model":
+        b.serve("stand_by", {"until": "eight bells"})
+    s.g.driver.tick(30)
+    if s.h.floor != "model":
+        _wake(s)
+    _a_minute_goes(s)
+    assert _told(s) == 2
+
+
+def test_a_turn_a_held_wait_brings_is_counted_too(s):
+    s.b.wait = 20.0
+    got: list[str] = []
+    held = threading.Thread(
+        target=lambda: got.append(s.b.serve("stand_by", {"until": "eight bells"}))
+    )
+    held.start()
+    end = time.monotonic() + 15
+    while not (s.seat.hold is not None and s.seat.hold.began is not None):
+        assert time.monotonic() < end
+        time.sleep(0.02)
+    with s.desk.lock:
+        _wake(s)
+    held.join(20)
+    assert got and "how the ship lies" in read_whole(s.b, got[0])
+    _a_minute_goes(s)
+    assert _told(s) == 1
+
+
+def test_a_turn_given_to_his_next_call_is_in_his_hands(s):
+    """It opened with nobody waiting; his next call is not run, and brings it to him."""
+    _wake(s)
+    assert "how the ship lies" in read_whole(s.b, s.b.serve("stand_by", {"until": "a glass"}))
+    assert s.h.floor == "model" and s.seat.wanted_at is None
+    s.g.driver.tick(5)
+    _a_minute_goes(s)
+    assert not _told(s) and COME not in s.g.said
+
+
+def test_the_clock_itself_says_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(kept, "WANTED_S", 0.2)
+    s = Seated(tmp_path)
+    _wake(s)
+    end = time.monotonic() + 30
+    while not _told(s):
+        assert time.monotonic() < end, "nothing was said"
+        time.sleep(0.02)
+
+
+@pytest.mark.parametrize("way", ["let go", "time", "older door", "harbour's"])
+def test_nobody_is_called_wanted_who_is_not(s, way):
+    """A station let go, by the captain or by its time; a door that says nothing of the word (a
+    runner, whose model may think for minutes); a session the harbour started and minds."""
+    if way == "older door":
+        s.seat.takes_up = False
+    elif way == "harbour's":
+        s.seat.harbour_mcp = "a launch"
+    _wake(s)
+    if way == "let go":
+        s.g.world.submit("stand down the officer")
+    elif way == "time":
+        s.b.close()
+        s.time_runs_out()
+    _a_minute_goes(s)
+    assert not _told(s) and "wanted on deck" not in " ".join(s.desk.lines())
+
+
+def test_a_notice_given_goes_with_the_station(s):
+    _wake(s)
+    _a_minute_goes(s)
+    assert WANTED in s.desk.lines()[0]
+    s.g.world.submit("stand down the officer")
+    assert "wanted on deck" not in s.desk.lines()[0] and COME not in s.g.said
+
+
+def test_any_reply_at_the_api_is_a_coming(s):
+    """A door of the owner's own making may reply without looking for a turn first."""
+    _wake(s)
+    _a_minute_goes(s)
+    s.g.http.post(
+        "/api/agents/officer/reply",
+        json={"calls": [{"name": "readings", "args": {}}], "key": s.seat.key},
+    )
+    assert s.g.said.count(COME) == 1 and s.h.floor == "model" and s.seat.wanted_at is None
+    s.g.driver.tick(5)
+    _a_minute_goes(s)
+    assert _told(s) == 1 and WANTED not in s.desk.lines()[0]
+
+
+def test_the_notice_is_in_no_log_no_file_and_no_stations_hands(s, tmp_path):
+    """And the game is the same game, by its log and by both roads of a replay."""
+    _wake(s)
+    was = s.as_it_is()
+    _a_minute_goes(s)
+    assert _told(s) == 1 and s.as_it_is() == was
+    told = read_whole(s.b, s.b.serve("state", {}))
+    told += read_whole(s.b, s.b.serve("read_log", {}))
+    told += json.dumps(s.b.game.last)
+    s.b.serve("stand_down", {"note": "The watch is quiet."})
+    s.g.driver.tick(60)
+    data = json.loads(json.dumps(s.g.world.save()))
+    held = [told, json.dumps(data), json.dumps(s.h.transcript), "\n".join(s.h.journal.lines())]
+    held += [json.dumps([t.to_dict() for t in s.h.turns])]
+    held += ["\n".join(e.text for e in s.g.world.log)]
+    for text in held:
+        assert "wanted on deck" not in text and "has not come" not in text
+    files = [f for f in tmp_path.rglob("*") if f.is_file()]
+    assert files and not any(b"wanted on deck" in _opened(f) for f in files)
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == s.g.world.log.digest(), road
+
+
+def test_a_station_on_another_ship_is_named_with_her(tmp_path):
+    g, _b, h, _word = _far(tmp_path)
+    seat = next(x for x in g.driver.desk.seats.values() if x.harness is h)
+    words = "The watcher of the X is wanted on deck, and has not come."
+    assert g.driver.desk._wanted_words(seat) == words
+
+
+def test_our_captain_is_the_captain(tmp_path):
+    s = Seated(tmp_path, "captain")
+    s.g.driver.tick(4 * 3600)
+    assert s.h.floor == "model"
+    _a_minute_goes(s)
+    words = "The captain is wanted on deck, and has not come."
+    assert s.g.said.count(f"FreeSail: {words}") == 1 and words in " ".join(s.desk.lines())

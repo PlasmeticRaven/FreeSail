@@ -30,6 +30,9 @@ from typing import Any
 
 # How long a station is kept, in real seconds (the owner's, 25 December 2026: thirty minutes)
 KEPT_S = 1800.0
+# How long a station's turn is open with no call from its door before the owner's window says
+# that its holder is wanted, in real seconds (the lead's ruling, 26 December 2026: a minute)
+WANTED_S = 60.0
 
 # The plain words of a word: short, unlike one another, and none of the ship's
 WORDS = (

@@ -142,9 +142,11 @@ from freesail.core.events import (
 )
 from freesail.core.events import rollup as rolled
 from freesail.core.world import UNLOGGED_KINDS, World
+from freesail.settings import CREWED_STATIONED
 from freesail.ui.console import (
     ABOARD_HELP,
     ALARM_SPEED,
+    CREWED_STATIONED_HELP,
     FREE_RUNNING_HELP,
     LIVE_WORLD_ORDER_SOURCE,
     PACE_FREE,
@@ -168,6 +170,7 @@ from freesail.ui.console import (
     eased_words,
     give_director_brief,
     give_director_word,
+    lay_the_starts_crewed,
     live_world_order,
     loaded_words,
     player_seat_for,
@@ -1571,8 +1574,8 @@ PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
 PICTURE_HELP = (
     "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
     "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9) "
-    "or orbit (the new view's from the page's orbit, its height and distance fixed; and from her "
-    "own deck, or focused on a thing in sight, where the model asks it)"
+    "or orbit (the new view's from where the model stands in her, or focused on a thing in sight; "
+    "and, where it asks for the orbit, from off her, the height and distance fixed)"
 )
 
 
@@ -2020,6 +2023,11 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
             "beyond)"
         ),
     )
+    ap.add_argument(
+        "--crewed-stationed",
+        choices=CREWED_STATIONED,
+        help=CREWED_STATIONED_HELP,
+    )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
     ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
     ap.add_argument(
@@ -2055,10 +2063,7 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
         begin(world, scenario_file)
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
-    if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import set_crewed
-
-        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
+    lay_the_starts_crewed(world, args)
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)
