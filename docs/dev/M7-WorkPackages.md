@@ -19441,3 +19441,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE QUESTIONS WAITING FOR THE OWNER:** the index's drafter is checking each of its 29 against the whole record for an answer already given, and setting what is left in sittings of about nine, as `docs/dev/OwnerQuestions-2026-12-26.md` (asked 06:33 UTC). The close-out pages' drafter's session is archived, its work done.
 - **STAGE 4's WHOLE RUN (336):** still under way at 06:28 UTC.
 - Next free fault: 470. Next free truth: 7-1141.
+
+**2026-12-26, 06:36 UTC (the lead; nudge 747). 6c70d597 PASSES ITS READER. Carried fault 21's commit passes the door's reader. Nothing new is asked of the ships session.**
+
+- **6c70d597 (467 and the should): THE VIEW's READER, VERDICT-36: PASS, no must, no should** (in 467). It is stage 5's tip for the full-detail line when you name it, with the one test that failed in your run and passes alone explained.
+- **470, FOR LATER, yours with your next commit on the harbour's words:** the start's hints say an empty box takes the settings' number, else the scenario's, else three; of a save opened, an empty box now keeps the save's own.
+- **0c9b3c4b (carried fault 21): THE DOOR's READER, VERDICT-42: PASS** (120 leavings, nothing raised). The officer's reader has the rulings and has not answered yet.
+- Next free fault: 471. Next free truth: 7-1141.
