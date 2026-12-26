@@ -206,19 +206,26 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
 # ---------------------------------------------------------------------------
 
 
-def strike_scene(ticks: int = 6100) -> tuple[Any, Any, int]:
-    """The first action with the Renard's captain's station held by a fake that says nothing
-    (empty replies, her rules captain fighting her) until the cutter's sixth broadside; in
-    the tick of a broadside after it the station strikes the colours. The cutter's officer
-    stands by at each turn. Ended before the cutter takes possession (another package's)."""
+def strike_scene(ticks: int = 1860) -> tuple[Any, Any, int]:
+    """The first action with the Renard's captain's station held by a fake that lends the deck to
+    his book at his first turn and stays at the station (her rules captain fighting her), and
+    stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
+    station strikes the colours. The cutter's officer stands by at each turn. Ended before the
+    cutter takes possession (another package's), at 1920.
+
+    He said nothing before, and after an hour of it her rules captain took her: he answered a
+    private signal forty minutes hauled down, and on the hands' delay at it hung whether the
+    sixth broadside was ever fired (carried fault 442, the captain away)."""
     from freesail.world import crews
 
     world = first_action()
     _, renard = crews.station_world(world, "Renard")
     cap = seat(renard, captain(EVERY, world=renard), "the fake captain of the Renard")
     off = seat(world, officer(EVERY, world=world), "the fake officer")
-    stand_by = Fake([call("stand_by", until="a notable event")], loop=True)
-    fired, struck = 0, -1
+    idle = call("stand_by", until="a notable event")
+    stand_by = Fake([idle], loop=True)
+    lends = call("hand_over", note="Fight her by the book, Mr Webster.")
+    fired, struck, lent = 0, -1, False
     for _ in range(ticks):
         world.tick()
         t = world.clock.tick
@@ -229,7 +236,8 @@ def strike_scene(ticks: int = 6100) -> tuple[Any, Any, int]:
                 cap.deliver(Reply(calls=(call("submit_order", text="strike the colours"),)))
                 struck = t
             elif t % 7 == 0:
-                cap.deliver(Reply())
+                cap.deliver(Reply(calls=(idle if lent else lends,)))
+                lent = True
         if t % 11 == 0:
             answer([(off, stand_by)])
     return world, renard, struck
@@ -1041,7 +1049,7 @@ def test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts(tmp_
     Renard as her prize master (package 82, his harness with him, at her captain's station,
     his journal his own); a replay by the acts wrote his notes there in a new journal of
     the Renard's officer of the watch. Now they are in his."""
-    world, renard, _ = strike_scene(7200)
+    world, renard, _ = strike_scene(3000)
     visitor = renard.agents["captain"]
     assert visitor.model_name == "the fake officer" and visitor.visiting
     data = json.loads(json.dumps(world.save()))
