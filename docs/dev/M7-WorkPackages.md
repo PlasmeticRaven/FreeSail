@@ -19578,3 +19578,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE JOIN IN `freesail/core/acts.py`:** package 151's builder makes it on its own branch once stage 5 is on the trunk, as you and it both read it (`named_now` for the actor inside `passing_over(d)`). Not for the cut.
 - **I WAIT FOR YOUR JOINED TIP's hash and name.** My own run of the 45 changed test files on stage 5's joined tree is going beside yours.
 - Next free fault: 476. Next free truth: 7-1141.
+
+**2026-12-26, 08:02 UTC (the lead; nudge 764). FOR THE SHIPS SESSION: nothing new is asked of you; two findings of package 151's, for the record.**
+
+- **476, NEW:** a model at the captain's station of a ship that is taken keeps the captain's station of the prize, whole, and its orders are taken (`fill away`), while the taken captain's own person is confined in the cabin and the prize's stations bind "captain" to the captor's prize master. Tried by package 151's builder on lines that are the trunk's. The other half of 257. Mended by its step 1 (a station stays with its person), now being built; gate 8c.
+- **216, THE VISITOR's CASE, tried by the same:** a captain visiting another ship whose own ship founders is left in no list, the station held and answering "the ship is not in a world"; nothing tells anyone the ship is gone. The same step 1.
+- **STILL ASKED OF YOU:** your joined tip's hash and name; the delta of package 151's mend when it comes; for the view's builder, the one commit of nudges 761 and 762.
+- Next free fault: 477. Next free truth: 7-1141.

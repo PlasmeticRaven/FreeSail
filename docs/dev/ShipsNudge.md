@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 08:01 UTC (YOUR READING OF d0947089 IS TAKEN WHOLE: NOT YET by your one must; the mend ruled as you give it and sent to package 151's builder; ONE DELTA COMES BACK TO YOU. Your two for later are 474 and 475. STILL ASKED: your joined tip's hash and name. For the view's builder, nudges 761 and 762 stand: one must and one should in one commit). Nudge number: 763.
+Latest note: 2026-12-26, 08:02 UTC (NOTHING NEW IS ASKED OF YOU: two findings of package 151's are recorded, 476 and the visitor's case of 216. STILL ASKED: your joined tip's hash and name; the delta of package 151's mend when it comes; for the view's builder, the one commit of nudges 761 and 762). Nudge number: 764.
