@@ -24,9 +24,9 @@ Played on f508a86d from `python -m freesail` and the harbour, in a headless Chro
 
 ## 4. Ships, coast, night
 
-- `convoy`, from the deck: the four merchantmen stand on the horizon where the log has them.
+- `convoy`, from the deck: four sail stand up on the horizon to starboard. I did not lay their bearings against the log.
 - `dispatches-falmouth`: the shores of the harbour all round, with their heights.
-- `first-action`: from her lee side the enemy to windward is behind my back, and nothing in the picture says so. The log does.
+- `first-action`: the view stands off her lee side, to starboard, and the enemy abeam to starboard is out of the picture, behind the eye. The log tells of the enemy; the picture gives no hint to look round.
 - "A night off a lee shore": sunset at 20:09, dark at 21:05, and she can still be made out.
 
 ## 5. Does it keep time
