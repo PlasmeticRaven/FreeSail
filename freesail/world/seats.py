@@ -44,8 +44,10 @@ the player's own), the person and the time a door has to come.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 from typing import Any
 
 __all__ = [
@@ -355,11 +357,13 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             why = adversarial_seat_why(world, early["vessel"], early["station"])
             if why:
                 raise _error(why)
+    door = (m.group("door") or "").lower()
     if played == "done":
         record = None  # held in play: the consent read then stands in the replay
+    elif door == CONSENT_AT_THE_START:
+        record = record_or_refusal(world, model)
     else:
         record = _consent_record(world, model)
-    door = (m.group("door") or "").lower()
     if played != "done" and record is None and door != CONSENT_AT_THE_START:
         raise _error(
             f"No consent is on record for {model}; the consent step comes first, at a door."
@@ -443,6 +447,43 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         "budget": int(n),
         "unit": unit,
     }
+
+
+UNREADABLE_RECORD_WORDS = (
+    "A record in the consent folder cannot be read, so it cannot be said that {model} was never "
+    "asked, or what it answered. No seat is started for it at this door while that is so: the "
+    "record is the owner's to look at."
+)
+
+
+def record_or_refusal(world: Any, model: str) -> Any:
+    """The model's consent record for a seat at the door where a model never asked may be asked
+    for (`CONSENT_AT_THE_START`), or None where there is plainly none. Only a record that is
+    plainly ABSENT is opened by the owner's word: where no record of the model's can be read and
+    a file of the folder cannot be read as a record at all (its head is no record's, or the file
+    cannot be opened or decoded), the model may have answered there, and may have said no; the
+    seat is refused in words (the door's reader's note 4 on piece 1; the lead's ruling of 26
+    December 2026). The other doors are as they were: such a file is passed over by them."""
+    from freesail.agents import consent
+
+    folder = Path(getattr(world, "consent_records_dir", None) or consent.RECORDS_DIR)
+    unread = False
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.md")):
+            try:
+                with path.open(encoding="utf-8") as f:
+                    head = consent._HEADER.match(f.readline().rstrip("\n"))
+                json.loads(head.group(1)) if head else None
+            except (OSError, ValueError):  # a decoding error and a broken head are ValueErrors
+                head = None
+            unread = unread or head is None
+    try:
+        record = _consent_record(world, model)
+    except (OSError, ValueError):
+        record = None
+    if record is None and unread:
+        raise _error(UNREADABLE_RECORD_WORDS.format(model=model))
+    return record
 
 
 def _consent_record(world: Any, model: str) -> Any:

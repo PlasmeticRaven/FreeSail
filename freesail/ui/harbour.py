@@ -2647,6 +2647,15 @@ class Harbour:
         runs on a thread of its own)."""
         try:
             if kind == "claude":
+                # a record that cannot be read is not "none": no session is started for a
+                # model that may have answered, and may have said no (asked here too, for a
+                # seat held by any road and for a file that went bad after the order)
+                from freesail.world import seats as seats_mod
+
+                try:
+                    seats_mod.record_or_refusal(self.driver.world, model)
+                except Exception as e:  # noqa: BLE001  (the order's own refusal, in its words)
+                    raise HarbourError(str(e)) from None
                 box["ready"] = self.claude_ready(model, seat=True)
             else:
                 box["ready"] = self.agent_ready(model, seat=True)

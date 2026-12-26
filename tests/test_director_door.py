@@ -22,6 +22,11 @@ session opening with the consent conversation; a no on record stays a refusal.
    `via claude` only where the owner's switch is on and the program found, beside the other
    door's words or without them; and the harness page says what is built.
 
+4. **The guards the first reader asked for** (its section below): the switch is asked where a
+   session is started, whatever road held the seat; a value in the settings file that is not
+   plainly on is off; a record that cannot be read is not "none"; another model with a yes
+   does not take the seat's station; a seat given up in its conversation.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -474,3 +479,121 @@ def test_the_harness_page_says_what_is_built_and_no_longer_that_it_is_not():
     )
     assert 'data-set="doors.claude.director_seats" type="checkbox"' in card
     assert "the director may start seats through this door" in card
+
+
+# ---------------------------------------------------------------------------
+# 4. The guards the first reader asked for
+# ---------------------------------------------------------------------------
+
+BROKEN = {
+    "a head that is no record's": b"# a record somebody began by hand\n\nNo.\n",
+    "a head whose fields cannot be read": b"<!-- freesail-consent-record: {not json} -->\n",
+    "bytes that are no text": b"\xff\xfe\x00a record saved in another encoding\n",
+}
+
+
+@pytest.mark.parametrize("kind", list(BROKEN))
+def test_a_record_that_cannot_be_read_is_not_none_at_this_door(tmp_path, kind):
+    """Only a record plainly absent is opened. With a file in the folder that cannot be read as
+    a record, a model with no readable record may have answered there, and may have said no:
+    the order is refused in words and nothing is held. A model whose yes can be read is seated
+    as ever."""
+    w = _world(tmp_path)
+    (Path(w.consent_records_dir) / "2026-12-01-somebody.md").write_bytes(BROKEN[kind])
+    e = _seat(w, UNASKED, "claude")
+    assert e.data.get("result") == "refused", e.text
+    assert seats.UNREADABLE_RECORD_WORDS.format(model=UNASKED) in e.text
+    assert "the owner's to look at" in e.text and not w.director_seats
+    assert _door_inputs(w.inputs) == []
+    e = _seat(w, SEATED, "claude")
+    if kind == "bytes that are no text":
+        # the game's reading of the folder stops at such a file, at every door (told to the
+        # lead, not built here): nobody's record can be read, so nobody is seated at this one
+        assert seats.UNREADABLE_RECORD_WORDS.format(model=SEATED) in e.text
+    else:
+        assert e.data.get("result") == "done", e.text
+
+
+def test_a_record_gone_bad_after_the_order_starts_no_session(directed_harbour):
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    folder = d.s.tmp / "consent"
+    folder.mkdir(exist_ok=True)
+    (folder / "2026-12-01-somebody.md").write_bytes(BROKEN["a head that is no record's"])
+    d.tend()
+    assert not d.harbour.doors
+    (told,) = d.told
+    assert "No door was started for your seat" in told
+    assert seats.UNREADABLE_RECORD_WORDS.format(model=ASKED) in told
+
+
+@pytest.mark.parametrize("source", ["the owner", "the scenario", "the director"])
+def test_the_switch_is_asked_where_a_session_starts_whatever_road_held_the_seat(
+    directed_harbour, source
+):
+    """A seat may be held past the director's own check: by `world:` at the console, by a
+    scenario's own world orders. Holding is as it was; STARTING is behind the owner's switch,
+    at the one place where a session is started."""
+    d = directed_harbour(enabled=False)
+    with d.s.g.driver.lock:
+        e = d.world.world_order(SEAT_ORDER.format(ASKED, ""), source)
+    assert e.data.get("result") == "done", e.text
+    d.tend()
+    d.tend()
+    assert not d.harbour.doors and not d.s.seen_at.exists()
+    assert (
+        d.s.g.said.count(harbour_mod._SEAT_STARTED_WORDS.format(where=f"{ASKED} at watcher")) == 0
+    )
+    (told,) = d.told
+    assert "No door was started for your seat" in told and "has not enabled" in told
+
+
+@pytest.mark.parametrize("written", ['"on"', "1", '"true"', "yes please", "[true]", "null"])
+def test_a_value_in_the_settings_file_that_is_not_plainly_on_is_off(directed_harbour, written):
+    """The file can be edited by hand. Whatever is there that is not a plain true leaves the
+    switch off: by the file being refused whole (the defaults stand, and it is off in them) or
+    by the value itself."""
+    d = directed_harbour()
+    assert d.harbour.claude_seat_refusal() is None
+    path = d.harbour.settings_path
+    text = path.read_text(encoding="utf-8")
+    assert "director_seats: true" in text
+    path.write_text(text.replace("director_seats: true", f"director_seats: {written}"), "utf-8")
+    assert "has not enabled" in str(d.harbour.claude_seat_refusal())
+    assert "has not enabled" in str(d.order())
+    assert not d.world.director_seats
+
+
+def test_another_model_with_a_yes_does_not_take_the_seats_station(directed_harbour):
+    d = directed_harbour()
+    consent.Record(
+        SEATED, "a test runtime", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
+    ).write(d.s.tmp / "consent")
+    assert d.order().data.get("result") == "done"
+    other = d.s.g.bridge(SEATED, wait=0)
+    assert "kept for the session the harbour started" in other.call("get_brief", {})
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    again = d.s.g.bridge(SEATED, wait=0)
+    assert "kept for a session the harbour has started" in again.call("get_brief", {})
+    # nor with the launch's own key under another model's name
+    stolen = d.s.g.bridge(SEATED, wait=0, harbour_mcp=d.s.launch())
+    assert "no matching station" in stolen.call("get_brief", {})
+    assert "watcher" not in d.world.agents and "admitted" not in d.seat()
+
+
+def test_a_seat_given_up_in_its_consent_conversation_has_its_session_stopped(directed_harbour):
+    d = directed_harbour()
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    assert d.s.admitted.wait(LINE_WAIT_S)
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    d.tend()
+    door = d.door()
+    with d.s.g.driver.lock:
+        assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+    d.tend()
+    assert d.told[-1] == harbour_mod._CONSENT_OVER_WORDS.format(where=f"{ASKED} at watcher")
+    door.proc.wait(timeout=LINE_WAIT_S)
+    assert not door.running and d.records() == []
