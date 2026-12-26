@@ -4778,3 +4778,9 @@ VIEW's BUILDER (via ships, 12:32): NAMED 8d12cb74a682 on claude/pkg-135-places (
 SHIPS (12:33): its three named by 14:00 (waiting on officer's reader); all runs on 431f7d58; no older test's figure moved; Captain/FarCaptain: 20 methods written twice (348/351 lines); crashes: 3.12.0 lost 3 of 7 in 90 s, 3.11.9 none so far -> 152 told py -3.11.
 STAGE 6 NAMED SO FAR: f495685f (ships), f992f964b (149), d37b9803, f9293e62 (151), 8d12cb74a (view/places). 138's 90a3c8543 made (not named; e67448853 with view's reader).
 NEXT NUDGE 811. NEXT FAULT 497.
+== 26 Dec 12:40 UTC ==
+152 trigger (py -3.11) FIRED 12:36; then ships found `py -3.11` DOES NOT START on the owner's PC -> correction trigger trig_01WHueSvmgwwnKU3z92HxE9w (stamped 12:41): the command says its Python and runs; "a Python of its own" written up for the owner, not built.
+THE OUTSIDE REVIEWER IS RUNNING `py tools\windows_tests.py dc7fd3ac` ON THE OWNER's PC (ships, 12:38), from its own 3.11 venv.
+134 NAMED THE GUARD beb32bf4a on claude/pkg-134-road374 (report 76cf60fb8; six commits on 404 b99d9011; captains.py, brains.py, evolutions, readings, harness; 3 mended strait tests; pin trial-trade-thick moves; 13 aground -> 6 of 40; La Palma 10/12 -> 4/12). READERS: play reader plays (trig_0165J9cpCQgpzsX3o8tuhGLb), player B reads code/tests/pin (trig_01AD4JJQZ2WyqVRTFV8yuRHE), both by 14:30. 492: yes/no at 13:00.
+TRIAL JOIN scratchpad/wtStage6try (from c4f04aa99): clean: 90a3c854 (docs kept both), f992f964b (docs kept both), d37b9803, 8d12cb74a, 431f7d58, 10b06edc, 42f79bc5d, b99d9011. CODE CONFLICTS: 7d2556ae and f9293e62 vs bc9255de in freesail/core/acts.py -> 151 (trig_01Mn16EutmdJYM2tZ3YB3Tgh); beb32bf4a vs a5a8b6ee in data/charts/manifest.yaml -> 134 (trig_01Jz9raWGjBVFqWUcZ78Uy3H). All five triggers stamped 12:41.
+CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
