@@ -41,6 +41,7 @@ from tests.test_brains import put
 
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
+BRIG = "data/ships/merchant-brig.yaml"
 # the weather settled, that no glass falling sends him to sea
 A_HIGH = [
     {
@@ -375,6 +376,70 @@ def test_fault_374_come_up_with_the_anchorage_and_no_ground_he_lies_to():
     assert len(given) == 1
     captain._passage(replace(lying, tick=lying.tick + LIES_TO_GLASS_S), [], set())
     assert given[-1] == ("fill away", "to look again"), "driven off it: back to it"
+
+
+def test_fault_374_refused_short_of_the_place_he_stands_on_for_it():
+    """His chart had ground there, and the forecastle had not. OLD: he hove to where he was told
+    so, though the place lay before him yet. NEW: he stands on for it. With the shore too close
+    ahead for that he heaves to; and lying to already, he lies to for another glass."""
+    captain, given, p = _over_the_deep_off_the_anchorage()
+    captain.world.navigation.last_cast = None
+    p = replace(p, chart_fathoms=60.0)
+    deep = _no_anchoring(captain.world)
+
+    def refused(order, why=""):
+        given.append(order)
+        return SimpleNamespace(kind="order.rejected", text=deep, tick=p.tick)
+
+    captain.give = refused
+    for state, dist, room, orders in (
+        ("standing on", 2 * AT_THE_ROAD_NM, True, ["come to an anchor"]),
+        ("the shore too close", 2 * AT_THE_ROAD_NM, False, ["come to an anchor", "heave to"]),
+        ("come up with it", AT_THE_ROAD_NM - 0.05, True, ["come to an anchor", "heave to"]),
+        ("lying to", 2 * AT_THE_ROAD_NM, True, ["come to an anchor"]),
+    ):
+        given.clear()
+        captain._believes_the_chart()
+        captain._business.pop("off_the_deep", None)  # over ground all the while by his chart
+        captain._business.pop("lies_to_till", None)
+        captain._distance_by_account = lambda leg, dist=dist: dist
+        captain._room_ahead = lambda p, seconds, room=room: room
+        lying = state == "lying to"
+        if lying:
+            captain._business["lies_to_till"] = p.tick + 60
+        captain._passage(replace(p, manoeuvre="hove to") if lying else p, [], set())
+        assert given == orders and not captain.intent.done, state
+        till = captain._business.get("lies_to_till")
+        assert till == (None if state == "standing on" else p.tick + LIES_TO_GLASS_S), state
+
+
+def test_fault_374_refused_a_mile_short_of_the_road_the_brig_is_not_hove_to_there():
+    """Ceuta, a brig with seven hands to a watch, no sail set and four knots of way. OLD: refused
+    at a hundred and twelve fathoms a mile short of the road, he hove to; the hands were eighteen
+    minutes getting to it, and she sailed ashore at five knots. NEW: he stands on, and anchors in
+    the road."""
+    w = _in_the_strait(
+        "ceuta",
+        BRIG,
+        35.93,
+        -5.29,
+        region=None,
+        chart="atlantic-east",
+        ports=["ceuta", "gibraltar"],
+        nation="denmark",
+        start_time=datetime(1805, 6, 12, 16, 0),
+        wind_from_deg=119.0,
+        ship_heading_deg=211.28,  # for the road
+        ship_speed_kn=4.0,
+    )
+    w.captain.set_intent("bound for Ceuta")
+    minutes = _minutes(w, 60, lambda w: w.at_anchor or w.ship.extra.get("aground"))
+    assert w.at_anchor and not w.ship.extra.get("aground")
+    assert len(_orders(w.log, "come to an anchor", "order.rejected")) == 1
+    assert not _orders(w.log, "heave to")
+    assert _never_falsely_at_anchor(minutes)
+    w.run(3600)
+    assert w.at_anchor and not w.ship.extra.get("aground")
 
 
 def test_fault_374_hove_to_for_the_pilot_he_fills_away_to_stand_on():

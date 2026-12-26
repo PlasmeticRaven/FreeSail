@@ -4949,12 +4949,23 @@ class Captain(Judgement):
                 return False
         return self._room_ahead(p, LOSING_WAY_S)
 
+    def _still_before_him(self, p: Perception) -> bool:
+        """Refused for the ground short of the place he makes for, whether he stands on for it
+        now that he knows the water (`_stands_on`). Not when she lies to already."""
+        if p.manoeuvre in ("hove to", "heaving to"):
+            return False
+        leg = self.legs[self.leg_i]
+        dist = self._distance_by_account(leg)
+        return dist is not None and self._stands_on(leg, dist, p)
+
     def _lie_short(self, why: str, p: Perception) -> bool:
         """Stopped short of the port: he comes to an anchor (True), or first lies to
         (`_lies_to_first`)."""
         if self._lies_to_first(why, p):
             return False
         if not self._to_anchor(why, p):
+            if self._still_before_him(p):
+                return False
             return not self._lies_to_first(why, p)
         # his state is "at anchor" when it holds her (`_passage`), and not before: till then
         # she is under way, and a ship put to sleep is so asleep too
@@ -5061,8 +5072,9 @@ class Captain(Judgement):
                 return
             self._entry_stop = None
             why = f"at {leg.words}"
-            if not self._to_anchor(why, p) and self._lies_to_first(why, p):
-                return
+            if not self._to_anchor(why, p):
+                if self._still_before_him(p) or self._lies_to_first(why, p):
+                    return
             self._advance()
             ends = self.intent is not None and self.intent.kind in ("passage", "home", "letter")
             if ends and not self.stand_in:
