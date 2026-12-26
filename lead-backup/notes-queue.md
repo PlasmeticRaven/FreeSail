@@ -4282,3 +4282,8 @@ CHART's READER second early word (02:56): MUST San Fiorenzo (place back 42.6875 
 Nudge 717 pushed. NEXT NUDGE 718. NEXT FREE FAULT 447.
 VIEW's READER VERDICT-33 (377a9318): ce9ecded PASS, 1f59b4e3 PASS; one should (start form's words "as the scenario says" -> "as your settings or the scenario say"): asked of ships: one commit above 1f59b4e3; ONE HASH for the three. For later (444's remainder): the loader silent the other way (cap NONE, played on, checkpoint gone: replay crews a ship never crewed; nothing said): weighs for "the save governs": MINE TO RULE.
 RUN 335 at 03:21: THREE slow shards READ GREEN: Linux 0 (2,285 passed, 3 skipped), Windows 2 (2,561), Windows 5 (3,280 passed, 1 skipped, 2 xfailed). Nine running.
+
+== 26 Dec 03:29 UTC ==
+Nudge 718 pushed. NEXT NUDGE 719. NEXT FREE FAULT 447.
+443/444/words: ONE HASH 28309653 (claude/ships-scratch-full-detail-717b; check 51890103597); words' delta with the view's reader (03:28); 138's builder owes 444's save's side (by 1f59b4e3; the new commit changes no code of the save). Not named.
+4b6f5967 wide run: 1,650 of 2,788, EIGHT failed (3 machine's own: 7-284, two test_company_moved [xebec] = 432; 5 pace floors under 21 workers): ships re-runs alone; asked (718) to report each by name with figures + same three on the trunk.
