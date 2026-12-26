@@ -60,5 +60,5 @@ on. The rules captain's own road had that before.
 
 ## What ran, and what did not
 
-`test_told_whoever_has_the_deck.py`, nine passed. NOT run on this tip: any other test file, ruff, the page. The two plants above, and
+`test_told_whoever_has_the_deck.py`, run only with a plant in: eight of nine pass with the mend out, nine with the older saves' rule out. NOT run on this tip: any other test file, ruff, the page. The two plants above, and
 the four of verdict 46 on 32d1f57f.
