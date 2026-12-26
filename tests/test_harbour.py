@@ -1152,6 +1152,67 @@ def test_what_this_build_does_not_know_is_said_and_costs_no_other_setting(port, 
         assert kept["weather"] == {"gusts": 3} and kept["view"]["rain"] is True
 
 
+def test_fault_443_a_ship_with_a_station_held_is_kept_in_full_by_the_starts_choice(port, client):
+    """`crewed: {stationed: always}`, till now a scenario file's alone, is a choice of the start's
+    form and of the settings: the form's before the settings', the settings' before the
+    scenario's; nothing said, as the scenario says. It is taken when a game is started and when a
+    save is opened; the settings kept anew change nothing of the game in play."""
+    from freesail.world.crews import settings, stationed_always
+
+    def begun(**said: Any) -> bool:
+        r = client.post("/api/harbour/start", json={**said, "lose_unsaved": True})
+        assert r.status_code == 200, r.text
+        return stationed_always(port.driver.world)
+
+    def kept(word: str) -> None:
+        s = client.get("/api/harbour/settings").json()["settings"]
+        s["game"]["crewed"]["stationed"] = word
+        assert client.post("/api/harbour/settings", json={"settings": s}).status_code == 200
+
+    tender = {"scenario": "data/scenarios/tender.yaml"}
+    port.place.mkdir(parents=True, exist_ok=True)
+    says = (SCENARIOS / "tender.yaml").read_text(encoding="utf-8")
+    assert says.count("crewed: {cap: 0}") == 2  # (its comment, and the line)
+    always = says.replace("\ncrewed: {cap: 0}", "\ncrewed: {cap: 5, stationed: always}")
+    (port.place / "always.yaml").write_text(always, encoding="utf-8")
+    own = {"scenario": str(port.place / "always.yaml")}
+    assert not begun(**tender) and begun(**own)
+    assert begun(**tender, crewed_stationed="always")
+    assert settings(port.driver.world)[0] == 0  # the scenario's cap stands beside the choice
+    assert not begun(**own, crewed_stationed="by the cap")
+    r = client.post("/api/harbour/start", json={**tender, "crewed_stationed": "sometimes"})
+    assert r.status_code == 400 and "'always' or 'by the cap'" in r.json()["detail"]
+    # the settings': no game in play is changed by them, and the next has them
+    assert not begun(**tender)
+    kept("always")
+    assert not stationed_always(port.driver.world)
+    port.driver.tick(60)
+    assert not stationed_always(port.driver.world)
+    saved = port.driver.save("begun-without")
+    assert begun(**tender) and not begun(**tender, crewed_stationed="by the cap")
+    # a save opened has them too, and one opened with nothing said is as it was saved
+    assert begun(load=Path(saved.data["path"]).name)
+    kept("")
+    assert not begun(load=Path(saved.data["path"]).name)
+
+
+def test_fault_443_the_maker_writes_it_only_where_it_is_chosen(port, client):
+    path = "data/scenarios/tender.yaml"
+    got = client.get("/api/harbour/scenario", params={"path": path}).json()
+    assert got["fields"]["crewed"] == {"cap": 0}
+    said = {"fields": got["fields"], "source": got["path"], "name": "as-it-was"}
+    assert client.post("/api/harbour/scenario", json=said).status_code == 200
+    was = (SCENARIOS / "tender.yaml").read_bytes()
+    assert (port.place / "as-it-was.yaml").read_bytes() == was
+    fields = dict(got["fields"], crewed={"cap": 6, "stationed": "always"})
+    said = {"fields": fields, "source": got["path"], "name": "kept"}
+    assert client.post("/api/harbour/scenario", json=said).status_code == 200
+    from freesail.world.scenarios import load_scenario
+
+    made = load_scenario(str(port.place / "kept.yaml"))
+    assert made.scenario.crewed == {"cap": 6, "stationed": "always"}
+
+
 def test_a_refused_settings_file_is_kept_over_only_on_the_players_word(port, client):
     """The harbour up on its defaults because the file was refused: "keep the settings" is answered
     409 with what would be lost and writes nothing; on the word (`replace`) they are kept and the
@@ -2314,6 +2375,48 @@ def _save_in_the_maker(pg) -> None:
     said = answer.value
     assert said.status == 200, f"the save was answered {said.status}: {said.text()[:400]}"
     pg.wait_for_function("window.freesailHarbour.busy === false", timeout=SAVE_ANSWERED_MS)
+
+
+def test_fault_443_in_the_browser_it_is_chosen_in_all_three_places(browser_page):
+    """The settings, the start's form and the scenario maker, as a player finds them."""
+    pg, live, port, errors = browser_page
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    # the settings, and the start's form filled from them
+    pg.click("nav.tabs button[data-tab=settings]")
+    chosen = '#settings [data-set="game.crewed.stationed"]'
+    assert pg.input_value(chosen) == ""
+    pg.select_option(chosen, "always")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function(
+        "document.getElementById('st-words').textContent.indexOf('Kept in') === 0", timeout=60_000
+    )
+    assert S.load_settings(port.settings_path)["game"]["crewed"]["stationed"] == "always"
+    pg.reload()
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    assert pg.input_value("#s-crewed-stationed") == "always"
+    # the maker: chosen, the key is written beside the cap and the closed part's line says it (one
+    # saved with nothing chosen is the file as it was: the four scenarios' round trip)
+    pg.click("nav.tabs button[data-tab=maker]")
+    sea = "#maker fieldset[data-part=sea]"
+    line = f"{sea} [data-line=sea]"
+    pg.select_option("#m-pick", "data/scenarios/smack-falmouth.yaml")
+    pg.click("#btn-m-read")
+    pg.wait_for_function(
+        "document.getElementById('m-source').textContent.indexOf('smack-falmouth') >= 0"
+    )
+    assert "however far off" not in pg.inner_text(line)
+    pg.click(f"{sea} > legend")
+    assert pg.input_value('#maker [data-field="crewed.stationed"]') == ""
+    pg.fill('#maker [data-field="crewed.cap"]', "6")
+    pg.select_option('#maker [data-field="crewed.stationed"]', "always")
+    pg.fill("#m-name", "always")
+    _save_in_the_maker(pg)
+    got = port.harbour.read_scenario(str(port.place / "always.yaml"))
+    assert got["fields"]["crewed"] == {"cap": 6, "stationed": "always"}
+    said = pg.text_content(line)
+    assert "crewed ships: 6 at once within four miles, and one with someone seated aboard" in said
+    assert "however far off" in said and not errors
 
 
 def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(

@@ -84,6 +84,7 @@ from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import Event, RollupView, Severity, Shown, for_the_record
 from freesail.core.world import UNLOGGED_KINDS, Scenario, World
+from freesail.settings import CREWED_STATIONED
 from freesail.ship.stub import OrderError
 from freesail.world import knowledge
 
@@ -1188,6 +1189,37 @@ def _rolls_up(compression: float) -> bool:
     return rolls_up(compression)
 
 
+CREWED_STATIONED_HELP = (
+    "whether a ship with a station held aboard is kept at full detail however far off "
+    "('always'), or only within the range, as any ('by the cap'); the cap counts her in "
+    "either (default the scenario's word, else by the cap)"
+)
+
+
+def crewed_by_the_start(args: argparse.Namespace) -> dict[str, Any]:
+    """The crewed budget a driver's start gives (the flags, the harbour's form, the settings):
+    what is said of it alone, read as a scenario's (`crews.crewed_settings_of`)."""
+    from freesail.world.crews import crewed_settings_of
+
+    said = {
+        "cap": getattr(args, "crewed_cap", None),
+        "range_nm": getattr(args, "crewed_range", None),
+        "stationed": getattr(args, "crewed_stationed", None),
+    }
+    try:
+        return crewed_settings_of(said, "the start")
+    except ValueError as e:
+        raise SystemExit(str(e)) from None
+
+
+def lay_the_starts_crewed(world: World, args: argparse.Namespace) -> None:
+    """The start's budget laid on the game in hand, new or opened from a save, over the
+    scenario's (`crews.settings`, `crews.stationed_always`); nothing where nothing is said."""
+    crewed = crewed_by_the_start(args)
+    if crewed:
+        world.crewed_settings = crewed  # type: ignore[attr-defined]
+
+
 def start_world(args: argparse.Namespace) -> tuple[World, Any]:
     """The World a driver starts with, from its command line (shared with the server):
     `--load SAVE` takes a save up at its last tick, from its checkpoint or by a replay
@@ -1422,6 +1454,11 @@ def main(argv: list[str] | None = None) -> int:
             "beyond)"
         ),
     )
+    ap.add_argument(
+        "--crewed-stationed",
+        choices=CREWED_STATIONED,
+        help=CREWED_STATIONED_HELP,
+    )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
     args = ap.parse_args(argv)
 
@@ -1435,12 +1472,7 @@ def main(argv: list[str] | None = None) -> int:
         begin(world, scenario_file)
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
-    if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import crewed_settings_of
-
-        world.crewed_settings = crewed_settings_of(
-            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
-        )
+    lay_the_starts_crewed(world, args)
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))

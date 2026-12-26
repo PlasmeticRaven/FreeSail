@@ -1695,6 +1695,7 @@ class Harbour:
         crewed = game.get("crewed") or {}
         args.crewed_cap = number("crewed_cap", int, crewed.get("cap"))
         args.crewed_range = number("crewed_range", float, crewed.get("range_nm"))
+        args.crewed_stationed = choices.get("crewed_stationed") or crewed.get("stationed") or None
         business = str(choices.get("business") or "").strip().lower()
         if business not in ("", "on", "off"):
             raise HarbourError("The business is on, off, or as the scenario says.")

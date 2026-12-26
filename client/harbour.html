@@ -128,6 +128,11 @@
             </select></label>
           <label>Ships fully crewed at once <input id="s-crewed-cap" type="number" min="0" step="1" placeholder="three"></label>
           <label>Within (miles) <input id="s-crewed-range" type="number" min="0" step="any" placeholder="four"></label>
+          <label>A ship with someone seated aboard <select id="s-crewed-stationed">
+              <option value="">as the scenario says</option>
+              <option value="always">fully crewed however far off</option>
+              <option value="by the cap">only within those miles, as any other</option>
+            </select></label>
           <label>Director's brief <select id="s-brief"></select></label>
           <label id="s-brief-file-label" hidden>Brief file <input id="s-brief-file" type="text" placeholder="a brief's file, or your words"></label>
           <label>Standing orders <select id="s-book"></select></label>
@@ -330,6 +335,10 @@
         <label>Business <select data-field="business" data-kind="business"><option value=""></option><option value="on">on</option><option value="off">off</option></select></label>
         <label>Crewed cap <input data-field="crewed.cap" data-kind="number" type="number" step="1"></label>
         <label>Crewed range (miles) <input data-field="crewed.range_nm" data-kind="number" type="number" step="any"></label>
+        <label>A ship with someone seated aboard <select data-field="crewed.stationed" data-kind="select">
+            <option value="">only within that range, as any other</option>
+            <option value="always">fully crewed however far off</option>
+          </select></label>
         <label class="wide">Ports <input data-field="ports" data-kind="csv" type="text" placeholder="falmouth, plymouth, brest (empty: every port of the chart)"></label>
         <div class="form-actions wide"><button type="button" id="btn-m-ports-region">every port of her region</button></div>
         <label class="wide">The ports' state at the start, in the file's own words: each port in play by its id, and under it what is said of it (closed to a nation, blockaded and by whom, letters waiting, news). Where this is filled, it is the list of ports too, and the line above is left as it is.
@@ -412,6 +421,11 @@
         <label>Pace <select data-set="game.pace"><option>rule</option><option>lockstep</option><option>free</option></select></label>
         <label>Crewed cap <input data-set="game.crewed.cap" data-num="1" type="number" step="1"></label>
         <label>Crewed range <input data-set="game.crewed.range_nm" data-num="1" type="number" step="any"></label>
+        <label>A ship with someone seated aboard <select data-set="game.crewed.stationed">
+            <option value="">as the scenario says</option>
+            <option value="always">fully crewed however far off</option>
+            <option value="by the cap">only within that range, as any other</option>
+          </select></label>
         <label>Port <input data-set="server.port" data-num="1" type="number" step="1"></label>
         <label>The address it answers at <input data-set="server.host" type="text" placeholder="127.0.0.1"></label>
         <label class="check"><input data-set="server.open_browser" type="checkbox"> open the browser at the start</label>

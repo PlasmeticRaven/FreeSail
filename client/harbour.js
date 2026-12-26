@@ -519,6 +519,7 @@
       pace: $("s-pace").value,
       crewed_cap: $("s-crewed-cap").value,
       crewed_range: $("s-crewed-range").value,
+      crewed_stationed: $("s-crewed-stationed").value,
       business: $("s-business").value,
       director_brief: brief,
       standing_orders: $("s-book").value,
@@ -1668,7 +1669,7 @@
         }
       }
       bits.push(f.business === undefined || f.business === false || f.business === "off" || f.business === 0 ? "no traffic of the sea's own" : "the sea's traffic " + (f.business === true || f.business === "on" ? "on" : "at " + f.business));
-      if (f.crewed) bits.push("crewed ships: " + (f.crewed.cap !== undefined ? f.crewed.cap : "three") + " at once within " + (f.crewed.range_nm !== undefined ? f.crewed.range_nm : "four") + " miles");
+      if (f.crewed) bits.push("crewed ships: " + (f.crewed.cap !== undefined ? f.crewed.cap : "three") + " at once within " + (f.crewed.range_nm !== undefined ? f.crewed.range_nm : "four") + " miles" + (f.crewed.stationed === "always" ? ", and one with someone seated aboard however far off" : ""));
       if ((f.world_orders || []).length) bits.push(plural(f.world_orders.length, "world order", "world orders") + " by the clock");
     } else if (part === "orders") {
       var books = (f.standing_orders || []).map(stem);
@@ -2086,6 +2087,7 @@
     if (g.crewed) {
       $("s-crewed-cap").value = g.crewed.cap === null || g.crewed.cap === undefined ? "" : g.crewed.cap;
       $("s-crewed-range").value = g.crewed.range_nm === null || g.crewed.range_nm === undefined ? "" : g.crewed.range_nm;
+      $("s-crewed-stationed").value = g.crewed.stationed || "";
     }
     briefMode("");
     setWeatherMode("");
