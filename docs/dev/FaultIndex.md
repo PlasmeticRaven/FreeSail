@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 14 | 80 | 52 | 36 | 127 |  | 309 |
-| IN HAND | 34 | 5 |  | 1 | 1 | 2 | 43 |
+| OPEN | 14 | 80 | 52 | 36 | 126 |  | 308 |
+| IN HAND | 35 | 5 |  | 1 | 1 | 2 | 44 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 74 | 87 | 52 | 39 | 129 | 115 | 496 |
+| **All** | 75 | 87 | 52 | 39 | 128 | 115 | 496 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.)
 
@@ -132,7 +132,7 @@
 | 93 | lookout lines carry her true place | MENDED: f46c7148, merged | the view's builder | none given |  | entry says |
 | 94 | above 22 knots, no order named | MENDED: 0e84ea76, merged | ships session | none given |  | git log |
 | 95 | standing order fires against a manoeuvre | OPEN | nobody (captains' pass) | later |  | inferred |
-| 96 | piloted ship stands on into shoals | OPEN: the road's part mended, bdfaed18, merged | nobody (captains' pass) | later |  | inferred |
+| 96 | piloted ship stands on into shoals | IN HAND: the chart session, the pilot going out by the road he comes in by (standard case 7; 24 of 45 aground on the trunk) | chart session | 8b |  | inferred |
 | 97 | land's height enters depth beside shore | OPEN | nobody | beside the gates | RULED as proposed | entry says |
 | 98 | chart's sources shown to no player | MENDED: 52c48e5c, merged | the view's builder | none given |  | entry says |
 | 99 | modern breakwaters shut Cartagena's harbour | OPEN: ruled to be opened, after Dartmouth | chart session | beside the gates |  | entry says |
