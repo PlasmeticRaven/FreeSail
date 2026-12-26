@@ -50240,3 +50240,18 @@ Counted again. Of the 1,325 pairs none differs from before the round (seven did,
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
+
+## Prisoners released on their parole: the figures and the readings that are judgement (package 151, step 1, road A, 26 December 2026)
+
+What is on file, with its page: "the usual obligation not to serve again until exchanged" and prisoners "too many to be kept on board ... all, except eight, landed" (James, Naval History, vol. 3, pp. 29-30, the Rover off the Spanish Main); Pellew's prisoners into a neutral (vol. 1, p. 358); Inman's to Dunkerque (vol. 3, p. 19); Collingwood's wounded Spaniards to their own people under a flag of truce (vol. 3, p. 454); the arrêté of 2 prairial an XI, arts. 35 to 38 (Pistoye and Duverdy, Traité des prises maritimes, vol. 1, pp. 279-280); the Regulations on the Agent for Prisoners (p. 413).
+
+What is judgement, each for the owner to change:
+
+- **"Too many to be kept" is over a third of the captor's own fit men, for every nation** (`captive.doctrine_release`, `captive.french_surplus`; the doctrine key `prisoners_released` in `data/captains/`). It is the only figure on file, and it is the French article's (art. 36); a British captain had no rule in 1805 and is given the same third for want of another.
+- **A game's own captain keeps the officers and releases the people**; the Rover kept eight of seventy-one and James does not say who.
+- **Spain and the Batavian Republic are read as Britain**, having no rule on file.
+- **A neutral is a nation at war with neither side; a single ship of the prisoners' nation met at sea stands for the flag of truce off a port.**
+- **"Lying within a boat's pull"** is `movement.BOAT_BETWEEN_NM` (a mile) of a ship lying to or at anchor; she is not hailed and her captain is not asked.
+- **The quarter of an hour** a held station has to answer the offer (`captive.RELEASE_WAIT_S`, 900 seconds).
+- **"Want of provisions"**, the French article's second case for releasing more than the surplus, is not read: no captor releases more for it.
+- **What the parole binds in the game**: no command taken and, as a visitor's voice, no order of any deck; he may be carried, speak, and go ashore.

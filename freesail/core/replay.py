@@ -3134,6 +3134,7 @@ def load_report(
                     # his words first, as each stood in the save; then who was left in no boat, and
                     # which ship with nobody to command her
                     report.words += heard + movement.in_no_boat_at_load(world)
+                    report.words += movement.boats_settled_at_load(world)
                     report.words += movement.with_no_captain_at_load(world)
                     return world, report
     report = check_replay(data, path, replay_anyway, why)

@@ -462,7 +462,7 @@ def captive_words(world: Any, person: Any, here: Any, leaving: bool = False) -> 
 
     rec = captive_of(world)
     if rec is None or rec.get("person") != getattr(person, "name", None):
-        if not is_captive(person):
+        if not is_captive(person) and not _landed_at_a_prisoners_station(world, person):
             return None
     if not getattr(person, "aboard", True):
         port = _port_of(world, person)
@@ -495,6 +495,18 @@ def captive_words(world: Any, person: Any, here: Any, leaving: bool = False) -> 
         "to the captain: ...', 'ask the ...', 'tell the ...'; and read what your place "
         "allows."
     )
+
+
+def _landed_at_a_prisoners_station(world: Any, person: Any) -> bool:
+    """One landed to the agent for prisoners whose station is a prisoner's still (package 151,
+    step 1): his confinement aboard is gone with the landing, and by that alone the door took
+    him for a free man ashore, who walked to the tavern and called his ship's boat."""
+    from freesail.world import movement
+
+    if getattr(person, "aboard", True) or person.ashore_at != "agent_for_prisoners":
+        return False
+    held = movement.harness_of(_root(world), person)
+    return held is not None and movement.is_a_prisoners(held[1].station)
 
 
 def _port_of(world: Any, person: Any) -> Any:
@@ -611,6 +623,7 @@ def ask_parole(world: Any, hull: Any, person: Any, *, again: bool = False, by: s
         words,
         {"asked": person.name, "again": again, "by": by or "the captain"},
     )
+    _wake(root, person, line, f"a word from {captain.name if captain else 'the captain'}")
     pris.parole[person.name] = "asked"
     asked = hull.ship.extra.setdefault("parole_asked", {})
     times = list(asked.get(person.name) or [])
@@ -699,6 +712,8 @@ def hear_parole(world: Any, hull: Any, person: Any, words: str) -> bool:
     """The captive's words read for his parole, only while one is asked of him and not yet
     answered (§3.2); True when they were read (given or refused), False when they were not
     (the question stays open)."""
+    if hear_release(world, hull, person, words):
+        return True  # the offer of his release, where one is open, is what he answers
     pris = _prisoners(hull)
     if pris is None or pris.parole.get(person.name) != "asked":
         return False
@@ -840,6 +855,7 @@ def land_prisoners(world: Any, hull: Any, port: Any) -> str:
         pris.crew.sailors = []
         pris.crew.reindex()
         pris.parole = {}
+        pris.release_asked = None  # an offer open at the landing is an offer no longer
     hull.ship.extra.pop("parole_asked", None)
     agent = agent_for_prisoners_words(port)
     who = ""
@@ -858,6 +874,475 @@ def land_prisoners(world: Any, hull: Any, port: Any) -> str:
     return text
 
 
+# -- the release on parole (package 151, step 1, road A) -------------------------------------------
+#
+# A captor's captain frees a prisoner who gives "the usual obligation not to serve again until
+# exchanged" (James, The Naval History of Great Britain, vol. 3, p. 30: the Rover's prisoners,
+# "being too many to be kept on board, were all, except eight, landed", off their own coast; vol.
+# 1, p. 358: Pellew's into a neutral; vol. 3, p. 454: Collingwood's wounded Spaniards to their own
+# people under a flag of truce). WHERE HE IS PUT (the lead's ruling of 26 December 2026): ashore
+# only in a port of his own nation or a neutral's; into a neutral, or a ship of his own nation,
+# lying within a boat's pull. In a port of the captor's own nation or an ally's nobody is set
+# free at the quay: the prisoners go to the agent for prisoners (the Regulations, p. 413).
+# A FRENCH CAPTOR is bound by the arrêté of 2 prairial an XI (Pistoye and Duverdy, Traité des
+# prises maritimes, vol. 1, pp. 279-280): only the surplus over a third of his own people (art.
+# 36), only into a neutral ship (a neutral port wants the French agent's written leave, art. 37,
+# which the game has not), and never the captured captain nor one principal officer (art. 38).
+# JUDGEMENT, named: a neutral is a nation at war with neither side; one ship of the prisoners'
+# nation met at sea stands for the flag of truce off a port; no rule on file binds a British
+# captor in 1805, and Spain and the Batavian Republic are read as Britain for want of one.
+
+LYING_STATES = ("lying to", "at anchor")  # a ship that can take a boat alongside
+RELEASE_WAIT_S = 900  # the quarter of an hour a held station has to answer the offer
+FRENCH_RULE = "the arrêté of 2 prairial an XI"
+RELEASE_QUESTION = (
+    "{name}, will you give your parole not to serve again until exchanged, and be set free?"
+)
+
+
+def offers(holder: Any, make: bool = False) -> dict[str, dict[str, Any]]:
+    """The offers of release open in a hull, on her record of her prisoners beside their
+    paroles (`Prisoners.release_asked`): {name: {"tick", "by", "place"}}."""
+    pris = _prisoners(holder)
+    if pris is None:
+        return {}
+    if pris.release_asked is None:
+        if not make:
+            return {}
+        pris.release_asked = {}
+    return pris.release_asked
+
+
+class ReleaseError(ValueError):
+    """A release on parole refused, in words that say what would serve."""
+
+
+def _nation_of_hull(hull: Any) -> str:
+    said = _nation(hull)
+    if said:
+        return said
+    dealings = getattr(hull, "dealings", None)
+    return str(getattr(dealings, "ship_nation", "") or "")
+
+
+def prisoners_nation(world: Any, holder: Any, person: Any = None) -> str:
+    """The nation of a prisoner: by the holder's record of them, else his own ship's (a prize
+    wears her captor's nation from the taking)."""
+    pris = _prisoners(holder)
+    said = str(getattr(pris, "nation", "") or "")
+    if said:
+        return said
+    home = _hull_of(_root(world), getattr(person, "home", None)) if person is not None else None
+    return _nation_of_hull(home) if home is not None else ""
+
+
+def _neutral(nations: Any, nation: str, a: str, b: str) -> bool:
+    if not nation or nation in (a, b) or nations is None:
+        return False
+    return not nations.at_war(nation, a) and not nations.at_war(nation, b)
+
+
+def release_place(world: Any, captor_hull: Any, of_nation: str) -> dict[str, Any]:
+    """Where a prisoner of the nation released from the captor's hull is put: {"kind": "port" |
+    "ship", "id", "words"}; refused in words (`ReleaseError`) where there is nowhere."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.movement import BOAT_BETWEEN_NM
+    from freesail.world.places import agent_for_prisoners_words
+    from freesail.world.prizes import is_prize
+
+    root = _root(world)
+    nations = getattr(root, "nations", None)
+    ours = _nation_of_hull(captor_hull)
+    french = ours == "france"
+    dealings = getattr(captor_hull, "dealings", None)
+    port = dealings.in_port() if dealings is not None else None
+    if port is not None:
+        of_port = str(getattr(port, "nation", "") or "")
+        allied = nations is not None and of_port != ours and nations.allied(of_port, ours)
+        if of_port == ours or allied:
+            raise ReleaseError(
+                f"At {port.name} the prisoners go to {agent_for_prisoners_words(port)}, with "
+                "the list of their names: nobody is set free at the quay of a port of our own "
+                "nation or an ally's."
+            )
+        if french:
+            raise ReleaseError(
+                f"By {FRENCH_RULE} prisoners are landed at a port not our own only with the "
+                f"written leave of the Republic's agent there (art. 37), and {port.name} has "
+                "none to give it; a neutral ship lying within a boat's pull serves."
+            )
+        if of_port == of_nation or _neutral(nations, of_port, ours, of_nation):
+            whose = "his own nation's port" if of_port == of_nation else "a neutral port"
+            return {
+                "kind": "port",
+                "id": port.id,
+                "words": f"ashore at {port.name}",
+                "whose": whose,
+            }
+    sea = getattr(root, "vessels", None)
+    here = getattr(captor_hull, "position", None)
+    own_id = str(getattr(getattr(captor_hull, "vessel", None), "id", "") or "")
+    found: list[tuple[float, str, Any, bool]] = []
+    under_way: list[Any] = []
+    for v in list(getattr(sea, "vessels", None) or []):
+        if v.done or getattr(v, "struck", False) or is_prize(v) or str(v.id) == own_id:
+            continue
+        if v.position is None or here is None or getattr(v, "role", "") == CARTEL_ROLE:
+            continue
+        if getattr(v, "crew", None) is captor_hull:
+            continue
+        nation = str(v.nation or "")
+        neutral = _neutral(nations, nation, ours, of_nation)
+        if not neutral and (french or nation != of_nation):
+            continue
+        d = bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE
+        if d > BOAT_BETWEEN_NM:
+            continue
+        if str(getattr(v, "sail_state", "") or "") not in LYING_STATES:
+            under_way.append(v)  # a ship under way takes no boat
+            continue
+        found.append((d, str(v.id), v, neutral))
+    if found:
+        from freesail.world.boats import called
+
+        _d, vid, v, neutral = min(found, key=lambda f: f[:2])
+        # as the captor's deck names her, and never by a name nobody aboard has had
+        name = called(root, captor_hull, v, "")
+        return {
+            "kind": "ship",
+            "id": vid,
+            "words": f"aboard the {name}",
+            "whose": "a neutral" if neutral else "a ship of his own nation",
+        }
+    if under_way:
+        from freesail.world.boats import called
+
+        raise ReleaseError(
+            f"There is nowhere to put him yet: the {called(root, captor_hull, under_way[0], '')} "
+            "is within a boat's pull but under way, and a ship under way takes no boat; she "
+            "must lie to (hail her)."
+        )
+    if french:
+        raise ReleaseError(
+            f"There is nowhere to put him: by {FRENCH_RULE} (art. 36) prisoners are released "
+            "at sea only into a neutral ship, and none lies within a boat's pull."
+        )
+    raise ReleaseError(
+        "There is nowhere to put him: a release wants a port of his own nation or a neutral's "
+        "where she lies, or a neutral or a ship of his own nation lying within a boat's pull."
+    )
+
+
+def _own_fit(hull: Any) -> int:
+    crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+    return sum(1 for s in getattr(crew, "sailors", ()) or () if s.fit)
+
+
+def french_surplus(captor_hull: Any, holder: Any) -> int | None:
+    """How many of the holder's prisoners a French captor may release (art. 36: the surplus
+    over a third of his own people); None for a captor no rule on file binds."""
+    if _nation_of_hull(captor_hull) != "france":
+        return None
+    pris = _prisoners(holder)
+    held = pris.count if pris is not None else 0
+    return max(0, held - _own_fit(captor_hull) // 3)
+
+
+def _kept_for_the_exchange(holder: Any, person: Any) -> bool:
+    """Art. 38: the captured captain and one principal officer of each prize are kept. Her
+    captain is the one of that role, or in a merchantman, who has none, the first of her named
+    (her master); the principal officer is the next after him."""
+    home = str(getattr(person, "home", "") or "")
+    same = [p for p in _captives_aboard(holder) if str(getattr(p, "home", "") or "") == home]
+    captain = next((p for p in same if getattr(p, "role", "") == "captain"), None)
+    if captain is None and same:
+        captain = same[0]
+    officers = [p for p in same if p is not captain]
+    return person is captain or (bool(officers) and officers[0] is person)
+
+
+def check_release(world: Any, captor_hull: Any, holder: Any, person: Any) -> dict[str, Any]:
+    """The place a prisoner released now would be put, by every rule; refused in words."""
+    surplus = french_surplus(captor_hull, holder)
+    if surplus is not None:
+        if _kept_for_the_exchange(holder, person):
+            raise ReleaseError(
+                f"By {FRENCH_RULE} (art. 38) the captain of a prize and one of her principal "
+                f"officers are kept for the exchange: {person.name} is not released."
+            )
+        if surplus <= 0:
+            pris = _prisoners(holder)
+            raise ReleaseError(
+                f"By {FRENCH_RULE} (art. 36) only the prisoners over a third of our own people "
+                f"are released at sea: we hold {pris.count if pris else 0}, and are "
+                f"{_own_fit(captor_hull)} fit ourselves."
+            )
+    return release_place(world, captor_hull, prisoners_nation(world, holder, person))
+
+
+def _wake(world: Any, person: Any, words: str, reason: str) -> bool:
+    """A word said to a prisoner whose station is held wakes it (the lead's ruling 2: "a
+    false-alarm wake is better than a slept-through event")."""
+    from freesail.world.movement import harness_of
+
+    held = harness_of(_root(world), person)
+    if held is None:
+        return False
+    held[1].add_word(words, reason)
+    return True
+
+
+def _answers_for_himself(world: Any, person: Any) -> bool:
+    """Whether somebody outside the game answers for him: a model at his station, or he is the
+    player's own person."""
+    from freesail.world.movement import harness_of, seat_of_person
+
+    root = _root(world)
+    rec = captive_of(root)
+    if rec is not None and rec.get("person") == person.name:
+        return True
+    return harness_of(root, person) is not None or seat_of_person(root, person) is not None
+
+
+def offer_release(world: Any, captor_hull: Any, holder: Any, person: Any) -> tuple[str, bool]:
+    """`release <name> on his parole`: the usual obligation put to him. The game's own people
+    give it, and are freed at once; one whose station is held, and the player's own person, are
+    asked, and answer by their own word within `RELEASE_WAIT_S`. Returns (the line, whether he
+    is free already)."""
+    from freesail.world.movement import RELEASE_ASKED_WORDS
+
+    root = _root(world)
+    place = check_release(root, captor_hull, holder, person)
+    if not _answers_for_himself(root, person):
+        return set_free(root, captor_hull, holder, person, place), True
+    captain = _captain_of(captor_hull)
+    who = captain.name if captain is not None else "The captain"
+    where = str(getattr(person, "where", "") or "cabin")
+    line = _said_by_captain(
+        holder,
+        "prize.release_asked",
+        _captain_of(holder),  # in a prize it is her prize master who puts it, at our order
+        where,
+        RELEASE_QUESTION.format(name=person.name),
+        {"asked": person.name, "place": dict(place)},
+    )
+    asked = offers(holder, make=True)
+    asked[person.name] = {
+        "tick": int(root.clock.tick),
+        "by": _hull_id(captor_hull),
+        "place": dict(place),
+    }
+    told = RELEASE_ASKED_WORDS.format(captain=who, where=place["words"])
+    _wake(root, person, told, f"a word from {who}")
+    return line, False
+
+
+def _still_there(world: Any, captor_hull: Any, place: dict[str, Any]) -> bool:
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.movement import BOAT_BETWEEN_NM
+
+    root = _root(world)
+    if place.get("kind") == "port":
+        dealings = getattr(captor_hull, "dealings", None)
+        port = dealings.in_port() if dealings is not None else None
+        return port is not None and port.id == place.get("id")
+    v = root.vessels.get(str(place.get("id") or ""))
+    here = getattr(captor_hull, "position", None)
+    if v is None or v.done or v.position is None or here is None:
+        return False
+    if str(getattr(v, "sail_state", "") or "") not in LYING_STATES:
+        return False
+    return bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM
+
+
+def _captor_told(
+    root: Any, captor_hull: Any, holder: Any, kind: str, text: str, data: dict
+) -> None:
+    holder.record(Severity.NOTABLE, kind, text, data=data)
+    if captor_hull is not None and captor_hull is not holder:
+        captor_hull.record(Severity.NOTABLE, kind, text, data=data)
+
+
+def hear_release(world: Any, holder: Any, person: Any, words: str) -> bool:
+    """A prisoner's words read for the offer of his release while one is open; True when they
+    were read (taken or refused). A refusal closes nothing for later: he may be asked again."""
+    root = _root(world)
+    asked = offers(holder)
+    offer = asked.get(person.name)
+    if offer is None:
+        return False
+    read = read_parole(words)
+    if read is None:
+        return False
+    asked.pop(person.name, None)
+    captor_hull = _hull_of(root, offer.get("by")) or holder
+    data = {"person": person.name, "given": read}
+    if not read:
+        text = (
+            f"{person.name} refuses his release on parole: he stays a prisoner as he was. He "
+            "may be asked again."
+        )
+        _captor_told(root, captor_hull, holder, "prize.release_refused", text, data)
+        return True
+    place = dict(offer.get("place") or {})
+    if not _still_there(root, captor_hull, place):
+        text = (
+            f"{person.name} gives his parole for his release, but there is nowhere now to put "
+            f"him ({place.get('words', 'the place is gone')}): he stays a prisoner as he was. "
+            "He may be asked again."
+        )
+        _captor_told(root, captor_hull, holder, "prize.release_lapsed", text, data)
+        return True
+    set_free(root, captor_hull, holder, person, place)
+    return True
+
+
+def release_minute(holder: Any, tick: int) -> None:
+    """An offer of release unanswered in a quarter of an hour closes nothing: the prisoner
+    stays as he was, the captor is told, and he may ask again."""
+    asked = offers(holder)
+    root = _root(holder.world)
+    for name in [n for n, o in asked.items() if tick - int(o.get("tick", tick)) >= RELEASE_WAIT_S]:
+        offer = asked.pop(name)
+        text = (
+            f"{name} has given no answer to the offer of his release in a quarter of an hour: "
+            "he stays a prisoner as he was. He may be asked again."
+        )
+        captor_hull = _hull_of(root, offer.get("by")) or holder
+        _captor_told(root, captor_hull, holder, "prize.release_unanswered", text, {"person": name})
+
+
+def _sailor_of(pris: Any, person: Any) -> Any:
+    """The man of the prisoners' muster who is this named person: by his post, else his name."""
+    role = str(getattr(person, "role", "") or "")
+    for s in pris.crew.sailors:
+        if (s.post and s.post == role) or s.name == person.name:
+            return s
+    return None
+
+
+def set_free(world: Any, captor_hull: Any, holder: Any, person: Any, place: dict[str, Any]) -> str:
+    """The prisoner free on his parole where he is put (`place`, of `release_place`): his
+    confinement gone, his parole on him (`Person.paroled`), his station a free man's voice;
+    the line of the holder's log and the captor's."""
+    from freesail.world import movement
+    from freesail.world.orders import hull_named
+
+    root = _root(world)
+    tick = int(root.clock.tick)
+    captor = movement.bare_name(captor_hull)
+    pris = _prisoners(holder)
+    if pris is not None:
+        pris.parole.pop(person.name, None)
+        mine = _sailor_of(pris, person)
+        if mine is not None:
+            pris.crew.sailors = [s for s in pris.crew.sailors if s is not mine]
+            pris.crew.reindex()
+    offers(holder).pop(person.name, None)
+    release(root, person, f"released on his parole by the {captor}")
+    person.paroled = {"by": captor, "tick": tick, "until": "exchanged"}
+    person.occupied_until = None
+    person.occupied_with = ""
+    person.pending = None
+    if place["kind"] == "port":
+        movement.freed_on_parole(root, person, place["words"])
+        person.aboard = False
+        person.where = "shore"
+        person.port = place["id"]
+        person.ashore_at = "quay"
+        person.left_hull = ""
+    else:
+        other = hull_named(root, str(place["id"]))
+        movement.freed_on_parole(root, person, place["words"])
+        movement.put_aboard(
+            root, person, other, "quarterdeck", why="released on his parole", by="the boat"
+        )
+    text = (
+        f"{person.name}, having given the usual obligation not to serve again until exchanged, "
+        f"is released on his parole and put {place['words']}, {place['whose']}."
+    )
+    data = {"person": person.name, "place": dict(place), "by": captor}
+    _captor_told(root, captor_hull, holder, "prize.released", text, data)
+    return text
+
+
+def release_men(
+    world: Any, captor_hull: Any, holder: Any, most: int | None = None
+) -> tuple[int, dict[str, Any] | None]:
+    """The muster's men of the holder's prisoners released on their parole with the named (`release
+    the prisoners on their parole`): all of them, or a French captor's surplus. Returns (how
+    many, the place); (0, None) where she holds none."""
+    root = _root(world)
+    pris = _prisoners(holder)
+    named = [_sailor_of(pris, p) for p in _captives_aboard(holder)] if pris is not None else []
+    men = [s for s in (pris.alive if pris is not None else []) if all(s is not n for n in named)]
+    if not men:
+        return 0, None
+    surplus = french_surplus(captor_hull, holder)
+    if surplus is not None:
+        if surplus <= 0:
+            raise ReleaseError(
+                f"By {FRENCH_RULE} (art. 36) only the prisoners over a third of our own people "
+                f"are released at sea: we hold {pris.count}, and are {_own_fit(captor_hull)} "
+                "fit ourselves."
+            )
+        men = men[:surplus]
+    if most is not None:
+        men = men[: max(0, most)]
+    if not men:
+        return 0, None
+    place = release_place(root, captor_hull, str(pris.nation or ""))
+    gone = {id(s) for s in men}
+    pris.crew.sailors = [s for s in pris.crew.sailors if id(s) not in gone]
+    pris.crew.reindex()
+    text = (
+        f"{number_words(len(men)).capitalize()} of the prisoners, having given the usual "
+        f"obligation not to serve again until exchanged, are released on their parole and put "
+        f"{place['words']}, {place['whose']}; "
+        + (f"{number_words(pris.count)} are held still." if pris.count else "none is held still.")
+    )
+    _captor_told(
+        root,
+        captor_hull,
+        holder,
+        "prize.released",
+        text,
+        {"count": len(men), "place": dict(place), "left": pris.count},
+    )
+    return len(men), place
+
+
+def doctrine_release(hull: Any, tick: int) -> int:
+    """A game's own captain by his doctrine (`prisoners_released`: "the surplus when too many to
+    be kept"; James vol. 3, p. 30, the Rover's prisoners, "being too many to be kept on board,
+    were all, except eight, landed"): the people of his prisoners over a third of his own fit
+    men released on their parole where there is somewhere to put them; the officers he keeps.
+    JUDGEMENT, named: "too many" is over a third of his own fit men, the only figure on file,
+    borrowed from the French article (art. 36). Nothing in the player's own ship, nothing where
+    a model holds her captain's station (the orders are theirs to give), and nothing in a prize:
+    a game's own prize master releases nobody by himself. Returns how many went."""
+    from freesail.world.prizes import _doctrine, _th, is_prize
+
+    root = _root(hull.world)
+    vessel = getattr(hull, "vessel", None)
+    if vessel is None or is_prize(vessel) or hull in (root, getattr(root, "players", None)):
+        return 0
+    held = (getattr(hull, "agents", None) or {}).get("captain")
+    if held is not None and not getattr(held.agent, "released", False):
+        return 0
+    rule = str(_th(_doctrine(vessel), "prisoners_released", "") or "")
+    if not rule.startswith("the surplus"):
+        return 0
+    pris = _prisoners(hull)
+    keep = _own_fit(hull) // 3
+    if pris is None or pris.count <= keep:
+        return 0
+    try:
+        return release_men(root, hull, hull, most=pris.count - keep)[0]
+    except ReleaseError:
+        return 0  # nowhere to put them: he keeps them until there is
+
+
 # -- the minute ------------------------------------------------------------------------------------
 
 
@@ -870,14 +1355,36 @@ def minute(hull: Any) -> None:
         return
     root = _root(hull.world)
     tick = int(root.clock.tick)
+    release_minute(hull, tick)
+    doctrine_release(hull, tick)
     if pris.parole:
         _parole_minute(hull, tick)
     if pris.count == 0 and not _captives_aboard(hull):
         return
     dealings = getattr(hull, "dealings", None)
     port = dealings.in_port() if dealings is not None else None
-    if port is not None:
+    if port is not None and lands_to_the_agent(root, hull, port):
         land_prisoners(root, hull, port)
+
+
+def lands_to_the_agent(world: Any, hull: Any, port: Any) -> bool:
+    """Whether a hull lying in the port gives her prisoners over to its agent for prisoners: in a
+    port of the nation that holds them, or an ally's (the Regulations, p. 413). In a neutral's
+    port, or the prisoners' own, no agent of the captor's is there to take them (package 151,
+    the lead's ruling of 26 December 2026): they were landed to "the agent for prisoners" of
+    whatever port she lay in within the minute, a neutral's as her own. There they are kept
+    aboard, and may be released on their parole at the quay (`release_place`)."""
+    from freesail.world.prizes import is_prize, record_of
+
+    nations = getattr(_root(world), "nations", None)
+    vessel = getattr(hull, "vessel", None)
+    holds = _nation_of_hull(hull)
+    if vessel is not None and is_prize(vessel):
+        holds = str((record_of(vessel) or {}).get("captor_nation") or "") or holds
+    of_port = str(getattr(port, "nation", "") or "")
+    if not holds or not of_port or nations is None:
+        return True
+    return of_port == holds or nations.allied(of_port, holds)
 
 
 # -- the cartel ------------------------------------------------------------------------------------

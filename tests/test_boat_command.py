@@ -49,7 +49,7 @@ class Bid:
     """A station of the scripted fake's that gives the orders it is bid, one at each sample, and
     otherwise only looks: `order(words)` gives one and returns the door's answer to it."""
 
-    def __init__(self, w, hull, station):
+    def __init__(self, w, hull, station, policy=None):
         self.w, self.bid = w, []
 
         def act(_last, _turns):
@@ -62,7 +62,7 @@ class Bid:
 
         self.leaves, self.act = False, act
 
-        policy = SamplingPolicy.in_lockstep(EVERY, "notable", "urgent")
+        policy = policy or SamplingPolicy.in_lockstep(EVERY, "notable", "urgent")
         self.h = Harness(
             hull, station(policy, world=hull), Fake([act], loop=True), save=lambda _w, _why: None
         )
@@ -527,8 +527,8 @@ def test_truth_7_1133_the_player_seated_as_an_officer_commands_the_launch_and_co
 
 # Where the Nancy's jolly boat lies 700 seconds into the scene below, PINNED FROM THE TRUNK at
 # 0335b5bf (Linux, Python 3.11), which this piece must not move; a band of five hundredths of a
-# millionth of a degree (a few millimetres), since the second she lost moved her some hundreds of
-# times that.
+# millionth of a degree (a few millimetres): the second she lost moved her four and a half times
+# that in latitude and seven in longitude.
 TOW_BOAT_ON_THE_TRUNK = (49.51093970101372, -5.502651837933627)
 TOW_BAND_DEG = 5e-8
 TOW = 'ship "Nancy": order standing order "tow": every 5 minutes then tow her with the boat'
@@ -560,3 +560,47 @@ def test_truth_7_1137_a_consorts_boat_manned_by_her_own_standing_order_keeps_her
         copy = replay.replay(data, ship_factory, road=road)
         got = (copy.players.log.digest(), copy.vessels.find("Nancy").crew.log.digest())
         assert got == want, road
+
+
+# -- carried fault 478: a game of an older build taken up with a captain in his boat --------------
+
+
+def test_a_captain_an_older_build_left_in_his_boat_has_her_when_the_game_is_taken_up(tmp_path):
+    """The officer's reader's finding (carried fault 478). A game of the trunk's taken up by its
+    checkpoint with a captain in his own ship's boat left that captain a visitor's voice in her,
+    commanding nothing, till `come aboard`. The station is made here as the trunk left it (a
+    visitor's, under the name with the boat's article doubled, and no commander written), by the
+    test's hand, since this build cannot make it by an order; the door then takes the game up:
+    the load says so, she is his, and her oars answer him."""
+    from freesail.world import movement
+
+    w = _made()
+    v, s = _voyage(w)
+    boat = boat_of(w, v)
+    man = v.crew.people.captain
+    h = s.h
+    old = "captain, of the nancy, aboard the the nancy's jolly boat"
+    was_name = h.station.name
+    visitor = movement.visiting_station(boat, man, h.policy, h._home[1])
+    import dataclasses
+
+    boat.stations.bind(old, man, kind="passenger", quiet=True)
+    h.move_to(boat, dataclasses.replace(visitor, name=old), h._home)
+    movement._unbind_visit(boat, man, "as an older build had it", was_name)
+    v.crew.dealings.boat.commander = ""
+    assert movement.is_a_visitors(h.station) and old in boat.agents
+    path = replay.save_to_file(w, tmp_path / "older.json")
+    back, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint"
+    bv = back.vessels.find("Nancy")
+    bboat = B.manned_hull(back, bv.crew)
+    told = [t for t in report.words if "with no command of her" in t]
+    assert told == [
+        f"{man.name} was in the Nancy's jolly boat with no command of her, as an older build "
+        "left him: she is his to command, and 'come aboard' takes him home."
+    ]
+    assert bv.crew.dealings.boat.commander == man.name
+    held = [x for x in bboat.agents.values() if not x.agent.released]
+    assert len(held) == 1 and movement.commands_her_boat(held[0].station)
+    assert held[0].station.name == "captain, of the nancy, aboard the nancy's jolly boat"
+    assert old not in bboat.agents

@@ -721,9 +721,22 @@ def _captive_to_the_captain(ship: Any, words: str, speaker: Any) -> tuple | None
     from freesail.world.places import place_words
 
     world = world_of(ship)
-    if world is None or speaker is not None:
+    if world is None:
         return None
-    person = knowledge.players_visitor(world)
+    if speaker is not None:
+        # a prisoner whose station stayed with him (carried fault 257): his answer to the
+        # parole's question is read as the player's is. It went to "the captain" as a word
+        # for a station nobody holds, was "kept in its journal for whoever takes it", and his
+        # parole stayed asked, while the refusals told him "You may speak ('say to the
+        # captain: ...')"
+        try:
+            person = world.stations.holder(str(speaker.get("station") or ""))
+        except Exception:  # noqa: BLE001  (a hull whose stations cannot be read)
+            person = None
+        if person is None or str(getattr(person, "hull", "") or "") != str(world.own.id):
+            return None
+    else:
+        person = knowledge.players_visitor(world)
     if person is None or not is_captive(person):
         return None
     place = str(getattr(person, "where", "") or "cabin")

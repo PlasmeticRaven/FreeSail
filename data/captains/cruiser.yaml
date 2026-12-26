@@ -108,7 +108,7 @@ thresholds:
   # `worth_least` pounds with his fit men under `fit_least` of his complement, or nobody to
   # command her) or 'never'; `prize_goal` where she is sent ('the nearest friendly port',
   # 'home'); `prize_company` whether she keeps his company ('in company while bound the same
-  # way') or 'parts'; `parole_accepted` and `prisoners_landed` the captive's channel's.
+  # way') or 'parts'; `parole_accepted`, `prisoners_landed` and `prisoners_released` the captive's channel's.
   mans_prizes: {value: true, source: "a King's ship takes possession of what strikes to her: Falconer 1780, ENGAGEMENT, the conqueror invests his principal officer with the command of the prize"}
   prize_crew_share: {value: 0.1, source: "a brig-sloop of 120 sends a prize crew of a dozen (James, passim); judgement"}
   prize_crew_least: {value: 6, source: "six men work a brig's plain sail and keep a watch of three; judgement"}
@@ -122,6 +122,7 @@ thresholds:
   prize_company: {value: in company while bound the same way, source: "the prize kept in company while he can (the actions' narratives, James); judgement"}
   parole_accepted: {value: true, source: "an officer's parole taken by the custom of the period (the Regulations Sect. XII ch. III art. VI on those on parole); judgement"}
   prisoners_landed: {value: the first friendly port, source: "the prisoners landed to the Agent for Prisoners at the first port (the Regulations Sect. XII ch. III art. V, on file)"}
+  prisoners_released: {value: the surplus when too many to be kept, source: "prisoners too many to be kept released on the usual obligation not to serve again until exchanged (James, Naval History vol. 3 p. 30, the Rover: 'being too many to be kept on board, were all, except eight, landed'; vol. 1 p. 358, Pellew's into a neutral); a French captain by the arrêté of 2 prairial an XI arts. 35-38 (Pistoye and Duverdy vol. 1 pp. 279-280: only the surplus over a third of his own people, only into a neutral, the captain and one principal officer kept). JUDGEMENT: 'too many' is over a third of his own fit men for every nation, the only figure on file, borrowed from the French art. 36; Spain and the Batavian Republic read as Britain for want of a rule on file (package 151, docs/dev/TuningNotes.md)"}
 
 # The stations a cruiser of each nation keeps (package 43b; spec M6 §19: "the naval
 # stations from the war (a cruiser on the station the doctrine names)"): the world's

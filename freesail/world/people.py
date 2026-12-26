@@ -421,6 +421,10 @@ class Person:
     liberty: tuple[str, ...] = ()
     # the cartel carrying him (her vessel's id) while he is in her, "" else
     cartel: str = ""
+    # his parole where a captor has released him on it (package 151, step 1, road A): who took
+    # it, when, and until what ({"by", "tick", "until": "exchanged"}); None for one who has given
+    # none; a class default, so that a checkpoint from before loads with nobody on parole
+    paroled: dict | None = None
 
     def __init__(
         self,
@@ -1578,13 +1582,15 @@ class People:
 
     def _her_name(self, hull_id: str) -> str:
         """Another hull as this deck names her (`boats._called_hull`: a name it has had, else as
-        her lookout makes her out), with her article; "another ship" where she has no hull."""
+        her lookout makes her out), with her article; a ship that is no more by the name kept of
+        her; "another ship" where there is neither."""
         from freesail.world.boats import _called_hull, is_boat
-        from freesail.world.movement import bare_name, hull_name, hull_of
+        from freesail.world.movement import bare_name, hull_name, hull_of, lost_ship
 
         other = hull_of(self.world, hull_id)
         if other is None:
-            return "another ship"
+            lost = lost_ship(self.world, hull_id)
+            return f"the {lost['name']}" if lost is not None else "another ship"
         if is_boat(other):
             return hull_name(other)  # "the Nancy's jolly boat": named for her ship
         mine = hull_of(self.world, self.hull_id)

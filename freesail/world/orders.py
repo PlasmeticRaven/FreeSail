@@ -4869,10 +4869,28 @@ def _exchanged(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     landed = not getattr(person, "aboard", True) and (
         str(getattr(person, "ashore_at", "")) == "agent_for_prisoners"
     )
+    if not (mine or held or landed) and getattr(person, "paroled", None):
+        # one at liberty on his parole "until exchanged" (package 151, road A): the exchange
+        # gives him his word back where he is, and moves him nowhere
+        by = str(person.paroled.get("by") or "his captor")
+        _touch(world, "person.exchanged", persons=[person])
+        person.paroled = None
+        CM.note(world, person, "exchanged", "exchanged while at liberty on his parole")
+        text = (
+            f"{person.name}, at liberty on his parole to the {by}, is exchanged: his word is "
+            "given back to him, and he may serve again"
+        )
+        world.record(
+            Severity.NOTABLE,
+            "prize.exchanged",
+            f"{text}.",
+            data={"person": person.name, "place": "at liberty"},
+        )
+        return text, {"person": person.name, "parole": "ended"}
     if not (mine or held or landed):
         raise WorldOrderError(
             f"{person.name} is no prisoner: an exchange frees a prisoner of war held aboard or "
-            "landed to the agent for prisoners."
+            "landed to the agent for prisoners, or one at liberty on his parole."
         )
     if m.group("port"):
         port = _port_named(world, m.group("port"))
@@ -4891,6 +4909,7 @@ def _exchanged(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     person.occupied_with = ""
     person.pending = None
     person.cartel = ""
+    person.paroled = None
     release(world, person, f"exchanged at {port.name}")
     CM.note(world, person, "exchanged", f"exchanged as a prisoner of war, landed at {port.name}")
     text = f"{person.name}, {was}, is exchanged and landed at {port.name}, a prisoner no more"

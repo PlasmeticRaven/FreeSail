@@ -852,6 +852,9 @@ def _duty_allows(world: Any, person: Any, place_id: str) -> str | None:
             person is world.people.captain
             or person.role in CABIN_ROLES
             or (outline is not None and outline.place == "cabin")
+            # a prisoner on his parole has the cabin by it ("the cabin and the gunroom are
+            # his"), and once out of it was told that it is the captain's (package 151)
+            or "cabin" in tuple(getattr(person, "liberty", ()) or ())
         ):
             return None
         return (
@@ -1055,6 +1058,15 @@ def _go_ashore_place(
     port = _port_of(world, person)
     if port is None:
         raise OrderError("You are ashore on the boat's errand; it brings you off again.")
+    if str(getattr(person, "ashore_at", "") or "") == "agent_for_prisoners":
+        # one landed a prisoner is in the agent's keeping (package 151, step 1): `go to` is a
+        # captive's own verb for the places his parole gives him aboard, and ashore it walked
+        # him out to the tavern, the player's person as a model's
+        from freesail.world.captive import captive_words
+
+        held = captive_words(world, person, None)
+        if held:
+            raise OrderError(held)
     if verb != "go to":
         raise OrderError(
             f"You are {ashore_words(world, person)}; 'come aboard' sends the boat for you."
@@ -1137,7 +1149,26 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
             # a visitor in another hull (package 82): her boat takes him home, where his
             # own ship lies within a boat's pull; else the words say the way
             home = hull_of(world, home_id)
+            if home is not None and getattr(person, "paroled", None):
+                from freesail.world.prizes import is_prize
+
+                if is_prize(getattr(home, "vessel", None)):
+                    # one released on his parole (road A): the boat took him back to the prize
+                    raise OrderError(
+                        f"You are aboard the {bare_name(hull_of(world, person.hull))} on your "
+                        f"parole, and the {bare_name(home)} is your captor's prize: there is no "
+                        "ship of yours to go back to. Whoever has you aboard may land you ('go "
+                        "ashore' where she lies in a port) or carry you where he is bound."
+                    )
             if home is None:
+                lost = lost_ship(world, home_id)
+                if lost is not None:
+                    raise OrderError(
+                        f"You are aboard the {bare_name(hull_of(world, person.hull))}, and "
+                        f"your own ship, the {lost['name']}, {lost['how']}: there is no ship "
+                        "of yours to go back to. Whoever has you aboard may land you ('go "
+                        "ashore' where she lies in a port) or carry you where he is bound."
+                    )
                 raise OrderError(
                     f"You are aboard the {hull_name(hull_of(world, person.hull))}; your own "
                     "ship has no hull on this sea to go back to."
@@ -1153,6 +1184,18 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
         raise OrderError(f"You are aboard already, {place_words(person.where)}.")
     if person.where != "shore":
         raise OrderError(f"You are {place_words(person.where)}; the boat brings you aboard.")
+    if getattr(person, "paroled", None):
+        from freesail.world.prizes import is_prize
+
+        home = hull_of(world, str(getattr(person, "home", "") or ""))
+        if home is None or is_prize(getattr(home, "vessel", None)):
+            # one released on his parole (road A): his ship is his captor's prize, or gone
+            name = f"the {bare_name(home)}" if home is not None else "your own ship"
+            raise OrderError(
+                f"You are {ashore_words(world, person)} on your parole, and {name} is your "
+                "captor's prize: there is no ship of yours to send a boat for you. You are "
+                "free where you are until you are exchanged."
+            )
     if ports is None or not ports.ports:
         raise OrderError("There is no ship's boat to send for you.")
     # the ship he came ashore from, where she lies there still, and else his own, or his own where
@@ -1208,6 +1251,107 @@ def _home_in_the_boat(world: Any, boat: Any, person: Any) -> tuple[str, str, dic
         raise OrderError(f"You are in {hull_name(boat)}, and she is not your own ship's boat.")
     text = boats.come_alongside(_game(world), boat, "")
     return "boat.alongside", text, {"boat": str(boat.id), "people": [person.id]}
+
+
+# WHAT A MODEL IS TOLD WHEN ITS PERSON's OWN SHIP IS LOST WHILE HE IS OUT OF HER, and when its
+# person is lost with the ship he is in (carried fault 216; the owner, 26 December 2026: "the
+# station staying with the person with it, the station only ending if the person dies"). THE
+# WORDS AT A PERSON's DEATH ARE THE OWNER's TO SETTLE, and both are kept here in one place: the
+# builder's proposal, put to the owner through the lead before any play copy has them.
+SHIP_LOST_WORDS = (
+    "Your own ship, the {ship}, {how}. You were not in her: you are {where}, and your station "
+    "is yours still, where you are. You have no ship to go back to; whoever has you aboard "
+    "may land you or carry you where he is bound."
+)
+LOST_WITH_HER_WORDS = (
+    "the {ship} {how} with {person} in her, and he is lost with her: a station ends when its "
+    "person dies, and only then"
+)
+LOST_SHIPS_KEY = "lost_ships"  # on the registry: {her id: {"name", "tick", "how"}}
+
+
+def lost_ship(world: Any, hull_id: str) -> dict[str, Any] | None:
+    """What is kept of a ship that is no more, for the people of hers who are somebody still:
+    her name, when and how she went. None for a hull that is on the sea, or was never one."""
+    registry = getattr(_game(world), "registry", None)
+    table = getattr(registry, "__dict__", {}).get(LOST_SHIPS_KEY) or {}
+    return table.get(str(hull_id or ""))
+
+
+def at_her_end(world: Any, vessel: Any, hull: Any) -> list[Any]:
+    """A vessel gone from the world (`crews.release_done`): WHO OF HER COMPANY IS SOMEBODY STILL.
+    Everyone of hers who was not in her (aboard another ship, ashore, in a boat) stays in the
+    world, of a ship that is no more, where he is; a model that holds one is told his ship is
+    gone, and so is the deck he stands on. Where she SANK, whoever was in her is lost with her,
+    of whatever company, until a ship that goes down can be left by her boats (step 5): his
+    station ends, the model told why. The company was discharged whole, wherever each man was,
+    and no station was told anything. Returns those to keep in the registry."""
+    from freesail.core.events import Severity
+
+    game = _game(world)
+    registry = getattr(game, "registry", None)
+    hid = str(getattr(hull, "id", "") or "")
+    if registry is None or not hid:
+        return []
+    company = list(registry.by_home.get(hid, ()))
+    name = bare_name(hull)
+    sunk = getattr(vessel, "sunk", None) is not None
+    how = "has gone down" if sunk else "is gone from the sea"
+    kept = [p for p in company if not getattr(p, "dead", False) and str(p.hull or "") != hid]
+    if is_boat_hull(hull):
+        return kept  # a boat hoisted in or lost: her people are moved or lost by that road
+    if kept or sunk:
+        registry.__dict__.setdefault(LOST_SHIPS_KEY, {})[hid] = {
+            "name": name,
+            "tick": int(game.clock.tick),
+            "how": how,
+        }
+    if sunk:
+        for p in [p for p in registry.aboard(hid) if not getattr(p, "dead", False)]:
+            held = harness_of(game, p)
+            p.dead, p.hull, p.where = True, None, "lost"
+            if held is not None:
+                why = LOST_WITH_HER_WORDS.format(ship=name, how=how, person=p.name)
+                held[1].stand_down(why, by="the sea")
+    for p in kept:
+        here = hull_of(game, getattr(p, "hull", None))
+        where = where_words(game, p) if here is None else f"aboard the {bare_name(here)}"
+        held = harness_of(game, p)
+        if held is not None:
+            words = SHIP_LOST_WORDS.format(ship=name, how=how, where=where)
+            held[1].add_word(words, "your own ship is lost")
+        if here is not None:
+            here.record(
+                Severity.NOTABLE,
+                "person.ship_lost",
+                f"The {name} {how}: {p.name}, of her, is aboard us still, with no ship of his "
+                "own to go back to.",
+                data={"person": p.name, "ship": hid, "sunk": sunk},
+            )
+    return kept
+
+
+def boats_settled_at_load(world: Any) -> list[str]:
+    """For the door that loads a checkpoint: a held station an older build left in its own ship's
+    boat with a visitor's voice and no command of her (carried faults 167 and 478). Who has each
+    manned boat is settled as the game is taken up, and the load says so; nothing where every
+    boat has her commander written already."""
+    from freesail.world.boats import ship_of
+
+    game = _game(world)
+    said: list[str] = []
+    for boat in list((getattr(game, "hulls", None) or {}).values()):
+        if not is_boat_hull(boat) or ship_of(game, boat) is None:
+            continue
+        was = boat_commander(game, boat)
+        settle_boat(game, boat)
+        now = boat_commander(game, boat)
+        if now and now != was:
+            said.append(
+                f"{now} was in {hull_name(boat)} with no command of her, as an older build left "
+                "him: she is his to command, and 'come aboard' takes him home."
+            )
+    return said
 
 
 def in_no_boat_at_load(world: Any) -> list[str]:
@@ -1455,10 +1599,8 @@ def visitor_where(hull: Any, station: Any) -> str:
     """Where a visitor is and whose he is, for the situation's first line (package 117):
     "the lieutenant of the Raven, aboard the Amazon as a visitor"; "" for a station that is
     no visitor's. Read from the world at each brief, so the names are those of the moment."""
-    from freesail.agents.agent import VISITOR_DOMAIN
-
     commands = commands_her_boat(station)
-    if getattr(station, "domain", None) != VISITOR_DOMAIN and not commands:
+    if not is_a_visitors(station) and not commands:
         return ""
     try:
         person = hull.stations.holder(station.name)
@@ -1473,6 +1615,8 @@ def visitor_where(hull: Any, station: Any) -> str:
     if is_boat_hull(hull):
         # in a boat (carried fault 167): hers to command, or whose she is to command
         return f"{role} of the {of}, {in_the_boat_words(world, hull, person, commands)}"
+    if is_a_prisoners(station):
+        return f"{role} of the {of}, a prisoner aboard the {bare_name(hull)}"
     return f"{role} of the {of}, aboard the {hull_name(hull)} as a visitor"
 
 
@@ -1600,6 +1744,13 @@ def settle_boat(world: Any, boat: Any) -> None:
             station = visiting_station(boat, p, policy, post)
         else:
             continue
+        was_name = str(seat.station.name)
+        if station.name != was_name:
+            # a station an older build named with the boat's article doubled (carried fault
+            # 478: taken up by its checkpoint): carried to its name as it is now
+            seat.move_to(boat, station, seat._home)
+            _unbind_visit(boat, p, f"{p.name} has her", was_name)
+            continue
         seat.station = seat.agent.station = station  # the same name: her `agents` hold it still
         if hasattr(seat, "_told"):
             seat._told = None  # his next sample says the station as it is now
@@ -1676,10 +1827,173 @@ WITHOUT_A_POST_BRIEF = (
 
 
 def is_a_visitors(station: Any) -> bool:
-    """Whether a station is a visitor's voice in a ship not his own, and no post of hers."""
-    from freesail.agents.agent import VISITOR_DOMAIN
+    """Whether a station is a visitor's voice in a ship not his own, and no post of hers: a
+    visitor's, and a prisoner's, who is held where he is and has no post there either."""
+    from freesail.agents.agent import PRISONER_DOMAIN, VISITOR_DOMAIN
 
-    return getattr(station, "domain", None) == VISITOR_DOMAIN
+    return getattr(station, "domain", None) in (VISITOR_DOMAIN, PRISONER_DOMAIN)
+
+
+def is_a_prisoners(station: Any) -> bool:
+    """Whether a station is that of one taken prisoner with his ship (`agent.PRISONER_DOMAIN`)."""
+    from freesail.agents.agent import PRISONER_DOMAIN
+
+    return getattr(station, "domain", None) == PRISONER_DOMAIN
+
+
+# WHAT A MODEL IS TOLD AT THE MOMENT ITS PERSON IS MADE A PRISONER (carried fault 257). THE OWNER's
+# WORDS TO SETTLE, AND SETTLED: proposed by the builder on 26 December 2026, sent back by the owner
+# ("We should include in the statement that freedom is possible and that the confinement is not
+# interminable. This also included in the design, such that a station taken prisoner can actually
+# be freed either by the ship being retaken or the captive being freed by other means."), revised,
+# and approved the same day, word for word: "Yes, the revised words are approved, and the routes to
+# freedom as well, as proposed." NO WORD OF IT IS CHANGED WITHOUT THE OWNER, THROUGH THE LEAD. It is
+# served to a model only in a build that has the captor's release on parole (the lead's ruling:
+# so that it is true of an ordinary game the first time it is served); its clause on the exchange
+# and the cartel rests on the director's forms until the exchange by the agent ashore is built.
+TAKEN_PRISONER_WORDS = (
+    "Your ship is taken. {captor} has possession of her, and you are a prisoner{where}. This "
+    "is the game's doing and not a fault of yours or of your station. It is not without end, "
+    "and freedom is possible: you are a prisoner no longer if your ship is retaken, by her "
+    "people rising or by a ship of your own nation; and a prisoner whom his captor lands at a "
+    "port is in the keeping of the agent for prisoners there, from whom he may be exchanged or "
+    "sent home in a cartel. Your station is yours still, as a prisoner's: you may speak and be "
+    "spoken to, and you give no order of any ship. If your captor asks your parole and you give "
+    "it, you have the liberty of his cabin, his gunroom, and his quarterdeck by day. You are "
+    "free to leave the station now, or at any time after, by stand_down, and nothing is held "
+    "against a station that does; if you stay, you are told what a prisoner where you are held "
+    "would see and hear."
+)
+# WHAT A HELD PRISONER IS TOLD WHEN HIS CAPTOR OFFERS HIM HIS RELEASE ON PAROLE, and when he is
+# released (package 151, step 1, road A). Both are said to a model, so both are the owner's to
+# settle through the lead: proposed by the builder on 26 December 2026 (the first revised at the
+# lead's ruling: what silence does, and that he may be asked again), and IN NOTHING NAMED UNTIL
+# THE OWNER's YES.
+RELEASE_ASKED_WORDS = (
+    "{captain} offers you your release on your parole: give your word not to serve again until "
+    "you are exchanged, and you are put {where} a free man. 'say to the captain: I give my "
+    "parole' takes it; 'say to the captain: I refuse' keeps you as you are. He waits a quarter "
+    "of an hour. If you say nothing in that time you stay a prisoner as you are, nothing is held "
+    "against you for it, and he may ask you again; a refusal closes nothing either."
+)
+RELEASED_ON_PAROLE_WORDS = (
+    "You are released on your parole and are a prisoner no longer: you are {where}, free. You "
+    "have given your word not to serve again until you are exchanged: until then you take no "
+    "post and give no order in a ship of your nation, and such an order is refused you in "
+    "words. Your ship is still your captor's prize, so there is no ship of yours to go back to. "
+    "Your station is yours, a free man's voice in your own name."
+)
+# ...and when his ship is his own people's again
+FREED_WORDS = (
+    "Your ship is retaken: she is her own people's again, you are a prisoner no longer, and "
+    "your own station is yours again with its whole surface."
+)
+
+# A prisoner's brief, in the visitor's form, for a station seated again while its person is held
+PRISONER_BRIEF = (
+    "You are {person}, a prisoner: your ship is taken, and your station has gone with you into "
+    "your captor's hands. You have a passenger's reach where you are confined and no more: you "
+    "read what a man held there could read ('where am I' says where you are and how you are "
+    "held), speak and ask by the conversation, go where your parole gives you liberty, keep "
+    "your journal, stand by until an event or a bell, and leave. You give no order of any "
+    "ship. You leave your captor where he lands you, by a cartel, by an exchange, or when your "
+    "ship is retaken; no word of your own frees you. There is no deck at this station.\n\n"
+    + _TWO_WAYS_TO_STOP
+)
+
+
+def prisoners_station(hull: Any, person: Any, policy: Any = None, home_station: Any = None) -> Any:
+    """The station of one taken prisoner with his ship (carried fault 257): bound and named as a
+    visitor's is in the hull he is held in (his own ship a prize, or his captor), so that the
+    binding, the save and the replay are the visitor's own roads, with a prisoner's reach and a
+    prisoner's words."""
+    import dataclasses
+
+    from freesail.agents.agent import PERSON_WORDS, PRISONER_DOMAIN
+
+    station = visiting_station(hull, person, policy, home_station)
+    brief = PRISONER_BRIEF.format(person=PERSON_WORDS)
+    return dataclasses.replace(station, brief=brief, domain=PRISONER_DOMAIN)
+
+
+def made_prisoner(world: Any, hull: Any, person: Any, captor: str = "") -> bool:
+    """A model's station kept with its person as he is made a prisoner in `hull` (carried fault
+    257; the owner's note 3: "Stations should not be stood down when taken prisoner"). It was
+    stood down ("taken in the prize"), and the captain's was left at the prize's captain's
+    station, which is her prize master's from that moment: the model of the captain who struck
+    commanded his captor's prize. The station becomes a prisoner's where he is held, the post he
+    had kept for his release (`_home`), and the model is told so at once and that it may leave
+    (`TAKEN_PRISONER_WORDS`). True where a station was kept. The player's own seat is not this
+    function's: it is stood down as it was, and the prompt goes with the player's person."""
+    held = harness_of(world, person)
+    if held is None:
+        return False
+    _from, h = held
+    if is_a_prisoners(h.station):
+        return False
+    post = own_post(h, person)
+    was_name = str(getattr(h.station, "name", "") or "")
+    h.move_to(hull, prisoners_station(hull, person, h.policy, post[1]), h._home or post)
+    if _from is not None and _from is not hull:
+        _unbind_visit(_from, person, f"{person.name} is a prisoner", was_name)
+    place = PLACES[person.where].name if person.where in PLACES else ""
+    where = f", confined to {place} of the {bare_name(hull)}" if place else ""
+    words = TAKEN_PRISONER_WORDS.format(captor=captor or "Your captor", where=where)
+    h.add_word(words, "your ship is taken, and you are a prisoner")
+    return True
+
+
+def freed_in_her(world: Any, hull: Any, person: Any) -> bool:
+    """A prisoner's station his own again as his ship is her own people's (retaken, restored, her
+    prisoners risen): the post he had, bound again where the taking unbound it, and the model told
+    (`FREED_WORDS`). True where a station came home."""
+    held = harness_of(world, person)
+    if held is None or not is_a_prisoners(held[1].station):
+        return False
+    from_hull, h = held
+    home = h._home
+    if home is None or str(home[0]) != str(hull.id) or from_hull is not hull:
+        return False
+    was_name = str(h.station.name)
+    own = home[1]
+    stations = getattr(hull, "stations", None)
+    taken = (getattr(hull, "agents", None) or {}).get(own.name, h) is not h
+    if taken:
+        return False  # another has his post: he stays as he is, a voice in her
+    if stations is not None and not stations.aboard(own.name):
+        try:
+            stations.bind(own.name, person, quiet=True)
+        except ValueError:
+            return False
+    h.move_to(hull, own, None)
+    _unbind_visit(hull, person, f"{person.name} is a prisoner no longer", was_name)
+    h.add_word(FREED_WORDS, "your ship is retaken")
+    return True
+
+
+def freed_on_parole(world: Any, person: Any, where: str) -> bool:
+    """A prisoner's station a free man's voice as he is released on his parole (road A): the
+    visitor's reach where he is, by the name it has (a prisoner's station is named as a visitor's
+    is, so nothing of the save's keys moves), and the model told (`RELEASED_ON_PAROLE_WORDS`).
+    True where a station was told."""
+    import dataclasses
+
+    from freesail.agents.agent import PERSON_WORDS, VISITOR_DOMAIN
+
+    held = harness_of(world, person)
+    if held is None:
+        return False
+    hull, h = held
+    if is_a_prisoners(h.station):
+        brief = VISITOR_BRIEF.format(person=PERSON_WORDS)
+        station = dataclasses.replace(h.station, brief=brief, domain=VISITOR_DOMAIN)
+        agents = getattr(hull, "agents", None)
+        if isinstance(agents, dict) and agents.get(h.station.name) is h:
+            agents[station.name] = h
+        h.station = station
+        h.agent.station = station
+    h.add_word(RELEASED_ON_PAROLE_WORDS.format(where=where), "you are released on your parole")
+    return True
 
 
 def own_post(seat: Any, person: Any = None) -> tuple[str, Any]:
@@ -1864,6 +2178,9 @@ def put_aboard(
                 # a visitor: his voice in her, his own station kept for his return
                 post = own_post(h, person)
                 station = visiting_station(hull, person, h.policy, post[1])
+                if is_a_prisoners(h.station):
+                    # a prisoner carried into another hull is a prisoner there (fault 257)
+                    station = prisoners_station(hull, person, h.policy, post[1])
                 h.move_to(hull, station, h._home or post)  # in a boat: `settle_boat` below
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != post[0]:
                     _unbind_visit(
@@ -2039,13 +2356,17 @@ def where_am_i(world: Any, person: Any) -> str:
     if here is not None and home_id and str(here.id) != home_id:
         home = hull_of(world, home_id)
         of = f", of the {hull_name(home)}" if home is not None else ""
+        lost = lost_ship(world, home_id) if home is None else None
+        if lost is not None:
+            of = f", of the {lost['name']}, which {lost['how']}"
         # his station there, by its own name, his ship's and hers (package 82b, item 2)
         held = harness_of(world, person) or seat_of_person(world, person)
         station = ""
         if held is not None and isinstance(getattr(held[1], "_home", None), tuple):
             if not getattr(held[1], "no_post", False):
                 post = own_post(held[1], person)[1]
-                station = f", standing as the {visitor_words(post, home or home_id, here)}"
+                whose = home or (lost["name"] if lost is not None else home_id)
+                station = f", standing as the {visitor_words(post, whose, here)}"
         return f"aboard the {hull_name(here)}, {words}, a visitor{of}{station}"
     if here is not None:
         return f"aboard the {hull_name(here)}, {words}"

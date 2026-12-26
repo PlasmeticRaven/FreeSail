@@ -58,6 +58,21 @@ Each boat's load is a line in the log ("Six of the Medusa's people taken aboard 
 
 **Retaken by a cruiser.** A prize parted from you, alone with six men in her, may fall in with a man-of-war of her own nation; she yields to him as any merchantman yields to what she cannot fight, and she is his, your prize crew his prisoners. The line comes to you when you learn of it, not before.
 
+**Their parole, and their release on it.** The officers among your prisoners are asked their parole by your rules captain a minute after the taking; you may ask it yourself, of a prisoner aboard you or in a prize of yours within a boat's pull:
+
+```
+ask Mr Cannon for his parole
+```
+
+And you may **release a prisoner on his parole**, "the usual obligation not to serve again until exchanged" of the narratives, when there are too many to be kept or to be fed:
+
+```
+release Mr Cannon on his parole
+release the prisoners on their parole
+```
+
+A release wants somewhere to put him: the quay, where you lie in a port of his own nation or a neutral's, or a neutral or a ship of his own nation lying within a boat's pull, into which your boat puts him. Where there is neither, the order is refused in words that say so. In a port of your own nation or an ally's nobody is set free at the quay: there the prisoners go to the agent for prisoners. A French captain is bound by the arrêté of 2 prairial an XI: he releases only the prisoners over a third of his own people, only into a neutral ship, and never the captain of a prize nor one of her principal officers, who are kept for the exchange. The game's own people give their word and go at once. A prisoner whose station a model holds, and you yourself when you are the prisoner, are asked and answer for themselves (`say to the captain: I give my parole`, or a refusal); he waits a quarter of an hour, and silence or a refusal closes nothing: the prisoner stays as he was, and may be asked again. One released is free where he was put and on his parole: his ship is a prize still, so no boat takes him back to her, and he takes no command and gives no order until he is exchanged.
+
 ## The prize burnt or scuttled
 
 A prize that is not worth her prize crew, a poor coaster when your own people are thin, is **burnt or scuttled** by the practice of every cruise in the narratives, her people taken aboard as prisoners and the prize crew home again:
