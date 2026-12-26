@@ -22,6 +22,7 @@ from freesail import units
 from freesail.core.events import Severity
 from freesail.world import ordnance
 from freesail.world.geo import Position, bearing_and_distance, destination, distance_words
+from freesail.world.movement import put_ashore, put_back, put_home, put_in_the_boat
 from freesail.world.people import Message, Person
 from freesail.world.places import Hold, Purse, pounds_words
 from freesail.world.ports import (
@@ -2581,7 +2582,7 @@ class Dealings:
             if p is None or p.where != "boat":
                 return
             if job.payload.get("to") == "shore":
-                p.aboard, p.where, p.port, p.ashore_at = False, "shore", port.id, "quay"
+                put_ashore(p, port)
                 self._record(
                     Severity.NOTABLE,
                     "person.ashore",
@@ -2931,9 +2932,7 @@ class Dealings:
         was = []
         for person in self._passengers(words):
             people.append(person.id)
-            was.append((person, person.hull, person.where, person.left_hull))
-            person.aboard = False
-            person.where = "boat"
+            was.append((person, put_in_the_boat(person)))
             errand = "person" if errand == "prices" and person.role != "purser" else errand
         if any(w in low for w in ("water", "provisions", "yard", "recruits", "hands")):
             errand = "yard"
@@ -2943,8 +2942,8 @@ class Dealings:
             # a refused order leaves everybody where he was (package 151; the standard cases'
             # second playing, case 8: with the boat away already he was "in the boat" for
             # good, in no boat, and could not be sent for)
-            for person, hull, where, left in was:
-                person.hull, person.where, person.left_hull = hull, where, left
+            for person, he_was in was:
+                put_back(person, he_was)
             raise
         return text, {"port": port.id, "errand": errand, "people": people}
 
@@ -3418,8 +3417,7 @@ class Dealings:
                 raise OrderError(f"{person.name} is not aboard the {her}.")
         now = int(world.clock.tick)
         for person in carrying:
-            person.aboard = False
-            person.where = "boat"
+            put_in_the_boat(person)
         moving = bool(hands) or join or bool(loads)
         alongside_at, back_at = self._boat_to_trip(
             boat,
@@ -3605,8 +3603,7 @@ class Dealings:
                 p = aboard_her(pid, of)
                 if p is None or str(getattr(p, "hull", "") or "") != str(target.id):
                     continue
-                p.aboard = False
-                p.where = "boat"
+                put_in_the_boat(p)
                 p.port = None
                 self._into_the_boat(p)
                 target.record(
@@ -3702,8 +3699,7 @@ class Dealings:
         from freesail.world.movement import put_aboard
 
         if _home_of(person) in ("", str(self.hull_id)) and not self._voice_elsewhere(person):
-            person.aboard = True
-            person.where = place
+            put_home(person, place)
             return
         put_aboard(self.world, person, self.world.own, place, by="the boat", said=False)
 
@@ -3777,8 +3773,7 @@ class Dealings:
         persons = []
         for p in waiting:
             if str(getattr(p, "hull", "") or "") == str(self.hull_id):
-                p.aboard = False
-                p.where = "boat"
+                put_in_the_boat(p)
                 persons.append(p)
         metres = bearing_and_distance(self.world.position, target.position)[1]
         n, of = self.boat.load_no + 1, self.boat.load_of
@@ -3869,13 +3864,11 @@ class Dealings:
             raise OrderError(f"{port.name} is hostile to her; a boat sent in would be taken.")
         if person.occupied:
             raise OrderError(f"You are at the {person.task}.")
-        was_where, was_hull = person.where, person.hull
-        person.aboard = False
-        person.where = "boat"
+        he_was = put_in_the_boat(person)
         try:
             text = self._send_boat(port, "landing", [], [person.id], (_home_of(person),))
         except OrderError:
-            person.aboard, person.where, person.hull = True, was_where, was_hull
+            put_back(person, he_was)
             raise
         self.boat.landing, self.boat.landing_of = (person.id,), (_home_of(person),)
         return (
@@ -3926,9 +3919,7 @@ class Dealings:
         pull_s = int(metres / units.knots_to_ms(WATERMAN_KN)) + WATERMAN_TURN_S
         due = now + pull_s
         was = person.where
-        person.aboard, person.where = False, "boat"
-        if to == "ship":
-            person.ashore_at = ""
+        put_in_the_boat(person)
         home = _home_of(person)  # a visitor by his ship, and not her own man of the same post
         visitor = {"of": home} if home not in ("", str(self.hull_id)) else {}
         self.jobs.append(
@@ -4008,7 +3999,7 @@ class Dealings:
             if p is None:
                 continue
             self._out_of_the_boat(pid, of)
-            p.aboard, p.where, p.port, p.ashore_at = False, "shore", port.id, "quay"
+            put_ashore(p, port)
             lines.append(
                 (
                     Severity.NOTABLE,
@@ -4022,7 +4013,7 @@ class Dealings:
             p = self._person(pid, of)
             if p is None or p.aboard or p.where != "shore" or p.port != port.id:
                 continue
-            p.where, p.ashore_at = "boat", ""
+            put_in_the_boat(p)
             self._into_the_boat(p)
             lines.append(
                 (

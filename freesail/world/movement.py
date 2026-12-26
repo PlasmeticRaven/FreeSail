@@ -1801,6 +1801,57 @@ def _unbind_visit(hull: Any, person: Any, why: str, name: str = "") -> None:
     stations.unbind(name, why=why, quiet=True)
 
 
+# -- LEAVING A HULL: the mover's two other hands (package 151, H2) ---------------------------------
+#
+# `put_aboard` below is the one function for a person's coming INTO a hull. His going OUT of one
+# was written by hand wherever it happened, in three shapes, some thirty times: into the boat of
+# an errand, landed at a place of a port, and aboard his own ship again from the shore. Each is
+# one function here, the only writer of its kind of move, and each answers what he was, so that
+# an order refused after it puts him back by `put_back` (the standard cases' second playing, case
+# 8: a refused boat left a man "in the boat" for good).
+
+
+def _was(person: Any) -> tuple[Any, ...]:
+    return (person.hull, person.where, person.left_hull, person.port, person.ashore_at)
+
+
+def put_back(person: Any, was: tuple[Any, ...]) -> None:
+    """A move undone: he is where he was, hull, place and all."""
+    person.hull, person.where, person.left_hull, person.port, person.ashore_at = was
+
+
+def put_in_the_boat(person: Any) -> tuple[Any, ...]:
+    """Into the boat of an errand (the ship's boat away, or a waterman's): out of every hull,
+    "in the boat", the place of the shore he stood at let go; the ship he left is kept on him
+    (`left_hull`). Returns what he was, for `put_back`."""
+    was = _was(person)
+    person.aboard = False
+    person.where = "boat"
+    person.ashore_at = ""
+    return was
+
+
+def put_ashore(person: Any, port: Any, place: str = "quay") -> tuple[Any, ...]:
+    """Landed at a place of a port (`places.port_places`): out of every hull, ashore there.
+    Returns what he was, for `put_back`."""
+    was = _was(person)
+    person.aboard = False
+    person.where = "shore"
+    person.port = str(getattr(port, "id", port))
+    person.ashore_at = place
+    return was
+
+
+def put_home(person: Any, place: str = "deck") -> tuple[Any, ...]:
+    """Aboard his OWN ship again from the shore or the boat, by the boat: in her, at the place.
+    One who comes aboard a ship not his own, or whose station or prompt is still in the ship he
+    was visiting, comes by `put_aboard`, which brings them with him. Returns what he was."""
+    was = _was(person)
+    person.aboard = True
+    person.where = place
+    return was
+
+
 def put_aboard(
     world: Any,
     person: Any,
