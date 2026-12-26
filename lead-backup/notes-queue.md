@@ -4395,3 +4395,5 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 0c925919 (leave, above 9743912b): delta with play reader + 138 (fired 06:35). 469 numbered.
 - Index drafter asked 06:33 for docs/dev/OwnerQuestions-2026-12-26.md on claude/closeout-owner-questions (29 questions checked vs record, sittings of ~9; I fill "The lead's advice"). Close-out drafter session ARCHIVED.
 - Check-in armed 07:06 (trig_014ujL6TstKWcWymEXutVfGr).
+- 06:37: nudge 747: 6c70d597 PASSED (V-36) -> stage 5 tip when named; 0c9b3c4b PASSED by door's reader (V-42), officer's reader pending; fault 470. NEXT NUDGE 748; NEXT FREE FAULT 471.
+- 06:41: nudge 748: OwnerQuestions page MERGED with my advice on sitting 1 (ten). PRESENTED to owner in chat. Ask 134 for the anchoring design note (359) with next message. NEXT NUDGE 749; NEXT FREE FAULT 471.
