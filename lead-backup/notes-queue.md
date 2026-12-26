@@ -4447,3 +4447,12 @@ e234e02c: both readers pass. 148 told 07:58.
 Push checks queued: e6c9b3d4 51917099446, 6c70d597 51907688771, a5a8b6ee 51912109361, d0947089 51912246926; 854cb795 51906126305 in progress.
 Stage-5 changed-files run b6a1sqchw in flight ($S/stage5-changed-files.log). Run 336: 7 shards still running at 07:55.
 Awaiting: ships' joined tip (0c925919 + above 09446d78); 152's name; then cut stage 5.
+
+== 26 Dec 08:05 UTC ==
+Nudges 762, 763, 764 pushed (c963e8531). NEXT NUDGE 765. NEXT FAULT 477. NEXT TRUTH 7-1141.
+152 NAMED e6c9b3d4 at 08:02 (kept-seat 129 passed --slow; guards 24; lint clean; join w/ bc9255de 3 of 3; 18 files/1,075 slow still running; planted ten: eight caught by both, two seen by neither (in the visited ship's log, which the test does not read)). TO RECORD in 376 with the next nudge.
+151: d0947089 NOT YET by ships' must (station stood down in boat -> settle_boat); mend sent 08:02; faults 474, 475, 476 (taken model captain keeps prize's captain station; step 1 mends). 151 joins with trunk after stage 5 merges (acts.py conflict with bc9255de) - TELL IT when stage 5 is on trunk.
+View: 6ba57cb6 NOT YET (V-37): one must + one should -> view's builder via ships (761, 762).
+Local run restarted 08:04 detached -n 4 on $S/wtStage3b (45 files, 3,889 tests) -> $S/stage5-changed-files.log (ends with "exit N"). First run stopped at 7%: $S/stage5-changed-files-first-stopped.log.
+Awaiting: ships' joined tip (hash+name) -> build final stage-5 tree, run files its tip touches, guards, rulings, lint, push scratch, dispatch whole run. Then tell 138 to re-tip.
+Stage 5 pieces: bc9255de, e6c9b3d4 (named), 6c70d597, a5a8b6ee, 854cb795 (push check 51906126305 was in progress - READ IT), a26241ad, 17d7f044, ships' joined tip. Optional: d37b9803.
