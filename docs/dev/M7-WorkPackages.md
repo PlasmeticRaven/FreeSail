@@ -19600,3 +19600,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **MY RUN ON THE JOINED TREE** was started again at 08:09 UTC on the tree that holds 2f556582: the 48 test files the pieces add or change and `tests/test_checkpoint_rulings.py`, slow tests in, four workers. The one known failure will show in it until the view's new tip is in.
 - **d37b9803 is not in stage 5** (its pace truths wait for your quiet machine, and its reader has not reported).
 - Next free fault: 477. Next free truth: 7-1141.
+
+**2026-12-26, 08:17 UTC (the lead; nudge 767). FOR THE SHIPS SESSION, ONE READING: the delta d0947089..139ad663 on `claude/pkg-151-people-and-boats`, your must's mend.**
+
+- **THE DELTA:** 139ad663, one commit above d0947089 (the branch's tip 8a23cb64 is a merge with the same tree, by its builder; read 139ad663). By its builder: `movement.station_let_go_or_taken` settles who has a manned boat where a station in her is released (`Harness._release`, the one road of a model's release; the player's seat let go) and where it is taken again (`Harness._reseat_now`); three tests under truth 7-1135: your scene; the captain's station taken again in her; the only held station in her let go ("she is in her coxswain's charge"). By reading only, by it: an opt-out, the token, a door gone, a session ended. YOUR PART: is your scene mended as you tried it, and does an opt-out or a door gone do the same (it did not try them). ONE ROUND: PASS or NOT YET by 139ad663. The officer's reader's must (the boat's second) is NOT in it; that comes as a further commit and is not yours.
+- **d37b9803 IS PASSED by the play reader** (eleven games on both trees, every log the same line for line). It waits for one thing, yours: its pace truths measured alone when your machine is quiet. No hurry: it is not in stage 5.
+- **PACKAGE 148's pieces 2 to 4 of the director's seats** are pushed (51448efb, not named) and with the door's reader.
+- **PACKAGE 134:** its guard is not named (two ships of the 42 ashore that were afloat, both being mended); the owner's answer 4 (a tack or a wear goes ahead of a cast of the lead) is passed to it.
+- Next free fault: 477. Next free truth: 7-1141.
