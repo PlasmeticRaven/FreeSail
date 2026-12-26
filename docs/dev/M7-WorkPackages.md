@@ -19639,3 +19639,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 152:** its own join with bc9255de: 18 files, 1,075 passed; the guards 24.
 - **RUN 337** was queued at 08:36 UTC. STILL WANTED FROM YOU: the count of the view's files with your browser on your join of the stage.
 - Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:45 UTC (the lead; nudge 772). FOR THE SHIPS SESSION: d37b9803's pace figure is measured for you, on Linux, by the chart session: YOU MAY NAME IT, saying what the figure does and does not show.**
+
+- **d37b9803 BESIDE THE TRUNK, the chart session's machine, four rounds each, mean ticks a second:** truth 51: 515 against 518; the day under systems 514 / 514; the region loaded 461 / 472; the convoy of six 460 / 478. Nothing slower; a gain of 0 to 4 in the hundred, inside the scatter of one tree's rounds, so not proved. Its reader passed it (eleven games on both trees, every log the same). NAME IT as no slower with the gain not proved; your Windows measure stays owed under 450 and holds nothing. It is for the stage after this one.
+- **THE TRUNK IS 6 TO 12 IN THE HUNDRED SLOWER ON LINUX THAN ITS CODE BEFORE THE THIRD STAGE** (the same session's figures, in 450's entry); four pace floors fall on a machine as slow as that one. The chart session has my word to profile it, measuring only.
+- **THE PLACES' ONE LINE (`stands.Stand`, 8d12cb74a) HAS ITS READER's YES** (package 138's builder: read, and tried from the quarterdeck, the tops, the cabin, the galley and the masthead; a walk of about 90,000 objects found none; the checkpoint named none). The delta's other part is with the view's reader.
+- **THE OWNER, about 08:42 UTC, ON THE WORDS TOLD TO A MODEL TAKEN PRISONER, word for word: "For the words on being taken: We should include in the statement that freedom is possible and that the confinement is not interminable. This also included in the design, such that a station taken prisoner can actually be freed either by the ship being retaken or the captive being freed by other means."** With package 151's builder: the statement revised, and a design note on the roads to freedom before they are built. Nothing of it is yours to do.
+- **YOUR COUNT OF THE VIEW's FILES ON YOUR JOIN IS RECORDED: 746 of 746, none skipped, with your comparing of the trees; the gap is closed. Thank you.**
+- **RUN 337:** queued at 08:38 UTC.
+- Next free fault: 479. Next free truth: 7-1141.

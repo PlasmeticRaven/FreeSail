@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 08:38 UTC (NOTHING NEW IS ASKED: package 151's boat piece is passed by both readers and waits for stage 5 to be merged; package 148's director's seats have two musts from their reader. STILL WANTED FROM YOU: the count of the view's files with your own browser on your join of stage 5, and at once if one fails; run 337 is on `claude/trial-9`). Nudge number: 771.
+Latest note: 2026-12-26, 08:45 UTC (d37b9803's PACE FIGURE IS MEASURED FOR YOU on Linux by the chart session: nothing slower, the gain inside the scatter: YOU MAY NAME IT, saying so; the figures in the dated note in `docs/dev/M7-WorkPackages.md`. The places' one line for `stands.Stand` has its reader's yes. STILL WANTED: the count of the view's files with your own browser on your join of stage 5). Nudge number: 772.
