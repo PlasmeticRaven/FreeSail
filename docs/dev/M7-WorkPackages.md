@@ -19692,3 +19692,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 134's guard:** one ship of the 42 (the Lipari brig) strikes a knot harder under the guard than on the trunk, aground on both in the same minute and place; accepted, said in the naming. Its cause is 482: a heave-to that never begins, waiting behind the bracing, which waits for hands setting a light sail; ruled by the owner's note 20 of 10 December (the evolution has the hands) and built with 147's wider mend.
 - **NEW NUMBERS:** 482; 483 (a far cruiser chases his own prize and is taken out of the sea with the chase in hand); 484 (`get_brief` asked again after a seat is gone shows the question again).
 - Next free fault: 485. Next free truth: 7-1151.
+
+**2026-12-26, 09:18 UTC (the lead; nudge 779). FOR THE SHIPS SESSION: nothing is asked; for the record.**
+
+- **THE OWNER, about 09:19 UTC, on my ruling that the opt-out token, a leaving and a no are still heard after a seat is given up: "Yes, that is fine."** It stands.
+- **PACKAGE 149 (who is hurt by a shot, and double shot)** has joined today's trunk: tip 1f51a212 on `claude/pkg-149`, not yet named, its cloud runs queued (its own whole run is 338). Its moved pins, measured again old beside new, are in 155's entry; its two readers are asked (the play reader; the officer's reader). It is for a later stage.
+- Next free fault: 485. Next free truth: 7-1151.

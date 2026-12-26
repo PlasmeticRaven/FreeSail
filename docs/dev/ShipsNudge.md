@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 09:15 UTC (NOTHING IS ASKED OF YOU. Three rulings are in the dated note in `docs/dev/M7-WorkPackages.md`: the director's seats' closed conversation hears the token and a no; package 134's guard named with one ship said; new numbers 482 to 484. For the view's builder, nudge 775 stands). Nudge number: 778.
+Latest note: 2026-12-26, 09:18 UTC (NOTHING IS ASKED OF YOU. Package 149 has joined the trunk (1f51a212, not named) and is with two readers; the owner confirmed the ruling on the closed conversation. For the view's builder, nudge 775 stands: the lookouts' seven sourced first; 8d12cb74a waits for their name). Nudge number: 779.
