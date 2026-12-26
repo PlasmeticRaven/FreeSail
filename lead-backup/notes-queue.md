@@ -4436,3 +4436,14 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 134: 404 (a36eaf47) RED by its own third test; new hash coming; guard joined to it. 854cb795 stays.
 - BACKGROUND RUN b6a1sqchw: 45 changed test files on wtStage3b (head 6b12ab7e3 = stage4 head + 6c70d597, 18609f25, a5a8b6ee, 0c925919, a26241ad, e6c9b3d4, 854cb795, 17d7f044), --slow -n 2 not pace; log $S/stage5-changed-files.log.
 - Check-in armed 08:24 (trig_016JyML4aXAy9NkJEqzxMw7h).
+
+== 26 Dec 07:58 UTC ==
+Nudges 760, 761 pushed (96b3e522c). NEXT NUDGE 762. NEXT FAULT 474. NEXT TRUTH 7-1141.
+151: d0947089 named (167); rulings sent 07:52; readers: officer's reader (save/time side), ships (boat's side, nudge 760). Faults 472 (boat's second), 473 (needs in a boat). Step 1 may begin.
+Owner 07:54: "The new view can wait on the lookouts' heights, I just wanted to make sure it wasn't waiting on my approval of anything in particular." -> default only after 356 merged. Recorded.
+e6c9b3d4: both lines in (ships, door's reader). 152 asked to name (07:58).
+e234e02c: both readers pass. 148 told 07:58.
+6ba57cb6: one must (no WebGL2 -> bare ship_view no picture); mend ruled = fall back to orbit; to view's builder via nudge 761; reader told 07:58.
+Push checks queued: e6c9b3d4 51917099446, 6c70d597 51907688771, a5a8b6ee 51912109361, d0947089 51912246926; 854cb795 51906126305 in progress.
+Stage-5 changed-files run b6a1sqchw in flight ($S/stage5-changed-files.log). Run 336: 7 shards still running at 07:55.
+Awaiting: ships' joined tip (0c925919 + above 09446d78); 152's name; then cut stage 5.
