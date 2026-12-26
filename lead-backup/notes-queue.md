@@ -4303,3 +4303,8 @@ Nudge 720 pushed. NEXT NUDGE 721. NEXT FREE FAULT 448 (447 = a save with the hol
 Nudge 721 pushed. NEXT NUDGE 722. NEXT FREE FAULT 448.
 CHART's READER VERDICT-22 (fdb8b241): NOT YET (Girgenti + San Fiorenzo back); five stand (RULED); Dunkirk's sentence (should, taken). CHART TOLD 03:45 to cut the fourth patch; reader reads its delta in one round; sweep named after stage 3 merges.
 SHIPS: 28309653 files 1,502/1,502; waits push check 51890103597. 4b6f5967 wide run 2,760 of 2,788: NINE failed: 3 machine's own (same on trunk there: 7-284 py3.12; two test_company_moved [xebec] = 432) + SIX pace floors (truth 51 x3, 7-159, 7-196, 7-361): asked (721) alone on a fast core AND on f6bc02c7's parent, figures side by side.
+
+== 26 Dec 03:53 UTC ==
+Nudge 722 pushed. NEXT NUDGE 723. NEXT FREE FAULT 449 (448 = a prize keeps her old nation to her own judgement; later with the prize's work).
+OFFICER's READER early word (03:49) on the one hash: its own must cured; TWO MUSTS on prizes (M1 own officer's prize taken up for our own frigate; M2 prize held hove to for a prisoner captain). RULED: mends (1)+(2) taken; (3) not here: the WATCH alone judges by the nation she was given (captor AND captor's consorts not hostile). Ships (722): ONE MORE COMMIT above 4b6f5967; build now; HOLD the wide run until the reader's whole VERDICT-38. Reader told 03:52 to send the whole verdict first.
+=> 4b6f5967 IS NOT YET. 138 must NOT re-tip yet. Stage 4's 439/442 piece slips.
