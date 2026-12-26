@@ -4577,7 +4577,12 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 3157 (the chart's 3155, step 9's 3153): the chart's day line for line, with the colours hauled
 # down at sunset (54259) and hoisted at sunrise (82722)
-GATE_5C_MERCHANT_LINES = 3157
+# package 134 (carried fault 313, an order to anchor goes before the casts): 3143, fourteen lines
+# fewer, all of the swinging across the mark at her anchor told of at 2b-ii. The order there waited
+# a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
+# refused at once now, and a refusal just said is not said again. Every other line, every tick and
+# her end the same to the bit (TuningNotes, "The casts let be for the anchor")
+GATE_5C_MERCHANT_LINES = 3143
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4650,7 +4655,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # package 134 (carried fault 313), GATE_5C_MERCHANT_LINES's fourteen lines fewer; the other
+    # 3,141 lines, every tick and her end the same: was df9e0d2e3f011897
+    "71b4e45674df76f9"
 )
 
 
@@ -5539,7 +5546,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # package 134 (carried fault 313), the merchant passage's fourteen lines fewer, as
+    # GATE_5C_MERCHANT_DIGEST's; every other line the same: was 9ab5c2beb3aca2a3
+    "992d9707ce333a87"
 )
 
 
