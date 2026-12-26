@@ -79,10 +79,10 @@ the measures behind the steps of package 147; in `2bii/`, waters cut from the se
 ## The index, the guards and the half-done work
 
 - `f359/index.py ROOT check|write`: every region's features index and the manifest's two counts, beside the features files, by the build tool's own `build_index`. A features file changed without a build wants this and then `hashof.py`.
-- `guards.txt`: the tests that read the whole tree, by name, run before any naming: `python3 -m pytest -q -p no:cacheprovider $(cat kit/guards.txt)`.
+- `guards.txt`: the tests that read the whole tree, by name, run before any naming: `python3 -m pytest -p no:cacheprovider $(cat kit/guards.txt)`. Not with `-q`: the repository's own settings are quiet already, and a second `-q` leaves out the line that says how many passed. Read that count, 15.
 - `patches/`: work of the chart's that stands on no branch. `mylor-over-8429d1c6.patch` and `pass-over-reach-and-mylor.patch` go on with `git am`, each proved to give its own tree again; `cartagena-without-tiles.diff` with `git apply`, over 2d32b1c8, and its tiles are then built. What each waits for is in `docs/dev/briefs/Handover-Charts.md`.
 
 **`/KIT` in a script** stands for the directory that holds these folders (`f352/`, `f359/`, `sweep2/`, `sweep3/`); set it, and the names of the work trees, before use.
 
 - **`sweep3/`** built the depth sweep. `mover.py` moves a road's mark and every spot of the port that stands on it, with its figure, notes and sentences; `batch1.py` to `batch3.py` are what it was given. `newlegs.py` reads each way in from the old place and the new; `hulls.py` counts the hulls that float on their whole circle at a mark; `ratio.py` sets each mark's water beside its figure; `named.py` lists the tests whose text names a place. `putback.py ROOT OLD.json` puts each old mark back by itself under the new figure and says which truth sees it; `reach.py OUT` lists the known truths that can load a changed port, through helpers and scenarios (set its three names first).
-- **`patches/sweep-1.patch`** (and -2, -3 as they come): the batches, `git am` in order over 7bc346cc.
+- **`patches/sweep-1.patch`** to `sweep-4.patch`: the depth sweep's four commits, `git am` in order over e4c975a3; each gives its own tree again. They stand on `claude/charts-harbours` too, merged with the trunk as a5a8b6eee.
