@@ -499,7 +499,7 @@
 | 460 | model captor cannot parole or land | OPEN | nobody | 8c |  | entry says |
 | 461 | square sails' roach not drawn | OPEN | the view's builder, to be asked | beside the gates |  | entry says |
 | 462 | lugger beats without passing mark | OPEN: to be tried once first | nobody (package 61) | later |  | entry says |
-| 463 | Brest's reach measured from Bertheaume | OPEN | chart session, asked | beside the gates |  | entry says |
+| 463 | Brest's reach measured from Bertheaume | CLOSED: no longer so since package 45 (the chart session, 26 December) | chart session, asked | none given |  | entry says |
 | 464 | station's circle crosses land; frigate aback | OPEN: the hour aback to be tried first | nobody (package 61) | later |  | entry says |
 | 465 | other ship's captain missing from replay | CLOSED: tried 26 December by package 138's builder, ended by packages 84 and 82 | nobody | none given |  | tried |
 | 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted) |

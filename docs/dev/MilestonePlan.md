@@ -75,7 +75,7 @@ Mending only. Its list was fixed on 25 December; nothing is added to it but a mu
 
 ## Beside the gates
 
-The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut. With them, numbered at the closing of milestones 6 and 7: the roach (461, the view), Brest's reach (463, the chart), the rule for the deep-sea tiles (the chart's depth sweep).
+The chart (heights by region, the depth sweep, the marks), the tests' truing and the outside reviewer run alongside. They enter a gate only by what they have ready when it is cut. With them, numbered at the closing of milestones 6 and 7: the roach (461, the view). Brest's reach (463) is closed as written: "in port" has gone by the nearest of a port's marks since package 45. The rule for the deep-sea tiles is found and STRUCK from the sweep (the chart session, 26 December: write the 3-second tiles only within ten miles of land; it saves download size and nothing else; 22 MB of 318 could go, as a small step of its own if the download's size ever matters).
 
 ## After milestone 8
 

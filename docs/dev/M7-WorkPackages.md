@@ -19493,3 +19493,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **21, a26241ad (one small commit above 0c9b3c4b):** the reader's three keys moved, and the token budget ruled the client's on purpose; read by the lead; the officer's reader asked for a few lines.
 - **STAGE 4's WHOLE RUN (336):** at 06:58 UTC two jobs ended, eleven running, one queued.
 - Next free fault: 471. Next free truth: 7-1141.
+
+**2026-12-26, 07:02 UTC (the lead; nudge 754). THE CHART's SWEEP IS NAMED (a5a8b6ee): stage 5. Two small things of the closing settled by the chart session. Nothing is asked of the ships session.**
+
+- **a5a8b6ee (carried fault 352, the anchorages' depth sweep): NAMED by the chart session;** its reader passed its tree; its own fast tier whole on the commit: 13,599 passed, 1 xfailed of 13,600. Stage 5.
+- **463 CLOSED AS WRITTEN; THE DEEP-SEA TILES' RULE FOUND AND STRUCK** (in their places: the entry, the plan, milestone 6's close-out page, the index).
+- **STAGE 5, NAMED AND PASSED:** 6c70d597 (yours, over 6dadf3c8), 18609f25 (package 152), 854cb795 (package 134), a5a8b6ee (the chart). To come: 09446d78 with package 138's line over it; 0c925919; a26241ad (carried fault 21); the view's 17d7f044 and 46fcda62.
+- **THE TIMINGS' TABLE** (no row for 3,940 of 15,373 tests, 38 rows for tests that are gone), said again by the chart session's run: it is the tests' truing's, beside the gates; nobody's hash touches it meanwhile.
+- Next free fault: 471. Next free truth: 7-1141.
