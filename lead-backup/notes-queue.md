@@ -4483,3 +4483,14 @@ FRESH STAGE-5 TREE BUILT: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9
 On wtStage5: ruff check + format clean (583 files); guards 16 passed (/tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5-guards.log); rulings --slow running -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5-rulings.log.
 PLAN: when ca2cb405 is NAMED: push wtStage5 to a scratch branch [skip ci] (lanepush; which branch is free? trial-8 has stage 4 w/ run 336 still running -> use claude/trial-9), check runs?head_sha, dispatch whole-suite with Windows; local run continues as early warning; cancel the whole run if local fails. SAY SO in record + to owner.
 Run 336 (stage 4) more shards read: Linux0 2,283 passed green; Linux5 2,440 passed 2 xfailed green; Win5 2,439 passed 1 skipped (bash launcher) 2 xfailed green. Still running: Linux4, Win1, Win2, Win3.
+
+== 26 Dec 08:35 UTC ==
+Nudges 769, 770 pushed. NEXT NUDGE 771. NEXT FAULT 479. NEXT TRUTH 7-1141.
+*** STAGE 5 CUT: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtStage5 head 39655ee70; pushed claude/trial-9 at c3576a04e8449107096675a3722b21d2f0147aa9 (tree d2ae1856). WHOLE RUN 337 = 51922313414 (with Windows) dispatched 08:32:45. Pieces: bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795, a26241ad, 2f556582, ca2cb4058. DO NOT PUSH to trial-9; DO NOT MOVE TRUNK CODE under it.
+Local run (48 files + rulings) on /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtStage3b continuing -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5-changed-files.log; expect ONE failure (Lent guard) only; if another: trace, CANCEL run 337 (gh api -X POST .../runs/51922313414/cancel) and read that it ended.
+ca2cb4058 NAMED 08:29 by view's builder (as relayed). View's own runs G1/V1 still going; ships runs view's files w/ browser on its join -> count to come.
+Places 8d12cb74a (claude/pkg-135-places; not named): delta 6ba57cb6..01522a83b -> view's reader (08:35); stands.Stand line -> 138 (08:35).
+149 woken 08:31 (session_01XooV4AjU2N3JunvM4ZYLJt, branch claude/pkg-149): join trunk, re-measure pins, name.
+OWNER ASKED: prisoner's words (151) - no answer yet.
+Push checks read: 854cb795's 51906126305 green (4,198/4,323/5,056). Still queued/running: e6c9b3d4 51917099446, 6c70d597 51907688771, a5a8b6ee 51912109361, 2f556582 51919113493, a26241ad 51913620716 (dispatch w/ Windows), ca2cb4058 51920775242 -> READ WHEN ENDED.
+AFTER MERGE OF STAGE 5: tell 151 (join w/ trunk: acts.py named_now inside passing_over), 152 (one test: kept seat let go in a boat), 138 (re-tip), owner; read trunk check.
