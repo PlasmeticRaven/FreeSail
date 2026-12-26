@@ -291,6 +291,9 @@ _SEAT_STARTED_WORDS = (
     "FreeSail: the director's seat ({where}): a session of the second command-line agent is "
     "started on your own sign-in. It is in the harbour's doors."
 )
+# After the driver's words on what would be lost (`Driver.unsaved`), where another game is
+# asked for while one is in play; the page shows its second button by the driver's words.
+BEGIN_ALL_THE_SAME_WORDS = "Begin the other all the same, or save this one first."
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
@@ -1698,6 +1701,15 @@ class Harbour:
         load = str(choices.get("load") or "").strip()
         if not (scenario or ship or load):
             raise HarbourError("Choose a scenario, a ship or a save to load.")
+        if self.started and not choices.get("lose_unsaved"):
+            # the same question as *end the game* asks (`end`), at the other place where a
+            # game in play is let go: what was played since its last save is lost only on
+            # the player's word (carried fault 493: another game begun threw the running
+            # one away, eighteen minutes past its save, without a word). Asked before
+            # anything is made or replaced
+            lost = self.driver.unsaved()
+            if lost:
+                raise HarbourError(f"{lost} {BEGIN_ALL_THE_SAME_WORDS}", 409)
         # every file the start names lies in the server's folders (package 115, part A),
         # a save in the saves place or the game's folder; refused in words, unopened
         try:

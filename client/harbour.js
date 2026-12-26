@@ -224,10 +224,16 @@
   // game with the scenario's own choices (and the seat its shelf entry names), the clock
   // held, and goes to the game's page.
 
+  // A game in play with something not saved is let go only on the player's word, as *end the
+  // game* has it: the refusal's words are shown with a second button, which asks again with
+  // lose_unsaved (carried fault 493).
+  var LOST_WORDS = "is lost if it is ended";
+  var beginAgain = null; // the begin panel's choice that was refused for what is not saved
   function beginStart(body, button) {
     var words = $("b-words");
     document.querySelectorAll(".begin button").forEach(function (b) { b.disabled = true; });
     words.classList.remove("refusal");
+    $("btn-b-sure").hidden = true;
     show(words, "Starting...");
     return api("POST", "/api/harbour/start", body).then(function () {
       window.location.href = "/";
@@ -235,8 +241,17 @@
       show(words, e.message);
       words.classList.add("refusal");
       document.querySelectorAll(".begin button").forEach(function (b) { b.disabled = false; });
+      beginAgain = e.message.indexOf(LOST_WORDS) < 0 ? null : body;
+      $("btn-b-sure").hidden = !beginAgain;
     });
   }
+  $("btn-b-sure").addEventListener("click", function () {
+    if (!beginAgain) return;
+    var body = {}, k;
+    for (k in beginAgain) body[k] = beginAgain[k];
+    body.lose_unsaved = true;
+    beginStart(body, $("btn-b-sure"));
+  });
 
   function fillBegin() {
     var first = cat.first_game;
@@ -502,6 +517,11 @@
     $("s-brief-file-label").hidden = $("s-brief").value !== "*";
   });
 
+  var startLosing = false; // the second button's press: this one start loses what is not saved
+  $("btn-start-sure").addEventListener("click", function () {
+    startLosing = true;
+    $("btn-start").click();
+  });
   $("start-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var from = $("s-from").value;
@@ -523,7 +543,10 @@
       director_brief: brief,
       standing_orders: $("s-book").value,
       ease_on_station: $("s-ease").checked,
+      lose_unsaved: startLosing,
     };
+    startLosing = false;
+    $("btn-start-sure").hidden = true;
     $("btn-start").disabled = true;
     show($("end-words"), "");
     $("btn-end-sure").hidden = true;
@@ -536,6 +559,7 @@
     }).catch(function (e) {
       show($("start-words"), e.message);
       $("start-words").classList.add("refusal");
+      $("btn-start-sure").hidden = e.message.indexOf(LOST_WORDS) < 0;
     }).then(function () { $("btn-start").disabled = false; });
   });
 
