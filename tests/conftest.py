@@ -397,6 +397,22 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried faults 433 and 439 in one opening: a captain put aboard another ship, his game
+        # saved and opened three times (10 to 20 s); and one sailed on for a day (7 minutes)
+        *(
+            f"test_captain_away_at_load.py::test_truth_7_1129_an_older_games_marks_are_plays[{s}]"
+            for s in (
+                "away",
+                "away_and_paused",
+                "again_and_then_away",
+                "again_aboard_us",
+                "prizes_captain_away",
+                "home_and_again",
+            )
+        ),
+        "test_captain_away_at_load.py::test_truth_7_1129_one_at_home_with_his_deck_is_not_touched",
+        "test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_"
+        "shore",
         # carried fault 434's should: two games from one save, and each opened twice (9 s)
         "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
         "consort[ours followed-no digest of the save]",
