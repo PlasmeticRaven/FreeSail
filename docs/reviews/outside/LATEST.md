@@ -1,8 +1,12 @@
 # Latest report
 
+**Report 9** · 26 December 2026 · [Windows fast tier completed in 167 minutes](2026-12-26-windows-fast.md)
+
+Four workers, no process deaths, 35 repeated link failures. A separate fixture-copy control passed 34. One check requires a real link. The longest job started 330th of 333.
+
 **Report 8** · 26 December 2026 · [Windows launcher, both revisions](2026-12-26-windows-launcher.md)
 
-**Please hold the sharing assurance.** The [isolated Windows check](windows_checks.py) recovers a synthetic profile name from the short result. The fast tier is in progress at four workers.
+**Please hold the sharing assurance.** The [isolated Windows check](windows_checks.py) recovers a synthetic profile name from the short result.
 
 **Report 7** · 26 December 2026 · [Two bodies, the standard journeys and the Windows signal](2026-12-26-two-bodies.md)
 
