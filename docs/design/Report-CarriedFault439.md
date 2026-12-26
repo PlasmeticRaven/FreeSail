@@ -54,7 +54,8 @@ asleep whose captain is held does.
   no order. She is kept so only for him who holds her captain's post; and as a prize master is put
   into her the hold is out (`prizes._put_master`). So with every mark of hers: her old captain, a
   prisoner aboard us, marks her neither held nor paused, and is not counted as one who has her still
-  when our officer lets her go.
+  when our officer lets her go. Aboard us BEFORE she was taken, his marks end as her prize master is
+  put into her (the officer's reader on 06a10ae2: they stood for hours).
 
 | Left hove to | On 4b6f5967 | Now |
 |---|---|---|

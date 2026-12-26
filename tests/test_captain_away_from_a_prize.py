@@ -115,7 +115,9 @@ def test_fault_439_taken_while_her_captain_is_away_she_is_kept_for_him_no_longer
     assert _kept(x, "hove to")
     w.world_order(f"person: Mr Ward comes aboard as {WATCH}")
     prizes._put_master(w, w.stations.holder(WATCH), w.own, x, {})
-    assert x.captain.left is None and x.captain.over_head_until is None and x.captain.commands
+    assert x.captain.left is None and x.captain.over_head_until is None
+    # nor is she marked as held by him, till he is next told of (the officer's reader on 06a10ae2)
+    assert _marks(x) == (False, False, True) and not x.captain.station_paused
     h.pause("a test")  # what comes to him lays it on her no more
     w.run(120)
     assert h.visiting and x.captain.left is None and x.captain.commands
