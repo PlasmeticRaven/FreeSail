@@ -5246,7 +5246,13 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
-    "a49527a213ef77e4"
+    # carried fault 488 (the opening line, at tick 1, says who has the ship)
+    # and 496 (the master works the day's work where he stands), sailed on the stage's joined tree:
+    # the opening line in; his two noons (25200, 111660) worked where he stands, and his coming on
+    # deck after each (27000, 113460) out; and the report sent down to him in the gunroom at 111800
+    # out, since he is on deck; the 2,104 lines still, and every other one the same: was
+    # a49527a213ef77e4 with 356
+    "3263b73807ef04d4"
 )
 
 

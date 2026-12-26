@@ -106,7 +106,9 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # tree: 820 (step 3's 819, the trunk's 819): the trunk's day line for line with step 3's colours
 # line added (down 57697), and step 3's with package 136's its lines of the private signal's reply
 # and the lookout's (its passes 1 and 2); every other line, tick and figure the same.
-TRIAL_STATION_STRANGER_LINES = 820  # 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
+# carried fault 488 (the opening line, at tick 1, says who has the ship):
+# 821, one line more; every other line the same
+TRIAL_STATION_STRANGER_LINES = 821  # 820 before; 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -142,7 +144,10 @@ TRIAL_STATION_STRANGER_DIGEST = (
     # joined tree: the ships' day line for line, her colours hauled down at sunset (57697) added;
     # and step 9's with the one wait at 69863 in the ships' words. cb2dfddcfabaffdc on the ships'
     # side, ebef78a326bbf017 on step 9
-    "13a84c7dcab42a71"
+    # carried fault 488 (the opening line, at tick 1, says who has the ship),
+    # sailed on the stage's joined tree: the 820 lines as they were and that one: was
+    # 13a84c7dcab42a71
+    "cfa208ae998f228d"
 )
 
 
@@ -238,7 +243,9 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # line the same (1749 before)
 # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
 # joined tree: 1752, the ships' 1751 and the colours hauled down at sunset (57582)
-TRIAL_STATION_GALE_LINES = 1752
+# carried fault 488 (the opening line, at tick 1, says who has the ship):
+# 1753, one line more; every other line the same
+TRIAL_STATION_GALE_LINES = 1753
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -303,7 +310,10 @@ TRIAL_STATION_GALE_DIGEST = (
     # joined tree: step 9's day with the ships' words alone, the refusals of `shorten sail` and the
     # three waits of the braces, 1752 lines; every other line and figure the same. 20aa9bf9a5c6b733
     # on the ships' side, 979460a9e738ace3 on step 9
-    "f124558b58d8c6d5"
+    # carried fault 488 (the opening line, at tick 1, says who has the ship),
+    # sailed on the stage's joined tree: the 1752 lines as they were and that one: was
+    # f124558b58d8c6d5
+    "7404d2cf6ffa0584"
 )
 
 
@@ -408,7 +418,9 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # package 90's X-9 (b93e4b04) on that tree: 1594, with one line in, at 55632, "Two minutes going
 # astern and she has not paid off: 'box her off' fills her.", the order her captain gives two
 # minutes after; every other line the same
-TRIAL_STATION_LEE_SHORE_LINES = 1594
+# carried fault 488 (the opening line, at tick 1, says who has the ship):
+# 1595, one line more; every other line the same
+TRIAL_STATION_LEE_SHORE_LINES = 1595
 
 
 @pytest.fixture(scope="module")
@@ -583,7 +595,12 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 71086bd222bea759
-    "ffa9bd03f95016fa"
+    # carried fault 488 (the opening line, at tick 1, says who has the ship)
+    # and 496 (the master works the day's work where he stands), sailed on the stage's joined tree:
+    # the opening line in; at 28800 "Mr Travers works the day's work where he stands." in, and his
+    # coming on deck at 30600 out; and the report sent down to him in the gunroom at 29460 out,
+    # since he is on deck; the count the same, and every other line: was ffa9bd03f95016fa with 356
+    "d5a821d62d2541b4"
 )
 
 
@@ -693,7 +710,10 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
 # again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
 # and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
-TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
+# carried fault 488 (the opening line, at tick 1, says who has the ship)
+# and 496 (the master works the day's work where he stands): 431, two lines in (1, 21600) and one
+# out (23400); every other line the same
+TRIAL_TRADE_THICK_LINES = 431  # 430 before: step 3 with the tide's patch (429 the trunk's, 432 step 3's)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -743,7 +763,11 @@ TRIAL_TRADE_THICK_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 4603ff694a4b1e21
-    "721994a9550babff"
+    # carried fault 488 (the opening line, at tick 1, says who has the ship)
+    # and 496 (the master works the day's work where he stands), sailed on the stage's joined tree:
+    # the opening line in; at 21600 "Mr Travers works the day's work where he stands." in, and his
+    # coming on deck at 23400 out; every other line the same: was 721994a9550babff with 356
+    "4558fef03db88580"
 )
 
 

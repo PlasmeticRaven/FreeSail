@@ -50959,3 +50959,31 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 | The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
 
 The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
+
+## The pins on the stage's joined tree (26 December 2026)
+
+The lookouts' heights (carried fault 356) with the trunk's fifth stage, the ships session's hash
+(24a6b20f), package 138's mends of the save, carried fault 404, package 149 and the quicker muster
+(450), joined and the thirteen long days sailed again on Linux, by Python 3.11. Each log was laid
+beside the same day's on the heights alone (d7944c93), line by line. Two causes move them, both the
+ships session's:
+
+- **488:** a scenario that gives the ship an intent opens with a line that says who has her, at tick 1
+  (`captain.has_her`).
+- **496:** the master who is also the captain works the day's work where he stands
+  (`master.works_here`) and does not go below for it. So his coming on deck half an hour later is not
+  said, nor a report sent down to him the while.
+
+| The day | Lines, old and new | Digest, old | New | What differs |
+|---|---|---|---|---|
+| the schooner on an intent alone (`GATE_6A_INTENT`) | 2,104, 2,104 | `a49527a213ef77e4` | `3263b73807ef04d4` | 1 in by 488; by 496 the noons at 25200 and 111660 in, 27000 and 113460 out, the report at 111800 out |
+| the station's stranger | 820, 821 | `13a84c7dcab42a71` | `cfa208ae998f228d` | 1 in by 488 |
+| the station's gale | 1,752, 1,753 | `f124558b58d8c6d5` | `7404d2cf6ffa0584` | 1 in by 488 |
+| the trade's stranger | 1,356, 1,356 | `ffa9bd03f95016fa` | `d5a821d62d2541b4` | 1 in by 488; by 496 the noon at 28800 in, 30600 out, the report at 29460 out |
+| the trade in thick weather | 430, 431 | `721994a9550babff` | `4558fef03db88580` | 1 in by 488; by 496 the noon at 21600 in, 23400 out |
+| the station's lee shore (no digest) | 1,594, 1,595 | | | its count of lines, by 488 |
+
+**Seven digests and the first action stand to the last line:** `GATE_5A_DAY`, `GATE_5B`, `GATE_5B_SCHOONER`, `GATE_5B_THICK`,
+`GATE_5C_CRUISE`, `GATE_5C_MERCHANT` and `GATE_6A_FAKE_CAPTAIN` by their digests; and the first action
+at seed 1 as package 149 left it, struck at 6780 with four hurt and six shot holes. No other of the
+five taken in moves any of them.
