@@ -599,13 +599,14 @@ features:
     kind: road
     name: the bay of St. Sebastian
     modern: the anchorage off San Sebastián de La Gomera
-    lat_deg: 28.0880
-    lon_deg: -17.1060
+    lat_deg: 28.08764
+    lon_deg: -17.10529
     height_m: 0
     depth_fathoms: 12
     bottom: "sand"
     source: "Purdy 1825, p. 219 (Glas): anchor at a convenient distance from the shore in 15 to 7 fathoms; moor with a large scope, for the land wind frequently blows hard and may blow a ship out of the bay; the best berth where a full view may be had along the main street, about a cable's length from the beach; stand close in with the north point, for the land wind is too scanty to fetch the berth, better come in with the sea breeze about noon; the bottom JUDGEMENT"
     says: "The bay of St. Sebastian: anchor a cable off the beach with the main street open, in seven to fifteen fathoms, and moor with a long scope, for the land wind blows hard out of the valley; come in on the sea breeze after noon."
+    fix: 'moved 80 m east-south-east, a cable off the beach as Glas has it, in 21 m (14 before), where a frigate has room to swing (package 147, the depth sweep)'
 
   - id: gomera-high-land
     kind: hill
