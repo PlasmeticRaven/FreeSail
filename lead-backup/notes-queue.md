@@ -4633,3 +4633,6 @@ PLAYER B WHOLE REPORT READ (reader/STANDARD-CASES-B.md @ 04eedeb on claude/reade
 SHIPS PUSHED (not named): item 8 = d5307c255 on claude/ships-scratch-consort-at-anchor (check 51935683825 queued); 488 = aa505e835 on claude/ships-scratch-first-five-minutes (check 51935686693 queued), one above the other on 0335b5bf. Diffs stat'ed by me (10 files/273; 6 files/184), NOT read.
 TRIGGERS stamped 10:41: play reader trig_01PXAgLKauXN28WB34uaG8qH (play both); officer's reader trig_01Re1yWj6XW7JtPKpuEj3HLG (saves/replay both); 134 trig_01Vp3aMkFo8rU6CiLE2P8Mf2 (built pieces first; 453/489/491/492; five lines); chart trig_01XmwbJSzNYTtCjJgyMu8P5i (case 7 correction); 151 trig_01RtWGpVU3SHXB1Y2iAysH6f (490/492/494 + 4 lines); 138 trig_01EXoH6PAta6eVgQuSmNMaJD (493).
 UNANSWERED TO SHIPS: its 10:38 message (both pushed) -> next nudge 796: readers begun.
+== 26 Dec 10:44 UTC ==
+SIX TRIGGERS FIRED 10:41 (play reader, officer's reader, 134, chart, 151, 138). Nudge 796 pushed. NEXT NUDGE 797. NEXT FAULT 496.
+READING NOW: d5307c255 + aa505e835 (play reader plays; officer's reader saves/replay).
