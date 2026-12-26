@@ -61,7 +61,9 @@ A ship let go is laid a new voyage. One with a captain's judgement of her own ta
 
 The test is `test_fault_395_with_a_goal_alone_she_takes_the_board_that_points_nearer`: a place 28 degrees off the wind, and she on the other board. She is on the right one within the minute, and more than three miles nearer an hour on.
 
-## 6. Two tests of package 75, and their scene
+## 6. Three tests, and their scene
+
+### Two of package 75
 
 `tests/test_mends_75.py` has three tests that share one scene (`_french_held_hope`). The Hope, a British brig, is taken by a French frigate, the frigate is struck from the sea at once, and the Amethyst, a British frigate, comes up with the Hope. **That is this fault's own case: a ship in company whose leader is gone.** On the trunk the Hope kept station on nobody, standing north-east at six or seven knots, and so came within a quarter of a mile of the Amethyst, who lay six tenths of a mile to the north. Now she is let go and makes sail for Brest, southward and away from him. Where both slept he gained three hundredths of a mile on her in eleven minutes, and the two tests that wait for her to be retaken failed.
 
@@ -78,6 +80,23 @@ The scene is changed, and no assertion is. **The Amethyst lies to the south of h
 The last of the three never failed, but it stands on the same scene, and so it was tried with them.
 
 For the first of them a scene was tried with the Amethyst half a mile to the south. It passed, and **it was thrown away, for it passed as well with the mend taken out:** she was retaken at 120 seconds, before he had made the private signal to her, and so he had nothing to forget.
+
+### One of package 128, found by the push check
+
+**The push check of the first hash named here (a36eaf47) was red, and rightly.** `tests/test_far_last_list.py` has the same scene in a test of its own, `test_a_cruiser_who_spoke_a_ship_or_gave_her_up_retakes_her_from_the_enemy`: a British brig taken by a French frigate who leaves the sea, and the Amethyst six tenths of a mile to the north. Both its cases failed. The file was not in the list of this commit's fast tests, which was drawn up by the names of the files and not by who takes a prize in them.
+
+The cause is that of the two above. Both ships sleep. On the trunk she is retaken at 180 seconds. Now she runs for Brest at 7.1 knots with the Amethyst after her at 7.0, and he has not come up with her in three hours.
+
+The scene is changed in the same way, and no assertion is: **the Amethyst lies half a mile to the south of her.** She is retaken at 180 seconds, as before. At six tenths of a mile to the south it is 1,020 seconds, for she puts about and runs north from him, and that was not used.
+
+**What it protects, it protects still:** that a change of hands makes a cruiser forget he had spoken the ship, or given up her chase. The two were taken out in turn, on 854cb795 with the old scene and on this commit with the new:
+
+| Taken out of the mend | The case | The old scene | The new |
+|---|---|---|---|
+| a ship spoken | spoken | caught: she is never retaken, and he goes on with his cruise | caught, the same |
+| a chase given up | given up | caught, the same | caught, the same |
+
+With either out, the other case passes, on both.
 
 ## 7. The tests of this commit
 
