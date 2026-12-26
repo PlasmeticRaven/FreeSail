@@ -105,3 +105,22 @@ All on a18f8ce5, which is the cure with the trunk of 23 December (edcc8e5c) merg
 - **"Made good since the departure", and her run since noon,** take in the whole of her sleep at her last logged speed: 24.6 miles after three hours asleep, on both trees, where she had logged half a mile (the second reader's finding, now carried fault 316). Her place, her doubt and her slate are right.
 - **Reefs.** A ship who went to sleep with her topsails reefed wakes with them reefed, though her far body has sailed "under plain sail" since (the same reader's, carried fault 317).
 - **An enemy woken again is now a better seaman.** The Renard in `encounter` and the Vengeur in `convoy-six` steer from where they are. In the one day sailed of each, the first is not taken and the second stays longer about the convoy. Whether that makes those two scenarios harder over many seeds was not measured.
+
+## 9. With a prize let go (carried fault 221), sailed together, 25 December
+
+The cure and the prize's way home were built on two branches and had never been sailed as one. A prize is let go for Falmouth five miles off the outer road, seed 7, wind of 13 knots; she is put to sleep and woken twice on her way in. "Out" is how far her account is from the truth in the first second awake, in miles; "ends" is how far from the outer road she lies at her anchor.
+
+| Begun, wind, minutes asleep each time | Without the cure: out | ends | With it: out | ends |
+|---|---|---|---|---|
+| 01:00, S, 25 | 2.5, 0.4 | 0.05 | 0.0, 0.0 | 0.04 |
+| 04:00, SSW, 20 | 2.1, 0.2 | **1.9** | 0.0, 0.0 | 0.1 |
+| 04:00, SSW, 35 | 3.8, 1.2 | 0.1 | 0.0, 0.0 | 0.1 |
+| 09:00, SE, 20 | 2.0, 1.6 | 0.3 | 0.0, 0.0 | 0.1 |
+| 13:00, SW, 15 | 1.5, 1.3 | 0.3 | 0.0, 0.0 | 0.1 |
+| 22:00, SW, 12 | 1.2, 1.2 | **1.3** | 0.0, 0.0 | 0.1 |
+| 22:00, WSW, 20 | 2.0, 0.2 | 0.1 | 0.0, 0.0 | 0.1 |
+| 14:00, WNW, 15 | 1.0, 1.3 | not in: beating, 3.3 off | 0.0, 0.0 | not in: beating, 3.2 off |
+
+**In two of the eight, without the cure, she anchors more than a mile short of the road, reckoning it reached.** With it she comes to the road in every run that comes in. None went aground. In the last row she has the wind nearly ahead and has gained nothing in three hours and a half, with the cure or without it; why was not looked into.
+
+"Without" is the prize joined with the trunk (1cc6bf09), "with" is the tree that is named. One seed, one port.
