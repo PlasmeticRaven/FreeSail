@@ -363,6 +363,7 @@ REACH: dict[str, str] = {
     "query.director_word": "record",
     "query.two_stories": "record",
     "query.seat_refused": "record",
+    "query.station_let_go": "record",
     "director.answer": "record",
     "director.answered": "record",
     "director.player": "record",
