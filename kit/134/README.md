@@ -36,6 +36,11 @@ The scripts only read a tree and print, or write a result beside themselves. The
 | `IN42.sh`, `cmp42.py` | The chart session's 42 captains bound in (its `kit/f352`), and their count old beside new. |
 | `D49n.sh TREE OUT PROCS [LIST]` | The shipped days by `day8c.py`. A day already written is not sailed again. |
 | `readcheck.py RUN_ID COLLECTED` | A push check read by the log of each of its three jobs: the counts added up against what is collected, any failure line, the skips by kind. |
+| `KT.sh TREE OUT` | The whole of the known truths with `--slow`: all but the pace truths four at a time, then those by themselves on a quiet machine. Before every naming, by the lead's rule of 26 December. |
+| `PACE.sh`, `pace_ab.py`, `pace_prof.py`, `who_musters.py` | The pace truths alone; two trees measured in turn; where the time goes; and what first musters a ship's people. |
+| `DLday.sh TREE OUT PROCS HOURS`, `daylog.py`, `daycmp.py OLD NEW [-v]` | The shipped days with their whole log kept, and two trees' days compared: the same to the bit or not, the first hour and line that part, where each hull ends, every grounding and every anchor. |
+| `mut374e.py` | The guard as it stands after the lead's must: 48 breakages. |
+| `side313.py`, `bound313.py`, `bound313b.py` | The frigate from the Downs to Spithead at eight seeds: on which side she passed the mark and what the standing order did; and where that order can hold. |
 | `F344b.sh` | Falmouth in thirteen winds and fourteen ports in four, with a port's figure and without. |
 | `mut395.py`, `mut404.py`, `mut404b.py`, `mut374b.py`, `mut221c.py`, `mutG.py`, `mutS.py`, `mutJ.py` | Each part of a mend taken out in turn. `mut75.py` does it for package 75's three, by the old scene and the new. |
 | `brest_probe.py`, `brest_long.py` | A brig asleep at Brest under a paused captain, woken: where he thinks he is, who marks the voyage ended, and what becomes of her when his station is let go. |
@@ -68,7 +73,8 @@ Each name ends with the commit it applies to.
 | `pilot_berth_and_fault347_on_bb1a8c82.patch` | Two commits: the pilot passes a danger at half a cable from where it would strike; he says which tide serves to go out. Goes on the reach. |
 | `fault287a_7030e9fe.patch` | The captain reads "the line crosses". Sailed worse than without it: 5 of 11 aground against 3. |
 | `errands_db92082d.patch` | The errands, waiting for the guards. |
-| `part1_344_on_374.patch` | Part (i) with its two readers' mends. Goes on the guard's 75929e35 (`claude/pkg-134-road374`). Not yet run there; `G344p.sh` is its gate. |
+| `fault313_the_must_on_6b11dff6.patch` | The one hash's must: the frigate's book and the merchant's pins. Kept here only till it is pushed on `claude/pkg-134-anchor`. |
+| `part1_344_on_374.patch` | Part (i) with its two readers' mends, on the guard's 803fc6a7. It goes on the guard's join with 404 as it is. `G344p.sh` is its gate. |
 
 No longer here, for they are on branches of their own: the reach (330, 354) on `claude/pkg-134-reach`; the prize, 313 and the one hash on `claude/pkg-134-anchor`; 395 with 404 on `claude/pkg-134-company395`; the guard of 374 with 413 on `claude/pkg-134-road374`.
 
