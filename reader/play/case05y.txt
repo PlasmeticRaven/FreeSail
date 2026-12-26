@@ -1,0 +1,23 @@
+#! --load /tmp/fs-h3-d.json
+## the save after the transfer, opened from its checkpoint: both decks, then burnt
+the people
+the prize
+the ship
+go to the boat
+come alongside the Fly
+tick 600
+who is aboard
+the prize crew
+go to the boat
+come aboard
+tick 600
+burn the Fly
+tick 60
+where is Mr Russell
+where is Mr Ward
+the people
+the ship
+send for Mr Russell
+tell Mr Russell to shorten sail
+send the boat ashore with Mr Russell
+you have the deck, Mr Russell

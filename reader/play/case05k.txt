@@ -1,0 +1,43 @@
+#! --scenario data/scenarios/prize-home.yaml
+## the transfer to its end: both hove to, men sent, read from both decks, saved
+tick 150
+the prize
+the people
+where is Mr Ward
+the prisoners
+heave to
+tick 780
+hail the Deux Frères: heave to
+tick 300
+the ship
+transfer Mr Russell and six hands to the Deux Frères
+tick 60
+the people
+where is Mr Russell
+the boat
+tick 1500
+the boat
+where is Mr Russell
+the people
+the ship
+the prize
+save /tmp/fs-h3-a.json
+go to the boat
+come alongside the Deux Frères
+tick 600
+where am I
+who is aboard
+the ship
+the prize crew
+the prisoners
+where is Mr Russell
+where is Mr Ward
+tell the captain to steer for Plymouth
+go to the boat
+come alongside
+tick 900
+where am I
+save /tmp/fs-h3-b.json
+captain: carry on
+tick 300
+the prize

@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/prize-home.yaml
+## the men told off at the first minute she can be reached: hailed to heave to at once
+tick 125
+hail the Deux Frères: heave to
+heave to
+tick 60
+the prize
+hail the Deux Frères: heave to
+tick 300
+the prize
+transfer Mr Russell and six hands to the Deux Frères
+tick 300
+the prize
+what is in sight
+transfer Mr Russell and six hands to the Deux Frères
+tick 240
+transfer Mr Russell and six hands to the Deux Frères
+the prize
+tick 300
+the prize

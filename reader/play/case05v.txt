@@ -1,0 +1,33 @@
+#! --scenario data/scenarios/tender.yaml
+## her anchored first; the transfer; both decks; saved and opened
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+hail the Fly: come to an anchor
+tick 240
+the prize
+transfer Mr Russell and six hands to the Fly
+tick 1400
+the boat
+the prize
+save /tmp/fs-h3-d.json
+go to the boat
+come alongside the Fly
+tick 600
+where am I
+who is aboard
+the ship
+the prize crew
+the prisoners
+where is Mr Russell
+transfer Mr Russell to the Amazon
+transfer Mr Russell and six hands to the Amazon
+go to the boat
+come aboard
+tick 600
+replay /tmp/fs-h3-d.json
+the people
+where is Mr Russell
+the prize

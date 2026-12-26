@@ -1,0 +1,14 @@
+#! --scenario data/scenarios/tender.yaml
+## no transfer: the prize burnt, the prisoners counted
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+burn the prize
+the prisoners
+the people
+the ship
+tick 600
+the prisoners
+the prize

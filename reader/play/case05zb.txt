@@ -1,0 +1,13 @@
+#! --scenario data/scenarios/prize-home.yaml --follow
+## the same night, then her own deck
+tick 46000
+the prize
+follow "Deux Frères"
+the ship
+the port
+the anchor
+the sails
+the speed
+where am I
+the prisoners
+the prize crew

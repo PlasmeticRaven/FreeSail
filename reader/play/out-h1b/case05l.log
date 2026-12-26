@@ -1,0 +1,1682 @@
+Scenario: The prize's passage home, off the Lizard for Falmouth (data/scenarios/prize-home.yaml).
+She starts at 49° 42' N, 5° 24' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with a sextant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Deux Frères of france at {'lat_deg': 49.696, 'lon_deg': -5.396}, bound for Brest.
+World orders by time: 1.
+  06-12T10:02  ship "Deux Frères": a prize of the Amazon
+  The far-detail guard: Deux Frères (bound for Brest) her plan crosses the land on the leg to Brest at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Prosperous (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Speedwell (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Hope (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Betsey (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Union (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Nancy (bound for Falmouth) her plan crosses the land on the leg to Falmouth at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  The far-detail guard: Brave (in ordinary at Brest) her plan crosses the land on the leg to Brest at far detail, where no ship takes the ground; give her a way by marks, or a captain (intent:).
+  Forenoon watch, 4 bells (10:00)  The director's station is bound (nobody named).
+* Forenoon watch, 4 bells (10:00)  The prize's passage home, off the Lizard for Falmouth. Wind SW, 15 knots, a moderate breeze. Heading NNE (20°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing SE by S, distant three cables.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  Rill Point bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing NNE, distant six leagues.
+* Forenoon watch, 4 bells (10:00)  Cadgwith Cove bearing NNE, distant five leagues.
+* Forenoon watch, 4 bells (10:00)  Mullion Island bearing N by E, distant six leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## nothing touched: does the prize keep company, and come in
+
+>>> tick 900
+tick 900
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:00)  Leeway 16° to starboard.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; French colours, the tricolour.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Leeway 10° to starboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+* Forenoon watch (10:02)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:02)  Shorten sail: Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled.
+* Forenoon watch (10:02)  The merchant brig shifts her colours: British colours, the red ensign over france.
+* Forenoon watch (10:02)  Belayed setting the fore topgallant (the fore topgallant left furled), setting the main topgallant (the main topgallant left furled) and setting the mizzen topgallant (the mizzen topgallant left furled).
+  Forenoon watch (10:02)  Shortening sail: some of it waits its turn, behind 'set the fore topsail', 'set the main topsail' and 'set the mizzen topsail', which the hands are still at.
+  Forenoon watch (10:02)  Leeway 5° to starboard.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+  Forenoon watch (10:03)  Leeway 2° to starboard.
+* Forenoon watch (10:04)  Set the main topsail.
+* Forenoon watch (10:04)  Set the mizzen topsail.
+* Forenoon watch (10:04)  All hands! (to reef the main topsail)
+  Forenoon watch (10:04)  All hands reef the main topsail.
+  Forenoon watch (10:04)  All hands reef the mizzen topsail.
+  Forenoon watch (10:05)  The glass on the merchant brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter.
+  Forenoon watch (10:05)  The book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten sail for weather, the pilot boards, the pilot put off, the pilot off, under way again, a sail on passage, the lead in pilot water, the anchorage.
+* Forenoon watch (10:05)  Captain Bowen: on passage (bound for Falmouth); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten sail for weather, the pilot boards, the pilot put off, the pilot off, under way again, a sail on passage, the lead in pilot water, the anchorage.
+* Forenoon watch (10:05)  Captain Bowen's plan for bound for Falmouth: 49 52 N 5 06 W; 50 00 N 4 57 W; Falmouth outer road; Carrick Road.
+* Forenoon watch (10:05)  By the captain, on passage: shaping a course for 49 52 n 5 06 w.
+  Forenoon watch (10:05)  Shaped a course for 49° 52' N, 5° 06' W: NE by account, 15 miles. Allowing the ebb, a knot and a half to the SW, steer NE to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. Helm ordered: steer NE (48°).
+  Forenoon watch (10:05)  Leeway 1° to starboard.
+  Forenoon watch (10:05)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:05)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+* Forenoon watch (10:05)  Set the fore topsail.
+  Forenoon watch (10:05)  All hands reef the fore topsail.
+  Forenoon watch (10:05)  All hands on deck.
+* Forenoon watch (10:05)  Set the spanker.
+  Forenoon watch (10:06)  Pendennis castle bearing NNE, distant nine leagues.
+  Forenoon watch (10:06)  Leeway 1° to larboard.
+  Forenoon watch (10:06)  Steady on NE (48°).
+* Forenoon watch (10:06)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (10:06)  Braced twelve yards to the wind, 177° right astern; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (10:06)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:07)  Leeway nil.
+* Forenoon watch (10:07)  Braced twelve yards to the wind; 0° from square.
+* Forenoon watch (10:08)  A merchant brig, deep laden is within hail, standing to the northward (N by E), under plain sail; British colours, the red ensign over france.
+  Forenoon watch (10:08)  Laid out and passed the earings of the main topsail.
+  Forenoon watch (10:08)  Laid out and passed the earings of the mizzen topsail.
+  Forenoon watch (10:09)  Laid out and passed the earings of the fore topsail.
+  Forenoon watch (10:10)  Standing order 'the lead in pilot water' every 5 minutes: not carried out; the distance to carrick road is 31 miles by account, not under 6 miles.
+* Forenoon watch (10:10)  Reefed the main topsail; now set, 1 reef.
+* Forenoon watch (10:10)  Reefed the mizzen topsail; now set, 1 reef.
+* Forenoon watch (10:11)  Reefed the fore topsail; now set, 1 reef.
+  Forenoon watch (10:11)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:13)  The glass on the merchant brig right astern: under way, running before it; bracing the main yard.
+Advanced 900 ticks to Forenoon watch (10:15).
+
+>>> the prize
+the prize
+  Forenoon watch (10:15)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SW, 0.4 miles.
+
+>>> tick 900
+tick 900
+  Forenoon watch (10:18)  Coverack bearing NE by N, distant seven leagues.
+* Forenoon watch (10:22)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:22)  Shorten sail: All hands reef the fore topsail. All hands reef the main topsail. All hands reef the mizzen topsail. All hands reef the foresail. Not hands enough on deck to reef the mainsail; the watch is reefing the fore topsail, the main topsail and the mizzen topsail and at other work. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled; the mizzen topgallant is already furled.
+* Forenoon watch (10:22)  All hands! (to reef the fore topsail)
+  Forenoon watch (10:22)  All hands reef the fore topsail.
+  Forenoon watch (10:22)  All hands reef the main topsail.
+  Forenoon watch (10:22)  All hands reef the mizzen topsail.
+  Forenoon watch (10:22)  Only six hands to the foresail; the rest are reefing the fore topsail, the main topsail and the mizzen topsail.
+  Forenoon watch (10:22)  All hands reef the foresail.
+* Forenoon watch (10:22)  Not hands enough on deck to reef the mainsail; the watch is reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:22)  Only one hand to the mainsail; the rest are reefing the fore topsail, the main topsail and the mizzen topsail and at other work.
+  Forenoon watch (10:22)  All hands reef the mainsail.
+  Forenoon watch (10:23)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:23)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:23)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:23)  All hands on deck.
+  Forenoon watch (10:23)  Settled the foresail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:26)  Laid out and passed the earings of the fore topsail.
+  Forenoon watch (10:26)  Laid out and passed the earings of the main topsail.
+  Forenoon watch (10:26)  Laid out and passed the earings of the mizzen topsail.
+  Forenoon watch (10:26)  Settled the mainsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:26)  Laid out and passed the earings of the foresail.
+* Forenoon watch (10:26)  Reefed the foresail; now set, 1 reef.
+  Forenoon watch (10:28)  Rosemullion Head bearing NNE, distant eleven leagues.
+* Forenoon watch (10:28)  Reefed the fore topsail; now set, 2 reefs.
+* Forenoon watch (10:28)  Reefed the main topsail; now set, 2 reefs.
+* Forenoon watch (10:28)  Reefed the mizzen topsail; now set, 2 reefs.
+  Forenoon watch (10:29)  Laid out and passed the earings of the mainsail.
+* Forenoon watch (10:29)  Reefed the mainsail; now set, 1 reef.
+  Forenoon watch (10:29)  Piped down; the starboard watch has the deck.
+  Forenoon watch, 5 bells (10:30)  The glass on the merchant brig right astern: under way, running before it, making sail, making sail.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 900 ticks to Forenoon watch, 5 bells (10:30).
+
+>>> the prize
+the prize
+  Forenoon watch, 5 bells (10:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SW, 0.5 miles.
+
+>>> tick 1800
+tick 1800
+  Forenoon watch (10:35)  By standing order 'tend the sheets': trimming the sheets.
+  Forenoon watch (10:35)  The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (10:35)  By standing order 'bearings': taking a bearing of the land.
+  Forenoon watch (10:35)  The Lizard bore NNE, five leagues by estimation: the account moved seven cables to the W by S.
+  Forenoon watch (10:35)  By standing order 'bearings': taking a fix.
+  Forenoon watch (10:35)  Fixed by cross bearings: Mullion Island N by E, the Land's End NW by N, Coverack NE by N; the lines met within a mile and a half. The account moved five cables to the N by E: 49° 44' N, 5° 23' W by the fix, good to a mile along the shore and eight cables off it.
+  Forenoon watch (10:37)  Nare Point bearing NNE, distant eight leagues.
+  Forenoon watch (10:40)  The Nare Head bearing NE by N, distant twelve leagues.
+* Forenoon watch (10:41)  By standing order 'trim on a shift': trimming sails.
+  Forenoon watch (10:41)  Braced twelve yards to the wind, 167° astern, a little on the starboard quarter; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+* Forenoon watch (10:42)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (10:42)  Shorten sail: All hands reef the fore topsail. All hands reef the main topsail. Shortening sail: not hands enough for all at once; the watch takes the sails in turn. Hands to the mainsail clewlines and buntlines. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled; the mizzen topgallant is already furled.
+* Forenoon watch (10:42)  All hands! (to reef the fore topsail)
+  Forenoon watch (10:42)  All hands reef the fore topsail.
+  Forenoon watch (10:42)  Only 26 hands to the main topsail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:42)  All hands reef the main topsail.
+* Forenoon watch (10:42)  Shortening sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:42)  Hands to the mainsail clewlines and buntlines.
+  Forenoon watch (10:42)  Hands to the spanker brails and halyards.
+  Forenoon watch (10:42)  Only four hands to the mizzen topsail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+  Forenoon watch (10:42)  All hands reef the mizzen topsail.
+* Forenoon watch (10:42)  Braced twelve yards to the wind; 0° from square.
+  Forenoon watch (10:43)  Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:43)  Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:43)  Settled the mizzen topsail halyards and clewed down; hauled out the reef tackles.
+  Forenoon watch (10:43)  All hands on deck.
+  Forenoon watch (10:44)  Clewed up the mainsail.
+* Forenoon watch (10:44)  Took in the mainsail; hanging in the gear.
+* Forenoon watch (10:45)  Took in the spanker.
+  Forenoon watch (10:46)  Laid out and passed the earings of the fore topsail.
+  Forenoon watch (10:46)  Laid out and passed the earings of the main topsail.
+  Forenoon watch (10:46)  Laid out and passed the earings of the mizzen topsail.
+  Forenoon watch (10:47)  A gust: 18 knots, the mean 16.
+* Forenoon watch (10:48)  Reefed the fore topsail; now set, 3 reefs.
+* Forenoon watch (10:48)  Reefed the main topsail; now set, 3 reefs.
+* Forenoon watch (10:48)  Reefed the mizzen topsail; now set, 3 reefs.
+  Forenoon watch (10:48)  Piped down; the starboard watch has the deck.
+  Forenoon watch (10:49)  Porthleven bearing N, distant six leagues.
+  Forenoon watch (10:52)  A gust: 20 knots, the mean 16.
+  Forenoon watch (10:56)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind on the quarter, making sail, making sail.
+  Forenoon watch, 6 bells (11:00)  The Deadman bearing NE by N, distant 14 leagues.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 1800 ticks to Forenoon watch, 6 bells (11:00).
+
+>>> the prize
+the prize
+  Forenoon watch, 6 bells (11:00)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SSW, 0.7 miles.
+
+>>> tick 3600
+tick 3600
+  Forenoon watch (11:00)  Hove the log: five knots and a half.
+* Forenoon watch (11:01)  By standing order 'trim on a shift': trimming sails.
+  Forenoon watch (11:01)  Braced twelve yards to the wind, 178° right astern; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (11:02)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+* Forenoon watch (11:02)  Braced twelve yards to the wind; 0° from square.
+  Forenoon watch (11:03)  The glass on the merchant brig on the starboard quarter: under way, running before it, making sail, making sail.
+  Forenoon watch (11:05)  By standing order 'the leg': shaping a course for 49 52 n 5 06 w.
+  Forenoon watch (11:05)  Shaped a course for 49° 52' N, 5° 06' W: NE by E by account, 11 miles. Allowing the ebb, a knot and a quarter to the SW, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. Helm ordered: steer NE by E (53°).
+  Forenoon watch (11:05)  By standing order 'tend the sheets': trimming the sheets.
+  Forenoon watch (11:05)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (11:05)  By standing order 'bearings': taking a bearing of the land.
+  Forenoon watch (11:05)  The Lizard bore NNE, five leagues by estimation: the account moved a cable to the E by N.
+  Forenoon watch (11:05)  By standing order 'bearings': taking a fix.
+  Forenoon watch (11:05)  Fixed by cross bearings: Mullion Island N by E, the Land's End NW by N, Manacle Point NE by N; the lines met within nine cables. The account moved eight cables to the SSW: 49° 44' N, 5° 21' W by the fix, good to a mile along the shore and eight cables off it.
+* Forenoon watch (11:05)  By the captain, on passage: heaving to (to bring her to for a cast of the deep-sea lead).
+  Forenoon watch (11:05)  Hauled up the courses.
+  Forenoon watch (11:05)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (11:05)  Hands to the after braces; heave to.
+  Forenoon watch (11:05)  Leeway 1° to larboard.
+  Forenoon watch (11:06)  Leeway 10° to larboard.
+  Forenoon watch (11:07)  Leeway 12° to larboard.
+  Forenoon watch (11:08)  Leeway 10° to larboard.
+  Forenoon watch (11:09)  Leeway 12° to larboard.
+* Forenoon watch (11:09)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+* Forenoon watch (11:10)  By the captain, on passage: heaving the deep sea lead (brought to for a cast).
+  Forenoon watch (11:10)  Pass the deep-sea line forward; hands to the spritsail yard and the chains.
+  Forenoon watch (11:10)  Leeway 13° to larboard.
+  Forenoon watch (11:19)  The glass on the merchant brig on the larboard quarter: under way, running before it.
+* Forenoon watch (11:20)  By the captain, on passage: filling away (the cast had).
+  Forenoon watch (11:20)  'Fill away' will follow 'heave the deep-sea lead', which the hands are still at.
+  Forenoon watch (11:22)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; she has fallen off, her head six points from the wind, forereaching at two knots: out of her lie; 'set the foresail' and then 'fill away' fills her, and she stands on.
+  Forenoon watch (11:23)  Leeway 14° to larboard.
+  Forenoon watch (11:24)  The glass on the brig on the larboard quarter: wearing.
+  Forenoon watch (11:27)  Hauled aft the head sheets; kept the helm a-lee to let her fall off.
+  Forenoon watch (11:27)  Fill away; man the after braces.
+* Forenoon watch (11:27)  Forty-seven fathoms; fine grey sand with black specks. The account kept.
+  Forenoon watch (11:27)  Standing order 'the anchorage' at a sounding: not carried out; the distance to carrick road is 28 miles by account, not under 1.8 miles.
+  Forenoon watch (11:27)  Braced the main topsail full.
+  Forenoon watch (11:27)  Leeway 13° to larboard.
+* Forenoon watch (11:28)  Filled away on the starboard tack; braced full and steering SSE (157°).
+* Forenoon watch (11:28)  By standing order 'under way again': setting plain sail.
+  Forenoon watch (11:28)  Man the foresail sheets; let go the clewlines and buntlines.
+  Forenoon watch (11:28)  Man the mainsail sheets; let go the clewlines and buntlines.
+  Forenoon watch (11:28)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (11:28)  Hands aloft to loose the main topgallant.
+  Forenoon watch (11:28)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (11:28)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (11:28)  A gust: 19 knots, the mean 15.
+  Forenoon watch (11:28)  Leeway 9° to larboard.
+  Forenoon watch (11:28)  Let go the foresail clewlines and buntlines.
+  Forenoon watch (11:28)  Let go the mainsail clewlines and buntlines.
+  Forenoon watch (11:28)  Let go the brails of the spanker.
+  Forenoon watch (11:29)  The glass on the merchant brig abeam to larboard: under way on the starboard tack, with the wind abeam.
+* Forenoon watch (11:29)  By the captain, on passage: shaping a course for 49 52 n 5 06 w.
+  Forenoon watch (11:29)  Shaped a course for 49° 52' N, 5° 06' W: NE by account, 12 miles. Allowing the ebb, a knot to the SW, steer NE to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. Helm ordered: steer NE (48°).
+  Forenoon watch (11:29)  Leeway nil.
+  Forenoon watch (11:29)  Laid aloft and loosed the main topgallant.
+  Forenoon watch (11:29)  Laid aloft and loosed the mizzen topgallant.
+  Forenoon watch, 7 bells (11:30)  7 bells.
+  Forenoon watch (11:30)  Laid aloft and loosed the fore topgallant.
+  Forenoon watch (11:30)  Leeway 4° to starboard.
+* Forenoon watch (11:30)  Set the foresail.
+* Forenoon watch (11:30)  Set the mainsail.
+* Forenoon watch (11:31)  Deux Frères is a straggler: a mile and a half out of her station in Amazon's company.
+  Forenoon watch (11:31)  Leeway nil.
+* Forenoon watch (11:32)  Set the spanker.
+  Forenoon watch (11:32)  Leeway 2° to larboard.
+* Forenoon watch (11:32)  Set the main topgallant.
+* Forenoon watch (11:32)  Set the mizzen topgallant.
+  Forenoon watch (11:33)  Steady on NE (48°).
+* Forenoon watch (11:33)  By standing order 'trim to the course': trimming sails.
+  Forenoon watch (11:33)  Braced twelve yards to the wind, 176° right astern; trimming the sheets of the fore topmast staysail and the jib; the sheet of the spanker stands as trimmed.
+  Forenoon watch (11:33)  Man the fore topmast staysail sheet.
+  Forenoon watch (11:33)  Man the jib sheet.
+  Forenoon watch (11:33)  Leeway 3° to larboard.
+  Forenoon watch (11:34)  The glass on the merchant brig right ahead: under way on the starboard tack, with the wind abeam, shortening sail.
+* Forenoon watch (11:34)  Set the fore topgallant.
+* Forenoon watch (11:34)  Braced twelve yards to the wind; 0° from square.
+  Forenoon watch (11:34)  Leeway nil.
+  Forenoon watch (11:35)  By standing order 'tend the sheets': trimming the sheets.
+  Forenoon watch (11:35)  The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Forenoon watch (11:35)  By standing order 'bearings': taking a bearing of the land.
+  Forenoon watch (11:35)  The Lizard bore NNE, five leagues by estimation: the account moved five cables to the W by S.
+  Forenoon watch (11:35)  By standing order 'bearings': taking a fix.
+  Forenoon watch (11:35)  Fixed by cross bearings: Mullion Island N by E, the Land's End NW by N, Manacle Point NE by N; the lines met in a point. 49° 44' N, 5° 20' W by the fix, good to a mile along the shore and eight cables off it, the fix the poorer figure; the account kept, within five cables of it.
+  Forenoon watch (11:35)  Trimmed the sheets of the fore topmast staysail and the jib; 60° off the centreline.
+  Forenoon watch (11:39)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, with the wind abeam.
+  Forenoon watch (11:44)  The glass on the brig abeam to starboard: under way on the starboard tack, with the wind abeam, shortening sail.
+  Forenoon watch (11:48)  A gust: 16 knots, the mean 13.
+* Forenoon watch (11:50)  By the captain, on passage: shortening sail (the squadron's book).
+  Forenoon watch (11:50)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. Hands to the mizzen topgallant clewlines and buntlines. Hands to the mainsail clewlines and buntlines. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'reef the topsails, one reef': Nothing done: the fore topsail is already close reefed (3 reefs in); the main topsail is already close reefed (3 reefs in); the mizzen topsail is already close reefed (3 reefs in).
+  Forenoon watch (11:50)  Hands to the fore topgallant clewlines and buntlines.
+  Forenoon watch (11:50)  Hands to the main topgallant clewlines and buntlines.
+  Forenoon watch (11:50)  Hands to the mizzen topgallant clewlines and buntlines.
+  Forenoon watch (11:50)  Hands to the mainsail clewlines and buntlines.
+  Forenoon watch (11:50)  Hands to the spanker brails and halyards.
+  Forenoon watch (11:51)  Clewed up the mainsail.
+* Forenoon watch (11:51)  Took in the mainsail; hanging in the gear.
+  Forenoon watch (11:51)  Clewed up the fore topgallant.
+  Forenoon watch (11:51)  Clewed up the main topgallant.
+  Forenoon watch (11:51)  Clewed up the mizzen topgallant.
+* Forenoon watch (11:51)  Took in the spanker.
+* Forenoon watch (11:52)  Took in the fore topgallant; hanging in the gear.
+* Forenoon watch (11:52)  Took in the main topgallant; hanging in the gear.
+* Forenoon watch (11:52)  Took in the mizzen topgallant; hanging in the gear.
+  Forenoon watch (11:52)  A gust: 16 knots, the mean 13.
+  Forenoon watch (11:54)  Lowland Point bearing NNE, distant four leagues.
+  Forenoon watch (11:59)  A gust: 16 knots, the mean 13.
+* Afternoon watch, 8 bells (12:00)  Noon. Latitude by observation 49° 48' N; the reckoning was 49° 45' N: the account moved a mile to the NE by N. Course made good since the departure NE, 8 miles. Longitude by account 5° 17' W. The day's work carried the master's tide by the directions and the epitome.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch, 8 bells (12:00)  8 bells.
+  Afternoon watch, 8 bells (12:00)  Standing order 'the lead in pilot water' every 5 minutes: not carried out; the distance to carrick road is 26 miles by account, not under 6 miles.
+Advanced 3600 ticks to Afternoon watch, 8 bells (12:00).
+
+>>> the prize
+the prize
+  Afternoon watch, 8 bells (12:00)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SSE, 3.9 miles.
+
+>>> tick 3600
+tick 3600
+  Afternoon watch (12:00)  Hove the log: five knots.
+  Afternoon watch (12:05)  By standing order 'the leg': shaping a course for 49 52 n 5 06 w.
+  Afternoon watch (12:05)  Shaped a course for 49° 52' N, 5° 06' W: NE by E by account, 9 miles. Allowing the ebb, three quarters of a knot to the SW, steer NE to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. Helm ordered: steer NE (50°).
+  Afternoon watch (12:05)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (12:05)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (12:05)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (12:05)  The Lizard bore N by E, four leagues by estimation: the account moved three cables to the WSW.
+  Afternoon watch (12:05)  By standing order 'bearings': taking a fix.
+  Afternoon watch (12:05)  Fixed by cross bearings: Mullion Island N by E, the Land's End NW, Black Head NE by N; the lines met within seven cables. The account moved two cables to the W: 49° 46' N, 5° 18' W by the fix, good to nine cables along the shore and seven cables off it.
+  Afternoon watch (12:05)  Steady on NE (50°).
+* Afternoon watch (12:05)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (12:05)  Braced twelve yards to the wind, 175° right astern; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (12:06)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (12:10)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (12:16)  A gust: 16 knots, the mean 13.
+  Afternoon watch (12:19)  By the master's reckoning she is in the waters off the Lizard: allowing the ebb, two knots and a half to the W.
+  Afternoon watch (12:21)  Pendennis Point bearing NNE, distant seven leagues.
+  Afternoon watch (12:22)  Falmouth church bearing NNE, distant seven leagues.
+  Afternoon watch (12:24)  A gust: 18 knots, the mean 15.
+  Afternoon watch (12:27)  St Agnes Head bearing N, distant twelve leagues.
+  Afternoon watch (12:29)  A gust: 20 knots, the mean 16.
+  Afternoon watch, 1 bell (12:30)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch, 1 bell (12:30)  Mr Harvey came on deck, the day's work done.
+  Afternoon watch, 1 bell (12:30)  1 bell.
+  Afternoon watch (12:32)  A gust: 21 knots, the mean 16.
+  Afternoon watch (12:34)  The glass on the brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter.
+  Afternoon watch (12:35)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (12:35)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (12:35)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (12:35)  The Lizard bore N by E, four leagues by estimation: the account kept.
+  Afternoon watch (12:35)  By standing order 'bearings': taking a fix.
+  Afternoon watch (12:35)  Fixed by cross bearings: Rill Point N, Lowland Point NE by N, Porthleven N by W; the lines met within three cables. The account moved two cables to the NW by N: 49° 49' N, 5° 16' W by the fix, good to six cables along the shore and nine cables off it.
+* Afternoon watch (12:35)  By the captain, on passage: shaping a course for 49 52 n 5 06 w (the stream changed since the leg was laid: half a knot to the westward now).
+  Afternoon watch (12:35)  Shaped a course for 49° 52' N, 5° 06' W: NE by E by account, 7 miles. Allowing the ebb, half a knot to the W, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. Helm ordered: steer NE by E (59°).
+  Afternoon watch (12:35)  Leeway 1° to larboard.
+  Afternoon watch (12:36)  Steady on NE by E (59°).
+* Afternoon watch (12:36)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (12:36)  Braced twelve yards to the wind, 166° astern, a little on the starboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (12:37)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (12:39)  Falmouth bearing NNE, distant eight leagues.
+  Afternoon watch (12:39)  The glass on the brig on the starboard quarter: under way, running before it.
+  Afternoon watch (12:41)  Helford river bearing N by E, distant six leagues.
+  Afternoon watch (12:43)  A gust: 18 knots, the mean 15.
+  Afternoon watch (12:50)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (12:52)  St Anthony's Head bearing NNE, distant nine leagues.
+  Afternoon watch (12:52)  St Mawes castle bearing NNE, distant nine leagues.
+  Afternoon watch (12:54)  By the master's tide the flood makes: allowing two knots and a half to the E.
+* Afternoon watch (12:54)  By the captain, on passage: shaping a course for 49 52 n 5 06 w (the tide has turned, the flood making).
+  Afternoon watch (12:54)  Shaped a course for 49° 52' N, 5° 06' W: NE by E by account, 5 miles. Helm ordered: steer NE by E (55°).
+  Afternoon watch (12:54)  Leeway nil.
+  Afternoon watch (12:54)  Steady on NE by E (55°).
+* Afternoon watch (12:54)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (12:54)  Braced twelve yards to the wind, 166° astern, a little on the starboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (12:55)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (12:57)  A gust: 18 knots, the mean 15.
+  Afternoon watch, 2 bells (13:00)  2 bells.
+  Afternoon watch, 2 bells (13:00)  Standing order 'the morning sight': order not carried out ('take a sight for the longitude'): No sight for the longitude: there is no chronometer aboard; the longitude is by account and by lunar.
+Advanced 3600 ticks to Afternoon watch, 2 bells (13:00).
+
+>>> the prize
+the prize
+  Afternoon watch, 2 bells (13:00)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SW by W, 1.1 miles.
+
+>>> tick 5400
+tick 5400
+  Afternoon watch (13:00)  Hove the log: five knots and a quarter.
+  Afternoon watch (13:00)  A gust: 18 knots, the mean 15.
+  Afternoon watch (13:05)  By standing order 'the leg': shaping a course for 49 52 n 5 06 w.
+  Afternoon watch (13:05)  Shaped a course for 49° 52' N, 5° 06' W: NE by E by account, 4 miles. Allowing the flood, a quarter of a knot to the E, steer NE by E to make it good; the allowance holds till the tide turns, about a quarter past seven in the evening. Helm ordered: steer NE by E (54°).
+  Afternoon watch (13:05)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (13:05)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (13:05)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (13:05)  The Lizard bore N, three leagues by estimation: the account moved a mile to the W.
+  Afternoon watch (13:05)  By standing order 'bearings': taking a fix.
+  Afternoon watch (13:05)  Fixed by cross bearings: Rill Point N by W, Lowland Point NNE, Mullion Island N by W; the lines met within eight cables. The account moved a cable to the ESE: 49° 49' N, 5° 13' W by the fix, good to six cables along the shore and nine cables off it.
+  Afternoon watch (13:05)  Steady on NE by E (54°).
+* Afternoon watch (13:05)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (13:05)  Braced twelve yards to the wind, 169° astern, a little on the starboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (13:06)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (13:10)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (13:11)  Deux Frères has regained her station in Amazon's company.
+  Afternoon watch (13:16)  A gust: 16 knots, the mean 12.
+* Afternoon watch (13:18)  A merchant brig, deep laden is within hail, standing to the north-eastward (NE by E), under reefed topsails; British colours, the red ensign over france.
+  Afternoon watch (13:19)  Trefusis Point bearing N by E, distant ten leagues.
+* Afternoon watch (13:21)  By the captain, on passage: setting plain sail (the squadron's book).
+  Afternoon watch (13:21)  Man the mainsail sheets; let go the clewlines and buntlines.
+  Afternoon watch (13:21)  Man the fore topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (13:21)  Man the main topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (13:21)  Man the mizzen topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (13:21)  Hands to the spanker halyards and outhaul.
+  Afternoon watch (13:21)  Let go the brails of the spanker.
+  Afternoon watch (13:21)  Let go the mizzen topgallant clewlines and buntlines.
+  Afternoon watch (13:21)  Let go the mainsail clewlines and buntlines.
+  Afternoon watch (13:21)  Let go the fore topgallant clewlines and buntlines.
+  Afternoon watch (13:21)  Let go the main topgallant clewlines and buntlines.
+* Afternoon watch (13:23)  Set the mainsail.
+* Afternoon watch (13:23)  Set the spanker.
+* Afternoon watch (13:24)  Set the mizzen topgallant.
+* Afternoon watch (13:24)  Set the fore topgallant.
+* Afternoon watch (13:24)  Set the main topgallant.
+  Afternoon watch (13:28)  The glass on the merchant brig right astern: under way, running before it, shortening sail, taking in sail, hands aloft reefing; taking in the fore topgallant; reefing the fore topsail.
+  Afternoon watch (13:28)  A gust: 17 knots, the mean 14.
+  Afternoon watch, 3 bells (13:30)  3 bells.
+  Afternoon watch (13:33)  The glass on the merchant brig on the starboard quarter: under way, running before it, shortening sail, hands aloft reefing; reefing the fore topsail.
+  Afternoon watch (13:33)  A gust: 18 knots, the mean 15.
+  Afternoon watch (13:35)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (13:35)  The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (13:35)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (13:35)  The Lizard bore N by W, three leagues by estimation: the account moved eight cables to the W.
+  Afternoon watch (13:35)  By standing order 'bearings': taking a fix.
+  Afternoon watch (13:35)  Fixed by cross bearings: Rill Point N by W, Lowland Point NNE, Mullion Island N by W; the lines met within four cables. The account moved two cables to the SW: 49° 51' N, 5° 11' W by the fix, good to five cables along the shore and seven cables off it.
+* Afternoon watch (13:35)  By the captain, on passage: shaping a course for 49 52 n 5 06 w (the stream changed since the leg was laid: three quarters of a knot to the eastward now).
+  Afternoon watch (13:35)  Shaped a course for 49° 52' N, 5° 06' W: ENE by account, 3 miles. Allowing the flood, three quarters of a knot to the E, steer ENE to make it good; the allowance holds till the tide turns, about a quarter past seven in the evening. Helm ordered: steer ENE (64°).
+  Afternoon watch (13:35)  Leeway 1° to larboard.
+  Afternoon watch (13:35)  Steady on ENE (64°).
+* Afternoon watch (13:35)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (13:35)  Braced twelve yards to the wind, 157° on the starboard quarter, abaft the beam; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (13:36)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (13:46)  By the master's tide the ebb makes: allowing two knots and a half to the W.
+* Afternoon watch (13:46)  By the captain, on passage: shaping a course for 49 52 n 5 06 w (the tide has turned, the ebb making).
+  Afternoon watch (13:46)  Shaped a course for 49° 52' N, 5° 06' W: ENE by account, 2 miles. Allowing the ebb, a knot to the W, steer ENE to make it good; the allowance holds till the tide turns, about half past two in the afternoon. Helm ordered: steer ENE (73°).
+  Afternoon watch (13:46)  Leeway 2° to larboard.
+  Afternoon watch (13:46)  Steady on ENE (73°).
+* Afternoon watch (13:46)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (13:46)  Braced twelve yards to the wind, 141° on the starboard quarter, abaft the beam; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (13:47)  Leeway nil.
+* Afternoon watch (13:47)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (13:49)  The glass on the merchant brig abeam to larboard: under way on the starboard tack, with the wind abeam, shortening sail, hands aloft reefing; reefing the mainsail.
+* Afternoon watch (13:49)  By the captain, on passage: shaping a course for 50 00 n 4 57 w.
+  Afternoon watch (13:49)  Shaped a course for 50° 00' N, 4° 57' W: NE by account, 12 miles. Allowing the ebb, three quarters of a knot to the W, steer NE to make it good; the allowance holds till the tide turns, about half past two in the afternoon. Helm ordered: steer NE (48°).
+  Afternoon watch (13:49)  Leeway 1° to starboard.
+  Afternoon watch (13:50)  Steady on NE (48°).
+* Afternoon watch (13:50)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (13:50)  Braced twelve yards to the wind, 177° right astern; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (13:51)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (13:51)  Leeway nil.
+  Afternoon watch (13:54)  Standing order 'the lead in pilot water' every 5 minutes: not carried out; the distance to carrick road is 19 miles by account, not under 6 miles.
+* Afternoon watch (13:55)  By the captain, on passage: shortening sail (the squadron's book).
+  Afternoon watch (13:55)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. Hands to the mizzen topgallant clewlines and buntlines. Hands to the mainsail clewlines and buntlines. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'reef the topsails, one reef': Nothing done: the fore topsail is already close reefed (3 reefs in); the main topsail is already close reefed (3 reefs in); the mizzen topsail is already close reefed (3 reefs in).
+  Afternoon watch (13:55)  Hands to the fore topgallant clewlines and buntlines.
+  Afternoon watch (13:55)  Hands to the main topgallant clewlines and buntlines.
+  Afternoon watch (13:55)  Hands to the mizzen topgallant clewlines and buntlines.
+  Afternoon watch (13:55)  Hands to the mainsail clewlines and buntlines.
+  Afternoon watch (13:55)  Hands to the spanker brails and halyards.
+  Afternoon watch (13:56)  Clewed up the mainsail.
+* Afternoon watch (13:56)  Took in the mainsail; hanging in the gear.
+  Afternoon watch (13:56)  Clewed up the fore topgallant.
+  Afternoon watch (13:56)  Clewed up the main topgallant.
+  Afternoon watch (13:56)  Clewed up the mizzen topgallant.
+* Afternoon watch (13:56)  Took in the spanker.
+* Afternoon watch (13:57)  Took in the fore topgallant; hanging in the gear.
+* Afternoon watch (13:57)  Took in the main topgallant; hanging in the gear.
+* Afternoon watch (13:57)  Took in the mizzen topgallant; hanging in the gear.
+  Afternoon watch (13:57)  A gust: 19 knots, the mean 15.
+  Afternoon watch, 4 bells (14:00)  4 bells.
+  Afternoon watch (14:00)  Hove the log: five knots and a quarter.
+  Afternoon watch (14:02)  Mylor Point bearing N by E, distant six leagues.
+  Afternoon watch (14:04)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, shortening sail.
+  Afternoon watch (14:07)  A gust: 18 knots, the mean 14.
+  Afternoon watch (14:09)  The glass on the brig on the starboard quarter: under way on the starboard tack, with the wind abeam.
+* Afternoon watch (14:09)  By standing order 'trim on a shift': trimming sails.
+  Afternoon watch (14:09)  Braced twelve yards to the wind, 162° on the starboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (14:10)  Braced twelve yards to the wind; 0° from square.
+* Afternoon watch (14:13)  Deux Frères is a straggler: two miles out of her station in Amazon's company.
+  Afternoon watch (14:15)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (14:19)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (14:19)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (14:19)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (14:19)  The Beast bore NNW, three leagues by estimation: the account moved eight cables to the SW by W.
+  Afternoon watch (14:19)  By standing order 'bearings': taking a fix.
+  Afternoon watch (14:19)  Fixed by cross bearings: Lowland Point N by E, the Lizard NW by N, the Beast NNW; the lines met within four cables. The account moved two cables to the S by E: 49° 52' N, 5° 07' W by the fix, good to four cables along the shore and five cables off it.
+* Afternoon watch (14:19)  By the captain, on passage: shaping a course for 50 00 n 4 57 w (the stream changed since the leg was laid: a quarter of a knot to the westward now).
+  Afternoon watch (14:19)  Shaped a course for 50° 00' N, 4° 57' W: NE by account, 10 miles. Allowing the ebb, a quarter of a knot to the W, steer NE to make it good; the allowance holds till the tide turns, about half past two in the afternoon. Helm ordered: steer NE (41°).
+  Afternoon watch (14:19)  Leeway 1° to starboard.
+  Afternoon watch (14:19)  Steady on NE (41°).
+* Afternoon watch (14:19)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (14:19)  Braced twelve yards to the wind, 177° right astern; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (14:20)  Braced twelve yards to the wind; 0° from square.
+* Afternoon watch (14:23)  By standing order 'trim on a shift': trimming sails.
+  Afternoon watch (14:23)  Braced twelve yards to the wind, 170° astern, a little on the larboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (14:24)  By the master's tide the flood makes: allowing two knots and a half to the E.
+* Afternoon watch (14:24)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (14:26)  The glass on the brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter.
+* Afternoon watch (14:29)  By the captain, on passage: shaping a course for 50 00 n 4 57 w (the tide has turned, the flood making).
+  Afternoon watch (14:29)  Shaped a course for 50° 00' N, 4° 57' W: NE by account, 9 miles. Helm ordered: steer NE by N (39°).
+  Afternoon watch (14:29)  Steady on NE by N (39°).
+* Afternoon watch (14:29)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (14:29)  Braced twelve yards to the wind, 171° astern, a little on the larboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch, 5 bells (14:30)  5 bells.
+Advanced 5400 ticks to Afternoon watch, 5 bells (14:30).
+
+>>> the prize
+the prize
+  Afternoon watch, 5 bells (14:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing S, 1.7 miles.
+
+>>> tick 7200
+tick 7200
+* Afternoon watch (14:30)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (14:31)  The glass on the brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter, making sail.
+  Afternoon watch (14:32)  Gribbin Head bearing NE by N, distant ten leagues.
+  Afternoon watch (14:35)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (14:43)  The glass on the merchant brig right astern: under way, running before it, making sail.
+  Afternoon watch (14:43)  A gust: 17 knots, the mean 13.
+  Afternoon watch (14:49)  By standing order 'the leg': shaping a course for 50 00 n 4 57 w.
+  Afternoon watch (14:49)  Shaped a course for 50° 00' N, 4° 57' W: NE by N by account, 8 miles. Allowing the flood, half a knot to the E, steer NE by N to make it good; the allowance holds till the tide turns, about a quarter to nine in the evening. Helm ordered: steer NE by N (35°).
+  Afternoon watch (14:49)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (14:49)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (14:49)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (14:49)  The Beast bore NW, two leagues by estimation: the account moved four cables to the W.
+  Afternoon watch (14:49)  By standing order 'bearings': taking a fix.
+  Afternoon watch (14:49)  Fixed by cross bearings: Lowland Point N, Cadgwith Cove NW by N, the Beast NW; the lines met within six cables. The account moved eight cables to the SE: 49° 53' N, 5° 04' W by the fix, good to five cables.
+  Afternoon watch (14:49)  Steady on NE by N (35°).
+* Afternoon watch (14:49)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (14:49)  Braced twelve yards to the wind, 164° astern, a little on the larboard quarter; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* Afternoon watch (14:50)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (14:50)  A gust: 16 knots, the mean 13.
+  Afternoon watch (14:55)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  Afternoon watch (14:56)  The glass on the merchant brig right astern: under way, running before it, making sail, making sail.
+  Afternoon watch (14:59)  Deux Frères has regained her station in Amazon's company.
+  Afternoon watch, 6 bells (15:00)  6 bells.
+  Afternoon watch (15:00)  Hove the log: four knots and a quarter.
+  Afternoon watch (15:02)  By the master's reckoning she is in the open Channel: allowing the flood, a knot and a half to the NE.
+* Afternoon watch (15:05)  A merchant brig, deep laden is within hail, standing to the north-eastward (NE by N), under reefed topsails; British colours, the red ensign over france.
+  Afternoon watch (15:05)  The glass on the merchant brig right astern: under way, running before it, making sail, making sail; setting the main royal.
+* Afternoon watch (15:05)  By the captain, on passage: heaving the deep sea lead (inside the hundred-fathom line).
+  Afternoon watch (15:05)  Pass the deep-sea line forward; hands to the spritsail yard and the chains.
+* Afternoon watch (15:07)  By the captain, on passage: setting plain sail (the squadron's book).
+  Afternoon watch (15:07)  Man the mainsail sheets; let go the clewlines and buntlines.
+  Afternoon watch (15:07)  Man the fore topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (15:07)  Man the main topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (15:07)  Man the mizzen topgallant sheets; let go the clewlines and buntlines.
+  Afternoon watch (15:07)  Hands to the spanker halyards and outhaul.
+  Afternoon watch (15:07)  Let go the main topgallant clewlines and buntlines.
+  Afternoon watch (15:07)  Let go the mainsail clewlines and buntlines.
+  Afternoon watch (15:07)  Let go the fore topgallant clewlines and buntlines.
+  Afternoon watch (15:07)  Let go the mizzen topgallant clewlines and buntlines.
+  Afternoon watch (15:07)  Let go the brails of the spanker.
+* Afternoon watch (15:09)  Set the mainsail.
+  Afternoon watch (15:10)  The glass on the merchant brig on the larboard quarter: under way, running before it.
+* Afternoon watch (15:10)  Set the main topgallant.
+* Afternoon watch (15:10)  Set the fore topgallant.
+* Afternoon watch (15:11)  Set the mizzen topgallant.
+* Afternoon watch (15:11)  Set the spanker.
+  Afternoon watch (15:15)  The glass on the merchant brig abeam to larboard: under way, running before it, shortening sail, taking in sail; taking in the main royal; taking in the fore topgallant.
+  Afternoon watch (15:19)  By standing order 'tend the sheets': trimming the sheets.
+  Afternoon watch (15:19)  The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (15:19)  By standing order 'bearings': taking a bearing of the land.
+  Afternoon watch (15:19)  Black Head bore NW by N, two leagues by estimation: the account moved three cables to the SE by S.
+  Afternoon watch (15:19)  By standing order 'bearings': taking a fix.
+  Afternoon watch (15:19)  Fixed by cross bearings: Lowland Point N by W, Cadgwith Cove NW by W, the Beast WNW; the lines met within a cable. The account moved three cables to the SE by S: 49° 55' N, 5° 01' W by the fix, good to four cables along the shore and three cables off it.
+* Afternoon watch (15:19)  By the captain, on passage: shaping a course for 50 00 n 4 57 w (the stream changed since the leg was laid: half a knot to the north-eastward now).
+  Afternoon watch (15:19)  Shaped a course for 50° 00' N, 4° 57' W: NNE by account, 6 miles. Allowing the flood, half a knot to the NE, steer NNE to make it good; the allowance holds till the tide turns, about a quarter to nine in the evening. Helm ordered: steer NNE (25°).
+  Afternoon watch (15:19)  Leeway 2° to starboard.
+  Afternoon watch (15:19)  Steady on NNE (25°).
+* Afternoon watch (15:19)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (15:19)  Braced twelve yards to the wind, 138° on the larboard quarter, abaft the beam; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (15:20)  Leeway nil.
+* Afternoon watch (15:20)  Braced twelve yards to the wind; 0° from square.
+  Afternoon watch (15:21)  The deep-sea lead would not get bottom with the way she has on; bring her to, or shorten sail, and try again.
+  Afternoon watch (15:25)  The glass on the merchant brig right ahead: under way on the larboard tack, with the wind on the quarter, shortening sail, taking in sail; taking in the spanker.
+  Afternoon watch, 7 bells (15:30)  The glass on the merchant brig right ahead: under way, running before it; bracing the main topsail yard.
+  Afternoon watch, 7 bells (15:30)  7 bells.
+  Afternoon watch (15:40)  A gust: 19 knots, the mean 16.
+  Afternoon watch (15:43)  Mevagissey bearing NNE, distant six leagues.
+* Afternoon watch (15:48)  By the captain, on passage: shaping a course for falmouth outer road.
+  Afternoon watch (15:48)  Shaped a course for Falmouth outer road: N by W by account, 10 miles; the line passes the Old Wall within five cables. Allowing the flood, a knot to the NE, steer NNW to make it good; the allowance holds till the tide turns, about a quarter to nine in the evening. Helm ordered: steer NNW (334°).
+  Afternoon watch (15:48)  Leeway 2° to starboard.
+* Afternoon watch (15:48)  Her sails lifting, the wind 89° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  Afternoon watch (15:49)  Leeway 3° to starboard.
+  Afternoon watch (15:49)  Steady on NNW (334°).
+* Afternoon watch (15:49)  By standing order 'trim to the course': trimming sails.
+  Afternoon watch (15:49)  Braced twelve yards to the wind, 89° on the larboard beam; trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  Afternoon watch (15:49)  Man the spanker sheet.
+  Afternoon watch (15:50)  Leeway 2° to starboard.
+* Afternoon watch (15:50)  Braced twelve yards to the wind; 41° from square.
+  Afternoon watch (15:50)  Trimmed the spanker sheet; 55° off the centreline.
+  Afternoon watch (15:51)  The glass on the merchant brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter.
+  Afternoon watch (15:51)  Leeway 1° to starboard.
+  Afternoon watch (15:53)  Standing order 'the lead in pilot water' every 5 minutes: not carried out; the distance to carrick road is 11 miles by account, not under 6 miles.
+  Afternoon watch (15:58)  The glass on the merchant brig right astern: under way on the larboard tack, with the wind on the quarter, making sail, making sail; setting the mainsail.
+  First dog watch, 8 bells (16:00)  Eight bells. The starboard watch relieved the deck.
+  First dog watch, 8 bells (16:00)  8 bells.
+  First dog watch (16:00)  Hove the log: seven knots and three quarters.
+* First dog watch (16:01)  By the captain, on passage: shortening sail (the squadron's book).
+  First dog watch (16:01)  Shorten sail: Hands to the fore topgallant clewlines and buntlines. Hands to the main topgallant clewlines and buntlines. Hands to the mizzen topgallant clewlines and buntlines. Hands to the mainsail clewlines and buntlines. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; the mizzen royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'reef the topsails, one reef': Nothing done: the fore topsail is already close reefed (3 reefs in); the main topsail is already close reefed (3 reefs in); the mizzen topsail is already close reefed (3 reefs in).
+  First dog watch (16:01)  Hands to the fore topgallant clewlines and buntlines.
+  First dog watch (16:01)  Hands to the main topgallant clewlines and buntlines.
+  First dog watch (16:01)  Hands to the mizzen topgallant clewlines and buntlines.
+  First dog watch (16:01)  Hands to the mainsail clewlines and buntlines.
+  First dog watch (16:01)  Hands to the spanker brails and halyards.
+  First dog watch (16:01)  A gust: 22 knots, the mean 17.
+  First dog watch (16:02)  Clewed up the mainsail.
+* First dog watch (16:02)  Took in the mainsail; hanging in the gear.
+  First dog watch (16:02)  Clewed up the fore topgallant.
+  First dog watch (16:02)  Clewed up the main topgallant.
+  First dog watch (16:02)  Clewed up the mizzen topgallant.
+* First dog watch (16:02)  Took in the spanker.
+  First dog watch (16:03)  Godrevy Island bearing NW, distant eight leagues.
+  First dog watch (16:03)  Standing order 'the lead in pilot water' every 5 minutes: not carried out; the distance to carrick road is 10 miles by account, not under 6 miles.
+* First dog watch (16:03)  Took in the fore topgallant; hanging in the gear.
+* First dog watch (16:03)  Took in the main topgallant; hanging in the gear.
+* First dog watch (16:03)  Took in the mizzen topgallant; hanging in the gear.
+* First dog watch (16:07)  By standing order 'trim on a shift': trimming sails.
+  First dog watch (16:07)  Braced twelve yards to the wind, 93° on the larboard beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* First dog watch (16:08)  Braced twelve yards to the wind; 37° from square.
+* First dog watch (16:14)  The Manacles bearing NW, distant three miles: a danger.
+  First dog watch (16:17)  The glass on the merchant brig on the larboard quarter: under way on the larboard tack, with the wind on the quarter; trimming the jib; trimming the main staysail.
+  First dog watch (16:17)  By the master's reckoning she is in the waters off the Manacles: allowing the flood, a knot to the NNE.
+  First dog watch (16:18)  By standing order 'tend the sheets': trimming the sheets.
+  First dog watch (16:18)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  First dog watch (16:18)  By standing order 'bearings': taking a bearing of the land.
+  First dog watch (16:18)  Lowland Point bore WNW, two miles by estimation: the account moved eight cables to the WSW.
+  First dog watch (16:18)  By standing order 'bearings': taking a fix.
+  First dog watch (16:18)  Fixed by cross bearings: the Manacles NW, Coverack W by N, Pendennis castle N by W; the lines met within six cables. The account moved three cables to the SE by E: 50° 01' N, 5° 00' W by the fix, good to three cables.
+* First dog watch (16:18)  By the captain, on passage: shaping a course for falmouth outer road (the stream changed since the leg was laid: a knot and a quarter to the north-eastward now).
+  First dog watch (16:18)  Shaped a course for Falmouth outer road: N by W by account, 7 miles; the line passes the Old Wall within six cables, the Penwin and the Vaze within seven cables and the Manacles within seven cables. Allowing the flood, a knot and a quarter to the NE, steer N by W to make it good; the allowance holds till the tide turns, about a quarter to nine in the evening. Helm ordered: steer NNW (343°).
+  First dog watch (16:18)  Leeway nil.
+  First dog watch (16:18)  Steady on NNW (343°).
+* First dog watch (16:18)  By standing order 'trim to the course': trimming sails.
+  First dog watch (16:18)  Braced twelve yards to the wind, 100° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  First dog watch (16:19)  Leeway 1° to starboard.
+* First dog watch (16:19)  Braced twelve yards to the wind; 30° from square.
+  First dog watch (16:20)  The land about Lowland Point on the larboard bow, bearing WNW, distant three miles.
+  First dog watch (16:22)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind on the quarter, shortening sail, taking in sail; taking in the fore topgallant.
+  First dog watch (16:23)  St Ives bearing NW by W, distant five leagues.
+  First dog watch (16:28)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind abeam.
+  First dog watch, 1 bell (16:30)  1 bell.
+Advanced 7200 ticks to First dog watch, 1 bell (16:30).
+
+>>> the prize
+the prize
+  First dog watch, 1 bell (16:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing ENE, 0.4 miles.
+
+>>> the people
+the people
+  First dog watch, 1 bell (16:30)  The people: Captain Bowen: in command, on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> tick 10800
+tick 10800
+* First dog watch (16:32)  Sail ho! A sail right ahead, bearing N by W, distant five miles.
+* First dog watch (16:32)  By standing order 'a sail on passage': making her out.
+  First dog watch (16:32)  The glass aloft makes out the brig abeam to starboard, bearing ENE: a merchant brig, deep laden, standing to the northward (NNW), under reefed topsails; British colours, the red ensign over france.
+  First dog watch (16:36)  Maker tower bearing NE by E, distant 13 leagues.
+  First dog watch (16:36)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind on the quarter, shortening sail, taking in sail.
+  First dog watch (16:38)  Rame church bearing NE by E, distant eleven leagues.
+  First dog watch (16:41)  The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind abeam.
+  First dog watch (16:41)  The sail right ahead, bearing N by W, is a cutter standing out from the land, standing to the southward (S by E), under plain sail.
+  First dog watch (16:42)  Mousehole bearing W, distant seven leagues.
+  First dog watch (16:45)  Penzance bearing W by N, distant six leagues.
+  First dog watch (16:48)  Fowey bearing NE, distant eight leagues.
+  First dog watch (16:48)  The glass on the merchant brig right ahead: wearing.
+  First dog watch (16:48)  By standing order 'the leg': shaping a course for falmouth outer road.
+  First dog watch (16:48)  Shaped a course for Falmouth outer road: N by W by account, 4 miles; the line passes the Old Wall within seven cables. Allowing the flood, a knot to the NNE, steer N by W to make it good; the allowance holds till the tide turns, about a quarter to eight in the evening. Helm ordered: steer N by W (350°).
+  First dog watch (16:48)  By standing order 'tend the sheets': trimming the sheets.
+  First dog watch (16:48)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  First dog watch (16:48)  By standing order 'bearings': taking a bearing of the land.
+  First dog watch (16:48)  Manacle Point bore W by S, two miles by estimation: the account moved five cables to the SE.
+  First dog watch (16:48)  By standing order 'bearings': taking a fix.
+  First dog watch (16:48)  Fixed by cross bearings: Manacle Point W by S, Nare Point WNW, Black Head SW; the lines met within a cable. The account moved four cables to the E by N: 50° 04' N, 5° 00' W by the fix, good to a cable.
+  First dog watch (16:48)  Leeway nil.
+  First dog watch (16:48)  Steady on N by W (350°).
+* First dog watch (16:48)  By standing order 'trim to the course': trimming sails.
+  First dog watch (16:48)  Braced twelve yards to the wind, 97° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* First dog watch (16:49)  Braced twelve yards to the wind; 33° from square.
+  First dog watch (16:49)  Leeway 1° to starboard.
+  First dog watch (16:52)  The cutter right ahead, bearing N by W, standing to the southward (S by E), under plain sail, shows British colours, the red ensign.
+  First dog watch (16:52)  The glass on the cutter right ahead: under way on the starboard tack, close-hauled, under plain sail.
+* First dog watch (16:52)  The cutter right ahead stands towards us.
+* First dog watch (16:52)  By the captain, on passage: showing the private signal (a strange sail within signal distance).
+  First dog watch (16:52)  Bend on the signal: the private signal (a blue flag at the mizen topmast head; the table for June 1805).
+  First dog watch (16:52)  Bend on the signal: the private signal.
+  First dog watch (16:53)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (16:53)  'Heave the lead' will follow 'make the signal', which the hands are still at.
+* First dog watch (16:53)  The signal is up: the private signal.
+  First dog watch (16:53)  A hand into the chains with the lead.
+  First dog watch (16:54)  No bottom at twenty fathoms.
+  First dog watch (16:55)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  First dog watch (16:55)  Trevose Head bearing N, distant twelve leagues.
+  First dog watch (16:55)  The cutter right ahead, bearing N by W, is the Falmouth pilot's cutter, standing to the southward (S by E), under plain sail; British colours, the red ensign.
+  First dog watch (16:56)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, close-hauled.
+  First dog watch (16:58)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (16:58)  A hand into the chains with the lead.
+  First dog watch (16:58)  A gust: 19 knots, the mean 14.
+* First dog watch (16:59)  The Falmouth pilot's cutter makes no answer to the private signal: a merchantman, who has none; a stranger to be spoken.
+  First dog watch (16:59)  No bottom at twenty fathoms.
+  First dog watch, 2 bells (17:00)  Looe Island bearing NE by E, distant seven leagues.
+* First dog watch, 2 bells (17:00)  The cutter hailed: a pilot for Falmouth, if you will take him.
+  First dog watch, 2 bells (17:00)  2 bells.
+  First dog watch, 2 bells (17:00)  Standing order 'the morning sight': order not carried out ('take a sight for the longitude'): No sight for the longitude: there is no chronometer aboard; the longitude is by account and by lunar.
+* First dog watch, 2 bells (17:00)  By standing order 'the pilot boards': taking the pilot.
+  First dog watch, 2 bells (17:00)  Answered the cutter: we will take the pilot for Falmouth.
+  First dog watch (17:00)  Hove the log: five knots and a half.
+* First dog watch (17:01)  The pilot, Mr Tregenza of Falmouth, came aboard from the cutter to pilot her in.
+* First dog watch (17:01)  The pilot says: Keep the fair way and the lead going; there is a narrow deep channel of sixteen or eighteen fathoms all the way into Carrick Road. The Black Rock lies nearly in the middle of the entrance and shows itself at half tide; the eastern channel is the better, and you may borrow on St Mawes side in five or six fathoms. Killiganoon house on with Mylor Point, north a quarter east, carries you in mid-channel through Carrick Road; St Keverne church open east of Pendennis Point leads into St Just Pool. Moored in the Road, keep the hawse open to the southward, for southerly winds throw in much sea. Carrick Road, between St Mawes and Falmouth banks, seven to seventeen fathoms, the usual anchorage for ships of war; a small vessel may lie off the town in three fathoms, the packets' quay under Pendennis. High water at Falmouth about five o'clock in the evening, the tide rising some 17 feet; the flood is making now and serves.
+  First dog watch (17:01)  The pilot's news: Britain at war with the Batavian Republic, France and Spain.
+  First dog watch (17:02)  Rame Head bearing ENE, distant eleven leagues.
+  First dog watch (17:02)  The glass on the Falmouth pilot's cutter on the starboard bow: hove to on the larboard tack, foresail to windward.
+  First dog watch (17:02)  The glass on the brig on the starboard quarter: wearing.
+* First dog watch (17:02)  The pilot has her by his marks: 50° 05' N, 5° 01' W; the account is brought to it, and he keeps it there while his marks are in sight.
+  First dog watch (17:03)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:03)  A hand into the chains with the lead.
+  First dog watch (17:04)  No bottom at twenty fathoms.
+  First dog watch (17:06)  By the master's reckoning she is in the approaches to Falmouth: allowing the flood, half a knot to the E by N.
+  First dog watch (17:08)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:08)  A hand into the chains with the lead.
+  First dog watch (17:09)  The glass on the brig on the starboard quarter: under way on the larboard tack, with the wind abeam.
+  First dog watch (17:09)  No bottom at twenty fathoms.
+* First dog watch (17:10)  Deux Frères is a straggler: a mile and a half out of her station in Amazon's company.
+  First dog watch (17:12)  The glass on the Falmouth pilot's cutter on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+* First dog watch (17:12)  The Falmouth pilot's cutter on the starboard quarter bears down on us.
+  First dog watch (17:13)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:13)  A hand into the chains with the lead.
+  First dog watch (17:14)  The glass on the merchant brig right astern: under way on the larboard tack, with the wind abeam, making sail.
+* First dog watch (17:14)  And a half eighteen; good ground. Two fathoms and a half of tide allowed by the epitome: sixteen fathoms on the chart. The account kept.
+  First dog watch (17:14)  Standing order 'the anchorage' at a sounding: not carried out; the distance to carrick road is 4 miles by account, not under 1.8 miles.
+  First dog watch (17:15)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  First dog watch (17:18)  By standing order 'tend the sheets': trimming the sheets.
+  First dog watch (17:18)  The sheets of the fore topmast staysail and the jib stand as trimmed.
+  First dog watch (17:18)  By standing order 'bearings': taking a bearing of the land.
+  First dog watch (17:18)  St Anthony's Head bore N, three miles by estimation: the account moved a cable to the SW by W.
+  First dog watch (17:18)  By standing order 'bearings': taking a fix.
+  First dog watch (17:18)  Fixed by cross bearings: Nare Point WSW, Lowland Point SW by S, Manacle Point SW by S; the lines met within a cable. The account moved a cable to the NE: 50° 07' N, 5° 00' W by the fix, good to two cables.
+  First dog watch (17:18)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:18)  A hand into the chains with the lead.
+  First dog watch (17:19)  The glass on the merchant brig right astern: under way on the larboard tack, with the wind abeam.
+* First dog watch (17:19)  By the deep sixteen; good ground. Two fathoms and a half of tide allowed by the epitome: thirteen fathoms and a half on the chart. The account kept.
+* First dog watch (17:22)  The pilot: port 2 points; steer NW by N for Falmouth outer road.
+  First dog watch (17:22)  Helm ordered: steer NW by N (326°).
+  First dog watch (17:22)  The pilot: trim to it.
+  First dog watch (17:22)  Braced twelve yards to the wind, 107° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* First dog watch (17:22)  By the captain, on passage: letting the pilot take her in (his water).
+  First dog watch (17:22)  The pilot, Mr Tregenza, has the conn to take her in: by 2 marks to Carrick Road; 'I have the conn', or a helm order, takes her back.
+  First dog watch (17:22)  Leeway 2° to starboard.
+* First dog watch (17:22)  Braced twelve yards to the wind; 23° from square.
+  First dog watch (17:23)  The pilot: port a point; steer NW for Falmouth outer road.
+  First dog watch (17:23)  Helm ordered: steer NW (315°).
+  First dog watch (17:23)  Leeway 3° to starboard.
+* First dog watch (17:23)  Her sails lifting, the wind 80° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  First dog watch (17:23)  Steady on NW (315°).
+* First dog watch (17:23)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:23)  Braced twelve yards to the wind, 77° on the larboard bow; trimming the sheets of the fore topmast staysail and the jib.
+  First dog watch (17:24)  Man the fore topmast staysail sheet.
+  First dog watch (17:24)  Man the jib sheet.
+  First dog watch (17:24)  Trimmed the sheets of the fore topmast staysail and the jib; 47° to 48° off the centreline.
+* First dog watch (17:24)  Braced twelve yards to the wind; 53° from square.
+  First dog watch (17:25)  The glass on the merchant brig on the larboard quarter: tacking.
+  First dog watch (17:26)  A gust: 19 knots, the mean 15.
+  First dog watch (17:27)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:27)  A hand into the chains with the lead.
+  First dog watch (17:28)  The pilot: starboard half a point; steer NW by N for Falmouth outer road.
+  First dog watch (17:28)  Helm ordered: steer NW by N (326°).
+  First dog watch (17:28)  Leeway 2° to starboard.
+* First dog watch (17:28)  And a half fourteen; good ground. Two fathoms and a half of tide allowed by the epitome: twelve fathoms on the chart. The account kept.
+  First dog watch (17:28)  Standing order 'the anchorage' at a sounding: not carried out; the distance to carrick road is 3 miles by account, not under 1.8 miles.
+  First dog watch (17:28)  Steady on NW by N (326°).
+* First dog watch (17:28)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:28)  Braced twelve yards to the wind, 77° on the larboard bow; trimming the sheets of the fore topmast staysail and the jib.
+  First dog watch (17:28)  Man the fore topmast staysail sheet.
+  First dog watch (17:28)  Man the jib sheet.
+* First dog watch (17:29)  St Anthony's Head bearing N by E, steady and closing: distant two miles.
+  First dog watch (17:29)  Trimmed the sheets of the fore topmast staysail and the jib; 49° to 50° off the centreline.
+* First dog watch (17:29)  Braced twelve yards to the wind; 53° from square.
+  First dog watch, 3 bells (17:30)  The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled, making sail.
+  First dog watch, 3 bells (17:30)  3 bells.
+  First dog watch (17:32)  The pilot: port a point; steer NW for Falmouth outer road.
+  First dog watch (17:32)  Helm ordered: steer NW (315°).
+  First dog watch (17:32)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:32)  A hand into the chains with the lead.
+  First dog watch (17:32)  Leeway 3° to starboard.
+  First dog watch (17:33)  Steady on NW (315°).
+* First dog watch (17:33)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:33)  Braced twelve yards to the wind, 69° on the larboard bow; trimming the sheets of the fore topmast staysail and the jib.
+  First dog watch (17:33)  Man the fore topmast staysail sheet.
+  First dog watch (17:33)  Man the jib sheet.
+* First dog watch (17:33)  And a half fifteen; good ground. Two fathoms and a half of tide allowed by the epitome: thirteen fathoms on the chart. The account kept.
+  First dog watch (17:33)  Trimmed the sheets of the fore topmast staysail and the jib; 41° off the centreline.
+* First dog watch (17:34)  Braced twelve yards to the wind; 60° to 61° from square.
+  First dog watch (17:34)  The pilot: starboard half a point; steer NW by N for Falmouth outer road.
+  First dog watch (17:34)  Helm ordered: steer NW by N (326°).
+  First dog watch (17:34)  Leeway 2° to starboard.
+  First dog watch (17:34)  Steady on NW by N (326°).
+* First dog watch (17:34)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:34)  Braced twelve yards to the wind, 77° on the larboard bow; trimming the sheets of the fore topmast staysail and the jib.
+  First dog watch (17:34)  Man the fore topmast staysail sheet.
+  First dog watch (17:34)  Man the jib sheet.
+  First dog watch (17:35)  Captain's rule 'on passage': order not carried out ('shorten sail'): Could not shorten sail: nothing of its own is left to take in or reef, and she stands under the jib, the fore topmast staysail, the foresail close reefed, the fore topsail close reefed, the main topsail close reefed and the mizzen topsail close reefed; 'take in the mizzen topsail' takes it in.
+  First dog watch (17:35)  By the master's reckoning she is in the entrance of Falmouth harbour: allowing the ebb, a knot to the S.
+  First dog watch (17:35)  Trimmed the sheets of the fore topmast staysail and the jib; 50° off the centreline.
+* First dog watch (17:35)  Braced twelve yards to the wind; 53° from square.
+  First dog watch (17:37)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:37)  A hand into the chains with the lead.
+  First dog watch (17:38)  The pilot: starboard a point; steer NNW for Carrick Road.
+  First dog watch (17:38)  Helm ordered: steer NNW (338°).
+  First dog watch (17:38)  Leeway 1° to starboard.
+* First dog watch (17:38)  And a quarter eleven; good ground. Two fathoms and a half of tide allowed by the epitome: nine fathoms on the chart. The account kept.
+  First dog watch (17:38)  Steady on NNW (338°).
+* First dog watch (17:38)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:38)  Braced twelve yards to the wind, 92° on the larboard beam; trimming the sheets of the fore topmast staysail and the jib.
+  First dog watch (17:38)  Man the fore topmast staysail sheet.
+  First dog watch (17:38)  Man the jib sheet.
+* First dog watch (17:39)  Land right ahead, seven cables: she is standing into it.
+! First dog watch (17:39)  The pilot warns: the Black Rock six cables ahead, on the starboard bow; leave it to starboard, the deeper water is to larboard.
+  First dog watch (17:39)  Trimmed the sheets of the fore topmast staysail and the jib; 60° off the centreline.
+* First dog watch (17:39)  Braced twelve yards to the wind; 38° from square.
+! First dog watch (17:41)  The pilot warns: shoal water, three fathoms, eight cables ahead; the deeper water is to starboard.
+  First dog watch (17:41)  The pilot: steady as she goes; steer NNW for Carrick Road, leaving the Black Rock to starboard.
+  First dog watch (17:41)  Helm ordered: steer NNW (338°).
+  First dog watch (17:41)  Steady on NNW (338°).
+* First dog watch (17:41)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:41)  Braced twelve yards to the wind, 92° on the larboard beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+  First dog watch (17:42)  The pilot: starboard half a point; steer N by W for Carrick Road, leaving the Black Rock to starboard.
+  First dog watch (17:42)  Helm ordered: steer N by W (349°).
+  First dog watch (17:42)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:42)  A hand into the chains with the lead.
+  First dog watch (17:42)  Leeway nil.
+* First dog watch (17:42)  Braced twelve yards to the wind; 38° from square.
+  First dog watch (17:42)  Steady on N by W (349°).
+* First dog watch (17:42)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:42)  Braced twelve yards to the wind, 102° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+* First dog watch (17:43)  Mylor Point bearing N by E, steady and closing: distant three miles.
+  First dog watch (17:43)  The pilot: starboard half a point; steer N by W for Carrick Road, leaving the Black Rock to starboard.
+  First dog watch (17:43)  Helm ordered: steer N by W (349°).
+  First dog watch (17:43)  Steady on N by W (349°).
+* First dog watch (17:43)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:43)  Braced one yard to the wind, 102° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed; the yards are being trimmed already.
+* First dog watch (17:43)  By the mark ten; good ground. Two fathoms and a half of tide allowed by the epitome: seven fathoms and a half on the chart. The account kept.
+* First dog watch (17:43)  By standing order 'the anchorage': coming to an anchor.
+* First dog watch (17:43)  All hands! (to come to anchor)
+* First dog watch (17:43)  Belayed bracing the fore yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the fore topsail yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the fore topgallant yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the fore royal yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the main topsail yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the main topgallant yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the main royal yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+* First dog watch (17:43)  Belayed bracing the mizzen topsail yard: all hands, bring ship to anchor! Stand by to take in the light sails.
+  First dog watch (17:43)  Haul taut! In studding sails, royals and topgallants; up courses.
+  First dog watch (17:43)  All hands, bring ship to anchor! Stand by to take in the light sails.
+  First dog watch (17:43)  Leeway 1° to starboard.
+  First dog watch (17:45)  The pilot: starboard a point; steer N for Carrick Road, leaving the Black Rock to starboard.
+  First dog watch (17:45)  Helm ordered: steer N (0°).
+  First dog watch (17:45)  All hands on deck.
+  First dog watch (17:45)  Leeway nil.
+  First dog watch (17:45)  Steady on N (0°).
+* First dog watch (17:45)  By standing order 'trim to the course': trimming sails.
+  First dog watch (17:45)  Four yards to be braced to the wind, 119° on the larboard quarter, abaft the beam; the braces wait for hands: the hands are coming to anchor; the sheets of the fore topmast staysail and the jib stand as trimmed; the yards are being trimmed already.
+* First dog watch (17:45)  Bracing the yards: not hands enough for all at once; the hands take them in turn.
+  First dog watch (17:45)  Not hands enough on deck to brace the mizzen topgallant yard; the hands are coming to anchor.
+  First dog watch (17:45)  Not hands enough on deck to brace the mizzen royal yard; the hands are coming to anchor.
+  First dog watch (17:45)  Not hands enough on deck to brace the crossjack yard; the hands are coming to anchor.
+* First dog watch (17:46)  The pilot: starboard 2 points; steer NNE for Carrick Road.
+  First dog watch (17:46)  Helm ordered: steer NNE (22°).
+  First dog watch (17:46)  The pilot: trim to it.
+  First dog watch (17:46)  The sheets of the fore topmast staysail and the jib stand as trimmed; the yards are being trimmed already, 4 still to brace taking the new angle.
+  First dog watch (17:46)  Leeway 1° to larboard.
+* First dog watch (17:46)  Braced five yards to the wind; 28° from square.
+* First dog watch (17:46)  Belayed bracing the fore yard, bracing the fore topsail yard, bracing the fore topgallant yard and 9 more: she is coming to her anchor.
+  First dog watch (17:46)  Let go the topsail sheets; clew up; haul down the jib. Helm down for SW.
+  First dog watch (17:47)  By standing order 'the lead in pilot water': heaving the lead.
+  First dog watch (17:47)  'Heave the lead' will follow 'come to anchor', which the hands are still at.
+  First dog watch (17:47)  Leeway 9° to starboard.
+* First dog watch (17:48)  The pilot: starboard 7 points; steer NNE for Carrick Road.
+  First dog watch (17:48)  Helm ordered: steer NNE (22°).
+  First dog watch (17:48)  The pilot: trim to it.
+  First dog watch (17:48)  Twelve yards to be braced to the wind, 66° on the larboard bow, the after yards two degrees sharper; the braces wait for hands: the hands are coming to anchor.
+* First dog watch (17:48)  Bracing the yards: not hands enough for all at once; the hands take them in turn.
+  First dog watch (17:48)  Not hands enough on deck to brace the fore topsail yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the fore topgallant yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the fore royal yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the main yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the main topsail yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the main topgallant yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the main royal yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the mizzen topsail yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the mizzen topgallant yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the mizzen royal yard; the hands are coming to anchor.
+  First dog watch (17:48)  Not hands enough on deck to brace the crossjack yard; the hands are coming to anchor.
+  First dog watch (17:48)  Leeway 15° to starboard.
+  First dog watch (17:49)  The Falmouth pilot's cutter right ahead is out of sight.
+* First dog watch (17:49)  The pilot: starboard 8 points; steer NE by N for Carrick Road.
+  First dog watch (17:49)  Helm ordered: steer NE by N (34°).
+  First dog watch (17:49)  Leeway 8° to starboard.
+  First dog watch (17:50)  Leeway 14° to starboard.
+  First dog watch (17:51)  Leeway 13° to starboard.
+  First dog watch (17:52)  Standing order 'tend the sheets': order not carried out ('trim the sheets'): Nothing to trim: no sail is set.
+  First dog watch (17:52)  By standing order 'bearings': taking a bearing of the land.
+  First dog watch (17:52)  Pendennis Point bore W by N, four cables by estimation: the account kept.
+  First dog watch (17:52)  By standing order 'bearings': taking a fix.
+  First dog watch (17:52)  Fixed by cross bearings: St Mawes castle NE, St Anthony's Head E by S; the lines cut at 60 degrees. 50° 09' N, 5° 02' W by the fix, good to a cable, the fix the poorer figure; the account kept, within a cable of it.
+  First dog watch (17:52)  Standing order 'the lead in pilot water' every 5 minutes: held; the last firing's work is still waiting its turn.
+  First dog watch (17:52)  Leeway 4° to starboard.
+  First dog watch (17:53)  Leeway 2° to larboard.
+  First dog watch (17:53)  Stand clear of the cable; stream the buoy; let go the best bower! Let go in six fathoms and a half.
+* First dog watch (17:53)  The best bower let go in six fathoms and a half; veering to thirty-two fathoms, five times the depth.
+* First dog watch (17:53)  With thirty-two fathoms out she will swing within a cable of the land to the SW by W.
+  First dog watch (17:54)  The book 'on passage' unloaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten sail for weather, the pilot boards, the pilot put off, the pilot off, under way again, a sail on passage, the lead in pilot water, the anchorage.
+* First dog watch (17:54)  Captain Bowen: in port (bound for Falmouth).
+  First dog watch (17:54)  Veered to thirty-two fathoms; brail up the spanker.
+  First dog watch (17:54)  Brought up. Stations for furling sail; square the yards.
+  First dog watch (17:55)  Captain's rule 'in port': order not carried out ('shorten sail'): Could not shorten sail: she has no sail set.
+  Last dog watch, 4 bells (18:00)  Four bells. All hands on deck; the larboard watch has the deck.
+  Last dog watch, 4 bells (18:00)  4 bells.
+  Last dog watch (18:00)  A gust: 19 knots, the mean 15.
+* Last dog watch (18:06)  Belayed heaving the lead, bracing the fore yard, bracing the fore topsail yard and 10 more: she has come to her anchor.
+* Last dog watch (18:06)  Brought up by the best bower in six fathoms and a half, thirty-two fathoms of cable; Riding by the best bower to the ebb, a windward tide, the wind against the tide.
+  Last dog watch (18:06)  Piped down; the larboard watch has the deck.
+  Last dog watch (18:08)  A gust: 17 knots, the mean 15.
+  Last dog watch (18:10)  A gust: 17 knots, the mean 14.
+  Last dog watch (18:11)  A gust: 17 knots, the mean 14.
+  Last dog watch (18:15)  Captain's rule 'in port': order not carried out ('shorten sail'): Could not shorten sail: she has no sail set.
+  Last dog watch (18:25)  The glass on the brig abeam to larboard: under way on the larboard tack, with the wind abeam, making sail.
+  Last dog watch, 1 bell (18:30)  1 bell.
+  Last dog watch (18:34)  The glass on the merchant brig abeam to larboard: under way on the larboard tack, with the wind abeam, making sail, making sail.
+  Last dog watch (18:35)  Captain's rule 'in port': order not carried out ('shorten sail'): Could not shorten sail: she has no sail set.
+  Last dog watch (18:35)  Deux Frères has regained her station in Amazon's company.
+* Last dog watch (18:37)  A merchant brig, deep laden is within hail, standing to the north-westward (NNW), under reefed topsails; British colours, the red ensign over france.
+* Last dog watch (18:38)  By the captain, in port: setting plain sail (the squadron's book).
+  Last dog watch (18:38)  Hands aloft to loose the foresail.
+  Last dog watch (18:38)  Hands aloft to loose the mainsail.
+  Last dog watch (18:38)  Hands aloft to loose the fore topsail.
+  Last dog watch (18:38)  Hands aloft to loose the main topsail.
+  Last dog watch (18:38)  Hands aloft to loose the mizzen topsail.
+  Last dog watch (18:38)  Hands aloft to loose the fore topgallant.
+  Last dog watch (18:38)  Only eleven hands to the main topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Last dog watch (18:38)  Hands aloft to loose the main topgallant.
+* Last dog watch (18:38)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Last dog watch (18:38)  Clear away the fore topmast staysail; man the halyards.
+  Last dog watch (18:38)  Clear away the jib; man the halyards.
+  Last dog watch (18:38)  Hands to the spanker halyards and outhaul.
+  Last dog watch (18:39)  The glass on the merchant brig on the larboard bow: under way on the larboard tack, with the wind abeam, making sail, making sail; setting the fore topgallant.
+  Last dog watch (18:39)  Laid aloft and loosed the main topsail.
+  Last dog watch (18:39)  Laid aloft and loosed the foresail.
+  Last dog watch (18:39)  Laid aloft and loosed the mainsail.
+  Last dog watch (18:39)  Laid aloft and loosed the fore topsail.
+  Last dog watch (18:39)  Cast off the gaskets and cleared away the brails of the spanker.
+  Last dog watch (18:39)  Laid aloft and loosed the mizzen topsail.
+* Last dog watch (18:40)  Set the fore topmast staysail.
+* Last dog watch (18:40)  Set the jib.
+  Last dog watch (18:41)  Laid aloft and loosed the fore topgallant.
+  Last dog watch (18:41)  Laid aloft and loosed the main topgallant.
+* Last dog watch (18:41)  Set the foresail.
+* Last dog watch (18:41)  Set the mainsail.
+  Last dog watch (18:41)  Hands aloft to loose the mizzen topgallant.
+* Last dog watch (18:41)  Fore course taken aback.
+* Last dog watch (18:41)  Main course taken aback.
+* Last dog watch (18:41)  Her sails aback as she lies at anchor.
+* Last dog watch (18:42)  Set the main topsail.
+* Last dog watch (18:42)  Main topsail taken aback.
+  Last dog watch (18:42)  Main topsail filled again.
+  Last dog watch (18:42)  Fore course filled again.
+  Last dog watch (18:42)  Main course filled again.
+* Last dog watch (18:43)  Set the fore topsail.
+  Last dog watch (18:43)  Laid aloft and loosed the mizzen topgallant.
+* Last dog watch (18:43)  Set the spanker.
+* Last dog watch (18:43)  Set the mizzen topsail.
+  Last dog watch (18:44)  The glass on the merchant brig right ahead: under way on the larboard tack, with the wind abeam, shortening sail, taking in sail.
+* Last dog watch (18:45)  Fore course taken aback.
+* Last dog watch (18:45)  Main course taken aback.
+* Last dog watch (18:45)  Fore topsail taken aback.
+* Last dog watch (18:45)  Main topsail taken aback.
+* Last dog watch (18:45)  Mizzen topsail taken aback.
+  Last dog watch (18:47)  Fore course filled again.
+  Last dog watch (18:47)  Fore topsail filled again.
+  Last dog watch (18:47)  Main course filled again.
+  Last dog watch (18:47)  Main topsail filled again.
+  Last dog watch (18:47)  Mizzen topsail filled again.
+* Last dog watch (18:47)  Set the mizzen topgallant.
+* Last dog watch (18:47)  Set the fore topgallant.
+* Last dog watch (18:47)  Mizzen topgallant taken aback.
+* Last dog watch (18:47)  Fore topgallant taken aback.
+* Last dog watch (18:48)  Set the main topgallant.
+* Last dog watch (18:48)  Main topgallant taken aback.
+  Last dog watch (18:51)  A gust: 18 knots, the mean 15.
+  Last dog watch (18:52)  Fore topgallant filled again.
+  Last dog watch (18:52)  Main topgallant filled again.
+  Last dog watch (18:52)  Mizzen topgallant filled again.
+  Last dog watch (18:53)  The glass on the merchant brig on the larboard bow: under way on the larboard tack, with the wind abeam.
+* Last dog watch (18:54)  Fore course taken aback.
+* Last dog watch (18:54)  Main course taken aback.
+* Last dog watch (18:54)  Fore topsail taken aback.
+* Last dog watch (18:54)  Main topsail taken aback.
+* Last dog watch (18:54)  Mizzen topsail taken aback.
+* Last dog watch (18:54)  Mizzen topgallant taken aback.
+* Last dog watch (18:54)  Fore topgallant taken aback.
+* Last dog watch (18:54)  Main topgallant taken aback.
+  Last dog watch (18:55)  Fore course filled again.
+  Last dog watch (18:55)  Fore topsail filled again.
+  Last dog watch (18:55)  Fore topgallant filled again.
+  Last dog watch (18:55)  Main course filled again.
+  Last dog watch (18:55)  Main topsail filled again.
+  Last dog watch (18:55)  Main topgallant filled again.
+  Last dog watch (18:55)  Mizzen topsail filled again.
+  Last dog watch (18:55)  Mizzen topgallant filled again.
+  Last dog watch, 2 bells (19:00)  2 bells.
+* Last dog watch (19:05)  Fore course taken aback.
+* Last dog watch (19:05)  Main course taken aback.
+* Last dog watch (19:05)  Mizzen topsail taken aback.
+* Last dog watch (19:05)  Fore topsail taken aback.
+* Last dog watch (19:05)  Main topsail taken aback.
+* Last dog watch (19:05)  Mizzen topgallant taken aback.
+* Last dog watch (19:05)  Fore topgallant taken aback.
+* Last dog watch (19:05)  Main topgallant taken aback.
+  Last dog watch (19:06)  Fore course filled again.
+  Last dog watch (19:06)  Fore topsail filled again.
+  Last dog watch (19:06)  Fore topgallant filled again.
+  Last dog watch (19:06)  Main course filled again.
+  Last dog watch (19:06)  Main topsail filled again.
+  Last dog watch (19:06)  Main topgallant filled again.
+  Last dog watch (19:06)  Mizzen topsail filled again.
+  Last dog watch (19:06)  Mizzen topgallant filled again.
+  Last dog watch (19:26)  A gust: 16 knots, the mean 14.
+  Last dog watch, 3 bells (19:30)  3 bells.
+Advanced 10800 ticks to Last dog watch, 3 bells (19:30).
+
+>>> the prize
+the prize
+  Last dog watch, 3 bells (19:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing NW, 0.5 miles.
+
+>>> the people
+the people
+  Last dog watch, 3 bells (19:30)  The people: Captain Bowen: in command, on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck. Mr Tregenza, pilot of Falmouth: on the quarterdeck.
+
+>>> the port
+the port
+  Last dog watch, 3 bells (19:30)  The port: at anchor in Falmouth, the outer road; the port open to the English; the pilot Mr Tregenza aboard; the launch at the booms.
+
+>>> tick 14400
+tick 14400
+* Last dog watch (19:37)  Fore topmast staysail taken aback.
+* Last dog watch (19:37)  Jib taken aback.
+* Last dog watch (19:37)  Fore course taken aback.
+* Last dog watch (19:37)  Main course taken aback.
+* Last dog watch (19:37)  Fore topsail taken aback.
+* Last dog watch (19:37)  Main topsail taken aback.
+* Last dog watch (19:37)  Mizzen topsail taken aback.
+* Last dog watch (19:37)  Fore topgallant taken aback.
+* Last dog watch (19:37)  Main topgallant taken aback.
+* Last dog watch (19:37)  Mizzen topgallant taken aback.
+  Last dog watch (19:38)  A gust: 16 knots, the mean 14.
+  Last dog watch (19:39)  Fore topmast staysail filled again.
+  Last dog watch (19:39)  Jib filled again.
+  Last dog watch (19:43)  Fore course filled again.
+  Last dog watch (19:43)  Fore topsail filled again.
+  Last dog watch (19:43)  Fore topgallant filled again.
+  Last dog watch (19:43)  Main course filled again.
+  Last dog watch (19:43)  Main topsail filled again.
+  Last dog watch (19:43)  Main topgallant filled again.
+  Last dog watch (19:43)  Mizzen topsail filled again.
+  Last dog watch (19:43)  Mizzen topgallant filled again.
+* Last dog watch (19:46)  Fore course taken aback.
+* Last dog watch (19:46)  Main course taken aback.
+* Last dog watch (19:46)  Mizzen topsail taken aback.
+* Last dog watch (19:46)  Fore topsail taken aback.
+* Last dog watch (19:46)  Main topsail taken aback.
+* Last dog watch (19:46)  Mizzen topgallant taken aback.
+* Last dog watch (19:46)  Fore topgallant taken aback.
+* Last dog watch (19:46)  Main topgallant taken aback.
+  Last dog watch (19:47)  Fore course filled again.
+  Last dog watch (19:47)  Fore topsail filled again.
+  Last dog watch (19:47)  Fore topgallant filled again.
+  Last dog watch (19:47)  Main course filled again.
+  Last dog watch (19:47)  Main topsail filled again.
+  Last dog watch (19:47)  Main topgallant filled again.
+  Last dog watch (19:47)  Mizzen topsail filled again.
+  Last dog watch (19:47)  Mizzen topgallant filled again.
+  Last dog watch (19:49)  A gust: 17 knots, the mean 13.
+* Last dog watch (19:50)  Fore course taken aback.
+* Last dog watch (19:50)  Fore topsail taken aback.
+* Last dog watch (19:50)  Fore topgallant taken aback.
+* Last dog watch (19:50)  Main course taken aback.
+* Last dog watch (19:50)  Main topsail taken aback.
+* Last dog watch (19:50)  Main topgallant taken aback.
+* Last dog watch (19:50)  Mizzen topsail taken aback.
+* Last dog watch (19:50)  Mizzen topgallant taken aback.
+  Last dog watch (19:50)  Fore course filled again.
+  Last dog watch (19:50)  Fore topsail filled again.
+  Last dog watch (19:50)  Fore topgallant filled again.
+  Last dog watch (19:50)  Main course filled again.
+  Last dog watch (19:50)  Main topsail filled again.
+  Last dog watch (19:50)  Main topgallant filled again.
+  Last dog watch (19:50)  Mizzen topsail filled again.
+  Last dog watch (19:50)  Mizzen topgallant filled again.
+* Last dog watch (19:55)  Fore topmast staysail taken aback.
+* Last dog watch (19:55)  Jib taken aback.
+* Last dog watch (19:55)  Fore course taken aback.
+* Last dog watch (19:55)  Fore topsail taken aback.
+* Last dog watch (19:55)  Main course taken aback.
+* Last dog watch (19:55)  Fore topgallant taken aback.
+* Last dog watch (19:55)  Main topsail taken aback.
+* Last dog watch (19:55)  Main topgallant taken aback.
+* Last dog watch (19:55)  Mizzen topsail taken aback.
+* Last dog watch (19:55)  Mizzen topgallant taken aback.
+! Last dog watch (19:57)  The best bower is dragging: veer more cable; let go the small bower, or back her with the stream.
+  Last dog watch (19:58)  Fore topmast staysail filled again.
+  Last dog watch (19:58)  Jib filled again.
+  First watch, 8 bells (20:00)  Eight bells. The starboard watch relieved the deck.
+  First watch, 8 bells (20:00)  Piped the idlers down.
+  First watch, 8 bells (20:00)  8 bells.
+  First watch (20:00)  Hove the log: no way.
+  First watch (20:02)  Fore course filled again.
+  First watch (20:02)  Fore topsail filled again.
+  First watch (20:02)  Fore topgallant filled again.
+  First watch (20:02)  Main course filled again.
+  First watch (20:02)  Main topgallant filled again.
+  First watch (20:02)  Main topsail filled again.
+  First watch (20:02)  Mizzen topsail filled again.
+  First watch (20:02)  Mizzen topgallant filled again.
+* First watch (20:04)  Fore course taken aback.
+* First watch (20:04)  Main course taken aback.
+* First watch (20:04)  Mizzen topsail taken aback.
+* First watch (20:04)  Fore topsail taken aback.
+* First watch (20:04)  Main topsail taken aback.
+* First watch (20:04)  Mizzen topgallant taken aback.
+* First watch (20:04)  Fore topgallant taken aback.
+* First watch (20:04)  Main topgallant taken aback.
+  First watch (20:05)  Fore course filled again.
+  First watch (20:05)  Fore topsail filled again.
+  First watch (20:05)  Fore topgallant filled again.
+  First watch (20:05)  Main course filled again.
+  First watch (20:05)  Main topgallant filled again.
+  First watch (20:05)  Main topsail filled again.
+  First watch (20:05)  Mizzen topsail filled again.
+  First watch (20:05)  Mizzen topgallant filled again.
+* First watch (20:07)  Sunset.
+  First watch (20:07)  The colours hauled down at sunset.
+  First watch (20:08)  The merchant brig hauls down her colours at sunset.
+* First watch (20:08)  Fore topmast staysail taken aback.
+* First watch (20:08)  Jib taken aback.
+* First watch (20:09)  Fore course taken aback.
+* First watch (20:09)  Fore topsail taken aback.
+* First watch (20:09)  Main course taken aback.
+* First watch (20:09)  Fore topgallant taken aback.
+* First watch (20:09)  Main topsail taken aback.
+* First watch (20:09)  Mizzen topsail taken aback.
+* First watch (20:09)  Mizzen topgallant taken aback.
+* First watch (20:09)  Main topgallant taken aback.
+  First watch (20:11)  Fore topmast staysail filled again.
+  First watch (20:11)  Jib filled again.
+  First watch (20:15)  Fore course filled again.
+  First watch (20:15)  Fore topsail filled again.
+  First watch (20:15)  Fore topgallant filled again.
+  First watch (20:15)  Main course filled again.
+  First watch (20:15)  Main topsail filled again.
+  First watch (20:15)  Main topgallant filled again.
+  First watch (20:15)  Mizzen topsail filled again.
+  First watch (20:15)  Mizzen topgallant filled again.
+* First watch (20:17)  Fore course taken aback.
+* First watch (20:17)  Main course taken aback.
+* First watch (20:17)  Fore topsail taken aback.
+* First watch (20:17)  Mizzen topsail taken aback.
+* First watch (20:17)  Main topsail taken aback.
+* First watch (20:17)  Mizzen topgallant taken aback.
+* First watch (20:17)  Fore topgallant taken aback.
+* First watch (20:17)  Main topgallant taken aback.
+  First watch (20:19)  Fore course filled again.
+  First watch (20:19)  Fore topsail filled again.
+  First watch (20:19)  Fore topgallant filled again.
+  First watch (20:19)  Main topgallant filled again.
+  First watch (20:19)  Main course filled again.
+  First watch (20:19)  Main topsail filled again.
+  First watch (20:19)  Mizzen topsail filled again.
+  First watch (20:19)  Mizzen topgallant filled again.
+* First watch (20:22)  Fore topmast staysail taken aback.
+* First watch (20:22)  Jib taken aback.
+* First watch (20:23)  Fore course taken aback.
+* First watch (20:23)  Main course taken aback.
+* First watch (20:23)  Fore topsail taken aback.
+* First watch (20:23)  Fore topgallant taken aback.
+* First watch (20:23)  Main topsail taken aback.
+* First watch (20:23)  Mizzen topsail taken aback.
+* First watch (20:23)  Mizzen topgallant taken aback.
+* First watch (20:23)  Main topgallant taken aback.
+  First watch (20:25)  Fore topmast staysail filled again.
+  First watch (20:25)  Jib filled again.
+  First watch (20:28)  Fore course filled again.
+  First watch (20:28)  Fore topsail filled again.
+  First watch (20:28)  Fore topgallant filled again.
+  First watch (20:28)  Main course filled again.
+  First watch (20:28)  Main topsail filled again.
+  First watch (20:28)  Main topgallant filled again.
+  First watch (20:28)  Mizzen topsail filled again.
+  First watch (20:28)  Mizzen topgallant filled again.
+  First watch, 1 bell (20:30)  1 bell.
+* First watch (20:31)  Fore course taken aback.
+* First watch (20:31)  Main course taken aback.
+* First watch (20:31)  Mizzen topsail taken aback.
+* First watch (20:31)  Fore topsail taken aback.
+* First watch (20:31)  Main topsail taken aback.
+* First watch (20:31)  Mizzen topgallant taken aback.
+* First watch (20:31)  Fore topgallant taken aback.
+* First watch (20:31)  Main topgallant taken aback.
+  First watch (20:34)  Fore course filled again.
+  First watch (20:34)  Main course filled again.
+  First watch (20:34)  Fore topsail filled again.
+  First watch (20:34)  Mizzen topsail filled again.
+  First watch (20:34)  Main topsail filled again.
+  First watch (20:34)  Fore topgallant filled again.
+  First watch (20:34)  Mizzen topgallant filled again.
+  First watch (20:34)  Main topgallant filled again.
+* First watch (20:39)  Fore course taken aback.
+* First watch (20:39)  Main course taken aback.
+* First watch (20:39)  Mizzen topsail taken aback.
+* First watch (20:39)  Fore topsail taken aback.
+* First watch (20:39)  Main topsail taken aback.
+* First watch (20:39)  Mizzen topgallant taken aback.
+* First watch (20:39)  Fore topgallant taken aback.
+* First watch (20:39)  Main topgallant taken aback.
+  First watch (20:40)  Fore course filled again.
+  First watch (20:40)  Fore topsail filled again.
+  First watch (20:40)  Fore topgallant filled again.
+  First watch (20:40)  Main course filled again.
+  First watch (20:40)  Main topsail filled again.
+  First watch (20:40)  Main topgallant filled again.
+  First watch (20:40)  Mizzen topsail filled again.
+  First watch (20:40)  Mizzen topgallant filled again.
+* First watch (20:43)  Fore topmast staysail taken aback.
+* First watch (20:43)  Jib taken aback.
+* First watch (20:44)  Fore course taken aback.
+* First watch (20:44)  Main course taken aback.
+* First watch (20:44)  Fore topsail taken aback.
+* First watch (20:44)  Fore topgallant taken aback.
+* First watch (20:44)  Main topsail taken aback.
+* First watch (20:44)  Mizzen topsail taken aback.
+* First watch (20:44)  Mizzen topgallant taken aback.
+* First watch (20:44)  Main topgallant taken aback.
+  First watch (20:45)  Fore topmast staysail filled again.
+  First watch (20:45)  Jib filled again.
+  First watch (20:48)  Fore course filled again.
+  First watch (20:48)  Fore topsail filled again.
+  First watch (20:48)  Fore topgallant filled again.
+  First watch (20:48)  Main course filled again.
+  First watch (20:48)  Main topsail filled again.
+  First watch (20:48)  Main topgallant filled again.
+  First watch (20:48)  Mizzen topsail filled again.
+  First watch (20:48)  Mizzen topgallant filled again.
+  First watch (20:50)  A gust: 16 knots, the mean 13.
+* First watch (20:51)  Fore course taken aback.
+* First watch (20:51)  Main course taken aback.
+* First watch (20:51)  Mizzen topsail taken aback.
+* First watch (20:51)  Fore topsail taken aback.
+* First watch (20:51)  Main topsail taken aback.
+* First watch (20:51)  Mizzen topgallant taken aback.
+* First watch (20:51)  Fore topgallant taken aback.
+* First watch (20:51)  Main topgallant taken aback.
+  First watch (20:53)  Captain's rule 'in port': order not carried out ('make the signal: hoist the lights'): 'hoist the lights' is no signal of the britain night book; say one of the night book's few meanings (tack, wear, make sail, shorten sail, bring to, anchor, chase, the enemy in sight).
+* First watch (20:53)  By the captain, in port: hoisting the top lights (the squadron's book).
+  First watch (20:53)  The top lights hoisted; she may be seen at the range a light carries by night.
+  First watch (20:53)  Fore course filled again.
+  First watch (20:53)  Fore topsail filled again.
+  First watch (20:53)  Fore topgallant filled again.
+  First watch (20:53)  Main course filled again.
+  First watch (20:53)  Main topsail filled again.
+  First watch (20:53)  Main topgallant filled again.
+  First watch (20:53)  Mizzen topsail filled again.
+  First watch (20:53)  Mizzen topgallant filled again.
+* First watch (20:56)  Fore topmast staysail taken aback.
+* First watch (20:56)  Jib taken aback.
+* First watch (20:56)  Fore course taken aback.
+* First watch (20:56)  Main course taken aback.
+* First watch (20:56)  Fore topsail taken aback.
+* First watch (20:56)  Mizzen topsail taken aback.
+* First watch (20:56)  Fore topgallant taken aback.
+* First watch (20:56)  Main topsail taken aback.
+* First watch (20:56)  Main topgallant taken aback.
+* First watch (20:56)  Mizzen topgallant taken aback.
+  First watch (20:58)  Fore topmast staysail filled again.
+  First watch (20:58)  Jib filled again.
+  First watch, 2 bells (21:00)  2 bells.
+  First watch (21:01)  Fore course filled again.
+  First watch (21:01)  Fore topsail filled again.
+  First watch (21:01)  Fore topgallant filled again.
+  First watch (21:01)  Main course filled again.
+  First watch (21:01)  Main topsail filled again.
+  First watch (21:01)  Main topgallant filled again.
+  First watch (21:01)  Mizzen topsail filled again.
+  First watch (21:01)  Mizzen topgallant filled again.
+* First watch (21:05)  Fore course taken aback.
+* First watch (21:05)  Main course taken aback.
+* First watch (21:05)  Mizzen topsail taken aback.
+* First watch (21:05)  Fore topsail taken aback.
+* First watch (21:05)  Main topsail taken aback.
+* First watch (21:05)  Mizzen topgallant taken aback.
+* First watch (21:05)  Fore topgallant taken aback.
+* First watch (21:05)  Main topgallant taken aback.
+  First watch (21:06)  Fore course filled again.
+  First watch (21:06)  Main course filled again.
+  First watch (21:06)  Fore topsail filled again.
+  First watch (21:06)  Fore topgallant filled again.
+  First watch (21:06)  Main topsail filled again.
+  First watch (21:06)  Main topgallant filled again.
+  First watch (21:06)  Mizzen topsail filled again.
+  First watch (21:06)  Mizzen topgallant filled again.
+* First watch (21:09)  Fore topmast staysail taken aback.
+* First watch (21:09)  Jib taken aback.
+* First watch (21:09)  Fore course taken aback.
+* First watch (21:09)  Main course taken aback.
+* First watch (21:09)  Fore topsail taken aback.
+* First watch (21:09)  Main topsail taken aback.
+* First watch (21:09)  Mizzen topsail taken aback.
+* First watch (21:09)  Fore topgallant taken aback.
+* First watch (21:09)  Main topgallant taken aback.
+* First watch (21:09)  Mizzen topgallant taken aback.
+  First watch (21:12)  Fore topmast staysail filled again.
+  First watch (21:12)  Jib filled again.
+  First watch (21:16)  Fore course filled again.
+  First watch (21:16)  Fore topsail filled again.
+  First watch (21:16)  Fore topgallant filled again.
+  First watch (21:16)  Main course filled again.
+  First watch (21:16)  Main topsail filled again.
+  First watch (21:16)  Main topgallant filled again.
+  First watch (21:16)  Mizzen topsail filled again.
+  First watch (21:16)  Mizzen topgallant filled again.
+* First watch (21:19)  Fore course taken aback.
+* First watch (21:19)  Main course taken aback.
+* First watch (21:19)  Fore topsail taken aback.
+* First watch (21:19)  Main topsail taken aback.
+* First watch (21:19)  Mizzen topsail taken aback.
+* First watch (21:19)  Mizzen topgallant taken aback.
+* First watch (21:19)  Fore topgallant taken aback.
+* First watch (21:19)  Main topgallant taken aback.
+  First watch (21:20)  Fore course filled again.
+  First watch (21:20)  Fore topsail filled again.
+  First watch (21:20)  Fore topgallant filled again.
+  First watch (21:20)  Main course filled again.
+  First watch (21:20)  Main topsail filled again.
+  First watch (21:20)  Main topgallant filled again.
+  First watch (21:20)  Mizzen topsail filled again.
+  First watch (21:20)  Mizzen topgallant filled again.
+* First watch (21:23)  Fore topmast staysail taken aback.
+* First watch (21:23)  Jib taken aback.
+* First watch (21:23)  Fore course taken aback.
+* First watch (21:23)  Fore topsail taken aback.
+* First watch (21:23)  Main course taken aback.
+* First watch (21:23)  Mizzen topsail taken aback.
+* First watch (21:24)  Fore topgallant taken aback.
+* First watch (21:24)  Main topsail taken aback.
+* First watch (21:24)  Main topgallant taken aback.
+* First watch (21:24)  Mizzen topgallant taken aback.
+  First watch (21:25)  Fore topmast staysail filled again.
+  First watch (21:25)  Jib filled again.
+  First watch (21:28)  Fore course filled again.
+  First watch (21:28)  Fore topsail filled again.
+  First watch (21:28)  Fore topgallant filled again.
+  First watch (21:28)  Main course filled again.
+  First watch (21:28)  Main topsail filled again.
+  First watch (21:28)  Main topgallant filled again.
+  First watch (21:28)  Mizzen topsail filled again.
+  First watch (21:28)  Mizzen topgallant filled again.
+  First watch, 3 bells (21:30)  3 bells.
+* First watch (21:31)  Fore course taken aback.
+* First watch (21:31)  Fore topsail taken aback.
+* First watch (21:31)  Main course taken aback.
+* First watch (21:31)  Main topsail taken aback.
+* First watch (21:31)  Mizzen topsail taken aback.
+* First watch (21:31)  Mizzen topgallant taken aback.
+* First watch (21:31)  Fore topgallant taken aback.
+* First watch (21:31)  Main topgallant taken aback.
+  First watch (21:32)  Fore course filled again.
+  First watch (21:32)  Fore topsail filled again.
+  First watch (21:32)  Fore topgallant filled again.
+  First watch (21:32)  Main course filled again.
+  First watch (21:32)  Main topsail filled again.
+  First watch (21:32)  Main topgallant filled again.
+  First watch (21:32)  Mizzen topsail filled again.
+  First watch (21:32)  Mizzen topgallant filled again.
+* First watch (21:35)  Fore topmast staysail taken aback.
+* First watch (21:35)  Jib taken aback.
+* First watch (21:35)  Fore course taken aback.
+* First watch (21:35)  Main course taken aback.
+* First watch (21:35)  Fore topsail taken aback.
+* First watch (21:35)  Mizzen topsail taken aback.
+* First watch (21:35)  Fore topgallant taken aback.
+* First watch (21:35)  Main topsail taken aback.
+* First watch (21:35)  Main topgallant taken aback.
+* First watch (21:35)  Mizzen topgallant taken aback.
+  First watch (21:36)  Fore course filled again.
+  First watch (21:36)  Main course filled again.
+  First watch (21:36)  Fore topsail filled again.
+  First watch (21:36)  Main topsail filled again.
+  First watch (21:36)  Mizzen topsail filled again.
+  First watch (21:36)  Mizzen topgallant filled again.
+  First watch (21:36)  Fore topgallant filled again.
+  First watch (21:36)  Main topgallant filled again.
+* First watch (21:41)  Fore course taken aback.
+* First watch (21:41)  Main course taken aback.
+* First watch (21:41)  Fore topsail taken aback.
+* First watch (21:41)  Fore topgallant taken aback.
+* First watch (21:41)  Main topsail taken aback.
+* First watch (21:41)  Main topgallant taken aback.
+* First watch (21:41)  Mizzen topsail taken aback.
+* First watch (21:41)  Mizzen topgallant taken aback.
+  First watch (21:41)  Fore course filled again.
+  First watch (21:41)  Main course filled again.
+  First watch (21:41)  Mizzen topsail filled again.
+  First watch (21:41)  Fore topsail filled again.
+  First watch (21:41)  Main topsail filled again.
+  First watch (21:41)  Mizzen topgallant filled again.
+  First watch (21:41)  Fore topgallant filled again.
+  First watch (21:41)  Main topgallant filled again.
+* First watch (21:46)  Fore course taken aback.
+* First watch (21:46)  Fore topsail taken aback.
+* First watch (21:46)  Fore topgallant taken aback.
+* First watch (21:46)  Main course taken aback.
+* First watch (21:46)  Main topsail taken aback.
+* First watch (21:46)  Mizzen topsail taken aback.
+* First watch (21:46)  Mizzen topgallant taken aback.
+* First watch (21:46)  Main topgallant taken aback.
+  First watch (21:47)  Fore course filled again.
+  First watch (21:47)  Main course filled again.
+  First watch (21:47)  Mizzen topsail filled again.
+  First watch (21:47)  Fore topsail filled again.
+  First watch (21:47)  Main topsail filled again.
+  First watch (21:47)  Mizzen topgallant filled again.
+  First watch (21:47)  Fore topgallant filled again.
+  First watch (21:47)  Main topgallant filled again.
+* First watch (21:53)  Fore course taken aback.
+* First watch (21:53)  Main course taken aback.
+* First watch (21:53)  Fore topsail taken aback.
+* First watch (21:53)  Fore topgallant taken aback.
+* First watch (21:53)  Main topsail taken aback.
+* First watch (21:53)  Main topgallant taken aback.
+* First watch (21:53)  Mizzen topsail taken aback.
+* First watch (21:53)  Mizzen topgallant taken aback.
+  First watch (21:54)  Fore course filled again.
+  First watch (21:54)  Main course filled again.
+  First watch (21:54)  Fore topsail filled again.
+  First watch (21:54)  Main topsail filled again.
+  First watch (21:54)  Mizzen topsail filled again.
+  First watch (21:54)  Fore topgallant filled again.
+  First watch (21:54)  Mizzen topgallant filled again.
+  First watch (21:54)  Main topgallant filled again.
+  First watch, 4 bells (22:00)  4 bells.
+* First watch (22:03)  The best bower still coming home: a cable since it began.
+* First watch (22:04)  The pilot asks for his cutter: she is brought up in Carrick Road, and his charge is done.
+* First watch (22:08)  Sail ho! The Falmouth pilot's cutter on the starboard bow, bearing W by N, distant six cables.
+* First watch (22:08)  The Falmouth pilot's cutter on the starboard bow bears down on us.
+  First watch (22:10)  Fore topmast staysail filled again.
+  First watch (22:10)  Jib filled again.
+* First watch (22:13)  The cutter hailed: she has come off for the pilot.
+* First watch (22:15)  Mr Tregenza left her in the cutter, at the anchor in the outer road; his certificate signed for £5 of pilotage, the purse being empty.
+* First watch (22:16)  Fore course taken aback.
+* First watch (22:16)  Main course taken aback.
+* First watch (22:16)  Fore topsail taken aback.
+* First watch (22:16)  Main topsail taken aback.
+* First watch (22:16)  Mizzen topsail taken aback.
+* First watch (22:16)  Fore topgallant taken aback.
+* First watch (22:16)  Mizzen topgallant taken aback.
+* First watch (22:16)  Main topgallant taken aback.
+  First watch (22:17)  Fore course filled again.
+  First watch (22:17)  Fore topsail filled again.
+  First watch (22:17)  Fore topgallant filled again.
+  First watch (22:17)  Main course filled again.
+  First watch (22:17)  Main topsail filled again.
+  First watch (22:17)  Mizzen topsail filled again.
+  First watch (22:17)  Main topgallant filled again.
+  First watch (22:17)  Mizzen topgallant filled again.
+  First watch (22:19)  The best bower holds again, having come home a cable.
+* First watch (22:20)  Fore topsail taken aback.
+* First watch (22:20)  Fore topgallant taken aback.
+* First watch (22:20)  Main topgallant taken aback.
+  First watch (22:21)  Fore topsail filled again.
+  First watch (22:21)  Fore topgallant filled again.
+  First watch (22:21)  Main topgallant filled again.
+  First watch (22:27)  The Falmouth pilot's cutter right ahead is out of sight.
+  First watch (22:29)  A moonlit night; the land may be made out at a league.
+  First watch (22:29)  Trefusis Point bearing NNW, distant a mile.
+  First watch (22:29)  Falmouth bearing W by N, distant a mile.
+  First watch (22:29)  Mylor Point bearing N by E, distant three miles.
+  First watch, 5 bells (22:30)  5 bells.
+* First watch (22:32)  Fore course taken aback.
+* First watch (22:32)  Main course taken aback.
+* First watch (22:32)  Mizzen topsail taken aback.
+* First watch (22:32)  Fore topsail taken aback.
+* First watch (22:32)  Main topsail taken aback.
+* First watch (22:32)  Mizzen topgallant taken aback.
+* First watch (22:32)  Fore topgallant taken aback.
+* First watch (22:32)  Main topgallant taken aback.
+  First watch (22:33)  Fore course filled again.
+  First watch (22:33)  Fore topsail filled again.
+  First watch (22:33)  Main course filled again.
+  First watch (22:33)  Mizzen topsail filled again.
+  First watch (22:33)  Fore topgallant filled again.
+  First watch (22:33)  Main topsail filled again.
+  First watch (22:33)  Main topgallant filled again.
+  First watch (22:33)  Mizzen topgallant filled again.
+* First watch (22:42)  Fore course taken aback.
+* First watch (22:42)  Main course taken aback.
+* First watch (22:42)  Mizzen topsail taken aback.
+* First watch (22:42)  Fore topsail taken aback.
+* First watch (22:42)  Fore topgallant taken aback.
+* First watch (22:42)  Main topsail taken aback.
+* First watch (22:42)  Mizzen topgallant taken aback.
+* First watch (22:42)  Main topgallant taken aback.
+  First watch (22:43)  Fore course filled again.
+  First watch (22:43)  Main course filled again.
+  First watch (22:43)  Fore topsail filled again.
+  First watch (22:43)  Main topsail filled again.
+  First watch (22:43)  Mizzen topsail filled again.
+  First watch (22:43)  Fore topgallant filled again.
+  First watch (22:43)  Main topgallant filled again.
+  First watch (22:43)  Mizzen topgallant filled again.
+  First watch (22:48)  A gust: 20 knots, the mean 16.
+* First watch (22:50)  Fore course taken aback.
+* First watch (22:50)  Main course taken aback.
+* First watch (22:50)  Fore topsail taken aback.
+* First watch (22:50)  Main topsail taken aback.
+* First watch (22:50)  Mizzen topsail taken aback.
+* First watch (22:50)  Mizzen topgallant taken aback.
+* First watch (22:50)  Fore topgallant taken aback.
+* First watch (22:50)  Main topgallant taken aback.
+  First watch (22:56)  Fore course filled again.
+  First watch (22:56)  Fore topsail filled again.
+  First watch (22:56)  Fore topgallant filled again.
+  First watch (22:56)  Main topgallant filled again.
+  First watch (22:56)  Main course filled again.
+  First watch (22:56)  Main topsail filled again.
+  First watch (22:56)  Mizzen topsail filled again.
+  First watch (22:56)  Mizzen topgallant filled again.
+* First watch (22:58)  Fore course taken aback.
+* First watch (22:58)  Main course taken aback.
+* First watch (22:58)  Fore topsail taken aback.
+* First watch (22:58)  Mizzen topsail taken aback.
+* First watch (22:58)  Fore topgallant taken aback.
+* First watch (22:58)  Main topsail taken aback.
+* First watch (22:58)  Mizzen topgallant taken aback.
+* First watch (22:58)  Main topgallant taken aback.
+  First watch, 6 bells (23:00)  6 bells.
+  First watch (23:04)  Fore course filled again.
+  First watch (23:04)  Fore topsail filled again.
+  First watch (23:04)  Fore topgallant filled again.
+  First watch (23:04)  Main topgallant filled again.
+  First watch (23:04)  Main course filled again.
+  First watch (23:04)  Main topsail filled again.
+  First watch (23:04)  Mizzen topsail filled again.
+  First watch (23:04)  Mizzen topgallant filled again.
+* First watch (23:06)  Fore course taken aback.
+* First watch (23:06)  Main course taken aback.
+* First watch (23:06)  Mizzen topsail taken aback.
+* First watch (23:06)  Fore topsail taken aback.
+* First watch (23:06)  Main topsail taken aback.
+* First watch (23:06)  Mizzen topgallant taken aback.
+* First watch (23:06)  Fore topgallant taken aback.
+* First watch (23:06)  Main topgallant taken aback.
+  First watch (23:13)  Fore course filled again.
+  First watch (23:13)  Fore topsail filled again.
+  First watch (23:13)  Fore topgallant filled again.
+  First watch (23:13)  Main course filled again.
+  First watch (23:13)  Main topsail filled again.
+  First watch (23:13)  Main topgallant filled again.
+  First watch (23:13)  Mizzen topsail filled again.
+  First watch (23:13)  Mizzen topgallant filled again.
+  First watch (23:15)  A gust: 20 knots, the mean 16.
+* First watch (23:15)  Fore course taken aback.
+* First watch (23:15)  Main course taken aback.
+* First watch (23:15)  Mizzen topsail taken aback.
+* First watch (23:15)  Fore topsail taken aback.
+* First watch (23:15)  Main topsail taken aback.
+* First watch (23:15)  Mizzen topgallant taken aback.
+* First watch (23:15)  Fore topgallant taken aback.
+* First watch (23:15)  Main topgallant taken aback.
+* First watch (23:17)  Fore topmast staysail taken aback.
+* First watch (23:17)  Jib taken aback.
+  First watch (23:17)  Fore topmast staysail filled again.
+  First watch (23:17)  Jib filled again.
+  First watch (23:26)  Fore course filled again.
+  First watch (23:26)  Fore topsail filled again.
+  First watch (23:26)  Fore topgallant filled again.
+  First watch (23:26)  Main topsail filled again.
+  First watch (23:26)  Main topgallant filled again.
+  First watch (23:26)  Mizzen topsail filled again.
+  First watch (23:26)  Mizzen topgallant filled again.
+  First watch (23:26)  Main course filled again.
+* First watch (23:28)  Fore course taken aback.
+* First watch (23:28)  Main course taken aback.
+* First watch (23:28)  Mizzen topsail taken aback.
+* First watch (23:28)  Fore topsail taken aback.
+* First watch (23:28)  Main topsail taken aback.
+* First watch (23:28)  Mizzen topgallant taken aback.
+* First watch (23:28)  Fore topgallant taken aback.
+* First watch (23:28)  Main topgallant taken aback.
+* First watch (23:29)  Fore topmast staysail taken aback.
+* First watch (23:29)  Jib taken aback.
+  First watch, 7 bells (23:30)  7 bells.
+Advanced 14400 ticks to First watch, 7 bells (23:30).
+
+>>> the prize
+the prize
+  First watch, 7 bells (23:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing WNW, 0.5 miles.
+
+>>> the prize money
+the prize money
+  First watch, 7 bells (23:30)  The prize money: no prize money.
+
+>>> the people
+the people
+  First watch, 7 bells (23:30)  The people: Captain Bowen: in command, on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: below, asleep. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: below, asleep. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> the prisoners
+the prisoners
+  First watch, 7 bells (23:30)  The prisoners: no prisoners.
+
+>>> tick 14400
+tick 14400
+  First watch (23:30)  Fore topmast staysail filled again.
+  First watch (23:30)  Jib filled again.
+* First watch (23:31)  The cable slack at the turn; she swings to the flood. Riding by the best bower to the flood, wind and tide together.
+  First watch (23:51)  Fore topgallant filled again.
+  First watch (23:51)  Main topgallant filled again.
+  First watch (23:51)  Fore topsail filled again.
+  First watch (23:51)  Main topsail filled again.
+  First watch (23:51)  Mizzen topgallant filled again.
+  First watch (23:51)  Mizzen topsail filled again.
+  First watch (23:51)  Fore course filled again.
+  First watch (23:51)  Main course filled again.
+  First watch (23:52)  A gust: 21 knots, the mean 18.
+* First watch (23:53)  Fore topmast staysail taken aback.
+* First watch (23:53)  Jib taken aback.
+  First watch (23:54)  Fore topmast staysail filled again.
+  First watch (23:54)  Jib filled again.
+  Middle watch, 8 bells (00:00)  Eight bells. The larboard watch relieved the deck.
+  Middle watch, 8 bells (00:00)  8 bells.
+  Middle watch (00:12)  A gust: 19 knots, the mean 16.
+  Middle watch, 1 bell (00:30)  1 bell.
+  Middle watch (00:47)  A gust: 17 knots, the mean 15.
+  Middle watch, 2 bells (01:00)  2 bells.
+  Middle watch (01:04)  A gust: 18 knots, the mean 14.
+  Middle watch, 3 bells (01:30)  3 bells.
+  Middle watch (01:47)  A gust: 20 knots, the mean 16.
+  Middle watch (01:56)  A gust: 19 knots, the mean 16.
+* Middle watch, 4 bells (02:00)  Sail ho! A merchant brig, deep laden right astern, bearing N, distant nine cables.
+  Middle watch, 4 bells (02:00)  4 bells.
+  Middle watch (02:01)  A gust: 20 knots, the mean 16.
+  Middle watch (02:07)  The merchant brig right astern is out of sight.
+! Middle watch (02:23)  The best bower is dragging: veer more cable; let go the small bower, or back her with the stream.
+  Middle watch (02:25)  By the master's tide the flood makes: allowing a knot to the N.
+  Middle watch, 5 bells (02:30)  5 bells.
+  Middle watch (02:32)  A gust: 20 knots, the mean 17.
+  Middle watch (02:48)  The best bower holds again, having come home six fathoms.
+  Middle watch, 6 bells (03:00)  6 bells.
+  Middle watch (03:04)  Rosemullion Head bearing SW by S, distant three miles.
+  Middle watch (03:04)  Helford river bearing SW by S, distant five miles.
+  Middle watch (03:04)  Nare Point bearing SW by S, distant four miles.
+  Middle watch (03:04)  The Nare Head bearing NE, distant six miles.
+  Middle watch (03:04)  Manacle Point bearing S by W, distant five miles.
+  Middle watch (03:04)  Lowland Point bearing S by W, distant four miles.
+  Middle watch (03:04)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind abeam.
+  Middle watch, 7 bells (03:30)  7 bells.
+Advanced 14400 ticks to Middle watch, 7 bells (03:30).
+
+>>> the prize
+the prize
+  Middle watch, 7 bells (03:30)  The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing WNW, 0.5 miles.
+
+>>> the people
+the people
+  Middle watch, 7 bells (03:30)  The people: Captain Bowen: in command, on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: below, asleep. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: below, asleep. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: below, asleep. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> where is Mr Ward
+where is Mr Ward
+  Middle watch, 7 bells (03:30)  Where is Mr Ward: Mr Ward, below, asleep.

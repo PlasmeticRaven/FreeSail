@@ -1,0 +1,25 @@
+#! --scenario data/scenarios/tender.yaml
+## the officer fetched back
+tick 300
+the ship
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+the ship
+hail the Fly: heave to
+tick 60
+transfer Mr Russell and six hands to the Fly
+tick 1320
+the boat
+the ship
+the prize
+send the boat to the Fly for Mr Russell
+tick 2400
+the boat
+where is Mr Russell
+the ship
+transfer two hands to the Fly
+tick 2400
+the ship
+the prize

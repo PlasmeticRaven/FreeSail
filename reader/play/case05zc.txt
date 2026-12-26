@@ -1,0 +1,13 @@
+#! --scenario data/scenarios/prize-home.yaml --follow
+## the first quarter of an hour from the prize's own deck
+tick 180
+follow "Deux Frères"
+the ship
+the sails
+the speed
+tick 240
+the sails
+the speed
+tick 300
+the sails
+the speed

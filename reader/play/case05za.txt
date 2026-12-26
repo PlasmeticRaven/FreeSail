@@ -1,0 +1,23 @@
+#! --scenario data/scenarios/tender.yaml
+## transferred, then told to fill away and go in; the prize burnt by her name
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+burn the Fly
+hail the Fly: heave to
+tick 60
+transfer Mr Russell and six hands to the Fly
+tick 1320
+hail the Fly
+hail the Fly: fill away
+hail the Fly: carry on
+hail the Fly: proceed
+make the signal to make sail
+make the signal to close
+tick 1800
+the prize
+tick 5400
+the prize
+where is Mr Russell

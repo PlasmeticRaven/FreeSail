@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/tender.yaml
+## the prize boarded before any transfer
+tick 300
+the ship
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+the ship
+hail the Fly: heave to
+tick 60
+go to the boat
+come alongside the Fly
+tick 420
+where am I
+who is aboard
+the ship
+the prize crew
+the prisoners

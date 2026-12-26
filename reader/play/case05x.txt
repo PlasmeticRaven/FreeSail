@@ -1,0 +1,19 @@
+#! --scenario data/scenarios/prize-home.yaml --follow
+## looked at from her deck with the trial flag: why she falls away from a captor hove to
+tick 150
+heave to
+tick 780
+follow "Deux Frères"
+the ship
+the station
+the sails
+the speed
+the heading
+what is in sight
+the watch below
+tick 900
+the ship
+the station
+the speed
+the heading
+the sails

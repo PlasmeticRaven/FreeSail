@@ -1,0 +1,27 @@
+#! --scenario data/scenarios/tender.yaml
+## both decks, and a save
+tick 300
+the ship
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+the ship
+hail the Fly: heave to
+tick 60
+transfer Mr Russell and six hands to the Fly
+tick 1320
+take the prisoners aboard
+the ship
+the prisoners
+the prize
+burn the prize
+tick 60
+the ship
+the prisoners
+where is Mr Ward
+where is Mr Russell
+tick 1800
+the people
+where is Mr Ward
+where is Mr Russell

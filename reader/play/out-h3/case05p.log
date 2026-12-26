@@ -1,0 +1,184 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## both decks, and a save
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> the ship
+the ship
+  Morning watch (05:05)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 264 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+  Morning watch (05:05)  Your world order 'ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown': a merchant brig, deep laden 'Fly' of France put on the sea, bound for Brest (her plan crosses the land on the leg to Brest).
+
+>>> tick 10
+tick 10
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the north-westward (WNW), under plain sail; French colours, the tricolour.
+Advanced 10 ticks to Morning watch (05:05).
+
+>>> world: ship "Fly": a prize of the Amazon
+world: ship "Fly": a prize of the Amazon
+  Morning watch (05:05)  Your world order 'ship "Fly": a prize of the Amazon': Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Torbay.
+
+>>> tick 60
+tick 60
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the westward (WNW), under plain sail; British colours, the red ensign over france.
+* Morning watch (05:06)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing ESE, distant two cables.
+  Morning watch (05:06)  The glass on the merchant brig on the starboard quarter: hove to on the larboard tack, main topsail aback.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> the ship
+the ship
+  Morning watch (05:06)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 256 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> hail the Fly: heave to
+hail the Fly: heave to
+* Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'heave to'.
+* Morning watch (05:06)  A merchant brig answers the hail: 'Aye aye: heaving to.'.
+  Morning watch (05:06)  Order: hail the Fly: heave to.
+  Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'heave to'. A merchant brig answers: 'Aye aye: heaving to.'
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:07).
+
+>>> transfer Mr Russell and six hands to the Fly
+transfer Mr Russell and six hands to the Fly
+* Morning watch (05:07)  The launch away for the Fly with Mr Russell and six hands; alongside her in some eight minutes, back in some twenty-one minutes.
+  Morning watch (05:07)  Order: transfer Mr Russell and six hands to the Fly.
+  Morning watch (05:07)  Mr Russell and six hands told off for the Fly, in one load. The launch away for the Fly with Mr Russell and six hands; alongside her in some eight minutes, back in some twenty-one minutes.
+
+>>> tick 1320
+tick 1320
+  Morning watch (05:09)  Pitching a little.
+  Morning watch (05:15)  The launch alongside the Fly.
+* Morning watch (05:28)  The launch alongside from the Fly and hoisted in.
+Advanced 1320 ticks to Morning watch (05:29).
+
+>>> the boat
+the boat
+  Morning watch (05:29)  The boat: the launch at the booms.
+
+>>> the ship
+the ship
+  Morning watch (05:29)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 249 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> the prize
+the prize
+  Morning watch (05:29)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing SE by E, 0.6 miles.
+
+>>> save /tmp/fs-h3-c.json
+save /tmp/fs-h3-c.json
+Saved to /tmp/fs-h3-c.json at tick 1750.
+
+>>> go to the boat
+go to the boat
+* Morning watch (05:29)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Morning watch (05:29)  Captain Bowen went down into the Amazon's launch.
+
+>>> come alongside the Fly
+come alongside the Fly
+  Morning watch (05:29)  Order: come alongside the Fly.
+  Morning watch (05:29)  Pulling for the Fly, six cables off; alongside, Captain Bowen goes aboard her.
+
+>>> tick 900
+tick 900
+  Morning watch (05:29)  Leeway 1° to larboard.
+* Morning watch, 3 bells (05:30)  Sail ho! A frigate on the starboard quarter, bearing W by S, distant a cable.
+* Morning watch, 3 bells (05:30)  Sail ho! A cutter right ahead, bearing E by S, distant six cables.
+* Morning watch, 3 bells (05:30)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE by E, distant five cables.
+  Morning watch, 3 bells (05:30)  The glass on the frigate on the starboard quarter: at anchor.
+  Morning watch, 3 bells (05:30)  The glass on the cutter right ahead: hove to on the larboard tack.
+  Morning watch, 3 bells (05:30)  The glass on the merchant brig on the starboard bow: hove to on the larboard tack.
+  Morning watch (05:30)  Leeway nil.
+  Morning watch (05:37)  By the master's reckoning she is in the open Channel: allowing the flood, a knot and a half to the NE.
+  Morning watch (05:38)  The glass on the cutter on the larboard bow: hove to on the larboard tack, foresail to windward.
+  Morning watch (05:38)  The glass on the merchant brig right ahead: hove to on the larboard tack, main topsail aback.
+Advanced 900 ticks to Morning watch (05:44).
+
+>>> where am I
+where am I
+  Morning watch (05:44)  Where am i: in the Amazon's launch, 10 oars out, giving way together, pulling for the Fly.
+
+>>> who is aboard
+who is aboard
+  Morning watch (05:44)  The people: Captain Bowen: in the stern sheets, and has her. Mr Lawson, coxswain: at the yoke lines.
+
+>>> the ship
+the ship
+  Morning watch (05:44)  The ship: The Amazon's launch: a ship's boat of the Amazon's, a hull of the one world, about 31 feet, 10 oars and a standing lug; her coxswain at the yoke lines and her oarsmen her company. Her orders are the boat's (give way, easy all, lie on your oars, pull for a mark, step the mast and set the lug, come alongside); the readings are hers.
+
+>>> the prize crew
+the prize crew
+  Morning watch (05:44)  The prize crew: she is no prize.
+
+>>> the prisoners
+the prisoners
+  Morning watch (05:44)  The prisoners: no prisoners.
+
+>>> the watch
+the watch
+  Morning watch (05:44)  The watch: the morning watch.
+
+>>> where is Mr Russell
+where is Mr Russell
+  Morning watch (05:44)  Order not carried out ('where is Mr Russell'): Nobody aboard answers to 'Mr Russell', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> go to the boat
+go to the boat
+  Morning watch (05:44)  Order not carried out ('go to the boat'): You are in the Amazon's launch already.
+
+>>> come aboard
+come aboard
+  Morning watch (05:44)  Order: come aboard.
+  Morning watch (05:44)  Pulling for the Amazon, nine cables off; alongside, she is hoisted in.
+
+>>> tick 1500
+tick 1500
+  Morning watch (05:44)  Leeway 1° to larboard.
+  Morning watch, 4 bells (06:00)  Hazy, fine.
+  Morning watch (06:00)  Hove the log: three knots and a half.
+  Morning watch (06:01)  By the master's reckoning she is in Torbay: allowing the ebb, nothing to the SSW.
+* Morning watch (06:08)  Captain Bowen has left her: she is in her coxswain's charge.
+* Morning watch (06:08)  The captain has the command again; Mr Pearce gives it back.
+  Morning watch (06:09)  The boat on the starboard quarter is out of sight.
+Advanced 1500 ticks to Morning watch (06:09).
+
+>>> where am I
+where am I
+  Morning watch (06:09)  Where am i: aboard the Amazon, on the deck.

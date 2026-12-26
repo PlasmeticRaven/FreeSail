@@ -1,0 +1,90 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## no transfer: the prize burnt, the prisoners counted
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+  Morning watch (05:05)  Your world order 'ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown': a merchant brig, deep laden 'Fly' of France put on the sea, bound for Brest (her plan crosses the land on the leg to Brest).
+
+>>> tick 10
+tick 10
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the north-westward (WNW), under plain sail; French colours, the tricolour.
+Advanced 10 ticks to Morning watch (05:05).
+
+>>> world: ship "Fly": a prize of the Amazon
+world: ship "Fly": a prize of the Amazon
+  Morning watch (05:05)  Your world order 'ship "Fly": a prize of the Amazon': Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Torbay.
+
+>>> tick 60
+tick 60
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, lying to; British colours, the red ensign over france.
+* Morning watch (05:06)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing ESE, distant two cables.
+  Morning watch (05:06)  The glass on the merchant brig on the starboard quarter: hove to on the larboard tack, main topsail aback.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> burn the prize
+burn the prize
+  Morning watch (05:06)  Order: burn the prize.
+  Morning watch (05:06)  The Fly is burnt: her people, 16, taken aboard as prisoners, the prize crew home again; nothing is to be had for her at any court but the head money, if she was a ship of war.
+
+>>> the prisoners
+the prisoners
+  Morning watch (05:06)  The prisoners: no prisoners.
+
+>>> the people
+the people
+  Morning watch (05:06)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> the ship
+the ship
+  Morning watch (05:06)  The ship: Amazon, a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of Britain. Her guns: 26 long 18-pounders, 10 32-pounder carronades, 4 long 9-pounders. Her people: 264 souls by the muster. Commanding: Captain Bowen, by no book; nobody at the captain's station; the deck the player's. The ports of her voyage: Torbay, Plymouth and Dartmouth.
+
+>>> tick 600
+tick 600
+  Morning watch (05:07)  The merchant brig on the starboard quarter is out of sight.
+  Morning watch (05:09)  Pitching a little.
+Advanced 600 ticks to Morning watch (05:16).
+
+>>> the prisoners
+the prisoners
+  Morning watch (05:16)  The prisoners: no prisoners.
+
+>>> the prize
+the prize
+  Morning watch (05:16)  The prize: no prize.

@@ -1,0 +1,22 @@
+#! --scenario data/scenarios/prize-home.yaml
+## the sail setting belayed at once, so that she can be hove to by the taking
+belay that
+belay setting sail
+belay all
+heave to
+tick 125
+hail the Deux Frères: heave to
+tick 300
+the prize
+transfer Mr Russell and six hands to the Deux Frères
+tick 60
+the boat
+where is Mr Russell
+the people
+the ship
+tick 1500
+the boat
+where is Mr Russell
+the people
+the ship
+the prize

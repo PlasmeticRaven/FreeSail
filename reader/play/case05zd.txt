@@ -1,0 +1,11 @@
+#! --scenario data/scenarios/tender.yaml --follow
+## the nation of a prize by her own deck, in Torbay
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+follow "Fly"
+the ship
+the port
+the colours

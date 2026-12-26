@@ -1,0 +1,31 @@
+#! --scenario data/scenarios/tender.yaml
+## both decks, and a save
+tick 300
+the ship
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+the ship
+hail the Fly: heave to
+tick 60
+transfer Mr Russell and six hands to the Fly
+tick 1320
+the boat
+the ship
+the prize
+save /tmp/fs-h3-c.json
+go to the boat
+come alongside the Fly
+tick 900
+where am I
+who is aboard
+the ship
+the prize crew
+the prisoners
+the watch
+where is Mr Russell
+go to the boat
+come aboard
+tick 1500
+where am I

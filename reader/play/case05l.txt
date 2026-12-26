@@ -1,0 +1,30 @@
+#! --scenario data/scenarios/prize-home.yaml
+## nothing touched: does the prize keep company, and come in
+tick 900
+the prize
+tick 900
+the prize
+tick 1800
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 5400
+the prize
+tick 7200
+the prize
+the people
+tick 10800
+the prize
+the people
+the port
+tick 14400
+the prize
+the prize money
+the people
+the prisoners
+tick 14400
+the prize
+the people
+where is Mr Ward

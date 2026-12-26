@@ -1,0 +1,23 @@
+#! --scenario data/scenarios/tender.yaml
+## burnt by name; and a second prize, transfer and burning with Mr Russell fetched after
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+hail the Fly: heave to
+transfer Mr Russell and six hands to the Fly
+tick 1320
+burn the Fly
+burn the prize
+tick 60
+where is Mr Russell
+send for Mr Russell
+tick 60
+where is Mr Russell
+send the boat ashore with Mr Russell
+tell Mr Russell to go on deck
+who is aboard
+tick 7200
+where is Mr Russell
+the prisoners

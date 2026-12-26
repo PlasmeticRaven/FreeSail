@@ -1,0 +1,241 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## her anchored first; the transfer; both decks; saved and opened
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+  Morning watch (05:05)  Your world order 'ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown': a merchant brig, deep laden 'Fly' of France put on the sea, bound for Brest (her plan crosses the land on the leg to Brest).
+
+>>> tick 10
+tick 10
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the north-westward (WNW), under plain sail; French colours, the tricolour.
+Advanced 10 ticks to Morning watch (05:05).
+
+>>> world: ship "Fly": a prize of the Amazon
+world: ship "Fly": a prize of the Amazon
+  Morning watch (05:05)  Your world order 'ship "Fly": a prize of the Amazon': Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Torbay.
+
+>>> tick 60
+tick 60
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the westward (WNW), under plain sail; British colours, the red ensign over france.
+* Morning watch (05:06)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing ESE, distant two cables.
+  Morning watch (05:06)  The glass on the merchant brig on the starboard quarter: hove to on the larboard tack, main topsail aback.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> hail the Fly: come to an anchor
+hail the Fly: come to an anchor
+* Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'come to an anchor'.
+* Morning watch (05:06)  A merchant brig answers the hail: 'The Fly, prize to the Amazon, from Plymouth for Brest.'.
+  Morning watch (05:06)  Order: hail the Fly: come to an anchor.
+  Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'come to an anchor'. A merchant brig answers: 'The Fly, prize to the Amazon, from Plymouth for Brest.'
+
+>>> tick 240
+tick 240
+  Morning watch (05:09)  Pitching a little.
+Advanced 240 ticks to Morning watch (05:10).
+
+>>> the prize
+the prize
+  Morning watch (05:10)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing SE, 0.2 miles.
+
+>>> transfer Mr Russell and six hands to the Fly
+transfer Mr Russell and six hands to the Fly
+* Morning watch (05:10)  The launch away for the Fly with Mr Russell and six hands; alongside her in some eight minutes, back in some twenty-one minutes.
+  Morning watch (05:10)  Order: transfer Mr Russell and six hands to the Fly.
+  Morning watch (05:10)  Mr Russell and six hands told off for the Fly, in one load. The launch away for the Fly with Mr Russell and six hands; alongside her in some eight minutes, back in some twenty-one minutes.
+
+>>> tick 1400
+tick 1400
+  Morning watch (05:11)  The glass on the merchant brig right astern: under way on the starboard tack, with the wind abeam, under plain sail.
+  Morning watch (05:17)  The launch alongside the Fly.
+  Morning watch, 3 bells (05:30)  3 bells.
+* Morning watch (05:30)  The launch alongside from the Fly and hoisted in.
+Advanced 1400 ticks to Morning watch (05:33).
+
+>>> the boat
+the boat
+  Morning watch (05:33)  The boat: the launch at the booms.
+
+>>> the prize
+the prize
+  Morning watch (05:33)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing SE, 0.2 miles.
+
+>>> save /tmp/fs-h3-d.json
+save /tmp/fs-h3-d.json
+Saved to /tmp/fs-h3-d.json at tick 2010.
+
+>>> go to the boat
+go to the boat
+* Morning watch (05:33)  The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+  Morning watch (05:33)  Captain Bowen went down into the Amazon's launch.
+
+>>> come alongside the Fly
+come alongside the Fly
+  Morning watch (05:33)  Order: come alongside the Fly.
+  Morning watch (05:33)  Pulling for the Fly, two cables off; alongside, Captain Bowen goes aboard her.
+
+>>> tick 600
+tick 600
+  Morning watch (05:33)  Leeway 1° to larboard.
+* Morning watch (05:34)  Sail ho! A frigate on the starboard quarter, bearing SW by W, distant a cable.
+* Morning watch (05:34)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE, distant two cables.
+* Morning watch (05:34)  Sail ho! A cutter on the starboard bow, bearing E by S, distant six cables.
+  Morning watch (05:34)  The glass on the frigate on the starboard quarter: at anchor.
+  Morning watch (05:34)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, with the wind abeam, under plain sail.
+  Morning watch (05:34)  The glass on the cutter on the starboard bow: hove to on the larboard tack.
+  Morning watch (05:34)  Leeway nil.
+* Morning watch (05:36)  Land ahead, fine on the starboard bow, six cables: she is standing into it.
+* Morning watch (05:37)  Captain Bowen has left her: she is in her coxswain's charge.
+  Morning watch (05:37)  Captain Bowen went aboard the Fly.
+* Morning watch (05:37)  The Amazon's launch alongside the Fly; Captain Bowen went aboard her, the boat lying on her oars alongside.
+  Morning watch (05:37)  Standing order 'the offing': order not carried out ('put her about'): She has not way enough on her to stay: 0.1 kn through the water.
+  Morning watch (05:37)  Standing order 'land ahead': order not carried out ('put her about'): She has not way enough on her to stay: 0.1 kn through the water.
+* Morning watch (05:37)  Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+* Morning watch (05:37)  Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+  Morning watch (05:37)  Leeway 48° to larboard.
+* Morning watch (05:38)  Mr Ward, in the cabin: Mr Patterson, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+* Morning watch (05:38)  Mr Ward, in the cabin: Mr Barney, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+  Morning watch (05:38)  Leeway 17° to larboard.
+* Morning watch (05:39)  Land ahead, on the larboard bow, five cables: she is standing into it.
+* Morning watch (05:39)  By standing order 'land ahead': putting her about.
+* Morning watch (05:39)  Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+* Morning watch (05:39)  All hands! (to tack ship)
+  Morning watch (05:39)  Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+  Morning watch (05:39)  All hands about ship.
+  Morning watch (05:39)  Standing orders 'the offing' and 'the station' (both the captain's) give contrary orders on the reckoning; the later stands.
+  Morning watch (05:39)  By standing order 'the station': keeping your station.
+  Morning watch (05:39)  Keeping her station on Fly in Amazon's company: Fly bears NNW a cable, steering NW by N; a cable ahead of her station. The course NE by N for the station, as near the wind as she will lie.  (NE by N (29°) lies too near the wind to be laid; she is going about, and is kept full and by on the larboard tack as she comes round)
+  Morning watch (05:39)  Leeway 10° to larboard.
+  Morning watch (05:39)  Rise tacks and sheets. Mainsail haul.
+  Morning watch (05:40)  All hands on deck.
+  Morning watch (05:40)  Let go and haul. Draw jib; trim aft the head sheets.
+  Morning watch (05:40)  Leeway 64° to starboard.
+  Morning watch (05:41)  Standing orders 'the offing' and 'the station' (both the captain's) give contrary orders on the reckoning; the later stands.
+  Morning watch (05:41)  By standing order 'the station': keeping your station.
+  Morning watch (05:41)  Keeping her station on Fly in Amazon's company: Fly bears NNW a cable, steering NW; a cable ahead of her station.
+  Morning watch (05:41)  Leeway 36° to starboard.
+  Morning watch (05:42)  Leeway 31° to starboard.
+  Morning watch (05:43)  Standing orders 'land ahead' and 'the station' (both the captain's) give contrary orders on the reckoning; the later stands.
+  Morning watch (05:43)  By standing order 'the station': keeping your station.
+  Morning watch (05:43)  Keeping her station on Fly in Amazon's company: Fly bears NW by N a cable, steering NW; a cable ahead of her station.
+Advanced 600 ticks to Morning watch (05:43).
+
+>>> where am I
+where am I
+  Morning watch (05:43)  Where am i: aboard the Fly, on the quarterdeck, a visitor, of the Amazon.
+
+>>> who is aboard
+who is aboard
+  Morning watch (05:43)  The people: Mr Patterson, master: in the cabin. Mr Barney, mate: in the cabin. Mr Hamilton, second mate: in the hold. Mr Folger, boatswain: in the hold. Mr Reynolds, carpenter: in the hold. Jesse Wolf, boy: in the hold. Mr Ward, master's mate: in command, on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Captain Bowen, captain of the Amazon, a visitor aboard: on the quarterdeck.
+
+>>> the ship
+the ship
+  Morning watch (05:43)  The ship: Fly, a merchant brig; a merchantman of France. Her guns: 4 long 6-pounders. Her people: 15 souls by the muster. Commanding: Mr Ward, prize-master; the intent: carry the prize to Torbay; in company; nobody at the captain's station; the deck the captain's own, by his rules.
+
+>>> the prize crew
+the prize crew
+  Morning watch (05:43)  The prize crew: a prize crew of 15 of the Amazon's, 15 fit, fresh, 1 hours since the taking, under Mr Ward.
+
+>>> the prisoners
+the prisoners
+  Morning watch (05:43)  The prisoners: 16 prisoners, confined below; Mr Patterson in the cabin (parole asked), Mr Barney in the cabin (parole asked), Mr Hamilton in the hold, Mr Folger in the hold, Mr Reynolds in the hold, Jesse Wolf in the hold.
+
+>>> where is Mr Russell
+where is Mr Russell
+  Morning watch (05:43)  Where is Mr Russell: Mr Russell, on the quarterdeck.
+
+>>> transfer Mr Russell to the Amazon
+transfer Mr Russell to the Amazon
+  Morning watch (05:43)  Order not carried out ('transfer Mr Russell to the Amazon'): The Fly's people are turned over to the Amazon by the Admiralty's order, not by her captain's.
+
+>>> transfer Mr Russell and six hands to the Amazon
+transfer Mr Russell and six hands to the Amazon
+  Morning watch (05:43)  Order not carried out ('transfer Mr Russell and six hands to the Amazon'): The Fly's people are turned over to the Amazon by the Admiralty's order, not by her captain's.
+
+>>> go to the boat
+go to the boat
+  Morning watch (05:43)  Captain Bowen went aboard the boat.
+
+>>> come aboard
+come aboard
+  Morning watch (05:43)  Order: come aboard.
+  Morning watch (05:43)  Pulling for the Amazon, two cables off; alongside, she is hoisted in.
+
+>>> tick 600
+tick 600
+  Morning watch (05:43)  Leeway nil.
+* Morning watch (05:46)  Captain Bowen has left her: she is in her coxswain's charge.
+* Morning watch (05:46)  The captain has the command again; Mr Pearce gives it back.
+  Morning watch (05:47)  The boat right astern is out of sight.
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+  Morning watch (05:53)  The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled.
+Advanced 600 ticks to Morning watch (05:53).
+
+>>> replay /tmp/fs-h3-d.json
+replay /tmp/fs-h3-d.json
+Replaying /tmp/fs-h3-d.json to tick 2010...
+Replayed. Log digest b8ffa35c2a1a4420. Clock held.
+Replayed from its journal: this door replays a save from its journal and reads no checkpoint. The save is this build's (m8a, rules 9df9f6ebfcf31417).
+Morning watch (05:33)
+Wind NW by N, 14 knots, a moderate breeze
+Day. Sunrise 03:48, sunset 20:10; civil twilight from 03:03 and until 20:55.
+The glass 30.20; clear, fine; the horizon.
+A moderate sea from the north-westward; pitching a little.
+In sight: the Thatcher bearing N by W, distant three miles: a danger; Sail ho! The Fly, a merchant brig, deep laden on the starboard quarter, bearing SE, distant two cables; Sail ho! The Raven, a cutter on the starboard quarter, bearing E by S, distant seven cables; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant three miles; and 5 more in sight.
+50° 25' N, 3° 30' W by account; the tide allowed: none while she rides at anchor. I would not trust the reckoning within a mile east or west, nor a mile north or south.
+down, riding by the best bower to the flood, the wind across the tide, 42 fathoms out
+42 fathoms of the best bower's cable out, bar-taut, the strain 0.01 of the rating
+Port: at anchor in Torbay, Brixham road; the port open to the English; the launch at the booms.
+Amazon: heading NW by N (322°), speed 0.1 kn, leeway 0°, heel 0°
+Apparent wind 1° on the larboard bow, 12.8 kn; helm -2°
+Sail set: none; unbent: fore.storm_staysail, mizzen.storm_staysail, storm_mizzen, ringtail, fore.save_all.starboard, fore.save_all.larboard
+Watch on deck: larboard, 104 hands, none at work; idlers below.
+
+>>> the people
+the people
+  Morning watch (05:33)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck. Mr Ward, master's mate: away in the Fly, her prize master.
+
+>>> where is Mr Russell
+where is Mr Russell
+  Morning watch (05:33)  Order not carried out ('where is Mr Russell'): Nobody aboard answers to 'Mr Russell', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> the prize
+the prize
+  Morning watch (05:33)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing SE, 0.2 miles.

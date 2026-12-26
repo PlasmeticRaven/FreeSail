@@ -1,0 +1,154 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: hove to on the larboard tack, foresail to windward.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## transferred, then told to fill away and go in; the prize burnt by her name
+
+>>> tick 300
+tick 300
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+* Morning watch (05:01)  A cutter is within hail, lying to; British colours, the red ensign.
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+Advanced 300 ticks to Morning watch (05:05).
+
+>>> world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+  Morning watch (05:05)  Your world order 'ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown': a merchant brig, deep laden 'Fly' of France put on the sea, bound for Brest (her plan crosses the land on the leg to Brest).
+
+>>> tick 10
+tick 10
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, standing to the north-westward (WNW), under plain sail; French colours, the tricolour.
+Advanced 10 ticks to Morning watch (05:05).
+
+>>> world: ship "Fly": a prize of the Amazon
+world: ship "Fly": a prize of the Amazon
+  Morning watch (05:05)  Your world order 'ship "Fly": a prize of the Amazon': Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Torbay.
+
+>>> tick 60
+tick 60
+* Morning watch (05:05)  A merchant brig, deep laden is within hail, lying to; British colours, the red ensign over france.
+* Morning watch (05:06)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing ESE, distant two cables.
+  Morning watch (05:06)  The glass on the merchant brig on the starboard quarter: hove to on the larboard tack, main topsail aback.
+Advanced 60 ticks to Morning watch (05:06).
+
+>>> burn the Fly
+burn the Fly
+  Morning watch (05:06)  Order not carried out ('burn the Fly'): Nothing of that name is known: there is no Fly that you know of. You keep nothing, and nothing lies here.
+
+>>> hail the Fly: heave to
+hail the Fly: heave to
+* Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'heave to'.
+* Morning watch (05:06)  A merchant brig answers the hail: 'Aye aye: heaving to.'.
+  Morning watch (05:06)  Order: hail the Fly: heave to.
+  Morning watch (05:06)  Hailed a merchant brig by the trumpet: 'heave to'. A merchant brig answers: 'Aye aye: heaving to.'
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (05:07).
+
+>>> transfer Mr Russell and six hands to the Fly
+transfer Mr Russell and six hands to the Fly
+  Morning watch (05:07)  Order not carried out ('transfer Mr Russell and six hands to the Fly'): The Fly lies beyond a boat's reach of you.
+
+>>> tick 1320
+tick 1320
+  Morning watch (05:09)  Pitching a little.
+Advanced 1320 ticks to Morning watch (05:29).
+
+>>> hail the Fly
+hail the Fly
+  Morning watch (05:29)  Order not carried out ('hail the Fly'): She is beyond hail, 6.1 cables off; within four cables she may be spoken by the trumpet.
+
+>>> hail the Fly: fill away
+hail the Fly: fill away
+  Morning watch (05:29)  Order not carried out ('hail the Fly: fill away'): She is beyond hail, 6.1 cables off; within four cables she may be spoken by the trumpet.
+
+>>> hail the Fly: carry on
+hail the Fly: carry on
+  Morning watch (05:29)  Order not carried out ('hail the Fly: carry on'): She is beyond hail, 6.1 cables off; within four cables she may be spoken by the trumpet.
+
+>>> hail the Fly: proceed
+hail the Fly: proceed
+  Morning watch (05:29)  Order not carried out ('hail the Fly: proceed'): She is beyond hail, 6.1 cables off; within four cables she may be spoken by the trumpet.
+
+>>> make the signal to make sail
+make the signal to make sail
+  Morning watch (05:29)  Order: make the signal to make sail.
+  Morning watch (05:29)  Bend on the signal: No. 1, the convoy to make sail (No. 1, the convoy to make sail, the British convoy book; a minute to run it up).
+
+>>> make the signal to close
+make the signal to close
+  Morning watch (05:29)  Order: make the signal to close.
+  Morning watch (05:29)  'Make the signal' will follow the same work, which the hands are still at (No. 8, the convoy to close round the commodore, the British convoy book; a minute to run it up).
+
+>>> tick 1800
+tick 1800
+  Morning watch (05:29)  Bend on the signal: No. 1, the convoy to make sail.
+  Morning watch, 3 bells (05:30)  3 bells.
+* Morning watch (05:30)  The signal is up: No. 1, the convoy to make sail.
+  Morning watch (05:30)  Bend on the signal: No. 8, the convoy to close round the commodore.
+* Morning watch (05:31)  The signal is up: No. 8, the convoy to close round the commodore.
+* Morning watch (05:33)  The cutter hoists the answering pendant.
+* Morning watch (05:33)  The merchant brig hoists the answering pendant.
+  Morning watch (05:34)  The glass on the cutter on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+* Morning watch (05:34)  The cutter hoists the answering pendant.
+  Morning watch (05:34)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+* Morning watch (05:34)  The merchant brig hoists the answering pendant.
+  Morning watch (05:47)  A gust: 17 knots, the mean 14.
+  Morning watch (05:52)  A gust: 19 knots, the mean 14.
+* Morning watch (05:59)  The cable slack at the turn; she swings to the ebb. Riding by the best bower to the ebb, the wind across the tide.
+Advanced 1800 ticks to Morning watch (05:59).
+
+>>> the prize
+the prize
+  Morning watch (05:59)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing ESE, 0.2 miles.
+
+>>> tick 5400
+tick 5400
+  Morning watch, 4 bells (06:00)  Clear, fine; the glass 30.20; a moderate sea, pitching a little.
+  Morning watch, 4 bells (06:00)  Idlers up.
+  Morning watch, 4 bells (06:00)  4 bells.
+  Morning watch, 5 bells (06:30)  5 bells.
+  Morning watch (06:51)  A gust: 17 knots, the mean 13.
+  Morning watch (06:52)  A gust: 17 knots, the mean 14.
+  Morning watch (06:59)  A gust: 16 knots, the mean 14.
+  Morning watch, 6 bells (07:00)  Clear, fine; the glass 30.19; a moderate sea, pitching a little.
+  Morning watch, 6 bells (07:00)  6 bells.
+  Morning watch (07:16)  A gust: 16 knots, the mean 13.
+  Morning watch (07:24)  A gust: 17 knots, the mean 14.
+Advanced 5400 ticks to Morning watch (07:29).
+
+>>> the prize
+the prize
+  Morning watch (07:29)  The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Torbay, in company, bearing ESE, 0.2 miles.
+
+>>> where is Mr Russell
+where is Mr Russell
+  Morning watch (07:29)  Where is Mr Russell: Mr Russell, on the quarterdeck.

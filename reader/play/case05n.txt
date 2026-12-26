@@ -1,0 +1,26 @@
+#! --scenario data/scenarios/tender.yaml
+## at anchor with all hands free: a French brig put close by and made our prize by the director's forms
+tick 300
+world: ship: a merchant brig "Fly" of France at 50 24.5 N 3 29.4 W, bound for Brest, colours shown
+tick 10
+world: ship "Fly": a prize of the Amazon
+tick 60
+the prize
+hail the Fly: heave to
+tick 120
+the prize
+the ship
+the people
+transfer Mr Russell and six hands to the Fly
+tick 60
+the boat
+the people
+where is Mr Russell
+the ship
+transfer six hands to the Fly
+tick 1500
+the boat
+where is Mr Russell
+the people
+the ship
+the prize
