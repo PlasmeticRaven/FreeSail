@@ -4847,3 +4847,10 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - NEXT: owner told (17:25 message, with the note) -> push trial-5 by `bash $S/lanepush.sh /home/user/FreeSail claude/trial-5 "<label>"` (trial-5 tip was f9af62e74, held PROVISIONAL.md; trial-* starts no checks) -> nudge 828 to ships (make the owner's copy; note at $S/copy-note.md).
 - OWED next week: FaultIndex states for the merged mends (404, 433, 434, 437, 438, 450, 493...); tell 149/138 order; archive Sonnet sessions.
 - Last nudge 827. Next fault 505. Next truth 7-1151.
+
+## 26 Dec 17:31 UTC: THE PLAY COPY IS OUT
+- claude/trial-5 = d1b185242f50a6e1f6f06013eb91b6d3cd76c0f8 (moved 17:28; tree 436e79c4 = trunk at d4b533f24). Owner told 17:25 with the note. Nudge 828 (trunk docs tip 97dfd3027): ships asked to make the owner's copy; builders/readers told by the nudge alone to stand by.
+- All 18 Sonnet shard sessions (candA2, candB2, candB3) ARCHIVED 17:30 (each est. $0.30-0.36).
+- WAIT FOR: ships session's report of the copy on the owner's PC (Windows first run there); trunk check 51982031093 on be78f8265 (READ WHEN ENDED; tell owner); owner's waking; outside reviewer's report on codex/* (data).
+- OWED next week: FaultIndex states of the merged mends; condensations page; owner's questions (488, 502, Python of its own, playtest plan with seated models); 149+138 fault 504 first.
+- Last nudge 828. Next fault 505. Next truth 7-1151.
