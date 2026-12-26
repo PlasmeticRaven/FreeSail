@@ -675,18 +675,6 @@ def possess(
         promote(world, captor)
         captor.dealing_tick = tick
         captor_hull = _hull(captor)
-    if captor_hull is not None and prize_hull is None:
-        # ONE ROAD FOR A PRIZE's COMPANY (package 151; the standard cases' first playing, case
-        # 5): a prize with no hull was manned "on the record", her prize master's name written
-        # and the man left standing on his own quarterdeck, her prisoners a count and no people.
-        # She is given her hull here, asleep as a ship beyond the range is, so that she is
-        # manned as a prize close aboard is: her prize master in her and of her, his men her
-        # crew, her own company prisoners in her
-        from freesail.world.crews import make_hull
-
-        prize_hull = make_hull(world, prize)
-        prize_hull.awake = False
-        prize.detail = "far"
     doctrine = _doctrine(captor)
     nation_was = str(prize.nation)
     role_was = str(getattr(prize, "role", "") or "")
@@ -753,6 +741,19 @@ def possess(
                 sets.add(company, world)
             company.join(world, prize.id, as_prize=True)
             record["company"] = company.id
+    if captor_hull is not None and prize_hull is None:
+        # ONE ROAD FOR A PRIZE's COMPANY (package 151; the standard cases' first playing, case
+        # 5): a prize with no hull was manned "on the record", her prize master's name written
+        # and the man left standing on his own quarterdeck, her prisoners a count and no people.
+        # She is given her hull here, asleep as a ship beyond the range is, so that she is
+        # manned as a prize close aboard is: her prize master in her and of her, his men her
+        # crew, her own company prisoners in her
+        from freesail.world.crews import make_hull
+
+        # ...and it is given her HERE, when her nation, her colours, her role and her prize
+        # master's intent are hers already: made at the head of the taking she was a hull of her
+        # old nation, lying aback as she struck (player A's play of 15e2cee1, musts 2 and 3)
+        prize_hull = make_hull(world, prize)
     # the men
     n = prize_crew_size(_fit(captor), complement, doctrine)
     if captor_hull is not None and prize_hull is not None:
