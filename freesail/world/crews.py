@@ -585,12 +585,21 @@ def crewed(world: World) -> list[Any]:
 def promote(world: World, vessel: Any) -> CrewedWorld:
     """A far-detail vessel made a crewed ship beside the player's (spec M6 §19): her World
     made once, from her file at her truth; woken, not remade, when she has one asleep
-    (package 84, step 5)."""
-    if vessel.crew is not None:
-        if not vessel.crew.awake:
-            _to_full(vessel)
+    (package 84, step 5). Where her far body rides at an anchor she is laid at it: she came to
+    full detail with her sails set and no anchor down, and sailed out of the road."""
+    rode = bool(vessel.plan) and vessel.plan[0][0] == "anchor"
+    if vessel.crew is None:
+        crew = make_hull(world, vessel)
+    elif vessel.crew.awake:
         return vessel.crew
-    return make_hull(world, vessel)
+    else:
+        _to_full(vessel)
+        crew = vessel.crew
+    if rode:
+        from freesail.world.command import laid_at_her_anchor
+
+        laid_at_her_anchor(crew)
+    return crew
 
 
 def _to_full(vessel: Any) -> None:

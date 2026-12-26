@@ -1,0 +1,34 @@
+# A ship said to lie at anchor lies there
+
+The ships session, 26 December 2026. Standard cases 2, 3, 4 and 6, item 8 of the first playing (nudges
+785 to 787). On 0335b5bf.
+
+**What was played.** In `tender` the Raven, whose errand is to lie in Brixham road in our company, was
+333 m from us at the start, 1,159 m in half an hour, 2,858 m in an hour and 6,119 m in two. She had never
+an anchor down: every ship with a free intent was made lying to.
+
+**What is said now.** `lies: at anchor` of a scenario's ship, and `at anchor` as a clause of the
+director's `ship:` order. It is said and never guessed: a ship of whom it is not said is made as she was.
+Refused in words: any other way of lying; with an `intent:`, for her captain would weigh and sail by it;
+and in more than thirty fathoms by the chart, the director's own figure for an anchor ordered. `tender`
+says it of the Raven.
+
+**Four places had to be smoothed for it, found by playing her the whole two hours:**
+
+- a captain at anchor weighs after an hour of daylight (`FarCaptain._work`). One with a free intent has
+  nowhere to weigh for: he lies there till he is told, by a signal, an order or her captain's station;
+- the same captain at full detail got under way on the tide and put her ashore (`Captain._in_port`): the
+  same rule;
+- **any far ship riding at an anchor came to full detail with her sails set and no anchor down**, and
+  sailed out of the road. The state that lays a ship at her anchor (`command.laid_at_her_anchor`) was
+  there, for a ship the player takes up; `crews.promote` asks it now for every ship;
+- entering the state `at anchor`, a ship put her anchor by as the plan to go on with, and weighed to her
+  anchor again (`resolve_state`). What was put by as she anchored is kept.
+
+**Played now,** far off and at full detail: two hours in the road and she has not moved a hundred metres;
+our boat takes Mr Pearce to her and fetches him home; at `make the signal to weigh` she weighs, and is in
+the world still. `tests/test_consort_at_anchor.py`, six.
+
+**Beside it, not built:** `hail the Raven: come to an anchor` brings back her name and port and does
+nothing (package 151's: a captain who can be asked). In `tender` as shipped, `keep station on the Amazon`
+is refused for a seated captain by the scenario's own cap: two words, once 443 is on the trunk.

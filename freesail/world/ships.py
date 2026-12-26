@@ -1810,6 +1810,44 @@ def _default_fit(ship_file: str) -> str:
     return armament.default if armament is not None else UNARMED
 
 
+AT_ANCHOR_SAID = ("at anchor", "at an anchor", "lying at anchor", "anchored")
+
+
+def said_at_anchor(spec: dict[str, Any]) -> bool:
+    """Whether a ship's words say that she lies at anchor where she is put (`lies: at anchor` of a
+    scenario's ship, and the director's `ship: ..., at anchor`). A ship of whom it is not said lies
+    to or is under way: it is said and never guessed. With an `intent:` it is refused, for her
+    rules-based captain sails by that from the first."""
+    said = " ".join(str(spec.get("lies") or "").split()).rstrip(".")
+    if not said:
+        return False
+    if said.lower() not in AT_ANCHOR_SAID:
+        raise ValueError(
+            f"'{said}' is no way a ship is said to lie: say 'at anchor', or say nothing and she "
+            "lies to or is under way"
+        )
+    if str(spec.get("intent") or "").strip():
+        raise ValueError(
+            "a ship at anchor is given no intent, for her captain would weigh and sail by it: give "
+            "her a goal, or a free_intent"
+        )
+    return True
+
+
+def too_deep_to_anchor(world: Any, position: Position) -> str:
+    """Why no ship lies at anchor there, by the chart's depth, or ""."""
+    from freesail.world.orders import HAND_ANCHOR_FATHOMS
+
+    chart = getattr(world, "chart", None)
+    depth = chart.depth_at(position) if chart is not None and chart.contains(position) else None
+    if depth is None or float(depth) / units.FATHOM <= HAND_ANCHOR_FATHOMS:
+        return ""
+    return (
+        f"there are {float(depth) / units.FATHOM:.0f} fathoms by the chart, and no master lets go "
+        f"beyond {HAND_ANCHOR_FATHOMS:.0f}"
+    )
+
+
 def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
     """A vessel from a scenario's `ships:` entry or a world order's words: her
     description (one of `DESCRIPTIONS`), her name, her nation, her position and her goal;
@@ -1949,6 +1987,14 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
         raise ValueError(
             f"{name} is given both an intent and a free intent; give her one or the other."
         )
+    if said_at_anchor(spec):
+        # what she was about is what she goes on with when she weighs: her goal's legs, or
+        # lying to for a free intent; never nothing, which is a voyage over
+        deep = too_deep_to_anchor(world, position)
+        if deep:
+            raise ValueError(f"{name} cannot be at anchor there: {deep}")
+        vessel.saved_plan = [("lie_to", math.inf)] if free or not vessel.plan else vessel.plan
+        vessel.plan = [("anchor", "")]
     if intent or free:
         # the brain on the far body (package 43): her captain, who lays her plan from the
         # intent over the chart at his first judgement; refused in words when the intent

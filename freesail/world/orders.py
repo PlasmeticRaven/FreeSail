@@ -1061,6 +1061,21 @@ _HAND_TAIL = re.compile(r"^order:?\s+(?P<words>.+?)\s*$", re.I)
 _CREWED_TAIL = re.compile(r"^(?:crewed|at\s+full\s+detail)\.?$", re.I)
 
 
+_ANCHOR_TAIL = re.compile(r"(?:^|,)\s*((?:lying\s+)?at\s+(?:an\s+)?anchor|anchored)\s*$", re.I)
+
+
+def _peel_anchor(goal: str) -> tuple[str, str]:
+    """(her words without it, "at anchor") where a new ship is said to lie at anchor, by a clause of
+    its own anywhere after her place; else her words as they are, and ""."""
+    m = _INTENT_AT.search(goal)
+    head, tail = (goal[: m.start()], goal[m.start() :]) if m is not None else (goal, "")
+    clauses = head.split(",")
+    kept = [c for c in clauses if _ANCHOR_TAIL.match(c) is None]
+    if len(kept) == len(clauses):
+        return goal, ""
+    return (",".join(kept) + tail).strip(" ,"), "at anchor"
+
+
 def _peel_tails(goal: str) -> tuple[str, bool, str]:
     """(the goal, no colours, the intent's words) from a new ship's words after her
     place, the tails peeled from the end in either order. The intent is everything after
@@ -1835,7 +1850,8 @@ def new_ship_spec(world: Any, body: str) -> dict[str, Any]:
     on_land = _on_the_land(world, found[0])
     if on_land:
         raise WorldOrderError(f"the place '{where}' {on_land}")
-    goal, no_colours, intent = _peel_tails(m.group("goal"))
+    said, lies = _peel_anchor(m.group("goal"))
+    goal, no_colours, intent = _peel_tails(said)
     letter: dict[str, Any] | None = None
     lm = _LETTER.match(goal)
     if lm:
@@ -1860,6 +1876,17 @@ def new_ship_spec(world: Any, body: str) -> dict[str, Any]:
         spec["departing"] = harbour.id
     if intent:
         spec["intent"] = intent
+    if lies:
+        from freesail.world.ships import said_at_anchor, too_deep_to_anchor
+
+        spec["lies"] = lies
+        try:
+            said_at_anchor(spec)
+        except ValueError as e:
+            raise WorldOrderError(str(e)) from None
+        deep = too_deep_to_anchor(world, found[0])
+        if deep:
+            raise WorldOrderError(f"she cannot be at anchor at '{where}': {deep}")
     if letter is not None:
         spec["letter"] = {
             "text": letter["text"],
@@ -5704,7 +5731,7 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "ship.new",
         "ship",
         'ship: <a description> "<name>" of <nation> at <place or position>, <goal>[, no '
-        "colours][, intent: <words>]",
+        "colours][, at anchor | , intent: <words>]",
         (
             'ship: a brig-sloop "Harpy" of France at 48 44 N 5 20 W, bound for the Start, no '
             "colours, intent: run home to Brest",

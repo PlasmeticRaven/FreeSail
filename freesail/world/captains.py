@@ -4748,6 +4748,8 @@ class Captain(Judgement):
             elif port.id == self.intent.destination and not self.intent.done:
                 if self._business.get("sold"):
                     self.intent.done = True
+        if self.intent.kind == FREE:
+            return  # he has nowhere to sail for: she lies there till she is told to weigh
         if self._ready_for_sea(p) and not self.intent.done and not self._business.get("sailing"):
             self._sail(port, p)
 
