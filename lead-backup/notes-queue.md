@@ -4411,3 +4411,9 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 07:02: nudge 753 pushed. a26241ad (fault 21 tip-to-be) read by me; officer's reader asked for a few lines (fired 07:01). 6c70d597 NAMED -> stage 5. NEXT NUDGE 754.
 - 07:03: nudge 754: CHART NAMED a5a8b6ee (tree fe28bb63; check 51912109361 queued) -> STAGE 5. 463 closed; deep-sea tiles rule struck. NEXT NUDGE 755.
 - 07:05: OFFICER's READER confirms a26241ad (its cure; nothing but the client's own lost); 138 told to NAME when gate through (fired 07:05). Record in nudge 755 with the naming.
+
+## 26 Dec 07:07 UTC — check-in; after nudge 754 (5a7402b16); NEXT NUDGE 755; NEXT FREE FAULT 471; NEXT FREE TRUTH 7-1141
+- STAGE 4 whole run 336 (51905762414): at 07:05 lint + browser plans done; 11 shards running; LINUX SHARD 4 STILL QUEUED (cloud busy) -> expect end ~08:30.
+- STAGE 5 TRIAL MERGE done in $S/wtStage3b (reset onto stage 4's head 4fac4f0a7): 6c70d597 clean; 18609f25 clean; a5a8b6ee clean; 854cb795 ONE CONFLICT, docs/dev/TuningNotes.md only (both sides append at the end: trunk's "The kept saves are ten" vs 134's "The casts let be for the anchor"): a DOCS conflict: I resolve it at the cut by KEEPING BOTH (not code or tests), and say so in the record. 134's push check 51906126305 still QUEUED at 07:06.
+- STAGE 5 named+passed: 6c70d597 (over 6dadf3c8), 18609f25, 854cb795 (pins passed by ships), a5a8b6ee (chart). Coming: a26241ad (fault 21; both readers done; named when 138's gate through), 09446d78 (+138's line re-tipped), 0c925919 (play reader pending), view's 17d7f044 + 46fcda62.
+- Owner chose on 261 (reading A; own switch); 148 building. Owner told of the machine.
