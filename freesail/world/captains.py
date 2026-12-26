@@ -2989,10 +2989,15 @@ class Captain(Judgement):
     _said_who_has_her: bool = False
 
     def _say_who_has_her(self) -> None:
-        """One line at the opening of a game whose ship has an intent: that he has her, what he is
-        about, and how she is taken from him and given back. It was said nowhere."""
+        """One line at the opening of a game whose ship has an intent: that she is sailed for the
+        player, what for, and how she is taken in hand and given back. It was said nowhere. Of the
+        ship and not of a second man, for her captain is the player's own person; and not said at
+        a seat that has her not (an officer's order is refused, and does not take her)."""
         self._said_who_has_her = True
         if getattr(self.world, "begun_with", None) is None or not self.commands:
+            return
+        seat = getattr(self.world, "player_seat", None)
+        if seat is not None and str(getattr(seat.station, "name", "")) != "captain":
             return
         words = self.intent.words if self.intent is not None else ""
         about = f", {words}" if words.startswith("bound ") else f", to {words}"
@@ -3001,8 +3006,8 @@ class Captain(Judgement):
         self.world.record(
             Severity.NOTABLE,
             "captain.has_her",
-            f"{self.name} has the ship{about}; any order of yours takes her from him, and "
-            "'captain: carry on' gives her back.",
+            f"The ship is sailed for you{about}. Any order of yours takes her in your own hand, "
+            "and 'captain: carry on' has her sailed for you again.",
             data={"intent": self.intent_words},
         )
 
