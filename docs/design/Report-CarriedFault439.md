@@ -18,6 +18,16 @@ sails her from port.
 | hove to by his own order | she lies hove to | the same: he can come home to her |
 | at anchor in port | she lies there | the same, and her purse is let alone |
 
+**The signals of before** (found on a squadron's save, once a ship of it was commanded again). While
+a model has her captain's station the signals her people read wait in her locker, and nobody marks
+them. Who stood in, for a captain paused, silent or away, answered and obeyed them all in his first
+minute: in that save ten in one second by each of three ships, and an order to anchor of long before.
+It was so at a pause before this; a visit made it so at every one. He takes up now what is still
+flying, and what was read within the last two minutes (`signalling.LONG_PAST_S`), and lets the rest
+be. A captain who commands all along reads each within the minute, and nothing changes for him.
+`tests/test_signal_long_past.py`: paused, aboard us and silent, the signal long down (all three fail
+without it); and paused and aboard us with it still flying, which is obeyed as it was.
+
 **A captain seated again aboard the other ship** was marked as seated and nobody standing in. By the
 rule he is aboard another ship, so his rules' captain stands in. The must on carried fault 433 (such
 a ship opened from an older checkpoint, aground in a day) is the same fault, and is cured here.
