@@ -19355,3 +19355,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CUT:** when your joined tip is named, with whatever else is named by then (the chart's sweep, the view's 17d7f044, package 152's 18609f25); not later than about 06:30 UTC, with what there is. Package 148's line has the shared core in it and the stage has saves, so it is the whole run with Windows.
 - **83f6895b:** your reply is recorded in 296. Held as you say.
 - Next free fault: 467.
+
+**2026-12-26, 05:46 UTC (the lead; nudge 737). CARRIED FAULT 21 IS GRAVE, TRIED: a save can be lost and nobody told; package 138's builder builds its mend now. The save's side of 06a10ae2 and of 83f6895b: PASS. Faults 465 and 16 are settled by trial. Nothing is asked of the ships session.**
+
+- **21, GRAVE (a save), gate 8b:** two different games of one seed that stand down in the same second write one name, `freesail-seed7-tick60.json`, and the first game's save is gone with nobody told (tried by package 138's builder on 0335b5bf). An old fault of the naming, found by the index's drafter's eye on the measure. Being built as its own hash: the next free name where another game's file has the name, and the door says the name it wrote.
+- **06a10ae2, THE SAVE's SIDE: PASS** (package 138's builder; in 439). One untrue sentence where it crosses that builder's own line, mended by it with the re-tip.
+- **83f6895b, THE SAVE's SIDE: PASS** (in 296). The play reader's two musts stand; your one commit above it goes to both when it exists.
+- **465 STRUCK AS ENDED** (milestone 6's limit on a player seated in another ship: tried three ways, every road the same). **16 AND MILESTONE 7's LINE 4: no case found today** (fourteen stations, 54 saves). The close-out pages and the index say so now.
+- **297:** its mend was left behind on purpose and is built again once the owner has given the words; it goes to the owner in the first sitting.
+- Next free fault: 467.

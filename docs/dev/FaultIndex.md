@@ -52,12 +52,12 @@
 | 13 | boat at the booms said towing | MENDED: 572133ac, merged | package 127 | none given |  | entry says |
 | 14 | helm kept wrong in a sternway | OPEN: one more try, struck if it cannot be made to happen | nobody | 8d |  | entry says |
 | 15 | stove boat can be sent ashore | OPEN | package 151 | 8c |  | entry says |
-| 16 | first action's checkpoint refused | MENDED: af670a32, merged | package 129 | none given |  | entry says |
+| 16 | first action's checkpoint refused | MENDED: af670a32, merged | package 129 | none given |  | entry says; tried again 26 December, no case found |
 | 17 | anchored trader never sails, costs pace | MENDED: af670a32, merged | package 129 | none given |  | entry says |
 | 18 | harbour's King's ship lacks private signals | MENDED: af670a32, merged | package 129 | none given |  | entry says |
 | 19 | privateer never closes a watched stranger | OPEN | nobody | later | RULED as proposed: the world that moves and the career | entry says |
 | 20 | small untrue words of waiting orders | OPEN | nobody | 8d | RULED as proposed | entry says |
-| 21 | two saves at one tick overwrite | OPEN | nobody | none given | not ruled: asked of package 138's builder first | entry says |
+| 21 | two saves at one tick overwrite | IN HAND: GRAVE (a save lost), tried 26 December; its own hash being built | package 138 | 8b | RULED, the lead's own: grave | tried by package 138's builder |
 | 22 | hanging wreck helps some hulls sail | OPEN | ships session, and a later physics package | later |  | entry says |
 | 23 | box-off line names the wrong tack | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 24 | ships' class words wrongly lettered | MENDED: d8031973, merged | package 90 | none given |  | entry says |
@@ -333,7 +333,7 @@
 | 294 | consort leaving's saves will not open | MENDED: fe085ce9, merged | ships session | none given |  | entry says |
 | 295 | man off watch refused a glass | MENDED: 07eba154, merged | ships session | none given |  | git log |
 | 296 | forbidding word taken for leave | MENDED: 1ff800cf, merged | ships session | 8b |  | plan's row |
-| 297 | failed save raised at leaving model | OPEN: built by its builder's account, no commit found on the trunk; its words wait for the owner | package 138 | none given | not ruled: asked of package 138's builder first | entry says |
+| 297 | failed save raised at leaving model | OPEN: its mend left behind on purpose (4133b492b, in no line); to be built again once the owner has given the words | package 138 | 8b | RULED, the lead's own: with the saves' line, after the owner's word | entry says |
 | 298 | another station's word counts as captain's | MENDED: 517eaab5 and 9e305a60, merged | ships session | none given |  | git log |
 | 299 | tests open person's own files | MENDED: efb13d6a and b740c0ee, merged | package 148 | none given |  | git log |
 | 300 | consort leaving missing from save | MENDED: 5bdd205e, merged | package 138 | none given |  | entry says |
@@ -501,7 +501,7 @@
 | 462 | lugger beats without passing mark | OPEN: to be tried once first | nobody (package 61) | later |  | entry says |
 | 463 | Brest's reach measured from Bertheaume | OPEN | chart session, asked | beside the gates |  | entry says |
 | 464 | station's circle crosses land; frigate aback | OPEN: the hour aback to be tried first | nobody (package 61) | later |  | entry says |
-| 465 | other ship's captain missing from replay | OPEN: read as ended by packages 84 and 82, not tried; struck if so, else 8b | package 138, asked | 8b |  | entry says |
+| 465 | other ship's captain missing from replay | CLOSED: tried 26 December by package 138's builder, ended by packages 84 and 82 | nobody | none given |  | tried |
 | 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted) |
 
 ## List 1: open, with nobody
