@@ -4328,3 +4328,9 @@ Nudge 725 pushed (d2e1415c2) + briefs (b61bb6d55). NEXT NUDGE 726. NEXT FREE FAU
 == 26 Dec 04:46 UTC ==
 Nudge 726 pushed. NEXT NUDGE 727. NEXT FREE FAULT 451.
 OFFICER's READER VERDICT-38 (3cadd187): 4b6f5967 NOT YET (two musts on prizes; no third) + THREE SHOULDS (S1 words at coming home; S2 aground at anchor said "at anchor no longer"; S3 who-else counts a prisoner): ships told (726): ONE commit with all; send hash -> officer's reader delta (one round) + 138 save's side; wide run on the new head; then named; then 138 re-tips.
+
+== 26 Dec 04:50 UTC ==
+Nudge 727 pushed. NEXT NUDGE 728. NEXT FREE FAULT 451. NEXT FREE TRUTH 7-1140 (7-1133..7-1139 = package 151's).
+151 FIRST REPORT (04:45): answered 04:49: LEAVE for the first hash (a)-(d) (167: put_aboard gives a held station a visitor's voice in a boat of its own ship; BoatState.commander written nowhere; unseated player = coxswain); shared core: two readers (ships + ?) + whole run; fourteen points placed as it places them; 150 not merged; test_truth_7_328 vs step 3 = A CATCH CHANGED: BRING TO THE OWNER BEFORE STEP 3. To number when tried: a man of another company aboard a ship that goes keeps a dead hull's id; captive.player_taken stands the captain's station down (vs 257's entry); the dispatch cutter.
+DOOR's READER VERDICT-40: 18609f25 PASS = 152's ONE HASH for notice+warning+words (to be named after its check).
+CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save replays only the parent ship's stations" reads as overtaken (packages 84, 82); (2) "eight steps of 6c never played" too many (runs of 13-15 Oct stand for items 1-7); (3) orders review under 8d (proposed); (4) faults 5 and 11 = CLOSED (third kind): OK by me. Not found: the deep-sea tiles' rule; later state of faults 10, 14, 15; sub-gates 7a-7d. No answer needed.
