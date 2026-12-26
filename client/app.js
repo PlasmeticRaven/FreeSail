@@ -6,9 +6,10 @@
  *                 starboard beam, 270 on the larboard beam) instead of the
  *                 milestone 2 default, abeam to leeward
  *   [ and ]       rotate the facing by a point (11.25 degrees); \ returns to leeward
- *   ?view=webgl   the ship drawn through WebGL2 (shipgl.js, package 135); on a page opened
- *                 so, and only there, the key g turns it off and on. Today's SVG view is
- *                 the default
+ *   ?view=plain   the plain SVG drawing of her. The default is the new view, drawn through
+ *                 WebGL2 (shipgl.js, package 135), which falls back to the plain one where the
+ *                 browser gives none; the harbour's setting `view.new_view` changes the default. On a page opened with `?view=plain` or `?view=webgl`, and
+ *                 only there, the key g goes from the one to the other
  *
  * Package 33d, the browser's shelf: the console's completer under the order line as it
  * is typed (/api/complete; Tab takes the first or the one chosen, the arrows move through
@@ -101,11 +102,11 @@
   }
 
   // -- the WebGL view (package 135, steps 1 and 3) ---------------------------------------------
-  // The ship drawn through WebGL2 (client/shipgl.js) on a canvas over the SVG view, behind a
-  // switch: `?view=webgl` on the page's address, and on a page opened so the key g turns it off
-  // and on. Off by default: today's view is the SVG's until the owner's word. The key is not live
-  // on a page opened without the switch (step 1b, the lead's nudge 191): until the default is
-  // switched nobody falls into the view by a keypress. On, the SVG under the canvas draws the
+  // The ship drawn through WebGL2 (client/shipgl.js) on a canvas over the SVG view: the default
+  // since the owner's word of 26 December 2026. `?view=plain` on the page's address opens the SVG
+  // view alone, and on a page opened with either word (`?view=webgl` the other) the key g goes
+  // from the one to the other. The key is not live on a page opened without the word: the game is
+  // typed, and a letter outside the order box changes nothing. On, the SVG under the canvas draws the
   // sky and the action's flashes and smoke at the view box the canvas is drawn to, with no
   // figures; the caption goes to its own band above the view, fitted to its width; the pointer
   // over a figure gives the words the SVG gives in its title (`ShipGL.figureAt`). Where the
@@ -145,7 +146,7 @@
   //   her sails and the water near it and glows at the muzzle; its smoke a cloud of puffs let go
   //   along the barrel, rising, growing, drifting with the served apparent wind and thinning over
   //   the plume's life, drawn among her sails and hull by their depth. The SVG's flash and plume
-  //   are left out where the WebGL draws them; today's view draws its own as before.
+  //   are left out where the WebGL draws them; the plain view draws its own as before.
   // - Her night signals as served (`snap.night_signals`), from their words (`ShipGL.nightShow`)
   //   on the game's clock from each one's breaking out: with the light, the lanterns in their
   //   figure, the rockets and the false fires from her lee quarter; with the smoke, the fires'.
@@ -173,9 +174,9 @@
   // beyond her. They cast no shadow (step 12's), nor are they lit by her lanterns. Its address
   // switch: `&ships=0` none drawn (the pilot's key e is not carried, nudge 206).
   var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
-  var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
-  var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn as before.";
-  var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
+  var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn more plainly.";
+  var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn more plainly.";
+  var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn more plainly until it starts again.";
   var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
   var CAPTION_LEAST_PX = 9; // the caption's smallest size fitted to its band (judgement)
   // the orbit's eye at home, the pilot's: 4 degrees above the water, at 0.7 of its widest; a
@@ -214,6 +215,7 @@
   function readSettings(params, view) {
     var parts = (view && view.parts) || {};
     glView.parts = parts;
+    if (!params.has("view")) glView.on = parts.new_view !== false;
     if (!params.has("light")) glView.light = parts.light !== false;
     if (!params.has("shadow")) glView.shadow = parts.shadows !== false;
     if (!params.has("aback")) glView.aback = parts.held_sails !== false;
@@ -1532,8 +1534,10 @@
       watchGL($("ship-gl"));
       orbitControls($("ship-gl"));
     }
-    // package 135: the WebGL view, behind its switch; the key g live only where it was given
-    glView.on = glView.key = params.get("view") === "webgl";
+    // package 135: the new view, unless the address asks for the plain one; the key g live only
+    // where the address names either
+    glView.on = params.get("view") !== "plain";
+    glView.key = params.get("view") === "plain" || params.get("view") === "webgl";
     readSwitches(params);
     // the harbour's view table (step 3b), read when the page opens, under the address switches
     fetch("/api/harbour/view")
@@ -1703,14 +1707,14 @@
     // must not change what the player sees or does: the keys kept are never typed in an
     // order, and the page says them. Escape puts the chart's tool down; [ and ] turn the view
     // a point at a time, and \ brings it back to her lee side (the ship's panel head says
-    // so). The chart's tools are its buttons. On a page opened with `?view=webgl` alone, g
-    // turns the new view off and on, a tester's key until the default switches (step 1b).
+    // so). The chart's tools are its buttons. On a page opened with `?view=plain` or
+    // `?view=webgl` alone, g goes from the one view to the other (step 1b).
     document.addEventListener("keydown", function (ev) {
       if (ev.target === input || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || "")) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === "Escape" && seaMap.cancel()) return;
       if (ev.key === "g" && glView.key) {
-        // package 135: the WebGL view off or on, on a page opened with `?view=webgl` (step 1b)
+        // package 135: the new view off or on, on a page whose address names either (step 1b)
         glView.on = !glView.on;
         drawShip();
         startCloth();
