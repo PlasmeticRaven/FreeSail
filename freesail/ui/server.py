@@ -735,19 +735,22 @@ class Driver(FaultKeeper):
             given, guess = text, None
             if not (active and glass_from_below(self.world, seat.station.name, text)):
                 given, guess = sail_keys.door_order(self.world, text, actor)
-            if guess is not None:
-                # in the game's own words, actor and data, then the snapshot, as its refusal
+            if guess is not None and sail_keys.by_a_key(text):
+                # the door's own word about a key, in the game's shape: to the asker alone
                 told = sail_keys.refused(self.world, text, guess, actor)
                 self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
                 return told
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(given)
-            else:
-                e = self.world.submit(given)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(given)
+                else:
+                    e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package

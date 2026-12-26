@@ -252,7 +252,7 @@ def test_a_visitor_who_has_stood_down_leaves_his_ship_to_her_book_by_every_road_
     def act(_last, _turns):
         if not done:
             done.append("sent the boat")
-            order = f"send the boat to the {w.ship.name} with the captain"
+            order = "send the boat to the frigate with the captain"
             return reply("", call("submit_order", text=order), call("stand_by", until="one minute"))
         if h.visiting:
             return reply("", call("opt_out", reason="the watch is over"))
