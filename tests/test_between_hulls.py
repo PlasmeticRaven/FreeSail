@@ -304,6 +304,27 @@ def test_a_station_let_go_at_home_goes_abroad_with_its_man():
     assert hull.agents["captain"] is h and not h.visiting
 
 
+@pytest.mark.parametrize("home", ["before he is seated", "as he is seated"])
+def test_a_captain_let_go_abroad_and_seated_again_at_home_has_his_ship(home, monkeypatch):
+    """Package 152 (carried fault 388), where it meets carried fault 318: a captain seated again
+    has the ship, by the post he has at home and not by where his station was as he was asked;
+    in a save from before 318 it comes home in the act of being taken again."""
+    w, b, hull = _brig_alongside()
+    h = _seat(hull, lambda last, turns: Reply())
+    man = hull.people.captain
+    M.put_aboard(w, man, w.own, "quarterdeck")
+    assert h.visiting
+    h.stand_down("to rest", by="its own word")
+    with monkeypatch.context() as older:
+        if home == "as he is seated":
+            older.setattr(M, "_what_he_let_go_follows", lambda *a: None)
+        M.put_aboard(w, man, hull, "quarterdeck")
+    assert h.visiting is (home == "as he is seated")
+    h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
+    assert not h.visiting and hull.agents["captain"] is h
+    assert h.agent.has_deck and hull.captain.seated and not hull.captain.stand_in
+
+
 def _our_officer_let_go(w):
     h, man = _an_officer_of_ours(w)
     h.stand_down("to rest", by="its own word")

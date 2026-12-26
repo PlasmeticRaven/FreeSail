@@ -114,7 +114,10 @@ captain's or the model's decision, and a new seating is the owner's to start.
 cloud relay cut calls at a minute, and the bridge named `--wait 50` and went on waiting
 two hundred seconds). A waiting call the client cancels after fewer seconds than the
 wait shortens the wait to a little under what the client allowed (`WAIT_MARGIN_S` under
-it, never below `WAIT_FLOOR_S`), and the note after the next result says so.
+it, never below `WAIT_FLOOR_S`), and the note after the next result says so. What a cut has
+shown is told to the game as well, which keeps it for the program that follows, since a
+client may end this one with the call (package 152; `freesail/agents/holds.py`): that
+program holds its calls under the cut from its first.
 
 **The shelf** (package 28d). The model's conversation lives in the MCP client, not in
 the game, so `shelve` cannot take a book's pages out of it: the game notes the book as
@@ -128,8 +131,10 @@ resources, which the client's user attaches, serve each topic whole and are not 
 
 **The captain** is the owner, in the game's own window: orders, `ask the watcher ...`,
 `stand down the watcher`, `resume the watcher`, `show the watcher's journal` are typed
-where every order is typed. When the client disconnects, the station is released with a
-save (`GameClient.release`).
+where every order is typed. When the client disconnects, the game is saved and the station is
+kept for its model for a time (`GameClient.release`; package 152, `freesail/agents/kept.py`):
+the program that follows is asked for the word in its brief's last line before it does
+anything, and is given the brief whole where it has not got it (`_for_the_word`).
 
 `tests/test_mcp_server.py` drives the bridge through the SDK's in-process client against
 a game served by FastAPI's `TestClient`; no network, no model.
@@ -158,6 +163,7 @@ from mcp.server.mcpserver.tools import Tool as McpTool
 
 from freesail.agents import tools
 from freesail.agents.agent import CADENCES, OPT_OUT_TOKEN
+from freesail.agents.holds import WAIT_FLOOR_S, WAIT_MARGIN_S, held_under, seconds_words
 from freesail.agents.model import (
     DATA,
     MODEL,
@@ -222,14 +228,6 @@ PROGRESS_EVERY_S = 15.0
 # bridge; a poll a second or two is nothing to a game on the same machine).
 WAIT_SLICE_S = 2.0
 
-# The wait adapts to a client that cuts calls short (package 37g, item 8): after a waiting
-# call is cancelled, the bridge waits this many seconds less than the client allowed
-# (judgement: ten, the margin the owner's `--wait 50` leaves under a relay that cuts at a
-# minute), and never less than the floor (judgement: a quarter of a minute; under it the
-# model would do little but call again).
-WAIT_MARGIN_S = 10.0
-WAIT_FLOOR_S = 15.0
-
 # The first words of the result of a wait that ended with no turn (`still_waiting`).
 STILL_WAITING = "Still waiting"
 
@@ -240,6 +238,42 @@ RECONNECTED_WORDS = (
     "station, and the brief you hold is not sent again (it is the prompt 'brief' and the "
     "resource freesail://brief, should your conversation have lost it)."
 )
+
+# The word of the seating (package 152, step 2 (b); `freesail/agents/kept.py`): the last line of
+# the station's brief as this bridge gives it, and in no other text; what a program that follows
+# another at a station still held asks before it does anything; and what it says once answered.
+TAKE_UP = "take_up"
+TAKE_UP_DESCRIPTION = (
+    "Only when this server has just asked you for the word of your seating: give the word that "
+    "is in the last line of your station's brief, and you go on at your station as you left it. "
+    "If you were not given that brief in this conversation, or no longer have it, leave the word "
+    "out, and the brief is given you. At any other time it does nothing."
+)
+TAKE_UP_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "word": {"type": "string", "description": "string, optional: two plain words and a number"}
+    },
+    "required": [],
+}
+BRIEF_WORD_LINE = (
+    "The word of this seating is: {word}. Your client may start this door again while you are "
+    "seated; you are then asked for the word once (the take_up tool), and with it you go on "
+    "without this brief being sent again."
+)
+ASKED_WORDS = (
+    "Your call was not run. This station is held already, through a door that has "
+    "closed: your client may have started the door again, or you may be new here. If you were "
+    "given this station's brief in this conversation, call take_up with the word in its last "
+    "line, and you go on as you were. If you were not, or no longer have it, call take_up with "
+    "nothing, and the brief is given you. Either is well. Anything else you call brings the brief "
+    "too; opt_out, stand_down and hand_over are taken at once, as always."
+)
+ASKED_URGENT = "What cannot wait: "
+AS_IT_WAS_WORDS = (
+    "You are at your station, as you left it, and the brief you hold is not sent again."
+)
+NOTHING_ASKED_WORDS = "You are at your station, and no word is asked of you. Nothing was done."
 
 # The lengths a tool's words are kept within at this bridge (package 148, the first real
 # seat's own finding: the `stand_by` tool's words reached the model cut off partway
@@ -562,15 +596,6 @@ SAY_SCHEMA = {
 }
 
 
-def _seconds_words(seconds: float) -> str:
-    # in seconds up to five minutes, so that the door's wait reads as set ("200 seconds")
-    s = int(round(seconds))
-    if s < 300:
-        return "a second" if s == 1 else f"{s} seconds"
-    m = int(round(seconds / 60))
-    return f"{m} minutes"
-
-
 def door_note(wait: float) -> str:
     """The door's words in the brief (the head's documentation item), plain and exact."""
     return (
@@ -581,7 +606,7 @@ def door_note(wait: float) -> str:
         "you hand the floor "
         "back: say(text) writes your words in your journal under your mark and hands it back; "
         "stand_by(until) stands by and hands it back. After say or stand_by the call is "
-        f"held open until your next turn and returns it, for up to {_seconds_words(wait)}; "
+        f"held open until your next turn and returns it, for up to {seconds_words(wait)}; "
         "the first line of each result says whose turn it is. If no turn has opened by "
         "then, the result says since when you have waited and lists the notable lines "
         "logged since your last call (the earlier ones counted, not listed again); call "
@@ -612,7 +637,7 @@ def still_waiting(interim: dict[str, Any] | None, waited: float, listed: int = 0
     and 12,000 characters, 1.3 million characters in four hours for one director):
     `listed` is how many of the wait's notable lines earlier results of the same wait
     gave already (`Bridge._listed`); they are counted, and only the new ones listed."""
-    head = f"{STILL_WAITING}: this call waited {_seconds_words(waited)} and no turn opened."
+    head = f"{STILL_WAITING}: this call waited {seconds_words(waited)} and no turn opened."
     if interim is None:
         return f"{head} Calling stand_by again continues the same wait."
     if interim.get("now"):
@@ -661,7 +686,7 @@ def _count_words(n: int) -> str:
 
 def _progress_words(interim: dict[str, Any] | None, waited: float) -> str:
     """A held call's progress message: for the client's display and the owner."""
-    words = f"Waiting for the next turn: {_seconds_words(waited)} so far"
+    words = f"Waiting for the next turn: {seconds_words(waited)} so far"
     if interim:
         if interim.get("standing_by"):
             words += f"; standing by until {interim.get('until')}"
@@ -904,6 +929,13 @@ class Bridge:
         # the words put before the first result after a reconnection the game took for a
         # cut call (package 68, R-25): the brief is not sent again
         self._reconnected = ""
+        # the word of the brief this model was last given, which ends it; whether the game has
+        # asked this program for it, and whether the model has been asked (package 152)
+        self._word = ""
+        self._asking = False
+        self._asked = False
+        self._shorter = ""  # (a hold cut to the client's limit, said when it is answered)
+        self._urgent_asked: list[str] = []
         # the ways out sent beside a held call (`_way_out`; carried fault 169): how many
         # have gone to the game, counted under a lock each holds while it is on its way,
         # so that a held call about to answer lets one finish and then reads the game
@@ -982,7 +1014,7 @@ class Bridge:
         if not in_order and not told:
             self.tell_owner(
                 f"FreeSail: a call went on without an earlier one having had its turn at "
-                f"the bridge within {_seconds_words(GATE_WAIT_S)}; calls sent together may "
+                f"the bridge within {seconds_words(GATE_WAIT_S)}; calls sent together may "
                 "have been taken out of their order."
             )
 
@@ -1286,21 +1318,46 @@ class Bridge:
                 self._cut[call_id] = after
             if call_id in self._waiting:
                 self._adapt(after)
+                # on a thread of its own: this is the server's loop, which waits for no
+                # game, and the client may be about to end this program (package 152)
+                threading.Thread(target=self._tell_of_the_cut, args=(after,), daemon=True).start()
 
     def _adapt(self, after: float) -> None:
         """A waiting call was cut off after `after` seconds: if that is sooner than the
         bridge waits, it waits a little under it from now on (package 37g, item 8), so
         that its own "Still waiting" comes back before the client's cut and no call of
         the model's is lost to one."""
-        shorter = max(WAIT_FLOOR_S, after - WAIT_MARGIN_S)
+        shorter = held_under(after)
         if after < self.wait and shorter < self.wait:
             self.adapted_from = self.wait if self.adapted_from is None else self.adapted_from
             self.wait = shorter
             self.tell_owner(
-                f"FreeSail: the client cut a waiting call after {_seconds_words(after)}; the "
-                f"bridge now waits {_seconds_words(self.wait)} at a time (it was "
-                f"{_seconds_words(self.adapted_from)})."
+                f"FreeSail: the client cut a waiting call after {seconds_words(after)}; the "
+                f"bridge now waits {seconds_words(self.wait)} at a time (it was "
+                f"{seconds_words(self.adapted_from)})."
             )
+
+    def _tell_of_the_cut(self, after: float) -> None:
+        """The game keeps what a cut has shown, for the program that follows this one
+        (`holds`). If it cannot be told, it works the cut out when that program asks."""
+        try:
+            self.game.client_cut(after)
+        except Exception:
+            pass
+
+    def _hold_under(self, cut: Any) -> str:
+        """What the game knows of this client from the programs before this one: its calls
+        are held under the cut from the first. The words for a model that holds a brief
+        with the longer wait in it; "" where nothing changes."""
+        if not cut or self.launched or held_under(float(cut)) >= self.wait:
+            return ""
+        self.adapted_from, self.wait = self.wait, held_under(float(cut))
+        self.tell_owner(
+            f"FreeSail: this client has cut a held call after {seconds_words(float(cut))}; the "
+            f"bridge waits {seconds_words(self.wait)} at a time (it was set to "
+            f"{seconds_words(self.adapted_from)})."
+        )
+        return f" say and stand_by now hold a call open for up to {seconds_words(self.wait)}."
 
     def _is_cut(self, call_id: int | None) -> bool:
         with self._book:
@@ -1355,6 +1412,10 @@ class Bridge:
                 mcp_seat=self.mcp_seat,
                 mcp_game=self.mcp_game,
                 harbour_mcp=self.harbour_mcp,
+                hold=self.wait,
+                takes_up=offers_take_up(
+                    launched=self.launched, director=self.game.name == "director"
+                ),
             )
         except GameError as e:
             if e.status in (403, 409):
@@ -1371,12 +1432,21 @@ class Bridge:
         self.ask_again = False
         self.phase = str(a.get("phase"))
         self._take(a)
+        shorter = self._hold_under(a.get("client_cut"))
+        if a.get("asks_word"):
+            self._asking, self._asked, self._shorter = True, False, shorter
+            self._urgent_asked = [str(x) for x in a.get("urgent") or []]
+            self.tell_owner(
+                f"FreeSail: the {self.game.name}'s station is held for {self.identity}; the "
+                "model is asked for the word of its brief."
+            )
+            return None
         if a.get("reconnected") and self.phase == STATION:
             # the same model's door back soon after its last call (package 68, R-25: a
             # client that cuts a held call at sixty seconds starts the bridge afresh): a
             # cut call, so the brief it holds already is not sent again, and the turn is
             self.briefed = True
-            self._reconnected = RECONNECTED_WORDS
+            self._reconnected = RECONNECTED_WORDS + shorter
             self.tell_owner(
                 f"FreeSail: {self.identity} back at the {self.game.name}'s station after a "
                 "cut call; the brief is not sent again."
@@ -1390,6 +1460,8 @@ class Bridge:
     def _take(self, a: dict[str, Any]) -> list[Turn]:
         new = [turn_from_dict(t) for t in a.get("turns") or []]
         self.seen.extend(new)
+        if a.get("brief_word"):
+            self._word = str(a["brief_word"])
         if self.game.stale:
             # a turn already kept has changed (a book shelved): what the bridge shows again
             # is shown as the game serves it now; the indices do not move (package 28d)
@@ -1416,7 +1488,14 @@ class Bridge:
                 "\n\nYour turn has not come yet: call stand_by to wait for it (the glass, a "
                 "notable event, or a question from the captain)."
             )
-        return body
+        return self._with_the_word(body)
+
+    def _with_the_word(self, brief: str) -> str:
+        """A station's brief as it is given, its last line the word of the seating (package
+        152): written here and not in the game's own brief, which is kept."""
+        if self.phase != STATION or not self._word:
+            return brief
+        return f"{brief}\n\n{BRIEF_WORD_LINE.format(word=self._word)}"
 
     @staticmethod
     def _render(turns: list[Turn]) -> str:
@@ -1439,7 +1518,7 @@ class Bridge:
 
     def brief_prompt(self, client: tuple[str, str] | None = None) -> str:
         with self.lock:
-            words = self.contact(client)
+            words = self.contact(client) or self._brief_asked_for()
             if words:
                 return words
             self.briefed = True
@@ -1448,8 +1527,19 @@ class Bridge:
 
     def brief_resource(self) -> str:
         with self.lock:
-            words = self.contact(self.client)
+            words = self.contact(self.client) or self._brief_asked_for()
             return words or self.brief_text()
+
+    def _brief_asked_for(self) -> str | None:
+        """The brief read as the prompt or the resource by a program the game has asked for the
+        word: whoever asks for it is given it, and is asked no more."""
+        if not self._asking:
+            return None
+        try:
+            a = self._give_for_the_word("")
+        except GameError as e:
+            return f"The game could not be reached, so nothing was run. {e.words}"
+        return a["words"] if a.get("ask_anew") else None
 
     def library(self, topic: str, section: str = "all") -> str:
         """A resource's page: the topic whole (a resource is attached by the client's
@@ -1788,6 +1878,20 @@ class Bridge:
             self.briefed = True
             self._shown = len(self.seen)
             return self.brief_text() + note, True
+        if self._asking:
+            try:
+                if self._is_way_out(name, args) or token:
+                    left = self._one(Reply(calls=(ToolCall(name, args),), raw=raw))
+                    return left + note, True
+                return self._for_the_word(name, args) + note, True
+            except GameError as e:
+                self.tell_owner(f"FreeSail: {e.words}")
+                if e.status == 404:
+                    return self._ask_again_for_the_station(name, token) + note, True
+                if e.status == 409:
+                    self.phase = STOPPED
+                    self.stopped_words = f"No station is offered in this session: {e.words}"
+                return f"The game did not take the call: {e.words}{note}", True
         first = self._brief_first(name, token)
         if first is not None:
             self._shown = len(self.seen)
@@ -1801,6 +1905,11 @@ class Bridge:
                 text, brought = self._ask_owner(str(args.get("question") or ""), raw), True
             elif self.phase == STATION and name in ("say", "stand_by") and not token:
                 text, brought = self._hand_back(name, args, raw, call_id, progress)
+            elif self.phase == STATION and name == TAKE_UP and not token:
+                # (never sent to the game as a call: what is in it is in no transcript)
+                text, brought = NOTHING_ASKED_WORDS, False
+            elif self.phase == CONSENT and name == TAKE_UP and not token:
+                text, brought = self._take_up_at_consent(), True
             else:
                 text, brought = self._one(Reply(calls=(ToolCall(name, args),), raw=raw)), True
         except GameError as e:
@@ -1823,6 +1932,88 @@ class Bridge:
         self._shown = len(self.seen)
         return text + note, brought
 
+    def _give_for_the_word(self, word: str) -> dict[str, Any]:
+        """What the model gave, given to the game; the station is this program's after it, as
+        it was or with its brief sent again."""
+        a = self.game.take_up(word)
+        self._asking = False
+        self.seen, self._shown = [], 0
+        if a.get("ask_anew"):
+            # the station is kept no longer, its model's consent not being clear: this program
+            # asks for it as at a first contact, and is refused or put the question there
+            self.phase, self._word, self.briefed = None, "", False
+            self.game.reset()
+            return {"ask_anew": True, "words": self.contact(self.client)}
+        self._take(a)
+        return a
+
+    def _take_up_at_consent(self) -> str:
+        """`take_up` called in the consent conversation, which has no such tool: the game's
+        answer to any call it has not (`_one`), the word sent nowhere, since that conversation's
+        record is a file."""
+        a = self.game.take_up("")
+        self._take(a)
+        words = str(a.get("words") or "")
+        if a.get("out_of_turn"):
+            return words
+        if a.get("released") and a.get("phase") != CONSENT:
+            self.phase = STOPPED
+            self.stopped_words = f"No station is offered in this session: {words}"
+            return self._outcome(a)
+        came = self._consent_result({**a, "words": ""})
+        return "\n\n".join(x for x in (came, words) if x)
+
+    def _for_the_word(self, name: str, args: dict[str, Any]) -> str:
+        """A call of a program that follows another at a station still held (package 152): the
+        first is not run and asks for the word of the seating; what is called next answers.
+        With the word, the station as it was and whatever its model had not answered; with
+        anything else, the brief whole, as at a first seating."""
+        if name != TAKE_UP and not self._asked:
+            self._asked = True
+            self._gave_again = True  # (words to be read before anything else is run)
+            asked = ASKED_WORDS
+            return "\n\n".join(
+                [
+                    asked,
+                    *([ASKED_URGENT + "; ".join(self._urgent_asked)] if self._urgent_asked else []),
+                ]
+            )
+        a = self._give_for_the_word(str(args.get("word") or "") if name == TAKE_UP else "")
+        self._gave_again = True
+        if a.get("ask_anew"):
+            said = a["words"] or self._brief_first(name, False) or ""
+            self._shown = len(self.seen)
+            return said
+        if a.get("released"):
+            self.briefed = True
+            return str(a.get("words") or "")
+        self.briefed = True
+        if not a.get("taken_up"):
+            self.tell_owner(f"FreeSail: {self.identity} is given the brief of its station.")
+            self._shown = len(self.seen)
+            return (
+                f"The harness's brief comes first. Read it, then call again.\n\n{self.brief_text()}"
+            )
+        self.tell_owner(f"FreeSail: {self.identity} is back at its station, as it was.")
+        self._shown = max(0, int(a.get("read_to") or 0) - int(a.get("since") or 0))
+        did = f"{AS_IT_WAS_WORDS}{self._shorter}"
+        unread = self._unread()
+        self._shown = len(self.seen)
+        if a.get("floor") == "model" and any(not t.content.get("folded") for t in unread):
+            return self._turn_open(unread, did)
+        past = f"\n\n{self._render(unread)}" if unread else ""
+        interim = a.get("interim") or {}
+        if a.get("floor") == "model":
+            now = "Your turn is open."
+        elif interim.get("standing_by"):
+            now = (
+                f"You are standing by until {interim.get('until')}: call stand_by with that to go "
+                "on with the wait."
+            )
+        else:
+            now = f"{a.get('state_words') or 'It is not your turn yet'}: call stand_by to wait."
+        return f"{did} {now}{past}"
+
     def _ask_again_for_the_station(self, name: str, leaving: bool) -> str:
         """The game answered that it holds no station for this door (package 37g, item
         8; the review's 5.4: the bridge asked for its station once in its life, and after
@@ -1836,6 +2027,7 @@ class Bridge:
         self.briefed = False
         self.seen = []
         self._shown = 0
+        self._word, self._asking = "", False
         self.stopped_words = ""
         gone = (
             "the game holds no station for this door any more (it was restarted, or "
@@ -1853,6 +2045,9 @@ class Bridge:
                 f"Your call to {name} was not run: {gone}, and the bridge asked for the "
                 f"station again. {words}"
             )
+        if self._asking:  # (another program has been seated there meanwhile)
+            asked = self._for_the_word(name, {})
+            return f"Your call to {name} was not run: {gone}. {asked}"
         self.briefed = True
         self._shown = len(self.seen)
         return (
@@ -1901,8 +2096,8 @@ class Bridge:
             f"call again.\n\n{self.brief_text()}"
         )
 
-    def _send(self, reply: Reply) -> tuple[dict[str, Any], list[Turn]]:
-        a = self.game.reply(reply)
+    def _send(self, reply: Reply, hold: float = 0.0) -> tuple[dict[str, Any], list[Turn]]:
+        a = self.game.reply(reply, hold=hold) if hold else self.game.reply(reply)
         return a, self._take(a)
 
     def _ask_owner(self, question: str, raw: str) -> str:
@@ -2008,7 +2203,7 @@ class Bridge:
                     parts.append(render_turn(t))
                 parts += [str(n) for n in t.content.get("notices") or []]
         if brief_at is not None:
-            parts.append(self._render(turns[brief_at:]))
+            parts.append(self._with_the_word(self._render(turns[brief_at:])))
         elif self.phase == STOPPED if stopped is None else stopped:
             # a yes that is on record and goes on to no station (the clock stopped by a
             # fault in the moment of the question; the game's one rule refusing the seat)
@@ -2035,7 +2230,7 @@ class Bridge:
         outs = self._outs
         if name == "say":
             text = " ".join(str(args.get("text") or "").split())
-            a, new = self._send(Reply(text=text, raw=raw))
+            a, new = self._send(Reply(text=text, raw=raw), hold=self.wait)
             if a.get("released"):
                 return str(a.get("words") or ""), True
             if a.get("spoke"):
@@ -2059,7 +2254,7 @@ class Bridge:
             else:
                 did = "Noted in your journal, under your mark." if text else "Nothing said."
         else:
-            a, new = self._send(Reply(calls=(ToolCall(name, args),), raw=raw))
+            a, new = self._send(Reply(calls=(ToolCall(name, args),), raw=raw), hold=self.wait)
             if a.get("released"):
                 return str(a.get("words") or ""), True
             if a.get("out_of_turn"):
@@ -2211,7 +2406,7 @@ def _lost_first(name: str, lost: list[tuple[str, str, bool, float]]) -> str:
         opening = text.partition("\n\n")[0]
         ran = "" if NOT_RUN_WORDS.format(name=tool) in opening else "; it was run"
         parts.append(
-            f"== The result of your call to {tool}, cut off after {_seconds_words(after)}{ran} "
+            f"== The result of your call to {tool}, cut off after {seconds_words(after)}{ran} "
             f"==\n{text}"
         )
     return "\n\n".join(parts)
@@ -2224,13 +2419,13 @@ def _lost_note(lost: list[tuple[str, str, bool, float]], wait_now: float | None 
     tool, _, _, after = lost[-1]
     head = (
         f"\n\n(Your call to {tool} before this one was cut off by the client after "
-        f"{_seconds_words(after)}, before its result reached you; no turn had opened in it, "
+        f"{seconds_words(after)}, before its result reached you; no turn had opened in it, "
         "so nothing was lost."
     )
     if wait_now is not None:
         return (
             f"{head} The bridge has shortened its wait to that: say and stand_by now hold a "
-            f"call open for up to {_seconds_words(wait_now)}, and then come back of "
+            f"call open for up to {seconds_words(wait_now)}, and then come back of "
             "themselves with what has been logged.)"
         )
     return (
@@ -2410,6 +2605,12 @@ def _game_tool_names(director: bool) -> Any:
     )
 
 
+def offers_take_up(*, launched: bool, director: bool) -> bool:
+    """Whether a bridge's station is one the desk keeps (`remote.Desk._keeps`): not one of a
+    session the harbour started, nor the director's."""
+    return not launched and not director
+
+
 def offered_names(*, launched: bool, harbour: bool, director: bool = False) -> list[str]:
     """The names of every tool this bridge offers, in the order it lists them: the
     game's own for the door, `say`, and for a seat a command-line agent's session was
@@ -2418,6 +2619,8 @@ def offered_names(*, launched: bool, harbour: bool, director: bool = False) -> l
     its program's own report of a session's tools judges them by it."""
     offered = _game_tool_names(director)
     names = [name for name in tools.TOOLS if name in offered] + ["say"]
+    if offers_take_up(launched=launched, director=director):
+        names.append(TAKE_UP)
     if launched:
         names.append("get_brief")
     if harbour:
@@ -2437,6 +2640,8 @@ def build_server(bridge: Bridge) -> MCPServer:
         if name in offered
     ]
     mcp_tools.append(_tool(bridge, "say", SAY_DESCRIPTION, SAY_SCHEMA, ["text"]))
+    if offers_take_up(launched=bridge.launched, director=director):
+        mcp_tools.append(_tool(bridge, TAKE_UP, TAKE_UP_DESCRIPTION, TAKE_UP_SCHEMA, ["word"]))
     if bridge.launched:
         # a seat the harbour started through a command-line agent (package 148): its
         # opening words name this tool as the way to the brief

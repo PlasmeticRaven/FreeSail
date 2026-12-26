@@ -154,6 +154,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
+from freesail.agents import kept as kept_mod
 from freesail.agents import tools
 from freesail.agents.agent import (
     A_GLASS_S,
@@ -400,8 +401,11 @@ HANDOVER_KEEP_TURNS = 6
 # came first at a high compression is retired); the driver measures the minutes on its own
 # clock and reports them through `check_unattended`.
 WELFARE_UNATTENDED_REAL_S = 600
-# What the act of a captain seated again carries, from the build where her rules' captain is told of
-# it (`Harness.door_act`; nudge 656): in a save without it he was not, and did her business
+# What the act of a captain seated again carries (`Harness.door_act`): that he has the ship from
+# his seating (package 152), which holds that her rules' captain is told of it; or, in a game played
+# before that, only the telling (carried fault 381; nudge 656). An act with neither is of an older
+# game still, in which her rules' captain was not told, and did her business
+WITH_THE_SHIP = "with the ship"
 HER_CAPTAIN_TOLD = "her rules' captain told"
 
 # Routine lines a sample carries at most, the most recent kept; notable and urgent lines
@@ -1119,21 +1123,7 @@ class Harness:
             data={"station": self.station.name, "policy": self.policy.save()},
         )
         if self._is_captains and not self.conversation:
-            # the captain's station has the deck by right of the station (package 40;
-            # spec M6 §3): his from the moment he is seated, and the rules-based captain
-            # stands aside until his door is silent
-            a = self.agent
-            a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
-            a.deck_lost, self._deck_was = "", None
-            self._sync_captain()
-            world.record(
-                Severity.NOTABLE,
-                "agent.deck",
-                f"The captain's station has the deck ({self.station.person}); the ship is "
-                "commanded from it, by direct orders and by the book.",
-                actor=self.actor,
-                data={"station": self.station.name, "deck": "given", "by": "the station"},
-            )
+            self._has_the_ship()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         if self._is_directors:
@@ -1144,6 +1134,23 @@ class Harness:
         if not self.conversation:  # a conversation's first turn is what the caller puts
             self._pass_kept_words()
             self._sample("the start")
+
+    def _has_the_ship(self) -> None:
+        """The captain's station has the deck by right of the station (package 40; spec M6
+        §3): his from the moment he is seated, and the rules-based captain stands aside
+        until his door is silent."""
+        a, world = self.agent, self.world
+        a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
+        a.deck_lost, self._deck_was = "", None
+        self._sync_captain()
+        world.record(
+            Severity.NOTABLE,
+            "agent.deck",
+            f"The captain's station has the deck ({self.station.person}); the ship is "
+            "commanded from it, by direct orders and by the book.",
+            actor=self.actor,
+            data={"station": self.station.name, "deck": "given", "by": "the station"},
+        )
 
     @property
     def _is_captains(self) -> bool:
@@ -3678,6 +3685,9 @@ class Harness:
         if not a.paused:
             self._paused_real = None
             return False
+        if kept_mod.is_kept(self):
+            self._paused_real = None  # its door has gone, and it is kept for its own time (152)
+            return False
         now = time.monotonic() if now is None else now
         if since is not None:
             self._paused_real = since
@@ -3731,9 +3741,12 @@ class Harness:
         identity that held it, which is made on a released station like a reseat; its
         leaving is kept as a withdrawal (`heard_after_release`).
 
-        "reseat" at a captain's station carries `note` (`HER_CAPTAIN_TOLD`): an entry without
-        it is of an older game, in which her rules' captain was not told that he was there and
-        went on as if nobody were, and a replay of it does so again."""
+        "reseat" at a captain's station carries `note`: `WITH_THE_SHIP`, that he has the ship
+        from his seating as at the first (package 152; carried fault 388), which is what is
+        written now; or `HER_CAPTAIN_TOLD`, of a game played before that, whose captain seated
+        again had her only from his first order. An entry with neither is of an older game, in
+        which her rules' captain was not told that he was there and went on as if nobody were.
+        Each is replayed as it was played."""
         if self.agent.released and act not in ACTS_ON_A_RELEASED_STATION:
             return None
         world = self.world
@@ -3765,7 +3778,7 @@ class Harness:
             # a released station seated again (package 37; 37g: by the same identity or
             # another): `reason` is the identity, `by` the door's key; the model is the
             # caller's to set
-            return self._reseat_now(reason, by, told=bool(note))
+            return self._reseat_now(reason, by, told=bool(note), ship=note == WITH_THE_SHIP)
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
@@ -4525,11 +4538,13 @@ class Harness:
             self.save_fn = save
         if door_note is not None:
             self.door_note = door_note
+        # by the post he has at home, since the act itself may bring him there (a station let go
+        # aboard another ship, in a save from before it went with its man)
         from freesail.agents.agent import CAPTAIN
         from freesail.world.movement import own_post
 
-        hers = own_post(self)[1].name == CAPTAIN
-        self.door_act("reseat", identity, door, note=HER_CAPTAIN_TOLD if hers else "")
+        captains = not self.conversation and own_post(self)[1].name == CAPTAIN
+        self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else "")
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
@@ -4575,7 +4590,7 @@ class Harness:
                     note = (e.stamp, e.by, e.text)
         self._handed_on = note
 
-    def _reseat_now(self, identity: str, by: str, told: bool = False) -> None:
+    def _reseat_now(self, identity: str, by: str, told: bool = False, ship: bool = False) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
@@ -4649,6 +4664,8 @@ class Harness:
             f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
             kind="agent.stationed",
         )
+        if ship and self._is_captains:  # (home, and not still a visitor aboard another)
+            self._has_the_ship()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         # her rules' captain is told that his station is held again, as at the first seating: he
@@ -6123,8 +6140,9 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     an opted-out station unasked, and the REPL could not seat again at all).
 
     - An identity that left this game for good is not seated again in it, at any station.
-    - An identity whose last leaving in this game was by its own word (the token, or
-      `opt_out`) is asked for its consent again before it is seated, once: the answer is
+    - An identity that left this game by its own word (the token, or `opt_out`) is asked
+      for its consent again before it is seated, once, whatever station it was stood down
+      from since (package 152: another it held, let go after it, hid the leaving). The answer is
       kept (`door_act` "asked"), so a no is held to and the question is not put again at
       each start. The game's own scripted station and a person at the terminal have no
       consent step and are not asked.
@@ -6162,16 +6180,18 @@ def seating(world: Any, station: str, identity: str) -> Seating:
             left_at=at,
         )
     latest: tuple[str, Leaving] | None = None
-    for name, h in _every_station(world):
-        for left in leavings_on(h):
-            if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
-                latest = (name, left)
-    for name, left in leavings_of(world):
-        if left.identity == identity and (latest is None or left.tick >= latest[1].tick):
+    withdrew: tuple[str, Leaving] | None = None
+    every = [(name, left) for name, h in _every_station(world) for left in leavings_on(h)]
+    for name, left in [*every, *leavings_of(world)]:
+        if left.identity != identity:
+            continue
+        if latest is None or left.tick >= latest[1].tick:
             latest = (name, left)
+        if left.how == OPTED_OUT and (withdrew is None or left.tick >= withdrew[1].tick):
+            withdrew = (name, left)
     if latest is None:
         return Seating(True)
-    at, left = latest
+    at, left = withdrew if identity and withdrew and not withdrew[1].asked else latest
     if identity and left.how == OPTED_OUT and not left.asked:
         when = f" at {left.stamp}" if left.stamp else ""
         how = f" by {left.by}" if left.by else ""
@@ -6460,6 +6480,8 @@ def open_samples(world: Any) -> list[dict[str, Any]]:
     for name, h, hull in all_agents(world):
         if isinstance(h.model, Playback) or not h.started or h.agent.released:
             continue
+        if kept_mod.is_kept(h):
+            continue  # its door has gone: no model is thinking, and the clock runs (152)
         sample = h.open_sample
         if sample is None:
             continue

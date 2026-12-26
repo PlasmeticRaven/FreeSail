@@ -686,6 +686,22 @@ class Driver(FaultKeeper):
                 # step 4; decision 62): the owner's eye, the driver's as at the console, and
                 # never an order of the game; refused in words to the pages alone
                 return moved
+            let_go = self.desk.owner_lets_go(text) if self.desk is not None else None
+            if let_go is not None:
+                # a station kept for a model whose door has closed, let go by the owner on
+                # whatever ship (package 152): the driver's line, and no order of the game
+                told = Event(
+                    tick=self.world.clock.tick,
+                    ship_time=self.world.clock.ship_time,
+                    severity=Severity.ROUTINE,
+                    kind="query.station_let_go",
+                    text=let_go,
+                    actor="driver",
+                    data={},
+                )
+                self._emit({"type": "event", "event": event_dict(told)})
+                self.emit_snapshot()
+                return told
             live = live_world_order(text)
             if live is not None:
                 from freesail.agents import director as director_mod

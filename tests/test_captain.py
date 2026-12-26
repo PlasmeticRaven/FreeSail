@@ -33,6 +33,7 @@ from freesail.agents.agent import (
     voyage_words,
 )
 from freesail.agents.fake import captain_of_the_ship, officer_of_the_watch
+from freesail.agents.harness import HER_CAPTAIN_TOLD
 from freesail.agents.model import OPERATOR
 from freesail.agents.seat import SEAT_KIND, PlayerSeat, seat_actor, seat_of, seat_player
 from freesail.api.session import make_world, ship_factory
@@ -577,6 +578,70 @@ def test_a_game_with_the_captain_seated_saves_and_replays_to_the_same_digest(tmp
     assert copy.captain.to_dict() == world.captain.to_dict()
 
 
+ROADS = (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+
+
+def who_has_the_ship(world: World) -> tuple[Any, ...]:
+    cap, a = world.captain, world.agents[CAPTAIN].agent
+    return (a.has_deck, a.deck_lost, cap.seated, cap.stand_in, cap.commands)
+
+
+@pytest.mark.parametrize("identity", ["the fake", "another-made-up-model"])
+def test_a_captain_seated_again_has_the_ship_as_at_the_first_seating(tmp_path, identity):
+    """Package 152 (carried fault 388; the ships session's finding of 25 December): a
+    captain's station let go and taken again had not the deck, and the rules' captain went
+    on commanding beside him until his first order. He has her from his seating, whoever
+    he is, as `start` gives her; and the game replays so."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    at_first = who_has_the_ship(world)
+    assert at_first == (True, "", True, False, False)
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    assert who_has_the_ship(world)[2:] == (False, False, True)  # the rules' captain has her
+    h.reseat(Fake([""], loop=True), identity=identity)
+    assert who_has_the_ship(world) == at_first
+    world.run(60)  # no order of his given
+    assert who_has_the_ship(world) == at_first
+    given = [e for e in world.log if e.kind == "agent.deck" and e.data.get("by") == "the station"]
+    assert len(given) == 2  # said in the log at each seating
+    data = json.loads(json.dumps(world.save()))
+    for road in ROADS:
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == world.log.digest(), road
+        assert who_has_the_ship(copy) == at_first, road
+
+
+@pytest.mark.parametrize("word", ["", HER_CAPTAIN_TOLD], ids=["no word", "her captain told"])
+def test_a_save_from_before_replays_its_captains_seated_again_as_they_were(word):
+    """A game played as it was before is replayed so by either road, to its digest: its act has no
+    word at all, and the rules' captain goes on commanding beside the seated one; or it has the
+    word of the build that told him of it, and he stands in till the seated one's first order. In
+    neither is the ship given to the captain seated again."""
+    world = scenario_world(INTENT)
+    h, _ = seated(world, ["Done."])
+    world.run(60)
+    world.submit("stand down the captain")
+    world.run(60)
+    h.model = Fake([""], loop=True)
+    h.door_act("reseat", "another", "mcp", note=word)  # as the act stood in such a save
+    world.run(60)
+    was = who_has_the_ship(world)
+    assert was == (False, "", bool(word), bool(word), True)
+    data = json.loads(json.dumps(world.save()))
+    (act,) = [e for e in data["agents"][0]["transcript"] if e.get("door") == "reseat"]
+    assert act.get("note", "") == word
+    for road in ROADS:
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == world.log.digest(), road
+        now = who_has_the_ship(copy)
+        # who has the deck and who commands her, by either road. (By its acts a held captain
+        # without the deck is marked as stood in for: the marks beside are that road's own.)
+        assert (now[0], now[4]) == (was[0], was[4]), road
+        assert road == replay.BY_ACTS or now == was
+
+
 # ---------------------------------------------------------------------------
 # The player's seat (the owner's ruling 1)
 # ---------------------------------------------------------------------------
@@ -802,7 +867,7 @@ def test_a_captain_seated_again_who_says_nothing_has_nothing_bought_for_him(tmp_
     h.door_act("stand_down", "to rest", "its own word")
     assert not world.captain.seated
     h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
-    assert world.captain.seated and world.captain.stand_in
+    assert world.captain.seated and not world.captain.stand_in  # (he has her: package 152)
 
     def money(w) -> float:
         return w.readings.value("purse")["pounds"]
