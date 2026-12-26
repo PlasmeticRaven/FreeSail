@@ -79,8 +79,12 @@ hull:
     # Minorca's measured 6-pounder ports, 0.61 by 0.59 m (Pg §5.4), JUDGEMENT for her 4- to 8-pounders; Liebre's drawn ports, about 0.4 m square, are too small for eight-pounders (Lie §5.3).
     port_size_m:
       upper: [0.61, 0.59]
+    # The beak's underside, from the cutwater at the water to the tip (JUDGEMENT: the slide draws no lower edge; the owner's V-g48).
+    head_m: [[16.62, 0.0], [21.92, 2.09]]
     # The beak's upper edge from the stem's fore face, rising 6 degrees (measured) to its tip 5.65 m before the stem head (0.170 of her length; Lie §5.1), the tip's height by the slope (JUDGEMENT); the boomkin beyond it, the spar.
-    head_m: [[16.29, 1.5], [21.92, 2.09]]
+    head_top_m: [[16.29, 1.5], [21.92, 2.09]]
+    # The boomkin's middle line, laid on the beak's tip, steeved 5 degrees (measured, Lie §5.1; the owner's V-g48), 9.55 m by the spar's length (JUDGEMENT).
+    head_spar_m: [[16.27, 1.6], [25.78, 2.43]]
     # Her main breadth: the deck plan's greatest half-breadths (Lie §6, scaled by 1.038 to the book's manga) at the top of the midship section's greatest, 1.62 m above C amidships (Lie §7, measured), carried along her with the deck's sheer (JUDGEMENT).
     breadth_line_m: [[-15.91, 2.95, 3.25], [-11.85, 2.27, 3.67], [-7.78, 1.94, 3.95], [-3.72, 1.73, 4.1], [0.34, 1.63, 4.17], [4.41, 1.68, 4.06], [8.47, 1.84, 3.67], [12.53, 2.35, 2.49], [14.97, 2.89, 1.14]]
     # Minorca's measured sections at her end stations 20, 15, 10, H, M and Q (RMG ZAZ4270, Pg §5.5), under her water, for the fineness of Liebre's ends (the owner's X-4; JUDGEMENT on the blend, X-L2): each at its station's fraction of Minorca's length on Liebre's, Minorca's base at Liebre's section's lowest point and her 3.05-m line at C, the half-breadths by Liebre's 4.12 m at C over Minorca's greatest 4.58. Her after body 'like a galley's' below (Pg §5.5). The body between is Liebre's own section.
@@ -113,7 +117,9 @@ hull:
       decks_m: stand-in
       ports_m: stand-in
       port_size_m: judged
-      head_m: stand-in
+      head_m: judged
+      head_top_m: stand-in
+      head_spar_m: judged
       breadth_line_m: judged
       sections_m: stand-in
       form.fullness: judged
@@ -137,13 +143,14 @@ spars:
   length_m: 30.5
   height_m: 14.27
   rating_kn: 85.4
-# the main mast (maestro), 76 pieds heel to head, its head 7, at the middle, raked aft 16 lignes a pied (Forfait 1788 Table IV, column 1, read: Pg §7; X-2, X-2b). Plainly: Steel's 'nearly upright', Minorca's upright main and Liebre's stump 3 degrees forward disagree with the table; the owner ruled Forfait's rakes. A block masthead, no top. Its heel on a keelson 0.25 m over the keel's upper line (JUDGEMENT: none drawn, the tartane's), 2.47 m under her water. Her masts' lengths are the table's on the book's 8.34 m of breadth; the design's 21.11, 19.17 and 11.11 m stand on 14½ codos at 0.574685 m (8.333 m), a centimetre or two shorter (recorded). Provisional (truth 9), see gen_ships.py. Rating: main.lateen in 55 kn.
+# the main mast (maestro), 76 pieds heel to head, its head 7, at the middle, raked aft 16 lignes a pied (Forfait 1788 Table IV, column 1, read: Pg §7; X-2, X-2b). Plainly: Steel's 'nearly upright', Minorca's upright main and Liebre's stump 3 degrees forward disagree with the table; the owner ruled Forfait's rakes. A block masthead, no top. Its heel on a keelson 0.25 m over the keel's upper line (JUDGEMENT: none drawn, the tartane's), 2.47 m under her water. Her masts' lengths are the table's on the book's 8.34 m of breadth; the design's 21.11, 19.17 and 11.11 m stand on 14½ codos at 0.574685 m (8.333 m), a centimetre or two shorter (recorded). Provisional (truth 9), see gen_ships.py. Her lookout stands at the main yard's slings (judgement; Falconer 1780, YARD). Rating: main.lateen in 55 kn.
 - id: main.mast
   class: mast
   x_m: -0.43
   rake_deg: 6.34
   height_m: 17.89
   rating_kn: 161.8
+  lookout_m: 15.95
 # the main lateen yard (entena maestra), 120 pieds on the Caméléon's 118, longer than her hull, its ends 4 and 1¼ pieds (the larger taken at the penne as the tartane's: JUDGEMENT on the order), 11½ pouces in the slings (Forfait 1788 Table IV, column 1, read: Pg §7); of two pieces fished, slung by its parrel a third of its length from the car at the mast's hounds, where its jeers' block hangs at the foot of the head (Forfait p. 121, as the tartane's); height_m the sling. Peaked 45.5 degrees, the fore yard's angle with its car over the beak's tip (her report; JUDGEMENT for the main and the mizen, at the fore's). Not braced: its trim is its sheet's, its ourses' and its vangs'. Rating: main.lateen in 45 kn.
 - id: main.lateen_yard
   class: lateen_yard

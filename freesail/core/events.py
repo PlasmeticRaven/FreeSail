@@ -117,14 +117,14 @@ class Log:
     def at_least(self, severity: Severity) -> list[Event]:
         return [e for e in self._events if e.severity.rank >= severity.rank]
 
-    def digest(self) -> str:
-        """SHA-256 over the canonical serialisation of every event.
+    def digest(self, lines: int | None = None) -> str:
+        """SHA-256 over the canonical serialisation of every event, or of the first `lines`.
 
         Two worlds that produce the same digest produced the same log. This is
         the determinism and replay contract.
         """
         h = hashlib.sha256()
-        for e in self._events:
+        for e in self._events[:lines]:
             h.update(
                 json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
             )

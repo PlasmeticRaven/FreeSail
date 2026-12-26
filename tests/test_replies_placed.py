@@ -206,19 +206,26 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
 # ---------------------------------------------------------------------------
 
 
-def strike_scene(ticks: int = 6100) -> tuple[Any, Any, int]:
-    """The first action with the Renard's captain's station held by a fake that says nothing
-    (empty replies, her rules captain fighting her) until the cutter's sixth broadside; in
-    the tick of a broadside after it the station strikes the colours. The cutter's officer
-    stands by at each turn. Ended before the cutter takes possession (another package's)."""
+def strike_scene(ticks: int = 1860) -> tuple[Any, Any, int]:
+    """The first action with the Renard's captain's station held by a fake that lends the deck to
+    his book at his first turn and stays at the station (her rules captain fighting her), and
+    stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
+    station strikes the colours. The cutter's officer stands by at each turn. Ended before the
+    cutter takes possession (another package's), at 1920.
+
+    He said nothing before, and after an hour of it her rules captain took her: he answered a
+    private signal forty minutes hauled down, and on the hands' delay at it hung whether the
+    sixth broadside was ever fired (carried fault 442, the captain away)."""
     from freesail.world import crews
 
     world = first_action()
     _, renard = crews.station_world(world, "Renard")
     cap = seat(renard, captain(EVERY, world=renard), "the fake captain of the Renard")
     off = seat(world, officer(EVERY, world=world), "the fake officer")
-    stand_by = Fake([call("stand_by", until="a notable event")], loop=True)
-    fired, struck = 0, -1
+    idle = call("stand_by", until="a notable event")
+    stand_by = Fake([idle], loop=True)
+    lends = call("hand_over", note="Fight her by the book, Mr Webster.")
+    fired, struck, lent = 0, -1, False
     for _ in range(ticks):
         world.tick()
         t = world.clock.tick
@@ -229,7 +236,8 @@ def strike_scene(ticks: int = 6100) -> tuple[Any, Any, int]:
                 cap.deliver(Reply(calls=(call("submit_order", text="strike the colours"),)))
                 struck = t
             elif t % 7 == 0:
-                cap.deliver(Reply())
+                cap.deliver(Reply(calls=(idle if lent else lends,)))
+                lent = True
         if t % 11 == 0:
             answer([(off, stand_by)])
     return world, renard, struck
@@ -986,7 +994,9 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        ("the first action", [600, 1320, 1380, 1500, 1560, 1680, 1800]),
+        # package 149: other hands fall to the shot, so that the fight differs from the first
+        # of them, and no shot wakes him after 1680 (before it he fell asleep again at 1800)
+        ("the first action", [600, 1320, 1380, 1500, 1560, 1680]),
     ],
 )
 def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(
@@ -1041,7 +1051,7 @@ def test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts(tmp_
     Renard as her prize master (package 82, his harness with him, at her captain's station,
     his journal his own); a replay by the acts wrote his notes there in a new journal of
     the Renard's officer of the watch. Now they are in his."""
-    world, renard, _ = strike_scene(7200)
+    world, renard, _ = strike_scene(3000)
     visitor = renard.agents["captain"]
     assert visitor.model_name == "the fake officer" and visitor.visiting
     data = json.loads(json.dumps(world.save()))
@@ -1805,24 +1815,41 @@ def test_truth_7_908_d_an_autosave_from_another_hulls_context_reads_back(tmp_pat
 ANOTHER_BUILD = {"name": "m7", "rules": "0000aaaa1111bbbb"}
 
 
-def two_visitors() -> tuple[Any, Any]:
+WITHIN_HAIL = "49 30 N 5 29.7 W"  # the brig some three cables from the frigate, not six
+
+
+def two_visitors(by_name: bool = False) -> tuple[Any, Any]:
     """The brig's captain and her officer of the watch, each a fake's station, go aboard the
     frigate in one boat at the captain's word (the owner's save v3.1-1 at 27680: the Lynx's
-    captain and Mr Baker), and each speaks there as a visitor; then ten minutes more."""
+    captain and Mr Baker), and each speaks there as a visitor; then ten minutes more.
+
+    He sends his boat "to the frigate", as his lookout has her: her name is not had on his deck
+    (carried fault 175). `by_name`: the brig lies within hail, he hails her first, the frigate
+    answers with her name, and his order then names her, as the owner's save did (for the test
+    of the replay's words about that order, which finds it by her name: carried fault 431)."""
     from tests.test_between_hulls import _brig_alongside, _run_until
 
-    w, b, hull = _brig_alongside()
-    frigate = w.ship.name
+    w, b, hull = _brig_alongside(at=WITHIN_HAIL) if by_name else _brig_alongside()
     cap = hull.people.captain
-    state: dict[str, Any] = {"c": 0, "o": 0, "officer": None}
+    state: dict[str, Any] = {"c": 0, "o": 0, "officer": None, "hailed": not by_name}
+    frigate, her_id = w.ship.name, w.own.id
+
+    def has_her_name() -> bool:
+        return hull.lookout.ident_name(f"sail:{her_id}") == frigate
 
     def captains(last: dict[str, Any], turns: Any) -> Reply:
         off = state["officer"]
         if "tool_results" in last or off is None:
             return Reply()
+        if not state["hailed"]:
+            state["hailed"] = True
+            return Reply(calls=(call("submit_order", text="hail the frigate"),))
+        if by_name and not has_her_name():
+            return Reply()
         if state["c"] == 0:
             state["c"] = 1
-            order = f"send the boat to the {frigate} with the captain and {off.name}"
+            her = frigate if by_name else "frigate"
+            order = f"send the boat to the {her} with the captain and {off.name}"
             return Reply(calls=(call("submit_order", text=order),))
         if state["c"] == 1 and cap.hull == w.own.id:
             state["c"] = 2
@@ -1836,6 +1863,8 @@ def two_visitors() -> tuple[Any, Any]:
         off = state["officer"]
         if "tool_results" in last or off is None or state["o"] or off.hull != w.own.id:
             return Reply()
+        if by_name and off.hull != her_id:
+            return Reply()  # woken by the hail aboard his own brig: he speaks aboard the frigate
         state["o"] = 1
         return Reply(calls=(call("submit_order", text="say the brig lies quiet, sir"),))
 
@@ -1848,6 +1877,11 @@ def two_visitors() -> tuple[Any, Any]:
         h.model_name, h.door = name, "runner"
         h.start()
     state["officer"] = hull.stations.holder("officer of the watch")
+    if by_name:
+        _run_until(w, lambda: any(e.kind == "hail.heard" for e in w.log), 1.0)
+        said = w.submit(f"say to the brig: His Majesty's frigate {frigate}, from Plymouth")
+        assert said.kind != "order.rejected", said.text
+        _run_until(w, has_her_name, 0.5)
     _run_until(w, lambda: state["c"] >= 3 and state["o"] >= 1, 3.0)
     w.run(600)
     return w, b
@@ -1855,7 +1889,17 @@ def two_visitors() -> tuple[Any, Any]:
 
 @pytest.fixture(scope="module")
 def visited() -> tuple[Any, dict[str, Any]]:
-    world, brig = two_visitors()
+    return _visited(by_name=False)
+
+
+@pytest.fixture(scope="module")
+def visited_by_name() -> tuple[Any, dict[str, Any]]:
+    """The same, the brig within hail and her deck given the frigate's name by a hail first."""
+    return _visited(by_name=True)
+
+
+def _visited(by_name: bool) -> tuple[Any, dict[str, Any]]:
+    world, brig = two_visitors(by_name)
     visitors = {
         "captain, of the x, aboard the amazon",
         "officer of the watch, of the x, aboard the amazon",
@@ -2010,7 +2054,7 @@ def test_truth_7_997_d_a_replay_by_acts_that_parts_does_not_say_it_gave_the_log_
 
 @pytest.mark.parametrize("kept", ["kept", "old", "old, and refused again"])
 def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_and_keeps(
-    visited, kept, monkeypatch, tmp_path
+    visited_by_name, kept, monkeypatch, tmp_path
 ):
     """Carried fault 148, as the lead's third probe found it on v3.1-1: under this build's
     rule the Lynx's boat was beyond a boat's pull and her captain's order to send it was
@@ -2026,7 +2070,7 @@ def test_truth_7_997_e_a_replay_that_refuses_what_play_did_says_where_and_why_an
     boat was refused a second later, in play too for all that save can say, at the first."""
     from freesail.world import movement
 
-    world, data = visited
+    world, data = visited_by_name
     d = _as_form(data, "old", "another")
     if kept == "old, and refused again":
         acts = d["station_acts"]
@@ -2107,6 +2151,7 @@ def three_ships() -> tuple[Any, dict[str, Any]]:
         assert e.data.get("result") == "done", e.text
     x = w.vessels.find("X").crew
     visitor = x.people.captain
+    w.run(60)  # the brig's lookout raises the frigate, whom her captain will send his boat to
     policy, wrote = SamplingPolicy.in_lockstep(300, "urgent"), {"aboard": False}
     for ship, hull in (("Y", w.vessels.find("Y").crew), ("the frigate", w), ("X", x)):
         for station in (captain(policy, 3600, world=hull), officer(policy, world=hull)):
@@ -2130,7 +2175,7 @@ def three_ships() -> tuple[Any, dict[str, Any]]:
                     calls.append(call("journal", note=f"{who}, note {said['n']}."))
                 if not said["sent"]:
                     said["sent"] = True
-                    text = f"send the boat to the {w.ship.name} with the captain"
+                    text = "send the boat to the frigate with the captain"
                     calls.append(call("submit_order", text=text))
                 return Reply(calls=tuple(calls))
 
@@ -3176,6 +3221,7 @@ def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_na
     w.run(61)
     x = next(v for v in w.vessels.vessels if v.name == "X" and v.crew is not None).crew
     assert [h.ship.name for h in w.hulls.values()].count("X") == 2
+    w.run(60)  # the brig's lookout raises the frigate, whom her captain will send his boat to
     visitor, said = x.people.captain, {"n": 0}
 
     def act(last, turns):
@@ -3184,7 +3230,7 @@ def test_truth_7_997_l_a_visitors_notes_are_his_when_two_ships_have_his_ships_na
         said["n"] += 1
         calls = [call("journal", note=f"X, note {said['n']}.")]
         if said["n"] == 1:
-            text = f"send the boat to the {w.ship.name} with the captain"
+            text = "send the boat to the frigate with the captain"
             calls.append(call("submit_order", text=text))
         return Reply(calls=tuple(calls))
 

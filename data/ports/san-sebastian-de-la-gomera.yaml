@@ -33,6 +33,11 @@
 
 nation:
   - {nation: spain, source: "the King of Spain's through the range: Spanish since the conquest (Purdy 1825, p. 210: by the treaty between Ferdinand of Castile and Alphonso of Portugal the islands to belong to Spain); at war with Britain from 12 December 1804 (James 1837, vol. 3, p. 200, as data/ports/barcelona.yaml cites it)"}
+#
+# The mark, read against its pilot (package 147, the depth sweep). Glas's words are kept: the best
+# berth "about a cable's length from the beach", in 15 to 7 fathoms. The mark kept them before
+# too, in 7.9, but a brig swung into the shoal; it stands 80 m farther out, in 11.
+
 id: san-sebastian-de-la-gomera
 name: San Sebastián de la Gomera
 source: "Purdy 1825, p. 219 (Glas); Norie 1805, Table XL"
@@ -41,14 +46,14 @@ datum: unverified
 outer_road:
   feature: san-sebastian-gomera-road
   name: the bay of St. Sebastian
-  lat_deg: 28.0880
-  lon_deg: -17.1060
+  lat_deg: 28.08764
+  lon_deg: -17.10529
   depth_fathoms: 12
 anchorage:
   feature: san-sebastian-gomera-road
   name: the bay of St. Sebastian
-  lat_deg: 28.0880
-  lon_deg: -17.1060
+  lat_deg: 28.08764
+  lon_deg: -17.10529
 mooring:
   name: a cable off the beach with the main street open
   lat_deg: 28.0890

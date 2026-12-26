@@ -40,11 +40,18 @@ standing order "the course for the Nab": every hour, if the distance to 50 36 N 
 # seam at 1 W, and her first fix at daylight moved the account seven cables farther, out
 # of the band she had anchored in; she lay there all day). The band to weigh in holds
 # every berth the night's order can give her and a fix's correction.
+# The course for the mark between the Dean and the Warner is shaped again every ten minutes by
+# day till she is up with it, as a master closing a mark corrects for the set (package 134,
+# carried fault 313: shaped once as she weighed, from an account half a mile out, it took her
+# by to the north-east of the mark at 0.7 of a mile, where the turn for Spithead wants half a
+# mile, and she stood on into the shore below Gosport). It holds only short of the mark, which
+# lies 2.7 miles from Spithead: past it, within three miles of Spithead, it is not carried out.
 standing order "off the Nab": when the distance to 50 40 N 0 58 W is under 1.5 miles then shorten sail; shape a course for St Helens road
 standing order "in St Helens road": when the distance to St Helens road is under 0.8 miles and the daylight is day then shape a course for 50 44.1 N 1 03.9 W
 standing order "St Helens for the night": when the distance to St Helens road is under 2.5 miles and the depth is under 9 fathoms and the daylight is not day then come to an anchor
 standing order "the morning": every 10 minutes, if the daylight is day and the distance to St Helens road is under 3.5 miles and the distance to Spithead is over 2 miles and the speed is under 1 knot then get under way on the starboard tack and steer NNW
 standing order "for Spithead": at under way, if the distance to St Helens road is under 3.5 miles then set plain sail; shape a course for 50 44.1 N 1 03.9 W
+standing order "the course for the Warner": every 10 minutes, if the daylight is day and the speed is over 1 knot and the distance to St Helens road is under 3.5 miles and the distance to 50 44.1 N 1 03.9 W is over 0.5 miles and the distance to Spithead is over 3 miles then shape a course for 50 44.1 N 1 03.9 W
 standing order "between the Dean and the Warner": when the distance to 50 44.1 N 1 03.9 W is under 0.5 miles then shape a course for Spithead
 standing order "the pilot boards": at the pilot's hail, if the distance to Spithead is under 12 miles then take the pilot
 standing order "the pilot aboard": at the pilot aboard, if the distance to Spithead is under 12 miles then fill away

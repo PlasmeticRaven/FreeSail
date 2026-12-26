@@ -73,14 +73,14 @@ features:
   kind: anchorage
   name: the harbour of Iviza
   modern: Port d'Eivissa, the outer harbour between Dalt Vila and Botafoc
-  lat_deg: 38.9095
-  lon_deg: 1.444
+  lat_deg: 38.90730
+  lon_deg: 1.44560
   height_m: 0
   depth_fathoms: 6.9
   bottom: oozy mud
   source: 'Tofiño 1787, ''Entrada en el puerto de Iviza'', pp. 181 to 182: steer for the middle of the mouth, leaving Isla Grosa and Botafuego to starboard and Punta Ratyada and the Isla Negra to port, and in 7 or 8 brazas, which is the best, let go, the best bower to the SW, keeping nearer Isla Plana than the city, so as to give the end of a cable or hawser to it in hard easterly winds; in winter, when the N and NW blow hard, back the NE anchor, for they drag easily; the entry not to be attempted by night without much practice; Purdy 1826, p. 33, the same in English (''7 or 6 1/2 fathoms''); Michelot 1715 on the port of Ivica: very large, ''but the Ground is all Owzy Mudd'', the place to anchor near the island'
   says: Anchored in the harbour of Iviza in seven or eight brazas, nearer Isla Plana than the town, the best bower to the south-west and a hawser ready for the island.
-  fix: FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms)
+  fix: 'FROM MEMORY, the middle of the mouth between Botafoc and the town; 7 1/2 brazas (6.9 fathoms); then 280 m south-south-east, into seven fathoms, Tofiño''s 7 or 8 brazas (5.1 before), and nearer the Isla Plana than the town; the chart has no Isla Plana, whose place is by judgement, 38.9125 N 1.4490 E, on the harbour''s north side where the land has since joined it (package 147, the depth sweep)'
 - id: ivica-harbour-offing
   kind: road
   name: off the mouth of Ivica harbour

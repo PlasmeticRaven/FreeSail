@@ -85,6 +85,10 @@
       } else if (f.kind === "flag") {
         node = el("polygon", { class: "flag " + f.cls, points: polygonPoints(f.pts) }, rig);
         title(node, f.words || "a flag");
+      } else if (f.kind === "top") {
+        // package 135: a lower mast's top, its platform and the rim round it
+        node = el("polygon", { class: "top " + f.part, points: polygonPoints(f.pts) }, rig);
+        title(node, f.words);
       } else if (f.kind === "spar") {
         var cls = "spar " + f.cls + " " + f.state + (f.busy ? " busy" : "");
         node = el("line", { class: cls, x1: f.pts[0].x.toFixed(2), y1: f.pts[0].y.toFixed(2), x2: f.pts[1].x.toFixed(2), y2: f.pts[1].y.toFixed(2) }, rig);

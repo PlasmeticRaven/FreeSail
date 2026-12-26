@@ -1091,7 +1091,7 @@ def test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_w
         return str(tools.call(h.world, h.station.name, "submit_order", {"text": text}))
 
     assert h.agent.has_deck
-    order("send the boat to the Amazon with the captain")
+    order("send the boat to the frigate with the captain")
     _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
     said = order("set the jib")
     assert "a visitor aboard another ship" in said and "allows it" not in said, said
@@ -1151,16 +1151,17 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
         if sent:
             return bells
         sent.append(1)
-        words = "send the boat to the Amazon with the captain"
+        words = "send the boat to the frigate with the captain"
         return Reply(calls=[call("submit_order", text=words)])
 
     h = Harness(lynx, captain_station(policy, world=lynx), Fake([comes], loop=True))
     h.start()
+    before = len(lynx.log)  # he takes her up as her captain goes (carried fault 439)
     _run_until(w, lambda: str(him.hull) == w.own.id and not lynx.dealings.boat.away, 2.0)
-    assert h.visiting and hers.seated and not hers.commands
+    assert h.visiting and hers.seated and hers.stand_in  # (carried fault 439: nobody did)
     if where == "at home":
         w.world_order(f"person: {him.name} comes aboard the Lynx")
-        assert not h.visiting and hers.seated
+        assert not h.visiting and hers.seated and not hers.commands
     h.door_act("stand_down", "to rest", "its own word")
     assert not hers.seated and hers.commands and hers.intent.destination == "brest"
     # her own people are told, and once: in our log alone, her officer heard of it by a later line
@@ -1169,7 +1170,6 @@ def test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again(
     assert len(told) == 1 and told[0].severity == "notable"
     if where == "aboard us":
         assert "let go aboard the Amazon (stood down by its own word: to rest)" in told[0].text
-    before = len(lynx.log)
     w.run(900)
     by_rule = [e for e in list(lynx.log)[before:] if e.actor.startswith("captain's rule ")]
     assert by_rule, "nobody commanded her"

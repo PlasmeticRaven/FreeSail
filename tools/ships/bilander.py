@@ -1479,6 +1479,13 @@ def masts_and_yards(b, cuts, cut, head_areas, heads, scale, dw):
             note=f"{name} topmast: from the lower cap to its own at Gwyn's height (her design's "
             f"§4.1).{PROV}",
         )
+        # her tops where Gwyn's are, her topmasts heeled on them
+        b.top(
+            lower,
+            z["topmast_cap"] - z["top"],
+            z["cap"] - z["top"],
+            ", at Gwyn's height",
+        )
         b.spar(
             f"{name}.topgallant_mast",
             "topgallant_mast",

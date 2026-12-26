@@ -447,7 +447,7 @@ DRAWN: dict[str, Any] = {
         "profile": {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")
-                + ("section_m", "decks_m", "ports_m", "port_size_m")
+                + ("head_top_m", "head_spar_m", "section_m", "decks_m", "ports_m", "port_size_m")
             ),
             "form": {
                 "head": None,
@@ -457,10 +457,13 @@ DRAWN: dict[str, Any] = {
             },
         },
     },
-    "spars": dict.fromkeys(
-        ("id", "class", "x_m", "height_m", "length_m", "parent", "side", "brace_angle", "rake")
-        + ("rigged_out",)
-    ),
+    "spars": {
+        **dict.fromkeys(
+            ("id", "class", "x_m", "height_m", "length_m", "parent", "side", "brace_angle", "rake")
+            + ("rigged_out",)
+        ),
+        "top": dict.fromkeys(("height_m", "breadth_m", "length_m")),
+    },
     "sails": dict.fromkeys(
         ("id", "class", "roles", "area_m2", "x_m", "centre_height_m", "reef_bands", "reef_factor")
         + ("side", "state", "reefs", "sheet_angle", "dipping", "flying", "sheeted_to")

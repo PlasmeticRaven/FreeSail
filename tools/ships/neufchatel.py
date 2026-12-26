@@ -1320,6 +1320,12 @@ def the_lower_and_upper_masts(b, p, loads, dw):
         "re-measured: Neuf §3.2; Fincham p. 72's 35.2), its heel at the lower mast's hounds; "
         f"height_m its vertical hoist above the lower cap.{PROV}",
     )
+    b.top(
+        "fore.mast",
+        g.ft(FORE_TOPMAST_FT),
+        p.caps["fore.mast"] - p.hounds["fore.mast"],
+        "; that the fore mast has one, Cobb 1841 p. 91",
+    )
     b.spar(
         "fore.topgallant_mast",
         "topgallant_mast",

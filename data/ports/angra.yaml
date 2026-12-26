@@ -23,6 +23,12 @@
 #
 # The stance: Portuguese, neutral in 1805 and open to every nation (data/nations.yaml).
 # Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost, the bearing, by a point or two. Tofiño has ships of war east of Monte Brasil in 30 or 40
+# brazas: on this chart that water lies east-south-east of the mount, and the mark is there, 560 m
+# south-east of where it was, in 27.6 fathoms (18.7 before). Its figure is his 30 brazas, 27 1/2
+# fathoms, for 32.
 
 id: angra
 name: Angra
@@ -33,13 +39,13 @@ datum: unverified
 outer_road:
   feature: angra-road
   name: Angra Road, east of Monte Brasil
-  lat_deg: 38.6440
-  lon_deg: -27.2160
+  lat_deg: 38.63990
+  lon_deg: -27.21230
 anchorage:
   feature: angra-road
   name: Angra Road, east of Monte Brasil
-  lat_deg: 38.6440
-  lon_deg: -27.2160
+  lat_deg: 38.63990
+  lon_deg: -27.21230
 mooring:
   name: the merchants' moorings between the castles
   lat_deg: 38.6485

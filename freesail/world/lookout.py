@@ -117,6 +117,9 @@ OBSERVER_HEIGHT_OF_EYE_M = 2.0
 # A boat's lookout (package 82, item 4; the design's §5.3): a man standing in her, his eye
 # this much over her gunwale (`deck_height_m`); nobody goes up a boat's mast.
 BOAT_EYE_OVER_GUNWALE_M = 1.7
+# A lookout whose ship's file names what he stands on (package 135): his eye this much over it,
+# as on her deck (`client/shipgl.js`'s quarterdeck).
+EYE_OVER_HIS_FEET_M = 1.65
 
 # A feature lost and found again within this many minutes is not hailed again
 # (judgement: a headland flickering at the edge of the haze is not a line a minute).
@@ -214,17 +217,42 @@ MAST_CLASSES = frozenset({"mast", "topmast", "topgallant_mast", "royal_mast"})
 
 
 def height_of_eye(ship: Any) -> float:
-    """The lookout's eye at the topmast head: the deck's height above the water plus the
-    lower mast and the topmast of the tallest chain standing (a topmast sent down or
-    carried away brings him to the lower masthead); the default without a rig."""
+    """The lookout's eye above the water, in metres (`masthead`)."""
+    return masthead(ship)[0]
+
+
+def masthead(ship: Any) -> tuple[float, str]:
+    """The lookout's own place: the height of his eye above the water, and the lower mast he is
+    on ("" in a boat and without a rig). Where her file names what he stands on (`lookout_m`, one
+    mast's), there, while that mast stands; else at the topmast head (`rig_head`). The one place the
+    height is worked out: the lookout's sightings, the look-outs of the game's other ships and the
+    view from the masthead read it (package 135)."""
+    spars = getattr(ship, "spars", None) or {}
+    hull = getattr(ship, "hull", None)
+    for filed in getattr(getattr(ship, "spec", None), "spars", None) or ():
+        spar = spars.get(filed.id) if filed.lookout_m is not None else None
+        if spar is None or hull is None:
+            continue
+        chain = ship.spar_chain(spar)
+        if not any(p.wrecked or p.sent_down for p in chain):
+            eye = float(hull.spec.deck_height_m) + filed.lookout_m + EYE_OVER_HIS_FEET_M
+            return round(eye, 2), next((p.id for p in chain if p.cls == "mast"), "")
+    return rig_head(ship)
+
+
+def rig_head(ship: Any) -> tuple[float, str]:
+    """The head of her rig above the water, and its lower mast: the deck's height above the water
+    plus the lower mast and the topmast of the tallest chain standing (a topmast sent down or
+    carried away brings it to the lower masthead); the default without a rig. How tall she is seen
+    from afar (`ships.rig_height_m`), and the lookout's eye where her file names no place."""
     spars = getattr(ship, "spars", None)
     hull = getattr(ship, "hull", None)
     if not spars or hull is None:
-        return DEFAULT_HEIGHT_OF_EYE_M
+        return DEFAULT_HEIGHT_OF_EYE_M, ""
     deck = float(hull.spec.deck_height_m)
     if getattr(getattr(ship, "spec", None), "oars", None) is not None:
-        return deck + BOAT_EYE_OVER_GUNWALE_M  # a boat: a man standing in her (package 82)
-    best = 0.0
+        return deck + BOAT_EYE_OVER_GUNWALE_M, ""  # a boat: a man standing in her (package 82)
+    best, mast = 0.0, ""
     for spar in spars.values():
         if spar.cls not in ("mast", "topmast") or spar.wrecked or spar.sent_down:
             continue
@@ -232,8 +260,10 @@ def height_of_eye(ship: Any) -> float:
         if any(p.wrecked or p.sent_down for p in chain):
             continue
         height = sum(float(p.height_m) for p in chain if p.cls in MAST_CLASSES)
-        best = max(best, height)
-    return deck + best if best > 0.0 else DEFAULT_HEIGHT_OF_EYE_M
+        if height > best:
+            best = height
+            mast = next((p.id for p in chain if p.cls == "mast"), "")
+    return (deck + best, mast) if best > 0.0 else (DEFAULT_HEIGHT_OF_EYE_M, "")
 
 
 def _key(name: str) -> str:
@@ -2372,10 +2402,36 @@ def name_sure(world: Any, vessel: Any, own: str) -> bool:
         return True
     if _given_the_player(world, vessel, own) or _our_prize(vessel, own):
         return True
+    if _over_us(world, vessel, own):
+        return True
     try:
         return bool(_consort(world, vessel, own))
     except Exception:  # noqa: BLE001 - a world with no squadron to be a consort of
         return False
+
+
+def _over_us(world: Any, vessel: Any, own: str) -> bool:
+    """Whether the deck of the hull `own` has her name as any seaman aboard has it without being
+    told (carried fault 175): she is **of one company with us**, asked in the one place the
+    hails ask it (`signalling.one_company`: under our orders, or we under hers, or both under
+    the same ship's, or of one squadron or convoy), or she is **our captor**, by this hull's own
+    record as a prize, whether or not it was put into her set. Before this the name was held one
+    way only (a ship under OUR orders, a prize of OURS, a ship of our set), and a deck ordered
+    the ship over it by her name only because the door never asked."""
+    from freesail.world import prizes as P
+    from freesail.world.hulls import world_of
+    from freesail.world.signalling import one_company
+
+    hers = str(getattr(vessel, "id", "") or "")
+    if not own or not hers or own == hers:
+        return False
+    root = world_of(world) or world
+    if one_company(root, world, own, hers, vessel):
+        return True
+    sea = getattr(root, "vessels", None)
+    ours = sea.get(own) if sea is not None and hasattr(sea, "get") else None
+    rec = P.record_of(ours) if ours is not None and P.is_prize(ours) else None
+    return rec is not None and str(rec.get("captor") or "") == hers
 
 
 def _given_the_player(world: Any, vessel: Any, own: str = "") -> bool:

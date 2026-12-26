@@ -332,6 +332,7 @@ class Squadron:
                 captain = getattr(crew, "captain", None)
                 if captain is not None:
                     captain.leave_company(why)
+            _lay_her_own_way(world, body)
             record = getattr(body, "prize", None)
             if isinstance(record, dict) and record.get("company") == self.id:
                 record["company"] = ""  # parted, in the prize's reading
@@ -660,10 +661,6 @@ class Squadron:
                 brain = getattr(body, "brain", None)
                 if brain is not None:
                     brain.planned, brain.state = False, None
-                    if not getattr(getattr(body, "crew", None), "awake", True):
-                        # her body moves before her brain judges again, and a far ship with
-                        # no plan is done with the sea: her own is laid now
-                        brain._plan()
                 continue
             if _aground(body):
                 lines += self._aground_lines(world, m)
@@ -709,6 +706,22 @@ class Squadron:
             if str(getattr(body, "under_orders_of", "") or "") != self.leader_of(m):
                 self.leave(world, m, "released by signal")
                 lines.append(self._parted_line(world, m, f"has parted company with {self.name}"))
+        return lines
+
+    def led_no_more(self, world: Any) -> bool:
+        """Whether her commander is done with the sea: gone in, sunk, or struck from it since."""
+        boss = _body(world, self.commander)
+        return boss is None or bool(getattr(boss, "done", False))
+
+    def let_all_go(self, world: Any) -> list[tuple[Any, ...]]:
+        """Every member let go, her commander being done with the sea (carried fault 404): each
+        makes for the place she is bound to by her own plan, as one released by his signal does.
+        OLD: with nobody to keep her station on she held the course she had, whatever lay there,
+        and was of the convoy for ever."""
+        lines: list[tuple[Any, ...]] = []
+        for m in self.others():
+            self.leave(world, m, "the ship that led it is gone")
+            lines.append(self._parted_line(world, m, f"has parted company with {self.name}"))
         return lines
 
     def _read_commanders_signals(self, world: Any) -> None:
@@ -1550,6 +1563,10 @@ class Squadrons:
                 lines.extend(s._seen_to_go(world))
                 lines.extend(s._sent_in(world))
                 continue
+            if s.led_no_more(world):
+                lines.extend(s.let_all_go(world))
+                self.sets = [other for other in self.sets if other is not s]
+                continue
             lines.extend(s.minute(world))
         lines.extend(far_captures(world))
         return lines
@@ -1831,6 +1848,42 @@ def _drop_station_leg(body: Any) -> None:
         body.state = "on passage"
 
 
+def _lay_her_own_way(world: Any, body: Any) -> None:
+    """The way a far ship goes when her station is struck from her plan and nothing is under it
+    (carried fault 395): detached by order, released by signal, her set dissolved, or she its
+    leader now. Her captain's intent laid from where she is; for one with no brain, the goal
+    she was given; and with neither she lies to where she is until she is ordered. Left with no
+    plan she was gone from the sea at her body's next move (`Vessel.tick`), a second after near the
+    player's ship and within the minute far off, before her brain had judged again. A ship awake
+    is her captain's to sail, and one whose captain's station is held, or who has no brain to her
+    hull, lies to by that same rule."""
+    from freesail.world.ships import _goal_plan
+
+    if body.done or body.plan or body.kept_hull():
+        return
+    if getattr(getattr(body, "crew", None), "awake", False):
+        return
+    brain = body.brain
+    if brain is not None and brain.state == IN_COMPANY:
+        # judged afresh at her next minute, or in the first that she is her own captain's again:
+        # OLD, given back to him asleep, she lay to for ever, "in company" of nobody
+        brain.state, brain.planned = None, False
+    if body.station_held():
+        return
+    if brain is not None:
+        brain._plan()
+    elif body.goal:
+        try:
+            body.plan, body.cycle, _goal = _goal_plan(world, str(body.goal), body.position)
+            # a new voyage, so she takes the board that points nearer, as `brain._plan` has her do:
+            # OLD, on the board that was for her station she stood away from her port for hours
+            body.tack = 0.0
+        except ValueError:
+            pass  # a place the chart has not got: she lies to
+    if not body.plan:
+        body.plan = [("lie_to", math.inf)]
+
+
 def _story(vessel: Any, tick: int, words: str) -> None:
     story = list(getattr(vessel, "story", ()) or ())
     story.append((tick, words))
@@ -2042,6 +2095,7 @@ def keep_station(vessel: Any, world: Any, dt: float, wind_from: float, wind_kn: 
     sq = sets.of(vessel.id) if sets is not None else None
     if sq is None or vessel.id == sq.commander:
         _drop_station_leg(vessel)
+        _lay_her_own_way(world, vessel)
         return
     at = sq.station_of(world, vessel.id)
     if at is None:
