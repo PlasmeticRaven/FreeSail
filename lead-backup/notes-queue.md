@@ -4792,3 +4792,14 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - COPY PLUS: + H3 J3 (15e2cee1 + J1, owed 13:50; player A plays transfer, door's reader code, by 14:30) + guard c4dd333e4 + pin re-measure commit (134, by 13:45; player B passes; play reader plays by 14:30).
 - OUT: 492 (134), chart case 7 (pilot out). Chart's advice for owner with copy: Falmouth make sail before weighing, leave on the ebb; don't use `let the pilot take her out` from Carrick Road.
 - Check-in armed 13:11 (trig_01NWDsKVJe51N4e6niJJ1MEQ). Re-arm ONE after.
+
+## 26 Dec 13:25 UTC state (lead)
+- STAGE 5 MERGED 13:06: trunk code 6caa97d2c (all six Linux shards read green; 16,036 passed). Trunk check run 51951997605 to be READ. Run 340 (51930004420) cancelled 13:07: read that it ended.
+- Last nudge 817. Next fault 498 (497 = colours struck with player on deck, ships; mended in 24a6b20f). Next truth 7-1151.
+- CANDIDATE A: claude/trial-7 @ bec1536ca9da6b569e990719641eff62442f6ddf (my join 7ba2f9a2a in $S/wtA0): trunk + d7944c93 (heights+313 join; places under) + 90a3c8543 (138) + b99d9011 (404) + f992f964b (149) + d37b9803. NOT ships' 24a6b20f. Lint + 16 guards ok. SIX SONNET SESSIONS since 13:22: shard0 session_01XooV498w6egkR2hGuxhjwm, 1 session_01XooV47AJtaLjbNZoUfBm5q, 2 session_01XooV4BaDvVtdnuwV2F8Ax8, 3 session_01XooV49c7EU4iJuhdUi4xBm, 4 session_01XooV4A8DE8LBzCRfMj1Gm4, 5 session_01XooV47htvsEs6Gy7CtiTBx; branches claude/shard-candA-N; instructions page lead-backup/shard-runner.md on claude/trial-6 (values N, TAG, BRANCH, SHA, SHORT). My early-warning run: $S/changedA0.log (34 files).
+- A needs before MERGE: view's reader on heights d7a31447 (14:15); officer's reader on 404's three re-laid tests (ASK after its 24a6b20f verdict).
+- To merge A on trunk: merge by hashes in order d7944c93, 90a3c8543, b99d9011, f992f964b, d37b9803 (tuning notes keep both); verify tree = wtA0 non-docs.
+- CANDIDATE B (14:45): A + P (view's builder on be8a66fb1 = six joins incl. 24a6b20f; pins re-measured; ships' list = 5 pins) + ships' tests-only commit above 24a6b20f (338 tests being run; officer's reader reads) + J1 1fae7717 (door's reader on acts.py join) + 148 tip (asked 13:40) + default view (above P) + Windows cmd b231eefe (chart's reader 14:15) + 94a21b1d3 if both readers by 14:15 + (H3 J3 f5418e1f, guard c4dd333e4+pin) only with pins.
+- $S/wtA = trunk + be8a66fb1 (for B prep; guards passed 16).
+- Check-in armed 13:45 (trig_01CNR2Ko4p6WFJRAVuisSb9R).
+- Disk: filled 13:18; removed 10 old worktrees; 7.9G free. More removable: wtSleep*, wtPrize*, wtComb1*, wt35x/36x, wtHails3, wtNotes, wtprov, wtStage5b.
