@@ -22,7 +22,7 @@ With a seat held `via claude` for a model never asked, every door that can ask f
 
 - **Six kinds of record at three doors.** Never asked: refused at the game's own door and `via codex` in bc9255de's words, held `via claude`. A no, a conditional yes, a leaving, a drill failed: refused at all three. A yes: held at all three.
 - **The grant governs this door:** a model it does not name, no grant, no seat at once, none in the voyage, the player's ship kept off: each refused in its words, for a model with a yes and for one never asked alike.
-- **The director's own order** by its tool, in seven spellings and asked dry: "Refused: the director's seats through that door are not started by this build yet", nothing held. The page's `world:` line the same.
+- **The director's own order** by its tool, in six spellings and asked dry: "Refused: the director's seats through that door are not started by this build yet", nothing held. The page's `world:` line the same.
 - **Nothing starts.** Three roads do hold such a seat without asking the harbour: `world:` at the console, a scenario's own `world_orders`, and a save or a replay with one in it. The harbour tended each four times: no process was asked for; `start_door` refuses a director's seat at this door before it looks for the program ("This door seats the player's own station only, as yet"), and the director is told so.
 
 ## (b) Nothing worse than bc9255de (tried on both, the same)
