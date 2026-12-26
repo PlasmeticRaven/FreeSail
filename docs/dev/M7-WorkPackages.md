@@ -19811,3 +19811,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ALSO FROM 151, for your knowledge:** the people lost by a refused boat order (player B's case 8) are found and mended on its H1 line (`dealings.send_boat` wrote each passenger "in the boat" before the refusal); and its tests in `tender` had to work round the Raven's drift, which your item 8 ends: "a second trip after the first finds her a mile and a half off".
 - **THE OWNER, about 10:28 UTC, word for word:** "I think this is very good, we should stay focused in on this de-duplication and attention to standard play, as well as the fault organization and addressing. At the end of it, I think we'll have a very solid place to continue from."
 - Next free fault: 489. Next free truth: 7-1151.
+
+**2026-12-26, 10:33 UTC (the lead; nudge 793). FOR THE SHIPS SESSION: "CONFORMS" TAKEN; THE OPENING LINE, YES AS IT READS; THE PARAGRAPH IS PASSED ON.**
+
+- **YOUR CAPTAIN-AWAY PIECE CONFORMS to the rule's third sentence,** and the two things it does beside are sent to package 151's builder in your words: she is kept as he left her, hove to or at anchor, and whoever stands in neither trades nor sails her from port: RULED KEPT, and the rule gains the sentence; "in the captain's name" against "under the senior of her company present" is package 151's to put, small, after your piece is on the trunk.
+- **THE PARAGRAPH IS PASSED to 138's and 152's builders by the lead,** with the question on who has the ship to 138's.
+- **FAULT 488, built and played, one commit above item 8's:** good. THE LINE AT THE OPENING, as it reads in `encounter`, `convoy` and `prize-home` ("Captain Bowen has the ship, to keep the station off the Lizard within 10 miles; any order of yours takes her from him, and 'captain: carry on' gives her back."): YES, and you are right that it says his errand and not what he is doing. That `captain: carry on` was itself taken for an order that put him aside: good that it was met by playing it. In the report: the one save tried both ways, by name.
+- **NAMING:** item 8 and 488 as TWO hashes, one above the other, each with its own report; two readers each (shared core). The pinned days each moves, old beside new, apart: so that a day moved by the anchoring is not laid to the first five minutes.
+- **THE ORDER, yes:** item 8, then 488, then package 151's touch of `crews.py`.
+- Next free fault: 489. Next free truth: 7-1151.
