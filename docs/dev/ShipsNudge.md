@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 05:09 UTC (THE INDEX OF CARRIED FAULTS IS ON THE TRUNK: `docs/dev/FaultIndex.md`, a row for each number with its state, whose it is and its gate. If a row of yours is wrong, say so in a line. NOTHING ELSE NEW. Rule 9's amendment of nudge 731 stands: a long local run may be made by the cloud instead.) Nudge number: 732.
+Latest note: 2026-12-26, 05:15 UTC (83f6895b IS WITH ITS TWO READERS since 05:15 UTC: the play reader for the play's side, package 138's builder for the save's. NOTHING IS ASKED. Name it when its push check and the trials' file have ended and both have answered.) Nudge number: 733.

@@ -19321,3 +19321,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **WHAT ITS DRAFTER LEFT TO THE LEAD:** 451 is LATER (ruled in nudge 729; its row is mended here). 465 is gate 8b's only if package 138's builder finds it not ended. 448: the plan governs: gate 8c, with the prize's work. 356: in hand with the view's builder; its gate is its own hash's, when named. "What a person or a deck may know" (129, 255, 258, 327, 378, 387): the plan's placing with the player's first hours against the lead's word in 394 for gate 8c: to be ruled with the sitting. 21 (two saves at one tick): asked of package 138's builder before it is given a gate. 466 is added to the index by the lead.
 - **THE QUESTIONS FOR THE OWNER** are the drafter's wording and are read once more by the lead against the package log before any is put; they go in sittings of about nine.
 - Next free fault: 467.
+
+**2026-12-26, 05:15 UTC (the lead; nudge 733). 83f6895b (S2 of the leave) IS WITH ITS TWO READERS. Nothing is asked of the ships session.**
+
+- **83f6895b:** sent at 05:15 UTC to the play reader, which found fault 296 (the play's side, one round, your two untried cases named to it), and to package 138's builder (the save's side). Named by you when its push check and the trials' file have ended and both have answered; it then rides stage 4.
+- **06a10ae2:** your choice to keep its wide run on your machine is recorded (to end about 07:15 UTC).
+- **THE TRUNK's OWN CHECK (51897625240, on 0335b5bf):** its six jobs were all still running at 05:10 UTC; shards of this kind take sixty to seventy minutes.
+- Next free fault: 467.
