@@ -347,6 +347,63 @@ def save_name(world: Any) -> str:
         return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
 
 
+def own_save_path(world: Any, folder: str | Path) -> Path:
+    """Where in a folder a save the game makes of itself goes: `save_name`, or the first of
+    "...-2", "...-3" that is free, or is this game's, where another game's has the name (carried
+    fault 21: two games of one seed left at one tick, and the second was written over the first,
+    and nobody told). Told as it is asked for, before the save is written."""
+    from freesail.world.hulls import world_of
+
+    first = Path(folder) / save_name(world)
+    path, ours, n = first, None, 1
+    while os.path.exists(path):  # (a folder that cannot be looked into is for the write to say)
+        ours = ours or json.loads(json.dumps(world_of(world).save()))
+        try:
+            if _all_in(load_file(path), ours, world_of(world)):
+                break
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass  # spoilt: not known to be this game's, and let be
+        n += 1
+        path = first.with_name(f"{first.stem}-{n}.json")
+    return path
+
+
+def _all_in(theirs: dict[str, Any], ours: dict[str, Any], world: World) -> bool:
+    """Whether a save has nothing that this game, saved now, has not: it is of the same tick of the
+    same game, made as another of its stations left. Its orders, its stations' replies and their
+    journals, and the log of every ship in it are the beginning of this game's. (Its stations' acts
+    are of the same things, and end with what each save writes anew: `acts.saved`.) One from before
+    a save kept its logs' ends is not known to be, and is another's."""
+    if any(theirs.get(k) != ours.get(k) for k in ("seed", "scenario", "ship_ref", "end_tick")):
+        return False
+
+    def begins(a: Any, b: Any) -> bool:
+        return list(b or [])[: len(a or [])] == list(a or [])
+
+    if not all(begins(theirs.get(k), ours.get(k)) for k in ("journal", "inputs")):
+        return False
+    now = dict(_log_blocks(ours))
+    for hid, block in _log_blocks(theirs):
+        hull = world.first_hull if not hid else world.hulls.get(hid)
+        end, marks = block.get("log_end"), block.get("log_marks") or []
+        if isinstance(end, dict):
+            lines, digest = int(end["lines"]), str(end["digest"])
+        elif marks:  # one made within a second (`log_checks`)
+            lines, digest = int(marks[-1][0]), str(marks[-1][2])
+        else:
+            return False
+        if hull is None or len(hull.log) < lines or not hull.log.digest(lines).startswith(digest):
+            return False
+        mine = now.get(hid, {})
+        books, held = block.get("agent_journals") or {}, mine.get("agent_journals") or {}
+        if not all(begins(book, held.get(name)) for name, book in books.items()):
+            return False
+        told = [[a.get("transcript") or [] for a in b.get("agents") or []] for b in (block, mine)]
+        if len(told[0]) > len(told[1]) or not all(map(begins, *told)):
+            return False
+    return True
+
+
 def save_to_file(
     world: World,
     path: str | Path,
