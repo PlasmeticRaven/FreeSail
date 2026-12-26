@@ -6,18 +6,18 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 4 | 33 | 13 | 24 | 99 | 113 | 286 |
+| OPEN | 3 | 73 | 54 | 35 | 120 | 2 | 287 |
 | IN HAND | 32 | 1 |  | 1 | 1 | 2 | 37 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 4 | 4 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 62 | 36 | 13 | 27 | 101 | 226 | 465 |
+| **All** | 61 | 76 | 54 | 38 | 122 | 115 | 466 |
 
 464 numbers have an entry; 121 was never used.
 
-**The gate proposed** for the 113 open faults that have none: 8c 32; 8d 36; beside the gates 9; later: the world that moves and the career 12; later: the player's first hours 6; cannot tell 18. None is proposed for 8b.
+**THE GATES PROPOSED ARE RULED (the lead, 26 December 2026, 05:21 UTC, in one sitting).** Of the 113 open faults that had no gate: 93 are placed as the drafter proposed; 18 are the lead's own placing (83, 103, 109, 114, 118, 250, 261, 263, 267, 272, 273, 276, 336, 337, 338, 378, 387, 423), the sixteen the drafter could not tell among them and two moved to gate 8c by the lead's word in 394 (378, 387); 2 wait for an answer from package 138's builder (21, 297). By gate, of those ruled: 8c 40; 8d 41; beside the gates 10; later 20. None into gate 8b. The counts above are made again from the rows after the ruling, and take in 451 (later) and 466 (added by the lead). A placing is where a fault will be taken up, not a promise that the gate waits for it: a gate is passed on its own conditions in `docs/dev/MilestonePlan.md`.
 
 ## How to read it
 
@@ -28,7 +28,7 @@
 - **CLOSED:** by the lead or a package, with nothing built (5, 11, 30 and 385): not mended, and not struck by the owner.
 - **Whose:** "nobody" means that no session or package is shown to have it; the brackets say where its entry would put it.
 - **Gate:** a fault whose mend rides in a hash of gate 8b's list is put under 8b, though the plan may not name its number. "Later" is the entry's own word, or the plan's, with no gate named. Most mended faults were mended before the gates were set, and have none.
-- **Gate proposed** is A PROPOSAL FOR THE LEAD TO RULE ON, and no more. It is the drafter's, from the plan's own definitions of its gates, and is filled only where a fault is OPEN and its gate is "none given". It proposes nothing for 8b, which is the lead's call. "Cannot tell" means that the plan's words do not settle it.
+- **Gate proposed** was the drafter's proposal, from the plan's own definitions of its gates, for the open faults that had no gate. It is RULED now, and the column says how: "RULED as proposed", or "RULED, the lead's own" with the reason and what the drafter had proposed.
 - **How known** is the weakest step in the line. "Inferred" may be of the state, the holder or the gate. "The lead's reading" is the lead's, of the owner's word.
 
 **Where the records disagree, as read at dcd66ed3b.** Gate 8b's table still says of 399 "to be built"; its mend, d6b103b6, is on the trunk, within 29c4e423, and 408's with it. The plan still has the lookouts' heights (356) waiting for the owner; the entry has the owner's "Yes, all ten", as relayed on 25 December, and a further word on the lookout's place. The entry of 451 says both "for later" and "gate 8b's list"; it is put under 8b. The plan puts "the views by what a person knows" with the player's first hours, where the entry of 394 puts "what the deck may know" in gate 8c; the gates proposed follow the plan. The entries of 262, 264, 281 and others do not say that they are merged; `git log` does. The entry of 161 names its mend 10350184, a hash this repository has not; the same mend is on the trunk as 453ba644.
@@ -55,11 +55,11 @@
 | 16 | first action's checkpoint refused | MENDED: af670a32, merged | package 129 | none given |  | entry says |
 | 17 | anchored trader never sails, costs pace | MENDED: af670a32, merged | package 129 | none given |  | entry says |
 | 18 | harbour's King's ship lacks private signals | MENDED: af670a32, merged | package 129 | none given |  | entry says |
-| 19 | privateer never closes a watched stranger | OPEN | nobody | none given | later: the world that moves and the career | entry says |
-| 20 | small untrue words of waiting orders | OPEN | nobody | none given | 8d | entry says |
-| 21 | two saves at one tick overwrite | OPEN | nobody | none given | cannot tell | entry says |
+| 19 | privateer never closes a watched stranger | OPEN | nobody | later | RULED as proposed: the world that moves and the career | entry says |
+| 20 | small untrue words of waiting orders | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 21 | two saves at one tick overwrite | OPEN | nobody | none given | not ruled: asked of package 138's builder first | entry says |
 | 22 | hanging wreck helps some hulls sail | OPEN | ships session, and a later physics package | later |  | entry says |
-| 23 | box-off line names the wrong tack | OPEN | nobody | none given | 8d | entry says |
+| 23 | box-off line names the wrong tack | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 24 | ships' class words wrongly lettered | MENDED: d8031973, merged | package 90 | none given |  | entry says |
 | 25 | topsail schooner silent in rising gale | OPEN | nobody (captains' pass) | later |  | entry says |
 | 26 | smack's heave-to fails in gusty gale | OPEN | nobody (captains' pass) | later |  | entry says |
@@ -94,82 +94,82 @@
 | 55 | evading privateer runs along the convoy | OPEN | nobody (the world that moves) | later |  | entry says |
 | 56 | captain puts frigate ashore in gale | OPEN | nobody (the world that moves); package 128 for the pins | later |  | entry says |
 | 57 | stale chase is never given up | OPEN | nobody (captains' pass) | later |  | inferred |
-| 58 | manoeuvre takes hands from the wreck | OPEN | nobody | none given | 8c | entry says |
-| 59 | no head sail, will not heave to | OPEN | nobody | none given | 8d | entry says |
+| 58 | manoeuvre takes hands from the wreck | OPEN | nobody | 8c | RULED as proposed | entry says |
+| 59 | no head sail, will not heave to | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 60 | order waits on a hopeless box-off | OPEN | nobody | later |  | entry says |
-| 61 | three things of a lateen probe | OPEN | ships session (xebec's, polacre's builders) | none given | 8d | entry says |
+| 61 | three things of a lateen probe | OPEN | ships session (xebec's, polacre's builders) | 8d | RULED as proposed | entry says |
 | 62 | helm wears ship with sternway | OPEN | nobody (captains' pass) | later |  | inferred |
-| 63 | topgallant set before its topsail | OPEN | nobody | none given | 8d | entry says |
-| 64 | commodore outruns his slowest ship | OPEN | nobody (captains' pass) | none given | later: the world that moves and the career | entry says |
-| 65 | privateer "engaging", no gun fired | OPEN | nobody (captains' pass) | none given | 8c | entry says |
-| 66 | trim braces a yard on deck | OPEN | nobody | none given | 8d | entry says |
-| 67 | "Lying a-try" said while sailing on | OPEN | nobody | none given | 8d | entry says |
+| 63 | topgallant set before its topsail | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 64 | commodore outruns his slowest ship | OPEN | nobody (captains' pass) | later | RULED as proposed: the world that moves and the career | entry says |
+| 65 | privateer "engaging", no gun fired | OPEN | nobody (captains' pass) | 8c | RULED as proposed | entry says |
+| 66 | trim braces a yard on deck | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 67 | "Lying a-try" said while sailing on | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 68 | unarmed ship told of guns | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
-| 69 | refusals that name no way out | OPEN | nobody | none given | 8d | entry says |
-| 70 | failing wear silent fifteen minutes | OPEN | nobody | none given | 8d | entry says |
-| 71 | tartane lies to one gale in three | OPEN | ships session | none given | 8d | entry says |
+| 69 | refusals that name no way out | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 70 | failing wear silent fifteen minutes | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 71 | tartane lies to one gale in three | OPEN | ships session | 8d | RULED as proposed | entry says |
 | 72 | fore-and-after boxed off wrong way | OPEN | nobody | later |  | entry says |
-| 73 | `lie a-try` ends with sail reset | OPEN | nobody | none given | 8d | entry says |
+| 73 | `lie a-try` ends with sail reset | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 74 | long day differs on newer Linux | MENDED: b6675721, merged | package 128 | none given |  | entry says |
-| 75 | rest of package 133's fifty-three findings | OPEN | nobody | none given | 8d | inferred |
-| 76 | close-hauled, taken aback, nothing said | OPEN | nobody | none given | 8d | entry says |
+| 75 | rest of package 133's fifty-three findings | OPEN | nobody | 8d | RULED as proposed | inferred |
+| 76 | close-hauled, taken aback, nothing said | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 77 | slow tier's long days fail Windows | MENDED: package 128's step 3 (whole run 289) | package 128 | none given |  | entry says |
-| 78 | merchant accepted with cruiser's errand | OPEN | nobody (friend and foe) | none given | 8c | entry says |
+| 78 | merchant accepted with cruiser's errand | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
 | 79 | tartane fails to heave to, untold | MENDED: 08e530ec, merged | ships session | none given |  | entry says |
 | 80 | "without way" line names no order | MENDED: 08e530ec, merged | ships session | none given |  | entry says |
 | 81 | boat order dropped at the anchor | MENDED: 08e530ec, merged | ships session | none given |  | entry says |
-| 82 | anchoring words name absent sails | OPEN | nobody | none given | 8d | entry says |
-| 83 | long voyage's findings of a station | OPEN | package 139, in part | none given | cannot tell | entry says |
-| 84 | off her course for days, told once | OPEN | nobody | none given | 8d | entry says |
+| 82 | anchoring words name absent sails | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 83 | long voyage's findings of a station | OPEN | package 139, in part | 8c | RULED, the lead's own: with the stations' package (139) and the warrant officers' stations (the drafter: cannot tell) | entry says |
+| 84 | off her course for days, told once | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 85 | failed tack round astern says "Tacked" | MENDED: 6140e403, merged | ships session | none given |  | entry says |
 | 86 | xebec's and polacre's bows misdrawn | IN HAND: in the view's one hash 17d7f044, passed, not merged | the view's builder | 8b |  | plan's row |
-| 87 | headsail's filed area against drawn | OPEN | nobody | none given | 8d | entry says |
+| 87 | headsail's filed area against drawn | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 88 | merchant brig aground on Windows | OPEN | nobody (captains' pass) | later |  | inferred |
 | 89 | trade stranger fired on, on Windows | STRUCK: gate-m8a.md, verdict 24 December, "Agreed for most of the ruled consolidations and strikes" (the sweep's eighth strike) | nobody | none given |  | the lead's reading |
 | 90 | `box her off` refused, names nothing | MENDED: the refusal names an order now (`freesail/evolutions/scripts.py`) | ships session | none given |  | inferred |
 | 91 | berth search uses numpy's `hypot` | OPEN | package 128 | beside the gates |  | inferred |
-| 92 | ship circles anchor, wind against tide | OPEN: a study, on the owner's word | nobody | none given | 8d | entry says |
+| 92 | ship circles anchor, wind against tide | OPEN: a study, on the owner's word | nobody | 8d | RULED as proposed | entry says |
 | 93 | lookout lines carry her true place | MENDED: f46c7148, merged | the view's builder | none given |  | entry says |
 | 94 | above 22 knots, no order named | MENDED: 0e84ea76, merged | ships session | none given |  | git log |
 | 95 | standing order fires against a manoeuvre | OPEN | nobody (captains' pass) | later |  | inferred |
 | 96 | piloted ship stands on into shoals | OPEN: the road's part mended, bdfaed18, merged | nobody (captains' pass) | later |  | inferred |
-| 97 | land's height enters depth beside shore | OPEN | nobody | none given | beside the gates | entry says |
+| 97 | land's height enters depth beside shore | OPEN | nobody | beside the gates | RULED as proposed | entry says |
 | 98 | chart's sources shown to no player | MENDED: 52c48e5c, merged | the view's builder | none given |  | entry says |
 | 99 | modern breakwaters shut Cartagena's harbour | OPEN: ruled to be opened, after Dartmouth | chart session | beside the gates |  | entry says |
-| 100 | hail of doubt has no limit | OPEN | package 139 | none given | 8c | entry says |
+| 100 | hail of doubt has no limit | OPEN | package 139 | 8c | RULED as proposed | entry says |
 | 101 | doubtful ship seldom brought within hail | OPEN | nobody (captains' pass) | later |  | entry says |
-| 102 | false colours close by, never challenged | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 103 | older untrue words on the log | OPEN | nobody | none given | cannot tell | entry says |
-| 104 | King's ship by one rule only | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 105 | words crowd at the chart's foot | OPEN | nobody (the page's builders) | none given | beside the gates | entry says |
-| 106 | heave-to ignores orders still waiting | OPEN | ships session (engine) | none given | 8d | entry says |
-| 107 | "No sail is set" names no order | OPEN: the polacre's road mended | ships session (engine) | none given | 8d | entry says |
-| 108 | watch trims on, orders wait | OPEN | ships session (engine) | none given | 8d | entry says |
-| 109 | player called "he" in served text | OPEN: the words still stand in `freesail/agents/agent.py` | nobody | none given | cannot tell | entry says |
-| 110 | "full and by" said in a sternboard | OPEN | ships session (engine) | none given | 8d | entry says |
-| 111 | held order's line reads a clerk's | OPEN | nobody (standing orders' engine) | none given | 8d | entry says |
+| 102 | false colours close by, never challenged | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 103 | older untrue words on the log | OPEN | nobody | 8c | RULED, the lead's own: the fight's words (the drafter: cannot tell) | entry says |
+| 104 | King's ship by one rule only | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 105 | words crowd at the chart's foot | OPEN | nobody (the page's builders) | beside the gates | RULED as proposed | entry says |
+| 106 | heave-to ignores orders still waiting | OPEN | ships session (engine) | 8d | RULED as proposed | entry says |
+| 107 | "No sail is set" names no order | OPEN: the polacre's road mended | ships session (engine) | 8d | RULED as proposed | entry says |
+| 108 | watch trims on, orders wait | OPEN | ships session (engine) | 8d | RULED as proposed | entry says |
+| 109 | player called "he" in served text | OPEN: the words still stand in `freesail/agents/agent.py` | nobody | 8c | RULED, the lead's own: with the stations' texts, which that gate rewrites (the drafter: cannot tell) | entry says |
+| 110 | "full and by" said in a sternboard | OPEN | ships session (engine) | 8d | RULED as proposed | entry says |
+| 111 | held order's line reads a clerk's | OPEN | nobody (standing orders' engine) | 8d | RULED as proposed | entry says |
 | 112 | "hoist the top lights" gives stern lantern | MENDED: 39b947c1, merged | the view's builder | none given |  | git log |
-| 113 | three refusals on way to tack | OPEN | ships session (engine) | none given | 8d | entry says |
-| 114 | harbour's tabs fail the keyboard | OPEN | nobody (the page's builders) | none given | cannot tell | entry says |
-| 115 | French challenge answered in British | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 116 | deck not told time is out | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 117 | "bears down" said of anchored ship | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 118 | tartane's note misstates her wale | OPEN | ships session | none given | cannot tell | entry says |
-| 119 | leak stopped and not stopped together | OPEN | nobody (the damage's builders) | none given | 8c | entry says |
-| 120 | signal guns take no powder | OPEN | nobody | none given | 8c | entry says |
+| 113 | three refusals on way to tack | OPEN | ships session (engine) | 8d | RULED as proposed | entry says |
+| 114 | harbour's tabs fail the keyboard | OPEN | nobody (the page's builders) | later | RULED, the lead's own: the player's first hours (the drafter: cannot tell) | entry says |
+| 115 | French challenge answered in British | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 116 | deck not told time is out | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 117 | "bears down" said of anchored ship | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 118 | tartane's note misstates her wale | OPEN | ships session | beside the gates | RULED, the lead's own: the ships session, with the next hash that touches her (the drafter: cannot tell) | entry says |
+| 119 | leak stopped and not stopped together | OPEN | nobody (the damage's builders) | 8c | RULED as proposed | entry says |
+| 120 | signal guns take no powder | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 121 | no entry bears this number | NOT FOUND: the number is not in the long file | nobody | none given |  | entry says |
 | 122 | four Channel landmarks are water | MENDED: 8db71c96, merged | chart session | none given |  | git log |
 | 123 | plugged ship's checkpoint cannot be read | MENDED: 239f246b, merged | package 138 | none given |  | entry says |
-| 124 | `engage` says guns being cast loose | OPEN | nobody (the door's design) | none given | 8c | entry says |
-| 125 | "kept" station never ages | OPEN | nobody (the door's design) | none given | 8d | entry says |
-| 126 | captain cannot await a cast's result | OPEN | nobody (the door's design) | none given | 8d | entry says |
+| 124 | `engage` says guns being cast loose | OPEN | nobody (the door's design) | 8c | RULED as proposed | entry says |
+| 125 | "kept" station never ages | OPEN | nobody (the door's design) | 8d | RULED as proposed | entry says |
+| 126 | captain cannot await a cast's result | OPEN | nobody (the door's design) | 8d | RULED as proposed | entry says |
 | 127 | strange sail's true id served | MENDED: 9e44008c, merged | the view's builder | none given |  | git log |
-| 128 | stranger judged before her answer | OPEN | nobody (friend and foe) | none given | 8c | entry says |
-| 129 | far hull's station can try names | OPEN | nobody (the far shape) | none given | later: the player's first hours | entry says |
+| 128 | stranger judged before her answer | OPEN | nobody (friend and foe) | 8c | RULED as proposed | entry says |
+| 129 | far hull's station can try names | OPEN | nobody (the far shape) | later | RULED as proposed: the player's first hours | entry says |
 | 130 | period soundings built too deep | MENDED: 1fdc2874, merged | chart session | none given |  | git log |
-| 131 | log hove says headway in sternway | OPEN | nobody (what a station is told) | none given | 8d | entry says |
-| 132 | far hull drifts outside her reckoning | OPEN | package 134, or the stations' package | none given | later: the world that moves and the career | entry says |
-| 133 | boat or visitor served ship's deck | OPEN | nobody (package 140) | none given | 8c | entry says |
+| 131 | log hove says headway in sternway | OPEN | nobody (what a station is told) | 8d | RULED as proposed | entry says |
+| 132 | far hull drifts outside her reckoning | OPEN | package 134, or the stations' package | later | RULED as proposed: the world that moves and the career | entry says |
+| 133 | boat or visitor served ship's deck | OPEN | nobody (package 140) | 8c | RULED as proposed | entry says |
 | 134 | three roads off their soundings | MOVED: St Malo mended (ffb07a4a), the Penfeld built (step 2b-ii); Aix into 418 | chart session | beside the gates |  | inferred |
 | 135 | ship in port planned to sea | OPEN: the first part mended, 3d52a4d3, merged | nobody (captains' pass) | later |  | inferred |
 | 136 | outside seat handed to unasked agent | MENDED: bab34606, merged; stays a known possible shortcoming | package 148 | none given |  | entry says |
@@ -183,7 +183,7 @@
 | 144 | far ship's closest angle jumps | OPEN | nobody (package 123's ground) | later |  | entry says |
 | 145 | fast tier has no browser | OPEN: built on package 128's branch, by the sweep's reading | package 128 | beside the gates |  | inferred |
 | 146 | truth 7-284 fails off Python 3.11 | OPEN: the choice is the owner's | package 128 | beside the gates |  | entry says |
-| 147 | captain's wear held behind the sounding | OPEN | nobody (package 143) | none given | 8d | entry says |
+| 147 | captain's wear held behind the sounding | OPEN | nobody (package 143) | 8d | RULED as proposed | entry says |
 | 148 | re-saved game doubles stations' orders | MENDED: a4345a44, merged | package 138 | none given |  | git log |
 | 149 | trader's plan laid across a bank | OPEN: the chart's half mended, 1fdc2874, merged | nobody (captains' pass) | later |  | inferred |
 | 150 | captain's let-go reads no berth rule | OPEN | package 134 (cable) | 8c |  | entry says |
@@ -191,29 +191,29 @@
 | 152 | world ship placed on the headland | OPEN | nobody (ships session or captains' pass) | later |  | entry says |
 | 153 | refused let-go leaves her without way | OPEN | package 134 (cable) | 8c |  | entry says |
 | 154 | master's tide over-reckons the fall | OPEN | nobody | later |  | entry says |
-| 155 | captain always first man hurt | OPEN: built at ce1b751b, not merged; waits for the owner's word on the count | package 149 | none given | 8c | inferred |
-| 156 | double shot does nothing close | OPEN: built at ce1b751b, not merged; waits for the owner's word on the count | package 149 | none given | 8c | inferred |
+| 155 | captain always first man hurt | OPEN: built at ce1b751b, not merged; waits for the owner's word on the count | package 149 | 8c | RULED as proposed | inferred |
+| 156 | double shot does nothing close | OPEN: built at ce1b751b, not merged; waits for the owner's word on the count | package 149 | 8c | RULED as proposed | inferred |
 | 157 | outside door sets no reasoning effort | MENDED: 85e1b035, merged | package 148 | none given |  | git log |
 | 158 | berth read from the wrong anchor | OPEN | package 134 (cable) | 8c |  | entry says |
 | 159 | Windows red, every test passed | OPEN: built, not merged | package 128 | beside the gates |  | entry says |
 | 160 | lateen's wind orders bear her away | MENDED: 15260cab, merged | ships session | none given |  | git log |
 | 161 | two threads could not read chart | MENDED: 453ba644, merged (the entry names it 10350184) | the lead; the view's builder | none given |  | git log |
 | 162 | save cut short leaves half file | MENDED: 8c910518, merged | package 138 | none given |  | git log |
-| 163 | another ship's letter comes to player | OPEN | package 134 | none given | 8c | entry says |
-| 164 | one prompt holds every ship's captain | OPEN | package 138 | none given | 8c | entry says |
-| 165 | person "in the boat" in cabin | OPEN | nobody (the world's orders) | none given | 8c | entry says |
-| 166 | work-in-hand reading never changes | OPEN | package 139 | none given | 8d | entry says |
+| 163 | another ship's letter comes to player | OPEN | package 134 | 8c | RULED as proposed | entry says |
+| 164 | one prompt holds every ship's captain | OPEN | package 138 | 8c | RULED as proposed | entry says |
+| 165 | person "in the boat" in cabin | OPEN | nobody (the world's orders) | 8c | RULED as proposed | entry says |
+| 166 | work-in-hand reading never changes | OPEN | package 139 | 8d | RULED as proposed | entry says |
 | 167 | officer cannot command his launch | IN HAND: package 151's first hash, launched 26 December | package 151 | 8c |  | entry says |
 | 168 | planner goes between two marks | MENDED: 834c1245, merged | package 134 | none given |  | entry says |
 | 169 | withdrawal waits behind a held call | MENDED: 4f2b537a, merged | package 148 | none given |  | git log |
 | 170 | one passage in five is refused | OPEN | package 134 (passage-finding) | later |  | entry says |
 | 171 | two tests pass only in order | OPEN | package 128 | beside the gates |  | entry says |
 | 172 | no sleep or food aboard another | MENDED: 1dd2a2d3 and 8b2637e9, merged | ships session | none given |  | git log |
-| 173 | command passes to officer ashore | OPEN | package 138 | none given | 8d | entry says |
+| 173 | command passes to officer ashore | OPEN | package 138 | 8d | RULED as proposed | entry says |
 | 174 | hired waterman never arrives | OPEN | package 151 | 8c |  | plan's row |
 | 175 | real name told from made-up one | IN HAND: tip 7415622a passed by all its readers; its test's mend 7f4d0d13 passed; not named | package 148 | 8b |  | plan's row |
 | 176 | hull made in play blind awhile | OPEN | nobody | later |  | entry says |
-| 177 | company follows whichever ship is watched | OPEN | package 134 | none given | 8c | entry says |
+| 177 | company follows whichever ship is watched | OPEN | package 134 | 8c | RULED as proposed | entry says |
 | 178 | passenger held "in the boat" | OPEN | package 151 | 8c |  | plan's row |
 | 179 | tides' source uncredited, credits' loose ends | MENDED: 8f17ec4b and e97a0647, merged | chart session; package 135 | none given |  | inferred |
 | 180 | order's last line untrue of her | MENDED: 3978faf4, merged | ships session | none given |  | inferred |
@@ -223,14 +223,14 @@
 | 184 | St Malo's track crosses the land | MENDED: f35ec208, merged | chart session | 8b |  | entry says |
 | 185 | dragging ship's advice accepted, then dropped | MENDED: 209134a6, merged | ships session | none given |  | git log |
 | 186 | hail by her false name refused | MENDED: d7680e2b, merged | the view's builder | none given |  | git log |
-| 187 | close gunfire strikes too high | OPEN: waits for the owner, with package 149's count | nobody (the fight's physics) | none given | 8c | entry says |
+| 187 | close gunfire strikes too high | OPEN: waits for the owner, with package 149's count | nobody (the fight's physics) | 8c | RULED as proposed | entry says |
 | 188 | tartane aback making sail, told nothing | MENDED: ad8371bd, merged | ships session | none given |  | git log |
 | 189 | browser test reads name too soon | MENDED: 4e4f8b9b, merged | ships session | none given |  | entry says |
 | 190 | demonstration scenarios miss their anchorages | OPEN: marked as demonstrations, 9867d80c, merged; the groundings stay carried | nobody (passage-finding) | later |  | entry says |
 | 191 | named way misleads in her road | OPEN: a mend was built and withdrawn | nobody (passage-finding) | later |  | entry says |
 | 192 | recrewed ship rounds mark again | OPEN | nobody (passage-finding) | later |  | entry says |
-| 193 | black wale ends short of stem | OPEN | the view's builder | none given | beside the gates | entry says |
-| 194 | busy line drawn as orange stub | OPEN | the view's builder | none given | beside the gates | entry says |
+| 193 | black wale ends short of stem | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 194 | busy line drawn as orange stub | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
 | 195 | downloads workflow starts on merges | OPEN: the mend is in package 128's tool hash, not merged | package 128 | beside the gates |  | inferred |
 | 196 | `veer cable` mid coming-to gives nothing | MENDED: 7f3f1d48, merged | ships session | none given |  | git log |
 | 197 | "back her with the stream" refused | MENDED: ad8371bd, merged | ships session | none given |  | git log |
@@ -252,7 +252,7 @@
 | 213 | tartanes refused `lie a-try`, misled | OPEN | nobody | later |  | inferred |
 | 214 | square-riggers aback making plain sail | MENDED: 9b455534, merged; why she is caught is for later | ships session | none given |  | git log |
 | 215 | captain puts xebec ashore in gale | OPEN | nobody (captains' pass) | later |  | inferred |
-| 216 | lost ship's station sits silent | OPEN: waits for the owner | nobody (package 138's builder proposed) | none given | 8d | entry says |
+| 216 | lost ship's station sits silent | OPEN: waits for the owner | nobody (package 138's builder proposed) | 8d | RULED as proposed | entry says |
 | 217 | `put her about` turns wrong way | MENDED: 9b455534, merged | ships session | none given |  | git log |
 | 218 | tartane astern told useless order | OPEN | ships session (engine) | later |  | entry says |
 | 219 | hands aloft tire at deck's rate | OPEN: its measure goes to the owner before it merges | ships session | later |  | entry says |
@@ -276,7 +276,7 @@
 | 237 | flagship keeps station on herself | OPEN | nobody (engine) | later |  | entry says |
 | 238 | station-keeping answers slightly untrue | OPEN | nobody (engine) | later |  | entry says |
 | 239 | officer's journal shown to every model | OPEN | package 139 | later |  | entry says |
-| 240 | retaken ship keeps captor's errand | OPEN | nobody | none given | 8c | inferred |
+| 240 | retaken ship keeps captor's errand | OPEN | nobody | 8c | RULED as proposed | inferred |
 | 241 | save's name cut at space | OPEN | nobody | later |  | entry says |
 | 242 | view omits land by feature | OPEN | the view's builder | later |  | entry says |
 | 243 | frigate anchors within Black Rock's swing | MOVED: into 359, "the same fault" | package 134 | later |  | entry says |
@@ -286,43 +286,43 @@
 | 247 | lookout gives a drowned rock's bearing | OPEN: its part (b) mended, 5b38584c, merged | nobody | later |  | inferred |
 | 248 | captains lost at three Channel ports | OPEN | chart session; passage-finding | later |  | entry says |
 | 249 | broken second loses ship and replies | MENDED: 6c60c494, merged | package 138 | none given |  | git log |
-| 250 | wind and watch readings unexplained | OPEN | nobody | none given | cannot tell | inferred |
+| 250 | wind and watch readings unexplained | OPEN | nobody | 8d | RULED, the lead's own: to be looked into first (the drafter: cannot tell) | inferred |
 | 251 | test reads file by machine's encoding | OPEN | nobody (the tests' list) | beside the gates |  | entry says |
 | 252 | older save's boat station stops load | MENDED: 3fbb2016, merged | package 138 | none given |  | git log |
 | 253 | boat astern not drawn till reload | IN HAND: in the view's one hash 17d7f044, passed, not merged | the view's builder | 8b |  | plan's row |
 | 254 | view's tests fail on slow machine | MENDED: 8a9a74fb, merged | the view's builder | 8b |  | entry says |
-| 255 | two like sail cannot be parted | OPEN: waits for the owner | nobody (the sails' keys) | none given | later: the player's first hours | entry says |
+| 255 | two like sail cannot be parted | OPEN: waits for the owner | nobody (the sails' keys) | later | RULED as proposed: the player's first hours | entry says |
 | 256 | slow page falls behind the game | IN HAND: in the view's one hash 17d7f044, passed, not merged | the view's builder | 8b |  | plan's row |
 | 257 | captured officer's station stood down | OPEN: in package 151's brief | package 151 | 8c |  | entry says |
-| 258 | page shows seats and raw keys | OPEN: waits for the owner | nobody | none given | later: the player's first hours | entry says |
+| 258 | page shows seats and raw keys | OPEN: waits for the owner | nobody | later | RULED as proposed: the player's first hours | entry says |
 | 259 | full detail not offered in maker | MOVED: into 443 | ships session | 8b |  | entry says |
 | 260 | sea not held aboard the captor | IN HAND: part A in 17d7f044, passed, not merged | the view's builder | 8b |  | plan's row |
-| 261 | director cannot start command-line door seat | OPEN: planned, waits for the owner | package 148 | none given | cannot tell | entry says |
+| 261 | director cannot start command-line door seat | OPEN: planned, waits for the owner | package 148 | later | RULED, the lead's own: waits for the owner's word; the question is in list 2 (the drafter: cannot tell) | entry says |
 | 262 | GRAVE: seated model's brief cut short | MENDED: ffe73e1c, merged | package 148 | none given |  | git log |
-| 263 | captor's captain's five things unread | OPEN | nobody | none given | cannot tell | entry says |
+| 263 | captor's captain's five things unread | OPEN | nobody | 8c | RULED, the lead's own: (a) and (d) read first (the drafter: cannot tell) | entry says |
 | 264 | gate's save parts on own build | MENDED: 299d2e02, merged | package 138 | none given |  | git log |
 | 265 | release run skips browser tests unseen | OPEN | package 128 | beside the gates |  | inferred |
 | 266 | Dartmouth's river drawn through hillside | MENDED: 2d32b1c8, merged (with bb2d3129) | chart session | 8b |  | git log |
-| 267 | only first ship feels the sea | OPEN: ruled by the owner; its commit held | package 150 | none given | cannot tell | entry says |
+| 267 | only first ship feels the sea | OPEN: ruled by the owner; its commit held | package 150 | 8d | RULED, the lead's own: package 150, queued at the owner's word of 23 December (the drafter: cannot tell) | entry says |
 | 268 | long pause as ships are crewed | MENDED: b63a7fc8, merged | ships session | none given |  | entry says |
 | 269 | consort's `read the letter` ambiguous | OPEN | nobody (letters and orders) | later |  | entry says |
 | 270 | more ships drawn, by a setting | MENDED: 828289fa, merged | ships session | none given |  | entry says |
-| 271 | launch hoisted in stays a hull | OPEN | package 138 | none given | 8c | entry says |
-| 272 | followed ship sails by another wind | OPEN | package 150 | none given | cannot tell | entry says |
-| 273 | followed elsewhere, sky stands still | OPEN: the owner's knob | nobody | none given | cannot tell | entry says |
-| 274 | loose water steadies her guns | OPEN: the owner's to open | nobody (the physics) | none given | 8c | entry says |
+| 271 | launch hoisted in stays a hull | OPEN | package 138 | 8c | RULED as proposed | entry says |
+| 272 | followed ship sails by another wind | OPEN | package 150 | 8d | RULED, the lead's own: package 150 (the drafter: cannot tell) | entry says |
+| 273 | followed elsewhere, sky stands still | OPEN: the owner's knob | nobody | 8d | RULED, the lead's own: package 150; the owner's word on each ship's own sky is asked first (the drafter: cannot tell) | entry says |
+| 274 | loose water steadies her guns | OPEN: the owner's to open | nobody (the physics) | 8c | RULED as proposed | entry says |
 | 275 | privateer flaps; brig hangs aback | OPEN | nobody (captains' pass) | later |  | entry says |
-| 276 | crewing a ship copies scenario's things | OPEN | package 150, or ships session | none given | cannot tell | entry says |
-| 277 | trade's luck follows the watched ship | OPEN | package 150 | none given | later: the world that moves and the career | entry says |
+| 276 | crewing a ship copies scenario's things | OPEN | package 150, or ships session | 8c | RULED, the lead's own: with a privateer's and a merchantman's own people (124) (the drafter: cannot tell) | entry says |
+| 277 | trade's luck follows the watched ship | OPEN | package 150 | later | RULED as proposed: the world that moves and the career | entry says |
 | 278 | model's picture unlike the owner's | OPEN: the pilots merged (26809f6c); the new view is agreed as the default; which picture a model has is the owner's to settle | the view's builder | 8b |  | inferred |
 | 279 | boat's order names no ship saved | OPEN | package 138 | later |  | entry says |
 | 280 | follow order saved twice | OPEN | package 138 | later |  | entry says |
 | 281 | GRAVE: model's final "no" forgotten | MENDED: 7535afa2, merged | package 138 | none given |  | git log |
 | 282 | woken ship misjudges her place | IN HAND: rides bac12d8e, not yet, one must | package 134 | 8b |  | entry says |
-| 283 | furled sails drawn as grey strips | OPEN | the view's builder | none given | beside the gates | entry says |
+| 283 | furled sails drawn as grey strips | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
 | 284 | face crossing the eye not drawn | IN HAND: in the view's one hash 17d7f044, passed, not merged | the view's builder | 8b |  | plan's row |
-| 285 | game stops while picture is drawn | OPEN | the view's builder | none given | beside the gates | entry says |
-| 286 | engaging captain lies going astern | OPEN: waits for the owner | nobody (captains' pass) | none given | 8c | entry says |
+| 285 | game stops while picture is drawn | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 286 | engaging captain lies going astern | OPEN: waits for the owner | nobody (captains' pass) | 8c | RULED as proposed | entry says |
 | 287 | captain stands on across known rock | OPEN: step 0 merged; Falmouth's course out and mark are owed | chart session; package 134 | beside the gates |  | inferred |
 | 288 | Mylor Point on the wrong shore | IN HAND: built, held for the rock's reach (330) | chart session | beside the gates |  | entry says |
 | 289 | no director by the command-line door | MENDED: f3ccf6f9 and c87779c1, merged | ships session; package 148 | none given |  | git log |
@@ -333,14 +333,14 @@
 | 294 | consort leaving's saves will not open | MENDED: fe085ce9, merged | ships session | none given |  | entry says |
 | 295 | man off watch refused a glass | MENDED: 07eba154, merged | ships session | none given |  | git log |
 | 296 | forbidding word taken for leave | MENDED: 1ff800cf, merged | ships session | 8b |  | plan's row |
-| 297 | failed save raised at leaving model | OPEN: built by its builder's account, no commit found on the trunk; its words wait for the owner | package 138 | none given | cannot tell | entry says |
+| 297 | failed save raised at leaving model | OPEN: built by its builder's account, no commit found on the trunk; its words wait for the owner | package 138 | none given | not ruled: asked of package 138's builder first | entry says |
 | 298 | another station's word counts as captain's | MENDED: 517eaab5 and 9e305a60, merged | ships session | none given |  | git log |
 | 299 | tests open person's own files | MENDED: efb13d6a and b740c0ee, merged | package 148 | none given |  | git log |
 | 300 | consort leaving missing from save | MENDED: 5bdd205e, merged | package 138 | none given |  | entry says |
 | 301 | harbour's browser test unsteady | MOVED: into 189, the same fault | ships session | none given |  | entry says |
 | 302 | leaving in broken second lost | MENDED: f611e0a6 and 2cfbe542, merged | package 138 | none given |  | git log |
 | 303 | boats take the wrong man | MENDED: 1ff800cf, merged | ships session | 8b |  | entry says |
-| 304 | aground, said on beam ends | OPEN | nobody | none given | 8c | entry says |
+| 304 | aground, said on beam ends | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 305 | 74 grounds at Carrick Road anchorage | OPEN | chart session | beside the gates |  | entry says |
 | 306 | rivers cut in the far grid | OPEN | chart session | beside the gates |  | entry says |
 | 307 | unknown save entry stops the build | MENDED: 4aeef39a, merged | package 138 | 8b |  | plan's row |
@@ -348,33 +348,33 @@
 | 309 | visitor gives away host's letter | OPEN | package 151 | 8c |  | entry says |
 | 310 | full disk's save told as lost | MENDED: 4aeef39a, merged ("cured by the join") | package 138 | none given |  | git log |
 | 311 | harbour test races its thread | MENDED: ffe73e1c, merged | package 148 | none given |  | entry says |
-| 312 | captain waiting in road stays there | OPEN: designed and ruled, not built | package 134 | none given | later: the world that moves and the career | entry says |
+| 312 | captain waiting in road stays there | OPEN: designed and ruled, not built | package 134 | later | RULED as proposed: the world that moves and the career | entry says |
 | 313 | brig anchors late, takes sand | IN HAND: bac12d8e named, not yet, one must | package 134 | 8b |  | plan's row |
 | 314 | drafting captain in two places | MENDED: 7e5ae56e, merged | ships session | 8b |  | entry says |
 | 315 | prize without captain stops game | IN HAND: rides bac12d8e, not yet, one must | package 134 | 8b |  | entry says |
-| 316 | run since noon counts the sleep | OPEN: ruled, a commit of its own | package 134 | none given | 8d | entry says |
-| 317 | reefed sleeper wakes still reefed | OPEN: ruled, a commit of its own | package 134 | none given | 8d | entry says |
+| 316 | run since noon counts the sleep | OPEN: ruled, a commit of its own | package 134 | 8d | RULED as proposed | entry says |
+| 317 | reefed sleeper wakes still reefed | OPEN: ruled, a commit of its own | package 134 | 8d | RULED as proposed | entry says |
 | 318 | visitor's dead seat never revived | MENDED: 1ff800cf, merged | ships session | 8b |  | plan's row |
 | 319 | stood-down model told untrue return | OPEN: in package 151's brief | package 151 | 8c |  | entry says |
 | 320 | hail to empty deck gets silence | OPEN: the hails' second hash | ships session | later |  | plan's row |
-| 321 | King's cutter by merchant's doctrine | OPEN: waits for the owner | nobody | none given | 8c | entry says |
+| 321 | King's cutter by merchant's doctrine | OPEN: waits for the owner | nobody | 8c | RULED as proposed | entry says |
 | 322 | person aboard elsewhere said here | OPEN | package 151 | 8c |  | entry says |
 | 323 | visitor without station cannot be found | OPEN | package 151 | 8c |  | entry says |
 | 324 | "came aboard from" wrong boat | OPEN | package 151 | 8c |  | entry says |
-| 325 | vessel removed in plain sight | OPEN | nobody | none given | later: the world that moves and the career | entry says |
-| 326 | refusal names order prompt lacks | OPEN | nobody | none given | 8d | entry says |
-| 327 | names kept by deck, not person | OPEN: waits for the owner | nobody | none given | later: the player's first hours | entry says |
-| 328 | own guns told late | OPEN | nobody | none given | 8c | entry says |
+| 325 | vessel removed in plain sight | OPEN | nobody | later | RULED as proposed: the world that moves and the career | entry says |
+| 326 | refusal names order prompt lacks | OPEN | nobody | 8d | RULED as proposed | entry says |
+| 327 | names kept by deck, not person | OPEN: waits for the owner | nobody | later | RULED as proposed: the player's first hours | entry says |
+| 328 | own guns told late | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 329 | owner's convoy save will not load | MENDED: 9b798edc, merged | package 138 | 8b |  | plan's row |
 | 330 | directions past Blackstone strand her | IN HAND: built at bb1a8c82 on its branch, not merged | package 134 | none given |  | inferred |
-| 331 | aground, told she will float | OPEN | nobody | none given | 8c | entry says |
-| 332 | "full and by" orders all alike | OPEN: waits for the owner | nobody | none given | 8d | entry says |
-| 333 | others' smoke moves with roll | OPEN | the view's builder | none given | beside the gates | entry says |
-| 334 | recoil and flash out of step | OPEN | the view's builder | none given | beside the gates | entry says |
-| 335 | two anchors down, neither weighs | OPEN | nobody | none given | 8c | entry says |
-| 336 | pilot leaves wrongly or never | OPEN | nobody | none given | cannot tell | entry says |
-| 337 | sail within hail cannot be hailed | OPEN | nobody | none given | cannot tell | entry says |
-| 338 | small words met in saves | OPEN | nobody | none given | cannot tell | entry says |
+| 331 | aground, told she will float | OPEN | nobody | 8c | RULED as proposed | entry says |
+| 332 | "full and by" orders all alike | OPEN: waits for the owner | nobody | 8d | RULED as proposed | entry says |
+| 333 | others' smoke moves with roll | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 334 | recoil and flash out of step | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 335 | two anchors down, neither weighs | OPEN | nobody | 8c | RULED as proposed | entry says |
+| 336 | pilot leaves wrongly or never | OPEN | nobody | later | RULED, the lead's own: the world that moves and the career, with the pilots (the drafter: cannot tell) | entry says |
+| 337 | sail within hail cannot be hailed | OPEN | nobody | 8c | RULED, the lead's own: with the hails (the drafter: cannot tell) | entry says |
+| 338 | small words met in saves | OPEN | nobody | 8d | RULED, the lead's own: the handling's words (the drafter: cannot tell) | entry says |
 | 339 | modern works shut six harbours | OPEN | chart session | beside the gates |  | entry says |
 | 340 | charted dangers moved from place | OPEN | chart session | beside the gates |  | entry says |
 | 341 | port named "the" stops game | IN HAND: rides bac12d8e, not yet, one must | package 134 | 8b |  | entry says |
@@ -383,11 +383,11 @@
 | 344 | captain's way out crosses land | IN HAND: part (i) built, to be named | package 134 | 8b |  | plan's row |
 | 345 | later record acts after earlier load | MENDED: d9683c99, merged | package 138 | none given |  | git log |
 | 346 | hail does not wake waiting director | MENDED: 7e5ae56e, merged | ships session | 8b |  | entry says |
-| 347 | port's tide words read by nothing | OPEN | package 134 | none given | later: the world that moves and the career | entry says |
+| 347 | port's tide words read by nothing | OPEN | package 134 | later | RULED as proposed: the world that moves and the career | entry says |
 | 348 | outside door's test fails at times | MENDED: 26809f6c, merged | package 148 | 8b |  | entry says |
-| 349 | weighing captain anchors again at once | OPEN: taken into 344's part (i) | package 134 | none given | later: the world that moves and the career | inferred |
-| 350 | errand while anchoring never retried | OPEN | nobody | none given | later: the world that moves and the career | entry says |
-| 351 | pilot conns while hove to | OPEN | nobody | none given | later: the world that moves and the career | entry says |
+| 349 | weighing captain anchors again at once | OPEN: taken into 344's part (i) | package 134 | later | RULED as proposed: the world that moves and the career | inferred |
+| 350 | errand while anchoring never retried | OPEN | nobody | later | RULED as proposed: the world that moves and the career | entry says |
+| 351 | pilot conns while hove to | OPEN | nobody | later | RULED as proposed: the world that moves and the career | entry says |
 | 352 | 26 anchorage marks too shoal | MENDED: 0335b5bf, merged; the depth sweep over it is not | chart session | beside the gates |  | entry says |
 | 353 | undecked officer refused `where am i` | MENDED: 7e5ae56e, merged | ships session | 8b |  | entry says |
 | 354 | pole on danger seen too far | IN HAND: built at bb1a8c82 on its branch, not merged | package 134 | none given |  | inferred |
@@ -396,34 +396,34 @@
 | 357 | refused anchoring, she drives ashore | OPEN: for the design note | package 134 | later |  | plan's row |
 | 358 | framework's pages run outside scripts | MENDED: 26809f6c, merged | ships session | 8b |  | entry says |
 | 359 | "the anchorage" fires by depth alone | OPEN: for the design note | package 134 | later |  | plan's row |
-| 360 | five ports' pilot water unsounded | OPEN | package 134 | none given | later: the world that moves and the career | entry says |
+| 360 | five ports' pilot water unsounded | OPEN | package 134 | later | RULED as proposed: the world that moves and the career | entry says |
 | 361 | player sought in followed ship only | OPEN | package 151 | 8c |  | entry says |
 | 362 | refused xebec's `wear ship` fails | OPEN: built to e044a3a0, stopped, not merged | ships session | later |  | plan's row |
 | 363 | St Malo's road has two marks | MENDED: 26809f6c, merged | chart session | 8b |  | entry says |
-| 364 | sleeping ship's noon logged late | OPEN | package 134 | none given | 8d | entry says |
+| 364 | sleeping ship's noon logged late | OPEN | package 134 | 8d | RULED as proposed | entry says |
 | 365 | visitor's needs are her captain's | MENDED: 1dd2a2d3 and 8b2637e9, merged | ships session | none given |  | git log |
 | 366 | Dartmouth's chart omits a rock | OPEN | chart session | beside the gates |  | entry says |
 | 367 | covered coastal rock watched by none | OPEN: for the owner, with the design note | package 134 | later |  | plan's row |
 | 368 | officer told late of few hands | MENDED: 7e5ae56e, merged | ships session | 8b |  | entry says |
 | 369 | outer roads' names not charted | MENDED: 7e5ae56e, merged | chart session | 8b |  | entry says |
-| 370 | track laid afresh, goes back | OPEN | package 134 | none given | later: the world that moves and the career | entry says |
+| 370 | track laid afresh, goes back | OPEN | package 134 | later | RULED as proposed: the world that moves and the career | entry says |
 | 371 | book forbids anchoring on flood | OPEN: for the design note | package 134 | later |  | plan's row |
 | 372 | prize court never sits | IN HAND: bac12d8e named, not yet, one must | package 134 | 8b |  | plan's row |
-| 373 | "blockade" refused for five ports | OPEN | nobody | none given | 8d | entry says |
+| 373 | "blockade" refused for five ports | OPEN | nobody | 8d | RULED as proposed | entry says |
 | 374 | anchor ordered endlessly, deep road | IN HAND: its must mended at 803fc6a7, not named | package 134 | 8b |  | entry says |
 | 375 | hail's words cut at apostrophe | OPEN: begun and held | ships session | later |  | entry says |
 | 376 | desktop stand-by cannot be held | IN HAND: dbf4de1d named, 18609f25 to be named; both passed, not merged | package 152 | 8b |  | plan's row |
 | 377 | charted islets are hollow | OPEN: after the depth sweep | chart session | beside the gates |  | entry says |
-| 378 | sinking told to blind deck | OPEN | nobody | none given | later: the player's first hours | entry says |
-| 379 | joined ship keeps old passage | OPEN | nobody | none given | 8c | entry says |
-| 380 | cruiser never speaks the neutral | OPEN | nobody (after 375) | none given | 8c | entry says |
+| 378 | sinking told to blind deck | OPEN | nobody | 8c | RULED, the lead's own: what the deck may know: the lead's word in 394 governs (the drafter: later: the player's first hours) | entry says |
+| 379 | joined ship keeps old passage | OPEN | nobody | 8c | RULED as proposed | entry says |
+| 380 | cruiser never speaks the neutral | OPEN | nobody (after 375) | 8c | RULED as proposed | entry says |
 | 381 | GRAVE: stand-in captain spends purse | MENDED: 7e5ae56e, merged; its second half (an intent) is for later | ships session | 8b |  | entry says |
 | 382 | wear in irons holds all hands | OPEN | ships session | later |  | plan's row |
 | 383 | stand-by's `until` cannot end | OPEN: (b) mended, 7e5ae56e, merged; the rest for later | nobody | later |  | plan's row |
 | 384 | `say to` stationless person refused | MENDED: 8062bf03, merged | ships session | 8b |  | git log |
 | 385 | book sets sail at anchor | CLOSED: as no fault, by the ships session, the lead agreeing | ships session | none given |  | entry says |
 | 386 | furled sail's reef names nothing | MENDED: 8062bf03, merged | ships session | 8b |  | git log |
-| 387 | unseen spar's state told | OPEN | ships session | none given | later: the player's first hours | entry says |
+| 387 | unseen spar's state told | OPEN | ships session | 8c | RULED, the lead's own: what the deck may know: the lead's word in 394 governs (the drafter: later: the player's first hours) | entry says |
 | 388 | orderly cut loses what was held | IN HAND: within dbf4de1d, named, passed by its readers | package 152 | 8b |  | plan's row |
 | 389 | new caller told it is briefed | IN HAND: within dbf4de1d, named, passed by its readers | package 152 | 8b |  | plan's row |
 | 390 | lateens' named way out fails | OPEN | nobody (what a player is told) | later |  | entry says |
@@ -459,7 +459,7 @@
 | 420 | consent talk runs in put-away game | OPEN | nobody | 8d |  | entry says |
 | 421 | prize's officer loses her on restart | OPEN | nobody | 8c |  | entry says |
 | 422 | visiting prize captain's loss unsaid | OPEN | nobody (or the journals) | 8c |  | entry says |
-| 423 | older save replays by today's rules | OPEN: in part met by 79eee199, merged, and 434 | nobody | none given | cannot tell | inferred |
+| 423 | older save replays by today's rules | OPEN: in part met by 79eee199, merged, and 434 | nobody | later | RULED, the lead's own: known, for the release notes with 447 and 451 (the drafter: cannot tell) | inferred |
 | 424 | lost journal entries go unsaid | OPEN | nobody (the journals) | later |  | entry says |
 | 425 | GRAVE: old save leaves ship uncommanded | MENDED: 0335b5bf, merged | package 138 | 8b |  | entry says |
 | 426 | captain reseated abroad lacks ship | OPEN | nobody | 8d |  | entry says |
@@ -486,8 +486,8 @@
 | 447 | held ship stuck in older build | OPEN | nobody (the release's notes) | later |  | entry says |
 | 448 | prize judges by old nation | OPEN | nobody (the prize's work) | 8c |  | plan's row |
 | 449 | worded desktop wait kept unasked | OPEN | nobody | later |  | entry says |
-| 450 | pace fallen on cloud's Windows | OPEN | ships session, asked to measure | none given | beside the gates | entry says |
-| 451 | visitor's withdrawn leave stands by replay | OPEN: not a one-line mend (the ships session, 26 December); for the release notes with 447 | nobody | later |  | entry says (the lead's ruling, 26 December, after this page was drafted; the counts above have it under 8b) |
+| 450 | pace fallen on cloud's Windows | OPEN | ships session, asked to measure | beside the gates | RULED as proposed | entry says |
+| 451 | visitor's withdrawn leave stands by replay | OPEN: not a one-line mend (the ships session, 26 December); for the release notes with 447 | nobody | later |  | entry says (the lead's ruling, 26 December, after this page was drafted) |
 | 452 | cutter handed back lies aback | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
 | 453 | `give chase` sets one course | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
 | 454 | first passage begins aback | OPEN | nobody (the player's first hours) | later |  | entry says |
@@ -502,7 +502,7 @@
 | 463 | Brest's reach measured from Bertheaume | OPEN | chart session, asked | beside the gates |  | entry says |
 | 464 | station's circle crosses land; frigate aback | OPEN: the hour aback to be tried first | nobody (package 61) | later |  | entry says |
 | 465 | other ship's captain missing from replay | OPEN: read as ended by packages 84 and 82, not tried; struck if so, else 8b | package 138, asked | 8b |  | entry says |
-| 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted; not in the counts above) |
+| 466 | gun carriage's foot shows through side | OPEN | the view's builder | beside the gates |  | entry says (added by the lead, 26 December, after this page was drafted) |
 
 ## List 1: open, with nobody
 
