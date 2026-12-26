@@ -4538,3 +4538,9 @@ Nudge 778 pushed. NEXT NUDGE 779. NEXT FAULT 485. NEXT TRUTH 7-1151.
 148: e5a0f3dc (bridge's sentence mended). Door's reader N1 (token/opt_out/no dropped; heard at 51448efb) -> I RULED the small mend in (09:15) despite owner's "don't mind behaviour remaining": TOLD OWNER (mine to overrule). One commit above e5a0f3dc to come -> send its hash to door's reader. 148 takes trunk in before naming (mcp_server.py is 152's too).
 134: Lipari brig accepted (said in naming); 482 (heave-to waits behind sail-setting/bracing; owner's note 20) built with 147's wider mend after its three; 483 Rattler chases own prize; 404 b99d9011 one of three jobs green.
 484: get_brief again after seat gone.
+
+== 26 Dec 09:18 UTC ==
+149 (09:12): BUILT AND PUSHED, NOT NAMED: tip 1f51a2128c65fe2c80930699e12f9477eb873396 on claude/pkg-149 (trunk de38f85f6 merged in; only TuningNotes conflicted). Cloud: push check 51925362192 queued; whole suite w/ Windows run 338 = 51925334602 queued (known truths ride it). Pins re-measured: all are 22 Dec's on both trees (table in its message: first action seed 7 strikes at 6180 trunk vs NOBODY STRIKES by 17:00 joined; seed 1 7860 vs 6780; 7-148 bound 6600 vs 7200; 7-634 3252 vs 3732; 7-905 f; 7-908 g). New class combat.places.Place in LEFT_OFF. Ran: lint, 16 guards, fight's tests slow in 978 passed. READERS ASKED 09:18: play reader (play + pins) and officer's reader (save's side + Place line + boarding checkpoint). TO RECORD in 155 with next nudge.
+
+== 26 Dec 09:19 UTC ==
+Nudge 779 pushed. NEXT NUDGE 780. NEXT FAULT 485. OWNER (about 09:19): "Yes, that is fine." -> my ruling (token/leaving/no heard after seat given up) STANDS; tell 148 in next message (it is already building it). 149 readers asked 09:18.
