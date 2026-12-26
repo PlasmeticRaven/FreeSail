@@ -4345,3 +4345,11 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - View's places hash 46fcda62 on claude/pkg-135-places (no reader yet); check 51886742792.
 - STILL OWED: J1/J2 into the owner's waiting list; tell 134, chart, 148, 152 of rules 8/9 with their next message; fault-index drafter's first twenty rows; stage 4 pieces to be NAMED.
 - Check-in armed 05:19 (trig_016kjXS3arFFeVR5nZwkouFU).
+
+## 26 Dec 05:11 UTC — state after nudge 732 (379e8f8b4)
+- ON TRUNK (docs): M6/M7b/M7 close-out pages; FaultIndex.md (465 rows + 466 by me); rules 8, 9 (9 amended: long local run -> cloud whole run stands). NEXT NUDGE 733. NEXT FREE FAULT 467.
+- Trunk check 51897625240: all six still running at 05:10; such shards take 60-70 min (started 04:36) -> ends about 05:40-05:50. READ SIX JOBS, TELL OWNER.
+- Awaiting: officer's reader on 06a10ae2 delta; 138 save's side + answers on 465 and M7 line 4; ships' wide run on 06a10ae2 ends ~07:15 UTC (kept local, its choice); ships pushes 83f6895b (S2 of leave) soon -> two readers (138's builder one) + stage 4; chart names sweep (reader PASSED VERDICT-23); 152 names 18609f25 after 51899776543; view names 17d7f044 and places 46fcda62 (then view's reader one round on places); 148 names 7f4d0d13; ships names 28309653.
+- WITH NEXT MESSAGE TO 138: ask (a) fault 21: can two DIFFERENT games of one seed standing down at one tick overwrite each other's save? (b) fault 297: mend reported built 23 Dec, no commit on trunk: where is it?
+- OWED BY ME: one sitting ruling the index's "Gate proposed" column (113 faults; 18 cannot-tell); read List 2's 29 questions against the package log, then sittings of ~9 to owner; tell 134 and 148 of rules 8/9 with next message.
+- Close-out drafter and index drafter sessions are DONE -> may be archived (owner asked to archive finished reader sessions; these are drafters: archive when sure nothing more is asked).
