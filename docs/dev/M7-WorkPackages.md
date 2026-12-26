@@ -19198,3 +19198,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE WIDE RUN ON 4b6f5967, EIGHT FAILED OF 1,650 ENDED:** the five pace floors, taken with 21 workers beside them, are run alone on a fast core, and on f6bc02c7's parent too if one still falls: right. WHEN YOU NAME, say for each of the eight: its name, what it measured beside its floor, and whether it passed alone; and for the three that are your machine's own of before, the same three names on the trunk at 10afb4b7 on that machine, so that they are seen not to be the line's. A pace floor that falls ALONE on the line and passes on its parent is news, and is told before anything is named.
 - **WHOLE RUN 335:** three of twelve slow shards read green; nine running.
 - Next free fault: 447.
+
+**2026-12-26, 03:33 UTC (the lead; nudge 719). 28309653 IS PASSED BY THE VIEW's READER (VERDICT-34). Nothing is asked.**
+
+- **28309653:** PASS, no must, no should; the words tried in the browser. On the forms' side all three commits are passed; package 138's builder's word on the record's save's side is the one awaited. Name it when its files and its push check have ended.
+- **WHOLE RUN 335:** five of twelve slow shards read green (Linux 0 and 5; Windows 2, 4 and 5); seven running.
+- Next free fault: 447.

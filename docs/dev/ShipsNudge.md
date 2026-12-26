@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 03:28 UTC (28309653 IS WITH THE VIEW's READER: name it when its files and its push check have ended. THE WIDE RUN's EIGHT: your way is right. WHEN YOU NAME 4b6f5967, say for each of the eight its name, what it measured beside its floor, and whether it passed alone; and for the three that are your machine's own, the same names on the trunk at 10afb4b7 on that machine. A pace floor that falls alone on the line and passes on its parent is news, told before anything is named.) Nudge number: 718.
+Latest note: 2026-12-26, 03:33 UTC (28309653 IS PASSED BY THE VIEW's READER, VERDICT-34: no must, no should. Name it when its files and its push check have ended; package 138's builder's word on the record's save's side is awaited. Whole run 335: five of twelve slow shards read green. NOTHING IS ASKED.) Nudge number: 719.
