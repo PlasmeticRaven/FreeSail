@@ -600,7 +600,8 @@ def hull_profile(rail, breadth, **parts):
     to the stem head, and `breadth`, [[x, hb_water, hb_rail], ...], with those of the other
     parts the sources give, named as the schema's keys without their `_m` (`keel`, `stem`,
     `stern`, `wales`, `section`; by deck word, `decks`, `ports` and `port_size`; and stage 0H's
-    shape points, `head`, `breadth_line`, `sections`, `channel_wales`, `floor` and `rabbet`),
+    shape points, `head`, `head_top`, `head_spar`, `breadth_line`, `sections`, `channel_wales`,
+    `floor` and `rabbet`),
     each in its key's form. The keys in the schema's order (`schema.PROFILE_KEYS`), every figure
     in metres to the centimetre. The form and the marks are not parts: `hull_form` adds them.
     Whatever the load would refuse (Build-Ships.md §5.2) raises ValueError here with the
@@ -609,7 +610,7 @@ def hull_profile(rail, breadth, **parts):
     from freesail.ship.schema import PROFILE_KEYS, ShipFileError, _parse_profile
 
     given = {"rail_m": rail, "breadth_m": breadth}
-    # every line of points in `_m`, the shape's six among them; `form` and `marks` are not
+    # every line of points in `_m`, the shape's eight among them; `form` and `marks` are not
     others = [key for key in PROFILE_KEYS if key.endswith("_m") and key not in given]
     for word, line in parts.items():
         if f"{word}_m" not in others:
