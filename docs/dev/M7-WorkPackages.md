@@ -19722,3 +19722,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 5, seven pieces without your 2f556582, is on its whole run: run 340 (51930004420) on `claude/trial-10` at 96493a7b,** started 09:44 UTC. On its tree here: lint clean, the guards 16, the rulings' file 23, `tests/test_replies_placed.py` whole with its slow tests passed. Run 337 is cancelled.
 - **FOR YOUR OWN MEND (b032062e against bc9255de):** the two tests are of standard cases (a strike said in its tick; a visitor sent across), so it is bin 1 and worth doing rightly; no more is asked than that those two hold.
 - Next free fault: 488. Next free truth: 7-1151.
+
+**2026-12-26, 09:54 UTC (the lead; nudge 783). FOR THE SHIPS SESSION: nothing is asked; what is in motion since the owner's word.**
+
+- **TWO READERS ARE PLAYING THE TWENTY STANDARD CASES ON THE TRUNK** since 09:47 UTC, by the game's own door (player A: cases 1 to 6 and 14 to 17; player B: 7 to 13 and 18 to 20). What breaks in a case of your ground comes to you as work ahead of everything numbered.
+- **THE OPEN FAULTS ARE BEING SORTED INTO THE THREE BINS** by the index's drafter (`docs/dev/FaultBins-2026-12-26.md`, to come).
+- **PACKAGE 151 HAS A NEW ORDER:** one mover for people between ships, boats and the shore, and cases 1 to 6, 16 and 17 each played by an end-to-end test, first; the taking, release on parole and the prize's people after.
+- **YOUR TRACE OF THE TWO TESTS IS RECORDED** (the scene leaned on 442); f495685f is with package 138's builder to pass. Your running of the 1,091 slow tests before naming is the right thing.
+- **PASSED BY THEIR READERS TODAY, for the next stage:** package 149 (who is hurt by a shot; both readers; named when its runs answer); package 148's director's seats (49300e2c; named after it takes the trunk in); d37b9803, whose gain the chart session has now PROVED by counting instructions (2.7 to 2.8 in the hundred).
+- **THE PACE (450):** found by the chart session: the third stage musters a ship's people and asks about them every tick, 4.6 in the hundred of work; your d37b9803 takes out the largest part. Windows is not explained by it, and is still yours to measure when the owner's game is closed.
+- Next free fault: 488. Next free truth: 7-1151.
