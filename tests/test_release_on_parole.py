@@ -98,6 +98,20 @@ def test_a_release_wants_somewhere_to_put_him_and_says_what_would_serve(made):
     assert P.prisoners_of(hull.ship).count == 16 and person(w, "Mr Nash").confined_to
 
 
+def test_a_ship_under_way_takes_no_boat(made):
+    """The neutral within a boat's pull but under way: the release is refused in words that say
+    she must lie to; hove to, she serves."""
+    w, _hull, _off = scene(made, lying="")
+    assert w.world_order(NEUTRAL).data.get("result") == "done"
+    w.run(20)
+    out = w.submit("release Mr Nash on his parole")
+    assert out.kind == "order.rejected", out.text
+    assert "is within a boat's pull but under way" in out.text and "must lie to" in out.text
+    assert w.world_order('ship "Hoop": order heave to for a watch').data.get("result") == "done"
+    w.run(60)
+    assert w.submit("release Mr Nash on his parole").kind == "prize.released"
+
+
 def test_the_games_own_prisoner_gives_his_parole_and_is_put_into_a_neutral(made):
     """A neutral lying to within a boat's pull: one of the game's own people gives the usual
     obligation and is put aboard her at once, free, his parole on him; the count of the
@@ -182,7 +196,9 @@ def test_a_refusal_and_silence_close_nothing_and_he_may_be_asked_again(made):
     assert "He may be asked again" in silent[0].text
     assert cannon.confined_to and not cannon.paroled and not off.h.agent.released
     assert movement.is_a_prisoners(off.h.station)
-    # asked a third time, and taken
+    # asked a third time (the neutral, who has filled away meanwhile, hove to again), and taken
+    assert w.world_order('ship "Hoop": order heave to for a watch').data.get("result") == "done"
+    w.run(60)
     off.bid.append("say to the captain: I give my parole")
     third = w.submit("release Mr Cannon on his parole")
     assert third.kind == "prize.release_asked", third.text

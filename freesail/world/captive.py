@@ -891,6 +891,7 @@ def land_prisoners(world: Any, hull: Any, port: Any) -> str:
 # nation met at sea stands for the flag of truce off a port; no rule on file binds a British
 # captor in 1805, and Spain and the Batavian Republic are read as Britain for want of one.
 
+LYING_STATES = ("lying to", "at anchor")  # a ship that can take a boat alongside
 RELEASE_WAIT_S = 900  # the quarter of an hour a held station has to answer the offer
 RELEASE_KEY = "release_asked"  # on the holder's ship: {name: {"tick", "by", "place"}}
 FRENCH_RULE = "the arrêté of 2 prairial an XI"
@@ -968,7 +969,8 @@ def release_place(world: Any, captor_hull: Any, of_nation: str) -> dict[str, Any
     sea = getattr(root, "vessels", None)
     here = getattr(captor_hull, "position", None)
     own_id = str(getattr(getattr(captor_hull, "vessel", None), "id", "") or "")
-    found = []
+    found: list[tuple[float, str, Any, bool]] = []
+    under_way: list[Any] = []
     for v in list(getattr(sea, "vessels", None) or []):
         if v.done or getattr(v, "struck", False) or is_prize(v) or str(v.id) == own_id:
             continue
@@ -981,8 +983,12 @@ def release_place(world: Any, captor_hull: Any, of_nation: str) -> dict[str, Any
         if not neutral and (french or nation != of_nation):
             continue
         d = bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE
-        if d <= BOAT_BETWEEN_NM:
-            found.append((d, str(v.id), v, neutral))
+        if d > BOAT_BETWEEN_NM:
+            continue
+        if str(getattr(v, "sail_state", "") or "") not in LYING_STATES:
+            under_way.append(v)  # a ship under way takes no boat
+            continue
+        found.append((d, str(v.id), v, neutral))
     if found:
         from freesail.world.boats import called
 
@@ -995,6 +1001,14 @@ def release_place(world: Any, captor_hull: Any, of_nation: str) -> dict[str, Any
             "words": f"aboard the {name}",
             "whose": "a neutral" if neutral else "a ship of his own nation",
         }
+    if under_way:
+        from freesail.world.boats import called
+
+        raise ReleaseError(
+            f"There is nowhere to put him yet: the {called(root, captor_hull, under_way[0], '')} "
+            "is within a boat's pull but under way, and a ship under way takes no boat; she "
+            "must lie to (hail her)."
+        )
     if french:
         raise ReleaseError(
             f"There is nowhere to put him: by {FRENCH_RULE} (art. 36) prisoners are released "
@@ -1122,6 +1136,8 @@ def _still_there(world: Any, captor_hull: Any, place: dict[str, Any]) -> bool:
     v = root.vessels.get(str(place.get("id") or ""))
     here = getattr(captor_hull, "position", None)
     if v is None or v.done or v.position is None or here is None:
+        return False
+    if str(getattr(v, "sail_state", "") or "") not in LYING_STATES:
         return False
     return bearing_and_distance(here, v.position)[1] / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM
 
