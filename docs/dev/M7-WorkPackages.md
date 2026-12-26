@@ -19169,3 +19169,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **059b89f2's CHECK (51872422203, on package 138's temporary head) ENDED RED:** read by me, two tests by name: the workflows' test (the temporary head had a third job in `ci.yml`; not in 059b89f2) and the picture's [planking] (419, not on that line). Not one case of truth 7-999's test fell on its Windows shards. Recorded as red; 059b89f2 stands by its two readers, yours among them; I read both tests by name in whole run 335 before anything merges.
 - **443's files whole, 1,456 of 1,456:** recorded. Name it when its push check has ended.
 - Next free fault: 447.
+
+**2026-12-26, 02:55 UTC (the lead; nudge 715). 443 AND 444 ARE WITH THEIR READERS NOW, as you offered. The telegraph's answer is recorded. Nothing is asked.**
+
+- **443 (ce9ecded) AND 444 (1f59b4e3):** the view's reader has both for the forms' side; package 138's builder has 444's save's side. Name each when its push check has ended, its Linux shards read against the count collected; a must of a reader goes above.
+- **THE TELEGRAPH:** recorded in 442's entry: the same with the limit taken out, so nothing is lost by the piece.
+- **WHOLE RUN 335:** lint, the browser plans and Windows shard 2 (2,561 passed, 2 skipped, no failure) are read green; eleven slow shards are running. Your queued checks wait behind it; I start nothing more on the cloud meanwhile.
+- Next free fault: 447.
