@@ -4165,3 +4165,10 @@ Ships on 4bcec5c3: read, no must so far (15 of 15; two scenes right); verdict wh
 View's 77f9816b NOT YET (VERDICT-31, "the land are in the way"): sent to view's builder by nudge 698; new hash above it -> view's reader.
 148: red check; own test mended 7f4d0d13 (door's reader, one reader); names on Linux push check of naming commit. 138: 4bcec5c3 named; line tip 0c9f61d1; script not added. 134 answered 01:06.
 CHART SESSION still to be told: spithead.orders book mend by 134.
+
+== 26 Dec 01:23 UTC ==
+Nudge 700 pushed. NEXT NUDGE 701. NEXT FREE FAULT 442.
+*** WHOLE RUN 335 = 51876864300 IN FLIGHT on claude/trial-8 at d3b8e436 (tree 1f9fc2cb; wtStage3b head 48c57b01 on docs tip facecabdb): trunk + 29c4e423 + 059b89f2 + e4c975a3. NO CODE TO THE TRUNK while it runs. DO NOT push to trial-8. When green + EVERY JOB READ (skips too): merge the three by hash on the trunk (--no-ff), tree equal to 1f9fc2cb outside docs, ruff, key check, one push, read the trunk's check, record rows MERGED, tell owner, THEN LAUNCH PACKAGE 151 ON FABLE (claude-fable-5-2) and tell the owner as it goes out. Before merging: read 51872422203's six fast shards if ended.
+Door's reader VERDICT-36 PASS on 059b89f2; its second round (148's 7f4d0d13) in hand. Chart told 01:18 (Girgenti must; spithead book notice). 148/138 corrected 01:18 (419 = 907a22c6 on trunk).
+MY SLIPS this hour: e4c975a3 called "the lookout's" to the owner (it is the chart's 352, 26 ports' marks) - corrected to owner 01:19; masthead word misfiled under 352 -> moved to 356.
+Run 334 (trial-7): Linux shard 2 was still running at 01:01; read it when ended (not needed for any gate).
