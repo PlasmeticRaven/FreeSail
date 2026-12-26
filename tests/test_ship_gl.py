@@ -5,9 +5,10 @@ the page and in the suite's Chromium, with no picture's bytes pinned (the lead's
 on its own record, the words under the pointer at set pixels, the dashes at the share the
 stylesheet gives them, and what the page does with no WebGL2 or with its context lost.
 
-- **The switch.** The SVG view is the default, and the key g does nothing on it (step 1b);
-  `?view=webgl` puts the canvas over it, the SVG drawing no figures under it, and there the key
-  g turns it off and on again.
+- **The switch.** The new view is the default (the owner's word of 26 December 2026), the canvas
+  laid over the SVG view and the SVG drawing no figures under it, and the key g does nothing on
+  the page (step 1b); `?view=plain` opens the SVG view alone, and on a page whose address names
+  either view the key g goes from the one to the other.
 - **The caption** in its own band above the view, fitted to its width at a narrow window.
 - **The words under the pointer** over the canvas are the SVG's title at the same point: a
   sail's in its middle, none over the sky or the sea; and every figure's words
@@ -331,19 +332,33 @@ DRAWN = """() => ({
 })"""
 
 
-def test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch(gl_browser, gl_game):
+def test_the_new_view_is_the_default_and_the_plain_one_is_had_by_the_address(gl_browser, gl_game):
+    """Old: the SVG view on the page as it opens, and the new one behind `?view=webgl`."""
     pg = open_page(gl_browser, gl_game)
     try:
         first = pg.evaluate(DRAWN)
-        assert not first["canvas"] and not first["band"]
-        assert first["figures"] > 100 and first["svgCaption"] == 1
-        # the key is dead on a page opened without the switch (step 1b): g, then a point of
-        # the view's turn (], which draws her anew), and the SVG draws her still
+        assert first["canvas"] and first["band"]
+        assert first["figures"] == 0 and first["svgCaption"] == 0
+        # the key is dead on a page opened with no word for it (step 1b): g, then a point of
+        # the view's turn (], which draws her anew), and the canvas has her still
         pg.keyboard.press("g")
         pg.keyboard.press("]")
         turned = pg.evaluate(DRAWN)
-        assert not turned["canvas"] and not turned["band"]
-        assert turned["figures"] > 100 and turned["svgCaption"] == 1
+        assert turned["canvas"] and turned["band"] and turned["figures"] == 0
+        assert not pg.errors
+    finally:
+        pg.close()
+    pg = open_page(gl_browser, gl_game, "?view=plain")
+    try:
+        plain = pg.evaluate(DRAWN)
+        assert not plain["canvas"] and not plain["band"] and pg.evaluate(NOTICE) == ""
+        assert plain["figures"] > 100 and plain["svgCaption"] == 1
+        pg.keyboard.press("g")  # and by the key to the new one, and back
+        pg.wait_for_function("!document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(DRAWN)["figures"] == 0
+        pg.keyboard.press("g")
+        pg.wait_for_function("document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(DRAWN)["figures"] > 100
         assert not pg.errors
     finally:
         pg.close()
@@ -766,7 +781,7 @@ SHADER_SPOILED = """
 })();
 """
 FAILED_WORDS = (
-    "The new view of the ship would not start in this browser, so she is drawn as before."
+    "The new view of the ship would not start in this browser, so she is drawn more plainly."
 )
 
 

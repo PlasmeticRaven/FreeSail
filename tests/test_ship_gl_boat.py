@@ -62,7 +62,7 @@ DRAWN = """(view) => {
   return out;
 }"""
 
-VIEWS = {"plain": "?view=svg", "webgl": "?view=webgl", "webgl, fixed": "?view=webgl&orbit=0"}
+VIEWS = {"plain": "?view=plain", "webgl": "?view=webgl", "webgl, fixed": "?view=webgl&orbit=0"}
 
 
 @pytest.mark.parametrize("view", VIEWS)

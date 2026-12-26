@@ -622,5 +622,10 @@ def test_a_diff_of_her_files_physics_keys_against_git_shows_none(doc):
     # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
     assert (old["hull"].get("helm"), hull.pop("helm", None)) == HELM_A3
     assert hull == old["hull"]
+    # package 135 (carried fault 356), old beside new: what her lookout stands on, one key of her
+    # main mast's, which the lookout and the view from the masthead read alone, taken out here only
+    now = {**doc, "spars": copy.deepcopy(doc["spars"])}
+    (was_mast,), (mast,) = ([s for s in d["spars"] if s["id"] == "main.mast"] for d in (old, now))
+    assert (was_mast.get("lookout_m"), mast.pop("lookout_m", None)) == (None, 17.15)
     for section in ("spars", "sails", "lines", "groups", "aliases"):
-        assert doc[section] == old[section], section
+        assert now[section] == old[section], section
