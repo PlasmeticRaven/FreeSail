@@ -521,3 +521,42 @@ def test_truth_7_1133_the_player_seated_as_an_officer_commands_the_launch_and_co
     until(w, lambda: me.hull == frigate.id, "he never came home")
     assert seat.world is frigate and not seat.visiting
     assert seat.station.name == "officer of the watch" and frigate.player_seat is seat
+
+
+# -- carried fault 472's bound: a boat nobody's station manned has the second she always had ------
+
+# Where the Nancy's jolly boat lies 700 seconds into the scene below, PINNED FROM THE TRUNK at
+# 0335b5bf (Linux, Python 3.11), which this piece must not move; a band of five hundredths of a
+# millionth of a degree (a few millimetres), since the second she lost moved her some hundreds of
+# times that.
+TOW_BOAT_ON_THE_TRUNK = (49.51093970101372, -5.502651837933627)
+TOW_BAND_DEG = 5e-8
+TOW = 'ship "Nancy": order standing order "tow": every 5 minutes then tow her with the boat'
+
+
+def test_truth_7_1137_a_consorts_boat_manned_by_her_own_standing_order_keeps_her_second():
+    """The officer's reader's must on d0947089. A boat manned by a STATION's order at its sample
+    has her first second the tick after (carried fault 472); every boat was so marked, whoever
+    manned her, and a consort's boat manned by her own standing order, which fires at the same
+    place of the tick in play and in every replay, lost a second she had on the trunk: she and
+    her ship lay elsewhere from then, and a save of the trunk's replayed otherwise by the acts.
+    She lies where she lay on the trunk, and the game replays the same by both roads."""
+    w = hove_to_world()
+    assert w.world_order(H.CREWED).data.get("result") == "done"
+    w.run(125)
+    for words in ('ship "Nancy": order heave to for a watch', TOW):
+        assert w.world_order(words).data.get("result") == "done"
+    w.run(700)
+    v = w.vessels.find("Nancy")
+    boat = boat_of(w, v)
+    assert boat is not None and "manned_tick" not in boat.__dict__
+    assert [e.tick for e in v.crew.log if e.kind == "boat.manned"] == [425]
+    lat, lon = boat.position.lat_deg, boat.position.lon_deg
+    assert abs(lat - TOW_BOAT_ON_THE_TRUNK[0]) < TOW_BAND_DEG, lat
+    assert abs(lon - TOW_BOAT_ON_THE_TRUNK[1]) < TOW_BAND_DEG, lon
+    want = (w.players.log.digest(), v.crew.log.digest())
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        got = (copy.players.log.digest(), copy.vessels.find("Nancy").crew.log.digest())
+        assert got == want, road
