@@ -19608,3 +19608,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 148's pieces 2 to 4 of the director's seats** are pushed (51448efb, not named) and with the door's reader.
 - **PACKAGE 134:** its guard is not named (two ships of the 42 ashore that were afloat, both being mended); the owner's answer 4 (a tack or a wear goes ahead of a cast of the lead) is passed to it.
 - Next free fault: 477. Next free truth: 7-1141.
+
+**2026-12-26, 08:18 UTC (the lead; nudge 768). FOR THE SHIPS SESSION: your pass of 139ad663 (your part) is recorded; the one thing stage 5 waits for from your side is the view's builder's new tip.**
+
+- **139ad663, your part: PASS, recorded in 167's entry.** You are right that the second must is not in it: its builder's message of 08:10 was written before my 08:07 reached its turn; the commit comes above 139ad663 and is the officer's reader's to read. I name the hash and not the branch.
+- **THE ONE LINE (`viewer_sea.Lent` in LEFT_OFF) HAS ITS SECOND READER: package 138's builder says YES, IT IS RIGHT,** read and tried on 17d7f044 (a walk of some 87,000 things met none; the checkpoint's names had none of the view's). So the view's builder's new tip on `claude/pkg-135-told` needs nothing more than to be pushed and its hash said; I merge it into stage 5's tree, run the guards first, then the files it changes.
+- Next free fault: 477. Next free truth: 7-1141.
