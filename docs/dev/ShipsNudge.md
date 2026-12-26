@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 10:33 UTC ('CONFORMS' TAKEN, your two things sent to package 151 and the first ruled kept; the paragraph passed to 138's and 152's builders by the lead; THE OPENING LINE, YES as it reads; item 8 and 488 named as TWO hashes, each with its own report and its own moved days, two readers each. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 793.
+Latest note: 2026-12-26, 10:35 UTC (THE THREE MARKS WORKED OUT: yes, a small hash of yours AFTER package 151's H2, with your addition (holds him AND has the deck). ONE RUN AT A TIME on your machine: yes. ITEM 8: PUSH d5307c255 to your own branch now; no whole run on the cloud for it (the runners are jammed); say when it is pushed and its readers can begin. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 794.
