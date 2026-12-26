@@ -361,47 +361,108 @@ def own_save_path(world: Any, folder: str | Path) -> Path:
         try:
             if _all_in(load_file(path), ours, world_of(world)):
                 break
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            pass  # spoilt: not known to be this game's, and let be
+        except Exception:  # noqa: BLE001, S110  (whatever is in it, a leaving model hears of none)
+            pass  # not understood: not known to be this game's, and let be
         n += 1
         path = first.with_name(f"{first.stem}-{n}.json")
     return path
 
 
+# How each thing a save holds is asked of, where a file has the name another save would take
+# (`_all_in`). One that is not here is not known, and the file is let be: the test of truth 7-1140
+# reads the saver's own code (`World.save`, `Harness.save`) and wants a ruling for each it writes.
+SAME = "the same in both"
+BEGINS = "the beginning of this game's"
+HAS = "each of them among this game's"
+BY_THE_LOG = "by the ship's log, whose first lines are to be the same"
+SAID = "how it stands now, which the orders, the logs, the replies and the journals say"
+NOT_THE_GAMES = "of what wrote it, or of how it is read, and nothing of the game"
+SAVE_RULINGS = {
+    **dict.fromkeys(("format", "seed", "scenario", "ship_ref", "end_tick"), SAME),
+    **dict.fromkeys(("standing_orders", "stations", "director", "crewed_settings"), SAME),
+    **dict.fromkeys(("world_order_door", "world_order_door_from", "wakes_below_from"), SAME),
+    **dict.fromkeys(("followed_body", "first_ship_foundered", "id", "name"), SAME),
+    **dict.fromkeys(("journal", "inputs", "world_orders", "his_moves"), BEGINS),
+    **dict.fromkeys(("left_out", "leavings_kept", "ships_gone", "agent_journals"), BEGINS),
+    "chart_marks": HAS,  # the player's pencil, which is in nothing else
+    "agents": BEGINS,  # each by its own (`AGENT_RULINGS`)
+    **dict.fromkeys(("hulls", "hull_logs"), BEGINS),  # each ship by these again
+    **dict.fromkeys(("log_end", "log_marks", "log_ticks"), BY_THE_LOG),
+    # (the acts end with what each save writes anew of each station: `acts.saved`)
+    **dict.fromkeys(("station_acts", "player_in", "player_ship"), SAID),
+    **dict.fromkeys(("engine", "build", "builds", "system"), NOT_THE_GAMES),
+    **dict.fromkeys(("sail_salt", "replies_placed"), NOT_THE_GAMES),
+}
+AGENT_RULINGS = {
+    "transcript": BEGINS,
+    **dict.fromkeys(("session_kind", "seated_on", "ident", "first_model_name", "first_door"), SAME),
+    **dict.fromkeys(("stationed_tick", "stationed_after_orders", "stationed_seq"), SAME),
+    **dict.fromkeys(("stationed_after_inputs", "made_after_inputs"), SAME),
+    **dict.fromkeys(("station", "state", "state_words", "deck", "seatings", "door_seqs"), SAID),
+    **dict.fromkeys(("model_name", "door", "door_note", "last_sample_tick"), SAID),
+    **dict.fromkeys(("stand_by_ends_turn", "budget_tokens", "reserve_tokens", "acts"), SAID),
+}
+
+
 def _all_in(theirs: dict[str, Any], ours: dict[str, Any], world: World) -> bool:
     """Whether a save has nothing that this game, saved now, has not: it is of the same tick of the
-    same game, made as another of its stations left. Its orders, its stations' replies and their
-    journals, and the log of every ship in it are the beginning of this game's. (Its stations' acts
-    are of the same things, and end with what each save writes anew: `acts.saved`.) One from before
-    a save kept its logs' ends is not known to be, and is another's."""
-    if any(theirs.get(k) != ours.get(k) for k in ("seed", "scenario", "ship_ref", "end_tick")):
-        return False
+    same game, made as another of its stations left. Everything in it is asked of by its ruling;
+    with one that has none, and one from before a save kept its logs' ends, it is not known."""
+    ships = {str(b.get("id")): b for k in ("hulls", "hull_logs") for b in ours.get(k) or []}
 
-    def begins(a: Any, b: Any) -> bool:
-        return list(b or [])[: len(a or [])] == list(a or [])
+    def ship_in(block: dict[str, Any], mine: dict[str, Any], hull: Any) -> bool:
+        return _log_in(block, hull) and all(
+            is_in(k, v, mine.get(k)) for k, v in block.items() if not _let_go(SAVE_RULINGS, k)
+        )
 
-    if not all(begins(theirs.get(k), ours.get(k)) for k in ("journal", "inputs")):
+    def is_in(key: str, was: Any, now: Any) -> bool:
+        if key in ("hulls", "hull_logs"):
+            return all(
+                ship_in(b, ships.get(str(b["id"]), {}), world.hulls.get(b["id"])) for b in was
+            )
+        if key == "agents":
+            return len(was) <= len(now or []) and all(map(_station_in, was, now or []))
+        if key == "agent_journals":
+            return all(_begins(book, (now or {}).get(name)) for name, book in was.items())
+        return _ruled(SAVE_RULINGS[key], was, now)
+
+    return ship_in(theirs, ours, world.first_hull)
+
+
+def _let_go(rulings: dict[str, str], key: str) -> bool:
+    """Whether a thing's ruling asks nothing more of it; a `KeyError` for one that has none."""
+    return rulings[key] in (BY_THE_LOG, SAID, NOT_THE_GAMES)
+
+
+def _station_in(was: dict[str, Any], now: dict[str, Any]) -> bool:
+    return all(
+        _ruled(AGENT_RULINGS[k], v, now.get(k))
+        for k, v in was.items()
+        if not _let_go(AGENT_RULINGS, k)
+    )
+
+
+def _ruled(how: str, was: Any, now: Any) -> bool:
+    if how == HAS:
+        return all(x in (now or []) for x in was or [])
+    return _begins(was, now) if how == BEGINS else was == now
+
+
+def _begins(was: Any, now: Any) -> bool:
+    return list(now or [])[: len(was or [])] == list(was or [])
+
+
+def _log_in(block: dict[str, Any], hull: Any) -> bool:
+    """Whether a ship's log in a save is the beginning of hers now, by its end; or by its last
+    mark, of one made within a second (`log_checks`)."""
+    end, marks = block.get("log_end"), block.get("log_marks") or []
+    if isinstance(end, dict):
+        lines, digest = int(end["lines"]), str(end["digest"])
+    elif marks:
+        lines, digest = int(marks[-1][0]), str(marks[-1][2])
+    else:
         return False
-    now = dict(_log_blocks(ours))
-    for hid, block in _log_blocks(theirs):
-        hull = world.first_hull if not hid else world.hulls.get(hid)
-        end, marks = block.get("log_end"), block.get("log_marks") or []
-        if isinstance(end, dict):
-            lines, digest = int(end["lines"]), str(end["digest"])
-        elif marks:  # one made within a second (`log_checks`)
-            lines, digest = int(marks[-1][0]), str(marks[-1][2])
-        else:
-            return False
-        if hull is None or len(hull.log) < lines or not hull.log.digest(lines).startswith(digest):
-            return False
-        mine = now.get(hid, {})
-        books, held = block.get("agent_journals") or {}, mine.get("agent_journals") or {}
-        if not all(begins(book, held.get(name)) for name, book in books.items()):
-            return False
-        told = [[a.get("transcript") or [] for a in b.get("agents") or []] for b in (block, mine)]
-        if len(told[0]) > len(told[1]) or not all(map(begins, *told)):
-            return False
-    return True
+    return hull is not None and len(hull.log) >= lines and hull.log.digest(lines).startswith(digest)
 
 
 def save_to_file(
