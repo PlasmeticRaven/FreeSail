@@ -117,6 +117,9 @@ OBSERVER_HEIGHT_OF_EYE_M = 2.0
 # A boat's lookout (package 82, item 4; the design's §5.3): a man standing in her, his eye
 # this much over her gunwale (`deck_height_m`); nobody goes up a boat's mast.
 BOAT_EYE_OVER_GUNWALE_M = 1.7
+# A lookout whose ship's file names what he stands on (package 135): his eye this much over it,
+# as on her deck (`client/shipgl.js`'s quarterdeck).
+EYE_OVER_HIS_FEET_M = 1.65
 
 # A feature lost and found again within this many minutes is not hailed again
 # (judgement: a headland flickering at the edge of the haze is not a line a minute).
@@ -220,11 +223,28 @@ def height_of_eye(ship: Any) -> float:
 
 def masthead(ship: Any) -> tuple[float, str]:
     """The lookout's own place: the height of his eye above the water, and the lower mast he is
-    on ("" in a boat and without a rig). At the topmast head: the deck's height above the water plus
-    the lower mast and the topmast of the tallest chain standing (a topmast sent down or
-    carried away brings him to the lower masthead); the default without a rig. The one place the
-    height is worked out: the lookout's sightings and the view from the masthead read it (package
-    135)."""
+    on ("" in a boat and without a rig). Where her file names what he stands on (`lookout_m`, one
+    mast's), there, while that mast stands; else at the topmast head (`rig_head`). The one place the
+    height is worked out: the lookout's sightings, the look-outs of the game's other ships and the
+    view from the masthead read it (package 135)."""
+    spars = getattr(ship, "spars", None) or {}
+    hull = getattr(ship, "hull", None)
+    for filed in getattr(getattr(ship, "spec", None), "spars", None) or ():
+        spar = spars.get(filed.id) if filed.lookout_m is not None else None
+        if spar is None or hull is None:
+            continue
+        chain = ship.spar_chain(spar)
+        if not any(p.wrecked or p.sent_down for p in chain):
+            eye = float(hull.spec.deck_height_m) + filed.lookout_m + EYE_OVER_HIS_FEET_M
+            return round(eye, 2), next((p.id for p in chain if p.cls == "mast"), "")
+    return rig_head(ship)
+
+
+def rig_head(ship: Any) -> tuple[float, str]:
+    """The head of her rig above the water, and its lower mast: the deck's height above the water
+    plus the lower mast and the topmast of the tallest chain standing (a topmast sent down or
+    carried away brings it to the lower masthead); the default without a rig. How tall she is seen
+    from afar (`ships.rig_height_m`), and the lookout's eye where her file names no place."""
     spars = getattr(ship, "spars", None)
     hull = getattr(ship, "hull", None)
     if not spars or hull is None:

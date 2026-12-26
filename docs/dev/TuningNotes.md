@@ -50777,3 +50777,49 @@ out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six z
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
+
+## Package 135: where each ship's lookout stands (carried fault 356, 26 December 2026)
+
+A ship's file may name what her lookout stands on, `lookout_m` on one mast, metres above the deck.
+The eye is 1.65 m over it. Without the key, or with that mast gone, the eye is at the topmast head
+as before (`lookout.masthead`, `lookout.rig_head`). Fourteen files have it, by the owner's "Yes, all
+ten" (V-g66) and "Yes, four go up" (V-g68); the sources are in `docs/design/Table-Lookouts.md`.
+
+| Ship | The lookout's eye above the water, old | New |
+|---|---|---|
+| three-decker | 49.99 m | 59.54 |
+| seventy-four | 43.76 | 52.31 |
+| sixty-four | 40.22 | 47.97 |
+| razee | 38.69 | 46.44 |
+| the two schooners | 29.0 | 19.68 |
+| lugger | 24.9 | 19.8 |
+| cutter | 22.6 | 18.65 |
+| hermaphrodite brig | 29.95, on the main mast | 26.24, on the fore |
+| the two tartanes | 17.29 | 10.5 |
+| smack | 14.85 | 12.5 |
+| the two xebecs | 18.53 | 18.24 |
+
+**What does not move:** how far off a ship is seen and the measure of her length in a fight
+(`ships.rig_height_m`), which had been one figure with the eye. The game's own ships look out from
+the new place too (`Vessel.eye_m`).
+
+**Seven pinned days move, all the topsail schooner's.** The height of the eye is written beside each
+sighting, and the day's digest has it in it. With the new heights everywhere and the old figure in
+that one record, all seven give their old digests: no sighting comes later on any of them.
+
+| The day | Old | New |
+|---|---|---|
+| truth 77, the merchant half; the merchant passage at seed 7 | `df9e0d2e3f011897` | `01773d235488be99` |
+| truth 78, the fake captain's passage | `9ab5c2beb3aca2a3` | `804f7e6a90da350e` |
+| the schooner on an intent alone at seed 7 | `22afe7363d153f4c` | `a49527a213ef77e4` |
+| the schooner with her octant, the log every two hours | `3180be129f92d576` | `7f98014aae32a359` |
+| the merchant hauls off from a privateer | `71086bd222bea759` | `ffa9bd03f95016fa` |
+| in thick weather the merchant runs for the road | `4603ff694a4b1e21` | `721994a9550babff` |
+
+**An older save keeps its own lookout.** `pre-100-step-2-letter-in-hand` opens from its checkpoint to
+its old digests, the eye at 29.0 m. Its journal alone, replayed, is sailed by today's file: the
+digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, and
+`tests/test_letters.py` holds the two logs to the same lines, moments and words.
+
+**Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
+beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.

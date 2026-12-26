@@ -3220,7 +3220,10 @@ GATE_5B_SCHOONER_DIGEST = (
     # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
     # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
     # 2afa27d0cdd789c5 on step 9
-    "3180be129f92d576"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 3180be129f92d576
+    "7f98014aae32a359"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4650,7 +4653,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # df9e0d2e3f011897
+    "01773d235488be99"
 )
 
 
@@ -5230,7 +5236,10 @@ GATE_6A_INTENT_DIGEST = (
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
     # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
-    "22afe7363d153f4c"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 22afe7363d153f4c
+    "a49527a213ef77e4"
 )
 
 
@@ -5539,7 +5548,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 9ab5c2beb3aca2a3
+    "804f7e6a90da350e"
 )
 
 

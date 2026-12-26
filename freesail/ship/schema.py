@@ -687,12 +687,16 @@ class SparSpec:
     heave_to_aback: bool | None = None
     # Package 135 (the deck view's places): a lower mast's top, where she has one.
     top: TopSpec | None = None
+    # Package 135 (carried fault 356): the height above the deck of what the lookout stands on,
+    # on the one mast whose file names it; none, the topmast head (`lookout.masthead`).
+    lookout_m: float | None = None
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, `heave_to_aback` (package 75) and `top` (package 135)
-        only where the file gives them, so that a spar without them is pickled as before."""
+        """Its state for the checkpoint, `heave_to_aback` (package 75), `top` and `lookout_m`
+        (package 135) only where the file gives them, so that a spar without them is pickled as
+        before."""
         state = dict(self.__dict__)
-        for key in ("heave_to_aback", "top"):
+        for key in ("heave_to_aback", "top", "lookout_m"):
             if state.get(key) is None:
                 state.pop(key, None)
         return state
@@ -2450,6 +2454,7 @@ def _parse_spar(s: Any, i: int, source: str) -> SparSpec:
         horse_m=_num(s, "horse_m", where, source, required=False),
         heave_to_aback=_heave_to_aback(s, where, source),
         top=_top(s, where, source),
+        lookout_m=_num(s, "lookout_m", where, source, required=False),
     )
 
 
@@ -2547,6 +2552,34 @@ def _check_top(s: SparSpec, spars: list[SparSpec], src: str) -> None:
             f"{src}: spar '{s.id}' has a top {top.breadth_m:g} m broad and {top.length_m:g} long; "
             "it is broader athwart than it is long, and neither is nothing."
         )
+
+
+def _check_lookout(spec: ShipSpec, src: str) -> None:
+    """The lookout stands on one mast at most, above its foot and no higher than its head
+    (package 135)."""
+    named = [s for s in spec.spars if s.lookout_m is not None]
+    if len(named) > 1:
+        raise ShipFileError(
+            f"{src}: spar '{named[1].id}' has a 'lookout_m' as well as '{named[0].id}'; the "
+            "lookout has one place."
+        )
+    spars = {s.id: s for s in spec.spars}
+    for s in named:
+        if s.cls not in ("mast", "topmast", "topgallant_mast"):
+            raise ShipFileError(
+                f"{src}: spar '{s.id}' is a {s.cls.replace('_', ' ')}; only a mast takes "
+                "'lookout_m', the height above the deck of what the lookout stands on."
+            )
+        foot, below = 0.0, spars.get(s.steps_on or "")
+        while below is not None:
+            foot += below.height_m or 0.0
+            below = spars.get(below.steps_on or "")
+        head = foot + (s.height_m or 0.0)
+        if not foot < s.lookout_m <= head + 0.005:
+            raise ShipFileError(
+                f"{src}: spar '{s.id}' has lookout_m = {s.lookout_m:g}; what the lookout stands on "
+                f"is on that mast, between {foot:g} and {head:g} m above the deck."
+            )
 
 
 def _top(s: dict, where: str, source: str) -> TopSpec | None:
@@ -2837,6 +2870,7 @@ def validate(spec: ShipSpec) -> None:
                 raise ShipFileError(f"{src}: spar '{s.id}' stands on itself through {path}.")
             chain.append(cur.id)
             cur = spars.get(cur.parent) if cur.parent else None
+    _check_lookout(spec, src)  # after the chains, which it climbs down
     # the mast laid aback to heave to (package 75): one at most
     aback = [s.id for s in spec.spars if s.heave_to_aback]
     if len(aback) > 1:

@@ -239,12 +239,13 @@ spars:
   steps_on: main.mast
   height_m: 13.6
   rating_kn: 333.2
-# main topgallant mast 29 ft 3 in with its royal pole, one stick (Steel p. 49: no royal masts in the 64's column): its height the listed length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16, OCR l. 2934-2942, and p. 42, OCR l. 4701-4702, read as Bel §4.2 reads them, judgement; the owner, 2026-10-29: Indf §17). Stage A read a common pole of seven-eighteenths within the listed length. Provisional (truth 9), see gen_ships.py. Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
+# main topgallant mast 29 ft 3 in with its royal pole, one stick (Steel p. 49: no royal masts in the 64's column): its height the listed length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16, OCR l. 2934-2942, and p. 42, OCR l. 4701-4702, read as Bel §4.2 reads them, judgement; the owner, 2026-10-29: Indf §17). Stage A read a common pole of seven-eighteenths within the listed length. Provisional (truth 9), see gen_ships.py. Her lookout stands at where the royal pole begins, on the eyes of the topgallant rigging (Hall, Fragments of Voyages and Travels, 1840 edition, p. 60: the Leander, 50, 24 February 1805). Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
 - id: main.topgallant_mast
   class: topgallant_mast
   steps_on: main.topmast
   height_m: 6.1
   rating_kn: 39.7
+  lookout_m: 43.1
 # main royal pole, the topgallant mast's own long pole-head (Steel 1794 vol. I p. 16, OCR l. 2934-2942, and p. 42, OCR l. 4701-4702; Bel §4.2), filed as a royal mast stepped on it as the frigate-36 files hers, so that the royal yard has its own spar (Indf §4.1). Provisional (truth 9), see gen_ships.py. Rating: main.royal in 20 kn.
 - id: main.royal_mast
   class: royal_mast

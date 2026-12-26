@@ -166,8 +166,7 @@ frigate put the lookout at the topmast head, and the higher places fit the climb
   `lugger-roscoff` and `smack-falmouth`.
 - **Seven more name a cutter or a schooner among the other ships:** `convoy-six`, `encounter`,
   `merchant-brig`, `merchant-ship`, `naval-cruise`, `squadron`, `tender`.
-- **Seven pinned days move,** listed below, by the figure they record and nothing else. No height
-  is written yet.
+- **Seven pinned days move,** by the figure they record and nothing else.
 
 ## What a player would notice
 
@@ -189,33 +188,9 @@ lower heights the lowest-rigged ship is still over the horizon at 14.
 
 ## The pinned days that move
 
-**Being tried again:** with the schooners' crosstrees where they are and the four that go up. What
-follows is the first trial, with the schooners at 18.5 m; their new digests will be others.
-
-The ten figures were tried on a copy, never committed, over the 3,443 tests that sail one of the
-ten hulls or read a lookout's height. **Every day that moves is the topsail schooner's,** her eye
-18.5 m for 29.0. The cutter's, the smack's, the lugger's, the tartanes' and the xebecs' days are
-the same to the last line.
-
-| The day | Its log's digest, old | New |
-|---|---|---|
-| truth 77, the merchant half: the passage from Falmouth to Brest | df9e0d2e3f011897 | 1edf29d6e3a20eea |
-| the merchant passage at seed 7, its own constants | the same day | the same |
-| truth 78: the fake captain commands that passage | 9ab5c2beb3aca2a3 | 4467d8a4be167100 |
-| the merchant hauls off from a privateer and waits in the road | 71086bd222bea759 | 0bb23d30df7536eb |
-| in thick weather near the land the merchant runs for the road | 4603ff694a4b1e21 | 52de7a4b87e05d48 |
-| the schooner on an intent alone at seed 7 | 22afe7363d153f4c | 365637e2ca38510c |
-| the schooner with her octant, the log every two hours | 3180be129f92d576 | 1b24525ac789c6e2 |
-
-- **What is different, in words: nothing is sighted later in any of the seven.** Each sighting
-  records the height of the eye beside it, 18.5 for 29.0, and that figure is in the digest. With
-  the old figure in that one record and the new height everywhere else, all of them give their old
-  digests. The passage was also laid side by side: the same 3,157 lines, at the same moments, in
-  the same words.
-- **One more pin is the height itself,** in `tests/test_lookout.py`: it moves by design.
-- **Not tried:** truth 7-779's second half and a hull laid up at her anchor, two very long days.
-- **One failed on both trees,** truth 7-159, a floor on the pace that this machine is too slow
-  for.
+The fourteen are built, by a key of each ship's own file, `lookout_m`. **Every day that moves is the
+topsail schooner's,** seven of them, and by the height written beside each sighting alone: nothing is
+sighted later. They are listed old beside new in `docs/dev/TuningNotes.md`.
 
 ## The owner's answer
 

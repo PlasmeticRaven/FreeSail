@@ -4,8 +4,8 @@
   its picture, and nobody where the ship is not seen from it.
 - **A place she has not got is refused in words that name what she has:** no tops on the ships whose
   files give them none.
-- **The masthead is the lookout's own place,** one height worked out in one place, and no ship's
-  height changed by it.
+- **The masthead is the lookout's own place,** one height worked out in one place: what her file
+  says is there to stand on, and the topmast head where it says nothing (carried fault 356).
 - **The tops stand in the files** between their lower yards and their caps, on the twelve ships that
   have them.
 - **The eye** (`ShipGL.placeEye`, run in Node on every ship as she sails under plain sail): on deck
@@ -19,22 +19,26 @@ from __future__ import annotations
 import copy
 import json
 import math
+import pickle
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 
+from freesail import units
 from freesail.agents.agent import LOOKOUT
 from freesail.api import queries
 from freesail.ship.graph import Ship
 from freesail.ship.loader import load_ship, load_spec, ship_from_dict
 from freesail.ship.schema import ShipFileError
 from freesail.world import stands
-from freesail.world.lookout import height_of_eye, masthead
+from freesail.world.geo import Position, destination, horizon_nm
+from freesail.world.lookout import height_of_eye, masthead, rig_head
 from freesail.world.places import has_tops
-from freesail.world.ships import rig_height_m
+from freesail.world.ships import Vessel, eye_height_m, rig_height_m
 from tests.test_orders_places import world_at
 from tests.test_rig_classing import _rig
 
@@ -59,9 +63,9 @@ TOPS = {
     "three-decker": ("fore", "main", "mizzen"),
     "topsail-schooner": ("fore",),
 }
-# Each ship's lookout above the water as it was before the masthead was a place (76163b37), to the
-# last figure, and the mast he is on
-HEIGHTS = {
+# The head of each ship's rig above the water, to the last figure, and its mast: how tall she is
+# seen from afar, and until carried fault 356 her lookout's eye too (76163b37)
+RIG = {
     "bilander": (18.26, "main.mast"),
     "boat-cutter-23": (2.03, ""),
     "boat-cutter-28": (2.08, ""),
@@ -89,6 +93,30 @@ HEIGHTS = {
     "topsail-schooner": (29.0, "main.mast"),
     "xebec": (18.53, "main.mast"),
 }
+# The lookouts who stand somewhere else (docs/design/Table-Lookouts.md): the ten who came down to
+# what a person can stand on, and the four who went up (the owner, V-g66 and V-g68)
+MOVED = {
+    "coastguard-tartane": (10.5, "main.mast"),
+    "cutter": (18.65, "main.mast"),
+    "hermaphrodite-brig": (26.24, "fore.mast"),
+    "lugger": (19.8, "main.mast"),
+    "merchant-xebec": (18.24, "main.mast"),
+    "privateer-schooner": (19.68, "main.mast"),
+    "smack": (12.5, "main.mast"),
+    "tartane": (10.5, "main.mast"),
+    "topsail-schooner": (19.68, "main.mast"),
+    "xebec": (18.24, "main.mast"),
+    # one mast up
+    "razee-44": (46.44, "main.mast"),
+    "seventy-four": (52.31, "main.mast"),
+    "sixty-four": (47.97, "main.mast"),
+    "three-decker": (59.54, "main.mast"),
+}
+HEIGHTS = RIG | MOVED
+# the spar he stands on where it is not the main lower mast
+WHERE = {"hermaphrodite-brig": "fore.topmast"} | dict.fromkeys(
+    ("razee-44", "seventy-four", "sixty-four", "three-decker"), "main.topgallant_mast"
+)
 
 
 def _stand(w) -> dict | None:
@@ -161,12 +189,33 @@ def test_a_ship_with_no_tops_refuses_them_and_says_what_she_has(ship):
     assert "the tops" in world_at().submit("the places").text
 
 
-def test_the_masthead_is_the_lookouts_place_and_no_ships_height_moved():
-    assert sorted(HEIGHTS) == FILES
+def test_the_masthead_is_the_lookouts_place_and_her_rig_is_as_tall_as_it_was():
+    """Old: one figure for both, the topmast head's; ten lookouts stood on a bare pole."""
+    assert sorted(HEIGHTS) == FILES and len(MOVED) == 14
     for name, (eye, mast) in HEIGHTS.items():
-        ship = load_ship(SHIPS / f"{name}.yaml")
+        file = str(SHIPS / f"{name}.yaml")
+        ship = load_ship(file)
         assert masthead(ship) == (eye, mast), name
-        assert height_of_eye(ship) == eye == rig_height_m(str(SHIPS / f"{name}.yaml")), name
+        assert height_of_eye(ship) == eye == eye_height_m(file), name
+        assert rig_head(ship) == RIG[name] and rig_height_m(file) == RIG[name][0], name
+        assert [s.id for s in ship.spec.spars if s.lookout_m is not None] == (
+            [] if name not in MOVED else [WHERE.get(name, "main.mast")]
+        ), name
+
+
+def test_he_is_a_mans_height_above_what_he_stands_on():
+    """The four who went up are at the head of the topgallant mast, where the royal pole begins; the
+    schooners' at the hounds of the main mast, over the gaff's jaws and under the cap."""
+    for name in MOVED:
+        spec = load_spec(SHIPS / f"{name}.yaml")
+        spars = {s.id: s for s in spec.spars}
+        at = next(s for s in spec.spars if s.lookout_m is not None)
+        assert HEIGHTS[name][0] == pytest.approx(spec.hull.deck_height_m + at.lookout_m + 1.65)
+        if at.cls == "topgallant_mast":
+            up = sum(spars[f"main.{m}"].height_m for m in ("mast", "topmast", "topgallant_mast"))
+            assert at.lookout_m == pytest.approx(up), name
+        if "schooner" in name:
+            assert spars["main.gaff"].height_m < at.lookout_m < spars["main.mast"].height_m
 
 
 def test_the_masthead_goes_down_with_the_topmast():
@@ -174,6 +223,71 @@ def test_the_masthead_goes_down_with_the_topmast():
     ship.spars["main.topmast"].sent_down = True
     eye, mast = masthead(ship)
     assert mast == "fore.mast" and 30.0 < eye < 35.9
+
+
+def test_with_the_topgallant_masts_on_deck_the_seventy_fours_lookout_is_at_the_topmast_head():
+    ship = Ship(load_spec(SHIPS / "seventy-four.yaml"))
+    ship.spars["main.topgallant_mast"].sent_down = True
+    assert masthead(ship) == RIG["seventy-four"]
+    ship.spars["main.topgallant_mast"].sent_down = False
+    ship.spars["main.topmast"].wrecked = True  # and all that stood on it
+    assert masthead(ship)[1] == "fore.mast"
+    # the cutter's is on her lower cap, and stays there when her topmast is struck
+    cutter = Ship(load_spec(SHIPS / "cutter.yaml"))
+    cutter.spars["main.topmast"].sent_down = True
+    assert masthead(cutter) == HEIGHTS["cutter"] and rig_head(cutter)[0] < RIG["cutter"][0]
+
+
+def test_the_games_own_ships_look_out_from_the_same_place_and_are_seen_as_far():
+    """Another ship has a sail in sight as far as her own lookout's eye and its rig reach over
+    the earth's curve: old, her topmast head, 1.3 miles nearer from the seventy-four and 2 miles
+    farther from the schooner. How far off she herself is seen is as it was."""
+    w = world_at()
+    w.conditions = SimpleNamespace(visibility_nm=60.0)  # the curve alone, and no haze
+    here = Position(49.0, -6.5)
+    brig = Vessel("b", "B", "a brig", str(SHIPS / "brig.yaml"), "france", here)
+    for name in ("seventy-four", "topsail-schooner"):
+        v = Vessel("v", "V", name, str(SHIPS / f"{name}.yaml"), "britain", here)
+        assert (v.eye_m, v.height_m) == (HEIGHTS[name][0], RIG[name][0])
+        w.vessels.vessels[:] = [v, brig]
+        reach = horizon_nm(HEIGHTS[name][0], RIG["brig"][0])
+        assert abs(reach - horizon_nm(RIG[name][0], RIG["brig"][0])) > 1.2
+        for off, seen in ((reach - 0.1, True), (reach + 0.1, False)):
+            brig.position = destination(here, 0.0, off * units.NAUTICAL_MILE)
+            got = [s["id"] for s in w.vessels.strangers_of(w, v, set())]
+            assert ("b" in got) is seen, (name, off)
+        v.height_override_m = 6.0  # a height a port or a scenario gives is both
+        assert v.eye_m == v.height_m == 6.0
+
+
+def test_a_ship_saved_before_her_file_named_his_place_keeps_the_topmast_head():
+    ship = load_ship(SHIPS / "topsail-schooner.yaml")
+    for s in ship.spec.spars:
+        s.__dict__.pop("lookout_m")
+    old = pickle.loads(pickle.dumps(ship))
+    assert masthead(old) == RIG["topsail-schooner"]
+
+
+@pytest.mark.parametrize(
+    "part, height, message",
+    [
+        ("main.mast", "high", "lookout_m"),
+        ("fore.yard", 5.0, "is a yard; only a mast takes 'lookout_m'"),
+        ("main.mast", 23.0, "between 0 and 22 m above the deck"),
+        ("main.mast", 0.0, "between 0 and 22 m above the deck"),
+    ],
+)
+def test_a_lookouts_place_is_refused_in_words_where_he_cannot_stand(part, height, message):
+    with pytest.raises(ShipFileError) as e:
+        ship_from_dict(_rig(part, lookout_m=height), "bad.yaml")
+    assert message in str(e.value)
+
+
+def test_she_has_one_lookouts_place():
+    doc = yaml.safe_load((SHIPS / "cutter.yaml").read_text(encoding="utf-8"))
+    next(s for s in doc["spars"] if s["id"] == "main.topmast")["lookout_m"] = 18.0
+    with pytest.raises(ShipFileError, match="the lookout has one place"):
+        ship_from_dict(doc, "bad.yaml")
 
 
 # -- the tops in the files ------------------------------------------------------------------

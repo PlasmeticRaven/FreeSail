@@ -1113,6 +1113,38 @@ def from_steel_table(rows, *, length_ratio, beam_ratio):
     return parts, {"breadth_line_m": "stand-in", "sections_m": "stand-in"}
 
 
+# What each ship's lookout stands on where it is not the main topmast head (package 135, carried
+# fault 356; docs/design/Table-Lookouts.md, which has the sources whole): the mast, how far it is
+# above the deck in metres (None, that mast's own head), and the words. Read by `Builder.dump`
+# alone, by the file's name. The ten below today's masthead by the owner's "Yes, all ten" (V-g66),
+# the four above it by "Yes, four go up" (V-g68).
+_ROYAL_MASTS_HEEL = (
+    "where the royal pole begins, on the eyes of the topgallant rigging (Hall, Fragments of "
+    "Voyages and Travels, 1840 edition, p. 60: the Leander, 50, 24 February 1805)"
+)
+_SCHOONERS_CROSSTREES = (
+    "the main crosstrees, at the hounds, 8.4 ft below the cap (Cobb 1841 p. 91, of a like mast)"
+)
+_GREAT_YARDS_SLINGS = "the great yard's slings, at the hounds (judgement)"
+_XEBECS_YARD = "the main yard's slings (judgement; Falconer 1780, YARD)"
+LOOKOUTS = {
+    "three-decker": ("main.topgallant_mast", None, _ROYAL_MASTS_HEEL + "; judgement for her class"),
+    "seventy-four": ("main.topgallant_mast", None, _ROYAL_MASTS_HEEL),
+    "sixty-four": ("main.topgallant_mast", None, _ROYAL_MASTS_HEEL),
+    "razee-44": ("main.topgallant_mast", None, _ROYAL_MASTS_HEEL),
+    "topsail-schooner": ("main.mast", 17.13, _SCHOONERS_CROSSTREES),
+    "privateer-schooner": ("main.mast", 17.13, _SCHOONERS_CROSSTREES),
+    "tartane": ("main.mast", 8.31, _GREAT_YARDS_SLINGS),
+    "coastguard-tartane": ("main.mast", 8.31, _GREAT_YARDS_SLINGS),
+    "lugger": ("main.mast", 17.15, "so that the eye is level with the lower masthead (judgement)"),
+    "cutter": ("main.mast", None, "the crosstrees, on the lower cap (Fincham 1843; Steel 1794)"),
+    "hermaphrodite-brig": ("fore.topmast", 23.43, "the fore topmast crosstrees (her own plan)"),
+    "smack": ("main.mast", 10.1, "the hounds, where her shrouds end (judgement)"),
+    "xebec": ("main.mast", 15.95, _XEBECS_YARD),
+    "merchant-xebec": ("main.mast", 15.95, _XEBECS_YARD),
+}
+
+
 class Builder:
     def __init__(self, name, rig, era_notes, hull, hull_notes=None):
         self.doc = {
@@ -1584,7 +1616,24 @@ class Builder:
             out[key] = d
         self.doc["ship"]["descriptions"] = out
 
+    def lookout(self, stem):
+        """What her lookout stands on (package 135), on the mast `LOOKOUTS` gives her; the note
+        follows the mast's own. A ship not in the table has her lookout at the topmast head."""
+        if stem not in LOOKOUTS:
+            return
+        mast, height_m, words = LOOKOUTS[stem]
+        spars = {s["id"]: s for s in self.doc["spars"]}
+        spar = spars[mast]
+        if height_m is None:
+            height_m = spar["height_m"]
+            while spar.get("steps_on"):
+                spar = spars[spar["steps_on"]]
+                height_m += spar["height_m"]
+        spars[mast]["lookout_m"] = round(height_m, 2)
+        self.notes[mast] = f"{self.notes[mast]} Her lookout stands at {words}."
+
     def dump(self, path, header):
+        self.lookout(os.path.splitext(os.path.basename(path))[0])
         self.whole_ship_groups()
         self.rate_spars()
         text = yaml.safe_dump(self.doc, sort_keys=False, allow_unicode=True, width=100)
