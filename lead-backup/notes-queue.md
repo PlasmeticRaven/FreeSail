@@ -4588,3 +4588,8 @@ Nudge 785 pushed (14c102839). NEXT NUDGE 786. NEXT FAULT 488.
 PLAYER A DONE (10:05): reader/STANDARD-CASES-A.md on claude/reader-standard-cases-a @ e50cb1d. 3 of 10 worked (1 at prompt, 14, 17); 7 broke (1/15/16 seated captain in boat; 2 visit; 3 officer across; 4 visitor received; 5 person moved for good; 6 two boats). Mend-first list in StandardCases.md. Sent to 151 at 10:11 as ITS LIST (few blocks, not ten mends). Ships asked (nudge 785) about (8) consort drifting out of the road.
 OWNER DESIGN DISCUSSION (10:02, 'no need to note this down yet'): general behaviour from basic building blocks with simple rules, not hard-coded cases. I agreed; proposed blocks (person, place, vessel, command as a rule, custody, seat); asked whether that list matches. NOT RECORDED in docs by the owner's wish. AWAIT the owner's reply.
 View's builder (10:06 via ships): 8d12cb74 one run left; schooners' lookout 19.7 m not 18.5 (owner told by ships); pinned-days trial of 14 ships starts after; list to me first.
+== 26 Dec 10:14 UTC ==
+Nudge 786 pushed (89212f108): ships session takes item (8) (Raven never anchored in tender), by what the scenario SAYS, inference fallback only; tender.yaml two words after stage 5. NEXT NUDGE 787. NEXT FAULT 488.
+Trigger to 151 FIRED 10:10 (player A's list as its work, few blocks not ten mends).
+Run 340 (stage 5b on trial-10): browser plans green, all shards + lint QUEUED at 10:13. Local early-warning log at 26%, no failure yet.
+Owner told player A's results at 10:15. Check-in armed 10:25 (trig_01RkswwxM5xqekHLkZkVH5st).
