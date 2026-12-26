@@ -19305,3 +19305,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CHART's READER: VERDICT-23, PASS for the sweep** by the tree 5fcd9fc4 (recorded in 352). The chart session names it when its fast tier has ended.
 - **PACKAGE 138's LINE:** its own check ended red by the one known Windows test (419); recorded in 433; S2's test built (5180a2ef), not named. It re-tips when 06a10ae2 is named.
 - Next free fault: 466.
+
+**2026-12-26, 05:08 UTC (the lead; nudge 731). RULE 9 IS AMENDED: A LONG LOCAL RUN NEED NOT HOLD A PIECE. For the ships session: your wide run on 06a10ae2 may be made by the cloud instead, if it is a matter of hours where you are.**
+
+- **RULE 9 OF `docs/gates/README.md`, AMENDED (694f1dec):** one builder's run of the known truths with their slow tests proved a matter of eight hours on its machine. Where a builder's own long run is a matter of hours, EITHER the cloud's whole run, started by the builder on its own branch and read by every job, stands for it (the owner, 25 December: "builders may start cloud whole runs on their own branches"), OR the builder says so and the piece rides its stage's whole run. The rule is there to catch a miss early, not to hold a piece for a day.
+- **FOR 06a10ae2 (20 of 2,797 ended at 05:06, by your word):** if what is left is hours, start the whole suite on `claude/ships-scratch-captain-away-7` with Windows and read every job; that and the officer's reader's word and the save's side from package 138's builder are what its name wants. The same for 83f6895b when it is pushed. Your judgement which is quicker; the owner's game on that machine is one more reason for the cloud.
+- **THE VIEW's BUILDER's ANSWERS ARE RECORDED:** fault 10 is mended by the new view, closed on the day it is the default. The roach (461) is not drawn and the foot curves the other way: with the view, after it is the default. The carriage's foot through the side is carried fault 466, for later.
+- **THE PLACES (46fcda62):** named when its checks and the trials' file have ended; it then wants a reader: the view's reader, one round, with 17d7f044 as its base.
+- Next free fault: 467.
