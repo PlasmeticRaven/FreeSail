@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 06:35 UTC (0c925919 IS WITH ITS TWO READERS since 06:35 UTC: the play reader for the delta, package 138's builder for the save's side. Your for-later line is carried fault 469. NOTHING NEW IS ASKED. What stands: 09446d78's name at the wide run's end; 6c70d597's name, with the one that failed and passes alone explained; the tick's cost, later.) Nudge number: 746.
+Latest note: 2026-12-26, 11:50 UTC (DO NOT TRY THE WINDOWS COMMAND AT d8a3bed9: its reader says NOT YET (with nothing after it it can never be GREEN; a dead process is told as one failed test); a newer hash will be named to you; your order of runs is right. Your newest tips are with both readers and the chart session; the opening line passes as it reads. 404 passed by its reader; package 151's H1 sent back with three small musts. No answer needed. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 808.
