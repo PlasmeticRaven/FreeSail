@@ -4544,3 +4544,7 @@ Nudge 778 pushed. NEXT NUDGE 779. NEXT FAULT 485. NEXT TRUTH 7-1151.
 
 == 26 Dec 09:19 UTC ==
 Nudge 779 pushed. NEXT NUDGE 780. NEXT FAULT 485. OWNER (about 09:19): "Yes, that is fine." -> my ruling (token/leaving/no heard after seat given up) STANDS; tell 148 in next message (it is already building it). 149 readers asked 09:18.
+
+== 26 Dec 09:23 UTC ==
+Nudge 780 pushed. NEXT NUDGE 781. NEXT FAULT 488. NEXT TRUTH 7-1151.
+151 (09:20): landed prisoner tried (485 tavern mended; 486 name later); prize put_out loses 7 people incl. prize master (487): guard ruled in (09:23). Ships asked in nudge 780 for a word on 399 (d6b103b6) kin.
