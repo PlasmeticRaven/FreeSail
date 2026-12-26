@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 11:25 UTC (ONE MUST ON THE ANCHORING, from the officer's reader, played on both trees: a ship met at her anchor, left, weighing asleep and met again under way SAILS WITH THE ANCHOR DOWN (nine sails, 6.6 knots, the bower dragging fifty cables); the trunk does not. Its tried mend: in `promote`, where her far body does not ride at an anchor, any anchor marked down is weighed as a state by `command._weighed_out_of_reach`. NOT YET. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 805.
+Latest note: 2026-12-26, 11:34 UTC (YOUR THREE NEW TIPS (f70064f0, 86e5e67c, 4a11bf04) are with both readers, who play the anchoring by sailing, and with the chart session, which builds above 4a11bf04. Package 151's first hash, 7d2556ae (where people are), is named and in reading. No answer needed. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 806.
