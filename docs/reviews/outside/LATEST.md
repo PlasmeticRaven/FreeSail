@@ -1,5 +1,9 @@
 # Latest report
 
+**Report 8** · 26 December 2026 · [Windows launcher, both revisions](2026-12-26-windows-launcher.md)
+
+**Please hold the sharing assurance.** The [isolated Windows check](windows_checks.py) recovers a synthetic profile name from the short result. The fast tier is in progress at four workers.
+
 **Report 7** · 26 December 2026 · [Two bodies, the standard journeys and the Windows signal](2026-12-26-two-bodies.md)
 
 [Three failing checks](hull_checks.py) on both revisions. A brig fills away without orders, sets a blown-out sail and keeps reefs under plain sail.
