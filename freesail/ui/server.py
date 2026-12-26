@@ -126,6 +126,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -169,6 +170,7 @@ from freesail.ui.console import (
     eased_words,
     give_director_brief,
     give_director_word,
+    lay_the_starts_crewed,
     live_world_order,
     loaded_words,
     player_seat_for,
@@ -717,7 +719,9 @@ class Driver(FaultKeeper):
             # order takes a sail's name (`door_order`)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            given, guess = sail_keys.door_order(self.world, text, actor)
+            given, guess = text, None
+            if not (active and glass_from_below(self.world, seat.station.name, text)):
+                given, guess = sail_keys.door_order(self.world, text, actor)
             if guess is not None:
                 # in the game's own words, actor and data, then the snapshot, as its refusal
                 told = sail_keys.refused(self.world, text, guess, actor)
@@ -882,13 +886,15 @@ class Driver(FaultKeeper):
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p = replay_mod.save_to_file(self.world, target)
+            p, alone = replay_mod.save_and_say(self.world, target)
         except OSError as e:
+            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}: {e.strerror or e}.",
-                data={"path": path},
+                f"Could not write {shown_place(target)}.",
+                # why, beside the line and not in it (below)
+                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -897,7 +903,10 @@ class Driver(FaultKeeper):
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
-            data={"path": str(p), "tick": self.world.clock.tick},
+            # what the page adds to the line for the player: the line itself is in the ship's
+            # log, and wakes the stations aboard
+            data={"path": str(p), "tick": self.world.clock.tick}
+            | ({"alone": alone} if alone else {}),
         )
         self._mark_kept("saved")
         return said
@@ -2035,6 +2044,7 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
         begin(world, scenario_file)
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
+    lay_the_starts_crewed(world, args)
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)

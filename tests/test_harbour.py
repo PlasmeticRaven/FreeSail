@@ -1201,11 +1201,10 @@ def test_fault_443_a_ship_with_a_station_held_is_kept_in_full_by_the_starts_choi
     assert not begun(load=Path(saved.data["path"]).name)
 
 
-def test_fault_444_what_the_start_gives_a_new_game_is_in_its_save(port, client):
-    """The cap, the range and the choice of 443, of the form or the settings. OLD: laid on the
-    World alone; a replay by the orders or the acts was played at three within four miles. NEW:
-    in the game's own scenario record, over the file's, and every road of a load has them. On a
-    save opened they are the World's, as before: its record is the game as it was begun."""
+def test_fault_444_what_the_start_gives_a_game_is_in_its_save(port, client):
+    """The cap, the range and the choice of 443, of the form or the settings: an input of the game
+    at its place (carried fault 264), so that every road of a load has them, of a new game and of a
+    save opened under others and played on. A game begun with nothing said has no word of them."""
     from freesail.api.session import ship_factory
     from freesail.core import replay
     from freesail.world.crews import settings, stationed_always
@@ -1232,20 +1231,15 @@ def test_fault_444_what_the_start_gives_a_new_game_is_in_its_save(port, client):
     given = {"crewed_cap": 6, "crewed_range": 5, "crewed_stationed": "always"}
     for start in ({"scenario": "data/scenarios/tender.yaml"}, {"ship": "data/ships/cutter.yaml"}):
         world = begun(**start, **given)
-        assert world.scenario.crewed == {"cap": 6, "range_nm": 5.0, "stationed": "always"}
-        assert saved("given")[1] == [(6, 5.0, True)] * 3 and of(world) == (6, 5.0, True)
-    # a part of them alone: the rest the file's own; and nothing said, no word of it in the record
-    assert begun(scenario="data/scenarios/tender.yaml", crewed_range=7).scenario.crewed == {
-        "cap": 0,
-        "range_nm": 7.0,
-    }
-    assert "crewed" not in begun(ship="data/ships/cutter.yaml").scenario.to_dict()
-    # a save opened under others: hers from here on by her checkpoint, and her record as it was
+        assert of(world) == (6, 5.0, True) and saved("given")[1] == [(6, 5.0, True)] * 3
+    # a part of them alone: the rest the file's own; and nothing said, no word of it in the inputs
+    assert of(begun(scenario="data/scenarios/tender.yaml", crewed_range=7)) == (0, 7.0, False)
+    assert not [e for e in begun(ship="data/ships/cutter.yaml").inputs if "crewed_settings" in e]
+    # a save opened under others: hers from there on, and what it was begun with before it
     path, played = saved("begun-without")
     assert played == [(3, 4.0, False)] * 3
-    world = begun(load=path.name, **given)
-    assert of(world) == (6, 5.0, True) and "crewed" not in world.scenario.to_dict()
-    assert saved("played-on")[1] == [(6, 5.0, True), (3, 4.0, False), (3, 4.0, False)]
+    assert of(begun(load=path.name, **given)) == (6, 5.0, True)
+    assert saved("played-on")[1] == [(6, 5.0, True)] * 3
 
 
 def test_fault_443_the_maker_writes_it_only_where_it_is_chosen(port, client):

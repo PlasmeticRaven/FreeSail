@@ -34,6 +34,5 @@ The form says it: "Four such ships slow the fastest clock to about a fifth."
 its refusal; the start by the form, by the settings, by the scenario and by a save; the maker's file;
 and the three places in the browser, as a player finds them.
 
-**Beside it, and not in this commit:** what the harbour's forms give a new game is not in its save, so
-that a replay by the orders or the acts alone is played at the scenario's own numbers. That was so of
-the cap and the range before this, and is carried fault 444.
+**In the save:** as the cap and the range are, an input of the game (`crews.set_crewed`, carried fault
+264): `Report-CarriedFault444.md`.
