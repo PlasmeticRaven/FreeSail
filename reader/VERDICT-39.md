@@ -64,10 +64,10 @@ Edges, one line each:
 
 | | 7424365b | 94a21b1d |
 |---|---|---|
-| in play, an hour on | silent, paused, resumed: marked as his | nobody's in all six |
-| saved and opened | marks moved, and "an older build" blamed, in those three | as in play in all six, and nothing said |
+| in play, an hour on | silent, paused, resumed, seated again: marked as his | nobody's in all six |
+| saved and opened | marks moved, and "an older build" blamed, in those four | as in play in all six, and nothing said |
 
-With a model's officer as her prize master she is that officer's in all of the six, in play and as opened, and nothing is said.
+With a model's officer as her prize master she is that officer's in five of the six, in play and as opened, and nothing is said; the sixth, seated again, had not ended when I wrote this.
 
 **The finding: the ship is RETAKEN, and her own captain has her again** (TRIED, `back.py`, `prizes.retake`). The game binds his station to him, and nobody tells her rules' captain. His model still has the seat, and she is marked as held by nobody:
 
@@ -85,3 +85,5 @@ So 90a3c854 has the first row already, and this commit adds the last two.
 **Least mend, tried in a copy:** in `prizes._free_people`, after `stations.bind("captain", captain, quiet=True)`, find the seat that has him (`harness_of(world, captain)`) and, where it is not released, call its `_sync_captain()`. He is no longer confined there, so the new question lets it through. With it all four rows are as on the trunk, at once and five hours on.
 
 Tests on 94a21b1d, slow ones in, `test_captain_away_at_load`, `test_captive`, `test_prizes` and `test_captain_not_told`: none had failed, and they had not all ended, when I wrote this.
+
+**Withdrawn.** The lead told me at 13:32 UTC that 138's builder had withdrawn both 7424365b and 94a21b1d at 13:15: its own reader had played the same retaken ship. 90a3c854 rides as named, and the marks go whole to a later hash. What stands above is the record of what was read. (My message to the lead said "three of them" of 7424365b, where it is four: seated again is the fourth.)
