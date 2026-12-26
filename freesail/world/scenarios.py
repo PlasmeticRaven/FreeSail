@@ -1026,6 +1026,7 @@ def begin(world: World, sf: ScenarioFile) -> int:
     for text in sf.orders:
         world.submit(text)
         n += 1
+    world.begun_with = len(world.inputs)  # what follows is the player's (carried fault 488)
     return n
 
 

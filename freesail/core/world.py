@@ -660,6 +660,11 @@ class World:
     # defaults: a checkpoint from before has neither, and a save of it says it.
     replies_seq: int = 0
     replies_placed: bool = False
+    # How many of the game's first inputs were its scenario's own opening orders
+    # (`scenarios.begin`): every order of the ship's after them is the player's hand, from the
+    # first second (`Captain.player_hand`, carried fault 488). None in a game no scenario began,
+    # and in one of a save from before, which its captain sails by the old rule.
+    begun_with: int | None = None
     # Package 43 (spec M6 §23): the director's seats held on the other ships, by the
     # ship's id (`world.orders.director_seats`), how many were made in the voyage, and
     # the consent records' directory the seat hook reads (the drivers set it from
@@ -2576,7 +2581,7 @@ class World:
             captain is not None
             and actor == "captain"
             and not kind.startswith(("agent.", "seat.", "query.", "free."))
-            and kind != "person.spoke"
+            and kind not in ("person.spoke", "captain.carry_on")  # (the word that gives her back)
             and self._hand_on_her(actor)
         ):
             # the player's hand on an intent scenario (decision 41; package 40c): an order
@@ -3269,6 +3274,8 @@ class World:
             # 138: `harness.placed`); a save without it is from before, or of a game whose
             # first part was, and a replay of it is by its stations' acts where it may be
             **({"replies_placed": 1} if self.__dict__.get("replies_placed") else {}),
+            # the scenario's opening orders, by their count (carried fault 488)
+            **({"begun_with": n} if (n := self.__dict__.get("begun_with")) is not None else {}),
             # the log at the save's tick, which a load checks its replay against, and the
             # system the game was played on (package 138: a long day's last hours can sail
             # otherwise on another system, and the loader says so where a replay parts)

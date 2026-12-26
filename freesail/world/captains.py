@@ -2949,15 +2949,17 @@ class Captain(Judgement):
         given at the prompt while the captain commands makes him stand aside, said once
         in the log; his state's book is struck so that no rule of his fights the player's
         helm, his intent and his plan kept for `captain: carry on`."""
-        if not self.commands or self.state is None:
-            # not yet in command (the scenario's opening orders come before his first
-            # judgement, and a replay gives them again as the captain's): no hand
+        if not self.commands or (self.state is None and not self._after_the_opening()):
+            # the scenario's opening orders come before his first judgement, and a replay
+            # gives them again as the captain's: no hand
             return
         self.aside = True
         state = self.state
-        self._leave(state)
-        self.state = None
-        words = f" and his book '{state}' struck"
+        words = ""
+        if state is not None:
+            self._leave(state)
+            self.state = None
+            words = f" and his book '{state}' struck"
         # the deck the player's from now, and what of it he must see to himself (the cold
         # review of 2026-11-14, 1.5; package 115 D1: the guns left lashed through an action
         # because the captain who would have cast them loose had stood aside unseen)
@@ -2971,8 +2973,37 @@ class Captain(Judgement):
             "captain.aside",
             f"{self.name} stands aside at your order ({text!r}){words}; {deck}; "
             "'captain: carry on' gives her back to him.",
-            actor=actor_for(state),
+            actor=actor_for(state or "on passage"),
             data={"order": text, "state": state, "intent": self.intent_words},
+        )
+
+    def _after_the_opening(self) -> bool:
+        """Whether the order now given comes after the scenario's own opening orders, before he
+        has judged at all: the player's hand from the first second (carried fault 488: orders
+        of the first five minutes were none to him, and at the fifth he took the ship over
+        them). By the count of the game's inputs, kept in the save (`World.begun_with`)."""
+        begun = getattr(self.world, "begun_with", None)
+        return begun is not None and len(getattr(self.world, "inputs", None) or ()) > begun
+
+    # whether it was looked to that the player is told who has the ship (carried fault 488)
+    _said_who_has_her: bool = False
+
+    def _say_who_has_her(self) -> None:
+        """One line at the opening of a game whose ship has an intent: that he has her, what he is
+        about, and how she is taken from him and given back. It was said nowhere."""
+        self._said_who_has_her = True
+        if getattr(self.world, "begun_with", None) is None or not self.commands:
+            return
+        words = self.intent.words if self.intent is not None else ""
+        about = f", {words}" if words.startswith("bound ") else f", to {words}"
+        if self.intent is not None and self.intent.kind == FREE:
+            about = f" ({words})"
+        self.world.record(
+            Severity.NOTABLE,
+            "captain.has_her",
+            f"{self.name} has the ship{about}; any order of yours takes her from him, and "
+            "'captain: carry on' gives her back.",
+            data={"intent": self.intent_words},
         )
 
     def give_up(self, to: str, late: str = "") -> None:
@@ -3091,6 +3122,8 @@ class Captain(Judgement):
         until = getattr(self, "over_head_until", None)
         if until is not None and (world.clock.tick >= until or self._hold_event_came()):
             self.take_up_again()
+        if not self._said_who_has_her:
+            self._say_who_has_her()
         if not self.commands:
             self._seen_log = len(world.log)
             return
