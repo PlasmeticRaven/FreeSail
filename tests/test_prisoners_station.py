@@ -104,6 +104,34 @@ def test_truth_7_1138_a_station_stays_with_its_person_when_his_ship_is_taken(mad
     assert f"Heard by {oman.name}" in said, said
 
 
+def test_truth_7_1141_a_stationed_prisoners_parole_is_heard_and_gives_him_his_liberty(made):
+    """Her officer, a model's, is asked his parole by the prize master a minute after the taking
+    (the captor's own captain's doctrine) and gives it in his own words. It was said "to the
+    captain" as a word for a station nobody holds and "kept in its journal for whoever takes it",
+    and his parole stayed asked. Now it is read as the player's is: the cabin, the gunroom and
+    the quarterdeck by day are his, by his own word of going there; and the cabin, which his
+    parole gives him, is not refused him as the captain's once he has left it."""
+    w, hull, _cap, off = scene(made)
+    oman = hull.stations.holder("officer of the watch")
+    assert w.world_order(TAKEN).data.get("result") == "done"
+    for _ in range(40):
+        w.run(10)
+        if hull.ship.extra["prisoners"].parole.get(oman.name) == "asked":
+            break
+    assert hull.ship.extra["prisoners"].parole.get(oman.name) == "asked"
+    said = off.order("say to the captain: I give you my parole, sir")
+    assert f"{oman.name}, in the cabin, to the captain: I give you my parole, sir" in said
+    assert "nobody holds the station" not in said
+    assert hull.ship.extra["prisoners"].parole[oman.name] == "given"
+    assert oman.liberty == ("cabin", "gunroom", "quarterdeck")
+    assert "a prisoner on parole" in off.order("where am i")
+    assert "came on deck" in off.order("come on deck") and oman.where == "quarterdeck"
+    assert "went below to the gunroom" in off.order("go to the gunroom")
+    back = off.order("go to the cabin")
+    assert "The cabin is the captain's" not in back and oman.where == "cabin", back
+    assert "a prisoner gives no order of any ship" in off.order("fill away")
+
+
 def test_truth_7_1138_a_prisoner_may_leave_the_station_at_once(made):
     """Told that it may leave, it may: its own `stand_down` releases the station, and the other
     prisoner's station is untouched."""

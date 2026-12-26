@@ -852,6 +852,9 @@ def _duty_allows(world: Any, person: Any, place_id: str) -> str | None:
             person is world.people.captain
             or person.role in CABIN_ROLES
             or (outline is not None and outline.place == "cabin")
+            # a prisoner on his parole has the cabin by it ("the cabin and the gunroom are
+            # his"), and once out of it was told that it is the captain's (package 151)
+            or "cabin" in tuple(getattr(person, "liberty", ()) or ())
         ):
             return None
         return (
