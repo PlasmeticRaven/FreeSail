@@ -21,7 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from checkpoint_names import scenario_world  # noqa: E402
 
-GIVES_HER_BACK = "any order of yours takes her from him, and 'captain: carry on' gives her back."
+TAKES_HER = (
+    "Any order of yours takes her in your own hand, and 'captain: carry on' has her sailed for you "
+    "again."
+)
 
 
 def _begun(name: str = "encounter", seconds: int = 30) -> Any:
@@ -66,19 +69,30 @@ def test_with_no_order_he_has_her_at_the_fifth_minute_as_before():
     [
         (
             "encounter",
-            "Captain Bowen has the ship, to keep the station off the Lizard within 10 miles",
+            "The ship is sailed for you, to keep the station off the Lizard within 10 miles",
         ),
-        ("convoy", "Captain Bowen has the ship, to convoy the trade from Falmouth to the Start"),
-        ("prize-home", "Captain Bowen has the ship, bound for Falmouth"),
+        ("convoy", "The ship is sailed for you, to convoy the trade from Falmouth to the Start"),
+        ("prize-home", "The ship is sailed for you, bound for Falmouth"),
     ],
 )
 def test_the_opening_says_who_has_her(name, about):
     said = _said(_begun(name, 2), "captain.has_her")
-    assert said == [f"{about}; {GIVES_HER_BACK}"]
+    assert said == [f"{about}. {TAKES_HER}"]
 
 
 def test_a_ship_with_no_intent_says_nothing_of_it():
     assert not _said(_begun("tender", 5), "captain.has_her")
+
+
+def test_at_an_officers_seat_it_is_not_said():
+    """His orders do not take her: "The officer of the watch has not the deck"."""
+    from freesail.ui.server import prepare_game, server_parser
+
+    path = str(ROOT / "data" / "scenarios" / "encounter.yaml")
+    args = server_parser().parse_args(["--scenario", path, "--seat", "officer"])
+    w = prepare_game(args, say=lambda _line: None)
+    w.run(5)
+    assert w.player_seat is not None and not _said(w, "captain.has_her")
 
 
 def test_the_game_opens_again_as_it_was_and_an_older_save_by_the_rule_it_had(tmp_path):
