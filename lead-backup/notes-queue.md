@@ -4465,3 +4465,12 @@ STAGE 5 RED JOINED by guard 7-999 (viewer_sea.Lent, 17d7f044's). View's builder:
 Trial tree $S/wtStage3b head c5ceca2e7 (= old trial + 2f556582). Local run started 08:09 detached -n 4: 48 changed files + test_checkpoint_rulings --slow -> $S/stage5-changed-files.log (expect the one Lent failure). Guards log: $S/stage5-guards-trial.log (1 failed 15 passed).
 151: second must (officer's reader, boat's second moves consort's standing-tow boat; mend: manned_tick only where acts.acting_station) sent 08:07; one commit above d0947089 with both musts; each reader reads its part.
 Stage 5 pieces now: bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795, a26241ad, 2f556582, + view's new tip. NOT in: d37b9803, 6ba57cb6, d0947089, 138's line.
+
+== 26 Dec 08:18 UTC ==
+Nudge 767 pushed (c2affbd56). NEXT NUDGE 768. NEXT FAULT 477. NEXT TRUTH 7-1141.
+138 (08:18): viewer_sea.Lent in LEFT_OFF: YES IT IS RIGHT (read on 17d7f044: made in _lent/_follow, kept in module weak table _LENT; tried: tender's scenario, snapshot asked 3x in 4 turns; walk of ~87,000 things met no Lent/SeaCarry; checkpoint names none of the view's; game opened by checkpoint same log; NOT tried: first ship lost; picture not drawn). TO RECORD in 278 with next nudge. 138's re-tip begun (TuningNotes conflict: same passages, other order; ours taken).
+OWNER ASKED (08:18): approve TAKEN_PRISONER_WORDS / FREED_WORDS (151) - AWAITING. 148's notices shown.
+134 answered 08:17 (owner's answer 4 = yes; 147). Door's reader has 148 pieces 2-4 (e234e02c..51448efb) since 08:17.
+151: 139ad663 (ships' must mended; tip 8a23cb64 same tree) -> ships reads delta (nudge 767). Second must (472) commit still to come -> officer's reader reads that.
+d37b9803 PASS (play reader); owes pace truths (ships, quiet machine).
+AWAIT for stage 5: view's new tip on claude/pkg-135-told (trunk in + Lent line). Local run on /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtStage3b (c5ceca2e7) started 08:09, ~7% at 08:17.
