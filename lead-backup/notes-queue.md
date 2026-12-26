@@ -4865,3 +4865,10 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - windows fast shard 1: 1 failed (tests/test_director_door.py::test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up[opt_out], last line: director not told NO_YES_WORDS in 3 tendings; consent conduct held), 4507 passed, 61 skipped. Log: $S/check-51982031093/win1.log. linux shard 1 SUCCESS. Other four jobs queued/in progress: READ WHEN ENDED.
 - 148 asked (trigger stamped 20:12) for a short answer now, mend next week. Ships asked by nudge 831 to run it x20 on the owner's PC only if cheap.
 - Next nudge 832. Next fault 506. Next truth 7-1151.
+
+## 26 Dec 23:05 UTC: TRUNK CHECK 51982031093 ENDED: RED BY FAULT 505's TEST ALONE (nudge 834, docs tip 9badc3d09)
+- Linux fast: 5461 + 4508 + 4350 passed, 1 failed ([a no], shard 2). Windows fast: 5460 + 4507 + 4346 passed, 4 failed (all four cases of the test). All five at tests/test_director_door.py:1007. Nothing else red. Logs: $S/check-51982031093/job-*.log.
+- MY ERROR corrected: "other three cases passed in the same job" was wrong (cases lie in three shards). Owner + 148 told (148's trigger stamped 23:06).
+- 148: mend first when the week turns (tests only, wait on `Ended`; show the race on Linux by slowing the stop; look at the whole file; two readers; GitHub with Windows box). Trunk check is red at every code push until then.
+- OWNER AWAKE since 20:19 (usage 92%). Copy LAID on the owner's PC 20:20 (nudge 833). Ships' twenty runs' count not yet in.
+- No check-in armed after 23:00 unless re-armed. Next nudge 835. Next fault 506. Next truth 7-1151.
