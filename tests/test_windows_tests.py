@@ -129,9 +129,32 @@ def test_a_line_it_cannot_read_is_refused_and_not_guessed_at(tmp_path, old, new,
         W.github_lines(_workflows(tmp_path, "fast-tier.yml", old, new), False)
 
 
-@pytest.mark.parametrize("cores, wanted", [(None, 1), (1, 1), (2, 1), (4, 2), (16, 4)])
-def test_two_cores_are_left_to_the_game_and_no_more_than_four_files_run(cores, wanted):
+@pytest.mark.parametrize(
+    "cores, wanted",
+    [(None, 1), (1, 1), (2, 1), (4, 2), (5, 3), (6, 4), (8, 4), (10, 5), (16, 8), (32, 16)],
+)
+def test_half_the_cores_four_at_the_least_and_two_always_left_free(cores, wanted):
     assert W.at_once(cores) == wanted
+
+
+def test_the_number_at_once_may_be_asked_for_within_the_cores(checkout, monkeypatch, capsys):
+    assert [W.at_once(32, n) for n in (1, 4, 30)] == [1, 4, 30] and W.at_once(1, 1) == 1
+    # (the made-up checkout throughout: a number let by would start this one's whole suite)
+    monkeypatch.setattr(W, "ROOT", checkout)
+    monkeypatch.setattr(W.run_version, "__defaults__", (checkout, None))
+    for n in ("0", "-1", "31"):
+        monkeypatch.setattr(W.os, "cpu_count", lambda: 32)
+        assert W.main(["--at-once", n]) == 2
+        assert "from 1 to 30 on this PC: it has 32 cores, and 2 are left" in capsys.readouterr().out
+    # as typed, it is the number that is run, and it is said
+    seen, all_of = [], W.Runner.all
+    monkeypatch.setattr(
+        W.Runner,
+        "all",
+        lambda self, jobs, many, say: seen.append(many) or all_of(self, jobs, many, say),
+    )
+    assert W.main(["--at-once", "3"]) == 0
+    assert seen[0] == 3 and "3 test files are run at a time, on 32 cores" in capsys.readouterr().out
 
 
 # -- what may be sent on ------------------------------------------------------------------
@@ -284,7 +307,8 @@ def checkout(tmp_path, monkeypatch):
     _git(tmp_path, "clone", "-q", str(theirs), str(work))
     _git(work, "checkout", "-q", "-b", "broken")
     (work / "tests" / "test_b.py").write_text(
-        f"import pytest\n@pytest.mark.parametrize('at', [{str(home / 'x') + ' xplanted-name_2'!r}])\n"
+        # (each alone: pytest gives a long one a number for its name, and then neither is in it)
+        f"import pytest\n@pytest.mark.parametrize('at', [{str(home)!r}, 'xplanted-name_2'])\n"
         "def test_bad(at): assert not at, __file__\n"
     )
     _git(work, "add", "-A")
@@ -337,7 +361,8 @@ def test_another_version_in_a_copy_of_its_own(checkout):
     assert (
         short.startswith("FREESAIL WINDOWS TESTS: RED\n") and "(broken, as GitHub has it)" in short
     )
-    assert "Passed: 1 " in short and "\nFailed: 1\n  tests/test_b.py::test_bad[" in short
+    assert "Passed: 1 " in short and "\nFailed: 2\n  tests/test_b.py::test_bad[" in short
+    assert "  tests/test_b.py::test_bad[x~_2]\n" in short
     # the failed test bears the home folder in its very name, and the log has it: the lines do not
     (log,) = (checkout / "windows-tests").glob("*/whole-log.txt")
     assert "planted-name" in log.read_text(encoding="utf-8")
@@ -433,7 +458,7 @@ def test_a_fault_of_the_tools_own_is_one_line_with_no_folder_in_it(checkout, mon
     """A bare traceback has the home folder in it, and is just what a person would send."""
     (checkout / "pyproject.toml").write_text("this is [no toml")
     monkeypatch.setattr(W, "ROOT", checkout)
-    monkeypatch.setattr(W.run_version, "__defaults__", (checkout,))
+    monkeypatch.setattr(W.run_version, "__defaults__", (checkout, None))
     assert W.main([]) == 3
     said = capsys.readouterr()
     assert "TOMLDecodeError, line" in said.out and "may be sent on" in said.out

@@ -3,15 +3,16 @@
     py tools\\windows_tests.py                     this folder as it stands
     py tools\\windows_tests.py BRANCH-OR-COMMIT    another version, in a copy of its own
     add --whole for the whole suite in place of the fast tests
+    add --at-once 4 for four test files at a time, or another number
 
 **What is run is GitHub's own line.** The options are read out of the workflow files of the
 version under test (`fast-tier.yml`; `whole-suite.yml` with `--whole`), worked as a Windows
 runner works them, and stand nowhere here: an option changed there is changed here. A line
 that this file cannot read is refused in words, and never guessed at. What is not GitHub's is
 how the tests are dealt out: there to the workers of one run (`SPREAD`, the options left out
-here), here each file to a process of its own, `AT_ONCE` of them together, a file that takes
-long in several parts, dealt by the shards' own means. GitHub's pace tests, which are
-informative there, are left out.
+here), here each file to a process of its own, half as many together as the PC has cores, a
+file that takes long in several parts, dealt by the shards' own means. GitHub's pace tests,
+which are informative there, are left out.
 
 **A process that dies is not a test that fails** (the lead, 2026-12-26: the owner's PC loses test
 processes, whatever they are running, and one that dies must not spoil its neighbours). Every
@@ -67,7 +68,9 @@ WHOLE = ("whole-suite.yml", "slow")
 # of files that are written elsewhere here
 ON_WINDOWS = {"runner.os": "Windows", "inputs.slow": "", "matrix.shard": "0"}
 SPARE_CORES = 2
-AT_ONCE = 4  # test processes together (the number the owner's PC has been worked with)
+AT_ONCE = 4  # test processes together at the least, where the cores allow it: half of them if
+# that is more (the lead, 2026-12-26: a judgement, no measure; the owner's PC has lost none with
+# four and has lost some with eleven beside a game)
 PART_S = 1200.0  # a file dearer than this, by the timing table, is run in parts of about it
 ALONE_AT_MOST = 60  # failed tests run once more alone; with more, the version is broken
 # GitHub's options that deal the tests to workers, and name its result file: each with a value
@@ -794,8 +797,18 @@ def _end(going: subprocess.Popen[Any]) -> None:
         going.kill()
 
 
-def at_once(cores: int | None) -> int:
-    return min(AT_ONCE, max(1, (cores or 1) - SPARE_CORES))
+def at_once(cores: int | None, asked: int | None = None) -> int:
+    """How many test processes together: half the cores and four at the least, two cores left
+    free whatever comes of that; or the number asked for, within those two."""
+    most = max(1, (cores or 1) - SPARE_CORES)
+    if asked is None:
+        return min(most, max(AT_ONCE, (cores or 1) // 2))
+    if not 1 <= asked <= most:
+        raise Refused(
+            f"--at-once takes a number from 1 to {most} on this PC: it has {cores or 1} cores, and "
+            f"{SPARE_CORES} are left free."
+        )
+    return asked
 
 
 def run_tests(
@@ -867,10 +880,18 @@ def _python_words(tree: Path) -> tuple[str, bool]:
     return mine + (f", where GitHub's is {theirs}" if other else ""), other
 
 
-def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path = ROOT) -> int:
+def run_version(
+    asked: str,
+    whole: bool,
+    say: Callable[[str], None],
+    root: Path = ROOT,
+    number: int | None = None,
+) -> int:
     """The whole of it: 0 for green, with notes or without; 1 for any other."""
     if asked:
         _named(asked)  # (before the lock: a name that is none is refused whatever else is running)
+    cores = os.cpu_count()
+    many = at_once(cores, number)
     out = root / OUT_NAME
     with one_at_a_time(out), own_folder(root, say) as own:
         tree = root
@@ -895,14 +916,13 @@ def run_version(asked: str, whole: bool, say: Callable[[str], None], root: Path 
             raise Refused(_wants(needs))
         env = reads_its_own_game(tree, environment(tree, own / "tmp", tests))
         python, other_python = _python_words(tree)
-        many = at_once(os.cpu_count())
         into = out / time.strftime("%Y-%m-%d-%H%M%S")
         into.mkdir()
         scrub = Scrubber([tree, own, root], Path.home(), _user())
         say(scrub(f"Testing {scrub.within(version)}, on Python {python}."))
         say(
-            f"{'The whole suite takes many hours' if whole else 'The fast tests take hours'} on a "
-            f"small machine, less on a big one; {many} files are run at a time. Ctrl+C stops it."
+            f"{'The whole suite takes many hours' if whole else 'The fast tests may take hours'}. "
+            f"{many} test files are run at a time, on {cores or 1} cores. Ctrl+C stops it."
         )
         began = time.monotonic()
         with open(into / "whole-log.txt", "w", encoding="utf-8") as log:
@@ -951,6 +971,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     p.add_argument("version", nargs="?", default="", help="a branch or a commit; none: this folder")
     p.add_argument("--whole", action="store_true", help="the whole suite, which takes longer still")
+    p.add_argument("--at-once", type=int, metavar="N", help="how many test files at a time")
     asked = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -962,7 +983,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(scrub(words), flush=True)
 
     try:
-        return run_version(asked.version, asked.whole, say)
+        return run_version(asked.version, asked.whole, say, number=asked.at_once)
     except Refused as why:
         say(str(why))
         return 2

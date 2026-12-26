@@ -1,6 +1,6 @@
 # The Windows tests by themselves: on GitHub, and on the owner's PC
 
-*Package 152's builder, 26 December 2026, on the lead's briefs of 11:09 and 11:17 UTC that day and the owner's word in rule 11 of `docs/gates/README.md`.*
+*Package 152's builder, 26 December 2026, on the lead's briefs of 11:09, 11:17, 11:40 and 11:52 UTC that day, and after its reader's first verdict (`reader/VERDICT-24.md` on `claude/reader-chart-2bii`) and the owner's word in rule 11 of `docs/gates/README.md`.*
 
 ## A. GitHub: `.github/workflows/whole-suite.yml`
 
@@ -22,16 +22,19 @@ GitHub reads the switches from the workflow file of the branch it is started on:
 `py tools\windows_tests.py`, with a branch or a commit after it for another version, and `--whole` for the whole suite.
 
 - **The options stand in one place, the workflow.** The tool reads the Windows job's own line out of the version under test and works it as a Windows runner does. A line it cannot read is refused in words. The options that spread one run's tests over workers are left out (`-n`, `--dist`, `--max-worker-restart`), and so is the result file's name; every other goes through, a new one too. The picture's speed is measured alone afterwards, as on GitHub. The informative pace job is left out.
-- **Each test file is a process of its own**, four at once at the most, the PC's cores less two at the most. The dearest are first. A file that the timing table puts over twenty minutes is run in parts, dealt by `FREESAIL_SHARD`, which is how GitHub's shards are dealt: `test_known_truths.py` is eight hours by that table, and would be one process.
+- **Each test file is a process of its own**, half as many at once as the PC has cores, four at the least, and two cores always left free (sixteen on thirty-two cores). `--at-once N` asks for another number, from one to the cores less two. **Half is the lead's judgement and not a measure:** the ships session lost test processes on the owner's PC with eleven going beside a game, and none with four. The first run there will tell. The dearest are first. A file that the timing table puts over twenty minutes is run in parts, dealt by `FREESAIL_SHARD`, which is how GitHub's shards are dealt: `test_known_truths.py` is eight hours by that table, and would be one process.
 - **A process that died is told apart from a test that failed.** Each test is written down as it begins and as it ends. A process that died is run once more, by itself, for the tests it had not ended; the lead's words were that its file is run once more, and running again only what was left is the ships session's own way and shorter. A test that failed is run once more alone. A test whose hour ran out ends its process too, and is told as a test that failed.
-- **The result's three lists:** failed twice (RED); failed once and passed alone (GREEN WITH NOTES); the process died and the rest passed (said as the machine's, the colour unchanged). A process that died twice is RED and named, since some of its tests were not run. With more than sixty failed tests, the rest are not tried again, and are RED and said so.
+- **The result's three lists:** failed twice (RED); failed once and passed alone (GREEN WITH NOTES); the process died and the rest passed (said as the machine's, the colour unchanged). With more than sixty failed tests, the rest are not tried again, and are RED and said so.
+- **What was never run is counted.** Each process writes down which tests it collected, and the result has them beside those it can answer for. A difference is said ("66 tests were never run") and the whole is NOT FINISHED, neither green nor red; with a test failed twice beside it, RED, AND NOT FINISHED. That is what a process that dies twice comes to, and the test it died in is named as that and not as a failure.
 - **The PC's Python is said**, at the start and in the result, beside GitHub's where they differ.
 - **Another version** is GitHub's as it is at that minute, in a git worktree in one folder beside the checkout, `NAME-windows-tests`, which also has the tests' temporary files. It is removed at the end, and one left by a run that was cut off is cleared by the next. A folder of that name that the tool did not make is refused and left. No branch or remote-tracking name of the checkout moves.
 - **It has that version's own game.** The owner's Python has the game installed from the checkout; a program that a test starts would have had that one. The tool asks which it gets, and puts the copy first where it must.
 - **It installs nothing.** A package that is missing, or a test tool that is not at the version's pin, is said before anything is run, with the one line that brings it.
 - **The tests are given** none of the PC's `FREESAIL_` variables and no variable that is named as a key, a token, a secret or a password.
 - **The result** is the colour, the version, the Python, the counts, and by name every test that did not simply pass. With no browser for the picture's test, that is said and is not held against the version.
-- **What may be sent** is built of counts and names alone, and is cleaned besides: the checkout's paths made relative, the home folder `~`, any `Users` folder and the user's name taken out. The whole log is in `windows-tests`, which git ignores.
+- **What may be sent** is built of counts and names alone, and is cleaned besides: the checkout's paths made relative, the home folder `~`, any `Users` folder taken out, and the user's name, with an accent in it too, however Python writes that.
+- **The name inside a longer word** is taken out of the parts that come of the PC: a branch's name, and what a test was given (the part of its name in brackets). It is left in a test's file and function, which are the repository's own words: a user named Mark would spoil `test_a_mark_is_seen`, and the gap would tell the name. A name of one or two letters is taken out only where no letter touches it.
+- **A fault of the tool's own** is one line, with no folder in it, that says it may be sent. The traceback goes into `windows-tests`.
 
 ### Truth 7-284 and the PC's Python
 
@@ -52,7 +55,7 @@ In `test_workflows.py` one test held the Saturday schedule, the old matrix and t
 ## What was not tried
 
 - **The command has not been run on Windows.** All its trials were on Linux. What is Windows' alone in it: the lock (`msvcrt`), the stopping of the workers at Ctrl+C (`taskkill`), and the removing of files that are read-only or in use.
-- **The new switch has not been dispatched.** The conditions are worked by the tests from the file's own words, not by GitHub.
+- **The new switch's run was not read by me.** The lead dispatched it at d8a3bed9 (run 51942096793): six Windows shards were made, and nothing on Linux.
 - **A checkout in a deep folder.** Windows has a limit of its own on the length of a path. The tests' temporary files now stand beside the checkout and no longer in the user's own temporary folder, so a checkout many folders down may meet it.
-- **How long it takes on the owner's PC is not known.** The brief says minutes for the fast tier. Its three Linux shards took 51, 45 and 86 minutes on GitHub on 26 December, on all of a machine's cores. Here all of them are run, four files at once.
+- **How long it takes on the owner's PC is not known.** The three Linux shards of the fast tier took 51, 45 and 86 minutes on GitHub on 26 December, about four tests at a time (3.8 by one shard's result file). Here all of them are run by one command.
 - **Python 3.12.** The tool was tried on 3.11; the tests of the version's words use a made-up pair of versions.
