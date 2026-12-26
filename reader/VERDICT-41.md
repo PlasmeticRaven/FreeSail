@@ -24,7 +24,7 @@ I do not hold the hash for it, since I found no road by which a game or a disk m
 - What a leaving model is told does not change by a word, "-2" or none; it is told no name on either.
 - A disk that refuses (no folder can be made; no space), another's file there or not: the same error to the same caller, the station released, nothing listed.
 - A clock stopped by a fault, then two leave: the same.
-- **Nobody else builds the name for itself:** `save_name` is called in `own_save_path` alone. The page's download makes a like name for the browser (`ui/server.py`), and says no file was written.
+- **Nobody else builds the name for itself:** `save_name` is called in `own_save_path` alone. The page's download makes a like name for the browser (`ui/server.py`), which is not this save (read).
 
 ## Plants, five, all caught
 
