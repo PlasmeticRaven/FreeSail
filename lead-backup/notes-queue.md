@@ -4854,3 +4854,9 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - WAIT FOR: ships session's report of the copy on the owner's PC (Windows first run there); trunk check 51982031093 on be78f8265 (READ WHEN ENDED; tell owner); owner's waking; outside reviewer's report on codex/* (data).
 - OWED next week: FaultIndex states of the merged mends; condensations page; owner's questions (488, 502, Python of its own, playtest plan with seated models); 149+138 fault 504 first.
 - Last nudge 828. Next fault 505. Next truth 7-1151.
+
+## 26 Dec 18:35 UTC: 152's two notes on the Windows command (no answer needed; nothing changed by 152)
+- `py tools\windows_tests.py` on the owner's PC may be RED by known failures not the game's: 7-998 (test_save_in_place: file link needs privilege), 7-808 (test_downloads), perhaps test_company_moved [xebec] (code page; PYTHONUTF8=1 may cure). Owner TOLD 18:35. Next week: decide whether a named list (like 7-284's) makes them less than RED: lead's or owner's call.
+- The command's line "Under 3.12 test processes have died on the owner's PC" points at the wrong culprit if the machine is the cause; "a Python of its own" would not cure the deaths: say so when that choice is put to the owner. Words to change when the cause is known.
+- 152's own cloud check on 7aea1599 (run 2822) began 18:26; 152 reads it, writes only if red.
+- Nudges 829, 830 recorded (trunk docs tip 01ff19619). Ships: owner's copy made and tried, no fault; fast tier on the PC 14,024 passed, 11 failed (none the game's by its account); MACHINE SUSPECTED (access violations under 3.11.9 too). Next nudge 831.
