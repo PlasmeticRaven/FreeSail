@@ -22,6 +22,9 @@
 #
 # The market is the island's small one, with the smugglers' entrepôt that Alderney shared
 # with Guernsey; FROM MEMORY and JUDGEMENT, sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). White's words are kept, before
+# the lower town in 5 to 10 fathoms: from 3.6 fathoms, 200 m east-north-east into 7.2.
 
 id: alderney
 name: Alderney
@@ -32,14 +35,14 @@ datum: unverified   # Bellin's sheet of the islands has no plan of Braye; the gr
 outer_road:
   feature: braye-road
   name: Braye Road
-  lat_deg: 49.7285
-  lon_deg: -2.1945
+  lat_deg: 49.72910
+  lon_deg: -2.19190
   depth_fathoms: 6
 anchorage:
   feature: braye-road
   name: Braye Road
-  lat_deg: 49.7285
-  lon_deg: -2.1945
+  lat_deg: 49.72910
+  lon_deg: -2.19190
   depth_fathoms: 6
 mooring:
   name: Braye pier

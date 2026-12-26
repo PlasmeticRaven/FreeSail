@@ -120,6 +120,19 @@
   var YARD_BEFORE_MAST_OF_BEAM = 0.05;
   var LUG_LEE_OF_MAST_OF_BEAM = 0.03;
   var ON_DECK_M = 0.6;
+  // A lateen yard's foot swung out over her rail (`overTheRail`) clears it by this much, metres, and
+  // begins to lift this far short of it, as a share of the way out to it from the yard's slings
+  // (judgement: a yard's own thickness, and 1.3 m within it on the xebecs' mizen); its sail's luff
+  // is taken up at the tack by no more than this share, so that its corner never closes on itself
+  var OVER_RAIL_M = 0.2;
+  var LIFTS_FROM = 0.5;
+  var LUFF_TAKEN_UP = 0.6;
+  // A bowsprit her head sails are tacked along (`throughStem`): how far off its line a tack or its
+  // filed end may stand and still be on it, and how far under her stem head it must leave her stem
+  // to be drawn there and not from the stem head (judgement: the polacres' leaves it 1.5 m under;
+  // the liners', whose tacks run so too, within 0.1 m of it, and stand as they stood)
+  var ON_SPRIT_M = 0.05;
+  var UNDER_STEM_HEAD_M = 0.5;
   // A lateen yard with no cut slopes up toward its after end this much (radians; judgement, the
   // figure the viewer always gave one). Package 90 (V1) makes a whole lateen's cut from it where
   // its file gives none (`lateenCorners`).
@@ -537,8 +550,9 @@
      *  both tacks", and the bouffette stays "filled on the incorrect tack, rather than pressing
      *  against the mast"). Whether a whole lateen is on the good hand (`lateenCut`): its yard to
      *  leeward of its mast (`ss`, +1 starboard), its cloth there too (`sw`), and not held aback. A
-     *  lug's and a settee's cut is swung as before on either hand (`lugCut`): their clews lie
-     *  abaft their slings and go out with their sheets. */
+     *  lug's and a settee's cut swings on the good hand about its mast's raked line (`lugCut`,
+     *  V-l), and their clews are not held out: they lie abaft their slings and go out with their
+     *  sheets. */
     function clearOfMast(ss, sw, backed) {
       var lee = tack === "starboard" ? -1 : 1;
       return !backed && ss === lee && sw === lee;
@@ -609,8 +623,15 @@
      *  against the mast. Held over (hung in stays, Ext §5.5 step 2, or hauled to windward by
      *  order) it is drawn on the side its sheet holds it (`sheet_side`, package 98, step 3).
      *  And its sheet's block (`block`, SETTEE_SHEET_FLOOR), on the lee side wherever the sheet
-     *  holds the cloth. Returns {pts, pivotMast, along, normal, onDeck, block}, or null with
-     *  no cut. */
+     *  holds the cloth. Package 90 (V-l, the owner's ruling of 2026-12-05): swung about its
+     *  slings' upright, the cloth below them swung to windward through a raked mast, which
+     *  stands forward of that upright there (on the good hand at 0.56 rad the lugger's main and
+     *  mizen lugs 0.04 and 0.65 m to windward of their masts' lines, at 5aac478). On the good
+     *  hand (`clearOfMast`, its pivot's) the cut swings whole about its pivot mast's raked line
+     *  through its slings, as a whole lateen's does (`lateenCut`); about an upright mast the two
+     *  swings are one. A lug topsail swings with its lower lug, its clew at that lug's peak; a
+     *  settee's block stands by its clew on that swing. Returns {pts, pivotMast, along, normal,
+     *  onDeck, block}, or null with no cut. */
     function lugCut(spec, mastAt) {
       if (!spec || !spec.corners_m || spec.corners_m.length !== 4) return null;
       var host = spec.sheeted_to ? sailSpecs[spec.sheeted_to] : null;
@@ -628,21 +649,35 @@
       var held = spec.settee ? sailDyn(spec).sheet_side : null;
       var sw = spec.settee ? (held ? (held === "starboard" ? 1 : -1) : tack === "starboard" ? -1 : 1) : ss;
       var ca = Math.cos(a), sa = Math.sin(a);
+      var mx = sx + shift;
+      var run = M && M.xAt ? M.xAt(deck + sz + 1) - mx : 0;
+      var axis = norm(v(run, 0, 1));
+      // the good hand on a raked mast: about its pivot mast's raked line through its slings (V-l);
+      // about an upright one the two swings are one, and the upright's is kept to the last digit
+      var clear = !down && run !== 0 && clearOfMast(ss, sw, sailDyn(host || spec).backed);
+      /** A corner of the cut, from its slings, swung by `turn` about that line (Rodrigues). */
+      function about(q, turn) {
+        var r = v(q[0] - sx, 0, q[1] - sz), ct = Math.cos(turn), st = Math.sin(turn);
+        return add(add(mul(r, ct), mul(cross(axis, r), st)), mul(axis, dot(axis, r) * (1 - ct)));
+      }
       var pts = spec.corners_m.map(function (q) {
         var dx = q[0] - sx;
-        if (down) return v(sx + shift + dx, 0, deck + ON_DECK_M);
-        return v(sx + shift + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        if (down) return v(mx + dx, 0, deck + ON_DECK_M);
+        if (!clear) return v(mx + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        var p = about(q, -sw * a);
+        return v(mx + p[0], ss * lugLee + p[1], deck + sz + p[2]);
       });
       var along = down ? [-1, 0, 0] : [-ca, sw * sa, 0];
       var block = null;
       if (spec.settee) {
         // a fathom abaft the clew at the sail's floor and abreast of it, on the lee side, with
-        // the yard on that side of the mast: a fixed block, wherever the yard hangs now
-        var cdx = spec.corners_m[3][0] - sx;
-        var bx = sx + shift + cdx * Math.cos(SETTEE_SHEET_FLOOR) - SETTEE_LEAD_AFT_M;
-        var bz = profile ? deckAt(profile, bx) : null;
+        // the yard on that side of the mast, on the good hand's swing: a fixed block, wherever
+        // the yard hangs now
         var leeSign = tack === "starboard" ? -1 : 1;
-        block = v(bx, leeSign * (lugLee - cdx * Math.sin(SETTEE_SHEET_FLOOR)), bz === null ? deck : bz);
+        var floorClew = about(spec.corners_m[3], -leeSign * SETTEE_SHEET_FLOOR);
+        var bx = mx + floorClew[0] - SETTEE_LEAD_AFT_M;
+        var bz = profile ? deckAt(profile, bx) : null;
+        block = v(bx, leeSign * lugLee + floorClew[1], bz === null ? deck : bz);
       }
       return {
         pts: pts,
@@ -718,6 +753,45 @@
         else hi = mid;
       }
       return tied((lo + hi) / 2);
+    }
+    /** A lateen yard's foot over her rail and not through her bulwark (carried fault 246: the
+     *  xebecs' mizen, whose foot stands inside a rail that is higher than it is). It is lifted about
+     *  the yard's slings, in the sail's own plane, before its sheet swings it, so that the yard
+     *  turns about its mast by its sheet's angle as it did. It lifts as the foot nears the rail, is
+     *  highest as it goes over, and sinks again as the yard lies across, as far as the yard clears
+     *  the rail by OVER_RAIL_M where it crosses it. Only a yard whose foot, hauled flat (`flatX`),
+     *  stands within her bulwarks comes to them so: the tartane's great yard's stands over her
+     *  stem-head, where they meet. `footAt(lift)` is the foot swung, so lifted. Returns
+     *  {lift, near, rail}: `near`, how near the foot is to going over, 0 to 1, and `rail`, her
+     *  rail's height there; or null where it never comes near, or stands over it. */
+    function overTheRail(sling, flatX, footAt) {
+      if (!profile) return null;
+      var rail = drawnRailAt(hull);
+      if (rail(flatX).hb <= Math.abs(sling[1])) return null;
+      function crossing(foot) { // where the yard comes to her rail: at its foot, while that is within
+        var side = foot[1] < 0 ? -1 : 1, q = foot, at = rail(foot[0]), far = (side * foot[1]) / at.hb;
+        for (var i = 0, a = 0, b = 1; far > 1 && i < 24; i++) { // without: down the yard to it
+          var m = (a + b) / 2;
+          q = add(sling, mul(sub(foot, sling), m));
+          at = rail(q[0]);
+          if (side * q[1] < at.hb) a = m;
+          else b = m;
+        }
+        return { far: far, top: at.z + OVER_RAIL_M, z: q[2] };
+      }
+      var flat = footAt(0), c = crossing(flat);
+      if (flat[2] >= c.top) return null;
+      var lo = 0, hi = Math.atan2(sling[2] - flat[2], Math.hypot(flat[0] - sling[0], flat[1] - sling[1]));
+      if (c.z >= c.top) hi = 0;
+      for (var k = 0; k < 24 && hi > 0; k++) {
+        var mid = (lo + hi) / 2, m = crossing(footAt(mid));
+        if (m.z >= m.top) hi = mid;
+        else lo = mid;
+      }
+      c = crossing(footAt(hi));
+      var near = Math.min(Math.max((c.far - LIFTS_FROM) / (1 - LIFTS_FROM), 0), 1);
+      near = near * near * (3 - 2 * near);
+      return near > 0 ? { lift: hi * near, near: near, rail: c.top - OVER_RAIL_M } : null;
     }
     /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
      *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
@@ -805,6 +879,11 @@
       }
       var carQ = [sx - (ux * L) / 3, sz - (uz * L) / 3];
       var penneQ = [sx + (ux * 2 * L) / 3, sz + (uz * 2 * L) / 3];
+      /** A point of the cut turned about its slings, its fore end up by `lift`. */
+      function raised(q, lift) {
+        var x = q[0] - sx, z = q[1] - sz, cl = Math.cos(lift), sl = Math.sin(lift);
+        return [sx + x * cl - z * sl, sz + x * sl + z * cl];
+      }
       // peaked: up the mast's raked line, a mast's half-diameter abaft it on the middle line
       var base = v(mx - lugLee, 0, deck + sz);
       var under = deck + ON_DECK_M - (base[2] - (axis[2] * L) / 3);
@@ -856,11 +935,30 @@
         }
       });
       var along = [-ca, sw * sa, 0];
+      var sling = v(mx, ss * lugLee, deck + sz), car = place(carQ), penne = place(penneQ);
+      var over = inPlane ? null : overTheRail(sling, mx + carQ[0] - sx, function (lift) {
+        return place(raised(carQ, lift));
+      });
+      if (over) {
+        // the yard and the head on it, lifted and swung; the tack goes with its throat, and is
+        // hauled up toward it as far as her rail; its clew stays where its sheet holds it
+        var luff = sub(pts[1], pts[0]);
+        if (over.lift > 0) {
+          car = place(raised(carQ, over.lift));
+          penne = place(raised(penneQ, over.lift));
+          pts[1] = place(raised(cut[1], over.lift));
+          pts[2] = place(raised(cut[2], over.lift));
+        }
+        var short = luff[2] > 1e-9 ? (over.rail - (pts[1][2] - luff[2])) / luff[2] : 0;
+        if (over.lift > 0 || short > 0) {
+          pts[0] = sub(pts[1], mul(luff, 1 - Math.min(Math.max(short, 0), LUFF_TAKEN_UP) * over.near));
+        }
+      }
       return {
         pts: pts,
-        sling: v(mx, ss * lugLee, deck + sz),
-        car: place(carQ),
-        penne: place(penneQ),
+        sling: sling,
+        car: car,
+        penne: penne,
         peaked: { sling: base, car: up(-L / 3), penne: up((2 * L) / 3), throat: up(-t * headL), peak: up((1 - t) * headL) },
         along: along,
         normal: cross(along, [0, 0, 1]),
@@ -1120,6 +1218,63 @@
      *  struck topmast housed (package 37n). */
     function placeSpars(where) {
       var spars = {};
+      /** A bowsprit through her stem (carried fault 86; the owner's V-g48), as her file has it:
+       *  two or more of her head sails tacked along one line, which from the spar's filed place at
+       *  her stem (`x_m`) reaches by its filed length its end's filed height, and leaves her stem
+       *  well under the stem head. The spar lies on that line: {stem, clear, end, heel}, `clear`
+       *  where it comes out over her beak's top, its heel where the line comes to her fore mast's
+       *  fore side. Null for every other. */
+      function throughStem(spec, stemZ) {
+        var L = spec.length_m || 0, H = spec.height_m || 0, x0 = spec.x_m || 0;
+        var tacks = graph.sails
+          .filter(function (s) {
+            return s.corners_m && s.corners_m.length === 3 && s.corners_m[0][0] > x0;
+          })
+          .map(function (s) {
+            return s.corners_m[0];
+          })
+          .sort(function (p, q) {
+            return p[0] - q[0];
+          });
+        if (tacks.length < 2) return null;
+        var inner = tacks[0], outer = tacks[tacks.length - 1], run = outer[0] - inner[0];
+        if (run < 1) return null;
+        var slope = (outer[1] - inner[1]) / run;
+        function lineZ(x) {
+          return outer[1] + slope * (x - outer[0]);
+        }
+        var endX = x0 + L / Math.sqrt(1 + slope * slope);
+        var fair = tacks.every(function (t) {
+          return Math.abs(t[1] - lineZ(t[0])) <= ON_SPRIT_M;
+        });
+        if (!fair || Math.abs(lineZ(endX) - H) > ON_SPRIT_M) return null;
+        if (stemZ - (deck + lineZ(x0)) < UNDER_STEM_HEAD_M) return null;
+        var foremast = graph.spars
+          .filter(function (s) {
+            return s.class === "mast" && (s.x_m || 0) < x0;
+          })
+          .sort(function (p, q) {
+            return q.x_m - p.x_m;
+          })[0];
+        var hx = x0;
+        if (foremast) {
+          var m = resolve(foremast.id), half = LUG_LEE_OF_MAST_OF_BEAM * (hull.beam_m || 8);
+          // where the line meets the mast's fore side, the mast raked: x = m0 + ms (z - deck)
+          var m0 = m.xAt(deck) + half, ms = m.xAt(deck + 1) - m.xAt(deck);
+          hx = (m0 + ms * (outer[1] - slope * outer[0])) / (1 - ms * slope);
+        }
+        function on(x) {
+          return v(x, 0, deck + lineZ(x));
+        }
+        // the head is drawn with its top level back to the stem, at its last point's height
+        var knee = hull.profile && hull.profile.head_m, clearX = x0;
+        if (knee && knee.length && slope > 0) {
+          var top = knee[knee.length - 1];
+          clearX = Math.min(Math.max(x0 + (top[1] - deck - lineZ(x0)) / slope, x0), Math.max(top[0], x0));
+        }
+        return { stem: on(x0), clear: on(clearX), end: on(endX), heel: on(hx) };
+      }
+
       function resolve(id) {
         if (spars[id]) return spars[id];
         var spec = sparSpecs[id];
@@ -1181,6 +1336,21 @@
             dz = Math.min(Math.max(deck + H - heel[1], 0), L * 0.95);
           }
           r.b = v(r.a[0] + Math.sqrt(Math.max(L * L - dz * dz, 0)), 0, r.a[2] + dz);
+          // a spar laid on the head, a boomkin, as its file has its middle line (`head_spar_m`;
+          // package 135, V-g48: the xebec's, steeved 5 degrees along a beak that rises 6)
+          var laid = profile && profile.head_spar_m;
+          if (laid && laid.length >= 2) {
+            var last = laid[laid.length - 1];
+            r.a = v(laid[0][0], 0, laid[0][1]);
+            r.b = v(last[0], 0, last[1]);
+          }
+          var through = heel && !laid ? throughStem(spec, stemHead(profile)[1]) : null;
+          if (through) {
+            r.a = through.stem;
+            r.b = through.end;
+            r.inboard = through.heel;
+            r.clear = through.clear;
+          }
           r.tip = r.b;
         } else if (HEAD_CLASSES[spec.class]) {
           var rootP = parent && parent.tip ? parent.tip : v(hull.length_waterline_m / 2, 0, deck);
@@ -1543,6 +1713,14 @@
       });
     }
 
+    /** Where the outermost of the sails hanked to a stay is tacked, as her file has it. */
+    function outermostTack(stayId) {
+      return (sailsBySpar[stayId] || []).reduce(function (out, s) {
+        var t = s.corners_m && s.corners_m.length === 3 ? s.corners_m[0] : null;
+        return t && (!out || t[0] > out[0]) ? v(t[0], 0, deck + t[1]) : out;
+      }, null);
+    }
+
     graph.lines.forEach(function (ln) {
       if (ln.class !== "stay") return;
       var sp = spars[ln.of];
@@ -1568,8 +1746,13 @@
         var tops = mastChainTops(ahead); // lowest first
         land = level === 0 || !tops.length ? ahead.foot : tops[Math.min(level - 1, tops.length - 1)];
       }
+      // on a bowsprit through her stem each head stay lands at its own sail's tack, the outermost
+      // of the sails hanked to it, where her file has it on the spar
+      var tacked = idx <= 0 && headRig.length && headRig[0].inboard ? outermostTack(ln.id) : null;
+      if (tacked) land = tacked;
       stayFoot[ln.id] = { head: sp.head, foot: land };
       if (profile && land === stemFoot) stayFoot[ln.id].onStem = true;
+      if (tacked) stayFoot[ln.id].tacked = true;
     });
 
     /** How far up a stay landing on the stem head its sail's tack stands: on the stem head, or
@@ -1687,6 +1870,18 @@
         figures.push(foot);
         fig.pts = [cut, r.b];
         fig.sortAt = lerp(r.a, r.b, 0.5);
+      }
+      // a bowsprit through her stem: what lies in her and in her beak, down to her fore mast, is a
+      // piece of its own sorted at its own middle, so that her near bow is drawn over it
+      if (r.inboard) {
+        var within = {};
+        Object.keys(fig).forEach(function (key) {
+          within[key] = fig[key];
+        });
+        within.pts = [r.inboard, r.clear];
+        fig.pts = [r.clear, r.b];
+        within.piece = "heel";
+        figures.push(within);
       }
       figures.push(fig);
     });
@@ -2323,7 +2518,25 @@
 
     graph.lines.forEach(function (ln) {
       var state = (snapLines[ln.id] || {}).state || ln.state || "belayed";
-      if (ln.class === "brace") {
+      if (ln.class === "stay") {
+        // the stays of a bowsprit through her stem (`throughStem`): each head stay from its
+        // masthead to its sail's tack, and the bobstay from the spar's end to the beak's point
+        // (the owner's V-g48), while both stand. No other ship's standing rigging is drawn
+        var sprit = headRig[0], knee = profile && profile.head_m, foot = stayFoot[ln.id];
+        function stands(q) {
+          return q && !sentDown(q) && q.state !== "wrecked";
+        }
+        if (!sprit || !sprit.inboard || !stands(sprit) || !stands(spars[ln.of])) return;
+        var ends = null;
+        if (foot && foot.tacked) ends = [foot.head, foot.foot];
+        else if (ln.of === sprit.id && knee && knee.length) {
+          var point = knee[knee.length - 1];
+          ends = [sprit.b, v(point[0], 0, point[1])];
+        }
+        if (!ends) return;
+        if (state === "parted") ends[1] = add(ends[0], v(-1.5, 0, -2.5));
+        figures.push({ kind: "line", id: ln.id, cls: "stay", of: ln.of, state: state, pts: ends, busy: false });
+      } else if (ln.class === "brace") {
         var Y = spars[ln.of];
         if (!Y || !Y.arm || sentDown(Y) || Y.onDeck) return;
         var ss = sideSign(ln.side);
@@ -2533,7 +2746,8 @@
     // package 81: the guns, the ports, the shot holes and the flags (Design-ViewerAction.md);
     // `options.outs` moves a gun's muzzle while it recoils or runs out between snapshots
     figures.push.apply(figures, actionFigures(graph, snapshot, hull, spars, options && options.outs, stayFoot));
-    // package 90 (V3): the boats she tows astern, her frame holding them in tow or not
+    // package 90 (V3): the boats she tows astern, her frame holding each while she is drawn in
+    // tow (the boat's viewer list, Design-Package90-Boat.md §2.5, item 3)
     var tow = towedBoatFigures(graph, snapshot, hull);
     figures.push.apply(figures, tow.figures);
     var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame);
@@ -3568,7 +3782,8 @@
    *   the transom or the drawn face of a round stern; no opening (the ports are package 81's);
    * - each tier of `galleries_m`, a plain box (`gallery`) on each quarter at its extent and
    *   heights, standing GALLERY_OUT_M out from the side;
-   * - `head`: the knee between `head_m` and the stem, HEAD_SIDING_M each side of the middle line,
+   * - `head`: the knee between `head_m` and the stem, under `head_top_m` where a file has its upper
+   *   edge and level from its top where none has, HEAD_SIDING_M each side of the middle line,
    *   from the drawn depth to the head's top and back to the stem head, with a plain shape (class
    *   `figure`, `scroll` or `billet`) at its top as `form.head` says;
    * - the `bulkhead` across the bow under the head rule, where the rail ends abaft the stem head.
@@ -4087,7 +4302,16 @@
     var front = cutLine(under.concat(knee)), back = cutLine(stem);
     if (front.length < 2 || back.length < 1) return [];
     var kneeTop = knee[knee.length - 1][1];
-    if (kneeTop < back[back.length - 1][1] - 1e-9) {
+    // a head whose upper edge does not run level (a beak that rises to its tip): its own line
+    // from the stem to the tip, `head_top_m`, closes it (package 135, V-g48: the xebec's)
+    var top = profile.head_top_m && profile.head_top_m.length >= 2 ? profile.head_top_m : null;
+    if (top) {
+      back = back
+        .filter(function (p) {
+          return p[1] < top[0][1] - 1e-9;
+        })
+        .concat([[xAtHeight(stem, top[0][1]), top[0][1]]]);
+    } else if (kneeTop < back[back.length - 1][1] - 1e-9) {
       back = back
         .filter(function (p) {
           return p[1] < kneeTop - 1e-9;
@@ -4111,7 +4335,12 @@
         figs.push(f);
       });
     }
-    sides(front.concat(back.slice().reverse()), HEAD_SIDING_M, null);
+    // the upper edge from the tip back to the stem, less the ends the two other lines have
+    var tip = knee[knee.length - 1];
+    var over = !top ? [] : top.slice(1).reverse().filter(function (p) {
+      return Math.abs(p[0] - tip[0]) > 1e-9 || Math.abs(p[1] - tip[1]) > 1e-9;
+    });
+    sides(front.concat(over, back.slice().reverse()), HEAD_SIDING_M, null);
     var word = (profile.form || {}).head;
     var topZ = knee[knee.length - 1][1];
     var tall = FIGURE_SHARE * topZ;
@@ -4147,7 +4376,7 @@
       return p[1] <= foot + 1e-9;
     });
     if (shaped && edge[edge.length - 1][1] < foot - 1e-9) edge.push([xAtHeight(knee, foot), foot]);
-    if (!shaped) edge.push(back[back.length - 1]);
+    if (!shaped) edge = edge.concat(over, [back[back.length - 1]]);
     for (var k = 0; k + 1 < edge.length; k++) {
       var p = edge[k], q = edge[k + 1];
       var strip = [v(p[0], -HEAD_SIDING_M, p[1]), v(q[0], -HEAD_SIDING_M, q[1]), v(q[0], HEAD_SIDING_M, q[1]), v(p[0], HEAD_SIDING_M, p[1])];
@@ -4512,19 +4741,30 @@
 
   // -- the boat in tow (package 90, V3; A4; the tartane's design §10 item 6) -------------------
   //
-  // Each boat her file tows astern (the graph's `boats`: her id, her name, `towed` and her length,
-  // served since the engine's step for it), drawn on her painter while the snapshot serves her
-  // `in_tow`; a static drawing, with no snapshot, as her file has her, in tow. Her painter runs
+  // Each boat the graph serves (`boats`: her id, her name, `towed` and her length; every ship's
+  // one boat, which stands for all, and any her file tows: Design-Package90-Boat.md §2.5, item
+  // 1), drawn on her painter while the snapshot serves her `place` "in_tow", for every ship (§2.5,
+  // item 2); aboard, away or lost, she is not drawn (item 5). A static drawing, with no snapshot,
+  // draws her as the graph serves her, in tow where `towed`. Her painter runs
   // TOWED_ASTERN_M from the taffrail on the middle line to her stem head (the engine's scope,
   // `world/boats.py`: a short painter's length, so that she rides clear of the stern), and she lies
-  // on the water on the middle line abaft it, her file's length; a second boat, if a file tows two,
-  // on her own painter from the first's transom, as boats are towed in a string. She is drawn on
+  // on the water on the middle line abaft it, her file's length; a second boat in tow, on her own
+  // painter from the transom of the boat before her in tow, as boats are towed in a string, or
+  // from the taffrail where no boat before her is in tow. She is drawn on
   // the lines of the sixteen-foot yawl's file (BOAT_LINES), the boat the tartane tows, scaled to
   // her length (judgement: she is served her length alone; the five committed boats' files are a
   // quarter as broad as they are long, 0.245 to 0.257). She floats upright, so her figures are
   // drawn unheeled (`upright`), and her painter's inboard end heels with the ship. The frame holds
-  // her box whenever her file tows her, in tow or not, so that the view does not rescale as she
-  // is sent away and comes back (the full rig's convention, every state's figures).
+  // her box while she is drawn, and not while she is aboard, away or lost, so the view rescales in
+  // one step as she is veered astern, hoisted in or sent away (the owner's T-h and B-7; §2.5,
+  // item 3). That revisits T-f's fixed frame for the boat alone: until then her box was held
+  // whenever her file towed her, in tow or not. The snapshot serves `in_tow` beside `place`,
+  // which agrees with it on every snapshot the engine serves (`boat_place`); the drawing reads
+  // `place`, as §2.5 names it.
+  // Open as she is, she has an inside (package 135, nudge 428): the inner face of her sides and her
+  // transom, a plank within them, down to her bottom boards, and the boards. It is seen from above
+  // alone (its `outward` is up), so a level view, every plain drawing of her, is what it was; the
+  // orbit, whose eye looks down on her, showed the sea through her without it.
   var TOWED_ASTERN_M = 12.0;
   // Her lines, each a fraction of her length: [from her transom along her, half-breadth at the
   // water, at the gunwale, the gunwale's height over the water], the yawl's (4.9 m between her
@@ -4537,15 +4777,20 @@
     [0.951, 0.031, 0.051, 0.064],
     [1.0, 0.0, 0.0, 0.069],
   ];
+  // her plank's thickness and her bottom boards' height over the water, each a fraction of her
+  // length (judgement: 1 1/2 inches and 5 inches in a launch of 25 feet)
+  var BOAT_PLANK = 0.005, BOAT_BOARDS = 0.017;
 
   /** The boats in tow, {figures, frame} (see above). */
   function towedBoatFigures(graph, snapshot, hull) {
+    var served = indexBy(snapshot && snapshot.boats, "id");
     var towed = (graph.boats || []).filter(function (b) {
-      return b.towed && b.length_m > 0;
+      if (!(b.length_m > 0)) return false;
+      if (!snapshot) return !!b.towed;
+      return !!served[b.id] && served[b.id].place === "in_tow";
     });
     var out = { figures: [], frame: [] };
     if (!towed.length) return out;
-    var served = indexBy(snapshot && snapshot.boats, "id");
     var from = taffrail(hull);
     var fromShip = true;
     var widest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[2]; }));
@@ -4560,34 +4805,51 @@
           out.frame.push(at(t, sign * widest, 0), at(t, sign * widest, highest));
         });
       });
-      var inTow = snapshot ? !!(served[b.id] && served[b.id].in_tow) : true;
       var stern = at(0, 0, BOAT_LINES[0][3]);
-      if (inTow) {
-        var words = (b.name || "the boat") + ", in tow";
-        [1, -1].forEach(function (sign) {
-          var side = sign > 0 ? "starboard" : "larboard";
-          for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
-            var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
-            var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
-            var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
-            if (n[1] * sign < 0) n = mul(n, -1);
-            out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
-          }
-          out.figures.push({
-            kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
-            pts: BOAT_LINES.map(function (l) {
-              return at(l[0], sign * l[2], l[3]);
-            }),
-          });
-        });
-        var t0 = BOAT_LINES[0];
+      var words = (b.name || "the boat") + ", in tow";
+      [1, -1].forEach(function (sign) {
+        var side = sign > 0 ? "starboard" : "larboard";
+        for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
+          var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
+          var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
+          var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
+          if (n[1] * sign < 0) n = mul(n, -1);
+          out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
+        }
         out.figures.push({
-          kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
-          pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+          kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
+          pts: BOAT_LINES.map(function (l) {
+            return at(l[0], sign * l[2], l[3]);
+          }),
         });
-        var last = BOAT_LINES[BOAT_LINES.length - 1];
-        out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
+      });
+      var t0 = BOAT_LINES[0];
+      out.figures.push({
+        kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
+        pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+      });
+      // her inside, seen from above alone: each station's half-breadth within her plank, at her
+      // boards and at her gunwale
+      var within = BOAT_LINES.map(function (l) {
+        var low = l[1] + ((l[2] - l[1]) * BOAT_BOARDS) / l[3];
+        return [Math.min(Math.max(l[0], BOAT_PLANK), 1 - BOAT_PLANK), Math.max(low - BOAT_PLANK, 0), Math.max(l[2] - BOAT_PLANK, 0), l[3]];
+      });
+      function inside(cls, pts) {
+        out.figures.push({ kind: "boat", part: "inside", cls: cls, id: b.id, words: words, pts: pts, outward: v(0, 0, 1), upright: true });
       }
+      [1, -1].forEach(function (sign) {
+        for (var i = 0; i + 1 < within.length; i++) {
+          var p = within[i], q = within[i + 1];
+          inside("strip", [at(p[0], sign * p[1], BOAT_BOARDS), at(q[0], sign * q[1], BOAT_BOARDS), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])]);
+        }
+      });
+      var w0 = within[0];
+      inside("strip", [at(w0[0], -w0[1], BOAT_BOARDS), at(w0[0], w0[1], BOAT_BOARDS), at(w0[0], w0[2], w0[3]), at(w0[0], -w0[2], w0[3])]);
+      var starboard = within.map(function (l) { return at(l[0], l[1], BOAT_BOARDS); });
+      var larboard = within.map(function (l) { return at(l[0], -l[1], BOAT_BOARDS); });
+      inside("strip boards", starboard.concat(larboard.reverse()));
+      var last = BOAT_LINES[BOAT_LINES.length - 1];
+      out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
       from = stern;
       fromShip = false;
     });

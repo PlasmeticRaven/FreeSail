@@ -16,6 +16,7 @@ import pytest
 import yaml
 
 from freesail import units
+from freesail.api.readings import truth_ports
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.world import business as B
@@ -545,3 +546,224 @@ def test_a_dated_entry_is_drawn_between_its_days_and_the_commission_gives_her_na
     assert "bound for Brest" not in french
     assert b.intents_for("britain", None)[-1].startswith("bound for")
     assert b.intents_for("morocco", None) == []
+
+
+# ---------------------------------------------------------------------------
+# A port no captain finds never stops the game (carried fault 341)
+# ---------------------------------------------------------------------------
+
+# Names that the words of an intent do not carry whole: the article struck off the words and
+# not off the name (the Goletta's own, which stopped a game), the forms' own joints within a
+# name, a name of nothing but marks, one of the article alone, and none at all.
+ODD_NAMES = [
+    "the Goletta, the road of Tunis",
+    "Nowhere, of no chart",
+    "the Road to Ruin",
+    "Anywhere from Hence",
+    "Hull via Goole",
+    "Berth within 5 miles",
+    "...",
+    "the",
+    "",
+]
+
+
+def _put_far(w, description, name, position, intent):
+    w.vessels.serial += 1
+    v = vessel_from_spec(
+        w,
+        {
+            "description": description,
+            "name": name,
+            "nation": "britain",
+            "position": position,
+            "goal": "bound for Plymouth",
+            "intent": intent,
+        },
+        w.vessels.serial,
+    )
+    w.vessels.add(v)
+    return v
+
+
+def _trader_in_brest(w):
+    """A far trader come in to Brest with her cargo, her wait there out."""
+    at = w.ports.ports["brest"].anchorage.position
+    v = _put_far(
+        w, "merchant brig", "Two Brothers", at, "trade 40 tons of tin from Falmouth to Brest"
+    )
+    v.brain._business["drawn_in_port_s"] = 10**7
+    return v
+
+
+def _lose(monkeypatch, w, captain, *port_ids):
+    """The ports that no captain finds, by a name or by an id: nothing in the World's ports
+    or on its chart answers to either. The first is the port the captain sailed from."""
+    ports, lost = w.ports.ports, []
+    for n, port_id in enumerate(port_ids):
+        port = ports.pop(port_id)
+        port.id, port.name = f"lost-{n}", f"the Road to Ruin {n}"
+        ports[port.id] = port
+        lost.append(port)
+    captain.intent.origin = "lost-0"
+    find = w.ports.find
+    monkeypatch.setattr(
+        w.ports, "find", lambda words: None if (p := find(words)) in lost else p, raising=False
+    )
+
+
+@pytest.mark.parametrize("name", ODD_NAMES)
+def test_a_trader_sails_again_whatever_the_ports_are_named(name):
+    """The world's business writes her next voyage from the ports' names. Where no captain
+    reads the port she lies in or the one she is for by its name, it is read by its id, and
+    the voyage is the one she would have had."""
+    w = world_with(None)
+    v = _trader_in_brest(w)
+    w.ports.ports["falmouth"].name = name
+    w.ports.ports["brest"].name = f"{name} below" if name else ""
+    w.run(120)
+    intent = v.brain.intent
+    assert w.clock.tick == 120 and not v.done
+    assert (intent.kind, intent.origin, intent.destination) == ("trade", "brest", "falmouth")
+    assert "bought for" in v.story[-1][1] and "no voyage" not in v.story[-1][1]
+
+
+def test_a_port_that_no_captain_finds_is_passed_over_for_the_next_and_said(monkeypatch):
+    """Her port of lading lost to every captain: the next best route is taken, nothing is
+    bought for the one passed over, and her story says which it was and why."""
+    w = world_with(None)
+    v = _trader_in_brest(w)
+    _lose(monkeypatch, w, v.brain, "falmouth")
+    w.run(120)
+    assert w.clock.tick == 120 and not v.done
+    intent = v.brain.intent
+    assert (intent.kind, intent.origin, intent.destination) == ("trade", "brest", "plymouth")
+    told = v.story[-1][1]
+    passed = "no voyage to the Road to Ruin 0: the chart knows no place named 'the Road to Ruin 0'"
+    assert told.count(passed) == 1, told
+    bought = [t for t in w.ports.ports["brest"].market.net_sold.values() if t < 0]
+    assert bought == [-40.0]
+
+
+def test_a_trader_with_no_port_that_a_captain_finds_is_gone_and_the_game_goes_on(monkeypatch):
+    """Every port lost: no route and no way home. Her cargo is sold, she is gone from the sea
+    as a trader with no route always was, the reason is in her story, and the clock runs."""
+    w = world_with(None)
+    v = _trader_in_brest(w)
+    _lose(monkeypatch, w, v.brain, "falmouth", "plymouth")
+    w.run(120)
+    assert w.clock.tick == 120 and v.done
+    told = v.story[-1][1]
+    assert "40 tons of tin sold at Brest" in told
+    assert "no voyage to the Road to Ruin 1: " in told
+    assert "no voyage home to the Road to Ruin 0: " in told
+
+
+@pytest.mark.parametrize("first, second", [("plymouth", "falmouth"), ("falmouth", "plymouth")])
+def test_of_two_routes_alike_a_trader_takes_the_first_come_to(first, second):
+    """Routes worth the same are common (some ports' best is shared by two or more of a day),
+    and which of them she takes is where she sails: the port that stands first among the
+    World's, and never the last. The two here are alike to the penny, one market under two
+    names, and neither is her port of lading; put either first and she is for that one."""
+    from types import SimpleNamespace
+
+    w = world_with(None)
+    ports = w.ports.ports
+    ports[second].market = ports[first].market
+    assert ports[second].nation == ports[first].nation
+    w.ports.ports = {i: ports[i] for i in ("brest", first, second)}
+    v = _trader_in_brest(w)
+    v.brain.intent.origin = ""
+    v.brain.state, v.brain._state_entered = "in port", 0
+    v.brain._in_port(SimpleNamespace(in_port="brest", tick=10**6))
+    intent = v.brain.intent
+    assert (intent.kind, intent.origin, intent.destination) == ("trade", "brest", first)
+    assert f"bought for {ports[first].name}" in v.story[-1][1]
+
+
+@pytest.mark.parametrize("crewed", [False, True], ids=["far", "crewed"])
+@pytest.mark.parametrize("name", [*ODD_NAMES, None])
+def test_a_fisherman_goes_home_whatever_her_port_is_named_and_lies_to_when_it_is_lost(
+    monkeypatch, name, crewed
+):
+    """A smack's trip done, far or with her company aboard: home by the port's name or its
+    id; and with the port lost to every captain (None here) she lies to and it is said, and
+    the clock runs."""
+    w = world_with(None, lat=50.18, lon=-4.40)
+    if not crewed:
+        w.crewed_settings = {"cap": 0}
+    v = _put_far(
+        w,
+        "smack",
+        "Brothers",
+        {"lat_deg": 50.18, "lon_deg": -4.45},
+        "fish on the oozy ground off the Eddystone for 1 hours from Plymouth",
+    )
+    w.run(120)
+    assert (v.crew is not None) is crewed
+    captain = v.crew.captain if crewed else v.brain
+    if name is None:
+        _lose(monkeypatch, w, captain, "plymouth")
+    else:
+        w.ports.ports["plymouth"].name = name
+    v.brain._business["fishing_s"] = 3600.0
+    w.run(420)
+    assert w.clock.tick == 540 and not v.done
+    intent = captain.intent
+    assert captain.role == "fisherman"
+    said = [words for _tick, words in v.story]
+    if crewed:
+        said = [e.text for e in captain.world.log.of_kind("captain.intent")]
+    told = [words for words in said if "no course home" in words]
+    if name is not None:
+        assert (intent.kind, intent.destination) == ("home", "plymouth") and not told
+        return
+    assert intent.kind == "free" and len(told) == 1 and "lost-0" in told[0], said
+
+
+# Every order of the world's that names a port, and what it does with one that is found.
+PORT_ORDERS = {
+    'ship "Two Brothers": in ordinary at {}': "laid up in ordinary at Brest",
+    'ship "Two Brothers": intent bound for {}': "bound for Brest",
+    'ship "Fly": intent blockade {}': "blockade Brest",
+    'ship: a merchant brig "Ann" of Britain at 49 45 N 5 30 W, bound for {}': "bound for Brest",
+    'ship: a merchant brig "Bet" of {} at 49 45 N 5 30 W, bound for Plymouth': "'Bet' of France",
+    'squadron: "the Trade" of Britain under the Fly with the Ann, bound for {}': "formed",
+    "convoy: 2 merchantmen under a brig-sloop from {} for Falmouth": "outside Brest for Falmouth",
+    "convoy: 2 merchantmen under a brig-sloop from Falmouth for {}": "outside Falmouth for Brest",
+    'message: at {} from the Prefect: "Come."': "left at Brest",
+    'message: by a cutter from {} from the Admiral: "Come."': "a cutter sent from Brest",
+    "port {}: closed to france": "Brest closed to the French",
+    "port {}: price of tin 100": "at Brest set at £100",
+    "port {}: the court condemns the Fly": "No prize named",
+    'person: make "Mr Gill", a merchant, ashore at {}': "ashore at Brest",
+    'person: "Mr Veale" leaves the ship at {}': "left the ship at Brest",
+    'aboard: make "a brass box", ashore at {}': "ashore at Brest",
+    "captain: intent bound for {}": "bound for Brest",
+}
+
+
+def test_an_order_to_a_port_that_is_not_found_is_refused_in_words_and_the_game_goes_on():
+    """Carried fault 341, the other callers of the ports' own finder: with a port that is
+    found each order is read (so that the sweep is of orders and not of slips), and with none
+    it is refused in words, or taken for a free intent and said to be one; none raises, and
+    neither do the reading of the ports, the course and the distance given at the prompt."""
+    w = world_with("on")
+    at = Position(49.9, -5.2)
+    _put_far(w, "brig-sloop", "Fly", at, "bound for Plymouth")
+    _put_far(w, "merchant brig", "Two Brothers", at, "bound for Plymouth")
+    w.world_order('person: make "Mr Veale", a clerk, aboard')
+    odd = [n for n in ODD_NAMES if n]  # an order with no name at all is another order
+    for form in PORT_ORDERS:
+        for name in odd:
+            told = w.world_order(form.format(name), "the test").text
+            assert "not carried out" in told or "a free intent" in told, (form, name, told)
+    for name in odd:
+        assert w.submit(f"what is the distance to {name}").kind == "order.rejected"
+        w.submit(f"shape a course for {name}")
+        assert truth_ports(w, name)["words"].startswith("No port named")
+    w.run(120)
+    assert w.clock.tick == 120
+    for form, done in PORT_ORDERS.items():
+        told = w.world_order(form.format("Brest"), "the test").text
+        assert done in told, (form, told)

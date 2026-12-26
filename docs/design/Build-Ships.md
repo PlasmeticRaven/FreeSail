@@ -723,6 +723,8 @@ hull:
 
 ```yaml
     head_m:          [[x, z], ...]                # the knee of the head's fore edge, from where it leaves the stem to its top
+    head_top_m:      [[x, z], ...]                # the head's upper edge, stem to tip, where it doesn't run level
+    head_spar_m:     [[x, z], ...]                # a spar laid on the head (a boomkin): its middle line, heel to end
     breadth_line_m:  [[x, z, hb], ...]            # the main breadth by station: Steel's upper height of breadth, main half-breadth
     sections_m:      [[x, z, hb], ...]            # sourced section points: a body plan, a bodies table's diagonals, waterlines by station
     channel_wales_m: [[x, z_lower, z_upper], ...]
@@ -753,6 +755,12 @@ hull:
   A source's positions are drawn as read. Where a source gives only a count, the builder places them by Steel's sheer-draught method (1805 pp. 250-251) and marks them `judged` (§5.0 principle 9).
 - **The head** is `head_m`, the knee of the head's fore edge from where it leaves the stem to its
   top; `form.head` says what stands on it.
+  - *Package 135, the bows (the owner's V-g48):* `head_top_m`, the upper edge of a head that rises
+    to its tip, from the stem's fore face out; without it the head's top runs level back to the
+    stem. `head_spar_m`, the middle line of a spar laid on the head (a lateen ship's boomkin), from
+    its heel to its end; without it the bowsprit is drawn from its own figures. Both optional and
+    drawn only, as every shape key: the spar's `x_m`, `length_m` and `height_m` are what the
+    physics reads, and stay.
   - `stem_m` stays the stem's fore edge, low to high, as the first form has it. Its top point is
     the stem head, where §6 roots the bowsprit's heel.
   - `rail_m` may end abaft the stem head, at a beakhead bulkhead, as a two-decker's forecastle
@@ -776,8 +784,8 @@ The equality of a port gun and its triple is a test (truth 7-185) and the genera
 not a refusal: a hand-written file may carry guns between ports.
 
 **The shape keys' refusals (stage 0H), in words:**
-- x not increasing in `breadth_line_m`, `channel_wales_m`, `floor_m` or `rabbet_m`; z not
-  increasing in `head_m`.
+- x not increasing in `head_top_m`, `head_spar_m`, `breadth_line_m`, `channel_wales_m`, `floor_m`
+  or `rabbet_m`; z not increasing in `head_m`.
 - In `sections_m`: x decreasing, z not rising within one station, or a station of one point.
 - A half-breadth or half-siding not positive.
 - In `form`:
