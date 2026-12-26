@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 10:38 UTC (PLAYER B's WHOLE REPORT READ; seven faults numbered 489 to 495. FOR YOU: 495 (the wrong answer to the private signal said only when the rules captain has the deck) is yours, beside 488; one line on the player's person found below in the gunroom after the fight; `captain: stand aside` in 488 if it is one line. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 795.
+Latest note: 2026-12-26, 10:41 UTC (BOTH PUSHED HASHES HAVE THEIR TWO READERS, begun 10:41: the play reader plays both; the officer's reader takes the code, the saves and the replay, first the older save you have not tried. Name each when its own run has ended, its moved days apart. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 796.
