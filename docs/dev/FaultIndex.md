@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 17 | 80 | 52 | 36 | 128 |  | 313 |
+| OPEN | 18 | 80 | 52 | 36 | 128 |  | 314 |
 | IN HAND | 37 | 5 |  | 1 | 1 | 2 | 46 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 80 | 87 | 52 | 39 | 130 | 115 | 503 |
+| **All** | 81 | 87 | 52 | 39 | 130 | 115 | 504 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.)
 
@@ -540,6 +540,7 @@
 | 501 | a yard with its brace shot away: the log says each second the shrouds went out | OPEN | nobody yet (the physics' file: words only) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 502 | the game's clock loses seconds on a slow machine (a set step each round) | OPEN | nobody yet; the owner's word before a mend (it changes every game's pace) | later |  | entry says (added by the lead, 26 December; the view's reader and builder) |
 | 503 | `smack-falmouth`: a brig of the traffic four metres from us at the start | OPEN | nobody yet | later |  | entry says (added by the lead, 26 December; the view's reader) |
+| 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | OPEN | package 149, with package 138 beside (first next week; 149 is not merged) | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
 
 ## List 1: open, with nobody
 
