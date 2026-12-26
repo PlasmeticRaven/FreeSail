@@ -4652,3 +4652,6 @@ SHIPS NAMED f495685f (captain away 439/442 + S2 + strike scene; head of claude/s
 Triggers stamped 10:51: play reader trig_016CDJdPxi9wUdhqQxt9Wtj9; officer's reader trig_01XbvxKzgh9tUtzahCi6ULu5; 138 trig_01A9uuv7fn9b8FF7ywYt8smx (re-tip over f495685f; second reader of marks hash; 493 still asked).
 STAGE 6 CANDIDATES: f495685f (named) -> 138 re-tip over it; d37b9803; 151's f9293e62 joined + H1; places 8d12cb74a; 148's 49300e2c joined; 149's 1f51a212; 134's; ships' d5307c255, aa505e835, 9ea6774c6 when read+named.
 NEXT NUDGE 801. NEXT FAULT 497. TELL 152 with its next message: its gap closed by ships' play.
+== 26 Dec 10:53 UTC ==
+Three triggers FIRED 10:51 (play reader, officer's reader: third hash; 138: re-tip over f495685f).
+138 (10:50) on 493: NOT its ground (freesail/ui/harbour.py; 148 last there); mend small by reuse (Driver.unsaved() + lose_unsaved in Harbour.start; client/harbour.js second button). -> trigger to 148 trig_015tkQJAtKGUdPfXGmSTVaS2 (stamped 10:54): build 493 as small hash; question on page's help (494). FaultIndex row 493 still says "package 138 (asked)": change to package 148 with the next record.
