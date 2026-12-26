@@ -1,8 +1,27 @@
-# The new view as the default: f508a86d
+# The new view as the default: 57f1f5a9
 
 **PASS.** No must.
 
-Played on f508a86d from `python -m freesail` and the harbour, in a headless Chromium at 1366 by 768, on a machine with four processors and no graphics card (WebGL2 drawn by the processor). Python 3.11.18. My own settings file and saves; no model seated, no door opened, no file of the game changed. Scripts and pictures: `scripts/newview/`.
+**Which hash:** the boat (section 0) on 57f1f5a9. Sections 1 to 5 on f508a86d, two commits below it; what those two change in the page is the view where there is no ship to draw, and the rest is tests.
+
+Played from `python -m freesail` and the harbour, in a headless Chromium at 1366 by 768, on a machine with four processors and no graphics card (WebGL2 drawn by the processor). Python 3.11.18. My own settings file and saves; no model seated, no door opened, no file of the game changed. Scripts and pictures: `scripts/newview/`.
+
+## 0. The boat, standard case 1
+
+`tender`, the new view on. The Amazon's launch to the Raven and home:
+
+| | the name above | the picture | the view's buttons |
+|---|---|---|---|
+| on the Amazon's quarterdeck | Amazon | the Amazon | three, or `leave the deck` |
+| `go to the boat`, and lying off | "the Amazon's launch: a boat under oars, with no rig to draw" | empty, no caption | none |
+| `pull for the Raven`, `come alongside the Raven` | the same | empty | none |
+| aboard her, a visitor | Raven | the Raven, or from her deck | back |
+| `go to the boat`, `come alongside the Amazon` | the launch again | empty | none |
+| hoisted in | Amazon | the Amazon again, or "from her forecastle", where I had come aboard | back |
+
+- **Nothing of the ship is left under the boat's name,** and no button is there to do anything untrue. The same with the view from the deck on when I went down, and with the page loaded afresh in the boat.
+- **The view I had chosen is kept:** down from the deck view, I am in the deck view aboard the Raven, and again at home.
+- **The fault, seen on f508a86d:** in the launch the page kept the Amazon's picture, "Amazon · viewed from the starboard beam", and all three buttons, and `from the deck` did nothing.
 
 ## 1. The first start
 
@@ -51,8 +70,14 @@ What a player on such a machine does meet:
 - "She carries no glass" in the instruments, and the wheel on the deck gives a glass of eight times.
 - The words for the choice are in the harbour's settings only: nothing on the game's page tells a player with a slow machine that there is a plain drawing.
 
+## For later (the same on the trunk 6caa97d2c)
+
+- In the launch the instruments say "you are on the quarterdeck; every reading is yours here", while `where am I` says "in the Amazon's launch".
+- Lying alongside the Raven in the launch, `come aboard` is refused: "You are aboard already, on the quarterdeck." (Seen on 57f1f5a9; not tried on the trunk.) `come alongside the Raven` does it.
+
 ## Not played
 
+- A boat under sail; the quay by boat.
 - A browser without WebGL2; a real graphics card; a window on a real screen; a phone.
 - The picture given to a model (`--picture`), whose default this commit changes too.
 - Guns firing, smoke, and a ship close alongside.

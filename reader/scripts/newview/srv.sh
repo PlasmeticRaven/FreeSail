@@ -1,0 +1,1 @@
+kill $(pgrep -f "no-browser --port $2") 2>/dev/null; sleep 2; cd $S/$1; HOME=$S/vw/home setsid nohup $S/venv/bin/python -m freesail --no-browser --port $2 --settings $S/vw/settings2.yaml --saves $S/vw/saves --scenario data/scenarios/tender.yaml > $S/vw/srv$2.log 2>&1 &
