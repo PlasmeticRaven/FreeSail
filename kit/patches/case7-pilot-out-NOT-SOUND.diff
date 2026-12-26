@@ -1,0 +1,660 @@
+diff --git a/data/ports/falmouth.yaml b/data/ports/falmouth.yaml
+index 1002da5db..065e91458 100644
+--- a/data/ports/falmouth.yaml
++++ b/data/ports/falmouth.yaml
+@@ -156,11 +156,19 @@ closed_to: []                    # nations the port is closed to without war (a
+ # course a little east of south to a point off the Manacles' meridian ... then
+ # south-south-west for a point six miles south-east of the Lizard"). `from_sea` is the
+ # reverse; `in` from the outer road to Carrick Road (White 1835 p. 27: the eastern
+-# channel the better).
++# channel the better). `out`, read by the pilot alone, his mark between the Road and the
++# outer road when he takes her out: the eastern channel, in the gate between the Black Rock and
++# St Anthony's Head, on White's leading line, "Killiganoon House on with Milor Point" (1835,
++# p. 26: "The best entrance is to the eastward of the Black Rock ... not going within half a
++# cable's length"; Imray 1874, pp. 88 and 91: "the wider of the two and carries the deepest
++# water"; Collins 1693, chart 18, eighteen fathoms up the middle). The rock lies three cables off
++# it, St Anthony's Head four. Without it he stood straight for the outer road, over the rock
++# (standard case 7).
+ tracks:
+   to_sea: [falmouth-outer-road, 50 00 N 4 57 W, 49 52 N 5 06 W]
+   from_sea: [49 52 N 5 06 W, 50 00 N 4 57 W, falmouth-outer-road]
+   in: [carrick-road]
++  out: [50 08.54 N 5 01.50 W]
+ 
+ # The port's own places ashore (package 53; spec M7b §14), beside every port's (the quay,
+ # the market, the counting house, the tavern, the pilots' office: freesail/world/places.py
+diff --git a/freesail/world/dealings.py b/freesail/world/dealings.py
+index 88a47989b..272bcd3c0 100644
+--- a/freesail/world/dealings.py
++++ b/freesail/world/dealings.py
+@@ -50,14 +50,17 @@ from freesail.world.ports import (
+     PILOT_JOIN_BERTH_NM,
+     PILOT_JOIN_OFFING_NM,
+     PILOT_JUDGE_WAY_KN,
++    PILOT_LEAVE_AGAINST_KN,
+     PILOT_LEG_INSIDE_M,
+     PILOT_LETS_GO_FACTOR,
+     PILOT_LIE_MARGIN_RAD,
+     PILOT_LIES_TO_S,
++    PILOT_NO_WAY_KN,
+     PILOT_OFF_BEYOND_NM,
+     PILOT_SAG_LEAST_RAD,
+     PILOT_SET_WIND_MARGIN_RAD,
+     PILOT_STANDS_OUT_KN,
++    PILOT_STEERS_KN,
+     PILOT_STREAM_MOST_RAD,
+     PILOT_STREAM_WAY_KN,
+     PILOT_THICK_AHEAD_S,
+@@ -159,6 +162,8 @@ class Dealings:
+     conn_heading: float | None = None
+     conn_bearing: float | None = None
+     conn_order_tick: int | None = None
++    conn_wait_refused: int | None = None  # when her anchor was last refused her, or not to be had
++    conn_by_the_wind: bool = False  # kept full and by till she has way for his course
+     conn_leg_from: Position | None = None  # where the leg in hand begins (package 45c)
+     # package 43b: a turning mark taken high for the set on the leg after it, by its index
+     conn_aims: dict | None = None
+@@ -429,6 +434,10 @@ class Dealings:
+         speed = float(dyn.speed) if dyn is not None else float(getattr(ship, "speed", 0.0))
+         return units.ms_to_knots(speed)
+ 
++    def _ahead_kn(self) -> float:
++        """Her headway through the water, knots: driven astern she has none."""
++        return units.ms_to_knots(float(getattr(getattr(self.world.ship, "dyn", None), "u", 0.0)))
++
+     def _under_sail(self) -> bool:
+         """Standing in under sail: a ship drifting under bare poles has a knot of way
+         to leeward and is not making for the port; a ship without sails modelled is
+@@ -1159,9 +1168,7 @@ class Dealings:
+                 raise OrderError(joined)
+             self.conn_track = joined
+         else:
+-            marks = self._track_marks(port, "to_sea")
+-            if not marks:
+-                marks = [(port.outer_road.name, port.outer_road.position)]
++            marks = self._outward_marks(port)
+             # the marks already astern of her are not conned for: a mark farther from the
+             # track's end than she is herself has been passed
+             goal = marks[-1][1]
+@@ -1178,7 +1185,11 @@ class Dealings:
+         self.conn_judged = None
+         self.conn_trim_first = None
+         self.conn_wait_for = None
++        self.conn_by_the_wind = False
++        self.conn_wait_refused = None
+         self.conn = True
++        self._his_boat_sent_back(port)
++        self._from_her_anchor(world.clock.tick)
+         way = "in" if inward else "out"
+         words = (
+             f"The pilot, {self.pilot.name}, has the conn to take her {way}: by "
+@@ -1188,6 +1199,12 @@ class Dealings:
+         self._conn(port, world.clock.tick)
+         return words
+ 
++    def _outward_marks(self, port: Port) -> list[tuple[str, Position]]:
++        """The pilot's marks outward: his channel's from the anchorage (the port's `out`, where
++        its track to sea begins only at the outer road), and the track to sea."""
++        road = (port.outer_road.name, port.outer_road.position)
++        return [*self._track_marks(port, "out"), *(self._track_marks(port, "to_sea") or [road])]
++
+     def inward_track(self, port: Port) -> list[tuple[str, Position]]:
+         """The pilot's track inward (package 45c): his station, the port's `in` marks and
+         the anchorage, each as (words, position); the station left out where it is the
+@@ -1357,7 +1374,17 @@ class Dealings:
+                 self._wait_at_anchor(port, now)
+                 return
+             if not self.conn_wait.get("weighing"):
+-                return  # coming to her anchor
++                if self._anchoring() or now - int(self.conn_wait["since"]) < 60:
++                    return  # coming to her anchor
++                # it was refused her, or given up: he does not wait for an anchor that is not
++                # coming (the frigate drove two miles up the Road so, and nobody gave an order)
++                self.conn_wait, self.conn_wait_refused = None, now
++                world.submit(
++                    "set the topsails",
++                    actor=PILOT_ACTOR,
++                    said="The pilot: we cannot bring her up here; get the topsails on her, sir",
++                )
++                return
+             from freesail.orders.navigation import gathering_way
+ 
+             if gathering_way(ship):
+@@ -1388,8 +1415,12 @@ class Dealings:
+         if self.anchored:
+             self._conn_off("she is at anchor", said=False)
+             return
++        if self._bring_up_adrift(now):
++            return
+         if self._legs_judged(port, pos, now):
+             return  # a leg ahead will not serve: he brings her up and waits
++        if self._gathers_way(now):
++            return
+         while self.conn_i < len(self.conn_track):
+             words, mark = self.conn_track[self.conn_i]
+             # his turning mark taken high for the set on the leg after it (package 43b)
+@@ -1404,6 +1435,14 @@ class Dealings:
+             # does not haul her back to a mark astern of her; the berth the same, within
+             # the station's reach of it
+             beyond = _beyond_the_leg(leg_from, mark, pos)
++            if not (self.conn_inward or last or beyond):
++                # bound out, a mark is passed too when she is nearer the next than it is and the
++                # way to that is open: abreast of the outer road, half a mile to leeward of it
++                # and clear of the harbour, she was put about to beat back to it (standard case 7)
++                after = self.conn_track[self.conn_i + 1][1]
++                beyond = bearing_and_distance(pos, after)[1] < bearing_and_distance(mark, after)[
++                    1
++                ] and self._way_open(pos, after)
+             reach = PILOT_AT_STATION_M if last else 6.0 * units.CABLE
+             if dist <= PILOT_CONN_MARK_M or ((beyond or (abaft and not last)) and dist <= reach):
+                 self.conn_i += 1
+@@ -1548,6 +1587,21 @@ class Dealings:
+             a, b, PILOT_JOIN_OFFING_NM, PILOT_JOIN_BERTH_NM, units.CABLE
+         )
+ 
++    def _way_open(self, a: Position, b: Position) -> bool:
++        """No land on the line from `a` to `b`, nor a danger within a cable and a half of it with
++        less water over it than she wants: the Black Rock, and not the Old Wall in eight metres."""
++        world = self.world
++        chart = getattr(world, "chart", None)
++        if chart is None:
++            return True
++        shore = chart.line_shore(a, b, 0.0)
++        if shore is not None and shore[2]:
++            return False
++        brg, dist = bearing_and_distance(a, b)
++        tide = float(getattr(world, "tide_height_m", 0.0) or 0.0)
++        wants = world.ship.hull.spec.draught_m + PILOT_UNDER_KEEL_M
++        return not chart.dangers_ahead(a, brg, dist, 1.5 * units.CABLE, tide, wants)
++
+     def _for_the_stream(self, line: float) -> float:
+         """The heading that makes good `line` (radians true) over the ground against the
+         stream where she is, as the pilot knows his water (package 45c): the stream's part
+@@ -1675,10 +1729,13 @@ class Dealings:
+             return None
+         # the open water to his mark in hand is hers to work as she can (he cons her for it
+         # as near as she will lie); his legs from mark to mark are judged, from where each
+-        # leaves her, for the time she comes to it at her way over the ground
+-        start = self.conn_track[self.conn_i][1]
++        # leaves her, for the time she comes to it at her way over the ground. Outward she
++        # begins in the channel, and the leg to his first mark is one of his (standard case 7:
++        # from Carrick Road with the wind southerly he stood close-hauled for the shore)
++        first = self.conn_i if not self.conn_inward else self.conn_i + 1
++        start = pos if not self.conn_inward else self.conn_track[self.conn_i][1]
+         when = when_ut + timedelta(seconds=bearing_and_distance(pos, start)[1] / way)
+-        for i in range(self.conn_i + 1, len(self.conn_track)):
++        for i in range(first, len(self.conn_track)):
+             mark = self.conn_track[i][1]
+             made, end = self._leg_made(start, mark, when)
+             if not made:
+@@ -1716,6 +1773,8 @@ class Dealings:
+             else:
+                 self.conn_wait_for = None
+         foul = self._foul_leg(pos, now_ut)
++        if foul is None and self._ahead_kn() < PILOT_NO_WAY_KN and not self._serves(pos, now_ut):
++            foul = self.conn_i  # bound out, no way on her, and the stream setting her in
+         if foul is None:
+             return False
+         return self._bring_up_to_wait(port, pos, now, now_ut, foul, said)
+@@ -1739,9 +1798,41 @@ class Dealings:
+         )
+         from freesail.world.reckoning import rate_words
+ 
++        if not self.conn_inward and self._foul_leg(self.world.position, now_ut) is None:
++            return f"the {flood} would set her in again before she has way on her", flood
+         stream = f"the {flood} running {rate_words(knots)}" if knots >= 0.25 else "slack water"
+         return f"she will not lie up for {words} with {stream} and {wind_words}", flood
+ 
++    def _serves(self, pos: Position, when_ut: datetime) -> bool:
++        """Whether his legs will be made good from `pos` at `when_ut`; and outward, that the
++        stream does not set her in again before she has gathered way: "a ship takes the Road on
++        the flood and leaves on the ebb" (Falmouth's own words, after Imray 1874, p. 90)."""
++        if self._foul_leg(pos, when_ut) is not None:
++            return False
++        if self.conn_inward:
++            return True
++        brg, length = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
++        line = math.radians(brg)
++        wx, wy = self._stream_at(destination(pos, brg, length / 2.0), when_ut)
++        return wx * math.sin(line) + wy * math.cos(line) > -units.knots_to_ms(
++            PILOT_LEAVE_AGAINST_KN
++        )
++
++    def _waits_for(
++        self, pos: Position, now_ut: datetime, flood: str
++    ) -> tuple[datetime | None, str]:
++        """(the hour from which it will serve, within `PILOT_WAIT_HORIZON_H`; what he waits
++        for, in his words)."""
++        from freesail.world.tide import time_words
++
++        for k in range(1, int(PILOT_WAIT_HORIZON_H * 3600 // PILOT_WAIT_AHEAD_S) + 1):
++            t = now_ut + timedelta(seconds=k * PILOT_WAIT_AHEAD_S)
++            if self._serves(pos, t):
++                local = t + (self.world.clock.ship_time - now_ut)
++                hour = time_words(local.hour + local.minute / 60.0)
++                return t, f"wait for the {flood} to slacken, about {hour}"
++        return None, "wait for the wind to serve"
++
+     def _bring_up_to_wait(
+         self, port: Port, pos: Position, now: int, now_ut: datetime, foul: int, said: bool
+     ) -> bool:
+@@ -1765,21 +1856,7 @@ class Dealings:
+                     {"port": port.id, "waits": False, "mark": self.conn_track[foul][0]},
+                 )
+             return False
+-        when = None
+-        steps = int(PILOT_WAIT_HORIZON_H * 3600 // PILOT_WAIT_AHEAD_S)
+-        for k in range(1, steps + 1):
+-            t = now_ut + timedelta(seconds=k * PILOT_WAIT_AHEAD_S)
+-            if self._foul_leg(pos, t) is None:
+-                when = t
+-                break
+-        from freesail.world.tide import time_words
+-
+-        if when is not None:
+-            local = when + (world.clock.ship_time - now_ut)
+-            hour = time_words(local.hour + local.minute / 60.0)
+-            wait = f"wait for the {flood} to slacken, about {hour}"
+-        else:
+-            wait = "wait for the wind to serve"
++        when, wait = self._waits_for(pos, now_ut, flood)
+         depth_words = f"{fathoms:.0f} fathoms"
+         e = world.submit(
+             "come to an anchor",
+@@ -1804,6 +1881,94 @@ class Dealings:
+         )
+         return True
+ 
++    def _his_boat_sent_back(self, port: Port) -> None:
++        """He has the ship again, and the boat he asked for at her anchor is not wanted: she
++        came off, and he left the frigate in the middle of Carrick Road under his own conn."""
++        cutter = self._cutter()
++        if self.pilot_boat_asked and cutter is not None and self.cutter_errand == "fetch":
++            cutter.plan = [("home", port.shore.position)]
++            cutter.alongside = False
++            self.cutter_errand = None
++        self.pilot_boat_asked = False
++
++    def _from_her_anchor(self, now: int) -> None:
++        """Given her at anchor he gets her under way as he does when he has waited for the
++        stream (`_wait_at_anchor`): her topsails set, cast on the tack his first leg wants. He
++        took the conn and nothing came of it (standard case 7)."""
++        if self.anchored:
++            self._wait_from(now)
++
++    def _bring_up_adrift(self, now: int) -> bool:
++        """A ship with no sail set and no headway cannot steer his course: he has her brought
++        up, and weighs from there with her topsails set. The frigate weighed under bare poles and
++        given him in Carrick Road was steered for the outer road astern, forty minutes, on to
++        the mud (standard case 7)."""
++        from freesail.orders.navigation import gathering_way
++
++        world = self.world
++        ship = world.ship
++        if self._under_sail() or self._ahead_kn() >= PILOT_NO_WAY_KN or gathering_way(ship):
++            return False
++        wait = self.conn_wait_refused
++        if wait is not None and now - wait < PILOT_WAIT_LOOK_S:
++            return True  # her topsails are going up
++        chart, pos = getattr(world, "chart", None), world.position
++        depth = chart.depth_at(pos) if chart is not None else None
++        # water to lie in at the lowest of the tide (the let-go's own test asks a fathom under her)
++        lies = depth is not None and float(depth) > ship.hull.spec.draught_m + units.FATHOM
++        if lies and units.m_to_fathoms(float(depth)) <= PILOT_WAIT_MOST_FATHOMS:
++            order = "come to an anchor"
++            then = "we bring her up, and weigh with her topsails set, sir"
++        else:
++            order, then = "set the topsails", "get the topsails on her, sir"
++        e = world.submit(order, actor=PILOT_ACTOR, said=f"The pilot: she has no way on her; {then}")
++        if order == "come to an anchor" and e.kind != "order.rejected":
++            self._wait_from(now)
++        else:
++            self.conn_wait_refused = now
++        return True
++
++    def _gathers_way(self, now: int) -> bool:
++        """Under sail with no headway she cannot steer his course: he has her kept full and by
++        till she has way for it. The helm has its own care of a ship so kept, whoever orders it
++        (`scripts.keep_full_and_by`: her yards braced up, boxed off where she is caught aback or
++        in irons), and none of one held to a course: her deck said 'box her off' to a captain who
++        had given her away, and the pilot steered on (standard case 7)."""
++        from freesail.orders.navigation import gathering_way, manoeuvre_in_hand
++        from freesail.ship.parts import HelmMode
++
++        ship = self.world.ship
++        if self._ahead_kn() >= (PILOT_STEERS_KN if self.conn_by_the_wind else PILOT_NO_WAY_KN):
++            if self.conn_by_the_wind:
++                self.conn_by_the_wind, self.conn_bearing = False, None
++            return False
++        if self.conn_inward or not self._under_sail():
++            return False  # (inward he has lost nobody by it, and his way in stands as it was)
++        if gathering_way(ship) or manoeuvre_in_hand(ship) is not None:
++            return False
++        if ship.dyn.helm_mode is not HelmMode.FULL_AND_BY:
++            e = self.world.submit(
++                "keep her full and by",
++                actor=PILOT_ACTOR,
++                said="The pilot: she has no way on her; keep her full and by till she has",
++            )
++            if e.kind == "order.rejected":
++                return False
++            self.conn_order_tick = now
++        self.conn_by_the_wind = True
++        return True
++
++    def _wait_from(self, now: int) -> None:
++        """His wait at an anchor begun, the water to be looked at at once."""
++        self.conn_wait = {
++            "since": now,
++            "look": now - PILOT_WAIT_LOOK_S,
++            "mark": self.conn_track[self.conn_i][0],
++            "until": None,
++            "weighing": False,
++            "said": False,
++        }
++
+     def _anchoring(self) -> bool:
+         """Coming to her anchor still (the evolution in hand or waiting for hands)."""
+         extra = getattr(self.world.ship, "extra", None) or {}
+@@ -1844,7 +2009,8 @@ class Dealings:
+         # weighing takes half an hour and more (from 114000 he weighed at "the stream serves
+         # now", and the ebb had made against his first leg by the time she had cast)
+         under_way_at = greenwich_time(world) + timedelta(seconds=PILOT_WEIGH_AHEAD_S)
+-        if self._foul_leg(pos, under_way_at) is not None:
++        if not self._serves(pos, under_way_at):
++            self._say_what_he_waits_for(port, pos, under_way_at)
+             return
+         wind = getattr(world, "wind", None)
+         brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
+@@ -1857,7 +2023,7 @@ class Dealings:
+             f"get under way on the {tack} tack and steer {point}",
+             actor=PILOT_ACTOR,
+             said=f"The pilot: the stream will serve for {wait.get('mark', 'my track')} by the "
+-            "time she has weighed; we weigh and take her in",
++            f"time she has weighed; we weigh and take her {'in' if self.conn_inward else 'out'}",
+         )
+         if e.kind != "order.rejected":
+             wait["weighing"] = True
+@@ -1867,6 +2033,22 @@ class Dealings:
+             # half an hour, not at every look
+             wait["look"] = now + PILOT_WAIT_REFUSED_S - PILOT_WAIT_LOOK_S
+ 
++    def _say_what_he_waits_for(self, port: Port, pos: Position, when_ut: datetime) -> None:
++        """Given her at anchor and nothing to be done yet, he says why, once; brought up by
++        him to wait, he has said it."""
++        wait = self.conn_wait or {}
++        if wait.get("until") is not None or wait.get("said", True):
++            return
++        wait["said"] = True
++        foul = self._foul_leg(pos, when_ut)
++        why, flood = self._waiting_words(self.conn_i if foul is None else foul, when_ut)
++        self._record(
++            Severity.NOTABLE,
++            "port.pilot_waits",
++            f"The pilot: {why}; we lie here and {self._waits_for(pos, when_ut, flood)[1]}, sir.",
++            {"port": port.id, "waits": True, "mark": wait.get("mark")},
++        )
++
+     def _along_the_leg(self, a: Position, b: Position, pos: Position, to_mark: float) -> float:
+         """The bearing the pilot steers for along the leg from `a` to `b`: a point on the
+         leg `PILOT_CONN_AHEAD_M` beyond where she is abreast of it, or the mark itself when
+@@ -2068,7 +2250,12 @@ class Dealings:
+             else timedelta()
+         )
+         hw = hw_ut + offset
+-        enter_on = str(port.tide.get("enter_on", "flood"))
++        # bound out he waits for the tide she leaves on: a frigate in Carrick Road was told that
++        # the flood was making and served
++        bound_out = self.lay_in == port.id or (self.conn and not self.conn_inward)
++        enter_on = str(
++            port.tide.get("leave_on", "ebb") if bound_out else port.tide.get("enter_on", "flood")
++        )
+         when = time_words(hw.hour + hw.minute / 60.0)
+         rise = units.m_to_feet(height)
+         turn = self._stream_turn(port, now_ut, enter_on == "flood")
+diff --git a/freesail/world/ports.py b/freesail/world/ports.py
+index fcfe8fa2a..f251f441b 100644
+--- a/freesail/world/ports.py
++++ b/freesail/world/ports.py
+@@ -295,6 +295,9 @@ PILOT_TRIM_FIRST_S = 60
+ PILOT_JUDGE_WAY_KN = 4.0  # her way through the water as he reckons a leg (judgement)
+ PILOT_WEIGH_AHEAD_S = 1800  # he judges the stream for her under way in half an hour (judgement)
+ PILOT_COMMITTED_S = 2700  # weighed for the slack, he does not bring her up again so soon
++PILOT_LEAVE_AGAINST_KN = 0.5  # the stream he will weigh against, bound out (judgement)
++PILOT_NO_WAY_KN = 1.0  # ahead through the water: with less she does not steer (judgement)
++PILOT_STEERS_KN = 2.0  # and kept full and by from there, with this she does (judgement)
+ PILOT_WAIT_WEIGH_S = 2700  # a weighing not come in three quarters of an hour is given up
+ PILOT_WAIT_REFUSED_S = 1800  # his weigh refused, he asks again in half an hour
+ 
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 4c6b80153..58d91347b 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -961,6 +961,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
+         "test_sea.py::test_windage_under_bare_poles_is_measured_and_recorded",
+         "test_server.py::test_snapshot_reflects_state_changes[frigate-36]",
+         "test_sights.py::test_observe_the_sun_by_order_at_noon_and_refused_before_and_after",
++        # standard case 7 played whole by a player's orders: ten hours at Falmouth, three ways out
++        "test_standard_case_7.py::test_standard_case_7_whole_by_a_players_orders",
+         "test_standing.py::test_every_never_queues_more_than_one",
+         "test_standing.py::test_firing_is_deterministic",
+         "test_standing.py::test_strike_takes_an_order_out_of_the_book_and_belay_keeps_it",
+diff --git a/tests/test_standard_case_7.py b/tests/test_standard_case_7.py
+new file mode 100644
+index 000000000..63e8a9d6c
+--- /dev/null
++++ b/tests/test_standard_case_7.py
+@@ -0,0 +1,213 @@
++"""Standard case 7, into port and ashore and out again (`docs/dev/StandardCases.md`), played by a
++player's own orders at Falmouth: in under the pilot, anchored, ashore and back, and OUT under the
++pilot, given him at her anchor and given him under way.
++
++Player B's game of 26 December 2026 lost the frigate at the last step: weighed with no sail set and
++given to the pilot half an hour after, she went astern forty minutes under his courses and took
++the mud. His way out is now the way he takes her in: his legs judged, the channel's marks, the
++stream waited for at anchor, and her topsails set before she casts."""
++
++from __future__ import annotations
++
++from datetime import datetime
++from pathlib import Path
++
++import pytest
++
++from freesail import units
++from freesail.world.geo import Position, bearing_and_distance
++from freesail.world.ports import PILOT_ACTOR
++from freesail.world.scenarios import begin, load_scenario, make_scenario_world
++from tests.test_ports import _pilot_aboard, at_anchor_in, events, world_at
++
++CARRICK_ROAD = {"lat_deg": 50.1631, "lon_deg": -5.0345}
++OUTER_ROAD = {"lat_deg": 50.1378, "lon_deg": -5.0333}
++CLEAR_OF_THE_ROAD = 50.128  # the latitude half a mile south of the outer road's mark
++EBB = datetime(1805, 6, 14, 10, 0)
++FLOOD = datetime(1805, 6, 14, 14, 30)  # four hours of it to come
++LAST_OF_THE_FLOOD = datetime(1805, 6, 14, 16, 30)
++
++
++def _off_the_rock(w) -> float:
++    rock = w.chart.feature("black-rock-falmouth").position
++    return bearing_and_distance(w.position, rock)[1]
++
++
++def _until_out(w, hours: float) -> tuple[float, bool]:
++    """Run till she is clear of the road; how near she passed the Black Rock, and whether she
++    passed to the eastward of it."""
++    rock = w.chart.feature("black-rock-falmouth").position
++    nearest, side = float("inf"), True
++    for _ in range(int(hours * 60)):
++        w.run(60)
++        off = _off_the_rock(w)
++        if off < nearest:
++            nearest, side = off, w.position.lon_deg > rock.lon_deg
++        if w.position.lat_deg < CLEAR_OF_THE_ROAD:
++            return nearest, side
++    raise AssertionError(f"not out in {hours} hours: {w.position}")
++
++
++def _his_orders(w) -> list[str]:
++    return [e.text for e in events(w, "order.accepted") if e.actor == PILOT_ACTOR]
++
++
++def test_given_her_at_anchor_in_carrick_road_he_takes_her_out_by_the_eastern_channel():
++    """At anchor he took the conn and nothing came of it. He weighs her under her topsails and
++    stands down the eastern channel, "the better" by his own words, a cable and more clear of the
++    Black Rock, which lies on the straight line to the outer road."""
++    w = at_anchor_in(CARRICK_ROAD, heading=270.0, wind=270.0, start=EBB)
++    _pilot_aboard(w)
++    assert w.submit("let the pilot take her out").kind == "port.conn"
++    nearest, to_the_eastward = _until_out(w, 3.0)
++    assert to_the_eastward and nearest > 1.5 * units.CABLE
++    assert any("we weigh and take her out" in t for t in _his_orders(w))
++    assert not events(w, "ship.aground")
++
++
++def test_on_the_flood_he_lies_at_her_anchor_and_says_what_he_waits_for():
++    """ "A ship takes the Road on the flood and leaves on the ebb", the port's file has it; and a
++    frigate bound out was told that the flood was making and served."""
++    w = at_anchor_in(OUTER_ROAD, heading=270.0, wind=270.0, start=FLOOD)
++    _pilot_aboard(w)
++    w.submit("let the pilot take her out")
++    assert "; the ebb will serve from about " in w.dealings.pilot_reading()["words"]
++    w.run(300)
++    said = [e.text for e in events(w, "port.pilot_waits")]
++    assert len(said) == 1 and said[0].startswith(
++        "The pilot: the flood would set her in again before she has way on her; we lie here and "
++        "wait for the flood to slacken, about "
++    )
++    assert w.at_anchor and not _his_orders(w)
++    _until_out(w, 5.0)
++    assert len(events(w, "port.pilot_waits")) == 1  # said once
++    assert not events(w, "ship.aground")
++
++
++def test_given_her_adrift_with_no_sail_set_he_brings_her_up_before_he_takes_her_out():
++    """The game that was lost, its last hour alone: the anchor weighed under bare poles, twenty
++    minutes adrift on the flood, plain sail ordered and the pilot given her in one breath."""
++    w = at_anchor_in(OUTER_ROAD, heading=270.0, wind=270.0, start=LAST_OF_THE_FLOOD)
++    w.submit("weigh anchor")
++    for _ in range(60):
++        w.run(30)
++        if not w.at_anchor:
++            break
++    w.run(1200)
++    assert not w.at_anchor and w.ship.dyn.u < 0.0  # she drives astern
++    _pilot_aboard(w)
++    w.submit("set plain sail")
++    w.submit("let the pilot take her out")
++    w.run(300)
++    assert _his_orders(w)[0] == (
++        "The pilot: she has no way on her; we bring her up, and weigh with her topsails set, sir."
++    )
++    assert w.at_anchor
++    _until_out(w, 6.0)
++    assert not events(w, "ship.aground")
++
++
++def test_where_there_is_no_water_to_bring_her_up_he_gets_sail_on_her():
++    """The let-go refused her for too little water at low tide, he waited for an anchor that was
++    not coming, and she drove two miles up the Road with nobody giving an order."""
++    w = world_at({"lat_deg": 50.1651, "lon_deg": -5.0342}, heading=180.0, wind=180.0, start=FLOOD)
++    _pilot_aboard(w)
++    w.submit("let the pilot take her out")
++    w.run(120)
++    assert _his_orders(w) == ["The pilot: she has no way on her; get the topsails on her, sir."]
++    w.run(300)
++    assert any(s.is_set for s in w.ship.sails.values())
++    # and in water she can lie in he brings her up there, the wind foul for the channel
++    w.run(3600)
++    assert w.at_anchor and not events(w, "ship.aground")
++
++
++def test_the_boat_he_asked_for_at_her_anchor_goes_home_when_he_is_given_her_again():
++    """Brought up in Carrick Road he asks for his boat; given her again he has a ship to take out,
++    and he does not leave her in the middle of the Road."""
++    w = at_anchor_in(CARRICK_ROAD, heading=270.0, wind=270.0, start=EBB)
++    w.run(1200)
++    _pilot_aboard(w)
++    w.run(120)
++    assert events(w, "port.pilot_boat") and w.dealings.cutter_errand == "fetch"
++    w.submit("let the pilot take her out")
++    assert w.dealings.cutter_errand is None and not w.dealings.pilot_boat_asked
++    _until_out(w, 3.0)
++    left = events(w, "port.pilot_left")
++    assert not left or "clear of the outer road" in left[0].text
++
++
++# Player B's games, line for line (`reader/play/case07.play` and `case07c.play` on
++# `claude/reader-standard-cases-b`), the readings left out
++IN_AND_ASHORE = """tick 1800
++steer north
++tick 3000
++tick 1200
++hail the pilot
++tick 900
++take the pilot
++tick 900
++let the pilot take her in
++tick 1800
++tick 1800
++tick 900
++come to an anchor
++tick 900
++go ashore
++tick 3600
++go to the market
++tick 120"""
++GIVEN = {
++    # weighed under bare poles and given him half an hour after: the game that was lost
++    "adrift": "weigh anchor\ntick 1800\nset plain sail\nlet the pilot take her out",
++    # her topsails set, weighed, and given him with way on her
++    "under way": "set the topsails\ntick 300\nweigh anchor\ntick 900\nlet the pilot take her out",
++    "at anchor": "let the pilot take her out",
++}
++
++
++@pytest.mark.parametrize("given", sorted(GIVEN))
++def test_standard_case_7_whole_by_a_players_orders(given):
++    """In under the pilot, anchored, ashore to the market and back aboard, and out under the
++    pilot, who is put off when she is clear: the frigate of `lesson-falmouth`."""
++    sf = load_scenario(Path("data/scenarios/lesson-falmouth.yaml"))
++    w = make_scenario_world(sf)
++    begin(w, sf)
++    for line in IN_AND_ASHORE.split("\n"):
++        if line.startswith("tick "):
++            w.run(int(line.split()[1]))
++        else:
++            w.submit(line)
++    assert w.at_anchor and w.dealings.in_port().id == "falmouth"
++    assert not w.people.captain.aboard
++    for _ in range(8):  # the boat is an hour and a quarter gone and come
++        w.submit("come aboard")
++        w.run(1800)
++        if w.people.captain.aboard:
++            break
++    assert events(w, "port.pilot_aboard") and not events(w, "ship.aground")
++    assert w.people.captain.aboard
++    for line in GIVEN[given].split("\n"):
++        if line.startswith("tick "):
++            w.run(int(line.split()[1]))
++        else:
++            assert w.submit(line).kind != "order.rejected", line
++    for _ in range(9 * 60):
++        w.run(60)
++        if events(w, "port.pilot_left"):
++            break
++    assert "clear of the outer road" in events(w, "port.pilot_left")[0].text
++    assert not events(w, "ship.aground")
++    assert bearing_and_distance(w.position, Position(50.1338, -5.0333))[1] > units.NAUTICAL_MILE
++
++
++def test_the_rules_captains_do_not_read_his_mark():
++    """`out` is the pilot's alone: the captain's track to sea is as it was (carried fault 344 has
++    his marks; the lead's ruling of 24 December)."""
++    from freesail.world.captains import Planner
++
++    w = world_at(CARRICK_ROAD)
++    port = w.dealings.ports["falmouth"]
++    assert port.tracks["out"] and port.tracks["to_sea"][0] == "falmouth-outer-road"
++    legs = Planner(w)._port_track(port, "to_sea")
++    assert len(legs) == len(port.tracks["to_sea"])
