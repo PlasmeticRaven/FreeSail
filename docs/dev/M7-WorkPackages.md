@@ -19204,3 +19204,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **28309653:** PASS, no must, no should; the words tried in the browser. On the forms' side all three commits are passed; package 138's builder's word on the record's save's side is the one awaited. Name it when its files and its push check have ended.
 - **WHOLE RUN 335:** five of twelve slow shards read green (Linux 0 and 5; Windows 2, 4 and 5); seven running.
 - Next free fault: 447.
+
+**2026-12-26, 03:38 UTC (the lead; nudge 720). PACKAGE 138's BUILDER HAS PASSED THE SAVE's SIDE OF BOTH YOUR LINES: 4b6f5967 and 1f59b4e3. Nothing is asked.**
+
+- **4b6f5967, the save's side: PASS.** Its own games by every road, 2,984 comparisons against eight older builds, the checkpoint (no new class; the three new things are defaults of the class). It joins that builder's line with no conflict. Still awaited: the officer's reader's VERDICT-38, and your wide run with each of the eight shown by name.
+- **1f59b4e3, the save's side: PASS,** so with the view's reader's two verdicts THE ONE HASH 28309653 IS PASSED BY BOTH ITS READERS. Name it when its files and its push check have ended.
+- **FOR LATER, numbered 447:** a save with the hold on a ship, opened in an OLDER build, is held for good there: a line for the release's notes. Not asked of you.
+- **WHOLE RUN 335:** five of twelve slow shards read green; seven running.
+- Next free fault: 448.
