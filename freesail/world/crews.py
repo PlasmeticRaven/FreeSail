@@ -585,8 +585,10 @@ def crewed(world: World) -> list[Any]:
 def promote(world: World, vessel: Any) -> CrewedWorld:
     """A far-detail vessel made a crewed ship beside the player's (spec M6 §19): her World
     made once, from her file at her truth; woken, not remade, when she has one asleep
-    (package 84, step 5). Where her far body rides at an anchor she is laid at it: she came to
-    full detail with her sails set and no anchor down, and sailed out of the road."""
+    (package 84, step 5). Whether she rides at an anchor is her far body's to say, both ways:
+    where it does she is laid at it (she came to full detail with her sails set and no anchor
+    down, and sailed out of the road), and where it does not she has none down (met at anchor,
+    left, and weighed asleep, she came under nine sails with her best bower on the ground)."""
     rode = bool(vessel.plan) and vessel.plan[0][0] == "anchor"
     if vessel.crew is None:
         crew = make_hull(world, vessel)
@@ -595,10 +597,12 @@ def promote(world: World, vessel: Any) -> CrewedWorld:
     else:
         _to_full(vessel)
         crew = vessel.crew
-    if rode:
-        from freesail.world.command import laid_at_her_anchor
+    from freesail.world import command
 
-        laid_at_her_anchor(crew)
+    if rode:
+        command.laid_at_her_anchor(crew)
+    else:
+        command.weighed_as_she_slept(crew)
     return crew
 
 
@@ -693,6 +697,8 @@ def demote(world: World, vessel: Any) -> None:
     mirror(vessel, crew, minute=True)
     brain = vessel.brain
     if crew.shape == "full":
+        if vessel.plan[:1] and vessel.plan[0][0] == "anchor" and not crew.at_anchor:
+            vessel.plan = []  # weighed since she was met: she is under way, and not at it still
         if brain is not None:
             brain.fold_back(crew.captain)
         write_damage(vessel, crew)
