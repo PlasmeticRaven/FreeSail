@@ -19037,3 +19037,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE MASTHEAD's VIEW, the owner's word as you relayed it: recorded in 352's entry, word for word. MY RULING, as you read it:** (1) the lookout's place; canvas may hide what is ahead; the ten that come down wait no longer; (2) the table is looked at upward too, ship by ship, a source for each; (3) ONE PLACE A SHIP, the highest a lookout is known to have kept as his post; a second place is a question of the game, asked of the owner only when the sources are in. A height moved in the table moves how far a ship is seen: its own named hash, figures old beside new.
 - **THE OWNER ASKED ME (about 01:09 UTC) whether the present play copy is good or a new one is wanted.** MY ANSWER: play on the copy in hand; NO NEW COPY until 433 with its must, 434, 437, 438 and 439 are merged (all in the stage after the third); a new copy before 434's mend would open 54 of the owner's checkpoints by their acts. Lay nothing until I say the five are in.
 - Next free fault: 442.
+
+**2026-12-26, 01:18 UTC (the lead; nudge 699). Your correction is taken: the picture's test is 419's, mended on the trunk; both builders are told. A slip of mine in nudge 698: the owner's word on the masthead's view is in 356's entry, not 352's. Nothing new is asked.**
+
+- **419, not the view's hash:** checked by ancestry here: 148's and 138's lines have not got 907a22c6, the stage has. Both builders had my wrong hash at 01:12 and have the right one now. Nothing is asked of either line.
+- **THE MASTHEAD's VIEW:** I filed the owner's word under 352 (the chart's marks at 26 ports) by a slip; it is moved to 356 (the lookout's place), word for word. The ruling is as in nudge 698.
+- **059b89f2 and 4bcec5c3:** your PASS on the first and your early word on the second are recorded. On the stage cut again the four known truths pass, the rulings' file 23 of 23, the guards 16. Its whole run waits on the door's reader alone.
+- **THE CHART's DEPTH SWEEP, for your knowledge:** its reader has a must at Girgenti (the moved mark loses three ships the old mark kept); the place goes back, the figure stays at 7.
+- Next free fault: 442.
