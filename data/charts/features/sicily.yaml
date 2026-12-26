@@ -1280,14 +1280,14 @@ features:
     kind: anchorage
     name: the road of Girgenti
     modern: 'off the mole, Porto Empedocle'
-    lat_deg: 37.26840
-    lon_deg: 13.52610
-    fix: 'moved 72 m to the grid''s water of about the pilot''s depth; then 480 m south-south-east, to Smyth''s mile and a quarter from the mole steps, in seven fathoms (5.4 before); his nine are not on the chart at that distance, and its figure is seven (package 147, the depth sweep)'
+    lat_deg: 37.2725
+    lon_deg: 13.5245
+    fix: 'moved 72 m to the grid''s water of about the pilot''s depth: 5.4 fathoms, nine cables from the mole steps; its figure is seven, the least of Smyth''s road. At his mile and a quarter, 480 m south-south-east, the chart has seven and not his nine; the mark was tried there, and more captains took the ground in coming to it, so it stays (package 147, the depth sweep)'
     height_m: 0
     depth_fathoms: 7
     bottom: stiff clay
     source: 'Smyth 1824, App. p. xxii: between the bank and the mole-head very excellent anchorage for ships of every description in seven to ten fathoms, sand and clay, level and clean, open from W N W round southerly to S E but seldom to be feared; the station for a south-wester nine fathoms of stiff clay a mile and a quarter from the mole steps; inside the mole two and a half and three fathoms, shoaling with the southerly winds'' sand, the port small and generally crowded'
-    says: 'The road of Girgenti, seven fathoms of stiff clay a mile and a quarter off the mole steps; the mole within is small and crowded.'
+    says: 'The road of Girgenti, seven fathoms of stiff clay nine cables off the mole steps; the mole within is small and crowded.'
 
   - id: melville-shoal
     kind: shoal

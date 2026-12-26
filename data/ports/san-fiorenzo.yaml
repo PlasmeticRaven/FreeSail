@@ -13,11 +13,13 @@
 # fleet's anchorage of 1794 to 1796 (FROM MEMORY). No period sheet read: `datum:
 # unverified`. Prices JUDGEMENT, in sterling.
 #
-# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
-# lost, a fathom of the depth. Purdy has 9 or 10 fathoms with the town SSE, Porto Forno WNW and
-# Point Mortella NNW, by compass: where the three meet the chart has seven, and the mark is 320 m
-# north-east of where it was, the town and Mortella on his bearings, in 8.0 (6.9 before). Its
-# figure is eight, for ten. No survey read says why; the shortfall may be the grid's.
+# The mark, read against its pilot (package 147, the depth sweep), stays, and its figure comes
+# down from ten fathoms to eight. Purdy has 9 or 10 fathoms three or four cables from the shore,
+# with the town SSE, Porto Forno WNW and Point Mortella NNW, by compass. The mark is four cables
+# off, on the last two of his bearings, the town rather more than a point to the eastward of the
+# first, in 6.9. A place 320 m north-east has eight: the mark was tried there, and of
+# thirty-six captains sent to it three took the ground, and of the same sent to the mark here one.
+# No survey read says why his depth is not on the chart; the shortfall may be the grid's.
 
 id: san-fiorenzo
 name: San Fiorenzo
@@ -34,8 +36,8 @@ outer_road:
 anchorage:
   feature: san-fiorenzo-road
   name: San Fiorenzo Anchorage
-  lat_deg: 42.68930
-  lon_deg: 9.29300
+  lat_deg: 42.6875
+  lon_deg: 9.2900
   depth_fathoms: 8
 mooring:
   name: off the town
@@ -66,7 +68,7 @@ pilot:
   words:
     channel: "Run in past Point Mortella and its tower, the gulf clean and deep, and stand up for Porto Forno and the town at the gulf's head."
     marks: "The Mortella tower on its point at the gulf's west side; the Fornali tower farther in; the little town at the head under its fort; the Nebbio's hills behind."
-    anchorage: "A ship of war anchors abreast of Porto Forno nearly a mile off in twelve to fourteen fathoms, or nearer the town in eight, oozy ground, the town south-south-east and Point Mortella north-north-west; at the foot of the Fornali tower it is good in all weather."
+    anchorage: "A ship of war anchors abreast of Porto Forno nearly a mile off in twelve to fourteen fathoms, or three or four cables from the shore in eight, oozy ground, the town south-south-east and Point Mortella north-north-west; at the foot of the Fornali tower it is good in all weather."
     tide: "No tide to speak of."
 
 tide:

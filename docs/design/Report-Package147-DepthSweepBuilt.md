@@ -15,9 +15,11 @@ The pilot's own words were turned into a test of a place: his depth, his bearing
 - **Where a place is by judgement,** it says so, and on what it rests.
 - **No tile of the chart is built again.** Where the ground itself is wrong it is named, and is carried fault 415's.
 
-**A mark that costs a ship goes back.** Captains were sent into each road by the game's own standing orders, to the old mark and to the new, from the same place, in the same wind, with the same seed: a merchant brig and a frigate, the wind astern of the course in and on either beam, twelve knots, from ten in the morning, each till she had lain an ebb at her anchor (three quarters of an hour where there is no tide), or for fourteen hours. Where the new mark lost one ship more than the old in these six, twelve more were sent to each: a schooner and a seventy-four in the same three winds, and the brig and the frigate again at four in the afternoon, on another state of the tide; and the eighteen decide. Where it lost more than that, or still lost more, the old mark stays. They were sailed over 7bc346cc, old and new on the same code.
+**A mark that costs a ship goes back.** Captains were sent into each road by the game's own standing orders, to the old mark and to the new, from the same place, in the same wind, with the same seed: a merchant brig and a frigate, the wind astern of the course in and on either beam, twelve knots, from ten in the morning, each till she had lain an ebb at her anchor (three quarters of an hour where there is no tide), or for fourteen hours. Where the new mark lost one ship more than the old in these six, or where the six were level and any ship of them was lost, twelve more were sent to each: a schooner and a seventy-four in the same three winds, and the brig and the frigate again at four in the afternoon, on another state of the tide; and the eighteen decide. Where it lost more than that, or still lost more, the old mark stays. They were sailed over 7bc346cc, old and new on the same code.
 
-**A truth holds it: 7-1126.** Truth 7-1123 asks whether a brig floats, and at most of these old marks she did, so it would not have seen one put back. The new truth asks that at every port's anchorage the chart's water is not less than the mark's own figure by both more than a fathom and more than a quarter of the figure. 124 ports bear a figure. Those left short stand on an exact list, each with its reason: eight where the ground is silted or too shoal on the chart, five under modern works, five whose figure is our own judgement, two whose figure is the middle of the pilot's range, Mgarr on the very edge, and the marks that wait for carried fault 418. The sweep's own that are still to come stand there as "the depth sweep", and each batch takes its ports off.
+**The second half of that rule came late.** At first a level six asked for no more, and at Girgenti a level six hid three ships that the new mark lost and the old one kept. The reader of this step sent the twelve there and found them, and then to every road that had moved. At San Fiorenzo it was two. So the whole of the captains' count below is by eighteens.
+
+**A truth holds it: 7-1126.** Truth 7-1123 asks whether a brig floats, and at most of these old marks she did, so it would not have seen one put back. The new truth asks that at every port's anchorage the chart's water is not less than the mark's own figure by both more than a fathom and more than a quarter of the figure. 124 ports bear a figure. Those left short stand on an exact list, each with its reason: eight where the ground is silted or too shoal on the chart, five under modern works, five whose figure is our own judgement, two whose figure is the middle of the pilot's range, Mgarr on the very edge, and the marks that wait for carried fault 418. The sweep's own that are still to come stand there as "the depth sweep", and each batch takes its ports off. Each old mark was then put back by itself under the figure as it now stands, and the truth sees every one of the 26. A reader had found two that it did not see, Girgenti's and San Fiorenzo's, whose figures came down with the move; both marks are back where they were, for the ships they cost, so there is none left to name.
 
 ## Batch 1: San Sebastian de la Gomera and Collo
 
@@ -62,7 +64,7 @@ At Le Havre and Porto Farina a frigate had not her whole circle either. All ten 
 - **At Porto Farina** the river has carried the shore out since, so the Derrotero's "long mile off the beach" cannot be measured. The mark is 1,100 m from the chart's shore.
 - **The ways in** are as good or better, but for Dunkirk's, which has 5.7 m at the least where it had 6.6. La Goletta's last leg holds 4.4 m where it held 1.9, and comes off the audit's list of known findings (`tools/audit_chart_known.yaml`).
 
-**In play.** A brig, a frigate and a seventy-four let go at each mark, in a wind from each of eight points, forty minutes each: 25 of 240 took the ground before, and none does now. The seventy-four struck in every wind at Porto Farina and at La Goletta, and in one to three of the eight at Tabarka, Ivica and the Maddalena; the frigate in three at Porto Farina.
+**In play.** A brig, a frigate and a seventy-four let go at each mark, in a wind from each of eight points, forty minutes each: 25 of 240 took the ground before, and none does now. The reader let them go two hours earlier and in twelve knots of wind for fifteen, and counts 27 before, one more at Tabarka and one at St Paul's Bay, and none now. The seventy-four struck in every wind at Porto Farina and at La Goletta, and in one to three of the eight at Tabarka, Ivica and the Maddalena; the frigate in three at Porto Farina.
 
 The shipped days off Spithead, Mahon and Agincourt Sound are the same to the line. In the Channel east's the player's ship keeps her track to the foot; Alderney's pilot cutter comes off from the road's new mark, is sighted a quarter of an hour sooner, hails three minutes later, and no pilot is taken in either.
 
@@ -77,7 +79,7 @@ Its mark stands in 3.0 fathoms for a figure of six, 46.1500 N 1.2358 W. Faden (1
 - **The scenario `agincourt-sound.yaml`** still begins at the old place, in 6.4 fathoms, 480 m inside the mark, and its comment says so. To move her start would sail another day, which is not this step's.
 - **The lists.** The ten come off the list of 7-1126 and La Goletta's last leg off the audit's (`tools/audit_chart_known.yaml`).
 
-## Batch 3: the other sixteen
+## Batch 3: the other fourteen
 
 At these a seventy-four floated on her whole circle already. What was wrong was the water: from half to three quarters of the figure that the mark bore.
 
@@ -91,9 +93,7 @@ At these a seventy-four floated on her whole circle already. What was wrong was 
 | Trapani | 280 m W | 5.6, 8.7 | 9 | 5, 4 | near the Colombara, 8 to 10 (Smyth 1824, pp. xxvi–xxvii) |
 | Gaeta | 320 m ESE | 5.3, 10.2 | 11 | 0, 0 | 10 to 12 (Purdy 1826, p. 103) |
 | Angra | 560 m SE | 18.7, 27.6 | **27½ for 32** | 1, 1 | east of Monte Brasil, 30 or 40 brazas (Tofiño 1789, p. 204) |
-| Girgenti | 480 m SSE | 5.4, 7.0 | **7 for 9** | 5, 5 | a mile and a quarter from the mole steps (Smyth, p. xxii) |
 | Licata | 640 m SW | 5.1, 7.5 | **7½ for 8½** | 1, 0 | SW of the town, 7 to 12 (Smyth, p. xxi) |
-| San Fiorenzo | 320 m NE | 6.9, 8.0 | **8 for 10** | 1, 1 | the town SSE, Mortella NNW by compass (Purdy, p. 82) |
 | Horta | 600 m E | 21.7, 34.4 | 34 | 3, 1 of 18 | a mile and a quarter off the town, 35 or 40 brazas (Tofiño 1789, pp. 222–224) |
 | Le Palais | 760 m NNE | 5.4, 9.4 | 10 | 2, 2 | under the castle, 8, 10 or 15 by the distance (Faden 1793, p. 72) |
 | Lagos | 640 m SE | 10.0, 13.7 | 14.6 | 0, 0 | a frigate in 16 brazas (Tofiño 1789, p. 96) |
@@ -106,12 +106,22 @@ At these a seventy-four floated on her whole circle already. What was wrong was 
 - **Trapani:** the side. The water is west-south-west of the Colombara's light. Opposite it, Smyth's best berth, the chart has five fathoms, and the survey of 1913 eight or ten: the ground may be wrong.
 - **Gaeta:** the bearing. The water of ten fathoms lies north-east of the town and not north. The survey of 1916 has 6½ to the north, as the chart has.
 - **Angra:** the bearing, by a point or two.
-- **Girgenti:** two fathoms of Smyth's nine. **San Fiorenzo:** a fathom of Purdy's nine. **Lagos:** a braza of Tofiño's sixteen, and there are no twenty for a ship of the line within a mile of the point. No survey read says why; these may be the grid's faults.
+- **Lagos:** a braza of Tofiño's sixteen, and there are no twenty for a ship of the line within a mile of the point. No survey read says why; it may be the grid's fault.
 - **Licata:** half a mile. Smyth has it "about a mile" off the town. It is a mile and a half from the town's mark, and seven cables from the shore.
 
 **Words that changed with the marks.** Naples gave Smith's marks of 1818, which now cross among the modern port's moles; the sentence and the pilot give the Derrotero's. Le Palais's ground, "sand and mud", had no source and is not given; an anchor holds there as it did, for the game holds an unknown ground at 0.9 of good ground, which is the mean of those two. At Almería the mooring stood on the same mark with the lesser craft's 8 brazas south-west of the bastion; it has the mark's own depth and bearing now. The bastion's place is by judgement (36.8385 N 2.4610 W).
 
-**In play.** The same three ships and eight winds: none of 384 took the ground before, and none does now. The shipped days of the Strait, Biscay north, Morocco and the Canaries are the same to the line. In the Azores' and the Channel east's one line gives the distance of a road moved, 540 miles of Angra's for 541 and 69 of Guernsey's for 68, and the player's ship keeps her track.
+**In play.** The same three ships and eight winds: none of 336 took the ground before, and none does now. The shipped days of the Strait, Biscay north, Morocco and the Canaries are the same to the line. In the Azores' and the Channel east's one line gives the distance of a road moved, 540 miles of Angra's for 541 and 69 of Guernsey's for 68, and the player's ship keeps her track.
+
+### Girgenti stays where it was, and its figure comes down
+
+Its mark stands in 5.4 fathoms for a figure of nine, nine cables from the mole steps. Smyth (1824, App. p. xxii) has a road of seven to ten fathoms between the bank and the mole-head, and his station for a south-wester, nine fathoms of stiff clay, a mile and a quarter from the steps. There, 480 m south-south-east, the chart has seven, and the mark was first moved to that place. The first six captains were level, five lost at each. The reader's twelve were not: nine lost at the old mark and all twelve at the new, so 14 of 18 for 17; and of eighteen more, at one in the afternoon and seven in the evening, 16 for 17. The three that the old mark keeps had the wind at 280 degrees, the schooner from ten in the morning, the brig and the frigate from four in the afternoon. It is the place that costs them and not the figure: the old place with the figure seven keeps all three, and the new place with the figure nine loses them at the same minutes. So the mark is where it was, and its figure is seven, the least of Smyth's road.
+
+At the old mark not one of the first eighteen comes to an anchor, and no more do the eighteen after them: fourteen of the first take the ground, and four end out at sea, 17 to 45 miles off. That is how a captain comes to an anchor (carried faults 418 and 436), and not this step's to mend.
+
+### San Fiorenzo stays where it was, and its figure comes down
+
+Its mark stands in 6.9 fathoms for a figure of ten, four cables from the Fornali tower. Purdy (1826, p. 82) has nine or ten fathoms three or four cables from the shore, with Porto Forno WNW, Point Mortella NNW and the town about SSE, by compass; the mark keeps the first two, and the town is rather more than a point to the eastward. The mark was first moved 320 m north-east, to eight fathoms. The first six captains were level, one lost at each. Of the reader's twelve, two were lost at the new mark and none at the old, so one of 18 for three; eighteen more, at the other two hours, lost none at either. The two are the merchant brig from four in the afternoon, with the wind at 248 degrees and at 68: at the old mark she is brought up within a fifth of a mile of the anchorage, and at the new she runs half a mile past it and strikes. Here too it is the place and not the figure. So the mark is where it was, and its figure is eight.
 
 ### Leghorn stays where it was (carried fault 418)
 
@@ -125,9 +135,25 @@ Its mark stands in 4.3 fathoms for a figure of six, 43.5650 N 10.2720 E. Purdy (
 
 ## The captains, all together
 
-Over the 28 marks that stand, the first six at each lost 45 ships of 168, for 52 of 168 at the old marks. By the count that decided it, no mark that stands lost more than its old one. Eight lost fewer in the first six: Collo, San Sebastian de la Gomera, Le Havre, the Maddalena, Dunkirk, Trapani, Licata and Carloforte. The second twelve were sent to four roads, and two of the four marks stand by them: Horta's lost 1 of 18 for 3, La Goletta's 3 for 4. Morlaix had none sent: a second place had been tried there, and lost the same ship. They were sailed on the code of 7bc346cc; twelve of them sailed again on the code this stands on now, at the old marks of La Rochelle and St Peter Port, are the same to the figure.
+Over the 26 marks that stand moved, the first six at each lost 39 ships of 156, for 46 at the old marks. Eight roads lost fewer in the first six: Collo, San Sebastian de la Gomera, Le Havre, the Maddalena, Dunkirk, Trapani, Licata and Carloforte. Horta and La Goletta lost one more, and stand by their twelve.
 
-**What the marks do not mend.** At eight roads half the captains or more are lost wherever the mark stands: of six, the Maddalena five (six at the old mark), Girgenti and Reggio five, Trapani and St Peter Port four, Ivica, Dunkirk and Tangier three. Of the 45 in all, 30 took the ground more than a mile from the anchorage, on the way in; at Girgenti and Ivica they are nearer. That is how the captains come in from the sea and to an anchor, and not this step's.
+**By eighteens: the reader's count.** The reader of this step sent the second twelve to all 28 roads that had moved. With the first six, the 28 lost 136 ships of 504 at the new marks, for 149 at the old. With Girgenti and San Fiorenzo back, the 26 that stand lose 116 of 468, for 134: fewer at sixteen roads, the same at five, and one more at five. To those five the reader sent eighteen more, at one in the afternoon and at seven in the evening:
+
+| road | of 18, old and new | of eighteen more, old and new |
+|---|---|---|
+| Lagos | 0, 1 | 0, 0 |
+| Naples | 1, 2 | 2, 2 |
+| Reggio | 13, 14 | 16, 16 |
+| Tarifa | 4, 5 | 5, 5 |
+| St Peter Port | 8, 9 | 7, 8 |
+
+**The five stand as they were moved.** At the first four the second eighteen is level, and one ship of eighteen is within chance. At St Peter Port the ship lost in each eighteen strikes on the way in, 1.6 and 4.6 miles from the anchorage, which is not the mark's doing. At Lagos, Naples and Tarifa the first six had lost none at either mark, so the rule as it now is would not have sent the twelve there: the reader saw it by sending them everywhere.
+
+**The three put back** are borne out by the reader's eighteens, old and new: La Rochelle 1 and 4, Leghorn 9 and 10, and Morlaix 4 and 5. To Morlaix this step had sent no twelve, for a second place had been tried there and lost the same ship.
+
+The captains were sailed on the code of 7bc346cc. Twelve of them sailed again on the code this stands on now, at the old marks of La Rochelle and St Peter Port, are the same to the figure; and 156 that the reader sailed again end the same to the minute.
+
+**What the marks do not mend.** At six roads about half the captains or more are lost wherever the mark stands: of eighteen, old and new, the Maddalena 17 and 16, Trapani 16 and 13, Girgenti 14 and 17, Reggio 13 and 14, Dunkirk 13 and 12, and St Peter Port 8 and 9. Of the 39 lost in the first six at the 26 marks, 29 took the ground more than a mile from the anchorage, on the way in; at Ivica and St Paul's Bay they are nearer. That is how the captains come in from the sea and to an anchor (carried faults 418 and 436), and not this step's.
 
 ## Two shores asked of the chart (carried fault 436)
 
