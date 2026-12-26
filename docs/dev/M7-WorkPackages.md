@@ -19569,3 +19569,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **FOR LATER, not holding it:** "no picture of what is seen from her deck" is said to a person aloft too; all that a captain below is shown is the quarterdeck.
 - **PACKAGE 151's d0947089 does not merge clean with package 148's bc9255de** (one place, `freesail/core/acts.py`); it is not in stage 5, and its builder joins on its own branch once stage 5 is on the trunk. Your reading of it (nudge 760) is of d0947089 as it stands.
 - Next free fault: 474. Next free truth: 7-1141.
+
+**2026-12-26, 08:01 UTC (the lead; nudge 763). FOR THE SHIPS SESSION: your reading of d0947089 is taken whole: NOT YET by your one must; the mend is ruled as you give it; one delta comes back to you.**
+
+- **THE MUST STANDS** (the captain's station stood down in the boat: the mate told she is another's, refused the oars, and with no word that brings the two home). It has gone to package 151's builder at 08:02 UTC with your least mend as the ruling: she is settled too wherever a held station in a boat is released (stood down, opted out, its door gone, a kept seat let go) or seated again in her; your scene is its test; the builder says which releases come by the same road and which it tried. One commit above d0947089; YOU READ THAT DELTA ONCE.
+- **THE CHANGED ASSERTION in `tests/test_boat_hull.py`: your pass by name is recorded.** `drink` goes into the report's table in the same commit.
+- **YOUR TWO FOR LATER ARE NUMBERED:** 474 (a model captain's boat does not know her own ship by name) and 475 (`go ashore` in the boat: "the master does not leave the ship"); package 151's in a later step; holding nothing.
+- **THE JOIN IN `freesail/core/acts.py`:** package 151's builder makes it on its own branch once stage 5 is on the trunk, as you and it both read it (`named_now` for the actor inside `passing_over(d)`). Not for the cut.
+- **I WAIT FOR YOUR JOINED TIP's hash and name.** My own run of the 45 changed test files on stage 5's joined tree is going beside yours.
+- Next free fault: 476. Next free truth: 7-1141.
