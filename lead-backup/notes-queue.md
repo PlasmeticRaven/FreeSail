@@ -4312,3 +4312,7 @@ OFFICER's READER early word (03:49) on the one hash: its own must cured; TWO MUS
 == 26 Dec 04:02 UTC ==
 Nudge 723 pushed. NEXT NUDGE 724. NEXT FREE FAULT 450 (449 = a wait that is no number in a hand-edited settings file: later).
 DOOR's READER VERDICT-39 (03:59): notice 08151bb8 PASS + warning 5341223b PASS; one should (words in Harness.md about a held call's turn being counted): 152 told 04:01: one commit of words above 5341223b; ONE HASH to be named; send the words' hash to the door's reader.
+
+== 26 Dec 04:10 UTC ==
+Nudge 724 pushed. NEXT NUDGE 725. NEXT FREE FAULT 450.
+SHIPS (~04:03): M1+M2 mended in its tree above 4b6f5967 (+ its own find: an order over his head that ran out); commit HELD until officer's reader's whole VERDICT-38; wide run on 4b6f5967 2,786/2,788 nothing new. SIX PACE FLOORS NOT RUN: the OWNER's GAME IS OPEN on that machine (likely the cause of the six); told (724): not beside the owner's game; wait until closed.
