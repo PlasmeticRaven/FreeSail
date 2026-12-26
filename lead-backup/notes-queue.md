@@ -4204,3 +4204,9 @@ Run 335 at 01:42: lint green; 5 shards running, 8 jobs still queued (runners slo
 Nudge 705 pushed. NEXT NUDGE 706. NEXT FREE FAULT 443.
 VIEW's ONE HASH = 17d7f044 (above 77f9816b; ships PASS on words; view's reader briefed 01:51; check with Windows 51876162124 running).
 SHIPS: game's own setting doors.desktop.wait = 14330 (file of 24 Dec); owner's 150 only in the app's file; ships asks the owner whether the setting may be 150 too (AWAIT the owner's word as relayed). Tabs give one client name. Both passed to 152 at 01:51 (+ question: should the harbour warn at a wait longer than a client holds: words first).
+
+== 26 Dec 01:53 UTC ==
+TO RECORD in nudge 706 (not yet in the repo):
+- JOURNALS' READER VERDICT 36: PASS on 152's d046eeee, no must, no should (claude/reader-cf148-01XooV48 at 8fb9f194): 25 passed x5; probe not writing its line: 9 failed under old and new reading; a later event after the line: 9 fail; only lateness given up (line within 60 s passes: the mend's purpose). Door's reader's word on d046eeee still awaited.
+- 138's check 51868693430 (on 6f3ef5b3 = f6ec3c87's files + page) ENDED GREEN, READ BY ME (logs in check-51868693430/): Linux 4,318 passed 58 skipped (+1 passed in the picture's step); 4,136 passed 25 skipped; 5,012 passed 61 skipped 1 xfailed = 13,466 passed + 144 skipped + 1 xfailed = 13,611 = the count collected (its word: 15,395 less 1,784 slow). No FAILED/ERROR lines. Skips: no browser for Playwright (25/17/9...), no git history for f5be9110, etc. (the known kinds).
+- 138 started its line's own check with Windows: 51878340867 on c5906600 (to hold 13,611 each system). 059b89f2's check 51872422203: Linux 0 and 2 green by its word; Linux 1 + three Windows running.
