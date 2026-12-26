@@ -202,8 +202,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     vessel = world.lookout._vessel(world, s) if s.seen_as == "sail" else None
     if vessel is not None:
         # the ship herself where she lies, as the view draws her
-        at, dist = relative_place(world.position, float(ship.heading), vessel.position)
-        turn = math.degrees(math.atan2(at[1], at[0])) % 360.0
+        lies, dist = relative_place(world.position, float(ship.heading), vessel.position)
+        turn = math.degrees(math.atan2(lies[1], lies[0])) % 360.0
         # a ship is about as high as she is long, from her length as the view is served it
         key = sail_keys.key_of(world, vessel.id)
         served = next((x for x in snap.get("ships") or [] if x.get("key") == key), {})

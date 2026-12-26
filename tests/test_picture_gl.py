@@ -25,6 +25,7 @@ import base64
 import io
 import json
 import math
+import re
 import statistics
 from datetime import datetime
 from pathlib import Path
@@ -508,6 +509,28 @@ def test_a_picture_from_her_deck_looks_any_way_and_at_a_thing_in_sight(with_a_br
     assert not asked["aim"]["deck"] and not pic.from_deck
     assert (asked["facing"] - aim["turn_deg"]) % 360.0 == pytest.approx(180.0, abs=0.01)
     assert _asked(w, "", deck=True, focused_on="the Victory").startswith("Nothing in sight")
+
+
+@pytest.mark.parametrize("thing", ["the brig", "Cartagena"])
+@pytest.mark.parametrize(
+    ("stand", "said"),
+    [
+        ({"place": "quarterdeck"}, "from her deck"),
+        ({"place": "deck"}, "from her forecastle"),
+        ({"place": "tops", "mast": "main.mast"}, "from her main top"),
+        ({"place": "masthead", "mast": "main.mast", "eye_m": 35.9}, "from her masthead"),
+    ],
+    ids=lambda x: x if isinstance(x, str) else x["place"],
+)
+def test_a_thing_looked_at_is_said_to_be_seen_from_where_he_stands(with_a_brig, stand, said, thing):
+    """The words whole but for her bearing: of a ship looked at they gave her place in metres, ahead
+    and to starboard, where they give his ("What is seen [899.07, 837.99], looking at...")."""
+    pic, _ = _asked(with_a_brig, "", deck=True, focused_on=thing, stand=stand)
+    name = "a merchant brig" if thing == "the brig" else thing
+    side = "starboard" if thing == "the brig" else "larboard"
+    whole = rf"{said}, looking at {name}, \d+ degrees from the bow to {side}, "
+    assert re.fullmatch(whole + r"through the glass \((8|20) times\)", pic.facing), pic.facing
+    assert pic.words().startswith(f"What is seen {pic.facing}, at now: a picture of ")
 
 
 def test_a_picture_names_no_ship_the_deck_has_not_made_out():
