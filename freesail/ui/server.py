@@ -258,6 +258,13 @@ def _refuse_follow(_words: str) -> Event:
     raise ValueError(FOLLOW_REFUSED)
 
 
+# `help` at the page's order line: where the page keeps what the console's `help` lists.
+PAGE_HELP_WORDS = (
+    "On this page the help is the library: press the library button above, or type 'library' "
+    "at this line, for the orders and the reference. 'state' says how the game stands."
+)
+
+
 class Driver(FaultKeeper):
     """Hold, go, compression and tick, around one world, with a lock.
 
@@ -826,6 +833,10 @@ class Driver(FaultKeeper):
             lines, kind = list(queries.sail_room_lines(world)), "query.sail_room"
         elif said in queries.BOOMS_QUERIES:
             lines, kind = list(queries.booms_lines(world)), "query.booms"
+        elif said == "help":
+            # the console has a `help`; at the page's order line the word was refused as no
+            # order of the ship's, and no refusal named the library (carried fault 494)
+            lines, kind = [PAGE_HELP_WORDS], "query.help"
         elif directors_log_asked(said):
             # the director's log revealed (spec M7b §6; package 50): the lines to the page
             # that asked, which opens its pane, shut during play

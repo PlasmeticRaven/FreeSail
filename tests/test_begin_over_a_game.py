@@ -124,3 +124,22 @@ def test_in_the_browser_the_begin_panel_and_the_start_form_ask_with_a_second_but
     assert port.driver.world is not first and port.harbour.games == 2
     assert not pg.is_visible("#btn-start-sure")
     assert errors == []
+
+
+def test_help_at_the_pages_order_line_names_the_library(port: Port):  # noqa: F811
+    """Carried fault 494, its page part: `help` typed at the page's order line was refused as
+    no order of the ship's ("'help' is not an order this ship understands ..."), and no refusal
+    named the library, which is the page's help. It is answered now, as the driver's own
+    queries are, and nothing is written to the game's log or its inputs."""
+    from freesail.ui.server import PAGE_HELP_WORDS
+
+    port.harbour.start(FIRST)
+    world = port.driver.world
+    before = len(world.log), len(world.inputs)
+    for typed in ("help", "  HELP "):
+        said = port.driver.submit(typed)
+        assert said.kind == "query.help" and said.text == PAGE_HELP_WORDS, said.text
+    assert "library button" in PAGE_HELP_WORDS and "'library'" in PAGE_HELP_WORDS
+    assert (len(world.log), len(world.inputs)) == before
+    # and a word that is no order is still refused as one
+    assert "not an order this ship understands" in port.driver.submit("helpp").text
