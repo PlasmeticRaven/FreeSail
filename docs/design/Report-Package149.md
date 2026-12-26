@@ -43,6 +43,10 @@ ruled on for checkpoints, and `freesail.combat.places.Place` was not. It is made
 | the same, followed by the *Medusa* | 5, 32, 44 | 4, 29, 36 |
 | the same, followed by the *Sparrow* | 7, 44, 53 | 6, 35, 41 |
 
+**One more, missed until the cloud's whole run (338) failed on it:** 7-923, the trial `fight-equal` under the rules
+captain, which is the first action at seed 7 for six hours. The King's cutter's hits taken are 20 on the trunk and
+27 now, on Linux; it runs to its limit and nobody strikes, on both. Its test was in no selection of this package's.
+
 The first action over six seeds, the tick at which the privateer strikes within three hours:
 
 | Seed | 1 | 2 | 3 | 4 | 5 | 7 |

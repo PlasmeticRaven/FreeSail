@@ -50294,6 +50294,7 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 | 7-634, the mend ordered after the tackles were rove | 3252 s | 3732 s |
 | 7-905 f, asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
 | 7-908 g, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+| 7-923, the trial `fight-equal` under the rules captain (seed 7): hits taken in six hours. Missed on 22 December, found by the cloud's whole run | 20 | 27 |
 | The count: two frigates, hurt and rounds a fight | 202.1; 429.9 | 233.2; 472.2 |
 | The count: the cutter and the schooner | 26.8; 163.4 | 33.0; 217.5 |
 | The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
