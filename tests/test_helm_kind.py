@@ -499,7 +499,8 @@ def test_the_places_reading_says_where_her_helm_is(stem):
     table, in both its forms, the items and the lines described. On the cutter "... keep the deck
     and the tiller is"; on the brig and the frigate the place's own words, byte for byte, as
     `world/places.py` gives them and as they were; every other place as it is. Old: "the wheel
-    is" on every ship."""
+    is" on every ship. The cutter's file gives her no tops, and they are not among her places
+    (package 135; old: on every ship)."""
     from freesail.world.places import PLACES
 
     w = make_world(7, f"data/ships/{stem}.yaml", Scenario())
@@ -514,6 +515,9 @@ def test_the_places_reading_says_where_her_helm_is(stem):
     if tiller:
         assert "the wheel" not in " ".join(reading["described"])
         assert want.endswith("keep the deck and the tiller is (Falconer 1780, QUARTER-DECK)")
-    others = {p.id: p.description for p in PLACES.values() if p.id != "quarterdeck"}
+    had = [p for p in PLACES.values() if (stem, p.id) != ("cutter", "tops")]
+    assert len(reading["described"]) == len(had)
+    others = {p.id: p.description for p in had if p.id != "quarterdeck"}
     assert {k: v["description"] for k, v in reading["items"].items() if k in others} == others
-    assert reading["words"] == ", ".join(p.name for p in PLACES.values())
+    assert list(reading["items"]) == [p.id for p in had]
+    assert reading["words"] == ", ".join(p.name for p in had)

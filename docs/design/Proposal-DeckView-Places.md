@@ -1,7 +1,9 @@
 # The deck view from where a person stands (proposal)
 
 The view's builder, 25 December 2026, for the lead and the owner: nudge 510's five questions.
-Nothing is built. Measured on the deck view as it stands (64381aa2), on all 26 ship files.
+Measured on the deck view of 64381aa2, on all 26 ship files. **Step 1 is built, and the tops with
+it:** `docs/design/Report-Package135-Places.md`. The table of what is seen in section 1 was wrong
+aloft, and is measured again below.
 
 ## In a line
 
@@ -25,30 +27,36 @@ yard](pictures/package135-deckview/a-frigate-from-six-places.webp)
 | the boat | yes, in the boat's own drawing; for package 151's step 6 |
 | the cabin and the other rooms below | none: a picture of the ship is refused there today |
 
-**What is seen.** The share of the horizon clear of her own hull, spars and canvas, in working sail:
+**What is seen.** The share of the horizon clear of her own hull, spars and canvas, on every ship as
+she sails: plain sail set by order and trimmed by her own hands, the wind 60 and 135 degrees off the
+bow. The eye is where step 1 puts it.
 
-| From | Ships | All round, least, middle, most | The 90 degrees ahead |
+| From | Cases | All round, least, middle, most | The 90 degrees ahead |
 |---|---|---|---|
-| the quarterdeck | 26, five boats among them | 23, 55, 89 % | not measured apart |
-| the forecastle | 21 | 11, 54, 97 % | not measured apart |
-| the waist | 21 | 0, 47, 82 %: 0 on the frigate, the razee and the three-decker | not measured apart |
-| the fore top, at the clearer rim | 12 | 58, 74, 87 % | 90, 93, 100 % |
-| the main top, the same | 9 | 41, 68, 79 % | 50, 60, 63 % |
-| the topmast head | 21 | 49, 85, 100 % | 0, 68, 100 % |
-| the truck, above every sail | 21 | 83, 100, 100 % | 62, 100, 100 % |
+| the quarterdeck | 42 | 5, 49, 82 % | 2, 40, 90 % |
+| the forecastle | 42 | 27, 48, 87 % | 0, 46, 92 % |
+| the fore top, at the clearer rim | 24 | 14, 40, 81 % | 0, 0, 60 % |
+| the topmast head | 42 | 22, 42, 98 % | 0, 12, 97 % |
+
+**My first table was wrong aloft.** It gave the fore top 90, 93 and 100 % of the view ahead, and the
+topmast head 0, 68 and 100 %. Those were taken with the yards square and the wind on the bow. Every
+square sail was aback, and the eye stood before its own topsail. With her sails full, the man in a
+top has his own topsail before him and sees little or nothing ahead. From the masthead it is the
+topgallant. **The best view ahead under sail is from the forecastle.**
 
 So a man aloft does not see all round him: his own mast's sail hangs before him. Three rules follow:
 
 - **In a top** he goes to the rim that is the clearer for the way he looks. "The tops" with no mast
-  named is the fore top, which sees best ahead.
+  named is the fore top: abaft it there is one topsail fewer between him and what is ahead.
 - **"The deck"** with no more said is the forecastle, since a deep waist sees no sea.
 - **At the masthead, the owner's word** (25 December): "I think the masthead should be at the
   topmast head, where the lookout stands, or wherever the lookout would stand if there is no place
   at the topmast for a lookout on that vessel. Reasonably, not every vessel will have each location
   or view, or matching ones, so judgement can be used to get the intended view and locations per
   ship." I had proposed a place over the highest square sail set, and that is not built. The view
-  reads the lookout's own height, so that what is reported and what is seen agree. Canvas will often
-  hide what is ahead, and the picture's words then say so.
+  reads the lookout's own height, so that what is reported and what is seen agree. Canvas often
+  hides what is ahead, and the picture's words then say so. (The owner answered with my first
+  table before them; it made the topmast head look better ahead than it is.)
 - **A place she has not got** is refused in words that name what she has.
 
 Where the lookout stands on each ship is in `docs/design/Table-Lookouts.md`.

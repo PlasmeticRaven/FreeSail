@@ -174,13 +174,17 @@ hull:
       form.stern.lights_m: judged
       form.head: sourced
 spars:
-# fore lower mast 95 ft 8 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 13 ft 3 in by Steel's rule; its heel 5.90 ft above the keel's top and its place at the upper deck 149.10 ft from AP, raking 0.0 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2), carried 1 ft 2 in aft of the sheer draught's place by the Arrogant alteration ZAZ1359 notes 'for the Bellerophon' (read: Bel §5.2). Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
+# fore lower mast 95 ft 8 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 13 ft 3 in by Steel's rule; its heel 5.90 ft above the keel's top and its place at the upper deck 149.10 ft from AP, raking 0.0 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2), carried 1 ft 2 in aft of the sheer draught's place by the Arrogant alteration ZAZ1359 notes 'for the Bellerophon' (read: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.3 ft below the cap: a third of the topmast's 57.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 19.84
   rake_deg: 0.0
   height_m: 22.2
   rating_kn: 663.3
+  top:
+    height_m: 18.15
+    breadth_m: 5.87
+    length_m: 4.4
 # fore topmast 57 ft 9 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 6 ft 5 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -231,25 +235,30 @@ spars:
   height_m: 46.7
   brace_limit_deg: 68
   rating_kn: 5.1
-# main lower mast 108 ft (Lavery 1985 p. 19, Table 10, Dragon's, the main read as 36 yards (Bel-D §4.1)), its head 15 ft by Steel's rule; its heel 5.11 ft above the keel's top and its place at the upper deck 74.79 ft from AP, raking 1.44 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
+# main lower mast 108 ft (Lavery 1985 p. 19, Table 10, Dragon's, the main read as 36 yards (Bel-D §4.1)), its head 15 ft by Steel's rule; its heel 5.11 ft above the keel's top and its place at the upper deck 74.79 ft from AP, raking 1.44 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 15.0 ft below the cap: a third of the topmast's 64.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -2.81
   rake_deg: 1.44
   height_m: 25.4
   rating_kn: 1087.9
+  top:
+    height_m: 20.83
+    breadth_m: 6.59
+    length_m: 4.94
 # main topmast 64 ft 10 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 7 ft 2 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn.
 - id: main.topmast
   class: topmast
   steps_on: main.mast
   height_m: 15.2
   rating_kn: 418.3
-# main topgallant mast 33 ft (Lavery 1985 Table 10) with its royal pole, one stick: its height the listed length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16, OCR l. 2934-2942, and p. 42, OCR l. 4701-4702, read as Bel-D §4.2 reads them, judgement; the owner's 'Agreed', Bel-D §17.0). Provisional (truth 9), see gen_ships.py. Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
+# main topgallant mast 33 ft (Lavery 1985 Table 10) with its royal pole, one stick: its height the listed length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16, OCR l. 2934-2942, and p. 42, OCR l. 4701-4702, read as Bel-D §4.2 reads them, judgement; the owner's 'Agreed', Bel-D §17.0). Provisional (truth 9), see gen_ships.py. Her lookout stands at where the royal pole begins, on the eyes of the topgallant rigging (Hall, Fragments of Voyages and Travels, 1840 edition, p. 60: the Leander, 50, 24 February 1805). Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
 - id: main.topgallant_mast
   class: topgallant_mast
   steps_on: main.topmast
   height_m: 6.9
   rating_kn: 50.4
+  lookout_m: 47.5
 # main royal pole, the topgallant mast's own long pole-head (Steel 1794 vol. I p. 16 and p. 42; Bel-D §4.2), filed as a royal mast stepped on it as the frigate-36 files hers, so that the royal yard has its own spar. Provisional (truth 9), see gen_ships.py. Rating: main.royal in 20 kn.
 - id: main.royal_mast
   class: royal_mast
@@ -288,13 +297,17 @@ spars:
   height_m: 53.3
   brace_limit_deg: 70
   rating_kn: 6.9
-# mizzen lower mast 93 ft 6 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 10 ft 5 in by Steel's rule; its heel 7.85 ft above the keel's top and its place at the upper deck 26.80 ft from AP, raking 2.91 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
+# mizzen lower mast 93 ft 6 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 10 ft 5 in by Steel's rule; its heel 7.85 ft above the keel's top and its place at the upper deck 26.80 ft from AP, raking 2.91 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.4 ft below the cap: a third of the topmast's 47.7 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
 - id: mizzen.mast
   class: mast
   x_m: -17.43
   rake_deg: 2.91
   height_m: 21.7
   rating_kn: 413.7
+  top:
+    height_m: 18.53
+    breadth_m: 4.84
+    length_m: 3.63
 # mizzen topmast 47 ft 8 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 4 ft 8 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail in 40 kn.
 - id: mizzen.topmast
   class: topmast

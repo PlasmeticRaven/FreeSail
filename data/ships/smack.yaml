@@ -128,13 +128,14 @@ hull:
       form.stern.round_up_m: stand-in
       form.head: stand-in
 spars:
-# the mast and topmast in one stick, 52.5 ft heel to head, 3 3/4 the breadth (Steel 1794 vol. I p. 41, sloops, smacks and hoys), 46 ft above the deck; the hounds 3/4 of the whole from the heel (33 ft above the deck); stepped 3.8 ft below the water-line (Fincham's cutter, 0.269 of the breadth); raking 2.4 deg (Steel: cutters 1.5 in to the yard); stationed 0.15 of the water-line before the middle, well forward for a large mainsail (Holdsworth 1874 pp. 70 to 71; judgement on the figure). No topmast to strike: the topsail yard crosses the mast's own head. Provisional (truth 9), see gen_ships.py. Rating: square_sail, topsail, main.sail, fore.staysail in 55 kn -> 84.1 kN.
+# the mast and topmast in one stick, 52.5 ft heel to head, 3 3/4 the breadth (Steel 1794 vol. I p. 41, sloops, smacks and hoys), 46 ft above the deck; the hounds 3/4 of the whole from the heel (33 ft above the deck); stepped 3.8 ft below the water-line (Fincham's cutter, 0.269 of the breadth); raking 2.4 deg (Steel: cutters 1.5 in to the yard); stationed 0.15 of the water-line before the middle, well forward for a large mainsail (Holdsworth 1874 pp. 70 to 71; judgement on the figure). No topmast to strike: the topsail yard crosses the mast's own head. Provisional (truth 9), see gen_ships.py. Her lookout stands at the hounds, where her shrouds end (judgement). Rating: square_sail, topsail, main.sail, fore.staysail in 55 kn -> 84.1 kN.
 - id: main.mast
   class: mast
   x_m: 1.8
   rake_deg: 2.4
   height_m: 14.1
   rating_kn: 84.1
+  lookout_m: 10.1
 # gaff 21 ft, 3/5 of the boom (Steel p. 41); its jaws at the nock, 31 ft above the deck (the cutter's rule after Fincham art. 89). Rating: main.sail in 45 kn -> 23.5 kN.
 - id: main.gaff
   class: gaff

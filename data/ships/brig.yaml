@@ -151,13 +151,17 @@ hull:
       form.stern.round_up_m: sourced
       form.head: sourced
 spars:
-# fore lower mast: 56 ft heel to head (Fincham p. 88: hounded 0.87 of the main's, the head 0.1933 of that), 46 ft above the deck, stepped 5.6 ft below the water-line (Fincham); raking 1.2 deg (Fincham p. 88: 3 in in 12 ft); stationed 0.331 of the water-line before the middle (Fincham pp. 83, 88; Steel 1794: the main two-thirds of the length abaft the stem, the fore three twentieths). Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 224.4 kN.
+# fore lower mast: 56 ft heel to head (Fincham p. 88: hounded 0.87 of the main's, the head 0.1933 of that), 46 ft above the deck, stepped 5.6 ft below the water-line (Fincham); raking 1.2 deg (Fincham p. 88: 3 in in 12 ft); stationed 0.331 of the water-line before the middle (Fincham pp. 83, 88; Steel 1794: the main two-thirds of the length abaft the stem, the fore three twentieths). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 9.1 ft below the cap: a third of the topmast's 34.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 224.4 kN.
 - id: fore.mast
   class: mast
   x_m: 8.9
   rake_deg: 1.2
   height_m: 14.0
   rating_kn: 224.4
+  top:
+    height_m: 11.22
+    breadth_m: 3.54
+    length_m: 2.65
 # fore topmast: 35 ft (Fincham p. 88: the main's hounded 1.13 x the breadth, the fore's 0.945 of the main's, the head 0.1585 of the hounded length), 21 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 40 kn -> 93.7 kN.
 - id: fore.topmast
   class: topmast
@@ -208,13 +212,17 @@ spars:
   height_m: 29.9
   brace_limit_deg: 66
   rating_kn: 2.4
-# main lower mast: 65 ft heel to head (Fincham p. 88: hounded 1.93 x the breadth, the head 0.1933 of that), 53 ft above the deck, stepped 6.9 ft below the water-line (Fincham); raking 4.0 deg (Fincham p. 88: 10 in in 12 ft); stationed 0.147 of the water-line abaft the middle (Fincham pp. 83, 88; Steel 1794: the main two-thirds of the length abaft the stem, the fore three twentieths). Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.royal, main.spanker, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 436.6 kN.
+# main lower mast: 65 ft heel to head (Fincham p. 88: hounded 1.93 x the breadth, the head 0.1933 of that), 53 ft above the deck, stepped 6.9 ft below the water-line (Fincham); raking 4.0 deg (Fincham p. 88: 10 in in 12 ft); stationed 0.147 of the water-line abaft the middle (Fincham pp. 83, 88; Steel 1794: the main two-thirds of the length abaft the stem, the fore three twentieths). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.5 ft below the cap: a third of the topmast's 36.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.spanker, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 436.6 kN.
 - id: main.mast
   class: mast
   x_m: -3.9
   rake_deg: 4.0
   height_m: 16.1
   rating_kn: 436.6
+  top:
+    height_m: 12.9
+    breadth_m: 3.74
+    length_m: 2.81
 # main topmast: 37 ft (Fincham p. 88: the main's hounded 1.13 x the breadth, the fore's 0.945 of the main's, the head 0.1585 of the hounded length), 21 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn -> 144.8 kN.
 - id: main.topmast
   class: topmast
