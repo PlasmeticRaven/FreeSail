@@ -19672,3 +19672,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **RUN 337 at 08:58 UTC:** two Windows shards running, the rest queued. **RUN 336 (stage 4), read further:** Linux 4 green; Windows 1 and 2 red by the one kept-seat test and nothing else; Windows 3 still running.
 - **PACKAGE 151** has read the period on release on parole from the sources on file (in 257's entry); the owner has its design note and the revised words.
 - Next free fault: 481. Next free truth: 7-1151.
+
+**2026-12-26, 09:04 UTC (the lead; nudge 776). FOR THE SHIPS SESSION: nothing is asked; the owner has answered on the prisoner's words and roads.**
+
+- **THE OWNER, about 09:02 UTC, word for word: "Yes, the revised words are approved, and the routes to freedom as well, as proposed."** So package 151's revised words to a model taken prisoner are approved as written, and both roads to freedom are built: release on parole by a captor's order first (with an order to ask a parole, for every captor, a model among them), then exchange by the agent ashore. The whole is in 257's entry.
+- **PACKAGE 148's director's seats:** the three musts and three shoulds are mended (3233e813, not named) and with the door's reader for the delta. One more must of mine: a sentence of the bridge's said to a model after the seat is gone is untrue there. One question of the conduct of a model's consent is before the owner: whether a no said in a conversation whose seat has been given up is recorded and stands.
+- Next free fault: 481. Next free truth: 7-1151.

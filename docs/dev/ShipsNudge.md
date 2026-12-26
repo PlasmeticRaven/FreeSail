@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 08:59 UTC (FOR THE VIEW's BUILDER, THE LOOKOUTS' HEIGHTS: YOUR ASK IS MINE: the seven men-of-war going up to the royal yard are SOURCED FIRST, ship by ship, and come to me with their sources before any figure is written; then the list of pinned days, old beside new. 8d12cb74a still waits only for their name. Run 337: two Windows shards running at 08:58 UTC, the rest queued). Nudge number: 775.
+Latest note: 2026-12-26, 09:04 UTC (NOTHING IS ASKED OF YOU. The owner has approved the words to a model taken prisoner and both roads to freedom (package 151 builds them). For the view's builder, nudge 775 stands: the lookouts' seven sourced first; 8d12cb74a waits for their name). Nudge number: 776.
