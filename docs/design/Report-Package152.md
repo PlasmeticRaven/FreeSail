@@ -335,7 +335,7 @@ Only `docs/agents/Harness.md` changes, in section 3:
 
 - **"How long a call is held", old:** "the harbour writes `"--wait", "50"` into every desktop entry it makes. **Why 50:** the desktop and Claude Code clients of the Western Islands run (October 2026) cut a tool call at sixty seconds whatever the progress notes say, and each cut cost the model its whole station brief again".
 - **New:** the same, but "unless its settings say another number"; **"Why 50 when nothing is set:** some clients cut a tool call at a minute", with that run as the example, in the past; and a pointer to the next paragraph.
-- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
+- **A new paragraph, "For the desktop app, set the wait to 150":** the two limits measured; where the number is set, and that one changed only in the app's own file is lost when the harbour writes the entry again; that a number over the client's cut is worse than a small one (added above the notice, on the lead's word: a setting of 14330 was found on the machine it was tried on); what 150 costs the model on a quiet watch (some twenty-four calls an hour); the kept station if a cut comes all the same; and the Code tab.
 
 **No code.** The setting is there already (`doors.desktop.wait`), and the default stays 50, for clients that cut at a minute. No key of the app's is recommended: its timeout key was not tried. **Not tried either:** the bridge itself in the real app at 150 seconds, and a real cut met by the kept station.
 
@@ -364,7 +364,7 @@ The measure's point 4, for a client that does not bring its model back. Built by
 - A model that is standing by with no call open is not told of until a turn opens. Until then it is not wanted.
 - A chat model that has just been given its turn by a held wait and thinks for more than a minute before its first call is said not to have come. The words are taken back when it calls.
 
-**Planted faults:** thirteen, one at a time. Ten were caught at first. One, a reply that did not count as a coming, was hidden because the bridge always looks for an unread turn before it replies; a test now replies at the API without looking. Two change nothing that can be seen, since a second check stands behind each (which seats are counted; the minute begun only once).
+**Planted faults:** thirteen, one at a time. Ten were caught. One, a reply that did not count as a coming, was hidden because the bridge always looks for an unread turn before it replies; a test now replies at the API without looking. Two change nothing that can be seen, since a second check stands behind each (which seats are counted; the minute begun only once).
 
 ## The join of step 2 with the ships session's merged tip (312261d2)
 
