@@ -4269,3 +4269,7 @@ ASKED ships (714): telegraphic sentence not obeyed in 20 min: same with the limi
 
 == 26 Dec 02:51 UTC ==
 CHECK-IN done; re-armed for ~03:32. RUN 335: WINDOWS SHARD 2 (160386732977) READ GREEN: 2,561 passed, 2 skipped (the trial's launcher is bash; no git history of f5be9110), 1 xfailed, no failure. Eleven slow shards running.
+
+== 26 Dec 02:56 UTC ==
+Nudge 715 pushed. NEXT NUDGE 716. NEXT FREE FAULT 447.
+443 ce9ecded + 444 1f59b4e3: files whole green (ships' word); push checks 51883485431 / 51884223918 queued; READERS briefed 02:55: view's reader (both, forms' side) + 138's builder (444 save's side). Not named.
