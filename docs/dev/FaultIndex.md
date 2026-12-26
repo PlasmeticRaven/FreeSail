@@ -257,7 +257,7 @@
 | 218 | tartane astern told useless order | OPEN | ships session (engine) | later |  | entry says |
 | 219 | hands aloft tire at deck's rate | OPEN: its measure goes to the owner before it merges | ships session | later |  | entry says |
 | 220 | storm canvas set at anchor | OPEN | nobody (standing orders) | later |  | entry says |
-| 221 | prize in company cast away | IN HAND: bac12d8e named, not yet, one must | package 134 | 8b |  | plan's row |
+| 221 | prize in company cast away | IN HAND: its must mended in 854cb795, which is in stage 5 (by package 134's builder, 26 December 11:05; the row said "one must" till then) | package 134 | 8b |  | plan's row |
 | 222 | manned boat is never swamped | OPEN: answered by the owner, 23 December (form B); to be built | package 150, queued | later |  | entry says |
 | 223 | station's own save misses its checkpoint | MENDED: 2c508488, merged | package 138 | none given |  | git log |
 | 224 | checkpoints hold full machine paths | OPEN | package 138 | later |  | entry says |
