@@ -807,3 +807,25 @@ def test_the_suite_puts_the_machines_settings_variable_aside_before_any_test(tmp
     assert re.search(r'tests="1"', said) and re.search(r'failures="0"', said), said[:400]
     assert 'errors="0"' in said and 'skipped="0"' in said
     assert not profile.parent.exists()
+
+
+def test_fault_443_whether_a_ship_with_a_station_held_is_kept_in_full_is_a_setting(tmp_path):
+    """A settings file of before has no word of it, and is as the scenario says; the words are
+    those a scenario's `crewed: {stationed: ...}` is read by; any other is refused in words."""
+    from freesail.world.crews import crewed_settings_of
+
+    path = tmp_path / "settings.yaml"
+    path.write_text("game:\n  crewed:\n    cap: 6\n    range_nm: null\n", encoding="utf-8")
+    assert S.load_settings(path)["game"]["crewed"] == {"cap": 6, "range_nm": None, "stationed": ""}
+    for word in S.CREWED_STATIONED:
+        S.save_settings({"game": {"crewed": {"stationed": word}}}, path)
+        kept = S.load_settings(path)["game"]["crewed"]
+        assert kept == {"cap": None, "range_nm": None, "stationed": word}
+        assert crewed_settings_of(kept) == {"stationed": word}
+    path.write_text("game:\n  crewed:\n    stationed: sometimes\n", encoding="utf-8")
+    with pytest.raises(S.SettingsError) as refused:
+        S.load_settings(path)
+    assert str(refused.value) == (
+        "A ship with a station held is kept at full detail 'always' or 'by the cap' "
+        "(`game.crewed.stationed`), not 'sometimes'."
+    )
