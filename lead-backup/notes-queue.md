@@ -4517,3 +4517,13 @@ Nudges 773, 774 pushed. NEXT NUDGE 775. NEXT FAULT 480. NEXT TRUTH 7-1151 (7-114
 151's DESIGN NOTE (257 entry): roads to freedom: A release on parole (captor's order; + ask parole -> 460), B exchange by agent ashore. PUT TO OWNER (my advice: both, A first; words served only when A is in). REVISED WORDS before owner. AWAIT OWNER. 151 told 08:52: build neither; read the period (Regulations 1806); go on with step 1; try landed prisoner / prize comes in / 263(c).
 TELL 138: 151's line at the load sits beside with_no_captain_at_load in core/replay.load_report (478) - a join point.
 148: verdict 44, three musts + three shoulds sent 08:48. Places delta PASS (8d12cb74a awaits its builder's name). d37b9803 NAMED for stage 6.
+
+== 26 Dec 08:53 UTC ==
+Ships (08:53) from view's builder: V1 on ca2cb4058: 833 passed (view's files w/ browser). 8d12cb74 not named yet (runs going). Lock held by second drawing measured: good deck picture 1.5 s; no WebGL2 0.6 s in all; lost twice 1.1 s; code's own limits 10 s then 5. LOOKOUTS' HEIGHTS (356) BEGUN above 8d12cb74: 17 ships move, ten down, SEVEN MEN-OF-WAR UP TO THE ROYAL YARD; ships asked them to SOURCE THE SEVEN first, ship by ship (owner's rule V-g67 "depending on where they would have ever stood historically") - I AGREE: say so in nudge 775; the seven come to me, and to the owner if there is a choice. TO RECORD in 356 + 278.
+
+== 26 Dec 09:04 UTC ==
+Nudges 775, 776 pushed. NEXT NUDGE 777. NEXT FAULT 481. NEXT TRUTH 7-1151.
+OWNER (about 09:02), verbatim: "Yes, the revised words are approved, and the routes to freedom as well, as proposed." -> recorded (owner's words bullet, 257, 460); to 151 at 09:04: words approved letter for letter; A first then B; statement served only once A is in; design section for A to me before its code.
+148: mend of V-44 pushed (3233e813, not named) -> door's reader delta (09:03). MY MUST: bridge's untrue line after SEAT_GONE words (to 148, 09:03). OPEN WITH OWNER (asked in my message of ~09:06): (1) a NO said in a conversation whose seat was given up: record it and let it stand? (2) the two sentences said to a model: SEAT_GONE_WORDS + NO_ANSWER_TAKEN_WORDS: yes? Also shown: NO_YES_WORDS, S2, S3.
+Check-in armed 09:40 (trig_01Sde1FzZScT1hNxDmvn9pUP).
+Run 336: Linux 4 green; Win 1, 2 red by the one kept-seat test only; Win 3 running. Run 337: 2 Windows shards running at 08:58, rest queued. Local run 49% at 08:58, 0 failures.
