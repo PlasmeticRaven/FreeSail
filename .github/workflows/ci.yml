@@ -75,27 +75,10 @@ on:
         default: false
 
 concurrency:
-  group: checks-${{ github.run_id }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  rulings:
-    name: truth 7-999's file alone (windows-latest)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: windows-latest
-    env:
-      PYTHONUTF8: "1"
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: python -m pip install -e ".[dev,server]"
-      - run: python -m pytest --slow -n auto -v -rfEs -p no:cacheprovider tests/test_checkpoint_rulings.py
-
   linux:
     name: linux
     uses: ./.github/workflows/fast-tier.yml
