@@ -1,0 +1,95 @@
+--scenario data/scenarios/lesson-falmouth.yaml
+hold
+the port
+the boats
+tick 1800
+the port
+steer north
+tick 3000
+the port
+tick 1200
+the port
+the dangers
+hail the pilot
+tick 900
+take the pilot
+tick 900
+the port
+let the pilot take her in
+tick 1800
+the port
+tick 1800
+the port
+tick 900
+the port
+come to an anchor
+tick 900
+the anchor
+the port
+go ashore
+tick 300
+tick 1500
+tick 1800
+the port
+go to the tavern
+tick 600
+go to the agent
+tick 600
+go to the market
+tick 300
+buy ten tons of tin
+tick 300
+go back to the ship
+tick 60
+send for the boat
+tick 1800
+come aboard
+tick 1800
+tick 3000
+the boat
+send the boat ashore with Mr Pearce to buy one ton of tin
+tick 1800
+tick 5400
+the manifest
+the purse
+the port
+set the topsails
+the wind
+weigh anchor
+tick 1200
+steer south
+tick 1200
+the port
+the anchor
+set plain sail
+trim sails
+tick 1200
+the port
+steer south
+trim sails
+tick 1200
+the port
+shorten sail
+tick 1200
+the pilot
+set plain sail
+shape a course for Plymouth
+tick 5000
+the port
+the course
+tick 12000
+the port
+the dangers
+steer E by S
+tick 1
+let the pilot take her in
+shape a course for Cawsand Bay
+tick 7200
+the port
+the dangers
+come to an anchor
+tick 1500
+the port
+the anchor
+the stores
+the people

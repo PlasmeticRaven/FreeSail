@@ -1,0 +1,10 @@
+--scenario data/scenarios/dispatches-falmouth.yaml
+the captain
+captain: stand aside
+the chart
+set plain sail
+tick 300
+steer south-east
+tick 240
+the port
+the dangers

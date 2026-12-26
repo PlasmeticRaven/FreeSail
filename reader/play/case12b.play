@@ -1,0 +1,28 @@
+--scenario data/scenarios/prize-home.yaml
+tick 200
+the prize
+hail the Deux Frères: make sail for Falmouth
+make the signal to part company
+make the signal to proceed to port
+say to Mr Ward: go to Falmouth
+the prize
+send the boat to the Deux Frères with a message: go to Falmouth
+where is Mr Ward
+tick 14000
+the prize
+where is Mr Ward
+tick 40000
+the prize
+the port
+a sail in sight
+tick 60000
+the prize
+the port
+a sail in sight
+hail the Deux Frères: go into Falmouth and anchor
+tick 120
+hail the Deux Frères: anchor
+make the signal to anchor
+tick 7200
+a sail in sight
+the prize

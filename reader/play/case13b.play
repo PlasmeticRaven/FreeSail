@@ -1,0 +1,8 @@
+--scenario data/scenarios/captive.yaml
+tick 240
+say to the captain: I will not give it
+tick 60
+where am I
+tick 40000
+where am I
+the position

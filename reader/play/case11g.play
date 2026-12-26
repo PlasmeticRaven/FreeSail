@@ -1,0 +1,15 @@
+--scenario reader/play/french-brig.yaml
+chase the brig
+tick 1800
+keep her full and by
+beat to quarters
+cast loose the guns
+engage her to starboard
+tick 600
+the enemy
+the course
+tick 600
+the enemy
+tick 600
+the enemy
+a sail in sight

@@ -1,0 +1,57 @@
+--scenario data/scenarios/lesson-falmouth.yaml
+hold
+the port
+the boats
+tick 1800
+the port
+steer north
+tick 3000
+the port
+tick 1200
+the port
+the dangers
+hail the pilot
+tick 900
+take the pilot
+tick 900
+the port
+let the pilot take her in
+tick 1800
+the port
+tick 1800
+the port
+tick 900
+the port
+come to an anchor
+tick 900
+the anchor
+the port
+go ashore
+tick 3600
+go to the market
+tick 60
+buy one ton of tin
+tick 60
+the purse
+come aboard
+tick 5400
+where am I
+the manifest
+set the topsails
+let the pilot take her out
+tick 300
+weigh anchor
+let the pilot take her out
+tick 5400
+the port
+come aboard
+tick 5400
+where am I
+the manifest
+set the topsails
+tick 300
+weigh anchor
+tick 900
+let the pilot take her out
+tick 5400
+the port

@@ -1,0 +1,8 @@
+--scenario data/scenarios/encounter.yaml
+make her out
+steer for the cutter
+tick 240
+make her out
+tick 300
+hail her
+a sail in sight

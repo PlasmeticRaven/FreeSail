@@ -1,0 +1,13 @@
+--scenario data/scenarios/dispatches-falmouth.yaml
+read the standing orders from data/standing_orders/starter.orders
+take the pilot
+set plain sail
+steer south
+tick 290
+let the pilot take her out
+tick 300
+the port
+tick 600
+the port
+tick 1500
+the port

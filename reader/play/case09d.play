@@ -1,0 +1,7 @@
+--scenario data/scenarios/merchant-passage.yaml
+tick 60000
+the port
+tick 60000
+the port
+the people
+the stores

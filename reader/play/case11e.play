@@ -1,0 +1,13 @@
+--scenario reader/play/french-brig.yaml
+beat to quarters
+cast loose the guns
+tick 70
+hail the brig: heave to, I am sending a boat
+tick 60
+fire a shot across her bows
+engage the brig
+tick 180
+a sail in sight
+the enemy
+tick 300
+the enemy

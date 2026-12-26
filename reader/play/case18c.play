@@ -1,0 +1,25 @@
+--scenario data/scenarios/first-action.yaml
+tick 4000
+save @SAVES@/c18-fight.json
+the enemy
+tick 2400
+the enemy
+the damage
+save @SAVES@/c18-struck.json
+take possession of the cutter
+send a boat to the cutter
+tick 600
+the enemy
+the prize
+the prisoners
+the people
+tick 1200
+the prize
+a sail in sight
+where is Mr Pearce
+set plain sail
+shape a course for Falmouth
+tick 14000
+the port
+the prize
+a sail in sight

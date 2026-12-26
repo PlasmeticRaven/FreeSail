@@ -1,0 +1,28 @@
+--scenario reader/play/french-brig.yaml
+chase the brig
+beat to quarters
+cast loose the guns
+tick 300
+hail the brig: heave to, or I fire into you
+tick 120
+a sail in sight
+the captain
+chase the brig
+tick 420
+a sail in sight
+hail the brig: heave to, or I fire into you
+fire a gun
+fire a gun to leeward
+tick 300
+a sail in sight
+steer south-south-east
+set plain sail
+tick 900
+a sail in sight
+tick 900
+a sail in sight
+chase the brig
+tick 1200
+a sail in sight
+chase the brig
+tick 1200

@@ -1,0 +1,4 @@
+--load tests/fixtures/saves/pre-100-step-2-letter-in-hand.json
+where am I
+tick 1800
+where am I

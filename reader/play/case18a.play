@@ -1,0 +1,41 @@
+--scenario data/scenarios/lesson-falmouth.yaml
+hold
+the port
+the boats
+tick 1800
+the port
+steer north
+tick 3000
+the port
+tick 1200
+the port
+the dangers
+hail the pilot
+tick 900
+take the pilot
+tick 900
+the port
+let the pilot take her in
+tick 1800
+the port
+tick 1800
+the port
+tick 900
+the port
+come to an anchor
+tick 900
+the anchor
+the port
+go ashore
+tick 2400
+where am I
+go to the tavern
+tick 60
+save @SAVES@/c18-ashore.json
+come aboard
+tick 600
+save @SAVES@/c18-boat.json
+the boat
+come aboard
+tick 8400
+where am I

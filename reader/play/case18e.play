@@ -1,0 +1,31 @@
+--scenario data/scenarios/squadron.yaml
+heave to
+the boats
+a sail in sight
+go to the boat
+tick 900
+where am I
+heave to
+tick 600
+go to the boat
+tick 600
+where am I
+pull for the Medusa
+tick 300
+save @SAVES@/c18-inboat.json
+tick 900
+a sail in sight
+come alongside the Medusa
+tick 600
+where am I
+come aboard the Medusa
+pull for the ship
+tick 900
+come alongside
+tick 900
+where am I
+a sail in sight
+send the boat to the Medusa with Mr Pearce
+go aboard the Medusa
+tick 1500
+where am I

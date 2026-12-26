@@ -1,0 +1,11 @@
+--scenario reader/play/french-brig.yaml
+chase the brig
+tick 1800
+the course
+hail the brig: heave to, or I fire into you
+a sail in sight
+steer WSW
+tick 120
+chase the brig
+tick 900
+hail the brig: heave to, or I fire into you

@@ -1,0 +1,8 @@
+--scenario data/scenarios/prize-home.yaml
+tick 33000
+the port
+the prize
+make the signal to anchor
+tick 7200
+the prize
+a sail in sight

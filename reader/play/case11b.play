@@ -1,0 +1,17 @@
+--scenario data/scenarios/first-action.yaml
+tick 5400
+the enemy
+the damage
+tick 5400
+the enemy
+tick 5400
+the enemy
+send a boat to the cutter
+take possession of the cutter
+tick 1800
+set plain sail
+steer for the enemy
+chase the cutter
+tick 1800
+the enemy
+a sail in sight

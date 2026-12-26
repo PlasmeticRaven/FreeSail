@@ -1,0 +1,11 @@
+--load @SAVES@/c18-ashore.json
+where am I
+log 6
+come aboard
+tick 600
+the boat
+tick 9000
+where am I
+come aboard
+tick 8000
+where am I

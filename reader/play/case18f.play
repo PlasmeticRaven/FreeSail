@@ -1,0 +1,10 @@
+--load @SAVES@/c18-inboat.json
+where am I
+a sail in sight
+tick 900
+where am I
+pull for the ship
+tick 600
+come alongside
+tick 600
+where am I

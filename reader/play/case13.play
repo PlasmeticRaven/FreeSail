@@ -1,0 +1,28 @@
+--scenario data/scenarios/captive.yaml
+tick 240
+where am I
+the people
+say to the captain: I give you my parole, sir
+tick 120
+where am I
+tick 7200
+where am I
+tick 30000
+where am I
+where am I
+tick 15000
+where am I
+the position
+the speed
+the log
+ask the captain when we shall reach Brest
+come on deck
+a sail in sight
+tick 14000
+where am I
+the position
+say to the captain: when do we reach Brest?
+tick 60
+tick 80000
+where am I
+the position

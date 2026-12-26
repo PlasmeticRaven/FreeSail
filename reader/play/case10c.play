@@ -1,0 +1,16 @@
+--scenario data/scenarios/encounter.yaml
+chase the cutter
+tick 600
+hail her
+tick 300
+a sail in sight
+hail her
+tick 300
+hail her: what ship is that?
+tick 60
+chase the cutter
+tick 1800
+a sail in sight
+chase the cutter
+tick 1800
+a sail in sight

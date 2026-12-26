@@ -1,0 +1,82 @@
+--scenario data/scenarios/prize-home.yaml
+tick 240
+the prize
+the prisoners
+shape a course for Falmouth
+tick 1800
+the prize
+the port
+tick 7200
+the prize
+the port
+signal the prize to close
+heave to
+tick 1800
+the prize
+the prisoners
+fill away
+shape a course for Falmouth
+hail the prize
+make the signal to make more sail
+tick 3600
+the prize
+the port
+shape a course for Falmouth
+tick 5400
+the prize
+the port
+captain: carry on
+tick 5400
+the prize
+the port
+tick 5400
+the prize
+the port
+tick 5400
+the prize
+the port
+tick 20000
+the prize
+the port
+tick 20000
+the prize
+the port
+the prize
+the prisoners
+the port
+a sail in sight
+make the signal to anchor
+send the prize into Falmouth
+send the prize to Falmouth
+let the pilot take her in
+tick 1200
+the port
+the prize
+weigh anchor
+tick 1100
+set plain sail
+let the pilot take her in
+tick 2700
+the port
+the prize
+tick 2400
+the port
+the pilot
+the prize
+I have the conn
+come to an anchor
+tick 3600
+the port
+hail the Deux Frères: go into port and anchor
+the prize
+hail the Deux Frères
+tell Mr Ward to go in and anchor
+make the signal to close
+shape a course for the Deux Frères
+tick 7000
+the prize
+a sail in sight
+captain: carry on
+tick 9000
+the port
+the prize

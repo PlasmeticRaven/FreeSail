@@ -1,0 +1,42 @@
+--scenario data/scenarios/encounter.yaml
+tick 310
+make out the brig
+chase the brig
+tick 900
+a sail in sight
+hail the brig: what ship is that?
+tick 900
+hail the brig: what ship is that?
+chase the brig
+tick 1500
+a sail in sight
+a sail in sight
+tick 60
+the course
+tick 1200
+a sail in sight
+hail the brig: what ship is that?
+steer SE by E
+tick 1200
+a sail in sight
+chase the brig
+the course
+steer SE by E
+tick 1500
+a sail in sight
+hail the brig: what ship is that?
+steer E
+tick 600
+a sail in sight
+hail the brig: what ship is that?
+tick 60
+make her out
+hail the Two Brothers: what news have you?
+make the signal to the Two Brothers to heave to
+where is the Two Brothers
+tick 120
+chase the Two Brothers
+the Two Brothers
+steer east
+tick 300
+send Mr Pearce to the Two Brothers in the boat

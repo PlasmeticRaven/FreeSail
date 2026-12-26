@@ -1,0 +1,36 @@
+# The shipped prize-home.yaml with the world order that makes her a prize, the intent and the
+# director taken out, so that the brig has to be taken by play. (Reader's own scenario.)
+name: A French brig under her lee
+seed: 7
+start: 1805-06-12T10:00
+position: {lat_deg: 49.7000, lon_deg: -5.4000}   # eight miles south-west of the Lizard
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/frigate-36.yaml
+  name: Amazon
+  heading_deg: 20
+  glass: true
+  instrument: sextant
+
+people:
+  - {role: captain, name: Captain Bowen}
+  - {role: master, skill: 0.8}
+
+papers:
+  chart: {year: 1804}
+  epitome: moore
+  almanac: 1805
+
+ports: [falmouth, plymouth, brest]
+business: on
+
+# The prize beside her: a French merchant brig of Brest, three cables on the quarter, made
+# a full ship at the first switch and taken possession of by the world order below.
+ships:
+  - {id: deux-freres, description: merchant brig, name: Deux Frères, nation: france,
+     position: {lat_deg: 49.6960, lon_deg: -5.3960}, goal: "bound for Brest", colours: shown}
+
+orders:
+  - set plain sail
+

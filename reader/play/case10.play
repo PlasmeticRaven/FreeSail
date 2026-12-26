@@ -1,0 +1,25 @@
+--scenario data/scenarios/encounter.yaml
+a sail in sight
+tick 600
+a sail in sight
+make her out
+tick 300
+the captain
+hail her
+tick 600
+where is the cutter
+a sail in sight
+the signals
+chase the cutter
+tick 900
+a sail in sight
+a sail in sight
+what is in sight
+tick 1200
+a sail in sight
+the chase
+make her out
+the colours
+chase the cutter
+tick 1800
+a sail in sight

@@ -1,0 +1,23 @@
+--load @SAVES@/c18-struck.json
+heave to
+tick 900
+the enemy
+take possession of the cutter
+tick 300
+the prize
+set plain sail
+steer E
+tick 1200
+the prize
+come on deck
+the prize
+a sail in sight
+tick 1200
+the prize
+captain: carry on
+tick 7000
+the prize
+the port
+tick 7000
+the prize
+the port
