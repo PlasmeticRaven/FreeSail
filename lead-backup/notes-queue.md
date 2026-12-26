@@ -4636,3 +4636,5 @@ UNANSWERED TO SHIPS: its 10:38 message (both pushed) -> next nudge 796: readers 
 == 26 Dec 10:44 UTC ==
 SIX TRIGGERS FIRED 10:41 (play reader, officer's reader, 134, chart, 151, 138). Nudge 796 pushed. NEXT NUDGE 797. NEXT FAULT 496.
 READING NOW: d5307c255 + aa505e835 (play reader plays; officer's reader saves/replay).
+== 26 Dec 10:46 UTC ==
+Ships (10:44): 495 traced (verdict only in rules captain's minute, signalling.near_minute) -> small hash above 488; gunroom at noon = master works reckoning below 12:00-12:30 (first-action cutter) -> FAULT 496, its mend ruled yes (lead; kin of owner's note 14 / fault 314); `captain: stand aside` same hash. Nudge 797 pushed. NEXT NUDGE 798. NEXT FAULT 497. FaultIndex 496 rows; OPEN 309.
