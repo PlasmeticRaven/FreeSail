@@ -534,6 +534,11 @@ AGENT_LOG_KINDS: tuple[str, ...] = (
 # The kinds of an order's own line that are notable rather than routine: the captain's word
 # to a station (package 29, the owner's ruling: a `tell` is seen in the log at any speed),
 # and work belayed at his word, with how it was left (package 29c).
+# His own person's comings and goings, and a person sent for: no order of the ship's, and no hand on
+# her (`Captain.player_hand`): he went below and she was nobody's. In a game of a save from before
+# they put her captain aside, as they did when it was played.
+HIS_OWN_GOINGS = frozenset({"captain.below", "captain.on_deck", "person.moved", "person.sent_for"})
+
 NOTABLE_ORDER_KINDS = frozenset({"agent.told", "work.belayed", "agent.deck"})
 
 # The recurring lines (package 58a; the cold review of 2026-10-22, R-31, E1-09, D7-12,
@@ -2582,6 +2587,7 @@ class World:
             and actor == "captain"
             and not kind.startswith(("agent.", "seat.", "query.", "free."))
             and kind not in ("person.spoke", "captain.carry_on")  # (the word that gives her back)
+            and not (kind in HIS_OWN_GOINGS and self.begun_with is not None)
             and self._hand_on_her(actor)
         ):
             # the player's hand on an intent scenario (decision 41; package 40c): an order

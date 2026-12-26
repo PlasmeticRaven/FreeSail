@@ -21946,6 +21946,7 @@ def test_truth_7_629_after_hold_your_fire_engage_takes_her_casts_loose_and_holds
     w.run(120)
     _said(w, "beat to quarters")
     _said(w, "hold your fire")
+    _said(w, "captain: carry on")  # he has her while the range closes, as he had (fault 488)
     w.run(300)
     e = _said(w, "engage her to starboard")
     assert e.kind == "guns.engage", e.text
@@ -21978,6 +21979,7 @@ def test_truth_7_629_after_hold_your_fire_engage_takes_her_casts_loose_and_holds
     # the rules captain's own hold, and the player's engage after it
     w = _harbour_game("data/scenarios/first-action.yaml")
     _said(w, "beat to quarters")
+    _said(w, "captain: carry on")
     w.run(520)
     held = [x for x in w.log if x.text.startswith("By the captain, engaging: holding your fire")]
     assert held, "the captain's book held no fire on engaging"

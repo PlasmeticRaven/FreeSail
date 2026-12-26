@@ -120,3 +120,24 @@ def test_it_is_said_in_the_players_own_ship_and_in_no_other(name):
     w = _begun(name, 200)
     others = [h for i, h in w.hulls.items() if i != w.players.id and h.log is not None]
     assert others and not [e for h in others for e in h.log if e.kind == "captain.has_her"]
+
+
+@pytest.mark.parametrize("at", [5, 400], ids=["at once", "after five minutes"])
+def test_his_own_comings_and_goings_are_no_hand_on_her(at):
+    """Truth 7-621's second game: he went below in the first minute, and her captain stood aside for
+    it, the ship nobody's. An order of the ship's takes her as before."""
+    w = _begun("encounter", at)
+    for order in ("go below", "come on deck", "go to the gunroom", "go aloft", "come on deck"):
+        assert w.submit(order).kind != "order.rejected", order
+        assert w.captain.commands, order
+        w.run(30)
+    assert w.submit("send for the master").kind == "person.sent_for" and w.captain.commands
+    w.submit("steer north")
+    assert w.captain.aside
+
+
+def test_in_a_save_from_before_going_below_stood_her_captain_aside():
+    w = _begun("encounter", 400)
+    w.begun_with = None
+    w.submit("go below")
+    assert w.captain.aside

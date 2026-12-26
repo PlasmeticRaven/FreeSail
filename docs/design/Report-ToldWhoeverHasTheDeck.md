@@ -45,4 +45,5 @@ player that his game was another).
 Found by running every test with both an errand and a player's order. What each protects is as it was; the scene
 says `captain: carry on` after the order, and her captain commands as he did:
 `test_truth_7_886_...` (the reply goes up at once whatever the hands are at), `test_truth_7_622_...` (the gun
-deck answers true of the guns), `test_truth_7_628_...` (engage casts the guns loose).
+deck answers true of the guns), `test_truth_7_628_...` (engage casts the guns loose), `test_truth_7_629_...`
+(engage after hold your fire takes her, casts loose and holds).

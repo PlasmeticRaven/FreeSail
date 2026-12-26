@@ -30,6 +30,11 @@ his standing aside have the same two men in them, and are left. Not said at a se
 officer's order is refused, and does not take her. Nor in any ship's log but the player's own (the
 officer's reader: in `captive` it stood in the captor's, where no order of the player's takes her).
 
+**His own comings and goings are no hand on her** (truth 7-621's second game). "Go below", "go to the
+gunroom", "go aloft" and "send for the master" put her captain aside, and nobody sailed her: so on the trunk
+after five minutes, and with this mend from the first second. No order of the ship's now, as eating, drinking
+and a word said were not (`HIS_OWN_GOINGS`, `core/world.py`).
+
 **She is the player's, and nobody steers after.** In `dispatches-falmouth`, which begins in narrow water,
 one order in the first minute and no other puts her ashore; "Land ahead ...: she is standing into it" is
 called to the player's deck eight and a half and twelve minutes before she touched, in two seeds, and
@@ -40,4 +45,4 @@ rule it had, and has no opening line. Tried on one game of `encounter` ("steer n
 430): its save opens to the same log, digest for digest, the captain aside; the same save with the count
 taken out is replayed with the captain taking her at the fifth minute, as that build played it.
 
-**Tests:** `tests/test_first_five_minutes.py`, ten.
+**Tests:** `tests/test_first_five_minutes.py`, thirteen.
