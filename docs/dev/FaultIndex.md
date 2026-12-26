@@ -6,16 +6,16 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 5 | 78 | 52 | 36 | 121 |  | 292 |
+| OPEN | 5 | 78 | 52 | 36 | 123 |  | 294 |
 | IN HAND | 33 | 3 |  | 1 | 1 | 2 | 40 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 64 | 83 | 52 | 39 | 123 | 115 | 476 |
+| **All** | 64 | 83 | 52 | 39 | 125 | 115 | 478 |
 
-475 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 08:02 UTC, with 476 added.)
+477 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 08:25 UTC, with 477 and 478 added.)
 
 **THE GATES PROPOSED ARE RULED (the lead, 26 December 2026, 05:21 UTC, in one sitting).** Of the 113 open faults that had no gate: 93 are placed as the drafter proposed; 18 are the lead's own placing (83, 103, 109, 114, 118, 250, 261, 263, 267, 272, 273, 276, 336, 337, 338, 378, 387, 423), the sixteen the drafter could not tell among them and two moved to gate 8c by the lead's word in 394 (378, 387); 2 wait for an answer from package 138's builder (21, 297). By gate, of those ruled: 8c 40; 8d 41; beside the gates 10; later 20. None into gate 8b. The counts above are made again from the rows after the ruling, and take in 451 (later) and 466 (added by the lead). A placing is where a fault will be taken up, not a promise that the gate waits for it: a gate is passed on its own conditions in `docs/dev/MilestonePlan.md`.
 
@@ -203,7 +203,7 @@
 | 164 | one prompt holds every ship's captain | OPEN | package 138 | 8c | RULED as proposed | entry says |
 | 165 | person "in the boat" in cabin | OPEN | nobody (the world's orders) | 8c | RULED as proposed | entry says |
 | 166 | work-in-hand reading never changes | OPEN | package 139 | 8d | RULED as proposed | entry says |
-| 167 | officer cannot command his launch | IN HAND: d0947089 NOT YET by one must (the ships session, 26 December); a commit above it to come; not merged | package 151 | 8c |  | entry says |
+| 167 | officer cannot command his launch | IN HAND: d0947089 with two musts mended above it (139ad663, passed by the ships session; 5164012b, with the officer's reader); not merged | package 151 | 8c |  | entry says |
 | 168 | planner goes between two marks | MENDED: 834c1245, merged | package 134 | none given |  | entry says |
 | 169 | withdrawal waits behind a held call | MENDED: 4f2b537a, merged | package 148 | none given |  | git log |
 | 170 | one passage in five is refused | OPEN | package 134 (passage-finding) | later |  | entry says |
@@ -508,11 +508,13 @@
 | 469 | word from the boat stands by checkpoint | OPEN | nobody | later |  | entry says (added by the lead, 26 December) |
 | 470 | start form's hint untrue of saves | OPEN | ships session | beside the gates |  | entry says (added by the lead, 26 December) |
 | 471 | unreadable consent record counts as none | OPEN | package 148, after 261 | 8b |  | entry says (added by the lead, 26 December) |
-| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089, not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089 and again in 5164012b (a consort's boat), with its reader; not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
 | 473 | no water, bread or rest in a boat | OPEN | package 151, with its step 5 | 8c |  | entry says (added by the lead, 26 December) |
 | 474 | model captain's boat does not know her own ship by name | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |
 | 475 | `go ashore` in the boat: "the master does not leave the ship" | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |
 | 476 | taken ship's model captain keeps the prize's captain's station | IN HAND: package 151's step 1, being built | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 477 | player seated as an officer in the launch parts in a replay | OPEN | nobody (package 151's ground) | later |  | entry says (added by the lead, 26 December) |
+| 478 | older checkpoint with a captain in the boat: nobody has her till `come aboard` | OPEN | package 151, or the release notes | later |  | entry says (added by the lead, 26 December) |
 
 ## List 1: open, with nobody
 
