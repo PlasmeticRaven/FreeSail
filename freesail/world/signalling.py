@@ -253,7 +253,32 @@ def _story(vessel: Any, tick: int, words: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+# What her people read he answers and obeys in the minute it was read. One newly made her captain
+# first looks after five (`captains.JUDGE_FIRST_S`), and loses nothing by it: older than that and a
+# minute more, and hauled down, it was another's to answer (carried fault 442).
+LONG_PAST_S = 360
+
+
+def signalled_since(cap: Any, tick: int, since: int) -> bool:
+    """Whether a signal has been read aboard her since, that is hers to obey and is flying."""
+    own = _own_id(cap)
+    return any(
+        h is not None
+        and entry.get("kind") == "signal.read"
+        and int(entry.get("tick", 0)) > since
+        and h.does
+        and h.flying(tick)
+        and (h.to == own or h.to is None and S.commanded_by(_body_or_world(cap), h.by))
+        for entry in _locker(cap).log
+        for h in (entry.get("hoist"),)
+    )
+
+
 def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
+    """The signals read aboard her since he last looked, each handled once. While a model has her
+    captain's station nobody looks here, and they wait: he who stands in for a captain paused,
+    silent or away aboard another ship looks first at them all. He takes up those still flying and
+    lets the rest be; he obeyed every one, hours old, in one second."""
     own = _own_id(cap)
     books = _books(cap)
     for entry in locker.log:
@@ -270,6 +295,8 @@ def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
                 if mine.by == own and mine.book not in ("answer", "reply") and mine.down is None:
                     mine.answered_by.add(sender)
             continue
+        if tick - int(entry.get("tick", tick)) > LONG_PAST_S and not h.flying(tick):
+            continue  # made to whoever had her then, and long hauled down
         if kind == "signal.private":
             _answer_challenge(cap, locker, h, sender, tick, near)
             continue
@@ -426,8 +453,12 @@ def _perceive(cap: Any) -> Any:
 
 
 def _say(cap: Any, tick: int, text: str) -> None:
+    """What a captain says of a signal: in his ship's log; and of a far body, in her story, one
+    asleep among them. She has a crew, and it is her far brain that reads for her till she wakes,
+    who has no name to say it by: taken for one awake, she stopped the clock at the first signal
+    she was made (carried fault 437)."""
     vessel = getattr(cap, "vessel", None)
-    if vessel is not None and getattr(vessel, "crew", None) is None:
+    if vessel is not None and getattr(getattr(vessel, "crew", None), "shape", "far") == "far":
         _story(vessel, tick, text)
         return
     from freesail.world.captains import actor_for

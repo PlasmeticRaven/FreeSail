@@ -50812,6 +50812,8 @@ the eye is now nudged none. The four points left are the lateen's and the lug's 
 **What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
 out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).
 
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.

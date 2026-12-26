@@ -401,6 +401,51 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried faults 433 and 439 in one opening: a captain put aboard another ship, his game
+        # saved and opened three times (10 to 20 s); and one sailed on for a day (7 minutes)
+        *(
+            f"test_captain_away_at_load.py::test_truth_7_1129_an_older_games_marks_are_plays[{s}]"
+            for s in (
+                "away",
+                "away_and_paused",
+                "again_and_then_away",
+                "again_aboard_us",
+                "prizes_captain_away",
+                "home_and_again",
+            )
+        ),
+        "test_captain_away_at_load.py::test_truth_7_1129_one_at_home_with_his_deck_is_not_touched",
+        *(
+            "test_captain_away_at_load.py::test_truth_7_1129_a_prizes_old_captain_our_prisoner_does_"
+            f"not_hold_her[{s}]"
+            for s in ("nobody commanded her", "he stood in")
+        ),
+        "test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_"
+        "shore",
+        # carried fault 434's should: two games from one save, and each opened twice (9 s)
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-with its digest]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-with its digest]",
+        # carried fault 438: a peopled sea begun, saved and sailed on; a boat ashore and home again
+        # (24, 11, 16 and 8 s)
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[in her region]",
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[come to another since]",
+        "test_gained_since_october.py::test_truth_7_1132_a_boat_away_is_her_ships_still",
+        "test_gained_since_october.py::test_truth_7_1132_a_game_of_today_is_given_nothing",
+        # carried fault 437: a quarter of an hour of a consort asleep and signalled, and its replay
+        # (14 s)
+        "test_signal_to_a_sleeper.py::test_truth_7_1131_a_sleeping_consort_is_signalled_and_the_"
+        "clock_goes_on",
+        # carried fault 433: twenty-five minutes in port, and the game loaded by both roads (17 s)
+        "test_captain_not_told.py::test_truth_7_1129_a_captain_seated_again_in_an_older_game_keeps_"
+        "his_purse",
         # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
         # and saves of a captain's four ways of leaving her (11 s)
         *(
@@ -547,11 +592,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
         "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
         "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
-        # package 138: the strike between two ticks, an hour and forty minutes of the first
-        # action played and loaded (34 s)
+        # package 138: the strike between two ticks, half an hour of the first action played and
+        # loaded (12 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
         # package 138, its second pass: the strike played on to the prize master aboard her,
-        # two hours of the first action, replayed by its acts (70 s)
+        # fifty minutes of the first action, replayed by its acts (21 s)
         "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
         # package 138, its third pass: an hour of each of three shipped scenarios with no
         # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
@@ -1163,6 +1208,54 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book",
         # package 79d: Agincourt Sound's six hours in a north-wester (20 s alone, 2026-10-29)
         "test_known_truths.py::test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester",
+        # leave that a visitor gave, in an older save opened: a brig brought alongside (12 s alone)
+        *(
+            f"test_leave_a_visitor_gave.py::test_{t}"
+            for t in (
+                "what_he_gave_as_her_visitor_lapses_at_the_load_and_is_said",
+                "what_he_took_back_as_her_visitor_stays_taken_back",
+                "his_word_from_his_own_deck_is_her_captains_and_stands",
+                "her_captains_going_by_boat_is_not_taken_for_his",
+                "his_word_and_his_boat_in_one_second_go_by_the_order_they_were_given_in",
+                "in_one_second_his_words_and_his_boat_go_by_the_order_they_were_given_in",
+            )
+        ),
+        # carried fault 442: who stands in for a captain, and the signals of before: a consort under
+        # orders for an hour (10 to 17 s, 2026-12-26)
+        "test_signal_long_past.py::test_a_signal_long_hauled_down_is_let_be",
+        "test_signal_long_past.py::test_one_still_flying_is_answered_and_obeyed",
+        "test_signal_long_past.py::test_left_hove_to_what_flew_as_he_went_is_his_and_what_is_made_"
+        "again_is_hers",
+        # carried fault 439: a captain aboard another ship, his own sailed for hours, and loaded by
+        # four roads (10 to 60 s, 2026-12-25)
+        *(
+            f"test_captain_away.py::test_fault_439_{t}"
+            for t in (
+                "away_her_rules_captain_sails_her_by_his_intent",
+                "left_hove_to_she_is_where_he_left_her",
+                "left_hove_to_she_is_kept_so_by_every_road_of_a_load",
+                "for_twenty_hours_awake_and_asleep",
+                "let_go_aboard_us_he_takes_her_up_as_his_own",
+                "drifting_on_the_land_he_takes_her_up_and_she_is_not_ashore",
+                "a_signal_to_her_since_is_obeyed",
+                "home_to_a_ship_that_was_taken_up_he_is_told_why",
+                "let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too",
+                "why_a_ship_left_lying_is_not_left_so",
+                "at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone",
+                "taken_while_he_is_away_she_is_her_new_captains",
+            )
+        ),
+        *(
+            f"test_captain_away_from_a_prize.py::test_fault_439_{t}"
+            for t in (
+                "our_officers_prize_left_hove_to_beside_us_lies_there",
+                "our_officers_prize_is_taken_up_for_an_enemy_of_ours",
+                "a_prize_is_not_kept_lying_for_her_old_captain_our_prisoner",
+                "our_prisoner_is_not_counted_as_one_who_has_her",
+                "taken_while_her_captain_is_away_she_is_kept_for_him_no_longer",
+                "an_order_over_his_head_that_runs_out_leaves_her_kept_as_he_left_her",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",
