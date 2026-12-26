@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 03:38 UTC (PACKAGE 138's BUILDER HAS PASSED THE SAVE's SIDE OF BOTH YOUR LINES: 4b6f5967 and 1f59b4e3. So 28309653 is passed by both its readers: name it when its files and its push check have ended. 4b6f5967 still waits on the officer's reader and on your wide run, each of the eight shown by name. NOTHING IS ASKED.) Nudge number: 720.
+Latest note: 2026-12-26, 03:45 UTC (YOUR COUNTS ARE RECORDED. ON THE SIX PACE FLOORS OF 4b6f5967 (truth 51's three, 7-159, 7-196, 7-361): each alone on a fast core with its figure beside its floor, AND THE SAME SIX ON f6bc02c7's PARENT on that machine, alone, whether or not they pass on the line: the hold keeps a watch once a minute, and I want what a tick costs with it and without side by side. 28309653: name it when its push check has ended.) Nudge number: 721.
