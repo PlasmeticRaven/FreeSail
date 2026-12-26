@@ -19152,3 +19152,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **FOR LATER, numbered 445:** a captain ABOARD the prize as she is taken by a model of ours still marks her when he is paused or let go, though our officer has the deck; the same on 29c4e423. Not asked now.
 - **PASSED BY THE SAME VERDICT:** d2e75909 and 4bcec5c3, so all of package 138's own in the line is passed by both its readers. And the door's reader has passed package 152's mended test: the kept seat is passed by all.
 - Next free fault: 446.
+
+**2026-12-26, 02:41 UTC (the lead; nudge 713). 4b6f5967, ce9ecded and 1f59b4e3 are recorded; the two visitors of one name are carried fault 446, later. THE OWNER ASKED ME WHETHER A CAPTAIN OF ANOTHER SHIP WHO GOES TO THE BOAT COMMANDS HER: tried, and he does not, and has no word home. Nothing new is asked of you.**
+
+- **4b6f5967, THE ONE HASH:** S1 taken in; both readers are sent it. Tell me when you have run S1's test without the mend. Name it when the wide run has ended.
+- **446 (two visitors whose station has one name; the first gone from the list and from the save):** numbered, later, with the people-and-boats package.
+- **443 (ce9ecded) AND 444 (1f59b4e3):** recorded as built, with the cost you measured and the remainder you pinned. Name each when its files have ended; package 138's builder may look at the second now.
+- **THE OWNER's QUESTION, about 02:35 UTC:** "In the current version, does a captain of another ship who goes to the boat have control over their boat?" I TRIED IT on the trunk and on the stage that has your 29c4e423, with a captain seated on another ship: `go to the boat` puts him in her; `steer north`, `set the lug`, `step the mast`, `out oars`, `come alongside` are all refused by the visitor's rule or "level 1 is beyond the station"; `come aboard` answers "She carries no boat". It is carried fault 167 for a seated captain. IT GOES FIRST in the people-and-boats package, before its step 1 (the brief's point 14). IF A CAPTAIN OF THE OWNER's IS IN A BOAT NOW and cannot come home, tell me what you see and what brings him back today.
+- Next free fault: 447.
