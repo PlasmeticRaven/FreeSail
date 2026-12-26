@@ -49,6 +49,37 @@ In the console, driver commands (`hold`, `go`, `time 30`, `tick 600`, `state`, `
 - `docs/gates/`: the milestone gate process and one gate report per milestone, written for a non-programmer to check live.
 - `docs/InitialDesignBrainstorm.txt`: the original brainstorm the proposal responds to.
 
+## The Windows tests, on any version
+
+For the Windows PC the game is played on. Open the game's folder (the one with this file in it) in File Explorer, type `cmd` in the address bar and press Enter: that opens a Command Prompt there. Then type one of these:
+
+```
+py tools\windows_tests.py                      this folder as it stands
+py tools\windows_tests.py BRANCH-OR-COMMIT     another version, by its name on GitHub
+```
+
+It runs the fast tests that GitHub runs on Windows. **How long that takes on your PC is not known until a first run has told; it may be an hour or more.** (On GitHub's four cores it is about three hours in all.) Half of the PC's cores are used, and the first lines say how many test files that is at a time. Add `--whole` for the whole suite, which takes much longer.
+
+You may use the PC meanwhile, but a heavy game beside the tests will slow both. Ctrl+C stops it.
+
+The game is made for Python 3.11. Under another version the command says so and goes on; under 3.12, test processes have died on this PC, and one that dies is run again once and is said. Nothing is installed and no setting is changed; another version is tried in a copy of its own beside this folder, which is removed at the end.
+
+It ends with a few lines between two rules:
+
+- **GREEN**: every test that ran passed. That is good evidence, and nothing more is wanted of you.
+- **GREEN WITH NOTES**: no test failed twice, but one failed once and passed when it was run again alone, or one can pass only on GitHub's version of Python, or a test process died and what was left of its tests passed when run again. Each is named. **Worth sending.**
+- **RED**: a test failed, and failed again when it was run alone. Each is named. **Send it.**
+- **NOT FINISHED**: neither green nor red. Some tests were never run, and the lines say how many. **Send it**, and run it again when you like.
+- **"The test process died"**, with a file's name after it: the PC lost the program that was running those tests, and what was left of them passed when it was run again. That is the machine's doing and not the game's. **If you see it, first try the same command with `--at-once 4` after it**, which runs four test files at a time and loads the PC less.
+
+**What to send the lead is the lines between the two rules**, which have no folder and no name of your PC's in them. They are also in `short-result.txt`, in the newest folder of `windows-tests`. Never send `whole-log.txt`, which stands beside it: it has your PC's folders and your Windows user name in it. Git ignores that folder, so it is not committed.
+
+One test, in `tests/test_picture_gl.py`, measures how fast a picture is drawn, and a busy PC may fail it. If it alone is red, run the tests again with the game closed.
+
+If the tool itself goes wrong it says so in one line, which may be sent too.
+
+If a line is printed that begins `py -m pip install`, the PC's Python wants a tool that this version's tests use: type that line, and try again.
+
 ## Licence
 
 FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0: the file `LICENSE` holds its terms and the notice that goes with every copy. It may not be sold or used commercially without the leave of the FreeSail authors. The chart's data and the libraries a download carries are the work of others and keep their own licences (`docs/references/licences`; a download's `licences` folder).
