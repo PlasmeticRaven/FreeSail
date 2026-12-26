@@ -1,0 +1,17 @@
+--scenario data/scenarios/captive.yaml
+tick 240
+say to the captain: I give you my parole, sir
+tick 7200
+where am I
+tick 30000
+where am I
+the position
+tick 30000
+where am I
+the position
+tick 40000
+where am I
+the position
+tick 40000
+where am I
+the position

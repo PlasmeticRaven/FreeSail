@@ -1,0 +1,351 @@
+From 32568ac816635341c4b125879f3fa29f069662f8 Mon Sep 17 00:00:00 2001
+Date: Sat, 26 Dec 2026 08:34:42 +0000
+Subject: [PATCH] Carried fault 147: a tack or a wear goes before a cast of the
+ lead
+
+An order to tack or to wear waited behind a cast of either lead, in hand or
+waiting for its two hands, as the orders to anchor and to heave to did before
+carried faults 313 and 413. The owner, asked on 26 December 2026 whether it
+should go ahead of the cast as they do: "As proposed."
+
+It takes the cast off the hands and says so: "Belayed heaving the lead: the
+hands are wanted to tack." It is so whoever gives the order, and by each of
+the ways she is worn: wear, wear short round, box-haul. A station that stands
+by for the sounding is told, and woken, as for the anchor.
+
+Not the log and not the lunar: the owner's word is of the lead. And not the
+bracing of the yards, which is a second matter.
+
+The test that a tack or a wear waits for the cast as before is turned round,
+for that is what the owner has answered.
+
+---
+ data/evolutions/tack.yaml             |  2 +-
+ docs/design/Report-CarriedFault147.md | 47 ++++++++++++++++
+ freesail/agents/harness.py            | 15 ++---
+ freesail/api/readings.py              | 21 +++++--
+ freesail/evolutions/runner.py         | 42 ++++++++------
+ tests/test_anchor_first.py            | 80 +++++++++++++++++++++++++--
+ 6 files changed, 172 insertions(+), 35 deletions(-)
+ create mode 100644 docs/design/Report-CarriedFault147.md
+
+diff --git a/data/evolutions/tack.yaml b/data/evolutions/tack.yaml
+index 1b3fe0755..2015777ba 100644
+--- a/data/evolutions/tack.yaml
++++ b/data/evolutions/tack.yaml
+@@ -89,7 +89,7 @@ on_complete: {log: "{tacked}; {braced_on}, heading {new_course}{course_words}{la
+ # (`scripts.braces_worked`: a lugger, a boat, or a rig of head yards alone with no square sail
+ # set; package 90, A2 and its second pass: `TackScript.words`).
+ on_fail: {log: "{fell_off} on the {lies_tack} tack, to try again or to wear.", kind: ship.fell_off, severity: notable}
+-# A tack that waited its turn (behind a cast of the lead, a trim) and could not begin when
++# A tack that waited its turn (behind the log, a trim) and could not begin when
+ # it came, being off the wind or without way, is said in its own words and not in a
+ # missed stay's (package 37k; the review's G7: three "she fell off" lines of the Speedwell
+ # shared a tick with a cast of the lead and had no "Ready about" before them).
+diff --git a/docs/design/Report-CarriedFault147.md b/docs/design/Report-CarriedFault147.md
+new file mode 100644
+index 000000000..35aa9b420
+--- /dev/null
++++ b/docs/design/Report-CarriedFault147.md
+@@ -0,0 +1,47 @@
++# Carried fault 147: a tack or a wear goes before a cast of the lead
++
++By package 134's builder, 26 December 2026. Laid on the guard (carried faults 374 and 413 and the way-off rule, beb32bf4a), which has a first part of this fault in it: a captain calls off his own cast.
++
++## In brief
++
++- **The fault.** An order to tack or to wear waited behind a cast of the lead, in hand or still waiting for its two hands. With the land close ahead she ran on for as long.
++- **The owner's word,** asked on 26 December whether an order to tack or to wear should go ahead of a cast of the lead, as the orders to anchor and to heave to do: "As proposed."
++- **The mend.** The cast is taken off the hands and the turn begins at once. The log says so: "Belayed heaving the lead: the hands are wanted to tack."
++- **It is one rule in one place** (`LETS_CASTS_BE`, in `freesail/evolutions/runner.py`), beside the anchor's (313) and the heave-to's (413).
++
++## 1. What it does
++
++- **Whoever gives the order:** the player, an officer, a captain by the rules, a passage, or a course for which she has to go about.
++- **By each way that she is worn:** wear, wear short round, and box-haul. The house already counts the last two with the wear.
++- **Either lead,** the hand lead and the deep-sea lead, in hand or waiting.
++- **A cast ordered after the turn** is not dropped for it. It waits its turn as before, and is hove when she is about.
++- **An order that is refused** drops nothing: she who cannot be tacked goes on with her cast.
++- **A station that stands by for the sounding** is told and woken by the line that says why none will come, as for the anchor (`cast_let_be`, in `freesail/api/readings.py`).
++
++## 2. What it does not do
++
++- **The log and the lunar are not dropped.** The owner's word is of the lead. A tack given with the log in hand waits for it as it did, 40 seconds at the most in what was tried. The lunar holds nothing against a tack.
++- **The bracing of the yards** still keeps a turn waiting. The question put to the owner says that this is a second matter and is not settled by it.
++
++## 3. The cost
++
++One who orders the lead and then a tack loses the cast, and has to order it again. A captain by the rules in soundings heaves the hand lead every glass: a cast lost so is not hove again till the next glass. @@LOST
++
++## 4. What moves
++
++@@MOVES
++
++## 5. The tests (`tests/test_anchor_first.py`)
++
++| Test | Before the mend |
++|---|---|
++| Tack, wear, wear short round and box-haul, each with either lead just ordered: she is put about in the next second, and one line says that the cast is gone (eight cases) | fails: the turn waits |
++| The log in hand keeps its place, and the turn follows it (two cases) | passes: it keeps the mend to the lead |
++| The lead ordered after the tack is hove when she is about | passes: the same |
++| A tack that is refused drops no cast | passes: the same |
++| An officer standing by for the sounding is woken when she is tacked or worn (two cases) | fails: no word comes till the lead is in |
++| What a cast is let be for is known to whoever waits for it | cannot be asked |
++
++**One test is turned round.** `test_fault_413_a_tack_or_a_wear_waits_for_the_cast_as_before` asked that the cast stay in hand and the turn wait, with the schooner under way and the lead just ordered. That was the rule until the owner answered. The first line of the table asks the contrary of the same scene, and the test is gone.
++
++@@CHECKS
+diff --git a/freesail/agents/harness.py b/freesail/agents/harness.py
+index 02e4a5a7e..b56ca3947 100644
+--- a/freesail/agents/harness.py
++++ b/freesail/agents/harness.py
+@@ -619,8 +619,8 @@ AS_BEFORE_TAIL = "the other readings as last told (readings gives every row)."
+ # its way (package 31c; playtest 11's finding 6: "eight bells" asked at 03:58 woke it at
+ # 08:00): it is delivered now, not skipped.
+ IN_FLIGHT = "while your call was on its way"
+-# What it says when a cast that would have brought what it was taken for is let be for an anchor or
+-# a heave-to (carried faults 313 and 413); the line that says so follows.
++# What it says when a cast that would have brought what it was taken for is let be for an anchor, a
++# heave-to, a tack or a wear (carried faults 313, 413 and 147); the line that says so follows.
+ LET_BE = "a cast let be"
+ # The reason a stand-by ends for the hands of an order whose turn has come (`_hands_in`)
+ WANTS_HANDS = "there are not the hands for your order"
+@@ -1991,11 +1991,12 @@ class Harness:
+         return None
+ 
+     def _let_be_in(self, sb: StandBy, cond: Any, lines: list[Event]) -> Event | None:
+-        """The line that says a cast was let be for an anchor or a heave-to (carried faults 313
+-        and 413) which would have brought what this stand-by waits for: its event, or a reading
+-        its condition (`cond`) is judged by. It ends the wait as the thing itself would have.
+-        OLD (96c23cc1): an officer who had ordered the lead hove and stood by until a sounding
+-        slept through the anchoring, and had no turn before the next eight bells."""
++        """The line that says a cast was let be for an anchor, a heave-to, a tack or a wear
++        (carried faults 313, 413 and 147) which would have brought what this stand-by waits for:
++        its event, or a reading its condition (`cond`) is judged by. It ends the wait as the thing
++        itself would have. OLD (96c23cc1): an officer who had ordered the lead hove and stood by
++        until a sounding slept through the anchoring, and had no turn before the next eight
++        bells."""
+         waited = (*((sb.event,) if sb.event else ()), *(getattr(cond, "rows", ()) or ()))
+         return next(
+             (e for e in lines if R.cast_let_be(waited, e.kind, e.data or {}) and self._reaches(e)),
+diff --git a/freesail/api/readings.py b/freesail/api/readings.py
+index 604f60fb1..3d30d25ba 100644
+--- a/freesail/api/readings.py
++++ b/freesail/api/readings.py
+@@ -3330,8 +3330,8 @@ _event(EventSpec("a landfall", "lookout.sighting", lambda data: bool(data.get("l
+ _event(EventSpec("a sounding", "sounding", lambda data: data.get("depth_m") is not None))
+ 
+ # What each cast brings that can be stood by for: an event by its words, and the readings' rows
+-# that no other work writes. An order to anchor or to heave to takes the casts in its way off the
+-# hands for good (`evolutions.runner.CASTS`; carried faults 313 and 413), and a wait for one of
++# that no other work writes. An order to anchor, to heave to, to tack or to wear takes the casts in
++# its way off the hands for good (`evolutions.runner.LETS_CASTS_BE`), and a wait for one of
+ # these has then nothing to end it but eight bells. The log is not among them, for there is no
+ # such wait: it has no event, and `the speed` is hers at any minute, hove or not.
+ CAST_BRINGS: dict[str, tuple[str, ...]] = {
+@@ -3341,10 +3341,21 @@ CAST_BRINGS: dict[str, tuple[str, ...]] = {
+ }
+ 
+ 
++# What a cast is let be for, as the line's data has it (`evolutions.runner.LETS_CASTS_BE`).
++CAST_LET_BE_FOR = (
++    "the anchor",
++    "heaving to",
++    "tacking",
++    "wearing",
++    "wearing short round",
++    "box hauling",
++)
++
++
+ def cast_let_be(waited: tuple[str, ...], kind: str, data: dict[str, Any]) -> bool:
+-    """Whether a line says that a cast was let be, for an anchor or to heave to, which would have
+-    brought one of the things waited for (`CAST_BRINGS`)."""
+-    if kind != "work.belayed" or data.get("for") not in ("the anchor", "heaving to"):
++    """Whether a line says that a cast was let be, for an anchor, to heave to, to tack or to wear,
++    which would have brought one of the things waited for (`CAST_BRINGS`)."""
++    if kind != "work.belayed" or data.get("for") not in CAST_LET_BE_FOR:
+         return False
+     casts = [str(work.get("evolution")) for work in data.get("belayed") or ()]
+     return any(thing in CAST_BRINGS.get(cast, ()) for cast in casts for thing in waited)
+diff --git a/freesail/evolutions/runner.py b/freesail/evolutions/runner.py
+index daeaa4c5d..7db9bb1b9 100644
+--- a/freesail/evolutions/runner.py
++++ b/freesail/evolutions/runner.py
+@@ -289,12 +289,18 @@ ANCHORINGS = ("come_to_anchor", "let_go_anchor")
+ # What such an order lets be: a cast of either lead, the log or a lunar, each of which holds the
+ # ship. Named one by one, so that no other work that comes to hold her is ever dropped for it.
+ CASTS = ("heave_lead", "heave_deep_sea_lead", "heave_log", "take_lunar")
+-# ...and a heave-to lets them be too (carried fault 413), but nothing else for it: not a tack nor a
+-# wear, by which a captain who sounds as he comes about would lose every cast. Each with what the
+-# line says the hands are wanted for, and the same in its data (`api.readings.cast_let_be`).
+-LETS_CASTS_BE = {
+-    **dict.fromkeys(ANCHORINGS, ("for the anchor", "the anchor")),
+-    "heave_to": ("to heave to", "heaving to"),
++LEADS = ("heave_lead", "heave_deep_sea_lead")
++# ...and a heave-to lets them be too (carried fault 413); and an order to tack or to wear, by each
++# of the ways she is worn, lets a cast of either lead be, and no other (carried fault 147; the
++# owner, 26 December 2026). By the order's work: the casts it lets be, what the line says the hands
++# are wanted for, and the same in its data (`api.readings.cast_let_be`).
++LETS_CASTS_BE: dict[str, tuple[tuple[str, ...], str, str]] = {
++    **dict.fromkeys(ANCHORINGS, (CASTS, "for the anchor", "the anchor")),
++    "heave_to": (CASTS, "to heave to", "heaving to"),
++    "tack": (LEADS, "to tack", "tacking"),
++    "wear": (LEADS, "to wear", "wearing"),
++    "wear_short_round": (LEADS, "to wear short round", "wearing short round"),
++    "boxhaul": (LEADS, "to box-haul her", "box hauling"),
+ }
+ # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
+ # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
+@@ -660,9 +666,10 @@ class Runner:
+             stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
+         elif evo.id == "lie_a_try":
+             stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
+-        # a cast (`CASTS`), in hand or waiting its turn, is let be for an anchor or a heave-to and
+-        # is not in its way (carried faults 313 and 413)
+-        let_be = [i for i in self.instances if evo.id in LETS_CASTS_BE and i.evo.id in CASTS]
++        # a cast, in hand or waiting its turn, is let be for an anchor, a heave-to, a tack or a wear
++        # and is not in its way (`LETS_CASTS_BE`; carried faults 313, 413 and 147)
++        lets_be = LETS_CASTS_BE[evo.id][0] if evo.id in LETS_CASTS_BE else ()
++        let_be = [i for i in self.instances if i.evo.id in lets_be]
+         stopping = {id(i) for i in stopped + let_be}
+         blockers = [
+             other
+@@ -1624,20 +1631,21 @@ class Runner:
+         )
+ 
+     def _let_casts_be(self, ship: Ship, work: list[Instance], order: str) -> None:
+-        """An order to anchor or to heave to taken: the casts in its way (`start`) are belayed for
+-        good, and said. She may run a quarter of a mile while a hand is found for the lead and the
+-        line goes down, and the anchoring takes its own depth where it lets go. Carried fault 313:
+-        the merchant brig bound in to St Malo waited 255 s so, her two hands for the cast waiting
+-        behind eight yards, and went by the road; the owner, 25 December 2026: "the anchor order
+-        should take precedence". Carried fault 413: a schooner off La Palma, the shore close ahead,
+-        waited 87 s so to be hove to."""
++        """An order to anchor, to heave to, to tack or to wear taken: the casts in its way
++        (`start`) are belayed for good, and said. She may run a quarter of a mile while a hand is
++        found for the lead and the line goes down, and the anchoring takes its own depth where it
++        lets go. Carried fault 313: the merchant brig bound in to St Malo waited 255 s so, her two
++        hands for the cast waiting behind eight yards, and went by the road; the owner, 25 December
++        2026: "the anchor order should take precedence". Carried fault 413: a schooner off La
++        Palma, the shore close ahead, waited 87 s so to be hove to. Carried fault 147: a brig off
++        Scilla, the land close ahead, waited so to be put about, and struck."""
+         if not work:
+             return
+         doing = [self._doing(i) for i in sorted(work, key=_by_order)]
+         belayed = self.belay(ship, work)
+         # notable, as any work belayed is; and `for` ends the wait of a station that stands by
+         # for what the cast would have brought (`api.readings.cast_let_be`)
+-        wanted, wanted_for = LETS_CASTS_BE[order]
++        _casts, wanted, wanted_for = LETS_CASTS_BE[order]
+         ship.note(
+             "notable",
+             "work.belayed",
+diff --git a/tests/test_anchor_first.py b/tests/test_anchor_first.py
+index 04e972171..64c06c575 100644
+--- a/tests/test_anchor_first.py
++++ b/tests/test_anchor_first.py
+@@ -1,7 +1,8 @@
+ """The order to anchor goes before the casts and the bracing (carried fault 313; the owner, 25
+ December 2026: "the anchor order should take precedence"): whoever gives it, no cast of the lead,
+ no heave of the log and no brace keeps it waiting, what is put off is said, and nothing is left
+-half done. No cast keeps a heave-to waiting either (carried fault 413)."""
++half done. No cast keeps a heave-to waiting either (carried fault 413), and no cast of the lead a
++tack or a wear (carried fault 147)."""
+ 
+ from __future__ import annotations
+ 
+@@ -207,17 +208,86 @@ def test_fault_413_an_order_to_heave_to_waits_for_no_cast(ship):
+     assert [e for e in w.log if e.kind == "ship.hove_to"]
+ 
+ 
++TURNS = {
++    "tack": ("tack", "to tack"),
++    "wear": ("wear", "to wear"),
++    "wear short round": ("wear_short_round", "to wear short round"),
++    "boxhaul": ("boxhaul", "to box-haul her"),
++}
++
++
++@pytest.mark.parametrize("cast", ["heave the lead", "heave the deep sea lead"])
++@pytest.mark.parametrize("order", TURNS)
++def test_fault_147_an_order_to_tack_or_to_wear_waits_for_no_cast_of_the_lead(order, cast):
++    """The owner, 26 December 2026, of a turn away from danger that waited for the lead: she is
++    put about in the next second, and one line says that the cast is gone. OLD: the turn waited
++    till the lead was in, and by as much more as the lead waited for its own two hands."""
++    w = sailing(SCHOONER)
++    give(w, cast, order)
++    w.run(1)
++    now, (work, wanted) = at_work(w), TURNS[order]
++    assert not now[work].waiting and not set(now) & set(runner.LEADS)
++    assert lines(w, "hands are wanted") == [f"{CASTS[cast]}: the hands are wanted {wanted}."]
++
++
+ @pytest.mark.parametrize("order", ["tack", "wear"])
+-def test_fault_413_a_tack_or_a_wear_waits_for_the_cast_as_before(order):
+-    """A captain who sounds as he comes about would lose every cast by it."""
++def test_fault_147_the_log_is_not_dropped_for_a_tack_or_a_wear(order):
++    """The owner's word is of the lead: the log is hove as before, and the turn follows it."""
+     w = sailing(SCHOONER)
+-    give(w, "heave the lead", order)
++    give(w, "heave the log", order)
+     w.run(1)
+     now = at_work(w)
+-    assert "heave_lead" in now and now[order].waiting
++    assert "heave_log" in now and now[order].waiting
+     assert not lines(w, "hands are wanted")
+ 
+ 
++def test_fault_147_a_cast_given_after_the_tack_is_not_dropped_for_it():
++    """The lead ordered as she goes about waits its turn, and is hove when she is about."""
++    w = sailing(SCHOONER)
++    give(w, "tack", "heave the lead")
++    w.run(1)
++    now = at_work(w)
++    assert not now["tack"].waiting and now["heave_lead"].waiting
++    for _ in range(40):
++        w.run(30)
++        if [e for e in w.log if e.kind == "sounding"]:
++            break
++    assert [e.kind for e in w.log if e.kind in ("ship.tacked", "sounding")] == [
++        "ship.tacked",
++        "sounding",
++    ]
++
++
++def test_fault_147_a_tack_that_is_refused_puts_off_no_cast():
++    """The wind on her beam, she cannot be tacked: the order is refused, and the lead is hove."""
++    w = under_way(SCHOONER)
++    give(w, "heave the lead")
++    refused = w.submit("tack")
++    assert refused.kind == "order.rejected" and "not close-hauled" in refused.text
++    w.run(3)
++    assert "heave_lead" in at_work(w) and not lines(w, "hands are wanted")
++
++
++@pytest.mark.parametrize("order", ["tack", "wear"])
++def test_fault_147_a_wait_for_the_sounding_ends_when_she_is_put_about(order):
++    """As for the anchor and the heave-to: the officer who had the lead hove, and stands by for
++    the bottom, is woken with the line that says why no sounding will come."""
++    w = sailing(SCHOONER)
++    _h, reasons = officer_waiting(w, "heave the lead", "a sounding")
++    give(w, order)
++    w.run(2)
++    assert reasons == [LET_BE.format("lead").replace("for the anchor", f"to {order}")]
++    belayed = next(e for e in w.log if e.kind == "work.belayed")
++    assert belayed.severity.value == "notable"
++    assert belayed.data["for"] == f"{order}ing"
++
++
++def test_what_a_cast_is_let_be_for_is_known_to_whoever_waits_for_it():
++    """Each order that lets a cast be says so in words the readings know."""
++    said = {wanted_for for _casts, _words, wanted_for in runner.LETS_CASTS_BE.values()}
++    assert said == set(readings.CAST_LET_BE_FOR)
++
++
+ def test_fault_413_a_wait_for_the_sounding_ends_when_she_is_hove_to():
+     """As for the anchor: the officer who had the lead hove, and stands by for the bottom, is
+     woken with the line that says why no sounding will come."""
+-- 
+2.43.0
+

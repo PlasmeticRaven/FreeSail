@@ -85,3 +85,14 @@ No longer here, for they are on branches of their own: the reach (330, 354) on `
 ## Drafts
 
 `reports/` holds the reports not yet pushed on their own branches. A word like `@@CHECKS` stands where a figure is still wanted.
+
+## Added 26 December, the standard cases
+
+| Path | What it is |
+|---|---|
+| `cloud/README.md` | The exact commands of two long runs for a cloud session, what a good end looks like, and the old side to lay them beside. |
+| `plays/` | The builder's own plays of the standard cases, in the form of player B's (`reader/play/play.py` on `claude/reader-standard-cases-b`): the prize sent home to the court's sentence, and the captive for forty hours. `one.sh TREE CASE TAG` plays one of player B's. |
+| `scripts/cap13.py HOURS` | Case 13 read by the half hour: where the captor is, her sail, her way, the set's pace, and how far her prize is off her station. |
+| `scripts/lip.py`, `lip_v.py`, `lip_q.py` | The brig for Lipari, wind 94 degrees, minute by minute (carried fault 482). |
+| `scripts/farcmp.py`, `rattler3.py` | The far ships of two trees side by side; and why the Rattler is put out of the sea (carried fault 483). |
+| `patches/w147_wider.patch`, `w482_v7.patch` | 147's wider mend, and 482 on it: neither named. |

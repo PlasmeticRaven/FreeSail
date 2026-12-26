@@ -1,0 +1,632 @@
+diff --git a/docs/dev/TuningNotes.md b/docs/dev/TuningNotes.md
+index 595bb884b..6611581cb 100644
+--- a/docs/dev/TuningNotes.md
++++ b/docs/dev/TuningNotes.md
+@@ -50255,3 +50255,51 @@ The other 3,141 lines are the same, and so are every tick, the three anchorings
+ The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+ 
+ At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
++
++### What a heave-to waits for (carried fault 482, 2026-12-26)
++
++An order to heave to waited for the setting of every sail that she lies to under (package 133, carried fault 32) and for every yard ordered braced. A merchant brig's watch of seven sets one sail in two minutes. It waits now for the topsail it lays to the mast, for the jib, and in 18 kn and more for the driver (`scripts.sails_a_heave_to_waits_for`, `DRIVER_TO_LIE_TO_KN`); the rest is put off till she fills away.
++
++**Which sail she needs.** The merchant brig, her sail standing from the first and no hands waited for, brought to from 150 degrees off the wind and from close-hauled, then half an hour lying to. M is the main topsail to the mast, F the fore topsail full, S the fore topmast staysail, J the jib, D the driver. "Lies" is hove to and lying so at the end of the half-hour from both; "no" is neither; "one" is from one of the two.
++
++| Sail | 8 kn | 12 | 16 | 20 | 25 | 30 |
++|---|---|---|---|---|---|---|
++| M J | lies | lies | lies | lies | no | no |
++| M F J | lies | lies | lies | lies | lies | lies |
++| M S J | lies | lies | lies | lies | lies | lies |
++| M F S J | lies | lies | lies | lies | lies | no |
++| M J D | lies | lies | lies | lies | lies | lies |
++| M F J D | lies | lies | lies | lies | lies | lies |
++| M S J D | lies | lies | lies | lies | lies | lies |
++| M F S J D | lies | lies | lies | lies | no | lies |
++| M D | lies | lies | lies | lies | lies | lies |
++| M F D | one | one | no | one | one | one |
++| M S D | lies | lies | lies | lies | lies | lies |
++| M F S D | lies | one | one | lies | lies | lies |
++
++- **With the jib and the driver she lies to in every wind,** the fore topsail set or not.
++- **With the driver and no jib** she lies in the end where the fore topsail is not set, but is five to ten minutes about it, her head going up to the wind and through it (31 degrees on the other bow in 12 kn); with the fore topsail set she fails in most.
++- **With the jib alone** she lies with the wind on her beam, making a knot and a half of sternway: for two hours in 8, 12 and 16 kn (sailed). In 25 and 30 she falls off and gathers way in five to six minutes. In 20 she lies half an hour here, and in a longer trial began to fall off then. Hence the 18.
++- All that she lies to under fails in 25 kn: that is as it was, and is not touched.
++
++**What was tried and put aside.** (1) To begin at once under any sail: with neither head sail nor driver she is ten minutes about it in 8 and 12 kn and fails in 20 and 30, and with her fore topsail set too she fails in all. (2) To wait for the first head sail ordered, which was the staysail: she failed from before the wind in 12 and 20 kn. (3) To set the rest as she comes to, or as soon as she lies to: the hands who set it are those who tend the sheets of what stands (four of a watch of seven), and with nobody at the jib sheet she fell off from 58 to 175 degrees in three minutes in 20 kn.
++
++**What it comes to.** Seconds from the order till she is said to be hove to, and cables run ahead till her way is under two knots, before and after.
++
++| The scene | Wind, kn | Before | After |
++|---|---|---|---|
++| Merchant brig, before the wind under her main topsail, five sails ordered | 12 | 1842 s; 17.3 cables | 225 s; 1.4 cables |
++| Merchant brig, before the wind under her main topsail, five sails ordered | 16 | 1959 s; 24.2 cables | 212 s; 1.8 cables |
++| Merchant brig, before the wind under her main topsail, five sails ordered | 20 | 2068 s; 31.7 cables | 517 s; 7.0 cables |
++| Merchant brig, before the wind under her main topsail, five sails ordered | 30 | 1717 s; never under two knots | 574 s; 11.3 cables |
++| Merchant brig, by the wind, making plain sail | 8 | 951 s; 4.3 cables | 591 s; 2.4 cables |
++| Merchant brig, by the wind, making plain sail | 12 | 1085 s; 7.3 cables | 709 s; 3.9 cables |
++| Merchant brig, by the wind, making plain sail | 16 | 1173 s; 11.0 cables | 760 s; 6.4 cables |
++| Merchant brig, by the wind, making plain sail | 20 | 1269 s; never under two knots | 1187 s; 12.8 cables |
++| Merchant brig, by the wind, making plain sail | 25 | 1396 s; never under two knots | 1299 s; 17.5 cables |
++| Merchant brig, by the wind, making plain sail | 30 | 1541 s; never under two knots | 1424 s; 23.2 cables |
++| Brig of war, before the wind, the same | 12 | 474 s; 3.9 cables | 291 s; 2.2 cables |
++| Brig of war, before the wind, the same | 25 | 521 s; 9.0 cables | 521 s; 9.0 cables |
++| Brig of war, by the wind, the same | 12 | 450 s; 1.8 cables | 450 s; 1.8 cables |
++| Brig of war, by the wind, the same | 25 | 604 s; 3.6 cables | 604 s; 3.6 cables |
++
+diff --git a/freesail/api/readings.py b/freesail/api/readings.py
+index 3d30d25ba..a10606b1a 100644
+--- a/freesail/api/readings.py
++++ b/freesail/api/readings.py
+@@ -1703,7 +1703,10 @@ def _work_in_hand(world: Any, _: str | None) -> dict[str, Any]:
+     held: list[str] = []
+     for inst in runner.work() if runner is not None and hasattr(runner, "work") else ():
+         words = runner.doing(inst)
+-        if inst.waiting:
++        put_off = runner.put_off_till(inst) if hasattr(runner, "put_off_till") else None
++        if put_off:  # let be for a tack, a wear or a heave-to (carried fault 482)
++            waiting.append(f"{words} (put off {put_off})")
++        elif inst.waiting:
+             waiting.append(f"{words} ({'for hands' if inst.waiting_for else 'its turn'})")
+         elif inst.paused and getattr(inst, "held_for", None) == "post":
+             # held by a post's leaving it under half its hands (the lead's ruling 11), not by a
+diff --git a/freesail/evolutions/runner.py b/freesail/evolutions/runner.py
+index 7db9bb1b9..eb1e76d4a 100644
+--- a/freesail/evolutions/runner.py
++++ b/freesail/evolutions/runner.py
+@@ -87,7 +87,7 @@ ticks produce the same log.
+ 
+ from __future__ import annotations
+ 
+-from collections.abc import Iterator
++from collections.abc import Iterator, Sequence
+ from contextlib import contextmanager
+ from dataclasses import dataclass, field, replace
+ from datetime import datetime
+@@ -114,6 +114,7 @@ from freesail.evolutions.scripts import (
+     _world_of,
+     brace_for_the_course,
+     canvas_work,
++    driver_brailed_up_hove_to,
+     has_whole_lateen,
+     helm_lost,
+     helm_words,
+@@ -127,6 +128,9 @@ from freesail.evolutions.scripts import (
+     sail_a_heave_to_stops,
+     sail_a_lie_a_try_stops,
+     sail_order_to_pay_off,
++    sails_a_heave_to_waits_for,
++    sails_to_lie_to_under,
++    square_rigged_on_two_masts,
+     tend_lateen_cast,
+     watch_filled_away,
+     working_yards,
+@@ -302,6 +306,16 @@ LETS_CASTS_BE: dict[str, tuple[tuple[str, ...], str, str]] = {
+     "wear_short_round": (LEADS, "to wear short round", "wearing short round"),
+     "boxhaul": (LEADS, "to box-haul her", "box hauling"),
+ }
++# An order to tack, to wear or to heave to has the hands (carried fault 482; the owner, 10 December
++# 2026: "When a job does not need every hand, it should not force a queue, unless it is an evolution
++# which must have it, like tacking, wearing, or heaving to"). It lets be the setting of sail, and
++# the bracing that waits, but for what it needs itself (`Runner._let_be_for_a_turn`,
++# `Runner._setting_gives_way`). And the mark, in its params, of a setting let be so: the number of
++# the manoeuvre it is let be for, till that is done with.
++HAS_THE_HANDS = ("tack", "wear", "wear_short_round", "boxhaul", "heave_to")
++LET_BE_FOR = "let_be_for"
++# And, with it, on one put off for a heave-to: till she fills away, and not only till she lies to.
++TILL_SHE_FILLS = "till_she_fills"
+ # The mark in a turn-wait's data, newly said by this package's rule: the World leaves such a line
+ # out of its memory of a recurring kind's last words (`World.record`), so that "not hands enough
+ # for all at once" said twice with a turn-wait between is routine the second time, as before.
+@@ -670,7 +684,11 @@ class Runner:
+         # and is not in its way (`LETS_CASTS_BE`; carried faults 313, 413 and 147)
+         lets_be = LETS_CASTS_BE[evo.id][0] if evo.id in LETS_CASTS_BE else ()
+         let_be = [i for i in self.instances if i.evo.id in lets_be]
+-        stopping = {id(i) for i in stopped + let_be}
++        # and what a tack, a wear or a heave-to lets be of the bracing and of the setting of sail
++        # (carried fault 482)
++        bracing, unwanted, sets = self._let_be_for_a_turn(ship, inst)
++        stopped = stopped + [i for i in unwanted if i not in stopped]
++        stopping = {id(i) for i in stopped + let_be + bracing + sets}
+         blockers = [
+             other
+             for other in self.instances
+@@ -692,6 +710,8 @@ class Runner:
+             # are checked when it begins, since the earlier work may satisfy them.
+             self._coming_to_stops_sail(ship, stopped, *coming_to)
+             self._let_casts_be(ship, let_be, evo.id)
++            self._let_work_be(ship, inst, bracing, sets)
++            self._ordered_again(inst)
+             self.instances.append(inst)
+             handed = [b for b in blockers if b.params.get(HANDED_ON)]
+             named = handed or blockers
+@@ -767,6 +787,8 @@ class Runner:
+             inst.lateen_wait_said = True
+             return words
+         self._let_casts_be(ship, let_be, evo.id)
++        self._let_work_be(ship, inst, bracing, sets)
++        self._ordered_again(inst)
+         self.instances.append(inst)
+         if not self._begin(ship, inst):
+             return inst.wait_line
+@@ -1391,6 +1413,9 @@ class Runner:
+         186 s behind them on the polacre probe, where the trunk began it at once, short-handed;
+         it needs no lateen)."""
+         shared = other.holds & work.holds
++        for a, b in ((other, work), (work, other)):
++            if a.params.get(LET_BE_FOR) == b.order:
++                return False  # a setting let be for this manoeuvre (carried fault 482)
+         if Runner._beside(work, other) or Runner._beside(other, work):
+             return False  # what a dragging ship is told to do, beside her coming to (fault 185)
+         for a, b in ((other, work), (work, other)):
+@@ -1459,6 +1484,8 @@ class Runner:
+             lying_to_hands_off(ship)
+         if crew is not None and not self._take_hands(ship, inst, crew):
+             return False
++        if crew is not None and inst.evo.id == "heave_to":
++            self._yards_wanted_to_heave_to(ship, crew, inst)
+         inst.waiting = False
+         inst.waiting_for = None
+         inst.step_index = -1
+@@ -1654,6 +1681,243 @@ class Runner:
+             {"belayed": belayed, "for": wanted_for},
+         )
+ 
++    def _let_be_for_a_turn(
++        self, ship: Ship, inst: Instance
++    ) -> tuple[list[Instance], list[Instance], list[Instance]]:
++        """What an order to tack, to wear or to heave to lets be of the work in its way (carried
++        fault 482), as three lists: the bracing not begun; the setting of sail that is not wanted
++        any more; and the setting that is only put off, taken up again when she is about, or when
++        she fills away. All empty for any other order, for a ship without a crew, and for a hull
++        with a whole lateen, whose turns are her own rules'.
++
++        **The bracing.** A wear and a heave-to brace her yards themselves, and what the watch was
++        to brace them to for the course she leaves is nothing to them. A tack waits for that of the
++        yards that have a sail standing, since she is stayed from by the wind. A yard being braced
++        is let come round. And where a tack or a wear would be refused as she is, for want of way
++        or for her head too far from the wind, it waits as ever, for all of it: the work before it
++        may be what gives her that.
++
++        **The setting of sail.** A heave-to waits for what she cannot be laid to without
++        (`scripts.sails_a_heave_to_waits_for`), and for no other. A driver that she would only
++        brail up is not wanted.
++
++        Work that something else in the way waits for is waited for as ever.
++
++        The merchant brig for Lipari, ordered hove to with the shore five minutes ahead, waited
++        behind eight yards to be braced and a staysail to be set, and they for the watch, who were
++        setting a topgallant: the heave-to was never begun, and she struck at four knots and a
++        half."""
++        if inst.evo.id not in HAS_THE_HANDS or self._crew(ship) is None or has_whole_lateen(ship):
++            return [], [], []
++        mine = [
++            i
++            for i in self.instances
++            if i.script is None
++            and not i.all_hands
++            and self._in_the_way(ship, inst, i)
++            and not self._settees_only(ship, inst, i)
++        ]
++        bracing = [i for i in mine if i.evo.id == ITS_BRACING and i.waiting and not i.paused]
++        sets = [i for i in mine if i.evo.verb == SET_VERB]
++        unwanted: list[Instance] = []
++        if inst.evo.id == "heave_to":
++            waited_for = sails_a_heave_to_waits_for(ship)
++            sets = [i for i in sets if i.subject_id not in waited_for]
++            brailed = driver_brailed_up_hove_to(ship)
++            unwanted = [i for i in sets if i.subject_id in brailed]
++            sets = [i for i in sets if i not in unwanted]
++        elif self._no_way_to_turn(ship, inst):
++            return [], [], []
++        elif inst.evo.id == "tack":
++            bracing = [i for i in bracing if not self._stands_on(ship, i.subject_id)]
++        wanted = self._waits_on(ship, inst, bracing + unwanted + sets)
++        return (
++            [i for i in bracing if id(i) not in wanted],
++            [i for i in unwanted if id(i) not in wanted],
++            [i for i in sets if id(i) not in wanted],
++        )
++
++    def _no_way_to_turn(self, ship: Ship, inst: Instance) -> bool:
++        """Whether a manoeuvre would be refused as she is: it waits for the bracing then."""
++        conditions = inst.evo.preconditions + inst.evo.requires
++        return self._failing_condition(ship, inst, conditions) is not None
++
++    @staticmethod
++    def _stands_on(ship: Ship, yard: str) -> bool:
++        """Whether a sail stands on the yard."""
++        part = ship.parts.get(yard)
++        sail = ship.sail_of(part) if part is not None else None
++        return sail is not None and sail.is_set
++
++    def _waits_on(self, ship: Ship, inst: Instance, but: Sequence[Instance] = ()) -> set[int]:
++        """The work that `inst` waits on, by its id, by one road or another: what is in its way, and
++        what is in the way of that, if it waits. `but` is left out where it is in the way of `inst`
++        itself, and counted where other work in the way waits on it."""
++        left_out = {id(i) for i in but}
++        out: set[int] = set()
++        to_try = [inst]
++        while to_try:
++            work = to_try.pop()
++            for other in self.instances:
++                if other is work or other is inst or id(other) in out:
++                    continue
++                if other.order > work.order or (work is inst and id(other) in left_out):
++                    continue
++                if self._in_the_way(ship, work, other):
++                    out.add(id(other))
++                    if other.waiting:
++                        to_try.append(other)
++        return out
++
++    def _let_work_be(
++        self, ship: Ship, inst: Instance, bracing: list[Instance], sets: list[Instance]
++    ) -> None:
++        """The order taken: the bracing is belayed for good, and said; the setting of sail is put
++        off (`_let_be_for_a_turn`), and said if the hands are at it when they are wanted
++        (`_setting_gives_way`, `_yards_wanted_to_heave_to`)."""
++        if not bracing and not sets:
++            return
++        wanted = LETS_CASTS_BE[inst.evo.id][1]
++        if bracing:
++            names = list(dict.fromkeys(self._doing(i) for i in sorted(bracing, key=_by_order)))
++            belayed = self.belay(ship, bracing)
++            what = _and(names) if len(names) <= 2 else "bracing the yards"
++            if inst.evo.id == "tack" and len(names) > 2:
++                what += " with no sail set"  # those that have one are braced yet
++            ship.note(
++                "notable",
++                "work.belayed",
++                f"Belayed {what}: the hands are wanted {wanted}.",
++                ship.name,
++                {"belayed": belayed},
++            )
++        for work in sets:
++            self._put_off(work, inst)
++
++    @staticmethod
++    def _put_off(work: Instance, turn: Instance) -> None:
++        """Mark a setting as put off for a manoeuvre (`_let_be_yet`)."""
++        work.params[LET_BE_FOR] = turn.order
++        if turn.evo.id == "heave_to":
++            work.params[TILL_SHE_FILLS] = True
++
++    def _yards_wanted_to_heave_to(self, ship: Ship, crew: Crew, inst: Instance) -> None:
++        """A heave-to begins: the square sail still going up on a yard she braces is held till the
++        yard is laid (carried fault 482). Her other sail in hand goes on, if there are hands."""
++        for work in sorted(self.instances, key=_by_order):
++            if (
++                work.params.get(LET_BE_FOR) == inst.order
++                and work.evo.verb == SET_VERB
++                and not (work.waiting or work.paused)
++                and ship.sails[work.subject_id].cls == "square"
++            ):
++                self._hold(
++                    ship, crew, work, "the hands are wanted to heave to", {"for": "heave_to"}
++                )
++
++    def _let_be_yet(self, ship: Ship, inst: Instance) -> bool:
++        """Whether a setting put off for a manoeuvre (`LET_BE_FOR`) is put off still: till that is
++        done with; and for a heave-to, till she lies hove to no longer. She lies to under what she
++        has: the hands who would set the rest are wanted at the sheets of what stands, and where
++        they were not left at them she fell off and gathered way (measured; carried fault 482)."""
++        number = inst.params.get(LET_BE_FOR)
++        if number is None:
++            return False
++        turn = next((i for i in self.instances if i.order == number), None)
++        if turn is None:
++            if inst.params.get(TILL_SHE_FILLS) and "hove_to" in ship.extra:
++                return True
++            self._wanted_again(inst)
++            return False
++        if turn.waiting and not inst.paused:
++            # she is not at it yet: hands that neither it nor what it waits on wants go on with
++            # the sail, as before
++            waited_on = self._waits_on(ship, turn)
++            return any(i.waiting and id(i) in waited_on for i in self.instances)
++        return True
++
++    @staticmethod
++    def _wanted_again(inst: Instance) -> None:
++        """A setting put off for a manoeuvre is put off no longer."""
++        inst.params.pop(LET_BE_FOR, None)
++        inst.params.pop(TILL_SHE_FILLS, None)
++
++    def _ordered_again(self, inst: Instance) -> None:
++        """A sail put off till she fills away and ordered set again is wanted as she lies: it waits
++        for the heave-to in hand and no longer."""
++        for work in self.instances:
++            if self._sets_the_same(work, inst):
++                work.params.pop(TILL_SHE_FILLS, None)
++
++    def put_off_till(self, inst: Instance) -> str | None:
++        """What a setting of sail put off for a manoeuvre waits for, in words: "till she fills
++        away". None for work that is not put off, or whose hands are at it yet."""
++        if LET_BE_FOR not in inst.params or not (inst.waiting or inst.paused):
++            return None
++        return "till she fills away" if inst.params.get(TILL_SHE_FILLS) else "till that is done"
++
++    @staticmethod
++    def _sets_the_same(inst: Instance, other: Instance) -> bool:
++        """Whether two pieces of work set one sail."""
++        return inst.evo.verb == other.evo.verb == SET_VERB and inst.subject_id == other.subject_id
++
++    def _setting_gives_way(
++        self, ship: Ship, inst: Instance, crew: Crew, got: hands.Assignment
++    ) -> bool:
++        """A tack, a wear or a heave-to with too few hands idle to begin, or the work it waits on,
++        has them from the setting of sail that the watch are at (carried fault 482): the last
++        ordered first, and no more than are wanted. It is held, its progress kept, and is taken up
++        again when the manoeuvre is done with; but the setting of sail that she is not to lie to
++        under is belayed for good by a heave-to, as it is where it had not begun
++        (`sail_a_heave_to_stops`). Nothing is taken where all of it would not be enough. True if any
++        was."""
++        turn = inst
++        if inst.evo.id not in HAS_THE_HANDS:
++            served = (
++                m
++                for m in self.instances
++                if m.waiting and m.evo.id in HAS_THE_HANDS and m.order > inst.order
++            )
++            turn = next((m for m in served if id(inst) in self._waits_on(ship, m)), None)
++        if turn is None or has_whole_lateen(ship):
++            return False
++        if turn.evo.id != "heave_to" and self._no_way_to_turn(ship, turn):
++            return False  # the sail may be what gives her that
++        kept = self._waits_on(ship, turn)
++        under: set[str] = set()
++        if turn.evo.id == "heave_to":
++            kept |= {
++                id(i) for i in self.instances if i.subject_id in sails_a_heave_to_waits_for(ship)
++            }
++            under = sails_to_lie_to_under(ship) if square_rigged_on_two_masts(ship) else set()
++        at_work = [
++            i
++            for i in sorted(self.instances, key=_by_order, reverse=True)
++            if i.evo.verb == SET_VERB
++            and i.script is None
++            and i.assignment is not None
++            and not (i.paused or i.all_hands)
++            and i is not inst
++            and id(i) not in kept
++        ]
++        idle = got.available
++        if idle + sum(i.assignment.got for i in at_work) < got.wanted * hands.SHORT_HANDED_SHARE:
++            return False
++        reason = f"the hands are wanted {LETS_CASTS_BE[turn.evo.id][1]}"
++        unwanted = []
++        for other in at_work:
++            if idle >= got.wanted:
++                break
++            if under and other.subject_id not in under:
++                idle += other.assignment.got
++                # and the same sail ordered a second time, which waits behind it
++                unwanted += [i for i in self.instances if self._sets_the_same(i, other)]
++                continue
++            self._put_off(other, turn)
++            idle += self._hold(ship, crew, other, reason, {"for": turn.evo.id})
++        self._coming_to_stops_sail(ship, unwanted, "heave to", "lie to")
++        return bool(at_work)
++
+     @staticmethod
+     def _course_held_again(ship: Ship, inst: Instance) -> None:
+         """A tack or a wear ordered for a course, refused when its turn came: the course is held
+@@ -1773,6 +2037,8 @@ class Runner:
+         for inst in self._turn_order(ship):
+             if inst not in self.instances:
+                 continue  # belayed with its twin this tick (`_set_not_wanted`)
++            if self._let_be_yet(ship, inst):
++                continue  # put off for a tack, a wear or a heave-to (carried fault 482)
+             if inst.paused and crew is not None:
+                 self._try_resume(ship, inst, crew)
+                 continue
+@@ -2500,8 +2766,9 @@ class Runner:
+                 posts=True,
+             )
+             got = self._rob_the_guns(ship, inst, crew, want, got)
+-        if got.outcome == hands.TOO_FEW and self._work_gives_way_to_the_anchor(
+-            ship, inst, crew, got
++        if got.outcome == hands.TOO_FEW and (
++            self._work_gives_way_to_the_anchor(ship, inst, crew, got)
++            or self._setting_gives_way(ship, inst, crew, got)
+         ):
+             got = hands.request(
+                 crew,
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index 816df1817..71c069d16 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -5474,6 +5474,22 @@ def end_lying_to(ship: Ship) -> bool:
+     return was
+ 
+ 
++def belay_put_off(ship: Ship, why: str) -> None:
++    """She lay to, and will not fill away: the setting of sail put off till she did
++    (`Runner.put_off_till`; carried fault 482) is belayed for good, and said."""
++    from freesail.orders.errors import join_names
++
++    runner = ship.extra.get("evolutions")
++    if not hasattr(runner, "put_off_till"):
++        return
++    work = [i for i in runner.work() if runner.put_off_till(i)]
++    if work:
++        names = [runner.doing(i) for i in work]
++        belayed = runner.belay(ship, work)
++        words = f"Belayed {join_names(names, 'and', limit=len(names))}: {why}."
++        ship.note("notable", "work.belayed", words, ship.name, {"belayed": belayed})
++
++
+ def lying_to_hands_off(ship: Ship) -> None:
+     from freesail.crew import hands  # local import: the crew is not the scripts' business
+     from freesail.crew.model import Crew
+@@ -6201,6 +6217,68 @@ def sails_to_lie_to_under(ship: Ship) -> set[str]:
+     return out
+ 
+ 
++def square_rigged_on_two_masts(ship: Ship) -> bool:
++    """Whether she has braced yards on two masts or more: hove to as a ship or a brig is, with a
++    topsail to the mast, and not as a fore-and-after (`HeaveToScript.fore_and_after`)."""
++    return len(_masts_with_yards(ship)) >= 2
++
++
++# From this wind on, in knots, a brig with her jib and no driver does not lie to for long: she lies
++# with the wind abeam, falls off, and gathers way (measured; carried fault 482).
++DRIVER_TO_LIE_TO_KN = 18.0
++
++
++def sails_a_heave_to_waits_for(ship: Ship) -> set[str]:
++    """The sails, by id, whose setting an order to heave to waits for, and takes no hands from
++    (carried fault 482): of what is going up, no more than she needs to be laid to and to lie.
++
++    - The topsail she lays to the mast, if it is not standing: laid to with another she pays off
++      (package 133, carried fault 32).
++    - Her jib, if it is not standing. Without it she comes up through the wind on to the other tack,
++      or falls round before it; a staysail set in its place holds her in some winds and not in
++      others.
++    - In `DRIVER_TO_LIE_TO_KN` of wind and more her driver, but where she would only brail it up
++      (`driver_brailed_up_hove_to`).
++
++    With those, and with her fore topsail or without, the brigs were laid to from the beam and from
++    the quarter in 8 to 30 kn, and lay so (docs/dev/TuningNotes.md, "482"). The rest of her sail is
++    put off till she fills away (`Runner._let_be_yet`).
++
++    All that she lies to under, as before, where she has no jib standing or going up; and for a
++    fore-and-after, who lies to under them, her gaff sails, her head sails and her square ones."""
++    if not square_rigged_on_two_masts(ship):
++        body = {
++            sl.id for sl in ship.sails.values() if sl.cls in ("square", "gaff") or sl.cut_at_mast
++        }
++        return body | {sl.id for sl in head_sails_carried(ship)}
++    going_up = set(_sets_in_hand(ship))
++    jib = _jib(ship)
++    if not any(sl.is_set or sl.id in going_up for sl in jib):
++        return sails_to_lie_to_under(ship) & going_up
++    out = {sl.id for sl in jib}
++    kn = _mean_wind_kn(ship)
++    if kn is not None and kn >= DRIVER_TO_LIE_TO_KN:
++        out |= {sl.id for sl in after_gaff_sails_all(ship)} - driver_brailed_up_hove_to(ship)
++    aback = _topsails_on(ship, yards_to_back(ship))
++    if not any(sl.is_set for sl in aback):
++        out |= {sl.id for sl in aback}
++    return out & going_up
++
++
++def driver_brailed_up_hove_to(ship: Ship) -> set[str]:
++    """Her driver, by id, where a heave-to would brail it up (`HeaveToScript._lay_to`): a ship whose
++    yards laid aback are amidships, with a square sail full abaft them. Its setting is not wanted
++    then (carried fault 482)."""
++    yards = yards_to_back(ship)
++    with_yards = _masts_with_yards(ship)
++    if len(with_yards) < 2 or not _square_stands_abaft(ship, yards):
++        return set()
++    aftermost = min(with_yards, key=lambda m: m.x_m).id
++    if aftermost in {ship.mast_of(y).id for y in yards if ship.mast_of(y)}:
++        return set()
++    return {sl.id for sl in after_gaff_sails_all(ship)}
++
++
+ def sail_a_heave_to_stops(ship: Ship) -> list[Any]:
+     """The runner's work a heave-to stops at the order (package 133, carried fault 32; the lead's
+     ruling of 2026-12-04): the setting, not yet begun, of sail she does not need to lie to
+@@ -12612,6 +12690,7 @@ def _let_go(ship: Ship, anchor: Any, depth_m: float) -> None:
+         # cleared and the helm righted
+         ship.dyn.helm_mode = HelmMode.RUDDER
+         ship.dyn.target_rudder = 0.0
++        belay_put_off(ship, "she has let go her anchor")
+     anchor.bottom = str(ship.extra.get("bottom", "") or "")
+     anchor.taut = False
+     anchor.dragging = False
+diff --git a/freesail/orders/work.py b/freesail/orders/work.py
+index 3f378fc44..3a1756f58 100644
+--- a/freesail/orders/work.py
++++ b/freesail/orders/work.py
+@@ -178,8 +178,11 @@ def _listing(runner: Any, work: list[Instance]) -> str:
+     yard.'"""
+     items = []
+     for inst in work:
++        put_off = runner.put_off_till(inst)
+         how = (
+-            " (waiting for hands)"
++            f" (put off {put_off})"
++            if put_off
++            else " (waiting for hands)"
+             if inst.waiting_for == "hands"
+             else " (waiting its turn)"
+             if inst.waiting
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 600d0a2fe..96b03f128 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -5814,7 +5814,10 @@ class Captain(Judgement):
+             return None
+         from freesail.crew.model import Crew
+ 
+-        instances = list(getattr(runner, "instances", []) or [])
++        # sail put off till she fills away is no work in hand (carried fault 482)
++        instances = [
++            i for i in getattr(runner, "instances", None) or () if not runner.put_off_till(i)
++        ]
+         business = self._business
+         hanging_now = [w for w in wrecks(ship) if isinstance(w, Spar)]
+         crew = (getattr(ship, "extra", {}) or {}).get("crew")
+diff --git a/freesail/world/ground.py b/freesail/world/ground.py
+index 96de3e893..9795dda90 100644
+--- a/freesail/world/ground.py
++++ b/freesail/world/ground.py
+@@ -215,8 +215,9 @@ class Ground:
+             extra["aground"] = self.grounded.to_dict()
+             if "hove_to" in extra:
+                 # a ship that has taken the ground is hove to no longer (package 37f)
+-                from freesail.evolutions.scripts import end_lying_to
++                from freesail.evolutions.scripts import belay_put_off, end_lying_to
+ 
++                belay_put_off(ship, "she is aground")
+                 end_lying_to(ship)
+             # the way through the water is checked at once; the ground holds her
+             dyn = getattr(ship, "dyn", None)
+diff --git a/tests/test_anchor_first.py b/tests/test_anchor_first.py
+index 64c06c575..f55ede841 100644
+--- a/tests/test_anchor_first.py
++++ b/tests/test_anchor_first.py
+@@ -35,12 +35,12 @@ CASTS = {
+ }
+ 
+ 
+-def under_way(ship: str):
++def under_way(ship: str, wind_kn: float = 10.0):
+     """In the forenoon off Falmouth with way on her, no sail set and her watch idle."""
+     sc = Scenario(
+         start_time=datetime(1805, 6, 12, 10, 0),
+         wind_from_deg=0.0,
+-        wind_speed_kn=10.0,
++        wind_speed_kn=wind_kn,
+         gustiness=0.0,
+         variability=0.0,
+         position=OFF_FALMOUTH,
+diff --git a/tests/test_evolutions.py b/tests/test_evolutions.py
+index 4a612cb08..ec337883a 100644
+--- a/tests/test_evolutions.py
++++ b/tests/test_evolutions.py
+@@ -1852,7 +1852,7 @@ def test_the_schooners_lines_take_less_rope_and_her_store_is_her_own():
+ 
+ 
+ def test_a_tack_that_could_not_begin_is_refused_in_its_own_words_not_a_missed_stays():
+-    """The review's G7: a tack that waited its turn behind the leadsman and found her off
++    """The review's G7: a tack that waited its turn (behind the leadsman, then) and found her off
+     the wind when it came was logged "Squared the yards; she fell off on the starboard
+     tack, to try again or to wear", and her officer gave up tacking in the Sound for two
+     missed stays that never were. It is said as what it is."""
+@@ -1876,8 +1876,10 @@ def test_a_tack_that_could_not_begin_is_refused_in_its_own_words_not_a_missed_st
+     w.submit("set plain sail")
+     w.run(400)
+     n0 = len(w.log.all())
+-    # the lead in the chains holds the ship as the tack is given: it waits its turn
+-    assert w.submit("heave the lead").kind == "order.accepted"
++    # the log over the taffrail holds the ship as the tack is given: it waits its turn. It was the
++    # lead in the chains, till the owner's answer of 26 December 2026 put a tack before a cast of
++    # it (carried fault 147): she is refused then at the order, as with nothing in hand
++    assert w.submit("heave the log").kind == "order.accepted"
+     assert w.submit("tack").kind == "order.accepted"
+     w.run(120)
+     failed = [x for x in w.log.all()[n0:] if x.kind in ("evolution.failed", "ship.fell_off")]
