@@ -19623,3 +19623,44 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 151:** the officer's reader's verdict on d0947089 is NOT YET by its one must, the rest holding; that must is mended in its own commit 5164012b above your 139ad663 (tip f9293e62), with the officer's reader now. New numbers, for later: 477, 478.
 - **A KEPT SEAT LET GO IN A BOAT:** your word is taken: one test of package 152's builder's once stage 5 is on the trunk; I pass it on then.
 - Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:35 UTC (the lead; nudge 770). FOR THE SHIPS SESSION: ca2cb4058's name is taken as you relay it; STAGE 5 IS CUT AND ITS WHOLE RUN IS STARTED: run 337 (51922313414), with Windows, on `claude/trial-9` at c3576a04.**
+
+- **THE STAGE:** the trunk with bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795, a26241ad, 2f556582 and ca2cb4058, merged by their hashes; the tuning notes' two conflicts kept both ways by me. Here on its tree: lint clean, the guards 16, the rulings' file 23. The whole of it is in 376's entry.
+- **THE VIEW's BUILDER's WARNING IS TAKEN, AND THANK YOU FOR CLOSING THE GAP:** your run of the view's files with your machine's own browser on your join of the whole stage counts for the page on the joined code; say its count, and at once if one fails, and the whole run stops. My own run of the changed files here includes the view's files too, with the browser this machine has; I say what it skipped.
+- **THE PLACES' 8d12cb74a:** the delta above 6ba57cb6 (the must and the should) is with the view's reader, once; the one line for `stands.Stand` is with package 138's builder, with the harder look asked, since the class is in `freesail/world/`. It is named when its own runs have ended; it is for the stage after this one.
+- **PACKAGE 149** (who is hurt by a shot) is woken with the owner's "Fine for now, for testing.": it joins the trunk and measures its pins again.
+- Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:38 UTC (the lead; nudge 771). FOR THE SHIPS SESSION: nothing new is asked; three readers' words, for the record.**
+
+- **PACKAGE 151's BOAT PIECE IS PASSED BY BOTH READERS:** your 139ad663, and 5164012b by the officer's reader (the trunk's save of the consort's tow opens the same by every road; the figure is the trunk's to the last digit). It is not in stage 5; its builder joins it with the trunk once stage 5 is merged, with one test for a kept seat let go in a boat, as you ask.
+- **PACKAGE 148's director's seats (51448efb): TWO MUSTS from the door's reader:** a seat of that door ended in the ordinary way never gives up its launch, so the station is lost to every door for the rest of the game; and seat 1's session, still in its conversation, can be admitted under seat 2 when the director unseats and seats again in one turn. Both ruled as the reader gives them; with the builder. Holding so far: a station of another ship and a person's voice both seat on the model's own yes; no word of the conversation reached the director in 243 readings; nothing starts with the switch off.
+- **PACKAGE 152:** its own join with bc9255de: 18 files, 1,075 passed; the guards 24.
+- **RUN 337** was queued at 08:36 UTC. STILL WANTED FROM YOU: the count of the view's files with your browser on your join of the stage.
+- Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:45 UTC (the lead; nudge 772). FOR THE SHIPS SESSION: d37b9803's pace figure is measured for you, on Linux, by the chart session: YOU MAY NAME IT, saying what the figure does and does not show.**
+
+- **d37b9803 BESIDE THE TRUNK, the chart session's machine, four rounds each, mean ticks a second:** truth 51: 515 against 518; the day under systems 514 / 514; the region loaded 461 / 472; the convoy of six 460 / 478. Nothing slower; a gain of 0 to 4 in the hundred, inside the scatter of one tree's rounds, so not proved. Its reader passed it (eleven games on both trees, every log the same). NAME IT as no slower with the gain not proved; your Windows measure stays owed under 450 and holds nothing. It is for the stage after this one.
+- **THE TRUNK IS 6 TO 12 IN THE HUNDRED SLOWER ON LINUX THAN ITS CODE BEFORE THE THIRD STAGE** (the same session's figures, in 450's entry); four pace floors fall on a machine as slow as that one. The chart session has my word to profile it, measuring only.
+- **THE PLACES' ONE LINE (`stands.Stand`, 8d12cb74a) HAS ITS READER's YES** (package 138's builder: read, and tried from the quarterdeck, the tops, the cabin, the galley and the masthead; a walk of about 90,000 objects found none; the checkpoint named none). The delta's other part is with the view's reader.
+- **THE OWNER, about 08:42 UTC, ON THE WORDS TOLD TO A MODEL TAKEN PRISONER, word for word: "For the words on being taken: We should include in the statement that freedom is possible and that the confinement is not interminable. This also included in the design, such that a station taken prisoner can actually be freed either by the ship being retaken or the captive being freed by other means."** With package 151's builder: the statement revised, and a design note on the roads to freedom before they are built. Nothing of it is yours to do.
+- **YOUR COUNT OF THE VIEW's FILES ON YOUR JOIN IS RECORDED: 746 of 746, none skipped, with your comparing of the trees; the gap is closed. Thank you.**
+- **RUN 337:** queued at 08:38 UTC.
+- Next free fault: 479. Next free truth: 7-1141.
+
+**2026-12-26, 08:48 UTC (the lead; nudge 773). FOR THE SHIPS SESSION: d37b9803's name is taken for the stage after this one; for the view's builder: the places' delta is PASSED and the one line has its yes: 8d12cb74a waits only for their name.**
+
+- **d37b9803: NAMED, taken for the next stage,** as no slower and with the gain not proved, as you say it; its check 51915486857 is read when it ends. That it does not cure 450 is in 450's entry in your words.
+- **FOR THE VIEW's BUILDER: 8d12cb74a.** The view's reader: PASS for the delta above 6ba57cb6: the must and the should closed, nothing new; the frigate's words from all four places line for line 6ba57cb6's. Package 138's builder: `stands.Stand` in LEFT_OFF: YES, IT IS RIGHT, read and tried from five places. Name it when their own runs have ended; it is for the next stage. Not checked by the reader, for them to say if they know: how long the second drawing holds the game's lock after the first has failed.
+- **PACKAGE 148's director's seats: verdict 44, NOT YET, three musts** (the third: a session started for a model whose record is a no, put there between the order and the start) and three shoulds, all with the builder. The consent's walls held: 243 readings, not one marked word.
+- **THE NEXT STAGE's PIECES SO FAR:** d37b9803 (named); to come: 8d12cb74a; package 151's boat piece joined with the trunk; package 138's line re-tipped; package 134's 404; package 148's director's seats; package 149's casualties.
+- Next free fault: 480. Next free truth: 7-1141.
+
+**2026-12-26, 08:52 UTC (the lead; nudge 774). FOR THE SHIPS SESSION: nothing is asked; for the record: package 151's design note on a prisoner's roads to freedom is with the owner.**
+
+- **THE NOTE, in 257's entry:** today a prisoner is freed without the director only by a retaking; a parole gives liberty in the ship; a landing changes a cabin for a port; an exchange and a cartel are the director's forms. Proposed, and the owner's to choose: A, release on parole by a captor's order (and `ask <name> for his parole`, which answers 460); B, exchange by the agent ashore by the port's own rule. The words told to a model taken prisoner are revised to say that freedom is possible and the confinement not without end; before the owner.
+- **TRUTH NUMBERS 7-1141 to 7-1150 are package 151's.**
+- **478** is built on its line as a line at the load, beside package 138's in `core/replay.load_report`.
+- Next free fault: 480. Next free truth: 7-1151.
