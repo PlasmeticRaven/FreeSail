@@ -4361,3 +4361,8 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - In progress: 51899776543 (152's 18609f25), 51890103597 (ships' 28309653), 51886742792 (places 46fcda62), 51901436755 (S2 83f6895b).
 - 83f6895b with play reader + 138's builder (05:15). 06a10ae2 with officer's reader + 138 (04:57/04:58); ships' wide run ends ~07:15.
 - Fired 05:08: chart (reader passed; name sweep; known truths may ride stage), 152 (need not wait for local known truths).
+
+## 26 Dec 05:28 UTC — after nudge 734 (039e90135); NEXT NUDGE 735
+- INDEX GATES RULED (nudge 734). 
+- SHIPS NAMED 28309653 (443/259 + 444; on 10afb4b7; three commits) for stage 4 at ~05:25. Its push check 51890103597 READ BY ME: Linux 4106/3951/4880 passed, 41/36/68 skipped, 1 xfail = 13,083, no FAILED; Windows skipped by the workflow. Readers: view's reader V-33/34 PASS; 138's builder PASS (save's side). NOT YET RECORDED in the repo -> put in nudge 735.
+- STAGE 4 NAMED SO FAR: dbf4de1d (152), 28309653 (ships). To come: 17d7f044 (view), 7f4d0d13 (148), the chart's sweep, 18609f25 (152). Cut when the trunk check has ended and the next names are in (aim ~05:50); whole run with Windows (saves + chart in it).
