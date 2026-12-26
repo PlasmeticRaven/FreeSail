@@ -4474,3 +4474,12 @@ OWNER ASKED (08:18): approve TAKEN_PRISONER_WORDS / FREED_WORDS (151) - AWAITING
 151: 139ad663 (ships' must mended; tip 8a23cb64 same tree) -> ships reads delta (nudge 767). Second must (472) commit still to come -> officer's reader reads that.
 d37b9803 PASS (play reader); owes pace truths (ships, quiet machine).
 AWAIT for stage 5: view's new tip on claude/pkg-135-told (trunk in + Lent line). Local run on /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtStage3b (c5ceca2e7) started 08:09, ~7% at 08:17.
+
+== 26 Dec 08:22 UTC ==
+Nudge 768 pushed (ae25a1313). NEXT NUDGE 769. NEXT FAULT 477.
+Ships (about 08:20): opt-out + door gone TRIED four ways on 139ad663: same, PASS stands; its two files 24 of 24. Kept seat let go in a boat: one test of 152's builder's once stage 5 is on trunk (TO PASS ON to 152 + 151). TO RECORD in 167.
+VIEW's NEW TIP UP, NOT YET NAMED by its builder: ca2cb40581d3937c31f711efaf9972954eecd18a on claude/pkg-135-told = 17d7f044 + report commit 05ed0fc7c + trunk 0335b5bf merged (5af04c1cf) + one line (tools/checkpoint_names.py). Checked by me: does not hold 6ba57cb6.
+FRESH STAGE-5 TREE BUILT: /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/wtStage5 head 39655ee70 on trunk docs ae25a1313: merges by hash bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795 (TuningNotes both kept), a26241ad, 2f556582, ca2cb405 (TuningNotes both kept; /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/keepboth.sh). Code differs from trial tree wtStage3b (c5ceca2e7) ONLY by the Lent line -> the local run on wtStage3b counts for stage 5.
+On wtStage5: ruff check + format clean (583 files); guards 16 passed (/tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5-guards.log); rulings --slow running -> /tmp/claude-0/-home-user-FreeSail/e2d459f1-79d4-50d6-9285-0413fe7ccd0b/scratchpad/stage5-rulings.log.
+PLAN: when ca2cb405 is NAMED: push wtStage5 to a scratch branch [skip ci] (lanepush; which branch is free? trial-8 has stage 4 w/ run 336 still running -> use claude/trial-9), check runs?head_sha, dispatch whole-suite with Windows; local run continues as early warning; cancel the whole run if local fails. SAY SO in record + to owner.
+Run 336 (stage 4) more shards read: Linux0 2,283 passed green; Linux5 2,440 passed 2 xfailed green; Win5 2,439 passed 1 skipped (bash launcher) 2 xfailed green. Still running: Linux4, Win1, Win2, Win3.
