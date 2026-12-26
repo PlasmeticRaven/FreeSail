@@ -4830,3 +4830,13 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - To merge B2 on trunk: hashes in order d7944c93, 90a3c8543, b99d9011, 68ce90376, d37b9803, d932eee0, 94064437, 6a4789cfd, 7aea1599, 57f1f5a9 (tuning notes keep both); verify non-docs tree = 0feb19845.
 - Last nudge 823. Next fault 504 (502 clock set step; 503 brig four metres in smack-falmouth). Check-in armed 14:15.
 - FOR THE OWNER's NOTE WITH THE COPY: chart's Falmouth advice; older-save lookout edge; 151's "what a station is told of where people are changed, to the truer"; 498 as on trunk + one untrue sentence; a seated model's picture now from the deck (cost on no-GPU machine; --picture plain); clock 502 (question: count real time?); smack-falmouth brig; 488 question (does an early order take the whole ship); Windows not run before merge (rule 11); Python-of-its-own; what waits a week; case 12 works on trunk but our deck not told.
+
+## 26 Dec 15:38 UTC: 149 OUT; B3 RUNS; 138's a8cd8e72f NAMED
+- A2 (trial-8) six shards read: 6 failures = 3 hull "against git" (mended 1cf6a67e6), 2 of 138's 7-1129 (mended a8cd8e72f, tests only), 1 REAL: truth 7-901 replay red on trunk + 90a3c8543 + 68ce90376 (fault 504). 149 (casualties by lot, NOT a door piece) OUT of the copy; 149 + 138 told 15:35/15:36.
+- B3: claude/trial-7 @ 56df311a4ad742a2ec8fe459e208a23cd5025219 (join c1eb0ee61). SIX SONNET SESSIONS since 15:31: 0 session_01XooV4ABCZ9Pmj5cCH6iC8L, 1 session_01XooV49qz9jn7reH6sxuwD7, 2 session_01XooV4A2LWFAfkcuHawTnpU, 3 session_01XooV49df1EywHoHdJC5tTC, 4 session_01XooV48TPLX8PxP78BqL7b6, 5 session_01XooV47S9dyZ4C48DEoFLgv; branches claude/shard-candB3-N. Due 16:40-17:10. Read: bash $S/readshard.sh candB3 N 56df311a4ad742a2ec8fe459e208a23cd5025219.
+- FINAL TREE: $S/wtA0 HEAD e2f50d2f4 = c1eb0ee61 + a8cd8e72f (3 test files differ). Lint ok. Background task b7jl24mdq: guards -> $S/final-guards.log, then test_captain_not_told + test_captain_away_at_load + test_conftest_lists slow -> $S/final-changed.log.
+- Readers asked 15:36 on a8cd8e72f: view's reader (first), door's reader (second).
+- B2 (trial-9, holds 149; info only): shards 2, 3 green as reported; shard 4: 3 known reds; 0, 1, 5 not in.
+- MERGE ORDER on trunk: d7944c93, a8cd8e72f, b99d9011, d37b9803, d932eee0, 94064437, 6a4789cfd, 7aea1599, 1cf6a67e6; verify non-docs tree = e2f50d2f4. Push cancels queued trunk check 51951997605 (say so).
+- Last nudge 826 (0f43780cc). Next fault 505. Next truth 7-1151. Check-in armed ~16:10.
+- OWNER NOT YET TOLD (as of 15:38): 149 out + why; 149 was mislabelled "first outside-door piece" (it is casualties by lot); B3; expected merge ~17:15-17:30.
