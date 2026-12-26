@@ -451,3 +451,51 @@ def test_a_french_captor_keeps_the_players_own_person_a_captain_for_the_exchange
     assert out.kind == "order.rejected" and "art. 38" in out.text, out.text
     assert "Captain Bowen is not released" in out.text
     assert me.confined_to and not me.paroled and C.captive_of(w) is not None
+
+
+# -- a game's own captain, by his doctrine --------------------------------------------------------
+
+
+def test_a_games_own_captain_releases_his_surplus_and_a_prize_master_nobody():
+    """`prisoners_released: the surplus when too many to be kept` (James vol. 3, p. 30). A French
+    brig-sloop under the game's own captain, a British frigate her prize, a neutral lying to
+    within a boat's pull. While her own hold has no prisoners nothing is released: the two
+    hundred in the prize are her prize master's, who releases nobody by himself. Sixty taken
+    into her own hold by her captain's order are more than a third of her fit men: within the
+    minute the surplus go into the neutral on their parole, and a third's worth are held."""
+    from freesail.agents import director as D
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    for words in (
+        'ship: a brig-sloop "Furet" of France at 49 30.2 N 5 30 W, bound for Brest, '
+        "intent: bound for Brest",
+        'ship "Furet": order heave to for a watch',
+        'ship: a frigate "Nancy" of Britain at 49 30.3 N 5 30 W, bound for Falmouth, '
+        "intent: bound for Falmouth",
+        'ship "Nancy": order heave to for a watch',
+        'ship: a brig "Hoop" of Denmark at 49 30.25 N 5 30.1 W, bound for Falmouth, '
+        "intent: bound for Falmouth",
+        'ship "Hoop": order heave to for a watch',
+    ):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(125)
+    furet, nancy = K.station_world(w, "Furet")[1], K.station_world(w, "Nancy")[1]
+    assert w.world_order('ship "Nancy": a prize of the Furet').data.get("result") == "done"
+    w.run(125)
+    held = P.prisoners_of(nancy.ship).count
+    assert held > 200 and P.prisoners_of(furet.ship) is None
+    assert not kinds(furet.log, "prize.released") and not kinds(nancy.log, "prize.released")
+    out = furet.captain.give("take sixty of the prisoners aboard", why="the test")
+    assert out.kind == "prize.prisoners_aboard", out.text
+    assert P.prisoners_of(furet.ship).count == 60
+    w.run(65)
+    keep = C._own_fit(furet) // 3
+    freed = kinds(furet.log, "prize.released")
+    assert len(freed) == 1 and freed[0].data["count"] == 60 - keep, freed
+    assert "put aboard the merchant brig, a neutral" in freed[0].text
+    assert P.prisoners_of(furet.ship).count == keep
+    assert P.prisoners_of(nancy.ship).count == held - 60
+    w.run(125)
+    assert len(kinds(furet.log, "prize.released")) == 1 and not kinds(nancy.log, "prize.released")

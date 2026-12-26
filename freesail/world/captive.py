@@ -1254,7 +1254,9 @@ def set_free(world: Any, captor_hull: Any, holder: Any, person: Any, place: dict
     return text
 
 
-def release_men(world: Any, captor_hull: Any, holder: Any) -> tuple[int, dict[str, Any] | None]:
+def release_men(
+    world: Any, captor_hull: Any, holder: Any, most: int | None = None
+) -> tuple[int, dict[str, Any] | None]:
     """The muster's men of the holder's prisoners released on their parole with the named (`release
     the prisoners on their parole`): all of them, or a French captor's surplus. Returns (how
     many, the place); (0, None) where she holds none."""
@@ -1273,6 +1275,10 @@ def release_men(world: Any, captor_hull: Any, holder: Any) -> tuple[int, dict[st
                 "fit ourselves."
             )
         men = men[:surplus]
+    if most is not None:
+        men = men[: max(0, most)]
+    if not men:
+        return 0, None
     place = release_place(root, captor_hull, str(pris.nation or ""))
     gone = {id(s) for s in men}
     pris.crew.sailors = [s for s in pris.crew.sailors if id(s) not in gone]
@@ -1294,6 +1300,37 @@ def release_men(world: Any, captor_hull: Any, holder: Any) -> tuple[int, dict[st
     return len(men), place
 
 
+def doctrine_release(hull: Any, tick: int) -> int:
+    """A game's own captain by his doctrine (`prisoners_released`: "the surplus when too many to
+    be kept"; James vol. 3, p. 30, the Rover's prisoners, "being too many to be kept on board,
+    were all, except eight, landed"): the people of his prisoners over a third of his own fit
+    men released on their parole where there is somewhere to put them; the officers he keeps.
+    JUDGEMENT, named: "too many" is over a third of his own fit men, the only figure on file,
+    borrowed from the French article (art. 36). Nothing in the player's own ship, nothing where
+    a model holds her captain's station (the orders are theirs to give), and nothing in a prize:
+    a game's own prize master releases nobody by himself. Returns how many went."""
+    from freesail.world.prizes import _doctrine, _th, is_prize
+
+    root = _root(hull.world)
+    vessel = getattr(hull, "vessel", None)
+    if vessel is None or is_prize(vessel) or hull in (root, getattr(root, "players", None)):
+        return 0
+    held = (getattr(hull, "agents", None) or {}).get("captain")
+    if held is not None and not getattr(held.agent, "released", False):
+        return 0
+    rule = str(_th(_doctrine(vessel), "prisoners_released", "") or "")
+    if not rule.startswith("the surplus"):
+        return 0
+    pris = _prisoners(hull)
+    keep = _own_fit(hull) // 3
+    if pris is None or pris.count <= keep:
+        return 0
+    try:
+        return release_men(root, hull, hull, most=pris.count - keep)[0]
+    except ReleaseError:
+        return 0  # nowhere to put them: he keeps them until there is
+
+
 # -- the minute ------------------------------------------------------------------------------------
 
 
@@ -1307,6 +1344,7 @@ def minute(hull: Any) -> None:
     root = _root(hull.world)
     tick = int(root.clock.tick)
     release_minute(hull, tick)
+    doctrine_release(hull, tick)
     if pris.parole:
         _parole_minute(hull, tick)
     if pris.count == 0 and not _captives_aboard(hull):
