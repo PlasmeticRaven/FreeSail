@@ -392,7 +392,7 @@ def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointe
         assert not pg.errors
     finally:
         pg.close()
-    plain = open_page(gl_browser, gl_game, "")
+    plain = open_page(gl_browser, gl_game, "?view=plain")
     try:
         assert [c["hidden"] for c in controls(plain)] == [True, True]
     finally:
@@ -420,11 +420,55 @@ DECK = """() => {
 }"""
 
 
+# the page handed its own snapshot again with the player's stand and his place's words as given
+STOOD = """([stand, place]) => {
+  const App = window.FreeSailApp, s = JSON.parse(JSON.stringify(App.state.snapshot));
+  s.stand = stand;
+  s.knowledge = Object.assign({}, s.knowledge, {place: place});
+  App.take(s);
+  const b = document.getElementById('btn-view-deck');
+  return {disabled: b.disabled, title: b.title};
+}"""
+
+
+def test_the_view_from_her_deck_is_from_where_the_player_stands(gl_browser, gl_game):
+    """The lead's nudge 516: old, the quarterdeck wherever he was. Gone below he is taken from the
+    view, and the control says where he is."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(DECK_WATCH)
+        pg.click("#btn-view-deck")
+        assert "from her deck, looking ahead" in pg.evaluate(DECK)["band"]
+        low = pg.evaluate(DECK)["deck"]["at"][2]
+        for stand, says, over in (
+            ({"place": "deck"}, "from her forecastle", low - 1),
+            ({"place": "tops", "mast": "fore.mast"}, "from her fore top", low + 8),
+            ({"place": "tops", "mast": "main.mast"}, "from her main top", low + 8),
+            ({"place": "masthead", "eye_m": 35.9, "mast": "main.mast"}, "from her masthead", 35.8),
+        ):
+            pg.evaluate(STOOD, [stand, "aboard"])
+            got = pg.evaluate(DECK)
+            assert f"{says}, looking ahead" in got["band"], got["band"]
+            assert got["deck"]["at"][2] > over, (says, got["deck"])
+        below = pg.evaluate(STOOD, [None, "in the cabin"])
+        got = pg.evaluate(DECK)
+        assert got["deck"] is None and "viewed from" in got["band"]
+        assert below["disabled"] and pg.evaluate(STOOD, [None, "in the cabin"]) == {
+            "disabled": True,
+            "title": "you are in the cabin: she is seen from the deck",
+        }
+        up = pg.evaluate(STOOD, [{"place": "quarterdeck"}, "on the quarterdeck"])
+        assert not up["disabled"] and "from where you stand" in up["title"]
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 def test_the_view_from_her_deck_looks_round_and_takes_up_the_glass(gl_browser, gl_game):
     """The owner's notes 6 and 7 of 10 December, and his words of the 23rd: the eye fixed on her
     quarterdeck at a man's height, turned freely by dragging and held short of straight up and down,
     a power of the glass to each step of the wheel. The control takes the player to the deck and
-    back to the view as it was; today's view has none."""
+    back to the view as it was; the plain view has none."""
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         pg.evaluate(DECK_WATCH)
@@ -496,7 +540,7 @@ def test_the_view_from_her_deck_looks_round_and_takes_up_the_glass(gl_browser, g
         assert not pg.errors
     finally:
         pg.close()
-    plain = open_page(gl_browser, gl_game, "")
+    plain = open_page(gl_browser, gl_game, "?view=plain")
     try:
         assert plain.is_hidden("#btn-view-deck") and plain.is_hidden("#ship-glass")
     finally:
@@ -812,6 +856,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
         "aback": True,
         "waves": True,
         "parts": {
+            "new_view": True,
             "light": True,
             "shadows": True,
             "lanterns": True,
@@ -862,6 +907,27 @@ def test_an_address_switch_wins_over_the_setting_on_over_off_and_off_over_on(
     )
 
 
+def test_the_plain_view_chosen_in_the_harbour_is_what_the_page_opens_in(
+    gl_browser, gl_game, tmp_path, monkeypatch
+):
+    """The new view is the first of the harbour's boxes, ticked by default (the owner's word of 26
+    December 2026). Unticked, it is kept in the settings file, and every page of the game opens in
+    the plain drawing of her, with no notice and none of the new view's buttons, until it is ticked
+    again; `?view=webgl` in the address wins over it for that page, as the other parts' switches
+    do."""
+    plain = "!!document.getElementById('ship-gl').hidden"
+    _view_settings(tmp_path, monkeypatch, {"new_view": False})
+    for query, is_plain in (("", True), ("?view=webgl", False)):
+        pg = open_page(gl_browser, gl_game, query)
+        try:
+            pg.wait_for_function(f"{plain} === {str(is_plain).lower()}")
+            assert [c["hidden"] for c in controls(pg)] == [is_plain, is_plain]
+            assert pg.is_hidden("#btn-view-deck") is is_plain and pg.is_hidden("#ship-notice")
+            assert not pg.errors
+        finally:
+            pg.close()
+
+
 def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
@@ -884,7 +950,7 @@ def test_the_seaways_setting_takes_the_sea_off_and_nothing_else(
     table waits for its step now, and one that did would be missed here."""
     from freesail.settings import VIEW_PARTS
 
-    assert set(PARTS_BUILT) == set(VIEW_PARTS)
+    assert {"new_view", *PARTS_BUILT} == set(VIEW_PARTS)
     monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "none" / "settings.yaml"))
     on = _drawn(gl_browser, gl_game)
     assert on["waves"] and on["b"] == dict.fromkeys(B_PARTS, True)

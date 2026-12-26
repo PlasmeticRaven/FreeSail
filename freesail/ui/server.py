@@ -261,6 +261,13 @@ def _refuse_follow(_words: str) -> Event:
     raise ValueError(FOLLOW_REFUSED)
 
 
+# `help` at the page's order line: where the page keeps what the console's `help` lists.
+PAGE_HELP_WORDS = (
+    "On this page the help is the library: press the library button above, or type 'library' "
+    "at this line, for the orders and the reference. 'state' says how the game stands."
+)
+
+
 class Driver(FaultKeeper):
     """Hold, go, compression and tick, around one world, with a lock.
 
@@ -845,6 +852,10 @@ class Driver(FaultKeeper):
             lines, kind = list(queries.sail_room_lines(world)), "query.sail_room"
         elif said in queries.BOOMS_QUERIES:
             lines, kind = list(queries.booms_lines(world)), "query.booms"
+        elif said == "help":
+            # the console has a `help`; at the page's order line the word was refused as no
+            # order of the ship's, and no refusal named the library (carried fault 494)
+            lines, kind = [PAGE_HELP_WORDS], "query.help"
         elif directors_log_asked(said):
             # the director's log revealed (spec M7b §6; package 50): the lines to the page
             # that asked, which opens its pane, shut during play
@@ -1565,17 +1576,20 @@ def mark_routes(driver: Driver) -> APIRouter:
     return router
 
 
-# The ship's view a model is shown (package 135, step 9): today's picture, or the WebGL view's at
-# the pilot's standard, drawn by the server's painter; today's until the owner's word on the
-# default view (nudge 206), as the page's WebGL view is a tester's key until then.
+# The ship's view a model is shown (package 135, step 9), drawn by the server's painter: the new
+# view's from where the station stands in her, the default since the owner's word of 26 December
+# 2026 (nudge 809), as the page's is; the new view's from off her alone; or the plain picture, which
+# is what a machine that cannot draw the new view gives with the default too.
 PICTURE_WEBGL = "webgl"
 PICTURE_ORBIT = "orbit"  # the pilot: the same from the page's orbit (the owner, V-g61)
 PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
+PICTURE_DEFAULT = PICTURE_ORBIT
 PICTURE_HELP = (
-    "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
-    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9) "
-    "or orbit (the new view's from the page's orbit, its height and distance fixed; and from her "
-    "own deck, or focused on a thing in sight, where the model asks it)"
+    "the ship's view a model at a station is shown: orbit, the default (the new view's from where "
+    "the model stands in her, or focused on a thing in sight; and, where it asks for the orbit, "
+    "from off her, the height and distance fixed), or webgl (the new view's from off her alone, "
+    "with the light, the ships in sight, the coast and the sea; package 135, step 9) or plain (her "
+    "plain drawing)"
 )
 
 
@@ -1590,7 +1604,7 @@ def create_app(
     harbour: Any = None,
     hosts: tuple[str, ...] = (),
     canvas: Any = None,
-    picture: str = "plain",
+    picture: str = PICTURE_DEFAULT,
 ) -> FastAPI:
     """The game's app around a driver. `harbour` is the launcher's (`ui.harbour.Harbour`,
     package 59), made here with the game already started when none is given, so that the
@@ -1599,9 +1613,8 @@ def create_app(
     whose mark is `app.state.guard.token`, at its own address (`hosts`, the `--host` given,
     beside localhost and the machine's own names), and the agents' doors by their key.
     `canvas` is the painter's (`freesail.ui.painter`): its own headless browser when none
-    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown:
-    "plain", today's (the default, until the owner's word on the default view), or "webgl",
-    the WebGL view's at the pilot's standard (package 135, step 9)."""
+    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown, one
+    of `PICTURES` (package 135, step 9)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -2029,7 +2042,7 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
         help=CREWED_STATIONED_HELP,
     )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
-    ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
+    ap.add_argument("--picture", choices=PICTURES, default=PICTURE_DEFAULT, help=PICTURE_HELP)
     ap.add_argument(
         "--business",
         choices=("on", "off"),

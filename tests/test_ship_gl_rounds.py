@@ -5,7 +5,7 @@ from the state alone.
 - **Each round from the state** (the lead's ruling 4): her rounds as the game serves them
   (`snap.rounds`), each at its moment within its tick, drawn on a page that opens after they were
   fired; a round's flash lights her and glows while it lives, a round yet to come draws none, and
-  its smoke stands in the air; today's view draws none of them, its own from the guns' counts as
+  its smoke stands in the air; the plain view draws none of them, its own from the guns' counts as
   before.
 - **A signal's guns are the game's:** a signal flying fires its guns in the game, and a fresh page
   draws their smoke from the state alone.
@@ -123,10 +123,10 @@ def test_a_round_is_drawn_from_the_state_alone_at_its_moment(gl_browser, gl_game
         pg.close()
 
 
-def test_today_view_draws_no_served_round(gl_browser, gl_game):
-    """Today's view draws its rounds from the guns' counts between snapshots, as before: a round
+def test_the_plain_view_draws_no_served_round(gl_browser, gl_game):
+    """The plain view draws its rounds from the guns' counts between snapshots, as before: a round
     served with no count moved draws no flash or plume in it."""
-    pg = open_page(gl_browser, gl_game, "")
+    pg = open_page(gl_browser, gl_game, "?view=plain")
     try:
         got = pg.evaluate(
             """(gun) => {
@@ -199,7 +199,7 @@ def test_the_testers_switches_take_out_the_flashes_and_the_smoke(
         pg.close()
 
 
-# a gun's count moved on between two snapshots, as the page takes them: today's view's round,
+# a gun's count moved on between two snapshots, as the page takes them: the plain view's round,
 # served beside it as the game serves a round (step 4); then the round itself waited for, frame by
 # frame (the lead's nudge 291, page must 1: two animation frames were waited while the held page's
 # clock still eased up to the round's tick, and the flash lives some 5 ms of real time, so a fast

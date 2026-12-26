@@ -148,13 +148,17 @@ hull:
       form.stern.transom_hb_m: sourced
       form.head: sourced
 spars:
-# fore lower mast by Luce: 9/10 of the main, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn.
+# fore lower mast by Luce: 9/10 of the main, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.7 ft below the cap: a third of the topmast's 38.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 12.5
   rake_deg: 0.5
   height_m: 16.6
   rating_kn: 296.4
+  top:
+    height_m: 13.34
+    breadth_m: 3.92
+    length_m: 2.94
 # fore topmast (Luce: 3/5 of the main mast, 9/10 of it), its hoist above the lower cap the length less the lower mast head. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -205,13 +209,17 @@ spars:
   height_m: 31.6
   brace_limit_deg: 68
   rating_kn: 2.0
-# main lower mast by Luce 1866 ch. VII: (LWL + breadth) / 2, heel to head, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
+# main lower mast by Luce 1866 ch. VII: (LWL + breadth) / 2, heel to head, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 11.9 ft below the cap: a third of the topmast's 42.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -2.29
   rake_deg: 5.5
   height_m: 18.3
   rating_kn: 479.3
+  top:
+    height_m: 14.67
+    breadth_m: 4.35
+    length_m: 3.26
 # main topmast (Luce: 3/5 of the main mast), its hoist above the lower cap the length less the lower mast head. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn.
 - id: main.topmast
   class: topmast
@@ -262,13 +270,17 @@ spars:
   height_m: 35.0
   brace_limit_deg: 70
   rating_kn: 2.6
-# mizzen lower mast by Luce: 13/15 of the main's height above the deck, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn.
+# mizzen lower mast by Luce: 13/15 of the main's height above the deck, on her own particulars (Dia-D §4.1), standing on its heel at the plan's step: its place at the deck and its rake the plan's (measured, Pages §6.2, re-referenced to the line), its heel the plan's in place of the frigate's 14 ft from the step to the deck; Steel 1794 vol. I p. 50's 20-gun column (Pages §7) and Babron's corvette (Dia-D §4.1) the checks. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.5 ft below the cap: a third of the topmast's 30.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn.
 - id: mizzen.mast
   class: mast
   x_m: -11.38
   rake_deg: 6.0
   height_m: 15.9
   rating_kn: 226.4
+  top:
+    height_m: 12.71
+    breadth_m: 3.11
+    length_m: 2.33
 # mizzen topmast (Luce: 3/5 of the main mast, 5/7 of it), its hoist above the lower cap the length less the lower mast head. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail, mizzen.topgallant_staysail in 40 kn.
 - id: mizzen.topmast
   class: topmast

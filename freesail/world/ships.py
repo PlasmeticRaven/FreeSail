@@ -610,15 +610,29 @@ def description(key: str) -> dict[str, Any]:
 
 @functools.lru_cache(maxsize=32)
 def rig_height_m(ship_file: str) -> float:
-    """The height of a vessel's masthead above the water from her ship file, which
-    decides her horizon (truth 67): the deck's height plus the tallest chain of masts."""
+    """The height of a vessel's rig above the water from her ship file, which decides how far she
+    is seen over the horizon (truth 67): the deck's height plus the tallest chain of masts."""
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+    from freesail.world.lookout import rig_head
+
+    try:
+        return float(rig_head(Ship(load_spec(ship_file)))[0])
+    except Exception:  # a file not found or not a rig: a small vessel's masthead (judgement)
+        return 15.0
+
+
+@functools.lru_cache(maxsize=32)
+def eye_height_m(ship_file: str) -> float:
+    """The height of a vessel's lookout's eye above the water from her ship file, which decides how
+    far she sees (package 135): the same place as a player's lookout has in a ship of that file."""
     from freesail.ship.graph import Ship
     from freesail.ship.loader import load_spec
     from freesail.world.lookout import height_of_eye
 
     try:
         return float(height_of_eye(Ship(load_spec(ship_file))))
-    except Exception:  # a file not found or not a rig: a small vessel's masthead (judgement)
+    except Exception:  # as `rig_height_m`
         return 15.0
 
 
@@ -909,6 +923,14 @@ class Vessel:
         if self.height_override_m is not None:
             return self.height_override_m
         return rig_height_m(self.ship_file)
+
+    @property
+    def eye_m(self) -> float:
+        """Her lookout's eye above the water; a vessel whose height the scenario or a port gives
+        looks out from that."""
+        if self.height_override_m is not None:
+            return self.height_override_m
+        return eye_height_m(self.ship_file)
 
     @classmethod
     def boat_of(cls, port_id: str, spec: dict[str, Any], **kw: Any) -> Vessel:
@@ -1810,6 +1832,44 @@ def _default_fit(ship_file: str) -> str:
     return armament.default if armament is not None else UNARMED
 
 
+AT_ANCHOR_SAID = ("at anchor", "at an anchor", "lying at anchor", "anchored")
+
+
+def said_at_anchor(spec: dict[str, Any]) -> bool:
+    """Whether a ship's words say that she lies at anchor where she is put (`lies: at anchor` of a
+    scenario's ship, and the director's `ship: ..., at anchor`). A ship of whom it is not said lies
+    to or is under way: it is said and never guessed. With an `intent:` it is refused, for her
+    rules-based captain sails by that from the first."""
+    said = " ".join(str(spec.get("lies") or "").split()).rstrip(".")
+    if not said:
+        return False
+    if said.lower() not in AT_ANCHOR_SAID:
+        raise ValueError(
+            f"'{said}' is no way a ship is said to lie: say 'at anchor', or say nothing and she "
+            "lies to or is under way"
+        )
+    if str(spec.get("intent") or "").strip():
+        raise ValueError(
+            "a ship at anchor is given no intent, for her captain would weigh and sail by it: give "
+            "her a goal, or a free_intent"
+        )
+    return True
+
+
+def too_deep_to_anchor(world: Any, position: Position) -> str:
+    """Why no ship lies at anchor there, by the chart's depth, or ""."""
+    from freesail.world.orders import HAND_ANCHOR_FATHOMS
+
+    chart = getattr(world, "chart", None)
+    depth = chart.depth_at(position) if chart is not None and chart.contains(position) else None
+    if depth is None or float(depth) / units.FATHOM <= HAND_ANCHOR_FATHOMS:
+        return ""
+    return (
+        f"there are {float(depth) / units.FATHOM:.0f} fathoms by the chart, and no master lets go "
+        f"beyond {HAND_ANCHOR_FATHOMS:.0f}"
+    )
+
+
 def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
     """A vessel from a scenario's `ships:` entry or a world order's words: her
     description (one of `DESCRIPTIONS`), her name, her nation, her position and her goal;
@@ -1949,6 +2009,14 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
         raise ValueError(
             f"{name} is given both an intent and a free intent; give her one or the other."
         )
+    if said_at_anchor(spec):
+        # what she was about is what she goes on with when she weighs: her goal's legs, or
+        # lying to for a free intent; never nothing, which is a voyage over
+        deep = too_deep_to_anchor(world, position)
+        if deep:
+            raise ValueError(f"{name} cannot be at anchor there: {deep}")
+        vessel.saved_plan = [("lie_to", math.inf)] if free or not vessel.plan else vessel.plan
+        vessel.plan = [("anchor", "")]
     if intent or free:
         # the brain on the far body (package 43): her captain, who lays her plan from the
         # intent over the chart at his first judgement; refused in words when the intent
@@ -2292,6 +2360,15 @@ class Vessels:
             if not crew.awake:
                 far_tick(crew)
                 continue
+            if crew.__dict__.get("manned_tick") == world.clock.tick:
+                # a boat manned in this very second, by a station's order at its sample (the
+                # stations are sampled inside the tick): her first second is the next one, as
+                # it is when the player mans her between two ticks, and as it is when a replay
+                # gives that order again by its acts, between two ticks. She had this second
+                # too in play and by the transcripts, and not by the acts, so that a model's
+                # `go to the boat` replayed to another log by that road (found with carried
+                # fault 167, the same on the trunk at 0335b5bf).
+                continue
             # her tick is the World's own with her current (package 84, step 6)
             with world.as_hull(crew):
                 world.tick()
@@ -2383,8 +2460,8 @@ class Vessels:
     ) -> list[dict[str, Any]]:
         """The sail in sight from a vessel's masthead, in the form the captain's
         `strangers` reading gives (package 43, `captains.Perception.of_vessel`): every
-        other vessel and the player's ship within the horizon her rig's height and the
-        other's give, within the player's visibility, by day (at night close aboard, as
+        other vessel and the player's ship within the horizon her lookout's eye and the
+        other's rig give, within the player's visibility, by day (at night close aboard, as
         the land is), each made out at the lookout's distances by eye (the glass aloft for
         the one her captain has in hand), her nation when her colours are shown and made
         out, `spoken` for a sail spoken; the distance is her truth, nearest first."""
@@ -2395,7 +2472,7 @@ class Vessels:
         conditions = getattr(world, "conditions", None)
         vis_nm = float(conditions.visibility_nm) if conditions is not None else math.inf
         daylight = str(world.daylight)
-        pos, eye = vessel.position, vessel.height_m
+        pos, eye = vessel.position, vessel.eye_m
         heading = math.radians(vessel.heading_deg)
         items: list[dict[str, Any]] = []
         self.player_shadow(world)  # the followed hull's vessel brought up to her truth

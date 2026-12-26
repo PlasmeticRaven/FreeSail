@@ -155,6 +155,14 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # carried fault 404: a convoy sailed in to the Start after her commodore, and a merchantman
+        # of it crewed near the player (12 to 25 s each on four loaded cores)
+        "test_company_left_asleep.py::test_fault_404_a_convoy_comes_in_after_her_commodore_and"
+        "_none_sails_past",
+        "test_company_left_asleep.py::test_fault_404_awake_she_makes_her_own_way_or_her_holder"
+        "_is_told",
+        "test_company_left_asleep.py::test_fault_404_held_and_asleep_she_lies_to_and_sails_on"
+        "_when_she_is_her_captains_again",
         # package 138, carried faults 252 and 281: truth 7-998's games loaded two and three times
         # over, and an observer's world (7 to 27 s each); the others of the file are fast
         *(
@@ -401,6 +409,51 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried faults 433 and 439 in one opening: a captain put aboard another ship, his game
+        # saved and opened three times (10 to 20 s); and one sailed on for a day (7 minutes)
+        *(
+            f"test_captain_away_at_load.py::test_truth_7_1129_an_older_games_marks_are_plays[{s}]"
+            for s in (
+                "away",
+                "away_and_paused",
+                "again_and_then_away",
+                "again_aboard_us",
+                "prizes_captain_away",
+                "home_and_again",
+            )
+        ),
+        "test_captain_away_at_load.py::test_truth_7_1129_one_at_home_with_his_deck_is_not_touched",
+        *(
+            "test_captain_away_at_load.py::test_truth_7_1129_a_prizes_old_captain_our_prisoner_does_"
+            f"not_hold_her[{s}]"
+            for s in ("nobody commanded her", "he stood in")
+        ),
+        "test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_"
+        "shore",
+        # carried fault 434's should: two games from one save, and each opened twice (9 s)
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[ours followed-with its digest]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-no digest of the save]",
+        "test_checkpoint_of_a_ship.py::test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_"
+        "consort[the consort followed-with its digest]",
+        # carried fault 438: a peopled sea begun, saved and sailed on; a boat ashore and home again
+        # (24, 11, 16 and 8 s)
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[in her region]",
+        "test_gained_since_october.py::test_truth_7_1132_the_business_knows_the_region_it_was_begun_"
+        "in[come to another since]",
+        "test_gained_since_october.py::test_truth_7_1132_a_boat_away_is_her_ships_still",
+        "test_gained_since_october.py::test_truth_7_1132_a_game_of_today_is_given_nothing",
+        # carried fault 437: a quarter of an hour of a consort asleep and signalled, and its replay
+        # (14 s)
+        "test_signal_to_a_sleeper.py::test_truth_7_1131_a_sleeping_consort_is_signalled_and_the_"
+        "clock_goes_on",
+        # carried fault 433: twenty-five minutes in port, and the game loaded by both roads (17 s)
+        "test_captain_not_told.py::test_truth_7_1129_a_captain_seated_again_in_an_older_game_keeps_"
+        "his_purse",
         # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
         # and saves of a captain's four ways of leaving her (11 s)
         *(
@@ -547,11 +600,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # player's ship boarded (18 s) and two far hulls fighting, followed three ways (38 s)
         "test_boarding_checkpoint.py::test_truth_7_908_f_boarded_by_the_hull_the_drivers_follow_the_sides_hold",
         "test_boarding_checkpoint.py::test_truth_7_908_g_two_far_hulls_fight_as_on_the_trunk_whichever_the_drivers_follow",
-        # package 138: the strike between two ticks, an hour and forty minutes of the first
-        # action played and loaded (34 s)
+        # package 138: the strike between two ticks, half an hour of the first action played and
+        # loaded (12 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
         # package 138, its second pass: the strike played on to the prize master aboard her,
-        # two hours of the first action, replayed by its acts (70 s)
+        # fifty minutes of the first action, replayed by its acts (21 s)
         "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
         # package 138, its third pass: an hour of each of three shipped scenarios with no
         # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)

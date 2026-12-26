@@ -230,7 +230,7 @@ class PlayerSeat:
         self._home = home
         set_seat(hull, self)
         self.journal = holders_journal(hull, station.name)
-        name = hull_name(hull)
+        name = hull_name(hull).removeprefix("the ")  # a boat's has its own article (fault 167)
         where = f"a visitor aboard the {name}" if home else f"home in the {name}"
         self.note(f"Aboard the {name}, {where}: {station.title}.", kind="agent.stationed")
 
@@ -239,6 +239,13 @@ class PlayerSeat:
         self.agent.state = RELEASED
         self.agent.released_reason = reason
         self.note(f"Stood down: {reason}.", kind="agent.released")
+        self._boat_settled()
+
+    def _boat_settled(self) -> None:
+        """In a manned boat, who has her now that this seat is let go (carried fault 167)."""
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
 
     # -- what the game looks up on a station -----------------------------------------
 
@@ -447,6 +454,7 @@ class PlayerSeat:
         extra = getattr(self.world.ship, "extra", None)
         if isinstance(extra, dict):
             extra.pop("player_seat", None)
+        self._boat_settled()
         return (
             f"The player's seat at the {self.station.name}'s station is stood down by {by}; "
             "the station is released and may be taken again. The deck is the captain's."

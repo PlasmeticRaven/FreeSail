@@ -50621,7 +50621,35 @@ Counted again. Of the 1,325 pairs none differs from before the round (seven did,
 
 **An officer told with his order that the hands are too few, and woken when they come (carried fault 368, 25 December).** The answer to a station's order asks for the hands as the work's own manning asks (`Runner.hands_for`), and lets them go again. Set beside what the log said two seconds after, over 216 orders at random by day in seven ships (114 of them the frigate's; the brig, the merchant brig, the cutter, the topsail schooner, the lugger and the xebec): told "not hands enough" 36 times, and so it was each time; slow 3 times, the same; never told where it was not so. Three more were short and not told, `reef the topsails` in the frigate each time, which calls all hands and says that. The order carries the mark of the station told, set where the order is given and not in the tool, so that a game replayed by its stations' acts has it too; as the hands come to the first of it a line says so (`evolution.manned`), which ends his stand-by whatever it is until. The cutter's officer who ordered the topgallants behind the mainsail and stood by for eight bells was woken 180 s after; before, by nothing until a danger or the bell. The answer READS WHAT THE MANNING LEFT on the work (whether it waits for hands, and its own line of why), and asks for no hands of its own: the work has asked for them as it was given (the view's reader on c8a82e03: a second asking was a copy that could drift, and 3 of 702 orders were told nothing though part of their work waited, since it stood behind older work too). Work that waits BEHIND OTHER WORK is answered so ("It waits its turn behind 'brace the square sail yard'."), and nothing is foretold of its hands; where its turn comes and there are not the hands, the log's own line of it carries whom it is for and ends his stand-by then. The mark is of him who gave the order and of that seating of his: it ends when he leaves the station. Over 140 orders at random that made work, in five ships, 66 stood for want of hands: 55 were told in the answer, 10 at their turn, and one had called all hands (the door's reader on c8a82e03: 89 of 184 stood behind other work and were told by nothing). The lines the log had are as they were. A game saved before this in which a station's order waited for hands has the new line when it is REPLAYED, and says that it parted; by its checkpoint it goes on as it was, the work given before unmarked.
 
-**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
+### The casts let be for the anchor: two passages moved (carried fault 313, 2026-12-26)
+
+An order to anchor lets be the casts in its way (Report-CarriedFault313.md). Two passages of the known truths part from the trunk by it, each later than the hours that 313's report had sailed, and the lead's whole run 334 went red by them. With 313 alone taken out of bac12d8e both come back to the trunk's log, digest for digest.
+
+**The merchant passage: the pins measured again.** At her anchor in the Bay of Brest she swings to and fro across the book's mark for letting go (package 147, step 2b-ii), and "the mark in the Bay" orders the anchor each time. Where a cast was in hand the order waited for it a minute and a half, and then failed: "Could not come to an anchor: she is at anchor already". Now it is refused at once, for the same reason, and a refusal just said is not said again.
+
+| Tick | The trunk's lines | Now |
+|---|---|---|
+| 117900 | taken; waits for the lead; failed at 117988 | refused at once: one line for three |
+| 120000 | taken; waits; failed at 120089 | none, the refusal having been said |
+| 120900 | taken; waits; failed at 120987 | none |
+| 123393 | refused at once, no cast in hand | none |
+| 124200 | taken; waits; failed at 124293 | none |
+| 126000 | taken; waits; failed at 126090 | refused at once: one line for three |
+
+The other 3,141 lines are the same, and so are every tick, the three anchorings (57, 100336, 116006) and her end: 48.327275 N, 4.494187 W, heading 5.832736, way -0.088575.
+
+| Pin | Old | New |
+|---|---|---|
+| `GATE_5C_MERCHANT_LINES` (the passage and truth 77; truth 78's is twelve more) | 3157 | 3143 |
+| `GATE_5C_MERCHANT_DIGEST` (the passage and truth 77) | `df9e0d2e3f011897` | `71b4e45674df76f9` |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78) | `9ab5c2beb3aca2a3` | `992d9707ce333a87` |
+
+**The Downs to Spithead: the book mended, and no pin.** Truth 7-279's frigate anchors at St Helens by night. A cast in hand is let be, so her anchor is let go 30 seconds sooner (78488 for 78518), the casts after it fall otherwise, and at daylight her account is half a mile from where she lies, where the trunk's was a quarter. Her book shaped the course for the mark between the Dean and the Warner once, as she got under way, and turned her for Spithead within half a mile of that mark. She went by to the north-east of it at 0.70 of a mile, was never turned, and took the ground below Gosport at tick 93103.
+
+The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
+
+At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
 
 ## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
 
@@ -50785,6 +50813,8 @@ the eye is now nudged none. The four points left are the lateen's and the lug's 
 **What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
 out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).
 
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
@@ -50817,3 +50847,118 @@ The other 3,141 lines are the same, and so are every tick, the three anchorings 
 The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by to the south-west of the mark at 0.51 of a mile, is not turned, and takes the ground at 98226. Package 89 mended the same book once for the same reason, and Port Mahon's by a course shaped again every ten minutes (4a and 4b there). The mend here is that one: "the course for the Warner", every ten minutes by day, till she is within half a mile of the mark. It holds only short of the mark: that lies 2.73 miles from Spithead, and the order is not carried out within three. The truth's words and limits are unchanged.
 
 At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
+
+## Package 135: where each ship's lookout stands (carried fault 356, 26 December 2026)
+
+A ship's file may name what her lookout stands on, `lookout_m` on one mast, metres above the deck.
+The eye is 1.65 m over it. Without the key, or with that mast gone, the eye is at the topmast head
+as before (`lookout.masthead`, `lookout.rig_head`). Fourteen files have it, by the owner's "Yes, all
+ten" (V-g66) and "Yes, four go up" (V-g68); the sources are in `docs/design/Table-Lookouts.md`.
+
+| Ship | The lookout's eye above the water, old | New |
+|---|---|---|
+| three-decker | 49.99 m | 59.54 |
+| seventy-four | 43.76 | 52.31 |
+| sixty-four | 40.22 | 47.97 |
+| razee | 38.69 | 46.44 |
+| the two schooners | 29.0 | 19.68 |
+| lugger | 24.9 | 19.8 |
+| cutter | 22.6 | 18.65 |
+| hermaphrodite brig | 29.95, on the main mast | 26.24, on the fore |
+| the two tartanes | 17.29 | 10.5 |
+| smack | 14.85 | 12.5 |
+| the two xebecs | 18.53 | 18.24 |
+
+**What does not move:** how far off a ship is seen and the measure of her length in a fight
+(`ships.rig_height_m`), which had been one figure with the eye. The game's own ships look out from
+the new place too (`Vessel.eye_m`).
+
+**Seven pinned days move, all the topsail schooner's.** The height of the eye is written beside each
+sighting, and the day's digest has it in it. With the new heights everywhere and the old figure in
+that one record, all seven give their old digests: no sighting comes later on any of them.
+
+| The day | Old | New |
+|---|---|---|
+| truth 77, the merchant half; the merchant passage at seed 7 | `df9e0d2e3f011897` | `01773d235488be99` |
+| truth 78, the fake captain's passage | `9ab5c2beb3aca2a3` | `804f7e6a90da350e` |
+| the schooner on an intent alone at seed 7 | `22afe7363d153f4c` | `a49527a213ef77e4` |
+| the schooner with her octant, the log every two hours | `3180be129f92d576` | `7f98014aae32a359` |
+| the merchant hauls off from a privateer | `71086bd222bea759` | `ffa9bd03f95016fa` |
+| in thick weather the merchant runs for the road | `4603ff694a4b1e21` | `721994a9550babff` |
+
+**Joined with carried fault 313** (package 134's 854cb795, which moves the first two of these days by
+fourteen lines fewer), measured again on the joined tree by `tools/lookout_days.py`: each differs from
+313's day by the height in 49 lines and by nothing else.
+
+| The day | 313 alone | 356 alone | The two joined |
+|---|---|---|---|
+| truth 77, the merchant half; the merchant passage at seed 7 (3,143 lines) | `71b4e45674df76f9` | `01773d235488be99` | `3e3f59d4ea4004b0` |
+| truth 78, the fake captain's passage (3,155 lines) | `992d9707ce333a87` | `804f7e6a90da350e` | `0a2ae20df1292f30` |
+
+**An older save keeps its own lookout.** `pre-100-step-2-letter-in-hand` opens from its checkpoint to
+its old digests, the eye at 29.0 m. Its journal alone, replayed, is sailed by today's file: the
+digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, and
+`tests/test_letters.py` holds the two logs to the same lines, moments and words.
+
+**Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
+beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+
+## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
+
+**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. The musketry's draw for the quarterdeck's share, which is made only while one of its people stands, is on the lot's stream too, and no longer on the gunnery's: so the gunnery's stream does not run on by who of them has fallen (7-1077), and it parts from the trunk's at the first musket ball that strikes. New figures, each one constant:
+
+| Figure | Value | From |
+|---|---|---|
+| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered; no file of today turns on the headroom |
+| `hits.LOT_REACH_M`, `LOT_FLOOR` | 5 m; 0.02 | JUDGEMENT: under two of a frigate's gun intervals; Douglas 1829 p. 125 on splinters |
+| `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
+| `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |
+| `hits.LOT_BELOW_FLUSH_UNDER_WATER` | 4.0 | JUDGEMENT |
+| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit of the *Victory*: one first rate on one day, JUDGEMENT for the smaller ships); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
+
+`QUARTERDECK_SHARE`'s yardstick ("a good third of the recorded actions; James's returns") has no source: the six volumes of James in `docs/references` were searched by word and no tally found. It is marked JUDGEMENT.
+
+**Double shot** (`freesail/combat/shot.py`, `guns.py`). Two balls, each with its own chance and fall:
+
+| Figure | Value | From |
+|---|---|---|
+| `DOUBLE_REACH_SHARE` | 0.8 of point blank and random shot | Douglas 1829 Table VIII p. 294, half the charge against the whole: 0.75 to 0.89, mean 0.82 |
+| `DOUBLE_STRIKING_SHARE` | 0.7 of the chance to dismount a gun or carry away a spar | the velocity, 1 to the root of 2: Douglas 1829 pp. 65 to 66 |
+| `DOUBLE_TOGETHER_LONG`, `_CARRONADE` | 1.0; 0.5 of the double's point blank, in 1/(1 + (R/D)^2) | JUDGEMENT, set to the services' limits of 200 to 300 yards (US Ordnance Instructions 1860 art. 295; Douglas 1855 art. 226); the carronade's Douglas 1829 pp. 240 to 241 against p. 177 |
+| `DOUBLE_SHOT_PHASE` | 1.5 of the shot's phase | JUDGEMENT: no source found gives a time |
+
+Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform): long 18-pounder 259, 32-pounder 288, 24-pounder 273, 12-pounder 240, 9-pounder 225, 6-pounder 206, 3-pounder 172; carronades 42-pounder 135, 32-pounder 124, 24-pounder 113, 18-pounder 102, 12-pounder 86.
+
+**The count, old beside new** (two frigates at two cables for thirty minutes, sixty seeds; a cutter and a privateer schooner at one cable, sixty; batteries ticked at a fixed range, nobody striking): the frigates' hurt a fight 202 to 233, their rounds 430 to 472; the cutter's and the schooner's 27 to 33, their rounds 163 to 217. Shot for shot the numbers are the trunk's. The rise is the guns': the hurt no longer all come out of the crews nearest the strike, so that a frigate ends the half hour with 5.7 crews under half their number and not 10.7; and a shot through her side no longer kills the quarterdeck's crews, so that her 32-pounder carronades fire 83 rounds and not 55, her 18-pounders 128 and not 145 (ten ships' means), and the heavier shot hurts the more. The captain was hurt in 81 of 120 ships' fights and is in 44, killed in 29 and in 14.
+
+**The pins that moved, old beside new.** Who falls decides which gun goes short, so a fight parts from the trunk's at the first gun served by other hands; each pin below moved by that and by nothing else.
+
+| Truth | Before | After |
+|---|---|---|
+| 7-133, 7-148, 7-161, 7-183, the first action | seed 7: the privateer strikes at tick 6180 | seed 7: nobody strikes by 17:00; the truths play seed 1: 6780 (7860 before) |
+| 7-148's bound on the strike | 6600 | 7200 |
+| 7-634, seed 6: the mend ordered after the tackles were rove | 3252 s (the test waited 3600) | 3732 s (it waits until the order, two hours at most) |
+| 7-905 f, the first action: asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, rounds and losses, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+
+Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within three hours at three of the six on either tree: 1, 2 and 7 before, 1, 2 and 5 after.
+
+**Found and left** (outside the package): a long gun within about an eighth of its point blank (46 m for an 18-pounder) is reckoned "high", because the quoin's most depression carries a fifth of point blank and `Battery._discharge` calls a reach over half as far again as the range high; so round shot aimed at the hull at pistol shot goes mostly into the rigging, before and after this package.
+
+**The pins measured again on the joined tree (26 December 2026).** The trunk of 26 December (7316786) beside this package joined to it. Every figure is 22 December's on both trees, so none is put back and none is moved further.
+
+| Truth | The trunk, 26 December | Joined |
+|---|---|---|
+| The first action, seed 7 | strikes at 6180 | nobody strikes by 17:00 |
+| The same, seed 1 (what 7-133, 7-148, 7-161 and 7-183 play now) | 7860, 138 rounds | 6780, 147 rounds |
+| Seeds 2, 3, 4 and 5 | 1560; none; none; none | 1560; none; none; 2580 |
+| 7-634, the mend ordered after the tackles were rove | 3252 s | 3732 s |
+| 7-905 f, asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
+| 7-908 g, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
+| 7-923, the trial `fight-equal` under the rules captain (seed 7): hits taken in six hours. Missed on 22 December, found by the cloud's whole run | 20 | 27 |
+| The count: two frigates, hurt and rounds a fight | 202.1; 429.9 | 233.2; 472.2 |
+| The count: the cutter and the schooner | 26.8; 163.4 | 33.0; 217.5 |
+| The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
+
+The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.

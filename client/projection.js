@@ -1817,6 +1817,7 @@
         pts: [r.a, r.b],
         busy: !!busy[s.id],
       };
+      if (s.top) figures.push.apply(figures, topFigures(s, r, deck));
       if (r.hoist !== undefined) fig.hoist = r.hoist; // a yard: 1 at its hoist, 0 lowered
       if (r.flyingDown) fig.state = "sent_down_flying"; // package 57: on deck with its sail
       if (s.class === "yard" && !r.onDeck) fig.brace = r.brace || 0; // package 57: said in its title
@@ -2931,6 +2932,41 @@
     return best;
   }
 
+  /** The outline of a lower mast's top (package 135) as its file has it (`spec.top`), its points
+   *  [x fore of the mast's middle, y], from the after side round by starboard: "the aftside to be
+   *  straight, and the 'thwartship sides square from thence, at the breadth, to the aftside of the
+   *  foremost cross-tree, where the fore part breaks in with an elliptical curve" (Steel 1794 vol.
+   *  I, TOPS). The square hole for the mast begins a fifth of the length before the after side and is
+   *  half the length long (Steel); the mast's middle stands TOP_ABAFT of the length before that
+   *  side, at the hole's after end, the topmast's heel before it. */
+  var TOP_ABAFT = 0.27, TOP_SQUARE = 0.695, TOP_CURVE = [90, 60, 30, 0, -30, -60, -90], TOP_RIM_M = 0.15;
+  function topOutline(top) {
+    var L = top.length_m, b = top.breadth_m / 2, x0 = -TOP_ABAFT * L, x1 = x0 + TOP_SQUARE * L;
+    return [[x0, -b], [x0, b]].concat(TOP_CURVE.map(function (deg) {
+      var a = (deg * Math.PI) / 180;
+      return [x1 + (1 - TOP_SQUARE) * L * Math.cos(a), b * Math.sin(a)];
+    }));
+  }
+
+  /** A top's figures: its platform, level and closed (its hole and its rail are not drawn), and
+   *  the rim round it, a board on edge. The platform is sorted with its mast, before it. */
+  function topFigures(spec, r, deck) {
+    var z = deck + spec.top.height_m, x = r.xAt(z), out = topOutline(spec.top);
+    var name = spec.id.indexOf(".") > 0 ? "the " + spec.id.split(".")[0] + " top" : "the top";
+    function fig(part, pts, sortAt) {
+      var f = { kind: "top", id: spec.id + ".top", part: part, words: name, pts: pts };
+      if (sortAt) f.sortAt = sortAt;
+      return f;
+    }
+    function at(q, down) { return v(x + q[0], q[1], z - down); }
+    var figs = [fig("platform", out.map(function (q) { return at(q, 0); }), lerp(r.a, r.b, 0.5))];
+    out.forEach(function (q, i) {
+      var n = out[(i + 1) % out.length];
+      figs.push(fig("rim", [at(q, 0), at(n, 0), at(n, TOP_RIM_M), at(q, TOP_RIM_M)]));
+    });
+    return figs;
+  }
+
   /** Where the eye stands in the view from her deck (a pilot; the owner, V-g61: "at head height on
    *  the quarterdeck, approximately where a wheel might be, or slightly abaft the middle of the
    *  ship"): {at: [x, 0, z] in her own axes, `EYE_ABOVE_DECK_M` over the deck there; half: her half
@@ -2954,6 +2990,33 @@
     z = p ? deckAt(p, x) : null;
     if (z === null) z = hull.deck_height_m || 1.5;
     return { at: [x, 0, z + EYE_ABOVE_DECK_M], half: p ? lineAt(p.breadth_m, x, 2) : hull.beam_m / 2 };
+  }
+
+  // with no forecastle's deck on file, this share of her upper deck abaft its fore end; a man's room
+  // before a mast, and how far beside it he stands with none; and how far over her bows his eye is,
+  // stepped up on the bitts or the bowsprit's heel to see over them, and the most he steps up
+  // (judgement)
+  var FORECASTLE_SHARE = 0.18, FORE_ROOM_M = 0.8, BESIDE_MAST_M = 1.2, OVER_BOWS_M = 0.3, STEP_UP_M = 1.6;
+  /** The forecastle's stand, as `deckStand`'s: the middle of its deck where her file has one, else
+   *  forward on her upper deck; before a mast that is in the way, or where there is not the room
+   *  beside it (`beside`, how far from her middle line); and high enough to look over her bows. */
+  function forecastleStand(graph) {
+    var hull = graph.hull, p = drawnProfile(hull), decks = (p && p.decks_m) || {};
+    var fc = decks.forecastle, up = decks.upper, L = hull.length_waterline_m;
+    var a = up && up.length ? up[0][0] : -L / 2, b = up && up.length ? up[up.length - 1][0] : L / 2;
+    var x = fc && fc.length ? (fc[0][0] + fc[fc.length - 1][0]) / 2 : b - FORECASTLE_SHARE * (b - a);
+    var end = fc && fc.length ? fc[fc.length - 1][0] : b, beside = 0;
+    graph.spars.forEach(function (s) {
+      if (s.class !== "mast" || s.x_m <= x - CLEAR_OF_MAST_M) return; // abaft him
+      beside = s.x_m + CLEAR_OF_MAST_M + FORE_ROOM_M <= end ? 0 : BESIDE_MAST_M;
+      x = s.x_m + (beside ? 0 : CLEAR_OF_MAST_M);
+    });
+    var z = p ? deckAt(p, x) : null;
+    z = (z === null ? hull.deck_height_m || 1.5 : z) + EYE_ABOVE_DECK_M;
+    var bows = p ? p.rail_m.reduce(function (m, q) { return q[0] >= x ? Math.max(m, q[1]) : m; }, lineAt(p.rail_m, x)) : z - 1;
+    z += Math.min(Math.max(bows + OVER_BOWS_M - z, 0), STEP_UP_M);
+    var half = p ? lineAt(p.breadth_m, x, 2) : hull.beam_m / 2;
+    return { at: [x, 0, z], half: half, beside: Math.min(beside, half / 2) };
   }
 
   /** A lower mast's foot on the drawn deck: the height at which its rake line (`xAt`) meets
@@ -4634,7 +4697,7 @@
   var DEPTH_TIE = 1e-3; // metres
   // package 98, step 3: a gun ranks with the hull's furniture, after the hull on a tie and
   // before the rig; a flag as a sail does (§12.3)
-  var KIND_RANK = { hull: 0, boat: 0, gun: 0.5, line: 1, sail: 2, flag: 2, spar: 3 };
+  var KIND_RANK = { hull: 0, boat: 0, gun: 0.5, line: 1, sail: 2, flag: 2, top: 2.5, spar: 3 };
   var HULL_INSIDE = 1, HULL_STERN = 2;
   // Judgement, measured against a depth buffer on all ten files: a strip nearly edge on, the cosine
   // under this, stays at its depth, its upper and lower parts lying each way; and the stern takes
@@ -5815,6 +5878,9 @@
   return {
     buildSkeleton: buildSkeleton,
     deckStand: deckStand,
+    forecastleStand: forecastleStand,
+    EYE_ABOVE_DECK_M: EYE_ABOVE_DECK_M,
+    topOutline: topOutline,
     project: project,
     pathData: pathData,
     leewardFacing: leewardFacing,

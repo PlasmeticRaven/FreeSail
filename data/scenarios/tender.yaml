@@ -65,6 +65,7 @@ weather:
 ships:
   - {id: raven, description: cutter, name: Raven, nation: britain,
      position: {lat_deg: 50.4120, lon_deg: -3.4915}, goal: "bound for Torbay",
+     lies: at anchor,
      free_intent: "the Amazon's tender: lie in Brixham road in her company and carry her orders"}
 
 # The Raven under the Amazon's orders, so that she reads and answers the frigate's signals;

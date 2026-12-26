@@ -1153,6 +1153,7 @@ INPUT_KINDS = frozenset(
         "director_order",
         "director_brief",
         "seat_admitted",
+        "seat_door",
         "player_word",
         "binding",
         "line",
@@ -1255,6 +1256,13 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         admitted_again(world, entry["seat_admitted"])
+        return
+    if "seat_door" in entry:
+        # a director's seat held through the second command-line door (package 148; carried
+        # fault 261): the order given again holds the seat with its door and number, and this
+        # entry is kept in its place among the inputs. Nothing is started by it: a replay
+        # starts no session. Its kind is what a build from before refuses the save by
+        world.inputs.append(dict(entry))
         return
     if "player_word" in entry:
         # the player's word to the director, apart from the game (package 67): the
@@ -1432,9 +1440,46 @@ def _bound_method(obj: Any, name: str) -> Any:
 
 
 class _Unpickler(pickle.Unpickler):
+    """What a checkpoint may name, and no more (`ADMITTED`). And one written of a ship and not of
+    her game (carried fault 434): a build before da224d45 handed her to the save as a model at a
+    consort's station left it. The file is whole, but her World is in her, and is given its state
+    before she has hers; it asks her for what she has not yet, and the file was read by no build.
+    Where a ship is at the top, which is the first thing a checkpoint makes, every World's state is
+    kept till the whole is read, and given then in the order it came (`game`)."""
+
+    _top: type | None = None
+    _kept: tuple[tuple[World, dict[str, Any]], ...] = ()
+
+    def _made(self, cls: type) -> Any:
+        from freesail.world.hulls import Hull
+
+        made = _new(cls)
+        if self._top is None:
+            self._top = cls
+        if self._top is Hull and isinstance(made, World):
+            # (the reading asks the object itself for it before its class)
+            made.__dict__["__setstate__"] = lambda state: self._keep(made, state)
+        return made
+
+    def _keep(self, world: World, state: dict[str, Any]) -> None:
+        self._kept = (*self._kept, (world, state))
+
+    def game(self) -> tuple[World, Any]:
+        """The whole read: the game, and the ship it was written of where it was of one."""
+        from freesail.world.hulls import world_of
+
+        read = self.load()
+        for world, state in self._kept:
+            del world.__dict__["__setstate__"]
+            world.__setstate__(state)
+        game = world_of(read)
+        return game, None if game is read else read
+
     def find_class(self, module: str, name: str) -> Any:
         if (module, name) == ("builtins", "getattr"):
             return _bound_method
+        if (module, name) == (_new.__module__, _new.__name__):
+            return self._made
         if (module, name) in ADMITTED:
             return super().find_class(module, name)
         raise CheckpointRefused(module, name)
@@ -1530,7 +1575,9 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
             raise ValueError(
                 f"{path}: checkpoint format {header.get('format')} is not {CHECKPOINT_FORMAT}"
             )
-        world = _Unpickler(f).load()
+        world, ship = _Unpickler(f).game()
+    if ship is not None:
+        header = _header_of_the_game(header, world, ship)
     _rebind(world)
     from freesail.agents.harness import harnesses_of
 
@@ -1548,6 +1595,26 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
     return header, world
 
 
+def _header_of_the_game(header: dict[str, Any], game: World, ship: Any) -> dict[str, Any]:
+    """The header of a checkpoint written of a ship (`_Unpickler`) says her seed, her orders and
+    her log's digest. The file is held to those first, as any is to its own; and then it is said of
+    the game, with the log of each ship in it, for the load to hold it to the save beside it, which
+    was the game's: two games alike but for what was done aboard a consort were taken one for the
+    other (the officer's reader on ffecc705)."""
+    hers = (int(header.get("seed", -1)), header.get("digest"))
+    if hers != (int(ship.seed), ship.log.digest()):
+        raise ValueError("it was written of a ship, and what it holds of her is not what it says")
+    with game.as_hull(game.first_hull):
+        seed, journal_len, inputs_len = game.seed, len(game.journal), len(game.inputs)
+    return header | {
+        "seed": seed,
+        "journal_len": journal_len,
+        "inputs_len": inputs_len,
+        "digest": game.log.digest(),
+        "ships": {str(hid): hull.log.digest() for hid, hull in game.hulls.items()},
+    }
+
+
 def _rig_word_now(vessel: Any) -> None:
     """A far vessel's rig's word (`Vessel.kind`) read again from her description, where she has one
     the descriptions know, as `ships.vessel_from_spec` gives it a new game; any other vessel (a
@@ -1563,6 +1630,27 @@ def _rig_word_now(vessel: Any) -> None:
         return
     if rig:
         vessel.kind = str(rig)
+
+
+def _tops_now(ship: Any) -> None:
+    """The tops of a ship saved by a build that knew none (package 135), as her file gives them now:
+    each on the lower mast it is filed on, where her mast still reaches above it. Without it a
+    frigate saved before them was refused `go aloft` as a ship with no tops. A file no longer
+    there, or read no longer, leaves her as she was saved."""
+    from freesail.ship.loader import load_spec
+
+    spec = getattr(ship, "spec", None)
+    masts = {s.id: s for s in getattr(spec, "spars", None) or () if s.cls == "mast"}
+    if not masts or any(getattr(s, "top", None) is not None for s in masts.values()):
+        return
+    try:
+        filed = {s.id: s.top for s in load_spec(spec.source).spars if s.top is not None}
+    except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+        return
+    for sid, top in filed.items():
+        mast = masts.get(sid)
+        if mast is not None and (mast.height_m or 0.0) > top.height_m:
+            mast.top = top
 
 
 def _rebind(world: World, _seen: set[int] | None = None) -> None:
@@ -1584,6 +1672,9 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
     here = build_stamp()
     if not lineage or lineage[-1] != here:
         lineage.append(here)
+        hulls = (getattr(world, "hulls", None) or {}).values()
+        for hull in {id(h): h for h in (world, *hulls)}.values():
+            _tops_now(getattr(hull, "ship", None))
     world.played_under = lineage
     # the chart in play as the World takes it (package 45's `chart_holding`): a scenario
     # that names a region has the chart that holds it, and a checkpoint loaded so (the
@@ -1659,7 +1750,7 @@ def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
     """Whether a checkpoint's header belongs to a save's data: by the digest of the whole
     save, where the header has it. One of before has not, and was always written with its save
     by one build: the two bear one stamp, and the log of one ship of the save's, the one
-    followed, was the checkpoint's."""
+    followed, was the checkpoint's. Of one written of a ship, every ship's was, by her id."""
     if header.get("save"):
         if header["save"] != save_digest(data):
             return False
@@ -1671,6 +1762,11 @@ def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
         logs = {e.get("digest") for e in ends if isinstance(e, dict)}
         if logs and header.get("digest") not in logs:
             return False
+        held = header.get("ships")
+        for ship in ships[1:] if held is not None else ():
+            end = ship.get("log_end")
+            if isinstance(end, dict) and held.get(str(ship.get("id"))) != end.get("digest"):
+                return False
     return _counts_match(header, data)
 
 
@@ -3255,9 +3351,10 @@ def load_report(
                         heard = [f"{why[0].upper()}{why[1:]}.", *reports.no_leave_at_load(world)]
                 if isinstance(heard, list):
                     # his words first, as each stood in the save; then who was left in no boat, and
-                    # which ship with nobody to command her
+                    # which ship with nobody to command her, or held and marked as not
                     report.words += heard + movement.in_no_boat_at_load(world)
                     report.words += movement.with_no_captain_at_load(world)
+                    report.words += movement.with_a_captain_at_load(world)
                     return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")

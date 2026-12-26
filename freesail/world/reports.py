@@ -469,11 +469,11 @@ def tick(world: Any) -> None:
         return
     log = world.log
     _devolution(world, people, now)
-    if _officer_held(world):
-        return  # the holder has the duty himself (the brief says it)
+    # (the captain first: on deck and awake he is sent for by nobody, and who holds the officers'
+    # stations, eight bindings of them, was asked at every tick for nothing; carried fault 450)
     cap = _captain_asleep_or_below(world)
-    if cap is None:
-        return
+    if cap is None or _officer_held(world):
+        return  # an officer's holder has the duty himself (the brief says it)
     who = officer_words(world)
     place = str(people.effective_place(cap) or "")
     # the calls: the lines of the tick before, whole
@@ -654,9 +654,12 @@ def _unavailable(world: Any, people: Any, cap: Any) -> str:
             return "the captain ashore"
         return "the captain in the boat"
     if not _aboard_here(world, cap):
-        from freesail.world.movement import hull_name, hull_of
+        from freesail.world.movement import hull_name, hull_of, is_boat_hull
 
         other = hull_of(getattr(world, "world", None) or world, getattr(cap, "hull", None))
+        if other is not None and is_boat_hull(other):
+            # "the captain aboard the the San Pedro's boat" (the owner's tartane, 24 December)
+            return f"the captain in {hull_name(other)}"
         name = hull_name(other) if other is not None else "another ship"
         return f"the captain aboard the {name}"
     where = str(getattr(cap, "where", "") or "")

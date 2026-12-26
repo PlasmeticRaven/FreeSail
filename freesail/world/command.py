@@ -334,18 +334,14 @@ def _woken_at_her_anchor(root: Any, hull: Any, vessel: Any) -> None:
 
 def woken_at_her_anchor(root: Any, vessel: Any) -> None:
     """A sleeping hull woken for him, at his take-up or as he steps aboard her
-    (`movement`'s boarding): by the trunk's wake, and where her far body rode at an anchor
-    (her plan's leg, kept while she slept), laid at it whole (`laid_at_her_anchor`)."""
+    (`movement`'s boarding): by the one wake (`crews.promote`), which lays her at the anchor
+    her far body rode at (`laid_at_her_anchor`). It was laid here too, by a second road."""
     from freesail.world import crews
 
     crew = getattr(vessel, "crew", None)
     if crew is None or getattr(crew, "awake", True):
         return
-    plan = getattr(vessel, "plan", None) or []
-    rode = bool(plan) and plan[0][0] == "anchor"
     crews.promote(root, vessel)
-    if rode:
-        laid_at_her_anchor(vessel.crew)
 
 
 def laid_at_her_anchor(hull: Any) -> str | None:
@@ -575,6 +571,16 @@ def _metres(a: Any, b: Any) -> float:
     from freesail.world.geo import bearing_and_distance
 
     return float(bearing_and_distance(a, b)[1])
+
+
+def weighed_as_she_slept(hull: Any) -> None:
+    """A ship woken whose far body rides at no anchor: any of hers marked down was weighed while
+    she slept, a state (the officer's reader's must on the anchoring, 26 December 2026)."""
+    from freesail.ship.parts import AnchorState, ground_tackle
+
+    tackle = ground_tackle(hull.ship)
+    anchors = list(tackle.anchors) if tackle is not None else []
+    _weighed_out_of_reach([a for a in anchors if a.state is AnchorState.DOWN])
 
 
 def _weighed_out_of_reach(anchors: list[Any]) -> None:

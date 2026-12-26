@@ -6,16 +6,16 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 5 | 78 | 52 | 36 | 121 |  | 292 |
-| IN HAND | 33 | 3 |  | 1 | 1 | 2 | 40 |
+| OPEN | 14 | 80 | 52 | 36 | 126 |  | 308 |
+| IN HAND | 36 | 5 |  | 1 | 1 | 2 | 45 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 64 | 83 | 52 | 39 | 123 | 115 | 476 |
+| **All** | 76 | 87 | 52 | 39 | 128 | 115 | 497 |
 
-475 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 08:02 UTC, with 476 added.)
+495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.)
 
 **THE GATES PROPOSED ARE RULED (the lead, 26 December 2026, 05:21 UTC, in one sitting).** Of the 113 open faults that had no gate: 93 are placed as the drafter proposed; 18 are the lead's own placing (83, 103, 109, 114, 118, 250, 261, 263, 267, 272, 273, 276, 336, 337, 338, 378, 387, 423), the sixteen the drafter could not tell among them and two moved to gate 8c by the lead's word in 394 (378, 387); 2 wait for an answer from package 138's builder (21, 297). By gate, of those ruled: 8c 40; 8d 41; beside the gates 10; later 20. None into gate 8b. The counts above are made again from the rows after the ruling, and take in 451 (later) and 466 (added by the lead). A placing is where a fault will be taken up, not a promise that the gate waits for it: a gate is passed on its own conditions in `docs/dev/MilestonePlan.md`.
 
@@ -132,7 +132,7 @@
 | 93 | lookout lines carry her true place | MENDED: f46c7148, merged | the view's builder | none given |  | entry says |
 | 94 | above 22 knots, no order named | MENDED: 0e84ea76, merged | ships session | none given |  | git log |
 | 95 | standing order fires against a manoeuvre | OPEN | nobody (captains' pass) | later |  | inferred |
-| 96 | piloted ship stands on into shoals | OPEN: the road's part mended, bdfaed18, merged | nobody (captains' pass) | later |  | inferred |
+| 96 | piloted ship stands on into shoals | IN HAND: the chart session, the pilot going out by the road he comes in by (standard case 7; 24 of 45 aground on the trunk) | chart session | 8b |  | inferred |
 | 97 | land's height enters depth beside shore | OPEN | nobody | beside the gates | RULED as proposed | entry says |
 | 98 | chart's sources shown to no player | MENDED: 52c48e5c, merged | the view's builder | none given |  | entry says |
 | 99 | modern breakwaters shut Cartagena's harbour | OPEN: ruled to be opened, after Dartmouth | chart session | beside the gates |  | entry says |
@@ -203,7 +203,7 @@
 | 164 | one prompt holds every ship's captain | OPEN | package 138 | 8c | RULED as proposed | entry says |
 | 165 | person "in the boat" in cabin | OPEN | nobody (the world's orders) | 8c | RULED as proposed | entry says |
 | 166 | work-in-hand reading never changes | OPEN | package 139 | 8d | RULED as proposed | entry says |
-| 167 | officer cannot command his launch | IN HAND: d0947089 NOT YET by one must (the ships session, 26 December); a commit above it to come; not merged | package 151 | 8c |  | entry says |
+| 167 | officer cannot command his launch | IN HAND: d0947089 with 139ad663 and 5164012b (tip f9293e62), passed by both readers 26 December; to be joined with the trunk after stage 5; not merged | package 151 | 8c |  | entry says |
 | 168 | planner goes between two marks | MENDED: 834c1245, merged | package 134 | none given |  | entry says |
 | 169 | withdrawal waits behind a held call | MENDED: 4f2b537a, merged | package 148 | none given |  | git log |
 | 170 | one passage in five is refused | OPEN | package 134 (passage-finding) | later |  | entry says |
@@ -257,7 +257,7 @@
 | 218 | tartane astern told useless order | OPEN | ships session (engine) | later |  | entry says |
 | 219 | hands aloft tire at deck's rate | OPEN: its measure goes to the owner before it merges | ships session | later |  | entry says |
 | 220 | storm canvas set at anchor | OPEN | nobody (standing orders) | later |  | entry says |
-| 221 | prize in company cast away | IN HAND: bac12d8e named, not yet, one must | package 134 | 8b |  | plan's row |
+| 221 | prize in company cast away | IN HAND: its must mended in 854cb795, which is in stage 5 (by package 134's builder, 26 December 11:05; the row said "one must" till then) | package 134 | 8b |  | plan's row |
 | 222 | manned boat is never swamped | OPEN: answered by the owner, 23 December (form B); to be built | package 150, queued | later |  | entry says |
 | 223 | station's own save misses its checkpoint | MENDED: 2c508488, merged | package 138 | none given |  | git log |
 | 224 | checkpoints hold full machine paths | OPEN | package 138 | later |  | entry says |
@@ -508,11 +508,32 @@
 | 469 | word from the boat stands by checkpoint | OPEN | nobody | later |  | entry says (added by the lead, 26 December) |
 | 470 | start form's hint untrue of saves | OPEN | ships session | beside the gates |  | entry says (added by the lead, 26 December) |
 | 471 | unreadable consent record counts as none | OPEN | package 148, after 261 | 8b |  | entry says (added by the lead, 26 December) |
-| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089, not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 472 | boat's first second differs by the acts road | IN HAND: mended in d0947089 and 5164012b, passed by its reader 26 December; not merged | package 151 | 8c |  | entry says (added by the lead, 26 December) |
 | 473 | no water, bread or rest in a boat | OPEN | package 151, with its step 5 | 8c |  | entry says (added by the lead, 26 December) |
 | 474 | model captain's boat does not know her own ship by name | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |
 | 475 | `go ashore` in the boat: "the master does not leave the ship" | OPEN | package 151, a later step | 8c |  | entry says (added by the lead, 26 December) |
 | 476 | taken ship's model captain keeps the prize's captain's station | IN HAND: package 151's step 1, being built | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 477 | player seated as an officer in the launch parts in a replay | OPEN | nobody (package 151's ground) | later |  | entry says (added by the lead, 26 December) |
+| 478 | older checkpoint with a captain in the boat: nobody has her till `come aboard` | OPEN | package 151, or the release notes | later |  | entry says (added by the lead, 26 December) |
+| 479 | two seats of one model asked at once: the newest record decides | OPEN | nobody (the consent's ground) | later |  | entry says (added by the lead, 26 December) |
+| 480 | a parole answered before it is asked is not read, in silence | OPEN | package 151's ground | 8c |  | entry says (added by the lead, 26 December) |
+| 481 | the exit token read as a no while a model discusses it | OPEN | nobody (the consent's ground) | later |  | entry says (added by the lead, 26 December) |
+| 482 | a heave-to waits behind sail-setting and the bracing | OPEN: ruled, to be built with 147's wider mend | package 134 | 8b |  | entry says (added by the lead, 26 December) |
+| 483 | far cruiser chases his own prize, then is taken out of the sea | OPEN | package 134 | 8c |  | entry says (added by the lead, 26 December) |
+| 484 | `get_brief` asked again shows the question after the seat is gone | OPEN | nobody (the bridge's ground) | later |  | entry says (added by the lead, 26 December) |
+| 485 | `go to the tavern` walks a prisoner out of the agent's keeping | IN HAND: mended on package 151's line, not pushed | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 486 | landed prisoner still named and placed aboard the ship | OPEN | package 151's ground | later |  | entry says (added by the lead, 26 December) |
+| 487 | prize put out with her people aboard: they are lost, the prize master too | IN HAND: the guard ruled, being built in package 151's first hash | package 151 | 8c |  | entry says (added by the lead, 26 December) |
+| 488 | an order in the first five minutes is no hand to the captain, who takes the ship at 300 s | IN HAND: the ships session, after its anchoring piece | ships session | 8b |  | entry says (added by the lead, 26 December; standard case 20) |
+| 489 | struck ship beside him never taken by our own captain | OPEN | package 134 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 490 | prize crew of nobody sent, prize retaken | OPEN: with package 151's H3 | package 151 | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 491 | prize in company never comes into port; no order sends her in | OPEN | package 134 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 492 | captor never reaches port with her prize | OPEN | package 134 (asked); the refusal with package 151 | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 493 | a new game from the harbour throws away the unsaved one | OPEN: asked of package 148, the mend read out by 138's builder (reuse of *End the game*'s question) | package 148 (asked) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 494 | refusals name no right word; no `help` on the page | OPEN | package 151 (the boat's words); the page nobody yet | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 495 | wrong private-signal answer said only when the rules captain has the deck | OPEN | ships session | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 496 | player's own person goes below unordered at noon; nothing says so | OPEN: ruled, with 495's small hash | ships session | 8b | RULED by the lead | entry says (added by the lead, 26 December; standard-cases player B) |
+| 497 | colours struck with the player on deck: said to lie to, she sails on | IN HAND | ships session | 8b |  | entry says (added by the lead, 26 December; the ships session's own run) |
 
 ## List 1: open, with nobody
 

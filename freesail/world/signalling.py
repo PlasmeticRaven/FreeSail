@@ -453,8 +453,12 @@ def _perceive(cap: Any) -> Any:
 
 
 def _say(cap: Any, tick: int, text: str) -> None:
+    """What a captain says of a signal: in his ship's log; and of a far body, in her story, one
+    asleep among them. She has a crew, and it is her far brain that reads for her till she wakes,
+    who has no name to say it by: taken for one awake, she stopped the clock at the first signal
+    she was made (carried fault 437)."""
     vessel = getattr(cap, "vessel", None)
-    if vessel is not None and getattr(vessel, "crew", None) is None:
+    if vessel is not None and getattr(getattr(vessel, "crew", None), "shape", "far") == "far":
         _story(vessel, tick, text)
         return
     from freesail.world.captains import actor_for
