@@ -377,10 +377,11 @@ HAS = "each of them among this game's"
 BY_THE_LOG = "by the ship's log, whose first lines are to be the same"
 SAID = "how it stands now, which the orders, the logs, the replies and the journals say"
 NOT_THE_GAMES = "of what wrote it, or of how it is read, and nothing of the game"
+THE_CLIENTS = "of the client that sat there, which says it anew as it sits, and not the game's"
 SAVE_RULINGS = {
     **dict.fromkeys(("format", "seed", "scenario", "ship_ref", "end_tick"), SAME),
-    **dict.fromkeys(("standing_orders", "stations", "director", "crewed_settings"), SAME),
     **dict.fromkeys(("world_order_door", "world_order_door_from", "wakes_below_from"), SAME),
+    "crewed_settings": SAME,
     **dict.fromkeys(("followed_body", "first_ship_foundered", "id", "name"), SAME),
     **dict.fromkeys(("journal", "inputs", "world_orders", "his_moves"), BEGINS),
     **dict.fromkeys(("left_out", "leavings_kept", "ships_gone", "agent_journals"), BEGINS),
@@ -388,8 +389,10 @@ SAVE_RULINGS = {
     "agents": BEGINS,  # each by its own (`AGENT_RULINGS`)
     **dict.fromkeys(("hulls", "hull_logs"), BEGINS),  # each ship by these again
     **dict.fromkeys(("log_end", "log_marks", "log_ticks"), BY_THE_LOG),
-    # (the acts end with what each save writes anew of each station: `acts.saved`)
+    # (the acts end with what each save writes anew of each station: `acts.saved`; the other three
+    # may be changed by an order between two leavings in one second, the clock stopped)
     **dict.fromkeys(("station_acts", "player_in", "player_ship"), SAID),
+    **dict.fromkeys(("standing_orders", "stations", "director"), SAID),
     **dict.fromkeys(("engine", "build", "builds", "system"), NOT_THE_GAMES),
     **dict.fromkeys(("sail_salt", "replies_placed"), NOT_THE_GAMES),
 }
@@ -399,8 +402,9 @@ AGENT_RULINGS = {
     **dict.fromkeys(("stationed_tick", "stationed_after_orders", "stationed_seq"), SAME),
     **dict.fromkeys(("stationed_after_inputs", "made_after_inputs"), SAME),
     **dict.fromkeys(("station", "state", "state_words", "deck", "seatings", "door_seqs"), SAID),
-    **dict.fromkeys(("model_name", "door", "door_note", "last_sample_tick"), SAID),
-    **dict.fromkeys(("stand_by_ends_turn", "budget_tokens", "reserve_tokens", "acts"), SAID),
+    **dict.fromkeys(("model_name", "door", "last_sample_tick", "acts"), SAID),
+    **dict.fromkeys(("door_note", "stand_by_ends_turn"), THE_CLIENTS),
+    **dict.fromkeys(("budget_tokens", "reserve_tokens"), THE_CLIENTS),
 }
 
 
@@ -431,7 +435,7 @@ def _all_in(theirs: dict[str, Any], ours: dict[str, Any], world: World) -> bool:
 
 def _let_go(rulings: dict[str, str], key: str) -> bool:
     """Whether a thing's ruling asks nothing more of it; a `KeyError` for one that has none."""
-    return rulings[key] in (BY_THE_LOG, SAID, NOT_THE_GAMES)
+    return rulings[key] in (BY_THE_LOG, SAID, NOT_THE_GAMES, THE_CLIENTS)
 
 
 def _station_in(was: dict[str, Any], now: dict[str, Any]) -> bool:

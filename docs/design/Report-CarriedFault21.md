@@ -12,12 +12,15 @@
 
 | Ruling | What has it |
 |---|---|
-| The same in both | the save's format; the seed, the scenario, the ship, the tick; the standing orders, the stations bound, the director's brief and budget; the crewed budget it began with; how its world orders and its wakings are done, and the followed ship's body; when the first ship foundered; a ship's id and name |
+| The same in both | the save's format; the seed, the scenario, the ship, the tick; the crewed budget it began with; how its world orders and its wakings are done, and the followed ship's body; when the first ship foundered; a ship's id and name; of a station, when and where it was first seated, and by whom |
 | It grows with the game: the beginning of this game's | the journal, the inputs, the world orders, the player's own moves; what a load left out, the leavings kept, the ships gone; the stations' journals; each station's replies |
 | Each of them among this game's | the marks on the chart |
 | By the ship's log, whose first lines are to be the same | the log's end and its marks, of every ship in the save |
-| How it stands now, which the orders, logs, replies and journals say | the stations' acts (which end with what each save writes anew of each station); which ship the player is in; of a station, its state, its deck, its door and who holds it, its seatings and its budget |
+| How it stands now, which the orders, logs, replies and journals say | the standing orders, the stations bound, the director's brief and budget; the stations' acts (which end with what each save writes anew of each station); which ship the player is in; of a station, its state, its deck, its door and who holds it, its seatings |
+| The client's that sat there, which says it anew as it sits | the token budget and the handover's reserve, the note of its door, whether its stand-by ends its turn |
 | Not the game's | the version, the builds and the system that wrote it; the salt of the page's keys; whether each reply has its place |
+
+**Two of these were ruled on again** (the officer's reader on 0c9b3c4b). The standing orders, the stations bound and the director's brief were "the same in both", and an order given between two leavings, the clock stopped, changes them: one game made two files. What changed them is in the inputs, which are compared; so two games that differ by such an order are two files still. And the token budget is ruled the client's, on purpose: two games alike in everything but that number are one file, and the first's number goes. It is nothing of the game's: no order, reply or line comes of it that is not in the save itself, and a client gives its own whenever it takes the station.
 
 **What cannot be told is let be:** a file cut short, spoilt or not understood, whatever is wrong in it, since it is asked as a model leaves and nothing may be raised at it (the door's reader: a file with an endless count of lines, and one with an empty mark); a save from before a save kept the ends of its logs; or one of a later build with something new in it. The new save has the next name. The cost of being wrong that way is a second file, and of the other a lost game.
 
@@ -28,4 +31,4 @@
 - *A save the player names* (`save NAME`, `--save`) is written where they say, over what is there, as before. The browser's download is the browser's to name.
 - *In the middle of a second*, where a model leaves in its own turn, the name is settled as it leaves and the file is written when the second is whole. Another server writing to the same folder between the two is not guarded against.
 
-**Tests:** truth 7-1140, `tests/test_own_save_names.py`, sixteen. The same game at the same tick was tried besides with eleven pairs of stations, in one ship and in two, a standing order and a ship under orders among them: one file each time.
+**Tests:** truth 7-1140, `tests/test_own_save_names.py`, twenty-one. The same game at the same tick was tried besides with eleven pairs of stations, in one ship and in two, a standing order and a ship under orders among them: one file each time.
