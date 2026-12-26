@@ -823,9 +823,12 @@ def set_crewed(world: Any, raw: Any, where: str = "the flags") -> None:
     """The crewed budget a driver sets, from its flags or the harbour's settings, over the
     scenario's: an input of the game at its place, since how many ships are crewed is what they
     do (carried fault 264: it was in no save, and a game begun under another cap than the
-    machine's own was another game from its first minute when it was replayed)."""
-    chosen = crewed_settings_of(raw, where)
-    if chosen == (getattr(world, "crewed_settings", None) or {}):
+    machine's own was another game from its first minute when it was replayed). What is not said is
+    as it was: a save opened under a cap alone keeps the range, and the choice of its stationed
+    ships, that it was played under (carried fault 467)."""
+    was = dict(getattr(world, "crewed_settings", None) or {})
+    chosen = {**was, **crewed_settings_of(raw, where)}
+    if chosen == was:
         return
     give_crewed(world, {"tick": world.clock.tick, "crewed_settings": chosen})
 

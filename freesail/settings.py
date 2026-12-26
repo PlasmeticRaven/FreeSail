@@ -121,13 +121,18 @@ def codex_effort(value: Any, *, default: str = DEFAULT_CODEX_EFFORT) -> str:
     return word
 
 
+# Whether a ship with a station held aboard is kept at full detail however far off (carried fault
+# 443), as `world.crews.crewed_settings_of` reads a scenario's `crewed: {stationed: ...}`.
+CREWED_STATIONED = ("always", "by the cap")
+
 DEFAULTS: dict[str, Any] = {
     "server": {"host": "127.0.0.1", "port": 8000, "open_browser": True},
     "game": {
         "seat": "",  # '' the captain at the prompt; officer, master, lookout, director, ...
         "compression": 1.0,
         "pace": "rule",  # the pace rule; lockstep; free (free-running)
-        "crewed": {"cap": None, "range_nm": None},  # None: the build machine's
+        # None: the build machine's; '' as the scenario says (`CREWED_STATIONED`)
+        "crewed": {"cap": None, "range_nm": None, "stationed": ""},
     },
     "places": {
         "saves": "",  # '' the settings' own place, saves/
@@ -506,9 +511,15 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         game["crewed"] = {
             "cap": None if crewed.get("cap") in (None, "") else int(crewed["cap"]),
             "range_nm": None if crewed.get("range_nm") in (None, "") else float(crewed["range_nm"]),
+            "stationed": " ".join(str(crewed.get("stationed") or "").lower().split()),
         }
     except (TypeError, ValueError):
         raise SettingsError("The crewed budget's cap and range are numbers.") from None
+    if game["crewed"]["stationed"] not in ("", *CREWED_STATIONED):
+        raise SettingsError(
+            "A ship with a station held is kept at full detail 'always' or 'by the cap' "
+            f"(`game.crewed.stationed`), not '{crewed['stationed']}'."
+        )
     for door in out["doors"]:
         if door not in DOORS:
             raise SettingsError(f"There is no door '{door}'; the doors: {', '.join(DOORS)}.")
