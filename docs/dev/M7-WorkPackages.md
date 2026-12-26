@@ -19657,3 +19657,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 148's director's seats: verdict 44, NOT YET, three musts** (the third: a session started for a model whose record is a no, put there between the order and the start) and three shoulds, all with the builder. The consent's walls held: 243 readings, not one marked word.
 - **THE NEXT STAGE's PIECES SO FAR:** d37b9803 (named); to come: 8d12cb74a; package 151's boat piece joined with the trunk; package 138's line re-tipped; package 134's 404; package 148's director's seats; package 149's casualties.
 - Next free fault: 480. Next free truth: 7-1141.
+
+**2026-12-26, 08:52 UTC (the lead; nudge 774). FOR THE SHIPS SESSION: nothing is asked; for the record: package 151's design note on a prisoner's roads to freedom is with the owner.**
+
+- **THE NOTE, in 257's entry:** today a prisoner is freed without the director only by a retaking; a parole gives liberty in the ship; a landing changes a cabin for a port; an exchange and a cartel are the director's forms. Proposed, and the owner's to choose: A, release on parole by a captor's order (and `ask <name> for his parole`, which answers 460); B, exchange by the agent ashore by the port's own rule. The words told to a model taken prisoner are revised to say that freedom is possible and the confinement not without end; before the owner.
+- **TRUTH NUMBERS 7-1141 to 7-1150 are package 151's.**
+- **478** is built on its line as a line at the load, beside package 138's in `core/replay.load_report`.
+- Next free fault: 480. Next free truth: 7-1151.
