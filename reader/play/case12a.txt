@@ -1,0 +1,42 @@
+#! --scenario data/scenarios/prize-home.yaml 
+## nothing touched, an hour at a time, to 04:00
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 1800
+the prize
+the port
+what is in sight
+tick 1800
+the prize

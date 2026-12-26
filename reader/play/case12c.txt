@@ -1,0 +1,51 @@
+#! --scenario data/scenarios/prize-home.yaml --follow --seed 8
+## another seed
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 3600
+the prize
+tick 1800
+the prize
+the port
+what is in sight
+follow "Deux Frères"
+the ship
+the anchor
+the port
+the speed
+the sails
+the prisoners
+log 100000
+follow "the ship"
+tick 1800
+the prize
