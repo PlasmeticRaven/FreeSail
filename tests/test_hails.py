@@ -1054,7 +1054,7 @@ def _gone_visiting(w, v):
     def act(_last, _turns):
         if not sent:
             sent.append(1)
-            order = f"send the boat to the {w.ship.name} with the captain"
+            order = "send the boat to the frigate with the captain"
             return reply("", call("submit_order", text=order), call("stand_by", until="a glass"))
         return stand_by("a glass")
 
@@ -1128,7 +1128,7 @@ def test_a_visiting_captain_is_his_holders_in_every_boat_he_goes_in(ships):
         assert said.startswith("Refused, by the rule of reach: the captain of the Nancy is held")
 
     stage(visiting=False)  # on his own deck
-    order(f"send the boat to the {w.ship.name} with the captain")
+    order("send the boat to the frigate with the captain")
     until(lambda: man.where == "boat")
     stage(visiting=False)  # the boat out
     until(lambda: man.hull == w.own.id)
