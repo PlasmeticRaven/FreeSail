@@ -1191,7 +1191,7 @@ def with_no_captain_at_load(world: Any) -> list[str]:
     return out
 
 
-def _confined_from(seat: Any, hull: Any) -> bool:
+def confined_from(seat: Any, hull: Any) -> bool:
     """Whether a seat's man is confined a prisoner in the ship he commanded, and another has her."""
     holder = hull.stations.holder("captain") if getattr(hull, "stations", None) else None
     man = _seats_man(seat)
@@ -1238,7 +1238,7 @@ def with_a_captain_at_load(world: Any) -> list[str]:
         if post.name != CAPTAIN or cap is None:
             continue
         seated, stood_in = cap.seated, cap.stand_in
-        if _confined_from(h, hers):
+        if confined_from(h, hers):
             # her old captain, a prisoner in her: nobody's, as play marked her at her taking, unless
             # a model has her prize master's place, who is asked in turn
             if not seated or any(_has_post_of(o, hers) for _hull, o in harnesses_of(world)):

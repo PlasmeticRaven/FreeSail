@@ -208,6 +208,30 @@ def test_truth_7_1129_a_ship_we_take_is_opened_as_she_was_saved(ours, tmp_path):
     assert game.log.digest() == w.log.digest()
 
 
+PRISONER: dict[str, Callable[[Harness], Any]] = {
+    "silent": lambda h: h.world.run(2 * HOUR),
+    "paused": lambda h: h.pause("a test"),
+    "paused and let go on": lambda h: (h.pause("a test"), h.resume("a test")),
+    "seated again": _seated_again,
+}
+
+
+@pytest.mark.parametrize("does", PRISONER)
+def test_truth_7_1129_a_prisoners_station_does_not_mark_the_ship_he_had(does, tmp_path):
+    w, vessel, x = _brig_alongside()
+    h = _held_by(x, CAPTAIN, "her old captain")
+    w.world_order("person: Mr Ward comes aboard as officer of the watch")
+    ward = w.stations.holder("officer of the watch")
+    prizes.possess(w, w.vessels.find("Amazon"), vessel, by="a test", master=ward, said=False)
+    w.run(60)
+    assert _marks(x) == (False, False, False)
+    PRISONER[does](h)
+    w.run(60)
+    assert not h.agent.released and _marks(x) == (False, False, False)
+    _game, hers, words = _opened(w, tmp_path / "own.json")
+    assert _marks(hers) == (False, False, False) and not words
+
+
 def test_truth_7_1129_one_at_home_with_his_deck_is_not_touched(tmp_path):
     w, x, _h = _home_with_the_deck()
     assert _marks(x) == (True, False, False)
