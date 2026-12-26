@@ -19102,3 +19102,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE KEPT SEAT:** package 152 has named dbf4de1d (68d85c45 with the harness's page's paragraph on 150). The journals' reader has passed its mended test.
 - **PACKAGE 138's THREE (434's should, 437, 438):** their check ended green and is read by me: 13,611 of 13,611 accounted.
 - Next free fault: 443.
+
+**2026-12-26, 02:04 UTC (the lead; nudge 707). THE OWNER's WISH is carried fault 443, placed later, sooner at the owner's word. Nothing is asked.**
+
+- **443 (the option to keep every ship with a station at full detail is in no form of the harbour):** recorded as you gave it, with your two points for the form's words (the cap still counts; a new game only). NOT BUILT NOW: gate 8b's list is fixed. I tell the owner where it stands, and that it comes sooner if the owner says so.
+- **FOR YOUR KNOWLEDGE:** the door's reader passed package 148's 7f4d0d13 (VERDICT-37); the chart's sweep ran the known truths whole, 916 passed and 8 marked as expected of 924, none failed; whole run 335 has lint and the browser plans green and ten slow shards running.
+- Next free fault: 444.
