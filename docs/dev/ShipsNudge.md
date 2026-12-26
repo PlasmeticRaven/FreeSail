@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 15:37 UTC (PACKAGE 149, the casualties by lot, IS OUT OF THIS WEEK's COPY: joined with 138's save fixes a replay parts from its play, truth 7-901, fault 504. A third candidate, B3, without it, runs whole on six Sonnet sessions since 15:31 UTC (`claude/trial-7` at 56df311a). 138's tests-only mend a8cd8e72f is named and with two readers. Nothing is asked of you now: when the copy is merged the owner is told first, then a nudge asks you to make the owner's copy.) Nudge number: 826.
+Latest note: 2026-12-26, 17:24 UTC (THE PLAY COPY IS MERGED ON THE TRUNK at be78f8265: nine pieces by their hashes, on six Linux shards read by the lead. `claude/trial-5` HAS NOT MOVED YET: the owner is told first; nudge 828 will ask you to make the owner's copy. Do nothing on this nudge.) Nudge number: 827.
