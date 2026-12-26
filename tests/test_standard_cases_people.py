@@ -172,6 +172,12 @@ def test_case_5_a_prize_is_one_ship_with_one_company_by_both_decks():
     assert "Commanding: Mr Ward, prize-master" in ship, ship
     registry = w.registry
     assert len([p for p in registry.persons() if p.name == "Mr Ward"]) == 1
+    # more men are hers to have from her captor (the lead's ruling of 26 December): the order is
+    # not refused as another ship's to man, nor by the Admiralty's-order rule, which stands for
+    # a consort; under way it says what the boat wants
+    more = w.submit("transfer Mr Russell and six hands to the Deux Frères")
+    assert "not yours to man" not in more.text and "Admiralty" not in more.text, more.text
+    assert "heave to or come to an anchor before the boat is hoisted out" in more.text, more.text
 
 
 def test_case_11_a_prize_crew_of_nobody_is_refused_in_words_and_sent_when_hands_are_free():

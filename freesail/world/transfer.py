@@ -652,10 +652,25 @@ def _his_to_man(root: Any, hull: Any) -> bool:
     return bool(rec) and is_prize(vessel) and str(rec.get("master_home") or "") == players
 
 
+def _own_prize(giver: Any, receiver: Any) -> bool:
+    """Whether the receiver is a prize the giver took and has still."""
+    from freesail.world.prizes import is_prize, record_of
+
+    vessel = getattr(receiver, "vessel", None)
+    rec = record_of(vessel) if vessel is not None else None
+    return bool(rec) and is_prize(vessel) and str(rec.get("master_home") or "") == str(giver.id)
+
+
 def _company_his(giver: Any, receiver: Any) -> None:
     """A King's ship's company goes only to another King's ship, and by an order the
     director's form gives (FROM MEMORY: borne on her books, turned over by the Admiralty's
     order); merchant hands sign the new ship's articles."""
+    if _own_prize(giver, receiver):
+        # the lead's ruling of 26 December 2026 (package 151): a prize's crew is her captor's to
+        # man, which the taking does when it puts her prize master and his hands aboard; more
+        # hands or another officer sent to one's own prize is the same act later. The rule
+        # stands for a consort, a King's ship under her own captain
+        return
     if _service(giver) == "kings" and _service(receiver) != "kings":
         raise TransferError(
             f"The {_name(giver)}'s people are borne on the King's books; they are turned over to "
