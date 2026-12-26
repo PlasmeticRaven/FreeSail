@@ -184,8 +184,9 @@ def book_words(world: World) -> str:
 
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
-    §11): the same name the server offers a download under, in the working directory."""
-    return replay_mod.save_name(world)
+    §11): the same name the server offers a download under, in the working directory, or the next
+    free one where another game's save has it."""
+    return str(replay_mod.own_save_path(world, ""))
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
