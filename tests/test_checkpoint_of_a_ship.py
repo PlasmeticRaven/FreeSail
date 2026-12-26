@@ -35,14 +35,16 @@ def game() -> tuple[World, Any]:
     return w, x
 
 
-def _written_of(ship: Any, game: World, path: Path) -> Path:
+def _written_of(ship: Any, game: World, path: Path, bare: bool = False) -> Path:
     """As the older build wrote it: the game's own save, and beside it the ship by the checkpoint's
-    own writer, under a header that is hers."""
+    own writer, under a header that is hers; `bare`, from before a header had the save's digest."""
     replay.save_to_file(game, path)
     beside = replay.checkpoint_path(path)
     whole = gzip.open(beside).read()
     header = json.loads(whole[: whole.index(b"\n")])
     header |= {"seed": ship.seed, "digest": ship.log.digest()}
+    if bare:
+        del header["save"]
     with gzip.open(beside, "wb") as f:
         f.write(json.dumps(header).encode() + b"\n" + replay.checkpoint_bytes(ship))
     return path
@@ -94,6 +96,38 @@ def test_truth_7_1130_nor_one_that_is_another_saves(game, tmp_path):
     replay.checkpoint_path(path).replace(replay.checkpoint_path(later))
     _back, report = replay.load_report(later, ship_factory)
     assert report.how == "replay" and "is not this save's" in report.checkpoint
+
+
+@pytest.mark.parametrize("bare", [True, False], ids=["no digest of the save", "with its digest"])
+@pytest.mark.parametrize("followed", [None, "X"], ids=["ours followed", "the consort followed"])
+def test_truth_7_1130_nor_one_of_a_game_alike_but_for_the_consort(followed, bare, game, tmp_path):
+    """Two games from one save, a different order given aboard the X in each: as many orders at one
+    tick, and one log aboard us. Each file goes with its own save, and not with the other's."""
+    w, x = game
+    if followed:
+        w.follow(followed)
+    start = tmp_path / "start.json"
+    replay.save_to_file(w, start)
+    one, _report = replay.load_report(start, ship_factory)
+    two, _report = replay.load_report(start, ship_factory)
+    said = "fill away", "beat to quarters"
+    for g, order in zip((one, two), said, strict=True):
+        assert g.vessels.find("X").crew.submit(order).kind != "order.rejected"
+        g.run(5)
+        ship = g.vessels.find("X").crew
+        _written_of(ship, g, tmp_path / f"{order}.json", bare)
+    ours = [g.first_hull.log.digest() for g in (one, two)]
+    hers = [g.vessels.find("X").crew.log.digest() for g in (one, two)]
+    assert ours[0] == ours[1] and hers[0] != hers[1]
+    paths = [tmp_path / f"{order}.json" for order in said]
+    for path in paths:
+        _back, report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+    kept = [replay.checkpoint_path(p).read_bytes() for p in paths]
+    for path, other in zip(paths, reversed(kept), strict=True):
+        replay.checkpoint_path(path).write_bytes(other)
+        _back, report = replay.load_report(path, ship_factory)
+        assert report.how == "replay" and "is not this save's" in report.checkpoint
 
 
 @pytest.mark.parametrize("path", CHECKPOINTS, ids=lambda p: p.stem)

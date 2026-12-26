@@ -1,16 +1,16 @@
 # Hand-over: package 138, from the first builder's session to a fresh one
 
-25 December 2026. The lead checks it before the first session stops. It is true of the commit ffecc705.
+25 December 2026. The lead checks it before the first session stops. It is true of the commit f6ec3c87f.
 
 Read first: `Brief-Package138.md` (this folder), then the reports named here. The register of faults is `docs/dev/CarriedForward-M7.md` (the lead's: do not edit it), and the trunk's copy is newer than this branch's. Read on the trunk too `docs/dev/MilestonePlan.md`, which says what is built now and what waits for a later gate.
 
 ## 1. Where the work stands
 
-- **The branch** is `claude/pkg-138`. **Four commits are named, each one above the last:** **ffecc705** (carried fault 434, a checkpoint written of a ship is read), **09a4e0fe** (433, a captain seated again in an older checkpoint), **7deb8803** (425, a ship with nobody to command her in one), and **f7c1300f** rides the third stage: this package's line with the ships session's joined line and the trunk of the second combined stage in it (29c4e423, over 7e5ae56e). This package's own last tip, 289d1f9c, is in it, and the two classes ruled on (cd548447).
+- **The branch** is `claude/pkg-138`. **Seven commits are named, each one above the last:** **f6ec3c87f** (carried fault 438, two things gained since October), **35fbdc7ec** (437, a signal made to a ship asleep), **d2e75909d** (434's should, a consort's checkpoint held to every ship's log), **ffecc705** (434, a checkpoint written of a ship is read), **09a4e0fe** (433, a captain seated again in an older checkpoint), **7deb8803** (425, a ship with nobody to command her in one), and **f7c1300f** rides the third stage: this package's line with the ships session's joined line and the trunk of the second combined stage in it (29c4e423, over 7e5ae56e). This package's own last tip, 289d1f9c, is in it, and the two classes ruled on (cd548447).
 - **The branch's head is not the tip.** The head is a merge that takes the branch on to the tip, and its message says which hash is named. Its files are the tip's to the byte, but for this page. The lead merges the named hash and never the head.
 - **How a new tip goes up:** build it on a local branch from the last tip. When its gate is through, in the main checkout: `git merge --no-ff <tip>`, with the hash in the message; `git diff --stat <tip> HEAD` shows this page and nothing else; push. Look at it before the push and not after: where something was kept by a merge that changes no file (`-s ours`), git takes its files as dealt with, and a tip built above it merges without them. The head is then set to the tip's files by hand: `git read-tree -u --reset <tip>`, this page put back, and a commit that says so.
 - **Why the merges are there:** beneath the head they keep two held pieces to be had by their hashes, 4133b492b (carried fault 297) and 64063e9be (carried fault 271), each with the older line it was built on. Neither is in the tree, and neither is to be merged: they are to be built again or picked.
-- **What is awaited:** the lead's third combined stage was cut on 25 December at 22:23 UTC with 7deb8803 in it (`claude/trial-7` at 44ea76e5; whole run 51856956949). 09a4e0fe and ffecc705 are at their readers and ride the stage after it; the ships session tries the second on the owner's own checkpoints, read only. No play copy is laid for the owner before both are merged. Fifteen older checkpoints of the owner's are still read by no build, and are for a later ruling: twelve name `CrewView`, which the loader's list has not, and three want `_own`; nobody has looked into one.
+- **What is awaited:** the lead's third combined stage was cut on 25 December at 22:23 UTC with 7deb8803 in it (`claude/trial-7` at 44ea76e5; whole run 51856956949). The commits above it ride the stage after. 09a4e0fe is not passed: it goes only with the ships session's commit for carried fault 439 (f6bc02c73) and one of this package's above that, on the local branch `pkg-138-439`, by which every held station is told of again as a checkpoint is opened (`movement.with_a_captain_at_load`). No play copy is laid for the owner before 433, 434, 437 and 438 are merged. Fifteen older checkpoints of the owner's are still read by no build, and are for a later ruling: twelve name `CrewView`, which the loader's list has not, and three want `_own`; nobody has looked into one.
 - **What the line carries:** carried faults 252, 264, 300, 302, 329, 342, 345 and 307. Each has its `docs/design/Report-CarriedFault<number>.md`, but 300 and 342, which are told in their neighbours' and in their commits.
 
 ## 2. The rules in force
@@ -32,7 +32,7 @@ Read first: `Brief-Package138.md` (this folder), then the reports named here. Th
 - They/them for the owner and any reader; a ship is "she". The loader's words are plain; what is served in play is in period words.
 - In a test: the rule under test is not checked by the function that chose the answer; no wall clock, sleep or unbounded loop. The slow mark goes only in `tests/conftest.py`, past 5 s on four loaded cores.
 - The commit that is named carries no `[skip ci]` in its message; every other push has it, in the message of its last commit (the lead, 25 December, 13:19).
-- Fault numbers are the lead's to give. Truths 7-997, 7-998 and 7-999 are this package's, and 7-1127 to 7-1130. A new truth is given a new number by the lead.
+- Fault numbers are the lead's to give. Truths 7-997, 7-998 and 7-999 are this package's, and 7-1127 to 7-1132. A new truth is given a new number by the lead.
 
 ## 3. Open faults, and what was tried
 

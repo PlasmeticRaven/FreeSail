@@ -1467,7 +1467,9 @@ def read_checkpoint(path: str | Path) -> tuple[dict[str, Any], World]:
 def _header_of_the_game(header: dict[str, Any], game: World, ship: Any) -> dict[str, Any]:
     """The header of a checkpoint written of a ship (`_Unpickler`) says her seed, her orders and
     her log's digest. The file is held to those first, as any is to its own; and then it is said of
-    the game, for the load to hold it to the save beside it, which was the game's."""
+    the game, with the log of each ship in it, for the load to hold it to the save beside it, which
+    was the game's: two games alike but for what was done aboard a consort were taken one for the
+    other (the officer's reader on ffecc705)."""
     hers = (int(header.get("seed", -1)), header.get("digest"))
     if hers != (int(ship.seed), ship.log.digest()):
         raise ValueError("it was written of a ship, and what it holds of her is not what it says")
@@ -1478,6 +1480,7 @@ def _header_of_the_game(header: dict[str, Any], game: World, ship: Any) -> dict[
         "journal_len": journal_len,
         "inputs_len": inputs_len,
         "digest": game.log.digest(),
+        "ships": {str(hid): hull.log.digest() for hid, hull in game.hulls.items()},
     }
 
 
@@ -1592,7 +1595,7 @@ def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
     """Whether a checkpoint's header belongs to a save's data: by the digest of the whole
     save, where the header has it. One of before has not, and was always written with its save
     by one build: the two bear one stamp, and the log of one ship of the save's, the one
-    followed, was the checkpoint's."""
+    followed, was the checkpoint's. Of one written of a ship, every ship's was, by her id."""
     if header.get("save"):
         if header["save"] != save_digest(data):
             return False
@@ -1604,6 +1607,11 @@ def matches(header: dict[str, Any], data: dict[str, Any]) -> bool:
         logs = {e.get("digest") for e in ends if isinstance(e, dict)}
         if logs and header.get("digest") not in logs:
             return False
+        held = header.get("ships")
+        for ship in ships[1:] if held is not None else ():
+            end = ship.get("log_end")
+            if isinstance(end, dict) and held.get(str(ship.get("id"))) != end.get("digest"):
+                return False
     return _counts_match(header, data)
 
 
