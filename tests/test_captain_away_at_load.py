@@ -151,6 +151,33 @@ def test_truth_7_1129_an_older_games_marks_are_plays(scene, older, said, tmp_pat
     assert _marks(hers) == play and not words
 
 
+@pytest.mark.parametrize("stood_in", [False, True], ids=["nobody commanded her", "he stood in"])
+def test_truth_7_1129_a_prizes_old_captain_our_prisoner_does_not_hold_her(stood_in, tmp_path):
+    """Her prize master is a rules' officer of ours, and her old captain, a model's, is aboard us:
+    an older build kept her marked as his. Her rules' captain commands her as she is opened, and
+    the load says so (it said that he stood aside)."""
+    w, _vessel, x = _brig_alongside()
+    h = _held_by(x, CAPTAIN, "her old captain")
+    him = _him(w, h)
+    w.world_order("person: Mr Ward comes aboard as officer of the watch")
+    prizes._put_master(w, w.stations.holder("officer of the watch"), w.own, x, {})
+    movement.put_aboard(w, him, w.own)
+    w.run(60)
+    assert h.visiting and x.stations.holder(CAPTAIN).name == "Mr Ward"
+    assert _marks(x) == (False, False, False)
+    _game, _hers, words = _opened(w, tmp_path / "own.json")
+    assert not words
+    x.captain.seated, x.captain.stand_in = True, stood_in
+    game, hers, words = _opened(w, tmp_path / "older.json")
+    alone = "" if stood_in else ", and nobody commanded her"
+    assert words == [
+        "The X's captain's station was marked by an older build as held by one who has it no "
+        f"longer{alone}. The rules-based captain has her."
+    ]
+    assert _marks(hers) == (False, False, False) and hers.captain.active
+    assert hers.log.digest() == x.log.digest() and game.log.digest() == w.log.digest()
+
+
 def test_truth_7_1129_one_at_home_with_his_deck_is_not_touched(tmp_path):
     w, x, _h = _home_with_the_deck()
     assert _marks(x) == (True, False, False)

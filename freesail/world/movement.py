@@ -1198,7 +1198,8 @@ def with_a_captain_at_load(world: Any) -> list[str]:
     till the first order he traded with that captain's purse; or he was marked as held while that
     captain was away aboard another ship, and nobody commanded her. Every station held is told of
     again here as play tells him of it (`Harness._sync_captain`), and the load says so where that
-    moved his marks: in a game of this build's it moves none. Her log has no line of it.
+    moved his marks: in a game of this build's it moves none. Her log has no line of it. One who
+    has the station no longer, a prize's old captain who is our prisoner, is not taken to hold her.
 
     The marks are the same where the station was let go and he rightly commands her: it is asked of
     the seats, as above, so that the two never speak of one ship. The player's own seat never marks
@@ -1218,6 +1219,15 @@ def with_a_captain_at_load(world: Any) -> list[str]:
         seated, stood_in = cap.seated, cap.stand_in
         h._sync_captain()
         if (cap.seated, cap.stand_in) == (seated, stood_in) or (seated and not cap.active):
+            continue
+        if not cap.seated:
+            # he has not her station, though it was his: a prize's old captain, our prisoner
+            alone = "" if stood_in else ", and nobody commanded her"
+            has = " The rules-based captain has her." if cap.active else ""
+            out.append(
+                f"The {hull_name(hers)}'s captain's station was marked by an older build as held "
+                f"by one who has it no longer{alone}.{has}"
+            )
             continue
         said = f"The {hull_name(hers)}'s captain's station is held, and an older build left it "
         if not cap.active:
