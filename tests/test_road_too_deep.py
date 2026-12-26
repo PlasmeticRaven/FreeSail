@@ -642,6 +642,54 @@ def test_fault_374_refused_where_his_chart_gives_ground_he_goes_by_the_lead():
     assert _never_falsely_at_anchor(minutes)
 
 
+def test_fault_374_a_cast_come_up_before_the_refusal_tells_him_no_ground_after_it():
+    """The lead gave him thirty fathoms and he ordered his anchor; the forecastle, a cable and
+    more farther on by its own lead, refused it. What he was told last he goes by."""
+    captain, _, p = _over_the_deep_off_the_anchorage()
+    w = captain.world
+    del captain.give  # the order really given
+    charted = replace(p, chart_fathoms=60.0)
+    _cast(w, 30.0)
+    assert captain._no_ground(charted) is None
+    assert not captain._to_anchor("at the anchorage", charted)
+    assert captain._no_ground(charted) == _no_anchoring(w).replace("here", "here by the chart")
+
+
+def _hove_to_off_the_anchorage(**changes):
+    """And hove to there already, with ten minutes of his glass to run."""
+    captain, given, p = _over_the_deep_off_the_anchorage()
+    captain.world.navigation.last_cast = None
+    captain._business["lies_to_till"] = p.tick + 600
+    captain._distance_by_account = lambda leg: 1.0 + leg.reached_nm
+    return captain, given, replace(p, manoeuvre="hove to", **changes)
+
+
+def test_fault_374_hove_to_with_his_chart_proved_wrong_he_sounds_for_ground():
+    captain, given, p = _hove_to_off_the_anchorage()
+    captain._passage(p, [], set())
+    assert given == []  # by his chart alone he waits his glass out
+    captain._business["refused_for_the_ground"] = _no_anchoring(captain.world)
+    captain._passage(p, [], set())
+    assert given == [("heave the deep-sea lead", "to find ground for the anchor")]
+
+
+def test_fault_374_hove_to_over_ground_with_the_wind_foul_for_the_way_in_he_lies_short():
+    captain, given, p = _hove_to_off_the_anchorage(chart_fathoms=12.0)
+    captain._leg_serves, short = lambda *_: False, []
+    captain._lie_short = lambda why, p: short.append(why)
+    captain._passage(p, [], set())
+    assert len(short) == 1 and given == [] and "lies_to_till" not in captain._business
+
+
+def test_fault_374_driven_off_the_road_with_the_wind_foul_beyond_it_he_makes_for_it_again():
+    captain, given, p = _hove_to_off_the_anchorage()
+    captain._leg_serves = lambda *_: False
+    captain.legs.insert(captain.leg_i, replace(captain.legs[captain.leg_i], kind="road"))
+    road, captain.leg_i = captain.leg_i, captain.leg_i + 1
+    captain._passage(replace(p, tick=p.tick + 600), [], set())
+    assert given == [("fill away", "to look again")] and captain.leg_i == road
+
+
 def test_fault_374_what_the_forecastle_tells_him_he_lays_his_chart_right_by():
     """Refused, he was told the depth: from there he has the chart so much deeper, or shoaler,
     till an observation puts his account right."""
