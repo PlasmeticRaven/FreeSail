@@ -4803,3 +4803,14 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - $S/wtA = trunk + be8a66fb1 (for B prep; guards passed 16).
 - Check-in armed 13:45 (trig_01CNR2Ko4p6WFJRAVuisSb9R).
 - Disk: filled 13:18; removed 10 old worktrees; 7.9G free. More removable: wtSleep*, wtPrize*, wtComb1*, wt35x/36x, wtHails3, wtNotes, wtprov, wtStage5b.
+
+## 26 Dec 13:43 UTC state (lead): THE PLAN IS NOW SIMPLE
+- Last nudge 819 (4511b46cf). Next fault 500. Next truth 7-1151. FaultIndex 499 rows (OPEN 309, IN HAND 46).
+- CANDIDATE A (trial-7 bec1536c) SUPERSEDED: its six sessions stopped + archived 13:36 (f992f964b had a red pin).
+- FALLBACK = A2: claude/trial-8 @ a4aed6468ca7bef04482bf0e67d37ab9040322cb (my join 2c823ac6f in $S/wtA0): trunk(stage 5) + d7944c93 (heights+313; places under) + 90a3c8543 (138 saves) + b99d9011 (404) + 68ce90376 (149, pin put right) + d37b9803. Lint + 16 guards ok. SIX SONNET SESSIONS since 13:36: shard0 session_01XooV4ABaNnkwCJhqYSvXqd, 1 session_01XooV4BXt3Bf3HLm9WTGpMe, 2 session_01XooV498wbZvvTg9PBMsib2, 3 session_01XooV48Z1vBdWRESdbiiQpo, 4 session_01XooV4B1gMDiZZa4emAcFZM, 5 session_01XooV49HSpYeQYQFizbCBfs; branches claude/shard-candA2-N. Due ~14:45-15:35.
+- A2 needs before MERGE: player B on 149's moved figure 20->27 (by 14:15); officer's reader on 404's three re-laid tests (by 14:15). Heights: view's reader PASS (verdict 40); 138 all read.
+- To merge A2 on trunk: by hashes in order d7944c93, 90a3c8543, b99d9011, 68ce90376, d37b9803 (tuning notes keep both); verify non-docs tree = 2c823ac6f.
+- CANDIDATE B at 14:45 (ONE candidate): A2 + d932eee0 (ships' anchoring; passed) + 94064437 (151 H1 = J1 + test commit; door's reader by 14:30) + 6a4789cfd (148; door's reader by 14:30) + default view (view's builder, above d7944c93, ~13:50; view's reader by 14:30) + Windows cmd (152: one-line mend above b231eefe by 14:00; chart's reader on sight). PRE-BUILT in $S/wtB (c20ff99ec = A2 + d932eee0 + 94064437 + 6a4789cfd; lint ok; 16 guards ok). Scratch branch for B: claude/trial-9. TAG candB. Instructions page lead-backup/shard-runner.md on trial-6.
+- OUT THIS WEEK: ships' 488/495/496/497 line (72893c15; officer's VERDICT 47: captor never takes in 2 timings; P a83c1d985 kept for next week), H3 (player A 3 musts), guard 374 (play reader + player B), 492, chart case 7, 138's 7424365bc/94a21b1d3 (withdrawn; fault 498).
+- FOR THE OWNER WITH THE COPY: chart's Falmouth advice; older-save lookout edge; 151's "what a station is told of where people are has changed, to the truer"; 498 as-on-trunk + one untrue sentence; Windows not run before merge (rule 11); Python-of-its-own question; things that wait.
+- After merge: tell owner BEFORE pushing trunk tip to claude/trial-5 (138's saves are in A2 and B).
