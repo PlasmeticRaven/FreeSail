@@ -737,6 +737,14 @@ def _asleep(h: Any) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def named_now(station: str) -> str:
+    """A station's name, or its actor's words, as this build names it. A station gone down into a
+    ship's boat was named with the boat's own article doubled, "captain, of the nancy, aboard the
+    the nancy's jolly boat" (carried fault 167), and a save holds what it did there under that
+    name: it is the same station, and its acts are given to it."""
+    return station.replace(", aboard the the ", ", aboard the ")
+
+
 def give(
     world: Any,
     entry: dict[str, Any],
@@ -749,7 +757,7 @@ def give(
     older save's notes, and `at`, the act's place among its acts (`core.note_books`)."""
     from freesail.core.left_out import manned_anew, passed_over
 
-    station = str(entry.get("station") or "")
+    station = named_now(str(entry.get("station") or ""))
     if "seated" in entry:
         manned_anew(world, str(entry.get("ship") or ""))
     if passed_over(world, str(entry.get("ship") or ""), int(entry.get("tick") or 0), act=at):
@@ -787,7 +795,8 @@ def give(
         return
     if "order" in entry:
         d = entry["order"]
-        e = world.submit(d["order"], actor=d["actor"], said=d.get("said"), routine=d.get("routine"))
+        actor = named_now(str(d["actor"]))
+        e = world.submit(d["order"], actor=actor, said=d.get("said"), routine=d.get("routine"))
         _given_order(world, entry, station, e)
         return
     if "note" in entry:

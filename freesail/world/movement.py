@@ -213,6 +213,9 @@ def person_of_actor(world: Any, actor: str | None) -> Any:
         landed = players_person_in_no_ship(world)
         if landed is not None:
             return landed
+        in_her = players_person_in_his_boat(world)
+        if in_her is not None:
+            return in_her
         try:
             return people.captain
         except IndexError:
@@ -243,6 +246,26 @@ def players_person_in_no_ship(world: Any) -> Any:
         return None
     person = knowledge.players_person(world)
     if person is None or person.aboard or str(getattr(person, "home", "") or "") == own_hull(world):
+        return None
+    return person
+
+
+def players_person_in_his_boat(world: Any) -> Any:
+    """The player's person at the prompt of the boat he is in (carried fault 167): his words there
+    were taken as her coxswain's, her own company's first man, so that `come aboard` answered "You
+    are aboard already, on the quarterdeck" and `go below` sent "the captain" to a cabin in a
+    launch. None for a hull that is no boat, a boat he is not in, and a player seated (his seat
+    goes with him and names him)."""
+    from freesail.world import knowledge
+    from freesail.world.hearing import own_hull
+
+    if not getattr(world, "is_followed", True) or knowledge._seat(world) is not None:
+        return None
+    here = hull_of(world, own_hull(world))
+    if here is None or not is_boat_hull(here):
+        return None
+    person = knowledge.players_person(world)
+    if person is None or str(getattr(person, "hull", "") or "") != str(here.id):
         return None
     return person
 
@@ -397,7 +420,7 @@ def _visitor_words(world: Any, here: Any, home_id: str) -> str:
     home = hull_of(world, home_id)
     own = f"the {hull_name(home)}" if home is not None else "your own ship"
     return (
-        f"You are a visitor aboard the {hull_name(here)}, and a visitor gives no order of her "
+        f"You are a visitor aboard the {bare_name(here)}, and a visitor gives no order of her "
         f"deck: ask {_her_captain(here)} for it ('tell the captain ...'). To {own} you may hail, "
         "make a signal or send a letter; 'go to the boat' takes you off in your own boat where she "
         "lies alongside, 'come aboard' sends hers for you."
@@ -935,6 +958,14 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
             f"You are a prisoner, confined to {where}; the ship is not yours to walk about."
             f"{given} You may speak ('say to the captain: ...')."
         )
+    in_boat = hull_of(world, getattr(person, "hull", None))
+    if in_boat is not None and is_boat_hull(in_boat):
+        # a boat has no cabin, no tops and no other deck (carried fault 167: `go below` in a
+        # launch answered "The captain went below to his cabin")
+        raise OrderError(
+            f"You are in {hull_name(in_boat)}: there is nowhere in her to go. "
+            f"{_home_from_the_boat(world, in_boat, person)}"
+        )
     if person.occupied and person.task != WRITING:
         raise OrderError(f"You are at the {person.task}; it is not left for a walk about the ship.")
     if person.occupied and person.task == WRITING:
@@ -1093,6 +1124,9 @@ def by_waterman(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
 def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     """`come aboard`: the boat sent for him from the ship lying at his port."""
     ports = getattr(world, "dealings", None)
+    in_boat = hull_of(world, getattr(person, "hull", None)) if person.aboard else None
+    if in_boat is not None and is_boat_hull(in_boat):
+        return _home_in_the_boat(world, in_boat, person)
     if person.aboard:
         home_id = str(getattr(person, "home", "") or "")
         if home_id and str(getattr(person, "hull", "") or "") != home_id:
@@ -1131,6 +1165,47 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     if why is not None:
         raise why
     return ports.fetch_person(person)
+
+
+def has_her(world: Any, boat: Any, person: Any) -> bool:
+    """Whether a man in a manned boat has her: the one `settle_boat` wrote, and, where nobody
+    is written (a boat manned in an older build's checkpoint), any man of her ship's."""
+    who = boat_commander(world, boat)
+    return (
+        who == str(getattr(person, "name", "") or "") if who else _of_her_ship(world, boat, person)
+    )
+
+
+def _home_from_the_boat(world: Any, boat: Any, person: Any) -> str:
+    """The word that takes a man in a manned boat home, for a refusal that must name it."""
+    from freesail.world.boats import ship_of
+
+    ship = ship_of(_game(world), boat)
+    if has_her(world, boat, person):
+        return f"'come aboard' takes you back to the {bare_name(ship)}."
+    who = boat_commander(world, boat) or "her coxswain"
+    return (
+        f"She is {who}'s to command: ask him to put you aboard your ship ('say ...'); from a "
+        "ship's deck 'come aboard' takes you home."
+    )
+
+
+def _home_in_the_boat(world: Any, boat: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
+    """`come aboard` from a manned boat (carried fault 167; the standard's fourth point: a station
+    always has a word that brings it home). It answered "She carries no boat: the ship's file lists
+    none", the boat's own file being asked for a boat. For the man who commands his own ship's
+    boat it is `come alongside`: she pulls for her ship and he is aboard her again. For a man
+    carried in a boat another commands it is refused in words that say whose she is."""
+    from freesail.world import boats
+
+    if not has_her(world, boat, person):
+        raise OrderError(
+            f"You are in {hull_name(boat)}. {_home_from_the_boat(world, boat, person)}"
+        )
+    if not _of_her_ship(world, boat, person):
+        raise OrderError(f"You are in {hull_name(boat)}, and she is not your own ship's boat.")
+    text = boats.come_alongside(_game(world), boat, "")
+    return "boat.alongside", text, {"boat": str(boat.id), "people": [person.id]}
 
 
 def in_no_boat_at_load(world: Any) -> list[str]:
@@ -1208,6 +1283,12 @@ def hull_name(hull: Any) -> str:
     return str(getattr(getattr(hull, "ship", None), "name", "") or getattr(hull, "id", "") or "")
 
 
+def bare_name(hull: Any) -> str:
+    """A hull's name to be said after "the": a boat's carries its own article ("the Nancy's jolly
+    boat"), and "aboard the the Nancy's jolly boat" was served for it (carried fault 167)."""
+    return hull_name(hull).removeprefix("the ")
+
+
 def is_boat_hull(hull: Any) -> bool:
     """Whether a hull is a ship's boat manned as a hull (package 82, item 4): her file has oars."""
     ship = getattr(hull, "ship", None)
@@ -1275,6 +1356,8 @@ def visitor_words(station: Any, home: Any, host: Any) -> str:
     words = station_name(str(getattr(station, "name", station) or ""))
     of = hull_name(home) if not isinstance(home, str) else home
     at = hull_name(host) if not isinstance(host, str) else host
+    # a boat's name has its own article ("aboard the the nancy's jolly boat", carried fault 167)
+    at = at[4:] if at.lower().startswith("the ") else at
     return f"{words}, of the {of}, aboard the {at}"
 
 
@@ -1372,7 +1455,8 @@ def visitor_where(hull: Any, station: Any) -> str:
     no visitor's. Read from the world at each brief, so the names are those of the moment."""
     from freesail.agents.agent import VISITOR_DOMAIN
 
-    if getattr(station, "domain", None) != VISITOR_DOMAIN:
+    commands = commands_her_boat(station)
+    if getattr(station, "domain", None) != VISITOR_DOMAIN and not commands:
         return ""
     try:
         person = hull.stations.holder(station.name)
@@ -1384,7 +1468,142 @@ def visitor_where(hull: Any, station: Any) -> str:
     home = hull_of(world, getattr(person, "home", ""))
     role = str(getattr(person, "role", "") or "a person")
     of = hull_name(home) if home is not None else "his own ship"
+    if is_boat_hull(hull):
+        # in a boat (carried fault 167): hers to command, or whose she is to command
+        return f"{role} of the {of}, {in_the_boat_words(world, hull, person, commands)}"
     return f"{role} of the {of}, aboard the {hull_name(hull)} as a visitor"
+
+
+def in_the_boat_words(world: Any, boat: Any, person: Any, commands: bool) -> str:
+    """Where a man in a manned boat is and whose she is to command, for the lines that tell him
+    (carried fault 167): "in the Nancy's jolly boat, in command of her"; "in the Nancy's jolly
+    boat, which Mr Bradley commands"; "in the Nancy's jolly boat, in her coxswain's charge"."""
+    if commands:
+        return f"in {hull_name(boat)}, in command of her"
+    who = boat_commander(world, boat)
+    if who and who != str(getattr(person, "name", "") or ""):
+        return f"in {hull_name(boat)}, which {who} commands"
+    return f"in {hull_name(boat)}, in her coxswain's charge"
+
+
+def boat_commander(world: Any, boat: Any) -> str:
+    """The name of the man who commands a manned boat (`BoatState.commander`, written by
+    `settle_boat`), "" where nobody of her ship's who gives orders is in her."""
+    from freesail.world.boats import ship_of
+
+    ship = ship_of(_game(world), boat)
+    state = getattr(getattr(ship, "dealings", None), "boat", None)
+    if state is None or str(getattr(state, "hull", "") or "") != str(getattr(boat, "id", "")):
+        return ""
+    return str(getattr(state, "commander", "") or "")
+
+
+def _game(world: Any) -> Any:
+    """The one World behind a hull's façade (`hulls` and `registry` are the World's)."""
+    from freesail.world.hulls import Hull
+
+    root = world
+    while isinstance(root, Hull):
+        root = root.world
+    return root
+
+
+def commands_her_boat(station: Any) -> bool:
+    """Whether a station is that of one who commands his own ship's boat (`agent.BOAT_DOMAIN`)."""
+    from freesail.agents.agent import BOAT_DOMAIN
+
+    return getattr(station, "domain", None) == BOAT_DOMAIN
+
+
+def commanding_station(hull: Any, person: Any, policy: Any = None, home_station: Any = None) -> Any:
+    """The station of one who commands his own ship's boat (carried fault 167; the design's §2:
+    "in his own ship's boat he is her commander"): bound and named as a visitor's is, so that the
+    binding, the unbinding, the save and the replay are the visitor's own roads, and with the
+    boat's whole surface (`agent.BOAT_DOMAIN`) where a visitor has a passenger's reach."""
+    import dataclasses
+
+    from freesail.agents.agent import BOAT_DOMAIN, PERSON_WORDS
+
+    station = visiting_station(hull, person, policy, home_station)
+    brief = BOAT_BRIEF.format(person=PERSON_WORDS)
+    return dataclasses.replace(station, brief=brief, domain=BOAT_DOMAIN)
+
+
+def _of_her_ship(world: Any, boat: Any, person: Any) -> bool:
+    """Whether a man is of the company of the ship a manned boat belongs to."""
+    from freesail.world.boats import ship_of
+
+    ship = ship_of(_game(world), boat)
+    return ship is not None and str(getattr(person, "home", "") or "") == str(ship.id)
+
+
+def settle_boat(world: Any, boat: Any) -> None:
+    """WHO COMMANDS A MANNED BOAT, settled each time anybody goes into her or leaves her (carried
+    fault 167). Of the men of her own ship in her who give orders (one a model or the player holds
+    at a station, and the player's own person at the prompt), the senior by their ship's muster has
+    her: his station in her is her commander's (`commanding_station`). Every other held station in
+    her, a junior of her ship or a man of another, is carried: a visitor's, told whose she is.
+    Written in her ship's `BoatState.commander`, and said in the boat's log when it changes."""
+    from freesail.core.events import Severity
+    from freesail.world import knowledge
+    from freesail.world.boats import ship_of
+
+    game = _game(world)
+    ship = ship_of(game, boat)
+    registry = getattr(game, "registry", None)
+    if ship is None or registry is None or str(boat.id) not in (getattr(game, "hulls", None) or {}):
+        return
+    inside = [p for p in registry.aboard(str(boat.id)) if not getattr(p, "dead", False)]
+    seats = {}
+    for p in inside:
+        held = harness_of(game, p) or seat_of_person(game, p)
+        if held is not None and held[0] is boat:
+            seats[id(p)] = held[1]
+    try:
+        player = knowledge.the_player(game)
+    except Exception:  # noqa: BLE001  (a world whose people cannot be read)
+        player = None
+    company = list(registry.company(str(ship.id)))
+    hers = [
+        p
+        for p in inside
+        if str(getattr(p, "home", "") or "") == str(ship.id) and (id(p) in seats or p is player)
+    ]
+
+    def seniority(p: Any) -> int:
+        return next((i for i, q in enumerate(company) if q is p), len(company))
+
+    commander = min(hers, key=seniority, default=None)
+    for p in inside:
+        seat = seats.get(id(p))
+        if seat is None or getattr(seat, "_home", None) is None:
+            continue
+        post = own_post(seat, p)[1]
+        policy = getattr(seat, "policy", None)
+        if p is commander and not commands_her_boat(seat.station):
+            station = commanding_station(boat, p, policy, post)
+        elif p is not commander and commands_her_boat(seat.station):
+            station = visiting_station(boat, p, policy, post)
+        else:
+            continue
+        seat.station = seat.agent.station = station  # the same name: her `agents` hold it still
+        if hasattr(seat, "_told"):
+            seat._told = None  # his next sample says the station as it is now
+    state = getattr(getattr(ship, "dealings", None), "boat", None)
+    if state is None or str(getattr(state, "hull", "") or "") != str(boat.id):
+        return
+    name = str(getattr(commander, "name", "") or "")
+    was = str(getattr(state, "commander", "") or "")
+    if name == was:
+        return
+    state.commander = name
+    if name and was:
+        said = f"{name} has her: {was} commands her no longer."
+    elif name:
+        said = f"{name} has her."
+    else:
+        said = f"{was} has left her: she is in her coxswain's charge."
+    boat.record(Severity.NOTABLE, "boat.commanded", said, data={"commander": name, "was": was})
 
 
 # A visitor's brief (package 82): what a model whose person is aboard another ship has and
@@ -1410,6 +1629,23 @@ VISITOR_BRIEF = (
     "pull, and your station is yours again with its whole surface when you are aboard her. "
     "There is no deck at this station.\n\n" + _TWO_WAYS_TO_STOP
 )
+
+# The brief of one who commands his own ship's boat (carried fault 167; the design's §2), in the
+# visitor's form: what he has in her, the word that takes him home, the two ways to stop.
+BOAT_BRIEF = (
+    "You are {person}, in your own ship's boat, and she is yours to command as the senior "
+    "officer in her: your station has gone down into her with you. Her coxswain steers and her "
+    "people pull at your word: the oars ('out oars', 'give way', 'easy all', 'lie on your "
+    "oars', 'boat your oars'), 'pull for <a point, a bearing, the ship, the shore, a sail in "
+    "sight>', the mast and the lug ('step the mast', 'set the lug'), the helm ('steer "
+    "<course>'), the hail, and 'come alongside the <ship>' to go aboard another. 'come aboard' "
+    "takes you home: she pulls for your own ship, and alongside her you are aboard again at "
+    "your own station with its whole surface. You read every reading and every query of the "
+    "boat ('where am I' says where she lies), speak and ask by the conversation, keep your "
+    "journal, and stand by until an event or a bell. No order of your ship's deck is yours "
+    "from the boat: hail her. There is no deck at this station.\n\n" + _TWO_WAYS_TO_STOP
+)
+
 
 # ...and one who is aboard his own again, and has no post in her
 WITHOUT_A_POST_BRIEF = (
@@ -1565,7 +1801,7 @@ def put_aboard(
     was = hull_of(world, getattr(person, "hull", None))
     was_where = str(getattr(person, "where", "") or "")
     if was is hull:
-        return "person.aboard", f"{person.name} is aboard the {hull_name(hull)} already.", {}
+        return "person.aboard", f"{person.name} is aboard the {bare_name(hull)} already.", {}
     whence = ""
     if was is not None:
         came_from = hull_name(was)  # "the Amazon's launch" carries its own article
@@ -1584,7 +1820,7 @@ def put_aboard(
     if held is not None:
         from_hull, h = held
         if seat == "stands down":
-            h.stand_down(why or f"put aboard the {hull_name(hull)}", by=by or "the handover")
+            h.stand_down(why or f"put aboard the {bare_name(hull)}", by=by or "the handover")
         else:
             home_id = str(getattr(person, "home", "") or "")
             was_name = str(getattr(h.station, "name", "") or "")
@@ -1611,7 +1847,7 @@ def put_aboard(
                 # a visitor: his voice in her, his own station kept for his return
                 post = own_post(h, person)
                 station = visiting_station(hull, person, h.policy, post[1])
-                h.move_to(hull, station, h._home or post)
+                h.move_to(hull, station, h._home or post)  # in a boat: `settle_boat` below
                 if from_hull is not None and str(getattr(from_hull, "id", "")) != post[0]:
                     _unbind_visit(
                         from_hull,
@@ -1626,7 +1862,7 @@ def put_aboard(
         # the player's seat goes with its person as a harness does (package 82, item 2)
         from_hull, s = seated
         if seat == "stands down":
-            s.stand_down_quietly(why or f"put aboard the {hull_name(hull)}")
+            s.stand_down_quietly(why or f"put aboard the {bare_name(hull)}")
         else:
             home_id = str(getattr(person, "home", "") or "")
             was_name = str(getattr(s.station, "name", "") or "")
@@ -1658,6 +1894,9 @@ def put_aboard(
         "by": by,
     }
     text = f"{person.name} came aboard{whence}."
+    for boat in (was, hull):
+        if boat is not None and is_boat_hull(boat):
+            settle_boat(world, boat)  # who commands her now (carried fault 167)
     _drivers_follow(world, person, hull)
     if said:
         left = was
@@ -1666,12 +1905,21 @@ def put_aboard(
         if left is not None and left is not hull:
             # the ship he went aboard as the deck he left names her (the lead's nudge 290; my
             # reader's finding 3: "Mr Harvey went aboard the X" of a brig never spoken)
-            from freesail.world.boats import _called_hull
+            from freesail.world.boats import _called_hull, ship_of
 
+            game = _game(world)
+            if is_boat_hull(hull) and ship_of(game, hull) is left:
+                # into her own boat, by her name; her deck's lookout had made the boat out as
+                # "the sail" ("Mr Bowen went aboard the sail", the owner's cutter of 24 December)
+                went = f"{person.name} went down into {hull_name(hull)}."
+            elif is_boat_hull(left) and ship_of(game, left) is hull:
+                went = f"{person.name} went aboard the {bare_name(hull)}."  # the boat's own ship
+            else:
+                went = f"{person.name} went aboard the {_called_hull(world, left, hull)}."
             left.record(
                 Severity.ROUTINE,
                 PERSON_MOVED,
-                f"{person.name} went aboard the {_called_hull(world, left, hull)}.",
+                went,
                 data={"person": person.to_dict(), "ship": hid},
             )
         hull.record(Severity.NOTABLE, "person.aboard", text, data=data)
@@ -1718,7 +1966,7 @@ def _drivers_follow(world: Any, person: Any, hull: Any) -> None:
         root.record(
             Severity.ROUTINE,
             "hull.followed",
-            f"The drivers follow {person.name} aboard the {hull_name(hull)}: her readings are his.",
+            f"The drivers follow {person.name} aboard the {bare_name(hull)}: her readings are his.",
             data={"ship": str(hull.id), "person": person.name},
         )
 

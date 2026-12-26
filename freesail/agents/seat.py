@@ -230,7 +230,7 @@ class PlayerSeat:
         self._home = home
         set_seat(hull, self)
         self.journal = holders_journal(hull, station.name)
-        name = hull_name(hull)
+        name = hull_name(hull).removeprefix("the ")  # a boat's has its own article (fault 167)
         where = f"a visitor aboard the {name}" if home else f"home in the {name}"
         self.note(f"Aboard the {name}, {where}: {station.title}.", kind="agent.stationed")
 
