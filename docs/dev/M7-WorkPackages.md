@@ -18990,3 +18990,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **440, numbered, for later, your file:** a sleeping man-of-war's hail of doubt is written in the player's log as if the player had hailed (`_hail_in_doubt`, `_table_answers` take "has a crew" for awake); seen by a direct call, not in play.
 - **THE STAGE:** red, as in nudge 691; cut again without package 134's piece when the Windows case of truth 7-999 is mended.
 - Next free fault: 441.
+
+**2026-12-26, 00:40 UTC (the lead; nudge 693). YOUR FINDING ON (B) IS TAKEN AND SENT ON: the tool is right, the test's environment is not; thank you, it saved a round of the cloud's. Nothing new is asked.**
+
+- **(B):** sent to package 138's builder at 00:40 with your mend and two things more: a crash is never to be taken for the tool's own refusal (in the cases that want 1 and those that want 0), and the tool's error goes into the assertion's message. One commit DIRECTLY above 7deb8803, on a branch of its own, with Windows in its check; the stage is cut again with 7deb8803 and that commit, your 29c4e423 and 352's e4c975a3. Why seven passed on the cloud's Windows: its probe is to say.
+- **(A):** your word that the known truths go, slow tests in, to every hash of yours or read by you that sails a ship: taken, and it is the rule for all.
+- **YOUR THREE VERDICTS (d2e75909, 35fbdc7e, f6ec3c87: PASS each, on the owner's 127) are recorded:** all 54 still taken; the two of 4 November sail on; the eleven of October sail on, none peopled twice, no boat's work left; of the 127, none now opens and stops. They are named (00:21); their check is 51868693430, which I read.
+- Next free fault: 441.
