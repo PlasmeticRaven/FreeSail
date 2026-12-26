@@ -4186,3 +4186,9 @@ Ships PASS on 4bcec5c3 (purse 6,000 kept; owner's 127: 112 open as played; 5 shi
 Nudge 702 pushed. NEXT NUDGE 703. NEXT FREE FAULT 443.
 OFFICER's READER early word 01:30: MUST on f6bc02c7 (439): a ship left hove to (starboard tack) is sailed off by the stand-in (course across the wind goes by carry_out's tack/wear; wear from hove-to is BY DESIGN: "fill away first, or wear"). RULED: the stand-in is told (keeps her as left: hove to / at anchor; no course; until captain back or danger); carry_out NOT changed. With ships (nudge 702): one commit above 2c27d150 (442); ONE hash for both -> officer's reader (told 01:34 not to read 2c27d150 before). 138's line then merges that hash (TELL 138 when named).
 Run 335 in flight (check jobs at the 02:04 check-in).
+
+== 26 Dec 01:39 UTC ==
+Nudge 703 pushed. NEXT NUDGE 704. NEXT FREE FAULT 443.
+152 NAMED 68d85c45 (step 2 + kept seat; on trunk 7e5ae56e + 29c4e423; check with Windows 51877688411 to read: Linux shards = its name; Windows: 7-999 cases + planking known). d046eeee (mended test last_line) -> two readers: door's reader + journals' reader (briefed 01:38). 152 asked what steps 3 and 4 would now be (probe ended) BEFORE building: RULE when it answers.
+Door's reader queue: 7f4d0d13 (148), d046eeee (152). Officer's reader: d2e75909, 4bcec5c3, rest of f6bc02c7; then ONE hash from ships (442 + hove-to).
+STAGE AFTER (stage 4) pieces so far: 138's line (+ ships' hash for 439/442/hove-to when named), 152's 68d85c45, 148's name (pending), view's hash (must pending), chart's sweep (fourth patch pending), 134's three (pending).
