@@ -1144,6 +1144,17 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "taken_while_he_is_away_she_is_her_new_captains",
             )
         ),
+        *(
+            f"test_captain_away_from_a_prize.py::test_fault_439_{t}"
+            for t in (
+                "our_officers_prize_left_hove_to_beside_us_lies_there",
+                "our_officers_prize_is_taken_up_for_an_enemy_of_ours",
+                "a_prize_is_not_kept_lying_for_her_old_captain_our_prisoner",
+                "our_prisoner_is_not_counted_as_one_who_has_her",
+                "taken_while_her_captain_is_away_she_is_kept_for_him_no_longer",
+                "an_order_over_his_head_that_runs_out_leaves_her_kept_as_he_left_her",
+            )
+        ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
         # and her captain sent aboard the frigate (6 to 16 s alone, 2026-11-05)
         "test_door_follows.py::test_the_moved_station_keeps_its_door_its_model_and_its_identity",

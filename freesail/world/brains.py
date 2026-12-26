@@ -649,6 +649,9 @@ class FarCaptain(Judgement):
     # -- the hooks the stimuli ask -----------------------------------------------------
 
     def _is_enemy(self, s: dict[str, Any]) -> bool:
+        prize = self._enemy_of_a_prize(s)
+        if prize is not None:
+            return prize
         known = self._known_enemy(s)  # package 71: the shot, the private signal, the hail
         if known is not None:
             return known
@@ -1069,6 +1072,10 @@ class FarCaptain(Judgement):
             return
         self.over_head = None
         v = self.vessel
+        near = getattr(getattr(v, "crew", None), "captain", None)
+        if near is not None and near.left and not till_he_is_back(int(held["until"])):
+            near._keep_her_lying()  # as the near captain (`Captain.take_up_again`)
+            return
         v.plan = list(held.get("plan") or [])
         saved = held.get("saved")
         v.saved_plan = None if saved is None else list(saved)

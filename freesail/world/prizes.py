@@ -857,6 +857,11 @@ def _put_master(world: Any, master: Any, captor_hull: Any, prize_hull: Any, reco
     if people is not None:
         people.command_passed_to = master.id
     _bind_captain(prize_hull, master)
+    captain = getattr(prize_hull, "captain", None)
+    if captain is not None:
+        # left lying by her old captain, aboard another ship as she was taken, she is kept for him
+        # no longer (carried fault 439): her prize master has her
+        captain.her_captain_is_back(let_go=True)
     _station_follows(world, master, prize_hull, "captain")
     prize_hull.record(
         Severity.NOTABLE,

@@ -1166,7 +1166,10 @@ class Harness:
         cap.stand_in = bool(cap.seated and not a.deck)
         told = cap.her_captain_is_back()
         if told:
-            a.notices.append(told)
+            deck = (
+                "The deck is yours again" if a.deck else "He commands still, till you give an order"
+            )
+            a.notices.append(f"{told} {deck}.")
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
@@ -1192,14 +1195,22 @@ class Harness:
         # and that other may be aboard another ship himself: let go, one marks nothing while a model
         # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
         # rules' captain was free to trade and to end her voyage)
-        away = [
-            h
-            for _, h in harnesses_of(world_of(self.world))
-            if h is not self and h.visiting and not h.agent.released
-        ]
-        if self.agent.released and any(
-            theirs == ship and held.name == CAPTAIN for theirs, held in map(own_post, away)
-        ):
+        holder = hers.stations.holder(CAPTAIN)
+
+        def has_her(h: Any) -> bool:
+            # her captain's post is his, and he the man who holds it: not her old captain, a
+            # prisoner aboard her captor, whose post it was before a prize master had it
+            theirs, held = own_post(h)
+            mine = holder is None or holder.name == str(h.station.person or "")
+            return mine and theirs == ship and held.name == CAPTAIN
+
+        everyone = [h for _, h in harnesses_of(world_of(self.world)) if h is not self]
+        others = [h for h in everyone if h.visiting and not h.agent.released]
+        if not has_her(self) and not self.agent.released:
+            if not any(map(has_her, others)):
+                cap.seated = cap.stand_in = cap.station_paused = False  # she is her prize master's
+            return
+        if self.agent.released and any(map(has_her, others)):
             return
         was, cap.seated = cap.seated, not self.agent.released
         # and while he is aboard another her rules' captain has her, by his intent, awake, paused

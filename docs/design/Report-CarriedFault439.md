@@ -26,7 +26,8 @@ minute her captain is aboard another ship, if she is hove to or at anchor then, 
 his standing book stays as it was. He keeps a watch in it, once a minute (`Judgement.may_not_lie`), and
 takes her up by his own judgement, her log saying why, when
 
-- she is aground, or is hove to or at anchor no longer;
+- she is aground (at her anchor too, at low water, and it is said as that), or is hove to or at anchor
+  no longer;
 - an enemy is within range, or by his own doctrine a hostile stranger or a superior force is near;
 - a signal of her commander's to her, made since her captain left, is flying;
 - and hove to: it blows a gale by his doctrine; or the land, or a charted danger, is under her lee
@@ -39,12 +40,40 @@ aboard as on any; hove to in company she lies, and a signal takes her up. Taken 
 till her captain is home: he does not bring her to again. Asleep she reads no signal, as no ship
 asleep whose captain is held does.
 
-**Home to a ship that was taken up.** He is told as he comes aboard: "You left her hove to. While you
-were away the rules-based captain took her up (when): (why). Your book stands as it was; the deck is
-yours again." (Found by the lead's question, nudge 706: he was told nothing, and had to read it in
-her log.) Her book is the one that stood when he left her, with the lines of the state she is in now;
-no order he gave is given again. One home to a ship kept lying, or sailed on under way, is told
-nothing of it: his first sample has every reading of hers.
+**Of a prize** (two musts of the officer's reader on 4b6f5967, both sailed; nudge 722).
+
+- *Our own officer's prize*, left hove to as he comes aboard us, was taken up a minute after: "a hostile
+  stranger is near". The stranger was our own frigate. By her own judgement a prize goes on being of
+  the nation she was (`Dealings.ship_nation` reads her scenario; carried fault 448, every other
+  judgement of hers). The watch, and it alone, asks now by the nation she was given as she was taken
+  (`Judgement._enemy_of_a_prize`): her captor, and every sail under that nation's colours, is no
+  enemy, whatever passed between them before she struck, and one under the colours of a nation at war
+  with it is. He goes by the colours he sees: an enemy under ours is not known for one, as to any
+  captain.
+- *A prize whose old captain is our prisoner* was kept hove to for him, and her prize master might give
+  no order. She is kept so only for him who holds her captain's post; and as a prize master is put
+  into her the hold is out (`prizes._put_master`). So with every mark of hers: her old captain, a
+  prisoner aboard us, marks her neither held nor paused, and is not counted as one who has her still
+  when our officer lets her go.
+
+| Left hove to | On 4b6f5967 | Now |
+|---|---|---|
+| our officer's prize, our frigate by, or a second ship of ours | taken up in a minute | lies |
+| the same, and a French frigate comes within his doctrine's distance (she was of France) | taken up | taken up: "a hostile stranger is near" |
+| a prize, a rules' officer of ours her master, her old captain fetched aboard us | held for him, and freed by the first fault alone | her prize master's, and under way |
+| taken while her captain is away and she is kept for him | kept for him | her prize master's |
+
+**An older order over his head**, on her as he goes, ran out and she was sailed off. She is kept from then
+as he left her.
+
+**Home to a ship that was taken up.** He is told as he comes aboard, and only what is so: "You left her
+hove to. While you were away the rules-based captain took her up (when): (why)." Then what her standing
+book has gained since he left her, or lost, or that it is as he left it: it gains "the leg", the
+rules' captain's line that shapes a course every hour, and works under him till he belays it. Then
+"The deck is yours again", or, to one who fell silent aboard us and comes home without it, "He
+commands still, till you give an order". No order he gave is given again. One home to a ship kept
+lying, or sailed on under way, is told nothing of it: his first sample has every reading of hers.
+**Taken up, she goes:** three miles off in half an hour, beyond a boat's pull.
 
 **A signal that was flying as he left** is his to answer: he had it read before he went. Who holds her
 lying for him neither answers nor obeys it, for hours if he is away for hours. Her commander can know
@@ -67,7 +96,9 @@ aboard us himself: one let go marks nothing while a model still has her station 
 officer's reader on f6bc02c7: she was marked as held by nobody, her rules' captain free to trade and
 to end her voyage).
 
-**Tests:** `tests/test_captain_away.py`, seventeen: of a ship left hove to on one tack, on the other, and
+**Tests:** `tests/test_captain_away_from_a_prize.py`, seven, of the table above, a second frigate of ours
+and an enemy of her captor's among them, of the prisoner, and of the older order: all fall on 4b6f5967
+but the enemy's, which holds on both. `tests/test_captain_away.py`, nineteen: of a ship left hove to on one tack, on the other, and
 worn round first, three hours each, and home again; twenty hours; by every road of a load; let go; the
 land; a signal; what he is told, home again; and each reason he takes her up. Every one but the last falls without its part. In the
 first four, and in that of the loads, the game is opened by its checkpoint, by its transcript, by its

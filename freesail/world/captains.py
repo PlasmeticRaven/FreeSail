@@ -2328,9 +2328,13 @@ class Judgement:
         made since; and hove to, a gale, or the land or a danger under her lee within the distance
         at which he puts about for one ahead (`danger_ahead_nm`)."""
         d = self.doctrine
-        for t in d.from_state("on passage") if d is not None else ():
-            if t.on in NOT_LEFT_LYING and self._stimulus(t.on, p):
-                return NOT_LEFT_LYING[t.on]
+        self._watching = True
+        try:
+            for t in d.from_state("on passage") if d is not None else ():
+                if t.on in NOT_LEFT_LYING and self._stimulus(t.on, p):
+                    return NOT_LEFT_LYING[t.on]
+        finally:
+            del self._watching
         from freesail.world import signalling
 
         if signalling.signalled_since(self, p.tick, since):
@@ -2345,6 +2349,30 @@ class Judgement:
             return "the land is close under her lee"
         what = self._danger_under_her_lee(p, reach)
         return f"{what} is close under her lee" if what else ""
+
+    # this watch asks, and no other judgement (a class default, and never kept)
+    _watching: bool = False
+
+    def _enemy_of_a_prize(self, s: dict[str, Any]) -> bool | None:
+        """Whether a sail is an enemy to a prize left lying, None where the watch does not ask or
+        she is none. She is judged for by the nation she was given as she was taken: her captor, and
+        every sail under that nation's colours, is none, whatever passed between them before she
+        struck; one under the colours of a nation at war with it is, and one of any other that has
+        fired on her. (By her own judgement a prize goes on being of the nation she was: our frigate
+        was a hostile stranger to our own prize. That is carried fault 448.)"""
+        if not self._watching:
+            return None
+        from freesail.world.prizes import is_prize, record_of
+
+        her = getattr(self, "vessel", None) or getattr(self.world, "vessel", None)
+        if her is None or not is_prize(her):
+            return None
+        sid, shows = str(s.get("id") or ""), str(s.get("nation") or "")
+        if sid == str(record_of(her).get("captor") or "") or shows in ("", str(her.nation)):
+            return False
+        if self._fired_on_by(sid) or sid in (getattr(self, "pirates", None) or ()):
+            return True
+        return bool(self.world.nations.at_war(shows, str(her.nation)))
 
     def _danger_under_her_lee(self, p: Perception, reach_nm: float) -> str:
         """The nearest charted danger to leeward of a ship lying to, by the chart at her account
@@ -3129,6 +3157,10 @@ class Captain(Judgement):
         is, his plan worked afresh at his next judgement, as at `captain: carry on`."""
         if self.over_head_until is None:
             return
+        if self.left and not till_he_is_back(self.over_head_until):
+            # her captain left her lying while it was on: kept so till he is back
+            self._keep_her_lying()
+            return
         self.over_head_until = None
         self.over_head_order = ""
         self.over_head_event = ""
@@ -3143,6 +3175,7 @@ class Captain(Judgement):
     left: str | None = None
     left_at: int = 0
     taken_up: str = ""  # that she was taken up from lying so, when and why, for her captain
+    left_book: tuple[str, ...] = ()  # the lines in force in her standing book as he left her
 
     def her_captain_goes(self) -> None:
         """Her captain, a model's, is aboard another ship, and this one stands in for him. Under
@@ -3153,8 +3186,17 @@ class Captain(Judgement):
         if self.left is not None:
             return
         self.left, self.left_at = lying_how(self.world), int(self.world.clock.tick)
-        if not self.left or self.over_head_until is not None:
-            return
+        self.left_book = self._lines_in_force()
+        if self.left and self.over_head_until is None:
+            self._keep_her_lying()
+
+    def _lines_in_force(self) -> tuple[str, ...]:
+        book = getattr(getattr(self.world, "standing", None), "book", None)
+        rules = getattr(book, "rules", None) or ()
+        return tuple(sorted(str(r.name) for r in rules if not r.belayed))
+
+    def _keep_her_lying(self) -> None:
+        """The hold laid, on her far body too while she is asleep."""
         order = f"lie {self.left} till her captain is back"
         self.over_head_until, self.over_head_order = TILL_HE_IS_BACK, order
         self.over_head_event = ""
@@ -3168,7 +3210,14 @@ class Captain(Judgement):
         one's own from now, and he takes her up."""
         if self.left is None:
             return ""
-        told, self.left, self.taken_up = self.taken_up, None, ""
+        told, had = self.taken_up, set(self.left_book)
+        if told:
+            now = set(self._lines_in_force())
+            more, less = "; ".join(sorted(now - had)), "; ".join(sorted(had - now))
+            told += f" In her standing book since you left her: {more}." if more else ""
+            told += f" No longer in it: {less}." if less else ""
+            told += "" if more or less else " Her standing book is as you left it."
+        self.left, self.taken_up, self.left_book = None, "", ()
         if till_he_is_back(self.over_head_until):
             self.over_head_until, self.over_head_order = None, ""
             brain = self._asleep()
@@ -3183,7 +3232,7 @@ class Captain(Judgement):
         at = self.world.clock.stamp()
         self.taken_up = (
             f"You left her {self.left}. While you were away the rules-based captain took her up "
-            f"({at}): {why}. Your book stands as it was; the deck is yours again."
+            f"({at}): {why}."
         )
         self.left = ""
 
@@ -3207,7 +3256,9 @@ class Captain(Judgement):
         if not till_he_is_back(self.over_head_until) or world.clock.tick % JUDGE_EVERY_S:
             return False
         p = Perception.read(world)
+        # (aground at her anchor, at low water, she is at it still)
         lying = p.anchor_down if self.left == "at anchor" else p.manoeuvre in LYING_TO
+        lying = lying or p.aground
         why = self.may_not_lie(p, self.left_at) if lying else f"she is {self.left} no longer"
         if not why:
             return False
@@ -5855,6 +5906,9 @@ class Captain(Judgement):
         return min(items, key=lambda s: s.get("estimate_m") or math.inf)
 
     def _is_enemy(self, s: dict[str, Any]) -> bool:
+        prize = self._enemy_of_a_prize(s)
+        if prize is not None:
+            return prize
         known = self._known_enemy(s)  # package 71: the shot, the private signal, the hail
         if known is not None:
             return known

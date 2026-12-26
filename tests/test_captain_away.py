@@ -241,10 +241,17 @@ def test_fault_439_a_signal_to_her_since_is_obeyed():
     assert not _hove_to(x) and [t for t in _by_her_rules(x) if "(the signal from the ship" in t]
 
 
-def test_fault_439_home_to_a_ship_that_was_taken_up_he_is_told_why():
+@pytest.mark.parametrize("silent", [False, True], ids=["with the deck", "without it"])
+def test_fault_439_home_to_a_ship_that_was_taken_up_he_is_told_why(silent):
+    """And only what is so: his standing book has gained the rules' captain's leg, and one who fell
+    silent aboard us comes home without the deck (the officer's reader on 4b6f5967: "your book
+    stands as it was; the deck is yours again")."""
     w, x, h = _his_ship_and_he_away("heave to")
     w.world_order('ship "X": under the orders of the ship')
     w.run(900)
+    had = {r.name for r in x.standing.book.rules}
+    if silent:
+        _silent(h)
     w.submit("make the signal to make sail")
     w.run(900)
     assert _taken_up(x)
@@ -252,6 +259,23 @@ def test_fault_439_home_to_a_ship_that_was_taken_up_he_is_told_why():
     (told,) = [n for n in h.agent.notices if "took her up" in n]
     assert told.startswith("You left her hove to. While you were away the rules-based captain took")
     assert "a signal is made to her" in told and x.captain.taken_up == ""
+    assert {r.name for r in x.standing.book.rules} - had == {"the leg"}
+    assert "In her standing book since you left her: the leg." in told
+    deck = "He commands still, till you give an order." if silent else "The deck is yours again."
+    assert told.endswith(deck) and x.captain.commands is silent
+
+
+def test_fault_439_aground_at_her_anchor_is_said_as_that(monkeypatch):
+    """At low water in Falmouth she took the ground at her anchor, and it was logged, and told him,
+    as "at anchor no longer"."""
+    _w, x, _h = _his_ship_and_he_away("heave to")
+    c = x.captain
+    c.left = "at anchor"
+    aground = replace(Perception.read(x), aground=True, anchor_down=False)
+    monkeypatch.setattr(Perception, "read", lambda *_a, **_k: aground)
+    monkeypatch.setattr(x.clock, "tick", x.clock.tick // 60 * 60)
+    assert c._left_lying_no_longer()
+    assert "she is aground" in _taken_up(x)[-1] and "she is aground" in c.taken_up
 
 
 def test_fault_439_why_a_ship_left_lying_is_not_left_so(monkeypatch):
