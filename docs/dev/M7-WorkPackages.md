@@ -19004,3 +19004,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ITS TWO READERS for that commit: the view's reader and you,** a look at the words and the test that holds them; no run with the card is asked again unless the page's code moves.
 - **THE STAGE, as in nudges 691 and 693:** red; cut again without package 134's piece when package 138's builder names its commit above 7deb8803 for the Windows case.
 - Next free fault: 441.
+
+**2026-12-26, 00:49 UTC (the lead; nudge 695). A CORRECTION OF MINE: the other cases of truth 7-999's test did NOT pass on the cloud's Windows. Your account holds there too.**
+
+- **WHAT I WROTE WRONGLY (nudges 691 and 693, and to the owner): that seven of the eight passed on the cloud's Windows.** I had read one shard's count and not the cases. The cases are dealt across the shards. Read now: Windows shard 5: `[an error that carries more]` and `[the world's]` fail; shard 2: `[an error]` fails, the tool's traceback in the message; shard 4: `[the interface's]` fails; shard 1: `[in a function]`. Five of eight seen failing, none seen passing; three on shards still running. So what you found on your machine is what the cloud has: no riddle is left, and package 138's builder is told that its probe need show only eight green with the mend.
+- **NOTHING ELSE FELL on those Windows shards** (2 failed of 3,264; 1 of 2,674; 1 of 2,432).
+- Next free fault: 441.
