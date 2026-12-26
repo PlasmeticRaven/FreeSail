@@ -25,13 +25,16 @@ them:
   "Copernicus is a trade mark owned by the European Union, WorldDEM is a trade mark owned by
   Airbus Defence and Space GmbH."
 
-**Where a player reads the notice: in the game's credits section, not yet built** (the lead's
-carried fault 98; the owner's word of 2026-12-11: the sources go whole into one credits section
-out of the way of play, not on the chart). The notice and the liability sentence are in the
-chart's manifest (`data/charts/manifest.yaml`, `attribution`), which the game sends to the page
-in `/api/chart`'s answer for that section; until it stands, the notice is given here, in the
-manifest and in `docs/references/licences/copernicus-dem-glo-30.md`, beside the data in the
+**Where a player reads the notice: in the credits tab of the game's harbour** (the owner's word
+of 2026-12-11: the sources go whole into one credits section out of the way of play, not on the
+chart). The notice and the liability sentence are in the chart's manifest
+(`data/charts/manifest.yaml`, `attribution`), whose words the tab shows; the notice is given here
+too, and in `docs/references/licences/copernicus-dem-glo-30.md`, beside the data in the
 repository and in every download.
 
-The chart's other sources are under their own terms, each named with its licence in the
-manifest and in `docs/references/Charts.md`.
+The chart's other sources are under their own terms. Those named in the manifest have their
+licences named there. Not every source is named there yet: the datum of the chart's patch of the
+bay of Cadiz, and the mean sea levels of most of the Spanish tide gauges, are read from Puertos
+del Estado's REDMAR reports, whose terms restrict their reuse
+(`docs/references/licences/puertos-del-estado.md`), and the present-day pages that some of the
+chart's features rest on have no entry there (`docs/references/licences/period-works.md`).

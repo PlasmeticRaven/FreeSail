@@ -337,14 +337,14 @@ def berth_figures_of(vessel: Any) -> Any:
     """A far vessel's figures for a berth, from her ship file (`regimes.figures_of_file`), by
     which the planner reads whether the water where she lies is fit for her (fault 135); None
     where she names no ship file or it cannot be read."""
-    from freesail.world.regimes import figures_of_file
+    from freesail.world.regimes import FIGURES_UNREAD, figures_of_file
 
     ship_file = str(getattr(vessel, "ship_file", "") or "")
     if not ship_file:
         return None
     try:
         return figures_of_file(ship_file)
-    except (OSError, AttributeError, TypeError, ValueError, KeyError):
+    except FIGURES_UNREAD:
         return None
 
 
@@ -911,7 +911,11 @@ class FarCaptain(Judgement):
                 )
             self._exchange = words
         if other_id != players_id(self.world) and hasattr(vessels, "spoke"):
-            vessels.spoke(self.vessel, other_id)
+            from freesail.world.signalling import one_company
+
+            me = self.vessel
+            if other is None or not one_company(self.world, me, str(me.id), other_id, other):
+                vessels.spoke(me, other_id)  # two of one company do not ask what ship she is
 
     def _weigh(self) -> bool:
         """Under way again from an anchorage: the plan taken up (`under way` fires next).
@@ -935,12 +939,25 @@ class FarCaptain(Judgement):
         wait, and under way again when ready."""
         if self.intent is None:
             return
+        near = getattr(getattr(self.vessel, "crew", None), "captain", None)
+        if near is not None and near.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: far off
+            # as near (`Captain._in_port`), the one standing in neither trades nor sails her from
+            # port, and ends no voyage of hers (carried fault 381; the door's reader, nudge 594)
+            return
         port = p.in_port
+        if self.intent.over:
+            # she lies here for a station held in her alone, her business done: a trader so kept
+            # sold her cargo again every minute (the play's reader on 1d6a3639, nudge 609). In
+            # whatever port she comes to an anchor by another's course, she has gone in
+            if port and p.anchor_down:
+                self.vessel.end_her_voyage()
+            return
         if self.intent.kind in ("passage", "home", "letter") and port == self.intent.destination:
             if self.role == "fisherman":
                 self._land_the_catch(port)
             self.intent.done = True
-            self.vessel.done = True
+            self.vessel.end_her_voyage()
             return
         if self.intent.kind == "trade" and port == self.intent.destination:
             if self._ready_for_sea(p):
@@ -955,7 +972,7 @@ class FarCaptain(Judgement):
                     self._enter("on passage")
                     return
                 self.intent.done = True
-                self.vessel.done = True
+                self.vessel.end_her_voyage()
             return
         if self._ready_for_sea(p):
             self._departing = port

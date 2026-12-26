@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urljoin, urlsplit
@@ -28,6 +29,62 @@ from freesail.ui.guard import DOORS_PREFIX, MARK_HEADER, MARK_QUERY
 ROOT = Path(__file__).resolve().parents[1]
 OWN = "localhost:8000"
 ON_THE_MACHINE = ("127.0.0.1", 50000)
+
+# A page's opening in a browser, each of its waits, in milliseconds (nudge 427): connected,
+# her ship drawn. Beside twelve busy programs on four cores it takes 3 to 4 s; on the cloud's
+# run 301 one page had not drawn her in Playwright's own 30 s, those before and after it in 5.
+# A page that opens is waited for no longer than it takes; one that never does fails still.
+PAGE_OPEN_MS = 120_000
+# The game's page with its game in it. It says "connected" as its line to the server opens; what
+# it shows of the game, the ship's name first, comes in the server's first message after that
+# (`client/app.js`, "hello"), and a test that reads the page must wait for both (carried fault 301)
+GAME_IN_THE_PAGE = (
+    "document.getElementById('status').textContent === 'connected'"
+    " && !!(window.FreeSailApp && window.FreeSailApp.state.snapshot)"
+)
+# How long a game's server waits, before it is asked to stop, for the pages just closed to be
+# gone from it (`close_served`); a page left open is not waited for past this
+PAGES_GONE_S = 10.0
+
+
+def _sockets(server: Any) -> list[Any]:
+    """The pages' sockets the server still holds, those being put down among them."""
+    held = list(server.server_state.connections)
+    return [c for c in held if ".websockets." in type(c).__module__]
+
+
+def close_served(server: Any, thread: Any, seconds: float = 10.0) -> None:
+    """A game served by uvicorn in a thread of this process, stopped: the pages just closed are
+    let go first, and then the server is asked to stop and its thread waited for.
+
+    A browser's page closed is not yet gone from the server: its socket's close is on its way,
+    or answered and the line not yet put down. uvicorn (0.54), asked to stop in that moment,
+    sends the socket a close of its own, which `websockets` refuses (InvalidState: connection
+    is closing), and its shutdown ends there, in an exception in its thread (the cloud's run
+    301, on Windows; nudge 427)."""
+    end = time.monotonic() + PAGES_GONE_S
+    while _sockets(server) and time.monotonic() < end:
+        time.sleep(0.02)
+    server.should_exit = True
+    thread.join(timeout=seconds)
+
+
+# The pages FastAPI adds to an app by itself, of its routes: the first is what the rest read, and
+# `/docs` and `/redoc` run a script from the web (carried fault 358). Neither server has them.
+FRAMEWORK_PAGES = ("/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc")
+
+
+def framework_routes(app: Any) -> list[str]:
+    """The routes of an app that the web framework answers with its own code, and not the game's:
+    those above, or any a later version adds."""
+    of = {
+        r.path: getattr(getattr(r, "endpoint", None), "__module__", "")
+        for r in app.routes
+        if hasattr(r, "path")
+    }
+    return sorted(
+        path for path, module in of.items() if module.startswith(("fastapi", "starlette"))
+    )
 
 
 def mark_of(app: Any) -> str:
@@ -148,7 +205,6 @@ class LiveGame:
     def __enter__(self) -> LiveGame:
         import os
         import subprocess
-        import time
 
         import httpx
 

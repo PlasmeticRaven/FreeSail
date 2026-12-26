@@ -82,28 +82,19 @@ WALKS_NO_FURTHER_M = 25.0
 # circle than the cutter's 15.2 at a draught between the lugger's and the cutter's. The polacre's
 # two files are her rows (package 90, her builder), read where her files are: one hull, the trader
 # at 3.42 m and the polacre of war floating lighter at 3.14 m (the owner's P-6), each moved at
-# Dartmouth, Morlaix, Lisbon and Oporto and at the mark elsewhere: the trader 654, 60, 115 and
-# 621 m from the mark, the polacre of war 643, 50, 115 and 613 m (old: at 3.42 m, the trader's).
+# Morlaix, Lisbon and Oporto and at the mark elsewhere: the trader 60, 115 and 621 m from the
+# mark, the polacre of war 50, 115 and 613 m (old: at 3.42 m, the trader's; and at Dartmouth 654
+# and 643 m, before package 147 put the Dart in its bed).
+# The xebec's two files are her rows (package 90, the xebec's builder), read where her files are:
+# one hull and one draught, 3.10 m, between the cutter's and the polacre of war's, both moved at
+# Morlaix 61 m, Lisbon 125 m and Oporto 623 m from the mark (measured by the rule; and Dartmouth
+# 667 m, before package 147), and refused nowhere.
 REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "brest": ((), ()),
-    "dartmouth": (
-        (
-            "bilander",
-            "brig",
-            "corvette-20",
-            "frigate-36",
-            "hermaphrodite-brig",
-            "merchant-brig",
-            "polacre",
-            "polacre-of-war",
-            "privateer-schooner",
-            "razee-44",
-            "seventy-four",
-            "sixty-four",
-            "topsail-schooner",
-        ),
-        ("three-decker",),
-    ),
+    # package 147 (carried fault 266): the anchorage in the middle of the river and in ten fathoms.
+    # Before, on the side of Kingswear's hill, fifteen of these were moved, the xebec 667 m, and the
+    # three-decker refused
+    "dartmouth": ((), ()),
     "falmouth": (
         ("corvette-20", "frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
         (),
@@ -116,6 +107,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "frigate-36",
             "hermaphrodite-brig",
             "merchant-brig",
+            "merchant-xebec",
             "polacre",
             "polacre-of-war",
             "privateer-schooner",
@@ -123,11 +115,18 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "seventy-four",
             "sixty-four",
             "topsail-schooner",
+            "xebec",
         ),
         ("three-decker",),
     ),
     "plymouth": ((), ()),
-    "roscoff": (("three-decker",), ()),
+    # package 147, step 4 (fault 130, the road's three brasses taken to the datum: 6.2 m there
+    # before, 3.6 now): the frigate and the ships of the line are laid in the channel west of
+    # the road, in 8.4 m; the three-decker alone was moved before
+    "roscoff": (
+        ("frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
+        (),
+    ),
     "st-marys": ((), ()),
     "torbay": ((), ()),
     "la-rochelle": (("seventy-four", "sixty-four", "three-decker"), ()),
@@ -148,30 +147,9 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "vigo": ((), ()),
     "cadiz": ((), ()),
     "lagos": ((), ()),
-    "lisbon": (
-        (
-            "bilander",
-            "brig",
-            "coastguard-tartane",
-            "corvette-20",
-            "cutter",
-            "frigate-36",
-            "hermaphrodite-brig",
-            "lugger",
-            "merchant-brig",
-            "polacre",
-            "polacre-of-war",
-            "privateer-schooner",
-            "razee-44",
-            "seventy-four",
-            "sixty-four",
-            "smack",
-            "tartane",
-            "three-decker",
-            "topsail-schooner",
-        ),
-        (),
-    ),
+    # package 147 (carried fault 352): the road at the castle of Belém, two cables and three
+    # quarters off the shore. Before, 15 m off the north shore, all twenty-one were moved
+    "lisbon": ((), ()),
     "oporto": (
         (
             "bilander",
@@ -182,6 +160,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "frigate-36",
             "hermaphrodite-brig",
             "merchant-brig",
+            "merchant-xebec",
             "polacre",
             "polacre-of-war",
             "privateer-schooner",
@@ -191,6 +170,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "tartane",
             "three-decker",
             "topsail-schooner",
+            "xebec",
         ),
         (),
     ),
@@ -198,14 +178,25 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 # Over the 23 ports: today's fourteen hulls at the mark, moved and refused; and the
 # three-decker's, where her file is (the engine's list of nudge 128)
-BERTH_COUNTS = {"at the mark": 247, "moved": 69, "refused": 6}
-THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
-# and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
-# other 21 ports (package 90, the tartane's builder; measured by the rule)
-TARTANE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
-# and the polacre's two, where her files are: moved at Dartmouth, Morlaix, Lisbon and Oporto, at
-# the mark at the other 19 ports (package 90, her builder; measured by the rule)
-POLACRE_COUNTS = {"at the mark": 38, "moved": 8, "refused": 0}
+# package 147, step 4: Roscoff's frigate, razee, 64 and 74 (above), 247 and 69 before; and since
+# the Dart is in its own bed Dartmouth's eleven at the mark, 243 and 73 before, and the
+# three-decker, 11 and 4 refused before
+# and since the road of Belém stands in its own water (carried fault 352), Lisbon's fourteen, 254
+# and 62 before; the three-decker there, 12 and 8 before
+BERTH_COUNTS = {"at the mark": 268, "moved": 48, "refused": 6}
+THREE_DECKER_COUNTS = {"at the mark": 13, "moved": 7, "refused": 3}
+# and the tartane's two, where her files are: moved at Oporto, at the mark at the other 22 ports
+# (package 90, the tartane's builder; measured by the rule; at Lisbon too before package 147's
+# carried fault 352, 42 and 4)
+TARTANE_COUNTS = {"at the mark": 44, "moved": 2, "refused": 0}
+# and the xebec's two, where her files are: moved at Morlaix and Oporto, at the mark at
+# the other 21 ports (package 90, the xebec's builder; measured by the rule; at Dartmouth and at
+# Lisbon too before package 147, 38 and 8)
+XEBEC_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
+# and the polacre's two, where her files are: moved at Morlaix and Oporto, at the mark
+# at the other 21 ports (package 90, her builder; measured by the rule; at Dartmouth and at Lisbon
+# too before package 147, 38 and 8)
+POLACRE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
 BY_DRAUGHT = (
@@ -214,6 +205,8 @@ BY_DRAUGHT = (
     "coastguard-tartane",
     "tartane",
     "cutter",
+    "merchant-xebec",
+    "xebec",
     "polacre-of-war",
     "hermaphrodite-brig",
     "privateer-schooner",
@@ -238,8 +231,20 @@ STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
 # take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md). The
 # polacre's two join after them, the trader, then the polacre of war (package 90, her builder;
 # old: the three-decker's and the tartane's): at the mark at the five ports, each at a draught
-# between, they take no case and none is lost (measured: docs/dev/TuningNotes.md)
-JOINED = ("three-decker", "tartane", "coastguard-tartane", "polacre", "polacre-of-war")
+# between, they take no case and none is lost (measured: docs/dev/TuningNotes.md). The xebec's
+# two join together after hers, the King's, then the trader (package 90, the xebec's builder;
+# old: the three-decker's, the tartane's two and the polacre's two): one hull and one draught, at
+# the mark at the five ports at a draught between their least and their greatest, they take no
+# case and none is lost (measured: docs/dev/TuningNotes.md)
+JOINED = (
+    "three-decker",
+    "tartane",
+    "coastguard-tartane",
+    "polacre",
+    "polacre-of-war",
+    "xebec",
+    "merchant-xebec",
+)
 # The cases a joining would have taken, kept by name (nudge 150): the *Concepción*'s, where she
 # lies at the mark the deepest, would have taken the seventy-four's at three ports
 KEPT_BY_NAME = (
@@ -727,6 +732,8 @@ def test_the_berth_counts_over_the_four_regions():
         want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
     if "tartane" in STEMS:
         want = {k: v + TARTANE_COUNTS[k] for k, v in want.items()}
+    if "xebec" in STEMS:
+        want = {k: v + XEBEC_COUNTS[k] for k, v in want.items()}
     if "polacre" in STEMS:
         want = {k: v + POLACRE_COUNTS[k] for k, v in want.items()}
     assert counts == want, counts
@@ -806,8 +813,9 @@ def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
     """Each hull the rule moves at the port, and each it refuses: the tests' own search, by bearing
     and distance from the mark out to her berth (a mile where she is refused), finds no berth of
     hers nearer than the rule's by more than `NEARER_BY_M` (the lead's nudge 139, item 2). A
-    search on the first grid alone (every 15 m, as 48f52093's) fails it at Dartmouth and Morlaix.
-    At Roscoff and Corunna the rule moves the three-decker alone, searched where her file is."""
+    search on the first grid alone (every 15 m, as 48f52093's) fails it at Morlaix (and at
+    Dartmouth, before package 147 put the Dart in its bed).
+    At Corunna the rule moves the three-decker alone, searched where her file is."""
     chart, tide = load_chart("atlantic-east"), load_tide()
     mark = _port(port_id).anchorage.position
     moved, refused = REGION_PORTS[port_id]

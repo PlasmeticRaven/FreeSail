@@ -1,62 +1,121 @@
-# The harbour of Dartmouth, the Dart's channel from St Petrox to the town (spec M6 §26,
-# block 1; package 39a). A patch hand-made from the pilots' words, rasterised by
-# tools/build_charts.py at level 3 (the harbour patch `dartmouth-torbay` in the tool's
-# recipe; the level-2 tiles here are channel-west's and are not rebuilt by this block).
+# The Dart, from the Range to Dittisham (spec M6 §26, block 1; package 39a; drawn again by package 147,
+# the step after the harbours' rule, carried fault 266). At level 3 the harbour patch `dartmouth-torbay`
+# of the tool's recipe; the level-2 tiles here are channel-west's, which take this patch's ground by
+# the harbours' rule (`coarse_of_harbours`).
 #
-# The sheet. No period sheet was read: Mackenzie's survey of this coast, engraved by Hurd,
-# was not found from this machine (the RMG's collections search answered the keywords
-# with unrelated objects), and Bellin's Petit Atlas has no plan of an English harbour. The
-# depths rest on the pilots, as each patch says: Imray 1874, 'Dartmouth', p. 69 ("the
-# depth in mid-channel at low water decreases gradually from 10 to 5 fathoms in the
-# Range, then increases again to 11 and 12 fathoms just within St Petrox castle, and
-# afterwards shoals in the river to abreast the town, where it varies from 10 to 3 1/2
-# fathoms"), which is the harbour as it was before any work changed it; and White 1835,
-# 'Coast of England', pp. 39 to 41 (keep the western shore aboard and anchor abreast of
-# Kingswear or Dartmouth).
+# What was wrong. The channel was two patches laid within the modern grid's own water, and the grid has the
+# river in the wrong place: above the castles the patches ran through the side of Kingswear's hill, up to
+# 530 m east of the river, 170 m wide, and where the river runs the chart had low land.
 #
-# Why a patch: EMODnet's grid, at a sixteenth of a minute, smooths the narrow river to two
-# and three metres at the datum, where the pilots have five to twelve fathoms; a ship of
-# any draught grounded at low water in the anchorage the directions give. The patch lays
-# the channel's core, about a hundred metres wide, at the pilot's depths, within the
-# grid's water; the banks and the shores are the grid's.
+# The sheet. Greenvile Collins's chart 15, "Dartmouth", 1693 (Great Britain's Coasting Pilot; the
+# Internet Archive's scan, leaves 61 and 62; its terms in docs/references/licences/scans-read.md): a
+# scale of one English mile, soundings from the mouth to Dittisham, the low water mark, the quay, both
+# castles, the anchorage. (This file said before that no period sheet had been read.) By six points of
+# the land model's shores its mile is 1,542 m, its north is true to a degree and a third, and the points
+# lie 60 to 173 m off; it draws the reach from Kingswear Point to the quay 1.7 times too long. So the sheet
+# gives the soundings and their order, and never a place: each is laid on the river's own middle by the
+# land model, at its part of the way between the castles, Warfleet, Kingswear Point, the quay, the point
+# by Old Mill bay and the Anchor Stone. JUDGEMENT within some 150 m along the river.
+#
+# The check on it. Imray 1874, 'Dartmouth', p. 69: "the depth in mid-channel at low water decreases gradually
+# from 10 to 5 fathoms in the Range, then increases again to 11 and 12 fathoms just within St Petrox
+# castle, and afterwards shoals in the river to abreast the town, where it varies from 10 to 3 1/2 fathoms".
+# Collins has 13 and 12 there, and 10, 7 and 3 abreast of the town: the two agree within a fathom or so.
 
 region: channel-mid
 name: dartmouth-torbay
-sheet: "no period sheet read (Mackenzie's survey of the coast east of Plymouth not reached from this machine); the channel's depths from Imray 1874's directions"
-source: "Imray 1874, 'Dartmouth', p. 69; White 1835, 'Coast of England', pp. 39 to 41"
+sheet: "Collins 1693, chart 15, 'Dartmouth'"
+source: "Collins 1693, Great Britain's Coasting Pilot, chart 15, 'Dartmouth'; Imray 1874, 'Dartmouth', p. 69; White 1835, 'Coast of England', pp. 39 to 41"
 units: fathoms
-datum: "low water (Imray's 'at low water', taken as low water of spring tides; UNVERIFIED)"
+datum: "low water of spring tides (Collins, of all his sheets: 'the depths of water are all put down at low-water on spring tydes')"
 # Mean low water springs above the modern chart datum at Dartmouth: UNVERIFIED (no table
 # read). 0.8 m is Devonport's figure as the Plymouth override has it (from memory of the
 # modern tables, unverified there too), the nearest port's in the repository, taken here
 # for want of Dartmouth's own.
 datum_above_chart_datum_m: 0.8
+datum_above_sure: JUDGEMENT   # how sure the height above is (package 147, step 4; tools/build_charts.py DATUM_SURE)
 control_points:
-  - {name: "Dartmouth Castle and St Petrox church", lat_deg: 50.3423, lon_deg: -3.5637, note: "the features file's position (the modern chart's, moved 120 m to the grid's land); the patch is drawn on the grid, not georeferenced from a sheet"}
-  - {name: "Kingswear Castle", lat_deg: 50.3407, lon_deg: -3.5615, note: "the features file's position"}
-patches:
-  - name: "the Dart within St Petrox castle, eleven fathoms"
-    kind: depth
-    depth: 11
-    polygon:
-      - [50.3418, -3.5680]
-      - [50.3418, -3.5652]
-      - [50.3470, -3.5660]
-      - [50.3470, -3.5688]
-    source: "Imray 1874, 'Dartmouth', p. 69: 11 and 12 fathoms just within St Petrox castle"
-    note: "Eleven fathoms at low water, 20.9 m below the chart's datum with the 0.8 m correction; the grid has 4.9 m here on the mean (the build's note). The polygon is the channel's core within the grid's water."
-  - name: "the Dart abreast of Kingswear and the town, five fathoms"
-    kind: depth
-    depth: 5
-    polygon:
-      - [50.3470, -3.5688]
-      - [50.3470, -3.5660]
-      - [50.3500, -3.5708]
-      - [50.3535, -3.5738]
-      - [50.3535, -3.5762]
-      - [50.3500, -3.5732]
-    source: "Imray 1874, 'Dartmouth', p. 69: the river shoals to abreast the town, where it varies from 10 to 3 1/2 fathoms; White 1835, p. 40: anchor abreast of Kingswear or Dartmouth"
-    note: "Five fathoms, 9.9 m below the chart's datum: the lower part of Imray's ten to three and a half, JUDGEMENT within his range (no sounding of a place read); the grid has 0.9 m here on the mean (the build's note)."
+  - {name: "Dartmouth Castle's point", lat_deg: 50.3416, lon_deg: -3.5650, note: "144 m off by the fit"}
+  - {name: "the head of Warfleet cove", lat_deg: 50.3430, lon_deg: -3.5735, note: "173 m off"}
+  - {name: "Kingswear Point", lat_deg: 50.3479, lon_deg: -3.5738, note: "107 m off"}
+  - {name: "the creek north of Kingswear, its south side", lat_deg: 50.3503, lon_deg: -3.5712, note: "125 m off"}
+  - {name: "the same creek, its north side", lat_deg: 50.3524, lon_deg: -3.5706, note: "108 m off"}
+  - {name: "the point south of Old Mill bay", lat_deg: 50.3604, lon_deg: -3.5796, note: "60 m off"}
+# The way (package 147, step 2b-ii's form: tools/build_charts.py, `load_ways`): the river cut along its own
+# middle by the land model, each piece at the sheet's sounding there, parted at the midpoints; the
+# river's bed between its banks is the ground file's `waters` (data/charts/ground/channel-mid.yaml).
+# `line` runs from the open water inward: [lat, lon] a bend, [lat, lon, depth] a sounding.
+ways:
+  - id: dart
+    name: "the Dart, the mouth to Dittisham"
+    width_m: 380
+    line:
+      - [50.33833, -3.55993, 8]
+      - [50.33990, -3.56165, 7]
+      - [50.34260, -3.56419, 13]
+      - [50.34366, -3.56535]
+      - [50.34454, -3.56674]
+      - [50.34502, -3.56812]
+      - [50.34513, -3.56957, 12]
+      - [50.34521, -3.57132]
+      - [50.34564, -3.57294, 12]
+      - [50.34614, -3.57396]
+      - [50.34686, -3.57480]
+      - [50.34749, -3.57519]
+      - [50.34851, -3.57529, 15]
+      - [50.34963, -3.57487, 20]
+      - [50.35022, -3.57453, 10]
+      - [50.35099, -3.57416, 7]
+      - [50.35304, -3.57374, 3]
+      - [50.35645, -3.57378, 5]
+      - [50.35776, -3.57435]
+      - [50.35917, -3.57553, 6]
+      - [50.36176, -3.57809, 8]
+      - [50.36290, -3.57913]
+      - [50.36388, -3.57964]
+      - [50.36471, -3.57979]
+      - [50.36646, -3.57970, 8]
+      - [50.36860, -3.57899]
+      - [50.37000, -3.57874, 7]
+      - [50.37193, -3.57858]
+      - [50.37357, -3.57900, 7]
+      - [50.37507, -3.58010]
+      - [50.37622, -3.58157, 8]
+      - [50.37676, -3.58271]
+      - [50.37754, -3.58522, 9]
+      - [50.37814, -3.58617]
+      - [50.37965, -3.58782, 10]
+      - [50.38025, -3.58896]
+      - [50.38055, -3.59092, 12]
+      - [50.38102, -3.59215]
+      - [50.38172, -3.59297, 10]
+      - [50.38276, -3.59347]
+      - [50.38391, -3.59345, 7]
+      - [50.38596, -3.59302]
+      - [50.38735, -3.59299, 5]
+    source: "Collins 1693, Great Britain's Coasting Pilot, chart 15, 'Dartmouth' (Internet Archive, bim_early-english-books-1641-1700_great-britains-coasting_collins-grenville_1693, leaves 61 and 62, read at full size 2026-12-23)"
+    note: "The sheet's soundings going up: 8 and 7 at the anchor in the mouth, 13 within the castle, 12, 12 off Warfleet, 15 and 20 round Kingswear Point, 10, 7 at the anchor below the quay, a row of 1, 2, 3, 2, 1 across the river above the quay (its middle taken), 5, 6, 8, 8, 7, 7, 8, 9, 10, 12 by the Anchor Stone, 10, 7 and 5 off Dittisham. `width_m`, below low water, is the sheet's proportion: abreast of the town its low water marks stand 87 parts in 100 of the way from shore to shore, and the river there is 440 m by the land model (a proportion measured by eye on the sheet, JUDGEMENT); at the castles, Kingswear Point and the Anchor Stone the bed is narrower and the channel keeps within it, as the sheet draws bold shores there and no flat."
+  - id: dart-mouth-west
+    name: "the mouth of the Dart, under Dartmouth Castle's shore"
+    width_m: 200
+    line:
+      - [50.33520, -3.56100, 5]
+      - [50.33750, -3.56300]
+      - [50.33980, -3.56430, 5]
+    source: "Collins 1693, the same sheet: 5 fathoms between Blackstone Point and the castle"
+    note: "The modern grid has an islet and drying ground here where the river's mouth is, by the land model and by the sheet alike; the width is JUDGEMENT."
+  - id: dart-mouth-east
+    name: "the mouth of the Dart, under Kingswear Castle's shore"
+    width_m: 320
+    line:
+      - [50.33720, -3.55350, 5]
+      - [50.33850, -3.55550]
+      - [50.34000, -3.55750]
+      - [50.34160, -3.55960, 5]
+    source: "Collins 1693, the same sheet: 5 fathoms off Mill Bay, below Kingswear Castle"
+    note: "As the western side: the grid has drying ground 500 m into the mouth and a line of shoal along its edge, where the sheet draws clear water (its East Ledge, 4 feet, begins east of this); the width, to take that line in, is JUDGEMENT."
 notes:
   - "Imray 1874, p. 69: high water at Dartmouth full and change 6h 16m, springs rise 14 feet 10 inches, neaps 11 feet 2 inches; the Range 10 to 5 fathoms (the grid agrees within two metres, not patched)."
   - "Torbay needs no patch: its 8 to 6 fathoms over mud and clay (Imray 1874, p. 67) are the grid's within a metre or two; the Brixham breakwater (begun in the 1840s) is not in the grid."
+  - "The river's own ebb and flood are not in the game: data/tides/streams.yaml holds the Dart and the Range as slack water ('dartmouth'), for the river runs in three reaches and an area of the streams has one straight axis."
+  - "The embankment east of the old quay, made ground of the 1880s (FROM MEMORY), is low enough to be the river's bank by the land model; it is laid as drying ground, as the sheet stipples the shore there."

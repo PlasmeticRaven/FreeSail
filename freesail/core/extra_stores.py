@@ -104,12 +104,20 @@ FAULT_ROWS: frozenset[tuple[str, str]] = frozenset()
 
 REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.agents.seat", "'player_seat'"): (WORLD, "wardroom"),
+    ("freesail.api.sail_keys", "ORDER_ACTOR"): (
+        GONE,
+        "api.sail_keys _as_the_giver takes it out in its finally, the order read at the door",
+    ),
     ("freesail.api.session", "'crew'"): (WORLD, "plugs"),
     ("freesail.api.session", "'on_world'"): (
         GONE,
         'core.replay takes it out as the World is made (`on_world = ... .pop("on_world")`)',
     ),
     ("freesail.api.session", "'routine'"): (WORLD, "plugs"),
+    ("freesail.api.viewer_ships", "'signals'"): (
+        GONE,
+        "api.viewer_ships _Copies.snap takes it out in its finally, the far copy's snapshot made",
+    ),
     ("freesail.combat.action", "'outlaw'"): (
         WANTING,
         "a ship known for an outlaw by her colours, in a fight",
@@ -143,7 +151,15 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.core.world", "'tide_state'"): (WORLD, "boarding"),
     ("freesail.core.world", "'water'"): (WORLD, "boarding"),
     ("freesail.core.world", "'water_depth_m'"): (WORLD, "boarding"),
+    ("freesail.core.world", "FROM_HIS_COT"): (
+        GONE,
+        "core.world World._submit_awake takes it out in its finally, the order carried out",
+    ),
     ("freesail.core.world", "ORDER_ACTOR"): (
+        GONE,
+        "core.world World._submit_awake takes it out in its finally, the order carried out",
+    ),
+    ("freesail.core.world", "ORDER_BY_STATION"): (
         GONE,
         "core.world World._submit_awake takes it out in its finally, the order carried out",
     ),
@@ -174,11 +190,13 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.evolutions.runner", "'evolutions'"): (WORLD, "plugs"),
     ("freesail.evolutions.runner", "'true_wind_kn'"): (WORLD, "plugs"),
     ("freesail.evolutions.runner", "YARDS_WORKED"): (WORLD, "practice"),
+    ("freesail.evolutions.scripts", "'astern_s'"): (WORLD, "astern"),
     ("freesail.evolutions.scripts", "'boxed_off'"): (WORLD, "scenario captive.yaml 600"),
     ("freesail.evolutions.scripts", "'braced_for_helm'"): (
         WANTING,
         "her yards braced up for the helm: a square sail set, no anchor down, no helm work on",
     ),
+    ("freesail.evolutions.scripts", "'hauled_for_helm'"): (WORLD, "lateens"),
     ("freesail.evolutions.scripts", "'hove_to'"): (
         WANTING,
         "a ship hove to and held so at the checkpoint",
@@ -197,6 +215,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
         "a split sail replaced by one drawn from her spares",
     ),
     ("freesail.evolutions.scripts", "'spare_spars'"): (WANTING, "a spar shifted from her spares"),
+    ("freesail.evolutions.scripts", "'told_astern'"): (WORLD, "astern"),
     ("freesail.evolutions.scripts", "FILLED_WATCH"): (WORLD, "orders"),
     ("freesail.evolutions.scripts", "LATEEN_CAST"): (
         WANTING,

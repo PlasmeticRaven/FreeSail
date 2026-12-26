@@ -1957,16 +1957,22 @@ class Master:
         self.occupied_until = until
         self.occupied_with = with_what
 
-    def tick(self, now: int) -> str | None:
-        """Free him when his work is done; the line to say, if any."""
-        if self.occupied_until is not None and now >= self.occupied_until:
-            self.occupied_until = None
-            was = self.occupied_with
-            self.occupied_with = ""
-            if self.place == "below":
-                self.place = "on deck"
-                return f"{self.name} came on deck, the {was} done."
-        return None
+    def tick(self, now: int, stays: bool = False) -> str | None:
+        """Free him when his work is done; the line to say, if any. He comes on deck from it, but
+        where he `stays`: a person somebody plays, who comes up by his own word (the owner,
+        carried fault 314)."""
+        if not self.done(now):
+            return None
+        self.occupied_until = None
+        was = self.occupied_with
+        self.occupied_with = ""
+        if self.place != "below" or stays:
+            return None
+        self.place = "on deck"
+        return f"{self.name} came on deck, the {was} done."
+
+    def done(self, now: int) -> bool:
+        return self.occupied_until is not None and now >= self.occupied_until
 
     @property
     def occupied(self) -> bool:
@@ -2197,9 +2203,8 @@ class Navigation:
         self._tick_working()
         if self._lunar_pending is not None and world.clock.tick >= self._lunar_pending[0]:
             self._lunar_cleared()
-        line = self.master.tick(world.clock.tick)
-        if line:
-            world.record(Severity.ROUTINE, "master.place", line, data=self.master.to_dict())
+        if self.master.done(world.clock.tick):
+            self._work_done(world)
         for kind, data in pending:
             if kind == LOG_HOVE_KIND:
                 # the hourly heaves and the ordered ones finish in the order they began,
@@ -3253,6 +3258,41 @@ class Navigation:
 
     # -- bearings -----------------------------------------------------------------------
 
+    def mark_for_bearing(self, name: str) -> tuple[Any, Any]:
+        """What `take a bearing of <mark>` means, and nothing done: (the sighting, None), or
+        (None, a transit of the chart's); refused in words when it is not in sight."""
+        from freesail.evolutions.runner import OrderError
+        from freesail.world.lookout import a_marks_name
+
+        world = self.world
+        lookout = world.lookout
+        if lookout is None:
+            raise OrderError("No chart of these waters: there is no mark to take a bearing of.")
+        found = lookout.find(name)
+        if found is not None:
+            return found, None
+        transit = self._transit_named(name)
+        if transit is not None:
+            return None, transit
+        # a sail in the lookout's own words for her, as the reading `the bearing of` takes her
+        # (package 95; the lead's nudge 300: the door puts a sail's key into them)
+        found = lookout.find(name, None if a_marks_name(world, name) else world)
+        if found is not None:
+            return found, None
+        if not lookout.sightings:
+            raise OrderError("Nothing is in sight to take a bearing of.")
+        from freesail.world.lookout import SHORE_ID
+
+        if all(s.feature.id == SHORE_ID for s in lookout.sightings):
+            raise OrderError(
+                "The land close aboard is no mark of the chart to take a bearing of; "
+                "name a headland when one is made out."
+            )
+        raise OrderError(
+            f"{_head(name)} is not in sight; in sight: "
+            f"{lookout.reading(float(world.ship.heading))['words']}."
+        )
+
     def take_bearing(self, name: str) -> tuple[str, dict[str, Any]]:
         """`take a bearing of <mark>`: the mark in sight by the lookout's name, or 'the
         land' or 'the light' for the nearest such; the bearing by compass with its error,
@@ -3264,30 +3304,11 @@ class Navigation:
         (she is no mark: a line through her true position is a line through the ship's);
         a transit of the chart's when both its marks are in sight and in one. Refused in
         words when it is not in sight."""
-        from freesail.evolutions.runner import OrderError
 
         world = self.world
-        lookout = world.lookout
-        if lookout is None:
-            raise OrderError("No chart of these waters: there is no mark to take a bearing of.")
-        found = lookout.find(name)
-        if found is None:
-            transit = self._transit_named(name)
-            if transit is not None:
-                return self._transit_bearing(transit)
-            if not lookout.sightings:
-                raise OrderError("Nothing is in sight to take a bearing of.")
-            from freesail.world.lookout import SHORE_ID
-
-            if all(s.feature.id == SHORE_ID for s in lookout.sightings):
-                raise OrderError(
-                    "The land close aboard is no mark of the chart to take a bearing of; "
-                    "name a headland when one is made out."
-                )
-            raise OrderError(
-                f"{_head(name)} is not in sight; in sight: "
-                f"{lookout.reading(float(world.ship.heading))['words']}."
-            )
+        found, transit = self.mark_for_bearing(name)
+        if transit is not None:
+            return self._transit_bearing(transit)
         heading = float(world.ship.heading)
         error = self.errors.course_error_rad(heading) + self.stream.gauss(
             0.0, math.radians(BEARING_SIGMA_DEG)
@@ -3673,6 +3694,8 @@ class Navigation:
                     f"{_head(name)} is a transit, a line of its own and no mark for a fix: "
                     f"take a bearing of it when its marks are in one."
                 )
+            found = lookout.find(name, self.world)  # a sail in the lookout's words for her
+        if found is None:
             in_sight = _and([s.feature.name for s in marks[:8]]) or "no charted mark"
             raise OrderError(
                 f"{_head(name)} is not in sight to take a fix by; in sight: {in_sight}."
@@ -3772,7 +3795,7 @@ class Navigation:
             return
         # the master on deck with his instrument for the last quarter of an hour
         if not self.master.occupied and world.clock.tick < _tick_of(world, self._transit):
-            self.master.occupy("on deck", _tick_of(world, self._transit), "sight")
+            self._to_the_sight(_tick_of(world, self._transit), "sight")
 
     def observe_sun(self) -> tuple[str, dict[str, Any]]:
         """`observe the sun` by order: the noon sight now if the sun is near the meridian
@@ -4132,6 +4155,58 @@ class Navigation:
             return f"{when:%H:%M}"
         return f"{when:%H:%M} on the {_ordinal(when.day)}"
 
+    def _to_the_sight(self, until: int, what: str) -> None:
+        """The master on deck with his instrument. The person a seated player is, human or model,
+        is not moved (the lead's ruling of 24 December on carried fault 314): the sight is taken,
+        and he is where he was."""
+        if self._players_own(self.world):
+            self.master.occupy(self.where_the_master_stands(), until, what)
+            return
+        self.master.occupy("on deck", until, what)
+        self._person_on_deck()
+
+    def _person(self) -> Any:
+        """The master's person, None where her people are not mustered yet."""
+        mustered = getattr(getattr(self.world, "people", None), "people", None) or ()
+        return next((p for p in mustered if p.mirror is self.master), None)
+
+    def where_the_master_stands(self) -> str:
+        """'on deck' or 'below', by the room he is in."""
+        from freesail.world.people import PLACES
+
+        person = self._person()
+        if person is None:
+            return self.master.place or "on deck"
+        return "below" if PLACES.get(person.place, PLACES["deck"]).below else "on deck"
+
+    def _person_on_deck(self) -> None:
+        """The master's person on the quarterdeck, where the reckoning's hours bring him."""
+        person = self._person()
+        if person is not None and person.aboard:
+            person.place = "quarterdeck"
+
+    def _work_done(self, world: Any) -> None:
+        """The master's sight, his working of it or his writing done. He comes on deck; a person
+        somebody plays stays where he is, and so does whoever went below to write, until he comes
+        up by his own word (the owner, carried fault 314)."""
+        from freesail.world.people import WRITING
+
+        wrote = self.master.occupied_with == WRITING
+        stays = wrote or self._players_own(world)
+        line = self.master.tick(world.clock.tick, stays=stays)
+        if wrote:
+            from freesail.world.places import place_words
+
+            person = self._person()
+            where = f", {place_words(person.where)}" if person is not None else ""
+            line = f"{self.master.name} is done with the {WRITING}{where}."
+            # his own record, with the room he is in: "below" is none, and he did not hear of it
+            his = (person or self.master).to_dict()
+            world.record(Severity.ROUTINE, "person.free", line, data=his)
+        elif line:
+            self._person_on_deck()
+            world.record(Severity.ROUTINE, "master.place", line, data=self.master.to_dict())
+
     def _below_to_work(self, until: int, what: str) -> bool:
         """The master below for a piece of the day's working (the day's work, a time
         sight's, a lunar's clearing): True when he goes. Where he is the player's own
@@ -4142,7 +4217,7 @@ class Navigation:
         and every master who does not command, goes below as he always did."""
         world = self.world
         if self._players_own(world):
-            self.master.occupy(self.master.place or "on deck", until, what)
+            self.master.occupy(self.where_the_master_stands(), until, what)
             world.record(
                 Severity.ROUTINE,
                 "master.works_here",
@@ -5230,7 +5305,7 @@ class Navigation:
             self._lunar_taken()
             return f"A set of distances of {of} and the moon taken."
         line = runner.start(world.ship, "take_lunar", LOG_SUBJECT, {"body": of})
-        self.master.occupy("on deck", tick + sights.LUNAR_ON_DECK_MINUTES * 60, "lunar")
+        self._to_the_sight(tick + sights.LUNAR_ON_DECK_MINUTES * 60, "lunar")
         return line
 
     def _lunar_taken(self) -> None:
@@ -5585,14 +5660,23 @@ class Navigation:
             return f"No sight yet today; noon by the sun is at {transit:%H:%M}."
         return "No sight today."
 
-    def bearing_reading(self, name: str | None) -> dict[str, Any] | None:
+    def in_sight_named(self, name: str, marks: bool = False) -> Any:
+        """The sighting a bearing's words name: a mark, or a sail by the lookout's words
+        (package 95); a mark alone with `marks`, or where the name is a mark's and no sail in
+        sight is known by it (Falmouth is the town, whatever ship is called so)."""
+        from freesail.world.lookout import a_marks_name
+
+        marks = marks or a_marks_name(self.world, name)
+        return self.world.lookout.find(name, None if marks else self.world)
+
+    def bearing_reading(self, name: str | None, marks: bool = False) -> dict[str, Any] | None:
         """`the bearing of <mark>`: the mark in sight by name, its bearing by compass
         (the master's, with the compass's errors and none of the sight's) and the
-        lookout's estimate of the distance; None when not in sight."""
-        lookout = self.world.lookout
-        if lookout is None or not name:
+        lookout's estimate of the distance; None when not in sight. `marks`: no sail is meant
+        (`where is <mark>`)."""
+        if self.world.lookout is None or not name:
             return None
-        found = lookout.find(name, self.world)  # a sail by the lookout's words (package 95)
+        found = self.in_sight_named(name, marks)
         if found is None:
             return None
         heading = float(self.world.ship.heading)

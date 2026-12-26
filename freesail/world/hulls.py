@@ -40,6 +40,8 @@ registry of persons (step 2) names as a person's whereabouts and the save (step 
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Iterator
 from typing import Any
 
 from freesail import units
@@ -110,9 +112,11 @@ PER_SHIP_FIELDS: tuple[str, ...] = (
     "_wind_swing_ref",
     "_wind_settle_ref",
     "_wind_shifts_said",
-    # the sun at her latitude (spec M4 §5)
+    # the sun at her latitude (spec M4 §5), and as it is served to her view (package 135): from
+    # her own place, or by her own account while nobody aboard can see it
     "sun",
     "_daylight",
+    "_sun_served",
     # her reckoning (spec M5 §13 to §15)
     "navigation",
     "_nav_pending",
@@ -203,6 +207,23 @@ def world_of(handle: Any) -> Any:
         return handle
     world = getattr(handle, "__dict__", {}).get("world")
     return world if isinstance(world, World) else handle
+
+
+@contextlib.contextmanager
+def at_rest(handle: Any) -> Iterator[Any]:
+    """The World a handle is of, its per-ship names the followed hull's, as they are between two
+    ticks. A station on another ship acts in her own tick, with her current: a game saved then
+    was kept with her log's digest for its own, and never loaded from its checkpoint."""
+    from freesail.core.world import World
+
+    world = world_of(handle)
+    if not isinstance(world, World):
+        yield world
+        return
+    d = world.__dict__
+    followed = (d.get("hulls") or {}).get(d.get("followed")) or d.get("_own")
+    with world.as_hull(followed) if followed is not None else contextlib.nullcontext():
+        yield world
 
 
 def players_id(world: Any) -> str:

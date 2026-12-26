@@ -284,7 +284,17 @@ _SAIL_WORDS = (
     "corvette",
     "xebec",
     "three-decker",
+    "polacre",
+    "tartane",
+    "bilander",
 )
+
+
+# the rest of 'a ship of the line', 'a brig of war', which end in no sail's word
+_OF = ("of the line", "of war")
+# a sail's word that may stand before the key a page gives her ('the brig KEY'); never a word for
+# whichever is in hand, nor 'the boat', which is ours to send
+SAIL_NOUNS = tuple(w for w in _SAIL_WORDS if w not in ("her", "him", "them", "chase", "boat"))
 
 
 def _norm(text: str) -> str:
@@ -293,6 +303,33 @@ def _norm(text: str) -> str:
     if len(s) > 1 and s[0] == s[-1] and s[0] in "\"'":
         s = s[1:-1].strip().rstrip(".!")  # the whole line in quotes, as the grammar reads it
     return s
+
+
+def sail_words(ship: Any, text: str, verb: str) -> str:
+    """The words of a signal order (`recognises`' verb) that name the sail it is made to: a
+    hail's, a private signal's; "" where the order names none."""
+    s = _norm(text)
+    if verb == "hail":
+        m = _HAIL.match(s) or _SAY_TO.match(s)
+        parts = hail_parts(ship, m) if m is not None else None
+        return parts[0] if parts is not None else ""
+    if "to" in (pat := _form_of(verb)).groupindex and (m := pat.match(s.lower())) is not None:
+        return m.group("to") or ""
+    return ""
+
+
+def table_aboard(world: Any, text: str, verb: str) -> bool:
+    """Whether the ship holds the table a private signal is made from (`_private` and
+    `_private_of` refuse the order without it before they read the sail's words)."""
+    from freesail.world import signals as S
+
+    if verb == "show the private signal":
+        return S.table_of(world) is not None
+    held = S.held_tables(world)
+    if verb == "make another nation's private signal":
+        m = _form_of(verb).match(_norm(text).lower())
+        return m is not None and _nation_words(world.ship, m.group("nation")) in held
+    return bool(held)
 
 
 def recognises(text: str, ship: Any = None) -> str | None:
@@ -343,6 +380,8 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
         # lesson 2: "hail The pilot's cutter is out of sight" is his report of her)
         return None
     cut = re.match(r"^(?P<who>[^:,]+?)\s*[:,]\s*(?P<words>.*)$", rest)
+    if m.re is _SAY_TO and _a_persons_name(ship, cut.group("who") if cut else tokens[0]):
+        return None  # 'say to Pearce: well done' is said to Mr Pearce, whatever ship is the Pearce
     if cut is not None and _names_a_sail(ship, cut.group("who"), by_rig):
         return cut.group("who"), cut.group("words")
     if low in ("her", "him", "them"):
@@ -358,6 +397,8 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
             break
     for n in range(2, last + 1):
         head = " ".join(tokens[:n]).rstrip(",:")
+        if n < last and " ".join(tokens[n : n + 3]).lower().startswith(_OF):
+            continue  # 'the ship', of 'the ship of the line'
         if _names_a_sail(ship, head, by_rig):
             n = _longest_sail_head(ship, tokens, n, last, by_rig)
             head = " ".join(tokens[:n]).rstrip(",:")
@@ -389,6 +430,23 @@ def _found_on_the_sea(ship: Any, name: str) -> bool:
         return False
 
 
+def _a_persons_name(ship: Any, who: str) -> bool:
+    """Whether the words are a person's aboard, said without 'the', and no sail in sight is known
+    by them."""
+    from freesail.world.lookout import sail_known_as
+
+    world = world_of(ship) if ship is not None else None
+    people = getattr(world, "people", None) if world is not None else None
+    if not hasattr(people, "answers_to") or str(who).lower().startswith(("the ", "a ", "an ")):
+        return False
+    return people.answers_to(str(who).rstrip(",:")) and sail_known_as(world, who) is None
+
+
+def _a_sails_word(words: str) -> bool:
+    """Whether the words end in a sail's: her rig, her rate, 'of the line', 'of war'."""
+    return words.split()[-1] in _SAIL_WORDS or words.endswith(_OF)
+
+
 def _names_a_sail(ship: Any, who: str, by_rig: bool = False) -> bool:
     w = " ".join(str(who or "").lower().split())
     for article in ("the ", "an ", "a "):
@@ -398,8 +456,8 @@ def _names_a_sail(ship: Any, who: str, by_rig: bool = False) -> bool:
     if not w or w.split(" ")[0] in _NOT_A_SAIL:
         return False
     if by_rig:
-        return w.split()[-1] in _SAIL_WORDS and w.split()[-1] not in _ANY_SAIL
-    if w.split()[-1] in _SAIL_WORDS or w in _SAIL_WORDS:
+        return _a_sails_word(w) and w.split()[-1] not in _ANY_SAIL
+    if _a_sails_word(w):
         return True
     if _sail_with_clauses(w):
         return True  # 'the brig on the larboard quarter', 'the sail bearing NE' (package 95)
@@ -411,22 +469,26 @@ def _names_a_sail(ship: Any, who: str, by_rig: bool = False) -> bool:
                 return True
         except Exception:  # noqa: BLE001 - a view with no finder
             pass
-    return False
+    # the name a sail in sight has given, a false one too, as the lookout says her (carried
+    # fault 186: every other order took her by it, and a hail found no such sail)
+    from freesail.world.lookout import sail_known_as
+
+    return world is not None and sail_known_as(world, w) is not None
 
 
 def _sail_with_clauses(words: str) -> bool:
     """Whether the words name a sail by her kind and the lookout's clauses (her quarter,
-    her bearing, her distance; package 95): a clause said, and before it a sail's word or
-    none ('the sail on the starboard bow', 'the brig bearing NE by N distant a mile')."""
+    her bearing, her distance, her side of us by the wind; package 95): a clause said, and
+    before it a sail's word or none ('the sail on the starboard bow', 'the brig bearing NE by
+    N distant a mile')."""
     from freesail.world import lookout
 
     said = lookout.read_sail_words(words) if lookout.SAIL_BY_NAME else None
     if said is None:
         return False
-    if said.quarter is None and said.bearing_deg is None and said.distance_m is None:
+    if (said.quarter, said.bearing_deg, said.distance_m, said.ward) == (None,) * 4:
         return False
-    head = said.name.split()
-    return not head or head[-1] in _SAIL_WORDS
+    return not said.name or _a_sails_word(said.name)
 
 
 def _longest_sail_head(ship: Any, tokens: list[str], n: int, last: int, by_rig: bool) -> int:
@@ -518,6 +580,28 @@ def execute(ship: Any, order: Order) -> Result:
     return result
 
 
+def _tell_the_director(ship: Any, world: Any, hail: dict[str, Any]) -> None:
+    """The hail put to the director where one is seated (`director.hail_passed`; carried fault
+    346), said as the one who gave it: a station by its words, a visitor by his name, else her
+    captain, and his ship where she is not the player's."""
+    from freesail.agents import director
+    from freesail.orders.stations import _station_speaking
+    from freesail.world import knowledge
+
+    if director.seated(world) is None:
+        return
+    vessel = world.vessels.get(str(hail["id"]))
+    if vessel is None:
+        return
+    speaker = _station_speaking(ship)
+    visitor = knowledge.players_visitor(world) if speaker is None else None
+    who = speaker["words"] if speaker else visitor.name if visitor is not None else "the captain"
+    hull = getattr(world, "own", None) or world
+    if hull is not director.director_hull(world):
+        who += f", of the {str(ship.name).removeprefix('the ')},"
+    director.hail_passed(hull, vessel, str(hail["words"]), hail.get("answer"), who)
+
+
 def _form_of(verb: str) -> re.Pattern[str]:
     return next(pat for v, pat in _FORMS if v == verb)
 
@@ -571,13 +655,22 @@ def _execute(ship: Any, order: Order) -> Result:
     if verb == "repeat the signal":
         return _repeat(world, locker, tick)
     if verb == "haul down the signal":
-        down = locker.haul_down(tick)
+        from freesail.world.movement import visitors_ship
+
+        his = visitors_ship(ship)
+        down = locker.haul_down(tick, to=his)
+        if not down and his:
+            raise OrderError(
+                "No signal of yours is flying to haul down; her own are her captain's."
+            )
         if not down:
             raise OrderError("No signal is flying to haul down.")
         text = "The signal hauled down: " + "; ".join(h.words() for h in down) + "."
         return "signal.down", text, {"verb": verb, "level": 1}
     if verb == "hoist the lights":
-        m = _FORMS[10][1].match(low)
+        # its form by its verb (fault 112: by its place, `_FORMS[10]`, it read "haul down the
+        # signal"'s, matched nothing, and every light hoisted was the stern lantern)
+        m = _form_of(verb).match(low)
         which = (m.group("which") if m else "lights") or "lights"
         kind = "top lights" if "top" in which else "stern lantern"
         locker.lights = kind
@@ -616,7 +709,9 @@ def _execute(ship: Any, order: Order) -> Result:
 
         m = _HAIL.match(raw) or _SAY_TO.match(raw)
         who, words = hail_parts(ship, m) or (m.group("rest"), "")
-        return H.hail_order(world, who, words)
+        result = H.hail_order(world, who, words)
+        _tell_the_director(ship, world, result[2])
+        return result
     raise OrderError(f"'{order.text}' is no signal order the ship knows.")
 
 
@@ -720,6 +815,12 @@ def _haul_down_colours(world: Any, locker: Any, tick: int) -> Result:
     if c.state == "struck":
         return ("action.struck", "The colours are struck already.", {"level": 1})
     if c.state == "none":
+        if S.down_by_the_hour(c):
+            # down by the hour, now by order (package 135, step 3; the lead's nudge 239): they
+            # stay down at sunrise and in action, and a shot under them is what the law says
+            c.by_hour, c.hour_state, c.hour_words = None, "", ""
+            text = "No colours are flying: they stay down by order."
+            return ("colours.changed", text, {"level": 1, "state": "none"})
         return ("colours.changed", "No colours are flying.", {"level": 1, "state": "none"})
     # under fire, hauling down the colours is the strike by the custom of the sea
     keeper = (getattr(world.ship, "extra", None) or {}).get("damage")
@@ -790,6 +891,7 @@ def _start_hoist(
 
 
 def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Result:
+    from freesail.world import movement
     from freesail.world import signals as S
 
     books = S.books_for(world)
@@ -835,15 +937,21 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
     if qualifiers.get("ship"):
         v = world.vessels.find(str(qualifiers["ship"]))
         to = v.id if v is not None else None
+    # a visitor's is to his own ship and to no other (carried fault 343; nudge 524)
+    his = movement.visitors_ship(world.ship)
+    if his and to not in (None, his):
+        raise OrderError(movement.visitor_at_prompt(world.ship) or "")
+    to = his or to
     hoist = S.make_hoist(locker, books, entry, qualifiers, S.own_id(world), tick, to=to)
     if place and entry.book in ("numerary", "convoy"):
         hoist.place = place
     if entry.book == "fog":
-        # a gun is the signal: the battery fires it when it is ready (the gunnery's), and
-        # the flags are not to be seen; the hoist is heard when the gun fires
+        # guns are the signal, and the flags are not to be seen: the hoist is heard when the
+        # first gun fires, and the game fires each of its guns at its moment from its words
+        # (`world.signals.fire_signal_guns`, package 135's hash B), so that the battery fires
+        # no gun of its own for it
         hoist.breaks_out = tick + 30
         text = f"In the fog the signal is made by gun: {entry.fire}, {_lower(entry.meaning)}."
-        _fire_signal_gun(world)
         return (
             "signal.made",
             text,
@@ -852,7 +960,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
     line = _start_hoist(world, locker, hoist, 1, hoist.words())
     text = (
         f"{line.rstrip('.')} ({hoist.words()}, the {_adjective(world)} {entry.book} book; a "
-        "minute to run it up)."
+        f"minute to run it up{_to_his_ship(world, his)})."
     )
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
@@ -879,13 +987,52 @@ def _convoy_commodore(world: Any) -> bool:
     return False
 
 
+def sail_signalled(world: Any, to_words: str) -> Any:
+    """The vessel a private signal is made to: a ship of the sea by her name, else a sail in
+    sight as the lookout names her, as the boat and the chase take her (package 95; the lead's
+    nudge 300: a page and a station name a sail by her key, which the door puts into those
+    words); refused in words where nothing answers. It asks a stranger who she is: of two called
+    by one name, the one that is not ours."""
+    from freesail.world.lookout import sail_known_as, vessel_in_sight
+
+    v = sail_known_as(world, to_words, stranger=True)
+    if v is None:
+        v = world.vessels.find(to_words.strip())
+    if v is None:
+        v = vessel_in_sight(world, to_words)
+    if v is None:
+        raise OrderError(_no_sail(world, to_words))
+    return v
+
+
+def _no_sail(world: Any, to_words: str) -> str:
+    """The refusal of a signal to a sail nothing answers to: the lookout's own, the strangers
+    listed (the lead's nudge 290: one refusal, so that a name the deck has not had, refused at
+    the door, reads as any name nothing answers to)."""
+    lookout = getattr(world, "lookout", None)
+    if hasattr(lookout, "sail_refusal"):
+        return str(lookout.sail_refusal(to_words, float(world.ship.heading), world))
+    from freesail.world.lookout import quoted_words
+
+    return f"Nothing in sight answers to {quoted_words(to_words)!r}."
+
+
 def _own_id(world: Any) -> str:
     from freesail.world import signals as S
 
     return S.own_id(world)
 
 
+def _to_his_ship(world: Any, his: str) -> str:
+    """For a visitor's signal, whom it is to: ", to the Amazon by her pennants"."""
+    from freesail.world.movement import hull_name, hull_of
+
+    ship = hull_of(world, his) if his else None
+    return f", to the {hull_name(ship)} alone by her pennants" if ship is not None else ""
+
+
 def _telegraphic(world: Any, locker: Any, tick: int, sentence: str) -> Result:
+    from freesail.world import movement
     from freesail.world import signals as S
 
     books = S.books_for(world)
@@ -911,6 +1058,7 @@ def _telegraphic(world: Any, locker: Any, tick: int, sentence: str) -> Result:
         root=books.root,
         words_made=[w for _, w in hoists],
         complete_at=tick + books.hoist_s * len(hoists),
+        to=movement.visitors_ship(world.ship) or None,
     )
     locker.hoist(hoist)
     line = _start_hoist(
@@ -1013,12 +1161,9 @@ def _private(
     to = None
     if not reply:
         if to_words:
-            v = world.vessels.find(to_words.strip())
-            if v is None:
-                raise OrderError(f"Nothing in sight answers to '{to_words}'.")
-            to = v.id
+            to = sail_signalled(world, to_words).id
         else:
-            to = _nearest_stranger_id(world)
+            to = getattr(locker, "in_hand", "") or _nearest_stranger_id(world)
         if to is not None:
             locker.challenges[str(to)] = {"tick": tick, "verdict": None}
     else:
@@ -1086,13 +1231,15 @@ def _dress(world: Any, locker: Any, tick: int) -> Result:
     from freesail.world.flags import fashion_for
 
     c = locker.colours
+    # by night first: her colours are down by the hour then (package 135, step 3), and the
+    # colours' refusal would send her to hoist them only to be refused again
+    if S.light_now(world) == "night":
+        raise OrderError("A ship dresses by day: the flags would come down at sunset.")
     if c.state in ("none", "struck", "distress", "truce"):
         raise OrderError(
             "A ship dresses with her own colours flying: hoist the colours first ('hoist the "
             "colours')."
         )
-    if S.light_now(world) == "night":
-        raise OrderError("A ship dresses by day: the flags would come down at sunset.")
     if getattr(locker, "dressed", False):
         return "colours.dressed", "She is dressed already.", {"verb": "dress ship", "level": 1}
     locker.dressed, locker.dressed_since = True, int(tick)
@@ -1173,10 +1320,7 @@ def _private_of(
                 f"{have})."
             )
     if to_words:
-        v = world.vessels.find(to_words.strip())
-        if v is None:
-            raise OrderError(f"Nothing in sight answers to '{to_words}'.")
-        to = str(v.id)
+        to = str(sail_signalled(world, to_words).id)
     else:
         to = _nearest_stranger_id(world)
     if to is None:
@@ -1226,18 +1370,6 @@ def _month_words(world: Any) -> str:
 
     now = world.clock.ship_time
     return f"{_MONTHS[now.month - 1]} {now.year}"
-
-
-def _fire_signal_gun(world: Any) -> None:
-    """The fog book's gun: the battery fires a gun to leeward when it is ready (70's
-    order); a ship without guns beats the drum instead, which the words say."""
-    ship = world.ship
-    if not getattr(ship, "guns", None):
-        return
-    try:
-        world.submit("fire a gun to leeward", actor="signals", routine=True)
-    except Exception:  # noqa: BLE001 - the guns not cast loose: the signal stands by words
-        pass
 
 
 def _fog_signals(world: Any, locker: Any, tick: int, keep: bool) -> Result:

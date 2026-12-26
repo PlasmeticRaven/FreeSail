@@ -9,6 +9,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var cat = null; // the catalogue
+  var catRead = null; // its last reading, a promise
   var paneSince = {}; // each door pane's next line
   var harbour = (window.freesailHarbour = { ready: false, cat: null, loaded: null });
 
@@ -20,7 +21,11 @@
     }
     return fetch(path, opts).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.detail || r.statusText);
+        if (!r.ok) {
+          var refused = new Error(j.detail || r.statusText);
+          refused.status = r.status;
+          throw refused;
+        }
         return j;
       });
     });
@@ -80,10 +85,58 @@
     });
     try { sessionStorage.setItem("harbour-tab", name); } catch (e) { /* none */ }
     if (name === "maker") drawChart();
+    if (name === "credits") fillCredits();
   }
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.addEventListener("click", function () { tab(b.getAttribute("data-tab")); });
   });
+
+  // -- the credits (carried fault 98; nudges 228, 230 and 241) ----------------------------
+  //
+  // The chart's sources in the words the chart names them by (the manifest's `attribution`),
+  // as the harbour's own state carries them (`game.chart_sources`): whole and set as text,
+  // never as markup and never held in this page. Asked when the tab is opened, and followed
+  // at each reading of the state while the tab stays open, so that a game begun or ended
+  // under it is said at once. Whether the game has a chart is the world's own to say (a
+  // world with a position and no chart region has none), and nothing of the chart itself is
+  // fetched for a sentence (nudge 241, A1 and B2). With no chart in play the sources are
+  // named all the same, in the catalogue's words (`cat.chart_sources`, the same
+  // `attribution`): the charts go with the game, and the scenario maker draws its coasts from
+  // them, whether a game is in play or not (carried fault 179).
+  var CHARTS = "The game's charts are built from these sources:";
+  var NO_GAME = "No game is in play. " + CHARTS;
+  var NO_CHART = "This game has no chart, so it shows no chart's data. " + CHARTS;
+  var UNREAD = "The chart's sources couldn't be read just now. Open the tab again to ask for them once more.";
+  function creditWords(g) {
+    var none = "The chart names no sources.";
+    if (!g || !g.started) return NO_GAME + "\n" + (cat.chart_sources || none);
+    if (g.chart_sources === null || g.chart_sources === undefined) return NO_CHART + "\n" + (cat.chart_sources || none);
+    return g.chart_sources || none;
+  }
+  function creditsOpen() {
+    var page = document.querySelector(".tab-page[data-page=credits]");
+    return !!page && !page.hidden;
+  }
+  function showCredits(g) {
+    var says = $("cr-chart");
+    var words = creditWords(g);
+    if (says.textContent !== words) says.textContent = words;
+    harbour.credits = "read";
+  }
+  function fillCredits() {
+    var says = $("cr-chart");
+    says.textContent = "Reading the chart's sources\u2026";
+    harbour.credits = "asking";
+    // the catalogue too, which is still on its way if the tab is opened as the page loads
+    Promise.all([api("GET", "/api/harbour/state"), cat || catRead]).then(function (r) {
+      showCredits(r[0].game);
+    }).catch(function () {
+      // the machine's own words (a fetch failed, an answer not to be read) are not the
+      // game's: the player is told what happened and what to do
+      says.textContent = UNREAD;
+      harbour.credits = "refused";
+    });
+  }
 
   // -- the catalogue -------------------------------------------------------------------
 
@@ -317,13 +370,14 @@
   }
 
   function loadCatalogue() {
-    return api("GET", "/api/harbour/catalogue").then(function (c) {
+    catRead = api("GET", "/api/harbour/catalogue").then(function (c) {
       cat = c;
       var keep = { s: $("s-scenario").value, m: $("m-pick").value };
       fillCatalogue();
       if (keep.s) $("s-scenario").value = keep.s;
       if (keep.m) $("m-pick").value = keep.m;
     });
+    return catRead;
   }
 
   // -- the game ------------------------------------------------------------------------
@@ -332,6 +386,8 @@
 
   function onState(s) {
     var g = s.game;
+    harbour.game = g;
+    if (harbour.credits === "read" && creditsOpen()) showCredits(g); // the tab follows the game
     $("status").textContent = g.started ? "a game in play" : "no game yet";
     $("status").className = "ok";
     $("g-title").textContent = g.started ? g.title || "(a ship file)" : "none yet: start one below";
@@ -366,7 +422,7 @@
     clear(gd);
     if (!s.doors.length) li(gd, "none started from the harbour", "muted");
     s.doors.forEach(function (d) { li(gd, d.words, "door-" + d.state); });
-    $("d-desktop-path").textContent = s.desktop.path;
+    $("d-desktop-path").textContent = s.desktop.path + (s.desktop.clients_own ? (s.desktop.place_by === "settings" ? " (the place the settings name; the client's own by default is " : " (not the client's own file, which is ") + s.desktop.clients_own + ")" : "");
     $("d-present").textContent = s.desktop.entries.length ? s.desktop.entries.join(", ") : "none";
     var cr = $("d-credential");
     clear(cr);
@@ -489,16 +545,25 @@
     return Array.prototype.map.call(document.querySelectorAll("#d-stations input:checked"), function (c) { return c.value; });
   }
 
+  // said wherever the entries' file is not where the desktop client keeps its file by
+  // default. Named by FREESAIL_DESKTOP_CONFIG, the client does not read it, and the page
+  // says so. Named by the settings' place, the player may have set it because their
+  // client's file IS there, which the game cannot know: the page says only what it knows.
+  function notTheClients(r, written) {
+    if (r.place_by === "settings") return "This is not where the desktop client keeps its file unless you have moved it (by default " + r.clients_own + ")." + (written ? " If it is your client's file, quit the client fully and start it again; if it is not, the client does not read it." : "");
+    return "This is not where the desktop client keeps its file (" + r.clients_own + "), and the client does not read it: the entries serve only if you copy them into the client's own file, or leave this place empty and the variable FREESAIL_DESKTOP_CONFIG unset and write them there." + (written ? " Starting the client again will not bring these stations in." : "");
+  }
+
   $("btn-desktop-show").addEventListener("click", function () {
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value }).then(function (r) {
-      show($("d-desktop-text"), "The client's file, " + r.path + ", would read:\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
+      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
       $("btn-desktop-write").disabled = false;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
   $("btn-desktop-write").addEventListener("click", function () {
     if (!window.confirm("Write these entries into the desktop client's file? The file as it is now is kept beside it (.bak).")) return;
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value, write: true }).then(function (r) {
-      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". Quit the desktop client fully and start it again.\n\n" + r.text);
+      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
       $("btn-desktop-write").disabled = true;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
@@ -530,6 +595,12 @@
   // conversation is asked and not yet answered; a stopped seat (a consent declined, a door
   // stopped) is nobody's, and the station is the game's own again with its door offered.
   function stationOf(x) { return String(x.station || "").toLowerCase(); }
+  // a door is at a row's station as a seat is: by the station's name or its beginning (the
+  // desk names the officer's door "officer of the watch"; the row is "officer")
+  function doorAt(d, station, ship) {
+    var st = String(d.station || "").toLowerCase();
+    return (st === station || st.indexOf(station) === 0) && String(d.ship || "") === ship;
+  }
   function seatsAt(s, station, ship) {
     return s.stations.filter(function (x) {
       var st = stationOf(x);
@@ -542,14 +613,15 @@
     if (held) return held.holder === "the player" ? "you" : (held.holder || "a model") + (held.door ? " (" + held.door + ")" : "");
     var asked = at.filter(function (x) { return x.phase === "consent"; })[0];
     if (asked) return "asked, not yet answered (" + (asked.holder || "a model") + ")";
-    var door = s.doors.filter(function (d) { return d.state === "running" && d.station === station && String(d.ship || "") === ship; })[0];
-    if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP"}[door.door]) + ")";
+    var door = s.doors.filter(function (d) { return d.state === "running" && doorAt(d, station, ship); })[0];
+    if (door) return "a door is asking (" + ({api: "the API door", local: "the local runner", codex: "Codex through MCP", claude: "Claude Code through MCP"}[door.door]) + ")";
     if (station === "captain" && !ship && s.game.seat.indexOf("captain's prompt") >= 0) return "you, at the prompt";
     return "the game's own";
   }
   // a row whose door was asked for and is not yet in the state: no second door for it
   var pendingRows = {};
   var codexStarting = false;
+  var claudeStarting = false;
   function fillStations(s) {
     var g = s.game, plan = (g.chosen && g.chosen.plan) || {};
     var models = settingsModels();
@@ -558,13 +630,19 @@
       ? "Choose Codex (MCP) at an open station and start its door. The harbour starts a separate ChatGPT-signed-in session for " + codexModel + ". Consent questions appear in its session pane."
       : "Enter a Codex model ID in Settings to start a ChatGPT-signed-in MCP session at an open station.";
     $("btn-door-codex").disabled = codexStarting || !g.started || !codexModel;
+    var claudeModel = getPath(settings, "doors.claude.model") || "";
+    $("t-claude-status").textContent = claudeModel
+      ? "Choose Claude Code (MCP) at an open station and start its door. The harbour starts your own Claude Code program, on your own subscription sign-in, for " + claudeModel + ". Its pane says what the program reports of the session; consent questions appear there."
+      : "Enter the model's exact name in Settings to start a session of your own Claude Code program at an open station.";
+    if (s.own_play_warning) $("t-claude-status").textContent += " " + s.own_play_warning;
+    $("btn-door-claude").disabled = claudeStarting || !g.started || !claudeModel;
     Object.keys(pendingRows).forEach(function (id) {
       // the door asked for is in the state now (running, ended or stopped): no longer pending
       var parts = id.split("|");
       if (s.doors.some(function (d) { return d.id === pendingRows[id]; })) delete pendingRows[id];
-      else if (pendingRows[id] === true && s.doors.some(function (d) { return d.station === parts[0] && String(d.ship || "") === parts[1] && d.state === "running"; })) delete pendingRows[id];
+      else if (pendingRows[id] === true && s.doors.some(function (d) { return doorAt(d, parts[0], parts[1]) && d.state === "running"; })) delete pendingRows[id];
     });
-    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
+    var key = JSON.stringify([g.games, g.started, g.title, g.seed, g.captains, plan, models, codexModel, claudeModel, s.stations, s.doors.map(function (d) { return [d.id, d.state]; }), g.seat, Object.keys(pendingRows)]);
     if (key === tableKey) return;
     tableKey = key;
     var body = $("t-stations").querySelector("tbody");
@@ -603,6 +681,7 @@
       option(door, "api", "the API door");
       option(door, "local", "the local runner");
       option(door, "codex", "Codex (MCP)");
+      option(door, "claude", "Claude Code (MCP)");
       td.appendChild(door);
       tr.appendChild(td);
       td = document.createElement("td");
@@ -618,6 +697,8 @@
         model.disabled = door.value !== "api";
         if (door.value === "codex") {
           option(model, "", codexModel || "set a Codex model in Settings");
+        } else if (door.value === "claude") {
+          option(model, "", claudeModel || "set the model's name in Settings");
         } else {
           option(model, "", models.length ? "the door's own (" + models[0] + ")" : "none named in the settings");
           models.forEach(function (m) { option(model, m); });
@@ -647,6 +728,10 @@
     if (!door) { show($("t-error"), "Choose the door for the " + tr.getAttribute("data-station") + "'s station."); return Promise.resolve(); }
     if (door === "codex" && !getPath(settings, "doors.codex.model")) {
       show($("t-error"), "Enter the exact Codex model ID in the harbour's settings.");
+      return Promise.resolve();
+    }
+    if (door === "claude" && !getPath(settings, "doors.claude.model")) {
+      show($("t-error"), "Enter the model's exact name for Claude Code in the harbour's settings.");
       return Promise.resolve();
     }
     var id = tr.getAttribute("data-row");
@@ -695,6 +780,7 @@
       door: "codex",
       station: $("t-codex-station").value.trim(),
       ship: $("t-codex-ship").value.trim(),
+      effort: $("t-codex-effort").value.trim(),
     }).then(paneFor).catch(function (e) {
       show($("t-codex-error"), e.message);
     }).finally(function () {
@@ -705,6 +791,28 @@
   $("btn-codex-settings").addEventListener("click", function () {
     tab("settings");
     $("st-codex").querySelector("input").focus();
+  });
+  $("t-claude-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if ($("btn-door-claude").disabled) return;
+    claudeStarting = true;
+    $("btn-door-claude").disabled = true;
+    show($("t-claude-error"), "");
+    api("POST", "/api/harbour/doors", {
+      door: "claude",
+      station: $("t-claude-station").value.trim(),
+      ship: $("t-claude-ship").value.trim(),
+      effort: $("t-claude-effort").value.trim(),
+    }).then(paneFor).catch(function (e) {
+      show($("t-claude-error"), e.message);
+    }).finally(function () {
+      claudeStarting = false;
+      if (harbour.state) fillStations(harbour.state);
+    });
+  });
+  $("btn-claude-settings").addEventListener("click", function () {
+    tab("settings");
+    $("st-claude").querySelector("input").focus();
   });
 
   function paneFor(d) {
@@ -724,7 +832,7 @@
       pane.querySelector(".door-say").addEventListener("keydown", function (ev) {
         if (ev.key !== "Enter") return;
         var input = ev.target, words = input.value;
-        if (d.door === "codex" && !words.trim()) return;
+        if ((d.door === "codex" || d.door === "claude") && !words.trim()) return;
         api("POST", "/api/harbour/doors/" + d.id + "/say", { text: words }).then(function (r) {
           if (input.value === words) input.value = "";
           paneFor(r);
@@ -741,7 +849,7 @@
     pane.querySelector(".door-stop").disabled = d.state !== "running";
     show(pane.querySelector(".door-question"), d.consent_question || "");
     pane.querySelector(".door-say").parentElement.hidden =
-      d.door === "codex" && !d.consent_question;
+      (d.door === "codex" || d.door === "claude") && !d.consent_question;
   }
 
   function readPane(id) {
@@ -1871,6 +1979,7 @@
     clear(cr);
     (r.credential || []).forEach(function (w) { li(cr, w); });
     if (r.error) show($("st-refusal"), "The settings file could not be read: " + r.error);
+    else if (r.passed_over) show($("st-refusal"), r.passed_over);
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var v = getPath(settings, el.getAttribute("data-set"));
       if (el.type === "checkbox") el.checked = !!v;
@@ -1919,8 +2028,9 @@
   }
 
   function loadSettings() { return api("GET", "/api/harbour/settings").then(fillSettings); }
-  $("settings").addEventListener("submit", function (ev) {
-    ev.preventDefault();
+  /** The form's settings kept. Over a file that was refused (409) they are kept only when the
+   *  player says so, having been told what would be lost (carried fault 234). */
+  function keepSettings(replace) {
     var s = deep(settings) || {};
     document.querySelectorAll("#settings [data-set]").forEach(function (el) {
       var k = el.getAttribute("data-set"), v;
@@ -1938,11 +2048,20 @@
       return parts[1] ? { name: parts[0], dialect: parts[1] } : parts[0];
     }).filter(Boolean));
     show($("st-refusal"), "");
-    api("POST", "/api/harbour/settings", { settings: s }).then(function (r) {
-      show($("st-words"), "Kept in " + r.path + ".");
+    $("btn-settings-sure").hidden = true;
+    api("POST", "/api/harbour/settings", { settings: s, replace: !!replace }).then(function (r) {
+      show($("st-words"), ["Kept in " + r.path + "."].concat(r.said || []).join("\n"));
       return loadSettings().then(loadCatalogue);
-    }).catch(function (e) { show($("st-refusal"), e.message); });
+    }).catch(function (e) {
+      show($("st-refusal"), e.message);
+      $("btn-settings-sure").hidden = e.status !== 409;
+    });
+  }
+  $("settings").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    keepSettings(false);
   });
+  $("btn-settings-sure").addEventListener("click", function () { keepSettings(true); });
   $("btn-shortcut-show").addEventListener("click", function () {
     api("POST", "/api/harbour/shortcut", {}).then(function (r) {
       show($("st-words"), "The shortcut would be " + r.path + ":\n\n" + r.text);

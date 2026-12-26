@@ -34,9 +34,11 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import queue
 import secrets
+import sys
 import threading
 import time
 import weakref
@@ -60,14 +62,30 @@ START_WAIT_S = 30.0
 # The page's own bound on a paint, as a share of the tool's wait (the lead's nudge 258, item 3):
 # a paint that never resolves is cut off in the page before the tool stops waiting, so that the
 # browser's thread is free for the next; only a page that stops answering altogether outlasts
-# it, and then the browser is wedged and every later picture refused at once
-# (`Chromium.draw`). Judgement: four fifths leaves the reply time to cross back.
+# it, and then every picture asked while it is still held is refused at once, and the next after
+# it is let go is drawn (`Chromium.draw`; nudge 444: one late picture had ended them all).
+# Judgement: four fifths leaves the reply time to cross back.
 PAGE_BOUND = 0.8
+# The part of the tool's wait within which the page may still be telling which ships are in the
+# picture it has drawn (the lead's nudge 541: that telling may never cost the picture itself). It
+# begins no drawing for it that would end later, and says in words that it had not the time. Half,
+# by judgement: what is left is for a slower machine's last drawing and the answer's way back.
+TELL_SHARE = 0.5
 
-# The words for a browser that stopped answering, said for every picture after (nudge 258).
-WEDGED_WORDS = (
-    "The painter's browser stopped answering: a picture asked of it was not drawn in {wait:g} "
-    "seconds, and none is drawn now until the game's server is started again"
+# The words for a picture the browser did not draw in time, and for one asked while the browser is
+# still held by it, which costs its asker nothing (nudges 258 and 444).
+LATE_WORDS = "The picture was not drawn in {wait:g} seconds (ask again in a little while)"
+BUSY_WORDS = (
+    "The painter is still held by a picture asked before, which came late (ask again in a "
+    "little while)"
+)
+# How long after a late picture was asked its browser is taken to have stopped, and the words from
+# then on, said once on the server's own window too (nudge 446): "ask again" for ever told nobody.
+# Should it answer after all, the next picture is drawn.
+HELD_S = 60.0
+STOPPED_WORDS = (
+    "The painter's browser has stopped answering, and no picture is drawn until the game's "
+    "server is started again"
 )
 
 # A paint and a chart, each bounded in the page by a timer of its own (nudge 258, item 3).
@@ -117,21 +135,196 @@ CHANNELS: tuple[tuple[str, str], ...] = (
 )
 
 
+# The pilot of the orbit's picture (the owner, V-g61: "in orbit ideally, with a fixed height and
+# zoom for now"): the eye's height as degrees above the water, its distance as the page counts
+# it (1: she fills the view at any bearing), and the picture's size, wide as the page's own panel
+# is. The owner's to change.
+ORBIT: dict[str, Any] = {"tilt_deg": 8.0, "zoom": 1.0, "px": [1280, 720]}
+
+
+# The view from her deck (a pilot; the owner's notes 6 and 7 of 10 December): the glass's powers by
+# their words, as the view's own (`shipgl.js`, GLASS_POWERS), and the naked eye's height of view
+GLASSES = {"": None, "none": 0, "eye": 0, "low": 1, "high": 2}
+_POWERS = (1, 8, 20)
+_EYE_FOV_DEG = 45.0
+_MARK_HIGH_M = 20.0  # a mark is looked at as a thing of this height (judgement)
+
+
+def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str, Any] | str:
+    """Where the picture looks: `aim` as asked ({deck, focused_on, glass}) with `turn_deg`
+    (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
+    thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
+    `take a bearing of` names it (`Lookout.find`), and only one in sight answers."""
+    from freesail.agents.pictures import NotInSight
+
+    asked = aim.get("focused_on")
+    deck, named = bool(aim.get("deck")), str(asked or "").strip()
+    glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
+    if not named:
+        deg, _ = _looking(facing)
+        said = _looking(facing)[1]
+        power = _POWERS[glass or 0]
+        return {
+            "deck": deck,
+            "turn_deg": deg,
+            "glass": glass or 0,
+            "words": f"from her deck, looking {said}"
+            + (f", through the glass ({power} times)" if glass else ""),
+        }
+    from freesail.api import sail_keys
+    from freesail.api.viewer_ships import relative_place
+
+    s = None if isinstance(asked, NotInSight) else world.lookout.find(named, world)
+    if s is None:
+        return f"Nothing in sight answers to '{named}'"
+    ship = world.ship
+    vessel = world.lookout._vessel(world, s) if s.seen_as == "sail" else None
+    if vessel is not None:
+        # the ship herself where she lies, as the view draws her
+        at, dist = relative_place(world.position, float(ship.heading), vessel.position)
+        turn = math.degrees(math.atan2(at[1], at[0])) % 360.0
+        # a ship is about as high as she is long, from her length as the view is served it
+        key = sail_keys.key_of(world, vessel.id)
+        served = next((x for x in snap.get("ships") or [] if x.get("key") == key), {})
+        high = 1.1 * float(served.get("length_m") or 30.0)
+        name = world.lookout.sail_name(s.feature.id)
+    else:
+        turn = (s.bearing_deg - math.degrees(float(ship.heading))) % 360.0
+        dist, high, name = float(s.distance_m), _MARK_HIGH_M, s.feature.name
+    if glass is None:
+        # the stronger glass that holds the whole of her; a mark by the weaker
+        room = 2.0 * math.tan(math.radians(_EYE_FOV_DEG / 2)) * dist * 0.9
+        glass = (
+            0
+            if not deck
+            else 1
+            if vessel is None
+            else next((g for g in (2, 1) if high * _POWERS[g] <= room), 0)
+        )
+    by = f", through the glass ({_POWERS[glass]} times)" if glass else ""
+    return {
+        "deck": deck,
+        "turn_deg": turn,
+        "glass": glass,
+        "name": name,
+        "target": {"dist_m": dist, "high_m": high},
+        "words": f"from her deck, looking at {name}, {_looking(str(round(turn)))[1]}{by}",
+    }
+
+
+def _looking(facing: str) -> tuple[float, str]:
+    """Which way an eye on deck looks, by `facing`'s own words and degrees (0 ahead, the default;
+    90 to starboard, 180 astern, 270 to larboard), and the words for it."""
+    from freesail.agents import pictures as P
+
+    deg = P.facing_of(facing)[0] or 0.0
+    d = int(round(deg)) % 360
+    named = {0: "ahead", 90: "to starboard", 180: "astern", 270: "to larboard"}
+    if d in named:
+        return deg, named[d]
+    return (
+        deg,
+        f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}",
+    )
+
+
+def _about(framed: Any, deck: bool = False, in_sight: int = 0) -> str:
+    """The words of what the orbit's picture has of the ships in sight, for the model it is shown:
+    how many are in it, of those drawn and of those in sight; how many lie that way and cannot be
+    seen in it, and why; and the place to stand that takes in more, or from her deck how the others
+    lie ("" with none in sight)."""
+    if not isinstance(framed, dict) or not framed.get("of"):
+        return ""
+    of, lie = int(framed["of"]), [_on_the_bow(int(d)) for d in framed.get("elsewhere") or []]
+    one, more = of == 1 and in_sight <= 1, in_sight > of
+    if framed.get("untold"):
+        # no word of any that she is in it or is not (the lead's nudge 541)
+        there = "One other ship is" if one else f"{max(in_sight, of)} other ships are"
+        whose = (
+            "She lies" if one else "The nearest lie" if len(lie) > ELSEWHERE_SAID else "They lie"
+        )
+        return (
+            f"{there} in sight; there was not the time to tell which of them the picture has. "
+            f"{whose} {', '.join(lie[:ELSEWHERE_SAID])}."
+        ).replace("which of them the picture has. She", "whether the picture has her. She")
+    shown = int(framed["shown"])
+    why = [
+        f"{n} {'lies' if n == 1 else 'lie'} that way {words}"
+        for n, words in (
+            (
+                int(framed.get("hidden") or 0),
+                f"{UNSEEN} this ship's own side or gear is in the way",
+            ),
+            (int(framed.get("behind") or 0), f"{UNSEEN} another ship is in the way"),
+            (int(framed.get("far") or 0), "and cannot be made out in it, so small or so faint"),
+        )
+        if n
+    ]
+    if one:
+        said = f"The one other ship in sight is {'' if shown else 'not '}in the picture"
+        why = [w.replace("1 lies", "she lies", 1) for w in why]
+    else:
+        said = f"Of the {max(in_sight, of)} other ships in sight, "
+        said += f"the {of} nearest are drawn, and " if more and of > 1 else ""
+        said += "the nearest is drawn, and " if more and of == 1 else ""
+        said += f"{shown or 'none'} {'is' if shown == 1 else 'are'} in the picture"
+    said = "; ".join([said, *why])
+    if int(framed.get("best_shown") or 0) > shown:
+        said += f"; from {int(framed['best'])} degrees it would have " + (
+            "her" if one else str(int(framed["best_shown"]))
+        )
+    if deck:
+        lie = lie[:ELSEWHERE_SAID]
+        whose = "She lies" if one else "Others lie" if len(lie) > 1 else "Another lies"
+        return f"{said}." + (f" {whose} {', '.join(lie)}." if lie else "")
+    return said + ". You look past her from where you stand: to see a ship, stand opposite it."
+
+
+UNSEEN = "and cannot be seen:"
+ELSEWHERE_SAID = 4  # how many ships out of the picture are placed in words, the nearest first
+
+
+def _on_the_bow(deg: int) -> str:
+    """A bearing from the bow in words: "135 degrees from the bow to larboard"."""
+    d = deg % 360
+    if d in (0, 180):
+        return "right ahead" if d == 0 else "right astern"
+    return f"{min(d, 360 - d)} degrees from the bow to {'starboard' if d < 180 else 'larboard'}"
+
+
+# what a seat is told where a fault of the game's own kept its picture from being made
+FAULT_WORDS = "The picture could not be made, by a fault in the game and not in what was asked"
+
+
 class Painter:
     """The server's painter (`pictures.SeatPainter`): a picture drawn from the asking seat's own
     hull by its canvas, and kept under the seat."""
 
-    def __init__(self, canvas: Any = None, wait_s: float | None = None) -> None:
+    def __init__(
+        self,
+        canvas: Any = None,
+        wait_s: float | None = None,
+        gl: bool = False,
+        orbit: dict[str, Any] | None = None,
+    ) -> None:
         from freesail.agents import pictures
 
         self.canvas = canvas if canvas is not None else Chromium()
+        # the ship's view drawn by the WebGL view's code (package 135, step 9), today's where the
+        # page cannot draw it
+        self.gl = bool(gl)
+        self.orbit = orbit  # the pilot's (`ORBIT`), or None
         self.wait_s = pictures.PAINT_WAIT_S if wait_s is None else float(wait_s)
+        # the new view's picture is waited for longer (nudge 446)
+        self.gl_wait_s = pictures.PAINT_WAIT_GL_S if wait_s is None else float(wait_s)
         self._lock = threading.Lock()
         self._kept: OrderedDict[str, Any] = OrderedDict()
         # what the page says it drew, by the picture's id (the hull, the centre, the marks)
         self._records: OrderedDict[str, dict[str, Any]] = OrderedDict()
         # each World's chart key: the canvas is sent a game's chart once
         self._charts: weakref.WeakKeyDictionary[Any, str] = weakref.WeakKeyDictionary()
+        # the last fault met in making a picture, for the owner and a developer (`paint_for`)
+        self.last_fault = ""
 
     def _chart_key(self, world: Any) -> str:
         with self._lock:
@@ -141,21 +334,93 @@ class Painter:
             return key
 
     def paint_for(
-        self, world: Any, seat: Any, view: str, facing: str, stamp: str, span: str = ""
+        self,
+        world: Any,
+        seat: Any,
+        view: str,
+        facing: str,
+        stamp: str,
+        span: str = "",
+        aim: dict[str, Any] | None = None,
     ) -> Any:
         """The seat's own picture of `view`, or the words why there is none. Called in the
         tool's thread with the World's lock held: her data are read here, and the canvas only
-        draws them."""
+        draws them. The lock is the caller's (a door's call, or the clock's own tick for a seat it
+        samples) and is held until the picture is drawn or given up, `wait_s` or `gl_wait_s` at
+        most, because the tool's answer is made whole within the call that reads for it.
+
+        A seat of the driver's own is sampled within the clock's tick, so that a fault raised
+        here would end the clock and the game with it, whichever reading met it: her snapshot,
+        a ship in sight's drawing, the coast's asking or the chart (step 9's reader; the lead's
+        nudge 294). Whatever it is, the seat is told in words that there is no picture, and
+        `last_fault` keeps it for the owner, said once on the server's own window."""
+        try:
+            return self._paint_for(world, seat, view, facing, stamp, span, aim)
+        except Exception as e:  # noqa: BLE001 - kept for the owner; no reading may end the clock
+            fault = f"{type(e).__name__}: {e}"[:500]
+            if fault != self.last_fault:
+                print(f"A picture could not be made: {fault}", file=sys.stderr, flush=True)
+            self.last_fault = fault
+            return FAULT_WORDS
+
+    def _paint_for(
+        self,
+        world: Any,
+        seat: Any,
+        view: str,
+        facing: str,
+        stamp: str,
+        span: str,
+        aim: dict[str, Any] | None = None,
+    ) -> Any:
         from freesail.agents import pictures as P
-        from freesail.api import queries
+        from freesail.agents.agent import DIRECTOR
+        from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
 
-        deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
+        # asked before anything is read: a picture that cannot be drawn costs the World nothing
+        held = getattr(self.canvas, "held", None)
+        why = held() if held is not None else ""
+        if why:
+            return why
+        deck = bool(aim and aim.get("deck"))
+        deg, said = P.facing_of("" if deck else facing) if view == P.SHIP else (None, "")
         span = span if view == P.CHART else ""
         hull = seat.hull if seat.hull is not None else world.own
+        graphs: dict[str, Any] = {}
+        asked: Any = None
+        coast_fault = ""
+        if aim and not self.orbit:
+            return "This game draws no picture from the deck or of a thing in sight"
+        if aim and getattr(seat, "afloat", False):
+            return "From the boat there is no deck to look from; ask it with neither"
         with world.as_hull(hull):
-            snap = queries.snapshot(world)
+            most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
+            snap = queries.snapshot(world, most)
+            in_sight = viewer_ships.how_many_in_sight(world)
+            if aim:
+                aimed = _aimed(world, facing, aim, snap)
+                if isinstance(aimed, str):
+                    return aimed
+                aim, said = aimed, aimed["words"] if deck else said
+                if not deck:
+                    # off her, on the far side of her from it, raised above her trucks
+                    deg = (aim["turn_deg"] + 180.0) % 360.0
+                    said = f"{P.facing_of(str(deg))[1]}, looking past her at {aim['name']}"
+            if seat.station != DIRECTOR:
+                # each vessel by her key to this hull, as the doors serve every other answer
+                # (carried fault 127, `api.sail_keys`): the page draws what it is handed, so no
+                # id reaches a picture; the director keeps the true ids, as at `tools.call`
+                snap = sail_keys.served(world, snap)
             drawing = ship_drawing(world) if view == P.SHIP else None
+            if view == P.SHIP and self.gl:
+                # what the WebGL picture draws besides her, read here with her snapshot (step 9):
+                # each ship in sight's drawing by her key, and where the coast is read from
+                for s in snap.get("ships") or []:
+                    g = viewer_ships.graph_of(world, s.get("key", ""), most)
+                    if g is not None:
+                        graphs[s["key"]] = g
+                asked = viewer_coast.what_is_asked(world)
         if view == P.SHIP:
             if drawing is None:
                 return "She has no drawing to show (a ship with no ship file)"
@@ -177,8 +442,20 @@ class Painter:
             "facing_words": said,
             "span": span,
             "max_px": P.MAX_PX,
+            "max_bytes": P.MAX_BYTES,
             "chart_key": "",
         }
+        if view == P.SHIP and self.gl:
+            request["gl"] = True
+            request["graphs"] = graphs
+            request["coast"], coast_fault = _coast_read(asked)
+            if self.orbit and not getattr(seat, "afloat", False):
+                # the pilot: from the orbit's eye; from a boat still from the water's level
+                request["orbit"] = self.orbit
+                if aim:
+                    request["aim"] = aim
+                    if not deck:
+                        request["orbit"] = self.orbit | {"tilt_deg": 89.0}  # kept to the highest
         if view == P.SHIP and getattr(seat, "afloat", False):
             # from a boat: her as a man in her boat sees her, no heel in degrees (nudge 260)
             request["from_boat"] = True
@@ -187,7 +464,8 @@ class Painter:
             request["chart_key"] = key
             if self.canvas.wants_chart(key):
                 request["chart"] = queries.chart_block(world)
-        made = self.canvas.draw(request, self.wait_s)
+        gl = view == P.SHIP and self.gl
+        made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
         if isinstance(made, str):
             return made
         url = str(made.get("png") or "")
@@ -213,10 +491,16 @@ class Painter:
             span,
             hull=seat.hull_id,
             station=seat.station,
+            from_deck=deck,
+            about=_about(
+                ((made.get("record") or {}).get("gl") or {}).get("in_frame"), deck, in_sight
+            ),
         )
         with self._lock:
             self._kept[pid] = pic
             self._records[pid] = dict(made.get("record") or {})
+            if coast_fault:
+                self._records[pid]["coast_fault"] = coast_fault
             while len(self._kept) > P.KEPT:
                 old, _ = self._kept.popitem(last=False)
                 self._records.pop(old, None)
@@ -236,6 +520,20 @@ class Painter:
 
     def close(self) -> None:
         self.canvas.close()
+
+
+def _coast_read(asked: tuple[Any, ...] | None) -> tuple[dict[str, Any] | None, str]:
+    """The coast for a picture, and the fault that kept it out, or "": the picture is drawn
+    without her coast, and its record keeps the fault for the owner (`Painter.paint_for`; the
+    lead's nudge 294)."""
+    from freesail.api import viewer_coast
+
+    if asked is None:
+        return None, ""
+    try:
+        return viewer_coast.coast_from(*asked), ""
+    except Exception as e:  # noqa: BLE001 - kept for the owner; the picture drawn without it
+        return None, f"the coast could not be read: {type(e).__name__}: {e}"[:500]
 
 
 def _named_browsers() -> list[str]:
@@ -272,6 +570,9 @@ class Chromium:
         self._ready = threading.Event()
         self._why_not = ""  # why no browser draws: none could be started, or it stopped
         self._chart_key = ""  # the chart the page holds
+        self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
+        self._late_asked = 0.0  # when it was asked, by the monotonic clock
+        self._late_said = False  # that its browser has stopped, on the server's window
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
         # the browser's or the page's own words for the last failure, for the owner and a
@@ -281,6 +582,18 @@ class Chromium:
 
     def wants_chart(self, key: str) -> bool:
         return bool(key) and key != self._chart_key
+
+    def held(self) -> str:
+        """Why no picture can be drawn just now, "" where one can: the page is still held by a
+        picture its asker gave up on, a while (`BUSY_WORDS`) or past `HELD_S` (`STOPPED_WORDS`)."""
+        if self._late is None or self._late.done():
+            return ""
+        if time.monotonic() - self._late_asked < HELD_S:
+            return BUSY_WORDS
+        if not self._late_said:
+            self._late_said = True
+            print(f"{STOPPED_WORDS}.", file=sys.stderr, flush=True)
+        return STOPPED_WORDS
 
     def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
         with self._lock:
@@ -293,22 +606,30 @@ class Chromium:
             return f"The painter's browser did not start within {self.start_wait_s:g} seconds"
         if self._why_not:
             return self._why_not
+        why = self.held()
+        if why:
+            # refused at once: behind a page that never answers each would wait its full time,
+            # holding the World's lock (the lead's nudge 258, item 3)
+            return why
         if request.get("chart") is not None:
             # the game's chart goes to the page once, with its first chart: waited for as
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
+        asked = time.monotonic()
+        # by the clock the page reads as well
+        request = request | {"tell_by": int(1000 * (time.time() + TELL_SHARE * wait_s))}
         self._jobs.put((request, done, wait_s))
         try:
             return dict(done.result(timeout=wait_s))
         except FutureTimeout:
-            # the page's own bound did not answer either: the browser's thread is held by a
-            # page that stopped answering, and every picture after would wait its full time
-            # behind it, holding the World's lock (the lead's nudge 258, item 3)
+            # the page's own bound did not answer either: the browser's thread is held, by a
+            # picture drawn in one piece on a slow machine or by a page that has stopped. This
+            # picture is lost; those after it wait for nothing until the thread is let go
             done.cancel()
+            self._late, self._late_asked, self._late_said = done, asked, False
             self.last_error = f"no answer from the page in {wait_s:g} s"
-            self._why_not = WEDGED_WORDS.format(wait=wait_s)
-            return self._why_not
+            return LATE_WORDS.format(wait=wait_s)
         except CancelledError:
             return "The painter stopped before it drew it"
         except Exception as e:  # noqa: BLE001 - kept for the owner, not handed to a model

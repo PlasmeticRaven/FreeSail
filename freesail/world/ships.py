@@ -52,8 +52,9 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -301,6 +302,25 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a tartane",
         "what": "a King's tartane, armed, a guarda-costa",
     },
+    # package 90 (docs/design/Design-Ship-Xebec.md §9, §10): the Spanish navy's xebec under three
+    # lateens, the King's; her privateer's fit and role in the same file; and the merchant xebec of
+    # the same hull in a file of her own (one class in two files). The tops make out a xebec at the
+    # rig's distance (three masts, long lateen yards, the fore raked far forward)
+    "xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec of war, nine ports a side",
+    },
+    "privateer xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, pierced for guns, full of men",
+    },
+    "merchant xebec": {
+        "file": "data/ships/merchant-xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, deep laden",
+    },
     # package 90 (docs/design/Design-Ship-Polacre.md §9): the polacre, the Mediterranean trader
     # under a lateen fore, a square pole main and a lateen mizen, and the armed trader of her own
     # file; the Spanish navy's polacre of war of the same hull in a file of her own (one class in
@@ -451,6 +471,20 @@ _DESCRIPTION_WORDS = {
     "garda-costa": "guarda-costa tartane",
     "a guarda-costa tartane": "guarda-costa tartane",
     "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Xebec.md §10): her rig's word and the period's spellings, the English
+    # "chebec" and "zebec" and the Spanish "jabeque"; her sub-types' by their roles
+    "a xebec": "xebec",
+    "xebec": "xebec",
+    "a chebec": "xebec",
+    "chebec": "xebec",
+    "a zebec": "xebec",
+    "zebec": "xebec",
+    "a jabeque": "xebec",
+    "jabeque": "xebec",
+    "a privateer xebec": "privateer xebec",
+    "privateer xebec": "privateer xebec",
+    "a merchant xebec": "merchant xebec",
+    "merchant xebec": "merchant xebec",
     # package 90 (Design-Ship-Polacre.md §9): her rig's word, the Italian ("polacca"), the Spanish
     # ("polacra") and James's "polacre-ship"; the armed trader's and the polacre of war's
     "a polacre": "polacre",
@@ -493,10 +527,16 @@ _DESCRIPTION_WORDS = {
 def description_key(words: str) -> str | None:
     """The description a scenario's words name ('a merchant brig', 'brig-sloop'); None
     for words that name none."""
-    key = " ".join(str(words).lower().replace("_", " ").split())
-    if key in DESCRIPTIONS:
-        return key
-    found = _DESCRIPTION_WORDS.get(key)
+    # a hyphen and a space alike, in the words and in the tables (the lead's nudge 263: "polacre
+    # ship" was no description where her file has "polacre-ship"; "brig sloop" likewise). So the
+    # last word after a hyphen names her below as the last word after a space does: "a
+    # fishing-smack" is a smack, and "a cutter-brig" a merchant brig, as "a cutter brig" was
+    key = " ".join(str(words).lower().replace("_", " ").replace("-", " ").split())
+    rows = {k.replace("-", " "): k for k in DESCRIPTIONS}
+    said = {k.replace("-", " "): v for k, v in _DESCRIPTION_WORDS.items()}
+    if key in rows:
+        return rows[key]
+    found = said.get(key)
     if found is not None:
         return found
     # the description's own words after what qualifies them (package 68; the cold review
@@ -507,10 +547,10 @@ def description_key(words: str) -> str | None:
     parts = key.removeprefix("a ").removeprefix("an ").removeprefix("the ").split()
     for n in range(len(parts), 0, -1):
         tail = " ".join(parts[-n:])
-        if tail in DESCRIPTIONS:
-            return tail
-        if tail in _DESCRIPTION_WORDS:
-            return _DESCRIPTION_WORDS[tail]
+        if tail in rows:
+            return rows[tail]
+        if tail in said:
+            return said[tail]
     return None
 
 
@@ -780,6 +820,9 @@ class Vessel:
     # the plan's last mark reached under a held station (package 84, step 4): she lies to
     # there, and her World says so once (`CrewedWorld.far_tick`)
     mark_reached: str = ""
+    # the plan she lay with when her voyage was over and she was kept in the world for a station
+    # held in her (carried fault 399, `end_her_voyage`); None when another course is given her
+    kept_with: list[tuple[Any, ...]] | None = None
     # the brain on the far body (package 43; spec M6 §4, §19): a vessel given an `intent:`
     # carries a `captains.FarCaptain`, who judges once a minute from her truth and lays
     # her plan state by state; a vessel without one sails her goal's plan as before. Her
@@ -1016,7 +1059,7 @@ class Vessel:
 
     def tick(self, world: Any, dt: float) -> None:
         """Move along the plan for `dt` seconds, by the wind at her and the tide."""
-        if self.done:
+        if self.done or (self.voyage_over() and self.put_out()):
             return
         if not self.plan:
             if self.station_held():
@@ -1027,8 +1070,7 @@ class Vessel:
                 # her anchor where she lies at one, and lies to where she does not
                 at_anchor = bool(getattr(self.crew, "at_anchor", False))
                 self.plan = [("anchor", "")] if at_anchor else [("lie_to", math.inf)]
-            else:
-                self.done = True
+            elif self.end_her_voyage(lies_to=True):
                 return
         leg = self.plan[0]
         kind = leg[0]
@@ -1216,17 +1258,84 @@ class Vessel:
                 self.ordered_mark = None
                 return
         if kind == "home" or (kind == "to" and not self.plan):
-            if self.station_held():
+            if not self.end_her_voyage(lies_to=True):
                 # a crewed hull whose captain's station is held (package 84, step 4; the
-                # design's §2.5): her voyage is that station's to end, not the sea's, so
+                # design's §2.5), its holder paused or silent with the rest (carried fault 381):
+                # her voyage is that station's to end, not the sea's nor a stand-in's, so
                 # at the plan's last mark she lies to until a course is shaped or she is
                 # brought to an anchor; her World says so (`CrewedWorld.far_tick`)
-                self.plan = [("lie_to", math.inf)]
                 self.mark_reached = (
                     str(leg[2]) if len(leg) > 2 and leg[2] else "the plan's last mark"
                 )
-                return
+
+    def put_out(self) -> bool:
+        """Her business on the sea is over (gone in at her port, or away beyond the region), and she
+        is gone from the world: but never while somebody holds a station in her (carried fault 399:
+        a model captain steered his brig over the region's edge, and fourteen minutes on he was
+        stationed in a ship that was not there, and was told nothing). Then she stays, and is put
+        out when the last of them has let go. Whether she was."""
+        if not self.kept_by_a_station():
             self.done = True
+        return self.done
+
+    def end_her_voyage(self, lies_to: bool = False) -> bool:
+        """Her voyage is done, in her port or at her course's end, and she is put out of the world;
+        or she is kept for a station, at her anchor or lying to, and what her own captain was about
+        is over none the less: he does no more business by it (`Intent.over`), and she is put out
+        when the station is let go (`voyage_over`). It is not over where her captain's station is
+        the one held: that is his to say. Whether she was put out."""
+        if self.put_out():
+            return True
+        if lies_to:
+            self.plan = [("lie_to", math.inf)]
+        if not self.captain_seated():
+            intent = getattr(self.brain, "intent", None)
+            if intent is not None:
+                intent.over = True
+            self.kept_with = list(self.plan)
+        return False
+
+    def voyage_over(self) -> bool:
+        """Whether she lies where her voyage ended, kept for a station alone. Under way on another
+        course, whoever gave it her, she is on another voyage (the play's reader on 4fb3889f: a
+        captain took her out for Falmouth, and as he let go she was gone from the world)."""
+        if self.kept_with is not None and self.plan != self.kept_with:
+            self.kept_with = None
+        return self.kept_with is not None
+
+    def kept_by_a_station(self) -> bool:
+        """Whether anybody holds a station in her, her captain's or another, paused or not, or is a
+        visitor in her with his own; or the player is in her, at a seat or with none (the boats'
+        reader on 1d6a3639, nudge 610: seated as our officer and sent over by the boat, he was in
+        her when her voyage ended, and she was gone from the world with him), or a man of his."""
+        crew = getattr(self, "crew", None)
+        if crew is None:
+            return False
+        seat = getattr(crew, "player_seat", None)
+        agents = getattr(crew, "agents", None) or {}
+        return (
+            self.captain_seated()
+            or any(not h.agent.released for h in agents.values())
+            or (seat is not None and not seat.agent.released)
+            or self._has_one_of_ours()
+        )
+
+    def _has_one_of_ours(self) -> bool:
+        """Whether the player himself is aboard her, whichever ship he follows, or a man of his
+        ship's company, sent over with the boat (carried fault 408: our master was gone from the
+        world with a brig whose voyage had ended, "on the quarterdeck" to whoever asked, and no
+        order brought him home). The dead keep no ship."""
+        from freesail.world.knowledge import _root, players_person
+
+        root = _root(self.crew)
+        registry = getattr(root, "registry", None)
+        home = str(getattr(getattr(root, "players", None), "id", "") or "")
+        ours = [p for p in (registry.persons() if registry is not None else ()) if p.home == home]
+        return any(
+            str(getattr(p, "hull", None) or "") == str(self.id)
+            for p in (players_person(root), *ours)
+            if p is not None and not getattr(p, "dead", False)
+        )
 
     def kept_hull(self) -> bool:
         """Whether this body is a crewed hull's with no far brain (package 60): not a boat,
@@ -1237,6 +1346,12 @@ class Vessel:
             and getattr(self, "brain", None) is None
             and not getattr(self, "boat", False)
         )
+
+    def captain_seated(self) -> bool:
+        """Whether somebody holds her captain's station, with her deck or without it for now
+        (paused, silent, or lent to his book): she is not put out of the world under him."""
+        near = getattr(getattr(self, "crew", None), "captain", None)
+        return near is not None and bool(getattr(near, "seated", False))
 
     def station_held(self) -> bool:
         """Whether a station is seated at this hull's captain's station and holds her
@@ -1968,6 +2083,51 @@ def _seen_from_her_deck(world: Any, line: tuple[Any, ...]) -> bool:
     return True
 
 
+# ---------------------------------------------------------------------------
+# What a vessel answers to in a search by name, and what an asker has not had (carried fault
+# 127; the lead's nudge 300). The game reads a ship's own name and her id by design (package
+# 95). At a page's or a station's door an order is read once as the game reads it, and once with
+# the ids and names its deck has not had hidden from every such search: the two readings the
+# same, no sail is named by what the deck could not know, and the order is the game's
+# (`api.sail_keys.door_order`).
+# ---------------------------------------------------------------------------
+
+_NOT_HAD: ContextVar[Mapping[str, bool] | None] = ContextVar("names_not_had", default=None)
+
+
+@contextmanager
+def names_not_had(vessels: Mapping[str, bool]) -> Iterator[None]:
+    """While this stands (in this thread alone), each vessel whose id is a key of `vessels`
+    answers to her id in no search by name, and to her name only where her value says the asker
+    has had it."""
+    token = _NOT_HAD.set(vessels)
+    try:
+        yield
+    finally:
+        _NOT_HAD.reset(token)
+
+
+def id_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's id now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and vessel_id in hidden
+
+
+def name_hidden(vessel_id: str) -> bool:
+    """Whether a search by name passes over a vessel's name now (`names_not_had`)."""
+    hidden = _NOT_HAD.get()
+    return hidden is not None and hidden.get(vessel_id) is False
+
+
+def answers_to(vessel: Any, key: str) -> bool:
+    """Whether a vessel answers to `key` (lower case, the article off): her id or her name, the
+    article and the case disregarded; less what is hidden from the asker (`names_not_had`)."""
+    if key == vessel.id.lower() and not id_hidden(vessel.id):
+        return True
+    name = vessel.name.lower()
+    return key in (name, name.removeprefix("the ")) and not name_hidden(vessel.id)
+
+
 class Vessels:
     """The vessels of one World, ticked once a game minute (`World.tick`; a near-detail
     vessel every second), and what the lookout can see of them."""
@@ -2022,7 +2182,7 @@ class Vessels:
         """A vessel by her id or her name, the article and the case disregarded."""
         key = " ".join(str(words).lower().split()).removeprefix("the ")
         for v in self.vessels:
-            if key in (v.id.lower(), v.name.lower(), v.name.lower().removeprefix("the ")):
+            if answers_to(v, key):
                 return v
         return None
 
@@ -2279,6 +2439,15 @@ class Vessels:
         seen = getattr(lookout, "_sails_seen", {}) or {}
         wa, wb = seen.get(f"sail:{a.id}"), seen.get(f"sail:{b_id}")
         if not wa or not wb:
+            other = self.get(b_id)
+            if other is not None and world is not None:
+                # no line of the player's log; a director standing by for hails is told
+                # (carried fault 346)
+                from freesail.agents.director import hail_between
+                from freesail.world.hail import standard_hail
+
+                role = str(getattr(a.brain, "role", "") or "merchant")
+                hail_between(world, a, other, standard_hail(role))
             return
         brain = a.brain
         exchange = str(getattr(brain, "_exchange", "") or "") if brain is not None else ""
@@ -2383,6 +2552,10 @@ class Vessels:
                     # her captain speaks the ship (package 43; the owner's note 19)
                     brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
+                    from freesail.world.hail import of_one_company
+
+                    if said and of_one_company(world, v):
+                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the
@@ -2525,12 +2698,12 @@ def _sound_of(v: Vessel, nm: float) -> str:
     """What is heard of a far vessel in fog at this distance (package 71): 'a bell' at
     anchor within the mile, 'a gun' under way in company within three, 'a drum' alone
     within the mile, while she keeps the fog signals; '' otherwise."""
-    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM
+    from freesail.world.signals import BELL_HEARD_NM, GUN_HEARD_NM, gun_heard
 
     locker = getattr(v, "signals", None)
     if locker is None:
         return ""
-    fog_gun = any(h.book == "fog" and h.down is None for h in locker.flying)
+    fog_gun = any(h.book == "fog" and h.down is None and gun_heard(v, h) for h in locker.flying)
     if fog_gun and nm <= GUN_HEARD_NM:
         return "a gun"
     if not locker.fog_signals:

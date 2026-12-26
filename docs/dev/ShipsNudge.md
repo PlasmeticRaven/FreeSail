@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-22, 01:52 UTC (FAULT 185's MEND STAYS IN BEFORE THE GATE with its seventeen lines in the runner: a commit of its own, your two proofs in the report, the lead's reader on that commit by name when the xebec is named again. The truth amended: each order the game names to a dragging ship brings her home less than left alone, as bands. The brig and the cutter under veer cable alone are fault 182's, after the gate.) Nudge number: 313.
+Latest note: 2026-12-26, 08:25 UTC (STAGE 5's TREE IS BUILT HERE WITH ca2cb4058 IN, lint clean and the guards 16 of 16. IT WAITS FOR ONE WORD: THE VIEW's BUILDER's NAME FOR ca2cb4058 on `claude/pkg-135-told`; say it when you have it, and the whole run starts. Your words on 139ad663 and on your join are recorded). Nudge number: 769.

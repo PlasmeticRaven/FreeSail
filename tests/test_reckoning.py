@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 import pytest
@@ -417,6 +418,58 @@ def test_a_bearing_of_a_mark_in_sight_and_the_refusals_in_words():
     assert bearing is not None and abs(units.wrap_pi(bearing - 0.0)) < math.radians(20)
     assert r.value("bearing_of", "the Eddystone") is None
     assert r.words("bearing_of", "the Eddystone") == "not in sight"
+
+
+def test_truth_7_1091_a_marks_bearing_is_asked_and_taken_by_its_other_names(monkeypatch):
+    """The first mark of the channel of Bas is "the English Castle" to the pilot's directions and
+    "the Grand Château aux Anglois" to the chart. From the western entrance, by day, her bearing is
+    one bearing by either name, asked or taken. Out of sight she is not in sight by any. And a name
+    that is another mark's own is that mark's alone, in sight or not (package 147, step 2b-ii: the
+    chart's orders had read the names a feature also goes by, and the lookout had not)."""
+    w = chart_world(48.7362, -4.0480, heading=90.0)
+    w.run(60)
+    r = w.readings
+    own = r.value("bearing_of", "the Grand Château aux Anglois")
+    assert own is not None and abs(units.wrap_pi(own - math.pi / 2)) < math.radians(12)
+    for name in ("the English Castle", "English Castle", "the Great English Castle"):
+        assert r.value("bearing_of", name) == own, name
+        taken = w.submit(f"take a bearing of {name}")
+        assert taken.kind == "bearing.taken" and taken.data["id"] == "grand-chateau-aux-anglois"
+    fix = w.submit("take a fix by the English Castle and the Lavandière")
+    assert fix.kind == "reckoning.fix", fix.text
+    # out of sight, off the Lizard
+    far = chart_world(49.80, -5.20)
+    far.run(60)
+    assert far.readings.value("bearing_of", "the English Castle") is None
+    assert far.readings.words("bearing_of", "the English Castle") == "not in sight"
+    refused = far.submit("take a bearing of the English Castle")
+    assert refused.kind == "order.rejected" and "not in sight" in refused.text
+    # the Castle given two names that other marks have: one in sight here, and one that is not
+    chart = w.chart
+    castle = chart.features["grand-chateau-aux-anglois"]
+    named = replace(castle, also=("the Isle of Bas", "the Eddystone", "a made name"))
+    monkeypatch.setitem(chart.features, castle.id, named)
+    monkeypatch.setattr(chart, "_name_index", None, raising=False)
+    w.run(600)
+    assert r.value("bearing_of", "a made name") is not None
+    assert w.submit("take a bearing of the Isle of Bas").data["id"] == "ile-de-batz"
+    assert r.value("bearing_of", "the Eddystone") is None
+    assert w.submit("take a bearing of the Eddystone").kind == "order.rejected"
+
+
+def test_truth_7_1092_a_mark_out_of_sight_is_refused_in_the_same_words_by_any_of_its_names():
+    """Off the Lizard the English Castle is not in sight, and is refused as the Grand Château aux
+    Anglois is, a mark of the chart; she was "the english castle", and Pendennis castle was offered
+    for her (the play reader's finding on 5b38584c)."""
+    w = chart_world(49.80, -5.20)
+    w.run(60)
+    for order in ("take a bearing of {}", "take a fix by {} and the Lizard"):
+        by_chart = w.submit(order.format("the Grand Château aux Anglois"))
+        assert by_chart.kind == "order.rejected" and "(a mark of the chart)" in by_chart.text
+        for name in ("the English Castle", "english castle", "the Great English Castle"):
+            refused = w.submit(order.format(name))
+            assert refused.kind == by_chart.kind, name
+            assert refused.text.split("): ", 1)[1] == by_chart.text.split("): ", 1)[1], name
 
 
 def test_the_bearing_is_by_compass_and_carries_the_ships_errors():

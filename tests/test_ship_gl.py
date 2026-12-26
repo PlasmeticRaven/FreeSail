@@ -19,7 +19,8 @@ stylesheet gives them, and what the page does with no WebGL2 or with its context
 - **Dashes**: a sail blown out is drawn dashed as the stylesheet has it (3 on, 2 off), and its
   outline covered at that share in the figures' pass.
 - **A context lost** is drawn by the SVG with a note, and the canvas taken up again when the
-  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note.
+  browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note, and so
+  does **a view that will not start** (a program the card will not compile), in its own words.
 - **Her hull kept** from one snapshot's mesh to the next (`ShipGL.meshOf`).
 - **A sail aback held by her masts** (step 1b): the frigate hove to by the game, the
   hermaphrodite brig's yards square to a wind on her bow, the tartane's two lateens aback; no
@@ -35,6 +36,10 @@ import base64
 import io
 import json
 import math
+import time
+import urllib.error
+import urllib.request
+import warnings
 from collections import Counter
 
 import pytest
@@ -43,6 +48,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not 
 PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
 
 import numpy as np  # noqa: E402
+from own_page import PAGE_OPEN_MS  # noqa: E402
 from test_pictures import (  # noqa: E402
     BLANK_STD,
     DARK_FRACTION,
@@ -53,6 +59,7 @@ from test_pictures import (  # noqa: E402
 from test_ship_gl_depth import CLIENT, POSES  # noqa: E402
 
 from freesail.api import queries  # noqa: E402
+from freesail.core.sun import SERVED_NIGHT, SERVED_NIGHT_DEG  # noqa: E402
 from freesail.ship.loader import load_ship  # noqa: E402
 from freesail.ship.parts import SailState  # noqa: E402
 
@@ -83,9 +90,10 @@ CAPTION_LEAST_PX = 9.0  # client/app.js's, the smallest the band's words are fit
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def gl_browser():
-    """The suite's Chromium (the pre-installed browser; no download is made)."""
+def chromium():
+    """The suite's Chromium (the pre-installed browser; no download is made), started and
+    closed: a generator for a module's fixture (tests/test_ship_gl_frame.py has its own, since
+    the conftest keys the slow tier by the file that defines a fixture)."""
     try:
         pw = sync_api.sync_playwright().start()
     except Exception as e:  # noqa: BLE001
@@ -102,11 +110,10 @@ def gl_browser():
         pw.stop()
 
 
-@pytest.fixture(scope="module")
-def gl_game(tmp_path_factory):
+def held_game(where):
     """The browser game served (tests/test_pictures.py's: the frigate in pilot water off
-    Falmouth), held, so that her picture stands still while it is read."""
-    g = LiveGame(tmp_path_factory.mktemp("ship-gl"))
+    Falmouth), held, so that her picture stands still while it is read; closed after."""
+    g = LiveGame(where)
     try:
         g.driver.hold()
         yield g
@@ -114,22 +121,150 @@ def gl_game(tmp_path_factory):
         g.close()
 
 
+@pytest.fixture(scope="module")
+def gl_browser():
+    """The suite's Chromium."""
+    yield from chromium()
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """The browser game served and held."""
+    yield from held_game(tmp_path_factory.mktemp("ship-gl"))
+
+
+CONNECTED = "document.getElementById('status').textContent === 'connected'"
+SHE_IS_DRAWN = (
+    "!document.getElementById('ship-gl').hidden"
+    " || document.querySelectorAll('#ship-view g.rig > *').length > 0"
+)
+# what a page that did not open has, for the failure's words: whether she is drawn among them, so
+# that a page drawn and not seen to be is told from one that never drew
+PAGE_HAS = (
+    """() => ({
+  status: document.getElementById('status').textContent,
+  notice: document.getElementById('ship-notice').textContent,
+  snapshot: !!window.FreeSailApp.state.snapshot,
+  ship: !!window.FreeSailApp.state.ship,
+  drawn: """
+    + SHE_IS_DRAWN
+    + """,
+})"""
+)
+# whether the browser gives the page an animation frame within two seconds
+FRAMES_COME = """() => new Promise((say) => {
+  setTimeout(() => say(false), 2000);
+  requestAnimationFrame(() => say(true));
+})"""
+SLOW_OPENING_S = 30.0  # an opening longer than this is said in the run's warnings
+
+
 def open_page(browser, game, query="", width=1280, height=900, init=None):
-    """The game's page, connected, its ship drawn."""
+    """The game's page, connected, its ship drawn: waited for as long as a slow machine takes
+    (`PAGE_OPEN_MS`), and looked at every tenth of a second. Playwright's own way is to look at once
+    and then in each animation frame, and the page draws her without one: where the browser gave no
+    frames she was drawn and never seen to be (nudge 431; it fits the cloud's run 301, and is not
+    proved).
+
+    A page that does not open fails with the step that held; what the page had by then, she drawn
+    or not among it; whether frames come to it; what it asked that was not answered; its errors;
+    and whether the game answers another who asks."""
     pg = browser.new_page(viewport={"width": width, "height": height})
     errors: list[str] = []
+    came: list[int] = []
+    asked: dict[object, str] = {}  # what it has asked and not been answered
+    pg.on("request", lambda r: asked.update({r: r.url.removeprefix(game.url)}))
+    pg.on("requestfinished", lambda r: asked.pop(r, None))
+    pg.on("requestfailed", lambda r: asked.update({r: f"{asked.get(r)} (failed: {r.failure})"}))
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("crash", lambda _: errors.append("the page crashed"))
+    pg.on("websocket", lambda ws: ws.on("framereceived", lambda data: came.append(len(data))))
     if init:
         pg.add_init_script(init)
-    pg.goto(game.url + "/" + query)
-    pg.wait_for_function("document.getElementById('status').textContent === 'connected'")
-    pg.wait_for_function(
-        "!document.getElementById('ship-gl').hidden"
-        " || document.querySelectorAll('#ship-view g.rig > *').length > 0"
-    )
+    began = time.monotonic()
+    step = "loaded"
+    try:
+        pg.goto(game.url + "/" + query, timeout=PAGE_OPEN_MS)
+        step = "connected"
+        pg.wait_for_function(CONNECTED, timeout=PAGE_OPEN_MS, polling=100)
+        step = "drawn"
+        pg.wait_for_function(SHE_IS_DRAWN, timeout=PAGE_OPEN_MS, polling=100)
+    except sync_api.TimeoutError as e:
+        had = _page_has(pg)
+        pg.close()  # left open, a page that answers nothing holds the browser's own closing
+        raise AssertionError(
+            f"the page {query or '/'} was not {step} in {PAGE_OPEN_MS / 1000:g} s: it had {had}; "
+            f"{len(came)} messages came by its socket; not answered: {sorted(asked.values())}; "
+            f"its errors: {errors}; the game, asked by another: {_game_answers(game)}"
+        ) from e
+    took = time.monotonic() - began
+    if took > SLOW_OPENING_S:
+        warnings.warn(f"the page {query or '/'} took {took:.0f} s to open", stacklevel=2)
     pg.evaluate("document.activeElement && document.activeElement.blur()")
     pg.errors = errors  # type: ignore[attr-defined]
     return pg
+
+
+def _page_has(pg):
+    """`PAGE_HAS` as the page answers it, and whether frames come to it; or that it answers
+    nothing. The asking has a wait of its own, for a page that is slow to answer. One whose script
+    never returns mostly holds it for good, wait or no wait, and only the run's own time limit
+    ends that test (both readers, nudge 431)."""
+    try:
+        had = pg.wait_for_function(PAGE_HAS, timeout=10_000, polling=100).json_value()
+        return {**had, "frames": pg.evaluate(FRAMES_COME)}
+    except sync_api.Error as e:
+        return f"no answer ({str(e).splitlines()[0]})"
+
+
+def _game_answers(game):
+    """Whether the game's server answers a plain asking of its page, apart from the browser."""
+    straight = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    began = time.monotonic()
+    try:
+        with straight.open(game.url + "/", timeout=10) as answer:
+            said = str(answer.status)
+    except urllib.error.HTTPError as e:
+        said = str(e.code)
+    except OSError as e:
+        said = f"no answer ({e})"
+    return f"{said} in {time.monotonic() - began:.1f} s"
+
+
+# the browser gives the page no animation frame, and the game's messages are handled a second and a
+# half after they come, so that she is not drawn yet when the opening first looks
+NO_FRAMES = """window.requestAnimationFrame = () => 0;
+const said = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
+Object.defineProperty(WebSocket.prototype, 'onmessage', {
+  set(handle) { said.set.call(this, (e) => setTimeout(() => handle(e), 1500)); },
+});"""
+# the game's messages come to the page and are never handled
+NOTHING_READ = """Object.defineProperty(WebSocket.prototype, 'onmessage', {set: () => {}});"""
+
+
+def test_a_page_the_browser_gives_no_animation_frames_still_opens(gl_browser, gl_game):
+    """Old: looked for once and then in each animation frame, she was drawn a little later and never
+    seen to be, and the opening failed at its whole wait (nudge 431, the view's reader)."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", init=NO_FRAMES)
+    try:
+        assert not pg.evaluate("document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(FRAMES_COME) is False
+    finally:
+        pg.close()
+
+
+def test_a_page_that_does_not_open_says_which_step_held_and_what_it_had(
+    gl_browser, gl_game, monkeypatch
+):
+    monkeypatch.setattr("test_ship_gl.PAGE_OPEN_MS", 4_000)
+    with pytest.raises(AssertionError) as failed:
+        open_page(gl_browser, gl_game, "?view=webgl", init=NOTHING_READ)
+    said = str(failed.value)
+    assert "the page ?view=webgl was not drawn in 4 s" in said, said
+    for had in ("'status': 'connected'", "'snapshot': False", "'drawn': False", "'frames': True"):
+        assert had in said, said
+    assert " 1 messages came" in said and "not answered: []" in said, said
+    assert "asked by another: 200 in " in said, said
 
 
 HARNESS = (
@@ -341,7 +476,7 @@ DRAW = """(d) => {
   let mesh = null;
   d.facings.forEach(deg => {
     const made = G.render(cv, sk, deg * Math.PI / 180, 0.1,
-      {mesh, light: d.sun, pxRatio: 1, finish: true});
+      {mesh, light: d.sun, pxRatio: 1, finish: true, hull: d.hull});
     mesh = made.mesh;
     out.push({png: cv.toDataURL('image/png'), deg: made.light.deg, shadow: made.shadow,
               amb: made.light.amb, sky: made.light.skyRgb});
@@ -358,11 +493,18 @@ def _frigate() -> dict:
     return _sails_set("frigate-36.yaml", True)
 
 
+# her hull's two lights, each light test run under both (step 3; the owner's V-g46, nudge 205):
+# the pilot's, flat by figure, the default, and step 1's, smooth across her stations
+HULL_LIGHTS = ("flat", "smooth")
+
+
+@pytest.mark.parametrize("hull", HULL_LIGHTS)
 @pytest.mark.parametrize("pose", sorted(POSES))
-def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose):
+def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose, hull):
     data = POSES[pose][0]()
-    days = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN))
-    nights = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=NIGHT_SUN))
+    day_d = dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN, hull=hull)
+    days = gl_harness.evaluate(DRAW, day_d)
+    nights = gl_harness.evaluate(DRAW, dict(day_d, sun=NIGHT_SUN))
     for deg, day, night in zip(FACINGS_DEG, days, nights, strict=True):
         what = f"{pose} from {deg} degrees"
         assert day["deg"] == pytest.approx(35.0, abs=0.01) and day["shadow"] is True
@@ -602,8 +744,65 @@ def test_a_browser_with_no_webgl2_draws_the_svg(gl_browser, gl_game):
         pg.close()
 
 
+# one shader's source spoiled before the card compiles it (the third, the outlines' vertices),
+# as a card that will not compile one of the view's programs; and the console's errors kept
+SHADER_SPOILED = """
+(() => {
+  window.__consoleErrors = [];
+  const said = console.error.bind(console);
+  console.error = function () {
+    window.__consoleErrors.push(Array.from(arguments).join(' '));
+    return said.apply(null, arguments);
+  };
+  const given = WebGL2RenderingContext.prototype.shaderSource;
+  let n = 0;
+  WebGL2RenderingContext.prototype.shaderSource = function (sh, src) {
+    n++;
+    return given.call(this, sh, n === 3 ? src + '\\nthis does not compile;' : src);
+  };
+})();
+"""
+FAILED_WORDS = (
+    "The new view of the ship would not start in this browser, so she is drawn as before."
+)
+
+
+def test_a_view_that_will_not_start_draws_the_svg_and_says_so(gl_browser, gl_game):
+    """A program the browser's card will not compile stops the view's start, not the page (the
+    page reader's nudge 279: it threw, and the panel was left blank and silent with the orbit's
+    words and both its controls showing, a page error at each snapshot). The SVG draws her, the
+    panel says so in plain words, the orbit's words and controls are put away, and the view is
+    not tried again; the card's reason is told on the console once, and no error reaches the
+    page, though snapshots come."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", init=SHADER_SPOILED)
+    try:
+        drawn = pg.evaluate(DRAWN)
+        assert not drawn["canvas"] and not drawn["band"]
+        assert drawn["figures"] > 100 and drawn["svgCaption"] == 1
+        assert pg.evaluate(NOTICE) == FAILED_WORDS
+        assert pg.evaluate("() => document.getElementById('ship-orbit-words').hidden")
+        hidden = (
+            "() => ['btn-view-eye', 'btn-view-lock'].map(i => document.getElementById(i).hidden)"
+        )
+        assert pg.evaluate(hidden) == [True, True]
+        assert not pg.evaluate(LOG_SAYS, "WebGL")
+        assert pg.evaluate(TRIED) == {"meshOf": 0, "render": 0}
+        for _ in range(3):
+            pg.evaluate(
+                """() => { const A = window.FreeSailApp;
+                           A.take(JSON.parse(JSON.stringify(A.state.snapshot))); }"""
+            )
+        assert pg.evaluate(DRAWN)["figures"] > 100 and pg.evaluate(NOTICE) == FAILED_WORDS
+        said = pg.evaluate("() => window.__consoleErrors")
+        start = "The new view of the ship failed to start: "
+        assert len(said) == 1 and said[0].startswith(start) and len(said[0]) > len(start), said
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 # ---------------------------------------------------------------------------
-# The sun's stand-in reads no true place (step 1b, by value)
+# The sun drawn is the sun served, and reads no true place (steps 1b and 3, by value)
 # ---------------------------------------------------------------------------
 
 # the light the page hands the view (`render`'s `light`) as the snapshot stands, with a true
@@ -627,32 +826,56 @@ PLANTED = """() => {
   snap.position = {lat_deg: lat, lon_deg: lon};
   snap.truth = {x: s.x, y: s.y, lat_deg: lat, lon_deg: lon};
   A.drawShip();
-  // her reckoning moved twenty degrees: the sun the page works from it moves
+  // her reckoning moved twenty degrees: the sun drawn is the served, and stays
   if (rk) rk.lat_deg += 20;
   A.drawShip();
   G.render = real;
   A.state.snapshot = kept;
   A.drawShip();
-  return {seen, reckoned: !!rk};
+  return {seen, reckoned: !!rk, sun: kept.sun, heading: kept.ship.heading};
 }"""
 
 
-def test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun(gl_browser, gl_game):
-    """The sun's stand-in (app.js, `sunStandIn`) works from her reckoning and the ship's clock
-    alone: a true place planted in the snapshot, on the plane and on the sphere, leaves the
-    light the page hands the view as it was, to the bit; her reckoning moved, it moves. (The true
-    guard is the server's, which sends no true place: tests/test_view_payload.py.)"""
+def test_the_sun_drawn_is_the_sun_served_and_no_true_place_moves_it(gl_browser, gl_game):
+    """The page draws the sun the game serves (`snap.sun`, step 3), turned by her served
+    heading, and nothing else: on a fresh page the served sun at once, in her own axes, to the
+    bit; a true place planted in the snapshot, on the plane and on the sphere, and her
+    reckoning moved, leave the light the page hands the view as it was. (Step 1b's stand-in,
+    worked from her reckoning, is gone; the true guard is the server's, which sends no true
+    place: tests/test_view_payload.py.)"""
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         got = pg.evaluate(PLANTED)
         assert got["reckoned"], "the game served gives her no reckoning"
         before, planted, moved = got["seen"]
-        assert before is not None and planted == before
-        assert moved is not None
-        assert max(abs(a - b) for a, b in zip(moved, before, strict=True)) > 0.05
+        sun, heading = got["sun"], got["heading"]
+        rel = math.radians(sun["bearing_deg"]) - heading
+        alt = math.radians(sun["altitude_deg"])
+        served = [math.cos(rel) * math.cos(alt), math.sin(rel) * math.cos(alt), math.sin(alt)]
+        assert before == pytest.approx(served, abs=1e-12)
+        assert planted == before and moved == before
         assert not pg.errors
     finally:
         pg.close()
+
+
+def test_the_fixed_sun_of_the_night_draws_the_night_any_sun_as_low_draws(gl_harness):
+    """By night the game serves one fixed sun (`SERVED_NIGHT`, the lead's nudge 334) from where
+    the view's own light is gone: the light drawn by it is, to the last figure, the light of the
+    sun served last before it on any bearing and of the lowest that hid behind it, so that nothing
+    is seen to change where it begins."""
+    suns = [_sun(b, a) for a in (-SERVED_NIGHT_DEG, -12.0, -60.0) for b in (0, 75, 180, 300)]
+    fixed = _sun(*SERVED_NIGHT)
+    lit = gl_harness.evaluate(
+        """(suns) => suns.map((s) => [0, 1, 2.5].map((facing) => {
+             const l = window.ShipGL.lightOf(s, facing);
+             delete l.sun; delete l.deg;
+             return JSON.stringify(l);
+           }))""",
+        [fixed, *suns, _sun(75, 1 - SERVED_NIGHT_DEG)],
+    )
+    assert all(x == lit[0] for x in lit[1:-1])
+    assert lit[-1] != lit[0]  # a degree higher there is light still
 
 
 # ---------------------------------------------------------------------------
@@ -1084,3 +1307,30 @@ def test_every_sail_of_every_ship_is_held_by_her_masts(gl_harness, fname):
         seen[state] = len(got["sails"])
     print(f"\n{fname}: the sails judged by state {seen}")
     assert not gl_harness.errors
+
+
+def test_the_eye_on_deck_stands_on_a_deck_of_every_ship_and_in_no_mast(gl_harness):
+    """The view from her deck (the owner, 23 December: "at head height on the quarterdeck,
+    approximately where a wheel might be, or slightly abaft the middle of the ship"): abaft the
+    middle, a man's height over the deck there, clear of every mast; from the roundhouse, where she
+    has one, for what lies abaft."""
+    for fname in SHIP_FILES:
+        graph = _all_sails_set(fname, 90, "starboard", False)["graph"]
+        got = gl_harness.evaluate(
+            """(g) => [false, true].map((poop) => {
+                 const P = window.Projection, s = P.deckStand(g, poop);
+                 return {at: s.at, half: s.half, masts: g.spars.filter((m) => m.class === "mast")
+                   .map((m) => Math.abs(m.x_m - s.at[0]))};
+               })""",
+            graph,
+        )
+        length, beam = graph["hull"]["length_waterline_m"], graph["hull"]["beam_m"]
+        for stand in got:
+            x, y, z = stand["at"]
+            assert -0.55 * length < x < 0.05 * length and y == 0, (fname, stand)
+            # in an open boat on her bottom boards, a little under the water's level
+            least = -0.5 if fname.startswith("boat-") else 0.4
+            assert 1.65 + least < z < 1.65 + 0.15 * length + 2.0, (fname, stand)
+            assert 0.3 * beam / 2 < stand["half"] <= 1.1 * beam / 2, (fname, stand)
+            assert min(stand["masts"]) >= 1.5 - 1e-6, (fname, stand)
+        assert got[1]["at"][0] <= got[0]["at"][0] and got[1]["at"][2] >= got[0]["at"][2], fname

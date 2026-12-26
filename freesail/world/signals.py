@@ -43,6 +43,7 @@ from typing import Any
 import yaml
 
 from freesail import units
+from freesail.core.sun import DAY
 
 __all__ = [
     "BOOK_FILES",
@@ -555,6 +556,22 @@ class Colours:
     # the period's sign of a prize; "" and 0 else, and in a checkpoint from before
     over: str = ""
     over_since: int = 0
+    # package 135, step 3 (the lead's rulings 3 and of nudge 239): the tick the sun hauled
+    # them down (`colours_by_the_hour`; 0 for a game begun by night, `player_locker`), and the
+    # state they were in ("shown" or "false"), hoisted again at sunrise; None and "" while they
+    # are as an order, the action or the scenario left them, and in a checkpoint from before
+    by_hour: int | None = None
+    hour_state: str = ""
+    # package 135, step 3 (the lead's nudge 244): the tick of colours the sun leaves flying
+    # while she is at quarters (`at_quarters`), kept up at sunset or hoisted for the action by
+    # night, hauled down by the hour once she is no longer at quarters where nothing has moved
+    # them since (`colours_after_quarters`); None else, and in a checkpoint from before
+    held_for_action: int | None = None
+    # package 135 (the lead's nudge 297): how the hour moved them, while nothing has moved them
+    # since ("at sunset", "at sunrise", "the sun being set"), for what another ship's lookout says
+    # of it; "" where an order, the action or the scenario moved them, and in a checkpoint from
+    # before
+    hour_words: str = ""
 
     @property
     def shows(self) -> bool:
@@ -605,11 +622,18 @@ class Colours:
 
 
 def set_colours(colours: Colours, nations: Any, state: str, nation_id: str, tick: int) -> None:
-    """The colours changed: the state, the nation shown and its words from the table."""
+    """The colours changed: the state, the nation shown and its words from the table. Any
+    setting of them ends the hour's marks (`by_hour`, `hour_state`, `held_for_action`,
+    `hour_words`), which stand only while nothing has moved them since; the hour's own setters
+    set theirs after (package 135, step 3; the game reader's nudge 280: an order to hoist them
+    and one to haul them down on the tick the sun hauled them down read as down by the hour, and
+    they went up at sunrise against the order)."""
     if state not in COLOURS_STATES:
         raise ValueError(f"no colours state '{state}'")
     colours.state = state
     colours.since = int(tick)
+    colours.by_hour, colours.hour_state, colours.held_for_action = None, "", None
+    colours.hour_words = ""
     if state in ("none", "struck"):
         return
     colours.nation = str(nation_id or colours.nation)
@@ -662,12 +686,24 @@ class Hoist:
     # was before. A plain default, left out of the pickle and the record while unset, so that
     # a save from before loads and every hoist's line reads as it did.
     place: str = ""
+    # package 135, step 4: how many of its guns the game has fired (`fire_signal_guns`); a
+    # plain default, left out of the pickle while none is, so that a save from before loads
+    guns_fired: int = 0
+    # package 135, hash B: whether she has been told that a gun of it was due and she had none
+    # to fire it (`fire_signal_guns`); left out of the pickle while not, as `guns_fired`
+    unfired_said: bool = False
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, its place only where it has one (package 102)."""
+        """Its state for the checkpoint, its place only where it has one (package 102), its
+        guns fired only once one is (package 135, step 4), and its gun unfired only once it
+        has been told (hash B)."""
         state = dict(self.__dict__)
         if not state.get("place"):
             state.pop("place", None)
+        if not state.get("guns_fired"):
+            state.pop("guns_fired", None)
+        if not state.get("unfired_said"):
+            state.pop("unfired_said", None)
         return state
 
     @property
@@ -787,6 +823,10 @@ class Locker:
     # the day the first lieutenant last reminded the captain of a day his nation keeps
     # (package 102, step 5: 'YYYY-MM-DD'); '' for none, left out of the pickle while ''
     day_said: str = ""
+    # package 135: the stranger the captain's next challenge is meant for, by her id, while his
+    # order is being given (`signalling._challenge_strangers`): his order names no ship, so that
+    # the log tells no name the deck has not had. '' at every other time, and never in the pickle
+    in_hand: str = ""
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the dressing only while she is dressed (package
@@ -797,6 +837,7 @@ class Locker:
             state.pop("dressed_since", None)
         if not state.get("day_said"):
             state.pop("day_said", None)
+        state.pop("in_hand", None)
         return state
 
     def next_serial(self) -> int:
@@ -811,8 +852,17 @@ class Locker:
             del self.made[:-40]
         return h
 
-    def haul_down(self, tick: int, book: str | None = None) -> list[Hoist]:
-        down = [h for h in self.flying if h.down is None and (book is None or h.book == book)]
+    def haul_down(self, tick: int, book: str | None = None, to: str = "") -> list[Hoist]:
+        """The hoists flying hauled down: those of the book, or the signals made to one ship (and
+        not the private signal shown her, nor an answer), where said."""
+        own = ("private", "reply", "answer")
+        down = [
+            h
+            for h in self.flying
+            if h.down is None
+            and (book is None or h.book == book)
+            and (not to or h.to == to and h.book not in own)
+        ]
         for h in down:
             h.down = tick
         self.flying = [h for h in self.flying if h.down is None]
@@ -844,6 +894,24 @@ class Locker:
 
     def flying_now(self, tick: int) -> list[Hoist]:
         return [h for h in self.flying if h.flying(tick)]
+
+
+def gun_heard(body: Any, h: Hoist) -> bool:
+    """Whether a signal of `body`'s has been given as far as its guns go: a signal in fog is its
+    guns and nothing else, so it is heard from the first of them fired, and one of which none was
+    fired is read by nobody (the lead's ruling, nudge 334: a ship with her guns secured was told
+    "No gun fired for the signal", and the next ship heard three). A ship whose guns the game
+    does not work, a far body's, is heard as her signal says."""
+    if h.book != "fog" or h.guns_fired:
+        return True
+    crew = getattr(body, "crew", None)
+    return not (h.unfired_said or (crew is not None and getattr(crew, "awake", True)))
+
+
+def flying_to_read(body: Any, locker: Locker, tick: int) -> list[Hoist]:
+    """The signals `body` has flying as another ship's people may read them: those of fog only
+    as their guns are fired (`gun_heard`)."""
+    return [h for h in locker.flying_now(tick) if gun_heard(body, h)]
 
 
 def locker_of(ship: Any) -> Locker:
@@ -1036,7 +1104,8 @@ def read_flying(
     light: 'she makes a signal' when a hoist is first seen, its meaning `read_s` later
     when the reader holds the sender's book (her own root, or a captured one), and the
     private signal's words by their form; nothing beyond the flags' range. A fog signal
-    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`."""
+    (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`.
+    `hoists` are what she has given to be read (`flying_to_read`)."""
     out: list[Seen] = []
     nm = distance_m / units.NAUTICAL_MILE
     for h in hoists:
@@ -1427,13 +1496,148 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
 
 def player_locker(world: Any) -> Locker:
     """This World's own ship's locker, her colours filled with her nation at the first
-    asking (a King's ship wears them from the start; the scenario may say `none`)."""
+    asking (a King's ship wears them from the start; the scenario may say `none`). A game
+    begun by night begins with them down by the hour, unless her scenario says what she
+    shows (package 135, step 3; the lead's nudge 239): hoisted at the first sunrise, or for
+    the action at her first shot (`colours_by_the_hour`, `colours_for_the_action`)."""
     locker = locker_of(world.ship)
     if not locker.colours.nation:
         scenario = getattr(world, "scenario", None)
-        state = str(getattr(scenario, "colours", "") or "shown")
-        set_colours(locker.colours, getattr(world, "nations", None), state, own_nation(world), 0)
+        said = str(getattr(scenario, "colours", "") or "")
+        nations = getattr(world, "nations", None)
+        set_colours(locker.colours, nations, said or "shown", own_nation(world), 0)
+        if not said and getattr(world, "began_in", DAY) != DAY:
+            # her own colours filled in, then down by the hour from the game's first tick
+            set_colours(locker.colours, nations, "none", "", 0)
+            locker.colours.by_hour, locker.colours.hour_state = 0, "shown"
     return locker
+
+
+def down_by_the_hour(colours: Colours) -> bool:
+    """Whether her colours are down by the hour alone (package 135, step 3): hauled down by
+    the sun, or down from a game begun by night, and moved by no order or action since."""
+    hauled = getattr(colours, "by_hour", None)
+    return hauled is not None and colours.state == "none" and colours.since == hauled
+
+
+def colours_by_the_hour(world: Any, rising: bool) -> str | None:
+    """Her colours by the hour (package 135, step 3; the lead's ruling 3, and nudge 239):
+    hauled down at sunset, her own or false, and hoisted again at sunrise as they were, where
+    the sun hauled them down and no order or action has moved them since; by night they are
+    shown only by order, or for the action (`colours_for_the_action`). The ensign union down,
+    a flag of truce and colours struck are each an order's or the action's, and stand, as do
+    colours hoisted by order in the night and colours hauled down by order. Every World's own
+    ship, a crewed hull's as the game's, at the sun's crossing (`World._tick_sun`), where she
+    keeps a locker (a hull with no store of her own keeps none, and flies nothing served);
+    the log's words, or None where nothing changed."""
+    ship = getattr(world, "ship", None)
+    if getattr(world, "is_observer", False) or not isinstance(getattr(ship, "extra", None), dict):
+        return None
+    colours = player_locker(world).colours
+    nations = getattr(world, "nations", None)
+    tick = int(world.clock.tick)
+    if not rising:
+        if colours.state not in ("shown", "false"):
+            return None
+        if at_quarters(ship):
+            # left flying while she is at quarters, and hauled down by the hour once that is
+            # over (the lead's nudge 244; `colours_after_quarters`)
+            colours.held_for_action = colours.since
+            return None
+        return _hauled_down_by_the_hour(world, colours, tick, "at sunset")
+    down = down_by_the_hour(colours)
+    was = getattr(colours, "hour_state", "") or "shown"
+    colours.by_hour, colours.hour_state = None, ""
+    colours.held_for_action = None
+    if not down:
+        return None
+    nation = colours.nation if was == "false" else colours.nation or own_nation(world)
+    set_colours(colours, nations, was, nation, tick)
+    colours.hour_words = "at sunrise"
+    _flags_follow(world)
+    return "The colours hoisted at sunrise."
+
+
+def colours_for_the_action(world: Any) -> str | None:
+    """Her true colours hoisted as she opens fire by night, where they are down by the hour
+    alone (package 135, step 3; the lead's nudge 239): the custom of a ship going into action,
+    and the law's, which reads a shot under no colours as a pirate's act
+    (`combat.action._recognition`, unchanged). False colours hauled down at sunset give way to
+    her own; colours struck, or hauled down by order, stay down, and the shot is what the law
+    says. Every World's own ship, a crewed hull's as the game's; the log's words, or None
+    where nothing changed."""
+    ship = getattr(world, "ship", None)
+    if getattr(world, "is_observer", False) or not isinstance(getattr(ship, "extra", None), dict):
+        return None
+    colours = player_locker(world).colours
+    if not down_by_the_hour(colours):
+        return None
+    own = own_nation(world)
+    set_colours(colours, getattr(world, "nations", None), "shown", own, int(world.clock.tick))
+    colours.by_hour, colours.hour_state = None, ""
+    # flying for the action, and so hauled down by the hour once she is no longer at quarters
+    # (the lead's nudge 244; `colours_after_quarters`)
+    colours.held_for_action = colours.since
+    _flags_follow(world)
+    return f"The colours hoisted for the action: {colours.words(getattr(world, 'nations', None))}."
+
+
+def at_quarters(ship: Any) -> bool:
+    """The one state the game reads as "at quarters or in action" for her colours by the hour
+    (package 135, step 3; the lead's nudge 244): her company beaten to quarters
+    (`crew.quarters.Quarters.at_quarters`), from `beat to quarters` or `clear for action` until
+    she pipes down, her guns are secured or she is lost. No gun of hers fires off it
+    (`orders.gunnery`), so her own action is inside it; a sail's fire on her, her hands not at
+    quarters, is not."""
+    extra = getattr(ship, "extra", None)
+    quarters = extra.get("quarters") if isinstance(extra, dict) else None
+    return bool(getattr(quarters, "at_quarters", False))
+
+
+def colours_after_quarters(world: Any, daylight: str) -> str | None:
+    """Her colours the sun left flying for the action (`Colours.held_for_action`) hauled down
+    by the hour once she is no longer at quarters, by night, with a line of the hour's, once
+    (package 135, step 3; the lead's nudge 244): "the sun being set", since it is said after
+    the sunset (the coordinating session's word, on the owner's rule that what the player is
+    told is right); struck, or hauled down or changed by an order since, they stand. Each
+    tick of every World's own ship (`World._tick_sun`), reading only a locker she keeps; the
+    log's words, or None where nothing changed."""
+    ship = getattr(world, "ship", None)
+    extra = getattr(ship, "extra", None)
+    locker = extra.get("signals") if isinstance(extra, dict) else None
+    colours = getattr(locker, "colours", None)
+    held = getattr(colours, "held_for_action", None)
+    if held is None or at_quarters(ship):
+        return None
+    colours.held_for_action = None
+    if daylight == DAY or colours.since != held or colours.state not in ("shown", "false"):
+        return None
+    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick), "the sun being set")
+
+
+def said_by_the_hour(done: str, hour_words: str) -> str:
+    """What was done with the colours, with how the hour did it: "hauled down at sunset",
+    "hauled down, the sun being set"."""
+    return f"{done}{'' if hour_words.startswith('at ') else ','} {hour_words}"
+
+
+def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int, hour_words: str) -> str:
+    """Her colours, her own or false, hauled down by the hour, the state they were in kept to
+    hoist again at sunrise (`colours_by_the_hour`); her own line, as the hour has it."""
+    was = colours.state
+    set_colours(colours, getattr(world, "nations", None), "none", colours.nation, tick)
+    colours.by_hour, colours.hour_state, colours.hour_words = tick, was, hour_words
+    _flags_follow(world)
+    return said_by_the_hour("The colours hauled down", hour_words) + "."
+
+
+def _flags_follow(world: Any) -> None:
+    """What flies where set again at once (`flags.refresh_world`), as at an order of the
+    colours: the list the viewer serves is not left to the look's next minute, nor kept where
+    no look runs, after the sun or the action moved her colours (package 135, step 3)."""
+    from freesail.world.flags import refresh_world
+
+    refresh_world(world)
 
 
 def own_id(world: Any) -> str:
@@ -1635,3 +1839,244 @@ def far_order_words(world: Any, vessel: Any, text: str) -> tuple[str, str, dict[
         down = locker.haul_down(tick)
         return "signal.down", f"The signal hauled down ({len(down)}).", {}
     return None
+
+
+# -- a signal's guns (package 135, step 4) -------------------------------------------------
+
+# A signal's guns are fired by the game (the lead's ruling 4 of nudge 165), at their moments
+# from its words, in the order the words give them, as the WebGL pilot first read them for
+# the view (`nightShow`, experiment (g)); judgement where the books give no times: a gun
+# every SIGNAL_GUN_S (QUICK_GUN_S quick, SLOW_GUN_S slow, HALF_MINUTE_GUN_S "at half a
+# minute's interval"), "a minute after" and the like from the last gun before; a rocket
+# ROCKET_GAP_S after what went before it; a false fire burning FALSE_FIRE_S where they go
+# "one after another"; guns "at intervals" or "repeated" every INTERVAL_GUN_S, and "every
+# half hour", "every hour" and "each quarter of an hour" so, while the signal flies. The
+# view reads the same words for its lanterns, rockets and false fires (`ShipGL.nightShow`,
+# whose times for them follow these guns), and draws the guns the game fired.
+SIGNAL_GUN_S = 5
+QUICK_GUN_S = 2
+SLOW_GUN_S = 15
+HALF_MINUTE_GUN_S = 30
+INTERVAL_GUN_S = 120
+ROCKET_GAP_S = 4
+FALSE_FIRE_S = 60
+# the books whose signals are shown by lights, fires, rockets or guns
+GUN_BOOKS = ("night", "fog", "private", "reply")
+
+_NUMBER_WORDS = {
+    "a": 1,
+    "an": 1,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+}
+_NUMBERS = "a|an|one|two|three|four|five|six|seven|eight"
+_NW = rf"\b({_NUMBERS})"
+_SIGNAL_PLACES = (
+    "(mizen peak|ensign staff|main topmast head|fore topmast head|mizen topmast head|masthead)"
+)
+_AFTER_S = {
+    "a full minute": 60,
+    "a minute": 60,
+    "half a minute": 30,
+    "two minutes": 120,
+    "half an hour": 1800,
+}
+# what the words show, in the order the pilot read them: (pattern, what it is)
+_SHOWN = (
+    (re.compile(r"lanterns in the figures of no\. (\d+)"), "light"),
+    (re.compile(r"the night signal no\. (\d+) by lanterns"), "light"),
+    (re.compile(r"lights at every masthead"), "light"),
+    (re.compile(_NW + r" lanterns? high and " + _NW + r" lanterns? low"), "light"),
+    (re.compile(_NW + r" lanterns? in one place"), "light"),
+    (
+        re.compile(
+            _NW
+            + r" lights?(?:,? (abreast|horizontal|one over the other|in a triangle|in a square))?"
+            + r"(?: at the "
+            + _SIGNAL_PLACES
+            + r")?"
+        ),
+        "light",
+    ),
+    (
+        re.compile(
+            _NW + r" rockets?(?: or (?:a )?false fire| or the stern lanterns (?:left )?lit)?"
+        ),
+        "rocket",
+    ),
+    (re.compile(_NW + r" false fires?(, one after another)?|a bengal light"), "fire"),
+    (
+        re.compile(
+            r"(?:(a full minute|a minute|half a minute|two minutes|half an hour) after )?\b("
+            + _NUMBERS
+            + r"|guns)(?: guns?)?(?: (quick|slow|preparatory))?(?: at half a minute's interval)?"
+            + r"(?= |,|$)"
+        ),
+        "gun",
+    ),
+)
+
+
+@cache
+def guns_of(words: str) -> tuple[tuple[int, ...], int]:
+    """A signal's guns from its words: the seconds after it breaks out at which each is
+    fired, in order, and the seconds between their repeats while it flies (0, fired once).
+    'two guns and a rocket or false fire': ((0, 5), 0); 'six guns slow, and two minutes
+    after two quick': ((0, 15, 30, 45, 60, 75, 195, 197), 0)."""
+    w = str(words or "").lower()
+    w = re.sub(r"^at anchor,\s*", "", w, count=1)
+    w = re.sub(r"guns, \w+ quick and \w+ slow", "guns", w, count=1)
+    found = sorted(
+        (
+            (m.start(), -m.end(), i, m, kind)
+            for i, (rx, kind) in enumerate(_SHOWN)
+            for m in rx.finditer(w)
+        ),
+        key=lambda f: (f[0], f[1], f[2]),
+    )
+    guns: list[int] = []
+    t = last_gun = 0
+    up_to = 0
+    for at, neg_end, _i, m, kind in found:
+        if at < up_to:
+            continue
+        end = -neg_end
+        if kind == "rocket":
+            t += ROCKET_GAP_S * _NUMBER_WORDS.get(m.group(1), 1)
+        elif kind == "fire":
+            k = _NUMBER_WORDS.get(m.group(1), 1) if m.group(1) else 1
+            t += FALSE_FIRE_S * k if m.group(2) else ROCKET_GAP_S
+        elif kind == "gun":
+            after, word, pace = m.group(1), m.group(2), m.group(3)
+            is_gun = (
+                bool(after)
+                or re.search(r"guns?\b", m.group(0)) is not None
+                or pace in ("quick", "slow")
+                or "for each point" in w[end : end + 22]
+            )
+            if not is_gun:
+                continue
+            k = 1 if word == "guns" else _NUMBER_WORDS.get(word, 1)
+            if pace == "quick":
+                gap = QUICK_GUN_S
+            elif pace == "slow":
+                gap = SLOW_GUN_S
+            elif "half a minute's interval" in m.group(0):
+                gap = HALF_MINUTE_GUN_S
+            else:
+                gap = SIGNAL_GUN_S
+            first = last_gun + _AFTER_S[after] if after else t
+            for i in range(k):
+                guns.append(first + i * gap)
+                last_gun = first + i * gap
+            t = last_gun + SIGNAL_GUN_S
+        up_to = end
+    if "every half hour" in w:
+        every = 1800
+    elif "every hour" in w:
+        every = 3600
+    elif "each quarter of an hour" in w:
+        every = 900
+    elif re.search(r"at intervals|repeated", w):
+        every = INTERVAL_GUN_S
+    else:
+        every = 0
+    return tuple(guns), every
+
+
+def _gun_moment(h: Hoist, k: int, times: tuple[int, ...], every: int) -> int | None:
+    """The tick of the signal's `k`-th gun (counting its repeats), or None when it has no
+    more."""
+    n = len(times)
+    if not n or (not every and k >= n):
+        return None
+    return h.breaks_out + (k // n) * every + times[k % n]
+
+
+def _fit_for_a_signal(gun: Any, shut: Any) -> bool:
+    """Whether a signal's gun may be fired from `gun` (the lead's rule, nudge 288): it serves,
+    its port is open, it is cast loose, its hands at it, and it is not loaded, so that it is
+    fired with its powder alone. A secured gun, or one loaded with shot, fires no signal: the
+    view does not draw what could not happen (carried fault 120)."""
+    return bool(gun.serves and gun.id not in shut and gun.cast_loose and gun.loaded is None)
+
+
+def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
+    """The guns a signal is fired from: her guns fit for it (`_fit_for_a_signal`) on her lee
+    side, the side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else
+    every gun of hers fit for it; none where none is."""
+    shut = getattr(battery, "_shut", frozenset())
+    open_guns = [g for g in ship.guns.values() if _fit_for_a_signal(g, shut)]
+    heel = float(getattr(getattr(ship, "dyn", None), "heel", 0.0) or 0.0)
+    lee = "starboard" if heel > 0.0 else "larboard"
+    pool = [g for g in open_guns if g.side == lee] or open_guns
+    return sorted(pool, key=lambda g: (-g.x_m, g.id))
+
+
+def fire_signal_guns(world: Any) -> None:
+    """Each gun of her signals flying (the night book's, the fog book's, the private
+    signal's) fired by the game at its moment (package 135, step 4; the lead's ruling 4 of
+    nudge 165): the gunner's, with powder alone, from her guns cast loose and empty to leeward
+    in turn, foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and
+    nothing of her engagement touched, and no line said while they fire, the signal's own line
+    having
+    named its guns. A gun due with none of hers to fire it (she carries none, every one is
+    dismounted or wrecked, the sea shuts every port, none is cast loose, or every one cast loose
+    is loaded) is told once a signal in true words
+    (`signal.unfired`); a gun is fired when one is found, at that tick. Each tick of this
+    World's ship, after the action's."""
+    ship = world.ship
+    extra = getattr(ship, "extra", None)
+    locker = extra.get("signals") if isinstance(extra, dict) else None
+    if locker is None or not locker.flying:
+        return
+    tick = int(world.clock.tick)
+    battery = guns = None
+    for h in locker.flying:
+        if h.book not in GUN_BOOKS or not h.shown or h.down is not None or h.breaks_out > tick:
+            continue
+        times, every = guns_of(h.shown)
+        at = _gun_moment(h, h.guns_fired, times, every)
+        while at is not None and at <= tick:
+            if guns is None:
+                from freesail.combat.guns import battery_of
+
+                battery = battery_of(ship)
+                guns = _signal_guns_of(ship, battery) if battery is not None else []
+            if not guns:
+                if not h.unfired_said:
+                    h.unfired_said = True
+                    world.record(
+                        "notable",
+                        "signal.unfired",
+                        f"No gun fired for the signal ({h.shown}): {_unfired_why(ship, battery)}.",
+                        actor="signals",
+                        data={"hoist": h.key, "shown": h.shown},
+                    )
+                break
+            gun = guns[h.guns_fired % len(guns)]
+            battery.signal_round(gun.id, tick)  # its moment; later only if it waited
+            h.guns_fired += 1
+            at = _gun_moment(h, h.guns_fired, times, every)
+
+
+def _unfired_why(ship: Any, battery: Any) -> str:
+    """Why no gun of hers can fire a signal's gun: the words of `signal.unfired`."""
+    if battery is None:
+        return "she carries no gun"
+    serving = [g for g in ship.guns.values() if g.serves]
+    if not serving:
+        return "every gun of hers is dismounted or wrecked"
+    shut = getattr(battery, "_shut", frozenset())
+    open_guns = [g for g in serving if g.id not in shut]
+    if not open_guns:
+        return "the sea shuts every port"
+    if not any(g.cast_loose for g in open_guns):
+        return "no gun of hers is cast loose to fire it"
+    return "every gun of hers cast loose is loaded"

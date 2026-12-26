@@ -17,6 +17,7 @@ Thumbs.db
 .cache/
 # the harness's saves on an opt-out or a stand-down, written in the working directory
 freesail-seed*-tick*.json
+freesail-fault-*.txt
 day.json
 # the chart levels the tool builds and the repository does not carry (spec M5 §10): the
 # world at 2.5 minutes and the Atlantic at 30 seconds, tools/build_charts.py --world/--atlantic.
@@ -35,3 +36,5 @@ data/charts/tiles/1/*
 # package 37d kept three saves as test fixtures (tests/fixtures/saves/): the rule above would
 # hide them, so they are let through here
 !tests/fixtures/saves/
+# a save not yet put in its place when the server died (core/replay.py)
+.*.part

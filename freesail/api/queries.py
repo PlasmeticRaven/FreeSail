@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import Any
 
 from freesail import units
-from freesail.api import readings, viewer_flags, viewer_guns
+from freesail.api import readings, viewer_flags, viewer_guns, viewer_sea, viewer_ships
 from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
@@ -221,8 +221,9 @@ def knowledge_block(world: World) -> dict[str, Any]:
     }
 
 
-def snapshot(world: World) -> dict[str, Any]:
-    """The state a view redraws from. SI units; see spec §9.4.
+def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
+    """The state a view redraws from. SI units; see spec §9.4. `ships_most` is the most ships in
+    sight served for the WebGL view, None for the world's own number (`viewer_ships.most_served`).
 
     The instrument values (the wind, the apparent wind, the heading, the speed, the
     leeway, the heel, the helm, the bell, each sail's state and every part's strain)
@@ -247,12 +248,24 @@ def snapshot(world: World) -> dict[str, Any]:
         # the weather's readings (spec M5 §5), through the registry: None where the ship
         # has no glass or the scenario keeps no sky
         "weather": weather_block(world),
+        # the sun in her sky (package 135, step 3): its true bearing from her and its
+        # altitude, as of the clock's last whole minute, to a whole degree and a tenth (the
+        # lead's ruling, nudge 237; `World.sun_served`); nothing else of the sun
+        "sun": world.sun_served(),
         # the lookout's reading (spec M5 §12), None without a chart
         "lookout": r["in_sight"],
         # the other sail in sight (spec M5 §25, package 36): each by her bearing and her
         # distance by estimation with what has been made out, for the captain's chart to
         # draw at that bearing and distance from the account; never her position
         "strangers": r["strangers"],
+        # the ships in sight as the WebGL view draws them (package 135, step 6): the nearest
+        # so many, each where she truly lies from her while she is seen, under a key of her own,
+        # her name only as made out (`viewer_ships`); none on the plane or for an observer
+        "ships": viewer_ships.ships(world, ships_most),
+        # the seaway as the WebGL view draws it (package 135, step 8): each wave by its phase at
+        # her middle, modulo a turn, carried by her way through the water, and her motion's
+        # served values (`viewer_sea`); never her way over the ground; None without the sea
+        "seaway": viewer_sea.seaway(world),
         # the captain's chart (spec M5 §17, package 33a): the reckoned position brought up
         # to now and its ellipse, the track by account, the noons, the bearings taken, the
         # soundings with their ground, the master; None on the plane. The truth's position
@@ -310,6 +323,9 @@ def snapshot(world: World) -> dict[str, Any]:
         "tack": d.tack,
         "helm_mode": d.helm_mode.value,
         "target_heading": d.target_heading,
+        # an anchor down, or aground: her speed through the water is the stream's past her, and
+        # the page carries the land by none of it (package 135, step 9); only while she is
+        **({"held": True} if _held_to_the_ground(ship) else {}),
     }
     out["wind"]["apparent_angle"] = r["apparent_wind_angle"]
     out["wind"]["apparent_speed"] = r["apparent_wind_speed"]
@@ -411,13 +427,20 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
         for h in (getattr(keeper, "holes", None) or [])
     ]
     return {
-        "guns": viewer_guns.snapshot_guns(ship.guns.values(), shut),
+        "guns": viewer_guns.snapshot_guns(
+            ship.guns.values(), shut, getattr(battery, "fired_tick", None)
+        ),
+        # package 135 (step 4): her rounds of the last half minute, each at its moment
+        "rounds": viewer_guns.snapshot_rounds(battery, int(world.clock.tick)),
         "damage": {"holes": holes},
         "flags": viewer_flags.flags(world, ship),
         # package 102 (step 3): the signals flying on her, at their places, flag by flag
         "hoists": viewer_flags.hoists(world, ship),
         # package 102 (step 4): her flags hung while she is dressed
         "dressed": viewer_flags.dressed(world, ship),
+        # package 135 (step 3): her lights and her night signals, as her locker holds them
+        "lights": viewer_flags.lights(ship),
+        "night_signals": viewer_flags.night_signals(ship),
     }
 
 
@@ -486,6 +509,12 @@ def _settee_sheet_side(ship: Any, s: Sail) -> dict[str, str]:
     if not r.held_to_windward or r.side is None:
         return {}
     return {"sheet_side": "starboard" if r.side > 0 else "larboard"}
+
+
+def _held_to_the_ground(ship: Ship) -> bool:
+    """Whether she has an anchor down or has taken the ground."""
+    tackle = ship.extra.get("ground_tackle")
+    return bool(ship.extra.get("aground") or (tackle is not None and tackle.at_anchor()))
 
 
 def _only_when_true(s: Sail, *keys: str) -> dict[str, bool]:

@@ -196,6 +196,127 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
     assert C.plain_position(Position(48.275, -4.8)) == "48 16.5 N 4 48.0 W"
 
 
+def _channel(region: str, lat: float, lon: float):
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=12.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": lat, "lon_deg": lon},
+        region=region,
+        ports=[],
+    )
+    return make_world(7, FRIGATE, sc)
+
+
+def _way(w, start: Position, end: Position) -> tuple[list[str], str]:
+    """The marks the headland search lays between two points, and what the land's guard says
+    of the way by them."""
+    from freesail.world.ships import land_crossing
+
+    marks = C.Planner(w)._round_headland(start, end)
+    plan = [("to", p, words) for words, p in marks] + [("to", end, "the goal")]
+    return [m[0] for m in marks], land_crossing(w, start, plan)
+
+
+@pytest.mark.parametrize(
+    "region, start, end, marks, refused",
+    [
+        # off Portland Bill: the guard passed the old plan, and she would have sailed it
+        pytest.param(
+            "channel-east",
+            (50.5, 0.04),
+            (50.52, -2.4),
+            ["50 28.1 N 2 28.4 W"],
+            "",
+            id="sailed to and fro off Portland Bill",
+        ),
+        # off the Penmarks: refused by the leg between two later marks, and the first serves. The
+        # place is package 147's (step 2b-ii), found on its chart by the old search itself, which
+        # laid 47 45.8 N 4 25.6 W, then three more off the Raz in turn, and "crosses the land on
+        # the leg to 48 03.9 N 4 43.2 W". Old, the case below, which its chart no longer has go to
+        # and fro
+        pytest.param(
+            "biscay-north",
+            (47.09, -3.09),
+            (48.14, -4.91),
+            ["47 45.8 N 4 25.6 W"],
+            "",
+            id="refused though the first mark serves",
+        ),
+        # the first place of that kind, on the chart before package 147: one mark, 48 01.3 N
+        # 4 46.6 W, of two it went to and fro between. The isle of Sein is land now, and the search
+        # ends of itself at the second, both wanted
+        pytest.param(
+            "biscay-north",
+            (46.84, -3.34),
+            (47.99, -4.84),
+            ["48 01.7 N 4 46.7 W", "47 59.4 N 4 47.1 W"],
+            "",
+            id="by the isle of Sein",
+        ),
+        # Cornwall between: no mark serves, each is laid once, and the refusal stands
+        pytest.param(
+            "channel-west",
+            (49.26, -4.26),
+            (50.45, -5.35),
+            ["50 05.8 N 5 03.0 W", "50 06.4 N 5 00.5 W"],
+            "crosses the land on the leg to the goal",
+            id="Cornwall in the way",
+        ),
+        # the two marks off Beniguet of the chart session's case, on the trunk's own chart: the
+        # way to Morlaix's first mark from the Iroise. The leg to the first crosses the isle's
+        # bank, which the search never tries (carried fault 170), so she is refused still. On
+        # package 147's chart the first lies a cable off its old place, the second by St Matthew's
+        # (old: 48 22.4 N 4 51.6 W and 48 21.2 N 4 52.7 W; the second 4 48.0 W before the harbours'
+        # rule), and they do not alternate
+        pytest.param(
+            "channel-west",
+            (48.0, -5.6),
+            (48.75, -(3 + 52.8 / 60)),
+            ["48 22.3 N 4 51.6 W", "48 25.3 N 4 47.9 W"],
+            "crosses the land on the leg to 48 22.3 N 4 51.6 W",
+            id="Beniguet, bound for Morlaix",
+        ),
+    ],
+)
+def test_fault_168_the_headland_search_does_not_go_to_and_fro(region, start, end, marks, refused):
+    """Carried fault 168 (the chart session, 21 December): the search for a way round a
+    headland stopped when a mark repeated at once and not when two alternated, so it laid the
+    same two three times over and kept all six. Five places on the trunk's own chart. OLD:
+    two marks in turn, three times over."""
+    w = _channel(region, *start)
+    assert _way(w, Position(*start), Position(*end)) == (marks, refused)
+
+
+def test_fault_168_the_choice_among_the_marks_is_the_fewest_from_the_first_the_line_last():
+    """The order of `_fewest_that_serve`, held on open water south of the Lizard, where every
+    run of marks serves: one mark before two, and the straight line only where no mark does."""
+    w = world_at(49.4, -5.4)
+    planner = C.Planner(w)
+    start, end = Position(49.4, -5.6), Position(49.4, -4.8)
+    out = [("the first", Position(49.35, -5.4)), ("the second", Position(49.35, -5.2))]
+    assert planner._fewest_that_serve(start, out, end) == out[:1]
+    # a first mark on the land of Cornwall: no run of the marks serves, and the line does
+    ashore = [("ashore", Position(50.3, -4.9)), out[1]]
+    assert planner._fewest_that_serve(start, ashore, end) == []
+    # and with the land across the line too, the whole of them, each once
+    assert planner._fewest_that_serve(start, ashore, Position(50.75, -4.9)) == ashore
+
+
+def test_fault_168_the_frigate_off_the_lizard_bound_among_the_rocks_of_beniguet():
+    """The case that found the fault, kept on purpose: the goal truths 7-355, 7-356 and 7-366
+    had, 48 20 N 4 50 W, from 49 48 N 5 18 W. On the trunk's chart of 21 December the search
+    stopped here by chance, its one mark coming at once again; with the soundings taken to the
+    datum it went to and fro between two, one of them behind Beniguet, and she was refused at
+    her making. By any chart no mark is laid twice, and she has a way that keeps off the land."""
+    w = world_at(49.8, -5.3)
+    marks, refused = _way(w, Position(49.8, -5.3), Position(48 + 20 / 60, -(4 + 50 / 60)))
+    assert marks and len(set(marks)) == len(marks), marks
+    assert refused == "", (marks, refused)
+
+
 # -- the captain holds the ship on an intent alone ---------------------------------------
 
 
@@ -291,9 +412,11 @@ def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
 def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
     """The lead's list of 18 December, 22:46 UTC (MAY 1): "arrived" is a straight half mile,
     and a ship within it across a point of land is not arrived; the plan is as it was. At
-    Bougie, a third of a mile east of the anchorage's mark (bearing 100), in water fit for a
-    brig and in the half mile, the line to the mark crosses the cape: not arrived. Without
-    the land's test she was planned the anchorage alone, across the cape."""
+    Dartmouth, in the river's mouth, below the bend, in water fit for a brig and in the half
+    mile, the line to the mark crosses the land: not arrived. Without the land's test she is
+    planned the anchorage alone, across it. (Old: Bougie, a third of a mile east of the mark; the
+    land between was the modern port's mole, and the mark stands outside it since carried fault
+    352, package 147.)"""
     from freesail.world.regimes import BerthFigures
 
     sc = Scenario(
@@ -302,21 +425,21 @@ def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
         wind_speed_kn=14.0,
         gustiness=0.0,
         variability=0.0,
-        position={"lat_deg": 36.75513, "lon_deg": 5.10825},
-        region="sardinian-sea",
-        ports=["bougie"],
+        position={"lat_deg": 50.34437, "lon_deg": -3.5666},
+        region="channel-mid",
+        ports=["dartmouth"],
     )
     w = make_world(7, SCHOONER, sc)
-    port = w.dealings.ports["bougie"]
-    at = Position(36.75513, 5.10825)
+    port = w.dealings.ports["dartmouth"]
+    at = Position(50.34437, -3.5666)
     brig = BerthFigures(draught_m=3.5, length_m=26.8, cable_m=219.456)
     planner = C.Planner(w)
     mark = planner._anchorage_leg(port).position
     assert _nm(at, mark) <= 0.5
     shore = w.chart.line_shore(at, mark, 0.0)
-    assert shore is not None and shore[2]  # the cape lies between
+    assert shore is not None and shore[2]  # the bend lies between
     assert not planner.arrived(port, at, brig)
-    legs = planner.legs_for(C.read_intent(w, "bound for Bougie"), at, "", brig)
+    legs = planner.legs_for(C.read_intent(w, "bound for Dartmouth"), at, "", brig)
     assert not planner.found_arrived and len(legs) > 1, [lg.words for lg in legs]
 
 
@@ -340,6 +463,26 @@ def test_fault_135_water_not_fit_for_her_where_she_lies_is_not_arrived():
     _, legs, arrived = _falmouth_plan(CARRICK_BRIG, figures=deep)
     assert not arrived
     _the_trunks_plan([lg.words for lg in legs])
+
+
+@pytest.mark.parametrize("raised", [OSError, AttributeError, TypeError, ValueError, KeyError])
+def test_fault_135_figures_that_cannot_be_read_are_unknown_to_both_who_ask(monkeypatch, raised):
+    """The near captain and the far brain take the same failures as her figures unknown (the
+    lead's readings of af57885a: the near captain's list wanted OSError and KeyError)."""
+    from types import SimpleNamespace
+
+    from freesail.world import brains, regimes
+
+    def unread(*_a, **_k):
+        raise raised("her figures")
+
+    w = world_at(FLY_LIES.lat_deg, FLY_LIES.lon_deg)
+    captain = C.Captain(w, "bound for Falmouth")
+    assert captain._berth_figures() is not None
+    monkeypatch.setattr(regimes, "figures_of_ship", unread)
+    monkeypatch.setattr(regimes, "figures_of_file", unread)
+    assert captain._berth_figures() is None
+    assert brains.berth_figures_of(SimpleNamespace(ship_file=SCHOONER)) is None
 
 
 def test_fault_135_a_ship_given_her_departure_is_planned_as_before():

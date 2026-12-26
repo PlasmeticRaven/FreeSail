@@ -46,7 +46,7 @@ from enum import Enum
 from typing import Any
 
 from freesail.api import readings as R
-from freesail.core.events import STATION_ACTORS, Severity, station_actor
+from freesail.core.events import Severity, station_actor
 
 __all__ = [
     "A_GLASS_S",
@@ -445,8 +445,9 @@ OFFICER_DOMAIN_WORDS = (
     "belay the captain's standing orders, unless the captain's word allows it: either a "
     "named thing ('you may tack ship'), or his general authority to work the ship ('you "
     f"may work the ship'), which keeps back {GENERAL_KEPT_BACK_WORDS}. What he has allowed "
-    "stands until he takes it back or the officer leaves the station, and has force only "
-    "while the officer has the deck. To avoid an immediate danger the officer may, on his "
+    "stands until he takes it back or the officer leaves the station: a named thing with the "
+    "deck or without, his general authority only while the officer has the deck. "
+    "To avoid an immediate danger the officer may, on his "
     "own word and giving his reason (submit_order with danger='...'), alter her course by "
     "any helm order ('helm a-lee', 'hard a-weather', 'bear away two points', 'steer "
     "NW'), heave to or let go an anchor; the log says that he did and why."
@@ -808,7 +809,7 @@ PASSENGER_DOMAIN_WORDS = (
     "the chart, keep your journal, speak and ask, and leave. There is no deck at this "
     "station and nothing gives or takes one."
 )
-_PASSENGER = "a passenger gives no order of the ship"
+_PASSENGER = "a passenger gives no order of the ship but by the captain's word"
 
 PASSENGER_DOMAIN = Domain(
     levels=frozenset(),
@@ -1017,7 +1018,7 @@ class Authority(Enum):
                 "ship hears it, and a refusal is written in the log. You are seated "
                 "without the deck: the captain gives it ('you have the deck') and takes it "
                 "back ('I have the deck') as often as he likes, and neither ends your "
-                "part; you give orders only while you have it."
+                "part; without it you give the ship only what he has told you to, or allowed."
             )
         return (
             f"The {station} may submit orders in the order language at the level of "
@@ -1225,9 +1226,17 @@ class Station:
     # never from a wardroom file; "" where the world keeps no people or binds nobody
     outline: str = ""
 
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """A station read from a checkpoint is known for one as a station made is: in a game taken
+        up by a server just started the officer's own needs were refused as a standing order's
+        (the owner, 23 December), his lines rolled up at speed, and the director's read as a
+        man's. The stations' actors were the process's then and in no save; they are their own
+        World's now, and saved with it (`core.world.station_titles`), and only the director's
+        list is the process's still."""
+        self.__dict__.update(state)
+        self.__post_init__()
+
     def __post_init__(self) -> None:
-        # the station's lines are kept as they are at any speed (package 29b)
-        STATION_ACTORS.add(station_actor(self.name))
         if self.name == DIRECTOR:
             # the director's lines are for the record only (spec M7b §6; package 50): no
             # station's sample and no play log carries them
@@ -1354,7 +1363,9 @@ OFFICER_BRIEF = (
     "You are the officer of the watch, in the place of {person}. You have what the "
     "captain has, the log and the readings, and no more. Without the deck you are off "
     "watch: you read, speak, answer the captain and keep your journal as the watcher "
-    "does. With it you keep the ship as the captain's night orders say: his standing "
+    "does, and from the deck or aloft you may put a glass on a sail ('the glass on the "
+    "brig', 'make her out'). With it you keep the ship as the captain's night orders say: "
+    "his standing "
     "orders stand, the book holds them, and your own orders are given with submit_order "
     "in the order language, as he would type them; the log says each as yours ('By the "
     "officer of the watch: taking in the royals'). What is yours to order, what wants the "
@@ -2634,9 +2645,9 @@ class StandBy:
     event: str | None = None  # a key of readings.EVENTS
     until_tick: int | None = None  # for an interval
     severity: str | None = None  # "notable" or "urgent", for a stand-by until a severity
-    # a station with the deck (package 37g, item 4): its wait for an event ends at the
-    # next eight bells if the event has not come (`bound`, the bell's words); None for a
-    # station without the deck, and in a checkpoint from before
+    # a wait for an event ends at the next eight bells if the event has not come (`bound`, the
+    # bell's words; package 37g, item 4, and carried fault 383 without the deck); None for a wait
+    # that ends of itself, for a sleeper's, and in a checkpoint from before
     bound: str | None = None
     # a reading's condition in the standing dialect's words (package 41: 'the true wind
     # exceeds 30 knots', 'the land is in sight'), watched once a tick as the book's `when`
@@ -2749,20 +2760,29 @@ class AgentState:
     deck_tick: int | None = None
     deck_stamp: str = ""
     told: list[str] = field(default_factory=list)
+    # the captain's own words among them, for the orders they give leave for (`world.reports.
+    # captains_words`); None in a checkpoint from before they were kept apart
+    bidden: list[str] | None = field(default_factory=list)
+    # what stands for the station by those words (`world.leave`): the leaves, which of his words
+    # held orders and are not taken back, and how many are read; None before the first is
+    leaves: list[Any] | None = None
+    ordered: list[int] = field(default_factory=list)
+    heard_upto: int = 0
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
+    # whether his last waking below was a call's, which carried him up; as every waking did in a
+    # build from before (`world.needs.wake`), whose acts do not say
+    called_up: bool = True
     # how the station was last released (package 37b): `STOOD_DOWN` or `OPTED_OUT`, ""
     # while it is held; and whether it left by opt_out with `final`, asking not to be
     # seated again in this game. Both rebuilt by a replay (the reply or the door act).
     left_by: str = ""
     no_return: bool = False
-    # package 37g. What the captain's word allows by name, several of one order together
-    # (`allowances` above is the form a checkpoint from before holds, read with these by
-    # `all_grants`); his general authority to work the ship, with his words for it; why
-    # the harness took the deck from a paused or silent officer ("" when it did not: the
-    # captain's `resume` gives it back as it was held); every leaving, by identity; and
-    # the identity relieved at the last seating, for the log.
-    grants: tuple[Grant, ...] = ()
+    # package 37g. What the captain's word allows by name is `grants`, read out of `leaves`
+    # (`allowances` above is the form an old checkpoint holds); his general authority to work the
+    # ship, with his words for it; why the harness took the deck from a paused or silent officer
+    # ("" when it did not: the captain's `resume` gives it back as it was held); every leaving, by
+    # identity; and the identity relieved at the last seating, for the log.
     general: bool = False
     general_words: str = ""
     deck_lost: str = ""
@@ -2790,16 +2810,32 @@ class AgentState:
     # the officer told once, the captain gone below while he has the deck, that the duty
     # to report is his (package 65, step 3); said again when the captain goes below again
     report_duty_told: bool = False
+    # the director's (carried fault 346): the tick a hail from one ship to another that nobody
+    # holds last woke it, by the two ships' ids, so that a talk between them wakes it once
+    # (`director.hail_passed`)
+    hails_told: dict[str, int] = field(default_factory=dict)
+    # and the further hails of a talk, heard since and not yet before it: put ahead of the one
+    # that wakes it next, in the order they were made
+    hails_heard: list[str] = field(default_factory=list)
 
     @property
     def released(self) -> bool:
         return self.state == RELEASED
 
+    @property
+    def grants(self) -> tuple[Grant, ...]:
+        """What the captain has allowed by name, of what stands by his word (`world.leave`): no list
+        of its own, for two lists parted (the lead's nudge 475). A checkpoint from before holds one,
+        which is it until his words are first read (`world.reports.leaves_of`)."""
+        if self.leaves is None:
+            return tuple(self.__dict__.get("grants") or ())
+        return tuple(x[4] for x in self.leaves if x[4] is not None)
+
     def all_grants(self) -> tuple[Grant, ...]:
         """Every named grant that stands: those of a checkpoint from before package 37g
         (a verb to the captain's words, one to an order), then the grants."""
         legacy = tuple(Grant(v, w) for v, w in (self.allowances or {}).items())
-        return legacy + tuple(self.grants)
+        return legacy + self.grants
 
     def general_said(self) -> str:
         """The general grant in words, "" when it does not stand."""
@@ -2818,6 +2854,18 @@ class AgentState:
     @property
     def standing_by(self) -> bool:
         return self.state == STANDING_BY
+
+    def leaves_said(self) -> list[str]:
+        """The orders that stand by the captain's word, in their own words."""
+        return [x[1] for x in self.leaves or ()]
+
+    def end_leave(self) -> None:
+        """What the captain allowed or told this holder ends with his holding of the station, by
+        name or by a word (`world.leave`): whoever is seated after him has the captain's word
+        anew. What he was told stays in `told`, to be read."""
+        self.__dict__.pop("grants", None)
+        self.allowances = {}
+        self.bidden, self.leaves, self.ordered, self.heard_upto = [], [], [], 0
 
     @property
     def has_deck(self) -> bool:

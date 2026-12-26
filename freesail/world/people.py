@@ -478,9 +478,20 @@ class Person:
         move used before the whereabouts were his (package 84, step 2)."""
         return self.hull is not None
 
+    # the hull he was last in, while he is ashore or in a boat: a visitor's boat is hers, and his
+    # word is his own there and not her captain's (carried fault 303)
+    left_hull = ""
+
     @aboard.setter
     def aboard(self, value: bool) -> None:
+        if not value and self.hull is not None:
+            self.left_hull = str(self.hull)
         self.hull = (self.home or ABOARD_HOME) if value else None
+
+    def visited(self, hull_id: str) -> bool:
+        """Whether he is ashore or in a boat from this hull, which is not his own."""
+        here = str(hull_id or "")
+        return not self.aboard and self.left_hull == here != str(self.home or here)
 
     @property
     def rank(self) -> str:
@@ -495,17 +506,15 @@ class Person:
 
     @property
     def where(self) -> str:
-        """His place now, the mirror's for the master ('on deck' is the quarterdeck,
-        'below' the gunroom where he works his sights)."""
-        if self.mirror is not None:
-            if not self.aboard:
-                # ashore or in the boat (package 53: the master who commands goes ashore)
-                return self.place
-            if self.mirror.place == "on deck":
-                return "quarterdeck"
-            # below: the cabin when he went below as the captain, else the gunroom where
-            # he works his sights
+        """His place now: the room he is in, and for the master at a piece of the reckoning's
+        work below the gunroom, where he does it. There is the one place for him (carried fault
+        314): the reckoning kept another, moved by its own hours, and a captain who is the master
+        read as on the quarterdeck while every order was refused him from his cabin."""
+        at_work = self.mirror is not None and self.aboard and self.mirror.occupied
+        if at_work and self.mirror.place == "below":
             return self.place if PLACES.get(self.place, PLACES["gunroom"]).below else "gunroom"
+        if self.mirror is not None and self.aboard and self.place == "deck":
+            return "quarterdeck"  # a master's place on deck, as it always read
         return self.place
 
     @where.setter
@@ -1185,6 +1194,17 @@ class People:
                 return p
         return None
 
+    def answers_to(self, words: str) -> bool:
+        """Whether somebody aboard answers to the words (`find`), and nobody mustered to know it:
+        a company not yet asked for is read from her posts, so that a door that asks changes
+        nothing a replay without it would not have."""
+        if self._built:
+            return self.find(words) is not None
+        key = _words(words).removeprefix("mr ").removeprefix("mister ")
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        posts = (getattr(crew, "posts", None) or {}).values()
+        return key in ROLE_WORDS or any(_words(s.name).split()[-1:] == [key] for s in posts)
+
     def find_anywhere(self, words: str) -> Person | None:
         """A person by the words among this company first (`find`), then among everyone
         else of the world by his name, his surname or his role (package 84, step 2): the
@@ -1219,6 +1239,14 @@ class People:
             if p.home == self.hull_id:
                 continue
             if bare in _bare_names(p) or _words(p.surname) == bare:
+                return p
+        return None
+
+    def find_landed(self, name: str) -> Person | None:
+        """A visitor of this hull's, by his name whole, while he is ashore or in a boat from her:
+        his station here is his still, and `come aboard` his to say (carried fault 303)."""
+        for p in self.registry.persons():
+            if p.name == name and p.visited(self.hull_id):
                 return p
         return None
 
@@ -1563,6 +1591,9 @@ class People:
         if p.mirror is None:
             p.occupied_until = None
             p.occupied_with = ""
+        elif p.task == WRITING:  # his own to leave; a sight or its working is not
+            p.mirror.occupied_until = None
+            p.mirror.occupied_with = ""
 
     def send_for(self, words: str) -> tuple[str, dict[str, Any]]:
         """`send for the master`, `pass the word for the carpenter`: the messenger goes for
@@ -1743,7 +1774,8 @@ class People:
                         (
                             Severity.ROUTINE,
                             "person.free",
-                            f"{p.name} is done with the {was}.",
+                            f"{p.name} is done with the {was}"
+                            f"{', ' + place_words(p.where) if was == WRITING else ''}.",
                             p.to_dict(),
                         )
                     )

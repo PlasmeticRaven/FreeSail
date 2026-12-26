@@ -11,6 +11,8 @@ import math
 import shutil
 import sys
 from datetime import datetime
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -260,9 +262,10 @@ def test_the_five_ports_are_files_on_one_machinery_placed_from_the_chart():
     assert falmouth.anchorage.feature_id == "carrick-road" and falmouth.anchorage.depth_m
     assert falmouth.anchorage.depth_words.endswith("fathoms")
     # the mooring is the port's own figure where the chart has no feature, with the
-    # draught that sends a ship to the anchorage instead (White p. 26)
-    assert falmouth.mooring.feature_id == "" and falmouth.mooring.deep_draught_ft == 15
-    assert falmouth.mooring_for(units.feet_to_m(16.0)) is falmouth.anchorage
+    # draught that sends a ship to the anchorage instead: what the inner harbour holds with
+    # half a metre at low water of springs (package 147, step 4; old: 15 ft, White p. 26)
+    assert falmouth.mooring.feature_id == "" and falmouth.mooring.deep_draught_ft == 11
+    assert falmouth.mooring_for(units.feet_to_m(12.0)) is falmouth.anchorage
     assert falmouth.mooring_for(units.feet_to_m(9.0)) is falmouth.mooring
     assert falmouth.shore.name == "the quay at Falmouth"
     for port in w.dealings.ports.values():
@@ -1013,9 +1016,10 @@ def _yaml(path):
     return yaml.safe_load(open(path, encoding="utf-8"))
 
 
-def stand_in(world, waypoints, minutes=240):
+def stand_in(world, waypoints, minutes=240, until="ship.anchored"):
     """Sail her by the waypoints, the helm ordered in degrees once a minute as the
-    bearing moves, and come to an anchor at the last; the anchor's line is returned."""
+    bearing moves, and come to an anchor at the last; the anchor's line is returned (or the
+    line of the kind `until` names, as the let-go refused)."""
     from freesail.world.geo import Position, bearing_and_distance
 
     points = [Position(lat, lon) for lat, lon in waypoints]
@@ -1024,7 +1028,7 @@ def stand_in(world, waypoints, minutes=240):
         brg, d = bearing_and_distance(world.position, points[k])
         if k == len(points) - 1 and d < 200.0:
             assert world.submit("come to an anchor").kind == "order.accepted"
-            return run_until(world, "ship.anchored", 30)
+            return run_until(world, until, 30)
         if d < 150.0 and k < len(points) - 1:
             k += 1
             continue
@@ -1100,11 +1104,33 @@ def test_the_pilot_boards_from_seaward_and_the_frigate_anchors_in_st_marys_road(
     assert not events(w, "ship.aground")
 
 
+# The road of the Isle of Bas holds Bellin's three brasses at low water of springs, 3.6 m at
+# the chart's datum since package 147's step 4 (6.2 m before, the sheet's low water added
+# where it is taken off: fault 130), kept by the owner's word of 2026-12-19. Its master lets
+# go with a fathom under her keel at low water by his own tide: the schooner (3.3 m) has it on
+# the neaps and not at the springs. The test's day was 10 June 1805: she rounds to in the road's
+# 3.6 m, the day's low water 2.3 m over the datum, 5.9 m under her at low water by the world's
+# tide; her master reckons a fall of 3.85 m where it is 0.66 (his tide, not the place), so 1.5
+# fathoms, 2.7 m, short of her eleven feet and a fathom: refused since step 4; before it, let go
+# "in five fathoms" in 6.2 m. It is now the 21st, the neaps (low water 3.3 m), in the road's
+# 3.6 m, let go "in five fathoms and a half" (the 7th rounds to east of the patch, in the modern
+# grid's 6.4 m: not the road's water, not taken); and the springs of the 28th (low water 0.9 m,
+# 4.0 m under her at low water by the world's tide) pin the refusal in the master's words.
+BATZ_NEAPS = datetime(1805, 6, 21, 10, 0)
+BATZ_SPRINGS = datetime(1805, 6, 28, 10, 0)
+
+
 def test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_road():
     """Seed 7, the American schooner standing in from the west for the western passage of
-    the Isle of Bas: the Roscoff pilot boards (her colours no bar at a French port) and she
-    comes to an anchor in the road under the island, in the patch's depth."""
-    w = world_at({"lat_deg": 48.736, "lon_deg": -4.17}, ship=SCHOONER, heading=90.0, speed=4.0)
+    the Isle of Bas at the neaps: the Roscoff pilot boards (her colours no bar at a French
+    port) and she comes to an anchor in the road under the island, in the patch's depth."""
+    w = world_at(
+        {"lat_deg": 48.736, "lon_deg": -4.17},
+        ship=SCHOONER,
+        heading=90.0,
+        speed=4.0,
+        start=BATZ_NEAPS,
+    )
     w.submit(TAKE_THE_PILOT)
     w.submit("set plain sail")
     anchored = stand_in(w, BATZ_IN)
@@ -1120,10 +1146,11 @@ def test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_r
     assert said.startswith("The pilot says: The western passage is the easier.")
     assert "Lavandière" in said and "Couillon" in said
     assert "The Lavandière" in " ".join(e.text for e in events(w, "lookout.sighting"))
-    # package 37f: the line says the scope it will veer as the anchor goes
+    # package 37f: the line says the scope it will veer as the anchor goes (on 10 June before
+    # step 4: "in five fathoms; veering to twenty-six fathoms")
     assert anchored.text == (
-        "The best bower let go in five fathoms; veering to twenty-six fathoms, five times "
-        "the depth."
+        "The best bower let go in five fathoms and a half; veering to twenty-nine fathoms, "
+        "five times the depth."
     )
     w.run(900)
     assert w.at_anchor and w.dealings.in_port() is w.dealings.ports["roscoff"]
@@ -1131,6 +1158,29 @@ def test_the_pilot_boards_a_neutral_off_the_isle_of_bas_and_she_anchors_in_the_r
         "at anchor in Roscoff, the road of the Isle of Bas; the port neutral to the Americans"
     )
     assert not events(w, "ship.aground")
+
+
+def test_at_the_springs_the_master_will_not_let_go_in_the_road_of_bas_for_the_schooner():
+    """Package 147, step 4 (the owner's word of 2026-12-19, Bellin's depth kept): the same
+    schooner at the springs of 28 June 1805. Her master casts the lead before the let-go and,
+    by his own tide, finds less than a fathom under her eleven feet at low water: he refuses in
+    his words, and no anchor goes."""
+    w = world_at(
+        {"lat_deg": 48.736, "lon_deg": -4.17},
+        ship=SCHOONER,
+        heading=90.0,
+        speed=4.0,
+        start=BATZ_SPRINGS,
+    )
+    w.submit(TAKE_THE_PILOT)
+    w.submit("set plain sail")
+    refused = stand_in(w, BATZ_IN, until="evolution.failed")
+    assert events(w, "port.pilot_aboard") and not events(w, "ship.anchored")
+    assert refused.text == (
+        "Could not come to an anchor: the lead gives two fathoms and a half; by the master's "
+        "tide two fathoms and a half at low water, and she draws 11 feet; too little water to "
+        "let go in."
+    )
 
 
 def test_roscoff_is_hostile_to_british_colours_and_closed_in_the_pilots_words_by_an_order():
@@ -1226,14 +1276,19 @@ def test_the_roscoff_patch_gives_the_sheets_depths_and_cites_its_sheet_in_the_ma
     assert tool.BRASSE_M == BRASSE_M
     chart = load_chart("channel-west")
     road, channel = Position(48.7356, -4.0160), Position(48.7360, -4.0250)
-    assert chart.depth_at(road) == pytest.approx(3 * BRASSE_M + ROSCOFF_DATUM_M, abs=0.05)
-    assert chart.depth_at(channel) == pytest.approx(6 * BRASSE_M + ROSCOFF_DATUM_M, abs=0.05)
+    # a sounding at the sheet's low water, which stands ROSCOFF_DATUM_M over the chart's
+    # datum, lies that much less deep at the datum (package 147, step 4: fault 130; old:
+    # + ROSCOFF_DATUM_M, the road 6.2 m and the channel 11.0 m, now 3.6 and 8.4)
+    assert chart.depth_at(road) == pytest.approx(3 * BRASSE_M - ROSCOFF_DATUM_M, abs=0.05)
+    assert chart.depth_at(channel) == pytest.approx(6 * BRASSE_M - ROSCOFF_DATUM_M, abs=0.05)
     harbour = Position(48.7249, -3.9798)
     assert chart.depth_at(harbour) == pytest.approx(-(BRASSE_M + ROSCOFF_DATUM_M), abs=0.05)
     assert chart.depth_at(Position(48.7265, -3.9870)) == pytest.approx(-12.0, abs=0.05)
     assert chart.depth_at(Position(48.7309, -3.9867)) == pytest.approx(-10.0, abs=0.05)
     assert chart.levels[0].tile_at(road.lat_deg, road.lon_deg).level == 3
-    assert chart.feature("batz-road").depth_fathoms == 3
+    # the road's feature says the water it holds at the datum (step 4; old: 3 fathoms,
+    # Faden's and La Barre's words, not the sheet's)
+    assert chart.feature("batz-road").depth_fathoms == 2
     for fid in ("roscoff-church", "ile-verte-roscoff", "la-lavandiere", "batz-western-entrance"):
         f = chart.feature(fid)
         assert f is not None and ("Bellin 1764" in f.source or "Faden 1793" in f.source), fid
@@ -1244,7 +1299,11 @@ def test_the_roscoff_patch_gives_the_sheets_depths_and_cites_its_sheet_in_the_ma
     record = next(r for r in region["overrides"] if r["file"].endswith("roscoff.yaml"))
     assert record["sheet"].startswith("Bellin 1764") and record["units"] == "brasses"
     assert record["datum_above_chart_datum_m"] == ROSCOFF_DATUM_M
-    assert len(record["control_points"]) >= 5 and record["patches"] == 5
+    assert record["datum_above_sure"] == "AT SECOND HAND"
+    # nine since the step after the gate laid the road to Bellin's second sounding; eight since
+    # package 147's step 2b-ii gave Bloscon's port back to water, the castle of
+    # the Taureau its rock and the Pierre Blanche its head, five before
+    assert len(record["control_points"]) >= 5 and record["patches"] == 9
     for sid, s in manifest["sources"].items():
         assert s["licence"] in tool.ALLOWED_LICENCES, sid
     patches, _ = tool.load_overrides("channel-west")
@@ -1508,7 +1567,8 @@ def test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead():
     from types import SimpleNamespace
 
     w = _standing_for("black-rock-falmouth")
-    w.conditions = SimpleNamespace(visibility_nm=0.2)
+    # the weather's own words with the visibility: the sun is asked for by them every minute
+    w.conditions = SimpleNamespace(visibility_nm=0.2, sky="thick", weather="fog")
     run_until(w, "ship.aground", 40)
     thick = events(w, "port.pilot_thick")
     assert len(thick) == 1 and thick[0].text == (
@@ -2561,3 +2621,400 @@ def test_dated_rows_are_refused_in_words(tmp_path, old, new, words):
     path = _dated_port(tmp_path, _DATED_PORT.replace(old, new, 1))
     with pytest.raises(ValueError, match=words):
         PT.load_port(path, when=datetime(1805, 6, 1))
+
+
+def _track_legs(port, which):
+    """A port's track as the planner sails it, leg by leg: `in` from the outer road,
+    `to_sea` from the anchorage, `from_sea` from its first mark."""
+    from freesail.world.captains import Planner
+
+    w = _track_world()
+    legs = [leg.position for leg in Planner(w)._port_track(port, which)]
+    start = {"in": [port.outer_road.position], "to_sea": [port.anchorage.position]}.get(which, [])
+    marks = start + legs
+    return list(zip(marks, marks[1:], strict=False))
+
+
+_TRACK_WORLD: dict[str, Any] = {}
+
+
+def _track_world():
+    """A world on the whole chart with every port (made once)."""
+    if "w" not in _TRACK_WORLD:
+        root = Path(__file__).resolve().parents[1]
+        ports = sorted(p.stem for p in (root / "data" / "ports").glob("*.yaml"))
+        sc = Scenario(
+            start_time=datetime(1805, 6, 12, 5, 0),
+            wind_from_deg=270.0,
+            wind_speed_kn=14.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 50.0, "lon_deg": -5.0},
+            chart="atlantic-east",
+            ports=ports,
+            nation="britain",
+        )
+        _TRACK_WORLD["w"] = make_world(7, "data/ships/frigate-36.yaml", sc)
+    return _TRACK_WORLD["w"]
+
+
+def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the_chart_gives():
+    """Package 147, step 4 (the lead's ruling of 2026-12-18, 23:18): a port file's
+    `track_notes` says, by the track, its least depth at the chart's datum and the tide it is
+    sailed on; each least is the chart's own along the track as the planner sails it, within
+    a tenth. Morlaix's river is a tide-port's (Faden p. 44), re-laid by one mark west of the
+    Taureau; Brest's way from the Iroise to Bertheaume by one mark east of the fort, clear at
+    every tide. A note for a track the file has not, or a key a note has not, is refused."""
+    from freesail.world.ports import _track_notes
+
+    w = _track_world()
+    noted = {pid: p for pid, p in w.ports.ports.items() if p.track_notes}
+    assert {"morlaix", "brest", "roscoff"} <= set(noted)
+    for pid, port in sorted(noted.items()):
+        for which, note in port.track_notes.items():
+            if "least_m" in note:
+                least = min(w.chart.least_depth_along(a, b)[0] for a, b in _track_legs(port, which))
+                assert least == pytest.approx(note["least_m"], abs=0.1), (pid, which, least)
+    morlaix = w.ports.ports["morlaix"]
+    for which in ("in", "to_sea"):
+        assert "tide-port" in morlaix.track_notes[which]["tide"]
+        assert morlaix.track_notes[which]["least_m"] >= 2.6
+    assert "48 40.62 N 3 53.49 W" in morlaix.tracks["in"]
+    brest = w.ports.ports["brest"]
+    for which in ("from_sea", "to_sea"):
+        assert "48 19.8 N 4 41.4 W" in brest.tracks[which]
+    # the channel of Bas's two passages (step 2b-ii): the western at every tide, the eastern
+    # for the tide only, though a lane of it nowhere dries (Faden p. 45; old: below nothing, laid
+    # over the bank north of the Roche Piguet); read, and planned by none
+    roscoff = w.ports.ports["roscoff"]
+    assert set(roscoff.tracks) == {"western", "eastern"}
+    assert roscoff.track_notes["western"]["least_m"] >= 3.0
+    assert 0.0 <= roscoff.track_notes["eastern"]["least_m"] < 1.0
+    assert "for the tide only" in roscoff.track_notes["eastern"]["tide"]
+    with pytest.raises(ValueError, match="a track the file has not"):
+        _track_notes({"out": {"least_m": 1.0}}, {"in": ["x"]}, "f.yaml")
+    with pytest.raises(ValueError, match="a note says least_m and tide"):
+        _track_notes({"in": {"least": 1.0}}, {"in": ["x"]}, "f.yaml")
+
+
+def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
+    """Package 147, step 4 (the lead's rulings of 2026-12-18, 23:18; the owner's word of 17
+    December: "a road should only hold the draught that it really could"): the road of Bas
+    says Bellin's three brasses at low water of springs, two fathoms at the datum, as the
+    chart has it, and its pilot tells a ship of more than ten feet she lies there at the neaps
+    and not at the springs (a fathom under her keel at low water, the let-go rule's);
+    Falmouth's mooring stands on the inner harbour's two fathoms, and sends a ship of
+    more than eleven feet to Carrick Road: the schooner moors there and floats at 1805's
+    lowest tide, the brig goes to the road."""
+    w = _track_world()
+    roscoff = w.ports.ports["roscoff"]
+    road = roscoff.anchorage
+    assert road.depth_m == pytest.approx(units.fathoms_to_m(2.0))
+    assert road.depth_m == pytest.approx(w.chart.depth_at(road.position), abs=0.3)
+    assert "above ten feet lies here at the neaps" in roscoff.pilot.words["anchorage"]
+    assert "three brasses at low water of the springs" in w.chart.feature("batz-road").says
+    falmouth = w.ports.ports["falmouth"]
+    berth = falmouth.mooring
+    assert berth.deep_draught_ft == 11
+    two_fathoms_at_the_datum = units.fathoms_to_m(2.0) - 0.6  # the sheet's low water 0.6 m over it
+    assert w.chart.depth_at(berth.position) == pytest.approx(two_fathoms_at_the_datum, abs=0.05)
+    assert berth.depth_m == pytest.approx(w.chart.depth_at(berth.position), abs=0.1)
+    assert falmouth.mooring_for(3.3) is berth  # the topsail schooner, 10.8 ft
+    assert falmouth.mooring_for(3.5) is falmouth.anchorage  # the brig, 11.5 ft
+
+
+# -- package 147, carried fault 184: St Malo, in and out ------------------------------------------
+
+
+def _off_st_malo(hour: int, wind: float, at=(48.80, -2.20), **kw):
+    """A trader of the topsail schooner's rig four hours' sail from St Malo, on the whole chart."""
+    return make_world(
+        7,
+        str(Path(__file__).resolve().parents[1] / "data" / "ships" / "topsail-schooner.yaml"),
+        Scenario(
+            start_time=datetime(1805, 6, 12, hour, 0),
+            wind_from_deg=wind,
+            wind_speed_kn=12.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": at[0], "lon_deg": at[1]},
+            region="channel-west",
+            ports=["falmouth", "plymouth", "brest", "weymouth", "poole", "st-malo"],
+            nation="denmark",
+            ship_heading_deg=160.0,
+            ship_speed_kn=4.0,
+            **kw,
+        ),
+    )
+
+
+def test_truth_7_1107_ships_are_made_bound_for_st_malo_and_sail_in_by_the_bay():
+    """No ship could be made bound for St Malo (the view's reader's tenth verdict). Made as the
+    world's business makes them, under the far guard: from five places at sea, and out of Weymouth,
+    Poole and Plymouth, for her; and out of her for Falmouth and Plymouth. The one off her coast
+    sails in: by her outer road, the bay of La Fresnaye, to an anchor in the road of St Malo."""
+    from freesail.world.geo import Position, bearing_and_distance
+    from freesail.world.ships import vessel_from_spec
+
+    # the player's ship is well out, so that this one stays a far body from first to last
+    w = _off_st_malo(4, 315.0, at=(49.6, -3.2))
+    ports = w.ports.ports
+
+    def made(at, bound, departing=""):
+        spec = {
+            "id": f"try-{bound}-{departing}",
+            "description": "merchant brig",
+            "name": "Twee Gebroeders",
+            "nation": "denmark",
+            "position": {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg},
+            "goal": "bound for Falmouth",  # the intent's plan takes its place
+            "intent": f"bound for {ports[bound].name}",
+            "colours": "shown",
+        }
+        return vessel_from_spec(w, spec | ({"departing": departing} if departing else {}), 1)
+
+    for lat, lon in ((50.05, -3.4), (49.6, -3.2), (50.35, -2.5), (49.4, -3.1), (49.1, -2.95)):
+        made(Position(lat, lon), "st-malo")
+    for pid in ("weymouth", "poole", "plymouth"):
+        made(ports[pid].anchorage.position, "st-malo", pid)
+    for pid in ("falmouth", "plymouth"):
+        made(ports["st-malo"].anchorage.position, pid, "st-malo")
+    # her last leg is the anchor's: the planner laid the bay after it while the file did not name it
+    ship = made(Position(48 + 44.5 / 60, -2.25), "st-malo")
+    assert [leg[0] for leg in ship.plan].index("anchor") == len(ship.plan) - 1
+    w.vessels.add(ship)
+    road, bay = ports["st-malo"].anchorage.position, ports["st-malo"].outer_road.position
+    nearest = math.inf
+    for _ in range(66):
+        w.run(300)
+        nearest = min(nearest, bearing_and_distance(ship.position, bay)[1])
+        if ship.plan[0][0] == "anchor":
+            break
+    assert ship.plan == [("anchor", "st-malo")]
+    assert bearing_and_distance(ship.position, road)[1] < 0.5 * units.NAUTICAL_MILE
+    assert nearest < 1.5 * units.NAUTICAL_MILE
+
+
+def test_truth_7_1109_the_road_of_st_malo_lies_in_six_fathoms_clear_of_the_strand():
+    """Faden 1793, p. 40: "under the city, where you cast anchor in 6 or 7 fathoms water"; White
+    1835, p. 86: "you will never have less water than 30 feet". The road has six fathoms at low
+    water of springs. A merchant brig, a frigate and a 74 float there all round at the lowest of
+    the tide, and a ship carried a quarter of a mile past it on the course she comes in by is in
+    water still. (Old: 400 m to the east, where the brig's circle lay over the strand, and a
+    captain who let go late took the ground there.)"""
+    from freesail.world import regimes
+    from freesail.world.geo import Position, bearing_and_distance, destination
+    from freesail.world.ports import load_port, port_files
+
+    w = _off_st_malo(4, 315.0)
+    port = load_port(port_files()["st-malo"], w.chart)
+    road = port.anchorage
+    lowest = regimes.tide_span(w.tide, road.position)[0]
+    springs = w.chart.depth_at(road.position) + 1.5  # the sheet's low water over the datum
+    assert 6.0 <= springs / units.FATHOM <= 7.0
+    assert springs == pytest.approx(road.depth_m, abs=0.5)
+    for hull in ("merchant-brig", "frigate-36", "seventy-four"):
+        figures = regimes.figures_of_file(f"data/ships/{hull}.yaml")
+        water, where = regimes.on_her_circle(w.chart, w.tide, road.position, figures)
+        assert water > 0.0, (hull, round(water, 2), where)
+    last = Position(48 + 38.99 / 60, -(2 + 2.93 / 60))
+    course = bearing_and_distance(last, road.position)[0]
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml").draught_m
+    for past in range(0, 464, 25):
+        here = w.chart.depth_at(destination(road.position, course, float(past)))
+        assert here + lowest > brig, (past, here)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(("hour", "goes_in"), [(5, True), (8, False)], ids=["flood", "ebb"])
+def test_truth_7_1107b_a_captain_for_st_malo_takes_her_tide_and_her_pilot_in_the_bay(hour, goes_in):
+    """Faden 1793, p. 41: a ship is bound to the bay of La Fresnaye "either to wait for the tide to
+    go up to St. Malo, or to take a pilot". A schooner under her captain's intent, off Cape Fréhel
+    at two hours of one tide. With the flood under her the pilot conns her in by the Grande Porte to
+    an anchor in the road; on the ebb she comes to an anchor in the bay. She touches in neither.
+    (The channel stood in the track from the sea: she went in on the ebb, the pilot would not take
+    the conn, "bring her to the station first, the bay of La Fresnaye", and she lay aground.)"""
+    from freesail.world.geo import bearing_and_distance
+
+    w = _off_st_malo(hour, 315.0, intent="bound for St Malo")
+    port = w.ports.ports["st-malo"]
+    for _ in range(60):
+        w.run(300)
+        if any(e.kind == "ship.brought_up" for e in w.log):
+            break
+    kinds = {e.kind for e in w.log}
+    assert "ship.brought_up" in kinds and "port.pilot_aboard" in kinds
+    assert "ship.aground" not in kinds
+    assert not [e for e in w.log if e.kind == "order.rejected" and "to the station first" in e.text]
+    berth = port.anchorage if goes_in else port.outer_road
+    off = bearing_and_distance(w.position, berth.position)[1] / units.NAUTICAL_MILE
+    assert off < (0.5 if goes_in else 1.5), round(off, 2)
+
+
+# The three outer roads of 127 that the chart has no mark for: places to wait under sail.
+# Gibraltar's lies in 151 fathoms and Tarifa's in 67; Ceuta's in 30, with 151 a mile and a half off,
+# where a captain counts it reached. With a mark there one who comes by night or on the wrong tide
+# orders his anchor in no anchoring ground, over and over, and his state says "at anchor" while she
+# sails on (carried fault 374, the engine's). The marks go in with that fault's mend, and this list
+# goes out; the truths below ask that it be exact.
+ROADS_THAT_WAIT_FOR_374 = {"ceuta", "gibraltar", "tarifa"}
+
+
+def test_truth_7_1117_a_ports_anchorage_and_the_charts_mark_of_its_name_are_one_place():
+    """A captain measures his distance to the anchorage by the chart's mark of its name, and lets go
+    by the depth the port's file gives. St Malo's road was moved into the channel by the file alone,
+    and the mark of the same name stayed 483 m to the east: he ordered his anchor two minutes late
+    (carried fault 363). So each port's anchorage names a mark, the chart finds that mark and no
+    other by the name, it lies within a cable, and the two give one depth; and where the file gives
+    a place of its own beside the mark's, for a chart that has not the mark, that is the same place.
+    Each outer road is held the same way (sixteen had no mark, carried fault 369; three still have
+    none, `ROADS_THAT_WAIT_FOR_374`), and each mooring whose name the chart has: La Rochelle's stood
+    524 m from the mark of its name and Lorient's 301, and the marks were wrong.
+
+    What it passes over is counted and not silent: 57 moorings have a name the chart has not, a quay
+    or a creek of the port's own; at 14 anchorages and outer roads the file or the mark gives no
+    depth, so none is compared; and a mooring is held to its place and not to the mark's depth, for
+    four give a berth's own (Algiers 20 fathoms for 23, Almeria, Cartagena, Malaga). Nor is any
+    figure held to the water that the chart has there."""
+    import yaml
+
+    from freesail.world.chart import load_chart
+    from freesail.world.geo import Position, bearing_and_distance
+    from freesail.world.ports import load_port, port_files
+
+    chart = load_chart("atlantic-east")
+    ports = {k: load_port(path, chart) for k, path in port_files().items()}
+    assert len(ports) > 120
+    unmarked: list[str] = []
+    without_depth: list[tuple[str, str]] = []
+    for key, port in ports.items():
+        written = yaml.safe_load(port_files()[key].read_text(encoding="utf-8"))
+        for spot, word in (
+            (port.anchorage, "anchorage"),
+            (port.outer_road, "outer_road"),
+            (port.mooring, "mooring"),
+        ):
+            named = chart.feature(spot.feature_id) if spot.feature_id else None
+            by_file = written[word].get("feature")
+            mark = chart.find_feature(named.name if named is not None else spot.name)
+            if word == "outer_road" and key in ROADS_THAT_WAIT_FOR_374:
+                assert by_file is None and mark is None, (key, "marked now: take it off the list")
+                continue
+            assert named is not None or (word == "mooring" and not by_file), (key, word, by_file)
+            if mark is None:
+                assert word == "mooring", (key, spot.name)
+                unmarked.append(key)
+                continue
+            apart = bearing_and_distance(spot.position, mark.position)[1]
+            assert apart < units.CABLE, (key, spot.name, mark.id, round(apart))
+            own = written[word]
+            if own.get("lat_deg") is not None:
+                place = Position(float(own["lat_deg"]), float(own["lon_deg"]))
+                apart = bearing_and_distance(place, mark.position)[1]
+                assert apart < units.CABLE, (key, spot.name, "by the file", round(apart))
+            if word == "mooring":
+                continue
+            if spot.depth_m is not None and mark.depth_fathoms is not None:
+                there = float(mark.depth_fathoms) * units.FATHOM
+                assert abs(spot.depth_m - there) < 0.5 * units.FATHOM, (key, spot.name)
+            else:
+                without_depth.append((key, word))
+    assert (len(unmarked), len(without_depth)) == (57, 14), (
+        "the counts are what is passed over: move them if a port or a mark changed by design",
+        unmarked,
+        without_depth,
+    )
+
+
+def test_truth_7_1121_every_outer_road_is_found_by_the_captains_own_reader_of_places():
+    """A captain's book asks "the distance to" the port's outer road by its name: for the bearing
+    of the land in pilot water, fourteen miles off. At sixteen ports of 127 the road was a place
+    pricked in the port's file, with a name that the chart had not ("off the mole of Malaga"), so
+    the question had no answer and the order was never carried out (carried fault 369). Asked here
+    of the reader itself, by the words each captain's book is filled with. At three there is no
+    answer still, and it is asked that there be none (`ROADS_THAT_WAIT_FOR_374`).
+
+    The mark says no more of the place than is known. No pilot read names these roads, so none of
+    their marks states a ground: the lead brings up the words of the nearest mark that states one,
+    and St Mary's bare "sand", the port file's judgement, hid White's words for that ground from a
+    ship in the Sound, and her cast agreed with no water about her."""
+    from types import SimpleNamespace
+
+    import yaml
+
+    from freesail.world.captains import Captain
+    from freesail.world.geo import bearing_and_distance
+
+    world = _track_world()
+    words = Captain._spot_words
+    ports = world.dealings.ports
+    assert len(ports) > 120
+    for key, port in ports.items():
+        for spot in (port.outer_road, port.anchorage):
+            found = world.navigation.place_of(words(SimpleNamespace(world=world), spot))
+            if spot is port.outer_road and key in ROADS_THAT_WAIT_FOR_374:
+                assert found is None, (key, "found now: take it off the list")
+                continue
+            assert found is not None, (key, spot.name)
+            apart = bearing_and_distance(found[0], spot.position)[1]
+            assert apart < units.CABLE, (key, spot.name, found[1], round(apart))
+    folder = Path(__file__).resolve().parents[1] / "data/charts/features"
+    judged = [
+        f
+        for file in sorted(folder.glob("*.yaml"))
+        for f in yaml.safe_load(file.read_text(encoding="utf-8"))["features"]
+        if "named in no pilot read" in str(f.get("fix"))
+    ]
+    assert len(judged) == 13 and {f["kind"] for f in judged} == {"road"}
+    assert not [f["id"] for f in judged if f.get("bottom")], "a ground that no pilot gives"
+
+
+# The anchorages where a merchant brig does not float on her whole circle, each with the reason: a
+# cove or a basin that the chart has not the shape of; modern works on the period's water (carried
+# faults 99 and 339); rivers and harbours as shallow as that; and roads whose marks go with the
+# depth sweep (carried fault 359's share of the chart).
+SWINGS_FOUL = {
+    "arrecife": "a harbour within a ridge of rocks, where the chart has the modern port's land",
+    "djidjelli": "the modern moles",
+    "ustica": "a cove a tenth of a mile wide, which the chart has not",
+    "genoa": "the modern port",
+    "palermo": "the modern port",
+    "palma": "the modern port",
+    "oporto": "a river",
+    "paimboeuf": "a river that has silted",
+    "poole": "a shallow harbour",
+    "collo": "the depth sweep",
+    "morlaix": "the depth sweep",
+    "san-sebastian-de-la-gomera": "the depth sweep",
+    "santa-cruz-de-tenerife": "the depth sweep",
+}
+
+
+def test_truth_7_1123_a_brig_at_anchor_swings_clear_at_every_port_but_those_named():
+    """A mark for an anchorage was put, by an old rule, in the nearest water of half its pilot's
+    depth: at sixteen ports within a ship's own swing of the shore, and at four (Bougie, Lisbon,
+    Palermo, Arrecife) a captain who started from his anchorage was aground in five minutes
+    (carried fault 352). So a merchant brig let go at the mark of each port's anchorage floats on
+    her whole circle at the lowest of the tide, by the rule that lays up a hull
+    (`regimes.floats_on_her_circle`); and the ports where she does not are named with the reason,
+    and no other is let go. The list is exact: a port that is mended is taken off."""
+    from freesail.world import regimes
+    from freesail.world.chart import load_chart
+    from freesail.world.ports import load_port, port_files
+    from freesail.world.tide import load_tide
+
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    brig = regimes.figures_of_file("data/ships/merchant-brig.yaml")
+    foul = {
+        key
+        for key, path in port_files().items()
+        if not regimes.floats_on_her_circle(
+            chart, tide, load_port(path, chart).anchorage.position, brig
+        )
+    }
+    assert foul == set(SWINGS_FOUL), (
+        "foul and not named:",
+        sorted(foul - set(SWINGS_FOUL)),
+        "named and clear, take it off:",
+        sorted(set(SWINGS_FOUL) - foul),
+    )

@@ -29,13 +29,16 @@ Routes (`harbour_routes`):
                                            sentence, in the shelves' order), the shelves,
                                            the first game the page names,
                                            the ships, seats, stations, briefs, books, ports,
-                                           regions and nations
+                                           regions and nations, and the words that name the
+                                           sources of the chart's data
     POST /api/harbour/start                {scenario | ship | load, seed, seat, aboard,
                                            time, pace, crewed_cap, crewed_range, business,
                                            director_brief, standing_orders, wind, heading}
                                            -> the game
     GET  /api/harbour/settings             the settings and where they are kept
-    POST /api/harbour/settings             {settings} -> kept (no key, truth 7b-110)
+    POST /api/harbour/settings             {settings, replace} -> kept (no key, truth 7b-110);
+                                           over a file that was refused, only with replace
+    GET  /api/harbour/view                 the view's table alone, for the game's page
     POST /api/harbour/desktop              {stations: [...], ship?, write?} -> the entries
                                            and the client's file as it would be; written
                                            only with write: true
@@ -69,13 +72,14 @@ import functools
 import itertools
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -116,9 +120,27 @@ SEATS = ("", "captain", "officer", "master", "lookout", "passenger", "director")
 STATIONS = ("captain", "officer", "master", "lookout", "director", "watcher", "passenger")
 # The doors the harbour starts as its own processes: the API door, the local runner, and a
 # session of a command-line agent with the game's MCP bridge as its tools (package 148).
-DOOR_KINDS = ("api", "local", "codex")
+DOOR_KINDS = ("api", "local", "codex", "claude")
+# What the second command-line agent's door says where the game is served to other
+# devices: a warning and not a refusal, by the owner's word of 22 December 2026 ("The
+# command-line door should start with a warning in the case given, for tablet use.").
+OWN_PLAY_ONLY_WORDS = (
+    "This game is served to other devices. A seat through this door is on your own "
+    "subscription, for your own play: the other device is for you (a tablet of your own), "
+    "and another person's questions to such a seat are outside what this door is for."
+)
+# The doors that are a session of an outside command-line agent: each leads a group (a job
+# on Windows) of its own, and what its program started is ended with it.
+AGENT_KINDS = ("codex", "claude")
 DOOR_LINES_KEPT = 4000
 STOP_WAIT_S = 6.0
+# What a command-line agent's program started is given this long to go of itself, once the
+# program's own process has ended, before it is ended (the game's bridge releases its
+# station on its way out).
+GROUP_GRACE_S = 2.0
+# The longest the harbour's closing waits for its doors' stops, made all at once: one stop
+# at its longest (the interrupt's wait, the kill's, the group's grace, the last lines').
+CLOSE_WAIT_S = 3 * STOP_WAIT_S + GROUP_GRACE_S + 2.0
 # A seat's door whose station the game released is given this long to end of itself before
 # it is stopped (package 67; judgement: the door's poll returns within its wait, half a
 # second in the doors' loop, and its last words take a moment more).
@@ -271,6 +293,16 @@ def _no_control_characters(what: str, name: str) -> None:
         )
 
 
+def _no_expansion(what: str, name: str) -> None:
+    """A name on its way into a configuration another program reads: refused where it
+    holds the mark by which such a program puts a variable's value in its place."""
+    if "${" in name:
+        raise HarbourError(
+            f"The {what} holds '${{', which a program's configuration may read as a "
+            "variable's name: this door does not carry it."
+        )
+
+
 def _exit_code_words(code: int | None) -> str:
     """How a session's program ended, for the director's word of it: its exit code, and for
     any code but 0 that the program may have refused what it was started with (a program
@@ -281,6 +313,244 @@ def _exit_code_words(code: int | None) -> str:
     if code == 0:
         return " (exit code 0)"
     return f" (exit code {code}: its program may have refused what it was started with)"
+
+
+JOB_LIMITS = 0x00000800 | 0x00002000
+
+
+class _Job:
+    """On Windows, the job a command-line agent's session is put in when it starts, so
+    that what the session's program starts can be ended with it (package 148): a child of
+    a process in a job is in the job. Made with leave to break away, so that a program
+    which starts something outside any job on purpose is not refused by the platform; such
+    a child is then not the job's and is not ended. The job and all it needs are made
+    before the session's process is started, so that only the putting of the process in
+    the job lies between its start and its being held. Anything here that the platform
+    refuses leaves the session as it was before there was a job: started, and stopped by
+    its own process alone (`handle` is then None)."""
+
+    def __init__(self) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        self.handle = None
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        self._k32 = k32
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.AssignProcessToJobObject.restype = wintypes.BOOL
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        k32.TerminateJobObject.restype = wintypes.BOOL
+        k32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        k32.SetInformationJobObject.restype = wintypes.BOOL
+        k32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        k32.QueryInformationJobObject.restype = wintypes.BOOL
+        k32.QueryInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+            ctypes.c_void_p,
+        ]
+        k32.CloseHandle.restype = wintypes.BOOL
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+        class Basic(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_int64),
+                ("PerJobUserTimeLimit", ctypes.c_int64),
+                ("LimitFlags", wintypes.DWORD),
+                ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t),
+                ("ActiveProcessLimit", wintypes.DWORD),
+                ("Affinity", ctypes.c_size_t),
+                ("PriorityClass", wintypes.DWORD),
+                ("SchedulingClass", wintypes.DWORD),
+            ]
+
+        class Extended(ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", Basic),
+                ("IoInfo", ctypes.c_uint64 * 6),
+                ("ProcessMemoryLimit", ctypes.c_size_t),
+                ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                ("PeakJobMemoryUsed", ctypes.c_size_t),
+            ]
+
+        class Accounting(ctypes.Structure):
+            _fields_ = [
+                ("Times", ctypes.c_int64 * 4),
+                ("TotalPageFaultCount", wintypes.DWORD),
+                ("TotalProcesses", wintypes.DWORD),
+                ("ActiveProcesses", wintypes.DWORD),
+                ("TotalTerminatedProcesses", wintypes.DWORD),
+            ]
+
+        self._accounting = Accounting
+        self._byref, self._sizeof = ctypes.byref, ctypes.sizeof
+        job = k32.CreateJobObjectW(None, None)
+        if not job:
+            return
+        limits = Extended()
+        # 0x0800: leave to break away. 0x2000: every process of the job is ended when
+        # the job's last handle closes, which the platform does when the harbour itself
+        # ends however it ends (killed outright among them), so that a session never
+        # outlives the harbour that started it.
+        limits.BasicLimitInformation.LimitFlags = JOB_LIMITS
+        # 9: the extended limits
+        if not k32.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
+            k32.CloseHandle(job)
+            return
+        self.handle = job
+
+    def hold(self, pid: int) -> None:
+        """The session's process put in the job; refused, the job is let go."""
+        if self.handle is None:
+            return
+        # 0x0101: leave to end the process and to put it in a job
+        process = self._k32.OpenProcess(0x0101, False, pid)
+        ok = bool(process) and self._k32.AssignProcessToJobObject(self.handle, process)
+        if process:
+            self._k32.CloseHandle(process)
+        if not ok:
+            self._k32.CloseHandle(self.handle)
+            self.handle = None
+
+    def left(self) -> bool:
+        """Whether a process of the job still runs (not known: said to be none, so that
+        nothing waits on a question the platform will not answer)."""
+        if self.handle is None:
+            return False
+        told = self._accounting()
+        # 1: the job's accounting, the count of its running processes in it
+        if not self._k32.QueryInformationJobObject(
+            self.handle, 1, self._byref(told), self._sizeof(told), None
+        ):
+            return False
+        return told.ActiveProcesses > 0
+
+    def account(self) -> tuple[int, int] | None:
+        """The platform's own account of the job: how many processes it has ever held,
+        and how many of them run now. None where there is no job or it will not say."""
+        if self.handle is None:
+            return None
+        told = self._accounting()
+        if not self._k32.QueryInformationJobObject(
+            self.handle, 1, self._byref(told), self._sizeof(told), None
+        ):
+            return None
+        return int(told.TotalProcesses), int(told.ActiveProcesses)
+
+    def terminate(self) -> None:
+        """Every process still in the job asked of the platform to be ended."""
+        if self.handle is not None:
+            self._k32.TerminateJobObject(self.handle, 1)
+
+    def end(self) -> None:
+        """Every process still in the job ended, and the job let go."""
+        if self.handle is not None:
+            self._k32.TerminateJobObject(self.handle, 1)
+            self._k32.CloseHandle(self.handle)
+            self.handle = None
+
+
+# The longest line of a session that reports itself that is read: a line with no end is
+# never waited for, and the game may send a picture of two million characters in one
+# line. And how long its process may run on after its output has ended before the seat
+# is refused: a session whose output is shut is no longer watched.
+LINE_AT_MOST = 5_000_000
+STREAM_GRACE_S = 2.0
+# The door's own account of what a session started, said in its pane when the session's
+# program has ended: on Windows from the job's count kept by the platform, elsewhere of
+# the session's process group. How long an ended job or group is given to be gone.
+TALLY_WAIT_S = 2.0
+JOB_TALLY_WORDS = (
+    "== Of this session's processes, by the job the harbour held them in: {total} were "
+    "started in it (the program, and what it started).{was} {now}. (A program that left "
+    "the job of itself, or was started before the job held it, is not seen.) =="
+)
+JOB_ENDED_WORDS = (
+    " {left} of them still ran after the program had ended, and the harbour ended them."
+)
+JOB_NO_TALLY_WORDS = (
+    "== The harbour held no job for this session, so it cannot say what the session's "
+    "program started or that all of it has ended; the program itself has ended. =="
+)
+JOB_NO_ANSWER_WORDS = (
+    "== The harbour held this session's processes in a job and has ended the job, but the "
+    "platform would not say how many it held{when}: so the harbour cannot say that all of "
+    "them have ended. The program itself has ended. =="
+)
+GROUP_TALLY_WORDS = (
+    "== Of what this session's program started, by the process group the harbour started "
+    "it in: {was}; {now}. (A program that left the group of itself is not seen.) =="
+)
+
+
+def group_account(left_before: bool, left_after: bool) -> str:
+    """The pane's account of a session's process group when its program has ended:
+    whether anything of it was left and ended here, and whether anything is left now."""
+    return GROUP_TALLY_WORDS.format(
+        was="what was left of it was ended by the harbour" if left_before else "",
+        now="some of it could not be ended and is still running"
+        if left_after
+        else "none of it is left running",
+    ).replace(": ;", ":")
+
+
+def job_account(job: Any, wait_s: float) -> str:
+    """On Windows: a session's job ended, and its account in words, from the platform's
+    own count (how many processes it held; how many still ran when the program had ended
+    and were ended here; how many run now). Where there was no job, or the platform will
+    not say, that is said, and nothing is claimed that is not known."""
+    if job is None or job.handle is None:
+        return JOB_NO_TALLY_WORDS
+    before = job.account()
+    if before is None:
+        with contextlib.suppress(Exception):
+            job.end()
+        return JOB_NO_ANSWER_WORDS.format(when="")
+    total, left = before
+    now: int | None = left
+    with contextlib.suppress(Exception):
+        if left:
+            job.terminate()
+            until = time.monotonic() + wait_s
+            while True:
+                after = job.account()
+                now = after[1] if after is not None else None
+                if not now or time.monotonic() >= until:
+                    break
+                time.sleep(0.05)
+    with contextlib.suppress(Exception):
+        job.end()
+    if now is None:
+        return JOB_NO_ANSWER_WORDS.format(when=" after it was ended")
+    return JOB_TALLY_WORDS.format(
+        total=total,
+        was=JOB_ENDED_WORDS.format(left=left) if left else "",
+        now=f"{now} could not be ended and still run: end them in the Task Manager"
+        if now
+        else "None is left running",
+    )
+
+
+JOB_REFUSED_WORDS = (
+    "== The platform would not put this session in a job of its own: what its program "
+    "starts cannot be ended with it, and the session would outlive a harbour that is "
+    "killed. Stop the session from here before you close the harbour. =="
+)
+# How long a session that reports itself is waited for its first report before the seat
+# is refused in words (the reader of package 148's second part: without end, before).
+REPORT_WAIT_S = 90.0
 
 
 class Door:
@@ -301,9 +571,29 @@ class Door:
         seat: str = "",
         seat_number: int | None = None,
         harbour_mcp: str = "",
+        watch: Any = None,
+        stdin_text: str = "",
+        on_admit: Callable[[], None] | None = None,
+        on_refuse: Callable[[], None] | None = None,
+        scratch: Path | None = None,
+        first_line: str = "",
+        asked_line: str = "",
     ):
         self.id = ident
         self.kind = kind
+        # a session whose program reports itself (`claude_cli.Watch`): each line it writes
+        # is read by the watch and none is shown as it came; `on_admit` is called once
+        # when its first report is exactly what was asked; a refusal, then or later, is
+        # final: `on_refuse` is called at once (the game closes to the session before its
+        # process is asked to stop) and the session is stopped
+        self.watch = watch
+        self._on_admit = on_admit
+        self._on_refuse = on_refuse
+        self._admitted = False
+        self._refused = False
+        self._watching = threading.Lock()
+        self._report_timer: threading.Timer | None = None
+        self.scratch = scratch  # an empty folder made for the session, removed after it
         self.station = station
         self.ship = ship
         # whose door: "" the owner's, started from the page; "the director" for a seat's
@@ -324,21 +614,83 @@ class Door:
         kw: dict[str, Any] = {}
         if sys.platform.startswith("win"):
             kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        self.proc = subprocess.Popen(
-            self.argv,
-            cwd=str(cwd),
-            stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-            env=env,
-            **kw,
-        )
+        elif kind in AGENT_KINDS:
+            # a command-line agent's session leads a group of its own, so that what its
+            # program starts can be ended with it (`_end_group`); the server stops its
+            # doors as it closes, so the terminal's Ctrl-C still ends the session
+            kw["process_group"] = 0
+        self._job: _Job | None = None
+        if kind in AGENT_KINDS and sys.platform.startswith("win"):
+            with contextlib.suppress(Exception):  # no job: the session as before one
+                self._job = _Job()
+        try:
+            self.proc = subprocess.Popen(
+                self.argv,
+                cwd=str(cwd),
+                stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                # a session that reports itself has its error output on a pipe of its
+                # own, so that a warning of the program's cannot run into a line the
+                # watch must read whole
+                stderr=subprocess.PIPE if watch is not None else subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                env=env,
+                **kw,
+            )
+        except BaseException:
+            if self._job is not None:  # it holds nothing: let go, and not kept open
+                with contextlib.suppress(Exception):
+                    self._job.end()
+            raise
+        if self._job is not None:
+            with contextlib.suppress(Exception):
+                self._job.hold(self.proc.pid)
+        self.takes_lines = kind not in AGENT_KINDS
+        if stdin_text and self.proc.stdin is not None:
+            # the session's opening words, given once on its standard input, which is
+            # then closed: it takes no line from the harbour after them
+            with contextlib.suppress(OSError, ValueError):
+                self.proc.stdin.write(stdin_text)
+            with contextlib.suppress(OSError, ValueError):
+                self.proc.stdin.close()
+        if first_line:
+            self._add(first_line)  # before anything the session says
+        if asked_line:
+            self._add(asked_line)
+        if kind in AGENT_KINDS and sys.platform.startswith("win"):
+            if self._job is None or self._job.handle is None:
+                # said, and not passed over in silence: what the session's program
+                # starts cannot then be ended with it, nor the session with the harbour
+                self._add(JOB_REFUSED_WORDS)
+        self._stop_asked = False
+        self._errors: threading.Thread | None = None
+        if watch is not None:
+            self._errors = threading.Thread(target=self._read_errors, daemon=True)
+            self._errors.start()
+        if watch is not None:
+            # a first report that never comes is not waited for without end
+            self._report_timer = threading.Timer(REPORT_WAIT_S, self._no_report)
+            self._report_timer.daemon = True
+            self._report_timer.start()
         self._reader = threading.Thread(target=self._read, daemon=True)
+        # what the session's program started is ended when the program itself ends, and
+        # once (`_end_group`): by a waiter on the process, never by the reader of its
+        # output, which a child of the program can hold open
+        self._group_lock = threading.Lock()
+        self._group_done = kind not in AGENT_KINDS
+        self._waiter: threading.Thread | None = None
+        if kind in AGENT_KINDS:
+            self._waiter = threading.Thread(target=self._wait_out, daemon=True)
+            self._waiter.start()
+        # the reader last: it looks at the waiter when the output has ended
         self._reader.start()
+
+    def _wait_out(self) -> None:
+        self.proc.wait()
+        self._end_group()
 
     def _add(self, line: str) -> None:
         with self._lock:
@@ -347,22 +699,134 @@ class Door:
 
     def _read(self) -> None:
         assert self.proc.stdout is not None
-        for line in self.proc.stdout:
-            self._add(line.rstrip("\n"))
-        self._close(self.proc.wait())
+        if self.watch is None:
+            for line in self.proc.stdout:
+                self._add(line.rstrip("\n"))
+            self._close(self.proc.wait())
+            return
+        # a session that reports itself is read in bounded pieces: a line with no end
+        # is never waited for, and is a refusal
+        while True:
+            piece = self.proc.stdout.readline(LINE_AT_MOST + 1)
+            if not piece:
+                break
+            if len(piece) > LINE_AT_MOST and not piece.endswith("\n"):
+                self._refuse_as(lambda: self.watch.too_long(LINE_AT_MOST))
+                continue  # read on, so that the program is not held at a full pipe
+            self._watched(piece)
+        # the output has ended. A program that shut its output and runs on is no longer
+        # watched: unless it ends at once, the seat is refused and the game closed to it
+        try:
+            code = self.proc.wait(timeout=STREAM_GRACE_S)
+        except subprocess.TimeoutExpired:
+            self._refuse_as(self.watch.stream_closed)
+            code = self.proc.wait()
+        if self._errors is not None:
+            # what is told of the error output comes before the closing line
+            self._errors.join(timeout=STOP_WAIT_S)
+        if self._waiter is not None:
+            # and so does the account of what the session started: the closing line is
+            # the pane's last, on every machine (the order was whichever thread came
+            # first: the account came after it wherever the program runs through a
+            # launcher of its own, as on the owner's machine)
+            self._waiter.join(timeout=GROUP_GRACE_S + TALLY_WAIT_S + STOP_WAIT_S)
+        self._close(code)
+
+    def _read_errors(self) -> None:
+        """The error output of a session that reports itself: nothing of it is shown.
+        When it has ended the pane says, once, how many lines were written there, and
+        which of the door's own switches they name (`claude_cli.Watch.error_lines`): a
+        program that ends with an error may write dozens."""
+        assert self.proc.stderr is not None
+        lines: list[str] = []
+        with contextlib.suppress(OSError, ValueError):
+            while True:
+                piece = self.proc.stderr.readline(LINE_AT_MOST + 1)
+                if not piece:
+                    break
+                if piece.strip():
+                    lines.append(piece)
+        for said in self.watch.error_lines(lines):
+            self._add(said)
+
+    def _refuse_as(self, refuse: Callable[[], None]) -> None:
+        with self._watching:
+            if self._refused or self._stop_asked or self.code is not None:
+                return
+            refuse()
+            self._judged()
+
+    def _watched(self, line: str) -> None:
+        """A line of a session that reports itself: what the watch makes of it is shown,
+        never the line as it came. The first report admits the seat or refuses it; a
+        refusal, then or later, is final. A line the watch cannot read, for whatever
+        reason, is a refusal: the reading fails shut."""
+        with self._watching:
+            if self._refused or self._stop_asked:
+                # nothing is read after a refusal, and nothing admits after one; nor
+                # after the owner has asked the session to stop
+                return
+            try:
+                shown = self.watch.line(line)
+            except Exception:
+                shown = []
+                self.watch.unread()
+            for said in shown:
+                self._add(said)
+            self._judged()
+
+    def _no_report(self) -> None:
+        with self._watching:
+            if self._refused or self.watch.reported or self.code is not None:
+                return
+            self.watch.never_reported(REPORT_WAIT_S)
+            self._judged()
+
+    def _judged(self) -> None:
+        """What the watch has decided, acted on once (the watch's lock held): the refusal
+        is looked at before the admission, so that no seat is admitted that was refused."""
+        if self.watch.refusal:
+            self._refused = True
+            if self._on_refuse is not None:
+                # the game closes to the session now, and does not wait for its process
+                with contextlib.suppress(Exception):
+                    self._on_refuse()
+            self._add(f"== The seat is refused and the session stopped: {self.watch.refusal} ==")
+            # off this thread: a stop waits for this reader
+            threading.Thread(target=self.stop, daemon=True).start()
+        elif self.watch.admitted and not self._admitted and not self._stop_asked:
+            # (nothing is admitted once the owner has asked the session to stop)
+            self._admitted = True
+            if self._on_admit is not None:
+                self._on_admit()
 
     def _close(self, code: int) -> None:
         """Her closing line and then her exit code, once: the code after the line, never
         before it, so "ended" is never said with the code and without the last line."""
         why = _exit_words().get(code, "it died")
+        if self.watch is not None and code != 0:
+            # the other doors' codes are not this program's, and its last lines are not
+            # shown: said as what is known
+            why = f"its program ended with code {code}; to see why, run it yourself in a terminal"
         with self._closing:
             if self.code is not None:
                 return
-            self._add(
-                f"== The {self.words()} has ended (exit code {code}): "
-                f"{'stopped from the harbour' if self.stopped else why}. =="
-            )
+            if self.stopped and self.watch is not None:
+                # a stop from the harbour is no fault of the program's, and its code
+                # after one reads as a fault (package 148, the first real seat): the
+                # code is shown only where the harbour did not stop it
+                self._add(f"== The {self.words()} has ended: stopped from the harbour. ==")
+            else:
+                self._add(
+                    f"== The {self.words()} has ended (exit code {code}): "
+                    f"{'stopped from the harbour' if self.stopped else why}. =="
+                )
             self.code = code
+        if self._report_timer is not None:
+            self._report_timer.cancel()
+        if self.scratch is not None:
+            # the empty folder made for the session; what cannot be removed yet is left
+            shutil.rmtree(self.scratch, ignore_errors=True)
 
     @property
     def running(self) -> bool:
@@ -394,7 +858,12 @@ class Door:
         return True
 
     def words(self) -> str:
-        door = {"api": "API door", "codex": "Codex session", "local": "local runner"}[self.kind]
+        door = {
+            "api": "API door",
+            "codex": "Codex session",
+            "claude": "Claude Code session",
+            "local": "local runner",
+        }[self.kind]
         aboard = f" of {self.ship}" if self.ship else ""
         whose = "director's seat's " if self.by else ""
         return f"{whose}{door} at the {self.station}{aboard}"
@@ -411,7 +880,7 @@ class Door:
             # her process is gone: said as the page will say it, also in the moment
             # before she is read out, when her pane still reads "running"
             raise HarbourError(f"The {self.words()} has ended.", 409)
-        if self.proc.stdin is None:
+        if self.proc.stdin is None or not self.takes_lines:
             # a session started with nothing to read (a command-line agent's): said so,
             # and not that it does not run
             raise HarbourError(f"The {self.words()} takes no line from the harbour.", 409)
@@ -422,14 +891,99 @@ class Door:
         except OSError as e:
             raise HarbourError(f"The {self.words()} took no line ({e}).", 409) from None
 
+    def _group_left(self) -> bool:
+        """Whether anything a command-line agent's program started is still running and is
+        the session's own to end. Elsewhere than Windows that is asked of the session's
+        process group, and first whether the group's number is the session's still: once
+        the program's own process has been reaped, a living process that holds the number
+        is another's (the platform gave the number out again), and so is its group. This
+        is asked only between the program's end and the group's being found empty or
+        ended, once (`_end_group`): after that the number may be anybody's, also a
+        group's whose own leader has gone, and is never asked about again."""
+        if sys.platform.startswith("win"):
+            return self._job is not None and self._job.left()
+        pid = self.proc.pid
+        if self.proc.returncode is not None:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                pass  # nobody has the number: a group of it is what the session left
+            except OSError:
+                return False  # held by a process this one may not signal: not ours
+            else:
+                return False  # held by a living process: not ours
+        try:
+            os.killpg(pid, 0)
+        except OSError:
+            return False
+        return True
+
+    def _end_group(self) -> None:
+        """What a command-line agent's program started and left running, ended, once:
+        when the program's own process has ended (`_wait_out`), not at whatever stop
+        comes later. What is left is first given `GROUP_GRACE_S` to go of itself (the
+        game's bridge releases its station on its way out), and only then ended.
+        Elsewhere than Windows the session's process group, which a child that made a
+        group or a session of its own has left; on Windows the session's job (`_Job`).
+        Once the group has been found empty or has been ended it is done with
+        (`_group_done`): no later stop, and not the harbour's closing, asks about the
+        number or signals it again, since the platform may by then have given it to
+        another. The other doors are the game's own programs and start nothing: they
+        are as they were."""
+        with self._group_lock:
+            if self._group_done:
+                return
+            until = time.monotonic() + GROUP_GRACE_S
+            while self._group_left() and time.monotonic() < until:
+                time.sleep(0.05)
+            said = ""
+            try:
+                if sys.platform.startswith("win"):
+                    said = self._end_job()
+                else:
+                    left = self._group_left()
+                    if left:
+                        with contextlib.suppress(OSError):
+                            os.killpg(self.proc.pid, signal.SIGKILL)
+                        until = time.monotonic() + TALLY_WAIT_S
+                        while self._group_left() and time.monotonic() < until:
+                            time.sleep(0.05)
+                    said = group_account(left, self._group_left())
+            finally:
+                self._group_done = True
+            if said and self.watch is not None:
+                # the door's own account of what the session started, in its pane: the
+                # stop is proved by what the door holds, not by a count of names
+                self._add(said)
+
+    def _end_job(self) -> str:
+        """On Windows: the job ended, and its account in words (`job_account`)."""
+        return job_account(self._job, TALLY_WAIT_S)
+
     def stop(self) -> None:
         """The door's own Ctrl-C where the platform has one (it releases its station and
-        says so), else ended; either way within `STOP_WAIT_S`."""
+        says so), else ended; either way within `STOP_WAIT_S`. A command-line agent's
+        session is stopped with whatever its program started: that is ended when the
+        program's own process ends (`_wait_out`), which the stop waits for, before the
+        session's last lines are waited for, since what it started may hold its pipe."""
+        self._stop_asked = True
+        self._stop()
+
+    def _group_ended(self) -> None:
+        """The stop's wait for the ending of what the program started (the program's own
+        process has ended by now): the grace and a little more, and no longer."""
+        if self._waiter is not None:
+            self._waiter.join(timeout=GROUP_GRACE_S + STOP_WAIT_S)
+            if self.proc.returncode is not None:
+                self._end_group()  # the waiter's own, had it not come to it: once only
+
+    def _stop(self) -> None:
         if not self.running:
             # gone of herself: nothing to stop, and she is not marked stopped. But a stop
             # asked of a door not yet read out (her reader behind, or held by something
             # she started) closes her now, the reader given the stop's own wait first, so
             # that the answer to the stop is "ended" and not "running" for ten seconds
+            self._group_ended()
             if self.code is None:
                 self._reader.join(timeout=STOP_WAIT_S)
                 code = self.proc.poll()
@@ -440,6 +994,19 @@ class Door:
         with contextlib.suppress(OSError, ValueError):
             if sys.platform.startswith("win"):
                 self.proc.terminate()
+            elif self.kind in AGENT_KINDS:
+                # the ask goes to the group under the ending's own lock, and only while
+                # the program is not yet reaped and its group not done with: a program
+                # that ended a moment ago is not asked through a number that may by now
+                # be another's (the lead's reader of aa6c7220)
+                with self._group_lock:
+                    if not self._group_done and self.proc.returncode is None:
+                        try:
+                            # the session and what it started
+                            os.killpg(self.proc.pid, signal.SIGINT)
+                        except ProcessLookupError:
+                            # the program has left the group it was started in
+                            self.proc.send_signal(signal.SIGINT)
             else:
                 self.proc.send_signal(signal.SIGINT)
         try:
@@ -447,6 +1014,7 @@ class Door:
         except subprocess.TimeoutExpired:
             self.proc.kill()
             self.proc.wait(timeout=STOP_WAIT_S)
+        self._group_ended()
         self._reader.join(timeout=STOP_WAIT_S)
         # a reader that has not come back by now (something she started holds her pipe)
         # is not waited for longer: she is closed with what is known, and said stopped
@@ -465,8 +1033,14 @@ class Door:
             "ship": self.ship,
             "state": state,
             "code": self.code,
+            # (the code after a stop from the harbour is not the program's own word and
+            # reads as a fault: left out of this door's heading as of its closing line)
             "words": f"The {self.words()}: {state}"
-            + ("" if self.code is None else f" (exit code {self.code})")
+            + (
+                ""
+                if self.code is None or (self.stopped and self.watch is not None)
+                else f" (exit code {self.code})"
+            )
             + ".",
             "lines": self.count,
             "by": self.by,
@@ -526,12 +1100,16 @@ class Harbour:
         # the seat's key to its number and the answer's box, empty until the answer is in
         self._seat_checks: dict[str, tuple[int | None, dict[str, Any]]] = {}
         self.off_the_clock: Callable[[Callable[[], None]], None] = _in_a_thread
+        # the address the server was started to answer at (`server.create_app`): none for
+        # a game served to this machine alone by default
+        self.served_hosts: tuple[str, ...] = ()
         # the seats through a command-line agent that a World read from a save held when it
         # was taken up, by key and number: a replay starts no session for them
         self._seats_as_saved: dict[str, int | None] = {}
         from freesail.agents import director as director_mod
 
         director_mod.set_seat_doors(driver.world, self)
+        self.view_to_driver()
         on_replace = getattr(driver, "on_replace", None)
         if callable(on_replace):
             on_replace(self._taken_up)
@@ -548,6 +1126,7 @@ class Harbour:
 
         director_mod.set_seat_doors(old, None)
         director_mod.set_seat_doors(new, self)
+        self.view_to_driver()
         for ident in tuple(self._player_codex):
             door = self.doors[ident]
             self._release(door)
@@ -555,12 +1134,32 @@ class Harbour:
 
     # -- settings ------------------------------------------------------------------
 
+    def view_to_driver(self) -> bool:
+        """The most ships the view draws (`view.ships_most`), given to the driver that serves
+        them: at the start, at each new game and as the settings are kept. Whether it changed."""
+        s, _error = self.settings_or_defaults()
+        most = s["view"][settings_mod.SHIPS_MOST]
+        changed = getattr(self.driver, "ships_most", None) != most
+        self.driver.ships_most = most
+        return changed
+
     @property
     def path(self) -> Path:
         return self.settings_path or settings_mod.settings_path()
 
     def settings(self) -> dict[str, Any]:
         return settings_mod.load_settings(self.path)
+
+    def settings_passed_over(self) -> str:
+        """What of the settings' file this build passes over, in words, or "": a section or a
+        field a later build knows (`settings.load_settings`). A file that cannot be read says so
+        elsewhere."""
+        said: list[str] = []
+        try:
+            settings_mod.load_settings(self.path, said)
+        except SettingsError:
+            return ""
+        return " ".join(said)
 
     def settings_or_defaults(self) -> tuple[dict[str, Any], str]:
         try:
@@ -587,15 +1186,30 @@ class Harbour:
         s, _ = self.settings_or_defaults()
         return str(((s.get("doors") or {}).get("api") or {}).get("model") or "")
 
+    def _program_set(self, config: Mapping[str, Any]) -> str:
+        """The door's program as its settings name it. Under a test run a path in the
+        person's own settings file is not taken (`codex.searching`): a harbour a test
+        left at its default settings would otherwise start the program the person
+        installed. A settings file the test itself named is read as ever."""
+        from freesail.agents import codex
+
+        own = settings_mod.settings_path(
+            environ={k: v for k, v in os.environ.items() if k != settings_mod.SETTINGS_ENV}
+        )
+        if not codex.searching() and self.path == own:
+            return ""
+        return str(config["executable"])
+
     def codex_seat_refusal(self) -> str | None:
         from freesail.agents.codex import seat_refusal
 
-        return seat_refusal(self.settings_or_defaults()[0]["doors"]["codex"]["executable"])
+        return seat_refusal(self._program_set(self.settings_or_defaults()[0]["doors"]["codex"]))
 
     # -- what there is -------------------------------------------------------------
 
     def catalogue(self) -> dict[str, Any]:
         from freesail.agents import director as director_mod
+        from freesail.world.chart import load_manifest
         from freesail.world.nations import load_nations
         from freesail.world.scenarios import STATION_HOLDERS
         from freesail.world.ships import DESCRIPTIONS
@@ -607,6 +1221,7 @@ class Harbour:
         if own.is_dir():
             scenarios += [self._scenario_entry(p, own=True) for p in sorted(own.glob("*.yaml"))]
         shelves = self._shelve(scenarios)
+        manifest = load_manifest()
         books = [_rel(p) for p in sorted(GAME_BOOKS.glob("*.orders"))]
         if own.is_dir():
             books += [str(p) for p in sorted(own.glob("*.orders"))]
@@ -642,7 +1257,11 @@ class Harbour:
             ),
             "fits": self.fits(),
             "nations": list(load_nations().nations),
-            "regions": self.regions(),
+            "regions": self.regions(manifest),
+            # the sources of the chart's data in the manifest's words, for the credits' tab
+            # where the game in play has no chart to name them, or none is in play: the
+            # scenario maker draws its coasts from the same data (carried fault 179)
+            "chart_sources": str(manifest.get("attribution") or ""),
             "ports": self.ports(),
             "scenarios_place": str(own),
         }
@@ -925,10 +1544,12 @@ class Harbour:
                 )
         return out
 
-    def regions(self) -> list[dict[str, Any]]:
+    def regions(self, manifest: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        """The chart's regions, from the manifest given or else read here."""
         from freesail.world.chart import load_manifest
 
-        manifest = load_manifest()
+        if manifest is None:
+            manifest = load_manifest()
         return [
             {"id": rid, "title": str(spec.get("title") or rid), "bounds": spec.get("bounds")}
             for rid, spec in (manifest.get("regions") or {}).items()
@@ -1204,12 +1825,15 @@ class Harbour:
                     with contextlib.suppress(Exception):
                         self.stop_door(door.id)
             # the saves the stand-downs wrote, by the seats' own record of them (not by the
-            # saves place's names, which a save of the same name would hide)
-            written = [
-                Path(path).stem
-                for seat in seats
-                for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
-            ]
+            # saves place's names, which a save of the same name would hide), each once: those
+            # who leave in one second leave one game, and it is one file
+            written = list(
+                dict.fromkeys(
+                    Path(path).stem
+                    for seat in seats
+                    for path in (getattr(seat, "saves", []) or [])[before.get(id(seat), 0) :]
+                )
+            )
         lines = ["The game is ended."]
         if written:
             lines.append(
@@ -1228,6 +1852,7 @@ class Harbour:
             brief = director_mod.brief_of(w)
             ship = getattr(w, "ship", None)
             name = getattr(ship, "name", "") or getattr(getattr(ship, "spec", None), "name", "")
+            chart = getattr(w, "chart", None)
             out = {
                 "started": self.started,
                 "title": getattr(getattr(w, "scenario", None), "name", "") or "",
@@ -1249,6 +1874,10 @@ class Harbour:
                 # the stations' table (package 96b, step 9): the other ships with a captain
                 # of their own, whose captain's station a door may ask for
                 "captains": self._captains(w) if self.started else [],
+                # the chart's sources in the words the chart names them by, for the credits'
+                # tab (the lead's nudge 241, A1 and B2): None where the world has no chart,
+                # which is the world's own to say (a position alone is no chart)
+                "chart_sources": chart.attribution() if chart is not None else None,
             }
         return out
 
@@ -1369,8 +1998,16 @@ class Harbour:
             "saves": self.saves(),
             "settings": {"path": str(self.path), "error": error},
             "credential": settings_mod.credential_words(),
-            "desktop": {"path": str(desktop), "entries": present},
+            "desktop": {
+                "path": str(desktop),
+                "entries": present,
+                "clients_own": settings_mod.not_the_clients_own(desktop),
+                "place_by": self.desktop_place_by(s),
+            },
             "url": self.game_url,
+            # said on the page beside the door that is for the player's own play, where
+            # the game is served to other devices; "" otherwise
+            "own_play_warning": OWN_PLAY_ONLY_WORDS if self.served_beyond_this_machine() else "",
         }
 
     # -- the doors -----------------------------------------------------------------
@@ -1379,6 +2016,13 @@ class Harbour:
         s = s if s is not None else self.settings_or_defaults()[0]
         given = str((s.get("places") or {}).get("desktop_config") or "")
         return Path(given).expanduser() if given else settings_mod.desktop_config_path()
+
+    def desktop_place_by(self, s: dict[str, Any] | None = None) -> str:
+        """Whether the desktop client's file is named by the settings' place ("settings":
+        a player may have set it because their client's file is there, which the game
+        cannot know) or not (""): the page says less where it knows less."""
+        s = s if s is not None else self.settings_or_defaults()[0]
+        return "settings" if str((s.get("places") or {}).get("desktop_config") or "") else ""
 
     def desktop(self, stations: list[str], ship: str = "", write: bool = False) -> dict[str, Any]:
         """The desktop client's entries for the stations ticked, one each, and the client's
@@ -1406,6 +2050,10 @@ class Harbour:
 
         out: dict[str, Any] = {
             "path": str(path),
+            # the client's own file, where this is another: the client reads only its
+            # own, and the page must not say that starting it again will serve
+            "clients_own": settings_mod.not_the_clients_own(path),
+            "place_by": self.desktop_place_by(s),
             "entries": entries,
             "text": json.dumps(doc, indent=2, ensure_ascii=False) + "\n",
             "written": False,
@@ -1508,7 +2156,7 @@ class Harbour:
 
         settings = self.settings_or_defaults()[0] if seat else self.settings()
         config = settings["doors"]["codex"]
-        cli = codex.executable(config["executable"])
+        cli = codex.executable(self._program_set(config))
         if seat:
             if why := self.codex_seat_refusal():
                 raise HarbourError(why)
@@ -1526,12 +2174,60 @@ class Harbour:
             import freesail.agents.mcp_server  # noqa: F401
         except ImportError as e:
             raise HarbourError(f"The game's MCP bridge cannot be started here ({e}).") from None
+        # the environment the harbour has, less the keys of the game's other doors (the
+        # session is not theirs to hold) and less what would put the session on a key
+        # of its own maker's and not on the owner's sign-in; nothing else is taken out
+        from freesail.agents import api
+
         env = dict(os.environ)
-        for name in codex.WITHHELD_ENV:
+        for name in (*api.OTHER_DOORS_KEY_ENV, *codex.WITHHELD_ENV):
             env.pop(name, None)
         if not codex.signed_in_to_chatgpt(cli, env):
             raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")
-        return {"cli": cli, "model": model, "env": env}
+        return {"cli": cli, "model": model, "env": env, "effort": config["effort"]}
+
+    def served_beyond_this_machine(self) -> bool:
+        """Whether the game was started to answer at an address other than this machine's
+        own (a `--host` that is not the machine's loopback). The address is given at the
+        server's start and no road changes it while the server runs."""
+        from freesail.ui.guard import _loopback
+
+        return any(not _loopback(h) for h in self.served_hosts)
+
+    def claude_ready(self) -> dict[str, Any]:
+        """What a session of the second command-line agent is started with, or the
+        refusal in words (`agents/claude_cli.py`): the program (found without leaning on
+        the PATH), the model by its exact name, and the environment its process is given,
+        less every key and every variable that could put the session elsewhere than on
+        the player's own sign-in. The sign-in is asked of the program itself and read for
+        three fields; nothing else of its answer is kept. Up to ten seconds: never under
+        the driver's lock, never on the clock's thread."""
+        from freesail.agents import api, claude_cli
+
+        config = self.settings()["doors"][claude_cli.DOOR]
+        model = config["model"]
+        if not model:
+            raise HarbourError(
+                "Enter the model's exact name, as the Claude Code program knows it, in the "
+                "harbour's settings: consent is kept by that name."
+            )
+        _no_control_characters("model's name", model)
+        if model.startswith("-"):
+            raise HarbourError("A model's name does not begin with a dash.")
+        _no_expansion("model's name", model)
+        cli = claude_cli.executable(self._program_set(config))
+        if cli is None:
+            raise HarbourError(claude_cli.not_found_words(self._program_set(config)))
+        try:
+            import freesail.agents.mcp_server  # noqa: F401  (as `agent_ready`)
+        except ImportError as e:
+            raise HarbourError(f"The game's MCP bridge cannot be started here ({e}).") from None
+        env = claude_cli.seat_env(os.environ)
+        for name in api.OTHER_DOORS_KEY_ENV:
+            env.pop(name, None)
+        if why := claude_cli.signed_in(cli, env):
+            raise HarbourError(why)
+        return {"cli": cli, "model": model, "env": env, "effort": config["effort"]}
 
     def start_door(
         self,
@@ -1545,6 +2241,7 @@ class Harbour:
         model: str = "",
         seat_number: int | None = None,
         ready: dict[str, Any] | None = None,
+        effort: str = "",
     ) -> dict[str, Any]:
         """A door started as the server's subprocess: the owner's from the page, or a
         director's seat's (package 67: `seat` its key, `seat_model` its model, `by` "the
@@ -1571,6 +2268,39 @@ class Harbour:
             if ready is None:
                 ready = self.agent_ready(seat_model, seat=seat_number is not None)
             cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
+            try:
+                # this session's own effort where one was chosen at its start, else the
+                # settings' (medium where they say nothing)
+                effort = settings_mod.codex_effort(effort, default=ready["effort"])
+            except SettingsError as e:
+                raise HarbourError(str(e)) from None
+        elif kind == "claude":
+            from freesail.agents import claude_cli
+
+            if desk is None:
+                raise HarbourError("A Claude Code session needs a running game.")
+            if seat_number is not None or seat or by:
+                # the director's road through this door is not built yet
+                raise HarbourError("This door seats the player's own station only, as yet.")
+            station = " ".join(station.lower().split())
+            ship = " ".join(ship.split())
+            if not station:
+                raise HarbourError("Name the station the Claude Code session should join.")
+            _no_control_characters("station's name", station)
+            _no_control_characters("ship's name", ship)
+            # the names go into the configuration the program reads, which may expand
+            # a variable's name written so
+            _no_expansion("station's name", station)
+            _no_expansion("ship's name", ship)
+            if ready is None:
+                ready = self.claude_ready()
+            cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
+            try:
+                # this session's own effort where one was chosen at its start, else the
+                # settings' (medium where they say nothing)
+                effort = settings_mod.claude_effort(effort, default=ready["effort"])
+            except SettingsError as e:
+                raise HarbourError(str(e)) from None
         else:
             env = dict(os.environ)
             argv = self.door_argv(kind, station, ship, seat_model=seat_model, model=model)
@@ -1585,12 +2315,32 @@ class Harbour:
             if not self.started:
                 raise HarbourError("Start a game first: a door is a client of the game in play.")
             ident = f"d{next(self._ids)}"
+            made: Path | None = None
             if kind == "codex":
-                if seat_number is None:
-                    try:
+                try:
+                    if seat_number is None:
                         launch = desk.reserve_harbour_mcp(station, ship, model)
-                    except DeskError as e:
-                        raise HarbourError(e.words, e.status) from None
+                    else:
+                        # a director's seat: the game's one rule before its session is
+                        # started, so that a model that left this game for good is sent
+                        # no invitation in it
+                        desk.check_seating(station, ship, model)
+                except DeskError as e:
+                    raise HarbourError(e.words, e.status) from None
+            elif kind == "claude":
+                try:
+                    # reserved, and not admitted: the game gives this launch no station
+                    # until the program's own first report has been read and is exactly
+                    # what was asked (`Door._watched`)
+                    launch = desk.reserve_harbour_mcp(station, ship, model, admitted=False)
+                except DeskError as e:
+                    raise HarbourError(e.words, e.status) from None
+                # the station by the one name the desk bound the launch to, for the watch
+                # and for the bridge alike: a name that only resolves to a station (a
+                # person's, 'Mr Fox' brought aboard as director) was judged, and its
+                # bridge started, by the name as typed, and so by a ship's list of tools
+                # at the director's station (the door's reader, on 8fa45ef6)
+                station = desk.harbour_mcp_station(launch) or station
             try:
                 if kind == "codex":
                     if seat_number is not None and (why := self.codex_seat_refusal()):
@@ -1607,7 +2357,36 @@ class Harbour:
                         seat_number,
                         key,
                         harbour_mcp=launch,
+                        effort=effort,
                     )
+                more: dict[str, Any] = {}
+                if kind == "claude":
+                    argv = claude_cli.seat_command(
+                        cli,
+                        ROOT,
+                        self.game_url,
+                        station,
+                        ship,
+                        model,
+                        harbour_mcp=launch,
+                        effort=effort,
+                    )
+                    scratch = made = Path(tempfile.mkdtemp(prefix="freesail-seat-"))
+                    more = {
+                        "watch": claude_cli.Watch(model, claude_cli.game_tools(station)),
+                        "stdin_text": claude_cli.seat_words(launch),
+                        "on_admit": functools.partial(desk.admit_harbour_mcp, launch),
+                        "on_refuse": functools.partial(desk.close_harbour_mcp, launch),
+                        "scratch": scratch,
+                        "cwd": scratch,
+                        # what was asked of the program, said in the pane: never what is
+                        # in force, which the program does not report
+                        "asked_line": claude_cli.effort_words(effort),
+                    }
+                    if self.served_beyond_this_machine():
+                        # the door's limit said in the session's pane, its first line,
+                        # there for as long as the session runs
+                        more["first_line"] = f"== {OWN_PLAY_ONLY_WORDS} =="
                 door = Door(
                     ident,
                     kind,
@@ -1619,6 +2398,7 @@ class Harbour:
                     seat=seat,
                     seat_number=seat_number,
                     harbour_mcp=launch,
+                    **more,
                 )
             except BaseException as e:
                 # whatever stopped the launch, its reservation is given up and never left
@@ -1626,7 +2406,14 @@ class Harbour:
                 # platform will not carry: a NUL) are said in words
                 if launch:
                     desk.close_harbour_mcp(launch)
-                if isinstance(e, (OSError, ValueError)):
+                if made is not None:  # the session's empty folder, with no session
+                    shutil.rmtree(made, ignore_errors=True)
+                if isinstance(e, OSError):
+                    # the platform's words without the path it names (a folder of the
+                    # person's own): a refusal is pasted back to the project
+                    said = e.strerror or type(e).__name__
+                    raise HarbourError(f"The door could not be started: {said}.") from None
+                if isinstance(e, ValueError):
                     raise HarbourError(f"The door could not be started: {e}") from None
                 raise
             self.doors[ident] = door
@@ -1844,6 +2631,11 @@ class Harbour:
 
     def stop_door(self, ident: str) -> dict[str, Any]:
         door = self.door(ident)
+        if door.watch is not None:
+            # a session that reports itself: the game is closed to it first, as at a
+            # refusal, and not when its process has gone
+            door._stop_asked = True
+            self._release(door)
         door.stop()
         self._release(door)
         return self.door_state(door)
@@ -1887,7 +2679,7 @@ class Harbour:
             with self.driver.lock:
                 seat = desk.harbour_mcp_seat(door.harbour_mcp) if desk is not None else None
                 if not door.running or seat is None or seat.parent is not self.driver.world:
-                    raise HarbourError("The Codex session is not waiting for a reply.", 409)
+                    raise HarbourError(f"The {door.words()} is not waiting for a reply.", 409)
                 try:
                     desk.owner(seat.station, text, seat.key, seat.ship)
                 except DeskError as e:
@@ -1910,7 +2702,7 @@ class Harbour:
                 self._player_codex.discard(door.id)
                 desk.close_harbour_mcp(door.harbour_mcp)
                 return
-            seat = desk.seat_at(door.station, door.ship)
+            seat = desk.seat_of_door(door.station, door.ship, door.seat)
             if seat is None or seat.released:
                 return
             if door.kind == "codex":
@@ -1930,9 +2722,24 @@ class Harbour:
                 )
 
     def close(self) -> None:
-        for door in list(self.doors.values()):
+        """Every door stopped, all at once and not one after another, so that the closing
+        takes about the longest single stop and not their sum (each stop is bounded, and
+        so is the wait for it here); then the stations a player's sessions held released,
+        in the doors' order."""
+        doors = list(self.doors.values())
+
+        def stop(door: Door) -> None:
             with contextlib.suppress(Exception):
                 door.stop()
+
+        stops = [threading.Thread(target=stop, args=(door,), daemon=True) for door in doors]
+        for thread in stops:
+            thread.start()
+        until = time.monotonic() + CLOSE_WAIT_S
+        for thread in stops:
+            thread.join(timeout=max(0.0, until - time.monotonic()))
+        for door in doors:
+            with contextlib.suppress(Exception):
                 if door.harbour_mcp:
                     self._release(door)
 
@@ -2380,6 +3187,7 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 "path": str(h.path),
                 "settings": s,
                 "error": error,
+                "passed_over": h.settings_passed_over(),
                 "credential": settings_mod.credential_words(),
                 "defaults": {
                     "scenarios": str(settings_mod.place(s, "scenarios", h.path)),
@@ -2389,11 +3197,29 @@ def harbour_routes(h: Harbour) -> APIRouter:
             }
         )
 
+    @router.get("/api/harbour/view")
+    def api_view() -> JSONResponse:
+        """The view's table alone, for the game's page (package 135, step 3b): each part on or
+        off, and the hull's light. It names no place and no other setting."""
+        s, _error = h.settings_or_defaults()
+        return JSONResponse(settings_mod.view_table(s))
+
     @router.post("/api/harbour/settings")
     def api_settings_save(body: dict[str, Any]) -> JSONResponse:
+        """The page's settings kept. Over a file that was refused they are kept only on the
+        player's word (`replace`): 409 before it, with what would be lost, in words."""
+
         def save() -> dict[str, Any]:
-            path = settings_mod.save_settings(body.get("settings") or {}, h.path)
-            return {"path": str(path), "settings": h.settings()}
+            said: list[str] = []
+            try:
+                path = settings_mod.save_settings(
+                    body.get("settings") or {}, h.path, bool(body.get("replace")), said
+                )
+            except settings_mod.SettingsNotRead as e:
+                raise HarbourError(str(e), 409) from None
+            if h.view_to_driver() and h.started:
+                h.driver.emit_snapshot()  # the open pages drawn anew, the clock held or not
+            return {"path": str(path), "settings": h.settings(), "said": said}
 
         return call(save)
 
@@ -2419,6 +3245,8 @@ def harbour_routes(h: Harbour) -> APIRouter:
             str(body.get("ship") or ""),
             # a model's name as the settings have it: its ends stripped, nothing within
             model=str(body.get("model") or "").strip(),
+            # a command-line agent's session: its own reasoning effort, where one is chosen
+            effort=str(body.get("effort") or ""),
         )
 
     @router.get("/api/harbour/doors/{ident}")

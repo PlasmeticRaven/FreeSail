@@ -349,7 +349,10 @@ her by the old rule, the mean luff and its margin (four knots and more, never ab
 (`FULL_AND_BY_MOST`, seven points apparent), the mean luff of yards braced for a quartering
 wind having kept her "full and by" at a hundred and thirty degrees onto the Dodman; the
 watch braces sharp up for a helm kept full and by with the yards for another wind
-(`scripts._brace_up_for_the_helm`, `helm.brace_up`), once an episode. *The pilot*
+(`scripts._brace_up_for_the_helm`, `helm.brace_up`), once an episode, and hauls whole lateens'
+sheets in for him to her close-hauled point by her own canvas
+(`scripts._haul_lateens_in_for_the_helm`, `helm.haul_in`, said once for each time she is put
+full and by; package 90, X-9). *The pilot*
 (`world/ports.py`): aboard within his port's ground and in sight of his marks he fixes her,
 the account brought to the truth with a cable's doubt every five minutes and said once
 (`port.pilot_fix`); his warnings name the hand to leave the danger on; `let the pilot

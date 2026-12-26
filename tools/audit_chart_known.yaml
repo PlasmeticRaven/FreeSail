@@ -16,11 +16,18 @@
 # reason marked so is the audit's JUDGEMENT of the cause, not a source's.
 #
 # The chart session's tracks step: moved here from data/charts/audit-known.yaml (the build's
-# fingerprint hashes every file under data/, and this one the game never reads), and the
+# fingerprint hashes every file under data/ but the chart's tiles and its heights' tiles, and
+# this one the game never reads), and the
 # entries of the five ports whose tracks it redrew taken out (Catania, Lampedusa, Messina,
 # Palermo, Syracuse), the legs now read by the chart's own reader (`Chart.least_depth_along`);
 # and those of Porto Paolo and Santa Cruz de Tenerife, whose spots moved out of the grid's
 # modern port works to the roads their pilots give (the lead's ruling of 2026-11-14).
+#
+# Package 147, carried fault 184: check (k), the berths joined, came in with fifteen findings, none
+# of them new ground: each is where the grid's modern works or land stand between a berth and the
+# sea. St Malo's three went out with her track by the Grande Porte. Their reason said that the only
+# way the grid's water allows is the Décollées; it allows the Grande Porte, with 6.2 m, on this
+# chart and on the trunk's before it.
 
 known:
 - key: a-overlap:ligurian-sea+tyrrhenian
@@ -73,11 +80,6 @@ known:
   reason: channel-west's level-2 tiles, built whole, reach north past its bounds into open water no region's bounds hold; the tide there the eleven's alone
   owner: the lead's list
   most: 920936
-- key: a-unowned:channel-west:north-east
-  place: 51°13.6′N 2°59.9′W
-  reason: water north-east of channel-west's bounds and beside a neighbour's that its tiles answer and no region's bounds hold, the bounds not abutting; the tide there the eleven's alone
-  owner: package 32
-  most: 85
 - key: a-unowned:channel-west:north-west
   place: 51°13.6′N 7°01.6′W
   reason: channel-west's level-2 tiles, built whole, reach north-west past its bounds into open water no region's bounds hold; the tide there the eleven's alone
@@ -191,11 +193,6 @@ known:
 - key: b-coast:canaries@100960_-55616
   place: 28°02.7′N 15°24.6′W
   reason: level 2's line ends at the edge of the level-3 tile named in the key (Las Palmas, the Canaries' patch), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
-  owner: package 147
-  most: 1
-- key: b-coast:channel-west@180064_-19008
-  place: 50°03.3′N 5°16.8′W
-  reason: level 2's line ends at the edge of the level-3 tile named in the key (the west edge of Falmouth's patch, channel-west's), where the coast is traced from level 3 inside the harbour patch and holds the shore more than a cell and a half of level 2 from where level 2 held it; keyed by the tile (the lead's list of 2026-12-18, should 6), so that a gap anywhere else in the region is a finding of its own
   owner: package 147
   most: 1
 - key: b-coast:gulf-of-lion@154976_22464
@@ -344,11 +341,13 @@ known:
   reason: 'no stream area of the world''s over Madeira''s water: no pilot''s rate was read'
   owner: package 39e
   most: 1733
-- key: f-depth:brest:mooring
-  place: 48°22.9′N 4°29.6′W
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 35
-  most: 1
+# Brest's mooring stood here (f-depth:brest:mooring, package 35's) until package 147's step 2b-i moved
+# it into the Penfeld, where the audit no longer found it though it was not mended: check (f) reads
+# the depth at the point alone, and the point was a pool of 7.6 m, 108 by 72 m, in a river that dried
+# 3.1 m round it (carried fault 134). Step 2b-ii gave the river its water from Bellin 1773. What
+# holds it now: check (j)'s Penfeld, whose best way in from the sea passes the mooring, and truth
+# 7-1011c, the river at the mooring's depth for a cable either way. No check asks the like of every
+# port's spots (that the water at a spot is no pool, and is joined to the sea): proposed to the lead.
 - key: f-depth:gaeta:anchorage
   place: 41°13.2′N 13°35.3′E
   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
@@ -399,11 +398,6 @@ known:
   reason: 'the grid''s modern mole closes the harbour: no way in from the sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship in; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
   owner: package 79c
   most: 1
-- key: f-in:st-malo
-  place: 48°40.6′N 2°04.6′W
-  reason: 'a leg of its tracks crosses the grid''s land by the game''s guard (`land_crossing`): the business draws no ship in. The only way the grid''s water allows is along the coast from the bay of La Fresnaye, Faden''s fourth passage, the Décollées, "very difficult, and frequented by none but small vessels" (Faden 1793): not a way for every trader. The lead''s ruling of 2026-11-13: it stays shut'
-  owner: package 39a
-  most: 1
 - key: f-open:royan
   place: 45°33.1′N 1°02.9′W
   reason: the outer road lies in an estuary and the port has no `tracks:`; no straight line to the open sea keeps off the land
@@ -424,16 +418,6 @@ known:
   reason: 'the grid''s modern mole closes the harbour: no way out to sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship out; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
   owner: package 79c
   most: 1
-- key: f-out:st-malo
-  place: 48°40.5′N 2°04.5′W
-  reason: 'a leg of its tracks crosses the grid''s land by the game''s guard (`land_crossing`): the business draws no ship out. The only way the grid''s water allows is along the coast from the bay of La Fresnaye, Faden''s fourth passage, the Décollées, "very difficult, and frequented by none but small vessels" (Faden 1793): not a way for every trader. The lead''s ruling of 2026-11-13: it stays shut'
-  owner: package 39a
-  most: 1
-- key: f-shallow:bougie
-  place: 36°45.3′N 5°06.2′E
-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least ground drying 0.4 m on the leg to the road of Bougie: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): the spot inside modern works the grid encloses: the deepest way from the road to open water dries 0.4 m (named to the lead, not moved)'
-  owner: package 104
-  most: 2
 - key: f-shallow:calais
   place: 50°58.8′N 1°49.5′E
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.7 m on the leg to Calais road: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a shoal the pilots give too: the port dry at low water, three fathoms at almost high tide (Faden)'
@@ -459,6 +443,11 @@ known:
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.9 m on the leg to the road of Tunis: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): none of the three: the grid has a way of 6.2 m from the road to 36 57 N 10 24 E that the track does not take (named to the lead, not redrawn)'
   owner: package 104
   most: 2
+- key: f-shallow:morlaix
+  place: 48°40.5′N 3°53.3′W
+  reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs, the least 2.8 m past the Taureau on the leg to 48 40.62 N 3 53.49 W: a tide-port''s river (Faden 1793 p. 44, ''they are all tide-ports''), its track re-laid off the castle''s rock by package 147''s step 4 when GEBCO''s fill was raised to the datum (the lead''s ruling of 2026-12-18, 23:18; it held 3.0 m before, on a line over the rock''s unraised fill), the track''s own data saying the tide and the least (`track_notes`): a merchant brig of 3.5 m keeps 0.2 m at 1805''s lowest tide'
+  owner: package 147
+  most: 4
 - key: f-shallow:oporto
   place: 41°08.7′N 8°40.5′W
   reason: 'its tracks (package 111''s step 2b) cross water the grid charts under 3 m at its datum on 2 legs, the least 1.0 m on the leg to within the bar of Oporto: the grid has no deeper way within the pilot''s sides, so the track stands, its least depth said in the port file (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a bar the pilots give too, its mouth shifting after every gale (the grid''s deepest way from the anchorage to the road is 1.5 m)'
@@ -484,11 +473,6 @@ known:
   reason: 'its tracks (package 111''s step 2b) cross water the grid charts under 3 m at its datum on 5 legs, the least 1.1 m (old 1.2 m, read every 2 m) on the leg to 38 25.97 N 9 03.72 W: the grid has no deeper way within the pilot''s sides, so the track stands, its least depth said in the port file (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a bar the pilots give too, the sands at the river''s mouth'
   owner: package 111
   most: 5
-- key: f-shallow:st-malo
-  place: 48°40.5′N 2°04.5′W
-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 4 legs (old 6, the doubled legs past the anchor cut from the plan as sailed), the least ground drying 8.7 m on the leg to 48 41 N 2 05 W: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a shoal the pilots give too, the shelves of sand and rock that dry at low water'
-  owner: package 39a
-  most: 4
 - key: f-shore-afloat:corunna
   place: 43°21.9′N 8°23.3′W
   reason: the landing given on the castle of San Antón, an islet the grid has as water; package 39c's rule has every spot of the block on a mark, so the spot stays until the castle's islet is given (package 111's step 2a left it)
@@ -541,7 +525,7 @@ known:
   most: 1
 - key: g-afloat:eddystone
   place: 50°11.0′N 4°15.7′W
-  reason: 'the Eddystone rocks are water in the grid and no rock feature stands under the light: a ship may sail through the lighthouse'
+  reason: 'the Eddystone rocks are water in the grid and no rock feature stands under the light: a ship may sail through the lighthouse (tried in package 147, step 2b-ii, and taken out: as land it sent every ship for Plymouth round by the Lizard, and as a rock by the light''s own feature it put a ship asleep about on her way east, who never came back to her course; it waits for the planner to keep off it and for her guard to bring her back)'
   owner: package 32
   most: 1
 - key: g-afloat:espalmador-tower
@@ -561,7 +545,7 @@ known:
   most: 1
 - key: g-afloat:longships-light
   place: 50°04.0′N 5°44.9′W
-  reason: the Longships rocks are water in the grid and no rock feature stands under the light
+  reason: the Longships rocks are water in the grid and no rock feature stands under the light (see g-afloat:eddystone)
   owner: package 32
   most: 1
 - key: g-afloat:marseille-light
@@ -578,11 +562,6 @@ known:
   place: 41°53.9′N 8°36.7′E
   reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
   owner: package 79d
-  most: 1
-- key: g-afloat:peninnis-head
-  place: 49°54.3′N 6°18.3′W
-  reason: the mark's position stands off the grid's shore, beyond its reach of a cell or a cable (a draft position, or a point the grid smooths)
-  owner: package 32
   most: 1
 - key: g-afloat:point-handia
   place: 28°04.1′N 14°30.4′W
@@ -624,3 +603,132 @@ known:
   reason: the danger's head stands on ground the grid has above its datum (a drying bank the grid's fill raised, or the position off the rock)
   owner: package 39a
   most: 1
+- key: g-drowned:beniguet
+  place: 48°22.3′N 4°55.9′W
+  reason: 'the mark stands by Quéménès, 6 km north-west of the isle it names, whose ground the chart has (48.3438 N 4.8596 W; package 147, step 2b-ii). Moved there, it takes gate 5c''s merchant past the Iroise''s mark 30 m outside its reach, and she casts no lead: the move waits till after the gate'
+  owner: package 147
+  most: 1
+- key: g-drowned:cape-falcon
+  place: 35°46.4′N 0°47.8′W
+  reason: 'the cape''s ground stands at the highest tide and no higher within a cable of the mark (0.5 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:cape-palos
+  place: 37°37.9′N 0°41.7′W
+  reason: 'the mark stands in the sea three cables off the grid''s shore (see g-afloat:cape-palos), and nothing under it stands above the tide; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:eddystone
+  place: 50°11.0′N 4°15.7′W
+  reason: 'nothing stands above the tide under the light, by check (g)''s new part (see g-afloat:eddystone)'
+  owner: package 147
+  most: 1
+- key: g-drowned:ile-plane
+  place: 35°46.2′N 0°54.2′W
+  reason: 'the islet is under the tide in the grid (0.1 m), and the feature is not given as one the grid lacks: a ship may sail over it; mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:longships-light
+  place: 50°04.0′N 5°44.9′W
+  reason: 'nothing stands above the tide under the light, by check (g)''s new part (see g-afloat:eddystone)'
+  owner: package 147
+  most: 1
+- key: g-drowned:mers-el-kebir-linterna
+  place: 35°43.9′N 0°42.0′W
+  reason: 'the fort''s point stands at the highest tide and no higher within a cable of the mark (0.5 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+  most: 1
+- key: g-drowned:navidad-fort
+  place: 37°35.2′N 0°59.1′W
+  reason: 'the fort''s rock stands a decimetre under the highest tide in the grid (0.4 m); mediterranean-west''s, found by check (g)''s new part (package 147, step 2b-ii) and left to that region''s next build'
+  owner: package 147
+- key: k-shut:alfaques:anchorage
+  place: 40°36.4′N 0°41.7′E
+  reason: 'the haven''s mouth holds 5.5 m on the grid, where a ship of 5.9 m floats inside: the modern delta''s sands stand in the grid (the port file: no period sheet read); a ship of the frigate''s draught comes and goes; found by check (k), package 147'
+  owner: the lead's list
+  most: 1
+  least_m: 5.5
+- key: k-shut:barcelona:mooring
+  place: 41°22.3′N 2°11.1′E
+  reason: 'the grid''s modern port lies over the period''s mole and its bar, and the way in holds 2.1 m, where Purdy''s bar of 1826 let in twelve feet: found by check (k), package 147; it wants the period''s mole cut from a sheet'
+  owner: the lead's list
+  most: 1
+  least_m: 2.1
+- key: k-shut:boulogne:mooring
+  place: 50°43.7′N 1°35.5′E
+  reason: 'the grid''s modern port stands dry (8.5 m) across the Liane''s mouth, and the highest tide leaves a ship of twelve feet no way in: found by check (k), package 147; it wants the period''s channel cut from a sheet'
+  owner: the lead's list
+  most: 1
+  least_m: -8.5
+- key: k-shut:cartagena:anchorage
+  place: 37°35.3′N 0°59.1′W
+  reason: 'the grid''s modern mole closes the harbour (see f-in:cartagena; the lead''s ruling of 2026-11-13: it stays shut)'
+  owner: package 79c
+  most: 1
+  least_m: -0.2
+- key: k-shut:catania:mooring
+  place: 37°30.0′N 15°06.0′E
+  reason: 'the port''s own track in holds 5.0 m over the grid''s sill, where the file lets in eighteen feet and says small ships lie within the mole: either that figure is too great for the mole or the sill is modern; found by check (k), package 147'
+  owner: the lead's list
+  most: 1
+  least_m: 5.0
+- key: k-shut:civita-vecchia:anchorage
+  place: 42°05.4′N 11°47.0′E
+  reason: 'the grid''s modern moles close the port (see f-shallow:civita-vecchia); the depth a ship is held to is the greater for the tide read there, 3.9 m, the eleven''s and not this sea''s (see the Tyrrhenian''s entries under (c))'
+  owner: package 111
+  most: 1
+  least_m: -0.44
+- key: k-shut:dunkirk:mooring
+  place: 51°02.6′N 2°22.0′E
+  reason: 'the grid''s modern ground stands dry (8.9 m) between the road and the harbour between the jetties, over the highest tide: no way in by water at all; found by check (k), package 147; it wants the period''s channel cut from a sheet'
+  owner: the lead's list
+  most: 1
+  least_m: -8.88
+- key: k-shut:genoa:anchorage
+  place: 44°24.3′N 8°55.0′E
+  reason: 'the grid''s modern mole closes the harbour (see f-in:genoa; the lead''s ruling of 2026-11-13: it stays shut)'
+  owner: package 79d
+  most: 1
+  least_m: -0.5
+- key: k-shut:genoa:mooring
+  place: 44°24.5′N 8°55.4′E
+  reason: 'the grid''s modern quays shoal the way from the mooring (0.6 m) within the harbour the modern mole closes (see f-in:genoa)'
+  owner: package 79d
+  most: 1
+  least_m: 0.6
+- key: k-shut:la-rochelle:mooring
+  place: 46°09.0′N 1°11.9′W
+  reason: 'the grid has no water to the harbour within the towers (see f-dry:la-rochelle:mooring): ground dry by 9.1 m on the best way, over the highest tide; found by check (k), package 147; it wants the harbour and its channel cut from a sheet'
+  owner: the lead's list
+  most: 1
+  least_m: -9.1
+- key: k-shut:morlaix:mooring
+  place: 48°34.8′N 3°49.7′W
+  reason: 'the grid''s land stands across the river between the anchorage and the town''s quays, six miles up (see f-dry:morlaix:mooring); found by check (k), package 147; it wants the river as a way, as step 2b-ii''s'
+  owner: the lead's list
+  most: 1
+  least_m: -41.7
+- key: k-shut:oran:anchorage
+  place: 35°43.8′N 0°41.6′W
+  reason: 'the grid''s modern mole closes the harbour (see f-in:oran; the lead''s ruling of 2026-11-13: it stays shut)'
+  owner: package 79c
+  most: 1
+  least_m: -0.5
+- key: k-shut:palermo:anchorage
+  place: 38°08.1′N 13°22.2′E
+  reason: 'the grid''s modern port works leave 5.3 m on the way to the mole harbour, where a ship of the line floats inside and Smyth has the mole-head in nine and ten fathoms; found by check (k), package 147'
+  owner: the lead's list
+  most: 1
+  least_m: 5.3
+- key: k-shut:palma:anchorage
+  place: 39°33.4′N 2°38.2′E
+  reason: 'the grid''s modern docks stand over Porto Pí and the road off the Lazareto (the port file''s head) and leave 3.5 m on the way out, where the file has the ships of the line lie; found by check (k), package 147'
+  owner: the lead's list
+  most: 1
+  least_m: 3.5
+- key: k-shut:syracuse:anchorage
+  place: 37°02.8′N 15°17.6′E
+  reason: 'the grid holds 5.0 m across the Great Harbour''s mouth, where Smyth runs in in nine to fifteen fathoms clear of the Plemmyrium shoal (3 1/4 fathoms, a third of the way across) and Nelson''s fleet lay within in 1798: a fault of the grid (JUDGEMENT); found by check (k), package 147'
+  owner: the lead's list
+  most: 1
+  least_m: 5.0

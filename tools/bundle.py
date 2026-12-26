@@ -10,11 +10,14 @@ to open at its top (`FreeSail.cmd`, `FreeSail.command`) beside a "start here" pa
 What each download holds, and why (docs/design/Report-Package130.md):
 
 - **The game**, by a rule and not a list (`game_files`): every file git tracks under
-  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md` and
-  `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
+  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md`, `LICENSE` beside it
+  and `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
   Python's audit hook (tests/test_downloads.py, truth 7-800, holds it so: a file the game
-  opens that the rule leaves out fails that test). Not the owner's consent records
-  (`docs/agents/consent/`), the tests, the tools or the rest of the documents.
+  opens that the rule leaves out fails that test). With it, `docs/references/licences/`:
+  the texts of the licences of the sources the chart's manifest names, by those paths, or
+  notes of what binds, which the harbour's credits tab points to (the lead's nudge 241).
+  Not the owner's consent records (`docs/agents/consent/`), the tests, the tools or the rest
+  of the documents.
 - **A Python of its own**, every byte pinned by version and checksum (`INTERPRETERS`):
   python.org's embeddable CPython for Windows; for the Mac, python-build-standalone's
   relocatable CPython for Apple silicon and for Intel, both in one download (python.org
@@ -63,8 +66,12 @@ LOCKS = HERE / "locks"
 # What ships of the game
 # ---------------------------------------------------------------------------
 
-GAME_DIRS = ("freesail", "client", "data", "docs/primer")
-GAME_FILES = ("README.md", "docs/agents/ConsentBrief.md")
+# docs/references/licences: the licences' own texts of the sources the chart's manifest names,
+# or notes of what binds, where it (`licence_text`) and the credits tab say they are (nudge 241)
+GAME_DIRS = ("freesail", "client", "data", "docs/primer", "docs/references/licences")
+# LICENSE: the game's own licence and its notice, beside the README (the PolyForm Noncommercial
+# License 1.0.0, by the owner's word; the lead's nudge 243)
+GAME_FILES = ("README.md", "LICENSE", "docs/agents/ConsentBrief.md")
 # Never shipped, whatever git tracks under the folders above (none is today): the bytes a
 # Python writes beside its code, and a Mac's folder notes.
 NEVER = ("__pycache__", ".DS_Store")
@@ -354,9 +361,71 @@ def licences_readme(
     """LICENCES.txt at the top of the download: what it carries and where each licence is."""
     lines = [
         "The licences of what this download carries (FreeSail's package 130).",
-        "They are all in the folder licences/ beside this file; where, for each:",
+        "They are in the folder licences/ beside this file, but the game's own and those of",
+        "the sources named in the chart's manifest, which go with the game; where, for each:",
         "",
-        "FreeSail itself: the game in game/, under the MIT licence its pyproject.toml names.",
+        "FreeSail itself: the game in game/, under the PolyForm Noncommercial License 1.0.0.",
+        "Its terms and its notice are the file LICENSE beside the game's README, in game/.",
+        "",
+        "The sources of the game's chart and tides: each source in the chart's manifest,",
+        "game/data/charts/manifest.yaml, has its licence named there, and each licence's",
+        "text, or a note of what binds where the text is not kept, is in",
+        "game/docs/references/licences/, where the manifest says it is. What the terms of",
+        "the present-day pages behind some of its figures say is noted there too, with one",
+        "list of every source whose terms do not grant the use, or are not clear",
+        "(shown-and-carried.md).",
+        "",
+        "Also used for the tides, and not yet in that manifest: the mean sea levels of most of",
+        "the Spanish tide gauges, and the datum of the chart's patch of the bay of Cadiz, are",
+        "figures read from the reports of Puertos del Estado's REDMAR network (in October and",
+        "November 2026); Puertos del Estado is named here as their source. Its published terms",
+        "restrict the reuse of its content and data, and no leave has been asked for these",
+        "figures. They are cited and kept, and Puertos del Estado is in that one list. Other",
+        "figures of the tides come from other works, which the game's repository names where it",
+        "uses them.",
+        "",
+        "Some of those are present-day pages whose own terms do not grant reuse, could not be",
+        "read, or are not clear: eOceanic (seven tidal streams from the Start to Scilly, and",
+        "three levels of the sea), visitMyHarbour (Carrick Road's stream), bateaux.com (the",
+        "streams of the Chenal du Four and the Goulet de Brest), Ifremer (the Fromveur's stream",
+        "and, through the park's report named below, the way the flood runs in the Rade de",
+        "Brest), Figaro Nautisme (the Fromveur's stream), and the Government of Jersey (St",
+        "Helier's mean sea level). The levels of the sea at Falmouth, Plymouth and St Mary's",
+        "are read from eOceanic, which credits them to the UK Hydrographic Office; eOceanic's",
+        "seven streams come from that office's tidal stream atlases. The sardine fishing of",
+        "south Brittany is from the Musée de la Pêche, Concarneau, whose terms were not found.",
+        "Only single facts were taken from them, such as a rate or a level. The game is free",
+        "and not sold, and the use of them is to be resolved if it ever goes commercial.",
+        "",
+        "Two more are named here as their terms ask: the Parc naturel régional d'Armorique,",
+        "whose report of 2014 gives the strength of the spring stream in the Rade de Brest; and",
+        "the EPSG Dataset, owned by the International Association of Oil and Gas Producers",
+        "(IOGP), which gives how far Portugal's chart datum lies below the Cascais datum.",
+        "",
+        "The game's weather: the share of days the wind blows from each quarter in the",
+        "Channel, month by month, which it is checked against, is worked from: Mellado-Cano,",
+        "Javier; Barriopedro, David; García-Herrera, Ricardo; Trigo, Ricardo M (2019):",
+        "Monthly wind directional indices based on ships logbooks observations, WI, EI, SI",
+        "and NI [datasets]. PANGAEA, https://doi.org/10.1594/PANGAEA.906066,",
+        "https://doi.org/10.1594/PANGAEA.906063, https://doi.org/10.1594/PANGAEA.906065 and",
+        "https://doi.org/10.1594/PANGAEA.906064, In supplement to: Mellado-Cano, J et al.",
+        "(2020): New observational insights into the atmospheric circulation over the",
+        "Euro-Atlantic sector since 1685. Climate Dynamics, 54(1-2), 823-841,",
+        "https://doi.org/10.1007/s00382-019-05029-z; licensed under the Creative Commons",
+        "Attribution 4.0 International licence (CC BY 4.0,",
+        "https://creativecommons.org/licenses/by/4.0/); changed here: averaged by month, over",
+        "1750 to 1854 for west and east winds and 1795 to 1815 for south and north.",
+        "The licence's text is with the others, in game/docs/references/licences/.",
+        "The days in each month with a gust of 31 and of 54 knots at Ushant, which its gales",
+        "are checked against, are from: Météo-France, Fiche climatologique, Ouessant-Stiff",
+        "(station 29155005), the edition of 6 June 2025, its winds of 1995 to 2020, taken as",
+        "they stand under the Licence Ouverte 2.0. Météo-France's record of these sheets,",
+        "https://www.data.gouv.fr/datasets/fiches-climatologiques, was last updated on 6",
+        "December 2026. The two texts that say on what terms the sheet may be used contradict",
+        "each other: the sheet's own foot forbids passing its figures on in any form without",
+        "Météo-France's leave, and Météo-France's record of the same sheets gives them under",
+        "that open licence. Both are kept, with the day each was read, in",
+        "game/docs/references/licences/meteo-france-fiches.md.",
         "",
         "The Python it runs on:",
     ]

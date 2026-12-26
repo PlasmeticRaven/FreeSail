@@ -30,7 +30,8 @@ Driver commands (not ship orders, not journaled):
     state           print a summary of the ship and the weather
     follow SHIP     the drivers follow her hull: her readings, her log, her chart (the
                     player's ship by her name or 'the ship' to come back; in a world with
-                    no ship of the player's, `follow nobody` gives the view back)
+                    no ship of the player's, `follow nobody` gives the view back); out of
+                    play but in a world with no ship of the player's, or with --follow
     look at WHERE   in a world with no ship of the player's (ship: none): the observer's
                     view moved to a position (49 50 N 5 30 W) or a place of the chart
     muster          muster the crew: the watch bill, station by station
@@ -66,17 +67,21 @@ Anything else is submitted to the ship as an order.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import queue
 import re
 import sys
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from freesail import units
 from freesail.agents.seat import seat_player
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries
+from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
 from freesail.core.events import Event, RollupView, Severity, Shown, for_the_record
 from freesail.core.world import UNLOGGED_KINDS, Scenario, World
@@ -140,7 +145,8 @@ def read_standing_orders_path(line: str) -> str | None:
 def read_standing_orders(world: World, path: str) -> int:
     """Give every standing order in a file to the world (spec M4 §3, §6). Each line is
     submitted as the captain's order, so each is journaled and replays; the log says what
-    became of it. Returns how many were given. Shared by the console and the server."""
+    became of it. Returns how many were taken, and not those refused (a visitor's, all of them:
+    nudge 524). Shared by the console and the server."""
     from freesail.standing.book import fit_to_rig, read_orders_file
 
     if not path:
@@ -153,9 +159,7 @@ def read_standing_orders(world: World, path: str) -> int:
         lines, fitted = fit_to_rig(ship, lines)
         if fitted:
             world.record_driver(Severity.ROUTINE, "book.fitted", fitted, {"file": str(path)})
-    for text in lines:
-        world.submit(text)
-    return len(lines)
+    return sum(world.submit(text).kind != "order.rejected" for text in lines)
 
 
 # The starter book (package 33c, decision 30): a choice, never a requirement for
@@ -180,7 +184,7 @@ def book_words(world: World) -> str:
 def agent_save_path(world: World) -> str:
     """Where an agent's harness saves the game on an opt-out or a stand-down (spec M4
     §11): the same name the server offers a download under, in the working directory."""
-    return f"freesail-seed{world.seed}-tick{world.clock.tick}.json"
+    return replay_mod.save_name(world)
 
 
 def station_watcher(world: World, kind: str, out=None) -> Any:
@@ -200,15 +204,16 @@ def station_watcher(world: World, kind: str, out=None) -> Any:
     model = fake_mod.narrator()
 
     def save(w: World, reason: str) -> str:
-        p = replay_mod.save_to_file(w, agent_save_path(w))
-        if out is not None:
-            # the digest, so a replay of the file can be checked against it (`replay`)
-            print(
-                f"Saved to {p} ({reason}); the log's digest is {w.log.digest()[:16]}.",
-                file=out,
-                flush=True,
-            )
-        return str(p)
+        path = agent_save_path(w)
+
+        def told(whole: World, alone: str) -> None:
+            if out is not None:
+                # the digest, so a replay of the file can be checked against it (`replay`)
+                said = f"Saved to {path} ({reason}); the log's digest is "
+                said += f"{whole.log.digest()[:16]}. {alone}"
+                print(said.strip(), file=out, flush=True)
+
+        return str(replay_mod.save_to_file(w, path, then=told))
 
     existing = world.agents.get("watcher")
     if existing is not None:
@@ -376,6 +381,8 @@ class Pace:
             self.since.clear()
             self.said.clear()
             return compression
+        from freesail.agents.harness import station_said
+
         now = time.monotonic() if now is None else now
         held = self.open()
         names = {o["station"] for o in held}
@@ -393,9 +400,11 @@ class Pace:
                 self.world.record_driver(
                     "routine",
                     "driver.pace",
-                    f"The clock has been held at 1x for the {name} for {int(for_s)} real "
+                    f"The clock has been held at 1x for the {station_said(self.world, o)} for "
+                    f"{int(for_s)} real "
                     f"seconds; its sample has been open since {o['since']} ({o['reason']}).",
-                    data={"station": name, "for_s": int(for_s), "since": o["since"]},
+                    data={"station": name, "for_s": int(for_s), "since": o["since"]}
+                    | ({"vessel": o["vessel"]} if o.get("vessel") else {}),
                 )
         return 1.0 if names else compression
 
@@ -415,6 +424,8 @@ class Pace:
     def words(self, compression: float) -> str:
         """One line for the owner: 'The clock runs at 60x; held at 1x while the captain's
         sample is open (since 04:10, the glass).'"""
+        from freesail.agents.harness import station_said
+
         d = self.state(compression)
         if d["rule"] == PACE_LOCKSTEP:
             return (
@@ -426,7 +437,8 @@ class Pace:
         if not d["open"]:
             return f"The clock runs at {compression:g}x; no sample is open."
         held = "; ".join(
-            f"the {o['station']}'s since {o['since']} ({o['reason']}, {o['for_s']} s)"
+            f"the {station_said(self.world, o)}'s since {o['since']} "
+            f"({o['reason']}, {o['for_s']} s)"
             for o in d["open"]
         )
         return f"The clock is held at 1x (set {compression:g}x) while a sample is open: {held}."
@@ -456,7 +468,137 @@ def restore_python_rules(world: World, data: dict) -> None:
     restore_absent(world, data.get("standing_orders", []))
 
 
-class Console:
+# What a driver still takes while a fault in the game has its clock stopped (`core.fault`):
+# its own words that move nothing in the world. Every other line is answered with the fault's.
+STOPPED_TAKES = frozenset(
+    {"quit", "exit", "help", "hold", "state", "log", "save", "replay", *SPEED_WORDS}
+)
+
+
+class FaultKeeper:
+    """What a driver does when its clock meets a fault (carried fault 205; `core.fault`), the
+    browser's (`ui.server.Driver`) and the console's alike: the clock held, the fault written
+    beside the saves and said on the driver's own window, the player told, every station told.
+    The driver gives its `world`, `running`, the folder (`_fault_folder`), its way of saying
+    a path (`_fault_place`), of telling the player (`_say_fault`) and its window
+    (`_say_on_window`)."""
+
+    world: World
+    running: bool
+    lock: Any
+    # what holds the clock now, and the words of it; None while nothing does
+    fault: fault_mod.Fault | None = None
+    fault_words: str = ""
+    # the clock's thread, where the driver has one, and whether an exit has ended it
+    _stop: threading.Event
+    _thread: threading.Thread | None = None
+    _thread_ended: bool = False
+
+    def _fault_folder(self) -> Path:
+        raise NotImplementedError
+
+    def _fault_place(self, path: Path) -> str:
+        return str(path)
+
+    def _say_fault(self) -> None:
+        raise NotImplementedError
+
+    def _say_on_window(self, text: str) -> None:
+        raise NotImplementedError
+
+    def _tick_owed(self, owed: float, period: float) -> float:
+        raise NotImplementedError
+
+    def _clock_thread(self) -> None:
+        period = 0.1
+        owed = 0.0
+        try:
+            while not self._stop.is_set():
+                owed = self._round(owed, period)
+                time.sleep(period)
+        except BaseException as e:
+            # an exit, which no driver may stop: said now, for no round comes after it to say it
+            with self.lock:
+                self._thread_ended = True
+                self._held_by(e)
+            raise
+
+    def _start_clock(self) -> None:
+        self._thread_ended = False
+        self._thread = threading.Thread(target=self._clock_thread, daemon=True)
+        self._thread.start()
+
+    def _clock_again(self) -> None:
+        """A thread for the clock where an exit ended the one it had, in this game or in one
+        before it. Without it the next game stood at its first second, running by its state, and
+        nobody was told."""
+        if self._thread_ended:
+            self._start_clock()
+
+    def _round(self, owed: float, period: float) -> float:
+        """One round of the clock, which nothing that raises in it ends: before the guard the
+        clock's thread died of the first error, and the game stood without a word."""
+        try:
+            return self._tick_owed(owed, period)
+        except Exception as e:  # noqa: BLE001
+            with self.lock:
+                self._held_by(e)
+            return 0.0
+
+    def _held_by(self, error: BaseException) -> None:
+        """The clock's round raised: a tick, which left the world part-way (the World keeps
+        that fault, and never ticks again), or the driver's own part of the round between two
+        ticks, which left it whole. While one fault holds the clock nothing more of the
+        driver's own is said, whatever its words: a round raises ten times a second, and `go`
+        has the next one said anew."""
+        self.running = False
+        fault = self.world.fault or self.fault or fault_mod.between(self.world, error)
+        if fault is self.fault:
+            return
+        path = fault_mod.written(self.world, fault, self._fault_folder())
+        self.fault_words = fault_mod.player_words(
+            fault, self._fault_place(path) if path is not None else ""
+        )
+        self.fault = fault  # last, so that whoever sees it has its words
+
+        def tell_window() -> None:
+            self._say_on_window(f"FreeSail: {self.fault_words}")
+            if path is None:
+                # nowhere else to keep it
+                print(fault_mod.error_words(fault), file=sys.stderr, flush=True)
+
+        # each told whatever the broken second, or a window that is gone, makes of telling
+        # another; the window last, which the game's people do not read
+        for say in (self._tell_stations, self._say_fault, tell_window):
+            try:
+                say()
+            except Exception as e:  # noqa: BLE001
+                with contextlib.suppress(Exception):  # the error stream may be gone as well
+                    print(f"FreeSail: the fault could not be said ({e}).", file=sys.stderr)
+
+    def _held_now(self) -> bool:
+        """Whether the World is found stopped by a fault nobody has been told of (an exit in a
+        tick that was not the clock's own): held and said now."""
+        if not self._stopped() or self.fault is self.world.fault:
+            return False
+        self._held_by(fault_mod.ClockStopped())
+        return True
+
+    def _tell_stations(self) -> None:
+        if self._stopped():
+            fault_mod.tell_stations(self.world)
+
+    def _stopped(self) -> bool:
+        """Whether a tick left the world part-way: nothing runs and no order is taken."""
+        return self.world.fault is not None
+
+    def _let_go_of_fault(self) -> None:
+        """The clock run again, or another game taken up: a fault between two ticks is past."""
+        if not self._stopped():
+            self.fault, self.fault_words = None, ""
+
+
+class Console(FaultKeeper):
     def __init__(
         self,
         world: World,
@@ -465,9 +607,11 @@ class Console:
         lockstep: bool = False,
         replay_anyway: bool = False,
         free_running: bool = False,
+        follow: bool = False,
     ):
         self.world = world
         self.replay_anyway = replay_anyway  # `--replay-anyway` given at the start
+        self.follow_on = bool(follow)  # `--follow`: the drivers' follow for a trial (nudge 287)
         self.compression = clamp_compression(compression)
         self.world.compression = self.compression
         self.lockstep = lockstep
@@ -617,6 +761,9 @@ class Console:
             return True
         words = line.split()
         cmd, args = words[0].lower(), words[1:]
+        if self._stopped() and cmd not in STOPPED_TAKES:
+            self._say_fault()  # the clock stopped by a fault: no tick, no order
+            return True
         if cmd == "quit" or cmd == "exit":
             return False
         if cmd == "help":
@@ -629,6 +776,8 @@ class Console:
         elif cmd == "go" and not args:
             # `go` alone runs the clock; `go below`, `go ashore`, `go to the gunroom` are the
             # person's own moves (package 53), orders to the ship like any other
+            self._let_go_of_fault()
+            self._clock_again()
             self.running = True
             self._print(f"Clock running at {self.compression:g}x.")
         elif cmd in SPEED_WORDS and (not args or _is_number(args[0])):
@@ -643,7 +792,9 @@ class Console:
             n = int(args[0]) if args else 1
             self.running = False
             done = self._run(n)
-            if done < n:
+            if self._stopped():
+                pass  # said as it stopped
+            elif done < n:
                 self._print(
                     f"Advanced {done} ticks to {self.world.clock.stamp()}; the clock waits for "
                     f"{self.held_for()} (--lockstep)."
@@ -651,7 +802,13 @@ class Console:
             else:
                 self._print(f"Advanced {n} ticks to {self.world.clock.stamp()}.")
         elif cmd == "follow":
-            # the drivers follow a hull (package 84, step 10; 82's §11): a driver's line
+            # the drivers follow a hull (package 84, step 10; 82's §11): a driver's line, out
+            # of normal play but for an observed world and `--follow` (nudge 287)
+            from freesail.ui.server import FOLLOW_REFUSED, follow_allowed
+
+            if not follow_allowed(self.world, self.follow_on):
+                self._print(FOLLOW_REFUSED)
+                return True
             try:
                 e = self.world.follow(" ".join(args))
                 self._print(e.text)
@@ -729,8 +886,14 @@ class Console:
             if not args:
                 self._print("Say 'save somewhere.json'.")
             else:
-                p = replay_mod.save_to_file(self.world, args[0])
-                self._print(f"Saved to {p} at tick {self.world.clock.tick}.")
+                try:
+                    p, alone = replay_mod.save_and_say(self.world, args[0])
+                except OSError as e:  # said, as the page says it, and the game goes on
+                    self._print(f"Could not write {args[0]}: {e.strerror or e}.")
+                else:
+                    kept = fault_mod.saved_words(self.world)  # a stopped game's last whole second
+                    said = f"Saved to {p} at tick {self.world.clock.tick}.{kept} {alone}"
+                    self._print(said.strip())
         elif cmd == "replay":
             anyway = REPLAY_ANYWAY_FLAG in args
             paths = [a for a in args if a != REPLAY_ANYWAY_FLAG]
@@ -746,7 +909,20 @@ class Console:
             if e.data.get("result") == "refused":
                 self._print(e.text)
         else:
+            # at the door (carried fault 127): a sail's key taken into her name or the lookout's
+            # words; her id, or a name the deck has not had, refused to the asker alone where the
+            # order takes a sail's name (`door_order`)
+            from freesail.api import sail_keys
+
             seat = getattr(self.world, "player_seat", None)
+            active = seat is not None and not seat.agent.released
+            actor = seat.order_actor if active else "captain"
+            guess = None
+            if not (active and glass_from_below(self.world, seat.station.name, line)):
+                line, guess = sail_keys.door_order(self.world, line, actor)
+            if guess is not None:
+                self._print(sail_keys.refused(self.world, line, guess, actor).line())
+                return True
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's
                 # where it is his, the seat's otherwise, judged by its authority
@@ -814,15 +990,28 @@ class Console:
             for line in refused.report.words:
                 self._print(line)
             return
-        self.running = False
-        self._detach()
-        self._view = RollupView()
         self._print(f"Replaying {path} to tick {data['end_tick']}...")
         from freesail.api.session import ship_factory
 
-        self.world = replay_mod.replay(data, ship_factory, road=report.road)
-        # where the replay parted from the play, said here as at every load (package 138)
-        report.words += replay_mod.after_replay_words(data, report, self.world)
+        try:
+            world = replay_mod.replay(data, ship_factory, road=report.road)
+            # where the replay parted from the play, said here as at every load (package 138)
+            report.words += replay_mod.after_replay_words(data, report, world)
+        except replay_mod.ReplayRefused as refused:
+            for line in refused.report.words:
+                self._print(line)
+            self._print("The game in hand is as it was.")
+            return
+        except replay_mod.ReplayStopped as e:
+            for line in fault_mod.load_stopped(e.world, path, replay_anyway):
+                self._print(line)
+            self._print("The game in hand is as it was.")
+            return
+        self.running = False
+        self._detach()
+        self._view = RollupView()
+        self.world = world
+        self._let_go_of_fault()
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
         if self.painter is not None:
@@ -853,7 +1042,7 @@ class Console:
                             return
             except queue.Empty:
                 pass
-            owed = self._tick_owed(owed, period)
+            owed = self._round(owed, period)
             time.sleep(period)
 
     def held_for(self) -> str | None:
@@ -865,11 +1054,16 @@ class Console:
 
     def _run(self, n: int) -> int:
         """Run up to n ticks; in lockstep, stop where a door has the floor; on an alarm,
-        stop and ease the compression. Returns how many ran."""
+        stop and ease the compression; at a tick that raises, stop for good (`_held_by`).
+        Returns how many ran."""
         for k in range(n):
             if self.held_for() is not None:
                 return k
-            self.world.tick()
+            try:
+                self.world.tick()
+            except Exception as e:  # noqa: BLE001  (kept, written and said)
+                self._held_by(e)
+                return k
             self._follow_log()
             if self._alarm is not None:
                 self._ease()
@@ -926,7 +1120,8 @@ class Console:
 
         self.painter = Painter()
         pictures.set_painter(self.world, self.painter)
-        app = FastAPI(title="FreeSail agents")
+        # with none of FastAPI's own pages (carried fault 358), as the game's server
+        app = FastAPI(title="FreeSail agents", openapi_url=None)
         app.include_router(router)
         # the doors' own rule (package 115, part A): no web page seats a station here either
         from freesail.ui.guard import Guard, guard_app
@@ -943,12 +1138,17 @@ class Console:
             self.painter.close()
             self.painter = None
 
-    def _clock_thread(self) -> None:
-        period = 0.1
-        owed = 0.0
-        while not self._stop.is_set():
-            owed = self._tick_owed(owed, period)
-            time.sleep(period)
+    def _fault_folder(self) -> Path:
+        """Beside the saves: the desk's place for them, else the working directory, where
+        the console's own go (`agent_save_path`)."""
+        return Path(self.desk.saves_dir) if self.desk is not None else Path()
+
+    def _say_fault(self) -> None:
+        if not self._held_now():
+            self._print(self.fault_words)
+
+    def _say_on_window(self, text: str) -> None:
+        pass  # the console's window is the player's: `_say_fault` says it there
 
     def run_interactive(self) -> None:
         """A real terminal: the clock runs in a thread; the prompt owns the screen.
@@ -977,9 +1177,8 @@ class Console:
         session: PromptSession[str] = PromptSession(
             completer=OrdersCompleter(), complete_while_typing=True
         )
-        ticker = threading.Thread(target=self._clock_thread, daemon=True)
         with patch_stdout(raw=True):
-            ticker.start()
+            self._start_clock()
             try:
                 while True:
                     try:
@@ -1003,7 +1202,8 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
     """The World a driver starts with, from its command line (shared with the server):
     `--load SAVE` takes a save up at its last tick, from its checkpoint or by a replay
     (`core.replay.load_report`, whose report is left on the World as `load_report` for
-    `loaded_words`; a replay refused stops the driver with the words); `--scenario FILE`
+    `loaded_words`; a replay refused, or stopped by a fault in the game, stops the driver with
+    the words); `--scenario FILE`
     builds the scenario's
     world (the orders it names are given by the caller, after the watcher is stationed);
     otherwise the ship, the seed, `--wind` and `--heading`. Returns the World and the
@@ -1025,8 +1225,20 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             )
         except replay_mod.ReplayRefused as refused:
             raise SystemExit("\n".join(refused.report.words)) from None
+        except replay_mod.ReplayStopped as e:
+            anyway = bool(getattr(args, "replay_anyway", False))
+            said = fault_mod.load_stopped(e.world, args.load, anyway)
+            raise SystemExit("\n".join(said)) from None
         except ValueError as e:
             raise SystemExit(str(e)) from None
+        except OSError as e:
+            looked = Path(args.load).resolve()
+            if not looked.exists():
+                raise SystemExit(
+                    f"No such save was found: {looked}. Say the save's file by its whole name, "
+                    "its folder and its .json with it."
+                ) from None
+            raise SystemExit(f"The save {looked} could not be read: {e.strerror or e}.") from None
         if report.how == "replay":
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
@@ -1088,7 +1300,8 @@ ABOARD_HELP = (
     "the ship the player is aboard, by her name (package 82, item 2): the drivers follow her "
     "hull from the start, his orders are hers and he is her captain at the prompt (or at "
     "--seat's station of hers); his own ship is left as she lies, under her rules captain "
-    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home"
+    "by her intent where the scenario gives one; 'follow \"the ship\"' brings him home "
+    "(a trial's run, with --follow: the drivers' follow is out of normal play)"
 )
 
 
@@ -1200,6 +1413,11 @@ def main(argv: list[str] | None = None) -> int:
         help="hold the clock while a model's door has the floor (spec M4 §13)",
     )
     ap.add_argument(
+        "--follow",
+        action="store_true",
+        help="give the drivers' `follow <ship>` back, for a trial or a test (out of play)",
+    )
+    ap.add_argument(
         "--consent-records",
         help="where the consent records are read and written (default docs/agents/consent)",
     )
@@ -1236,11 +1454,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.standing_orders:
         read_standing_orders(world, args.standing_orders)
     if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import crewed_settings_of
+        from freesail.world.crews import set_crewed
 
-        world.crewed_settings = crewed_settings_of(
-            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
-        )
+        set_crewed(world, {"cap": args.crewed_cap, "range_nm": args.crewed_range})
     # the ship the player is aboard (package 82, item 2), then his seat on her: the flag's,
     # else the scenario file's (`stations:`, package 59)
     aboard_ship(world, getattr(args, "aboard", None))
@@ -1254,6 +1470,7 @@ def main(argv: list[str] | None = None) -> int:
         lockstep=args.lockstep,
         replay_anyway=args.replay_anyway,
         free_running=args.free_running,
+        follow=args.follow,
     )
     if scenario_file is not None:
         from freesail.world.scenarios import guard_lines

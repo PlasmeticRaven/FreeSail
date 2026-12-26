@@ -30,7 +30,7 @@ and the log answers with one line per sail as the hands go to work, and one, mar
 * Morning watch (04:11)  Set the main topsail.
 ```
 
-`make all sail` (*crowd sail*, *crack on*) sets plain sail and then the royals, flying jib, staysails, gaff topsail and studding sails both sides, passing over anything the ship has not got or cannot yet set: the studding sails go up only on booms already rigged out (below). `shorten sail` (*take in sail*, *snug her down*) takes in the studding sails, royals, flying jib, topgallants and gaff topsail and puts one reef in the topsails. These three are lists of ordinary orders in `data/vocabulary.yaml`; anything they cannot do is reported in the same log line after "Not done:".
+`make all sail` (*crowd sail*, *crack on*) sets plain sail and then the royals, flying jib, staysails, gaff topsail and studding sails both sides, passing over anything the ship has not got or cannot yet set: the studding sails go up only on booms already rigged out (below). `shorten sail` (*take in sail*, *snug her down*) takes in the studding sails, royals, flying jib, topgallants and gaff topsail and puts one reef in the topsails. These three are lists of ordinary orders in `data/vocabulary.yaml`; anything they cannot do is reported in the same log line after "Not done:". When nothing of its own is left (no reef, no course, no light sail, no jib or storm canvas of the gale's), `shorten sail` (or *reduce sail*) takes in a whole lateen by its own order, brailing it up to its yard as `take in the mainsail` does: her main first, then her mizen. Her fore lateen is left while any sail stands abaft it, a jib or a storm staysail before it or not: she bears away under it, and with after sail alone she would come up and gather sternway. (So with any ship's fore topsail, or the jib when nothing else stands forward.) Her last sail is never taken in: the order leaves it on her and says so, naming `scud` in a gale and the order that takes it in. Hove to, she lies by them, and none is taken in; lying a-try, her fore lateen comes in and her mizen holds her head up. A ship whose plain sail is whole lateens with no reef band has nothing on that list from the first. A ship of three masts with whole lateens beside her square sail comes to it once her topsails are close-reefed. A ship with one mast forward of her mizen, as the tartane, is not reached by it.
 
 ## The order of setting
 
@@ -178,6 +178,7 @@ Studding sails extend a sail beyond its yardarms (a fore topmast studding sail e
 
 ```orders frigate plain-sail
 brace the yards square
+# rejected: set the fore topmast studdingsails
 rig out the studdingsails, both sides
 set the fore topmast studdingsails
 set the studdingsails, lee
@@ -187,15 +188,15 @@ take in the studdingsails
 rig in the studdingsails, both sides
 ```
 
-The refusal: a studding sail wants its side ("Which fore topmast studdingsail: the starboard, the larboard (the weather or the lee), or both sides?"). The test that runs this book finishes each order the moment it is given and does not look at the booms, so the refusal of a `set` before `rig out` is shown here in words rather than in the block; the console gives it.
+The refusals: a studding sail wants its boom out before it is set, as above, and it wants its side ("Which fore topmast studdingsail: the starboard, the larboard (the weather or the lee), or both sides?").
 
 A studding sail comes in made up and stowed, so `take in` is enough; there is no `furl` for it. `rig out` and `rig in` take the boom or the studding sail it carries; a boom cannot be rigged in with its sail set. With the yards braced up more than 45 degrees the lee boom will not go out past the lee rigging ("The fore topsail yard is braced too sharp for the boom to go out."), nor is a yard braced sharper with its lee boom out ("Rig in the studdingsail boom before bracing the fore topsail yard sharper."); the weather boom goes out, for the weather studding sails that Luce sets a point free. These two are the only rules: the rigging is a thing the physics cannot yet collide with.
 
 ```orders frigate plain-sail
 rig out the starboard fore topmast studdingsail boom
 rig in the starboard fore topmast studdingsail boom
-rig in the fore topmast studdingsails, both sides
 rig out the weather fore topmast studdingsail
+rig in the fore topmast studdingsails, both sides
 # rejected: rig out the lee fore topmast studdingsail
 # rejected: rig out the fore topsail
 ```
@@ -266,10 +267,14 @@ A sail blown out of its bolt-ropes gives nothing and cannot be set again: it mus
 unbend the fore royal
 bend the fore royal
 shift the main topsail
+unbend the mizzen royal
 bend a new mizzen royal
-bend the jib
+# rejected: bend the jib
+shift the jib
 unbend the spanker
 ```
+
+The refusal: "The jib is bent already (furled); to change it for a new one, shift it."
 
 ```
   Morning watch, 8 bells (04:00)  Order: shift the fore royal.
@@ -340,11 +345,12 @@ shift the spanker for the storm mizzen
 ```
 
 ```orders schooner
-bend the storm trysail
-bend the storm jib
+# rejected: bend the storm trysail
+shift the mainsail for the storm trysail
+shift the jib for the storm jib
 ```
 
-The refusal: "The fore storm staysail is unbent; there is no sail on the yard. Bend one first." Once bent, each is set and taken in like any staysail: `set the fore storm staysail`, `set the storm mizzen`, `haul down the mizzen storm staysail`.
+The refusals: "The fore storm staysail is unbent; there is no sail on the yard. Bend one first."; and on the schooner, whose storm sails go in the places of others, "The mainsail is bent in the storm trysail's place; unbend it first, or shift the mainsail for the storm trysail." Once bent, each is set and taken in like any staysail: `set the fore storm staysail`, `set the storm mizzen`, `haul down the mizzen storm staysail`.
 
 ```
   Morning watch (04:35)  Order: bend the fore storm staysail.
@@ -359,14 +365,17 @@ Luce's ship lies to in a gale "under close-reefed main topsail, fore storm stays
 
 "It is recommended to send down top-gallant masts in a heavy gale, when the vessel has much top-hamper, as it eases her considerably" (Luce 1884, ch. XXIX In a Gale). `send down the topgallant masts` clews up whatever is still drawing on them, sends the topgallant and royal yards down on deck with the sails furled on them, and unfids and lowers the masts; the spars sent down carry no strain and catch no wind, and nothing on them can be set until `sway up the topgallant masts` has them aloft and crossed again. It is work for all hands: the watch below is turned up, and the sail work the watch had in hand on the topgallant and royal masts is belayed until it is done (a royal is not set on a mast being struck); the rest of the work in hand goes on, and its hands join the send-down when they are free. In a 35-knot gale that is the difference between the royals carrying away and nothing going at all: ordered with `make all sail`, it takes the hands off the light sails before the royals are set, and when the work in hand is taken up again the royals are refused, their yards being on deck. `send down the topgallant yards` sends down the light yards alone and `cross the topgallant yards` crosses them again. One level lower, `strike the topmasts` lowers each topmast with its topsail yard on the cap, and `fid the topmasts` sways them up; a topmast is struck only with its topgallant mast already down and no sail set on it.
 
-```orders frigate plain-sail
+```orders frigate
 send down the topgallant yards
 cross the topgallant yards
+# rejected: strike the topmasts
 send down the topgallant masts
-sway up the topgallant masts
 strike the topmasts
 fid the topmasts
+sway up the topgallant masts
 ```
+
+The refusal: "Send down the topgallant masts first", with those that are still aloft. The sails on the topmasts and their stays come in first too.
 
 ```
   Morning watch, 8 bells (04:00)  Order: make all sail.
@@ -457,6 +466,7 @@ After rain the furled sails are loosed to hang in their gear and dry: "Loose sai
 
 ```orders frigate
 loose sails to dry
+# or
 loose the sails to dry
 ```
 

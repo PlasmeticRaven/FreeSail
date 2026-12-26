@@ -67,6 +67,7 @@ import yaml
 
 from freesail import units
 from freesail.core.events import Severity
+from freesail.core.slots import fill, slots
 from freesail.world.geo import (
     Position,
     bearing_and_distance,
@@ -478,6 +479,10 @@ SIZE_RANK: dict[str, int] = {
     "armed polacre": 2,
     "polacre of war": 2,
     "xebec": 2,
+    # her sub-types, one in her file and one in a file of its own, her hull's class (package 90,
+    # the xebec's builder; Design-Ship-Xebec.md §10)
+    "privateer xebec": 2,
+    "merchant xebec": 2,
     "corvette": 2,
     "three-decker": 5,
 }
@@ -719,6 +724,9 @@ class Intent:
     convoy: bool = False
     # package 72: a station that is a blockade of the port named (`blockade Brest`)
     blockade: str = ""
+    # carried fault 399: the voyage was over far off, and she was kept in the world for a station
+    # held in her (`ships.Vessel.end_her_voyage`); no more business is done by it
+    over: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return (
@@ -1572,8 +1580,10 @@ class Planner:
         take: the nearest headland (or island, or danger) to where the line meets the
         land is given an offing to seaward, and the two halves tried again, a few
         rounds at most; what cannot be cleared is left as it is, the master's warning
-        on the course shaped saying what it crosses. The offing and the berth are the
-        captain's at sea unless given (package 45c: the pilot's joining leg)."""
+        on the course shaped saying what it crosses. A search that comes back to a mark it
+        has tried ends there, by the fewest of its marks that serve (`_fewest_that_serve`).
+        The offing and the berth are the captain's at sea unless given (package 45c: the
+        pilot's joining leg)."""
         chart = getattr(self.world, "chart", None)
         if chart is None:
             return []
@@ -1612,8 +1622,40 @@ class Planner:
             mark = (plain_position(off), off)
             if marks and marks[-1][0] == mark[0]:
                 break  # the same headland again: no way round by this rule
+            if any(m[0] == mark[0] for m in marks):
+                # a mark tried before, and not the last: the search goes to and fro between
+                # headlands (carried fault 168). It ends here as at the same headland again,
+                # and she is not sailed to and fro with it
+                return self._fewest_that_serve(start, marks, end)
             marks.append(mark)
             a = off
+        return marks
+
+    def _fewest_that_serve(
+        self, start: Position, marks: list[tuple[str, Position]], end: Position
+    ) -> list[tuple[str, Position]]:
+        """Of the marks a search laid before it came back on itself, the fewest, from the
+        first, by which no leg crosses the land or a charted danger, the straight line to the
+        end last of all; the whole of them, each once, where none does (the guard and the
+        master's warning then say what the course crosses, as they always did)."""
+        chart = self.world.chart
+
+        def serves(run: list[tuple[str, Position]]) -> bool:
+            legs = [start, *(m[1] for m in run), end]
+            for a, b in zip(legs, legs[1:], strict=False):
+                # the land by the far guard's own reading (`ships.land_crossing`)
+                hit = chart.line_shore(
+                    a, b, units.CABLE, skip_start_m=units.CABLE, skip_end_m=units.CABLE
+                )
+                if hit is not None and hit[2]:
+                    return False
+                if any(crosses for _f, _off, crosses in chart.line_passes(a, b, units.CABLE)):
+                    return False
+            return True
+
+        for k in [*range(1, len(marks) + 1), 0]:
+            if serves(marks[:k]):
+                return marks[:k]
         return marks
 
     # -- the plan --------------------------------------------------------------------
@@ -3214,10 +3256,8 @@ class Captain(Judgement):
         for line in self.doctrine.book(state):
             if conn and 'standing order "the leg"' in line:
                 continue
-            try:
-                out.append(line.format_map(fills))
-            except (KeyError, IndexError, ValueError):
-                continue
+            if slots(line) <= set(fills):
+                out.append(fill(line, fills))
         return out
 
     def _pilot_has_conn(self) -> bool:
@@ -4509,8 +4549,10 @@ class Captain(Judgement):
             self._entry_stop = None
             self.give("come to an anchor", why=f"at {leg.words}")
             self._advance()
-            if self.intent is not None and self.intent.kind in ("passage", "home", "letter"):
-                # the voyage's end (package 40c): she is not sailed again on the tide
+            ends = self.intent is not None and self.intent.kind in ("passage", "home", "letter")
+            if ends and not self.stand_in:
+                # the voyage's end (package 40c): she is not sailed again on the tide. It is not
+                # for one standing in to end it (carried fault 381, `_in_port`)
                 self.intent.done = True
             return
         if leg.kind == "station":
@@ -4606,14 +4648,14 @@ class Captain(Judgement):
     def _berth_figures(self) -> BerthFigures | None:
         """Her figures for a berth (`regimes.figures_of_ship`), by which the planner reads
         whether the water where she lies is fit for her; None where she has no ship."""
-        from freesail.world.regimes import figures_of_ship
+        from freesail.world.regimes import FIGURES_UNREAD, figures_of_ship
 
         ship = getattr(self.world, "ship", None)
         if ship is None or getattr(ship, "hull", None) is None:
             return None
         try:
             return figures_of_ship(ship)
-        except (AttributeError, TypeError, ValueError):
+        except FIGURES_UNREAD:
             return None
 
     def _shape_leg(self, why: str = "") -> None:
@@ -4687,6 +4729,13 @@ class Captain(Judgement):
             return
         port = self._port_of(p.in_port)
         if port is None:
+            return
+        if self.stand_in:
+            # her captain's station is held, and he is paused, silent, or has lent the deck: the one
+            # standing in keeps her safe where she lies, and neither spends her purse, nor sells her
+            # hold, nor sails her from port, which nobody can give him back (carried fault 381: a
+            # captain paused at anchor had forty-two tons of copper ore bought within the second),
+            # nor ends her voyage, awake as asleep (`FarCaptain._in_port`)
             return
         if self.intent.kind in ("passage", "home", "letter") and port.id == self.intent.destination:
             # the voyage's end (package 40c): she is not sailed again on the tide

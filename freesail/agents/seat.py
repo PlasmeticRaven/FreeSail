@@ -51,8 +51,8 @@ from freesail.agents.agent import (
     make_bound,
     station_name,
 )
-from freesail.agents.harness import Harness
-from freesail.agents.journal import Journal, journal_of
+from freesail.agents.harness import Harness, _with_leave
+from freesail.agents.journal import Journal, holders_journal
 from freesail.core.events import Event, Severity
 from freesail.orders.errors import OrderError
 from freesail.world.knowledge import SEAT_ACTOR_SUFFIX
@@ -156,6 +156,18 @@ def seat_world(world: Any) -> Any:
     return world
 
 
+def set_seat(hull: Any, seat: Any) -> None:
+    """The player's seat on a hull, or none: on the hull and in her ship's `extra`."""
+    hull.player_seat = seat
+    extra = getattr(getattr(hull, "ship", None), "extra", None)
+    if not isinstance(extra, dict):
+        return
+    if seat is None:
+        extra.pop("player_seat", None)
+    else:
+        extra["player_seat"] = seat
+
+
 class PlayerSeat:
     """The player at a station with authority below the captain's. Quacks as a harness
     does where the game looks a station up (`agent`, `station`, `domain`, `journal`,
@@ -164,6 +176,7 @@ class PlayerSeat:
     _deck_was: Any = None  # the harness's field the borrowed methods write
 
     _home: tuple[str, Any] | None = None  # (the hull's id, his station) while he visits
+    no_post: bool = False  # a prize's captain's whose prize is gone (the harness's)
 
     def __init__(self, world: World, station: str = OFFICER, door: str = "console"):
         world = seat_world(world)
@@ -184,13 +197,10 @@ class PlayerSeat:
         self.agent = AgentState(self.station, session_kind=SESSION_PLAY)
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
-        self.journal: Journal = journal_of(world, name)  # the person's (package 45c)
+        self.journal: Journal = holders_journal(world, name)  # the person's (package 45c)
         self.model_name = "the player"
         self.door = str(door or "console")
-        world.player_seat = self  # type: ignore[attr-defined]
-        extra = getattr(world.ship, "extra", None)
-        if isinstance(extra, dict):
-            extra["player_seat"] = self
+        set_seat(world, self)
         self.note(f"Seated as {seat_words(name, self.door)}.", kind="agent.stationed")
 
     # -- the seat with its person (package 82, item 2) -----------------------------------
@@ -218,11 +228,8 @@ class PlayerSeat:
         self.station = station
         self.agent.station = station
         self._home = home
-        hull.player_seat = self
-        extra = getattr(getattr(hull, "ship", None), "extra", None)
-        if isinstance(extra, dict):
-            extra["player_seat"] = self
-        self.journal = journal_of(hull, station.name)
+        set_seat(hull, self)
+        self.journal = holders_journal(hull, station.name)
         name = hull_name(hull)
         where = f"a visitor aboard the {name}" if home else f"home in the {name}"
         self.note(f"Aboard the {name}, {where}: {station.title}.", kind="agent.stationed")
@@ -293,6 +300,7 @@ class PlayerSeat:
     allow = Harness.allow
     disallow = Harness.disallow
     allow_general = Harness.allow_general
+    told_no = Harness.told_no
     disallow_general = Harness.disallow_general
     grants = Harness.grants
     granted_words = Harness.granted_words
@@ -308,8 +316,11 @@ class PlayerSeat:
         speaker: dict[str, str] | None = None,
     ) -> str:
         """`tell the officer ...`: the words are the player's to read in the log; kept
-        with what he was told, as the reading says them. `speaker` (package 41) is
-        another station telling him."""
+        with what he was told, as the reading says them, and the captain's by themselves
+        besides, for they alone are leave to do a thing. `speaker` (package 41) is another
+        station telling him."""
+        from freesail.world import reports
+
         a = self.agent
         words = " ".join(str(words).split())
         if not words:
@@ -320,14 +331,16 @@ class PlayerSeat:
             )
         if speaker is not None:
             who = f"{speaker['words'][:1].upper()}{speaker['words'][1:]}"
+            change = reports.keep_captains_word(self.world.ship, a, words, speaker)
             a.told.append(f"{who}, {speaker['place']}: {words}")
             self.note(f"Told by {speaker['words']}: {words}", kind="agent.told")
-            return f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+            line = f"{who}, {speaker['place']}, to the {self.station.name}: {words}"
+            return _with_leave(line, change, self.station.name)
+        change = reports.keep_captains_word(self.world.ship, a, words)
         a.told.append(words)
         self.note(f"Told by {by or officer}: {words}", kind="agent.told")
-        if by:
-            return f"By {by}: {officer} to the {self.station.name}: {words}"
-        return f"The captain to the {self.station.name}: {words}"
+        head = f"By {by}: {officer}" if by else "The captain"
+        return _with_leave(f"{head} to the {self.station.name}: {words}", change, self.station.name)
 
     def put_question(
         self,
@@ -428,7 +441,7 @@ class PlayerSeat:
         a.question = None
         a.deck, a.deck_tick, a.deck_stamp = False, None, ""
         a.deck_lost, self._deck_was = "", None
-        a.grants, a.allowances = (), {}
+        a.end_leave()
         a.general, a.general_words = False, ""
         self.note(f"Stood down by {by}: {reason}.", kind="agent.stopped")
         extra = getattr(self.world.ship, "extra", None)
@@ -518,18 +531,17 @@ class PlayerSeat:
         if (
             not a.deck
             and self._wants_deck
-            and not tools.own_reckoning_order(self.world, text)
-            and not tools.conversation_order(self.world, text)
+            and not tools.off_watch_order(self.world, st.name, text)
             and not tools.reading_order(self.world, text)
         ):
-            # his own reckoning he keeps off watch as well (package 40b), and the deck's
-            # conversation wants no deck (package 41), nor does a reading, answered by his
-            # place as at the captain's prompt (package 98, the lead's addition (a)); a
+            # what any station does off watch, a model or he (`off_watch_order`), wants no
+            # deck, nor does a reading, answered by his place as at the captain's prompt
+            # (package 98, the lead's addition (a)); a
             # station with no deck at all
             # (the master's, the lookout's, a passenger's) is judged by its domain alone
             why = (
-                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}); an "
-                f"order waits for 'you have the deck'. {text!r} not carried out."
+                f"The {st.name} has not the deck ({a.deck_lost or 'the captain has it'}): "
+                f"{tools.no_deck_words(self.world, self, text)}. {text!r} not carried out."
             )
             return self._refused(text, why)
         text, why, _how = tools.judge(self.world, st.name, text, danger)

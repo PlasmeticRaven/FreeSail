@@ -123,7 +123,9 @@
       text.appendChild(station);
       text.appendChild(document.createTextNode(" " + e.text.slice(who[0].length)));
     } else {
-      text.textContent = e.text;
+      // a save that stands without its checkpoint is told to the player, and not in the
+      // ship's log, which the stations aboard read
+      text.textContent = e.text + (e.data && e.data.alone ? " " + e.data.alone : "");
     }
     div.appendChild(mark);
     div.appendChild(stamp);

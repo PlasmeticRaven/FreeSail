@@ -173,7 +173,7 @@ def far_minute(brain: Any, p: Any) -> None:
         other = S.vessel_locker(body) if sid != "the ship" else getattr(body, "signals", None)
         if other is None or not other.flying:
             continue
-        hoists = other.flying_now(tick)
+        hoists = S.flying_to_read(body, other, tick)
         if not hoists:
             continue
         if light == "day" and int(s.get("made_out") or 0) < 1:
@@ -224,7 +224,7 @@ def _hear_fog_guns(brain: Any, locker: S.Locker, books: S.Books, tick: int, hear
         other = getattr(o, "signals", None)
         if other is None or not other.flying:
             continue
-        hoists = [h for h in other.flying_now(tick) if h.book == "fog"]
+        hoists = [h for h in S.flying_to_read(o, other, tick) if h.book == "fog"]
         if not hoists:
             continue
         _, distance = bearing_and_distance(vessel.position, o.position)
@@ -277,12 +277,13 @@ def _handle_log(cap: Any, locker: S.Locker, tick: int, near: bool) -> None:
             continue  # judged with the challenges below
         if kind != "signal.read":
             continue  # seen and not read: nothing to answer with
+        if h.to not in (None, own):
+            continue  # made to another by her pennants: hers to answer and to obey, and no other's
         # a signal of the book read: answered with the pendant, and obeyed when he commands us
         if h.key not in locker.answered:
             _answer(cap, locker, books, sender, tick, near)  # the order marks it answered
             locker.answered.add(h.key)
-        commanded = S.commanded_by(_body_or_world(cap), sender) or (h.to == own)
-        if commanded:
+        if h.to == own or S.commanded_by(_body_or_world(cap), sender):
             if h.in_succession:
                 locker.challenges.setdefault("__succession__", {})
                 pending = locker.challenges["__succession__"]
@@ -614,14 +615,15 @@ def _challenge_strangers(cap: Any, locker: S.Locker, p: Any, tick: int, near: bo
             continue
         locker.challenges[sid] = {"tick": tick, "verdict": None}
         if near:
-            name = getattr(body, "name", "") if body is not None else ""
+            # his order names no ship: the deck has not had her name, and the log has every order
+            # as it is given (package 135). Which stranger he means goes by hand
+            locker.in_hand = sid
             try:
-                cap.give(
-                    f"show the private signal to {name}" if name else "show the private signal",
-                    why="a strange sail within signal distance",
-                )
+                cap.give("show the private signal", why="a strange sail within signal distance")
             except Exception:  # noqa: BLE001
                 locker.challenges.pop(sid, None)
+            finally:
+                locker.in_hand = ""
             return  # one challenge a minute: the halyards are one set
         S.make_private(locker, books, table, light, own, tick, reply=False, to=sid)
         _story(
@@ -969,15 +971,12 @@ def _answers_by_table(body: Any) -> bool:
     station seated at her captain's or the player at her helm, by the marks the harness writes on
     her captain (`seated`, `station_paused`; the lead's word of 10 December: the world reads the
     marks, and imports nothing of the agents' for this): her captain's seat held and not paused,
-    or the followed hull (the player's) with no rules captain commanding her, is not the table."""
+    or the player's ship with no rules captain commanding her, is not the table. The rule is
+    `hail.model_holds_her`'s, which every hail reads."""
+    from freesail.world.hail import model_holds_her
+
     crew = getattr(body, "crew", None)
-    if crew is None:
-        return True
-    cap = getattr(crew, "captain", None)
-    if cap is not None and getattr(cap, "seated", False):
-        return bool(getattr(cap, "station_paused", False))
-    players = getattr(crew, "parent", None) is None
-    return not (players and (cap is None or not getattr(cap, "commands", True)))
+    return crew is None or not model_holds_her(crew)
 
 
 def _her_captain(body: Any) -> Any:
@@ -1104,7 +1103,11 @@ def _hail_near(cap: Any, body: Any, tick: int) -> bool:
         f"Hailed {who} by the trumpet: '{said}'.",
         data={"id": body.id, "words": said, "questions": H.questions_in(said), "doubt": True},
     )
-    return H.deliver(world, body, said, tick, doubt=True) is not None
+    from freesail.agents.director import hail_passed
+
+    answer = H.deliver(world, body, said, tick, doubt=True)
+    hail_passed(world, body, said, answer)
+    return answer is not None
 
 
 def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
@@ -1219,20 +1222,47 @@ def _one_company(cap: Any, own: str, sid: str, body: Any) -> bool:
     return one_company(_root_world(cap), getattr(cap, "world", None), own, sid, body)
 
 
+# How far a ship's orders are followed up from ship to ship (`_orders_up`): no fleet is so deep.
+ORDERS_DEEP = 12
+
+
+def _orders_up(root: Any, deck: Any, own: str, sid: str, body: Any = None) -> set[str]:
+    """A ship and those her orders come from, followed up from ship to ship: her commander, the
+    ship he is under, and so on. A ring of orders (one under another who is under her, or a ship
+    under herself) ends where it began. `body`: hers, where the caller has it. Where a ship's own
+    body says nothing, her world does (`deck`, the ship `own`'s; `root`, the followed ship's)."""
+    sea = getattr(root, "vessels", None)
+    first = sid
+
+    def boss(ship: str) -> str:
+        at = body if ship == first else None
+        if at is None and sea is not None and hasattr(sea, "get"):
+            at = sea.get(ship)
+        said = str(getattr(at, "under_orders_of", "") or "")
+        if not said and ship == own:
+            said = str(getattr(deck, "under_orders_of", "") or "")
+        if not said and ship == S.own_id(root):
+            said = str(getattr(root, "under_orders_of", "") or "")
+        return said
+
+    up = {sid}
+    for _ in range(ORDERS_DEEP):
+        sid = boss(sid)
+        if not sid or sid in up:
+            break
+        up.add(sid)
+    return up
+
+
 def one_company(root: Any, deck: Any, own: str, sid: str, body: Any) -> bool:
     """`_one_company` read from a deck (`deck`, the world of the ship `own`; `root`, the sea's
     world): the lookout's too, who says nothing of a consort standing towards us (package 136,
-    `lookout.Lookout._making_ready`)."""
-    sea = getattr(root, "vessels", None)
-    mine = sea.get(own) if sea is not None and hasattr(sea, "get") else None
-
-    def boss(v: Any) -> str:
-        return str(getattr(v, "under_orders_of", "") or "") if v is not None else ""
-
-    hers, my = boss(body), boss(mine)
-    if not my:
-        my = boss(deck)
-    if hers == own or (my and my == sid) or (hers and hers == my):
+    `lookout.Lookout._making_ready`), and the first hail's. **Two ships are of one company where
+    the orders of each, followed up from ship to ship, come to the same ship, or where the
+    following of one comes to the other** (the lead's ruling, nudge 571: an escort's merchant and
+    the commodore the escort is under); or where they are of one squadron or convoy. By orders and
+    by the set only, never by nation, station or flag."""
+    if _orders_up(root, deck, own, own) & _orders_up(root, deck, own, sid, body):
         return True
     sets = getattr(root, "squadrons", None)
     if sets is not None and hasattr(sets, "of"):
