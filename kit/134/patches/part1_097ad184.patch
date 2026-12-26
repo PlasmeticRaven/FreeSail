@@ -1,0 +1,1242 @@
+From 097ad184dfcc63fd302f9ab07c64db7c2cfd1778 Mon Sep 17 00:00:00 2001
+From: Claude
+Date: Sat, 26 Dec 2026 03:30:34 +0000
+Subject: [PATCH] Carried fault 344, part (i) of 287: a port's channel is
+ sailed by its marks
+
+A captain at his berth had "passed" every mark within two miles before the
+anchor was up, and shaped his course for the first one beyond; where the
+channel bends, that course goes over the land. A port's file may now say how
+near the marks of its channel are passed (`track_notes`: `reached_nm` for the
+track, `reached_at` for one mark), from a tenth of a mile to a half.
+
+The way to sea begins at the first mark still before her
+(`Planner.joining_the_track`, `Planner.fair_to`): the same asking as the prize
+let go off a port makes. She is not turned back for a mark behind her. The
+berth is no mark of the way to sea, which mends carried fault 349: at Torbay
+and Weymouth a captain weighed and let go again where he lay.
+
+A figure that is no number, that falls on no mark of a channel, or that no
+captain could sail by is refused by its file, its track and its mark.
+
+No port's file carries a figure yet. Report:
+docs/design/Report-CarriedFault344.md.
+
+---
+ docs/design/Report-CarriedFault344.md | 139 ++++++++++
+ freesail/world/brains.py              |   5 +-
+ freesail/world/captains.py            | 167 ++++++++++--
+ freesail/world/ports.py               | 148 ++++++++++-
+ tests/conftest.py                     |  19 ++
+ tests/test_captains.py                | 370 ++++++++++++++++++++++++++
+ tests/test_ports.py                   | 127 +++++++++
+ 7 files changed, 940 insertions(+), 35 deletions(-)
+ create mode 100644 docs/design/Report-CarriedFault344.md
+
+diff --git a/docs/design/Report-CarriedFault344.md b/docs/design/Report-CarriedFault344.md
+new file mode 100644
+index 000000000..94c5c18ef
+--- /dev/null
++++ b/docs/design/Report-CarriedFault344.md
+@@ -0,0 +1,139 @@
++# Carried fault 344: the marks of a port's channel, and how near they are passed
++
++For the lead, by package 134's builder. The code is one commit, 62ccd1fd, on `claude/pkg-134-track`; part (i) of 287 and the whole of 344's engine. No port's file carries the new key yet, so nothing shipped moves by it.
++
++## In brief
++
++- **The field.** `track_notes`, by the track's name, takes `reached_nm`: sea miles, over 0 and to 0.5, for `in` and `to_sea` only. For Falmouth:
++
++  ```yaml
++  track_notes:
++    in: {reached_nm: 0.2}
++    to_sea: {reached_nm: 0.2}
++  ```
++
++- **Falmouth, going out:** of 13 winds a schooner takes the ground in 7 today, and in 4 with the mark and 0.2. In two of the 4 she is beating out, which is part (ii), the boards; in the other two she strikes within eight minutes of weighing, exactly as today.
++- **Your 13 ports whose line crosses the land:** a figure cures the line at 10. Maddalena's does not cross by my measure. Two want more: Morlaix and St Malo.
++- **A cured line is not yet a safe way out.** Sailed with a fair wind, 12 of 35 ports are mended, and 17 strike both ways. At 11 of those 17 the berth itself lies within 60 m of too little water. That is a matter for the chart, not for this field.
++- **Two ports are made worse by a figure as sailed:** Morlaix and Maddalena. One more, Hyères, by its line. They should go without it for now.
++
++## What was wrong
++
++Every mark of `to_sea` counted as reached within two miles, but for the outer road at 0.6. A captain at his berth had therefore "passed" every mark within two miles of him before the anchor was up, and shaped his course for the first one beyond. Where the channel bends, that course goes over the land.
++
++## What the field does
++
++| | Without `reached_nm` | With it |
++|---|---|---|
++| Coming in (`in`) | marks short of the anchorage reached at 0.4 mile | reached at the figure |
++| Going out (`to_sea`), marks short of the outer road | reached at 2 miles | steered for in turn, each passed within the figure or abeam |
++| Where the track has no outer road, or begins at it | the same 2 miles | the marks short of the last (her mark at sea), the same way |
++| The last mark, and all beyond the outer road | 2 miles | 2 miles |
++
++Three things came of sailing it:
++
++1. **She is not given a course for the mark while she is getting under way.** The pilot's cast and course out stand until she has way on her. A course given in the first minute broke into her casting, and put her ashore in a north wind.
++2. **She is laid again when the mark bears a point off her line.** In a mile of water, the hour between one laying and the next is too long.
++3. **Past the last mark she stands on until the line to the outer road is clear** of any charted danger. At Falmouth the road's line from the mark crosses the Black Rock.
++
++A file with a figure out of its bounds, or on another track, is refused by name when it is read.
++
++## The count, by geometry
++
++I laid each port's way out as straight lines from the berth, turning at each mark as the captain does. There are 127 ports, and 96 have a way out in their files.
++
++| | Ports |
++|---|---|
++| A mark other than the berth is passed over today | 30 |
++| The first mark is the anchorage itself | 12, of which 7 are not among the 30 |
++| Either | 37 (the chart session counts 41; I have not found the four between us) |
++| The line crosses the land today | 25 |
++| Of these, cured by a figure | 22 |
++| Not cured by any | Genoa, Morlaix, Setubal |
++
++The largest figure that keeps each line off the land:
++
++| Figure | Ports |
++|---|---|
++| 0.5 | Alfaques, Arrecife, Bougie, Brest, Cabras, Paimboeuf, Port Mahon, Rochefort, San Sebastián de la Gomera, Trapani |
++| 0.4 | Las Palmas, St Mary's |
++| 0.3 | Oporto, St Peter Port |
++| 0.2 | Lisbon |
++| 0.15 | Mgarr |
++| 0.1 | Civita Vecchia, Santander |
++| 0.05 | Dartmouth, Ferrol, Palma, Poole |
++
++**Which 37.** The 30: Augusta, Bougie, Brest, Cabras, Civita Vecchia, Dartmouth, Havre, Lampedusa, Las Palmas, Lisbon, Maddalena, Marsa Scirocco, Messina, Morlaix, Oporto, Orotava, Palermo, Palma, Poole, Port Mahon, Porto Palo, Rochefort, San Sebastián de la Gomera, Santa Cruz de Tenerife, Santander, St Malo, St Mary's, St Peter Port, Syracuse, Toulon. The other seven, whose first mark is the berth: Favignana, Portsmouth, San Fiorenzo, St Helier, Torbay, Trapani, Weymouth.
++
++**Your 13:** Bougie, Civita Vecchia, Dartmouth, Oporto, Palma, Poole, Port Mahon, Rochefort, Santander and St Mary's are cured by the figures above. Maddalena's line does not cross the land by my measure, today or with any figure. **Morlaix** is not cured by any figure. **St Malo's** own track crosses the land, as do Genoa's and Messina's: no figure helps a track that does.
++
++**Where a figure is enough to keep every mark:** at 0.05, only Brest and St Malo still pass one over.
++
++## As sailed
++
++A schooner at each port's berth, bound out, the wind fair for the pilot's course at 12 knots, seed 7. One wind and one seed only, so this shows what can go wrong and proves nothing safe.
++
++| | Ports |
++|---|---|
++| **Aground today, clear with a figure** (8) | Cabras, Havre, Mgarr, Rochefort, St Mary's, St Peter Port, San Fiorenzo, Syracuse |
++| **Anchors again today, out with a figure** (4) | Portsmouth, St Malo, Torbay, Trapani |
++| No difference, and no grounding (4) | Paimboeuf, St Helier, San Sebastián, Weymouth |
++| **Aground both ways** (17) | Alfaques, Arrecife, Bougie, Brest, Civita Vecchia, Dartmouth, Ferrol, Lampedusa, Las Palmas, Lisbon, Oporto, Palermo, Palma, Poole, Port Mahon, Santander, Setubal |
++| **Worse with a figure** (2) | Maddalena (0.2), Morlaix (0.05) |
++
++**Why the 17 still strike.** At Arrecife, Bougie, Lisbon and Palermo she is aground within five minutes of the start, before she has weighed. Seven more (Civita Vecchia, Dartmouth, Lampedusa, Oporto, Palma, Poole, Santander) are also in the list below. They strike within eight minutes of weighing, before she is under way or in the first minute or so after, still on the pilot's course. The other six strike farther on: Alfaques, Brest (on the Mingan), Ferrol, Las Palmas, Port Mahon and Setubal.
++
++**A finding for the chart session (carried fault 352): berths without room to swing.** At 26 ports the anchorage's own mark has less than 3.6 m at the datum at it or within 60 m of it. The schooner draws 3.4 m, and at anchor she swings through more than 60 m:
++
++> Arrecife, Bougie, Boulogne, Cabras, Ceuta, Civita Vecchia, Dartmouth, Djidjelli, Genoa, Lampedusa, Havre, Lipari, Lisbon, Marsa Scirocco, Milazzo, Oporto, Paimboeuf, Palermo, Palma, Poole, Rosas, Santa Cruz de la Palma, Santander, Scilla, Ustica, Villefranche.
++
++At Bougie there are 13 m at the mark and none 15 m from it. At a tide port the tide helps; in the Mediterranean nothing does.
++
++## Falmouth
++
++The schooner from Carrick Road, 14 knots, seed 7, bound for Brest, the pilot's course out 158. The mark is the one of your ruling, 50.1424 N 5.0250 W.
++
++| Wind | Today | Mark and 0.2 |
++|---|---|---|
++| N, NW, NNW, W, E | clear | clear |
++| NNE, NE, ENE, WNW | **aground** | clear |
++| ESE | **aground** (4,270 s) | **aground**, beating (5,920 s) |
++| S, SW | **aground**, 8 minutes after weighing | the same, to the tick |
++| SE | clear, beating | **aground**, beating (7,340 s) |
++
++- **SE is worse than today.** It is the one wind of 13 where the mark costs her something.
++- **The mark without the figure is worse than no mark.** Going out she counts it reached at once and shapes for the outer road, over the Black Rock. I told you on 24 December at 22:30 that the mark alone does nothing going out; I put that right at 22:49. So the mark and `reached_nm` must go into the file in one commit.
++- **Coming in, from the outer road with the wind W:** today she strikes the Black Rock. With the mark alone she turns 0.24 mile from it and goes clear of the rock by 0.26 mile. With 0.2 she turns at 0.13, and goes clear by 0.31.
++- **Coming in with the pilot aboard:** today she comes within 0.03 mile of the rock and is in distress; with the mark she goes clear of it by 0.28.
++
++**Still to be sailed, once the mark is in the file:** the 11 seeds of `dispatches-falmouth` and seed 7 of `smack-falmouth`, old beside new, and the pilot with the conn going out. By your ruling the code does not wait for them: they belong to the commit that puts the mark in.
++
++**Pins the chart's commit will move:** the first legs of the plan in `tests/test_captains.py`, and the pilot's words "by 2 marks to Carrick Road" in `tests/test_ports.py`.
++
++## The two small things you asked
++
++**The course out rounded to a whole point.** It is a line, in each of three places: twice in `captains.py`, once in `dealings.py`. The order takes quarter points and degrees. 75 of 124 ports have a course more than 2 degrees from a whole point, the most 5.0. It would move every captain's weighing at those ports, so it should be a commit of its own with the 49 days beside it. Falmouth loses nothing by waiting: 158 is SSE to half a degree.
++
++**347, who reads a port's tide words.** The pilot, when he comes aboard and when he is asked for the channel; and the master, when she weighs. Both have a place to say it today. I would put it after the pilot's nearer berth, as its own commit.
++
++## Found on the way, not mended
++
++1. **At 12 ports a captain who weighs may come to an anchor again at once,** because the first mark of his way to sea is the anchorage he lies in: Favignana, Havre, Lampedusa, Palermo, Portsmouth, St Helier, St Malo, San Fiorenzo, Syracuse, Torbay, Trapani, Weymouth. I saw it at Portsmouth, Torbay, Trapani, Weymouth, St Malo and Favignana. A figure cures it where a file has one. The general cure is a line in `_port_track` which leaves the berth out of the way to sea. It is now carried fault 349, and waits for your word.
++2. **A captain given an errand while he is still coming to an anchor never tries it again** (carried fault 350).
++3. **A captain gives the pilot the conn while hove to for him** (carried fault 351). The pilot's course is refused, he gives her up, and she lies there drifting.
++4. **A captain does nothing with the master's "the line crosses the Black Rock".** He holds the course. This is carried fault 287's own first line.
++5. **At St Helier the standing orders for pilot water are refused:** they ask for "the offing of morlaix bay", which the chart does not know as a place.
++
++## Checks
++
++The code was built on 62ccd1fd, whose parent is the trunk at 4c87ac4f. The trunk has been taken in since: it had moved no file that a captain sails by, but the charts' data, one file of the viewer's coast, the charts' tool and tests.
++
++- **Lint** and format clean.
++- **The six tests it adds** pass: four in `tests/test_captains.py`, one of them over two cases, and one over a port's file in `tests/test_ports.py`.
++- **Each part of the code was taken out in turn,** ten in all, and each time a test failed.
++- **The tests of the captains and of the ports,** `tests/test_captains.py` and `tests/test_ports.py` whole, the slow ones among them, on ec09232e, the trunk taken in: 121, all pass.
++- **The slow tests** of the captains, their rules and trials, the lee ports and the ports: 26, all pass, on f7184819, which is the code with one page above it.
++- **The push check** was green on the code, 62ccd1fd, before the trunk was taken in: all three shards. The naming says how it stands on the hash that is named.
++- **Two shipped days** beside the trunk, `dispatches-falmouth` and `smack-falmouth`, a day each: every ship's day the same, as it should be, since no port's file has the key.
++
++**Not run:** the other 47 of the 49 days, and the whole suite. No port's file has the key, so nothing in them can meet the new code but its first question, whether the file has a figure.
+diff --git a/freesail/world/brains.py b/freesail/world/brains.py
+index 2d29a64e5..0a3559924 100644
+--- a/freesail/world/brains.py
++++ b/freesail/world/brains.py
+@@ -620,9 +620,10 @@ class FarCaptain(Judgement):
+         planner, here, his = Planner(self.world), self.vessel.position, list(self._marks_he_had)
+         if his and not land_crossing(self.world, here, [("to", his[0].position)]):
+             legs = his
+-        legs = planner.joining_the_track(here, legs)
++        hers = self._berth_figures()
++        legs = planner.joining_the_track(here, legs, hers.draught_m if hers is not None else 0.0)
+         if let_go == PRIZE:
+-            legs = planner.no_farther_than_the_road(legs, self._berth_figures())
++            legs = planner.no_farther_than_the_road(legs, hers)
+         road = [("anchor", leg.port) for leg in legs[-1:] if leg.kind == "road"]
+         return _plan_of_legs(legs) + road
+ 
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 4c6fb4970..7428e5270 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -1323,9 +1323,9 @@ def _is_kings_ship(world: Any) -> bool:
+ class Leg:
+     """One leg of the plan: a mark to shape a course for, in the words the order takes
+     (a feature of the chart by its name, or a position pricked on it), its position, its
+-    kind (`to` a mark at sea, `road` a port's outer road where the tide is waited for,
+-    `anchorage` the port's anchorage where she comes to) and how near by account counts
+-    as reached."""
++    kind (`to` a mark at sea, `channel` a mark of a port's channel on the way out, `road` a
++    port's outer road where the tide is waited for, `anchorage` the port's anchorage where
++    she comes to) and how near by account counts as reached."""
+ 
+     words: str
+     position: Position
+@@ -1506,9 +1506,14 @@ class Planner:
+         cables, never shaped for from the anchorage: the merchant book's "clear of the
+         road"); arriving (`from_sea`), the outer road is where the tide is waited for
+         (`road`); the inner track (`in`) ends at the anchorage (`anchorage`), its marks
+-        reached within four cables or passed."""
++        reached within four cables or passed. Where the port's file says how near the marks
++        of its channel are to be passed (`Port.channel`; carried faults 287 and 344), those
++        are reached at that, and going out they are the channel's (`channel`). Without it a
++        mark on the way out counts as reached within two miles, so that one near her berth
++        is passed before she has moved."""
+         tracks = getattr(port, "tracks", None) or {}
+         out: list[Leg] = []
++        marks: list[tuple[str, str, Position | None]] = []
+         for words in tracks.get(which) or []:
+             m = _mark(self.world, str(words))
+             if m is None:
+@@ -1522,7 +1527,13 @@ class Planner:
+                 kind, reached = "anchorage", 0.5
+             elif which == "in":
+                 reached = 0.4
++            marks.append((" ".join(said.split()), m[0], m[1]))
+             out.append(Leg(m[0], m[1], kind, reached, port=port.id))
++        if (getattr(port, "track_notes", None) or {}).get(which):
++            for i, near in port.channel(which, marks).items():
++                out[i].reached_nm = near
++                if which == "to_sea":
++                    out[i].kind = "channel"
+         return out
+ 
+     # -- the sea route -----------------------------------------------------------------
+@@ -1557,38 +1568,76 @@ class Planner:
+                 return False
+         return True
+ 
+-    def joining_the_track(self, start: Position, legs: list[Leg]) -> list[Leg]:
+-        """The plan of a ship let go from her set within a port's approach (carried fault 221),
+-        taken up at the farthest mark in of the port's own track that she can join: one she is
+-        nearer than the mark before it is, by a line clear by a mile of the shore and the
+-        dangers (`DANGER_BERTH_NM`), but for the first mile and the last, her own water and the
+-        mark's; and that crosses no land in those either. Where a point of land alone bars her
+-        from one, she is under it, and no line of hers is clear by a mile: the next mark out
+-        serves if the line to it crosses neither land nor danger. Laid whole, the prize five
+-        miles off Falmouth went ten miles back for the first mark of its track. The plan as it
+-        was where she is outside the track, or no line is clear. OLD (96c23cc1): nothing was
+-        asked of a line under two miles, and a ship off Rame Head was sent to Cawsand Bay over
+-        Penlee Point."""
++    def joining_the_track(
++        self, start: Position, legs: list[Leg], draught_m: float = 0.0
++    ) -> list[Leg]:
++        """A port's own track taken up where she is, and not at a mark behind her: at the
++        farthest mark of it she can stand straight for (`fair_to`), by a line that crosses no
++        land in her own water or the mark's either. One asking for the way in and the way out.
++
++        Where a point of land alone bars her from a mark, she is under it, and no line of hers is
++        clear by a mile: the next mark out serves if the line to it crosses neither land nor
++        danger and has the water. OLD (96c23cc1): nothing was asked of a line under two miles,
++        and a ship off Rame Head was sent to Cawsand Bay over Penlee Point.
++
++        In (carried fault 221; a ship let go from her set within a port's approach): only for
++        a mark she is nearer than the mark before it is, since a ship still outside the track
++        comes in by its marks. Laid whole, the prize five miles off Falmouth went ten miles
++        back for the first mark of its track. Out (carried fault 344; by the marks of a
++        port's channel): from the berth, from the road or from half a mile past a mark, and
++        it is the water that says whether a mark may be passed over, not how far she must
++        turn at it: at Toulon and at Maddalena she turns through more than a right angle at
++        a mark she cannot do without. The plan as it was where no line is clear."""
+         from freesail.world.ships import land_crossing
+ 
+-        berth, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
++        out = any(leg.kind == "channel" for leg in legs)
+         road = next((i for i, leg in enumerate(legs) if leg.kind == "road"), 0)
+         barred = False
+-        for i in range(road, 0, -1):
++        for i in range(len(legs) - 1 if out else road, 0, -1):
+             mark, before = legs[i], legs[i - 1]
+             if not (mark.port and before.port):
+                 break
+             off = bearing_and_distance(start, mark.position)[1]
+-            if off >= bearing_and_distance(before.position, mark.position)[1]:
++            if not out and off >= bearing_and_distance(before.position, mark.position)[1]:
+                 continue
+-            if self.clear(start, mark.position, berth, berth, own):
++            if self.fair_to(start, mark, draught_m):
+                 if not land_crossing(self.world, start, [("to", mark.position)]):
+                     return legs[i:]
+                 barred = True
+-            elif barred and self.clear(start, mark.position, 0.0, 0.0):
++            elif (
++                barred
++                and self.clear(start, mark.position, 0.0, 0.0)
++                and self._water_to(start, mark, draught_m)
++            ):
+                 return legs[i:]
+         return legs
+ 
++    def fair_to(self, start: Position, leg: Leg, draught_m: float = 0.0) -> bool:
++        """Whether she may stand straight for a port's mark from where she is, by the chart:
++        the line clear of the shore and the dangers by a cable for a mark of its channel and
++        for its outer road going out, by a mile for any other, but for the last mile, the
++        mark's own water (`DANGER_BERTH_NM`); and with a fathom under her all along it at the
++        lowest tide, or no less water than she lies in. The list of dangers alone has not
++        the foot of the Great Tower at Toulon, a metre and a half at the lowest tide."""
++        if leg.kind in ("channel", "out"):
++            near, own = units.CABLE / units.NAUTICAL_MILE, units.CABLE
++        else:
++            near, own = DANGER_BERTH_NM, DANGER_BERTH_NM * units.NAUTICAL_MILE
++        return self.clear(start, leg.position, near, near, own) and self._water_to(
++            start, leg, draught_m
++        )
++
++    def _water_to(self, start: Position, leg: Leg, draught_m: float) -> bool:
++        """A fathom under her all along the line to a mark at the lowest tide, or no less water
++        than she lies in; True where her draught is not told, or there is no chart."""
++        chart = getattr(self.world, "chart", None)
++        if chart is None or draught_m <= 0.0:
++            return True
++        least, here = (chart.least_depth_along(start, to) for to in (leg.position, start))
++        wants = draught_m + units.FATHOM
++        # to the centimetre: the line and the place are read by their own arithmetic
++        return least is None or least[0] + 0.01 >= (wants if here is None else min(wants, here[0]))
++
+     def no_farther_than_the_road(
+         self, legs: list[Leg], figures: BerthFigures | None = None
+     ) -> list[Leg]:
+@@ -1780,7 +1829,7 @@ class Planner:
+         self.found_arrived = False
+         port_from = self._port(departing) if departing else None
+         if port_from is not None:
+-            legs += self._port_track(port_from, "to_sea")
++            legs += self._out_of(port_from, start, figures)
+         if intent.kind in ("station", "fish"):
+             place = self._place(intent.destination)
+             if place is not None:
+@@ -1836,6 +1885,22 @@ class Planner:
+             )
+         return legs
+ 
++    def _out_of(self, port: Any, start: Position, figures: BerthFigures | None) -> list[Leg]:
++        """The legs of a port's way to sea for a ship that weighs in it. The berth, where the
++        track begins at it, is where she lay and no mark to steer for: taken for one she
++        anchored at it again (carried fault 349). By the marks of a channel she takes the
++        track up where she is (`joining_the_track`)."""
++        legs = self._port_track(port, "to_sea")
++        channel, first = any(leg.kind == "channel" for leg in legs), legs[0] if legs else None
++        if len(legs) > 1 and (
++            first.kind == "anchorage"
++            or (channel and port.is_the_berth("", first.words, first.position))
++        ):
++            legs = legs[1:]
++        if channel:
++            legs = self.joining_the_track(start, legs, figures.draught_m if figures else 0.0)
++        return legs
++
+     def _anchorage_leg(self, port: Any) -> Leg:
+         """The arrival's anchorage leg, as the port's inner track gives it (`_port_track`:
+         reached within half a mile), or as the plan appends it where the track has none."""
+@@ -4612,13 +4677,50 @@ class Captain(Judgement):
+                 # hove to for the pilot, and he is aboard: nobody else fills her away here
+                 self._fills_away(f"the pilot aboard, to stand on for {leg.words}")
+                 return
++        if "ship.under_way" in kinds and leg.kind == "channel":
++            self._shape_leg()
++            return
+         if "lookout.land_ahead" in kinds and leg.kind != "out":
+             self._shape_leg(why="land ahead")
+             return
++        if self._business.get("stands_on"):
++            if not self._foul_for(leg):
++                self._shape_leg()
++            return
++        if self._off_the_channel(p, leg):
++            self._shape_leg(why="the mark bears off the line she was laid on")
++            return
+         relay = self._stream_changed(p, events, leg)
+         if relay:
+             self._shape_leg(why=relay)
+ 
++    def _foul_for(self, leg: Leg, start: Position | None = None) -> bool:
++        """Whether the line to the leg's mark, from where she is by the account or from the
++        place given, passes a charted danger within a cable of its foul ground."""
++        chart, nav = (getattr(self.world, k, None) for k in ("chart", "navigation"))
++        here = start or (nav.account_now() if nav is not None else None)
++        if chart is None or here is None:
++            return False
++        return bool(chart.line_passes(here, leg.position, units.CABLE))
++
++    def _off_the_channel(self, p: Perception, leg: Leg) -> bool:
++        """On her way out by the marks of a port's channel (carried fault 344): whether the
++        mark bears, by the account, a point or more from the line she was laid on for it. In
++        a mile of water the hour of the book's "the leg" is too long to hold a course that a
++        pilot's marks, a fix or half an hour lying aback has put out."""
++        laid = self._business.get("laid")
++        if leg.kind != "channel" or not isinstance(laid, dict) or laid.get("line_deg") is None:
++            return False
++        if p.manoeuvre not in ("none", "") or p.tick - int(laid.get("tick", p.tick)) < 60:
++            return False
++        nav = getattr(self.world, "navigation", None)
++        here = nav.account_now() if nav is not None else None
++        if here is None:
++            return False
++        bearing, _ = bearing_and_distance(here, leg.position)
++        off = abs(units.wrap_pi(math.radians(bearing - float(laid["line_deg"]))))
++        return off >= units.POINT
++
+     def _ease_in(self, leg: Leg, dist_nm: float, p: Perception) -> None:
+         """A prize let go, on her last leg to the port's road with a few hands (carried fault
+         221; `Planner.no_farther_than_the_road`): a league off, by the account, he takes in her
+@@ -4797,7 +4899,9 @@ class Captain(Judgement):
+         the leg's own direction, from the mark before it."""
+         if leg.kind == "via":
+             pass  # a mark sailed by (package 45) is left on its hand, however far off
+-        elif leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0:
++        elif leg.kind != "channel" and (
++            leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0
++        ):
+             return False
+         nav = getattr(self.world, "navigation", None)
+         here = nav.account_now() if nav is not None else None
+@@ -5116,6 +5220,11 @@ class Captain(Judgement):
+             )
+         self._advance()
+         if self.leg_i < len(self.legs):
++            after = self.legs[self.leg_i]
++            if leg.kind == "channel" and self._foul_for(after):
++                if not self._foul_for(after, leg.position):  # the track's own line is clear
++                    self._business["stands_on"] = True  # till hers is
++                    return
+             self._shape_leg()
+         else:
+             what = self.intent.words if self.intent else "nothing more"
+@@ -5182,7 +5291,8 @@ class Captain(Judgement):
+             )
+             self.legs = []
+         if self._business.get("from_company"):
+-            self.legs = planner.joining_the_track(start, self.legs)
++            draught = figures.draught_m if figures is not None else 0.0
++            self.legs = planner.joining_the_track(start, self.legs, draught)
+             if self._business["from_company"] == PRIZE:
+                 self.legs = planner.no_farther_than_the_road(self.legs, figures)
+         self.leg_i = 0
+@@ -5215,12 +5325,17 @@ class Captain(Judgement):
+             return
+         leg = self.legs[self.leg_i]
+         self.leg_shaped_tick = self.world.clock.tick
++        self._business.pop("stands_on", None)
+         p = Perception.read(self.world)
+         if p.pilot_conn:
+             # the pilot has her (package 45), on any leg (45c: the owner's merchantman,
+             # given to the pilot in the Goulet, was taken back from him by the captain's
+             # course for the anchorage at his state's change, and stood out for the Iroise)
+             return
++        if leg.kind == "channel" and self._weighing(p):
++            # the pilot's cast and course out stand until she is under way (carried fault
++            # 344): a course given sooner breaks into her casting. Shaped at `ship.under_way`
++            return
+         if self._inner_leg():
+             # the entry judged leg by leg (package 45, item 3a): the legs he can reach
+             self._entry_stop = self._entry_stop_for(p)
+@@ -5246,6 +5361,10 @@ class Captain(Judgement):
+                 "allowing": dict(shaped.get("allowing") or {}),
+             }
+ 
++    def _weighing(self, p: Perception) -> bool:
++        """Whether her hands are still at getting her under way."""
++        return any("getting under way" in w for w in p.work_in_hand)
++
+     def _distance_by_account(self, leg: Leg) -> float | None:
+         found = self.world.readings.value("distance_to", leg.words)
+         if not isinstance(found, dict) or found.get("metres") is None:
+diff --git a/freesail/world/ports.py b/freesail/world/ports.py
+index 64295a3fc..eed031d00 100644
+--- a/freesail/world/ports.py
++++ b/freesail/world/ports.py
+@@ -536,8 +536,11 @@ class Port:
+     # What a track's own data says of it (`track_notes`, package 147, step 4): by the
+     # track's name, the least depth at the chart's datum along it (`least_m`, which
+     # `tests/test_ports.py` holds to the chart's) and the tide it is sailed on, in words
+-    # (`tide`: a tide-port's river; a passage for the tide only). Read by no planner yet
+-    # (carried fault 149: the rules captains' reading of draught and tide, after the gate).
++    # (`tide`: a tide-port's river; a passage for the tide only). Those two are read by no
++    # planner yet (carried fault 149: the rules captains' reading of draught and tide, after
++    # the gate). And how near the marks of the port's channel are to be passed, in sea miles
++    # (carried fault 344): `reached_nm` for the track, `reached_at` for a mark by itself, as
++    # the track writes it. `channel` says which marks those are.
+     track_notes: dict[str, dict[str, Any]] = field(default_factory=dict)
+     # The port's reach (package 45, Part B item 3c): at anchor within this many miles of
+     # its roads or mooring she is in port and does her business by the boat (`reach_nm`
+@@ -623,6 +626,50 @@ class Port:
+             return None
+         return str(self.blockade.get("by") or "") or None
+ 
++    def is_the_berth(self, said: str, name: str, at: Position | None) -> bool:
++        """Whether a track's mark is the anchorage itself, by its id or its name, or a place
++        pricked within a cable of it."""
++        berth = self.anchorage
++        if said == berth.feature_id or name == berth.name:
++            return True
++        return at is not None and bearing_and_distance(berth.position, at)[1] < units.CABLE
++
++    def channel(
++        self, which: str, marks: list[tuple[str, str, Position | None]]
++    ) -> dict[int, float]:
++        """Which marks of a track the file's figures fall on, by their place in it, and how
++        near each is to be passed (carried fault 344): its own (`reached_at`), or else the
++        track's (`reached_nm`). They are the marks of the port's channel alone. Coming in,
++        those short of the anchorage. Going out, those between the berth and the outer road;
++        and where the track names no outer road, or she lies in it as her berth, those short
++        of her mark at sea, the last, and within three miles of the berth, or farther where
++        the file gives the mark a figure of its own (a river's). `marks`: each as the file
++        writes it, its name and its place, None where the chart has it not."""
++        note = self.track_notes.get(which) or {}
++        near, own = note.get("reached_nm"), note.get("reached_at") or {}
++        berth = [self.is_the_berth(*mark) for mark in marks]
++        road = [
++            (said == self.outer_road.feature_id or name == self.outer_road.name) and not at_it
++            for (said, name, _), at_it in zip(marks, berth, strict=True)
++        ]
++        if which == "in":
++            end = berth.index(True) if True in berth else len(marks)
++        else:
++            end = road.index(True) if True in road else len(marks) - 1
++        out: dict[int, float] = {}
++        for i, (said, _name, at) in enumerate(marks[:end]):
++            if road[i] or berth[i]:
++                continue
++            figure = own.get(said)
++            if figure is None and which == "to_sea" and True not in road and at is not None:
++                off = bearing_and_distance(self.anchorage.position, at)[1]
++                if off > CHANNEL_NM * units.NAUTICAL_MILE:
++                    continue
++            figure = near if figure is None else figure
++            if figure is not None:
++                out[i] = figure
++        return out
++
+     def spots(self) -> list[Spot]:
+         return [self.outer_road, self.anchorage, self.mooring]
+ 
+@@ -701,13 +748,47 @@ class UnreadableMark(ValueError):
+     cannot read was skipped without a word, so a file described legs no ship sailed)."""
+ 
+ 
+-TRACK_NOTE_KEYS = ("least_m", "tide")
++TRACK_NOTE_KEYS = ("least_m", "tide", "reached_nm", "reached_at")
++# The tracks whose marks a file may say how near to pass; the farthest it may say, since an
++# inner leg is one reached within half a mile (`captains.Captain._inner_leg`); and the
++# nearest, since a ship at six knots runs a tenth of a mile between two looks of her captain
++REACHED_TRACKS = ("in", "to_sea")
++REACHED_MOST_NM = 0.5
++REACHED_LEAST_NM = 0.1
++# Where a way out names no outer road, the marks within this of the berth are the channel's,
++# and those beyond are at sea; a river's that lie farther have a figure of their own
++CHANNEL_NM = 3.0
++
++
++def _finite(raw: Any, said: str) -> float:
++    """A number of a port's file, or a ValueError naming where it stands."""
++    try:
++        value = float(raw)
++    except (TypeError, ValueError):
++        value = math.nan
++    if not math.isfinite(value):
++        raise ValueError(f"{said} {raw!r}, which is not a number")
++    return value
++
++
++def _reached(raw: Any, said: str) -> float:
++    """How near a mark is to be passed, in sea miles, or a ValueError naming where it stands."""
++    near = _finite(raw, said)
++    if not REACHED_LEAST_NM <= near <= REACHED_MOST_NM:
++        raise ValueError(
++            f"{said} {near:g}; it is {REACHED_LEAST_NM:g} to {REACHED_MOST_NM:g} of a mile: a "
++            "captain cannot tell a nearer passing, and a farther is no channel's"
++        )
++    return near
+ 
+ 
+ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str, dict[str, Any]]:
+     """A port file's `track_notes` (package 147, step 4): by a track the file has, its
+-    `least_m` (a number, the least depth at the chart's datum along it) and its `tide` (words);
+-    a ValueError in words for a note of a track the file has not, or a key not these."""
++    `least_m` (a number, the least depth at the chart's datum along it), its `tide` (words)
++    and how near the marks of its channel are passed, in sea miles: `reached_nm` for the
++    track, `reached_at` for a mark by itself (carried fault 344). A ValueError in words for a
++    note of a track the file has not, a key not these, or a figure that is no number or that
++    no captain could sail by."""
+     if raw is None:
+         return {}
+     if not isinstance(raw, dict):
+@@ -722,18 +803,66 @@ def _track_notes(raw: Any, tracks: dict[str, list[str]], where: str) -> dict[str
+         odd = sorted(str(k) for k in note if k not in TRACK_NOTE_KEYS)
+         if odd:
+             raise ValueError(
+-                f"{where}: the '{which}' track's note has {', '.join(odd)}; a note says "
+-                f"{' and '.join(TRACK_NOTE_KEYS)}"
++                f"{where}: the '{which}' track's note has {', '.join(odd)}; it may have "
++                f"{', '.join(TRACK_NOTE_KEYS[:-1])} or {TRACK_NOTE_KEYS[-1]}"
+             )
++        said = f"{where}: the '{which}' track's note has"
+         entry: dict[str, Any] = {}
+         if "least_m" in note:
+-            entry["least_m"] = float(note["least_m"])
++            entry["least_m"] = _finite(note["least_m"], f"{said} least_m")
++        if which not in REACHED_TRACKS and ("reached_nm" in note or "reached_at" in note):
++            raise ValueError(
++                f"{said} reached_nm or reached_at, which are said of {' and '.join(REACHED_TRACKS)}"
++            )
++        if "reached_nm" in note:
++            entry["reached_nm"] = _reached(note["reached_nm"], f"{said} reached_nm")
++        if "reached_at" in note:
++            if not isinstance(note["reached_at"], dict) or not note["reached_at"]:
++                raise ValueError(f"{said} a reached_at that names no mark")
++            entry["reached_at"] = {
++                " ".join(str(mark).split()): _reached(near, f"{said} reached_at, '{mark}'")
++                for mark, near in note["reached_at"].items()
++            }
+         if "tide" in note:
+             entry["tide"] = " ".join(str(note["tide"]).split())
+         out[which] = entry
+     return out
+ 
+ 
++def _check_channel(port: Port, chart: Any) -> Port:
++    """Every figure of how near to pass falls on a mark of the port's channel; a ValueError
++    naming the port, the track and the mark otherwise, so that a figure which would do nothing
++    is not left in a file as if it did."""
++    for which, note in port.track_notes.items():
++        own = note.get("reached_at") or {}
++        if "reached_nm" not in note and not own:
++            continue
++        marks = []
++        for words in port.tracks[which]:
++            text = " ".join(words.split())
++            f = None if chart is None else chart.feature(text) or chart.find_feature(text)
++            try:
++                spot = f.position if f is not None else parse_position(text)
++            except ValueError:
++                spot = None  # a mark of a region this chart has not
++            marks.append((text, f.name if f is not None else text, spot))
++        falls = {marks[i][0] for i in port.channel(which, marks)}
++        said = f"{port.path}: the '{which}' track's note has"
++        for mark in own:
++            if mark not in falls:
++                why = "no mark of the track" if mark not in [m[0] for m in marks] else "at sea"
++                if mark in (port.outer_road.feature_id, port.outer_road.name):
++                    why = "the outer road"
++                elif mark in (port.anchorage.feature_id, port.anchorage.name):
++                    why = "the berth"
++                raise ValueError(
++                    f"{said} reached_at '{mark}', which is {why}: no mark of a channel"
++                )
++        if not falls:
++            raise ValueError(f"{said} reached_nm, and the track has no mark of a channel for it")
++    return port
++
++
+ def _check_track_marks(tracks: dict[str, list[str]], where: str) -> None:
+     """Every mark of a port's tracks written as the planner reads it (`captains._mark`): a
+     feature by its id or name, or a position in the dialect's one form. A mark that begins
+@@ -832,7 +961,7 @@ def load_port(
+     tracks = {str(k): [str(m) for m in (v or [])] for k, v in (doc.get("tracks") or {}).items()}
+     _check_track_marks(tracks, where)
+     track_notes = _track_notes(doc.get("track_notes"), tracks, where)
+-    return Port(
++    port = Port(
+         reach_nm=float(doc.get("reach_nm", IN_PORT_NM)),
+         id=str(doc.get("id") or p.stem),
+         name=str(doc.get("name") or p.stem),
+@@ -867,6 +996,7 @@ def load_port(
+         ordnance=ordnance.parse_block(doc.get("ordnance"), where),
+         dated=tuple((key, rows) for key, rows in dated if _is_rows(doc.get(key), key)),
+     )
++    return _check_channel(port, chart)
+ 
+ 
+ PORT_STATES = ("open", "blockaded")
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 83d395696..05ed84ff3 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -522,6 +522,25 @@ SLOW_TESTS: frozenset[str] = frozenset(
+             for w in ("225.0", "135.0", "0.0")
+         ),
+         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
++        # carried faults 344 and 349: a schooner weighing at Falmouth, Torbay and Weymouth and
++        # standing out to sea by the marks before her, half an hour to an hour of each (11 to
++        # 25 s each on four loaded cores)
++        "test_captains.py::test_fault_344_weighing_from_the_outer_road_she_does_not_go_up_for_a_"
++        "mark_behind_her",
++        *(
++            f"test_captains.py::test_fault_344_{scene}"
++            for scene in (
++                "new_orders_past_the_channels_mark_do_not_turn_her_back[315.0]",
++                "new_orders_past_the_channels_mark_do_not_turn_her_back[270.0]",
++                "past_the_mark_another_hand_on_her_does_not_turn_her_back[the player's]",
++                "past_the_mark_another_hand_on_her_does_not_turn_her_back[the director's]",
++            )
++        ),
++        *(
++            "test_captains.py::test_faults_344_and_349_the_berth_she_weighs_from_is_no_mark_to_"
++            f"steer_for[{berth}]"
++            for berth in ("torbay-270.0-45", "weymouth-330.0-45")
++        ),
+         # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+         # ships at six seeds
+         *(
+diff --git a/tests/test_captains.py b/tests/test_captains.py
+index a3722ee5e..441276d79 100644
+--- a/tests/test_captains.py
++++ b/tests/test_captains.py
+@@ -196,6 +196,376 @@ def test_the_planner_joins_the_ports_tracks_and_the_common_track_by_the_iroise()
+     assert C.plain_position(Position(48.275, -4.8)) == "48 16.5 N 4 48.0 W"
+ 
+ 
++# White's eastern channel into Falmouth: a mark between the Black Rock and St Anthony's Head
++# (the chart session's figures, carried fault 287), put on the port in memory. No port's file
++# is changed here
++CHANNEL = "50.1424 N 5.0250 W"
++CARRICK = Position(50.1631, -5.0345)
++
++
++def _marked(w, near: float | None):
++    """Falmouth with the channel's mark in both her tracks, passed within `near` miles, or with
++    nothing said of how near."""
++    port = w.dealings.ports["falmouth"]
++    port.tracks = port.tracks | {k: [CHANNEL, *port.tracks[k]] for k in ("in", "to_sea")}
++    if near is not None:
++        port.track_notes = {k: {"reached_nm": near} for k in ("in", "to_sea")}
++    return port
++
++
++def test_a_port_file_says_how_near_the_marks_of_its_channel_are_passed():
++    """Carried faults 287 and 344: a file's `reached_nm` is how near the marks in the port's
++    channel are passed, coming in and going out. Going out they are those between the berth
++    and the outer road; where the track has no outer road, those short of the last, her mark
++    at sea, and within three miles of the berth, or farther by a figure of their own. The
++    berth, the outer road and the marks at sea are held to none; a far ship goes by the same
++    marks. A file that says nothing is planned as it always was."""
++    from freesail.world.brains import _plan_of_legs
++
++    def told(legs):
++        return [(lg.words, lg.kind, lg.reached_nm) for lg in legs]
++
++    w = world_at(CARRICK.lat_deg, CARRICK.lon_deg)
++    planner = C.Planner(w)
++    before = [planner._port_track(w.dealings.ports["falmouth"], k) for k in ("in", "to_sea")]
++    assert told(before[0]) == [("Carrick Road", "anchorage", 0.5)]
++    port = _marked(w, 0.2)
++    inward, outward = (planner._port_track(port, k) for k in ("in", "to_sea"))
++    assert told(inward) == [(CHANNEL, "to", 0.2), *told(before[0])]
++    assert told(outward) == [(CHANNEL, "channel", 0.2), *told(before[1])]
++    assert [lg.kind for lg in outward] == ["channel", "out", "to", "to"]
++    far = _plan_of_legs(outward)
++    assert far == [("to", outward[0].position, CHANNEL), *_plan_of_legs(before[1])]
++    near, out, sea = "50 08 N 5 01 W", "50 05 N 5 01 W", "50 00 N 4 57 W"
++
++    def outward_by(*marks):
++        port.tracks = port.tracks | {"to_sea": list(marks)}
++        return [(lg.kind, lg.reached_nm) for lg in planner._port_track(port, "to_sea")]
++
++    passed, at_sea, road = ("channel", 0.2), ("to", 2.0), port.outer_road.feature_id
++    assert outward_by(CHANNEL, near, sea) == [passed, passed, at_sea]
++    assert outward_by(CHANNEL, out, sea) == [passed, at_sea, at_sea]  # five miles from the berth
++    assert outward_by("carrick-road", CHANNEL, sea) == [("anchorage", 0.5), passed, at_sea]
++    assert outward_by(road, near, sea) == [("out", 0.6), at_sea, at_sea]
++    port.track_notes["to_sea"] = {"reached_nm": 0.2, "reached_at": {out: 0.4, near: 0.3}}
++    assert outward_by(CHANNEL, near, out, sea) == [
++        passed,
++        ("channel", 0.3),
++        ("channel", 0.4),
++        at_sea,
++    ]
++    assert outward_by(CHANNEL, road, near, sea) == [passed, ("out", 0.6), at_sea, at_sea]
++    port.tracks = port.tracks | {"to_sea": [road, CHANNEL, sea]}
++    port.track_notes = {}
++    inward, outward = (planner._port_track(port, k) for k in ("in", "to_sea"))
++    assert told(inward)[0] == (CHANNEL, "to", 0.4) and told(outward)[1] == (CHANNEL, "to", 2.0)
++
++
++def _weighed_from_carrick_road(near: float | None, wind_deg: float = 270.0, until: int = 2):
++    """The schooner at anchor in Carrick Road at the ebb, her captain bound for Brest, the
++    channel's mark in the port's file: her track until she is past the outer road or aground."""
++    sc = Scenario(
++        start_time=datetime(1805, 6, 12, 5, 0),
++        wind_from_deg=wind_deg,
++        wind_speed_kn=14.0,
++        gustiness=0.0,
++        variability=0.0,
++        position={"lat_deg": CARRICK.lat_deg, "lon_deg": CARRICK.lon_deg},
++        region="channel-west",
++        ports=["falmouth", "plymouth", "brest"],
++        ship_heading_deg=wind_deg,
++    )
++    w = make_world(7, SCHOONER, sc)
++    _marked(w, near).pilot.course_out_deg = 158.0
++    w.run(10)
++    w.submit("let go the best bower")
++    w.run(300)
++    assert w.at_anchor
++    w.captain.set_intent("bound for Brest")
++    track = []
++    for _ in range(600):
++        w.run(10)
++        track.append(w.position)
++        if w.ship.extra.get("aground") or w.captain.leg_i >= until:
++            break
++    return w, track
++
++
++def test_a_captain_goes_out_by_the_channels_mark_and_not_over_the_rock():
++    """Carried faults 287 and 344: she casts and stands out on the pilot's course; under way,
++    she shapes her course for the mark, passes it within the file's fifth of a mile and leaves
++    the Black Rock two cables off, and the outer road is shaped for when the line to it is
++    clear. A file that says nothing of how near has her past the mark as she lies at her
++    anchor, and her course shaped over the rock before she is under way: she strikes."""
++    w, track = _weighed_from_carrick_road(0.2)
++    rock = w.chart.find_feature("the Black Rock").position
++    mark = w.captain.legs[0].position
++    assert w.captain.leg_i == 2 and not w.ship.extra.get("aground")
++    assert min(_nm(at, mark) for at in track) <= 0.2
++    assert min(_nm(at, rock) for at in track) > 0.2
++    under_way = next(e.tick for e in w.log if e.kind == "ship.under_way")
++    shaped = [e for e in w.log if e.text.startswith("Shaped a course for")]
++    assert shaped[0].tick >= under_way and "50° 09' N, 5° 02' W" in shaped[0].text
++    road = next(e.text for e in shaped if "Falmouth outer road" in e.text)
++    assert "crosses the Black Rock" not in road and "Black Rock within a cable" not in road
++
++    w, track = _weighed_from_carrick_road(None)
++    under_way = next(e.tick for e in w.log if e.kind == "ship.under_way")
++    over = next(e for e in w.log if "crosses the Black Rock" in e.text)
++    assert over.tick < under_way and "Falmouth outer road" in over.text
++    assert w.ship.extra.get("aground")
++    assert min(_nm(at, rock) for at in track) < 0.1
++
++
++def _goes_on_to_sea(w, minutes: int) -> None:
++    """She never turns for the channel's mark again, nor comes nearer to it."""
++    n, mark = len(w.log), C._mark(w, CHANNEL)[1]
++    off = _nm(w.position, mark)
++    w.run(60 * minutes)
++    assert not w.ship.extra.get("aground") and not w.at_anchor
++    assert CHANNEL not in [lg.words for lg in w.captain.legs[w.captain.leg_i :]]
++    shaped = [e.text for e in w.log[n:] if e.text.startswith("Shaped a course for")]
++    assert shaped and not any("50° 09' N, 5° 02' W" in said for said in shaped), shaped
++    assert _nm(w.position, mark) > off + 0.5
++
++
++def _off_falmouth(at: Position, wind_deg: float, heading_deg: float):
++    sc = Scenario(
++        start_time=datetime(1805, 6, 12, 5, 0),
++        wind_from_deg=wind_deg,
++        wind_speed_kn=14.0,
++        gustiness=0.0,
++        variability=0.0,
++        position=at.to_dict(),
++        region="channel-west",
++        ports=["falmouth", "plymouth", "brest"],
++        ship_heading_deg=heading_deg,
++    )
++    w = make_world(7, SCHOONER, sc)
++    _marked(w, 0.2)
++    return w
++
++
++def test_fault_344_weighing_from_the_outer_road_she_does_not_go_up_for_a_mark_behind_her():
++    """At anchor in the outer road, a mile outside the channel's mark, and bound for Brest: her
++    way to sea begins with the marks before her. OLD: she stood up for the mark first."""
++    w = _off_falmouth(Position(50.1249, -5.035), 270.0, 270.0)
++    w.run(10)
++    w.submit("let go the best bower")
++    w.run(300)
++    assert w.at_anchor
++    w.captain.set_intent("bound for Brest")
++    _goes_on_to_sea(w, 45)
++
++
++@pytest.mark.parametrize("wind_deg", [315.0, 270.0])
++def test_fault_344_new_orders_past_the_channels_mark_do_not_turn_her_back(wind_deg):
++    """Half a mile to seaward of the mark, and her captain given new orders."""
++    w = _off_falmouth(Position(50.1341, -5.0239), wind_deg, 158.0)
++    w.submit("set plain sail")
++    w.run(120)
++    w.captain.set_intent("bound for Plymouth")
++    _goes_on_to_sea(w, 25)
++
++
++@pytest.mark.parametrize("hand", ["the player's", "the director's"])
++def test_fault_344_past_the_mark_another_hand_on_her_does_not_turn_her_back(hand):
++    """Past the mark the player steers her for a minute and gives her back to her captain; or
++    an order is given over his head, and its time runs out."""
++    w, _ = _weighed_from_carrick_road(0.2, until=1)
++    captain = w.captain
++    assert captain.leg_i == 1
++    if hand == "the player's":
++        w.submit("steer south")
++        assert captain.aside
++        w.run(60)
++        w.submit("captain: carry on")
++    else:
++        captain.over_his_head("steer south", w.clock.tick + 60)
++        w.run(59)
++        assert captain.state is None
++        w.run(1)
++    _goes_on_to_sea(w, 25)
++
++
++def test_fault_344_from_a_berth_between_two_marks_she_takes_the_one_ahead():
++    """Two marks in the channel and her berth between them; a third to seaward of the road."""
++    w = world_at(50.1500, -5.0290)
++    port, above = _marked(w, 0.2), "50 10.2 N 5 02.1 W"  # half a mile above Carrick Road
++    port.tracks = port.tracks | {"to_sea": [above, *port.tracks["to_sea"]]}
++    planner, hers = C.Planner(w), w.captain._berth_figures()
++    words = [lg.words for lg in planner._out_of(port, w.position, hers)]
++    assert words[:2] == [CHANNEL, "Falmouth outer road"]
++    first = planner._out_of(port, Position(50.1733, -5.0345), hers)[0]
++    assert first.words == above  # and from above them both, the first
++
++
++@pytest.mark.parametrize(
++    ("port", "wind_deg", "minutes"), [("torbay", 270.0, 45), ("weymouth", 330.0, 45)]
++)
++def test_faults_344_and_349_the_berth_she_weighs_from_is_no_mark_to_steer_for(
++    port, wind_deg, minutes
++):
++    """At a port whose way to sea begins at the anchorage itself, her captain steers for the
++    next mark. OLD: he shaped a course for the anchorage he lay in, and let go again there."""
++
++    def at(place: dict):
++        sc = Scenario(
++            start_time=datetime(1805, 6, 12, 8, 0),
++            wind_from_deg=wind_deg,
++            wind_speed_kn=14.0,
++            gustiness=0.0,
++            variability=0.0,
++            position=place,
++            region="channel-east",
++            ports=[port],
++            ship_heading_deg=wind_deg,
++        )
++        return make_world(7, SCHOONER, sc)
++
++    berth = at({"lat_deg": 50.0, "lon_deg": -2.0}).dealings.ports[port].anchorage
++    w = at(berth.position.to_dict())
++    w.run(10)
++    w.submit("let go the best bower")
++    w.run(300)
++    assert w.at_anchor
++    w.captain.set_intent("bound for 49 30 N 4 30 W")
++    n = len(w.log)
++    w.run(60 * minutes)
++    assert not w.at_anchor and not w.ship.extra.get("aground")
++    assert not any(f"for {berth.name}" in e.text for e in w.log[n:] if "Shaped" in e.text)
++    assert w.captain.state == "on passage"
++
++
++def test_fault_344_laid_again_when_the_mark_bears_a_point_off():
++    """His own look, once a minute, asks whether the mark has come to bear a point off the line
++    she was laid on, and shapes for it again; under a point he leaves her be."""
++    for off, again in ((6.0, 0), (16.0, 1)):
++        w = world_at(50.1424, -5.0225, ship_heading_deg=158.0)
++        port = _marked(w, 0.1)
++        port.tracks = port.tracks | {"to_sea": ["50 08.5 N 5 02.0 W", *port.tracks["to_sea"]]}
++        w.submit("set plain sail")
++        w.run(1)
++        captain = w.captain
++        captain.legs, captain.leg_i = C.Planner(w)._port_track(port, "to_sea"), 0
++        captain._plan_from = w.position
++        bears = C.bearing_and_distance(w.position, captain.legs[0].position)[0]
++        captain._business["laid"] = {
++            "tick": w.clock.tick - 60,
++            "line_deg": bears + off,
++            "allowing": {},
++        }
++        n = len(w.log)
++        captain._passage(C.Perception.read(w), [], set())
++        shaped = [e.text for e in w.log[n:] if e.text.startswith("Shaped a course for")]
++        assert len(shaped) == again, (off, shaped)
++
++
++@pytest.mark.parametrize(
++    ("after", "kind"),
++    [
++        (["falmouth-outer-road"], "out"),
++        (["50.1267 N 5.0350 W", "falmouth-outer-road"], "channel"),
++        (["50.1267 N 5.0350 W"], "to"),
++    ],
++)
++def test_fault_344_she_stands_on_past_a_channels_mark_for_whatever_follows_it(after, kind):
++    """The rock between her and the next leg's mark, be it the outer road, another mark of the
++    channel or her mark at sea: she stands on till the line to it is clear. OLD: for the outer
++    road alone. Where the track's own line passes as near the rock, she goes by the track."""
++    for first, waits in ((CHANNEL, True), ("50.1424 N 5.0290 W", False)):
++        w = world_at(50.1424, -5.0290, ship_heading_deg=158.0)
++        port = _marked(w, 0.2)
++        port.tracks = port.tracks | {"to_sea": [first, *after]}
++        w.submit("set plain sail")
++        w.run(1)
++        captain, n = w.captain, len(w.log)
++        captain.legs, captain.leg_i = C.Planner(w)._port_track(port, "to_sea"), 0
++        assert [lg.kind for lg in captain.legs][:2] == ["channel", kind]
++        captain._leg_reached(captain.legs[0], C.Perception.read(w))
++        assert captain.leg_i == 1 and bool(captain._business.get("stands_on")) is waits
++        assert bool([e for e in w.log[n:] if e.kind == "helm.set"]) is not waits
++
++
++def test_past_the_channels_mark_she_stands_on_till_the_road_is_clear_of_the_rock():
++    """Carried fault 344: abeam of the mark and set towards the rock, a captain does not turn
++    for the outer road over it; he stands on, and turns where the line is clear. And a mark
++    that has come to bear a point off the line she was laid on is shaped for again, and one
++    she has run past, wider of it than the file says, is passed."""
++
++    def off_the_mark(lon: float, lat: float = 50.1424):
++        w = world_at(lat, lon, ship_heading_deg=158.0)
++        port = _marked(w, 0.2)
++        w.submit("set plain sail")
++        w.run(1)
++        captain = w.captain
++        captain.legs, captain.leg_i = C.Planner(w)._port_track(port, "to_sea"), 0
++        return w, captain, len(w.log)
++
++    w, captain, n = off_the_mark(-5.0290)
++    p = C.Perception.read(w)
++    captain._leg_reached(captain.legs[0], p)
++    assert captain.leg_i == 1 and captain._business["stands_on"]
++    captain._passage(p, [], set())  # his next look: the line is foul yet
++    assert captain._business["stands_on"]
++    assert not [e for e in w.log[n:] if e.kind == "helm.set"]
++    w, captain, n = off_the_mark(-5.0225)
++    captain.leg_i, captain._business["stands_on"] = 1, True
++    captain._passage(C.Perception.read(w), [], set())  # and here it is clear: she turns
++    shaped = [e.text for e in w.log[n:] if e.kind == "helm.set"]
++    assert len(shaped) == 1 and shaped[0].startswith("Shaped a course for Falmouth outer road")
++    assert "stands_on" not in captain._business
++    w, captain, n = off_the_mark(-5.0225)
++    captain._leg_reached(captain.legs[0], C.Perception.read(w))
++    assert captain.leg_i == 1 and "stands_on" not in captain._business
++    shaped = [e.text for e in w.log[n:] if e.kind == "helm.set"]
++    assert len(shaped) == 1 and shaped[0].startswith("Shaped a course for Falmouth outer road")
++
++    w, captain, n = off_the_mark(-5.0225)
++    leg, tick = captain.legs[0], w.clock.tick
++    for line, off in ((275.0, False), (285.0, True)):
++        captain._business["laid"] = {"tick": tick - 60, "line_deg": line, "allowing": {}}
++        assert captain._off_the_channel(C.Perception.read(w), leg) is off
++    captain._business["laid"]["tick"] = tick
++    assert not captain._off_the_channel(C.Perception.read(w), leg)
++
++    for lat, past in ((50.1500, False), (50.1360, True)):
++        w, captain, _ = off_the_mark(-5.0180, lat)
++        captain._plan_from, leg = CARRICK, captain.legs[0]
++        assert captain._distance_by_account(leg) > leg.reached_nm
++        assert captain._passed(leg) is past
++
++
++def test_a_captain_comes_in_round_the_channels_mark_as_near_as_the_file_says():
++    """Carried fault 287: from the outer road, the pilots all ashore, she stands for the mark
++    and shapes her course for Carrick Road when she is within the file's fifth of a mile of
++    it, clear of the Black Rock. (At the four cables of a file that says nothing she turns
++    sooner, and her line passes the rock within a cable; by the file as it stands, with no
++    mark, her line crosses it and she strikes.)"""
++    w = world_at(50.1249, -5.035, ship_heading_deg=10.0)
++    port = _marked(w, 0.2)
++    w.dealings._tick_pilot = lambda *a, **k: None
++    w.submit("set plain sail")
++    captain = w.captain
++    captain.set_intent("run home to Falmouth")
++    w.run(301)
++    planner = C.Planner(w)
++    road = planner._port_track(port, "from_sea")[-1]
++    captain.legs, captain.leg_i = [road, *planner._port_track(port, "in")], 1
++    captain._reload_leg_book()
++    captain._shape_leg()
++    mark, rock = captain.legs[1].position, w.chart.find_feature("the Black Rock").position
++    turned = None
++    while not w.at_anchor and w.clock.tick < 2400:
++        w.run(10)
++        assert _nm(w.position, rock) > 0.25
++        if turned is None and captain.leg_i == 2:
++            turned = _nm(w.position, mark)
++    assert w.at_anchor and turned is not None and turned <= 0.2
++    lines = [e.text for e in w.log if e.text.startswith("Shaped a course for Carrick Road")]
++    assert len(lines) == 1 and "the Black Rock within two cables" in lines[0], lines
++
++
+ def _channel(region: str, lat: float, lon: float):
+     sc = Scenario(
+         start_time=datetime(1805, 6, 12, 10, 0),
+diff --git a/tests/test_ports.py b/tests/test_ports.py
+index 21a34459b..2dabf37db 100644
+--- a/tests/test_ports.py
++++ b/tests/test_ports.py
+@@ -2697,6 +2697,133 @@ def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the
+         _track_notes({"in": {"least": 1.0}}, {"in": ["x"]}, "f.yaml")
+ 
+ 
++def test_a_track_note_of_how_near_its_marks_are_passed_is_one_a_captain_can_sail_by():
++    """Carried faults 287 and 344: `reached_nm`, in sea miles, is said of the way in and the way
++    out, from the tenth of a mile a ship runs between two looks of her captain to the half mile
++    within which a leg is one of the port's own water; `reached_at` says it of a mark by itself.
++    Anything else is refused by the file's name, the track's and the key's, and so is a figure
++    that is no number, of this or of the least depth."""
++    from freesail.world.ports import _track_notes
++
++    tracks = {"in": ["x"], "to_sea": ["x"], "from_sea": ["x"]}
++    for which in ("in", "to_sea"):
++        for note in ({"reached_nm": 0.2}, {"reached_at": {"x": 0.1}}, {"reached_nm": 0.5}):
++            assert _track_notes({which: note}, tracks, "f") == {which: note}
++    for note, said in (
++        ({"from_sea": {"reached_nm": 0.2}}, "'from_sea' .* said of in and to_sea"),
++        ({"in": {"reached_nm": 0.0}}, "'in' .* reached_nm 0; it is 0.1 to 0.5 of a mile"),
++        ({"in": {"reached_nm": -0.2}}, "'in' .* reached_nm -0.2"),
++        ({"to_sea": {"reached_nm": 0.05}}, "'to_sea' .* reached_nm 0.05; .* cannot tell"),
++        ({"to_sea": {"reached_nm": 0.6}}, "'to_sea' .* reached_nm 0.6"),
++        ({"to_sea": {"reached_nm": float("nan")}}, "'to_sea' .* reached_nm nan, .* not a number"),
++        ({"to_sea": {"reached_nm": "near"}}, "'to_sea' .* reached_nm 'near', .* not a number"),
++        ({"in": {"least_m": float("nan")}}, "'in' .* least_m nan, which is not a number"),
++        ({"in": {"least_m": float("inf")}}, "'in' .* least_m inf, which is not a number"),
++        ({"to_sea": {"reached_at": {"x": 0.05}}}, "'to_sea' .* reached_at, 'x' 0.05"),
++        ({"to_sea": {"reached_at": 0.2}}, "'to_sea' .* reached_at that names no mark"),
++        ({"to_sea": {"reached": 0.2}}, "'to_sea' .* has reached; it may have least_m, .* or"),
++    ):
++        with pytest.raises(ValueError, match=f"f.yaml: the {said}"):
++            _track_notes(note, tracks, "f.yaml")
++
++
++def test_fault_344_a_figure_that_falls_on_no_mark_of_a_channel_is_refused(tmp_path):
++    """A port's file that says how near to pass where it would do nothing is not read: the way
++    out begins at the outer road, or has the berth and a mark at sea alone, or the mark named is
++    at sea, the berth, the outer road, or none of the track's. A file whose figure falls on a
++    channel's mark is read as it stands."""
++    import yaml
++
++    chart = _track_world().chart
++
++    def read(port: str, note: dict):
++        doc = _yaml(PT.PORTS_DIR / f"{port}.yaml")
++        doc["track_notes"] = (doc.get("track_notes") or {}) | {"to_sea": note}
++        path = tmp_path / f"{port}.yaml"
++        path.write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
++        return PT.load_port(path, chart), [str(m) for m in doc["tracks"]["to_sea"]]
++
++    port, marks = read("dartmouth", {"reached_nm": 0.15})
++    assert port.track_notes["to_sea"] == {"reached_nm": 0.15}
++    port, _ = read("dartmouth", {"reached_at": {marks[1]: 0.1}})
++    assert port.track_notes["to_sea"]["reached_at"] == {" ".join(marks[1].split()): 0.1}
++    nothing = "'to_sea' track's note has reached_nm, and the track has no mark of a channel"
++    for name in ("falmouth", "torbay", "gaeta", "hyeres"):
++        with pytest.raises(ValueError, match=f"{name}.yaml: the {nothing}"):
++            read(name, {"reached_nm": 0.2})
++    hyeres = [str(m) for m in _yaml(PT.PORTS_DIR / "hyeres.yaml")["tracks"]["to_sea"]]
++    read("hyeres", {"reached_at": {hyeres[0]: 0.3}})  # a mark far off, by a figure of its own
++    for name, mark, why in (
++        ("hyeres", hyeres[-1], "at sea"),
++        ("portsmouth", "spithead", "the berth"),
++        ("portsmouth", "st-helens-road", "the outer road"),
++        ("dartmouth", "10 00 N 20 00 W", "no mark of the track"),
++    ):
++        with pytest.raises(
++            ValueError, match=f"{name}.yaml: .* reached_at '{mark}', which is {why}"
++        ):
++            read(name, {"reached_at": {mark: 0.2}})
++
++
++def test_fault_344_the_water_says_whether_a_channels_mark_may_be_passed_over():
++    """The chart session's four ports, from the berth. Toulon and Maddalena keep their first
++    mark, though she turns through more than a right angle at it: straight for the second lie
++    the foot of the Great Tower, a metre and a half under water, and an island. Hyeres needs
++    neither of its first two: straight for the third she has eighteen metres. At St Malo she
++    goes by the first after the berth."""
++    from types import SimpleNamespace
++
++    from freesail.world.captains import Planner
++
++    w = _track_world()
++    planner, hers = Planner(w), SimpleNamespace(draught_m=3.0)
++
++    def begins(name: str, note: dict) -> tuple[int, list]:
++        port = w.ports.ports[name]
++        port.track_notes = {"to_sea": note}
++        legs = planner._port_track(port, "to_sea")
++        taken = planner._out_of(port, port.anchorage.position, hers)
++        assert taken == legs[len(legs) - len(taken) :]
++        return len(legs) - len(taken), legs
++
++    assert begins("toulon", {"reached_nm": 0.2})[0] == 0
++    assert begins("maddalena", {"reached_nm": 0.2})[0] == 0
++    marks = w.ports.ports["hyeres"].tracks["to_sea"]
++    assert (
++        begins("hyeres", {"reached_at": {" ".join(str(m).split()): 0.2 for m in marks[:3]}})[0] == 2
++    )
++    skipped, legs = begins("st-malo", {"reached_nm": 0.2})
++    assert skipped == 1 and [lg.kind for lg in legs] == ["anchorage", "channel", "channel", "to"]
++    toulon = w.ports.ports["toulon"]
++    berth, second = toulon.anchorage.position, planner._port_track(toulon, "to_sea")[1]
++    assert planner.fair_to(berth, second)  # by the list of dangers alone the line is clear
++    assert not planner.fair_to(berth, second, 3.0)
++
++
++def test_fault_344_an_outer_road_that_is_the_berth_is_no_end_of_the_channel():
++    """At Bougie and at Marsa Scirocco the ship lies in the outer road itself, and the way out
++    begins at it: the marks within three miles of it are the channel's, and she is not sent back
++    to the road she weighed from. At Agadir the next mark is thirty-two miles off, at sea."""
++    from freesail.world.captains import Planner
++    from freesail.world.geo import destination
++
++    w = _track_world()
++    planner = Planner(w)
++
++    def kinds(name: str) -> list[str]:
++        port = w.ports.ports[name]
++        port.track_notes = {"to_sea": {"reached_nm": 0.2}}
++        return [lg.kind for lg in planner._port_track(port, "to_sea")]
++
++    assert kinds("bougie") == ["out", "channel", "to", "to"]
++    assert kinds("marsaxlokk") == ["out", "channel", "to"]
++    assert kinds("agadir") == ["out", "to", "to"]
++    port = w.ports.ports["marsaxlokk"]
++    for bearing in (120.0, 170.0):
++        at = destination(port.anchorage.position, bearing, 0.3 * units.NAUTICAL_MILE)
++        assert planner._out_of(port, at, None)[0].kind == "channel"
++
++
+ def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
+     """Package 147, step 4 (the lead's rulings of 2026-12-18, 23:18; the owner's word of 17
+     December: "a road should only hold the draught that it really could"): the road of Bas
+-- 
+2.43.0
+

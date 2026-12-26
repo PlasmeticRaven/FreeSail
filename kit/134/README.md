@@ -36,6 +36,10 @@ The scripts only read a tree and print, or write a result beside themselves. The
 | `IN42.sh`, `cmp42.py` | The chart session's 42 captains bound in (its `kit/f352`), and their count old beside new. |
 | `D49n.sh TREE OUT PROCS [LIST]` | The shipped days by `day8c.py`. A day already written is not sailed again. |
 | `readcheck.py RUN_ID COLLECTED` | A push check read by the log of each of its three jobs: the counts added up against what is collected, any failure line, the skips by kind. |
+| `far404.py OUTDIR SCENARIO HOURS` | A day with every ship on the sea, asleep or awake, each hour, and each company let go because its leader is gone. `daylog.py` and `daycmp.py` see only the player's log and the ships in full detail. |
+| `clog.py`, `clog2.py`, `clog3.py`, `clog4.py` | One of the 42 captains minute by minute: the whole log; the hands' work and what each waits for; the legs; the trace of his judgement of the ground. |
+| `mut374f.py` | The guard with the two mends of 26 December: 54 breakages, each tried on the fast tests first and on the slow ones only if none was red. |
+| `waitany.sh MARK...` | Ends when the first of the marks is there, or the first of the cloud's runs (`run:ID`) has ended. |
 | `KT.sh TREE OUT` | The whole of the known truths with `--slow`: all but the pace truths four at a time, then those by themselves on a quiet machine. Before every naming, by the lead's rule of 26 December. |
 | `PACE.sh`, `pace_ab.py`, `pace_prof.py`, `who_musters.py` | The pace truths alone; two trees measured in turn; where the time goes; and what first musters a ship's people. |
 | `DLday.sh TREE OUT PROCS HOURS`, `daylog.py`, `daycmp.py OLD NEW [-v]` | The shipped days with their whole log kept, and two trees' days compared: the same to the bit or not, the first hour and line that part, where each hull ends, every grounding and every anchor. |

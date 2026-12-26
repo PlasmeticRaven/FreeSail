@@ -16,8 +16,8 @@ All begin `claude/pkg-134`. "Named" means reported to the lead as ready.
 |---|---|---|---|
 | `-waking` | 0d43046d | 315 and 341: ships asleep and awake, names that no longer stop the game. Joined there with the chart session's mend | Named and taken into the lead's stages |
 | `-prize` | 70e94d2b | 221 and 372: a prize goes home by herself, her court sits and her captor is paid | All of it is in `-anchor`. Push nothing more here |
-| `-inport` | b6114b25 | 170, 282, 235: the planner's guards near a port | Pushed. @@GUARDS |
-| `-anchor` | @@ANCHOR | **The one hash:** 315, 341, 282, the prize (221, 372), 313, "gone in", over the trunk's 7e5ae56e, with the ships session's 29c4e423. Named 25 December, 22:19, as bac12d8e, and cut into the third stage. Whole run 334 went red there by four known truths, all by 313, so the third stage goes on without it. Mended above in one commit: the frigate's book from the Downs to Spithead, and the merchant passage's pins measured again | @@ANCHORSTATE |
+| `-inport` | b6114b25 | 170's guards: no plan is sailed across the land, and a ship near her port finds her way in. 282 with it, which has since gone into `-anchor` | Pushed. @@GUARDS |
+| `-anchor` | 854cb795 | **The one hash:** 315, 341, 282, the prize (221, 372), 313, "gone in", over the trunk's 7e5ae56e, with the ships session's 29c4e423. Named 25 December, 22:19, as bac12d8e, and cut into the third stage. Whole run 334 went red there by four known truths, all by 313, so the third stage goes on without it. Mended above in one commit: the frigate's book from the Downs to Spithead, and the merchant passage's pins measured again | Named 26 December, 06:11, and taken in bac12d8e's place, 06:14, for the fifth stage |
 | `-company395` | 49498654, and its report above it | 395: a far ship out of her set is not lost from the sea. 404 above it: a convoy is let go when her commodore is done with the sea. Joined with the one hash | @@STATE395 |
 | `-road374` | 803fc6a7, and its report above it | 374: a captain asks before he orders his anchor, with the chart's three marks. In four commits: the guard, 413 (a heave-to goes before the lead), the way-off rule, and the must of 23:27 (he knows the ground by chart and lead). Laid on the one above and on the chart session's 52b30ddd | @@GUARDSTATE |
 | `-reach` | bb1a8c82 | 330 and 354: a danger reaches as far as its own size | Pushed. @@REACH |
@@ -39,7 +39,7 @@ The branches stand on one another: 404 on `-anchor`, the guard on 404, part (i) 
 ### Under gate 8b, in this order
 
 1. **Whatever the readers find** in anything of ours that is named. It comes before anything new.
-2. **The one hash's must,** @@ANCHOR above bac12d8e. Its readers were done with bac12d8e; the known truths were not, and nobody had run them. @@ANCHORSTATE The merchant's pins wait to be passed by another than their builder. It rides the stage after the third.
+2. **The one hash's must,** 854cb795 above bac12d8e. Its readers were done with bac12d8e; the known truths were not, and nobody had run them. Taken by the lead on 26 December, 06:14, and in the fifth stage, whose whole run is its Windows. The merchant passage's pins wait to be passed by the ships session. The Fortitude's loss in `dispatches-falmouth` is 370's and is not held against it; the pace it uncovered is 450, the ships session's.
 3. **395, grave,** a far ship who leaves her set by any road is gone from the sea; **and 404,** a convoy whose commodore is done with the sea sails on for ever. @@NOW395
 4. **374's guard, with three marks** (Gibraltar, Tarifa, Ceuta). Two readers. @@GUARD374
 5. **Part (i), 344 with 349:** the way out of a port. Two readers. @@PARTI
@@ -56,14 +56,14 @@ The branches stand on one another: 404 on `-anchor`, the guard on 404, part (i) 
 8. **The reach** (330, 354): bb1a8c82 is green, and its nine days are in. @@REACHLEFT Two readers. It moves the gale trial's pin, f124558b58d8c6d5 to 42250baab0efbaf0, by one new field and by no line of the log; the pin is ours to move. If its hash moves, tell the chart session.
 9. **316 with 364,** by the seven shipped days that have a ship asleep at noon.
 10. **360,** a commit of its own above the reach. It changes nine ports.
-11. **The guards** (170, 282, 235): the end of their gate, their report's last paragraph, then named, two readers.
+11. **The guards** (170's near-port part): the end of their gate, their report's last paragraph, then named, two readers.
 12. **The design note** `Design-ComeToHerAnchor.md` (357, 359, 367, 371, and 374 beside them) goes to the lead for the owner. Two commits after the ruling, and none before. Beside it, not in it: a frigate told to blockade Gibraltar or Tarifa was 12 and 21 miles off her station after eight hours (the chart's reader). The Strait's stream is enough to do it. Whether a captain on a station stems it is ours to ask.
 13. **312:** four days for Brest old beside new, its slow truth, its report. Two readers. It changes the same three places as 374's guard: lay it above that.
 14. **317,** one line, with the 49 days old and new. Then the course rounded to a whole point, which moves the weighing at 75 ports.
 15. **The pilot's berth with 347's words:** one reader, and one who plays it. The leave for 347 is for the pilot's words alone.
 16. **The rest as it stood:** the mays under 240, 221 and 341; 350 and 351 when they are placed. Last, the errand (163, 177) and 183.
 
-**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 147, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 405, 407, 412 and 435, which are for later; nor 414 to 418, which are placed elsewhere; nor 436, which is judged with the design note. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
+**Not to be begun:** 287 (b), the steps of the passage-finding page, 170's search, 147, 373, 378, 379, and anything from the audit of foul water ("NOTHING OF IT IS BUILT until the owner has spoken"). Nor 235 (a consort who is no prize, aground after her leader anchors), 405, 407, 412 and 435, which are for later; nor 414 to 418, which are placed elsewhere; nor 436, which is judged with the design note. Not ours: 381, the ships session's; 394, 396 and 398; the cable (40) with 150, 153, 158 and 182, another builder's.
 
 ## 3. How a captain works, in the code
 
@@ -85,7 +85,9 @@ What took longest to learn. Files are under `freesail/`.
 
 1. A push that is not a naming carries `[skip ci]` in its commit message, and **the commit that is named carries none** (13:19; the report above it may).
 2. A check of ours that runs or waits on a tip we have moved past is stopped, by `gh api -X POST repos/PlasmeticRaven/FreeSail/actions/runs/<id>/cancel`, and read till it has ended.
-3. No whole run of our own.
+3. No whole run of our own, but for what rule 9 of `docs/gates/README.md` allows since 26 December: below.
+
+**Rules 8 and 9 of `docs/gates/README.md` on the trunk stand over everything in this section.** Rule 8 says what a reader is asked: whether the hash does what it says, and whether it makes worse anything that worked on the trunk. What a reader finds is a MUST, FOR LATER or NOT UNDER READING, and there is one round. Rule 9 is what a builder runs before a naming. Where the known truths with their slow tests are a matter of hours for you, say so in the naming and the piece rides its stage's whole run: "do not spend a night on what the cloud does in half an hour" (26 December, 06:14). Here they take two hours for one tree.
 
 **Before any naming, the tests that read the whole tree are run by name,** never by `-k`: `guards.sh` and `guards.txt` on the kit branch are the lead's list. They catch what the changed files' own tests do not: a test not on the slow list, a name that must be in a register, a wind given without its unit.
 
@@ -143,6 +145,8 @@ What took longest to learn. Files are under `freesail/`.
 39. **When a small change loses a ship, ask what she was hanging by.** Thirty seconds put the frigate for Spithead ashore, because her book turned her only within half a mile of one mark and shaped the course for it once. Sail the old book at other seeds before blaming the change, and mend the book.
 40. **A figure belongs to the run it came from.** I told the lead how near the frigate went by a mark, 0.57 of a mile, from a trial that was thrown away. The book as it stood gave 0.70, on the other side of the mark, and by then the lead and the chart session had both reasoned from the first. Write beside each figure the tree, the book and the seed, and take it again on what is named before it goes to anyone.
 41. **The pace truths are run by themselves.** `-m "not pace"` with four workers, then `-m pace -n 0` on a quiet machine, as the workflows do. Here four of them are red even so, and three of those on the trunk: say both figures, measured in turn, and not "red for want of quiet". A red in the pace is still looked into: this one led to a line that musters a ship's people at the first order.
+
+42. **A list of tests drawn up by file names misses the scene that has moved.** 404 changed what becomes of a ship whose leader is gone. I found two tests that stood on it in package 75's file, named eighteen files more by their titles, and left out the one that has the same scene in package 128's. The push check found it. Search the tests for the state that your change touches (here a captor struck from the sea, `.done = True`) and run every file that has it, with the slow ones.
 
 ## 6. Reporting
 
@@ -224,5 +228,9 @@ By fault. A quotation is the lead's own words; the rest is my summary of a longe
 | 435, a prize beating home with the wind nearly ahead | She gains nothing. With passage-finding for far ships. Not built | 22:28 |
 | 436, aground by night before any order to anchor | A schooner with a fair wind at Messina and at Santa Cruz de Tenerife, the same on the trunk. With the design note, where it is written down. Not built | 22:28 |
 | A prize whose captain is held and stood in for | Sailed with the guard's line, as asked: her court sits and pays all the same, and she is marked arrived when her captain has her back. Section 9 of the guard's report. Nothing built | 22:28 |
+| 313's must, taken | "854cb795 IS TAKEN AS NAMED, in bac12d8e's place", for the fifth stage. The Fortitude and the Polly are "the same loss by the same fault (370) on both trees; not held against this hash". The pace goes to the ships session as 450 | 26 December, 06:14 |
+| 404 and the guard | "name each when its own gate has ended". The known truths ride the stage's whole run where they are a matter of hours here, and the naming says so | 26 December, 06:14 |
+| The milestone's plan and the readers' rule | Adopted by the owner. Rules 8 and 9 of `docs/gates/README.md` are what a reading is for and what a builder runs before a naming | 26 December, 06:14 |
+| The faults | `docs/dev/FaultIndex.md` on the trunk has a row for each carried fault. "If a row of yours is wrong, say so in a line" | 26 December, 06:14 |
 
-**The order in force** is that of 26 December, 01:06: the one hash's must first, named by itself; then 404 and the guard, each joined to it, each with its own gate; then part (i), this hand-over, and the 49 days old beside new. All else of ours is after gate 8b, or when the lead calls for it.
+**The order in force** is that of 26 December, 01:06, with the first of it done: the one hash's must first, named by itself; then 404 and the guard, each joined to it, each with its own gate; then part (i), this hand-over, and the 49 days old beside new. All else of ours is after gate 8b, or when the lead calls for it.
