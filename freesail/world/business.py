@@ -84,9 +84,14 @@ def transact(world: Any, brain: Any, port_id: str) -> bool:
     where a route worth carrying runs from that port (the business's `routes` rule, with or
     without the business on), and her captain's intent set for it, so that she sails again;
     with no route worth it, a passage home to her port of lading, empty; with no home port
-    either, nothing (she is gone from the sea as before). The sale and the purchase are
-    kept on the business's record of her where she is one of its ships (`Drawn.landed`).
+    either, nothing (she is gone from the sea as before). A route or a home whose port no
+    captain finds by its name or its id is passed over for the next, before anything is
+    bought for it, and said in her story (carried fault 341: it stopped the game). The sale
+    and the purchase are kept on the business's record of her where she is one of its ships
+    (`Drawn.landed`).
     Returns whether she has a new voyage."""
+    from freesail.world.captains import first_read, port_words
+
     data = load_business()
     if not bool(data.get("transact", True)):
         return False
@@ -112,7 +117,7 @@ def transact(world: Any, brain: Any, port_id: str) -> bool:
     # the return cargo: the best route worth carrying from this port, to her port of lading
     # first (the trade's own round), else to any port of the world
     least = float(data.get("price_ratio_least", 1.3))
-    best: tuple[float, Any, str] | None = None
+    routes: list[tuple[tuple[float, float], Any, str]] = []
     origin = str(intent.origin or "")
     for b in ports.ports.values():
         if b is port:
@@ -124,31 +129,57 @@ def transact(world: Any, brain: Any, port_id: str) -> bool:
             pb = b.market.price(g, when, nations, b.nation)
             if pa <= 0 or pb / pa < least:
                 continue
-            key = (1.0 if b.id == origin else 0.0, pb / pa)
-            if best is None or key > (1.0 if best[1].id == origin else 0.0, best[0]):
-                best = (pb / pa, b, g)
+            routes.append(((1.0 if b.id == origin else 0.0, pb / pa), b, g))
     lines: list[str] = [sold] if sold else []
-    if best is not None:
-        _ratio, b, g = best
-        carry = tons if tons > 0.0 else float(data.get("cargo_tons", [30, 120])[0])
-        port.market.bought_from_port(g, carry)
-        brain.set_intent(f"trade {carry:g} tons of {g} from {port.name} to {b.name}")
-        lines.append(f"{carry:g} tons of {g} bought for {b.name}")
-    elif origin and origin in ports.ports and origin != port.id:
-        brain.set_intent(f"bound for {ports.ports[origin].name}")
-        lines.append(f"sailing home to {ports.ports[origin].name} empty")
-    else:
-        business = getattr(world, "business", None)
-        _note_landed(business, brain.vessel, "; ".join(lines))
+    carry = tons if tons > 0.0 else float(data.get("cargo_tons", [30, 120])[0])
+    words = ""
+    passed: set[str] = set()
+    # the best first, and of two alike the first come to
+    for _key, b, g in sorted(routes, key=lambda r: r[0], reverse=True):
+        if b.id in passed:
+            continue
+        words, why = first_read(
+            world,
+            [
+                f"trade {carry:g} tons of {g} from {a} to {c}"
+                for c in port_words(b)
+                for a in port_words(port)
+            ],
+            b.id,
+            port.id,
+        )
+        if words:
+            port.market.bought_from_port(g, carry)
+            lines.append(f"{carry:g} tons of {g} bought for {b.name}")
+            break
+        passed.add(b.id)
+        lines.append(f"no voyage to {b.name}: {why}")
+    if not words and origin and origin in ports.ports and origin != port.id:
+        home = ports.ports[origin]
+        words, why = first_read(world, [f"bound for {c}" for c in port_words(home)], home.id)
+        if words:
+            lines.append(f"sailing home to {home.name} empty")
+        else:
+            lines.append(f"no voyage home to {home.name}: {why}")
+    if not words:
+        _note_landed(getattr(world, "business", None), brain.vessel, "; ".join(lines))
+        if len(lines) > bool(sold):  # something passed over, and not only no route
+            _tell(brain.vessel, world, lines)
         return False
+    brain.set_intent(words)
     brain._departing = port.id
     brain.planned = False
     brain.vessel.saved_plan = None
     _note_landed(getattr(world, "business", None), brain.vessel, "; ".join(lines))
-    story = list(getattr(brain.vessel, "story", ()) or ())
-    story.append((int(world.clock.tick), "; ".join(lines)))
-    brain.vessel.story = tuple(story[-20:])
+    _tell(brain.vessel, world, lines)
     return True
+
+
+def _tell(vessel: Any, world: Any, lines: list[str]) -> None:
+    """A line in a far ship's own story of what she did at her port."""
+    story = list(getattr(vessel, "story", ()) or ())
+    story.append((int(world.clock.tick), "; ".join(lines)))
+    vessel.story = tuple(story[-20:])
 
 
 def _note_landed(business: Any, vessel: Any, words: str) -> None:

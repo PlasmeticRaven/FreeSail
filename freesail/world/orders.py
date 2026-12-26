@@ -1534,6 +1534,7 @@ def _set_named(world: Any, name: str) -> Any:
 def _squadron(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     """`squadron "<name>": <act>` on a set, and `squadron: "<name>" of <nation> under <ship>
     [with <ship>, <ship>], <goal>` making one of ships on the sea."""
+    from freesail.world.prizes import is_prize
     from freesail.world.squadrons import FORMATIONS, Squadron
 
     m = _SQUADRON_ACT.match(body)
@@ -1582,7 +1583,8 @@ def _squadron(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             other = world.squadrons.of(vid)
             if other is not None and other is not sq:
                 other.leave(world, vid, f"to join {sq.name}")
-            sq.join(world, vid)
+            # a prize let go and taken back is a prize of the set again (carried fault 221)
+            sq.join(world, vid, as_prize=v != "the ship" and is_prize(v))
             return f"{sq._name_of(world, vid)} joins {sq.name}", data | {"id": vid}
         if low.startswith("detach "):
             v = _ship_named(world, act[7:], "be detached")
