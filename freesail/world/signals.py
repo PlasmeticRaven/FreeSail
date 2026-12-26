@@ -1410,6 +1410,12 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
         if plan and plan[0][0] == "anchor":
             vessel.plan = list(vessel.saved_plan or [])
             vessel.saved_plan = None
+        brain = getattr(vessel, "brain", None)
+        if not vessel.plan and brain is not None:
+            brain.planned = (
+                False  # nothing put by: laid afresh, for a plan of none is a voyage over
+            )
+            brain._plan()
         return "weighed"
     if low.startswith("steer "):
         words = low.removeprefix("steer ").strip()
