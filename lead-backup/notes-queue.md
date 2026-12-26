@@ -4397,3 +4397,11 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - Check-in armed 07:06 (trig_014ujL6TstKWcWymEXutVfGr).
 - 06:37: nudge 747: 6c70d597 PASSED (V-36) -> stage 5 tip when named; 0c9b3c4b PASSED by door's reader (V-42), officer's reader pending; fault 470. NEXT NUDGE 748; NEXT FREE FAULT 471.
 - 06:41: nudge 748: OwnerQuestions page MERGED with my advice on sitting 1 (ten). PRESENTED to owner in chat. Ask 134 for the anchoring design note (359) with next message. NEXT NUDGE 749; NEXT FREE FAULT 471.
+
+## 26 Dec 06:51 UTC — after nudges 749+750 (378777f61); NEXT NUDGE 751; NEXT FREE FAULT 471; NEXT FREE TRUTH 7-1141
+- OWNER ANSWERED THE FIRST SITTING, ALL TEN (~06:45), recorded word for word in OwnerQuestions page, CarriedForward head + entries 297, 257, 216, 147, 155/156, 124-126, 133, 261, 278, 286, FaultIndex rows.
+- TOLD: 151 (2 prisoner/consent, 3 sinking ship by boat + station with person, 7 visitor's eyes) fired 06:50; 148 (8: director seats freely within budget/allocation; FIRST REPORT before building) fired 06:50; ships via nudge 750 (9: deck default, orbit by name, in order description -> view's builder).
+- STILL TO TELL: 138 with its next message (1: build 297 again with the two sentences; log line unchanged); 134 with its next message (4: tack/wear ahead of the lead, small hash after its three; also ask for the anchoring design note 359); 149's hash ce1b751b -> last reading (find its branch/holder; a reader passes the moved test figures) then stage; 150 at launch (10: sea into first action; truth 7-148's test to say what is true over eight seeds); 124-126: brief a package (mine).
+- OWED BY THE OWNER: the consent brief's sentence at its next revision (prisoner).
+- SHIPS' MACHINE FAILS UNDER LOAD (i9-13900K, first BIOS; workers dying; a wrong object in memory): TOLD THE OWNER in chat 06:5x with advice (BIOS/microcode); recorded in 450. Ships runs few workers; long runs to the cloud; trials' file of 0c925919 rides stage 5.
+- 138 told 06:46: name 0c9b3c4b when officer's reader passes; no own push check needed.
