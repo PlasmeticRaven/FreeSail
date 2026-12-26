@@ -4756,3 +4756,7 @@ STAGE 6 CANDIDATES AND STATE: 138 re-tip over f495685f (MUST; asked 10:51, 12:26
 Triggers stamped 12:26: 138 trig_01PUNpPcU6DfyyvfmWNPZrkC; 151 trig_01TQVp4roBdd2c5ENChLHuGC; 148 trig_01VYchjNCmLcRKoKpQ2nbv7K; 134 trig_011VQkgouWcpW9RTjsjQ83NS; 149 trig_019XgKoPWdQN2KDqbKicZhuN; chart trig_01ScJ6T7rennLHkGzq63gjQf; 152 trig_01Md5yeSLq1WX6U4dxfVJ2ZS.
 READERS FREE/BUSY: play reader free (after ships' three); player A free (H1' delta); door's reader on H1 then 148's delta; officer's reader on ships' three + mended test, then 404's tests; view's reader free (404 done); chart's reader on 152's delta when named; standard-cases player B free (could read the pilot's mend / 492 by play).
 NEXT NUDGE 810. NEXT FAULT 497.
+== 26 Dec 12:29 UTC ==
+Seven triggers FIRED 12:26 (138, 151, 148, 134, 149, chart, 152: the play copy's plan).
+STAGE 6 NAMED SO FAR: (1) ships' f495685f (captain away); (2) 149's f992f964b on claude/pkg-149 (= 1f51a212 passed by both readers + one comment + report; push check 51931241540 GREEN by its reading: Linux 4087/4229/5182 passed; its whole run 338 = 51925334602 partly ended green, still running; left running); (3) d37b9803 (PASS; whose? named earlier); (4) 151's f9293e62 (passed both readers).
+AWAITED BY 14:30: 138 re-tip (MUST for the copy); 151 H1' (13:30); ships' three (officer's reader); view 8d12cb74a + 356 + default (answer by 13:00); 148 tip (after stage 5); 134 404 (officer's reader for tests) + guard name + 492 (13:30); chart pilot (13:30); 152 Windows command (14:00).
