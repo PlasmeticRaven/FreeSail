@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 10:43 UTC (PACKAGE 152's BUILDER FINDS ONE GAP against the rule, on your ground: a captain's station KEPT (not held) while his person is away visiting: nobody commands his ship for up to the thirty minutes. ONE LINE BACK: does your captain-away piece joined to the kept seat cover it, by a test or not tried; and is `over_head_until` holding him back after the station is let go right. Nothing to build now. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 798.
+Latest note: 2026-12-26, 10:47 UTC (138's BUILDER ON WHO HAS THE SHIP: right, with two records more (`aside`, `over_head_until`); `Captain.commands` is where to begin; the risk is in replays. RULED: one hash, yours, after 151's H2, both sides; 138's builder its second reader; its first test is 152's gap. No answer needed. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 799.
