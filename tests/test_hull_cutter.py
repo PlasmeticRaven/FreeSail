@@ -12,6 +12,7 @@ beside the filed ones; and that nothing the physics or the gunnery reads moved (
 
 from __future__ import annotations
 
+import copy
 import importlib.util
 import math
 import re
@@ -461,10 +462,15 @@ def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
     assert {key: v for key, v in doc["ship"].items() if key not in new_keys} == {
         key: v for key, v in filed["ship"].items() if key != "era_notes"
     }
+    # package 135 (carried fault 356), old beside new: what her lookout stands on, one key of her
+    # mast's, which the lookout and the view from the masthead read alone, taken out here only
+    now = {**doc, "spars": copy.deepcopy(doc["spars"])}
+    (was_mast,), (mast,) = ([s for s in d["spars"] if s["id"] == "main.mast"] for d in (filed, now))
+    assert (was_mast.get("lookout_m"), mast.pop("lookout_m", None)) == (None, 16.1)
     for section in filed:
         if section in ("ship", "hull", "armament"):
             continue
-        assert doc[section] == filed[section], section
+        assert now[section] == filed[section], section
     assert doc["armament"]["default"] == filed["armament"]["default"]
     assert list(doc["armament"]["fits"]) == list(filed["armament"]["fits"])
 
