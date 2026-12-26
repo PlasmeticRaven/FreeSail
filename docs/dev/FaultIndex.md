@@ -6,16 +6,16 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 5 | 78 | 52 | 36 | 123 |  | 294 |
+| OPEN | 5 | 78 | 52 | 36 | 124 |  | 295 |
 | IN HAND | 33 | 3 |  | 1 | 1 | 2 | 40 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 64 | 83 | 52 | 39 | 125 | 115 | 478 |
+| **All** | 64 | 83 | 52 | 39 | 126 | 115 | 479 |
 
-477 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 08:25 UTC, with 477 and 478 added.)
+478 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 08:48 UTC, with 479 added.)
 
 **THE GATES PROPOSED ARE RULED (the lead, 26 December 2026, 05:21 UTC, in one sitting).** Of the 113 open faults that had no gate: 93 are placed as the drafter proposed; 18 are the lead's own placing (83, 103, 109, 114, 118, 250, 261, 263, 267, 272, 273, 276, 336, 337, 338, 378, 387, 423), the sixteen the drafter could not tell among them and two moved to gate 8c by the lead's word in 394 (378, 387); 2 wait for an answer from package 138's builder (21, 297). By gate, of those ruled: 8c 40; 8d 41; beside the gates 10; later 20. None into gate 8b. The counts above are made again from the rows after the ruling, and take in 451 (later) and 466 (added by the lead). A placing is where a fault will be taken up, not a promise that the gate waits for it: a gate is passed on its own conditions in `docs/dev/MilestonePlan.md`.
 
@@ -515,6 +515,7 @@
 | 476 | taken ship's model captain keeps the prize's captain's station | IN HAND: package 151's step 1, being built | package 151 | 8c |  | entry says (added by the lead, 26 December) |
 | 477 | player seated as an officer in the launch parts in a replay | OPEN | nobody (package 151's ground) | later |  | entry says (added by the lead, 26 December) |
 | 478 | older checkpoint with a captain in the boat: nobody has her till `come aboard` | OPEN | package 151, or the release notes | later |  | entry says (added by the lead, 26 December) |
+| 479 | two seats of one model asked at once: the newest record decides | OPEN | nobody (the consent's ground) | later |  | entry says (added by the lead, 26 December) |
 
 ## List 1: open, with nobody
 

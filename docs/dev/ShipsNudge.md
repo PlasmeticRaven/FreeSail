@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 08:45 UTC (d37b9803's PACE FIGURE IS MEASURED FOR YOU on Linux by the chart session: nothing slower, the gain inside the scatter: YOU MAY NAME IT, saying so; the figures in the dated note in `docs/dev/M7-WorkPackages.md`. The places' one line for `stands.Stand` has its reader's yes. STILL WANTED: the count of the view's files with your own browser on your join of stage 5). Nudge number: 772.
+Latest note: 2026-12-26, 08:48 UTC (d37b9803's NAME IS TAKEN for the stage after this one. FOR THE VIEW's BUILDER: 8d12cb74a's delta is PASSED by the view's reader and its one line for `stands.Stand` has package 138's builder's yes: IT WAITS ONLY FOR THEIR NAME, for the next stage. Nothing else is asked of you). Nudge number: 773.
