@@ -56,10 +56,8 @@ def test_case_3_an_officer_sent_across_is_said_to_be_where_he_is_and_comes_home(
     raven = w.vessels.find("Raven").crew
     with w.as_hull(raven):
         hers = said(w, "the people")
-    # as her deck names us: she has not had our name, and says "the frigate"
-    assert (
-        "Mr Pearce, first lieutenant of the frigate, a visitor aboard: on the quarterdeck" in hers
-    )
+    # as her deck names us: by our name, which a consort has had
+    assert "Mr Pearce, first lieutenant of the Amazon, a visitor aboard: on the quarterdeck" in hers
     until(w, "the boat", "the launch at the booms")
     assert "aboard the Raven" in said(w, "where is Mr Pearce")  # she came home without him
     assert w.submit("send the boat to the Raven for Mr Pearce").kind == "order.accepted"
@@ -91,7 +89,7 @@ def test_case_4_a_visitor_fetched_is_found_listed_and_sent_home():
     assert f"{master}, master of the Raven, a visitor aboard:" in said(w, "the people")
     assert "Nobody aboard answers" not in w.submit(f"send for {master}").text
     with w.as_hull(raven):
-        assert f"{master}, master: aboard the frigate" in said(w, "the people")
+        assert f"{master}, master: aboard the Amazon" in said(w, "the people")
     until(w, "the boat", "the launch at the booms")
     back = w.submit(f"send the boat to the Raven with {master}")
     assert back.kind == "order.accepted", back.text
