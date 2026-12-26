@@ -928,6 +928,37 @@ def test_the_plain_view_chosen_in_the_harbour_is_what_the_page_opens_in(
             pg.close()
 
 
+def test_with_no_rig_to_draw_neither_view_keeps_the_last_ship(gl_browser, gl_game):
+    """The player gone down into a boat under oars, the page is told she has no rig to draw: the
+    canvas, its caption, its buttons and its hint are put away with the plain drawing. Old: the last
+    picture of the ship stood under the boat's name, with the ship's caption over it. Followed back
+    to the ship, she is drawn again."""
+    pg = open_page(gl_browser, gl_game)
+    seen = """() => ['ship-gl', 'ship-caption', 'ship-orbit-words', 'btn-view-eye', 'btn-view-lock',
+      'btn-view-deck'].filter(id => !document.getElementById(id).hidden)"""
+    follow = """(undrawn) => {
+      const A = window.FreeSailApp, given = window.fetch;
+      if (undrawn) window.fetch = (u, o) => String(u).endsWith('/api/ship')
+        ? Promise.resolve(new Response(JSON.stringify({name: "the launch", undrawn: undrawn})))
+        : given(u, o);
+      A.state.shipFor = 'another';  // as the drivers follow another hull
+      A.take(A.state.snapshot);
+      window.fetch = given;
+    }"""
+    try:
+        assert pg.evaluate(seen)[:2] == ["ship-gl", "ship-caption"]
+        pg.evaluate(follow, "a boat under oars, with no rig to draw")
+        pg.wait_for_function("document.getElementById('ship-name').textContent.includes('oars')")
+        assert pg.evaluate(seen) == []
+        assert pg.evaluate("document.getElementById('ship-view').childElementCount") == 0
+        pg.evaluate(follow, None)
+        pg.wait_for_function("!document.getElementById('ship-gl').hidden")
+        assert pg.evaluate(seen)[:2] == ["ship-gl", "ship-caption"]
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 def test_an_address_switch_draws_the_shadows_and_the_press_set_off(
     gl_browser, gl_game, tmp_path, monkeypatch
 ):
