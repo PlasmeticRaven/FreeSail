@@ -4266,3 +4266,6 @@ ALL THREE PENDING TRIGGERS FIRED (02:46 officer's reader + 138 on 4b6f5967; 02:4
 OWNER (02:44): nobody needs saving from the boat fault; starts a new game; surprised a captain has no authority in their own boat. Ships' way home today: world: person: <name> comes aboard the <ship>. 167 = first hash of package 151 (brief point 14).
 ASKED ships (714): telegraphic sentence not obeyed in 20 min: same with the limit out?
 - SHIPS (received ~02:49; TO RECORD in nudge 715, 442's entry): THE TELEGRAPH: the same with the limit taken out, line for line over 45 minutes: nothing lost by this piece; the sentence is twelve hoists: seen at 599 s, read whole at 1,499 s, answered in the same minute, pendant up at 1,561 s; it is answered and commands no act. The hold over his head with a signal come down: from reading; the officer's reader has the scene. Running: 444's files 917 of 1,501 none failed; wide run on 4b6f5967 26 of 2,788 none failed.
+
+== 26 Dec 02:51 UTC ==
+CHECK-IN done; re-armed for ~03:32. RUN 335: WINDOWS SHARD 2 (160386732977) READ GREEN: 2,561 passed, 2 skipped (the trial's launcher is bash; no git history of f5be9110), 1 xfailed, no failure. Eleven slow shards running.
