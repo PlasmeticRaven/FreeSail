@@ -117,3 +117,24 @@ def test_case_1_in_her_own_boat_the_list_says_who_is_in_her_and_who_has_her():
     assert "a visitor" not in listed and "quarterdeck" not in listed, listed
     with w.as_hull(frigate):
         assert f"{me}: away in the Amazon's launch" in said(w, "the people")
+
+
+def test_case_8_a_refused_boat_leaves_everybody_where_he_was():
+    """`send the boat ashore with Mr Ward` while the boat is away is refused, and Mr Ward is
+    where he was: he was "in the boat" for good, in no boat, and could not be sent for (the
+    second playing, case 8: "Two people lost to the ship"). The officer properly sent comes home
+    with the boat."""
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER)
+    before = said(w, "where is Mr Ward")
+    assert w.submit("send the boat ashore with Mr Pearce").kind != "order.rejected"
+    w.run(60)
+    refused = w.submit("send the boat ashore with Mr Ward")
+    assert refused.kind == "order.rejected" and "away already" in refused.text, refused.text
+    assert said(w, "where is Mr Ward") == before
+    assert "in the boat" not in before
+    until(w, "the boat", "at the booms", most=7200)
+    home = said(w, "where is Mr Pearce")
+    assert "in the boat" not in home and "ashore" not in home, home
+    assert "in the boat" not in said(w, "the people")

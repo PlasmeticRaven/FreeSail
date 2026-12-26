@@ -2927,14 +2927,24 @@ class Dealings:
                 raise OrderError(f"{person.name} is {world.people.state_words(person)}.")
             if person.occupied:
                 raise OrderError(f"{person.name} is at the {person.task}.")
+        was = []
         for person in self._passengers(words):
             people.append(person.id)
+            was.append((person, person.hull, person.where, person.left_hull))
             person.aboard = False
             person.where = "boat"
             errand = "person" if errand == "prices" and person.role != "purser" else errand
         if any(w in low for w in ("water", "provisions", "yard", "recruits", "hands")):
             errand = "yard"
-        text = self._send_boat(port, errand, carrying, people)
+        try:
+            text = self._send_boat(port, errand, carrying, people)
+        except OrderError:
+            # a refused order leaves everybody where he was (package 151; the standard cases'
+            # second playing, case 8: with the boat away already he was "in the boat" for
+            # good, in no boat, and could not be sent for)
+            for person, hull, where, left in was:
+                person.hull, person.where, person.left_hull = hull, where, left
+            raise
         return text, {"port": port.id, "errand": errand, "people": people}
 
     def _letter_thing(self, tid: str) -> Any:
